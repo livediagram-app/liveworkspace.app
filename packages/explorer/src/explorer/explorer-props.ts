@@ -84,9 +84,10 @@ export type ExplorerProps = {
   inbox?: InboxHost;
   /** Rendered beside the search box (the host's own controls). */
   toolbar?: ReactNode;
-  /** The host's top bar, given the search box to set in it (null while Home's hero holds the box). Without it the
-   *  Explorer draws a slim bar of its own with the box (none while the hero holds it). */
-  header?: (parts: { search: ReactNode }) => ReactNode;
+  /** The host's top bar, given the search box to set in it (null while Home's hero holds the box) and the Which apps
+   *  switch to set beside its account menu (null in no app; one-explorer.md "Which apps"), the one place the scope
+   *  changes. Without it the Explorer draws a slim bar of its own with both. */
+  header?: (parts: { search: ReactNode; scope: ReactNode }) => ReactNode;
   /** Opens the host's Search panel: the header's and the hero's search boxes are launchers of it (Work Tracker 1574).
    *  Without it neither box is drawn. */
   onOpenSearch?: () => void;

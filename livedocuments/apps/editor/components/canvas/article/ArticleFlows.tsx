@@ -5,8 +5,7 @@
 // writing leaves for them. Each article's editor is its own (ArticleEditor), loaded only
 // once the tab has an article: the editor's code (ProseMirror) is not part of the canvas until an
 // article asks for it.
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo } from 'react';
-import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { lazy, Suspense, useLayoutEffect, useMemo } from 'react';
 import {
   ARTICLE_TOP_MIN_PX,
   articleHeaderBandPx,
@@ -39,6 +38,7 @@ import { previewedBackground, usePageBackgroundPreview } from '@/lib/page-backgr
 import { ZoneBar, ZoneResizeGrips } from './ZoneBar';
 import { useZoneDrag, type ZoneDragState } from './useZoneDrag';
 import { useObjectDropCaret } from './useObjectDropCaret';
+import { useWritingZoom } from './useWritingZoom';
 import { useTouchPagePan } from '@liveworkspace/workbench/components/canvas/article/useTouchPagePan';
 import { publishZoneClips } from '@/lib/article/zone-clip-store';
 import { lockedArticleFlows } from '@/lib/article/article-lock';
@@ -141,15 +141,8 @@ export function ArticleFlows({
   }, [row, flows, elements, moving, selectedIds]);
   useLayoutEffect(() => publishZoneClips(clips), [clips]);
   useLayoutEffect(() => () => publishZoneClips(new Map()), []);
-  // On a phone, the writing taking the caret frames its page for writing: its text column across
-  // the screen (once per time it takes focus).
-  const mobile = useIsMobileViewport();
-  const focusedPage = active?.focused ? active.pageId : null;
-  const readPage = view.readPage;
-  useEffect(() => {
-    if (mobile && focusedPage) readPage(focusedPage);
-    // oxlint-disable-next-line react/exhaustive-deps -- framed when the focus arrives, not as the caret moves between pages
-  }, [mobile, !!focusedPage]);
+  // On a touch screen the writing taking the caret zooms its page in for writing, and back out once it is left.
+  useWritingZoom(view, active);
   // A finger on the writing or its paper pans the view when it travels; a tap is the writing's.
   const touchPress = useTouchPagePan(view.panFrom);
   const objectCaret = useObjectDropCaret({

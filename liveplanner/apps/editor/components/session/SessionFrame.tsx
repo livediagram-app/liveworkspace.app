@@ -131,7 +131,9 @@ export function SessionFrame({
                 )}
                 <section
                   aria-label="Card"
-                  className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+                  // On a phone held sideways the card's ⋯ stops short of the bars handle (editor-app.md "The bars
+                  // handle").
+                  className="relative flex min-h-0 min-w-0 flex-1 flex-col landscape-phone:[--item-head-end:3.5rem]"
                   // The card's header row ends 12 px before the corner card, which sits at its right end.
                   style={
                     atTop

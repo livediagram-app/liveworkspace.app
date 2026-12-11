@@ -1095,7 +1095,8 @@ Both show the same list:
   zoom, the pages row's arrows), read once the view has rested 150 ms, and scrolls its row into view.
   The page in view is the one holding the middle of what shows beside the sidebar, else the nearest.
 - **Reordering**: an Editor drags a row to move its page: a caret shows where it will land and
-  the move commits on release, one edit (one undo), the page's content with it, as the cog panel's Move Left and Move Right do.
+  the move commits on release, one edit (one undo); let go above the first row or below the last, in the list's
+  column, it goes first or last, the page's content with it, as the cog panel's Move Left and Move Right do.
   A mouse or pen drags the whole row; a finger drags the row's grip (always shown to a finger, on
   hover to a mouse or pen, by the one reveal rule), so the list still scrolls by touch. The release is not a press of the row: it
   does not glide there, but marks the moved page as here. A Participant and a Viewer see no grip
@@ -1195,7 +1196,9 @@ is while the rest of the tab is worked on.
 - **A page's label zooms to it**: a press on the label fits that page in the view, as landing on
   the tab fits the page you were on: the page itself fills the view (below the Toolbar strip and above the
   bottom-right controls, 12 px clear of them, so a wide page never runs under them), whatever its shape, not a square
-  around it.
+  around it. The margin above and below the page is 60 px, less where the strip and the controls leave a band under
+  600 px tall (a phone turned on its side leaves about 200): a tenth of that band, at least 16 px, and never less than
+  the page's title bar needs above it (44 px), so the page is drawn as large as the band allows rather than at 10%.
 - **The Map shows the pages**: each page's sheet in its own background (a picture as its tone) with a crisp outline,
   under the content, counted in the Map's bounds (so a tab of empty pages still has a Map), and
   each element inked for its page.
@@ -1273,7 +1276,8 @@ The Export dialog exports **pages**, not the tab's content bounds.
   ([Photo pages](../031-photo/photo-pages.md)). There is no GIF or Markdown export.
 - **Pages**: every format asks **All pages** or **One page** (a segmented control), and with One
   page, which page (each by its label). PDF starts on All pages; PNG and SVG start on One page,
-  the first.
+  the page in view as the dialog opens (the first when none is): exporting the page being looked at
+  takes no picking.
   - **PDF, all pages**: one PDF, every page in order, one PDF page each.
   - **PDF, one page**: a one-page PDF of the chosen page.
   - **PNG / SVG, one page**: that page's image.

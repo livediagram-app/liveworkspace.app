@@ -64,6 +64,18 @@ walk is jarring, no animation to soften the transition and size change on the pa
 - **The toggle stays the toggle.** The Edit | Walk toggle (no divider after it; its pill sets it apart) does not fade or re-enter: it rides
   the bar's start edge (on a phone that edge does not move, so it holds still), and the brand pill glides from the
   side that was on to the side now on.
+- **The toggle holds its place.** The two strips are rarely the same width, so each centred starts at its own x (55 px
+  apart at 1800 px wide), and the toggle riding the bar's start edge moved out from under the pointer that pressed it:
+  the pointer then rested on the other side, its hover card showing, and a quick second press went back. Pressed with
+  the pointer, the incoming strip instead starts where the outgoing one started, so the bar grows or shrinks on its
+  far side and the toggle stays put (on a phone, and wherever the strips meet the same edge, that is where it lands
+  anyway). It stays there while the pointer is on the strip or one of its popovers is open; once the pointer is
+  elsewhere (or a finger lifts) it glides to its centred place on the morph's timing (instantly under reduced
+  motion). Kept within its room between the menu card and the corner card; a resize or the next switch drops it at
+  once. A switch by key (`W`, `E`, `V`, Escape) or from Search has no pointer on the toggle and lands centred
+  (`holdPlace` in `strip-morph-dom.ts`; the UI quality bar's "nothing shifts under the pointer"). Turned down:
+  reserving the wider strip's width for both (an empty run at the narrower strip's end) and holding only the hover
+  card (the toggle still slid away from the pointer).
 - **It starts where the strip lands.** The incoming strip settles its place a frame or two after its size (it
   measures its room between the menu card and the top-right corner card, and may shift). Until its left edge holds
   still for a frame (at most ten frames), it waits unseen behind a still copy of the outgoing strip, and the morph
@@ -209,7 +221,7 @@ of its opening animation. Resting on the tile for 150 ms opens it, a press opens
 resting on another tile closes it. On a phone it lies over the flyout, from the flyout's top and at least as tall
 as it, so a short panel (the Room's seven presets over the Rooms flyout) never leaves the flyout's bottom rows showing
 below it (Work Tracker 628), its body stretching so its footer stands at the panel's foot. Its header names the tile and says what can
-change after a preset is placed; its presets are one column of cards, placing and dragging as any tile. While a
+change after a preset is placed, that line running to two lines in the narrow panel rather than cutting mid-word; its presets are one column of cards, placing and dragging as any tile. While a
 tile is dragged out of it the panel hides at once, so it never lies over the fading flyout.
 
 The keyboard reaches it as it reaches a submenu: **ArrowRight** on the tile opens its panel at once (or enters the

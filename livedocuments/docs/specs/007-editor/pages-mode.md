@@ -202,7 +202,11 @@ as before: the rule is a deck's alone.
 **Words for a page** (Work Tracker 1654): every surface names a page by the tab's kind word, never a mix: the
 Contents rows' names ("Slide 2", "Page 2", "Card 2"), Add Slide / Add Page / Add Card, the row menu's **Insert Slide
 Above**, **Insert Slide Below** and **Slide Settings**, the page panel's name and placeholder, the page navigator
-("Slide 3 of 10"), and the toasts that name a page (Tidy Up, a background copied). The words of the empty tab's start
+("Slide 3 of 10"), the toasts that name a page (Tidy Up, a background copied), and the rest of a tab's chrome
+(Work Tracker 1660): Contents Options' **Stack Slides** (Stack Cards, Stack Pages), the empty page's invites ("Start
+from a ready-made slide", "Background and art behind your slides"), Appearance's rows on a phone, and the page limit
+("A tab holds up to 100 slides", "... 100 cards", "... 100 pages") in Add Slide's and Describe a Slide's tooltips and
+a card's split. The words of the empty tab's start
 (**Start Making Pages**, **Blank Pages**) stay as they are: the tab has no kind yet, so they keep the neutral word.
 An agent's words (the MCP's and the CLI's) stay as their own specs say.
 
@@ -1343,7 +1347,9 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   button (an icon and its name on a desktop, the icon alone on a phone, tooltip **Layout**) before
   its Background button, for an Editor, on any page that is not locked, empty or not. It opens the
   page's layout gallery (a slide page's the slide layouts) in a popover anchored to it (580 px,
-  headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet.
+  headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet, its
+  search and category chips fixed at the top and the tiles alone scrolling below them (one scroll, never the sheet's
+  and the gallery's at once), filling the sheet as it is dragged taller.
   Hovering a tile previews it on the page; pressing one places it (over anything there, at once)
   and closes the popover; closing it takes any preview away. Opening it is tracked as
   `UI / Opened / PageLayoutsButton`. These pages' panels hold no Layouts tab: the button is their
@@ -1351,13 +1357,13 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
 - **An empty page offers a layout, quietly**: an empty infographic or slide page (nothing on
   it) shows a small **Use a Layout** invite in its middle, for an Editor: a soft white card (a
   hairline border, a gentle shadow, dark in dark mode) holding a brand tile with the layouts glyph,
-  **Use a Layout**, and under it, muted, "Start from a ready-made page". It is held at one screen
+  **Use a Layout**, and under it, muted, "Start from a ready-made slide" (a page on an infographic, "Words for a page"). It is held at one screen
   size whatever the zoom, rises in as the page appears (a fade alone under reduced motion), and
   lifts a little on hover. A press opens that page's title-bar **Layout** popover, anchored to the
   button as a press on it would (a bottom sheet on a phone), so there is one gallery and one place
   it lives; it is tracked as `UI / Opened / EmptyPageInvite`. Under it, the same card again for
   someone who may style the tab: **Change Design** (a palette glyph, "Background and art behind your
-  pages"), which opens Tab Style on Page Design as a centred modal (a bottom sheet on a phone),
+  slides", or pages, in the tab's kind word), which opens Tab Style on Page Design as a centred modal (a bottom sheet on a phone),
   tracked as `UI / Opened / EmptyPageDesign` (owner, 2026-11-25). The two are an invite, never in the way:
   it steps aside the moment anything is on the page, while a palette tool is armed (tap to drop or
   drag to draw: the page is where it lands), while a layout is previewed on the page, on the first
@@ -1409,9 +1415,12 @@ canvas's ink.
   shows round or through it; only its inner top corner is rounded, and a border and a soft shadow
   part it from the canvas. It has no header of its own: the list starts at its top, and its foot
   holds an Editor's **Add Page** and, after it, **Describe a Page**'s AI button ([Describe a Page](describe-a-page.md)
-  "The button"), with **Contents Options** to their right (a square button the height of Add Page, a
+  "The button"), with **Contents Options** to their right. A foot too narrow for Add Page's whole name (a tablet's
+  narrower sidebar beside a deck's menu chevron) shows **+ Add** alone, never a name cut short ("Add ..."); its
+  accessible name and tooltip still say the kind (Add Slide) (a square button the height of Add Page, a
   cog glyph; tooltip "Contents Options"; tinted while its menu is open). It opens a small menu above it
-  (`ContentsOptions`, `../packages/workbench/src/components/canvas/ContentsOptions.tsx`): **Stack Pages**, a switch
+  (`ContentsOptions`, `../packages/workbench/src/components/canvas/ContentsOptions.tsx`): **Stack Pages** (**Stack
+  Slides** in a deck, **Stack Cards** in flashcards: the tab's kind word, "Words for a page"), a switch
   for the tab ("Stacked or side by side"; an Editor's, on a tab not locked and not an article's), then, under a
   separator, **Collapse Contents** (tuck Contents into its button, bottom right; was the foot's own Minimise button
   before 2026-11-04). A Viewer or Participant, who has no Add Page, finds the cog alone at the foot's right, holding
@@ -1464,7 +1473,9 @@ Both show the same list:
   a portrait A4, sits centred in the row's picture space), and its name: its own, else
   its title, else its place in the tab's kind word ("Slide 3", "Page 3", "Card 3"). A slide's or an infographic's title is the first line of
   its biggest words, the topmost (then leftmost) where two are as big, cut at 60 characters
-  (`lib/page-title.ts`), read as the tab's words settle rather than on every frame of a drag or
+  (`lib/page-title.ts`). Words are what name it: a text with no letter in it (a Section Header's "01", a big "86%")
+  is passed over while the page has text with letters, so a Section Header slide is named by its section title, and
+  a page of figures alone still goes by its biggest figure (Work Tracker 1660). It is read as the tab's words settle rather than on every frame of a drag or
   every key a peer types; an article's or a card deck's is its title (and its line then leaves the
   title out, unless the page has a name of its own, when the line says it). Nobody has to rename a
   page for its row to say what it is; renaming it still wins. A locked page's row carries the padlock. Nothing more: the picture says what the page is. The
@@ -1529,7 +1540,8 @@ Both show the same list:
   zoom, the pages row's arrows), read once the view has rested 150 ms, and scrolls its row into view.
   The page in view is the one holding the middle of what shows beside the sidebar, else the nearest.
 - **Reordering**: an Editor drags a row to move its page: a caret shows where it will land and
-  the move commits on release, one edit (one undo), the page's content with it, as the cog panel's Move Left and Move Right do. A page moves with its unit, so an article's pages
+  the move commits on release, one edit (one undo); let go above the first row or below the last, in the list's
+  column, it goes first or last, the page's content with it, as the cog panel's Move Left and Move Right do. A page moves with its unit, so an article's pages
   move together, and a drop beside any of an article's pages is a drop beside the whole article.
   A mouse or pen drags the whole row; a finger drags the row's grip (always shown to a finger, on
   hover to a mouse or pen, by the one reveal rule), so the list still scrolls by touch. The release is not a press of the row: it
@@ -1763,7 +1775,7 @@ dimmer the further back) and pages before it not drawn. One stage serves both (`
 How a tab's pages stand is the tab's own (`Tab.pageArrangement`: `stack` or `row`; absent, its kind's default, read
 by `tabStacksPages` in `@livedocuments/document`): **flashcards stack; infographic pages and slides stand side by
 side**, as before. Whatever the kind, the stack's Previous and Next, its flip and its up-and-down-only wheel follow
-whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Options switches it for the tab, for any kind but an article.
+whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Options (Stack Slides in a deck, Stack Cards in flashcards) switches it for the tab, for any kind but an article.
 
 - **Not for an article**: an article's writing runs on from page to page, so it is read along the row; its Contents
   Options hold Collapse Contents alone, and a stored `stack` on an article's tab is ignored.
@@ -1840,6 +1852,8 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
     on, above a phone's keyboard, onto the next page), and snapping back to the page would take the
     caret out of sight again. A pan or zoom by hand still lets go
     onto a page.
+  - **Writing on a touch screen** zooms the page in for writing and back to its fit once the writing is left
+    ([Article pages](article-pages.md) "The writing zoom"), so a page fits the screen whenever nobody writes on it.
   - For everyone who can see the pages, on a phone and a desktop alike; no setting.
   - **At rest, said on the canvas**: once the tab has landed, with no glide under way and no rest's snap
     waiting, the canvas carries `data-view-at-rest` (gone again the moment the view sets off), so whatever
@@ -1851,6 +1865,10 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
   per document and tab (the latest 200 tabs), never in the document: a collaborator lands on their
   own page. The first time, or once that page is deleted, landing fits the first page. For everyone
   who can see the pages, whatever their role.
+- **Landing keeps clear of the chrome as it loads**: the Toolbar strip and Contents arrive after the landing frame
+  (a signed-in document's header loads later still), so for its first moments (`LANDING_SETTLE_MS`) the landing frames
+  its page again each time what it keeps clear of changes, until a press, a wheel or a key makes the view the
+  person's. A page never lands with its title bar under the Toolbar strip.
 - **A page is something in view**: the canvas's "Nothing in view" toast counts every page, an
   empty one or an article's, as content, so it never shows while a page is on screen.
 

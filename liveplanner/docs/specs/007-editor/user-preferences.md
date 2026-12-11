@@ -704,8 +704,8 @@ and the dialog stays as the one complete, browsable index of them.
   a stored value is ignored.
 
   **Button Labels** (Appearance › Interface, `dockButtonNames`, on by default)
-  names the editor's bottom buttons beside their icons: the footer bar's Search,
-  Start Tour, Settings and theme, and the bottom-right cluster's (Layers, Style, Tidy Up and
+  names the editor's bottom buttons beside their icons: the footer bar's Tools and
+  Start Tour (Settings and the theme toggle are always icon only, Work Tracker 1674), and the bottom-right cluster's (Layers, Style, Tidy Up and
   the rest) on a desktop wide enough for them ([Editor app](editor-app.md)). Off,
   they are icons alone, each still named in its hover card. A phone always shows
   icons alone, so the row is desktop only there.

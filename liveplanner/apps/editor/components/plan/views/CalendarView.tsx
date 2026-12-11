@@ -32,6 +32,7 @@ import type { PlanViewProps } from './PlanViewView';
 import {
   CARD_GAP,
   CARD_H,
+  CARD_MIN_W,
   CalendarGhost,
   DATE_H,
   DayCell,
@@ -73,6 +74,7 @@ export function CalendarView({
   items,
   palette,
   fontFamily,
+  width,
   height,
   settings,
 }: PlanViewProps) {
@@ -99,10 +101,10 @@ export function CalendarView({
   const lastDay = model.weeks[rows - 1]?.[6]?.day ?? 0;
   // The entries a day has room for, below its date.
   const dayH = (height - FRAME_HEAD_H - WEEKDAY_H) / rows - DATE_H - 2;
-  // Minimal cards, as a board draws them, where a day has room for one (a maximised calendar, a Visualisation
-  // tab); a line each otherwise (a small slot).
+  // Minimal cards, as a board draws them, where a day has room for one, tall and wide (a maximised calendar, a
+  // Visualisation tab); a line each otherwise (a small slot, a phone's narrow days, where a card kept only its dot).
   const cardRoom = Math.floor((dayH + CARD_GAP) / (CARD_H + CARD_GAP));
-  const asCards = cardRoom >= 1;
+  const asCards = cardRoom >= 1 && width / 7 >= CARD_MIN_W;
   const room = Math.max(0, asCards ? cardRoom : Math.floor(dayH / ENTRY_H));
   // Stable while the types and colours are, so a memoised day re-renders only when its own props change.
   const colourOf = useCallback(

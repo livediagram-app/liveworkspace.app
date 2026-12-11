@@ -16,7 +16,7 @@ import {
   approvalHeading,
   approvalPrompt,
   decidedLine,
-  requestedLine,
+  requestedParts,
 } from '@/lib/knowledge/approval-view';
 import {
   ApprovedPanelIcon,
@@ -96,6 +96,10 @@ export function ApprovalPanel({
   const tooLong = note.trim().length > APPROVAL_NOTE_MAX;
   // A pending approval in the rail says who asked and when on one line, and nothing more (owner 2026-11-22).
   const oneLine = inPanel && state === 'pending';
+  // A decision in the rail: Approve on its own row, the other choices sharing the row under it.
+  const stacked = inPanel && !onCancel && actions.includes('approve');
+  const secondaries = (['withdraw', 'reject'] as const).filter((a) => actions.includes(a)).length;
+  const asked = approval ? requestedParts(approval, nameOf, self, now) : null;
   return (
     <div data-approval-panel={state} className="flex flex-col gap-3">
       {/* The glyph beside the heading only, so the lines under it take the panel's whole width (owner 2026-11-21:
@@ -116,12 +120,18 @@ export function ApprovalPanel({
           </Heading>
         </div>
         <div className="mt-2 min-w-0">
-          {approval ? (
-            <p
-              className={`mt-0.5 text-[13px] leading-5 text-slate-600 dark:text-slate-400 ${oneLine ? 'truncate' : ''}`}
-            >
-              {requestedLine(approval, nameOf, self, now)}
-            </p>
+          {asked ? (
+            oneLine ? (
+              // One line (owner 2026-11-22): a long name is cut short, never the time after it.
+              <p className="mt-0.5 flex min-w-0 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
+                <span className="truncate">Requested by {asked.by},</span>
+                <span className="shrink-0 whitespace-pre"> {asked.when}</span>
+              </p>
+            ) : (
+              <p className="mt-0.5 text-[13px] leading-5 text-slate-600 dark:text-slate-400">
+                Requested by {asked.by}, {asked.when}
+              </p>
+            )
           ) : null}
           {decided ? (
             <p className="text-[13px] leading-5 text-slate-600 dark:text-slate-400">{decided}</p>
@@ -192,7 +202,16 @@ export function ApprovalPanel({
           </div>
         </div>
       ) : actions.length > 0 || onCancel ? (
-        <div className="flex flex-wrap justify-end gap-2">
+        <div
+          // In Page Health's narrow rail, a decision's buttons stand as the Verify under them does: Approve full width
+          // first, Reject and Withdraw sharing the row beneath, never three wrapping to a lone Approve.
+          data-approval-actions=""
+          className={
+            stacked
+              ? `grid gap-2 ${secondaries > 1 ? 'grid-cols-2' : 'grid-cols-1'} [&>*]:w-full [&>*]:justify-center`
+              : 'flex flex-wrap justify-end gap-2'
+          }
+        >
           {onCancel ? (
             <Button variant="secondary" size="sm" onClick={onCancel} className="cursor-pointer">
               {actions.length ? 'Cancel' : 'Close'}
@@ -226,7 +245,7 @@ export function ApprovalPanel({
               size="sm"
               disabled={busy}
               onClick={() => void act('approve')}
-              className="cursor-pointer"
+              className={`cursor-pointer ${stacked ? 'order-first col-span-full' : ''}`}
             >
               Approve
             </Button>

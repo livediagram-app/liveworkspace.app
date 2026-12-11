@@ -6,6 +6,7 @@ import {
   articleRunsText,
   isConnectedRow,
   pageAncestors,
+  pageIconKey,
   type ArticleBlock,
 } from '@liveknowledge/document';
 import type { SlashItem } from '@/lib/article/article-slash-items';
@@ -15,6 +16,7 @@ type PickPage = {
   name: string;
   parent?: string | undefined;
   connection?: unknown;
+  icon?: unknown;
 };
 
 /** The most pages the picker lists at once. */
@@ -38,9 +40,11 @@ export function pagePickItems(
   }
   const items: SlashItem[] = [...starts, ...contains].slice(0, PAGE_PICK_MAX).map((page) => {
     const title = page.name || UNTITLED;
+    const icon = pageIconKey(page.icon);
     return {
       id: `page-${page.id}`,
       label: title,
+      ...(icon ? { pageIcon: icon } : {}),
       group: 'Pages',
       keywords: '',
       // Where the page is, so two pages of one title are told apart.

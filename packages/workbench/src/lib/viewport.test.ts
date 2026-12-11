@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fitBandPadding,
+  fitSidePadding,
   FIT_TO_SCREEN_MAX,
   FIT_TO_SCREEN_MAX_AT_FIT,
   FIT_TO_SCREEN_MIN,
@@ -97,6 +99,24 @@ describe('computeFitToScreen', () => {
     // accidentally inverts the order.
     expect(FIT_TO_SCREEN_MAX).toBeGreaterThanOrEqual(FIT_TO_SCREEN_MAX_AT_FIT);
     expect(FIT_TO_SCREEN_MIN).toBeLessThan(FIT_TO_SCREEN_MAX_AT_FIT);
+  });
+});
+
+describe('fitSidePadding and a padding per axis', () => {
+  it('keeps the full margin on a desktop canvas and 5% of a phone canvas at its sides', () => {
+    expect(fitSidePadding(1440, 60)).toBe(60);
+    expect(fitSidePadding(390, 76)).toBe(20);
+    expect(fitSidePadding(200, 60)).toBe(16);
+  });
+
+  it('fits a tall box wider on a phone with narrower side margins', () => {
+    const rect = { width: 390, height: 844 };
+    const bbox = { x: 0, y: 0, width: 700, height: 1000 };
+    const even = computeFitToScreen(rect, bbox, 1, 76);
+    const sides = computeFitToScreen(rect, bbox, 1, { x: 20, y: 76 });
+    expect(even.zoom).toBeCloseTo(238 / 700);
+    expect(sides.zoom).toBeCloseTo(350 / 700);
+    expect(sides.offset).toEqual(even.offset);
   });
 });
 
@@ -209,6 +229,26 @@ describe('computeFitBelow', () => {
     const bottom = screenY(box.y + box.height, zoom, offset.y);
     expect(top).toBeGreaterThanOrEqual(100);
     expect((top + bottom) / 2).toBeCloseTo((100 + rect.height) / 2);
+  });
+
+  it('keeps the given margins: the top one under the inset, the bottom one at the foot', () => {
+    // A phone on its side: a 390 px canvas, the strip down to 118, a page 1440 x 960.
+    const short = { width: 844, height: 316 };
+    const page = { x: -720, y: -480, width: 1440, height: 960 };
+    const { zoom, offset } = computeFitBelow(short, page, 118, 1, { x: 60, top: 44, bottom: 20 });
+    const y = (cy: number) => short.height / 2 + zoom * (cy + offset.y - short.height / 2);
+    expect(y(page.y)).toBeCloseTo(118 + 44);
+    expect(y(page.y + page.height)).toBeCloseTo(short.height - 20);
+    // Larger than the 60 px margins all round left it (the page 78 px tall).
+    expect(zoom * page.height).toBeGreaterThan(130);
+  });
+});
+
+describe('fitBandPadding', () => {
+  it('keeps the full margin on a tall band and a tenth of a short one, at least 16 px', () => {
+    expect(fitBandPadding(700, 60)).toBe(60);
+    expect(fitBandPadding(198, 60)).toBe(20);
+    expect(fitBandPadding(100, 60)).toBe(16);
   });
 });
 

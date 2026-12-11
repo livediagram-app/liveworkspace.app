@@ -130,19 +130,32 @@ A pair is two connections: removing either tab leaves the other.
 
 Every Send to picker offers to join the two files themselves, not only the thing sent (Work Tracker 1429; owner,
 2026-11-24). A sent item links back to its exact place (its Sent From), but the source file and the destination file
-know nothing of each other; **Connect as tabs** gives each a connected tab that opens the other, so a person moves
-between them as wholes. The pickers that offer it: Send to Plan, Send to Diagram and Send to Knowledge Base (every app
-that offers them, from the shared picker), Make Plan Cards (livediagram) and View As Diagram (liveplanner).
+know nothing of each other; **Add as a connected tab** gives the source a connected tab that opens the destination,
+and with **Both ways** the destination one back, so a person moves between them as wholes. The pickers that offer it:
+Send to Plan, Send to Diagram and Send to Knowledge Base (every app that offers them, from the shared picker), Make
+Plan Cards (livediagram), View As Diagram (liveplanner), and Send To's Slide Deck and Infographic step
+([send-to.md](send-to.md#add-as-a-connected-tab), Work Tracker 1677).
 
-- **The option.** A switch row, "Connect as tabs", under the picker's destination, its line naming what it does. Once a
-  destination is picked the picker asks the index how the two files stand (`GET /items/:source/linked-tabs`) and shows:
+- **The option.** A switch row, "Add as a connected tab", under the picker's destination, its line naming what it
+  does; while it is on and both files' tabs are the person's to change, a second switch joined under it, **Both
+  ways**, "<destination> gets a tab back to <source>.". Once a destination is picked the picker asks the index how the
+  two files stand (`GET /items/:source/linked-tabs`) and shows:
   - **Already connected** (each file has a tab for the other): a tick and "Connected as tabs", no switch, and the send
     adds no tab.
   - **Missing a tab** on a side the person may change: the switch, **on by default**, adding only what is missing.
-  - **One way** (the person may change only one file's tabs): the switch, on, and its line says "Only <file> gets a
-    tab: you can't change <other>'s tabs."
+  - **One way** (the person may change only one file's tabs): the switch, and its line says "Only <file> gets a tab:
+    you can't change <other>'s tabs." It starts on when the file the person may change is the source, and off when
+    it is only the destination (a Viewer sending from a file they only read): they may turn it on.
   - **Neither** file's tabs are the person's to change: the row, off and disabled, says why.
-  - A destination still to be made (New Plan, New Diagram): on; the new file is the person's own.
+  - A destination still to be made (New Plan, New Diagram, a new deck or infographic): the new file is the person's
+    own, and the picker asks the index how the source alone stands (`GET /items/:source/linked-tabs` with no `with`),
+    so a source the person may not change shows as One way, off.
+- **Remembered.** Each picker keeps, in this browser, how the person last left both switches for its kind of
+  destination (a plan, a diagram, a knowledgebase, a deck, an infographic), and starts there next time. Both start on
+  the first time. A One way row the person may change only on the destination's side starts off whatever was
+  remembered.
+- **Both ways off** sends `oneWay: true`: the index makes the source's tab only, and answers the destination's side
+  `skipped`.
 - **After the send.** Only once the send has made its cards, diagram or section does the editor ask the index to link
   the files (`POST /items/:source/linked-tabs`). The new tabs arrive in every open editor of each file as a reverse
   tab does. A link that fails never undoes the send: a toast says the files were not connected; one made one way says
@@ -352,7 +365,7 @@ A connected tab follows its file in and out of the Trash, in every host, both wa
 
 Each editor counts, under its own app, through the shared workbench code: `Tab·Added·Connected` (a file connected one
 way), `Tab·Added·ConnectedBoth` (both ways asked), `Tab·Added·ConnectedAgain` (Connect Again) and
-`Tab·Opened·Connected` (a person opened a connected tab). Connect as tabs counts `Tab·Added·ConnectedBoth` when both files got a tab and
+`Tab·Opened·Connected` (a person opened a connected tab). Add as a connected tab counts `Tab·Added·ConnectedBoth` when both files got a tab and
 `Tab·Added·Connected` when one did. Never a name, an id or an app: the question is whether
 people connect files and follow them. An app that offers the tab bar's Connect a File or a tab's own name counts them
 itself: `Tab·Opened·ConnectButton` (the button pressed), `Tab·Changed·ConnectedName` (a connected tab given a name of
@@ -386,7 +399,7 @@ its own) and `Tab·Changed·ConnectedNameReset` (renamed back to following its f
 - **Passes are links.** They count towards the target's `SHARE_LINKS_PER_ITEM`, are rate limited, closed by its
   share password, never expire unless changed in Share, and are listed in its Share dialog, so its owner sees and can
   end every way in.
-- **A linked tab shares nothing.** A connection made by Connect as tabs has no pass: its open door answers a reader
+- **A linked tab shares nothing.** A connection made by Add as a connected tab (a linked one) has no pass: its open door answers a reader
   only with the access they already hold (`403 connection_locked` otherwise, naming nothing new), so it never lets
   anyone into the other file. Its cross-app writes are the reverse tab's (adding) and its removal (taking that tab
   away again), each through the app's internal door with the app's own key.

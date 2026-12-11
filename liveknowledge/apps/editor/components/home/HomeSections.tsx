@@ -5,6 +5,8 @@
 // rows while its numbers are read, so nothing moves when they arrive.
 import type { ReactNode } from 'react';
 import type { KnowledgeSummaryResponse } from '@liveknowledge/api-schema';
+import { pageIconOfKey } from '@liveknowledge/document';
+import { PageIconGlyph } from '@/components/page-icon/PageIconGlyph';
 import {
   Button,
   CompactEmptyState,
@@ -276,8 +278,9 @@ export function HomeRecent({
                 data-home-recent=""
                 className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2 motion-safe:transition-colors motion-safe:duration-micro hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600 dark:hover:bg-slate-800/60"
               >
-                <span aria-hidden className="shrink-0 text-slate-500 dark:text-slate-400">
-                  <PageIcon />
+                <span aria-hidden className="flex shrink-0 text-slate-500 dark:text-slate-400">
+                  {/* The page's own icon, as the tree and the breadcrumb draw it; the plain page glyph for none. */}
+                  <RecentPageIcon icon={page.icon} />
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900 dark:text-white">
                   {page.title || 'Untitled Page'}
@@ -297,7 +300,13 @@ export function HomeRecent({
   );
 }
 
-const TILE = `${LINK_CARD} flex min-h-[6.5rem] w-full flex-col items-center justify-center gap-2.5 px-3 py-4 text-center text-sm font-medium text-slate-900 dark:text-white`;
+function RecentPageIcon({ icon }: { icon: string | undefined }) {
+  const own = pageIconOfKey(icon);
+  return own ? <PageIconGlyph icon={own} size={16} /> : <PageIcon />;
+}
+
+// h-full: a row's tiles stand as tall as its tallest (a name wrapping to two lines on a phone).
+const TILE = `${LINK_CARD} flex h-full min-h-[6.5rem] w-full flex-col items-center justify-center gap-2.5 px-3 py-4 text-center text-sm font-medium text-slate-900 dark:text-white`;
 const TILE_ICON =
   'flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-800 dark:bg-brand-500/20 dark:text-brand-200';
 

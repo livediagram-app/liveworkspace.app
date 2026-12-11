@@ -213,6 +213,20 @@ describe('a run', () => {
     expect(screen.queryByRole('button', { name: 'Remove Files' })).toBeNull();
   });
 
+  it('takes back the empty folder of a run that made nothing, and Try Again starts afresh', async () => {
+    const client = draw([
+      runOf([null, null, null, null], { made: 0, failed: 0 }),
+      undefined as unknown as KitRun,
+      runOf(['a', 'b', 'c', 'd']),
+    ]);
+    await create();
+    expect(client.removeKit).toHaveBeenCalledWith({ folderId: 'F1', made: {} });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    });
+    expect(client.startKit.mock.calls[1]![0]).not.toHaveProperty('folderId');
+  });
+
   it('keeps the setup with the reason when the run is refused, and a refused Retry keeps the run', async () => {
     draw([new TypeError('offline')]);
     await create();

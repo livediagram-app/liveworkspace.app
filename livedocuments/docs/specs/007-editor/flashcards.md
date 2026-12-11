@@ -37,13 +37,14 @@ The interface says **Flashcards** for the kind and the tab ("Blank Flashcards"),
   text, a couple of paragraphs. The empty paragraph's placeholder reads "Write what to say, or press / for headings and
   lists".
 - **Background**: a card starts on the plain paper and carries the card before it's background, as every new page
-  does ([Pages](pages-mode.md) "A new page's background"). The **Background** button sits beside the cog, with
-  **Style** and **Text** ([Article pages](article-pages.md) "Article style"), whose **Page Numbers** row is not offered:
-  a card always shows its place.
+  does ([Pages](pages-mode.md) "A new page's background"). It is set in Tab Style on **Page Design** (**Design** at the
+  foot of Contents, or the Tab Style row leading the card's **Style**), as for every page since the title bar's
+  Background popover went (2026-11-25). The card's title bar holds **Style** and **Text** ([Article
+  pages](article-pages.md) "Article style"), whose **Page Numbers** row is not offered: a card always shows its place.
 - **Title bar**: the label above the card reads its name, then "Flashcard (5:3)" ("Opening · Flashcard (5:3)"): its
   own name, else its title, so writing a card's title names it ([Pages](pages-mode.md) "Page names"), else its place in
-  the kind word ("Card 2 · Flashcard (5:3)", [Pages](pages-mode.md) "Words for a page"); its cog,
-  lock, Style, Text and Background as on an article page.
+  the kind word ("Card 2 · Flashcard (5:3)", [Pages](pages-mode.md) "Words for a page"); its Style and Text as on an
+  article page (its lock and Page Settings are in Contents' ⋯ menu, as every page's).
 
 ## Text only
 
@@ -90,9 +91,16 @@ A card is one short piece of writing on its own. It never grows another card.
   " (continued)" when the card has a title with words in it. One edit, one undo; the view flips to the new card. Where
   the first block that does not fit is the card's first block after its title (one paragraph alone too long for a
   card), nothing is moved: the button is disabled, its tooltip "One paragraph fills this card: shorten it to split".
-  At the page limit it is disabled with the limit in its tooltip.
+  At the page limit it is disabled with the limit in its tooltip ("A tab holds at most 100 cards: delete one to split
+  this card", the tab's kind word, [Pages](pages-mode.md) "Words for a page").
 - A card is laid out alone, so a card's writing never moves onto another card, and no card is ever added or removed
   for writing.
+- **Writing on a touch screen**: a card takes the article's writing zoom ([Article pages](article-pages.md) "The
+  writing zoom"): tapping into a card's writing on a phone or a touch tablet zooms the card in so its words read at
+  least 16 px (a whole card on a phone draws them at about 6 px), the card's text starting 16 px in from the screen's
+  side and running off the other, the caret kept in sight; leaving the writing glides back to the card seen whole.
+  Zoomed past a whole card the view never flips on letting go ("The view rests on a page": a pan turns the page only
+  from a page seen whole), so reading along a line never turns the card.
 
 ## The stack
 
@@ -176,8 +184,13 @@ button, its place (**Card 3 of 10**), a chevron-right button (`StackNav`, `compo
   disabled on the first card and **Next** on the last. No tooltips (a step chevron says it); spoken names
   "Previous card" and "Next card", the group named "Card 3 of 10". No First or Last: Contents goes anywhere in one
   press, and two more buttons would crowd the card's corner.
-- For everyone who can see the pages, Viewers and Participants too: it only moves the view. On a phone too, its
-  buttons 28 px with a 44 px touch reach (`touch-target-y`).
+- For everyone who can see the pages, Viewers and Participants too: it only moves the view. Its buttons are 28 px
+  with a 44 px touch reach (`touch-target-y`).
+- **Too small to press, it stands at screen size**: the footer is the card's, drawn at the card's zoom, so where a
+  whole card fits a phone (about a third of its size) its buttons were 8 px and its place unreadable. Below zoom
+  0.6 (`CARD_FOOTER_MIN_ZOOM`) the footer gives way to the same Previous, **Card 3 of 10** and Next held at one
+  screen size in the card's bottom-right corner, as a stacked infographic page's are (`PageStackNav`, pages-mode.md
+  "Stacked infographics"): 28 px buttons on any phone. A desktop window's fitted card (about 0.86) keeps its footer.
 - In the card's ink, quiet until hovered. Drawn over the card's writing (whose paper would otherwise take the press:
   the footer is lifted within the canvas world, `z-[2]`), and a press on it is its own: no caret, no marquee, no
   deselect.

@@ -55,6 +55,10 @@ export function useKitRun(
         );
         if (run.complete) track('Completed', input.kit);
         setPhase({ kind: 'finished', run });
+        // Nothing made: the project's folder would stand empty in My Work, so it goes now, and Try Again starts
+        // afresh (kits.md "When part of it fails"). Quietly: the run's own words already say it failed.
+        if (!run.parts.some((p) => p.itemId))
+          void client.removeKit({ folderId: run.folderId, made: {} }).catch(() => {});
       } catch (e) {
         setError(refusalWords(e, 'create'));
         setPhase(previous ? { kind: 'finished', run: previous } : { kind: 'setup' });
@@ -72,7 +76,9 @@ export function useKitRun(
   );
 
   const retry = useCallback(() => {
-    if (phase.kind === 'finished') void send(phase.run);
+    // A run that made nothing took its folder back: Try Again is a new run, not a Retry into it.
+    if (phase.kind === 'finished')
+      void send(phase.run.parts.some((p) => p.itemId) ? phase.run : null);
   }, [phase, send]);
 
   const askRemove = useCallback(() => {

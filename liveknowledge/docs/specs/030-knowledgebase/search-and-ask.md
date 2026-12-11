@@ -15,7 +15,8 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   liveworkspace editor has (Tools > Search…): one field over everything the person can reach. liveknowledge adds a
   source to it and puts that source first; it has no search dialog of its own.
 - **This Knowledgebase** is always the first group: page titles first, then passages, each result showing the page,
-  its breadcrumb, its verified state and the matching lines with the words marked. Enter on a result opens the page
+  its breadcrumb, its verified state and the matching lines with the words marked (a passage's lines start after
+  its own heading, which the breadcrumb already names, never "Naming" twice). Enter on a result opens the page
   at the passage. While the field is empty the group lists the pages opened most recently (kept in this browser,
   eight a knowledgebase).
 - Below it, in the panel's usual order: the person's other knowledgebases and items across the apps (the index),

@@ -54,7 +54,7 @@ joined member of the space's team; a listed Community post locks it, and a space
   domain `403 domain_not_allowed`, each with the rule's `domains`, before it reads the password and never with the
   space's content. The share resolve (`apps/editor/lib/api/share.ts`, through `shareGateOf` in
   `@liveworkspace/workbench/lib/share-restriction`) turns either into the gate with `restricted`, and the password
-  gate's place shows the restricted page instead (`ShareRestricted` in the workbench, titled "Sign In Required"): Sign
+  gate's place shows the restricted page instead (`ShareRestricted` in the workbench; the browser tab reads "Sign In Required | livehuddle", as the password gate's reads "Password Required", and the page's heading says what to do, "Sign in to open this space", a sentence like its siblings "This space is password-protected" and "This space is restricted to @acme.com"): Sign
   In and Create Account for a guest, Use Another Account (`screen=switch`, `prompt=login`) for another domain's
   account, which names the domains the link is for and says the visitor is signed in as a different account (by its
   email when the page knows it). Each comes back to the same address, where the link opens with its role. A remembered password is kept: the

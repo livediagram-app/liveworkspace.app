@@ -32,6 +32,8 @@ import {
   pageIsDark,
   pageKindOf,
   pageLabel,
+  pageNoun,
+  pageNounPlural,
   resolveArticleStyle,
   resolveFontStack,
   type ArticleFlow,
@@ -44,7 +46,7 @@ import type { LayoutPreviewAsk } from '@liveworkspace/workbench/lib/layout-previ
 import type { PageLayoutId } from '@livedocuments/templates';
 import type { PageDeckControls, PageEdits } from '@/hooks/editor/usePagesMode';
 import { pageSheetStyle } from '@/lib/page-paint';
-import { FlashcardFooter } from './FlashcardStack';
+import { cardNavHeldOnScreen, FlashcardFooter } from './FlashcardStack';
 import type { CardStack } from '@/lib/flashcard-stack';
 import type { ArticleStyleChange } from '@/hooks/editor/useArticles';
 import { pageBandLayout } from '@/lib/article/article-band-layout';
@@ -200,11 +202,11 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
     !locked &&
     !page.flow &&
     (page.kind === 'slide' || pageKindOf(page) === 'infographic');
-  // An infographic or slide page's Tidy, left of its Background, shown only while it would
+  // An infographic or slide page's Tidy, after its Layouts, shown only while it would
   // change something.
   const tidyButton = pageButtons && tidy;
-  // An article page's Style, Text and Background sit beside its cog (PageArticleButtons); a locked page
-  // offers none.
+  // An article page's (and a flashcard's) Style and Text (PageArticleButtons); a locked page offers neither. Its
+  // background is Tab Style's Page Design (pages-mode.md "Design at the foot").
   const articleButtons = editable && !locked && !!page.flow && hasArticle;
   // Notes, first, once the deck has a slide of the page (PageNotesButton), on a phone too,
   // so note cards can be written anywhere (docs/specs/012-collaboration/speaker-note-cards.md
@@ -338,6 +340,8 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
           pageId={id}
           zoom={zoom}
           label="Use a Layout"
+          // In the tab's kind word (pages-mode.md "Words for a page"): a deck's says slide.
+          hint={`Start from a ready-made ${pageNoun(page.kind).toLowerCase()}`}
           onOpen={() => {
             track('UI', 'Opened', 'EmptyPageInvite');
             act.requestLayouts(id);
@@ -346,7 +350,7 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
             ? {
                 also: {
                   label: 'Change Design',
-                  hint: 'Background and art behind your pages',
+                  hint: `Background and art behind your ${pageNounPlural(page.kind).toLowerCase()}`,
                   icon: DesignIcon,
                   onOpen: () => {
                     track('UI', 'Opened', 'EmptyPageDesign');
@@ -363,7 +367,8 @@ export const CanvasPageSheet = memo(function CanvasPageSheet({
       {bands ? (
         <PageBands layout={bands} {...(page.background?.fill ? { dark: pageIsDark(page) } : {})} />
       ) : null}
-      {stack && row && page.flow ? (
+      {/* Too small to read or press (a phone): the screen-size nav in the corner stands in for it (CanvasPages). */}
+      {stack && row && page.flow && !(cardNavHeldOnScreen(zoom) && !bare) ? (
         <FlashcardFooter
           card={page}
           stack={stack}

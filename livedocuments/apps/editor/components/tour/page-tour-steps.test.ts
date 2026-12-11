@@ -6,6 +6,19 @@ import { readPinnedPageToolbar } from '@/components/canvas/article/page-toolbar-
 import type { PageTourApi } from './page-tour-api';
 import { pageTourSteps, shownPageTourSteps, stepShown } from './page-tour-steps';
 import { pagesTourStepTelemetryType } from './PagesTourHost';
+import { stepsLength } from '@liveworkspace/workbench/components/tour/tour-offer';
+
+// Work Tracker 1660: Get Started's row said one more step than the tour's card counted (the outro card).
+describe("each track's length on Get Started", () => {
+  it('matches the "1 of N" the tour card counts, its outro left out', () => {
+    for (const kind of ['slide', 'article', 'infographic', 'flashcard'] as const) {
+      const steps = pageTourSteps(kind);
+      expect(steps.some((s) => s.card === 'outro')).toBe(true);
+      const counted = steps.filter((s) => !s.card).length;
+      expect(stepsLength(steps)).toBe(`${counted} steps`);
+    }
+  });
+});
 
 const api: PageTourApi = { pageId: 'p1', openPanel: () => {}, closePanel: () => {} };
 const ids = (steps: { id: string }[]) => steps.map((s) => s.id);
@@ -77,7 +90,7 @@ describe('the tracks', () => {
       for (const step of pageTourSteps(kind)) {
         const selectors = [step.requires?.(api), step.selector?.(api)].filter(Boolean) as string[];
         for (const sel of selectors) {
-          if (sel.includes('aria-label="Layout"') || sel.includes('page-cog'))
+          if (sel.includes('aria-label="Layout"') || sel.includes('data-page-panel-anchor'))
             expect(sel, `${kind} ${step.id}`).toContain('"p1"');
         }
       }
@@ -140,7 +153,7 @@ describe('on a phone', () => {
         (one) =>
           one.includes('aria-label="Appearance"') ||
           one.includes('aria-label="Notes"') ||
-          one.includes('page-cog') ||
+          one.includes('data-page-panel-anchor') ||
           one === '[data-tour-id="contents"]' ||
           one === '[data-tour-id="add-page"]' ||
           one === '[data-page-id="p1"]',

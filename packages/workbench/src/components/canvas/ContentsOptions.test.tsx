@@ -37,6 +37,18 @@ describe('ContentsOptions', () => {
     ).toBe('false');
   });
 
+  it("names the switch in the editor's word for the tab's pages", () => {
+    render(
+      <ContentsOptions
+        onCollapse={vi.fn()}
+        stack={{ on: false, onToggle: vi.fn(), label: 'Stack Slides' }}
+      />,
+    );
+    open();
+    expect(screen.getByRole('menuitemcheckbox', { name: /Stack Slides/ })).toBeTruthy();
+    expect(screen.queryByText('Stack Pages')).toBeNull();
+  });
+
   it('shows the cog pressed while its menu is open', () => {
     render(<ContentsOptions onCollapse={vi.fn()} />);
     const cog = screen.getByRole('button', { name: 'Contents Options' });

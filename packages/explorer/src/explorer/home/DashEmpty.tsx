@@ -28,7 +28,9 @@ export function DashEmpty({
   return (
     <div
       data-dash-empty={kind}
-      className="flex flex-1 flex-col items-center justify-center gap-2 px-4 py-4 text-center"
+      // Centred in the panel's first 24rem at most: an empty Recent beside a long side column stretches to its height,
+      // and centred in all of it the picture sat half a screen down an empty box (one-explorer.md "Empty panels").
+      className="flex max-h-96 flex-1 flex-col items-center justify-center gap-2 px-4 py-4 text-center"
     >
       <DashArt kind={kind} />
       <p className="text-[14px] font-bold leading-5 text-[#17153a] dark:text-slate-100">{title}</p>

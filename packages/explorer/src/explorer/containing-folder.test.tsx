@@ -23,7 +23,7 @@ describe('containingPlace', () => {
       id: 'team_1',
       folderId: 'f1',
     });
-    expect(at({ teamId: 'team_1' })).toEqual({ kind: 'team', id: 'team_1' });
+    expect(at({ teamId: 'team_1' })).toEqual({ kind: 'team', id: 'team_1', tab: 'files' });
   });
 
   it("opens the person's own folder, or My Work", () => {

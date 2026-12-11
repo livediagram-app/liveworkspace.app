@@ -14,10 +14,12 @@ precision. Paths are relative to the repository root.
 | `packages/workbench/src/components/chrome/ToolsView.tsx`                    | `ToolsHeader` (the band, list or tool, FM6), `ToolsView`: a tool's view (slot, waiting, focus) |
 | `packages/workbench/src/components/chrome/tools-door.ts`                    | `usePublishToolsItems`, `requestToolsView(id)`, `usePublishItemVersions`                       |
 | `packages/ui/src/dialog/dialog-slot.ts`                                     | the slot a tool's dialog renders into, in place of a modal                                     |
+| `packages/workbench/src/components/chrome/ChromeSettingsButton.tsx`         | `ChromeSettingsButton`: Settings, an icon alone with its hover card (FM12)                     |
 | `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`              | builds the rows in the spec's order and draws `ChromeToolsMenu` right of Get Started           |
 
-FM1. `ChromeToolsItem = { id, group, label, shortLabel?, description, icon, onSelect(anchor), inPlace?, view?, aside?,
-attention?, attentionLabel? }`. `shortLabel`: the name under its icon where `label` will not fit there (else `label`
+FM1. `ChromeToolsItem = { id, group, label, shortLabel?, description, icon, onSelect(anchor), inPlace?, view?, count?,
+aside?, attention?, attentionLabel? }`. `count: ToolCount = { value, one, many, cap?, tone? }` is the tool's count
+(FM4a); `aside` any other mark (Subscribe to Calendar's Pro mark), drawn only with no count showing. `shortLabel`: the name under its icon where `label` will not fit there (else `label`
 less a closing `…`). `inPlace: true`: `onSelect` opens a dialog, which renders inside Tools (FM6). `view(ctx)`: the
 tool's own view, drawn inside Tools (`ctx = { back, close, sheet }`). Neither: a press closes Tools, then calls
 `onSelect` (Search; History where it holds only Version History, FM9).
@@ -39,12 +41,27 @@ icon opens its view (FM6), any other closes the popover, then calls `onSelect(to
 icon, up and down `TOOLS_COLUMNS` (3), Home and End to the ends. The list sets no
 height of its own; a tool's view takes `TOOLS_HEIGHT_PX` (FM6).
 
-FM4. The Automations card's aside is the on-count badge (`data-automations-count`), amber with a paused rule; a
-paused rule sets `attention: 'amber'` with `attentionLabel` "a rule is paused".
+FM4a. `ToolCountBadge({ count, id? })` (ChromeToolsMenu.tsx, Work Tracker 1675) is the one count badge: a `CountBadge`
+`size="md"`, `tone` `brand` (or `amber`), `role="img"`, `data-tools-count`, its text `toolCountText(count)` and its
+`aria-label` `toolCountLabel(count)`. `toolCountText`: null for a value of 0 or less (no badge, and no corner wrapper),
+`"<cap>+"` once `value >= cap`, `"99+"` past `TOOL_COUNT_MAX` (99), else the figure. `toolCountLabel`: that text and
+`one` for exactly 1, else `many` ("1 rule", "12 rules", "20+ meetings"). The icon draws it in the corner wrapper
+(`data-tools-aside`, `absolute -right-2 -top-2`, ringed white, slate-900 in dark) and adds its id to the button's
+`aria-describedby`, after the line, so the count is read with the icon. Each tool memoises its row on the count's value
+(and tone), so a count changing republishes one row and nothing else.
+
+FM4. Automations (`useAutomationsToolsItem`): `count = { value: rules.length, one: 'rule', many: 'rules', tone:
+'amber' when any rule is paused }`, every rule set up, on or off; a paused rule also sets `attention: 'amber'` with
+`attentionLabel` "a rule is paused".
 
 FM5. The Walkthroughs row: `id: 'walkthroughs'`, `group: 'collaborate'`, published with `usePublishToolsItems('walkthroughs',
-rows)` only while `menu.available`; its aside is a brand `CountBadge` of the list's length (none at 0), never in
-attention. Its `view` draws `WalkthroughsPanel` (`bare`, no heading of its own) inside Tools; playing or recording closes Tools.
+rows)` only while `menu.available`; its `count` is the list's length (`walkthrough`, `walkthroughs`), never in
+attention.
+
+FM5a. Meetings (`ItemCallHost`): `count = { value: read.meetings.length, one: 'meeting', many: 'meetings', cap:
+ITEM_CALLS_READ_MAX }` from `useItemCalls()`, the store the Call button's read already fills (no read of its own; none
+until it lands). livediagram's Slide Deck (`useCanvasToolPanels`): `count = { value: slideDeck.deck.slides.length,
+one: 'slide', many: 'slides' }`, its row memoised on `deckOffered` and that length. Its `view` draws `WalkthroughsPanel` (`bare`, no heading of its own) inside Tools; playing or recording closes Tools.
 The rows array is memoised on `available`, `canRecord` and the count, so a recording's ticks never republish it: the
 view reads the latest menu from a small store the row keeps (`useLatest`), not from the closure.
 
@@ -59,6 +76,10 @@ Off a phone, `AnchoredPopover` sets `--anchored-room` on its panel (the room ins
 border), and Tools' floor (`TOOLS_HEIGHT_PX`) and a `ToolsView`'s height are each capped by it (`toolsRoomCap`), so on a short
 window the view shrinks to the room and its own scroller takes the overflow, its foot in view.
 
+- **A level inside a tool** (Work Tracker 1670). `view(ctx)` is handed `ctx.nest(step | null)`: a tool that opens a
+  level of its own (Meetings' meeting) sets `{ label, back }` while it shows and `null` as it leaves. While a step is
+  set the header's back button calls `step.back` and is named "Back to <tool label>", and Escape calls it too; Tools
+  clears the step whenever its view changes or closes.
 - **Dialogs in place.** An `inPlace` press opens the dialog slot (`openDialogSlot()`, `@liveworkspace/ui`) before
   `onSelect`. The first `Dialog` that opens after it while it is unclaimed (it records the slot's `seq` the render it
   opens) claims it and renders into the slot's node (a portal), not as a modal: no backdrop, focus trap, Escape
@@ -110,3 +131,11 @@ FM11. History's avatars (owner, 2026-11-17). Every entry's disc (`PersonAvatar`,
 asks the people store for its actor's picture, the reader's own included, so your entries wear your avatar: your
 picture, else your initials on the brand. Others keep their picture or initials on their colour; someone unnamed or a
 closed account the grey person glyph.
+
+FM12. Settings beside Tools (Work Tracker 1674). `ChromeSettingsButton({ onOpen, label, description, className,
+children })` (`packages/workbench/src/components/chrome/ChromeSettingsButton.tsx`): a `<button>` named `label` (the
+host's `settingsLabel`), its icon its only content, wrapped in the shared `HoverCard` titled "Settings" with the host's
+`settingsDescription`. Every editor's `ChromeControls` draws it with the cluster's button class (`CHROME_BTN`, plus
+`CHROME_BTN_LABELLED` while Button Labels is on, as the bell takes), so its padding matches its neighbours'. The
+Explorer's `ExplorerBottomBar` (liveworkspace/apps/site) keeps its own button inside its `HoverCard`, with no name
+beside the icon.

@@ -120,8 +120,12 @@ describe('an empty list item', () => {
     // Whole, and in the text column past the marker's gutter (the item's own indent).
     expect(pseudoStyle(li, '::after', 'position')).toBe('absolute');
     expect(pseudoStyle(li, '::after', 'white-space')).toBe('nowrap');
-    expect(pseudoStyle(li, '::after', 'left')).toBe('calc(28px * (var(--article-level) + 1))');
-    expect(pseudoStyle(li, '::before', 'left')).toBe('calc(28px * var(--article-level))');
+    expect(pseudoStyle(li, '::after', 'inset-inline-start')).toBe(
+      'calc(28px * (var(--article-level) + 1))',
+    );
+    expect(pseudoStyle(li, '::before', 'inset-inline-start')).toBe(
+      'calc(28px * var(--article-level))',
+    );
     expect(pseudoStyle(li, '::before', 'color')).toBe('var(--article-accent)');
   });
 

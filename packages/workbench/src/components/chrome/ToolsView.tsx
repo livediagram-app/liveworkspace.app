@@ -23,12 +23,15 @@ export function ToolsHeader({
   tool,
   onBack,
   sheet,
+  backLabel = TOOLS_BACK_LABEL,
 }: {
   titleId: string;
   /** The open tool, or null on the list. */
   tool: { label: string; description: string } | null;
   onBack: () => void;
   sheet: boolean;
+  /** The back button's name while the tool shows a level of its own ("Back to Meetings"); Tools' otherwise. */
+  backLabel?: string;
 }) {
   return (
     <HeroDialogHeader
@@ -36,7 +39,7 @@ export function ToolsHeader({
       titleId={titleId}
       title={tool ? tool.label : TOOLS_TITLE}
       subtitle={tool ? tool.description : TOOLS_LINE}
-      {...(tool ? { onBack, backLabel: TOOLS_BACK_LABEL } : {})}
+      {...(tool ? { onBack, backLabel } : {})}
       // The title and its line stop short of the art in the bottom right (96px, 12px in) and the close above it.
       className="max-sm:pr-[4.5rem] sm:pr-[7.5rem]"
       // A phone's drawer: the band runs up under its grab handle.

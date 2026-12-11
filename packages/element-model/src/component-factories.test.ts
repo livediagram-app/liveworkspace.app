@@ -71,3 +71,15 @@ describe('component factories', () => {
     expect(createComponent('flowchart', 0, 0, colors).type).toBe('shape');
   });
 });
+
+describe('process colours (web-components-and-no-groups.md "Colours")', () => {
+  it('takes the accent and only a page ink, since its captions sit on the page', () => {
+    const bare = createComponent('process', 0, 0, colors);
+    expect(bare).toMatchObject({ strokeColor: '#f00' });
+    expect(bare).not.toHaveProperty('textColor');
+    expect(bare).not.toHaveProperty('fillColor');
+    expect(createComponent('process', 0, 0, { ...colors, pageInk: '#222' })).toMatchObject({
+      textColor: '#222',
+    });
+  });
+});

@@ -15,10 +15,21 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { MenuLandmark, Portal } from '@liveworkspace/ui';
+import { MenuLandmark, Portal, safeInset } from '@liveworkspace/ui';
+import { useIsPhone } from '../explorer/useViewMode';
 import { useLatest } from './useLatest';
 
 const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
+const SCRIM = '[data-menu-scrim]';
+
+// The menu's surface: a plain one (224 px, or 320 `wide`), or a New menu's (`create`, one-explorer.md "The New menu's
+// rows"): 280 px of full-width rows on a white card, or, on a phone, a bottom sheet over a dimmed page.
+const PLAIN_MENU =
+  'fixed z-50 flex animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 py-1 text-sm shadow-lg outline-none backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40';
+const CREATE_MENU =
+  'fixed z-50 flex w-70 animate-fade-in flex-col rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-[0_12px_32px_rgb(15_23_42/0.14)] outline-none dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_12px_32px_rgb(2_6_23/0.5)]';
+const CREATE_SHEET =
+  'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-y-auto overscroll-contain rounded-t-[18px] border-t border-slate-200 bg-white px-3 pt-2.5 text-sm shadow-[0_-8px_40px_-12px_rgb(0_0_0/0.25)] outline-none animate-sheet-up motion-reduce:animate-fade-in dark:border-slate-800 dark:bg-slate-900';
 const MARGIN = 8;
 
 type MenuPlace = { left: number; top: number; maxHeight?: number };
@@ -50,18 +61,24 @@ export function PortalMenu({
   onClose,
   label,
   wide = false,
+  create = false,
   children,
 }: {
   anchor: HTMLElement | null;
   onClose: () => void;
   // The menu's name when no MenuHeader names it.
   label?: string;
+  // A plain menu 320 px wide, for rows with a line under their label (Inbox's Share at).
   wide?: boolean;
+  /** A New menu's surface: 280 px wide, and a bottom sheet on a phone, its name the sheet's heading. */
+  create?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<MenuPlace | null>(null);
   const close = useLatest(onClose);
+  const phone = useIsPhone();
+  const sheet = create && phone;
 
   useLayoutEffect(() => {
     if (!anchor || !ref.current) return;
@@ -80,6 +97,8 @@ export function PortalMenu({
       const target = e.target as Node | null;
       if (!target) return;
       if (ref.current?.contains(target) || anchor?.contains(target)) return;
+      // A sheet's dimmed page closes it on its own click, so the tap that closes it never lands on what lies under.
+      if ((target as Element).closest?.(SCRIM)) return;
       close.current();
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -88,7 +107,10 @@ export function PortalMenu({
       close.current();
       anchor?.focus();
     };
-    const onResize = () => close.current();
+    // A sheet keeps to the window's foot at any size; an anchored menu would be left where its trigger was.
+    const onResize = () => {
+      if (!sheet) close.current();
+    };
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onResize);
@@ -97,7 +119,7 @@ export function PortalMenu({
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', onResize);
     };
-  }, [anchor, close]);
+  }, [anchor, close, sheet]);
 
   // The first item takes focus, so the arrow keys work from the start. Closing with focus still in the menu, or lost
   // with it (an item chosen), hands it back to the trigger, as a menu button does: a dialog the item opens then
@@ -139,6 +161,14 @@ export function PortalMenu({
 
   return (
     <Portal>
+      {sheet ? (
+        <div
+          aria-hidden
+          data-menu-scrim=""
+          onClick={() => close.current()}
+          className="fixed inset-0 z-50 animate-fade-in bg-slate-950/35 dark:bg-slate-950/60"
+        />
+      ) : null}
       {/* Portalled to the body, so a landmark of its own (MenuLandmark), named as the menu is. */}
       <MenuLandmark name={label} trigger={anchor}>
         <div
@@ -157,15 +187,34 @@ export function PortalMenu({
             const item = (e.target as Element).closest?.(ITEM);
             if (item && ref.current?.contains(item)) anchor?.focus({ preventScroll: true });
           }}
-          className={`fixed z-50 flex ${wide ? 'w-80' : 'w-56'} animate-fade-in flex-col rounded-md border border-slate-200 bg-white/90 py-1 text-sm shadow-lg outline-none backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-slate-950/40`}
+          data-menu-sheet={sheet ? '' : undefined}
+          className={
+            sheet ? CREATE_SHEET : create ? CREATE_MENU : `${PLAIN_MENU} ${wide ? 'w-80' : 'w-56'}`
+          }
           style={
-            at
-              ? at.maxHeight === undefined
-                ? { left: at.left, top: at.top }
-                : { left: at.left, top: at.top, maxHeight: at.maxHeight, overflowY: 'auto' }
-              : { left: -9999, top: -9999 }
+            sheet
+              ? { paddingBottom: `calc(1.25rem + ${safeInset('bottom')})` }
+              : at
+                ? at.maxHeight === undefined
+                  ? { left: at.left, top: at.top }
+                  : { left: at.left, top: at.top, maxHeight: at.maxHeight, overflowY: 'auto' }
+                : { left: -9999, top: -9999 }
           }
         >
+          {sheet ? (
+            <>
+              <span
+                aria-hidden
+                className="mb-1.5 h-1 w-9 shrink-0 self-center rounded-full bg-slate-200 dark:bg-slate-700"
+              />
+              <div
+                aria-hidden
+                className="px-2.5 pt-0.5 pb-1.5 text-[15px] font-semibold text-slate-900 dark:text-slate-50"
+              >
+                {label}
+              </div>
+            </>
+          ) : null}
           {children}
         </div>
       </MenuLandmark>

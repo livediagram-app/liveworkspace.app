@@ -2,6 +2,7 @@
 // so a deck says Slide, a stack Card, and an infographic or an article Page, never a mix (Work Tracker 1654). And a
 // slide's remembered layout (pages-mode.md "A new slide's layout", Work Tracker 1653). Pure.
 import type { Page } from './page';
+import { MAX_PAGES } from './page-sizes';
 
 export type PageNoun = 'Slide' | 'Card' | 'Page';
 
@@ -10,6 +11,16 @@ export function pageNoun(kind: Page['kind']): PageNoun {
   if (kind === 'slide') return 'Slide';
   if (kind === 'flashcard') return 'Card';
   return 'Page';
+}
+
+/** The kind word for many pages of `kind`: Slides, Cards, else Pages ("Stack Slides", Work Tracker 1660). */
+export function pageNounPlural(kind: Page['kind']): `${PageNoun}s` {
+  return `${pageNoun(kind)}s`;
+}
+
+/** The page limit in the tab's kind word: "A tab holds up to 100 slides" (Work Tracker 1660). */
+export function pageLimitWords(kind: Page['kind']): string {
+  return `A tab holds up to ${MAX_PAGES} ${pageNounPlural(kind).toLowerCase()}`;
 }
 
 /** A page's place in its kind word: "Slide 2", "Card 2", "Page 2". `index` is 0-based. */

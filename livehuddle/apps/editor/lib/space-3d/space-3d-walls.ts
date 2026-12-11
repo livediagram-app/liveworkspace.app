@@ -69,6 +69,9 @@ export type SpaceWall = {
   hinge?: 'start' | 'end';
   // A doorway in a glass wall: the panel over its frame is glass, as the wall is (3d-view.md "Doorways").
   glass?: boolean;
+  // A doorway with no wall: a Door standing free, its frame and door alone, no lintel (3d-view.md "A free door stands
+  // in its frame").
+  free?: boolean;
   // Each solid room's paint and wallpaper on its side of this wall (office.md "Wall paint and wallpaper"), from `a` to
   // `b` along it, on the face toward `inside` (a point in that room); none, plaster. A wall two rooms share stands
   // once but carries each room's lining on its own side (the owner, 2026-11-30: "I set stripes but don't see any").
@@ -195,13 +198,18 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
     else if (el.shape === 'grass') push(grassRows(el, covers), 'grass');
   }
   // Every Door on a wall stands as a doorway: a wooden frame with a lintel of wall over it and its type's model in it.
+  // A Door off every wall stands in its frame alone, as tall as the frame, with no lintel (3d-view.md "A free door
+  // stands in its frame"): it showed only the plan's jamb dots, its leaf and swing hidden for a model it did not have.
   doors.forEach((el, i) => {
     const line = doorLines[i]!;
-    const on = doorable.findIndex((w) => doorSpanOnWall(w, line));
-    if (on < 0) return;
+    const free = !doorable.some((w) => doorSpanOnWall(w, line));
     const wall = facingCamera(`door:${i}`, line, 'doorway');
     if (!wall) return;
     wall.doorId = el.id;
+    if (free) {
+      wall.free = true;
+      wall.height = SPACE_DOOR_HEIGHT;
+    }
     if (el.variant) wall.variant = el.variant;
     // Its leaf is hinged at the door's first jamb, swung to the side the plan draws (doorParts): the face keeps the
     // door's own way unless facingCamera turned it round, and then the hinge and the swing both swap.

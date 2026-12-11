@@ -13,15 +13,21 @@
 // address (the same origin, so the same storage the app's editor reads) and sends nothing anywhere when the browser
 // asks sites not to track (Global Privacy Control or Do Not Track). Until the setting is read, events wait (a few
 // at most) rather than go out unasked.
+//
+// The Explorer's closed list (@liveworkspace/telemetry/explorer-events) and the batching engine
+// (@liveworkspace/telemetry/emitter) are fetched on demand, out of the Explorer's first load
+// (liveworkspace/docs/specs/010-site/blueprints/site.md "Performance and limits"): the first event that may go out asks
+// for them, and events tracked before they land wait (a few at most) and are checked against the list once it does,
+// never sent unchecked. With the person's choice off, nothing is fetched.
 
 import {
-  isExplorerTelemetryEvent,
   PLATFORM_TELEMETRY_APP,
   type KitTelemetryAction,
   type KitTelemetryType,
   type TelemetrySender,
+  type TelemetryWireEvent,
 } from '@liveworkspace/telemetry';
-import { createTelemetryEngine, TELEMETRY_MAX_BUFFER } from '@liveworkspace/telemetry/emitter';
+import type { TelemetryEngine } from '@liveworkspace/telemetry/emitter';
 import type {
   HomeTelemetry,
   InboxTelemetry,
@@ -52,13 +58,64 @@ type Consent = 'unknown' | 'yes' | 'no';
 let consent: Consent = 'unknown';
 let sender: TelemetrySender = PLATFORM_TELEMETRY_APP;
 // Events tracked before the person's choice is known, sent or dropped once it is.
-let waiting: { app: TelemetrySender; category: string; action: string; type: string | null }[] = [];
+let waiting: Held[] = [];
 
-const engine = createTelemetryEngine({
-  url: SERVICE_URL,
-  enabled: ENABLED,
-  isOptedIn: () => consent === 'yes',
-});
+// The most events held while the person's choice or the telemetry code is on its way: the engine's own buffer
+// (TELEMETRY_MAX_BUFFER, a static import of which would bring the engine into the first load).
+const HELD_MAX = 25;
+
+type Held = { app: TelemetrySender; category: string; action: string; type: string | null };
+
+// The telemetry code, once fetched: the Explorer's closed list and the engine.
+let loaded: {
+  isExplorerEvent: (event: TelemetryWireEvent) => boolean;
+  engine: TelemetryEngine;
+} | null = null;
+let loading: Promise<void> | null = null;
+// Events waiting for it: the Explorer's still to be checked against its list, the others to be sent.
+let unloaded: (Held & { explorer: boolean })[] = [];
+
+/** Fetches the telemetry code (its own chunks, out of the first load), then checks and sends the events that waited
+ *  for it. A failed fetch drops them (an Explorer event cannot be checked) and the next event asks again. */
+export function loadExplorerTelemetry(): Promise<void> {
+  loading ??= Promise.all([
+    import('@liveworkspace/telemetry/explorer-events'),
+    import('@liveworkspace/telemetry/emitter'),
+  ]).then(
+    ([events, emitter]) => {
+      loaded = {
+        isExplorerEvent: events.isExplorerTelemetryEvent,
+        engine: emitter.createTelemetryEngine({
+          url: SERVICE_URL,
+          enabled: ENABLED,
+          isOptedIn: () => consent === 'yes',
+        }),
+      };
+      const held = unloaded;
+      unloaded = [];
+      for (const e of held) {
+        if (e.explorer) check(e.app, e.category, e.action, e.type);
+        else deliver(e);
+      }
+    },
+    () => {
+      loading = null;
+      unloaded = [];
+    },
+  );
+  return loading;
+}
+
+function hold(event: Held, explorer: boolean) {
+  if (unloaded.length < HELD_MAX) unloaded.push({ ...event, explorer });
+  void loadExplorerTelemetry();
+}
+
+/** Into the engine's batch, or held until the engine lands. */
+function deliver(e: Held) {
+  if (loaded) loaded.engine.track(e.app, e.category, e.action, e.type);
+  else hold(e, false);
+}
 
 /** The app an app's events count for on the dashboard (`liveplanner.app`). */
 function senderOfApp(app: AppName): TelemetrySender {
@@ -138,25 +195,30 @@ export function setGuestTelemetryChoice(enabled: boolean) {
 function release() {
   const held = waiting;
   waiting = [];
-  if (consent === 'yes') for (const e of held) engine.track(e.app, e.category, e.action, e.type);
+  if (consent === 'yes') for (const e of held) deliver(e);
 }
 
 // The one emitter. `category` and `action` are literal at every call below, so the dashboards' emitter scan
 // (apps/site/app/telemetry/platform-emitters.ts) reads each pair; the type is checked against the Explorer's
-// closed list before anything is kept.
+// closed list before anything is kept, and waits for the list when it is still on its way.
 function track(category: string, action: string, type?: string | null, app = sender) {
-  if (!isExplorerTelemetryEvent({ category, action, type: type ?? null })) return;
-  send(app, category, action, type);
+  if (!ENABLED || consent === 'no') return;
+  if (loaded) return check(app, category, action, type ?? null);
+  hold({ app, category, action, type: type ?? null }, true);
+}
+
+function check(app: TelemetrySender, category: string, action: string, type: string | null) {
+  if (loaded?.isExplorerEvent({ category, action, type })) send(app, category, action, type);
 }
 
 function send(app: TelemetrySender, category: string, action: string, type?: string | null) {
-  if (!ENABLED) return;
+  // Off: nothing is kept (the engine would drop it too), and the telemetry code is never fetched for it.
+  if (!ENABLED || consent === 'no') return;
   if (consent === 'unknown') {
-    if (waiting.length < TELEMETRY_MAX_BUFFER)
-      waiting.push({ app, category, action, type: type ?? null });
+    if (waiting.length < HELD_MAX) waiting.push({ app, category, action, type: type ?? null });
     return;
   }
-  engine.track(app, category, action, type);
+  deliver({ app, category, action, type: type ?? null });
 }
 
 // ---------- The Explorer's host hooks ------------------------------------------------------------------------
@@ -264,6 +326,7 @@ export function __resetExplorerTelemetry() {
   guest = false;
   sender = PLATFORM_TELEMETRY_APP;
   waiting = [];
+  unloaded = [];
 }
 
 // ---------- Settings changed on liveworkspace.app ------------------------------------------------------------

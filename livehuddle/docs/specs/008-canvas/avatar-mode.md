@@ -82,7 +82,8 @@ replaced both the Selection Mode picker and the bottom-right cluster's Walk butt
 - **Switching morphs the strip.** Pressing the other side swaps the strips as one bar resizing: its width eases from
   one strip's to the other's while the contents crossfade inside it, the incoming ones from that side of the toggle
   (the avatar palette's from the right on Walk, the building strip's from the left on Edit), the toggle riding the
-  bar's edge and its pill gliding, as [Toolbar layout](../007-editor/toolbar-layout.md#switching-morphs-the-strip)
+  bar's edge and its pill gliding (pressed with the pointer, the toggle holds its place under it until the pointer
+  moves off the strip, so a second press never lands on the other side by surprise), as [Toolbar layout](../007-editor/toolbar-layout.md#switching-morphs-the-strip)
   gives it. A board that opens walking or building simply appears.
 - **Edit frames the whole tab.** Switching from Walk to Edit (the toggle, `E`, `V`, Escape, Search's Edit, a mode
   button: any way out) glides the view out to the whole tab, the same fit as the Fit command, in the strip's 240 ms
@@ -196,6 +197,11 @@ preview card's 3D character, and held the Status flyout at low contrast for abou
   "On mobile, in the palette, always include labels for the buttons and categories, it scrolls so its not an issue
   that they don't all fit on screen"); the Edit | Walk toggle stays glyphs alone. A flyout spans the screen between
   the gutters.
+- **Where the strip can't fit** between the menu card and the top-right corner card even without its names (a tablet
+  at 768 to 1024 px, a narrow window), it stands in that gap instead of running under the corner card, and its look
+  and action buttons swipe as a phone's do, the toggle and Say staying put, its names still dropped. It stands whole
+  again once the gap could take the whole strip, and a phone's strip, beside the menu card, never takes that gap's
+  padding (one carried over from a wider first measure squeezed it, its look gone and Say spilling off its card).
 - **Hover cards**: none on the category buttons (the flyout names itself, as on the building strip); Randomise,
   Say and every [Call dock](#the-call-dock) button have one.
 
@@ -737,7 +743,7 @@ the pointer).
   (`'edge'`, the default, used by livediagram); `centredCamera` in `@livehuddle/avatar/walk` is the pure step
   rule. The editor reads the character's position through `avatarAtRef` for Fit, the entry and the wheel / pinch
   anchor.
-- **On touch, a finger's drag pans and its tap walks.** A finger has no middle button and no Space to hold, so a one-finger drag pans the canvas (a drag that starts on the [walk stick](#walking) steers instead, and its finger is never counted in a pan or a pinch), as the Hand tool does, and only a press that lifts without moving (a tap) walks the character there, or to a peer it lands on. Pinching zooms as usual and never walks. A mouse click still walks the moment it is pressed. (`useCanvasSurfaceGestures` starts a pan whose tap is the walk; `useCanvasPanAndMarquee` runs a pan's tap on a release that never moved and counts a pinch as moved.)
+- **On touch, a finger's drag pans and its tap walks.** A finger has no middle button and no Space to hold, so a one-finger drag pans the canvas (a drag that starts on the [walk stick](#walking) steers instead, and its finger is never counted in a pan or a pinch), as the Hand tool does, and only a press that lifts without moving (a tap) walks the character there, or to a peer it lands on. Pinching zooms as usual and never walks. Since the tap acts on its lift, what it opens (a piece's reader, a Room Sign's Knock and Walk In, a Screen's large view) is drawn before the click the browser sends after the lift, so that click is swallowed and never presses what opened under the finger (`swallowTapClick` in `@liveworkspace/workbench/lib/tap-click`). A mouse click still walks the moment it is pressed. (`useCanvasSurfaceGestures` starts a pan whose tap is the walk; `useCanvasPanAndMarquee` runs a pan's tap on a release that never moved and counts a pinch as moved.)
 
 ## Read-only while active
 

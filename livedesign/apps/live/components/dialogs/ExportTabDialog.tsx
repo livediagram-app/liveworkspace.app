@@ -27,6 +27,7 @@ import {
 import { ExportPagePicker } from './ExportPagePicker';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { track } from '@/lib/telemetry';
+import { currentPageIdNow } from '@/lib/current-page-kind';
 import { modelUi } from '@/lib/model-editor/model-ui';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
@@ -200,7 +201,10 @@ export function ExportTabDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The page One page exports (and every preview shows), by its place in the row.
-  const [pageIndex, setPageIndex] = useState(0);
+  // It starts on the page in view (docs/specs/007-editor/pages-mode.md "Export"), the first when none is.
+  const [pageIndex, setPageIndex] = useState(() =>
+    Math.max(0, pages?.findIndex((p) => p.id === currentPageIdNow()) ?? 0),
+  );
   const page = pages?.[Math.min(pageIndex, pages.length - 1)];
   // All pages or One page, per format: each starts where DEFAULT_PAGE_SCOPE puts it.
   const [scopes, setScopes] = useState<Partial<Record<ImageFormat, PageScope>>>({});

@@ -43,6 +43,40 @@ export function markedParts(snippet: string): MarkedPart[] {
   return parts;
 }
 
+/** A passage's snippet without its own heading at its start: the result's place already names that heading, so
+ *  "Development / Naming" is followed by "Names say..." rather than "Naming Names say..." (search-and-ask.md
+ *  "Search"). A match marked in the heading's words is dropped with them; a mark still open where the heading ends
+ *  goes on over the words after it; a heading with nothing under it leaves no lines. Unchanged when the snippet does not start with the heading (a snippet cut from
+ *  further into the passage starts with an ellipsis). */
+export function snippetUnderHeading(snippet: string, heading: string | undefined): string {
+  const want = heading?.trim();
+  if (!want) return snippet;
+  let i = 0;
+  let matched = 0;
+  let open = false;
+  // Past any space before the heading's first letter.
+  while (i < snippet.length && /\s/.test(snippet[i]!)) i++;
+  while (i < snippet.length && matched < want.length) {
+    const char = snippet[i]!;
+    if (char === MATCH_START || char === MATCH_END) open = char === MATCH_START;
+    else if (char === want[matched]) matched++;
+    else return snippet;
+    i++;
+  }
+  if (matched < want.length) return snippet;
+  // A mark closing right at the heading's end belongs to it.
+  if (snippet[i] === MATCH_END) {
+    open = false;
+    i++;
+  }
+  // The heading must end at a word's end, and words must follow it.
+  if (i < snippet.length && !/\s/.test(snippet[i]!)) return snippet;
+  const rest = snippet.slice(i).trimStart();
+  // A passage of a heading alone (nothing written under it yet): no lines, the place says it all.
+  if (rest.replaceAll(MATCH_START, '').replaceAll(MATCH_END, '').trim() === '') return '';
+  return (open ? MATCH_START : '') + rest;
+}
+
 export type SearchOutcome =
   | { status: 'idle' }
   | { status: 'searching'; query: string }

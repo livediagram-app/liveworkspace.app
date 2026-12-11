@@ -115,8 +115,15 @@ export type PagesModeKit<
   setCurrentPage: (page: Page) => void;
   // What shows of the canvas; `settling`: the snap's measure as the view rests (pages-mode.md "Getting around").
   measure: (canvas: HTMLElement, settling: boolean) => M;
-  // A page's frame (the first's when none): `read` frames an article page to be written on, its text column across.
-  frameFor: (m: M, page: Page | undefined, read: boolean, tab: Tab) => ViewPose;
+  // A page's frame (the first's when none): `read` frames an article page to be written on, around the caret `at` (a
+  // canvas point) when it is known.
+  frameFor: (
+    m: M,
+    page: Page | undefined,
+    read: boolean,
+    tab: Tab,
+    at?: { x: number; y: number },
+  ) => ViewPose;
   // The side chrome's insets, for the page in the middle of what shows beside it.
   sideInsets: (canvas: HTMLElement) => { left: number; right: number };
   // Given, a landing keeps framing its page as the chrome it keeps clear loads in (LANDING_SETTLE_MS): the measure's
@@ -142,8 +149,12 @@ export type PagesModeCore<Stored, Page, Stage> = {
   current: Stored[];
   pages: Page[];
   focusPage: (pageId: string) => void;
-  fitPageInView: () => void;
-  readPage: (pageId: string) => void;
+  // Frames the page nearest the middle of what shows (Fit in Pages); its id, for an editor that takes it into focus.
+  fitPageInView: () => string | undefined;
+  readPage: (pageId: string, at?: { x: number; y: number }) => void;
+  // The writing left: the page last zoomed in for writing seen whole again, unless the view has since been framed
+  // elsewhere or zoomed by hand.
+  leaveWriting: () => void;
   panFrom: () => (dx: number, dy: number) => void;
   framing: () => boolean;
   // A stacked tab's card in front, and its stage (null where the pages stand in a row).
@@ -197,8 +208,14 @@ export function usePagesMode<
   // way and no rest's snap waiting. Marked on the canvas as `data-view-at-rest`, so a check of where the view is (an
   // end-to-end test) reads it once it has come to rest, never mid-glide or before a snap.
   const motion = useRef({ landed: false, gliding: false, snapping: false });
-  // A landing still following the chrome as it loads (kit.landingKey); any frame asked for ends it.
+  // A landing still following the chrome as it loads (kit.landingKey), and its page; a frame asked for of another page
+  // ends it. One of the same page (Contents docking as it loads framing the page beside it) is more chrome arriving,
+  // so the landing keeps following: else the Toolbar strip, loading after both, was never kept clear of.
   const landing = useRef<(() => void) | null>(null);
+  const landingPage = useRef<string | undefined>(undefined);
+  // The page last zoomed in for writing and the zoom it took (`read`), until another frame replaces it: leaving the
+  // writing frames that page whole again only while the view still holds that zoom.
+  const written = useRef<{ page: Page; zoom: number } | null>(null);
   const markRest = () => {
     const m = motion.current;
     canvasMainRef.current?.toggleAttribute(
@@ -224,7 +241,8 @@ export function usePagesMode<
     const canvas = canvasMainRef.current;
     return canvas ? kit.measure(canvas, settling) : null;
   };
-  const frameFor = (m: M, page?: Page, read = false) => kit.frameFor(m, page, read, activeTab);
+  const frameFor = (m: M, page?: Page, read = false, at?: { x: number; y: number }) =>
+    kit.frameFor(m, page, read, activeTab, at);
   const glideTo = (to: ViewPose) => {
     stopGlide();
     motion.current.gliding = true;
@@ -328,14 +346,21 @@ export function usePagesMode<
   }, [flipToId]);
 
   // `lands`: the frame on landing on the tab, which never flips a card.
-  const frame = (page?: Page, read = false, glides = false, lands = false) => {
-    landing.current?.();
+  const frame = (
+    page?: Page,
+    read = false,
+    glides = false,
+    lands = false,
+    at?: { x: number; y: number },
+  ) => {
+    if (lands || read || page?.id !== landingPage.current) landing.current?.();
     const m = measure();
     if (!m) return;
     // In a stack the page in front changes, by a flip, rather than the view gliding along the row.
     const flips = !!page && !!stack && stack.stacksPages(pages, arrangement);
     if (flips) toCard(page, !lands);
-    const { zoom, offset } = frameFor(m, page, read);
+    const { zoom, offset } = frameFor(m, page, read, at);
+    written.current = read && page ? { page, zoom } : null;
     stopGlide();
     if (glides && !flips) {
       glideTo({ zoom, offset });
@@ -350,6 +375,7 @@ export function usePagesMode<
       sides: m.sides,
       zoom,
       glides,
+      ...(read ? { read, at } : {}),
     });
   };
 
@@ -442,7 +468,10 @@ export function usePagesMode<
     markRest();
     // The chrome a frame keeps clear loads after the landing frame, so the page is framed again as each arrives,
     // until a hand or key moves the view, another frame is asked for or the chrome has had its time.
-    if (kit.landingKey) landing.current = settleLanding(page, kit.landingKey);
+    if (kit.landingKey) {
+      landing.current = settleLanding(page, kit.landingKey);
+      landingPage.current = page?.id;
+    }
   };
   // Centred on the page after the tab's own first fit (a frame later), so the page wins.
   const centre = useEffectEvent(frameLanding);
@@ -511,24 +540,39 @@ export function usePagesMode<
     focusPage: (pageId) => {
       const page = pages.find((p) => p.id === pageId);
       if (page) kit.setCurrentPage(page);
+      // Asked for while a landing still follows the chrome loading in: no press, wheel or key has ended it, so the
+      // chrome made this frame (Contents docking beside the page). It keeps following, from this page, or a strip
+      // loading after Contents docked (a Participant's) leaves the page's title under it.
+      const following = landing.current !== null;
       frame(page, false, true);
+      if (following && kit.landingKey) landing.current = settleLanding(page, kit.landingKey);
     },
     fitPageInView: () => {
       const canvas = canvasMainRef.current;
-      if (!canvas) return;
+      if (!canvas) return undefined;
       const id = pageIdInView(canvas);
       frame(
         pages.find((p) => p.id === id),
         false,
         true,
       );
+      return id;
     },
-    readPage: (pageId) =>
+    readPage: (pageId, at) =>
       frame(
         pages.find((p) => p.id === pageId),
         true,
         true,
+        false,
+        at,
       ),
+    leaveWriting: () => {
+      const was = written.current;
+      written.current = null;
+      if (!was || Math.abs(deps.getViewport().zoom - was.zoom) > was.zoom * 0.02) return;
+      const page = pages.find((p) => p.id === was.page.id);
+      if (page) frame(page, false, true);
+    },
     panFrom: () => {
       stopGlide();
       const from = deps.getViewport();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CountBadge, NoMatches } from '@liveworkspace/ui';
 import { SearchInput } from '../primitives/SearchInput';
 import type { BrowserCategory } from './palette-tools-nav';
@@ -48,6 +48,21 @@ export function PaletteCategoryRail<T>({
 }) {
   const open = categories.find((c) => c.id === openId) ?? categories[0] ?? null;
   const paneRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  // On a phone the groups are a sideways row of chips (livediagram/docs/specs/010-palette/palette-category-browse.md
+  // "Two panes"): keep the open one in view, as the flyout reopens on the group it was left on. Only the row's own
+  // scroll moves, never the page's; on the rail (nothing to scroll sideways) it does nothing.
+  const shownId = open?.id;
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    const chip = nav.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!chip) return;
+    const left = chip.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + chip.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = Math.max(0, left - 8);
+    }
+  }, [shownId]);
   const choose = (id: string) => {
     if (query) onQueryChange('');
     onOpen(id);
@@ -55,7 +70,7 @@ export function PaletteCategoryRail<T>({
   };
   return (
     <div className="flex flex-col">
-      <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 dark:border-slate-800">
+      <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 max-sm:flex-wrap dark:border-slate-800">
         <SearchInput
           value={query}
           onChange={onQueryChange}
@@ -66,10 +81,13 @@ export function PaletteCategoryRail<T>({
         />
         {searchAccessory}
       </div>
-      <div className="flex h-[min(360px,calc(100dvh-20rem))] min-h-[220px]">
+      {/* A rail beside the entries; on a phone, a row of chips over them, so the entries take the full width. */}
+      <div className="flex h-[min(360px,calc(100dvh-20rem))] min-h-[220px] max-sm:flex-col">
         <nav
+          ref={navRef}
           aria-label={`${things} groups`}
-          className="flex w-[188px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-slate-100 bg-slate-50/60 p-1.5 [scrollbar-width:thin] dark:border-slate-800 dark:bg-slate-950/30"
+          data-category-rail=""
+          className="flex w-[188px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-slate-100 bg-slate-50/60 p-1.5 [scrollbar-width:thin] max-sm:w-full max-sm:flex-row max-sm:gap-1 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:border-b max-sm:border-r-0 max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] dark:border-slate-800 dark:bg-slate-950/30"
         >
           {categories.map((c) => {
             const current = !matches && open?.id === c.id;
@@ -79,16 +97,16 @@ export function PaletteCategoryRail<T>({
                 type="button"
                 aria-current={current || undefined}
                 onClick={() => choose(c.id)}
-                className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition ${
+                className={`group relative flex h-9 w-full shrink-0 items-center gap-2 rounded-lg pl-2 pr-1.5 text-left transition max-sm:w-auto max-sm:pr-2 ${
                   current
                     ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-brand-200 dark:ring-slate-700'
                     : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
                 }`}
               >
-                {/* The open group's accent, on the rail's edge. */}
+                {/* The open group's accent, on the rail's edge (none on a phone's chip row). */}
                 <span
                   aria-hidden
-                  className={`absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500 transition-opacity duration-micro ${current ? 'opacity-100' : 'opacity-0'}`}
+                  className={`absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500 transition-opacity duration-micro max-sm:hidden ${current ? 'opacity-100' : 'opacity-0'}`}
                 />
                 <span
                   aria-hidden
@@ -96,7 +114,9 @@ export function PaletteCategoryRail<T>({
                 >
                   {c.icon}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">{c.label}</span>
+                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium max-sm:flex-none max-sm:whitespace-nowrap">
+                  {c.label}
+                </span>
                 <CountBadge count={c.items.length} className="shrink-0" />
               </button>
             );

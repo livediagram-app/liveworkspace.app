@@ -10,7 +10,9 @@ describe('Split Onto a New Card', () => {
   it('names itself when it can split, else says why not', () => {
     expect(cardSplitLabel('ready')).toBe('Split Onto a New Card');
     expect(cardSplitLabel('one-paragraph')).toBe(CARD_SPLIT_REASON['one-paragraph']);
-    expect(cardSplitLabel('page-limit')).toContain(String(MAX_PAGES));
+    expect(cardSplitLabel('page-limit')).toBe(
+      `A tab holds at most ${MAX_PAGES} cards: delete one to split this card`,
+    );
   });
 });
 

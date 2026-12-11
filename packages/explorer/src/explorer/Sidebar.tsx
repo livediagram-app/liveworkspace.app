@@ -295,7 +295,7 @@ export function Sidebar() {
           marker={<SpaceProBadge teamId={null} />}
           // Lit on every one of its tabs (Files, Assets, Trash), and while folded over a folder inside it.
           selected={tabKey === MY_WORK || inFolded(MY_WORK)}
-          onActivate={() => navigate({ kind: 'all' })}
+          onActivate={() => navigate({ kind: 'dashboard' })}
           depth={0}
           dropTo={MY_WORK_ROOT}
           expandable={myRoots.length > 0}

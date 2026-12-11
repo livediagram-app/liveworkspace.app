@@ -8,7 +8,7 @@ import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'rea
 import { Button, CompactEmptyState, NoMatches, Select } from '@liveknowledge/ui';
 import { SEARCH_MAX_QUERY_CHARS } from '@liveknowledge/knowledge';
 import { TrustBadge } from '@/components/knowledge/TrustBadge';
-import { markedParts } from '@/lib/knowledge/knowledge-search';
+import { markedParts, snippetUnderHeading } from '@/lib/knowledge/knowledge-search';
 import { trustMark } from '@/lib/knowledge/page-trust';
 import type { HomeKnowledgebase } from '@/lib/knowledge-home/home-data';
 import { pageHref } from '@/lib/knowledge-home/home-links';
@@ -91,9 +91,12 @@ function Results({ search, onClear }: { search: HomeSearch; onClear: () => void 
                       </span>
                       {mark ? <TrustBadge mark={mark} compact /> : null}
                     </span>
-                    {result.isTitle ? null : (
+                    {result.isTitle ||
+                    !snippetUnderHeading(result.snippet, result.headings.at(-1)) ? null : (
                       <span className="mt-0.5 line-clamp-2 block break-words text-[13px] leading-5 text-slate-700 dark:text-slate-300">
-                        <Marked text={result.snippet} />
+                        <Marked
+                          text={snippetUnderHeading(result.snippet, result.headings.at(-1))}
+                        />
                       </span>
                     )}
                     <span className="mt-0.5 block truncate text-xs text-slate-600 dark:text-slate-400">

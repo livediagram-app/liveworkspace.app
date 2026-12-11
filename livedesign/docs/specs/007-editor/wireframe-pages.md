@@ -551,6 +551,12 @@ so a team sees every path through the screens at once while it edits them.
     and an arrowhead pointing into it, so it never crosses a screen it passes, nor the target's label and toolbar
     above it. Arcs into one side of a screen nest: the one on the higher lane drops nearest the screen and enters
     highest, the next one out and a step lower, so they never cross one another;
+  - an **exit lane**: where the arrow's way out, level from the box's facing side to its screen's edge, would cross
+    another element on the screen (a button beside it, the next card, a picture), it steps out of the facing side,
+    turns up or down (the nearer) to a clear row between the screen's elements, and runs along that row to the edge,
+    then on as above, entering the screen beside at that row's height. Elements around the box (its card, the page's
+    background) and inside it don't count. Where no clear row is reachable (the turn itself would cross something, or
+    the row would leave the screen), it runs level as before;
   - a **back link**: the outline and a small **Back** tag beside the box, no arrow (where it goes depends on the walk);
   - a **broken** link: the outline dashed and in the warning red (dashed too, since the brand is a red), a short
     dashed stub out of the box's side and a **Broken** tag at its end, in the same red, never an arrow to

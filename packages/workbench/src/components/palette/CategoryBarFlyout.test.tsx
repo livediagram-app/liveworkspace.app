@@ -105,7 +105,12 @@ describe('the flyout', () => {
     expect(tileIn(card, 'Lasso').querySelector('svg:not([data-icon])')).not.toBeNull();
     expect([...card.querySelectorAll('h4')].map((h) => h.textContent)).toEqual(['Basics', 'More']);
     expect(within(card).getByRole('region', { name: 'Basics' })).toBeTruthy();
-    expect(card.querySelector('ul')!.style.gridTemplateColumns).toBe('repeat(4, minmax(0px, 1fr))');
+    const grid = card.querySelector('ul')!;
+    expect(grid.style.getPropertyValue('--flyout-cols')).toBe('4');
+    // Never more than four across on a phone, so a long name is not cut mid-word.
+    expect(grid.className).toContain(
+      'phone:grid-cols-[repeat(min(var(--flyout-cols),4),minmax(0,1fr))]',
+    );
     expect(tileIn(card, 'Square').textContent).toContain('R');
     expect(within(card).queryByRole('button', { name: 'Photo' })).toBeNull();
   });

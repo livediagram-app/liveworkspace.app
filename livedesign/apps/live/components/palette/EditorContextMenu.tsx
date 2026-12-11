@@ -65,7 +65,7 @@ import { OpacityRow } from '@/components/palette/context-menu-rows';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { ElementContentSections } from './ElementContentSections';
-import { ElementMenuQuickBar, quickBarItems } from './ElementMenuQuickBar';
+import { quickBarItems } from './ElementMenuQuickBar';
 import { ResourcesMenuGlyph } from '@liveworkspace/workbench/components/palette/element-resources';
 import { MenuDialogSection } from '@liveworkspace/workbench/components/primitives/MenuDialogSection';
 import { ElementAppearanceSections } from './ElementAppearanceSections';
@@ -197,13 +197,11 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
       <ContextMenu
         position={position}
         label="Element menu"
+        avoidIds={[target.id]}
         onClose={onClose}
         flush
         anchorBottom={anchorBottom}
       >
-        {/* The quick bar (docs/specs/008-canvas/element-menu-quick-bar.md): Assign Action, Comment, Link and Note, and
-            Clear Styles at its right, above every category. */}
-        <ElementMenuQuickBar target={target} onClose={onClose} />
         {/* Layer — pinned FIRST in the menu (before the type-specific
             categories, which render conditionally and so would otherwise
             shuffle Layer's position around). Groups front/back + opacity +

@@ -331,7 +331,7 @@ function AuditBody({
           description="Something went wrong reading it. Try again in a moment."
         >
           <Button variant="secondary" size="xs" onClick={log.retry}>
-            Try again
+            Try Again
           </Button>
         </EmptyState>
       ) : log.events.length === 0 ? (

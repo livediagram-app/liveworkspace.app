@@ -164,8 +164,7 @@ export function PagesTourHost() {
             if (!page) return undefined;
             const { shownPageTourSteps } = await import('./page-tour-steps');
             return stepsLength(
-              shownPageTourSteps(page.kind, { pageId: page.pageId, ...PAGE_PANEL }, isOnScreen)
-                .length,
+              shownPageTourSteps(page.kind, { pageId: page.pageId, ...PAGE_PANEL }, isOnScreen),
             );
           },
         }

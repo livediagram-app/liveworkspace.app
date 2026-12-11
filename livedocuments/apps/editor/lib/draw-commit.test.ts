@@ -110,6 +110,24 @@ describe('buildDrawnComponent', () => {
     const out = buildDrawnComponent('avatar', 0, 0, 300, 100, themed);
     expect(out).toMatchObject({ x: 100, y: 0, width: 100, height: 100 });
   });
+
+  // docs/specs/009-elements/web-components-and-no-groups.md "Colours": a process draws no card, so its captions are
+  // page text; a card's dark ink was dark on a dark page.
+  it('gives a process the accent and the theme text, never a card ink, so its captions follow the page', () => {
+    const bare = buildDrawnComponent('process', 500, 300, 501, 301, bareTheme);
+    expect(bare).toMatchObject({ strokeColor: '#0284c7' });
+    expect(bare).not.toHaveProperty('textColor');
+    expect(bare).not.toHaveProperty('fillColor');
+    expect(buildDrawnComponent('process', 500, 300, 501, 301, themed)).toMatchObject({
+      strokeColor: '#123456',
+      textColor: '#111111',
+    });
+    // A card still wears the surface and its ink together.
+    expect(buildDrawnComponent('stat', 500, 300, 501, 301, bareTheme)).toMatchObject({
+      fillColor: '#ffffff',
+      textColor: '#0f172a',
+    });
+  });
 });
 
 describe('buildDrawnBoxed', () => {

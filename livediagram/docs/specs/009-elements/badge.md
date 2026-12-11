@@ -35,6 +35,13 @@ the node's corner where people expect a status mark, and stays there.
 "Accent" is the element's stroke (the theme accent on a fresh badge), so a theme switch carries it, and choosing a
 colour in Colours recolours the look. A new badge is **Solid**.
 
+**The accent's text reads on its chip.** Where the text is the accent (Outline, Tinted), it is walked lighter or
+darker (`reachContrast`) until it reads at 4.5:1 on the chip's own ground (the surface, or for Tinted the accent's
+15% wash over it), keeping its hue; an accent that already reads is used as is, and the border and wash stay the
+accent. On a dark page with the Default colours the accent is the dark canvas's slate-500, which sat at 3.6:1 on
+an Outline badge and 3.1:1 on a Tinted one; a light accent on a light page (sky-500 on white, 2.8:1) deepens the same
+way. A chip on no surface of its own (a transparent fill) keeps the accent.
+
 ## Attachment
 
 ```ts

@@ -220,7 +220,7 @@ describe('drag and drop on the Explorer page', () => {
       <Explorer
         app="liveplanner"
         client={index.client}
-        view={{ kind: 'team', id: 't1' }}
+        view={{ kind: 'team', id: 't1', tab: 'files' }}
         onNavigate={vi.fn()}
         itemHref={(i) => `/p/${i.id}`}
         onCreate={vi.fn()}

@@ -20,6 +20,7 @@ import {
   normalizeFolderOrder,
   tabFolderName,
   tabInFolder,
+  copyName,
   truncateName,
   type Tab,
 } from '@livehuddle/document';
@@ -188,7 +189,7 @@ export function useTabActions(deps: TabActionsDeps) {
     const reminted = remintTabElements({ ...src, elements: src.elements.map((el) => ({ ...el })) });
     // Capped like every name the editor makes (docs/specs/006-document/name-length.md): a full-length name's copy ran
     // past it.
-    const name = truncateName(`${src.name} copy`);
+    const name = copyName(src.name, ' copy');
     const copy: Tab = { ...reminted, id: crypto.randomUUID(), name };
     const srcIndex = tabs.findIndex((t) => t.id === id);
     commitTabs((ts) => {

@@ -62,7 +62,7 @@ One callout stays anchored on the canvas, because it is about the thing it sits 
   notices): they ask for a decision and are their own family.
 - **Inline field errors** (a line of rose text under a field) and **Saved / Copied** flashes: not boxes.
 - **Status that is not a notice**: a shape's live status badge, livedesign's component edit bar and photo busy pill,
-  the empty-canvas card, the colour picker's readability row.
+  the empty-canvas card, the colour picker's readability row, Meetings' Live Now card (a call with its Join).
 - **Toasts** and the notices that share their stack (Inbox notices, suggestions, the paste notice), banners and
   state cards, each its own family.
 

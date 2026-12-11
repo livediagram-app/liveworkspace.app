@@ -55,8 +55,8 @@ function Body({
   });
   useEffect(() => () => clearPreview.current(null), []);
   return (
-    <div data-page-layouts-popover="" className={wide ? '' : 'px-3'}>
-      <div className="mb-2.5 flex items-center justify-between gap-2">
+    <div data-page-layouts-popover="" className={wide ? '' : 'flex min-h-0 flex-col px-3'}>
+      <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2">
         {wide ? (
           <p className="pl-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100">Layouts</p>
         ) : (
@@ -83,7 +83,8 @@ function Body({
         onPreview={onPreview}
         described={wide}
         autoFocus={wide}
-        maxHeight={wide ? 'min(520px, 62vh)' : '58vh'}
+        // A phone's sheet sets the height: the tiles take what is left of it under the search (TitlePopoverButton's fillSheet).
+        maxHeight={wide ? 'min(520px, 62vh)' : 'none'}
       />
     </div>
   );
@@ -116,6 +117,7 @@ export function PageLayoutsButton({
       openRequest={openRequest}
       onOpenChange={onOpenChange}
       headless={headless}
+      fillSheet
       onOpen={() => track('UI', 'Opened', 'PageLayoutsButton')}
     >
       {(close) => (

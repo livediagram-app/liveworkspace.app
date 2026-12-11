@@ -19,7 +19,8 @@ import { useIsMobileViewport } from '../../hooks/ui/useIsMobileViewport';
 import { useReposition } from '../../hooks/canvas/useReposition';
 import { VIEWPORT_EDGE_MARGIN } from '../../lib/clamp-to-viewport';
 import { coverHost } from './menu-flyout-cover';
-import { flyoutSide, type FlyoutSide, type Span } from './menu-flyout-side';
+import { flyoutSide, steerClear, type Box, type FlyoutSide, type Span } from './menu-flyout-side';
+import { MenuAvoidContext } from './menu-avoid';
 import {
   FlyoutPanel,
   plainTriggerClass,
@@ -206,10 +207,18 @@ function Flyout({
   const [localOpen, setLocalOpen] = useState(false);
   const parent = useContext(FlyoutDepthContext);
   const depth = parent.depth;
+  // What the host menu is about (the selected elements), for the panel to keep clear of.
+  const avoid = useContext(MenuAvoidContext);
+  // Read once per opening (and again when the menu retargets): a hover preview moves the element (Bounce,
+  // Float), and following it would walk the panel about under the pointer.
+  const avoidBox = useRef<Box | null | undefined>(undefined);
   // The side this panel last opened to, handed down to the flyouts inside it.
   const sideRef = useRef<FlyoutSide>('right');
   const controlled = controlledOpen !== undefined;
   const open = controlled ? controlledOpen : localOpen;
+  useEffect(() => {
+    avoidBox.current = undefined;
+  }, [open, avoid]);
   // On a phone the flyout COVERS its parent menu instead of sitting beside it
   // (docs/specs/004-interface-design/flyout-height-stability.md): there is no room to the side, so the side layout degenerated
   // into an unlabelled panel dropped on top of the menu with no way back.
@@ -370,16 +379,16 @@ function Flyout({
       }
     }
     // The parent's side first, then the other side past the whole open chain (menu-flyout-side.ts).
-    const { side, left: rawLeft } = flyoutSide({
+    const chain = parent.chain();
+    const { side: rawSide, left: rawLeft } = flyoutSide({
       trigger: spanOf(tr),
-      chain: parent.chain(),
+      chain,
       width: pr.width,
       viewportWidth: window.innerWidth,
       prefer: parent.side(),
       margin: m,
       gap,
     });
-    sideRef.current = side;
     // Prefer hanging DOWN from the row. If that overflows the bottom, hang UP
     // from it instead (the flip the trigger's own row anchors), and only if
     // neither fits fall back to pinning at the top margin. Flipping keeps the
@@ -404,10 +413,22 @@ function Flyout({
     // equality bail-out below never engaged and the panel re-rendered (and
     // visibly jittered) on every frame of the tracker. Whole pixels give the
     // comparison something stable to latch onto.
-    const left = Math.round(Math.max(m, Math.min(rawLeft, window.innerWidth - pr.width - m)));
-    const top = Math.round(Math.max(m, Math.min(rawTop, window.innerHeight - pr.height - m)));
-    return place({ left, top });
-  }, [isMobile, isPanel, place, parent]);
+    const clampedLeft = Math.max(m, Math.min(rawLeft, window.innerWidth - pr.width - m));
+    const clampedTop = Math.max(m, Math.min(rawTop, window.innerHeight - pr.height - m));
+    // Then off the elements the menu is about, so a hover preview is not drawn under the panel.
+    const steered = steerClear({
+      placed: { left: clampedLeft, top: clampedTop, width: pr.width, height: pr.height },
+      side: rawSide,
+      trigger: spanOf(tr),
+      chain,
+      avoid: (avoidBox.current ??= avoid?.() ?? null),
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      margin: m,
+      gap,
+    });
+    sideRef.current = steered.side;
+    return place({ left: Math.round(steered.left), top: Math.round(steered.top) });
+  }, [isMobile, isPanel, place, parent, avoid]);
 
   // What the flyouts inside this one read: their depth, this panel's side, and the span of the host menu plus
   // every open panel down to this one.

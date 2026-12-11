@@ -248,7 +248,9 @@ export function PhotoLayersTab({
       (active.layerKind === 'pixel' || active.layerKind === 'text') ? (
         <PhotoEffectsEditor photo={photo} layer={active} onClose={() => setEffectsOpen(false)} />
       ) : null}
-      <div className="mx-2 min-h-0 flex-1 overflow-y-auto py-0.5">
+      {/* overflow-x-hidden: on a touch screen a row's ⋯ reaches past the list's edge with its 44px tap pad
+          (touch-target), which made the list scroll sideways by a few px and drew a stray scrollbar. */}
+      <div className="mx-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-0.5">
         {rows.length === 0 ? (
           <CompactEmptyState
             icon={<LayersIcon />}

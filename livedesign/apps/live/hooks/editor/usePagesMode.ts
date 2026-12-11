@@ -19,9 +19,15 @@ import {
   type Page,
   type Tab,
 } from '@livedesign/design';
-import { besideSideInsets, computeFitBelow } from '@liveworkspace/workbench/lib/viewport';
+import {
+  besideSideInsets,
+  computeFitBelow,
+  fitBandPadding,
+  FIT_TO_SCREEN_PADDING,
+} from '@liveworkspace/workbench/lib/viewport';
 import {
   clearOfQuickStyleLane,
+  QUICK_STYLE_LANE_GAP,
   quickStyleLaneEdge,
   sideChromeInsets,
 } from '@/lib/side-chrome-insets';
@@ -51,6 +57,17 @@ export {
 // The most a wireframe page's fit zooms in (a watch's face fills the screen at about this).
 const WIREFRAME_FIT_MAX_ZOOM = 2.5;
 
+// The room a page keeps above it for its title bar (the 34 px card and its gap, PageTitleBar), px.
+const TITLE_BAR_ROOM = 44;
+
+// The margins a framed page keeps (docs/specs/007-editor/pages-mode.md "A page's label zooms to it"): the full
+// margin all round, but a short band (a phone on its side) keeps a tenth of its height below the page and only the
+// title bar's room above it, so the page is drawn as large as the band allows.
+function bandPadding(band: number) {
+  const margin = fitBandPadding(band, FIT_TO_SCREEN_PADDING);
+  return { x: FIT_TO_SCREEN_PADDING, top: Math.max(margin, TITLE_BAR_ROOM), bottom: margin };
+}
+
 // What shows of the canvas: below the Toolbar strip, beside the Contents panel wherever it sits
 // (docs/specs/007-editor/pages-mode.md "Contents"), above the bottom cluster, and the Quick Style lane's edge.
 // `settling`: the snap's measure as the view rests, which keeps the tray's room a page was framed with (the tray
@@ -77,26 +94,35 @@ const KIT: PagesModeKit<Tab, Page, LaidOutPage, ReturnType<typeof measure>> = {
   // resizing one frames it again (page-edits).
   frameFor: (m, page) => {
     const { inset, sides } = m;
-    const size = { width: m.width - sides.left - sides.right, height: m.height - sides.bottom };
     const box = pageFitBox(page);
-    // Centred as ever, then moved right only as far as the Quick Style lane needs (quick-style-panel.md "It never
-    // moves the canvas").
-    return clearOfQuickStyleLane(
-      besideSideInsets(
+    const maxZoom = page?.kind === 'wireframe' ? WIREFRAME_FIT_MAX_ZOOM : undefined;
+    // Fitted below the strip and beside `left` and `right` screen px at the sides.
+    const fitBeside = (left: number, right: number) => {
+      const size = { width: m.width - left - right, height: m.height - sides.bottom };
+      return besideSideInsets(
         computeFitBelow(
           size,
           box,
           inset,
           // A wireframe page is a device at its real size (a watch is 198 px wide): its fit may
           // zoom in past 100% to fill the screen; paper stays at most at its own size.
-          page?.kind === 'wireframe' ? WIREFRAME_FIT_MAX_ZOOM : undefined,
+          maxZoom,
+          bandPadding(size.height - inset),
         ),
-        sides,
-      ),
-      box.x,
-      m.width,
-      m.lane,
-    );
+        { left, right, bottom: sides.bottom },
+      );
+    };
+    // Centred as ever, then moved right only as far as the Quick Style lane needs (quick-style-panel.md "It never
+    // moves the canvas").
+    const moved = clearOfQuickStyleLane(fitBeside(sides.left, sides.right), box.x, m.width, m.lane);
+    // A page too wide to move clear of the lane and still end on screen, the lane's gap short of the right side (a
+    // wide page beside Contents), is fitted to the room right of the lane instead, so its far side and title bar
+    // stay on screen.
+    const right = (f: typeof moved) =>
+      m.width / 2 + f.zoom * (box.x + box.width + f.offset.x - m.width / 2);
+    if (m.lane <= 0 || right(moved) <= m.width - sides.right - QUICK_STYLE_LANE_GAP) return moved;
+    const left = Math.max(sides.left, m.lane + QUICK_STYLE_LANE_GAP - FIT_TO_SCREEN_PADDING);
+    return fitBeside(left, sides.right);
   },
   sideInsets: sideChromeInsets,
   // The chrome a frame keeps clear (the Toolbar strip, Contents, the Quick Style lane) loads after the landing frame.
@@ -123,7 +149,7 @@ export type PagesModeView = {
   // Fit (the zoom cluster's, Shift+1) in Pages: frames the page nearest the middle of what shows
   // beside the Contents sidebar, not the whole tab (docs/specs/007-editor/pages-mode.md
   // "Contents" "Framing beside it").
-  fitPageInView: () => void;
+  fitPageInView: () => string | undefined;
   // Backgrounds drawn from the tab's theme, offered first in the page panel.
   themeBackgrounds: ThemeBackgroundPreset[];
   // The tab theme's accent: a design's accent unless it picked one of its own.
@@ -183,7 +209,13 @@ export function usePagesMode(deps: {
       core.focusPage(pageId);
     },
     chosenPage,
-    fitPageInView: core.fitPageInView,
+    // Fit goes to the page it frames, so a photo or model page it lands on is the one in focus (photo-pages.md
+    // "Working on a photo page"), not one pressed earlier that still peeks in at the side.
+    fitPageInView: () => {
+      const id = core.fitPageInView();
+      if (id) chosenPage.set(id);
+      return id;
+    },
     themeBackgrounds: themeBackgroundPresets(theme),
     themeAccent: themeAccent(theme),
     frameTheme: tabWireframeFrameTheme(activeTab),

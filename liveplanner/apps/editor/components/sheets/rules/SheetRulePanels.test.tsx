@@ -309,11 +309,16 @@ describe('the Sheet Settings sections', () => {
     const vRows = screen.getByRole('list', { name: 'Validation rules' });
     expect(within(vRows).getByText('Checkbox')).toBeTruthy();
     expect(within(vRows).getByText('A2:A4')).toBeTruthy();
+    // Each validation rule's row leads with its kind's glyph.
+    const lead = within(vRows).getAllByRole('listitem')[0]!.firstElementChild!;
+    expect([lead.getAttribute('aria-hidden'), !!lead.querySelector('svg')]).toEqual(['true', true]);
     fireEvent.click(within(vRows).getByRole('button', { name: 'Edit Checkbox' }));
     expect(h.ctl().rules.panel).toMatchObject({ kind: 'validation', anchor: 'cell' });
     fireEvent.click(within(vRows).getByRole('button', { name: 'Remove Checkbox' }));
     expect(rules(h)).toEqual([]);
     const fRows = screen.getByRole('list', { name: 'Format rules' });
+    // Each format rule's row leads with its swatch, drawn in its style.
+    expect(within(fRows).getByText('123').style.fontWeight).toBe('700');
     fireEvent.click(within(fRows).getByRole('button', { name: 'Go To Is Empty' }));
     expect(h.ctl().selection.ranges[0]).toEqual({ r1: 1, c1: 1, r2: 3, c2: 1 });
     fireEvent.click(within(fRows).getByRole('button', { name: 'Remove Is Empty' }));

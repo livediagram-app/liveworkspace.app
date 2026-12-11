@@ -466,7 +466,7 @@ export function BottomBar({
   return (
     <g>
       <HuddleBottomBar y={y} w={w} x={x} tabs={tabs} active={active} compact={compact} />
-      {!compact && <GetStarted x={x + w - 206} cy={y + 15} />}
+      {!compact && <GetStarted x={x + w - 170} cy={y + 15} />}
     </g>
   );
 }

@@ -328,8 +328,9 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
                   aria-labelledby={`${titleId}-what`}
                   value={settings.root}
                   disabled={busy === 'publish' || busy === 'unpublish'}
-                  className="self-stretch sm:self-start"
-                  selectClassName="w-full sm:min-w-[18rem]"
+                  // The Address field's width, height and type below it: two fields of one form, one size.
+                  className="self-stretch"
+                  selectClassName="min-h-[2.375rem] !pl-2.5 !text-sm"
                   onChange={(event) => change({ root: event.target.value })}
                   data-publish-root=""
                 >
@@ -440,7 +441,8 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
                       ? ` · ${privateCountText(preview.leftOut.length)}`
                       : ''}
                   </p>
-                  <ul className="max-h-48 overflow-y-auto py-1">
+                  {/* No scroll of its own: the dialog's body scrolls, so the list never nests a second scrollbar in it. */}
+                  <ul className="py-1">
                     {shownPages.map((p) => (
                       <li
                         key={p.id}

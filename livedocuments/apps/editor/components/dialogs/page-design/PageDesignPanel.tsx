@@ -215,7 +215,8 @@ export function PageDesignPanel({ home }: { home?: TabStyleHome<TabLook> } = {})
             }
           : {})}
       />
-      {home?.extra}
+      {/* Inset as the rows above it are, so its edges line up with theirs (an article's Article Style row). */}
+      {home?.extra ? <div className="px-3 empty:hidden">{home.extra}</div> : null}
       {bgDoor ? (
         <QuickPicks
           look={look}

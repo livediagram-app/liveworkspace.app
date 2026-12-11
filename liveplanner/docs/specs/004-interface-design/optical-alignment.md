@@ -84,6 +84,9 @@ One implementation per shape, shared from `@liveworkspace/ui` (which `@liveplann
 - **Icon slot**: a fixed square that centres whatever it holds; stacks put their icon in one.
 - **Button label**: every button, and every link styled as one, centres its label's cap band without
   changing its height, and measures its padding to an edge icon's ink.
+- **Button height**: buttons of one size are one height whatever their variant. A filled button (primary,
+  solid) carries a transparent 1 px border where an outlined one (secondary) draws its edge, so Save and Cancel
+  side by side in a footer line up top and bottom (`packages/ui/src/Button.tsx`).
 
 Existing ad-hoc shapes move onto these primitives. A new shape that frames a glyph uses one of them.
 

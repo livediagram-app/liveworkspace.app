@@ -18,7 +18,7 @@ import {
   rollKnowledgeMashup,
   withKnowledgeLook,
 } from './knowledge-looks';
-import { lookPagePreview } from './look-page-preview';
+import { lookPagePreview, previewTitle } from './look-page-preview';
 import { knowledgeDarkGround } from './knowledge-accent';
 import { createStyleHistory } from './style-history';
 import { bindStyleChange, changeKnowledgeStyle } from './style-change';
@@ -259,6 +259,19 @@ describe('a look’s card', () => {
       'light',
     ).markup;
     expect(ruled.match(/<rect /g)!.length).toBe(plain.match(/<rect /g)!.length + 1);
+  });
+
+  // The welcome wizard's cards name the knowledgebase (welcome-wizard.md "Step 1, Theme").
+  it('carries a given title, escaped, and cuts a long one at a word', () => {
+    const named = lookPagePreview(DEFAULT_KNOWLEDGE_STYLE, 'light', 'R&D <Notes>').markup;
+    expect(named).toContain('>R&amp;D &lt;Notes&gt;</text>');
+    expect(named).not.toContain('Team Handbook');
+    expect(previewTitle('Engineering Handbook')).toBe('Engineering Handbook');
+    expect(previewTitle('Platform Engineering Runbooks and Guides')).toBe('Platform Engineering…');
+    expect(previewTitle('Supercalifragilisticexpialidocious')).toBe('Supercalifragilisticexp…');
+    expect(lookPagePreview(DEFAULT_KNOWLEDGE_STYLE, 'light', '   ').markup).toContain(
+      'Team Handbook',
+    );
   });
 });
 

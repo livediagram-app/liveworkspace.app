@@ -41,6 +41,13 @@ export const FLOW_ENTRY_INSET = 64;
 export const FLOW_ENTRY_STEP_PX = 14;
 // An arc's corner radius (screen px), never more than half the gap it turns in.
 const FLOW_CORNER_PX = 12;
+// An exit lane (docs/specs/007-editor/wireframe-pages.md "Flow view"): the step out of the box's facing side before the
+// turn, the clearance kept from the elements a lane runs between, and how far up or down (screen px) a clear row is
+// looked for. A crowd of elements in that reach (past FLOW_EXIT_CROWD) has no clear row worth the search.
+export const FLOW_EXIT_STEP_PX = 12;
+export const FLOW_EXIT_CLEAR_PX = 6;
+export const FLOW_EXIT_REACH_PX = 160;
+const FLOW_EXIT_CROWD = 64;
 // The broken stub's length (screen px).
 export const FLOW_STUB_PX = 32;
 // The tags (screen px). The gap between a box (or a stub's end) and its tag, and the clearance kept from an arrow's run
@@ -129,9 +136,14 @@ export function adjacentPath(
   dir: 1 | -1,
   zoom: number,
 ): string {
-  const { x: ex, y: ey } = adjacentEnd(start, target, dir);
-  const pull = Math.max(FLOW_PULL_MIN_PX / zoom, Math.abs(ex - start.x) / 2);
-  return `M ${pt(start)} C ${pt({ x: start.x + dir * pull, y: start.y })}, ${pt({ x: ex - dir * pull, y: ey })}, ${pt({ x: ex, y: ey })}`;
+  return `M ${pt(start)} ${adjacentCurve(start, target, dir, zoom)}`;
+}
+
+// The curve part of adjacentPath, from wherever the path has got to (`from`).
+function adjacentCurve(from: FlowPoint, target: FlowRect, dir: 1 | -1, zoom: number): string {
+  const { x: ex, y: ey } = adjacentEnd(from, target, dir);
+  const pull = Math.max(FLOW_PULL_MIN_PX / zoom, Math.abs(ex - from.x) / 2);
+  return `C ${pt({ x: from.x + dir * pull, y: from.y })}, ${pt({ x: ex - dir * pull, y: ey })}, ${pt({ x: ex, y: ey })}`;
 }
 
 // The point `r` from `b` towards `a` (`b` itself when they meet).
@@ -169,11 +181,15 @@ export function arcPath(
   dropX: number,
   entry: FlowPoint,
   radius: number,
+  // An exit lane's turn (exitLane): the points after `start` the arc runs through before it heads for the gap.
+  via: readonly FlowPoint[] = [],
 ): string {
+  const out = via.length > 0 ? via[via.length - 1]! : start;
   return roundedPath(
     [
       start,
-      { x: gapX, y: start.y },
+      ...via,
+      { x: gapX, y: out.y },
       { x: gapX, y: laneY },
       { x: dropX, y: laneY },
       { x: dropX, y: entry.y },
@@ -240,10 +256,135 @@ class RunGrid {
   }
 }
 
+// The elements on each screen, as boxes cut to it, bucketed by height (CELL canvas px), so an exit lane looks only at
+// those near its row.
+type ScreenBoxes = {
+  boxes: Array<{ id: string; r: FlowRect }>;
+  rows: Map<number, number[]>;
+  // Which lookup last met each box (a box spans several rows), so one lookup takes it once.
+  seen: number[];
+  stamp: number;
+};
+
+function screenBoxes(
+  visible: readonly Element[],
+  boxOf: (el: Element) => { page: LaidOutPage; r: FlowRect } | null,
+): Map<string, ScreenBoxes> {
+  const out = new Map<string, ScreenBoxes>();
+  for (const el of visible) {
+    const on_ = boxOf(el);
+    if (!on_) continue;
+    const { page, r } = on_;
+    let on = out.get(page.id);
+    if (!on) out.set(page.id, (on = { boxes: [], rows: new Map(), seen: [], stamp: 0 }));
+    const at = on.boxes.push({ id: el.id, r }) - 1;
+    for (let cy = Math.floor(r.y / CELL); cy <= Math.floor((r.y + r.height) / CELL); cy++) {
+      const row = on.rows.get(cy);
+      if (row) row.push(at);
+      else on.rows.set(cy, [at]);
+    }
+  }
+  return out;
+}
+
+const holds = (a: FlowRect, b: FlowRect) =>
+  a.x <= b.x && a.y <= b.y && a.x + a.width >= b.x + b.width && a.y + a.height >= b.y + b.height;
+
+/** An exit lane (docs/specs/007-editor/wireframe-pages.md "Flow view"): where the level run from `start` (on the box's
+ *  facing side) to the screen's edge would cross another element on the screen, the points it turns through instead:
+ *  a step out, then up or down (the nearer) to a clear row, ending at the screen's edge on that row. Null when the
+ *  level run is clear, or when no clear row is reachable (the arrow then runs level, as before). Elements around the
+ *  box or inside it never count. */
+function exitLane(
+  start: FlowPoint,
+  box: FlowRect,
+  elementId: string,
+  dir: 1 | -1,
+  screen: FlowRect,
+  on: ScreenBoxes | undefined,
+  zoom: number,
+): FlowPoint[] | null {
+  if (!on) return null;
+  const pad = FLOW_EXIT_CLEAR_PX / zoom;
+  const reach = FLOW_EXIT_REACH_PX / zoom;
+  const edgeX = dir > 0 ? screen.x + screen.width : screen.x;
+  const runLo = Math.min(start.x, edgeX);
+  const runHi = Math.max(start.x, edgeX);
+  // The elements beside the run (between the box and the edge) within reach of its row.
+  const near: FlowRect[] = [];
+  const stamp = ++on.stamp;
+  for (
+    let cy = Math.floor((start.y - reach) / CELL);
+    cy <= Math.floor((start.y + reach) / CELL);
+    cy++
+  ) {
+    for (const i of on.rows.get(cy) ?? []) {
+      if (on.seen[i] === stamp) continue;
+      on.seen[i] = stamp;
+      const { id, r } = on.boxes[i]!;
+      if (id === elementId || r.x >= runHi || r.x + r.width <= runLo) continue;
+      if (r.y > start.y + reach || r.y + r.height < start.y - reach) continue;
+      if (holds(r, box) || holds(box, r)) continue;
+      near.push(r);
+      if (near.length > FLOW_EXIT_CROWD) return null;
+    }
+  }
+  const across = (r: FlowRect, y: number) => r.y - pad < y && y < r.y + r.height + pad;
+  if (!near.some((r) => across(r, start.y))) return null;
+  // The step out: short of the first element ahead, so the turn runs in the space beside the box.
+  let ahead = FLOW_EXIT_STEP_PX / zoom;
+  for (const r of near) {
+    if (!across(r, start.y)) continue;
+    const dist = dir > 0 ? r.x - start.x : start.x - (r.x + r.width);
+    if (dist > 0) ahead = Math.min(ahead, dist / 2);
+  }
+  const turnX = start.x + dir * ahead;
+  // The rows the elements between the turn and the edge take (each widened by the clearance), merged.
+  const lo = Math.min(turnX, edgeX);
+  const hi = Math.max(turnX, edgeX);
+  const taken = near
+    .filter((r) => r.x < hi && r.x + r.width > lo)
+    .map((r): [number, number] => [r.y - pad, r.y + r.height + pad])
+    .sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [];
+  for (const t of taken) {
+    const last = merged[merged.length - 1];
+    if (last && t[0] <= last[1]) last[1] = Math.max(last[1], t[1]);
+    else merged.push([t[0], t[1]]);
+  }
+  const k = merged.findIndex(([a, b]) => a < start.y && start.y < b);
+  if (k < 0) return null;
+  const top = screen.y + pad;
+  const foot = screen.y + screen.height - pad;
+  // A row just past the taken band, centred in the free space there when it is narrow.
+  const up = merged[k]![0] - Math.min(pad, (merged[k]![0] - (merged[k - 1]?.[1] ?? top)) / 2);
+  const down = merged[k]![1] + Math.min(pad, ((merged[k + 1]?.[0] ?? foot) - merged[k]![1]) / 2);
+  // The turn itself must not cross anything either.
+  const turnClear = (y: number) =>
+    !near.some(
+      (r) =>
+        r.x <= turnX &&
+        turnX <= r.x + r.width &&
+        r.y < Math.max(y, start.y) &&
+        Math.min(y, start.y) < r.y + r.height,
+    );
+  const rows = [up, down]
+    .filter((y) => y >= top && y <= foot && Math.abs(y - start.y) <= reach && turnClear(y))
+    .sort((a, b) => Math.abs(a - start.y) - Math.abs(b - start.y));
+  const y = rows[0];
+  if (y === undefined) return null;
+  return [
+    { x: turnX, y: start.y },
+    { x: turnX, y },
+    { x: edgeX, y },
+  ];
+}
+
 // An arc waiting for its drop: its place among the items, and what it needs to be drawn.
 type PendingArc = {
   at: number;
   start: FlowPoint;
+  via: FlowPoint[];
   gapX: number;
   laneY: number;
   dir: 1 | -1;
@@ -269,14 +410,41 @@ export function flowLinks(
   // The arcs into each side of each screen, and the tags, both placed once every arrow is known.
   const arcsInto = new Map<string, PendingArc[]>();
   const tags: PendingTag[] = [];
-  for (const el of visibleLayerElements(elements, layers)) {
+  const visible = visibleLayerElements(elements, layers);
+  // Every element's box on its screen, read only once an arrow needs an exit lane.
+  // Each element's screen and its box cut to it, worked out once for the walk and the exit lanes.
+  const boxes = new Map<string, { page: LaidOutPage; r: FlowRect } | null>();
+  const boxOf = (el: Element) => {
+    let got = boxes.get(el.id);
+    if (got !== undefined) return got;
+    const page = rowPageAt(pages, elementAnchorPoint(el, index));
+    const b = page ? contentBounds([el], undefined, elements) : null;
+    const r =
+      page && b
+        ? intersect({ x: b.x, y: b.y, width: b.w, height: b.h }, pageScreenRect(page))
+        : null;
+    got = page && r ? { page, r } : null;
+    boxes.set(el.id, got);
+    return got;
+  };
+  let boxesOn: Map<string, ScreenBoxes> | null = null;
+  const exitVia = (start: FlowPoint, box: FlowRect, id: string, dir: 1 | -1, page: LaidOutPage) => {
+    boxesOn ??= screenBoxes(visible, boxOf);
+    const via =
+      exitLane(start, box, id, dir, pageScreenRect(page), boxesOn.get(page.id), zoom) ?? [];
+    let from = start;
+    for (const p of via) {
+      runs.add(runOf(from, p));
+      from = p;
+    }
+    return via;
+  };
+  for (const el of visible) {
     const link = el.link;
     if (!isScreenLink(link)) continue;
-    const page = rowPageAt(pages, elementAnchorPoint(el, index));
-    if (!page) continue;
-    const b = contentBounds([el], undefined, elements);
-    const box = intersect({ x: b.x, y: b.y, width: b.w, height: b.h }, pageScreenRect(page));
-    if (!box) continue;
+    const on = boxOf(el);
+    if (!on) continue;
+    const { page, r: box } = on;
     const target = resolveScreenLink(link, pages);
     if (target.state === 'back' || target.state === 'broken') {
       tags.push({ at: out.length, kind: target.state, elementId: el.id, box });
@@ -291,10 +459,15 @@ export function flowLinks(
     const dir = to.index > page.index ? 1 : -1;
     const start = { x: dir > 0 ? box.x + box.width : box.x, y: box.y + box.height / 2 };
     const span = Math.abs(to.index - page.index);
+    const via = exitVia(start, box, el.id, dir, page);
+    const exit = via.length > 0 ? via[via.length - 1]! : start;
     if (span === 1) {
       // Its handles run level, so the curve keeps inside the box of its ends.
-      runs.add(runOf(start, adjacentEnd(start, to.rect, dir)));
-      const path = adjacentPath(start, to.rect, dir, zoom);
+      runs.add(runOf(exit, adjacentEnd(exit, to.rect, dir)));
+      const path =
+        via.length > 0
+          ? `${roundedPath([start, ...via], FLOW_CORNER_PX / zoom)} ${adjacentCurve(exit, to.rect, dir, zoom)}`
+          : adjacentPath(start, to.rect, dir, zoom);
       out.push({ state: 'page', elementId: el.id, box, toPageId: to.id, start, path });
       continue;
     }
@@ -314,11 +487,11 @@ export function flowLinks(
       dir > 0 ? [page.rect.x + page.rect.width, beside.x] : [beside.x + beside.width, page.rect.x];
     const side = Math.min(FLOW_GAP_SIDE_PX / zoom, Math.abs(gapTo - gapFrom) / 4);
     const gapX = (gapFrom + gapTo) / 2 - dir * side;
-    runs.add(runOf(start, { x: gapX, y: start.y }));
-    runs.add(runOf({ x: gapX, y: start.y }, { x: gapX, y: laneY }));
+    runs.add(runOf(exit, { x: gapX, y: exit.y }));
+    runs.add(runOf({ x: gapX, y: exit.y }, { x: gapX, y: laneY }));
     const key = `${to.id}\u0000${dir}`;
     const into = arcsInto.get(key);
-    const arc = { at: out.length, start, gapX, laneY, dir, to } as const;
+    const arc = { at: out.length, start, via, gapX, laneY, dir, to } as const;
     if (into) into.push(arc);
     else arcsInto.set(key, [arc]);
     out.push({ state: 'page', elementId: el.id, box, toPageId: to.id, start, path: '' });
@@ -356,7 +529,15 @@ function placeDrops(
     runs.add(runOf({ x: dropX, y: arc.laneY }, { x: dropX, y: entry.y }));
     runs.add(runOf({ x: dropX, y: entry.y }, entry));
     const item = out[arc.at] as Extract<FlowLink, { state: 'page' }>;
-    item.path = arcPath(arc.start, arc.gapX, arc.laneY, dropX, entry, FLOW_CORNER_PX / zoom);
+    item.path = arcPath(
+      arc.start,
+      arc.gapX,
+      arc.laneY,
+      dropX,
+      entry,
+      FLOW_CORNER_PX / zoom,
+      arc.via,
+    );
   });
 }
 

@@ -28,7 +28,7 @@ import { FolderMenu, ItemMenu } from './menus';
 import { useExtras } from './extras';
 import { usePersonName } from '../data/usePeople';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
-import { folderCountLabel } from '../words';
+import { FILE_WORDS, folderCountLabel } from '../words';
 import { SIDEBAR_LABELS } from '../views';
 
 // Every list row is this tall, so a long list can be windowed by arithmetic.
@@ -104,7 +104,7 @@ export function useItemBits(item: ShownItem) {
           ? { kind: 'team', id: placeTeam, folderId: placeFolderId }
           : { kind: 'folder', id: placeFolderId },
       );
-    else navigate(placeTeam ? { kind: 'team', id: placeTeam } : { kind: 'all' });
+    else navigate(placeTeam ? { kind: 'team', id: placeTeam, tab: 'files' } : { kind: 'all' });
   }, [navigate, placeFolderId, placeTeam, archived]);
   const place: ItemPlace | null = useMemo(
     () => (placeLabel ? { label: placeLabel, open } : null),
@@ -226,7 +226,8 @@ export function useFolderBits(folder: Folder) {
 
 /**
  * A folder's count pill: its subfolders and items together, as liveplanner's rows and cards counted them, read out
- * (and shown on hover) as "2 folders · 5 plans". Until the previews answer it counts the subfolders alone.
+ * (and shown on hover) as "2 folders · 5 files". Until the previews answer it counts the subfolders alone. It says
+ * "files" even while the lists are narrowed to one app: the previews count every app's items inside.
  */
 export function FolderCount({
   subfolders,
@@ -237,10 +238,9 @@ export function FolderCount({
   items: number | undefined;
   className?: string;
 }) {
-  const { words } = useExplorer();
   const count = subfolders + (items ?? 0);
   if (count === 0) return null;
-  const label = folderCountLabel(subfolders, items, words);
+  const label = folderCountLabel(subfolders, items, FILE_WORDS);
   return (
     <Tooltip label={label}>
       <span data-folder-count className={`inline-flex shrink-0 ${className ?? ''}`}>
@@ -394,7 +394,8 @@ export const ItemCard = memo(function ItemCard({
             <EllipsisTriggerButton {...menu.triggerProps} tuck label={`Menu for ${title}`} />
           )}
         </div>
-        <div className="flex min-w-0 items-center gap-x-2 [&>*]:shrink-0">
+        {/* Wraps: on a narrow card the time moves whole to the next line rather than being cut. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 [&>*]:shrink-0">
           <VisibilityBadge item={item} />
           <MadeByAiBadge item={item} />
           <ArchivedBadge item={item} />

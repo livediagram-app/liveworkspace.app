@@ -5,6 +5,7 @@
 // the card under the pointer and the place among that part's chips), whether the pointer is over Available Fields
 // (where a placed field comes off), and moves a floating copy with the pointer by writing its transform directly, so
 // the editor re-renders only when the landing place changes. Escape cancels a drag.
+import { swallowTapClick } from '@liveworkspace/workbench/lib/tap-click';
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { cardSlotFits, type CardField, type CardSize, type CardSlot } from '@liveplanner/items';
@@ -159,7 +160,11 @@ export function useCardFieldDrag({
         if (l.drag.moving) {
           if (l.target) onDrop(field, l.target);
           else if (l.overTray) onTakeOff(field);
-        } else l.onClick?.(l.el);
+        } else if (l.onClick) {
+          // A tap's click would land on the slot picker that opens over the chip (item-types.md "Editing a type").
+          swallowTapClick(ev);
+          l.onClick(l.el);
+        }
         finish();
       };
       const onCancel = (ev: globalThis.PointerEvent) => {

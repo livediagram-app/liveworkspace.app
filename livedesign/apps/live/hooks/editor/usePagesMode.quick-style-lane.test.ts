@@ -49,7 +49,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function setup() {
+function setup(activeTab: Tab = TAB) {
   const viewport = createViewportStore(1);
   const frameFirstPageRef = { current: null as (() => void) | null };
   const canvas = document.createElement('main');
@@ -57,7 +57,7 @@ function setup() {
   Object.defineProperty(canvas, 'offsetHeight', { value: SIZE.height });
   const h = renderHook(() =>
     usePagesMode({
-      activeTab: TAB,
+      activeTab,
       canEdit: true,
       tabLoaded: false,
       commitTabs: vi.fn(),
@@ -93,8 +93,14 @@ function setup() {
     const x = h.result.current.pages[0]!.rect.x;
     return SIZE.width / 2 + zoom * (x + offset.x - SIZE.width / 2);
   };
+  // And its right edge.
+  const pageRight = () => {
+    const { zoom, offset } = viewport.get();
+    const { x, width } = h.result.current.pages[0]!.rect;
+    return SIZE.width / 2 + zoom * (x + width + offset.x - SIZE.width / 2);
+  };
   const land = () => act(() => frameFirstPageRef.current?.());
-  return { frame, press, pageLeft, land, viewport };
+  return { frame, press, pageLeft, pageRight, land, viewport };
 }
 
 describe('the Quick Style lane', () => {
@@ -124,6 +130,20 @@ describe('the Quick Style lane', () => {
     expect(after.zoom).toBeCloseTo(framed.zoom, 5);
     expect(after.offset.x).toBeCloseTo(framed.offset.x, 3);
     expect(after.offset.y).toBeCloseTo(framed.offset.y, 3);
+  });
+
+  it('fits a page too wide to move clear of the lane into the room right of it, its far side on screen', () => {
+    // A landscape A4 at 1024 px: centred it spans most of the width, so moved clear of the lane it ran off the right.
+    const wide = {
+      ...TAB,
+      pages: [{ id: 'p1', size: 'a4', orientation: 'landscape' }],
+    } as unknown as Tab;
+    lane.setAttribute('data-quick-style-lane', '');
+    const { frame, pageLeft, pageRight } = setup(wide);
+    frame();
+    expect(pageLeft()).toBeGreaterThanOrEqual(530 - 0.5);
+    // Inside the fit's 60 px margin at the right.
+    expect(pageRight()).toBeLessThanOrEqual(SIZE.width - 60 + 0.5);
   });
 
   // The landing frame runs before the chrome it keeps clear has loaded (Contents, the strip, the lane): it frames again
@@ -163,9 +183,11 @@ describe('the Quick Style lane', () => {
     expect(pageLeft()).toBeCloseTo(before, 3);
   });
 
-  it('stops following the chrome once another frame is asked for', () => {
+  it('stops following the chrome once a person asks for another frame', () => {
     const { land, frame, pageLeft } = setup();
     land();
+    // Their press (a page in Contents, Prototype's Close) ends the landing before the frame it asks for.
+    act(() => void window.dispatchEvent(new Event('pointerdown')));
     const framed = frame();
     lane.setAttribute('data-quick-style-lane', '');
     laneRect = new DOMRect(252, 70, 266, 0);
@@ -175,5 +197,19 @@ describe('the Quick Style lane', () => {
     // Framed by request before the lane came: nothing frames it again for the lane.
     expect(pageLeft()).toBeLessThan(530);
     expect(framed).toBeTruthy();
+  });
+
+  // A frame the chrome makes while the landing follows (Contents docking) keeps following: the lane arriving after it
+  // still moves the page clear.
+  it('keeps following the chrome through a frame the chrome makes', () => {
+    const { land, frame, pageLeft } = setup();
+    land();
+    frame();
+    lane.setAttribute('data-quick-style-lane', '');
+    laneRect = new DOMRect(252, 70, 266, 0);
+    act(() => {
+      vi.advanceTimersByTime(LANDING_CHECK_MS * 3);
+    });
+    expect(pageLeft()).toBeGreaterThanOrEqual(529.5);
   });
 });

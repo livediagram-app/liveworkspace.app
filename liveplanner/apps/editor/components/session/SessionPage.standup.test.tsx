@@ -177,6 +177,15 @@ const pressDone = () => {
 };
 
 describe('SessionPage: Stand-up', () => {
+  it('counts one person in the singular', () => {
+    // Only Review in flight: Ana's one card.
+    mount({ mayEdit: true, setup: { statuses: ['review'] } });
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toContain('1 of 1 person');
+    expect(screen.getByRole('progressbar').getAttribute('aria-label')).toBe(
+      'Stand-up progress, 0 of 1 person done',
+    );
+  });
+
   it('groups the in-flight cards by person in board order, Unassigned last, the room’s person unfolded', () => {
     mount({ mayEdit: true });
     expect(people().map((g) => g.getAttribute('aria-label'))).toEqual([

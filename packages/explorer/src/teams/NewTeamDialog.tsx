@@ -3,6 +3,7 @@
 // New Team, from the sidebar's Spaces group or the panel's rail: the team dialog, and the team made opens. When
 // accounts didn't answer in time, Refresh opens the team if it was made after all.
 
+import { quoted } from '../quoted';
 import { useToast } from '../ui/Toasts';
 import type { TeamRef } from '../types';
 import { useTeams } from './context';
@@ -20,7 +21,10 @@ export function NewTeamDialog({
   const toast = useToast();
   const opened = (team: TeamRef) => {
     onClose();
-    toast.show(`${team.name} is ready. Invite people from its card.`, { tone: 'success' });
+    // The team's view opens next, with Invite People beside its name: the toast names that button.
+    toast.show(`${quoted(team.name)} is ready. Bring people in with Invite People.`, {
+      tone: 'success',
+    });
     onMade(team);
   };
   return (

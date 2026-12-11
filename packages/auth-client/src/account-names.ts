@@ -10,15 +10,25 @@ export type AccountNamesSource = {
   familyName?: string | null;
   name?: string | null;
   email?: string | null;
+  // The display name the person chose in Settings › Profile, where the source has one (the token answer's
+  // `displayName`): passed on for the avatar, which is drawn from it first (accounts.md "The avatar's name").
+  displayName?: string | null;
 };
 
 export type AccountNames = {
   firstName: string | null;
   lastName: string | null;
   fullName: string | null;
+  displayName?: string;
 };
 
 export function namesOf(user: AccountNamesSource): AccountNames {
+  const display = user.displayName?.trim();
+  const names = accountNamesOf(user);
+  return display ? { ...names, displayName: display } : names;
+}
+
+function accountNamesOf(user: AccountNamesSource): AccountNames {
   const given = user.givenName?.trim() || null;
   const family = user.familyName?.trim() || null;
   if (given || family) {

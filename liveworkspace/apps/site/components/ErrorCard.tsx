@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { EmptyState } from '@liveworkspace/ui';
-import { Wordmark } from './Wordmark';
+import { StaticWorkspaceWordmark } from '@liveworkspace/brand/static';
 
 // The card a page that cannot be shown draws (liveworkspace/docs/specs/010-site/site.md "Behaviour"): the logo, home,
 // over the shared empty state in a main landmark, its heading the page's h1, the page's actions, and under them a quieter way to the status
-// page. No hooks and no client code, so the not-found page draws it on the server and ships no script for it; the
-// error card (PageError) draws it from its own chunk.
+// page. No hooks and no client code, the logo included (the static wordmark, which never turns), so the not-found page
+// draws it on the server and ships no script for it; the error card (PageError) draws it from its own chunk.
 export const STATUS_HREF = '/status';
 export const STATUS_LINK = 'Check the Status Page';
 
@@ -30,7 +30,7 @@ export function ErrorCard({
         href="/"
         className="mb-6 self-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
       >
-        <Wordmark />
+        <StaticWorkspaceWordmark />
       </a>
       <EmptyState icon={icon} heading="h1" title={title} description={description}>
         <div className="flex flex-wrap items-center justify-center gap-2">{children}</div>

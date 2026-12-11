@@ -1,5 +1,6 @@
-// Connect as tabs' words (liveworkspace/docs/specs/004-index/connected-tabs.md "Linked from a Send to"): what the
-// pickers' row says for how the two files stand, and what a link that did not give both files their tab says after.
+// Add as a connected tab's words (liveworkspace/docs/specs/004-index/connected-tabs.md "Linked from a Send to"): what the
+// pickers' row says for how the two files stand, with Both ways on or off, and what a link that did not give a file
+// the tab it asked for says after.
 import {
   linkedTabHeld,
   type LinkedTabSide,
@@ -28,18 +29,30 @@ export function linkTabsView(state: LinkTabsState): LinkTabsView {
 
 export type LinkTabsNames = { source: string; target: string };
 
+export const LINK_TABS_TITLE = 'Add as a connected tab';
+export const BOTH_WAYS_TITLE = 'Both ways';
+
 const named = (name: string) => name.trim() || 'Untitled';
 
-/** The row's title and line. */
+/** Whether Both ways is a choice: each file may take a tab, as far as the picker knows. */
+export const bothWaysOffered = (state: LinkTabsState): boolean =>
+  state.kind !== 'ready' || (state.source === 'can' && state.target === 'can');
+
+/** Both ways' own line: the destination's tab back. */
+export const bothWaysLine = (names: LinkTabsNames): string =>
+  `${named(names.target)} gets a tab back to ${named(names.source)}.`;
+
+/** The row's title and line; `both` is Both ways, read only where it is offered. */
 export function linkTabsCopy(
   state: LinkTabsState,
   names: LinkTabsNames,
+  both = true,
 ): { title: string; line: string } {
   const s = named(names.source);
   const t = named(names.target);
   const view = linkTabsView(state);
   if (view === 'blocked')
-    return { title: 'Connect as tabs', line: 'You can’t change the tabs of either file.' };
+    return { title: LINK_TABS_TITLE, line: 'You can’t change the tabs of either file.' };
   if (view === 'connected') {
     const both =
       state.kind === 'ready' && state.source === 'connected' && state.target === 'connected';
@@ -52,7 +65,7 @@ export function linkTabsCopy(
           : `${t} already has a tab for ${s}.`,
     };
   }
-  const title = 'Connect as tabs';
+  const title = LINK_TABS_TITLE;
   if (state.kind === 'ready') {
     const { source, target } = state;
     if (source === 'cannot')
@@ -64,6 +77,7 @@ export function linkTabsCopy(
     if (target === 'connected')
       return { title, line: `${s} gets a tab that opens ${t}, which has one already.` };
   }
+  if (!both) return { title, line: `${s} gets a tab that opens ${t}.` };
   return { title, line: `${s} and ${t} each get a tab that opens the other.` };
 }
 
@@ -77,6 +91,18 @@ export function linkedTabsNotice(
   const s = named(names.source);
   const t = named(names.target);
   const sourceHeld = linkedTabHeld(made.source);
+  // One way (Both ways off): the destination was never asked, so only the source's outcome is news.
+  if (made.target === 'skipped') {
+    if (sourceHeld) return null;
+    if (made.source === 'cannot')
+      return { tone: 'info', message: `Not connected: you can’t change ${s}’s tabs.` };
+    if (made.source === 'full')
+      return {
+        tone: 'warning',
+        message: `Not connected: ${s} holds as many connected tabs as it may.`,
+      };
+    return { tone: 'warning', message: `${s} could not be given its tab just now.` };
+  }
   const targetHeld = linkedTabHeld(made.target);
   if (sourceHeld && targetHeld) return null;
   if (!sourceHeld && !targetHeld) {

@@ -264,6 +264,9 @@ page), logging `[new] restored, back out <target>` (`../packages/workbench/src/h
   otherwise the create carries no placement and the server files it in the person's
   [default folder](../013-workspace/default-folders.md) for its intent, else the root of My Work.
 - **Named** after its template (`untitledNameForTemplate`); it is renamed in the editor.
+  A writing template's page is named by the Title its writing opens with, so the tree and the Title agree
+  ([Knowledgebases and pages](../030-knowledgebase/knowledgebases-and-pages.md) "Name"); a template with no Title
+  names it after the template.
 - **Themed** Default: the Theme and canvas controls change it later.
 - People change where documents go in **Settings > Explorer > Default Folders**, and move a document between
   liveknowledge and this browser afterwards ([Offline Mode](../006-document/offline-mode.md)).

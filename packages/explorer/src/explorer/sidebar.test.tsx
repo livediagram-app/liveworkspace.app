@@ -94,6 +94,25 @@ describe('the sidebar’s menus and rename', () => {
     expect(within(dialog).queryByText('Choose a Space')).toBeNull();
   });
 
+  it('says a folder’s move with an Undo that moves it back', async () => {
+    const index = createFakeIndex({
+      folders: [folder('f1', 'Projects'), folder('f2', 'Archive')],
+    });
+    page(index);
+    fireEvent.contextMenu(await findRow('Projects'));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Move Folder' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Move to folder' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Archive/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Move Here' }));
+    expect(await screen.findByText(/Moved “⁨Projects⁩” to ⁨Archive⁩\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(
+        index.calls.filter((c) => c.method === 'updateFolder' && c.args[0] === 'f1'),
+      ).toHaveLength(2),
+    );
+  });
+
   it('keeps the plain line when there are no teams', async () => {
     const index = createFakeIndex({ folders: [folder('f1', 'Projects')] });
     page(index);
@@ -391,7 +410,7 @@ describe('the keyboard tree', () => {
     expect(document.activeElement).toBe(myWork);
 
     key(myWork, 'Enter');
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'dashboard' }, '/explorer/dashboard');
   });
 
   it('jumps to the next row starting with a typed letter, wrapping', async () => {

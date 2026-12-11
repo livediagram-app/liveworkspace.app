@@ -128,6 +128,7 @@ export function SendToDialog({
     return (
       <SendToDocumentStep
         kind={kind}
+        app={session.app}
         outline={outline}
         source={source}
         onBack={() => setKind(null)}

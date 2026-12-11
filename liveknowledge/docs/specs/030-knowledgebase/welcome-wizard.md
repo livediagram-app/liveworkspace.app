@@ -63,7 +63,9 @@ current value chosen. Nothing new is stored: each choice is the setting its own 
   around them."
 - **Every theme** a person can pick in Knowledgebase Style's Colours (the seasonal ones are worn only through their
   looks, so they are not here) as a card: a small live page of writing in that theme, drawn in the knowledgebase's
-  own typefaces and in the reader's light or dark, as the Colours panel's cards are; under it the theme's name. Three
+  own typefaces and in the reader's light or dark, as the Colours panel's cards are; its page is titled with the
+  knowledgebase's own name ("Your Knowledgebase" while it is untitled, as the wizard's title), cut with an ellipsis
+  when it is longer than the card holds; under it the theme's name. Three
   to a row (two on a phone), in a list that scrolls inside the steady body.
 - **One click picks it**, and the knowledgebase behind the modal takes it at once (the app's accent, the page's
   headings): a preview on this screen only, as the Style dialog previews. Skip, or leaving the editor, puts the saved

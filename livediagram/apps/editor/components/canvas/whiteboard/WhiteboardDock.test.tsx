@@ -566,10 +566,17 @@ describe('WhiteboardDock position', () => {
     it('stays beside the menu card where centring would fold more of the bar', () => {
       stubMedia();
       // Beside the card: 470 px, the whole bar; centred: 470 - 120 + 12 = 362, which folds.
+      // The menu card whose right edge (112 px, plus the 8 px gap) gives that 120 px clearance.
+      const card = document.createElement('div');
+      card.setAttribute('data-toolbar-menu', '');
+      card.getBoundingClientRect = () =>
+        ({ left: 12, top: 12, right: 112, bottom: 52, width: 100, height: 40 }) as DOMRect;
+      document.body.append(card);
       stubRoom(470);
       renderDock();
       expect(dock().hasAttribute('data-dock-centred')).toBe(false);
       expect(screen.queryByRole('button', { name: 'More Tools' })).toBeNull();
+      card.remove();
     });
   });
 

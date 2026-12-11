@@ -27,7 +27,7 @@ import {
 } from '@/components/tour/PageTour';
 import { useFollowPagePanelRequests } from '@/lib/page-panel-request';
 import { AddPageButton } from './AddPageButton';
-import { FlashcardStackSheets, PageStackNav } from './FlashcardStack';
+import { cardNavHeldOnScreen, FlashcardStackSheets, PageStackNav } from './FlashcardStack';
 import { FLASHCARD_STACK_MAX } from '@/lib/flashcard-stack';
 import { useStylePanelRequest } from '@/lib/article/article-editor-store';
 import { useBandDocumentName } from '@/lib/article/article-band-layout';
@@ -253,8 +253,9 @@ export function CanvasPages({
           />
         );
       })}
-      {/* An infographic stack's Previous and Next, under the page in front (pages-mode.md "Stacked infographics"). */}
-      {stack && pages[0] && !pages[0].flow && !bare ? (
+      {/* An infographic stack's Previous and Next, under the page in front (pages-mode.md "Stacked infographics"); a
+          card's too where its own footer is too small to press (a phone, flashcards.md "Getting around a stack"). */}
+      {stack && pages[0] && (!pages[0].flow || cardNavHeldOnScreen(zoom)) && !bare ? (
         <PageStackNav page={pages[0]} stack={stack} row={row} zoom={zoom} onGo={view.focusPage} />
       ) : null}
       {edit?.addPage && edit.addPageLike ? (

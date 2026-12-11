@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NAME_MAX_LENGTH } from '@liveworkspace/model-core/names';
 import { isComposingKey } from '@liveworkspace/ui';
+import { useCommitOnLeave } from '../../hooks/ui/useCommitOnLeave';
 import { refocusAfterField } from './refocus-after-field';
 
 // Inline rename input shared by every editor's title (EditorHeader), tabs
@@ -31,6 +32,9 @@ export function NameEditor({
   const [value, setValue] = useState(typed ?? initial);
   const ref = useRef<HTMLInputElement>(null);
   const continues = typed !== undefined;
+  // A reload or a closed tab fires no blur: the unload flush commits the name typed so far before it reads the tabs
+  // (each product's docs/specs/006-*/per-tab-storage.md "Saving"), so a tab renamed and left open keeps its name.
+  useCommitOnLeave(true, () => onCommit(value));
   useEffect(() => {
     const node = ref.current;
     if (!node) return;

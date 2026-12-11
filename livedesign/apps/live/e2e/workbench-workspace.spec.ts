@@ -83,7 +83,10 @@ test('a workspace frame is its own approval, browses the Explorer, and opens des
   await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('home');
 
   // A sidebar row moves the frame; a design opens in it, with Back to where it was opened from.
+  // My Work opens on its Dashboard; its list is the Files tab.
   await frame.getByText('My Work', { exact: true }).first().click();
+  await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('dashboard');
+  await frame.getByRole('tab', { name: 'Files', exact: true }).click();
   await expect.poll(async () => (await places(page)).at(-1)?.view).toBe('all');
   await frame.getByText('Home screen', { exact: true }).first().click();
   await frame.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
@@ -163,9 +166,7 @@ test('a workspace frame is its own approval, browses the Explorer, and opens des
   expect(doc.status).toBe(200);
   expect(doc.body.design.folderId).toBe(folderId);
   // The frame never left its page: its address is the frame's own.
-  expect(page.frames().some((f) => f.url().includes(`/embed/workbench/design/${made}`))).toBe(
-    true,
-  );
+  expect(page.frames().some((f) => f.url().includes(`/embed/workbench/design/${made}`))).toBe(true);
 });
 
 test('a workspace ticket on a folder starts the frame there', async ({

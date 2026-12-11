@@ -699,10 +699,12 @@ Add to Slot's **This Plan’s Tabs** offers each of the project's **Board** and 
 
 ## Moving a slot
 
-An Editor moves a slot by its **grip** (**Move Slot**), a small handle just inside the middle of its top edge, shown on
-hover. On a touch screen it is always shown, and a slot with no header of its own (a metric, a note, an empty slot)
-carries it in its top left corner instead, clear of what the slot shows in its middle (a headed slot keeps it in the
-middle, clear of its title).
+An Editor moves a slot by its **grip** (**Move Slot**), shown on hover (on a touch screen always, quietly). A slot
+with a header of its own (a board, a Sheet, a visualisation) carries it in that header's left padding, before the
+title and as tall as the header, so it never lands on the header's controls (a narrow slot brings a Gantt's Today to
+its middle) nor on the row's resize handle in the gap above. Any other slot (a metric, a note, an empty slot) carries
+it as a small pill just inside the middle of its top edge; on a touch screen at its top left corner instead,
+straddling the edge, clear of a metric's glyph.
 Carried, the slot fades where it was and the zone under the pointer is drawn as a drop's is:
 
 - over another slot's middle: the slot is outlined, and letting go **swaps** what the two hold (their spans stay);

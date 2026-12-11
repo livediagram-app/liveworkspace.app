@@ -113,6 +113,7 @@ export function PageSuggestionsHost({ sheet }: { sheet: boolean }) {
           s.kind === 'append'
             ? `${s.agent} suggested an addition here`
             : `${s.agent} suggested an edit here`;
+        // A phone's margin is 20 px: the disc shrinks to fill it rather than hang off the screen's edge.
         return createPortal(
           <Tooltip label={label}>
             <button
@@ -129,7 +130,7 @@ export function PageSuggestionsHost({ sheet }: { sheet: boolean }) {
                   suggestionsView.open(s.id, e.currentTarget);
                 }
               }}
-              className="absolute -left-11 top-0.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-violet-700 text-white ring-4 ring-violet-100 motion-safe:transition-transform motion-safe:duration-micro hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 phone:-left-9 dark:bg-violet-500 dark:ring-violet-500/25"
+              className="absolute -left-11 top-0.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-violet-700 text-white ring-4 ring-violet-100 motion-safe:transition-transform motion-safe:duration-micro hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 phone:-left-5 phone:h-5 phone:w-5 phone:ring-1 phone:[&_svg]:size-3 dark:bg-violet-500 dark:ring-violet-500/25"
             >
               <SuggestionMarkIcon />
             </button>

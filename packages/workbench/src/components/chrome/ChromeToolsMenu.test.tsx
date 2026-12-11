@@ -4,7 +4,7 @@
 // time, focus in and back to the row, the live region, the width a tool's dialog asks for, an ask from elsewhere, and a tool that leaves for
 // the whole window.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DialogHeader,
@@ -14,7 +14,12 @@ import {
 } from '@liveworkspace/ui';
 import { Dialog } from '../dialogs/Dialog';
 
-import { ChromeToolsMenu, TOOLS_WIDTH_PX, type ChromeToolsItem } from './ChromeToolsMenu';
+import {
+  ChromeToolsMenu,
+  TOOLS_WIDTH_PX,
+  type ChromeToolsItem,
+  type ToolViewContext,
+} from './ChromeToolsMenu';
 import { requestToolsView } from './tools-door';
 
 afterEach(() => {
@@ -474,5 +479,72 @@ describe('the home screen', () => {
     render(<ChromeToolsMenu items={[tool('search', 'find', 'Search…')]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }));
     expect(ids('[data-tools-grid]')).toEqual(['search']);
+  });
+});
+
+// A tool that opens a level of its own (Meetings' meeting): the band's back button and Escape step out of it first
+// (footer-tools-menu.md "A level inside a tool", Work Tracker 1670).
+type Nest = ToolViewContext['nest'];
+
+function NestingTool() {
+  const item: ChromeToolsItem = {
+    id: 'meets',
+    group: 'collaborate',
+    label: 'Meets',
+    description: 'Calls about it.',
+    icon: glyph,
+    onSelect: vi.fn(),
+    view: ({ nest }) => <Nesting nest={nest} />,
+  };
+  return <ChromeToolsMenu items={[item]} />;
+}
+
+function Nesting({ nest }: { nest: Nest }) {
+  const [inner, setInner] = useState(false);
+  const onBack = useCallback(() => setInner(false), []);
+  return inner ? (
+    <NestedLevel nest={nest} onBack={onBack} />
+  ) : (
+    <button type="button" onClick={() => setInner(true)}>
+      Open One
+    </button>
+  );
+}
+
+function NestedLevel({ nest, onBack }: { nest: Nest; onBack: () => void }) {
+  useEffect(() => {
+    nest({ back: onBack });
+    return () => nest(null);
+  }, [nest, onBack]);
+  return <p>Inner level</p>;
+}
+
+describe('a level inside a tool', () => {
+  async function openInner() {
+    fireEvent.click(tools());
+    fireEvent.click(document.querySelector<HTMLElement>('[data-tools-item="meets"]')!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Open One' }));
+    await screen.findByText('Inner level');
+    await waitFor(() => expect(headerBack()!.getAttribute('aria-label')).toBe('Back to Meets'));
+  }
+
+  it('names the band’s back for the tool and steps out of the level first', async () => {
+    render(<NestingTool />);
+    await openInner();
+    fireEvent.click(headerBack()!);
+    expect(await screen.findByRole('button', { name: 'Open One' })).toBeTruthy();
+    expect(popover()!.getAttribute('aria-label')).toBe('Tools, Meets');
+    await waitFor(() => expect(headerBack()!.getAttribute('aria-label')).toBe('Back to Tools'));
+    fireEvent.click(headerBack()!);
+    await waitFor(() => expect(popover()!.getAttribute('aria-label')).toBe('Tools'));
+  });
+
+  it('steps out of the level on Escape, then to the list', async () => {
+    render(<NestingTool />);
+    await openInner();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(await screen.findByRole('button', { name: 'Open One' })).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(popover()!.getAttribute('aria-label')).toBe('Tools'));
   });
 });

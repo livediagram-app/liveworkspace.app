@@ -1,18 +1,28 @@
 // A space's tabs (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): which space a view is in, which
-// tab it is, and where each tab goes. Files, Assets and Trash are every space's; a team's page adds Brand, People, Usage
-// and Audit Log. Each tab is its own address, the Assets kinds and the Trash keeping the Library pages' old ones.
+// tab it is, and where each tab goes. Files, Assets and Trash are every space's, and My Work and each team open on a
+// Dashboard (one-explorer.md "A space's Dashboard"); a team's page adds Brand, People, Usage and Audit Log. Each tab is its own address, the Assets kinds and the Trash keeping the Library pages' old ones.
 
 import type { TrashSpace } from '../../drag/drag';
 import { spaceHostsOf } from '../../library/context';
 import type { LibraryHostProps } from '../../library/types';
-import type { ExplorerView } from '../../views';
+import { DEFAULT_TEAM_TAB, teamFilesView, type ExplorerView } from '../../views';
 import { LOCAL_ROW_KEY, MY_WORK, teamKey } from '../sidebar/expansion';
 
 /** Every tab a space's page can show, in the order they are drawn. */
-const SPACE_TABS = ['files', 'assets', 'brand', 'trash', 'people', 'usage', 'audit'] as const;
+const SPACE_TABS = [
+  'dashboard',
+  'files',
+  'assets',
+  'brand',
+  'trash',
+  'people',
+  'usage',
+  'audit',
+] as const;
 export type SpaceTab = (typeof SPACE_TABS)[number];
 
 export const SPACE_TAB_LABELS: Record<SpaceTab, string> = {
+  dashboard: 'Dashboard',
   files: 'Files',
   assets: 'Assets',
   brand: 'Brand',
@@ -58,7 +68,7 @@ export function trashViewOf(space: TrashSpace): ExplorerView {
 /** A space's Files tab as a view: its root list. */
 export function filesViewOf(space: TrashSpace): ExplorerView {
   if (isOffline(space)) return { kind: 'offline' };
-  return space.team ? { kind: 'team', id: space.team } : { kind: 'all' };
+  return space.team ? teamFilesView(space.team) : { kind: 'all' };
 }
 
 /** The kinds a space's Assets tab offers: where the host keeps each one. Offline keeps none. */
@@ -77,17 +87,20 @@ export function assetViewOf(kind: AssetKind, team: string | null): ExplorerView 
   return team ? { kind, team } : { kind };
 }
 
-/** The space a view is the tab of, and which tab: a space's root list (Files), one of its Assets kinds, its Trash or
- *  My Work's Usage. Null for any other view, a folder's included (a folder's page has no tabs). A team's People, Usage
- *  and Audit Log are its team view's own tabs. */
+/** The space a view is the tab of, and which tab: a space's Dashboard, its root list (Files), one of its Assets kinds,
+ *  its Trash or My Work's Usage. Null for any other view, a folder's included (a folder's page has no tabs). A team's
+ *  Dashboard, Files, Brand, People, Usage and Audit Log are its team view's own tabs. */
 export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: SpaceTab } | null {
   switch (view.kind) {
+    case 'dashboard':
+      return { space: { team: null }, tab: 'dashboard' };
     case 'all':
       return { space: { team: null }, tab: 'files' };
     case 'usage':
       return { space: { team: null }, tab: 'usage' };
     case 'team':
-      return view.folderId ? null : { space: { team: view.id }, tab: view.tab ?? 'files' };
+      return view.folderId ? null : { space: { team: view.id }, tab: view.tab ?? DEFAULT_TEAM_TAB };
+
     case 'offline':
       return view.folder ? null : { space: { offline: true }, tab: 'files' };
     case 'gallery':

@@ -54,6 +54,9 @@ export const DARK_INK = {
   // shape rather than a hole in it (the light set does the same, brand-100
   // over brand-50).
   annotationFill: '#1c2533',
+  // A Timeline's accent with no stroke of its own (docs/specs/009-elements/concept-graphics.md "A Timeline on a dark
+  // page"): it draws its spine and whens straight onto the page, where slate-500 sat near 2:1 on a mid-dark page.
+  timeline: '#e2e8f0',
 } as const;
 
 // The Behaviour elements that look like controls store no colour
@@ -108,6 +111,7 @@ export function defaultTextColor(element: BoxedElement, surface: CanvasSurface =
   // paper: the bar is the accent, not the surface.
   if (element.type === 'shape' && isAccentBarShape(element.shape)) return ACCENT_BAR_TEXT;
   if (surface === 'dark') {
+    if (element.type === 'shape' && element.shape === 'timeline-rail') return DARK_INK.timeline;
     switch (element.type) {
       case 'shape':
       case 'image':
@@ -196,6 +200,7 @@ export function defaultFillColor(element: BoxedElement, surface: CanvasSurface =
   const skin = behaviourSkin(element, surface);
   if (skin) return skin.fill;
   if (surface === 'dark') {
+    if (element.type === 'shape' && element.shape === 'timeline-rail') return DARK_INK.timeline;
     switch (element.type) {
       case 'shape':
       case 'freehand':
@@ -253,6 +258,7 @@ export function defaultStrokeColor(
   // "One look"); a highlighter keeps its own recipe.
   if (element.type === 'freehand' && element.pen !== 'highlighter') return PEN_INK[surface];
   if (surface === 'dark') {
+    if (element.type === 'shape' && element.shape === 'timeline-rail') return DARK_INK.timeline;
     switch (element.type) {
       case 'shape':
       case 'freehand':

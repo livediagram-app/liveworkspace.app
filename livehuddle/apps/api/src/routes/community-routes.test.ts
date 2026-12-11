@@ -676,7 +676,8 @@ describe('what a community link reveals', () => {
     expect(res.status).toBe(201);
     const text = await (await service.read('/posts')).text();
     expect(text).not.toContain(AUTHOR);
-    expect(text).not.toContain('Ada');
+    // The name as a JSON value: a random post id may hold the letters "Ada" by chance.
+    expect(text).not.toContain('"Ada"');
     expect(text).not.toContain('#f97316');
     expect(text).not.toContain('"d1"');
   });

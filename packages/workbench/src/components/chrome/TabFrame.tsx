@@ -3,7 +3,6 @@
 import {
   useEffect,
   useLayoutEffect,
-  useRef,
   useState,
   type DragEvent as ReactDragEvent,
   type MouseEvent as ReactMouseEvent,
@@ -135,8 +134,10 @@ export function TabFrame({
   );
 }
 
-// The name's button, with the full name in a Tooltip only when the name is cut short. Measured when the name changes
-// and once the web fonts settle, never on hover, so the button is never remounted under the pointer.
+// The name's button, with the full name in a Tooltip only when the name is cut short. Measured when the name or its
+// box changes and once the web fonts settle, never on hover. Wrapping the button in its Tooltip remounts the name, so
+// the measure follows the name element on screen (held in state): it read the detached one before, which measured as
+// uncut and took the Tooltip straight back off.
 function TabName({
   name,
   active,
@@ -156,19 +157,22 @@ function TabName({
   onDoubleClick?: () => void;
   tooltip?: string | undefined;
 }) {
-  const label = useRef<HTMLSpanElement>(null);
+  const [label, setLabel] = useState<HTMLSpanElement | null>(null);
   const [cut, setCut] = useState(false);
   useLayoutEffect(() => {
-    const el = label.current;
-    if (!el) return;
-    const measure = () => setCut(el.scrollWidth > el.clientWidth + 1);
+    if (!label) return;
+    const measure = () => setCut(label.scrollWidth > label.clientWidth + 1);
     measure();
     let live = true;
     void document.fonts?.ready.then(() => live && measure());
+    // The tab's width settles after it mounts (a tab added beside it, a narrower window): measured again as it resizes.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(label);
     return () => {
       live = false;
+      observer?.disconnect();
     };
-  }, [name]);
+  }, [label, name]);
   const button = (
     <button
       type="button"
@@ -184,7 +188,7 @@ function TabName({
     >
       {lead ? <span className="flex shrink-0">{lead}</span> : null}
       {lockIcon ? <span className="flex shrink-0 opacity-70">{lockIcon}</span> : null}
-      <span ref={label} className={TAB_NAME_CLASS}>
+      <span ref={setLabel} className={TAB_NAME_CLASS}>
         {name}
       </span>
       {afterName}

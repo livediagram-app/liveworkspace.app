@@ -150,7 +150,9 @@ describe('DescribePageButton', () => {
       </SignedIn>,
     );
     expect(screen.getByRole('button', { name: 'Describe a Card with AI' })).toBeTruthy();
-    const full = screen.getByRole('button', { name: /^Describe a Slide: A tab holds up to/ });
+    const full = screen.getByRole('button', {
+      name: 'Describe a Slide: A tab holds up to 100 slides',
+    });
     expect(full.hasAttribute('disabled')).toBe(true);
   });
 

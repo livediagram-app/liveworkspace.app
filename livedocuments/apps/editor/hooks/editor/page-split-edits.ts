@@ -18,6 +18,7 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { track } from '@/lib/telemetry';
 import { cardOverflowNow } from '@/lib/flashcard-overflow-store';
+import { CARD_SPLIT_REASON } from '@/lib/flashcard-split';
 
 export type CardSplitState = 'fits' | 'ready' | 'one-paragraph' | 'page-limit';
 
@@ -92,8 +93,7 @@ export function pageSplitEdits({
     const flow = nextArticleFlowId(new Set(current.flatMap((p) => (p.flow ? [p.flow] : []))));
     const out = withFlashcardSplit(tab, pageId, from, id, flow);
     if ('refused' in out) {
-      if (out.refused === 'page_limit')
-        toastInfo(`A tab holds at most ${MAX_PAGES} pages: delete one to split this card.`);
+      if (out.refused === 'page_limit') toastInfo(`${CARD_SPLIT_REASON['page-limit']}.`);
       debugLog('[flashcard] split refused', { tabId, pageId, reason: out.refused });
       return;
     }

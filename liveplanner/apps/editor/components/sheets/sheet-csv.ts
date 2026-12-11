@@ -20,7 +20,11 @@ import type { SheetController } from './sheet-controller';
 // The file Download CSV saves: made safe for a spreadsheet to open (no field runs as a formula, sheet.md "CSV").
 export function downloadSheetCsv(wb: Workbook, sheet: Sheet): void {
   const name = `${sanitizeFilename(sheet.title, 'Sheet')}.csv`;
-  downloadBlob(new Blob([sheetCsvText(wb, sheet)], { type: 'text/csv;charset=utf-8' }), name);
+  // Led by a byte order mark, so Excel reads it as UTF-8 (export-fidelity.md "CSV files").
+  downloadBlob(
+    new Blob([CSV_BOM, sheetCsvText(wb, sheet)], { type: 'text/csv;charset=utf-8' }),
+    name,
+  );
   track('Sheet', 'Exported', 'Csv');
 }
 
@@ -90,3 +94,6 @@ export function importCsvText(c: SheetController, text: string, mode: 'replace' 
   if (made.truncated) c.toast(CSV_TRUNCATED);
   track('Sheet', 'Imported', 'Csv');
 }
+
+// The UTF-8 byte order mark a downloaded CSV starts with (Copy leaves it out).
+export const CSV_BOM = '\uFEFF';

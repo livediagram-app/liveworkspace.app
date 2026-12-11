@@ -26,6 +26,7 @@ beforeEach(async () => {
   host.app = null;
   vi.resetModules();
   telemetry = await import('./telemetry');
+  await telemetry.loadExplorerTelemetry();
 });
 
 afterEach(() => {

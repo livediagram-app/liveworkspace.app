@@ -12,6 +12,12 @@ Settings, the appearance and one way into the rest.
 - Its glyph is a toolbox. Labelled **Tools** from `sm` up like its neighbours (unless **Button Labels** is off),
   icon-only on a phone (a 40 px target, named "Tools"). It has no hover card: its label says what it is, and the
   popover says the rest.
+- **Settings**, right of Tools, is an icon alone at every width, in every editor's footer and the Explorer's bottom bar
+  (Work Tracker 1674: "remove the label "Settings" from the settings button in the footer across all apps"). Button
+  Labels does not name it. Its accessible name is unchanged ("Application settings" in an editor, "Settings" or
+  "<App> Settings" in the Explorer) and its hover card, titled **Settings**, names it on hover and on focus. Like the
+  bell beside it, it keeps a labelled neighbour's padding while Button Labels is on, so the cluster stays evenly spaced.
+  One shared button draws it in every editor (`ChromeSettingsButton`, `packages/workbench`).
 - It is drawn only while it holds at least one tool. Someone who may use none of them (a Viewer, a Community visitor,
   a workbench frame, an item kept **Offline** without Automations) sees no Tools button at all, never an empty popover.
 - The Explorer's bottom bar has it too, holding Search alone.
@@ -37,8 +43,14 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
   Roadmap and Subscribe to Calendar, then Meetings; **Versioning**: History, with Snapshots and livedocuments'
   Version History inside it). There are no headings: the order keeps each group together. Clear Example Content is not
   in Tools (owner, 2026-11-17): the palette's example tray offers it.
-- **Marks on an icon.** A tool's count (Automations' rules on, amber with a paused rule; Walkthroughs' recorded ones)
-  sits on its icon's top right corner, as a phone's badge does, ringed in white. What a tool needs first (Sign In,
+- **Marks on an icon.** A tool's count sits on its icon's top right corner, as a phone's badge does, ringed in white
+  (Work Tracker 1675: "how many of those things I might have configured already"). Four tools count, all through one
+  shared count badge, so every count looks the same: **Automations** the rules set up, on or off, amber while one is
+  paused; **Walkthroughs** this item's recorded walkthroughs; **Meetings** the item's meetings, "20+" at the read's cap
+  (`ITEM_CALLS_READ_MAX`); livediagram's **Slide Deck** the deck's slides. None at 0, "99+" past 99. Each count is
+  worked out from what the tool already holds, so it fetches nothing, and its spoken label names what it counts ("12
+  rules", "3 meetings"), read with the icon's line. Other marks keep their own look (Subscribe to Calendar's Pro mark,
+  below). What a tool needs first (Sign In,
   Sync <Item>: "Always there", below) is not drawn on its icon (Thomas, 2026-12-09: the badges cluttered the icons):
   opening the tool says what is missing.
 - **Keys.** Opening Tools focuses the first icon. The arrow keys move through the icons as a grid (left and right one
@@ -49,20 +61,24 @@ home screen like on a phone"; option A, Springboard, of the five drawn):
 
 Which tools each app offers:
 
-| Row              | App                                                 | Drawn when                                                                                                                                                               | Opens, inside Tools                                          |
-| ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| **History**      | every app                                           | signed in, the open item not shared by link (no longer on the item's ⋯ menu inside an editor); or the person may take snapshots; or livedocuments offers Version History | the History below, with Snapshots in it                      |
-| **Search**       | every app                                           | the host offers search (the editor and the Explorer's bar)                                                                                                               | the Search dialog (closes Tools)                             |
-| **Ask AI**       | every app but liveknowledge                         | an item is open (signed out, it opens on Sign In to Ask AI)                                                                                                              | [Ask AI](../020-ask/ask.md), kept open beside the canvas     |
-| **Automations**  | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                        | the Automations screen, widened                              |
-| **Walkthroughs** | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")     | the list to play, and Record Walkthrough                     |
-| **Meetings**     | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                             | the item's calls, live first, with their summaries and plans |
+| Row              | App                                                 | Drawn when                                                                                                                                                               | Opens, inside Tools                                                    |
+| ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| **History**      | every app                                           | signed in, the open item not shared by link (no longer on the item's ⋯ menu inside an editor); or the person may take snapshots; or livedocuments offers Version History | the History below, with Snapshots in it                                |
+| **Search**       | every app                                           | the host offers search (the editor and the Explorer's bar)                                                                                                               | the Search dialog (closes Tools)                                       |
+| **Ask AI**       | every app but liveknowledge                         | an item is open (signed out, it opens on Sign In to Ask AI)                                                                                                              | [Ask AI](../020-ask/ask.md), kept open beside the canvas               |
+| **Automations**  | liveplanner                                         | as its button was ([Automations](../../../../liveplanner/docs/specs/026-plan/automations.md) "The footer button")                                                        | the Automations screen, widened                                        |
+| **Walkthroughs** | livediagram, livedocuments, liveplanner, livedesign | walkthroughs fit and there is one to play or the person may record ([Walkthroughs](../../../../livediagram/docs/specs/012-collaboration/walkthroughs.md) "In Tools")     | the list to play, and Record Walkthrough                               |
+| **Meetings**     | every app but livehuddle                            | the item is in the cloud and the reader can read its calls ([Start a Call Here](./item-calls.md) "Meetings")                                                             | the item's calls, live first, each opening in place; Start New Meeting |
 
-- **Automations** keeps its count: the rules that are on, on its icon's corner (none at 0), amber when a rule
-  paused itself. A paused rule also puts a small amber dot on the Tools button, so the warning the button carried
+- **Automations** counts the rules set up, on or off, on its icon's corner (none at 0), amber when a rule paused
+  itself. A paused rule also puts a small amber dot on the Tools button, so the warning the button carried
   is still seen with the menu shut, and the button's name says so ("Tools, a rule is paused").
-- **Walkthroughs** keeps the count of recorded walkthroughs on its icon's corner (none at 0). It never puts a dot on Tools:
+- **Walkthroughs** counts this item's recorded walkthroughs on its icon's corner (none at 0). It never puts a dot on Tools:
   a walkthrough is there to play when wanted, not news.
+- **Meetings** counts the item's meetings, the live one among them, from the read the editor already holds for its Call
+  button ([Start a Call Here](./item-calls.md) "Meetings"): opening Tools reads nothing. At the read's cap (20) it
+  reads "20+", as there may be more. No dot on Tools.
+- **Slide Deck** (livediagram) counts the deck's slides (none at 0). No dot on Tools.
 - **Subscribe to Calendar** (liveplanner), with Pro on, wears the round Pro mark (the outline mark as a circle) on its
   icon's corner while the plan's owner is on Free, as the person's own subscription read already holds it, and its
   line ends "Part of Pro." A press opens it, whose dialog offers the upgrade (Work Tracker 1666,
@@ -128,6 +144,10 @@ between tools, never in a modal of its own on top of the editor.
 - **Back.** The band's back button returns to the list, as does the tool's own Cancel or Done. A tool that holds unsaved work
   (Automations' rule builder) asks first, as its own close did. Escape steps back one level (a confirm or a menu open
   in the tool first, a snapshot's in-place confirm among them), then closes Tools from the list. The close shuts Tools from any level.
+- **A level inside a tool** (Work Tracker 1670). A tool that opens one of its own things in place (a meeting in
+  Meetings) hands Tools that level (`ToolViewContext.nest`): the band's back button then steps back to the tool's own
+  list, named and tooltipped "Back to <tool>" ("Back to Meetings"), and so does Escape; from the tool's list they lead
+  to the Tools home as before.
 - **Sizes.** Every tool takes Tools' own width, 480px (owner, 2026-11-17), so the popover's sides never move. Each tool takes
   one height in every app, **785 px** (owner, 2026-11-23; a shorter screen caps it, and a phone's drawer keeps its 500 px floor), every open tool alike (the home screen is its icons' height), a tool filling it with its footer at the bottom (Email to Board is short, History tall), the popover easing smoothly to it whenever it grows or shrinks. A press outside closes Tools, except for a tool marked to stay open (livediagram's Slide Deck, used alongside the canvas), which only its close button or Escape shuts
   (owner, 2026-11-17), up to the room above the button; past that it scrolls inside under the band.

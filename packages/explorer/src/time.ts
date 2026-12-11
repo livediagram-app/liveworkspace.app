@@ -1,5 +1,7 @@
 // Relative times, worded as liveplanner's Explorer words them ("2 hours ago", "yesterday"), read off one shared
-// clock so every row on a page agrees and refreshes on the same tick.
+// clock so every row on a page agrees and refreshes on the same tick. Minutes and seconds read "5 min ago" and
+// "12 sec ago", as Home's Live Now, the Details view and the bell say them, so a card and the row beside it never
+// word the same time two ways (one-explorer.md "Relative times").
 
 import { useSyncExternalStore } from 'react';
 
@@ -21,8 +23,8 @@ function ladder(deltaMs: number, secs: (n: number) => string, mins: (n: number) 
 export function relativeSince(at: number, now: number): string {
   return ladder(
     now - at,
-    (n) => `${n} secs ago`,
-    (n) => `${n} mins ago`,
+    (n) => `${n} sec ago`,
+    (n) => `${n} min ago`,
   );
 }
 

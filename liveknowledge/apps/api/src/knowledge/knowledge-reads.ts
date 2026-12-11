@@ -17,6 +17,7 @@ import type {
   KnowledgeHealthCounts,
   KnowledgeRecentPage,
 } from '@liveknowledge/api-schema';
+import { pageIconKey } from '@liveknowledge/document';
 import type { DocumentEnv } from '../types';
 import { knowledgeDb, rowsOf, runAll } from './knowledge-db';
 
@@ -97,15 +98,30 @@ export async function recentPages(
   env: DocumentEnv,
   documentId: string,
 ): Promise<KnowledgeRecentPage[]> {
+  // The icon is read out of the body as the outline reads it (`json_extract`, tab-row.ts), for the few rows kept.
   const { results } = await env.DOCUMENT_DB.prepare(
-    `SELECT t.id AS tab, t.name AS title, t.updated_at AS updatedAt
+    `SELECT t.id AS tab, t.name AS title, t.updated_at AS updatedAt, json_extract(t.data, '$.icon') AS icon
        FROM document_tabs dt JOIN tabs t ON t.id = dt.tab_id
       WHERE dt.document_id = ? AND t.connection IS NULL
       ORDER BY t.updated_at DESC, dt.order_index ASC LIMIT ${RECENT_PAGES}`,
   )
     .bind(documentId)
-    .all<KnowledgeRecentPage>();
-  return results ?? [];
+    .all<Omit<KnowledgeRecentPage, 'icon'> & { icon: unknown }>();
+  return (results ?? []).map(({ icon, ...page }) => {
+    const key = recentIconKey(icon);
+    return key ? { ...page, icon: key } : page;
+  });
+}
+
+// A page's icon as Home draws it (knowledgebase-home.md "Recently Updated"): the stored JSON text as one plain key,
+// nothing for a page with none or anything stored there that is not one.
+function recentIconKey(stored: unknown): string | null {
+  if (typeof stored !== 'string') return null;
+  try {
+    return pageIconKey(JSON.parse(stored));
+  } catch {
+    return null;
+  }
 }
 
 /**

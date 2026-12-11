@@ -108,6 +108,22 @@ describe('FlyoutHeader', () => {
     expect(screen.getByText('Drag a corner.').className).toContain('line-clamp-2');
     expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy();
   });
+
+  it('keeps its line to one on a wide screen but lets it run to two on a phone, never cut mid-word there', () => {
+    render(
+      <FlyoutHeader
+        icon={<svg />}
+        title="Gender"
+        tagline="Your portrait, male or female, or a new look at random."
+      />,
+    );
+    const line = screen.getByText(
+      'Your portrait, male or female, or a new look at random.',
+    ).className;
+    expect(line).toContain('truncate');
+    expect(line).toContain('phone:line-clamp-2');
+    expect(line).toContain('phone:whitespace-normal');
+  });
 });
 
 // livehuddle's avatar palette draws its outfits, statuses and reactions with the flyout's own tiles.
@@ -147,6 +163,14 @@ describe('PictureTile and CardTile', () => {
     expect(screen.getByTestId('dot').parentElement!.className).toContain('shrink-0');
     expect(card.querySelector('.line-clamp-2')).toBeNull();
     expect(screen.getByTestId('tick')).toBeTruthy();
+  });
+
+  it("hides a card's key cap on a touch screen, as a tile's", () => {
+    render(
+      <CardTile aria-label="Frame" plate={<svg />} name="Frame" shortcut="F" active={false} />,
+    );
+    const key = screen.getByRole('button', { name: 'Frame' }).querySelector('kbd')!;
+    expect(key.parentElement!.className).toMatch(/\bpointer-coarse:hidden\b/);
   });
 
   it('frames a footer bar with the shared class', () => {

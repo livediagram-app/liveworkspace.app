@@ -24,6 +24,12 @@ const TAB_ON = 'border-brand-600 text-slate-900 dark:border-brand-400 dark:text-
 const TAB_OFF =
   'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100';
 
+// The tab an arrow key just moved to. A tab that is a view of its own (the Dashboard, Files, Assets, Trash) draws a new
+// page, and this tablist with it, so the button that took focus is gone: the new tablist gives focus back to that tab,
+// and the next arrow key carries on along the row. Only for a moment: a later click never has focus pulled to a tab.
+let arrowedTo: { tab: SpaceTab; at: number } | null = null;
+const ARROWED_MS = 3000;
+
 export function SpaceTabs({
   space,
   label,
@@ -58,14 +64,25 @@ export function SpaceTabs({
     watch.observe(el);
     return () => watch.disconnect();
   }, [tabs.length]);
+  // Again when a count lands: its badge widens the tabs, and a phone's open People tab was left cut at the edge.
+  const countsKey = tabs.map((t) => counts[t] ?? '').join(',');
   useEffect(() => {
     const el = list.current;
     const on = refs.current[current];
     if (!el || !on || el.scrollWidth <= el.clientWidth) return;
     el.scrollLeft = Math.max(0, on.offsetLeft + on.offsetWidth - el.clientWidth + 24);
+  }, [current, countsKey]);
+  useEffect(() => {
+    const arrowed = arrowedTo;
+    if (!arrowed || arrowed.tab !== current) return;
+    arrowedTo = null;
+    if (Date.now() - arrowed.at > ARROWED_MS) return;
+    const on = refs.current[current];
+    if (on && document.activeElement !== on) on.focus();
   }, [current]);
   const step = (from: SpaceTab, by: number) => {
     const next = tabs[(tabs.indexOf(from) + by + tabs.length) % tabs.length]!;
+    arrowedTo = { tab: next, at: Date.now() };
     onTab(next);
     refs.current[next]?.focus();
   };

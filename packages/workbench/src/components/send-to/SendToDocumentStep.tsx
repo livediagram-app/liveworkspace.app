@@ -5,8 +5,10 @@
 // The index makes an empty document of the person's own (`POST /document-sends/documents`); it opens in a new browser
 // tab carrying the outline in its address fragment, where Describe a Document drafts it with its own progress and
 // Cancel. A Cancel here before the index answers puts a document made meanwhile in the Trash. The step ends on a link
-// to the document, for a browser that held the tab back.
+// to the document, for a browser that held the tab back. Add as a connected tab ("Add as a connected tab", Work Tracker
+// 1677) links the source and the new document through the index once it exists, before its tab is pointed at it.
 import { useEffect, useId, useRef, useState } from 'react';
+import type { AppName } from '@liveworkspace/sites';
 import {
   DOCUMENT_SEND_NAME_MAX,
   DOCUMENT_SEND_NOUNS,
@@ -25,9 +27,15 @@ import { useToast } from '../../hooks/ui/useToast';
 import type { indexClient } from '../../lib/index-client';
 import { WorkbenchAiSource } from '../ai/WorkbenchAiSource';
 import { Dialog } from '../dialogs/Dialog';
+import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
+import { useLinkTabs } from '../link-tabs/useLinkTabs';
 import type { SelectionOutline } from './selection-outline';
 
-export type DocumentClient = Pick<typeof indexClient, 'newDocumentForSend' | 'deleteItem'>;
+export type DocumentClient = Pick<
+  typeof indexClient,
+  'newDocumentForSend' | 'deleteItem' | 'linkedTabs' | 'linkTabs'
+> &
+  Partial<Pick<typeof indexClient, 'linkedTabsSource'>>;
 
 type Phase = { at: 'idle' } | { at: 'making' } | { at: 'made'; link: string; name: string };
 
@@ -72,6 +80,7 @@ function openPendingTab(): Window | null {
 
 export function SendToDocumentStep({
   kind,
+  app,
   outline,
   source,
   onBack,
@@ -79,6 +88,8 @@ export function SendToDocumentStep({
   client,
 }: {
   kind: DocumentSendKind;
+  // The editor's app, the source's logo on the connected tab's row.
+  app: AppName;
   outline: SelectionOutline;
   source: { itemId: string; title: string };
   onBack: () => void;
@@ -96,6 +107,8 @@ export function SendToDocumentStep({
   // The make under way: a Cancel marks it, and its answer then goes to the Trash rather than opening.
   const making = useRef<{ cancelled: boolean; tab: Window | null } | null>(null);
   const live = useRef(true);
+  // The new document is the person's own; whether the source may take its tab is read from the index.
+  const connect = useLinkTabs({ sourceId: source.itemId, targetId: null, client, remember: kind });
   useEffect(() => {
     live.current = true;
     return () => {
@@ -121,22 +134,26 @@ export function SendToDocumentStep({
         name: named,
         sourceId: source.itemId,
       });
-      if (run.cancelled) {
-        // Cancelled while the index made it: nothing is left behind.
-        void client.deleteItem(item.id).catch(() => undefined);
-        return;
-      }
+      const trash = () => void client.deleteItem(item.id).catch(() => undefined);
+      // Cancelled while the index made it: nothing is left behind.
+      if (run.cancelled) return trash();
+      const madeName = item.title || named;
+      // Linked before the tab is pointed at it, so the document opens with its tab back in place. A link that fails
+      // says so in its own toast and never undoes the send.
+      await connect.finish(item.id, { source: source.title, target: madeName });
+      // Cancelled while it linked: the Trash takes its tabs out of the source too.
+      if (run.cancelled) return trash();
       workbench.track('UI', 'Created', 'SendToDocument');
       const drafting = `${link}#${documentSendFragment({ kind, prompt: outline.markdown })}`;
       const opened = !!run.tab && !run.tab.closed;
       if (opened) run.tab!.location.href = drafting;
       // A browser that held the tab back: the link carries the words, so opening it drafts; once opened, it only opens.
       const open = opened ? link : drafting;
-      toast.success(`${noun} made: ${item.title || named}`, {
+      toast.success(`${noun} made: ${madeName}`, {
         action: { label: `Open ${noun}`, onSelect: () => window.open(open, '_blank', 'noopener') },
       });
       if (!live.current) return;
-      setPhase({ at: 'made', link: open, name: item.title || named });
+      setPhase({ at: 'made', link: open, name: madeName });
     } catch (err) {
       run.tab?.close();
       if (run.cancelled) return;
@@ -243,6 +260,16 @@ export function SendToDocumentStep({
                   readOnly={busy}
                 />
               </div>
+              {/* Nothing changes while the document is being made: the link reads the switches when it lands. */}
+              <fieldset disabled={busy} className="contents">
+                <legend className="sr-only">Connecting</legend>
+                <LinkTabsOption
+                  link={connect}
+                  sourceApp={app}
+                  targetApp="livedocuments"
+                  names={{ source: source.title, target: name }}
+                />
+              </fieldset>
               <WorkbenchAiSource id={costId} teamId={null} allowance={cost} />
               {busy ? (
                 <div role="status" data-send-to-making="" className="flex flex-col gap-2">

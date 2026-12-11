@@ -17,7 +17,7 @@ import { htmlProps } from '@liveworkspace/trusted-types';
 import { LENS_BOOT_SCRIPT, lensCss } from './Lens';
 import { LensPicker } from './LensPicker';
 import { AppliesTo } from './ScopeWords';
-import { DialogCloseButton, JsonLd, GlyphDisc } from '@liveworkspace/ui';
+import { DialogCloseButton, JsonLd, GlyphDisc, useEscape, useFocusTrap } from '@liveworkspace/ui';
 import { useHelpClient } from '../client';
 import { articleCrumbs, routeHref } from '../lib/article-route';
 import { articleJsonLd } from '../lib/structured-data';
@@ -260,24 +260,9 @@ export function ArticleShell({
 
       {/* Mobile sidebar drawer */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-slate-900/40"
-            onClick={() => setMobileSidebarOpen(false)}
-          />
-          <div className="absolute bottom-0 right-0 top-0 w-80 max-w-[85vw] overflow-y-auto bg-slate-50 p-5 dark:bg-slate-950">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Article Navigation
-              </h2>
-              <DialogCloseButton
-                label="Close navigation"
-                onClick={() => setMobileSidebarOpen(false)}
-              />
-            </div>
-            <SidebarCard subArticles={subArticles} readIn={readIn} />
-          </div>
-        </div>
+        <ArticleNavDrawer onClose={() => setMobileSidebarOpen(false)}>
+          <SidebarCard subArticles={subArticles} readIn={readIn} />
+        </ArticleNavDrawer>
       )}
 
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-8 md:px-8">
@@ -333,11 +318,55 @@ export function ArticleShell({
           </article>
 
           <aside className="hidden shrink-0 lg:block lg:w-80">
-            <div className="sticky top-[128px] max-h-[calc(100vh-148px)] overflow-y-auto rounded-xl">
+            {/* Taller than a short window, the card scrolls in itself: a thin, quiet bar in a gutter of its own
+                beside the card, so it reads as the card's and not as a second page scrollbar. */}
+            <div className="sticky top-[128px] -mr-3 max-h-[calc(100vh-148px)] overflow-y-auto rounded-xl pr-3 [scrollbar-color:var(--color-slate-300)_transparent] [scrollbar-width:thin] dark:[scrollbar-color:var(--color-slate-700)_transparent]">
               <SidebarCard subArticles={subArticles} readIn={readIn} />
             </div>
           </aside>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** A phone's Contents and guides (help-centre.md "Article pages"): a modal sheet from the right that takes the focus,
+ *  keeps Tab inside, closes on Escape, the backdrop or its ×, gives the focus back to the button, and closes when one of
+ *  its links is followed, so a section's link lands on the section rather than leaving the sheet over it. */
+export function ArticleNavDrawer({
+  onClose,
+  children,
+}: {
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  useFocusTrap(panel);
+  useEscape(onClose);
+  return (
+    <div className="fixed inset-0 z-50 lg:hidden">
+      <div aria-hidden className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="article-nav-title"
+        tabIndex={-1}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('a[href]')) onClose();
+        }}
+        className="absolute bottom-0 right-0 top-0 w-80 max-w-[85vw] overflow-y-auto bg-slate-50 p-5 outline-none dark:bg-slate-950"
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h2
+            id="article-nav-title"
+            className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+          >
+            Article Navigation
+          </h2>
+          <DialogCloseButton label="Close navigation" onClick={onClose} />
+        </div>
+        {children}
       </div>
     </div>
   );

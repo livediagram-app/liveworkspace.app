@@ -157,7 +157,8 @@ page's trust (green and amber) or a comment.
   first suggestion's popover (below) on its marked passage, or the rail's section when no passage is marked. None at 0.
 - **The passage it replaces** is washed violet (the blocks it covers, a pale violet ground with a dashed violet
   underline), with a **margin marker**: a 28 px violet disc with a pencil, in the left margin at the passage's first
-  line, labelled "Open the Suggested Edit". An appended suggestion (no passage, Markdown added at the end) marks the
+  line, labelled "Open the Suggested Edit"; on a phone, whose margin is 20 px, a 20 px disc that fills the margin
+  rather than hang off the screen's edge (round 12 sweep). An appended suggestion (no passage, Markdown added at the end) marks the
   page's end instead: its marker sits by the writing's last block, which is not washed. The marker opens the
   **popover**, anchored to it: who suggested it ("Suggested by Claude") and when ("4 minutes ago"), the reason
   ("Why: ..."), the lines taken out (rose, struck, a minus) and put in (blue, a plus), **Accept**, **Show in Page**,
@@ -185,7 +186,8 @@ page's trust (green and amber) or a comment.
   ([Verification](verification.md) "Page Health"): no read of their own, and never polled. The same read carries the
   pending count of every page the reader may see, for the tree's dots. When a suggestion is made, accepted or
   dismissed the room tells its open editors (`suggestions-changed`, the pages' ids only), and each reads its open
-  page's health again once: a new suggestion shows and a decided one goes without a reload. Accepting changes the
+  page's health again once: a new suggestion shows and a decided one goes without a reload. Word that lands while
+  that read is still out reads once more after it, so two suggestions made a moment apart both show (round 12 sweep). Accepting changes the
   writing as any save does, which every open editor sees at once.
 - **The address:** `#t=<page>&suggestion=<id>` opens the page with that suggestion's popover open (the Inbox's Open,
   below); a suggestion no longer waiting opens the page alone.

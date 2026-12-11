@@ -25,7 +25,8 @@ const UNPLACED: ToastPlacement = { bottom: TOAST_EDGE_PX, right: null };
 /** The toast stack's placement (toastPlacement): its floors, and beside the bottom-right cluster from 640px. */
 export function useToastFloor(active: boolean, count: number): ToastPlacement {
   const [placement, setPlacement] = useState(UNPLACED);
-  useMeasure(active, count, TOAST_FLOOR_SELECTOR, (found) => {
+  useMeasure(active, count, TOAST_FLOOR_SELECTOR, (all) => {
+    const found = withinMarkedDialog(all);
     const floors: FloorRect[] = [];
     const sides: FloorRect[] = [];
     let start: FloorRect | null = null;
@@ -55,6 +56,18 @@ export function useToastFloor(active: boolean, count: number): ToastPlacement {
     );
   });
   return placement;
+}
+
+// A modal dialog that marks chrome of its own (its foot row's buttons, `data-toast-side`): only that counts while it is
+// open, since the page's chrome lies under its backdrop (toasts.md "On a dialog's own foot row, when it marks one").
+// Everything else keeps the page's chrome.
+function withinMarkedDialog(found: Element[]): Element[] {
+  if (found.length === 0) return found;
+  const modals = document.querySelectorAll('[aria-modal="true"], dialog[open]');
+  const top = modals[modals.length - 1];
+  if (!top) return found;
+  const own = found.filter((el) => top.contains(el));
+  return own.length > 0 ? own : found;
 }
 
 /**

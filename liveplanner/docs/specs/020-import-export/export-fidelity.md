@@ -143,6 +143,12 @@ The one small known gap is the Callout body's indent, a few pixels off the canva
   the browser refuses is left out (a boxed element falls back to its plain box),
   and the export still finishes, never a download that silently fails.
 
+## CSV files
+
+A downloaded `.csv` (a tab's export, a Sheet's Download CSV) starts with a UTF-8 byte order mark, so Excel opens
+a title in Arabic, an emoji or a £ as written rather than as mojibake. Copy leaves it out, and every CSV import reads a
+file with or without one (the browser's UTF-8 decode drops it).
+
 ## File names
 
 A downloaded export is named `<plan> - <tab>` (and `- selection`), a sheet's CSV after its title and a form's

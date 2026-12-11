@@ -15,6 +15,9 @@ import { FilterChip, FilterChipRow } from '../explorer/FilterChips';
 import { FindField } from '../ui/FindField';
 import { siteOf } from '../words';
 import { useSpacePage } from './space-page';
+import { useLibraryHost } from './context';
+import { galleryImageSelector, useRingArrived } from '../explorer/space-dash/ring-arrived';
+
 import { SpaceLibraryItems } from './SpaceLibraryItems';
 import { TeamNotFound } from '../explorer/TeamPane';
 import { GalleryContent, useGallery } from './GalleryPane';
@@ -24,23 +27,36 @@ import { HelpButton } from '../explorer/HomeHero';
 import { AssetSwitch } from './AssetSwitch';
 import { ImportToolbar } from './ImportToolbar';
 
-export function GalleryView({ team = null }: { team?: string | null }) {
+export function GalleryView({
+  team = null,
+  at = null,
+}: {
+  team?: string | null;
+  /** The picture it opens at (a press on a space's Dashboard): its tile scrolled to and ringed. */
+  at?: string | null;
+}) {
   const page = useSpacePage(team);
   if (!page.member) return <TeamNotFound />;
   // Keyed by space: each space's page starts afresh, its own filter and its own read.
-  return <SpaceGallery key={team ?? 'personal'} page={page} team={team} />;
+  return <SpaceGallery key={team ?? 'personal'} page={page} team={team} at={at} />;
 }
 
 function SpaceGallery({
   page,
   team,
+  at,
 }: {
   page: ReturnType<typeof useSpacePage>;
   team: string | null;
+  at: string | null;
 }) {
   const { kind, app } = useExplorer();
   const { gallery } = page.hosts;
-  const state = useGallery(gallery);
+  // The space's Dashboard may have read the same list a moment ago (./gallery-cache).
+  const owner = useLibraryHost();
+  const cache = useMemo(() => ({ owner, space: team ?? '' }), [owner, team]);
+  const state = useGallery(gallery, cache);
+  useRingArrived(state.loaded.status === 'ready' && at ? galleryImageSelector(at) : null);
   const [filter, setFilter] = useState<GalleryFilter>('all');
   const [query, setQuery] = useState('');
   const { loaded } = state;

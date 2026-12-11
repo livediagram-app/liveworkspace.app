@@ -34,7 +34,8 @@ export function PickAnApp({ counts }: { counts: Partial<Record<AppId, number>> }
           Help for the app you are using
         </h2>
       </div>
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Six apps: three across (two by two from sm) makes full rows, where five across left liveknowledge alone. */}
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {APP_ORDER.map((app) => (
           <li key={app}>
             <SiteLink

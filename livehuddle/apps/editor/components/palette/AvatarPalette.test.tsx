@@ -260,6 +260,22 @@ describe('the strip', () => {
     expect(screen.getByRole('button', { name: 'Say something' }).textContent).toBe('');
   });
 
+  it('a strip that gave way on a wide screen stands as the phone row once it moves beside the menu card', () => {
+    // Wider than the window: the strip gives way to the tablet's rail between the menu and corner cards.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 2000, 44),
+    );
+    const props: AvatarPaletteProps = { ...actions(), onSendMessage: vi.fn(() => true) };
+    const { rerender } = render(<AvatarPalette {...props} />);
+    const root = () => document.querySelector<HTMLElement>('[data-avatar-palette]')!;
+    expect(root().style.paddingLeft).toBe('12px');
+    // On a phone the row is the swipe already: none of the tablet's gap padding squeezes it.
+    mobile.value = true;
+    rerender(<AvatarPalette {...props} leading={null} />);
+    expect(root().style.paddingLeft).toBe('');
+    vi.restoreAllMocks();
+  });
+
   it('hides, not unmounts, with the chrome away', () => {
     strip({ hidden: true });
     expect(document.querySelector('[data-avatar-palette]')?.className).toMatch(/\bhidden\b/);

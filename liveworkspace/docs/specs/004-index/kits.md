@@ -81,6 +81,10 @@ The page then shows what was made and what was not, with two ways on:
 - **Remove Files**: deletes every item the run made for good (not to the Trash: they are empty starters, made a
   moment ago), with their connections and passes, and the folder when nothing else is in it.
 
+A run that made nothing at all leaves nothing behind: the page takes its empty folder back at once (Remove Files with
+nothing named), so a failed start never leaves an empty "<project>" folder in My Work, and **Try Again** is a new run,
+with a new folder, not a Retry into the old one.
+
 Leaving the page keeps what was made, in its folder, as any items are kept.
 
 ## Limits

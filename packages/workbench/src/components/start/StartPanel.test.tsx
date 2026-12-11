@@ -352,6 +352,10 @@ describe('the start panel', () => {
     );
     fireEvent.change(box(), { target: { value: 'zzz' } });
     expect(screen.getByText('Try another word.')).toBeTruthy();
+    // Its one way forward clears the words and hands the keyboard back to the search.
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Search' }));
+    expect((box() as HTMLInputElement).value).toBe('');
+    expect(document.activeElement).toBe(box());
     fireEvent.change(box(), { target: { value: 'sail' } });
     expect(screen.getByRole('status').textContent).toContain('Found in other modes.');
     const others = screen.getByRole('region', { name: 'In Other Modes' });
