@@ -8,7 +8,8 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useRef, useState } from 'react';
 import { savedFlowOf } from '@liveknowledge/document';
 import { STRUCTURE_MAX_PURPOSE_CHARS } from '@liveknowledge/knowledge';
-import { Button, DialogCloseButton, DialogFooter, DialogHeader, TextArea } from '@liveknowledge/ui';
+import { Button, DialogFooter, TextArea } from '@liveknowledge/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { VoiceInputButton, VoiceInputNote, useVoiceInput } from '@liveworkspace/ui/voice-input';
 import { Callout } from '@liveworkspace/ui/callout';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
@@ -32,6 +33,7 @@ import {
   usesChosenBuiltIn,
 } from '@/lib/describe-structure/structure-words';
 import { pageEditLens } from '@/lib/page-edit/lens';
+import { describeStructureHeroArt } from './DescribeStructureHeroArt';
 import { track } from '@/lib/telemetry';
 import type { KnowledgeAiProvider } from '@liveknowledge/api-schema';
 
@@ -152,13 +154,17 @@ function DialogBody({
 
   return (
     <Dialog open onClose={close} titleId={titleId} size="md" phoneSheet>
-      <DialogHeader
-        title={<span id={titleId}>{STRUCTURE_BUTTON}</span>}
+      <HeroDialogHeader
+        art={describeStructureHeroArt}
+        titleId={titleId}
+        title={STRUCTURE_BUTTON}
         subtitle={STRUCTURE_SUBTITLE}
+        onClose={close}
+      />
+      <div
+        className="flex min-h-0 flex-col gap-3 overflow-y-auto px-6 py-5"
+        data-describe-structure-dialog=""
       >
-        <DialogCloseButton onClick={close} />
-      </DialogHeader>
-      <div className="flex flex-col gap-3 px-6 py-5" data-describe-structure-dialog="">
         {words && saidOnLine(lineState, session.rights.manageAi, failure) ? (
           <span role="alert" className="sr-only">
             {words.title}. {words.text}

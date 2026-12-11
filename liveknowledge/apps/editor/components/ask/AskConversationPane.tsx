@@ -309,7 +309,7 @@ export function AskConversationPane({
       {savingTurn ? (
         <PagePickerDialog
           title="Save as Page"
-          about="The answer becomes a subpage of the page you choose, with its sources linked."
+          about="The answer becomes a subpage of the page you pick, its sources linked."
           confirmLabel="Save as Page"
           pages={pages}
           initial={pages.some((page) => page.id === activePageId) ? activePageId : undefined}

@@ -16,8 +16,9 @@ import { offersAiChoice } from '@/lib/knowledge-ask/ask-ai-choice';
 import { AI_UNAVAILABLE_KINDS, askFailureWords } from '@/lib/knowledge-ask/ask-failure-words';
 
 export const STRUCTURE_BUTTON = 'Describe Structure';
+// Short enough for the dialog hero header's two lines on a phone.
 export const STRUCTURE_SUBTITLE =
-  'Say what this page is for and AI drafts its headings. Nothing is saved until you press Save.';
+  'Say what this page is for and AI drafts headings. Nothing saves until you do.';
 export const STRUCTURE_LABEL = 'What Is This Page For?';
 
 /** The field's placeholder, from the page's title when it has one. */

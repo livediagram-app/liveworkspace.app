@@ -8,18 +8,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PublishingState } from '@liveknowledge/api-schema';
 import { pageTreeRows, isConnectedRow } from '@liveknowledge/document';
-import {
-  Button,
-  DialogCloseButton,
-  DialogFooter,
-  DialogHeader,
-  Select,
-  SwitchRow,
-  TextInput,
-  Tooltip,
-} from '@liveknowledge/ui';
+import { Button, DialogFooter, Select, SwitchRow, TextInput, Tooltip } from '@liveknowledge/ui';
 import { useCopiedFlash } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
@@ -39,6 +31,7 @@ import {
 } from '@/lib/publishing/publish-words';
 import { track } from '@/lib/telemetry';
 import { CopyIcon, GlobeIcon, LockIcon, OpenIcon } from './publish-icons';
+import { publishHeroArt } from './PublishHeroArt';
 import { PublishLimit } from './PublishLimit';
 
 /** How many of the pages going public the preview names; the rest are counted. */
@@ -217,12 +210,13 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
   return (
     <>
       <Dialog open onClose={onClose} titleId={titleId} size="md" phoneSheet>
-        <DialogHeader
-          title={<span id={titleId}>Publish to the Web</span>}
+        <HeroDialogHeader
+          art={publishHeroArt}
+          titleId={titleId}
+          title="Publish to the Web"
           subtitle="A public help centre anyone can read, from this knowledgebase's saved pages."
-        >
-          <DialogCloseButton onClick={onClose} />
-        </DialogHeader>
+          onClose={onClose}
+        />
         <div
           className="min-h-[min(30rem,60dvh)] flex-1 space-y-5 overflow-y-auto px-6 py-5"
           data-publish-dialog=""
