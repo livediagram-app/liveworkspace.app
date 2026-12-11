@@ -250,7 +250,7 @@ export function drawBoxed(
       }
     } else {
       ctx.fillStyle = label.color;
-      ctx.font = `${label.bold ? '600' : '400'} ${label.italic ? 'italic ' : ''}${label.size}px ${labelFont}`;
+      ctx.font = `${label.bold ? '600' : (label.weight ?? 400)} ${label.italic ? 'italic ' : ''}${label.size}px ${labelFont}`;
       ctx.textAlign =
         label.anchor === 'end' ? 'right' : label.anchor === 'start' ? 'left' : 'center';
       // Wrap to the element width so long labels stay inside the box, then

@@ -55,6 +55,9 @@ export type ExportLabel = {
   // else the notation's, else the tab default. Undefined = the UI sans.
   fontFamily?: string;
   runs?: ExportRun[];
+  // The weight a label that is not bold paints and measures at: the canvas sets a box's one-line label in its medium
+  // (500) and a sticky's writing at 400 (livediagram docs/specs/020-import-export/export-fidelity.md). Unset is 400.
+  weight?: number;
   // An upright lane title (docs/specs/009-elements/lane.md "Upright titles"): laid out in its turned
   // frame and turned a quarter anticlockwise about this point, as the canvas turns it.
   turnAbout?: { x: number; y: number };

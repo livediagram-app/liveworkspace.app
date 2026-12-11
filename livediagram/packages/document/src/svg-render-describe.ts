@@ -48,7 +48,7 @@ import { isWebComponentShape } from '@liveworkspace/element-model/web-components
 import type { ExportLabel, ExportRun } from '@liveworkspace/element-model/svg-render-labels';
 import { PADDING_PX } from './index';
 import { pageBodyTop } from '@liveworkspace/element-model/svg-render-page';
-import { borderOf } from '@liveworkspace/element-model/svg-render-border';
+import { canvasBorderPx } from './canvas-border';
 import { chipColours, chipLookOf, isChipShape } from '@liveworkspace/element-model/chip';
 import {
   LANE_TITLE_MAX_LINES,
@@ -64,6 +64,8 @@ import { DEFAULT_BACKGROUND_COLOR } from '@liveworkspace/model-core/canvas-color
 import { labelBodyInset } from '@liveworkspace/element-model/label-body';
 
 export const EXPORT_PADDING = 32;
+// The weight the canvas sets a box's one-line label in (font-medium).
+export const LABEL_MEDIUM_WEIGHT = 500;
 // A tab that stores no canvas colour is on the Default theme: its light canvas.
 export const EXPORT_BG = DEFAULT_BACKGROUND_COLOR;
 export const EXPORT_IMAGE_FILL = '#f1f5f9'; // slate-100 placeholder body
@@ -297,6 +299,9 @@ export function describeBoxedExport(
   // smaller at every preset. The canvas decides that the same way (its
   // `multiline` flag is `type === 'sticky'`).
   const multiline = el.type === 'sticky';
+  // ...and sets a one-line label in its medium weight (labelTypographyClass), a sticky's writing at the regular one,
+  // so the export paints and wraps at the weight the canvas measured (export-fidelity.md).
+  const weight = multiline ? undefined : LABEL_MEDIUM_WEIGHT;
   // A Shift-resized text box draws its text scaled (docs/specs/023-draw-mode/draw-mode.md).
   const textScale = el.type === 'text' ? (el.textScale ?? 1) : 1;
   const baseSize = fontSizeFor(el.textSize, multiline) * textScale;
@@ -325,8 +330,11 @@ export function describeBoxedExport(
   const body = labelBodyInset(el);
   const bodyTop = isPage ? pageBodyTop(el, pad) : el.y + body.top;
   const bodyBottom = el.y + el.height - body.bottom;
-  // ...and inside its border, lining up with the masthead.
-  const bodyInset = isPage ? borderOf(el).width : 0;
+  // The canvas's CSS border sits inside the box and the label's padding inside that, so the label wraps in
+  // the room the canvas gives it (canvasBorderPx, docs/specs/020-import-export/export-fidelity.md). A page's
+  // body already starts under its border (pageBodyTop).
+  const edge = canvasBorderPx(el, resolveFinish(finishOf(el), opts.tabFinish));
+  const edgeTop = isPage ? 0 : edge;
   // A workshop note exports in capitals, exactly as the board paints it
   // (docs/specs/021-event-storming/event-storming.md) — a shared PNG that quietly restored sentence case would
   // stop being the board people were looking at.
@@ -362,6 +370,7 @@ export function describeBoxedExport(
         italic: !!el.textItalic,
         fontFamily,
         runs,
+        ...(weight ? { weight } : {}),
         turnAbout: { x: fx, y: fy },
       },
     };
@@ -375,7 +384,7 @@ export function describeBoxedExport(
   // Across the strip, at most the small padding, so the gutter's width goes to the words.
   const padX = across ? acrossTitlePadding(pad) : pad;
   // Less the pixel the canvas holds back (laneTitleRoom), so both lay the title out in the same room (Work Tracker 910).
-  const maxWidth = across ? laneTitleRoom(across.width - 2 * padX) : labelMaxWidth(el, pad);
+  const maxWidth = across ? laneTitleRoom(across.width - 2 * padX) : labelMaxWidth(el, pad + edge);
   // A plain across title steps down a size or two before a word too wide for the gutter is cut (wholeWordFontPx), with
   // the one lane-title measure the canvas uses (laneTitleMeasure), so both cut an overlong word at the same letter.
   const size =
@@ -390,15 +399,15 @@ export function describeBoxedExport(
         text: eventStormingLabelText(el, el.label),
         x:
           alignX === 'right'
-            ? boxX + boxW - padX - body.side
+            ? boxX + boxW - padX - body.side - (across ? 0 : edge)
             : alignX === 'left'
-              ? boxX + padX + bodyInset + body.side
+              ? boxX + padX + body.side + (across ? 0 : edge)
               : boxX + boxW / 2,
         y:
           alignY === 'top'
-            ? bodyTop + padY + size / 2
+            ? bodyTop + padY + (across ? 0 : edgeTop) + size / 2
             : alignY === 'bottom'
-              ? bodyBottom - padY - size / 2
+              ? bodyBottom - padY - (across ? 0 : edge) - size / 2
               : (bodyTop + bodyBottom) / 2,
         anchor: alignX === 'right' ? 'end' : alignX === 'left' ? 'start' : 'middle',
         valign: alignY,
@@ -409,6 +418,7 @@ export function describeBoxedExport(
         italic: !!el.textItalic,
         fontFamily,
         runs,
+        ...(weight ? { weight } : {}),
         ...(across ? { maxLines: LANE_TITLE_MAX_LINES } : {}),
       }
     : null;
@@ -453,8 +463,9 @@ export function drawsStandardLabel(el: BoxedElement): boolean {
   return !selfLabelled(el);
 }
 
-// The room the ordinary label wraps in: the width it may run to and the height between its padding,
-// exactly as `describeBoxedExport` lays the label out (a page's body starts under its masthead).
+// The room the ordinary label wraps in: the width it may run to and the height between its padding (a page's body
+// starts under its masthead). Label fit and the lint read it, and keep the canvas's CSS border (canvasBorderPx,
+// a pixel or two each side) as slack: the export takes that out too, so it wraps where the canvas does.
 export function labelRoom(el: BoxedElement): { width: number; height: number } {
   const pad = PADDING_PX[el.padding ?? defaultPadding(el)];
   const body = labelBodyInset(el);
