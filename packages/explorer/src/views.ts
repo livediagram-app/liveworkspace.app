@@ -333,10 +333,7 @@ export const SIDEBAR_LABELS = {
   thisBrowser: 'Offline',
 } as const;
 
-export const VIEW_TITLES: Record<
-  Exclude<ExplorerViewKind, 'folder' | 'team' | 'organisation'>,
-  string
-> = {
+export const VIEW_TITLES: Record<Exclude<ExplorerViewKind, 'folder' | 'team'>, string> = {
   home: SIDEBAR_LABELS.home,
   inbox: SIDEBAR_LABELS.inbox,
   shared: SIDEBAR_LABELS.shared,
@@ -353,4 +350,6 @@ export const VIEW_TITLES: Record<
   'shape-libraries': SIDEBAR_LABELS.shapeLibraries,
   walkthroughs: SIDEBAR_LABELS.walkthroughs,
   offline: SIDEBAR_LABELS.thisBrowser,
+  // An organisation's page, whose heading names it.
+  organisation: SIDEBAR_LABELS.organisation,
 };
