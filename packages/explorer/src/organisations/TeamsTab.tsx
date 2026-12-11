@@ -4,6 +4,7 @@
 // entered or asked to join, and for its admins the row menu and, with Pro on, the Pro switch and "Pro for".
 
 import { useState } from 'react';
+import { Switch } from '@liveworkspace/ui';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import type { OrganisationPage as Page, OrganisationTeam } from '../data/teams';
 import { useExplorer } from '../explorer/context';
@@ -123,9 +124,10 @@ export function TeamsTab({
                             <span className="text-optical-line">Pays itself</span>
                           </span>
                         ) : (
-                          <ProSwitch
+                          <Switch
+                            size="sm"
                             label={`Pro for ${team.name}`}
-                            on={Boolean(row?.covered)}
+                            checked={Boolean(row?.covered)}
                             onChange={(on) => void onCoverage({ team: team.id, on })}
                           />
                         )}
@@ -265,35 +267,5 @@ export function ProFor({
         ))}
       </div>
     </div>
-  );
-}
-
-function ProSwitch({
-  label,
-  on,
-  onChange,
-}: {
-  label: string;
-  on: boolean;
-  onChange: (on: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={`relative touch-target inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition ${
-        on ? 'bg-brand-600 dark:bg-brand-500' : 'bg-slate-300 dark:bg-slate-600'
-      }`}
-    >
-      <span
-        aria-hidden
-        className={`inline-block size-5 rounded-full bg-white shadow transition-transform ${
-          on ? 'translate-x-[1.375rem]' : 'translate-x-0.5'
-        }`}
-      />
-    </button>
   );
 }
