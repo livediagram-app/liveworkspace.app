@@ -736,6 +736,7 @@
     "./lib/png-encode": "./src/lib/png-encode.ts",
     "./lib/presenting-position": "./src/lib/presenting-position.ts",
     "./lib/press-gestures": "./src/lib/press-gestures.ts",
+    "./lib/tap-click": "./src/lib/tap-click.ts",
     "./lib/primary-selection-paste": "./src/lib/primary-selection-paste.ts",
     "./lib/quick-connect": "./src/lib/quick-connect.ts",
     "./lib/quick-ring-menu-rect": "./src/lib/quick-ring-menu-rect.ts",
