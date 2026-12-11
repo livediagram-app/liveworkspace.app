@@ -75,7 +75,7 @@ describe('the writing in the editor and back', () => {
   it('lets each paragraph and list item take its direction from its own text, never a code block', () => {
     const mixed: ArticleBlock[] = [
       { id: 'a', type: 'paragraph', runs: [{ text: 'مرحبا بالعالم' }] },
-      { id: 'b', type: 'list', list: 'bullets', runs: [{ text: 'שלום' }] },
+      { id: 'b', type: 'list', list: 'bullet', runs: [{ text: 'שלום' }] },
       { id: 'c', type: 'code', text: 'let a;' },
     ];
     const div = document.createElement('div');
