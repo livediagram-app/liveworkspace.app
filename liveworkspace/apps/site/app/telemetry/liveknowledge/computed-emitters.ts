@@ -172,6 +172,10 @@ const AGENT_FRONT_DOORS = tokensAfter(
 );
 
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
+  // Remove Background and Restore Original on a picture (packages/workbench useRemoveBackground).
+  'apps/editor/app/document/[id]/editor-state/useEditorElements.ts Element·Changed': {
+    values: ['ImageBackgroundRemoved', 'ImageOriginalRestored'],
+  },
   // Suggestions (liveworkspace/docs/specs/016-notifications/suggestions.md "Telemetry"): the shared hook counts the
   // suggestion this app offers, typed by it (SUGGESTIONS in packages/workbench src/components/suggest/suggestions.ts).
   'packages/workbench/src/components/suggest/useSuggestion.ts UI·Opened': {
