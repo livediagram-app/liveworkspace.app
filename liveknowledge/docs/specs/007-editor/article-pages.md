@@ -303,7 +303,10 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   scroll sideways), in the Toolbar strip's place: the strip (its menu and palette) stands aside
   while the bar shows, so the writing has the room, and comes back when the caret leaves the
   article. The bar stays there whatever the page, the zoom or the keyboard does, and its menus
-  open down from it.
+  open down from it. A host may give it a band to span instead of the screen's width
+  (`usePageToolbarPlacement`'s `across`): liveknowledge spans its page's top row, right of a docked
+  page tree, and uses the same bar on a touch tablet ([page surface](../030-knowledgebase/page-surface.md)
+  "The formatting bar").
 - **A finger on a page** (a phone or any touch screen): a finger that travels more than a few px
   (`TOUCH_PAN_SLOP`) on an article page's writing or paper pans the view, as a thumb scrolls a
   document, whatever the tool; one that lifts where it landed is a tap, which puts the caret there, in the

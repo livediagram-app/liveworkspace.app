@@ -95,6 +95,12 @@ replaces what the fork still shows around the writing.
   Insert (+) menu (owner, 2026-11-21: "the / menu does a better job, it's just visual noise"). **In the Title**
   (owner, 2026-11-21) every control rests, dimmed, saying "The Title keeps its own style.": nothing on the bar
   applies to the Title.
+- **On a touch screen** (any screen with no hover: a phone, a tablet either way up) the formatting controls are not
+  in the top row: they are the phone's own **writing bar**, fixed along the top while the caret is in the writing,
+  across the top row (right of a docked page tree), its controls scrolling sideways; the row's own buttons step aside
+  for it until the caret leaves (sweep round 14, 2026-12-11: at 768 px the row beside the tree, Share and the
+  account left the controls about 190 px, Text, Bold and half of Italic). The row keeps Undo and Redo, and a
+  drawing's tools, for a touch tablet. A desktop with a mouse keeps the bar in the row at any width.
 - **A drawing's tools.** While a drawing zone is being edited the formatting controls give their place in the row
   to that drawing's tools, and only then: four categories (Shapes, Write, Concepts, Icons), each opening its tiles.
   They stay up while they are reached for and used, and go with the next press or typing elsewhere. The marquee,
