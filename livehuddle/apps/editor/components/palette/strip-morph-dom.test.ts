@@ -313,7 +313,7 @@ describe('playStripMorph', () => {
 
   it('follows a card the strip draws afresh as it settles, holding and morphing the one on screen', () => {
     const old = strip({ shown: true, box: { left: 300, top: 12, width: 400, height: 44 } });
-    old.toggle.matches = () => true;
+    vi.spyOn(old.toggle, 'matches').mockReturnValue(true);
     const snap = captureStrip(document)!;
     old.root.remove();
     const first = strip({ shown: true, box: { left: 250, top: 12, width: 500, height: 44 } });
