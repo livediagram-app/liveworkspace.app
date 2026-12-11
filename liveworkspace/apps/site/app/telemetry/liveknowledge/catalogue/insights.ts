@@ -15,7 +15,7 @@ export const INSIGHTS_OPENED = openedChart(
 
 export const INSIGHTS_TOPIC_OPENED = openedChart(
   'Insights Topics Opened',
-  "A topic's page opened from the Insights dashboard: Needs Attention, Page Health, Reading or Agents.",
+  "A topic's page opened from the Insights dashboard: Needs Attention, Page Health, Reading or Connected Agents.",
   (t) => t === 'InsightsTopic',
 );
 

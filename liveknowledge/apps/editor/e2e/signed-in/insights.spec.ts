@@ -32,8 +32,8 @@ test('every section shows on its topic page, each with its empty state', async (
   pageErrors,
 }) => {
   await signedInKnowledgebase(page);
-  await openInsightsTopic(page, 'Agents');
-  await expect(page.getByRole('region', { name: 'Connected Agents', exact: true })).toContainText(
+  await openInsightsTopic(page, 'Connected Agents');
+  await expect(page.getByRole('region', { name: 'Agents', exact: true })).toContainText(
     'No Agents Yet',
   );
   await expect(page.getByRole('region', { name: 'Always in Context', exact: true })).toContainText(
@@ -81,8 +81,8 @@ test("an agent's read of a page shows as its card under Connected Agents", async
   expect(read.status()).toBe(200);
   expect(await read.text()).toContain('blue lever');
 
-  await openInsightsTopic(page, 'Agents');
-  const agents = page.getByRole('region', { name: 'Connected Agents', exact: true });
+  await openInsightsTopic(page, 'Connected Agents');
+  const agents = page.getByRole('region', { name: 'Agents', exact: true });
   await expect(agents.locator('[data-agent="Coding Agent"]')).toBeVisible();
   await expect(agents.locator('[data-agent="Coding Agent"]')).toContainText('Runbook');
   await expect(agents).not.toContainText('No Agents Yet');

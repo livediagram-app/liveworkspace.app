@@ -22,12 +22,13 @@ and AI Settings. The dashboard was seen in a browser on 2026-11-21; a conflict's
 | the words and the figures                  | `lib/knowledge-ask/overview-words.ts`, `lib/knowledge-ask/dashboard-figures.ts`                                     |
 | accept and dismiss a suggestion, refusals  | `lib/knowledge-ask/suggestions-api.ts`                                                                              |
 | the reads by day and Most Read (api)       | `countDailyReads` + `dailyReads`, `countMostRead` in `packages/knowledge/src/sql/reads.ts`; `handleOverview`        |
-| the lists of Work Tracker 1701, 1702 (api) | `apps/api/src/knowledge/insights-lists.ts`; names `apps/api/src/knowledge/insights-people.ts`                       |
+| the lists of Work Tracker 1701, 1702 (api) | `apps/api/src/knowledge/insights-lists.ts`, shaped in `insights-lists-shape.ts`; names `insights-people.ts`         |
 | Pages With the Best Health                 | `bestHealthPages` in `packages/knowledge/src/page-health.ts`; `components/insights/BestHealthCard.tsx`              |
 | the average health's ring and gauge        | `ScoreRing` (`components/knowledge/PageHealthScore.tsx`); `components/insights/HealthGauge.tsx`                     |
 | Open Comments and Waiting for Approval     | `components/insights/CommentRow.tsx`, `ApprovalRow.tsx`; `lib/knowledge/go-to-page-part.ts`                         |
 | Most Liked and Most Followed               | `components/insights/PageFavourCards.tsx`                                                                           |
-| whose agent it is                          | `agent_seen.person` (`agent-seen.ts`, step V52); `connected-agents.ts`; `AgentCard.tsx` `AgentPersonLine`           |
+| whose agent it is                          | `agent_seen.person` (`agent-seen.ts`, step V52); `connected-agents.ts`; `AgentCard.tsx`                             |
+| the new lists' words                       | `lib/knowledge-ask/health-words.ts`, `lib/knowledge-ask/attention-words.ts`                                         |
 
 ## The read
 
@@ -240,6 +241,17 @@ kind, now))` and the overview read again; a thrown request is `emailFailureText`
 - **What an Agent Sees.** `agentSample(overview, now)`: a `search_knowledge("<title>")` line, then the page, its
   trust and a passage. From the first conflict's first side when there is one (a real passage, cut at 220
   characters); else a real title with a made-up passage; else all made up. Drawn in a `pre`, dark in both themes.
+- **An open comment** (`CommentRow`, Work Tracker 1701): the page, the first line in a `blockquote` (none when the
+  first comment is a picture alone), the writer (`threadWriter`: an AI comment "Claude for Thomas" with `AiChip`),
+  "Opened 3 days ago" and the replies. **Open the Comment** calls `actions.openComment(thread)`: `InsightsView`
+  opens the page (`openPassage`, as a suggestion's page) and `whenPagePart` (`lib/knowledge/go-to-page-part.ts`)
+  waits, a tick at a time up to 4 s, until the page is the active tab and `[data-page-thread-id="<id>"]` (set on
+  `PageThreadCard`'s `article`, `tabIndex -1`) is drawn, then scrolls it to the middle and focuses it. Given up
+  quietly: the page is open.
+- **A waiting approval** (`ApprovalRow`): the page, who asked (`approvalAsker`: an agent's request "Claude for
+  Thomas" with `AiWriterMark` "Asked by AI"; "Someone" with no name), "Waiting 3 days" (amber from 7 days).
+  **Open the Approval** opens the page the same way and presses its `[data-approval-pill]`, the meta row's pill,
+  which opens the approval's popover. Neither row approves or resolves anything.
 
 ## Work Tracker 1697, 1701, 1702, 1705: the read
 
@@ -271,7 +283,7 @@ ORDER BY th.created_at, th.id LIMIT 50`, and `COUNT(*)` beside it in the same st
 - **Best health** (`bestHealthPages(scored, low, limit = BEST_HEALTH_PAGES (20))`, pure): every scored page not in
   the low list, by score highest first, then `max(verifiedAt, updatedAt)` latest first, then tree order. Wire
   `bestHealth: { tab, title, score, label, owner?: name }[]`.
-- **Measured** in `insights-lists.test.ts` at 500 pages with a thread, an approval, reactions and followers on each:
+- **Measured** in `apps/api/src/routes/knowledge-insights-lists.test.ts` at 500 pages with a thread, an approval, reactions and followers on each:
   each statement is one `prepare`, under `cpuBudgetMs(150)`.
 
 ## States
@@ -319,6 +331,11 @@ label, the caps and Show All, Most Read's rows and empty state. `lib/knowledge-a
 `topic-summaries.test.ts`: the address both ways, the steps back, the summaries. The api's `knowledge-ask-routes.test.ts`
 "Insights" and `knowledge-overview-reads.test.ts`: the days filled with zeros, people and agents apart, the
 14-day window, Most Read's order, its cap and a deleted page left out.
+Work Tracker 1694, 1697, 1698, 1701, 1702, 1705: `health-words.test.ts`, `attention-words.test.ts`,
+`tile-visuals-agents.test.ts`, `lib/knowledge/go-to-page-part.test.ts`, `NeedsAttention.test.tsx` (the new filters,
+empty states and openings), `PageHealthScore.test.tsx` (the average's ring and word), the dashboard's and the view's
+(every role) tests; the api's `knowledge-insights-lists.test.ts` (each list, per role, no account id, the 500-page
+measure), `agent-seen.test.ts` (the V52 step, the note) and `knowledge-agent-routes.test.ts` (the person resolved).
 
 ## AI Context on a page
 
