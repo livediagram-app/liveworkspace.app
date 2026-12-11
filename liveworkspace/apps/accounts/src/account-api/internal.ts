@@ -174,6 +174,7 @@ export async function handleInternal(
     const token = await mintApiToken(db, person, {
       name: cleanTokenName(body.name, 'MCP client'),
       readOnly: body.readOnly === true,
+      source: 'mcp',
     });
     return token ? json(token, 201) : error(409, 'token_limit_reached');
   }

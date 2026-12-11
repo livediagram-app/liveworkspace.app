@@ -55,7 +55,9 @@ import { BrandMark } from '@livediagram/ui';
 import { APP_NAMES, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { signInHref, signUpHref } from '@/lib/accounts';
 import { useSession } from '@/lib/session';
-import { pageApp } from '@/lib/explorer/page-app';
+import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
+import { WELCOME_PATH } from '@/lib/onboarding';
+import { SetupCard } from './SetupCard';
 import { explorerDrive } from '@/lib/drive/client';
 import { appSignInHref, appSignUpHref } from '@/lib/explorer/app-session';
 import {
@@ -449,6 +451,15 @@ export function ExplorerShell() {
             spaces={library.spaces}
             imports={imports}
             itemMenu={itemMenu}
+            homeCard={
+              settings.setup ? (
+                <SetupCard
+                  state={settings.setup}
+                  href={workspaceHref(WELCOME_PATH)}
+                  onDismiss={settings.onDismissSetup}
+                />
+              ) : undefined
+            }
             heroHidden={settings.heroHidden}
             onHideHero={settings.onHideHero}
             onHome={trackHome}

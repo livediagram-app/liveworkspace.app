@@ -133,6 +133,8 @@ function editorSource(): string {
   walk(SNAPSHOTS_PACKAGE);
   for (const dir of WALKTHROUGH_PACKAGES) walk(dir);
   for (const dir of AUTOMATIONS_PACKAGES) walk(dir);
+  // Home's Finish setting up card is the site's Explorer, which every app shows as its own Home.
+  walk(`${ROOT}/../liveworkspace/apps/site/components/explorer`);
   return all.toLowerCase();
 }
 

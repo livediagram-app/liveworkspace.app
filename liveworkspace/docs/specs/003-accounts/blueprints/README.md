@@ -15,6 +15,8 @@ Follow the references below only as needed; never upfront.
 - ./brand-kit.md - when working on brand kits: the rows, the parser, the routes, the editor and their tests
 - ./data-export.md - when working on Download All My Data: the export service, its job and zip, the doors, the link
   and the Settings category
+- ./onboarding.md - when working on the first-run setup: the `onboarding` setting, the seed, the detour after sign-up,
+  the page's doors, token sources and the layout
 - ./push.md - when working on phone notifications: devices, Web Push and VAPID, the pusher, the Phone settings and the service worker
 - ./inbound-email.md - when working on the shared inbound mail reader: MIME parts, Authentication-Results, quoted replies
 - ./email.md - when working on any email accounts sends, the onboarding series or what apps' notification emails ask

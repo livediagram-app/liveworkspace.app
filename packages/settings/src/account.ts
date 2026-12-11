@@ -165,9 +165,14 @@ export const CALLS_CATEGORY = {
     'call calls video meeting huddle livehuddle space room open start default where join meet',
 } as const;
 
+// The first-run setup's progress (liveworkspace/docs/specs/003-accounts/onboarding.md): not a switch; Settings › Profile's
+// Set Up liveworkspace link stands for it, opening /welcome again.
+export const ONBOARDING_SETTING_KEY = 'onboarding' satisfies AllSettingKey;
+
 export const ACCOUNT_KEYS: ReadonlySet<string> = new Set([
   ...ACCOUNT_TOGGLES.map((row) => row.key),
   CALL_SPACE_KEY,
+  ONBOARDING_SETTING_KEY,
 ]);
 
 // Shared keys the Account section leaves to the apps: they only mean something inside an editor.

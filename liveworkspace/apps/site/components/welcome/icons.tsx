@@ -1,0 +1,135 @@
+// The welcome's line glyphs (Lucide's shapes, drawn at the stroke the stage uses), and the two Google marks the
+// Connect step names its services by. Decorative: each sits beside words that say the same.
+
+type IconProps = { size?: number; className?: string; strokeWidth?: number };
+
+function Line({
+  size = 18,
+  className,
+  strokeWidth = 1.9,
+  children,
+}: IconProps & { children: React.ReactNode }) {
+  return (
+    <svg
+      aria-hidden
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const ArrowIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Line>
+);
+export const CheckIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M20 6 9 17l-5-5" />
+  </Line>
+);
+export const CopyIcon = (p: IconProps) => (
+  <Line {...p}>
+    <rect x="9" y="9" width="12" height="12" rx="2" />
+    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+  </Line>
+);
+export const MailIcon = (p: IconProps) => (
+  <Line {...p}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
+  </Line>
+);
+export const BellIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  </Line>
+);
+export const KeyIcon = (p: IconProps) => (
+  <Line {...p}>
+    <circle cx="7.5" cy="15.5" r="4.5" />
+    <path d="m10.7 12.3 9.8-9.8M16 7l3 3M19 4l2 2" />
+  </Line>
+);
+export const SparkIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
+  </Line>
+);
+export const LockIcon = (p: IconProps) => (
+  <Line {...p}>
+    <rect x="4" y="11" width="16" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </Line>
+);
+export const AlertIcon = (p: IconProps) => (
+  <Line {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v5M12 16h.01" />
+  </Line>
+);
+export const RefreshIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" />
+  </Line>
+);
+export const ClockIcon = (p: IconProps) => (
+  <Line {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Line>
+);
+export const UsersIcon = (p: IconProps) => (
+  <Line {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6" />
+  </Line>
+);
+export const PhoneIcon = (p: IconProps) => (
+  <Line {...p}>
+    <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+    <path d="M11 18.5h2" />
+  </Line>
+);
+
+/** Google Drive's mark, in its own colours. */
+export function DriveMark({ size = 26 }: { size?: number }) {
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" className="block shrink-0">
+      <path d="M8.2 3 2 13.6l3.8 6.4L12 9.4z" fill="#0f9d58" />
+      <path d="M8.2 3h7.6L22 13.6h-7.6z" fill="#f4b400" />
+      <path d="M22 13.6 18.2 20H5.8l3.8-6.4z" fill="#4285f4" />
+    </svg>
+  );
+}
+
+/** Google's G, in its own colours. */
+export function GoogleMark({ size = 24 }: { size?: number }) {
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" className="block shrink-0">
+      <path
+        d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"
+        fill="#4285f4"
+      />
+      <path
+        d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"
+        fill="#34a853"
+      />
+      <path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#fbbc05" />
+      <path
+        d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.8 9.4 6 12 6z"
+        fill="#ea4335"
+      />
+    </svg>
+  );
+}

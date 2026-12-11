@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { OnboardingState } from '@liveworkspace/settings/onboarding';
+
+// Finish setting up on Home (liveworkspace/docs/specs/003-accounts/onboarding.md "Finish setting up, on Home"): shown
+// while the setup is due or left part way, never to an account without one (from before it) or a guest; Dismiss marks
+// it done on every device.
+
+const store = vi.hoisted(() => ({
+  all: {} as Record<string, unknown>,
+  patches: [] as Record<string, unknown>[],
+}));
+vi.mock('@/lib/app-settings', () => ({
+  settingsStore: {
+    loadApp: async () => ({ ok: true, data: { all: store.all, app: {} } }),
+    rememberShared: () => {},
+    patchShared: async (patch: Record<string, unknown>) => {
+      store.patches.push(patch);
+      return { ok: true, data: { all: { ...store.all, ...patch } } };
+    },
+  },
+}));
+vi.mock('./telemetry', () => ({ setExplorerConsent: () => {}, trackHomeBannerOff: () => {} }));
+vi.mock('@/lib/explorer/telemetry', () => ({
+  setExplorerConsent: () => {},
+  trackHomeBannerOff: () => {},
+}));
+
+const { SetupCard, stepsLeftLine } = await import('./SetupCard');
+const { useExplorerSettings } = await import('@/lib/explorer/settings');
+
+afterEach(() => {
+  cleanup();
+  store.all = {};
+  store.patches = [];
+});
+
+const state = (s: Partial<OnboardingState>): OnboardingState => ({
+  status: 'later',
+  skipped: [],
+  done: [],
+  ...s,
+});
+
+describe('the card', () => {
+  it('says how many steps are left and names them', () => {
+    expect(stepsLeftLine(state({ done: ['you', 'tools'] }))).toBe(
+      '4 steps left: Connect, Your AI, Team and Start.',
+    );
+    expect(stepsLeftLine(state({ done: ['you'] }))).toBe(
+      '5 steps left: Connect, Your AI, Assistant and CLI, Team and Start.',
+    );
+    expect(stepsLeftLine(state({ done: ['team'] }))).toBe(
+      '5 steps left: You, Connect, Your AI, Assistant and CLI, and Start.',
+    );
+    expect(stepsLeftLine(state({ done: ['you', 'connect', 'ai', 'tools', 'team'] }))).toBe(
+      '1 step left: Start.',
+    );
+  });
+
+  it('continues at the welcome, and Dismiss takes it away at once', () => {
+    const onDismiss = vi.fn();
+    render(
+      <SetupCard
+        state={state({})}
+        href="https://liveworkspace.app/welcome"
+        onDismiss={onDismiss}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Finish setting up' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Continue setup' }).getAttribute('href')).toBe(
+      'https://liveworkspace.app/welcome',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(onDismiss).toHaveBeenCalled();
+    expect(screen.queryByRole('heading', { name: 'Finish setting up' })).toBeNull();
+  });
+});
+
+describe('when Home shows it', () => {
+  it.each([
+    ['due', { status: 'due' }, true],
+    ['left for later', { status: 'later', step: 'ai', done: ['you'] }, true],
+    ['left open', { status: 'open', step: 'team' }, true],
+    ['done', { status: 'done' }, false],
+  ])('%s', async (_, onboarding, shown) => {
+    store.all = { onboarding };
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account'));
+    await waitFor(() => expect(result.current.heroHidden).toBeDefined());
+    expect(result.current.setup !== null).toBe(shown);
+  });
+
+  it('never for an account from before it, nor a guest', async () => {
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account'));
+    await waitFor(() => expect(result.current.heroHidden).toBeDefined());
+    expect(result.current.setup).toBeNull();
+    store.all = { onboarding: { status: 'due' } };
+    const guest = renderHook(() => useExplorerSettings('livediagram', 'guest'));
+    expect(guest.result.current.setup).toBeNull();
+  });
+
+  it('Dismiss marks it done on every device', async () => {
+    store.all = { onboarding: { status: 'later', done: ['you'] } };
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account'));
+    await waitFor(() => expect(result.current.setup).not.toBeNull());
+    act(() => result.current.onDismissSetup());
+    expect(result.current.setup).toBeNull();
+    expect(store.patches).toEqual([{ onboarding: { status: 'done', skipped: [], done: ['you'] } }]);
+  });
+});

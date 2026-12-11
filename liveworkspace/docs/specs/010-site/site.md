@@ -1354,11 +1354,20 @@ says Google can come back to the app's address (`googleOnApps`). The build's ass
 `/_liveworkspace` (`assetPrefix`; `scripts/asset-prefix.mjs` moves the export's `_next` there) so
 they never meet an app's own `/_next`, and one build serves both addresses.
 
+**After a sign-up, the welcome.** On liveworkspace.app's own address with no app's OAuth request, the last step reads
+the account's `onboarding` setting (1.5 s at most) and goes to `/welcome?next=<where it was going>` when it is `due`;
+anything else, a failed read included, goes where it was going ([onboarding.md](../003-accounts/onboarding.md)).
+
 **Busy until they leave.** Verify, Continue (the name step), Continue with Google, Allow and Deny stay busy from
 the press until the browser has gone where the step sends it: through the session check, the OAuth continue, the
 hand-off and the navigation ([busy-buttons.md](../../../livediagram/docs/specs/004-interface-design/busy-buttons.md)).
 A failed step, or a page that stays (signed in from the site's header with nowhere to go back to), makes them
 pressable again, and so does coming Back to a page the browser kept.
+
+### The welcome (`/welcome`)
+
+The first-run setup ([onboarding.md](../003-accounts/onboarding.md)): one static page, kept out of search, reading the
+session and the `all` scope. Help's "Set Up liveworkspace" article and Settings › Profile open it with `?again`.
 
 ## Behaviour
 

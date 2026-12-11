@@ -141,6 +141,7 @@ function ExplorerInner({
   sidebarLinks,
   thisBrowser,
   arrivalNotice,
+  homeCard,
   accounts,
   signedIn,
   signInHref,
@@ -300,7 +301,7 @@ function ExplorerInner({
                         </div>
                       </div>
                     ) : null}
-                    <Pane view={view} hero={heroOnHome} />
+                    <Pane view={view} hero={heroOnHome} homeCard={homeCard} />
                   </section>
                 </main>
                 {drive && driveMarks.needsReconnect ? (
@@ -418,12 +419,20 @@ function OwnUsagePane() {
   );
 }
 
-function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
+function Pane({
+  view,
+  hero,
+  homeCard,
+}: {
+  view: ExplorerView;
+  hero: boolean;
+  homeCard?: ReactNode;
+}) {
   // The other sections' code, fetched once the page is idle so a move to one draws at once (lazy-panes.ts).
   useEffect(() => preloadExplorerPanesWhenIdle(), []);
   switch (view.kind) {
     case 'home':
-      return <HomePane hero={hero} />;
+      return <HomePane hero={hero} card={homeCard} />;
     case 'inbox':
       return <InboxPane />;
     case 'invites':

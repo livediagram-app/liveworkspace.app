@@ -14,6 +14,7 @@ import {
   lucideChartColumn,
   lucideCircleHelp,
   lucideCompass,
+  lucideFlag,
   lucideListOrdered,
   lucideMessagesSquare,
   lucidePackage,
@@ -564,3 +565,5 @@ export const ShieldGlyph = lucideGlyph(lucideShieldCheck, 14);
 export const KitGlyph = lucideGlyph(lucidePackage, 14);
 export const PlayGlyph = lucideGlyph(lucidePlay, 14);
 export const ConnectGlyph = lucideGlyph(lucidePlug, 14);
+// The first-run setup's view (All Apps › Onboarding).
+export const FlagGlyph = lucideGlyph(lucideFlag, 14);

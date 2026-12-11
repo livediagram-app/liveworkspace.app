@@ -87,11 +87,14 @@ export async function connect(
   // A read-only token: the AI tool finds and reads, every app refusing a change.
   readOnly = false,
 ): Promise<HandOver> {
-  if (!(await fetchConsentSession(origin, session))) return { ok: false, reason: 'expired' };
+  const live = await fetchConsentSession(origin, session);
+  if (!live) return { ok: false, reason: 'expired' };
+  // How it was made (accounts.md "API tokens"): an app's own CLI signing in, or an AI tool's MCP connection, which the
+  // first-run setup's Assistant and CLI step reads (onboarding.md).
   const minted = await accountApi<{ id: string; secret: string; expiresAt: number }>(
     '/tokens',
     'POST',
-    { name: clientName, readOnly },
+    { name: clientName, readOnly, source: live.cli ? 'cli' : 'mcp' },
   );
   if (!minted.ok)
     return {
@@ -200,7 +203,7 @@ export async function connectDevice(
   const minted = await accountApi<{ id: string; secret: string; expiresAt: number }>(
     '/tokens',
     'POST',
-    { name: clientName, readOnly },
+    { name: clientName, readOnly, source: 'cli' },
   );
   if (!minted.ok) return { ok: false, reason: minted.status === 409 ? 'token_limit' : 'failed' };
   const { id, secret, expiresAt } = minted.data;

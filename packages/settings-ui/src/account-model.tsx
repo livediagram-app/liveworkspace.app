@@ -63,6 +63,9 @@ export interface AccountSection {
   // site.md "Settings", "Your Account"; Work Tracker 1228). With it, Your Account has a Delete Account row under Sign
   // Out whose button calls it. A host hands this or closeAccountHelp, never both; an editor hands neither.
   deleteAccount?: () => void;
+  // The first-run setup, opened again at its start (liveworkspace/docs/specs/003-accounts/onboarding.md "Reopening"):
+  // liveworkspace.app's `/welcome?again=1`. With it, Your Account starts with a Set Up liveworkspace row linking there.
+  setupHref?: string;
   // The API tokens and Download Your Data
   // (liveworkspace/docs/specs/003-accounts/data-export.md "Settings"), drawn here (accountPanels) for a signed-in
   // account. A host without an account (a guest, a workbench, a self-hosted editor) hands none.

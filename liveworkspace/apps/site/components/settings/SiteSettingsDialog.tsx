@@ -38,7 +38,8 @@ import {
 import { setSessionColour, signOut, useSession } from '@/lib/session';
 import { settingsStore, type AppId } from '@/lib/app-settings';
 import { SITE_SUBSCRIPTION } from '@/lib/subscription';
-import { pageApp } from '@/lib/explorer/page-app';
+import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
+import { welcomeHref } from '@/lib/onboarding';
 import { workspaceToken } from '@/lib/explorer/token';
 import { setExplorerConsent, setGuestTelemetryChoice } from '@/lib/explorer/telemetry';
 import { SIGNED_OUT_HREF } from '@/lib/explorer/signed-out';
@@ -69,6 +70,9 @@ const ACCOUNT_PANELS = accountPanels({
 
 // Sign-in and devices on an app's address: the account API's bearer door, through the app's router.
 const APP_SECURITY = bearerAccountSecurity(accountApi, { settingsParam: 'profile' });
+
+// Settings › Profile's Set Up liveworkspace (onboarding.md "Reopening"): liveworkspace.app's welcome, from its start.
+const SETUP_HREF = () => workspaceHref(welcomeHref(null, true));
 
 // The apps' phone layout: narrower than `sm`, or a touch screen under 500px tall (each editor's
 // PHONE_MEDIA_QUERY).
@@ -160,6 +164,7 @@ export default function SiteSettingsDialog({
               profile,
               cloudSync,
               security: APP_SECURITY,
+              setupHref: SETUP_HREF(),
               // The app's own: Sign Out as its editor's (every app in this browser, back here as a visitor), and its
               // own Delete Account dialog (Work Tracker 1228).
               onSignOut: () => appSignOut(),
@@ -179,6 +184,7 @@ export default function SiteSettingsDialog({
               profile,
               cloudSync,
               security: accountSecurity,
+              setupHref: SETUP_HREF(),
               onSignOut: async () => {
                 const left = await signOut();
                 // Replacing this page, so Back never reopens the Explorer it was opened over, which would start a

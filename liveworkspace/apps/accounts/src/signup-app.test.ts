@@ -5,8 +5,9 @@ import { betterAuth } from 'better-auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { authOptions } from './auth-options.ts';
-import { clientApp } from './clients.ts';
-import { signupAppOf, startLifecycle } from './lifecycle.ts';
+import { signupAppOf, takeWelcomes } from './lifecycle.ts';
+import { startNewAccount } from './new-account.ts';
+import { readSettings } from './settings.ts';
 import { addClient, testD1 } from './test-d1.ts';
 
 const BASE = 'https://liveworkspace.app';
@@ -31,11 +32,10 @@ function build() {
         adminToken: 'admin',
         google: null,
         sendCode: async (email, code) => void codes.set(email, code),
-        // As auth.ts does.
+        // auth.ts's own hook.
         onUserCreated: async (user, { clientId }) => {
           via.push(clientId);
-          const app = clientId ? await clientApp(db, clientId) : 'liveworkspace.app';
-          await startLifecycle(db, user, Date.now(), app);
+          await startNewAccount(db, user, clientId);
         },
       },
       db,
@@ -153,5 +153,24 @@ describe('the app a sign-up came through', () => {
     await signUp('ada@example.com', await signedQuery('liveplanner-client'));
     expect(via).toEqual([null]);
     expect(stored(id)).toBe('liveworkspace.app');
+  });
+});
+
+describe('a new account', () => {
+  it('is seeded for the first-run setup and its welcome queued, whichever way it signed up', async () => {
+    takeWelcomes();
+    const viaApp = await signUp('cy@example.com', await signedQuery('liveplanner-client'));
+    const onSite = await signUp('dee@example.com');
+    for (const id of [viaApp, onSite]) {
+      expect((await readSettings(db, id, null)).all.onboarding).toEqual({ status: 'due' });
+    }
+    expect(takeWelcomes()).toEqual([viaApp, onSite]);
+  });
+
+  it('seeds nothing for an account whose series already started', async () => {
+    const id = await signUp('eve@example.com');
+    sql.prepare(`DELETE FROM settings WHERE owner_id = ?`).run(id);
+    await startNewAccount(db, { id, email: 'eve@example.com' }, null);
+    expect((await readSettings(db, id, null)).all).toEqual({});
   });
 });

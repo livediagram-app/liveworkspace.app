@@ -2,13 +2,19 @@
  * it again. The dark halves of the colour pairs drawn from files this page's sheet doesn't scan, whose light half it
  * emits: named here, the sheet emits each after its light half, so a dark hover stays dark whatever loads after it
  * (liveworkspace/docs/specs/010-site/site.md "Stylesheets"). */
+@source inline("dark:bg-[#10141d]/90");
+@source inline("dark:bg-[#151a24]");
+@source inline("dark:bg-[#232b3a]");
 @source inline("dark:bg-amber-400/50");
 @source inline("dark:bg-amber-500");
 @source inline("dark:bg-amber-950/40");
 @source inline("dark:bg-brand-300/10");
 @source inline("dark:bg-emerald-400/10");
+@source inline("dark:bg-emerald-600");
 @source inline("dark:bg-emerald-950/25");
 @source inline("dark:bg-emerald-950/40");
+@source inline("dark:bg-emerald-950/50");
+@source inline("dark:bg-emerald-950/70");
 @source inline("dark:bg-lime-400/20");
 @source inline("dark:bg-orange-500");
 @source inline("dark:bg-red-950/40");
@@ -20,6 +26,7 @@
 @source inline("dark:bg-sky-950/25");
 @source inline("dark:bg-sky-950/40");
 @source inline("dark:bg-slate-300/15");
+@source inline("dark:bg-slate-50");
 @source inline("dark:bg-slate-900/70");
 @source inline("dark:bg-slate-950/40");
 @source inline("dark:bg-slate-950/50");
@@ -29,14 +36,20 @@
 @source inline("dark:bg-violet-950/25");
 @source inline("dark:bg-violet-950/40");
 @source inline("dark:bg-violet-950/60");
+@source inline("dark:bg-white/10");
 @source inline("dark:bg-white/5");
 @source inline("dark:bg-white/95");
+@source inline("dark:bg-white/[0.03]");
+@source inline("dark:bg-white/[0.06]");
+@source inline("dark:bg-white/[0.07]");
 @source inline("dark:border-brand-300");
 @source inline("dark:border-brand-500/30");
 @source inline("dark:border-emerald-500/50");
 @source inline("dark:border-lime-300");
 @source inline("dark:border-slate-300");
 @source inline("dark:border-violet-500/50");
+@source inline("dark:border-white/20");
+@source inline("dark:border-white/25");
 @source inline("dark:fill-emerald-500/20");
 @source inline("dark:fill-slate-400");
 @source inline("dark:fill-slate-950");
@@ -48,10 +61,18 @@
 @source inline("dark:hover:bg-slate-800/40");
 @source inline("dark:hover:bg-slate-800/70");
 @source inline("dark:hover:bg-slate-900");
+@source inline("dark:hover:bg-white/15");
+@source inline("dark:hover:bg-white/[0.06]");
+@source inline("dark:hover:bg-white/[0.07]");
+@source inline("dark:hover:bg-white/[0.12]");
 @source inline("dark:hover:text-brand-400");
 @source inline("dark:hover:text-slate-50");
 @source inline("dark:placeholder:text-slate-500");
 @source inline("dark:ring-brand-500/40");
+@source inline("dark:ring-emerald-800");
+@source inline("dark:ring-emerald-800/70");
+@source inline("dark:ring-offset-[#10141d]");
+@source inline("dark:ring-red-300");
 @source inline("dark:ring-sky-500/30");
 @source inline("dark:ring-violet-900");
 @source inline("dark:shadow-black/50");

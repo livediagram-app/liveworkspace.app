@@ -21,6 +21,21 @@ export type KitTelemetryType = (typeof KIT_TELEMETRY_TYPES)[number];
 export const KIT_TELEMETRY_ACTIONS = ['Started', 'Retried', 'Completed', 'Removed'] as const;
 export type KitTelemetryAction = (typeof KIT_TELEMETRY_ACTIONS)[number];
 
+// The first-run setup's steps (liveworkspace/docs/specs/003-accounts/onboarding.md "Behaviour"), in order: the welcome,
+// then the six. Each is reached, skipped or completed; Left is Finish later pressed on that step.
+export const ONBOARDING_TELEMETRY_STEPS = [
+  'Welcome',
+  'You',
+  'Connect',
+  'Ai',
+  'Tools',
+  'Team',
+  'Start',
+] as const;
+export type OnboardingTelemetryStep = (typeof ONBOARDING_TELEMETRY_STEPS)[number];
+export const ONBOARDING_TELEMETRY_ACTIONS = ['Reached', 'Skipped', 'Completed', 'Left'] as const;
+export type OnboardingTelemetryAction = (typeof ONBOARDING_TELEMETRY_ACTIONS)[number];
+
 export const PLATFORM_OWN_TELEMETRY_EVENTS = {
   'Kit·Started': KIT_TELEMETRY_TYPES,
   'Kit·Retried': KIT_TELEMETRY_TYPES,
@@ -38,6 +53,11 @@ export const PLATFORM_OWN_TELEMETRY_EVENTS = {
   'Intro·Ended': [null],
   'Intro·Closed': [null],
   'Intro·Refused': [null],
+  // The first-run setup: by step, never a name, an address, a key or a team.
+  'Onboarding·Reached': ONBOARDING_TELEMETRY_STEPS,
+  'Onboarding·Skipped': ONBOARDING_TELEMETRY_STEPS,
+  'Onboarding·Completed': ONBOARDING_TELEMETRY_STEPS,
+  'Onboarding·Left': ONBOARDING_TELEMETRY_STEPS,
 } as const satisfies Record<string, readonly (string | null)[]>;
 
 const TYPES = PLATFORM_OWN_TELEMETRY_EVENTS as Record<string, readonly (string | null)[]>;

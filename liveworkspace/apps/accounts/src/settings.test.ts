@@ -7,6 +7,7 @@ import {
   readSettings,
   resetSettings,
   SETTINGS_MAX_BYTES,
+  seedOnboarding,
   writeSettings,
 } from './settings.ts';
 import { addUser, testD1 } from './test-d1.ts';
@@ -237,5 +238,27 @@ describe('resetting every setting', () => {
       updatedAt: null,
     });
     expect(await resetSettings(db, ADA, 3_000)).toEqual({ all: {}, updatedAt: null });
+  });
+});
+
+describe('the first-run setup', () => {
+  it('seeds a new account as due, keeping what is already there', async () => {
+    await write(ADA, null, { all: { reduceMotion: true } });
+    expect(await seedOnboarding(db, ADA, 2_000)).toBe(true);
+    expect((await readSettings(db, ADA, null)).all).toEqual({
+      reduceMotion: true,
+      onboarding: { status: 'due' },
+    });
+  });
+
+  it('writes nothing for an id with no account behind it', async () => {
+    expect(await seedOnboarding(db, 'user_nobody', 2_000)).toBe(false);
+    expect((await readSettings(db, 'user_nobody', null)).all).toEqual({});
+  });
+
+  it('is gone after Reset All Settings, so it never shows again', async () => {
+    await seedOnboarding(db, ADA, 2_000);
+    await resetSettings(db, ADA, 3_000);
+    expect((await readSettings(db, ADA, null)).all).not.toHaveProperty('onboarding');
   });
 });

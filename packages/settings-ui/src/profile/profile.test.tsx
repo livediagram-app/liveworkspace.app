@@ -352,6 +352,30 @@ describe('Delete Account, where the host can’t close the account itself', () =
   });
 });
 
+// Work Tracker 1693: the first-run setup, opened again from Settings › Profile (onboarding.md "Reopening").
+describe('Set Up liveworkspace', () => {
+  it('starts Your Account with a link to the setup, where the host hands one', () => {
+    const rows = profileRows({
+      ...base,
+      identity: ada,
+      security: fakeSecurity(),
+      onSignOut: vi.fn(),
+      setupHref: 'https://liveworkspace.app/welcome?again=1',
+    });
+    const at = rows.findIndex((r) => r.key === 'setUp');
+    expect(rows[at]?.section).toBe('Your Account');
+    expect(rows[at + 1]?.key).toBe('signOut');
+    drawn(rows[at]);
+    const link = screen.getByRole('link', { name: /Open the Setup/ });
+    expect(link.getAttribute('href')).toBe('https://liveworkspace.app/welcome?again=1');
+  });
+
+  it('is left out where the host hands none (an editor), or has nothing else to show', () => {
+    expect(profileRows({ ...base, identity: ada }).some((r) => r.key === 'setUp')).toBe(false);
+    expect(profileRows({ ...base, setupHref: '/welcome?again=1' })).toEqual([]);
+  });
+});
+
 // Work Tracker 1228: the Explorer on an app's own address holds the app's token, so its Your Account signs out of the
 // app and opens the app's own Delete Account dialog.
 describe('Delete Account, where the host opens its own dialog', () => {

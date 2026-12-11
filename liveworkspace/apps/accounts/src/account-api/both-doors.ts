@@ -23,6 +23,7 @@ import {
   listMembers,
   currentInviteLink,
 } from '../teams.ts';
+import { apiTokenSource } from '@liveworkspace/api-schema/api-tokens';
 import { listApiTokens, mintApiToken, cleanTokenName, revokeApiToken } from '../tokens.ts';
 import { parseTimeZone } from '../send-window.ts';
 import { reportServerEvent } from '../telemetry.ts';
@@ -58,6 +59,8 @@ export async function tokenRoutes(
     const token = await mintApiToken(db, owner, {
       name: cleanTokenName(body.name, 'API token'),
       readOnly: body.readOnly === true,
+      // The consent and device pages say an MCP connection or a CLI's sign-in made it; Settings, by hand.
+      source: apiTokenSource(body.source),
     });
     if (!token) return error(409, 'token_limit_reached');
     reportServerEvent(env, 'Token', 'Created', 'Manual', home);

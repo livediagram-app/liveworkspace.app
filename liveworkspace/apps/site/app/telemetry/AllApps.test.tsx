@@ -123,6 +123,7 @@ describe('the tabs', () => {
       VISITORS,
       'Project Kits',
       'Front Door Tour',
+      'Onboarding',
       'Connections',
       'Forum Checks',
       'Busiest Events',

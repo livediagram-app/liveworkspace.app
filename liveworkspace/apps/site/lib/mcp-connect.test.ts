@@ -129,6 +129,18 @@ describe('connect', () => {
     expect(seen.find((s) => s.method === 'POST' && s.url === '/api/account/tokens')?.body).toEqual({
       name: 'Claude',
       readOnly: true,
+      source: 'mcp',
+    });
+  });
+
+  it('marks an app’s own CLI’s token as a CLI sign-in', async () => {
+    routes['GET https://mcp.test/oauth/session/s1'] = () =>
+      Response.json({ clientName: 'livediagram CLI', clientId: 'livediagram-cli', verified: true });
+    await connect('https://mcp.test', 's1', 'livediagram CLI', []);
+    expect(seen.find((s) => s.method === 'POST' && s.url === '/api/account/tokens')?.body).toEqual({
+      name: 'livediagram CLI',
+      readOnly: false,
+      source: 'cli',
     });
   });
 
@@ -141,6 +153,7 @@ describe('connect', () => {
     expect(seen.find((s) => s.method === 'POST' && s.url === '/api/account/tokens')?.body).toEqual({
       name: 'Claude',
       readOnly: false,
+      source: 'mcp',
     });
     expect(seen.find((s) => s.url === 'https://mcp.test/oauth/complete')?.body).toEqual({
       session: 's1',
@@ -272,6 +285,7 @@ describe('connectDevice', () => {
     expect(seen.find((s) => s.method === 'POST')?.body).toEqual({
       name: 'livediagram CLI',
       readOnly: true,
+      source: 'cli',
     });
     expect(d.complete).toHaveBeenCalledWith('ABCD-EFGH', 'lwt_new', 99);
   });
