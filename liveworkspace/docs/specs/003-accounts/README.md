@@ -4,6 +4,8 @@ Follow the references below only as needed; never upfront.
 
 - ./sign-in.md - when working on how signing in works: the OAuth flow, the sign-in and registration pages, closing an account, registering an app, security notes
 - ./accounts.md - when working on what an account holds: guests, sessions on app addresses, teams, API tokens, settings, profiles, onboarding and notification emails, the account API
+- ./organisations.md - when working on organisations: the parent of teams, its admins and members, entering a team
+  you are not in, the directory and join requests, a team moving in, merging, its audit log and its routes
 - ./ai-keys.md - when working on AI keys: a person's and a team's own provider key, which key wins, the Settings
   category, the binding-only door apps read a key through, sealing and rotation
 - ./brand-kit.md - when working on brand kits: a person's and a team's logos, colours and fonts, where they are kept,

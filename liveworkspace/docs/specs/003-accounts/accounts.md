@@ -10,12 +10,14 @@ MCP, works on every app. Teams are made and run in the Explorer, wherever it sho
 
 ## Teams
 
-A team has a name, an optional organisation line (a company or department, up to 80 characters),
-admins and members. Anyone signed in can make one (up to 50 per account) and becomes its admin: from the
+A team has a name, admins and members, and belongs to exactly one [organisation](organisations.md) (owner, 2026-12-11:
+the free-text organisation line it had until then became the name of an organisation of its own). Anyone signed in
+can make one (up to 50 per account) and becomes its admin, in an organisation they run or in a new one made with it,
+of which they become the admin ([organisations.md](organisations.md#what-an-organisation-is)): from the
 Explorer (`POST /api/account/teams`, by the session on liveworkspace.app or by the app's access token on an app's
 address and in its editor), or from an app's own API (`POST /api/account/internal/teams`, the app vouching for
 them with their access token, as it does for a token; `createTeamFor` in `@liveworkspace/auth-client`).
-Admins rename it, change its organisation, invite people by email, resend an invitation, turn its join link on and off,
+Admins (the team's, and its organisation's: [organisations.md](organisations.md#entering-a-team-you-are-not-in)) rename it, invite people by email, resend an invitation, turn its join link on and off,
 change roles (making someone else admin is how a team changes hands), remove people, clear
 answered invitations and delete it; anyone can leave. A team always keeps an admin: the last one
 can't step down or leave while others remain, and the last member leaving deletes the team.
@@ -49,7 +51,7 @@ a team only for its member.
 | See the team, its members and invitations                          | ✓                                          | ✓      |
 | Invite by email, resend an invitation, turn the join link on / off | ✓                                          |        |
 | Change a role, remove someone, withdraw or clear an invitation     | ✓                                          |        |
-| Rename it, change its organisation, delete it                      | ✓                                          |        |
+| Rename it, delete it                                               | ✓                                          |        |
 | Leave                                                              | ✓ (not the last admin while others remain) | ✓      |
 
 **The team audit log.** A team's admins can look back on who joined, left or changed role, who shared a team document or
@@ -305,6 +307,7 @@ tells the index what happened to a team, marked as liveworkspace's:
 | `team_member_removed` | An admin removes a member, or a member leaves                                                         |
 | `team_renamed`        | The team's name changes                                                                               |
 | `team_ai_key_changed` | An admin sets, replaces or removes the team's AI key, or changes its model ([ai-keys.md](ai-keys.md)) |
+| `organisation_changed` | An organisation's teams, admins, requests, name or billing change ([organisations.md](organisations.md#the-audit-log)); `detail.teamId` is the organisation's id |
 
 A team deleted, a withdrawn invitation, a cleared refusal, an account closing and anything about an API token
 send nothing: none of them is in a team's audit log.
@@ -1764,8 +1767,9 @@ sessions and connects Google, a trade-off accepted on purpose
 | Route                                                          | Does                                                                                                                 |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/account/teams`                                       | their teams (counts and first four members each, one query) and the invitations waiting                              |
-| `POST /api/account/teams` `{ name, organisation? }`            | makes a team, with them as admin                                                                                     |
-| `PATCH` / `DELETE /api/account/teams/:id`                      | `{ name?, organisation? }` / deletes (admins)                                                                        |
+| `POST /api/account/teams` `{ name, organisation?, organisationId? }` | makes a team, with them as admin, in `organisationId` or a new organisation ([organisations.md](organisations.md)) |
+| `/api/account/organisations/…`                                 | organisations: read, rename, admins, teams, requests, merge ([organisations.md](organisations.md#the-api))           |
+| `PATCH` / `DELETE /api/account/teams/:id`                      | `{ name? }` / deletes (admins, and its organisation's admins)                                                        |
 | `GET /api/account/teams/:id/members`                           | the team, their role, members and invitations (each with `invitedByName`, `sentAt`), and `inviteLink` (admins)       |
 | `POST` / `DELETE /api/account/teams/:id/invite-link`           | makes the join link anew / turns it off (admins)                                                                     |
 | `GET /api/account/join/:token`                                 | no session needed: the team a join link names                                                                        |

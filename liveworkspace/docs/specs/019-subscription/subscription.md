@@ -477,6 +477,50 @@ notice can be met in a minute. It is off unless set: `.dev.vars.example` carries
 shows Free's real figures (owner, 2026-11-22). Staging and production ignore it. The comparison still shows the real figures; the
 meters and notices show what the server enforced.
 
+## Organisations
+
+An [organisation](../003-accounts/organisations.md) pays for Pro for Teams once, for the teams it chooses (owner,
+2026-12-11, Work Tracker 1540). It sits behind `PRO_ENABLED` like the rest of Pro: with it off the routes below
+answer 404, and the organisation's page shows no Billing tab and no Pro switches.
+
+- **One subscription.** The organisation is an owner of its own, `o:<organisationId>`, on Pro for Teams at its
+  per-member price, with one Stripe customer (one payment method, one set of invoices). Only its admins, as accounts
+  has them **at that moment**, subscribe, change which teams get Pro, open the billing portal or merge billing.
+- **Which teams get Pro.** **All teams** (every team in it now and every team made or moved in later) or **Chosen
+  teams** (a switch on each row of its Teams table). Kept here (`organisation_billing`, `organisation_teams`).
+- **Seats are people, counted once.** The organisation's seats are the joined people of the teams it covers, each
+  person once however many of those teams they are in, never fewer than 3. Accounts counts them
+  (`POST /api/account/internal/organisations/read`). The Billing tab shows, per team, its members and the seats it
+  adds (each person counted under the first covered team by name they are in), each at the seat price, and the total.
+- **A covered team is Pro for Teams.** The service keeps a row for each covered team (`t:<teamId>`, provider
+  `organisation`, its reference `o:<organisationId>`), mirroring the organisation's state and period, with the
+  team's own members as its seats for pooled limits. So every entitlement, spend, meter and `/me` reads a covered team
+  exactly as a team that pays itself, and its page says "Pro, paid by <organisation>". Its admins are offered no
+  checkout and no portal (`409 paid_by_organisation`).
+- **A team the organisation doesn't cover** keeps Free or pays for Pro for Teams itself, as before.
+- **A team covered while it pays itself** loses no paid time and is never charged twice: its own subscription is set
+  to end at its period's end (nothing more is charged for it), it stays Pro through what it paid for, and the
+  organisation covers it, and counts its people, only from then on.
+- **Coverage taken away** (its switch off, Chosen teams after All teams, the team moved to another organisation or
+  deleted): the team's organisation row ends at once and it is Free, unless it subscribes itself.
+- **The organisation's subscription ending** ends every row it holds for its teams.
+- **Kept in step.** The organisation's teams and seats are read again, and its team rows and its Stripe quantity
+  written, after every checkout, coverage change and provider report, and by the hourly sweep (the organisations
+  read longest ago, a few a run), so a new team under All teams, a team moved in and a member joining reach billing
+  within an hour. A change of seats is charged as a team's is (the rest of the month, on the next invoice).
+- **Merging.** When one organisation is merged into another, its billing moves with it: the absorbed one's
+  subscription, customer and choice of teams become the receiving one's when only the absorbed one pays. A merge is
+  refused (`409 both_subscribed`) while both pay, so nobody pays twice.
+- **Audit.** Subscribing, cancelling and each change of coverage is written to the organisation's audit log through
+  accounts (`organisation_changed`, `billing_changed`).
+
+| Route (browser, the account's token)                                      | Does                                                          |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `GET /organisation?id=`                                                    | the organisation's billing: state, coverage, seats and cost per team and in total (admins) |
+| `POST /organisation/coverage` `{ organisation, all?, team?, on? }`        | All teams or Chosen teams, or one team's switch (admins)      |
+| `POST /organisation/merge` `{ from, into }`                               | checks (`check: true`) or moves the absorbed one's billing (an admin of `into`, after accounts merged them) |
+| `POST /checkout`, `/portal` `{ owner: 'o:<id>' }`                         | as for a team, for the organisation's admins                  |
+
 ## What people see
 
 Designed on the owner's canvas (2026-11-20). All of it is absent with the flag off.

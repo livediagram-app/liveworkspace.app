@@ -25,6 +25,7 @@ History and the app's (liveplanner's no-activity-log rule for content stands). A
 | `team_member_removed`        | An admin removes a member, or a member leaves (`left`)                                                            | accounts  |
 | `team_renamed`               | The team's name changes                                                                                           | accounts  |
 | `team_ai_key_changed`        | An admin sets, replaces, re-models or removes the team's AI key (`change`, `provider`; never any of the key)      | accounts  |
+| `organisation_changed`       | An organisation's change (`change`: a team created, renamed, deleted, added or moved out, an admin added or removed, a request accepted or refused, renamed, merged, billing changed), logged under the organisation's id ([organisations.md](../003-accounts/organisations.md#the-audit-log)) | accounts  |
 | `shared`                     | A share link is made on a team document (`level`; `public` for a Community post's)                                | the index |
 | `unshared`                   | A team document's share link is deleted, or all of them                                                           | the index |
 | `moved`                      | A document moves into the team, out of it, or between teams (`fromTeamId`, `teamId`)                              | the index |
@@ -85,7 +86,8 @@ over the next nights, and the step logs that some are left.
 
 ## Who reads it
 
-A team's admins only, checked against accounts on each read; a member, someone outside the
+A team's admins only, checked against accounts on each read (an organisation's log, under its id, its admins only:
+accounts' answer names the organisations a person runs, beside their teams); a member, someone outside the
 team, a guest, an app or the Drive mirror acting for someone is refused (`403 not_team_admin`), and when accounts
 can't say who runs the team the read is refused too (`503 team_audit_unavailable`), never answered from a token's
 hour-old claim.
