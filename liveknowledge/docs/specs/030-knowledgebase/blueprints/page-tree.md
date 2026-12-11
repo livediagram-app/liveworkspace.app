@@ -197,7 +197,13 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   pointer, holds focus or has its menu open (the row's mark), when they take full strength. Their hover cards and the
   title's tooltip mount only on that active row and on the Tab stop row (mounting a card re-mounts the button it
   wraps, so the row whose buttons take Tab keeps them, and a focused button never loses the focus to its own card),
-  so a 500-page tree carries plain buttons and two rows of cards (the drag perf test holds the budget). Their 50 px is always kept, so nothing shifts. On a touch screen (`touch`: the phone sheet always, and
+  so a 500-page tree carries plain buttons and two rows of cards (the drag perf test holds the budget). Their box is 50 px
+  (`w-[50px]`) where they show, but `ROW_CONTROLS_HIDDEN` also takes it to `fine-pointer:w-0`, opened back to 50 px
+  by the same `group-hover` and `group-focus-within`, its `width` moving with `opacity`, `translate` and `scale`: at
+  rest the title (`flex-1 truncate`) runs the row's whole width, and it is cut with an ellipsis only while the buttons
+  show (Work Tracker 1692). The hidden buttons overflow the zero box to its start (`justify-end`), under the title,
+  invisible and unpressable, so they add no scroll width. The current page's row and the row whose menu is open keep
+  their 50 px. On a touch screen (`touch`: the phone sheet always, and
   the sidebar where the pointer cannot hover, `useCoarsePointer`, `(hover: none)`, so an iPad's sidebar too) the rows
   are 44 px tall, and Page Options alone shows on the current page's row and the row whose menu is open
   (`touchShown`), 44 x 44 (`ROW_TOUCH_BUTTON`) in a `w-11` box, a plain button with no hover card; Add Subpage is the
@@ -297,7 +303,14 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
 
 ## The views (built)
 
-[sidebar-views.md](../sidebar-views.md): For You, Pages and Recent share the sidebar's head and foot.
+[sidebar-views.md](../sidebar-views.md): Pages, For You and Recent share the sidebar's head and foot.
+
+- **Order:** `SIDEBAR_VIEWS` and `useSidebarViews` list Pages, For You, Recent; an unknown or unavailable kept view
+  reads as Pages.
+- **No Pages heading under the switch:** with the switch (`switching`), `PageTreeSidebar` and `PageTreeSheet` hand
+  `LabelFilterHeading` the quick filters as its `lead` (`PagesQuickFilters` `inline`) in place of the heading's text;
+  with no chips and no Filter by Label the row is not drawn. Without the switch the heading and the chips under it are
+  as before.
 
 - **Where it lives:** `components/sidebar-views/` (the switch, `ForYouView`, `RecentView`, `PagesQuickFilters`,
   `useForYou`, `useSidebarViews`); the pure rules in `lib/knowledge/for-you.ts`, `recent-activity.ts`,
@@ -308,8 +321,11 @@ overscroll-contain` too, inside the area: never taller than its rows, it could n
   and questions from `GET for-you` (read on mount, focus, a minute, and 0.8 s after the person's own reading, watching
   or suggestion counts change); Recent from `GET activity`, its rows kept in the DO's `page_activity` (schema V51,
   `knowledge/page-activity.ts`), written through `noteWatched` and by verify and suggest, one batch a note.
-- **Pages filters:** `usePageTreeModel` intersects the quick filter's set with the label filter's (`bothKeep`); the
-  tree keeps ancestors as before. A filter whose pages are gone reads as All.
+- **Pages filters:** `PagesFilter` is `'all' | 'due' | 'waiting'` (`'all'`: none on; no chip draws it). The chips are
+  toggle buttons (`aria-pressed`) in a `role="group"` "Show pages"; pressing the one on sets `'all'`.
+  `usePageTreeModel` intersects the quick filter's set with the label filter's (`bothKeep`); the tree keeps ancestors
+  as before. A filter whose pages are gone reads as none. Mine is gone and with it the owner lookup per page
+  (`ownerOf`, a `tabs.find` a page); the filter was never stored, so no saved state names it.
 - **Suggested edits' Review:** `suggestionsView.ask(firstSuggestionOf(tab))`; `PageSuggestionsHost` opens that page's
   first waiting suggestion once its health arrives.
 

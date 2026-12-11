@@ -508,7 +508,8 @@ saved or laid out; one undo step; a Participant and a Viewer never change it), `
 Spec [Knowledgebases and pages](../knowledgebases-and-pages.md) "The knowledgebase's menu".
 `components/knowledge-menu/`: `useKnowledgebaseMenu` builds the rows from the hooks that decide each feature
 (`useStyleOffered`, `useDescribeToAddPages`, `useAskSession().rights.manageAi`);
-`KnowledgebaseMenu` is the name's button and the shared `PortalMenu` with `MenuHeader` and `MenuActionRow`.
+`KnowledgebaseMenu` is the name's button and the shared `PortalMenu` with `MenuHeader` and `MenuActionRow`. The button
+has no `HoverCard` or `Tooltip` round it (Work Tracker 1692): its `aria-label` ("<name>: Knowledgebase Menu") names it.
 `PageTreeSidebar` and `PageTreeSheet` take it as `menu`, a render prop handed the shown name and how a rename
 starts in place, from their hosts in `usePageTreeChrome`, where the editor's store is.
 

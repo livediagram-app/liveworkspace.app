@@ -96,8 +96,10 @@ Web](publishing.md)): its "public site", never its "Public".
   ... and then leaves the tree; no other row's buttons are Tab stops.
 - **A row's + and ...** (owner 2026-11-21): with a mouse or a trackpad they show only on the row under the pointer,
   the row holding the keyboard focus, the row whose menu is open and the current page's row, fading and sliding in
-  and out (150 ms, ease out; with reduced motion, at once). Their room is kept, so a title never moves or truncates
-  differently. A touch screen cannot hover, so there (in the sidebar on a tablet as in the phone's sheet) the ...
+  and out (150 ms, ease out; with reduced motion, at once). Hidden, they take no room: a title runs the row's whole
+  width and is cut with an ellipsis only while they show, their room opening as they fade in (owner 2026-12-11, Work
+  Tracker 1692: "when those menus aren't visible, they should be able to take up the entirety of the width ... And
+  they should just ellipsis when the menus appear"). The current page's row keeps them, and so their room. A touch screen cannot hover, so there (in the sidebar on a tablet as in the phone's sheet) the ...
   alone shows, on the current page's row and the row whose menu is open, a 44 px square for a finger; Add Subpage is
   its menu's first row, for whoever may add pages. Every other row keeps its title's room and opens its menu on a
   long press (owner 2026-11-24, Work Tracker 1417: two buttons on every row cut a tablet's second-level titles short;
@@ -236,7 +238,10 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
 
 The knowledgebase's name in the sidebar's head is a button with a chevron beside it, and it opens the knowledgebase's
 menu: the name is the thing the menu is about, so the name is what is pressed, and no second button stands beside
-it. The menu is icon-left verb rows under the knowledgebase's name:
+it. Resting the pointer on the name shows no tooltip or hover card (owner 2026-12-11, Work Tracker 1692: it covered
+the sidebar and said nothing the name and chevron do not); the button's accessible name says it is the knowledgebase's
+menu, and the menu's own header shows the whole name where the button cuts it. The menu is icon-left verb rows under
+the knowledgebase's name:
 
 | Row                   | Does                                                                                         | Who                                 |
 | --------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- |
