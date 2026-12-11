@@ -6,6 +6,10 @@ import {
   canvasGestureNow,
   resetCanvasGesturesForTests,
 } from '@liveworkspace/workbench/lib/canvas-gesture';
+import { createElement, type ReactNode } from 'react';
+import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
+import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
+import { smoothZoomFor } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { useCanvasPanAndMarquee } from './useCanvasPanAndMarquee';
 
 // Held Space turns a canvas drag into a pan (docs/specs/008-canvas/canvas-and-palette.md). The pointerdown reads the
@@ -339,5 +343,79 @@ describe('useCanvasPanAndMarquee pointercancel', () => {
     expect(d.setViewportOffset).toHaveBeenCalledTimes(calls);
     expect(onTap).not.toHaveBeenCalled();
     expect(d.onDeselect).not.toHaveBeenCalled();
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/smooth-zoom.md: a drag straight after a mouse notch starts from the landed step.
+describe('useCanvasPanAndMarquee after an eased zoom', () => {
+  it('lands the ease and starts the pan from the landed view', () => {
+    vi.useFakeTimers();
+    try {
+      const store = createViewportStore(1);
+      const wrapper = ({ children }: { children: ReactNode }) =>
+        createElement(ViewportStoreProvider, { store, children });
+      const { result } = renderHook(
+        () =>
+          useCanvasPanAndMarquee({
+            viewportZoom: store.get().zoom,
+            setViewportOffset: vi.fn(),
+            elements: [],
+            wrapperRef: { current: null },
+            onDeselect: vi.fn(),
+            onSelectMarquee: vi.fn(),
+          }),
+        { wrapper },
+      );
+      // A notch about a point 100 px right of the centre, one frame in.
+      smoothZoomFor(store).zoomTo(2, { x: 100, y: 0 });
+      vi.advanceTimersToNextFrame();
+      const before = store.get().offset;
+      act(() =>
+        result.current.setPan({
+          startClientX: 0,
+          startClientY: 0,
+          startOffsetX: before.x,
+          startOffsetY: before.y,
+          movedRef: { current: false },
+        }),
+      );
+      expect(store.get().zoom).toBe(2);
+      expect(smoothZoomFor(store).running()).toBe(false);
+      // The landed view: 100 * (1 / 2 - 1) = -50.
+      expect(result.current.pan?.startOffsetX).toBeCloseTo(-50, 9);
+      expect(result.current.pan?.startOffsetY).toBeCloseTo(0, 9);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('leaves a pan alone with nothing easing, and clears it', () => {
+    const store = createViewportStore(1);
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(ViewportStoreProvider, { store, children });
+    const { result } = renderHook(
+      () =>
+        useCanvasPanAndMarquee({
+          viewportZoom: 1,
+          setViewportOffset: vi.fn(),
+          elements: [],
+          wrapperRef: { current: null },
+          onDeselect: vi.fn(),
+          onSelectMarquee: vi.fn(),
+        }),
+      { wrapper },
+    );
+    act(() =>
+      result.current.setPan({
+        startClientX: 0,
+        startClientY: 0,
+        startOffsetX: 7,
+        startOffsetY: 8,
+        movedRef: { current: false },
+      }),
+    );
+    expect(result.current.pan?.startOffsetX).toBe(7);
+    act(() => result.current.setPan(null));
+    expect(result.current.pan).toBeNull();
   });
 });

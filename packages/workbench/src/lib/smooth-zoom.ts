@@ -226,3 +226,14 @@ export function zoomSmoothly(store: ViewportStore, next: SetStateAction<number>)
   const easer = smoothZoomFor(store);
   easer.zoomTo(typeof next === 'function' ? next(easer.target()) : next);
 }
+
+/**
+ * Lands a running ease on its step before a pointer pan starts, returning how far that moved the offset, so a pan
+ * whose start offset was read before can start from the landed view instead ({0, 0} when nothing was easing).
+ */
+export function landZoomEase(store: ViewportStore): Point {
+  const before = store.get().offset;
+  smoothZoomFor(store).finish();
+  const after = store.get().offset;
+  return { x: after.x - before.x, y: after.y - before.y };
+}

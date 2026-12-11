@@ -16,6 +16,8 @@ import {
   type Element,
 } from '@livedesign/design';
 import { pointerToCanvas } from '@/lib/canvas';
+import { landZoomEase } from '@liveworkspace/workbench/lib/smooth-zoom';
+import { useViewportStoreIfAny } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { createStateStore, type ReadableStore } from '@liveworkspace/workbench/lib/state-store';
@@ -99,7 +101,25 @@ type Api = {
 };
 
 export function useCanvasPanAndMarquee(deps: Deps): Api {
-  const [pan, setPan] = useState<PanState | null>(null);
+  const [pan, setPanState] = useState<PanState | null>(null);
+  // A zoom still easing lands on its step first, and the pan starts from the landed view
+  // (liveworkspace/docs/specs/011-workbench/smooth-zoom.md).
+  const viewportStore = useViewportStoreIfAny();
+  const setPan = useCallback(
+    (next: PanState | null) => {
+      const shift = next && viewportStore ? landZoomEase(viewportStore) : null;
+      setPanState(
+        next && shift
+          ? {
+              ...next,
+              startOffsetX: next.startOffsetX + shift.x,
+              startOffsetY: next.startOffsetY + shift.y,
+            }
+          : next,
+      );
+    },
+    [viewportStore],
+  );
   // The sweep's rect lives outside React (docs/specs/008-canvas/canvas-performance.md "A sweep moves one layer"): a
   // frame of the sweep writes it and renders only the marquee rectangle, never the canvas. React holds only whether
   // a sweep is on, which changes twice a sweep.
@@ -213,13 +233,13 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       // same frame as a pending rAF (which the cleanup cancels).
       if (pending) depsRef.current.setViewportOffset(pending);
       if (!pan.movedRef.current) (pan.onTap ?? depsRef.current.onDeselect)();
-      setPan(null);
+      setPanState(null);
     };
     // A pointer the system took back (a touch interrupted) ends with `pointercancel` and no `pointerup`: the pan
     // stops where it got to and is no tap, rather than following a pointer with no button held.
     const onCancel = () => {
       if (pending) depsRef.current.setViewportOffset(pending);
-      setPan(null);
+      setPanState(null);
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
