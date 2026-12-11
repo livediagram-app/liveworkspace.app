@@ -290,7 +290,7 @@ function SampleValue({
     // In the brand colour a card's Rating control fills its stars with (RatingInput), not a colour of its own.
     case 'rating':
       return (
-        <span className="text-[14px] tracking-wider text-brand-600" aria-hidden>
+        <span className="text-[14px] tracking-wider text-brand-700 dark:text-brand-400" aria-hidden>
           {ratingText(4, scale ?? RATING_FIELD_SCALE_DEFAULT)}
         </span>
       );
