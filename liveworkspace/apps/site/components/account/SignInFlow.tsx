@@ -45,6 +45,7 @@ import {
 import { NameFields, GoogleGlyph } from './SignInFlowParts';
 import { forgetInvitedAddress, invitedAddress } from '@/lib/invited-address';
 import { onboardingDetour } from '@/lib/onboarding';
+import { sameOriginPath } from '@liveworkspace/auth-client/return-path';
 export { codeDayMessage } from './sign-in-flow-model';
 
 // Signing in and registering (liveworkspace/docs/specs/010-site/site.md "Accounts"): an email code, or Google, and
@@ -279,7 +280,8 @@ export function SignInFlow({ flow }: { flow: Flow }) {
     // own address it is that app's Explorer). A new account on liveworkspace.app's own pages takes the welcome on the
     // way, when its setup is due (liveworkspace/docs/specs/003-accounts/onboarding.md "Who sees it"); on an app's
     // address it goes straight on, and that app's Home shows Finish setting up instead.
-    const dest = returnPath(query) ?? EXPLORER_HOME;
+    // Normalised as the browser resolves it, as the welcome's own destinations are, before it leaves.
+    const dest = sameOriginPath(returnPath(query)) ?? EXPLORER_HOME;
     return window.location.assign(onAppAddress() ? dest : await onboardingDetour(dest));
   }
 

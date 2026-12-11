@@ -35,6 +35,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
     'badges and a button tint',
   'liveplanner/apps/editor/components/tour/MissionStrip.tsx': 'tour step marks',
   'liveworkspace/apps/site/components/landing/PromiseArt.tsx': 'a landing illustration',
+  'liveworkspace/apps/site/components/welcome/AiStep.tsx':
+    "the key-saved state card that takes the key form's place",
   'packages/explorer/src/approvals/ApprovalBanner.tsx': 'a banner and its badge',
   'packages/explorer/src/approvals/ApprovalPanel.tsx': 'a badge and a confirm strip',
   'packages/explorer/src/dialogs/share/ActivePass.tsx': 'a chip',

@@ -5,7 +5,7 @@
 // stage, near-black on the daybreak one. Every target is at least 44 px tall on a phone.
 
 import { useId, useState, type ReactNode } from 'react';
-import { useCopiedFlash } from '@liveworkspace/ui';
+import { Switch, useCopiedFlash } from '@liveworkspace/ui';
 import { safeDestination } from './destinations';
 import { CheckIcon, CopyIcon } from './icons';
 
@@ -166,7 +166,7 @@ export function GlassField({
   );
 }
 
-/** An on/off switch, 44 px wide; on a phone its row makes the target taller. */
+/** An on/off switch: the house Switch (one switch everywhere), emerald when on, as the stage's other done marks. */
 export function Toggle({
   on,
   onChange,
@@ -179,24 +179,7 @@ export function Toggle({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!on)}
-      className={`relative h-[26px] w-11 shrink-0 rounded-full transition-colors duration-150 before:absolute before:-inset-[9px] before:content-[''] disabled:opacity-50 ${
-        on ? 'bg-emerald-700 dark:bg-emerald-500' : 'bg-slate-300 dark:bg-white/20'
-      } ${FOCUS}`}
-    >
-      <span
-        aria-hidden
-        className={`absolute top-[3px] size-5 rounded-full bg-white shadow transition-[left] duration-150 motion-reduce:transition-none ${
-          on ? 'left-[21px]' : 'left-[3px]'
-        }`}
-      />
-    </button>
+    <Switch checked={on} onChange={onChange} label={label} disabled={disabled} onColor="#047857" />
   );
 }
 
