@@ -21,7 +21,7 @@ describe('mediaClient', () => {
     const { MEDIA, fetch } = binding(() => Response.json(ANSWER));
     const client = mediaClient({ MEDIA_KEY: 'key', MEDIA_URL: undefined, MEDIA })!;
     expect(await client.get('img-1')).toEqual(ANSWER);
-    expect(String(fetch.mock.calls[0]![0])).toBe(
+    expect(new Request(fetch.mock.calls[0]![0]).url).toBe(
       'https://www.liveworkspace.app/api/media/app/images/img-1',
     );
     expect(pub).not.toHaveBeenCalled();
@@ -35,7 +35,7 @@ describe('mediaClient', () => {
       MEDIA,
     })!;
     await client.get('img-1');
-    expect(String(fetch.mock.calls[0]![0])).toBe(
+    expect(new Request(fetch.mock.calls[0]![0]).url).toBe(
       'https://staging.example/api/media/app/images/img-1',
     );
   });
@@ -54,7 +54,9 @@ describe('mediaClient', () => {
       MEDIA,
     })!;
     expect(await client.get('img-1')).toEqual(ANSWER);
-    expect(String(pub.mock.calls[0]![0])).toBe('http://localhost:8792/api/media/app/images/img-1');
+    expect(new Request(pub.mock.calls[0]![0]).url).toBe(
+      'http://localhost:8792/api/media/app/images/img-1',
+    );
   });
 
   it('uses the public route with no binding, and nothing without a key', async () => {
