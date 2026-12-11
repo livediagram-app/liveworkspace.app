@@ -17,7 +17,7 @@ TOURS=(
   livedesign-intro-1
   livehuddle-intro-2
   liveknowledge-intro-1
-  liveworkspace-intro-1
+  liveworkspace-intro-2
 )
 
 folder="${1:?usage: upload-tours.sh <folder> [--staging]}"
