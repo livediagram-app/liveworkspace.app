@@ -59,7 +59,9 @@ fill of its own it sits on that page's colour, with the land tinted from it and 
 - **View**: the regions, then every country, in one picker; a country frames that country.
 - A two-way switch over the preview chooses what a click on it does: **Highlight Countries**
   (the default) toggles the country under the pointer; **Place Pins** drops a pin where it lands. The
-  country under the pointer is named in a small readout under the preview.
+  country under the pointer is named in a small readout under the preview, which otherwise says what a press does
+  ("Click a country to highlight it, or again to clear it." / "Click the map to drop a pin there."). On a touch
+  screen (no hover) it, and the empty Pins line, say **Tap** for Click, as a finger taps.
 - **Countries**: the highlighted countries as removable chips, plus a searchable **Add Country**
   field (by name or code).
 - **Pins**: a **Find a Place** field searching a catalogue of about 240 cities and capitals (Natural
