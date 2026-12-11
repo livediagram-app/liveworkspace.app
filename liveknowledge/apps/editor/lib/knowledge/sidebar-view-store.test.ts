@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { nextMondayNine, sidebarViewStore } from './sidebar-view-store';
+import { availableViews, nextMondayNine, shownView, sidebarViewStore } from './sidebar-view-store';
 
 // docs/specs/030-knowledgebase/sidebar-views.md: Snooze until next Monday at 09:00; what this browser keeps.
 const local = (y: number, m: number, d: number, h: number) => new Date(y, m, d, h).getTime();
@@ -11,6 +11,23 @@ describe('nextMondayNine', () => {
     expect(nextMondayNine(local(2026, 11, 13, 22))).toBe(local(2026, 11, 14, 9)); // Sun → next day
     expect(nextMondayNine(local(2026, 11, 14, 8))).toBe(local(2026, 11, 14, 9)); // Mon 8:00 → today
     expect(nextMondayNine(local(2026, 11, 14, 10))).toBe(local(2026, 11, 21, 9)); // Mon 10:00 → a week on
+  });
+});
+
+// "The switch": Pages first, then For You, then Recent (owner 2026-12-11, Work Tracker 1692); Pages by default.
+describe('the views and their order', () => {
+  it('lists Pages, For You, Recent, each but Pages only where this session has it', () => {
+    expect(availableViews({ forYou: true, recent: true })).toEqual(['pages', 'for-you', 'recent']);
+    expect(availableViews({ forYou: false, recent: true })).toEqual(['pages', 'recent']);
+    expect(availableViews({ forYou: true, recent: false })).toEqual(['pages', 'for-you']);
+    expect(availableViews({ forYou: false, recent: false })).toEqual(['pages']);
+  });
+
+  it('opens on Pages, else the view kept here while this session has it', () => {
+    const all = availableViews({ forYou: true, recent: true });
+    expect(shownView(null, all)).toBe('pages');
+    expect(shownView('recent', all)).toBe('recent');
+    expect(shownView('for-you', ['pages', 'recent'])).toBe('pages');
   });
 });
 
