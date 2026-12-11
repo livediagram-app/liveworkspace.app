@@ -669,6 +669,13 @@ backdrop dismisses it, and focus stays inside it while it is open. Nothing walks
   the one the Screen's large player uses. It counts itself in the modal guard (`useModalGuard`) for as long as it is
   open, so `walkInputBlocked` holds every walking input behind any reader: the arrows, W/A/S/D, Space, the action keys
   and Enter move nothing, while a field inside the reader (the Notice Board's add box) still types.
+- **Its header is the dialog hero header**
+  ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)), always, with art
+  of its own for each piece (Work Tracker 1706): the Notice Board's board with its notes pinned, the Calendar Wall's
+  month with today ringed, the Room Sign's door and sign (its No Room state too), Moon Mail's letter flying to the moon
+  (its loading frame too), the Suggestion Box's box with a note dropping in, and for every other piece (a sticky,
+  text, an image, an idle Screen) one shared drawing of a piece opened large. The app boards and the Ping-Pong Table
+  keep theirs. Only the Screen's player keeps a dark bar of its own over its video.
 
 ## The camera
 
