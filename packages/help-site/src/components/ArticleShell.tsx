@@ -318,7 +318,9 @@ export function ArticleShell({
           </article>
 
           <aside className="hidden shrink-0 lg:block lg:w-80">
-            <div className="sticky top-[128px] max-h-[calc(100vh-148px)] overflow-y-auto rounded-xl">
+            {/* Taller than a short window, the card scrolls in itself: a thin, quiet bar in a gutter of its own
+                beside the card, so it reads as the card's and not as a second page scrollbar. */}
+            <div className="sticky top-[128px] -mr-3 max-h-[calc(100vh-148px)] overflow-y-auto rounded-xl pr-3 [scrollbar-color:var(--color-slate-300)_transparent] [scrollbar-width:thin] dark:[scrollbar-color:var(--color-slate-700)_transparent]">
               <SidebarCard subArticles={subArticles} readIn={readIn} />
             </div>
           </aside>

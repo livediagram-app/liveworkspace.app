@@ -229,7 +229,9 @@ Every page wears the marketing sites' language, so moving between an app's `/` a
 - **Cards** are white on the page's slate, `rounded-2xl`, with the brand glow on hover (`card-glow`).
 - **Header.** A fixed 72px (`h-18`) at every breakpoint, on the page's `max-w-7xl` / `md:px-8` column so the logo lines
   up with the breadcrumb and article below; the sticky breadcrumb bar (`top-18`) and the article sidebar's sticky
-  offset rely on it. It holds the brand (hover for liveworkspace's other sites), the search in its centre slot from
+  offset rely on it. Where the article sidebar's card is taller than the window it scrolls in itself, with a thin,
+  quiet scrollbar in a gutter of its own beside the card (not the page's full bar against its edge), so a laptop
+  never reads two page scrollbars side by side. It holds the brand (hover for liveworkspace's other sites), the search in its centre slot from
   `sm` up and, in an app's help, that app's Explorer link (the filled Open Explorer for someone signed in) and
   **Start Blank**, at every width (`ctaSurface="Help"`, so it carries `Help.HeaderBlank` for the landing funnel). No
   header shows Choose Template (Work Tracker 1317, each app's marketing-site.md "Header"); under All Apps, Open
