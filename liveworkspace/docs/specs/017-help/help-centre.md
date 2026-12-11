@@ -301,6 +301,8 @@ and Supported Devices are drawn once for livediagram and livehuddle. What the sc
 - The frame is rounded with a soft shadow, matching the cards. Figures, like scenes, are checked in light and dark.
 - In dark the art's pale brand wells turn into dark tinted wells, so accent ink drawn on them (a Verified chip's
   words, a current tree row, a numbered dot) takes the light brand-200 under `dark:` rather than staying brand-800.
+- White words on a solid colour that keeps its colour in dark (a calendar event, a sticker, a current step) are drawn
+  `fill-white help-art-as-drawn`: a plain `fill-white` turns dark with the art, and reads dark on dark.
 
 **Card icons and accents.** Every card carries a small outline glyph in a tinted tile. Feature cards take their
 glyph and hue from two maps kept **key-for-key identical** (a bespoke glyph beside a fallback hue reads as an
