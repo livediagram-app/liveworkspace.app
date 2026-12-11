@@ -97,17 +97,21 @@ describe('the grip on a touch screen', () => {
     const grip = screen.getByRole('button', { name: 'Move Slot' }).className;
     expect(grip).toMatch(/\btouch-target\b/);
     expect(grip).toContain('[@media(hover:none)]:opacity-70');
-    expect(grip).toContain('[@media(hover:none)]:left-2');
+    // At the corner, straddling the top edge, clear of a metric's glyph.
+    expect(grip).toContain('[@media(hover:none)]:left-3');
+    expect(grip).toContain('[@media(hover:none)]:-translate-y-1/2');
   });
 
-  it('stays in the middle of a headed slot’s top edge, clear of its title', () => {
+  // A narrow slot brought a Gantt's Today under the middle of its top edge, where the grip sat.
+  it('sits in a headed slot’s header padding, before its title, clear of its controls', () => {
     show(
       { id: 's', span: 6, content: { type: 'tab', tabId: 't' } },
       { beginMove: vi.fn(), tabs: [] },
     );
     const grip = screen.getByRole('button', { name: 'Move Slot' }).className;
     expect(grip).toContain('[@media(hover:none)]:opacity-70');
-    expect(grip).not.toContain('[@media(hover:none)]:left-2');
+    expect(grip).toContain('left-0 top-0 h-10 w-3');
+    expect(grip).not.toContain('left-1/2');
   });
 });
 
