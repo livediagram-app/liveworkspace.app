@@ -26,6 +26,7 @@ import {
   lucideShieldCheck,
   lucideSparkles,
   lucideTable,
+  lucideTag,
   lucideUsers,
   lucideSend,
   lucideWorkflow,
@@ -69,6 +70,7 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   'required-reading': lucide(lucideBookOpen),
   // ---- Finding Things ----
   'searching-a-knowledgebase': lucide(lucideSearch),
+  'page-labels': lucide(lucideTag),
   ask: lucide(lucideMessageCircle),
   'ai-settings': lucide(lucideSparkles),
   // A page joined to two other apps' files: Ask reading across the apps.

@@ -1,0 +1,65 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Page Labels',
+  description:
+    'Label pages by team, product or audience, across the page tree, and filter the tree to the pages of a label. Agents can label pages too.',
+  path: '/help/knowledgebase/page-labels/',
+});
+
+<ArticleLayout path="knowledgebase/page-labels" title="Page Labels" description="Label pages across the page tree, and filter the tree to the pages of a label." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+
+The page tree gives your pages one order. Labels give them another that cuts across it: a team, a product, an audience, or **Onboarding**. A label belongs to the Knowledgebase and means the same on every page, so renaming it or changing its colour changes it everywhere at once.
+
+## Put a Label on a Page
+
+<Step n={1}>
+  Open the page and press **Add Label** (the tag icon) after Add Cover and Add Icon. On a page that
+  already has labels, press the small **Edit Labels** button after them.
+</Step>
+
+<Step n={2}>
+  In **Labels**, press a label to put it on the page, or press it again to take it off. The picker
+  stays open for the next one.
+</Step>
+
+<Step n={3}>
+  To make a new label, type its name in **Find or Create a Label** and press **Create "…"**. It
+  takes the next free colour and goes on the page.
+</Step>
+
+The labels offered are the ones already in use, those on the most pages first, so a team keeps to one word for one thing. A page's labels stand under its title as small pills, each with its colour. Labels are saved at once, and everyone with the Knowledgebase open sees them change.
+
+## Rename, Recolour or Delete a Label
+
+In **Labels**, press a label's **Edit Label** button (the pencil) to change its **Name** or its **Colour**, or to **Delete Label**. Deleting asks first, and takes the label off every page that carries it.
+
+## Filter the Page Tree by Label
+
+- Press a label's pill on a page to show only the pages carrying it.
+- Or press **Filter by Label** (the tag icon) by the tree's Pages heading and tick the labels you want. The tree shows the pages that carry any of them, with the pages above them so each keeps its place.
+- A bar under the heading says **Labelled** with each label. Remove one there, or press **Clear** to see every page again.
+- While the filter is on, **This Knowledgebase** in [Search](/help/knowledgebase/searching-a-knowledgebase/) finds only those pages.
+
+The filter is yours, in this browser tab. A reload shows every page again.
+
+## Agents Label Pages Too
+
+An agent connected to the Knowledgebase can make labels, rename, recolour and delete them, and put them on pages or take them off, by name. Ask it to "label the recipes by meal and diet" and it does it, with the same rules as you. Labelling changes none of a page's writing, so an agent labels at every AI Editing level. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/#labels).
+
+## Good to Know
+
+- A label's name is 1 to 40 characters, with no comma, and no two labels share a name, ignoring case.
+- A Knowledgebase holds up to 100 labels, and a page carries up to 10.
+- Labelling is not editing: you can label a page whenever it is shown to you, without switching to editing.
+
+## Who Can Do What
+
+| Action                                   | Editor | Participant | Viewer |
+| ---------------------------------------- | ------ | ----------- | ------ |
+| See a page's labels and filter by them   | Yes    | Yes         | Yes    |
+| Put labels on pages and take them off    | Yes    | Yes         | No     |
+| Make, rename, recolour and delete labels | Yes    | Yes         | No     |
+
+</ArticleLayout>

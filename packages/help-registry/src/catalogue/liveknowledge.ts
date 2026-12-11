@@ -331,6 +331,16 @@ export const articles: Article[] = [
     ...APPS,
   },
   {
+    slug: 'page-labels',
+    title: 'Page Labels',
+    description: 'Label pages across the page tree, and filter the tree to the pages of a label.',
+    keywords:
+      'labels label tags tag add label edit labels filter by label labelled colour rename delete page tree filter onboarding team audience agents list_knowledge_labels change_knowledge_labels label_knowledge_page',
+    ...KNOWLEDGEBASE,
+    group: 'Finding Things',
+    ...APPS,
+  },
+  {
     slug: 'ask',
     title: 'Ask',
     description:
