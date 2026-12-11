@@ -55,3 +55,7 @@ export const INSERT_LINE =
 /** The field a page is renamed in, in its row. */
 export const PAGE_RENAME_FIELD =
   'h-6 min-w-0 flex-1 rounded bg-white px-1.5 text-[13px] font-medium text-slate-900 outline-none ring-2 ring-brand-400 dark:bg-slate-800 dark:text-slate-100';
+
+// The presence stack in a row: its faces 4 px apart, the row's gap-1, where the tab bar overlaps them.
+export const ROW_PRESENCE =
+  'inline-flex shrink-0 items-center [&_[data-presence-slot]:not(:last-child)]:mr-1';

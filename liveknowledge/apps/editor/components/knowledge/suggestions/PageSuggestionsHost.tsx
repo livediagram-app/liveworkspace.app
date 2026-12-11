@@ -112,7 +112,9 @@ export function PageSuggestionsHost({ sheet }: { sheet: boolean }) {
         const label =
           s.kind === 'append'
             ? `${s.agent} suggested an addition here`
-            : `${s.agent} suggested an edit here`;
+            : s.kind === 'remove'
+              ? `${s.agent} suggested removing this`
+              : `${s.agent} suggested an edit here`;
         // A phone's margin is 20 px: the disc shrinks to fill it rather than hang off the screen's edge.
         return createPortal(
           <Tooltip label={label}>

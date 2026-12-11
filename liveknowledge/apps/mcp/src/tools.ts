@@ -31,6 +31,7 @@ import { registerKnowledgeReadTools } from './knowledge-read-tools';
 import { registerKnowledgeWriteTools } from './knowledge-write-tools';
 import { registerPageFeedbackTools } from './page-feedback-tools';
 import { registerPageTrashTools } from './page-trash-tools';
+import { registerLabelTools } from './label-tools';
 import { registerAiEditingTool } from './ai-editing-tool';
 
 import { pageRowNamed } from './page-named';
@@ -62,6 +63,8 @@ export function registerTools(server: McpServer, env: Env): void {
   // The page tools, get_context at their head (docs/specs/024-agents/knowledgebase-for-agents.md).
   registerKnowledgeReadTools(server, env);
   registerKnowledgeWriteTools(server, env);
+  // The labels: listed, changed by name, and put on pages (label-tools.ts).
+  registerLabelTools(server, env);
   // The page Trash: a page and its subpages in, the Trash listed, a page back (page-trash-tools.ts).
   registerPageTrashTools(server, env);
   registerPageFeedbackTools(server, env);

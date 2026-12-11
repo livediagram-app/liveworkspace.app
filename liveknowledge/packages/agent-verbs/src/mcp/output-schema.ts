@@ -64,6 +64,7 @@ export const createDocumentOutput = {
         page: pageId,
         title: z.string().describe('The page title.'),
         parent: z.string().optional().describe('The id of the page it sits under.'),
+        labels: z.array(z.string()).optional().describe('The labels it carries, by name.'),
       }),
     )
     .describe('The pages it starts with, in tree order. None is verified.'),

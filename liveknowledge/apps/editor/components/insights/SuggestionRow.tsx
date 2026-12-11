@@ -36,7 +36,13 @@ export function SuggestionRow({
       <p className={`mt-1 break-words text-[13px] leading-5 ${INSIGHTS_MUTED}`}>
         {suggestion.summary || suggestion.reason}
       </p>
-      <SuggestionChange suggestion={suggestion} className="mt-3" />
+      {suggestion.kind === 'remove' ? (
+        <p className={`mt-3 text-xs font-medium ${INSIGHTS_MUTED}`}>Removed from the Page</p>
+      ) : null}
+      <SuggestionChange
+        suggestion={suggestion}
+        className={suggestion.kind === 'remove' ? 'mt-1.5' : 'mt-3'}
+      />
       <div className="mt-3 flex flex-wrap gap-2">
         {canResolve ? (
           <Button

@@ -17,6 +17,10 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   trash_page: 'trash',
   list_page_trash: 'trash',
   restore_page: 'restore',
+  // Labels (knowledgebase-for-agents.md "Labels for agents").
+  list_labels: 'labels',
+  change_labels: 'labels',
+  label_page: 'label',
   request_approval: 'approval',
   list_page_comments: 'comments',
   change_page_comments: 'discuss',

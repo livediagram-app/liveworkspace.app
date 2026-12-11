@@ -15,7 +15,7 @@ type InboxSuggestionPush = {
   ownerId: string | null;
   agent: string;
   reason: string;
-  kind: 'replace' | 'append';
+  kind: 'replace' | 'append' | 'remove';
   before: string;
   after: string;
   createdAt: number;

@@ -260,6 +260,72 @@ export function pagesLabelled(
   return out;
 }
 
+/** A page's labels changed by name (docs/specs/024-agents/knowledgebase-for-agents.md "Labels for agents"): each a
+ *  label's name (ignoring case) or id. */
+export type PageLabelEdit = { add?: readonly string[]; remove?: readonly string[] };
+
+export type PageLabelEditRefusal = LabelRefusal | 'page_label_limit';
+
+export type PageLabelEditResult =
+  | {
+      /** The knowledgebase's labels, with any the edit made at the end. */
+      labels: KnowledgeLabel[];
+      /** The labels the edit made, in the order named. */
+      made: KnowledgeLabel[];
+      /** The ids the page carries now, in its order then the order added. */
+      ids: string[];
+    }
+  | { refusal: PageLabelEditRefusal; name?: string };
+
+const labelNamed = (labels: readonly KnowledgeLabel[], value: string) => {
+  const key = labelKey(value);
+  return labels.find((l) => l.id === value) ?? labels.find((l) => labelKey(l.name) === key);
+};
+
+/**
+ * Takes labels off a page and puts labels on it, by name: removes first, then adds, making each added label the
+ * knowledgebase lacks (the next unused colour, a new id). Judged strictly and whole: a refusal names the value it
+ * stopped at, and nothing of the edit is kept. The page's ids are settled against the labels first, so an id whose
+ * label was deleted goes. Past MAX_PAGE_LABELS is `page_label_limit`.
+ */
+export function applyPageLabelEdit(
+  labels: readonly KnowledgeLabel[],
+  pageIds: unknown,
+  edit: PageLabelEdit,
+  newId: () => string = newLabelId,
+): PageLabelEditResult {
+  let list = [...labels];
+  const made: KnowledgeLabel[] = [];
+  let ids = pageLabelsOf(pageIds, list).map((l) => l.id);
+  for (const raw of edit.remove ?? []) {
+    const value = raw.trim();
+    const label = value ? labelNamed(list, value) : undefined;
+    if (!label) return { refusal: 'unknown_label', name: value };
+    ids = ids.filter((id) => id !== label.id);
+  }
+  for (const raw of edit.add ?? []) {
+    let label = labelNamed(list, raw.trim());
+    if (!label) {
+      const name = labelName(raw);
+      if (!name)
+        return { refusal: 'invalid_label_name', name: raw.trim().slice(0, LABEL_NAME_MAX) };
+      const result = applyLabelChange(list, {
+        kind: 'add',
+        id: newId(),
+        name,
+        colour: nextLabelColour(list),
+      });
+      if ('refusal' in result) return { refusal: result.refusal, name };
+      list = result.labels;
+      label = result.label!;
+      made.push(label);
+    }
+    if (!ids.includes(label.id)) ids.push(label.id);
+  }
+  if (ids.length > MAX_PAGE_LABELS) return { refusal: 'page_label_limit' };
+  return { labels: list, made, ids };
+}
+
 /** A new label's colour: the first of LABEL_COLOUR_ORDER no label has, else round the order again. */
 export function nextLabelColour(labels: readonly KnowledgeLabel[]): StandardColourName {
   const used = new Set(labels.map((l) => l.colour));
