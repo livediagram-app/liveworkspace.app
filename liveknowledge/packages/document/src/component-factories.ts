@@ -24,7 +24,7 @@ import { logoStripSize } from './logo-strip-size';
 // readable on light AND dark themes.
 // `pageInk` is the text colour for words drawn straight on the page (a process's captions): the theme's own
 // text colour when it has one, else none, so they follow the page's ground like a timeline's.
-type ComponentColors = { accent: string; surface: string; ink: string; pageInk?: string };
+type ComponentColors = { accent: string; surface: string; ink: string; pageInk?: string | null };
 
 // The component catalogue. The ids are the palette's (tile ids, favourites
 // and telemetry types all key off them), so they stay as they were even

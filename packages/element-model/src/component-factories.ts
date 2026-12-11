@@ -62,7 +62,7 @@ export function componentFactoriesFor<E extends ModelElement, K extends string>(
   // readable on light AND dark themes.
   // `pageInk` is the text colour for words drawn straight on the page (a process's captions): the theme's own
   // text colour when it has one, else none, so they follow the page's ground like a timeline's.
-  type ComponentColors = { accent: string; surface: string; ink: string; pageInk?: string };
+  type ComponentColors = { accent: string; surface: string; ink: string; pageInk?: string | null };
 
   const COMPONENT_SHAPE: Partial<Record<ComponentKind, ShapeKind>> = {
     banner: 'banner',
