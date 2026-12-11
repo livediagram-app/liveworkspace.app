@@ -288,7 +288,7 @@ export function AddTeamDialog({
     <FormDialog
       art={moveToFolderHeroArt}
       title="Add a Team"
-      subtitle="A team you run elsewhere moves in, with its people and work. If you don't run this organisation, its admins are asked."
+      subtitle="A team you run moves in with its people and work. Not an admin here? The admins are asked."
       submit={busy ? 'Adding…' : 'Add Team'}
       busy={busy}
       disabled={!teamId}
