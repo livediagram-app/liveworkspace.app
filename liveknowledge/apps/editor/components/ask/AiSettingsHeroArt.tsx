@@ -27,7 +27,7 @@ const PIECES = (
     width="92"
     height="30"
     viewBox="0 0 92 30"
-    className={HERO_PLACE.bottomRight}
+    className={`${HERO_PLACE.bottomRight} overflow-visible`}
     data-ai-settings-hero=""
   >
     {/* Built-In AI: a tile with its spark, running off the band's foot. */}
