@@ -76,6 +76,8 @@ of one of them. A malformed link is an invalid element naming `dataLink`.
 
 Selecting one linked shape (not while its words are edited, a drag runs, its context menu is open, or Link to Data or
 Data Rules is open) shows its card beside it, to its right, kept on screen; a phone shows it as a bottom sheet instead.
+The card comes back as a tap on the shape lifts, so the click the browser sends after a finger's lift is swallowed and
+never presses a row of the sheet that has just opened under it.
 It steps aside for the dialogs and the context menu so it never covers their buttons or rows, and comes back when
 they close.
 
