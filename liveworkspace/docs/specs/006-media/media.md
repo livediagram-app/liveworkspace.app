@@ -449,6 +449,7 @@ report`).
 **Over the binding.** Every app's api reaches the service through its `MEDIA` binding, the request's URL still
 `MEDIA_URL`'s (the service routes on `/api/media`), and falls back to the public `MEDIA_URL` only when there is no
 binding, it throws, or local dev says the media Worker isn't running (`accountsFetch`, `@liveworkspace/auth-client`).
+The Community and telemetry calls go the same way, over the `COMMUNITY` and `TELEMETRY` bindings.
 A fetch to the public route alone is not enough: a request that reaches an api through the one MCP
 (`mcp.liveworkspace.app`, a Custom Domain on liveworkspace.app's zone, calling the api over its service binding) makes
 its subrequests from liveworkspace.app's zone, and a Worker's fetch to another Worker's route on its own zone is not

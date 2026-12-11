@@ -7,6 +7,7 @@
 // Gated on TELEMETRY_ENABLED like every other emit, and a no-op without the key. Its own failure is swallowed:
 // telemetry must never turn a successful request into a thrown one.
 
+import { bindingFetch } from '@liveworkspace/auth-client/binding-fetch';
 import type { TelemetrySender } from './apps';
 import {
   TELEMETRY_EVENTS_PATH,
@@ -21,6 +22,10 @@ export type ServerTelemetryEnv = {
   TELEMETRY_ENABLED?: string;
   TELEMETRY_URL?: string;
   TELEMETRY_KEY?: string;
+  // A service binding to the telemetry Worker, used first (at TELEMETRY_URL's path): the api's own fetch to the
+  // public route is not routed there when the call starts on the liveworkspace.app zone, as one the one MCP makes
+  // does (Work Tracker 1718). Unset, TELEMETRY_URL is fetched as it is.
+  TELEMETRY?: { fetch(input: string | Request, init?: RequestInit): Promise<Response> };
 };
 
 export function serverTelemetryEnabled(env: ServerTelemetryEnv): boolean {
@@ -36,11 +41,14 @@ export async function postServerEvents(
   if (!serverTelemetryEnabled(env) || !key || events.length === 0) return;
   const batch: TelemetryBatch = { app, events: [...events] };
   try {
-    await fetch(`${env.TELEMETRY_URL || TELEMETRY_URL}${TELEMETRY_EVENTS_PATH}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', [TELEMETRY_KEY_HEADER]: key },
-      body: JSON.stringify(batch),
-    });
+    await bindingFetch(env.TELEMETRY)(
+      `${env.TELEMETRY_URL || TELEMETRY_URL}${TELEMETRY_EVENTS_PATH}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', [TELEMETRY_KEY_HEADER]: key },
+        body: JSON.stringify(batch),
+      },
+    );
   } catch {
     // Fire-and-forget: the event is lost, the request is not.
   }

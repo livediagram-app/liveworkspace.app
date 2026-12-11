@@ -109,12 +109,18 @@ under its key, so the service never needs to trust an unsigned, origin-less batc
 
 Each app configures where to send:
 
-| Where          | Setting                                                                               |
-| -------------- | ------------------------------------------------------------------------------------- |
-| Browser builds | `NEXT_PUBLIC_TELEMETRY_URL` (default `https://www.liveworkspace.app/api/telemetry`)   |
-| api Workers    | `TELEMETRY_URL` var (same default) and the `TELEMETRY_KEY` secret                     |
-| the one MCP    | `<APP>_TELEMETRY_KEY` secrets, the same value as that app's api `TELEMETRY_KEY`       |
-| Both           | The app's own `TELEMETRY_ENABLED` / `NEXT_PUBLIC_TELEMETRY_ENABLED` gates still apply |
+| Where          | Setting                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| Browser builds | `NEXT_PUBLIC_TELEMETRY_URL` (default `https://www.liveworkspace.app/api/telemetry`)         |
+| api Workers    | `TELEMETRY_URL` var (same default) and the `TELEMETRY_KEY` secret                           |
+| api Workers    | `TELEMETRY` binding to `liveworkspace-telemetry` (`-staging`), used first at the URL's path |
+| the one MCP    | `<APP>_TELEMETRY_KEY` secrets, the same value as that app's api `TELEMETRY_KEY`             |
+| Both           | The app's own `TELEMETRY_ENABLED` / `NEXT_PUBLIC_TELEMETRY_ENABLED` gates still apply       |
+
+An api posts its own events over its `TELEMETRY` binding, falling back to `TELEMETRY_URL` with no binding or when
+local dev's telemetry Worker isn't running (`bindingFetch`, `@liveworkspace/auth-client/binding-fetch`): a call the
+one MCP makes starts on liveworkspace.app's zone, where the public route is not routed to the telemetry Worker
+(liveworkspace/docs/specs/006-media/media.md "Over the binding", liveplanner Work Tracker 1718).
 
 A person's opt-out (the app's user preference) is still honoured in the browser, before anything is
 sent.
