@@ -126,7 +126,7 @@ export function ConnectStep({
     if (outcome) {
       const url = new URL(window.location.href);
       url.searchParams.delete(DRIVE_OUTCOME_PARAM);
-      window.history.replaceState(window.history.state, '', url.toString());
+      window.history.replaceState(null, '', url.toString());
     }
     void drive.client.config().then((result) => {
       if (!live) return;
