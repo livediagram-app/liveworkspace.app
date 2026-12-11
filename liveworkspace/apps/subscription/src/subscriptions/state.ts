@@ -9,7 +9,7 @@ import {
   RENEWAL_TOLERANCE_MS,
   seatsFor,
   type Currency,
-  type OwnerScope,
+  type PayerScope,
   type PaidTier,
   type SubscriptionState,
 } from '@liveworkspace/subscription';
@@ -17,7 +17,7 @@ import { SEATS_MAX } from '../config';
 
 /** One row of `subscriptions`, as it is stored. */
 export type SubscriptionRow = {
-  owner: OwnerScope;
+  owner: PayerScope;
   tier: PaidTier;
   state: SubscriptionState;
   seats: number;
@@ -194,7 +194,7 @@ export function renewedTo(
 /** A new subscription's row, paid at `now` for one month. */
 export function subscribed(
   input: {
-    owner: OwnerScope;
+    owner: PayerScope;
     tier: PaidTier;
     seats: number;
     currency: Currency;

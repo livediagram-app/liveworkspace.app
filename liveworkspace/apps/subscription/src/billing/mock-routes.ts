@@ -5,8 +5,10 @@
 import {
   MOCK_CHECKOUT_ACTIONS,
   MOCK_PORTAL_ACTIONS,
+  organisationIdOf,
   parseOwnerScope,
   type MockCheckout,
+  type OwnerScope,
   type MockCheckoutAction,
   type MockPortal,
   type MockPortalAction,
@@ -17,6 +19,7 @@ import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } fro
 import { readOwners } from '../meters/usage';
 import { networkKey, withinBudget } from '../rate';
 import { teamMembers } from '../seats';
+import { afterPayerChanged } from '../organisations';
 import { teamBillingRefusal } from '../team-billing';
 import { clearTeamRequests } from '../team-requests';
 import { summaryAt } from '../subscriptions/entitlement';
@@ -95,6 +98,8 @@ async function actOnCheckout(
     endMockCheckout(db, session.id),
     clearTeamRequests(db, session.owner),
   ]);
+  // An organisation's teams are Pro from this moment (organisations.ts).
+  await afterPayerChanged(env, session.owner, now);
   return json(back);
 }
 
@@ -105,18 +110,26 @@ async function portalView(
   known?: SubscriptionRow,
 ): Promise<MockPortal> {
   const db = env.SUBSCRIPTION_DB;
-  const read = await readOwners(db, [session.owner], now);
-  const row = known ?? read.subscriptions.get(session.owner) ?? null;
+  const read = await readOwners(db, [session.owner as OwnerScope], now);
+  const row = known ?? read.subscriptions.get(session.owner as OwnerScope) ?? null;
   const owner = parseOwnerScope(session.owner);
   const counted = owner?.kind === 'team' ? await teamMembers(env, owner.id, now) : null;
-  const members = owner?.kind === 'team' ? (counted ?? row?.seats ?? null) : null;
+  // An organisation's seats are its people across its covered teams, kept in step by its sync (organisations.ts).
+  const organisation = organisationIdOf(session.owner) !== null;
+  const members =
+    owner?.kind === 'team'
+      ? (counted ?? row?.seats ?? null)
+      : organisation
+        ? (row?.seats ?? null)
+        : null;
   return {
     id: session.id,
     ownerName: session.owner_name,
+    // An organisation's subscription reads as a team's: Pro for Teams, its seats (paidTierOf).
     subscription: summaryAt(
-      session.owner,
+      session.owner as OwnerScope,
       row,
-      read.usage.get(session.owner) ?? {},
+      read.usage.get(session.owner as OwnerScope) ?? {},
       now,
       members ?? undefined,
     ),
@@ -162,6 +175,7 @@ async function actOnPortal(
   if (demoted) return demoted;
   const next = await applyChange(env.SUBSCRIPTION_DB, session.owner, change, now);
   if (typeof next === 'string') return refusal(next);
+  await afterPayerChanged(env, session.owner, now);
   return json(await portalView(env, session, now, next));
 }
 

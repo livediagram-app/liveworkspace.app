@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { lucideLock } from '@liveworkspace/icons/lucide';
 import {
   formatPrice,
-  parseOwnerScope,
+  paidTierOf,
   TIER_NAMES,
   type MockCheckout,
   type MockCheckoutAction,
@@ -118,7 +118,8 @@ function CheckoutCard({
   onCancel: () => void;
 }) {
   const tier = TIER_NAMES[checkout.tier];
-  const team = parseOwnerScope(checkout.owner)?.kind === 'team';
+  // A team's checkout, or an organisation's for its teams: priced by the seat.
+  const team = paidTierOf(checkout.owner) === 'team';
   const money = (amount: number) => formatPrice(amount, checkout.currency);
   const total = money(checkout.amount);
   return (

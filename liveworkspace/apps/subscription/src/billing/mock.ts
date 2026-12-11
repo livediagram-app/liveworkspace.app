@@ -2,7 +2,7 @@
 // card. Its checkout and portal are pages of the site (`/subscription/checkout`, `/subscription/billing`), which
 // read and act on a session here by its id. The id is the secret, as a hosted checkout's link is.
 
-import type { Currency, OwnerScope, PaidTier } from '@liveworkspace/subscription';
+import type { Currency, PayerScope, PaidTier } from '@liveworkspace/subscription';
 import { MOCK_CHECKOUT_TTL_MS, MOCK_PORTAL_TTL_MS } from '../config';
 import { siteOrigin, type Env } from '../env';
 import type { BillingProvider } from './provider';
@@ -11,7 +11,7 @@ export const MOCK = 'mock';
 
 export type MockCheckoutRow = {
   id: string;
-  owner: OwnerScope;
+  owner: PayerScope;
   owner_name: string;
   tier: PaidTier;
   seats: number;
@@ -25,7 +25,7 @@ export type MockCheckoutRow = {
 
 export type MockPortalRow = {
   id: string;
-  owner: OwnerScope;
+  owner: PayerScope;
   owner_name: string;
   return_to: string;
   created_by: string;

@@ -1,8 +1,9 @@
 // Who may change a team's billing (subscription.md "Billing"): its admins, as accounts has them at this moment.
 
-import { parseOwnerScope, type OwnerScope } from '@liveworkspace/subscription';
+import { organisationIdOf, parseOwnerScope, type PayerScope } from '@liveworkspace/subscription';
 import type { Env } from './env';
 import { refusal } from './http';
+import { organisationAdminRefusal } from './organisations';
 import { teamAdminNow } from './seats';
 
 /**
@@ -12,10 +13,13 @@ import { teamAdminNow } from './seats';
  */
 export async function teamBillingRefusal(
   env: Env,
-  owner: OwnerScope,
+  owner: PayerScope,
   userId: string,
   now: number,
 ): Promise<Response | null> {
+  // An organisation's billing is its admins' (subscription.md "Organisations").
+  const organisation = organisationIdOf(owner);
+  if (organisation) return organisationAdminRefusal(env, organisation, userId);
   const parsed = parseOwnerScope(owner);
   if (parsed?.kind !== 'team') return null;
   const standing = await teamAdminNow(env, parsed.id, userId, now);

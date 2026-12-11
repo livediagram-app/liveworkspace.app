@@ -28,6 +28,7 @@ import {
 } from './config';
 import type { Env } from './env';
 import { canCountMembers, teamMembers } from './seats';
+import { syncOrganisations } from './organisations';
 import { renewedTo, type SubscriptionRow } from './subscriptions/state';
 
 /** The key of the oldest month whose spend counters are kept: this month and the twelve before it. */
@@ -46,6 +47,8 @@ type SweepResult = {
   seats: number;
   /** Stripe subscriptions read from Stripe because nothing was heard of them in a day. */
   synced: number;
+  /** Organisations whose teams and seats were kept in step. */
+  organisations: number;
 };
 
 type Stripe = { config: StripeConfig; call: StripeCall } | null;
@@ -85,7 +88,7 @@ async function checkSeats(env: Env, stripe: Stripe, now: number): Promise<number
   const due = await db
     .prepare(
       `SELECT owner, seats, provider, provider_ref FROM subscriptions
-       WHERE tier = 'team' AND state != 'ended' AND seats_checked_at <= ?
+       WHERE tier = 'team' AND state != 'ended' AND seats_checked_at <= ? AND owner NOT LIKE 'o:%'
        ORDER BY seats_checked_at LIMIT ?`,
     )
     .bind(now - SEATS_CHECK_EVERY_MS, SEATS_CHECKS_PER_SWEEP)
@@ -208,6 +211,8 @@ export async function sweepSubscriptions(
   const synced = await syncStripe(env, stripe, now);
   // First, so a mock subscription due a renewal is never ended by the statements below.
   const renewed = await renewMock(env, now);
+  // Then organisations' teams follow their renewals, coverage and people (subscription.md "Organisations").
+  const organisations = await syncOrganisations(env, now, fetcher);
   const [period, grace, checkouts, portals, counters, requests] = await db.batch([
     // An active row is live for the renewal tolerance past its period's end (`liveUntil`), which is when it ended
     // (`endedAt` says the same of a row not yet swept).
@@ -228,5 +233,6 @@ export async function sweepSubscriptions(
     requests: changes(requests),
     seats: await checkSeats(env, stripe, now),
     synced,
+    organisations,
   };
 }

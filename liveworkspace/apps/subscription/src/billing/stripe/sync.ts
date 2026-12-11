@@ -6,11 +6,11 @@ import {
   anchorDayOf,
   GRACE_MS,
   isCurrency,
-  isOwnerScope,
+  isPayerScope,
   paidTierOf,
   PRICES,
   seatsFor,
-  type OwnerScope,
+  type PayerScope,
   type SubscriptionState,
 } from '@liveworkspace/subscription';
 import { clearTeamRequests } from '../../team-requests';
@@ -54,11 +54,11 @@ export function rowFromStripe(
   sub: StripeSubscription,
   held: SubscriptionRow | null,
   now: number,
-): { row: SubscriptionRow; owner: OwnerScope } | Unsynced {
+): { row: SubscriptionRow; owner: PayerScope } | Unsynced {
   const owner = sub.metadata?.owner;
   const item = sub.items?.data?.[0];
   const tier = item ? tierOfPrice(config, item.price.id) : null;
-  if (!isOwnerScope(owner) || !item || !tier || paidTierOf(owner) !== tier) return 'not_ours';
+  if (!isPayerScope(owner) || !item || !tier || paidTierOf(owner) !== tier) return 'not_ours';
   const stored = STATES[sub.status];
   if (stored === null) return 'not_used';
   const same = held?.provider === STRIPE && held.provider_ref === sub.id;
@@ -106,7 +106,7 @@ export function rowFromStripe(
   return { row, owner };
 }
 
-type Synced = { owner: OwnerScope; row: SubscriptionRow } | Unsynced;
+type Synced = { owner: PayerScope; row: SubscriptionRow } | Unsynced;
 
 /**
  * Reads a subscription from Stripe and writes its owner's row. A duplicate (a second live subscription for one
@@ -134,7 +134,7 @@ export async function syncSubscription(
   }
 
   const owner = sub.metadata?.owner;
-  const held = isOwnerScope(owner) ? await readSubscription(db, owner) : null;
+  const held = isPayerScope(owner) ? await readSubscription(db, owner) : null;
   const made = rowFromStripe(config, sub, held, now);
   if (made === 'duplicate') {
     console.error(

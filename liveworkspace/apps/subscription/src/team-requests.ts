@@ -10,6 +10,7 @@ import {
   TEAM_REQUESTS_SHOWN,
   type LimitKey,
   type OwnerScope,
+  type PayerScope,
   type TeamRequestResponse,
   type TeamRequests,
 } from '@liveworkspace/subscription';
@@ -58,7 +59,7 @@ export async function recordTeamRequest(
 }
 
 /** The statement that forgets a team's requests: it has subscribed, so they are answered. For the paying batch. */
-export function clearTeamRequests(db: D1Database, team: OwnerScope): D1PreparedStatement {
+export function clearTeamRequests(db: D1Database, team: PayerScope): D1PreparedStatement {
   return db.prepare('DELETE FROM team_requests WHERE team = ?').bind(team);
 }
 
