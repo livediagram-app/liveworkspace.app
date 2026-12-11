@@ -1,7 +1,17 @@
 'use client';
 
-import { forwardRef, useEffect, useEffectEvent, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { Portal, SheetHandle, useSheetDrag, safeInset } from '@liveworkspace/ui';
+import { setSheetCover, type ScreenRect } from '../../lib/sheet-cover';
 
 // A menu as a bottom sheet on a phone (docs/specs/007-editor/editor-app.md "Menus are bottom sheets on
 // a phone"): the width of the screen (up to 32rem), docked to the bottom edge, at most 60% of its
@@ -19,13 +29,42 @@ type BottomSheetProps = Omit<HTMLAttributes<HTMLDivElement>, 'className' | 'styl
   flush?: boolean;
   // Set by a host closing it from inside (a pick made): it slides out as a swipe would, then onClose.
   closing?: boolean;
+  // What the menu is about, on screen (an element menu's elements): while the sheet is open the canvas keeps it in
+  // view above the sheet (lib/sheet-cover.ts, docs/specs/007-editor/editor-app.md "A menu sheet keeps its element
+  // in view"). Left out, the sheet moves nothing.
+  keepInView?: (() => ScreenRect | null) | null;
 };
 
 export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(function BottomSheet(
-  { onClose, children, zClassName, flush = false, closing = false, ...rest },
+  { onClose, children, zClassName, flush = false, closing = false, keepInView = null, ...rest },
   ref,
 ) {
   const sheet = useSheetDrag(onClose);
+  const node = useRef<HTMLDivElement | null>(null);
+  const setRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      node.current = el;
+      if (typeof ref === 'function') ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
+  // Says where its top is (its height, as it is docked to the foot: the rise and a drag move it by transform,
+  // and only its resting place counts) on opening and each time it grows or shrinks.
+  useLayoutEffect(() => {
+    const el = node.current;
+    if (!keepInView || !el) return;
+    const who = {};
+    const report = () =>
+      setSheetCover(who, { top: window.innerHeight - el.offsetHeight, subject: keepInView });
+    report();
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      setSheetCover(who, null);
+    };
+  }, [keepInView]);
   const { dismiss } = sheet;
   // Slides out once, when closing turns on: the latest dismiss, never a reason to run again.
   const slideOut = useEffectEvent(dismiss);
@@ -35,7 +74,7 @@ export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(function
   return (
     <Portal>
       <div
-        ref={ref}
+        ref={setRef}
         data-bottom-sheet=""
         {...rest}
         style={{

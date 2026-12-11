@@ -41,6 +41,16 @@ describe('computeWritingFrame', () => {
     const pose = computeWritingFrame(phone, a4, 0, 96, 16, 0.34, at);
     expect(screen(phone, pose, at).x).toBeCloseTo(phone.width - 48);
   });
+  it('starts a right-to-left column 16 px in from the right, its caret kept in sight', () => {
+    const start = { x: a4.x + a4.width - 96, y: a4.y + 200, rtl: true };
+    const pose = computeWritingFrame(phone, a4, 0, 96, 16, 0.34, start);
+    expect(screen(phone, pose, start).x).toBeCloseTo(phone.width - 16);
+    // A caret far along the line (towards the left) is brought into sight from the left.
+    const far = { x: a4.x + 120, y: a4.y + 200, rtl: true };
+    expect(screen(phone, computeWritingFrame(phone, a4, 0, 96, 16, 0.34, far), far).x).toBeCloseTo(
+      48,
+    );
+  });
   it('puts a caret low on the page a third of the way down, above a phone keyboard', () => {
     const at = { x: a4.x + 120, y: a4.y + 700 };
     const pose = computeWritingFrame(phone, a4, 0, 96, 16, 0.34, at);

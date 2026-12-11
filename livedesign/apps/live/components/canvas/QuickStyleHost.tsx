@@ -18,6 +18,7 @@ import {
 } from '@liveworkspace/workbench/lib/selection-store';
 import { publishClearStyles } from '@liveworkspace/workbench/lib/clear-styles-store';
 import { setQuickStyleLane } from '@/lib/quick-style-bar-slots';
+import { useQuickStyleInAppearance } from '@/lib/quick-style-in-appearance';
 
 // Shown once something is selected; its code is fetched once the editor is idle, or before a warm paint
 // (lib/editor-deferred-code.ts).
@@ -68,8 +69,10 @@ export function QuickStyleHost({
     });
     return () => publishClearStyles(null);
   }, [targetsKey]);
-  // The sidebar's lane, kept clear by every frame of the view while Quick Style can show here at all.
-  const lane = !off && !deps.editsBlocked;
+  // The sidebar's lane, kept clear by every frame of the view while the sidebar can show here at all: never where
+  // Quick Style is in the page's Appearance (a phone, an upright tablet), so a page there fits the whole canvas.
+  const inAppearance = useQuickStyleInAppearance();
+  const lane = !off && !deps.editsBlocked && !inAppearance;
   useLayoutEffect(() => {
     setQuickStyleLane(lane);
     return () => setQuickStyleLane(false);

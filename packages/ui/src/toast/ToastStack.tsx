@@ -160,7 +160,7 @@ export function ToastStack({ toasts, on }: { toasts: ToastEntry[]; on: ToastAnsw
           bottom: `max(${placement.bottom}px, calc(16px + ${safeInset('bottom')}))`,
           // At a start column's left edge (liveknowledge's page column), else clear of a landscape notch.
           ...(atStart
-            ? { left: `${placement.left}px` }
+            ? { left: `max(${placement.left}px, ${atLeastInset('1rem', 'left')})` }
             : { paddingLeft: atLeastInset('1rem', 'left') }),
           // Beside the bottom-right cluster on desktop: the stack's right edge stands just left of Undo.
           ...(beside

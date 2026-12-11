@@ -27,8 +27,11 @@ vi.mock('./useOpenKnowledgeStyle', async () => {
   return {
     useOpenKnowledgeStyle: () => store.useKnowledgeStyle('kb'),
     useOpenKnowledgeId: () => 'kb',
+    useOpenKnowledgeName: () => openName,
   };
 });
+// The open knowledgebase's name, as the look cards title their page with it (page-surface.md "Looks").
+let openName = 'Engineering Handbook';
 
 // jsdom has no ResizeObserver; the dialog's animated height measures itself with one.
 globalThis.ResizeObserver ??= class {
@@ -126,8 +129,22 @@ describe('Knowledgebase Style', () => {
     const everyday = within(dialog()).getByRole('button', { name: /^Everyday/ });
     expect(everyday.getAttribute('aria-pressed')).toBe('true');
     expect(everyday.textContent).toContain('Lime, Inter');
-    expect(everyday.querySelector('svg')!.textContent).toContain('Team Handbook');
+    expect(everyday.querySelector('svg')!.textContent).toContain('Engineering Handbook');
+    expect(everyday.querySelector('svg')!.textContent).not.toContain('Team Handbook');
     expect(everyday.querySelector('svg path')).toBeNull();
+  });
+
+  it('titles every look card with the knowledgebase’s own name, cut where the card ends', () => {
+    openName = 'Customer Support Escalations and Runbooks';
+    try {
+      render(<Open />);
+      const everyday = within(dialog()).getByRole('button', { name: /^Everyday/ });
+      const text = everyday.querySelector('svg')?.textContent ?? '';
+      expect(text).toContain('Customer Support…');
+      expect(text).not.toContain('Team Handbook');
+    } finally {
+      openName = 'Engineering Handbook';
+    }
   });
 
   // Owner 2026-11-21: "the tab style menu itself doesn't seem to change font when I change the look or fine tune

@@ -68,6 +68,7 @@ export function pageTitleBarGroups({
       mobile ? (
         <PageAppearanceButton
           key="appearance"
+          pageId={page.id}
           rows={appearanceRows(buttons)}
           device={page.device ?? 'iphone'}
           labelled={appearanceLabelled}
@@ -114,6 +115,19 @@ export function pageTitleBarGroups({
             reach: edit.applyToAllReach(page.id),
             onApply: () => edit.applyBackgroundToAll(page.id),
           }}
+        />
+      ) : null,
+      // An upright tablet keeps its own buttons, and gains Appearance for the selection's Quick Style rows alone
+      // (quick-style-panel.md "On a tablet, in Appearance too").
+      !mobile && buttons.selected ? (
+        <PageAppearanceButton
+          key="appearance-selected"
+          pageId={page.id}
+          rows={[]}
+          device={page.device ?? 'iphone'}
+          labelled={labelled}
+          selected={quickStylePhone}
+          onPick={(row) => ask(page.id, row)}
         />
       ) : null,
     ],

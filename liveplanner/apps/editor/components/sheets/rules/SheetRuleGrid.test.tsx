@@ -183,6 +183,11 @@ describe('dropdowns', () => {
     fireEvent.click(within(list).getByText('Done'));
     expect(at(h, 1, 2)?.input).toEqual({ s: 'Done' });
     expect(h.c().rules.dropdown).toBeNull();
+    // Opened again, the list starts from the ticked option.
+    act(() => void h.actions().openDropdown({ r: 1, c: 2 }));
+    const again = await screen.findByRole('dialog', { name: 'Options for C2' });
+    expect(document.activeElement).toBe(within(again).getByText('Done').closest('button'));
+    act(() => h.c().rules.setDropdown(null));
     act(() =>
       h.c().setSelection({
         ranges: [{ r1: 2, c1: 2, r2: 2, c2: 2 }],

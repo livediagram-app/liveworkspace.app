@@ -20,7 +20,7 @@ import { presenceColourOf } from '@liveworkspace/settings/presence';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 import { accountCredentials } from '../auth/accounts';
 import type { Env, ParticipantDTO } from '../types';
-import { accountsOwnerOf, ownerFromAccounts } from './owner';
+import { accountsOwnerOf } from './owner';
 
 // How long a profile read is trusted in one isolate. Safe range 0..300_000.
 export const PROFILE_CACHE_MS = 60_000;
@@ -65,7 +65,9 @@ async function profilesOf(
 ): Promise<Map<string, Profile | null>> {
   const now = Date.now();
   const out = new Map<string, Profile | null>();
-  const ask: string[] = [];
+  // Each accounts id still to read, with the owner ids it was asked under (a guest's `guest_<uuid>` and a bare UUID
+  // are one person there): each gets the answer under its own id.
+  const ask = new Map<string, string[]>();
   for (const ownerId of new Set(ownerIds)) {
     const accountsOwner = accountsOwnerOf(ownerId);
     if (!accountsOwner) {
@@ -74,15 +76,15 @@ async function profilesOf(
     }
     const known = remembered.get(accountsOwner);
     if (known && known.until > now) out.set(ownerId, known.profile);
-    else ask.push(accountsOwner);
+    else ask.set(accountsOwner, [...(ask.get(accountsOwner) ?? []), ownerId]);
   }
-  if (ask.length === 0) return out;
-  const found = await readProfiles(credentials, ask);
+  if (ask.size === 0) return out;
+  const found = await readProfiles(credentials, [...ask.keys()]);
   const byId = new Map(found.map((p) => [p.id, p]));
-  for (const accountsOwner of ask) {
+  for (const [accountsOwner, asked] of ask) {
     const profile = byId.get(accountsOwner) ?? null;
     remember(accountsOwner, profile, now);
-    out.set(ownerFromAccounts(accountsOwner), profile);
+    for (const ownerId of asked) out.set(ownerId, profile);
   }
   return out;
 }

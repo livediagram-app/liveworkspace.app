@@ -1,6 +1,7 @@
 import { useDeckFollowsPages } from '../useDeckFollowsPages';
 import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 import { useKeyboardAvoidance } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
+import { useSheetAvoidance } from '@liveworkspace/workbench/hooks/canvas/useSheetAvoidance';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
 import { buildOf, presentedBuild, resolveSlide, slideFrame } from '@livedocuments/document';
 import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
@@ -85,6 +86,8 @@ export function useEditorViewport({
   } = useViewportState({ activeTab, readSelection });
   // A phone's keyboard never hides the caret on the canvas (useKeyboardAvoidance).
   useKeyboardAvoidance({ canvasMainRef, zoomRef, setViewportOffset });
+  // A phone's menu sheet never hides the element it is about (useSheetAvoidance).
+  useSheetAvoidance({ canvasMainRef, viewport });
 
   // Slide deck (docs/specs/012-collaboration/presentation-mode.md). Owns the deck, the panel's editing verbs, and the
   // presentation Start runs. Placed after the viewport because presenting

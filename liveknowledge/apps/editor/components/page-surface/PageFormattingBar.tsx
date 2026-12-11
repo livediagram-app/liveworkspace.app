@@ -3,7 +3,8 @@
 // A page's formatting controls (docs/specs/030-knowledgebase/page-surface.md "The formatting bar"), the left of the
 // top row while a page is being written (components/chrome/KnowledgeTopRow.tsx): formatting only. The controls are
 // the page toolbar's own (PageToolbar renders them into this slot, lib/article/article-dock.ts), then Undo and Redo.
-// A phone has none here: its writing bar is the page toolbar's own, along the top of the screen.
+// A phone and a touch tablet have none here: their writing bar is the page toolbar's own, along the top of the
+// writing; the row keeps Undo and Redo for a touch tablet.
 import { useCallback, type ReactNode } from 'react';
 import { HoverCard, RedoIcon, UndoIcon } from '@liveknowledge/ui';
 import { ChevronLeftIcon, ChevronRightIcon } from './page-surface-icons';
@@ -89,6 +90,7 @@ function ScrollEdge({
 }
 
 export function PageFormattingBar({
+  controls = true,
   canUndo,
   canRedo,
   onUndo,
@@ -98,6 +100,9 @@ export function PageFormattingBar({
   // A drawing zone being edited: its tools, in the formatting controls' place. The page toolbar's slot stays
   // mounted and hidden, so the toolbar keeps its home and never floats over the writing meanwhile.
   drawing?: ReactNode;
+  // False on a touch screen: the formatting controls are the phone's writing bar along the top of the writing, so
+  // the row holds no slot for them (the page toolbar would dock in it), only Undo and Redo.
+  controls?: boolean;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: (() => void) | undefined;
@@ -120,21 +125,25 @@ export function PageFormattingBar({
     >
       {/* The page toolbar's controls (block style to Comment). Where the row is too narrow for them they scroll
           sideways, and each edge with more past it fades and holds a chevron that pages to it. */}
-      <div
-        className="relative flex min-w-0 flex-initial items-center [&:has(>[hidden])]:hidden"
-        data-formatting-scroll=""
-      >
+      {controls ? (
         <div
-          ref={slot}
-          data-article-dock=""
-          hidden={drawing != null}
-          className="flex min-w-0 flex-initial items-center overflow-x-auto [scrollbar-width:none] [&[hidden]]:hidden"
-        />
-        <ScrollEdge direction="left" shown={edges.left} onPage={page} />
-        <ScrollEdge direction="right" shown={edges.right} onPage={page} />
-      </div>
+          className="relative flex min-w-0 flex-initial items-center [&:has(>[hidden])]:hidden"
+          data-formatting-scroll=""
+        >
+          <div
+            ref={slot}
+            data-article-dock=""
+            hidden={drawing != null}
+            className="flex min-w-0 flex-initial items-center overflow-x-auto [scrollbar-width:none] [&[hidden]]:hidden"
+          />
+          <ScrollEdge direction="left" shown={edges.left} onPage={page} />
+          <ScrollEdge direction="right" shown={edges.right} onPage={page} />
+        </div>
+      ) : null}
       {drawing ?? null}
-      <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700" />
+      {controls || drawing != null ? (
+        <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700" />
+      ) : null}
       <HistoryButton
         label="Undo"
         description={`Take back the last change (${mod}Z).`}

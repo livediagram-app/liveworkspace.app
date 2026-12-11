@@ -1,14 +1,10 @@
 import {
   SHAPE_DETAIL_STROKE_PX,
-  SHAPE_KINDS,
-  isCollabPanelShape,
-  isWebComponentShape,
   shapeGeometry,
   type ShapeGeometry,
   type ShapeKind,
   type ShapePart,
   type ShapePartRole,
-  isRetiredShapeKind,
 } from '@livediagram/document';
 import { useRef, type CSSProperties, type SVGAttributes } from 'react';
 import { useTraceDashes } from '@liveworkspace/workbench/components/canvas/useTraceDashes';
@@ -27,84 +23,10 @@ import {
 // imported by anything that needs to paint a shape outline at any
 // rect size.
 
-// Shapes that draw themselves via an inner SVG overlay rather than
-// relying on the wrapper's border / background. The CSS-rendered
-// set are the ones where a border + border-radius produces the
-// right geometry at any aspect ratio without distortion:
-//   - square: rounded rectangle
-//   - circle: border-radius 50% (forced 1:1 so it stays a circle)
-//   - stadium: border-radius 9999px, always semicircular ends
-//   - browser: rounded rectangle frame (the HTML BrowserChrome strip
-//     paints the address bar on top). It MUST be CSS so the corner
-//     radius is a real pixel radius: an SVG rect rx in the stretched
-//     0..100 viewBox warps into big asymmetric arcs on a wide box,
-//     and the user's border-radius control would do nothing.
-export function isSvgRenderedShape(kind: ShapeKind): boolean {
-  // An unknown / off-vocabulary kind (e.g. a stray "rectangle" from an external
-  // source — the ShapeSvgOverlay has no case for it and would draw nothing) is
-  // routed to the plain HTML box path instead, so it renders a square box rather
-  // than an invisible node. Valid kinds keep their existing routing.
-  if (!SHAPE_KINDS.has(kind)) return false;
-  // A page (docs/specs/009-elements/page-element.md) is a plain rectangle with a fill and a border, so it
-  // belongs on the CSS box path with square — the SVG overlay has no case for
-  // it and would draw an invisible element.
-  // A mode button (docs/specs/009-elements/mode-button.md) is likewise a plain filled rounded box with its own
-  // content drawn on top, so it belongs on the CSS box path too. Left on the SVG path it rendered as a TRANSPARENT
-  // box: the overlay has no case for it, so nothing drew the fill at all.
-  return (
-    kind !== 'square' &&
-    kind !== 'circle' &&
-    kind !== 'stadium' &&
-    kind !== 'browser' &&
-    kind !== 'page' &&
-    kind !== 'mode-button' &&
-    // Bring Focus (docs/specs/012-collaboration/bring-focus.md) is a filled rounded box with a glyph + label on
-    // top, same as the mode button beside it. This predicate is allow-BY-
-    // DEFAULT, so a new CSS-drawn kind left off it renders as a transparent
-    // nothing.
-    kind !== 'focus-button' &&
-    kind !== 'session-button' &&
-    kind !== 'reveal' &&
-    kind !== 'picker' &&
-    // A reaction pad (docs/specs/009-elements/reaction-pad.md) is a filled rounded box with a glyph on top.
-    kind !== 'reaction-pad' &&
-    // A comment pin (docs/specs/012-collaboration/comment-pin.md) draws its own bubble; the wrapper box behind it
-    // must not also paint a square.
-    kind !== 'comment-pin' &&
-    // An action panel (docs/specs/012-collaboration/action-panel.md) is the same card, for an assigned action.
-    kind !== 'action-card' &&
-    // A mind node (docs/specs/009-elements/mind-node.md) is a rounded filled box with a label, same as
-    // the four above. This predicate is allow-BY-DEFAULT, so a new CSS-drawn
-    // kind that isn't listed here renders as a transparent nothing.
-    kind !== 'mind-node' &&
-    // A lane (docs/specs/009-elements/lane.md) is a filled band with a gutter drawn on top — CSS box
-    // path, same as the rest of this list.
-    kind !== 'lane' &&
-    // A boundary (docs/specs/009-elements/boundary.md) is a CSS box like the lane, its face drawn on top.
-    kind !== 'boundary' &&
-    // A pointer note (docs/specs/009-elements/pointer-note.md) is a CSS box, its leader drawn by an overlay.
-    kind !== 'pointer-note' &&
-    // A diagram key (docs/specs/009-elements/diagram-key.md) is a CSS box with its rows on top.
-    kind !== 'diagram-key' &&
-    // A stack (docs/specs/009-elements/stack.md) is a CSS box (a dashed outline) behind what it holds.
-    kind !== 'stack' &&
-    // A sequence diagram (docs/specs/009-elements/sequence-diagram.md) is a CSS box with its picture on top.
-    kind !== 'sequence' &&
-    // A record (docs/specs/009-elements/entity.md) is a filled box with rows drawn on top.
-    kind !== 'entity' &&
-    // The collaboration elements (docs/specs/012-collaboration/estimate-card.md to docs/specs/012-collaboration/roll-call.md) are filled rounded
-    // cards with their own face drawn on top — the CSS box path, like every
-    // kind above. Left off this list they rendered as a transparent nothing,
-    // exactly as the mind-node comment above warns.
-    !isCollabPanelShape(kind) &&
-    // The web components (docs/specs/009-elements/web-components-and-no-groups.md): a callout is a bordered card with its
-    // content on top, and the rest paint their own surfaces (they are
-    // self-painting, so the box path gives them a bare wrapper).
-    !isWebComponentShape(kind) &&
-    // A retired piece (docs/specs/009-elements/retired-elements.md) is its own placeholder card.
-    !isRetiredShapeKind(kind)
-  );
-}
+// Shapes that draw themselves via an inner SVG overlay rather than the wrapper's border / background:
+// one list in @livediagram/document (canvas-border.ts), which the export reads too, so a label's room on
+// the canvas and in a picture is worked out from the same border (docs/specs/020-import-export/export-fidelity.md).
+export { isSvgRenderedShape } from '@livediagram/document';
 
 export function ShapeSvgOverlay({
   shape,

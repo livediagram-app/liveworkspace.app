@@ -27,6 +27,7 @@ import { PhotoToolOptionsBody } from './PhotoToolOptionsBody';
 import { TransformOptionsBody } from './PhotoTransformOptions';
 import { useToolAnchor } from './useToolAnchor';
 import { useToolFlyoutDismiss } from './useToolFlyoutDismiss';
+import { setPhotoBoxOpen } from '@/lib/photo-editor/photo-box-open';
 import { lucideGlyph } from '@livedesign/ui';
 import { lucideScaling } from '@liveworkspace/icons/lucide';
 
@@ -70,6 +71,12 @@ export function PhotoToolFlyout({ photo }: { photo: PhotoEditorView }) {
     return () => ro.disconnect();
   }, [card]);
   useToolFlyoutDismiss(shown && open);
+  // The page's title bar steps away while its box is open: the bar hangs where it sits.
+  const boxOn = held ? photo.focusId : null;
+  useEffect(() => {
+    setPhotoBoxOpen(boxOn);
+    return () => setPhotoBoxOpen(null);
+  }, [boxOn]);
 
   if (!shown || !anchor) return null;
   const centre = (anchor.left + anchor.right) / 2;

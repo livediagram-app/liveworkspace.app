@@ -12,6 +12,7 @@ import { canvasGestureNow, subscribeCanvasGesture } from '../../lib/canvas-gestu
 import { debugLog } from '../../lib/debug-log';
 import { pageInView } from '../../lib/page-contents';
 import { pageSnap, type SnapPage } from '../../lib/page-snap';
+import { currentSheetCover } from '../../lib/sheet-cover';
 import { isTypingTarget } from '../../lib/typing-target';
 import { useLatest } from '../ui/useLatest';
 import type { PagesModeSnapDeps } from './usePagesMode';
@@ -106,7 +107,9 @@ export function usePageSnap<Page extends SnapPage>(deps: PagesModeSnapDeps<Page>
       d.glideTo(result.frame, result.pageId);
     };
     const settleSoon = () => {
-      if (latest.current.writing()) {
+      // A view moved to keep an element above a phone's menu sheet stays while the sheet is up, and goes back when
+      // it closes (hooks/canvas/useSheetAvoidance.ts).
+      if (latest.current.writing() || currentSheetCover()) {
         stopTimer();
         return;
       }

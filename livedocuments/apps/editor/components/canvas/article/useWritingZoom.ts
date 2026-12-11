@@ -48,7 +48,12 @@ export function useWritingZoom(
     }
     const now = performance.now();
     if (focusArrived.current === 0) focusArrived.current = now;
-    else if (now - focusArrived.current > FOCUS_SETTLE_MS) return;
+    else if (now - focusArrived.current > FOCUS_SETTLE_MS) {
+      // The writing carried the caret onto another page (typed past a page's foot, an arrow across the break, a tap
+      // on another page of the same writing): that page is framed for writing too, its column's start in sight.
+      const raf = requestAnimationFrame(() => zoomIn(focusedPage));
+      return () => cancelAnimationFrame(raf);
+    }
     // The caret a tap places lands after the focus: it is framed again as it moves, until the focus has settled.
     let raf = requestAnimationFrame(() => zoomIn(focusedPage));
     const settled = focusArrived.current + FOCUS_SETTLE_MS;

@@ -2,13 +2,17 @@
 
 // The Gantt chart's header controls (docs/specs/026-plan/plan-views.md "Scale", "Scrolling the timeline"):
 // Today, the window's steps, and the scale as a pressed one of Month, Quarter and Year; in a header under 26rem (a phone,
-// a narrow Dashboard slot) the scale is one Scale menu naming the current one, so every control stays in reach.
+// a narrow Dashboard slot) the scale is one Scale menu naming the current one, so every control stays in reach. Filling
+// its tab on a phone (the top row it shares with the menu box) the steps go too: dragging the timeline pans it.
 import { GANTT_SCALES, GANTT_SCALE_LABELS, type GanttScale } from '@liveplanner/items';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@liveplanner/ui';
 import { track } from '@/lib/telemetry';
 import type { PlanPalette } from '../plan-palette';
 import { ViewStepButton } from './view-frame';
 import type { useGanttWindow } from './useGanttWindow';
+
+// Under 26rem in the phone's top row (CanvasCover's data-shared-row): the steps give way to Today and the Scale menu.
+const BAND_PHONE_HIDDEN = '@max-[26rem]/view-head:[[data-shared-row]_&]:hidden';
 
 export function GanttScaleControls({
   timeline,
@@ -27,10 +31,20 @@ export function GanttScaleControls({
       <ViewStepButton label="Today" onPress={timeline.today} palette={palette}>
         Today
       </ViewStepButton>
-      <ViewStepButton label="Earlier" onPress={() => timeline.step(-1)} palette={palette}>
+      <ViewStepButton
+        label="Earlier"
+        onPress={() => timeline.step(-1)}
+        palette={palette}
+        className={BAND_PHONE_HIDDEN}
+      >
         <ChevronLeftIcon size={14} />
       </ViewStepButton>
-      <ViewStepButton label="Later" onPress={() => timeline.step(1)} palette={palette}>
+      <ViewStepButton
+        label="Later"
+        onPress={() => timeline.step(1)}
+        palette={palette}
+        className={BAND_PHONE_HIDDEN}
+      >
         <ChevronRightIcon size={14} />
       </ViewStepButton>
       <span

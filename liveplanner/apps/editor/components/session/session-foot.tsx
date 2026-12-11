@@ -71,7 +71,13 @@ export function SessionFoot({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useMeasureInto(ref, foot, true);
   return (
-    <div ref={ref} className="shrink-0" data-session-foot="">
+    // A strip folded into a button (a phone held sideways, FeedbackStrip) sits at the start of the action bar's row, its
+    // sheet opening over the card's foot across the foot's width.
+    <div
+      ref={ref}
+      className="relative shrink-0 landscape-phone:has-[[data-strip-folded]]:flex"
+      data-session-foot=""
+    >
       {children}
     </div>
   );

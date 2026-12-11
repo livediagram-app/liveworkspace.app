@@ -98,6 +98,12 @@ liveknowledge file that holds tabs ([Document](../006-document/document.md)). Th
 | `zone`      | `zone`: object or drawing; `wrap`; `align`; `width`; `height`; `at` | A box the size of the zone, its elements drawn over it            |
 
 - `align`: left (default), centre, right, justify; on paragraphs and list items.
+- **Direction**: each paragraph and list item reads its direction from its own first strong letter (`dir="auto"`),
+  so a line of Arabic or Hebrew runs right to left beside English that runs left to right, with no setting. The
+  default alignment is the block's start: an RTL paragraph sits on the right margin, a list item's marker and indent
+  and a quote's bar move to its right. Centre, right and justify stay as chosen. Code blocks stay left to right.
+  A page's name in the page tree reads the same way, so a long Arabic or Hebrew name keeps its start and is cut at
+  its end.
 - A run of list items sits a quarter line apart, and its last item keeps a paragraph's space after it, so the
   writing after a list stands as clear of it as the writing before it (on the canvas and in Word).
 - `lang`: the language a Markdown fence names (` ```js `), its first word: 1 to 32 letters, digits or `_ + # . -`.
@@ -297,7 +303,10 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   scroll sideways), in the Toolbar strip's place: the strip (its menu and palette) stands aside
   while the bar shows, so the writing has the room, and comes back when the caret leaves the
   article. The bar stays there whatever the page, the zoom or the keyboard does, and its menus
-  open down from it.
+  open down from it. A host may give it a band to span instead of the screen's width
+  (`usePageToolbarPlacement`'s `across`): liveknowledge spans its page's top row, right of a docked
+  page tree, and uses the same bar on a touch tablet ([page surface](../030-knowledgebase/page-surface.md)
+  "The formatting bar").
 - **A finger on a page** (a phone or any touch screen): a finger that travels more than a few px
   (`TOUCH_PAN_SLOP`) on an article page's writing or paper pans the view, as a thumb scrolls a
   document, whatever the tool; one that lifts where it landed is a tap, which puts the caret there, in the

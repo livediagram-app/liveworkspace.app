@@ -203,9 +203,16 @@ Under the card, for the facilitator:
 - **Undo Last**: once anything is decided, the facilitator's action bar starts with a small chip naming the latest
   decision ("Closed BUG-33 · Undo"), so the last decision is one press from undone without finding its card. It
   undoes as Undo Outcome does and takes the room back to that card. Its label and Undo read in full, never clipped at
-  the top or bottom (a long label ends in an ellipsis, its descenders kept). On a phone the bar is one row: Undo Last,
+  the top or bottom (a long label ends in an ellipsis, its descenders kept). On a phone, upright or held sideways, the bar is one row: Undo Last,
   Skip, Flag (and Bug Triage's Close) as square icon buttons named for a screen reader, then the fill button taking
   the rest of the row, with the "Moves to" line above it.
+- **On a phone held sideways** (a coarse pointer, landscape, under 500 px tall) the card keeps the height: Sprint
+  Review's feedback box and Stand-up's comment strip fold into one square icon button at the start of the action
+  bar's row (as the phone's other secondary actions), named and tooltipped by the strip (**Feedback**, with its count
+  on a badge once the card has any; **Comment**), so the card keeps the height the strip took. Pressing it opens the strip's
+  box as a sheet over the card's foot, the box focused, with its Add and a Close; Add (or Enter) saves and folds it
+  again, Escape or Close folds it and hands focus back to the button. A Viewer's feedback count stays the quiet line
+  it is. Sprint Planning's Estimate strip stays as it is: picking the estimate is the decision.
 - **No AI or Style on a Session tab**: a Session tab offers neither the **AI** button nor the **Style** button
   (Theme & Canvas), in its action bar or in the bottom-right cluster, so the bar keeps to the session's own controls.
 - **No Undo and Redo in the cluster**: on a Session tab the bottom-right cluster drops its Undo and Redo, since Undo

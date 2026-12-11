@@ -95,6 +95,12 @@ replaces what the fork still shows around the writing.
   Insert (+) menu (owner, 2026-11-21: "the / menu does a better job, it's just visual noise"). **In the Title**
   (owner, 2026-11-21) every control rests, dimmed, saying "The Title keeps its own style.": nothing on the bar
   applies to the Title.
+- **On a touch screen** (any screen with no hover: a phone, a tablet either way up) the formatting controls are not
+  in the top row: they are the phone's own **writing bar**, fixed along the top while the caret is in the writing,
+  across the top row (right of a docked page tree), its controls scrolling sideways; the row's own buttons step aside
+  for it until the caret leaves (sweep round 14, 2026-12-11: at 768 px the row beside the tree, Share and the
+  account left the controls about 190 px, Text, Bold and half of Italic). The row keeps Undo and Redo, and a
+  drawing's tools, for a touch tablet. A desktop with a mouse keeps the bar in the row at any width.
 - **A drawing's tools.** While a drawing zone is being edited the formatting controls give their place in the row
   to that drawing's tools, and only then: four categories (Shapes, Write, Concepts, Icons), each opening its tiles.
   They stay up while they are reached for and used, and go with the next press or typing elsewhere. The marquee,
@@ -471,7 +477,9 @@ per-page and no per-tab style.
   style back. Closing with nothing picked asks nothing.
 - **Looks.** The same carousel of looks, each card a small **page of writing** drawn in that look (a title, a
   heading, two lines, a link, a quote and a small table), never a diagram: a look is a theme (its colours) and a
-  font. Each card's name is set in the look's typeface too, and the Text row's "Aa" in the heading font worn now,
+  font. The card's page is titled with the knowledgebase's own name ("Your Knowledgebase" while it is untitled),
+  cut with an ellipsis past what the card holds, as the welcome wizard's theme cards and the Colours panel's are
+  (sweep round 14: under an Engineering Handbook every card read "Team Handbook"). Each card's name is set in the look's typeface too, and the Text row's "Aa" in the heading font worn now,
   so the dialog itself shows the type change as a look or a font is picked (owner 2026-11-21: "the tab style menu
   itself doesn't seem to change font"), as the Text panel's sample and its two font lists already do. The faces
   load only as the dialog draws them (the one fonts stylesheet's `@font-face` rules fetch a family when it is

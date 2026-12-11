@@ -3,11 +3,13 @@
 // The Quick Style bar (docs/specs/008-canvas/quick-style-panel.md): the few most-used style choices for the selected
 // shapes, arrows, paths, text and marks (or the marker or highlighter in hand). On a desktop, a sidebar docked on the
 // canvas's left with every row's choices inline (QuickStyleSidebar). On a phone its rows join the page's Appearance
-// sheet ("On a phone, in Appearance"), each opening its own bottom sheet.
+// sheet ("On a phone, in Appearance"), each opening its own bottom sheet; on an upright tablet they join its
+// Appearance popover, each opening its own popover under that button ("On a tablet, in Appearance too").
 
 import { useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { useQuickStyleInAppearance } from '@/lib/quick-style-in-appearance';
 import type { QuickSwatchRole, QuickSwatchSlot } from '@livedesign/design';
 import type { QuickStyleApi } from '@/hooks/canvas/useQuickStyle';
 import {
@@ -30,6 +32,14 @@ import {
 } from './quick-style-sections';
 import { QuickStyleSidebar } from './QuickStyleSidebar';
 
+// The page's Appearance button (PageAppearanceButton), which a tablet's row popover hangs under.
+function pageAppearanceButton(pageId: string | null): HTMLElement | null {
+  if (!pageId) return null;
+  return document.querySelector<HTMLElement>(
+    `[data-page-appearance="${CSS.escape(pageId)}"] button`,
+  );
+}
+
 // The swatch whose custom-colour popover is open.
 type Editing = { role: QuickSwatchRole; slot: QuickSwatchSlot; anchor: HTMLButtonElement };
 
@@ -44,7 +54,10 @@ export function QuickStyleBar({
   // Zen, embeds, split view, turned off, or a context menu open: the bar stands down.
   hidden: boolean;
 }) {
-  const isMobile = useIsMobileViewport();
+  // A phone's or an upright tablet's form: rows in the page's Appearance, no sidebar.
+  const isMobile = useQuickStyleInAppearance();
+  // A phone's sheet names the row; a tablet's popover shows the row's title over its choices, as the sidebar does.
+  const sheets = useIsMobileViewport();
   const { view } = quickStyle;
   const active = !hidden && view !== null && pageId !== null;
   // A phone's sheets mount in its page's title-bar row; a desktop's sidebar in its place down the canvas's left.
@@ -125,8 +138,10 @@ export function QuickStyleBar({
             icon={null}
             width={sectionPopoverWidth(section.id)}
             openRequest={asks[section.id] ?? 0}
+            // On a tablet the choices hang under the page's Appearance, where the row was picked.
+            anchorFrom={() => pageAppearanceButton(pageId)}
           >
-            {body(section.id, false)}
+            {body(section.id, !sheets)}
           </TitlePopoverButton>
         ))}
         {editor}

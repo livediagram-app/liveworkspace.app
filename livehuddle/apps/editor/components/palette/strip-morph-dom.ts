@@ -130,9 +130,14 @@ export function playStripMorph(
   from: StripSnapshot,
   to: StripSide,
 ): () => void {
-  const card = visibleStripCard(scope);
-  const root = card?.closest<HTMLElement>(ROOT);
-  if (!card || !root) return () => {};
+  const first = visibleStripCard(scope);
+  const firstRoot = first?.closest<HTMLElement>(ROOT);
+  if (!first || !firstRoot) return () => {};
+  // The strip may draw its card afresh as it settles (the avatar strip giving way to a swipe rail, or back): the
+  // morph follows the card on screen, never one that left the page (measured detached, its box is all zeros, and
+  // the held place and the morph went to a card no one sees, so the toggle jumped as the new card showed).
+  let card: HTMLElement = first;
+  let root: HTMLElement = firstRoot;
   // The card's own fade-in (the floating chrome's arrival) would replay on a strip coming back from hidden: off
   // for good, so it neither plays now nor restarts when the morph ends.
   card.style.animation = 'none';
@@ -154,11 +159,24 @@ export function playStripMorph(
     unhold();
     card.style.setProperty('opacity', shown);
   };
+  // The card on screen now: the one drawn afresh where the strip replaced it, unseen like the first until it settles.
+  const follow = (): boolean => {
+    if (card.isConnected) return false;
+    const next = visibleStripCard(scope);
+    const nextRoot = next?.closest<HTMLElement>(ROOT);
+    if (!next || !nextRoot) return false;
+    card = next;
+    root = nextRoot;
+    card.style.animation = 'none';
+    card.style.setProperty('opacity', '0');
+    return true;
+  };
   const settle = (left: number, frames: number) => {
     frame = requestAnimationFrame(() => {
       if (cancelled) return;
+      const moved = follow();
       const now = card.getBoundingClientRect().left;
-      if (Math.abs(now - left) > 0.5 && frames < SETTLE_FRAMES_MAX) {
+      if ((moved || Math.abs(now - left) > 0.5) && frames < SETTLE_FRAMES_MAX) {
         settle(now, frames + 1);
         return;
       }
@@ -172,6 +190,7 @@ export function playStripMorph(
     if (cancelled) return;
     // Meanwhile the outgoing strip stays where it stood, so nothing blinks.
     unhold = holdStrip(from);
+    follow();
     card.style.setProperty('opacity', '0');
     settle(card.getBoundingClientRect().left, 0);
   });
@@ -199,10 +218,19 @@ export function holdPlace(card: HTMLElement, root: HTMLElement, from: Box): () =
   const pad = getComputedStyle(root);
   const min = room.left + (parseFloat(pad.paddingLeft) || 0) * zoom;
   const max = room.right - (parseFloat(pad.paddingRight) || 0) * zoom - at.width;
-  if (max < min) return () => {};
-  const dx = (Math.min(Math.max(from.left, min), max) - at.left) / zoom;
+  // A strip whose look and actions swipe (a tablet's avatar strip, filling the gap between the menu card and the
+  // corner card) cannot move right without running under the corner card, so where the old start lies beyond its room
+  // it keeps its right edge and starts there instead, its rail that much shorter (it swipes anyway): the toggle stays
+  // under the pointer at 768 to 1024 px too.
+  const shrinks = from.left > max && card.querySelector(':scope > [data-strip-rail]') !== null;
+  // Filling its room, a strip's bounds can cross by a fraction of a pixel; only a strip that moves needs them.
+  if (!shrinks && max < min) return () => {};
+  const dx = ((shrinks ? from.left : Math.min(Math.max(from.left, min), max)) - at.left) / zoom;
   if (Math.abs(dx) < 0.5) return () => {};
-  card.style.setProperty('translate', `${dx}px`);
+  const prop = shrinks ? 'margin-left' : 'translate';
+  const frameOf = (px: number): Keyframe =>
+    shrinks ? { marginLeft: `${px}px` } : { translate: `${px}px` };
+  card.style.setProperty(prop, `${dx}px`);
   let pointerIn = true;
   let done = false;
   const drop = () => {
@@ -212,13 +240,13 @@ export function holdPlace(card: HTMLElement, root: HTMLElement, from: Box): () =
     document.removeEventListener('pointerout', onOut, true);
     window.removeEventListener('resize', drop);
     observer.disconnect();
-    card.style.removeProperty('translate');
+    card.style.removeProperty(prop);
   };
   const glide = () => {
     if (done || pointerIn || root.hasAttribute(POPOVER_OPEN)) return;
     drop();
     if (prefersReducedMotion()) return;
-    card.animate([{ translate: `${dx}px` }, { translate: '0px' }], {
+    card.animate([frameOf(dx), frameOf(0)], {
       duration: STRIP_MORPH_MS,
       easing: STRIP_MORPH_EASE,
     });

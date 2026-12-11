@@ -356,8 +356,12 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   browser zooms into a small field: the zoom is the larger of the text column across the screen (32 px clear each
   side) and the zoom at which the body text (the article's Text Size) draws 16 px, never under the page's fit. Where
   the column fits across at that zoom (a tablet, a narrow-margin page) it sits in the middle; where it does not (an A4
-  or a card on a phone), the column's start sits 16 px in from the screen's side and the page runs off the other,
-  and the caret stays in sight as it is written on (it pans the least it must, "The caret stays in sight"). The tap's
+  or a card on a phone), the column's start sits 16 px in from the screen's side and the page runs off the other:
+  the left side for a left-to-right paragraph, the right side for a right-to-left one (Arabic, Hebrew, "Direction"),
+  so the line's first words are the ones on screen; and the caret stays in sight as it is written on (it pans the
+  least it must, "The caret stays in sight"). When the writing carries the caret onto another page (typing past a
+  page's foot, an arrow key across the break), that page is framed for writing the same way, its column's start
+  16 px in, rather than panned the least to it, which left the new page's column half off the screen. The tap's
   line sits where it was framed: the page's top 104 px down (`READING_TOP_ROOM`), unless that leaves the caret's line
   lower than a third of the way down the screen (where a phone's keyboard would cover it), when the caret's line sits
   there instead. The view glides there as a page framed from its label does (at once under reduced motion). A

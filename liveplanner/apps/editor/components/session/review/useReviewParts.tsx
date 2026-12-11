@@ -24,7 +24,7 @@ const FollowUpIcon = lucideGlyph(lucideSquarePlus, 15);
 
 // The action bar's look for a secondary action, a square icon button on a phone (SessionActionBar's `compact`).
 const BUTTON =
-  'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 max-sm:w-10 max-sm:justify-center max-sm:px-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+  'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 max-sm:w-10 max-sm:justify-center max-sm:px-0 landscape-phone:w-10 landscape-phone:justify-center landscape-phone:px-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
 export function useReviewParts({
   on,
@@ -110,7 +110,7 @@ export function useReviewParts({
           aria-haspopup="dialog"
         >
           <FollowUpIcon aria-hidden />
-          <span className="max-sm:sr-only">Follow-up</span>
+          <span className="max-sm:sr-only landscape-phone:sr-only">Follow-up</span>
         </button>
       </Tooltip>
     ) as ReactNode,

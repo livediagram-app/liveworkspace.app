@@ -69,7 +69,13 @@ export function inlineIconLayout(
       label,
     };
   }
-  const measure = labelMeasure(label.size, label.bold, label.italic, label.fontFamily);
+  const measure = labelMeasure(
+    label.size,
+    label.bold,
+    label.italic,
+    label.fontFamily,
+    label.weight,
+  );
   // Left / centre / right: where a group of `w` starts, as the label alone would be aligned.
   const startX = (w: number) =>
     label.anchor === 'start' ? label.x : label.anchor === 'end' ? label.x - w : label.x - w / 2;

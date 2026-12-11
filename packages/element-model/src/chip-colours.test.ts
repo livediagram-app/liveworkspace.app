@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { mixHex } from '@liveworkspace/model-core/color-wash';
-import { chipColours } from './chip';
+import { colorWash, mixHex } from '@liveworkspace/model-core/color-wash';
+import { chipColours, INK_RING_ALPHA } from './chip';
 import { contrastRatio } from './colour-math';
 import { DARK_INK } from './element-colours';
 
@@ -25,5 +25,24 @@ describe('a badge whose text is its accent', () => {
   it('keeps the accent on a chip with no surface of its own', () => {
     const bare = chipColours('outline', { accent: '#64748b', surface: 'transparent', ink: '#fff' });
     expect(bare.text).toBe('#64748b');
+  });
+});
+
+// badge.md "Ink stays a dark chip on dark paper, ringed".
+describe('an Ink chip', () => {
+  it('is a dark disc with a light number on a light page, no ring', () => {
+    const c = chipColours('ink', { accent: '#2563eb', surface: '#ffffff', ink: '#0f172a' });
+    expect(c).toMatchObject({ fill: '#0f172a', text: '#ffffff', border: null });
+  });
+
+  it('stays dark on a dark page and wears a ring of the ink so the disc shows', () => {
+    const c = chipColours('ink', {
+      accent: DARK_INK.stroke,
+      surface: DARK_INK.fill,
+      ink: DARK_INK.text,
+    });
+    expect(c.fill).toBe(DARK_INK.fill);
+    expect(c.text).toBe(DARK_INK.text);
+    expect(c.border).toBe(colorWash(DARK_INK.text, INK_RING_ALPHA));
   });
 });

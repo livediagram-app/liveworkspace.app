@@ -104,6 +104,8 @@ export function useEditorPlan(
     items: planItems.items,
     tickTabs,
     writeQuiet: planItems.writeQuiet,
+    catalogue: itemTypes.catalogue,
+    ...(isStructureReadOnly ? {} : { quietTypes: itemTypes.quietChange }),
   });
   // A newly placed board brings its preset's card types (a Bug Triage board, Bug). See usePresetCardTypes.
   const presetCardTypes = usePresetCardTypes({

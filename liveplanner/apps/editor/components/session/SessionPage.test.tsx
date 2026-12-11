@@ -14,6 +14,7 @@ import type { SessionTabActions } from '@/hooks/plan/useSessionTabActions';
 const phone = vi.hoisted(() => ({ on: false }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => phone.on,
+  useIsLandscapePhone: () => false,
 }));
 vi.mock('@/hooks/ui/useCanvasLayerInsets', () => ({
   useCanvasLayerInsets: () => ({ insets: { top: 0, bottom: 0, left: 0, right: 0 }, band: null }),

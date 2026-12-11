@@ -15,8 +15,11 @@ import type { SessionTabActions } from '@/hooks/plan/useSessionTabActions';
 import { recordSessionOutcome } from '@/lib/api/item-history';
 import { track } from '@/lib/telemetry';
 
+// A phone held sideways, for the folded feedback strip.
+const sideways = { on: false };
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
   useIsMobileViewport: () => false,
+  useIsLandscapePhone: () => sideways.on,
 }));
 vi.mock('@/hooks/ui/useCanvasLayerInsets', () => ({
   useCanvasLayerInsets: () => ({ insets: { top: 0, bottom: 0, left: 0, right: 0 }, band: null }),
@@ -306,6 +309,30 @@ describe('SessionPage: Sprint Review', () => {
     await addFeedback('Follow the OS setting?');
     expect(f.acts[1]).toMatchObject({ kind: 'reply', threadId: 'th-new', label: 'review' });
     expect(screen.getByText('2 so far')).toBeTruthy();
+  });
+
+  // docs/specs/026-plan/session-tabs.md "The action bar": on a phone held sideways the strip folds into a button.
+  it('folds the feedback box into a button on a phone held sideways', async () => {
+    sideways.on = true;
+    try {
+      const f = mount({ mayEdit: true });
+      expect(screen.queryByRole('textbox', { name: /Feedback on/ })).toBeNull();
+      const toggle = screen.getByRole('button', { name: 'Feedback' });
+      fireEvent.click(toggle);
+      expect(screen.getByRole('dialog', { name: /Feedback on/ })).toBeTruthy();
+      expect(document.activeElement).toBe(feedbackBox());
+      await addFeedback('Tooltips are still white');
+      expect(f.acts[0]).toMatchObject({ kind: 'start', text: 'Tooltips are still white' });
+      expect(screen.queryByRole('dialog', { name: /Feedback on/ })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Feedback, 1 so far' })).toBe(
+        document.activeElement,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Feedback, 1 so far' }));
+      fireEvent.keyDown(feedbackBox(), { key: 'Escape' });
+      expect(screen.queryByRole('dialog', { name: /Feedback on/ })).toBeNull();
+    } finally {
+      sideways.on = false;
+    }
   });
 
   it('Session Settings offers the Done Range and Presenter', () => {
