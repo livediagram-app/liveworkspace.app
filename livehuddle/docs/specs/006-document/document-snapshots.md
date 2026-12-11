@@ -161,7 +161,9 @@ Purging a document (routes/internal-items.ts) asks the media service to drop its
 - Degrades gracefully otherwise: nothing drawn, no access, the service
   down, or an answer the browser cannot draw as a picture (its `<img>`
   fails to decode) → the row shows the still, dashed sketch, captioned
-  "Nothing built yet" where there is room, never a broken-image glyph. A
+  "No preview yet" where there is room, never a broken-image glyph. Only a
+  row the list says is empty reads "Nothing built yet": a Virtual Office
+  whose picture failed is not empty, and said so (QA 2026-12-11). A
   picture that fails to decode is remembered as broken for that version,
   so a remount shows the sketch at once.
 

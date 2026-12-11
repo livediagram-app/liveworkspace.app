@@ -204,10 +204,9 @@ export function DocumentThumbnail({
         />
       ) : null}
       {state.status === 'broken' ? (
-        // The api saying there is no snapshot, which for a document you can
-        // open means it has nothing drawn on it yet; the caption says so,
-        // because a bare sketch in a big preview box reads as a broken image.
-        (fallback ?? <BlankCanvasIllustration />)
+        // No picture: an empty Space (the list says so), or one whose snapshot is missing or failed; the caption
+        // says which, because a bare sketch in a big preview box reads as a broken image.
+        (fallback ?? <BlankCanvasIllustration empty={empty === true} />)
       ) : settled ? null : (
         // Idle / loading: the picture is still coming, so the sketch draws
         // itself rather than sitting there looking like an empty diagram.
@@ -231,7 +230,9 @@ export function DocumentThumbnail({
 // three nodes and two arrows with it, which read as a diagram in a list of Spaces. Same 64 x 40 box as the loader, so
 // a card never changes size; capped so it stays a modest centred sketch in a card. Inlined so the component carries
 // no cross-folder icon dependency (it's imported from both app/ and components/ surfaces).
-function BlankCanvasIllustration() {
+// Captioned "Nothing built yet" only when the list says the Space is empty; a picture that failed or is not there
+// says "No preview yet", since the Space may be full (document-snapshots.md "Degrades gracefully").
+function BlankCanvasIllustration({ empty }: { empty: boolean }) {
   return (
     <span className="flex h-full flex-col items-center justify-center gap-2 p-1">
       <svg
@@ -258,7 +259,7 @@ function BlankCanvasIllustration() {
       {/* Container-queried: only where the box is wide enough to hold
           the words without crowding the sketch (a card, not a row). */}
       <span className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 @min-[140px]:block">
-        Nothing built yet
+        {empty ? 'Nothing built yet' : 'No preview yet'}
       </span>
     </span>
   );
