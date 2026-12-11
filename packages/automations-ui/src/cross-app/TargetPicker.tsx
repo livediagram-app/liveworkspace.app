@@ -4,16 +4,11 @@
 // blueprint cross-app.md "Picking the target"): the person's Recent in the apps the step reaches, as the Connect list
 // draws them (ConnectRow). Only an item they can edit may be picked: one they can only view stays in the list, locked
 // and saying so, so nobody wonders where it went. The item the rule lives in is left out.
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { App, IndexClient, Item } from '@liveworkspace/index-client';
-import {
-  Button,
-  CompactEmptyState,
-  Dialog,
-  DialogHeader,
-  PANEL_INK,
-  lucideGlyph,
-} from '@liveworkspace/ui';
+import { Button, CompactEmptyState, Dialog, PANEL_INK, lucideGlyph } from '@liveworkspace/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { targetPickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/target-picker';
 import { lucideClock, lucideRefreshCw, lucideSearch } from '@liveworkspace/icons/lucide';
 import {
   ConnectRow,
@@ -63,17 +58,24 @@ export function TargetPicker({
 }) {
   const files = useRecentFiles(client, hostId);
   const [query, setQuery] = useState('');
+  const titleId = useId();
   const shown = useMemo(
     () => (files.state === 'ready' ? targetItems(files.items, apps, query) : []),
     [files, apps, query],
   );
   return (
-    <Dialog open onClose={onClose} ariaLabel={`Pick a ${noun}`} size="lg" phoneSheet>
-      <DialogHeader
+    <Dialog open onClose={onClose} titleId={titleId} size="lg" phoneSheet>
+      <HeroDialogHeader
+        art={targetPickerHeroArt}
+        titleId={titleId}
         title={`Pick a ${noun.charAt(0).toUpperCase()}${noun.slice(1)}`}
         subtitle="The step acts as you, so only what you can edit can be picked."
+        onClose={onClose}
       />
-      <div data-target-picker="" className={`flex flex-col gap-3 px-5 pb-5 ${PANEL_INK}`}>
+      <div
+        data-target-picker=""
+        className={`flex min-h-0 flex-col gap-3 overflow-y-auto px-5 py-5 ${PANEL_INK}`}
+      >
         <label className="flex h-9 items-center gap-2 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-surface)] px-3 text-[var(--cp-muted)] focus-within:ring-2 focus-within:ring-[var(--cp-accent)]">
           <SearchGlyph />
           <input

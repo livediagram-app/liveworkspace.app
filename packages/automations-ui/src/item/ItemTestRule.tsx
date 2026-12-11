@@ -25,9 +25,8 @@ function TabbedTest(props: Props) {
     return (
       <TabAskDialog
         title="Test Rule"
-        line={words(
-          'Pick a tab to try this rule on. It shows what the rule would do and changes nothing.',
-        )}
+        // Short enough for the hero's two lines on a phone.
+        line={words('Pick a tab to try this rule on: see what it would do, changing nothing.')}
         action="Test Rule"
         tabs={tabs}
         current={tab ?? currentTabId}

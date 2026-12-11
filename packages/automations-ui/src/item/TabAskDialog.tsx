@@ -4,8 +4,10 @@
 // rule is about a tab. It opens on the tab the person is on. An item with no tab says so, and offers nothing to run.
 
 import { useTabWords } from './tab-words';
-import { useState } from 'react';
-import { Button, DialogCloseButton, DialogFooter, DialogHeader } from '@liveworkspace/ui';
+import { useId, useState } from 'react';
+import { Button, DialogFooter } from '@liveworkspace/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { tabAskHeroArt } from '@liveworkspace/ui/dialog-hero-art/tab-ask';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useAutomationsKit } from '../kit-context';
 import { TabSelect } from './panels/panel-bits';
@@ -39,12 +41,17 @@ export function TabAskDialog({
   const { item } = useAutomationsKit().plumbing.words;
   const words = useTabWords();
   const [tab, setTab] = useState(() => firstTab(tabs, current));
+  const titleId = useId();
   return (
-    <Dialog open onClose={onClose} ariaLabel={title} size="sm">
-      <DialogHeader title={title} subtitle={line}>
-        <DialogCloseButton onClick={onClose} />
-      </DialogHeader>
-      <div className="px-6 py-5">
+    <Dialog open onClose={onClose} titleId={titleId} size="sm">
+      <HeroDialogHeader
+        art={tabAskHeroArt}
+        titleId={titleId}
+        title={title}
+        subtitle={line}
+        onClose={onClose}
+      />
+      <div className="min-h-0 overflow-y-auto px-6 py-5">
         {tabs.length === 0 ? (
           <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
             {words(`This ${item} has no tabs yet. Add a tab, then try again.`)}
