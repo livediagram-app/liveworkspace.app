@@ -225,12 +225,12 @@ export function DocumentThumbnail({
   );
 }
 
-// Placeholder shown when there's no snapshot: three nodes and two
-// arrows, the smallest thing that still says "diagram". Scales with the
-// box, capped so it stays a modest
-// centred sketch in a card. Inlined so the component carries no
-// cross-folder icon dependency (it's imported from both app/ and
-// components/ surfaces).
+// Placeholder shown when there's no snapshot: a Space's floor plan, not yet built (docs/specs/006-document/
+// document-snapshots.md): a room's walls with a doorway and its door's swing, a wall part-way across, and the Avatar
+// Pad you arrive on, dashed as a plan still to build rather than a thumbnail of one that is. It took livediagram's
+// three nodes and two arrows with it, which read as a diagram in a list of Spaces. Same 64 x 40 box as the loader, so
+// a card never changes size; capped so it stays a modest centred sketch in a card. Inlined so the component carries
+// no cross-folder icon dependency (it's imported from both app/ and components/ surfaces).
 function BlankCanvasIllustration() {
   return (
     <span className="flex h-full flex-col items-center justify-center gap-2 p-1">
@@ -242,22 +242,23 @@ function BlankCanvasIllustration() {
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden
+        data-testid="blank-space-plan"
         className="h-full max-h-20 w-auto text-slate-300 dark:text-slate-600"
       >
-        {/* Three nodes and two connectors, dashed: a diagram that hasn't
-            been drawn yet rather than a thumbnail of one that has. The
-            box is plain (no canvas dot grid) so the caption under it
-            stays readable. */}
-        <rect x="4" y="14" width="18" height="12" rx="3" strokeDasharray="3 2.5" />
-        <rect x="42" y="3" width="18" height="12" rx="3" strokeDasharray="3 2.5" />
-        <rect x="42" y="25" width="18" height="12" rx="3" strokeDasharray="3 2.5" />
-        <path d="M22 20c8 0 10-11 18-11M22 20c8 0 10 11 18 11" />
-        <path d="M37 6.5l3 2.5-3 2.5M37 28.5l3 2.5-3 2.5" />
+        {/* The room's walls, open at the front for its door, and a wall part-way across it. */}
+        <path d="M39 36H4V4h56v32h-10" strokeDasharray="3 2.5" />
+        <path d="M32 4v15" strokeDasharray="3 2.5" />
+        {/* The door's leaf standing open and its swing. */}
+        <path d="M39 36v-10" />
+        <path d="M39 26a10 10 0 0 1 10 10" strokeWidth="1" />
+        {/* The Avatar Pad, where you arrive. */}
+        <circle cx="17" cy="22" r="5.5" strokeDasharray="2.5 2" />
+        <circle cx="17" cy="22" r="1.4" />
       </svg>
       {/* Container-queried: only where the box is wide enough to hold
           the words without crowding the sketch (a card, not a row). */}
       <span className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 @min-[140px]:block">
-        Nothing drawn yet
+        Nothing built yet
       </span>
     </span>
   );
