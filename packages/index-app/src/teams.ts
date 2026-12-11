@@ -112,7 +112,8 @@ export function createTeamAccess() {
       }
     }
     const merged = new Map(base.map((t) => [t.id, t]));
-    for (const t of current) merged.set(t.id, t);
+    // A list is of the teams the person is in: one they only entered as its organisation's admin is left out.
+    for (const t of current) if (t.via !== 'organisation') merged.set(t.id, t);
     return [...merged.values()];
   }
 

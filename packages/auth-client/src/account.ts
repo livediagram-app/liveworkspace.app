@@ -37,6 +37,9 @@ export interface TeamClaim {
   id: string;
   name: string;
   role: TeamRole;
+  // A team reached only as its organisation's admin, never joined (liveworkspace/docs/specs/003-accounts/
+  // organisations.md "Entering a team you are not in"): in accounts' "now" answers, never in a minted token.
+  via?: 'organisation';
 }
 
 export interface TokenAccount {

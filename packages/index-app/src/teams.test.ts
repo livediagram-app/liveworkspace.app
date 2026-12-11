@@ -41,6 +41,18 @@ describe('team access', () => {
     expect(a.calls).toHaveLength(1);
   });
 
+  it("reaches a team entered as its organisation's admin, but never lists it as one they are in", async () => {
+    const entered = { id: 't2', name: 'Engineering', role: 'admin', via: 'organisation' };
+    const a = accounts(() => [T1, entered]);
+    const access = createTeamAccess();
+    const R = accountsTeamReader(CREDENTIALS, a.fetcher);
+    expect((await access.teamsOf(R, 'user_a', [T1], 't2')).map((t) => t.id)).toEqual(['t1', 't2']);
+    expect(await access.inTeam(R, 'user_a', [T1], 't2')).toBe(true);
+    expect(await access.currentTeams(R, 'user_a', [T1], Date.now() + MISS_RECHECK_MS)).toEqual([
+      T1,
+    ]);
+  });
+
   it('asks again for a miss only after a moment, and never for a guest', async () => {
     let teams: unknown[] = [T1];
     const a = accounts(() => teams);
