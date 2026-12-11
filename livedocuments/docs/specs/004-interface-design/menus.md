@@ -81,7 +81,9 @@ There is one Tab stop: focus lives on one item at a time and the arrow keys move
   leaves the caret where it is.
 - While focus is inside a menu of either kind the canvas's shortcuts stand down: an arrow in a menu
   never nudges the selection, and Delete, Escape or Tab in one never deletes, deselects or walks
-  the canvas.
+  the canvas. Undo and redo (Cmd+Z, Cmd+Shift+Z, Cmd+Y) are the document's, not the canvas's, so they
+  still run with focus on a menu row, and the menu stays open showing the undone state (Contents
+  Options' Stack Pages flips back under it); a text field in a menu keeps its own undo.
 
 ## Control menus
 
