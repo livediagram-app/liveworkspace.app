@@ -16,6 +16,7 @@ import {
   withoutDraftData,
   type DeckSlidePatch,
   type Element,
+  type KnowledgeLabel,
   type KnowledgeSettings,
   type KnowledgeStyle,
 } from '@liveknowledge/document';
@@ -267,19 +268,39 @@ export async function setKnowledgeSettings(
 }
 
 // The settings with new labels (page-surface.md "Page labels"): one row written, no page rewritten, and no review to
-// look at again (the period did not move). False when the document is not started.
-export async function setKnowledgeLabels(
+// look at again (the period did not move). The change is applied to the labels as stored now, read again here with no
+// await on anything outside the room's storage before the write, so the room's input gate keeps every other request
+// out between the two: an agent's change and a person's at the same moment both land, and the Review Period and AI
+// Editing ride through as stored (knowledgebase-for-agents.md "Labels for agents"). A `change` that answers a refusal
+// writes nothing (`settings` null). Null when the document is not started.
+export async function changeKnowledgeLabels<
+  T extends { labels: KnowledgeLabel[] } | { refusal: unknown },
+>(
   env: DocumentEnv,
   documentId: string,
-  settings: KnowledgeSettings,
+  change: (labels: readonly KnowledgeLabel[]) => T,
   savedAt: number,
-): Promise<boolean> {
+): Promise<{ result: T; settings: KnowledgeSettings | null } | null> {
+  const row = await env.DOCUMENT_DB.prepare(
+    'SELECT knowledge_settings FROM document WHERE id = ? AND created_at > 0',
+  )
+    .bind(documentId)
+    .first<{ knowledge_settings: string | null }>();
+  if (!row) return null;
+  const stored = parseKnowledgeSettings(row.knowledge_settings);
+  const result = change(stored.labels ?? []);
+  if (!('labels' in result)) return { result, settings: null };
+  const { labels: _was, ...rest } = stored;
+  const settings: KnowledgeSettings = {
+    ...rest,
+    ...(result.labels.length > 0 ? { labels: result.labels } : {}),
+  };
   const res = await env.DOCUMENT_DB.prepare(
     'UPDATE document SET knowledge_settings = ?, saved_at = ? WHERE id = ? AND created_at > 0',
   )
     .bind(storedKnowledgeSettings(settings), savedAt, documentId)
     .run();
-  return (res.meta.changes ?? 0) > 0;
+  return (res.meta.changes ?? 0) > 0 ? { result, settings } : null;
 }
 
 // A rename (and its save time) on a started document; false when the document is not started.

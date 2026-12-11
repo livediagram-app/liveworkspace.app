@@ -14,6 +14,7 @@ import {
   labelsByUse,
   newLabelId,
   nextLabelColour,
+  type KnowledgeLabel,
   type LabelChange,
   type LabelRefusal,
 } from '@liveknowledge/document';
@@ -21,13 +22,13 @@ import type {
   KnowledgeLabelChangeResponse,
   KnowledgeLabelsResponse,
 } from '@liveknowledge/api-schema';
-import { setKnowledgeLabels } from '../document-room/document-content';
+import { changeKnowledgeLabels } from '../document-room/document-content';
 import { forbidden, json, methodNotAllowed, notFound } from '../responses';
-import { writesPages } from './context';
+import { labelsPages } from './context';
 import { relayKnowledgeSettings } from './knowledge-settings-routes';
 import type { KnowledgeRoute } from './knowledge-routes';
 
-const STATUS: Record<LabelRefusal, number> = {
+export const LABEL_REFUSAL_STATUS: Record<LabelRefusal, number> = {
   invalid_label_id: 400,
   invalid_label_name: 400,
   invalid_label_colour: 400,
@@ -37,7 +38,10 @@ const STATUS: Record<LabelRefusal, number> = {
 };
 
 const refused = (refusal: LabelRefusal) =>
-  json({ error: refusal, message: LABEL_REFUSAL_WORDS[refusal] }, { status: STATUS[refusal] });
+  json(
+    { error: refusal, message: LABEL_REFUSAL_WORDS[refusal] },
+    { status: LABEL_REFUSAL_STATUS[refusal] },
+  );
 const invalidBody = (message: string) => json({ error: 'invalid_body', message }, { status: 400 });
 
 async function bodyOf(route: KnowledgeRoute): Promise<Record<string, unknown> | null> {
@@ -55,61 +59,82 @@ function handleList({ document }: KnowledgeRoute): Response {
   } satisfies KnowledgeLabelsResponse);
 }
 
-/** The change a request asks for, or the response that refuses it. */
+/** The change a request asks for, against the labels as stored when it is written, or the response that refuses it. */
 async function changeOf(
   route: KnowledgeRoute,
   labelId: string | undefined,
-): Promise<LabelChange[] | Response> {
+): Promise<((labels: readonly KnowledgeLabel[]) => LabelChange[]) | Response> {
   const { request } = route.ctx;
-  const labels = route.document.knowledgeSettings.labels ?? [];
-  if (request.method === 'DELETE') return labelId ? [{ kind: 'delete', id: labelId }] : [];
+  if (request.method === 'DELETE') return () => (labelId ? [{ kind: 'delete', id: labelId }] : []);
   const body = await bodyOf(route);
   if (!body) return invalidBody('Send a JSON object.');
   if (request.method === 'POST') {
-    const { name, colour, id } = body;
-    return [
+    const { name, colour } = body;
+    const id = body.id === undefined ? newLabelId() : (body.id as string);
+    return (labels) => [
       {
         kind: 'add',
-        id: id === undefined ? newLabelId() : (id as string),
+        id,
         name: name as string,
         colour: colour === undefined ? nextLabelColour(labels) : (colour as string),
       },
     ];
   }
-  if (!labelId) return [];
+  if (!labelId) return () => [];
   const changes: LabelChange[] = [];
   if (body.name !== undefined)
     changes.push({ kind: 'rename', id: labelId, name: body.name as string });
   if (body.colour !== undefined)
     changes.push({ kind: 'recolour', id: labelId, colour: body.colour as string });
   if (changes.length === 0) return invalidBody('Send name, colour or both.');
-  return changes;
+  return () => changes;
+}
+
+/** Every change in turn over `labels`: the labels after them and the last label made or changed, or the first
+ *  refusal. */
+function applyAll(labels: readonly KnowledgeLabel[], changes: readonly LabelChange[]) {
+  let list = [...labels];
+  let label: KnowledgeLabel | undefined;
+  for (const change of changes) {
+    const result = applyLabelChange(list, change);
+    if ('refusal' in result) return result;
+    list = result.labels;
+    label = result.label;
+  }
+  return { labels: list, label };
 }
 
 async function handleChange(route: KnowledgeRoute, labelId: string | undefined): Promise<Response> {
   const { ctx, document } = route;
   const asked = await changeOf(route, labelId);
   if (asked instanceof Response) return asked;
-  let labels = document.knowledgeSettings.labels ?? [];
-  let label: KnowledgeLabelChangeResponse['label'];
-  for (const change of asked) {
-    const result = applyLabelChange(labels, change);
-    if ('refusal' in result) return refused(result.refusal);
-    labels = result.labels;
-    label = result.label;
-  }
-  const knowledgeSettings = { ...document.knowledgeSettings, labels };
-  if (!(await setKnowledgeLabels(ctx.env, document.id, knowledgeSettings, Date.now())))
-    return notFound();
+  let kinds = '';
+  const changed = await changeKnowledgeLabels(
+    ctx.env,
+    document.id,
+    (labels) => {
+      const changes = asked(labels);
+      kinds = changes.map((c) => c.kind).join(',');
+      return applyAll(labels, changes);
+    },
+    Date.now(),
+  );
+  if (!changed) return notFound();
+  const { result, settings } = changed;
+  if ('refusal' in result) return refused(result.refusal);
   console.info('[knowledge] labels changed', {
     documentId: document.id,
-    change: asked.map((c) => c.kind).join(','),
-    labels: labels.length,
+    change: kinds,
+    labels: result.labels.length,
   });
-  await relayKnowledgeSettings(ctx.env, document, knowledgeSettings);
-  return json({ ...(label ? { label } : {}), labels } satisfies KnowledgeLabelChangeResponse, {
-    status: ctx.request.method === 'POST' ? 201 : 200,
-  });
+  await relayKnowledgeSettings(ctx.env, document, settings!);
+  return json(
+    {
+      ...(result.label ? { label: result.label } : {}),
+      labels: result.labels,
+    } satisfies KnowledgeLabelChangeResponse,
+    { status: ctx.request.method === 'POST' ? 201 : 200 },
+  );
 }
 
 /** Null when the path is none of these routes. */
@@ -123,7 +148,9 @@ export async function handleLabelRoutes(route: KnowledgeRoute): Promise<Response
   } else if (segments.length === 5) {
     if (request.method !== 'PUT' && request.method !== 'DELETE') return methodNotAllowed();
   } else return null;
-  // A label change is a page writer's (an Editor or a Participant), as putting one on a page is.
-  if (!writesPages(grant)) return forbidden();
+  // A label change is a labeller's (an Editor or a Participant, in person or through a full token), as putting one
+  // on a page is, at every AI Editing level: it changes no page's writing (knowledgebase-for-agents.md "Labels for
+  // agents").
+  if (!labelsPages(grant)) return forbidden();
   return handleChange(route, segments[4]);
 }

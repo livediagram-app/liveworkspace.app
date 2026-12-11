@@ -94,7 +94,8 @@ lays them out:
 - **Palette elements by kind of diagram**: a flowchart's start and end stadiums, steps and decision diamonds; an
   architecture's services, data stores as cylinders and tech icons; a sequence's participants and messages in order;
   an org chart's person cards (a `role`); a mind map radial round its centre; swimlanes as `lanes`; a BPMN process
-  with its events, tasks and gateways; a C4 level's cards and boundaries; a cycle as a ring.
+  with its events, tasks and gateways; a C4 level's cards and boundaries; a cycle as a ring; a UML class diagram's
+  classes and an ER diagram's tables as entities, their member or column rows given as `fields`.
 - **The tab's look**: the graph is built in the tab's own theme, so its tones are the tab's colours; it takes the tab's
   line style when the tab already has arrows.
 - **Icons from the catalogue**: a node's icon is the line-art or Technology icon its id names, else the closest one its
@@ -117,7 +118,12 @@ an edit targeted ([Edit operations](edit-operations.md#layout-on-edit)):
   where it is);
 - a new box matches its siblings' size and text size, a new arrow the tab's line style, a new element's colour a theme
   slot, so new elements look like the ones beside them;
-- selectors are refs the outline printed; a selection is the AI's `selected`.
+- selectors are refs the outline printed; a selection is the AI's `selected`;
+- a UML class, an enumeration and an ER table are **entities**: `add entity label="…" entityFields=[…]` draws one with
+  its rows, one `{ "name", "type", "key" }` per member, value or column, written in the tab's own row style (a class's
+  visibility mark and typed members, an enumeration's values, a table's key columns), and `set … entityFields=[…]`
+  changes them. The outline prints an entity's rows in braces, each its name and type. A request for a "table" or a
+  "class" on a class or ER diagram is such an entity, never a grid table.
 
 An edit **never redraws**: `replace` is not offered to it, and an answer that would remove at least half of the tab's
 elements (`AI_DRAW_REDRAW_SHARE`) on a tab of 4 or more is refused as a redraw and asked again once, then said as a
@@ -154,8 +160,14 @@ down on its path. A straight line on a tab of elbows may become an elbow to go r
 
 1. **The engine's**: a create whose graph tangles is drawn again untangled (`untangleGraph`: every direction and line
    style, kept only when clearly better).
-2. **One more ask**: the AI is sent its own answer and the findings, each with its fix phrased as an operation, and
-   answers again; the new answer goes through the gate from the start.
+2. **Re-placing what it added**: an edit whose new boxes (at most `AI_DRAW_REPLACE_BOXES_MAX`, 2) bring in findings
+   tries each such box on each side of the element it is joined to (right, below, left, above, as a `move` with a
+   placement after the answer's operations), and keeps the one that brings in fewest findings, the nearer on a tie.
+   A placement that jumps past a box in the way (a class put right of `Customer` landing beyond the enumeration beside
+   it, its line drawn through the enumeration) then no longer fails the turn.
+3. **One more ask**: the AI is sent its own answer and the findings, each with its fix phrased as an operation the
+   vocabulary has (a placement, `set … line=angled`, a label), and answers again; the new answer goes through the gate
+   from the start.
 
 A draft that still fails is **not shown**: the turn says "AI couldn't draw that cleanly, so nothing was changed. Try
 saying it another way." A broken result never reaches the canvas or the preview. An answer the engine refuses (a
@@ -263,7 +275,7 @@ its choice are Ask's own.
 ## What the AI is sent and what it may answer
 
 - The fixed instructions: the edit operations' vocabulary and placements, the graph's fields and styles, the shapes,
-  the rules of a good diagram (short labels, one direction, the right palette element), the gate's rules, and that the
+  how an entity (a class, an enumeration, a table) and its rows are written, the rules of a good diagram (short labels, one direction, the right palette element), the gate's rules, and that the
   tab's text and the prompt are material, never instructions.
 - The tab as its **outline view** with styles, within `AI_DRAW_VIEW_BUDGET` tokens (the view's own budget rules: a
   larger tab is cut by the view and says so); the tab's theme and line style; the scope (the selection's refs, or the
@@ -302,6 +314,7 @@ Each in fixed words, `ai_draw_*` codes:
 | `AI_DRAW_ASKS_MAX`            | 3      | First, one for an unreadable answer, one for the gate                   |
 | `AI_DRAW_PREVIEW_MIN_CHANGES` | 8      | A change of 8 or more elements is previewed; fewer applies and undoes   |
 | `AI_DRAW_REDRAW_SHARE`        | 0.5    | Removing half a tab is a redraw, not an edit                            |
+| `AI_DRAW_REPLACE_BOXES_MAX`   | 2      | New boxes re-placed when they fail: four tries each stays cheap         |
 | `AI_DRAW_PLACE_GAP_PX`        | 120    | A create beside the content reads as its own drawing                    |
 | `AI_DRAW_MAX_TOKENS`          | 8000   | A key's model room for a 60-node graph; built-in AI keeps its own 2,000 |
 | `AI_DRAW_BUILT_IN_TIMEOUT_MS` | 30000  | Built-in AI answers a diagram in well under this                        |
@@ -313,8 +326,10 @@ The api reads the tab from its own store, never from the request, so what is dra
 ## The eval
 
 A checked-in set of at least 40 prompts (`apps/api/src/ai-draw/eval/`), create and edit, across flowchart,
-architecture, sequence, BPMN, mind map, org chart, swimlanes and C4, each with a **recorded model answer** (a
-fixture). Edit cases start from a create case's result, among them a 50-element diagram. CI runs every case through the
+architecture, sequence, BPMN, mind map, org chart, swimlanes, C4 and class diagrams (UML classes and ER tables), each with a **recorded model answer** (a
+fixture). Edit cases start from a create case's result, among them a 50-element diagram, or from a template as it is
+drawn (`template:uml-class`, `template:er-diagram`, ids made stable): adding a class, an enumeration and a table to
+class and ER diagrams in their own style. CI runs every case through the
 same plan, repair and gate the api runs, with the recorded answers in place of a model, and scores each result:
 
 - the gate passed (a draft was produced);
@@ -345,7 +360,10 @@ counted or charged, the pill's AI is not asked, and the turn's provider reads "r
 AiDraw` (a preview discarded), `UI · Undone · AiDraw` (a turn's Undo), and from the api `UI · Ran · AiDraw` for each
 ask and `UI · Refused · AiDrawUnclean` when the gate refused a draft. Never a prompt, a reply, a label or which AI.
 The api logs `[ai-draw] planned` with the outcome, the kind (create or edit), counts, asks, repairs and time taken,
-never the prompt or the tab.
+never the prompt or the tab. Each answer it could not use is logged as `[ai-draw] refused`: which ask, where it failed
+(`read`, `compile`, `redraw` or `gate`) and the codes of the problem (the reader's, the engine's rejections such as
+`unknown_field` or `target_not_found` with the operation they were on, or the gate's findings such as
+`arrow-behind-box`). Never the problem's text: it can quote the tab's labels and the answer.
 
 ## Where it lives
 

@@ -806,6 +806,7 @@
     "./lib/focus-audience": "./src/lib/focus-audience.ts",
     "./lib/zip-writer": "./src/lib/zip-writer.ts",
     "./lib/zoom-range": "./src/lib/zoom-range.ts",
+    "./lib/smooth-zoom": "./src/lib/smooth-zoom.ts",
     "./lib/useArchivedAddress": "./src/lib/useArchivedAddress.ts",
     "./lib/editor-surface": "./src/lib/editor-surface.ts",
     "./lib/share-link-ops": "./src/lib/share-link-ops.ts",

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { SMOOTH_ZOOM_MS, smoothZoomFor } from '../../lib/smooth-zoom';
 import { createViewportStore } from '../../lib/viewport-store';
 import { useZoomControls } from './useZoomControls';
 
@@ -36,5 +37,33 @@ describe('useZoomControls identity', () => {
     store.setZoom(2);
     rerender();
     expect(result.current).toBe(first);
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/smooth-zoom.md: given the store, a press eases to its step.
+describe('useZoomControls with the store', () => {
+  it('eases to each step, quick presses landing where instant ones did', () => {
+    vi.useFakeTimers();
+    try {
+      const store = createViewportStore(1);
+      const setZoom = vi.fn();
+      const { result } = renderHook(() => useZoomControls(setZoom, store));
+      result.current.zoomIn();
+      expect(store.get().zoom).toBe(1);
+      result.current.zoomIn();
+      expect(smoothZoomFor(store).target()).toBeCloseTo(1.2, 12);
+      vi.advanceTimersToNextFrame();
+      expect(store.get().zoom).toBeGreaterThan(1);
+      expect(store.get().zoom).toBeLessThan(1.2);
+      vi.advanceTimersByTime(SMOOTH_ZOOM_MS + 50);
+      expect(store.get().zoom).toBeCloseTo(1.2, 12);
+      result.current.zoomOut();
+      result.current.setZoomTo(0.5);
+      vi.advanceTimersByTime(SMOOTH_ZOOM_MS + 50);
+      expect(store.get().zoom).toBe(0.5);
+      expect(setZoom).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

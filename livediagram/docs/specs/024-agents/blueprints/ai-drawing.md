@@ -74,12 +74,23 @@ changeset. A create is never special at the write: `placeGraph` turns it into `a
    better layout it is used before the gate (AD2). `placeGraph` moves it to the area and renames clashing ids
    (`-2`, `-3`…), rewriting arrows' ends and groups, never words (`WORD_FIELDS`).
    Each node's `icon` is read through `iconOf`: kept when `isIconId`, else the first non-emoji `iconsLike` hit, else
-   dropped.
+   dropped. A node's `fields` (an entity's rows) are read by `fieldsOf`: at most `ENTITY_MAX_FIELDS` records with a
+   string `name`, each `name` and `type` cleaned and cut at `ENTITY_MAX_TEXT`, a `key` kept only when one of
+   `ENTITY_KEYS`; a row without a name is dropped, and a `fields` that is not an array is no field at all.
 6. Ops are parsed (`parseEditOperations`) and dry-applied (`applyEditOperations` with the selection as `selected`).
    An edit removing `AI_DRAW_REDRAW_SHARE` or more of a tab of `AI_DRAW_REDRAW_MIN_ELEMENTS` or more is a redraw.
    Then, for a create's `add`s and an edit's ops alike, `rerouteOperations(before, result, touched)` (below) appends a
    `set` of `from`, `to`, `arrowStyle`, `curvePoints`, `exactStart`, `exactEnd` per rerouted line, and the whole is
    dry-applied again; when that refuses, the first result stands.
+
+   **Re-placing** (`replaceAdded`), for an edit whose gated result fails: the boxes its `add <kind>` operations made
+   (in order, at most `AI_DRAW_REPLACE_BOXES_MAX`), each joined by a pinned arrow to an element the tab held, are each
+   tried with a `move <box> <rel>:<that element>` after the answer's operations, `rel` in right-of, below, left-of,
+   above. An `add` with no `id` is given a fresh one first (the id the engine would make), so the `move` names it on
+   every apply. Each try runs the same reroute, dry apply and gate; the try with the fewest findings is kept, on a tie
+   the one whose box's centre is nearest the element's, and only when it has fewer findings than the answer. The draft
+   is then `repaired`.
+
 7. The gate (below). Passing, the draft is answered: `large` when a create or `added + changed + removed >=
 AI_DRAW_PREVIEW_MIN_CHANGES`. A create's draft carries `title` = `drawingTitle(answer, elementOps)`: the answer's
    `title`, else the graph's `title`, else `summaryName(summary)` (the summary less a leading "Draw" and an article
@@ -88,6 +99,13 @@ AI_DRAW_PREVIEW_MIN_CHANGES`. A create's draft carries `title` = `drawingTitle(a
    draft has no `title`.
 8. Out of asks, the turn fails with the last problem's code: `ai_draw_unreadable`, `ai_draw_redraw` or
    `ai_draw_unclean`; a model that answered nothing at all is `ai_draw_failed`.
+9. Every answer that could not be used is kept as an `AiDrawRefusal`, `{ ask, stage, codes }`, on every outcome
+   (`refusals`): `stage` `read` (the reader's `code`, or `parseEditOperations`' rejection codes), `compile`
+   (`applyEditOperations`' rejection codes), `redraw` (`['redraw']`) or `gate` (the findings' codes). An engine code is
+   written `code@op` when the rejection names one of `EDIT_OPERATION_NAMES`, else bare (an unknown word the answer
+   wrote is never logged). The reader's codes: `not_json`, `graph_and_ops`, `no_answer`, `ops_on_empty`,
+   `graph_nodes`, `graph_node_id`, `graph_bpmn`, `graph_edge`, `graph_group`, `graph_engine`, `ops_not_text`,
+   `ops_none`.
 
 ### The gate (`gateFindings(before, after, touched)`)
 
@@ -98,7 +116,10 @@ the draft added or changed, or is the tab-wide `edge-crossings` warning. Blockin
 than 4 px on both axes, connected or not, except a box wholly inside the other and frames, lanes and boundaries (AD3).
 And `measureAdded(measureLayout(before), measureLayout(after))` (an empty measure for an empty tab) adds a finding for
 each new key, refs as the outline prints them: a crossing pair (or a pair crossing more often) as `edge-crossings`, a
-merge or a border run as `edge-overlap`, a line through a frame or shape as `arrow-behind-box`.
+merge or a border run as `edge-overlap`, a line through a frame or shape as `arrow-behind-box`. Each fix names only
+operations the vocabulary has: a crossing's `move one end of a with a placement, or set a line=angled`; a merge's
+`connect a into another side`; a border run's and a line through a box's `move the box a joins that the change added
+with a placement, or set a line=angled so it routes round` (never `route`, which is no operation).
 
 ### The measure (`measureLayout`)
 
@@ -239,12 +260,14 @@ they are disabled and Accept reads "Applying…". The working and failure states
 ## Observability
 
 Telemetry as the spec's list; the site catalogue charts each (Dialogs & Panels). The api logs `[ai-draw] planned` and
-`[ai-draw] applied` with the outcome.
+`[ai-draw] applied` with the outcome, and `[ai-draw] refused` once per `AiDrawRefusal` (`ask`, `stage`, `codes`,
+`provider`), before `planned`, on success and failure alike.
 
 ## Testing
 
-- `apps/api/src/ai-draw/*.test.ts`: reader, ask, place, gate, lines, title, plan (repair paths, redraw, frame, kept ids, a
-  create's title and an edit's none).
+- `apps/api/src/ai-draw/*.test.ts`: reader (entity `fields`, the codes), ask (the entity vocabulary), place, gate (fixes
+  name real operations), lines, title, plan (repair paths, redraw, frame, kept ids, a create's title and an edit's
+  none, re-placing a class added beside the UML class template's enumeration, the refusals' codes).
 - `apps/api/src/routes/ai-draw.test.ts`: gates, bounds, Ask's choice and credits, presence, replay, apply's mapping.
 - `apps/api/src/ai-draw/eval/eval.test.ts`: the eval in CI (below). `score.test.ts` the scoring.
 - `apps/editor/components/ai-draw/*.test.tsx`: scope words, the flows (small, large, follow-up, Try Again, Discard,
@@ -253,8 +276,9 @@ Telemetry as the spec's list; the site catalogue charts each (Dialogs & Panels).
 
 ### The eval
 
-`cases.json`: 48 cases over eight families, each create and edit, edits starting from an earlier case's result (one
-of 52 elements). `runCase` plans with `recordedAsker(answers)` and re-applies the draft as apply would, then scores:
+`cases.json`: cases over nine families (`class` the ninth: UML class and ER diagrams), each create and edit, edits
+starting from an earlier case's result (one of 52 elements) or from `template:<kind>` (`templateTab`: the template
+built at a fixed centre, every id renamed `<kind>-<n>` in order so recorded answers may name refs). `runCase` plans with `recordedAsker(answers)` and re-applies the draft as apply would, then scores:
 passed, asks, elements, added, changed, removed, lint errors and warnings, overlaps, crossings, arrows behind boxes,
 the measure's `lineCrossings`, `borderRuns`, `throughFrames`, `throughShapes` and `merges`, kept ids, lost ids,
 disturbed (kept elements that moved or restyled). `regressions(now, baseline)` fails a case that stops passing, loses
@@ -265,5 +289,5 @@ fewer ids. `AI_DRAW_EVAL_UPDATE=1` rewrites the baseline. `ai-draw:record` re-re
 ## Constants
 
 As the spec's Limits table, in `packages/api-schema/src/ai-draw.ts`, plus `AI_DRAW_REDRAW_MIN_ELEMENTS` (4),
-`AI_DRAW_TURN_REFS_MAX` (60), `AI_DRAW_REPLY_MAX` (600), `AI_DRAW_TITLE_MAX` (40), `AI_DRAW_LINES_MAX` (12) and `AI_CREDIT_COSTS.diagramDraw`
+`AI_DRAW_TURN_REFS_MAX` (60), `AI_DRAW_REPLACE_BOXES_MAX` (2), `AI_DRAW_REPLY_MAX` (600), `AI_DRAW_TITLE_MAX` (40), `AI_DRAW_LINES_MAX` (12) and `AI_CREDIT_COSTS.diagramDraw`
 (2).

@@ -62,6 +62,14 @@ import {
   writePageShape,
 } from '../mcp/knowledge-schema';
 import {
+  changeLabelsOutput,
+  changeLabelsShape,
+  labelPageOutput,
+  labelPageShape,
+  listLabelsOutput,
+  listLabelsShape,
+} from '../mcp/label-schema';
+import {
   changePageCommentsOutput,
   changePageCommentsShape,
   listPageCommentsOutput,
@@ -147,7 +155,8 @@ export const mcpCreatePage = mcpTool('create_page', {
   description:
     'Add a new page to a knowledgebase from Markdown, under a parent page or at the top level. The page is live ' +
     'at once; its verification status is never-verified until a person verifies it. [[Title]] links to the page ' +
-    'of that title. Needs the suggest scope, for an Editor’s connection. search_pages first, so a page that ' +
+    'of that title. labels puts labels on it by name, making any the knowledgebase lacks (list_labels shows ' +
+    'them). Needs the suggest scope, for an Editor’s connection. search_pages first, so a page that ' +
     'exists is changed rather than made twice: with write_page where the answer’s direct_write (and get_context’s ' +
     'ai_editing_allows) says AI Editing lets this connection, otherwise with suggest_edit.',
   inputSchema: createPageShape,
@@ -159,7 +168,8 @@ export const mcpSuggestEdit = mcpTool('suggest_edit', {
   title: 'Suggest an edit to a page',
   description:
     'Suggest a change to a page, with the reason: replace one passage (old_text, copied exactly from ' +
-    'read_page) with new_text, or leave old_text out to add new_text at the end. Nothing changes until an ' +
+    'read_page) with new_text, remove it (old_text with an empty new_text), or leave old_text out to add ' +
+    'new_text at the end. A removal never takes all of a page’s writing. Nothing changes until an ' +
     'Editor accepts it under Edits Suggested by Agents; the page keeps its verified state. This is how an ' +
     'agent changes a verified page. Needs the suggest scope.',
   inputSchema: suggestEditShape,
@@ -176,7 +186,8 @@ export const mcpWritePage = mcpTool('write_page', {
     'verified page or one whose review is due, "any" takes every page. Where it is refused, use suggest_edit ' +
     '(or, if the person asks for agents to change pages here, set_ai_editing). ' +
     'read_page first and send the whole page back, since "replace" drops what the ' +
-    'Markdown leaves out.',
+    'Markdown leaves out. labels puts labels on the page by name; alone it changes no writing and is taken at ' +
+    'every AI Editing level, as label_page.',
   inputSchema: writePageShape,
   outputSchema: writePageOutput,
 });
@@ -205,6 +216,47 @@ export const mcpMovePage = mcpTool('move_page', {
     'or one of its own subpages.',
   inputSchema: movePageShape,
   outputSchema: movePageOutput,
+});
+
+// Labels for agents (docs/specs/024-agents/knowledgebase-for-agents.md "Labels for agents", Work Tracker 1679): how
+// pages are found, not what they say, so they are labelled at every AI Editing level, with a person's rules.
+export const mcpListLabels = mcpTool('list_labels', {
+  behaviour: 'read',
+  title: 'List the labels',
+  description:
+    'The knowledgebase’s labels, most used first: each one’s name, colour and how many pages carry it. Labels ' +
+    'tag pages (by topic, team, meal, diet...) so people filter the page tree and search by them; list_pages ' +
+    'shows each page’s labels and takes labels to list only those pages.',
+  inputSchema: listLabelsShape,
+  outputSchema: listLabelsOutput,
+});
+
+export const mcpChangeLabels = mcpTool('change_labels', {
+  behaviour: 'destructive',
+  title: 'Change the labels',
+  description:
+    'Make, rename, recolour and delete the knowledgebase’s labels, in order: { make, colour? }, { rename, to }, ' +
+    '{ recolour, colour } or { delete }, each naming a label by its name (ignoring case). A name is 1 to 40 ' +
+    'characters with no comma and unique ignoring case; a knowledgebase holds at most 100. A deleted label comes ' +
+    'off every page, and no page’s writing changes. Use labels, never pages of tags, when the user asks to tag ' +
+    'or categorise pages; label_page puts them on pages. Needs the suggest scope (a Participant’s or an Editor’s ' +
+    'connection), at every AI Editing level.',
+  inputSchema: changeLabelsShape,
+  outputSchema: changeLabelsOutput,
+});
+
+export const mcpLabelPage = mcpTool('label_page', {
+  behaviour: 'write',
+  idempotent: true,
+  title: 'Label a page',
+  description:
+    'Put labels on a page and take them off, by name: add makes any label the knowledgebase does not have yet ' +
+    '(the next unused colour), remove takes labels off first. A page carries at most 10. Changes none of the ' +
+    'page’s writing or its verification. Use labels, never pages of tags, when the user asks to tag or ' +
+    'categorise pages. Needs the suggest scope (a Participant’s or an Editor’s connection), at every AI Editing ' +
+    'level.',
+  inputSchema: labelPageShape,
+  outputSchema: labelPageOutput,
 });
 
 // The page Trash for agents (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The page Trash", "Agents"): a
@@ -310,7 +362,8 @@ export const mcpCreateDocument = mcpTool('create_document', {
     'names an earlier page of the call by its title), or with a first page from a "template" (a kind from ' +
     'list_templates). The server tags it as made by AI (the Explorer’s Made by AI filter finds it), files it ' +
     "at the root of the user's My Work (or in their default folder, when they have set one), and returns the " +
-    'link, the folder and the pages. No page is verified. create_page adds pages to it afterwards. aiEditing ' +
+    'link, the folder and the pages. No page is verified. Each page’s labels (names) are made with it. ' +
+    'create_page adds pages to it afterwards. aiEditing ' +
     'sets how far agents may change its pages from the start, only when the person asked (as set_ai_editing).',
   inputSchema: createDocumentShape,
   outputSchema: createDocumentOutput,
@@ -396,6 +449,9 @@ export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpSuggestEdit,
   mcpWritePage,
   mcpMovePage,
+  mcpListLabels,
+  mcpChangeLabels,
+  mcpLabelPage,
   mcpTrashPage,
   mcpListPageTrash,
   mcpRestorePage,

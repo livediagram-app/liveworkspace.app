@@ -117,9 +117,9 @@ export function SuggestionCard({
         </div>
       ) : null}
 
-      {suggestion.kind === 'append' ? (
+      {suggestion.kind === 'append' || suggestion.kind === 'remove' ? (
         <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-          Added at the End of the Page
+          {suggestion.kind === 'append' ? 'Added at the End of the Page' : 'Removed from the Page'}
         </p>
       ) : null}
       <SuggestionChange suggestion={suggestion} className="mt-2 max-h-64 overflow-y-auto" />

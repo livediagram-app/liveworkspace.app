@@ -22,6 +22,8 @@
 //                                                           knowledge-overview-routes.ts
 //   POST   conflicts/<id>/ask-owners, POST knowledge/remind-owners
 //                                                           knowledge-email-routes.ts
+//   GET    labels, POST labels, PUT labels/<label>, DELETE labels/<label>   knowledge-label-routes.ts
+//   PUT    pages/<tab>/labels                               knowledge-page-label-route.ts
 //   POST   pages/<tab>/suggestions, GET suggestions, POST suggestions/<id>/accept, POST suggestions/<id>/dismiss
 //                                                           knowledge-suggestion-routes.ts
 //   GET    pages, GET pages/<tab>, GET context, POST pages, POST pages/<tab>/move
@@ -66,6 +68,7 @@ import {
 import { handleKnowledgeSearch } from './knowledge-search-route';
 import { handleSettingsRoutes } from './knowledge-settings-routes';
 import { handleLabelRoutes } from './knowledge-label-routes';
+import { handlePageLabels } from './knowledge-page-label-route';
 import { handleSetupSuggest } from './knowledge-setup-route';
 import { handleDescribeStructure } from './knowledge-structure-route';
 import { handleDescribeDiagram } from './knowledge-diagram-route';
@@ -151,6 +154,9 @@ async function handlePageRoutes(route: KnowledgeRoute): Promise<Response> {
   if (segments.length !== 6) return notFound();
   if (segments[5] === 'suggestions')
     return method === 'POST' ? handleSuggest(seen, tab) : methodNotAllowed();
+  // Labels on and off the page by name, at every AI Editing level (knowledge-page-label-route.ts).
+  if (segments[5] === 'labels')
+    return method === 'PUT' ? handlePageLabels(route, tab) : methodNotAllowed();
   if (segments[5] === 'backlinks')
     return method === 'GET' ? handleBacklinks(ctx, seen.document, tab) : methodNotAllowed();
   if (segments[5] === 'health')
@@ -239,6 +245,7 @@ function isKnowledgePath(segments: readonly string[]): boolean {
           segments[5] === 'read-again' ||
           segments[5] === 'remind-readers' ||
           segments[5] === 'suggestions' ||
+          segments[5] === 'labels' ||
           segments[5] === 'describe-structure' ||
           segments[5] === 'describe-diagram' ||
           segments[5] === 'move')) ||

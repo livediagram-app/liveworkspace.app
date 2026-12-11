@@ -9,6 +9,8 @@ import {
   arrival,
   arrivalNotice,
   ENDED_PARAM,
+  keepFrom,
+  keptApp,
   offlineHref,
   readLastApp,
   RETIRED_TARGETS,
@@ -71,7 +73,7 @@ function readLanding(): Landing {
   // `?settings=teams`: teams are run in the Explorer, the Invites beside them. Every other `?settings=` opens the
   // Settings panel in place, once the page knows who is here (ExplorerShell).
   if (settingsOpening(params.get(SETTINGS_PARAM), found.app) === 'teams')
-    return { leave: '/explorer/invites' };
+    return { leave: keepFrom('/explorer/invites', keptApp(found)) };
   const trashedId = params.get(TRASHED_PARAM);
   const archivedId = params.get(ARCHIVED_PARAM);
   return {

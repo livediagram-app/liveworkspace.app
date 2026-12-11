@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { DOUBLE_PRESS_MS } from '@liveworkspace/workbench/lib/double-press';
+import { settled } from '@liveworkspace/e2e-kit/settled';
 import { expect, expectNoPageErrors, seedTab, startBlankDesign, test } from './fixtures';
 
 // Arrow labels on the line and bending by the line, end to end
@@ -213,6 +214,8 @@ test.describe('arrow labels and bending', () => {
       expect(overlaps, `toolbar covers the label at zoom step ${step}`).toBe(false);
       await page.keyboard.press('Escape');
       await zoomIn.click();
+      // The zoom eases to its step: measure once the label has landed.
+      await settled(label, { inView: false });
     }
     expectNoPageErrors(pageErrors);
   });

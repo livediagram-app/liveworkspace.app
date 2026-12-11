@@ -12,7 +12,7 @@ Derived from [Knowledgebase for agents](../knowledgebase-for-agents.md), with
 | Page           | `tab` in the api's answers, `page` in tools and CLI              | One tab holding one article                                                       |
 | Page reference | `pageNamed` (api), `pageRowNamed` (MCP)                          | A page's id, or its title when one page alone has it (case and spacing aside)     |
 | Scope          | `AgentScope`: `read`, `suggest`, `write`                         | What a token may do in one knowledgebase                                          |
-| Suggestion     | `KnowledgeSuggestion`, table `suggestions`, id `sg_` + 10 base32 | A passage replaced, or Markdown appended, waiting for an Editor                   |
+| Suggestion     | `KnowledgeSuggestion`, table `suggestions`, id `sg_` + 10 base32 | A passage replaced or removed, or Markdown appended, waiting for an Editor        |
 | Trust fields   | `KnowledgePageTrust` (api), `TrustFields` (tools)                | `verified`, `verified_at`, `verified_by`, `review_due`, `stale`, `conflicts_with` |
 | Review Period  | `KnowledgeReviewEvery` (api), `ReviewPeriod` (tools)             | `review_period`: `30 days`, `90 days`, `180 days`, `365 days`, `never`            |
 | Agent name     | `X-Liveknowledge-Agent`                                          | The MCP client's name, as reads are counted under it                              |
@@ -89,10 +89,12 @@ person_role })`. `connectedAgents` joins the reads counted under the row's name 
 - **Table**: `suggestions (id, tab, agent, reason, kind, before, after, created_at)`, index on `tab`. Written
   through `knowledgeDb` (no write note: a suggestion is no edit).
 - **Create** `POST pages/<page>/suggestions { reason, after, before? }`: role at least `participate` and an account
-  behind the request. `reason` 1 to 500 characters; `after` not empty; the three together at most 20,000
+  behind the request. `reason` 1 to 500 characters; `after` not empty unless `before` is given (an empty `after`
+  with `before` is a removal, `kind: 'remove'`, Work Tracker 1680; with neither, `400 no_change`); the three together at most 20,000
   (`SUGGESTION_MAX_CHARS`). With `before`, the page's Markdown (`pageMarkdownOf`) must hold it in exactly one place
   (`replacePassage`: as written, else with any run of spaces and line breaks matching any other): `400
-passage_not_found` or `passage_ambiguous`. The insert counts and inserts in one statement: at 50 pending
+passage_not_found` or `passage_ambiguous`; a removal that leaves the page's Markdown with nothing but blank lines and headings is
+  `400 would_empty_page`. The insert counts and inserts in one statement: at 50 pending
   (`SUGGESTIONS_MAX_PENDING`) it writes nothing and the route answers `409 suggestions_full`. Answers `201
 { suggestion, pending }`.
 - **List** `GET suggestions`, and `suggestions` in `GET knowledge`: newest first, only those under 90 days old
@@ -100,7 +102,8 @@ passage_not_found` or `passage_ambiguous`. The insert counts and inserts in one 
 - **Accept** `POST suggestions/<id>/accept`: role `edit`. Reads the page, applies `replacePassage` (or takes
   `after` for an append), and submits `{ article: { article: <flow>, markdown, mode } }` through `submitPages` with
   the acceptor as author: one write, relayed to open editors, the knowledge fields untouched. `409
-suggestion_stale` when the passage is no longer in exactly one place or the page is gone; the row stays. On `200`
+suggestion_stale` when the passage is no longer in exactly one place, the page is gone, or a removal would now leave
+  the page with no writing; the row stays. On `200`
   the row is deleted and the answer is `{ tab: { id, rev } }`.
 - **Dismiss** `POST suggestions/<id>/dismiss`: role `edit`; deletes the row; `204`.
 - **Prune**, daily (`pruneKnowledge`): rows past 90 days, and rows whose page is gone.
@@ -143,7 +146,8 @@ found_at }` (`trustFieldsOf`); the CLI's trust line adds ` on "<question>"` (`tr
 
 - **Catalogue**: `MCP_TOOL_VERBS` (packages/agent-verbs `verbs/mcp-tools.ts`), the page tools first:
   `get_context`, `list_pages`, `search_pages`, `read_page`, `report_gap`, `create_page`, `suggest_edit`,
-  `write_page`, `move_page`, the page Trash (`trash_page`, `list_page_trash`, `restore_page`, apps/mcp
+  `write_page`, `move_page`, the labels (`list_labels`, `change_labels`, `label_page`, apps/mcp `label-tools.ts`:
+  [page-labels.md](../../030-knowledgebase/blueprints/page-labels.md) "Interfaces and contracts"), the page Trash (`trash_page`, `list_page_trash`, `restore_page`, apps/mcp
   `page-trash-tools.ts`), then approval and a page's comments (`request_approval`, `list_page_comments`,
   `change_page_comments`, apps/mcp `page-feedback-tools.ts`); then `find_documents`, `create_document`, `rename_document`, `share_document`,
   `archive_document`, `unarchive_document`, `delete_document`, `restore_document`, `list_trash`,
@@ -253,6 +257,7 @@ every tool does.
 | Scopes by token kind and role alone                                   | `packages/api-schema/src/agent-scopes.test.ts`                                             |
 | An Editor's agent under each AI Editing level; Viewer, read-only      | `apps/api/src/routes/agent-writes.test.ts`                                                 |
 | Suggest, accept, dismiss by role; stale; the cap; the prune           | `apps/api/src/routes/knowledge-suggestion-routes.test.ts`                                  |
+| A removal: suggested, shown, accepted, the last passage, never empty  | `knowledge-suggestion-routes.test.ts`, `knowledge-tools.test.ts`, `SuggestionRow.test.tsx` |
 | The agent routes by role and scope; a page by title; `page_verified`  | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
 | `page_review_due`; Connected Agents per role; the hourly write        | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
 | The card's chips under each level, no menu, the AI Editing line       | `apps/editor/components/insights/InsightsView.test.tsx`, `overview-words.test.ts`          |

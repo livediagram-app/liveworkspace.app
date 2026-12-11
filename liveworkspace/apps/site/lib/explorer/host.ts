@@ -291,13 +291,28 @@ export const RETIRED_TARGETS = {
 
 type RetiredView = keyof typeof RETIRED_TARGETS;
 
+/** An Explorer address (`/explorer…`, its query and hash kept) carrying `?from=<app>`, so a reload or a copied
+ *  address of a later page opens in the same app (Work Tracker 1681). Anything else, or no app, is left as it is. */
+export function keepFrom(href: string, app: AppName | null): string {
+  if (!app || !/^\/explorer(?:[/?#]|$)/.test(href)) return href;
+  const hashAt = href.indexOf('#');
+  const hash = hashAt === -1 ? '' : href.slice(hashAt);
+  const rest = hashAt === -1 ? href : href.slice(0, hashAt);
+  const queryAt = rest.indexOf('?');
+  const path = queryAt === -1 ? rest : rest.slice(0, queryAt);
+  const params = new URLSearchParams(queryAt === -1 ? '' : rest.slice(queryAt + 1));
+  if (params.get(EXPLORER_FROM_PARAM) === app) return href;
+  params.set(EXPLORER_FROM_PARAM, app);
+  return `${path}?${params}${hash}`;
+}
+
+/** The app every move inside the Explorer keeps on its address as `?from=` (Work Tracker 1681): the app the person
+ *  came from, unless the page is on that app's own address, which already names it. */
+export const keptApp = (arrived: Arrival): AppName | null =>
+  arrived.via === 'host' ? null : arrived.app;
+
 /** A retired address's successor, keeping `?from=` so the Explorer still knows the app. */
 export function retiredTarget(view: RetiredView, search: string): string {
-  const target = RETIRED_TARGETS[view];
   const from = new URLSearchParams(search).get(EXPLORER_FROM_PARAM);
-  if (!isAppName(from) || !target.startsWith('/explorer')) return target;
-  const [path, query = ''] = target.split('?');
-  const params = new URLSearchParams(query);
-  params.set(EXPLORER_FROM_PARAM, from);
-  return `${path}?${params}`;
+  return keepFrom(RETIRED_TARGETS[view], isAppName(from) ? from : null);
 }

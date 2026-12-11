@@ -1,3 +1,4 @@
+import { zoomSmoothly } from '@liveworkspace/workbench/lib/smooth-zoom';
 import { useFocusNewPlanElement } from '@/hooks/plan/useFocusNewPlanElement';
 import { useWorkbenchEnd } from '../useWorkbenchEnd';
 import { useWorkbenchMessages } from '../useWorkbenchMessages';
@@ -60,7 +61,7 @@ export function useEditorShortcuts(
     collaborationSlice;
   const { changesetFeed, tabRevisions } = persistenceSlice;
   const { activeTab, loadAllTabs, sheetsCommitRef, sheetsPlaceRef } = planDataSlice;
-  const { fitToScreen, focusOn, getViewportCanvasRect, revealChangesetRef, setViewportZoom } =
+  const { fitToScreen, focusOn, getViewportCanvasRect, revealChangesetRef, viewport } =
     viewportSlice;
   const { commit, createBlocked, layerInertIds, layersState } = editingSlice;
   const { planCover } = planSlice;
@@ -176,9 +177,10 @@ export function useEditorShortcuts(
       setSelectedId(null);
       setMultiSelectedIds(new Set());
     },
-    onZoomIn: () => setViewportZoom((z) => Math.min(5, Math.round((z + 0.1) * 10) / 10)),
-    onZoomOut: () => setViewportZoom((z) => Math.max(0.1, Math.round((z - 0.1) * 10) / 10)),
-    onZoomReset: () => setViewportZoom(1),
+    // Eased to the step (liveworkspace/docs/specs/011-workbench/smooth-zoom.md), stepping from where an ease is heading.
+    onZoomIn: () => zoomSmoothly(viewport, (z) => Math.min(5, Math.round((z + 0.1) * 10) / 10)),
+    onZoomOut: () => zoomSmoothly(viewport, (z) => Math.max(0.1, Math.round((z - 0.1) * 10) / 10)),
+    onZoomReset: () => zoomSmoothly(viewport, 1),
     zenMode: panelLayout.zenMode,
     onToggleZen: toggleZenMode,
     onOpenSearch: () => openSearchWithPrefetch(dialogs.setSearchOpen, loadAllTabs),

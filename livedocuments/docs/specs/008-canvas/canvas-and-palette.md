@@ -1233,6 +1233,8 @@ An unset run attribute **inherits** the element field (`run.bold ?? el.textBold`
 
 ## Double-tap to zoom
 
+On desktop the viewport zooms on **Ctrl- or Cmd-scroll** and on a **trackpad pinch**, focused on the cursor (`useCanvasPinchZoom`). A mouse wheel's notch **eases** to its zoom step in about 180 ms (ease-out) with the point under the cursor held still, and so do the zoom buttons and keys about the canvas's middle; a further notch retargets the ease from where it is, a trackpad or touch pinch follows the fingers at once, and Reduce Motion zooms at once ([Smooth zoom](../../../../liveworkspace/docs/specs/011-workbench/smooth-zoom.md)).
+
 **A finger's double-tap on the empty canvas zooms in on the tapped spot** instead of dropping text, and the next one fits the whole tab back into view: on a phone or an iPad the canvas is usually shown small, a stray text box was rarely what a double-tap meant, and a finger has no wheel to zoom with.
 
 - **What decides it is the pointer that pressed**, not the device: a finger (`pointerType` `touch`) zooms; a mouse, a trackpad or a pen drops text, so an iPad with a trackpad or a Pencil keeps the quick text drop, and a touch-screen laptop's finger zooms.

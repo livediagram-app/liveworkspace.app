@@ -697,8 +697,10 @@ the pointer).
   character stays centred.
 - **A mouse's wheel zooms.** Walking, a mouse wheel zooms in and out about your character, as a game's camera does,
   about 18% a notch; a trackpad's two-finger scroll still pans, so you can look round (the owner, 2026-11-30: a wheel
-  panned the view off the character). Told apart by the event (`isMouseWheel`, lib/canvas-wheel.ts): lines, or
-  notches of 120 that are not a trackpad's exact -3x; when unsure it pans. Outside the mode a plain wheel pans as before.
+  panned the view off the character). Told apart by the event (`isMouseWheel`, shared in
+  `@liveworkspace/workbench/lib/smooth-zoom`): lines, or notches of 120 that are not a trackpad's exact -3x; when unsure it
+  pans. Each notch eases to its step, as a Ctrl-wheel's does ([Smooth zoom](../../../../liveworkspace/docs/specs/011-workbench/smooth-zoom.md)).
+  Outside the mode a plain wheel pans as before.
 - **A resize keeps you centred.** The view changing size while walking (a window resized, a phone turned) keeps the
   same spot of the floor in the middle, so a centred character stays centred (`useAvatarCamera`).
 - **Settling into a seat brings you closer, and standing up eases you back** (the owner, 2026-11-30: "When sitting

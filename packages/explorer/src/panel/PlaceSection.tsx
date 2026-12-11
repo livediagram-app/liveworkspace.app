@@ -32,7 +32,7 @@ export function PlaceSection({
   rootLabel: string;
   pendingRename: React.MutableRefObject<((id: string) => void) | null>;
 }) {
-  const { client, overlay, epoch, placedEpoch, folders, words, setRenamingId, returns } =
+  const { client, overlay, epoch, placedEpoch, folders, words, setRenamingId, returns, only } =
     useExplorer();
   // What the shared list learns of each item as it loads: one map for the section's life.
   const [sharedMeta] = useState(() => new Map<string, SharedMeta>());
@@ -74,6 +74,7 @@ export function PlaceSection({
     folderIds: folderRows.map((f) => f.id),
     epoch,
     placedEpoch,
+    app: only,
   });
   const trail: Folder[] = [];
   for (

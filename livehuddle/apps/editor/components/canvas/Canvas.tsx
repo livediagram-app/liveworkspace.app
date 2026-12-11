@@ -263,7 +263,7 @@ function CanvasView(props: CanvasProps) {
     zoomIn: handleZoomIn,
     zoomOut: handleZoomOut,
     setZoomTo: handleSetZoom,
-  } = useZoomControls(setViewportZoom);
+  } = useZoomControls(setViewportZoom, viewportStore);
 
   // Selection-display derivation (primary element, bounds, and every
   // "show this chrome?" predicate) lives in lib/canvas-selection.ts so

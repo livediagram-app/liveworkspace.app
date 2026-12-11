@@ -53,6 +53,7 @@ writing on a verified page does not clear the tick, and a large change adds "Cha
 | `write_page`: a cover alone, the Pages route, a changeset          | refused            | yes                   | yes           |
 | A version restore by a token                                       | refused            | Never Verified only   | yes           |
 | `suggest_edit`, `create_page`, `move_page`, comments, `report_gap` | by role            | by role               | by role       |
+| `label_page`, `change_labels`, `write_page` with `labels` alone    | by role            | by role               | by role       |
 
 A Participant's, a Viewer's or a read-only connection never writes a page at any level (`403`, in words naming who it
 acts for, never a scope).
@@ -68,6 +69,9 @@ acts for, never a scope).
 - **Moving and making pages stay by role (decided):** they change no page's writing. `create_page` makes a page that
   is never verified, `move_page` changes where a page stands, and both keep the role's rules (a Participant's
   connection moves a page whose subtree is all Never Verified, an Editor's any page: [Knowledgebase for agents](../024-agents/knowledgebase-for-agents.md#moving-pages-with-the-suggest-scope)).
+- **Labelling pages stays by role (owner decision 2026-12-11, Work Tracker 1679):** a label is how a page is found,
+  not what it says, so an agent makes labels and puts them on pages at every level, as a person does ([Knowledgebase
+  for agents](../024-agents/knowledgebase-for-agents.md#labels-for-agents)).
 - **Under Edit Any Page an agent's write is still an agent's:** it stamps the page AI Edited ("Made by a person or an
   agent"), counts as an applied change, and is held by a person's paragraph as any write is. It never Verifies, never
   accepts or dismisses a suggestion and never approves (`needs_a_person` stays).

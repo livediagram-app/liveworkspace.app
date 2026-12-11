@@ -103,6 +103,16 @@ describe('recordedAsker and startOf', () => {
     expect(startOf(c('frame'), new Map()).elements[0]).toMatchObject({ shape: 'frame' });
     expect(startOf(c('done'), new Map([['done', earlier]]))).toBe(earlier);
     expect(() => startOf(c('later'), new Map())).toThrow('no result before it');
+    // A template as drawn, its ids made stable so recorded answers may name its refs.
+    const uml = startOf(c('template:uml-class'), new Map());
+    expect(uml.elements.map((el) => el.id).slice(0, 3)).toEqual([
+      'uml-class-1',
+      'uml-class-2',
+      'uml-class-3',
+    ]);
+    expect(startOf(c('template:uml-class'), new Map())).toEqual(uml);
+    expect(JSON.stringify(uml)).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
+    expect(() => startOf(c('template:nope'), new Map())).toThrow('no template nope');
   });
 });
 

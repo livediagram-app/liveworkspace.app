@@ -57,6 +57,25 @@ const PASSAGE_WORDS = {
     'The page holds that passage more than once. Send a longer "before" that sits in one place only.',
 } as const;
 
+const WOULD_EMPTY =
+  "This removes all of the page's writing. Suggest a smaller passage, or ask a person to move the page to the Trash.";
+
+/** Whether a page's Markdown holds no writing once a passage is out of it: nothing left but its title's front matter,
+ *  headings and blank lines. Read line by line, never with one pattern over the whole. */
+function emptied(markdown: string): boolean {
+  const lines = markdown.split('\n');
+  let at = 0;
+  // The front matter the page's title rides in (`---` to `---`), when the Markdown opens with it.
+  if (lines[0]?.trim() === '---') {
+    const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
+    at = end < 0 ? 0 : end + 1;
+  }
+  return lines.slice(at).every((line) => {
+    const text = line.trim();
+    return text === '' || text.startsWith('#');
+  });
+}
+
 const titleOf = (document: DocumentDTO, tab: string) =>
   document.tabs.find((t) => t.id === tab)?.name ?? '';
 
@@ -84,11 +103,13 @@ export async function handleSuggest(route: KnowledgeRoute, tab: string): Promise
       'reason_too_long',
       `A reason is at most ${SUGGESTION_MAX_REASON_CHARS} characters.`,
     );
-  if (!after)
+  // An empty "after" with "before" removes that passage (knowledgebase-for-agents.md "Removing a passage with
+  // suggest_edit"); with neither there is nothing to suggest.
+  if (!after && !before)
     return refused(
       400,
       'no_change',
-      'Send "after": the Markdown to put in place of "before", or to append when "before" is left out.',
+      'Send "after": the Markdown to put in place of "before", or to append when "before" is left out. An empty "after" with "before" removes that passage.',
     );
   if (reason.length + before.length + after.length > SUGGESTION_MAX_CHARS)
     return refused(
@@ -102,6 +123,8 @@ export async function handleSuggest(route: KnowledgeRoute, tab: string): Promise
     if (!stored) return notFound();
     const found = replacePassage(pageMarkdownOf(stored.tab, document.tabs), before, after);
     if ('refusal' in found) return refused(400, found.refusal, PASSAGE_WORDS[found.refusal]);
+    // A removal never empties a page: clearing one is a person's (its Trash), never one accepted suggestion.
+    if (!after && emptied(found.markdown)) return refused(400, 'would_empty_page', WOULD_EMPTY);
   }
   const reader = readerOf(ctx);
   const agent =
@@ -113,7 +136,7 @@ export async function handleSuggest(route: KnowledgeRoute, tab: string): Promise
     tab,
     agent,
     reason,
-    kind: before ? 'replace' : 'append',
+    kind: !before ? 'append' : after ? 'replace' : 'remove',
     before,
     after,
     createdAt: now,
@@ -191,6 +214,11 @@ async function handleAccept(route: KnowledgeRoute, id: string): Promise<Response
     if ('refusal' in next)
       return stale(
         'The passage this suggestion replaces has changed since it was made. Open the page to make the change by hand, or dismiss the suggestion.',
+      );
+    // The page shrank to the passage since: accepting the removal now would empty it.
+    if (suggestion.kind === 'remove' && emptied(next.markdown))
+      return stale(
+        'Removing this passage now would leave the page with no writing. Open the page to change it by hand, or dismiss the suggestion.',
       );
     article = { ...(flow ? { article: flow } : {}), markdown: next.markdown, mode: 'replace' };
   }

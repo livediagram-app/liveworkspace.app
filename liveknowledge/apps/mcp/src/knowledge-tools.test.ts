@@ -107,6 +107,11 @@ const CONTEXT: KnowledgeAgentContextResponse = {
   reviewEvery: 90,
 };
 
+const LABELS = [
+  { id: 'lbl_dinner', name: 'Dinner', colour: 'blue', pages: 3 },
+  { id: 'lbl_lunch', name: 'Lunch', colour: 'orange', pages: 1 },
+];
+
 type Sent = {
   method: string;
   path: string;
@@ -162,6 +167,13 @@ async function connect(answers: Record<string, () => Response> = {}) {
         },
         { status: 201 },
       );
+    if (path === '/labels' && request.method === 'GET') return Response.json({ labels: LABELS });
+    if (path.endsWith('/labels') && request.method === 'PUT')
+      return Response.json({
+        page: { id: 'deploys', title: 'Deploys' },
+        labels: ['Dinner', 'Vegan'],
+        made: [{ id: 'lbl_veg', name: 'Vegan', colour: 'green' }],
+      });
     if (path.endsWith('/move'))
       return Response.json({ page: { tab: 'rollbacks', title: 'Rollbacks', depth: 1 } });
     if (request.method === 'PUT')
@@ -206,6 +218,8 @@ describe('every knowledgebase tool', () => {
     ],
     ['write_page', { page: 'deploys', markdown: 'x' }, 'PUT /pages/deploys'],
     ['move_page', { page: 'rollbacks' }, 'POST /pages/rollbacks/move'],
+    ['list_labels', {}, 'GET /labels'],
+    ['label_page', { page: 'deploys', add: ['Vegan'] }, 'PUT /pages/deploys/labels'],
   ])('%s is one request, sent as the MCP client by name', async (name, args, request) => {
     const { call, sent } = await connect();
     const { out, isError } = await call(name, args);
@@ -757,5 +771,290 @@ describe('labels (page-surface.md "Page labels")', () => {
     });
     const { out } = await call('read_page', { page: 'Deploys' });
     expect(out.labels).toEqual(['Engineering']);
+  });
+});
+
+// Labels for agents (docs/specs/024-agents/knowledgebase-for-agents.md "Labels for agents", Work Tracker 1679): an
+// agent makes labels and puts them on pages by name, with a person's rules, and hears each refusal in words.
+describe('labels for agents', () => {
+  const changed = (labels: object[], label?: object) => () =>
+    Response.json({ ...(label ? { label } : {}), labels });
+
+  it('list_labels answers each label’s name, colour and page count, with no id', async () => {
+    const { call } = await connect();
+    const { out } = await call('list_labels', {});
+    expect(out).toMatchObject({
+      count: 2,
+      labels: [
+        { name: 'Dinner', colour: 'blue', pages: 3 },
+        { name: 'Lunch', colour: 'orange', pages: 1 },
+      ],
+    });
+    const none = await connect({ 'GET /labels': () => Response.json({ labels: [] }) });
+    expect((await none.call('list_labels', {})).out.next).toContain('change_labels makes them');
+  });
+
+  it('change_labels makes, renames, recolours and deletes by name, in order', async () => {
+    const vegan = { id: 'lbl_veg', name: 'Vegan', colour: 'green' };
+    const { call, sent } = await connect({
+      'POST /labels': changed([...LABELS, vegan], vegan),
+      'PUT /labels/lbl_lunch': changed(LABELS, { ...LABELS[1], name: 'Brunch', colour: 'pink' }),
+      'DELETE /labels/lbl_dinner': changed([LABELS[1]!]),
+    });
+    const { out, isError } = await call('change_labels', {
+      changes: [
+        { make: 'Vegan' },
+        { rename: 'lunch', to: 'Brunch' },
+        { recolour: 'LUNCH', colour: 'pink' },
+        { delete: 'Dinner' },
+      ],
+    });
+    expect(isError).toBe(false);
+    expect(sent.map((s) => `${s.method} ${s.path}`)).toEqual([
+      'GET /labels',
+      'POST /labels',
+      'PUT /labels/lbl_lunch',
+      'PUT /labels/lbl_lunch',
+      'DELETE /labels/lbl_dinner',
+      'GET /labels',
+    ]);
+    expect(sent.slice(1, 4).map((s) => s.body)).toEqual([
+      { name: 'Vegan' },
+      { name: 'Brunch' },
+      { colour: 'pink' },
+    ]);
+    expect(out.done).toEqual([
+      'Made "Vegan" (green).',
+      'Renamed "Lunch" to "Brunch".',
+      '"Lunch" is pink now.',
+      'Deleted "Dinner", taken off 3 pages.',
+    ]);
+    expect(sent.every((s) => s.agent === 'test-client' && s.door === 'mcp')).toBe(true);
+  });
+
+  it('change_labels stops at a refusal in words, saying which changes stand', async () => {
+    const vegan = { id: 'lbl_veg', name: 'Vegan', colour: 'green' };
+    const taken = await connect({
+      'POST /labels': refuse(409, 'label_name_taken', 'A label is already called that.'),
+    });
+    const first = await taken.call('change_labels', { changes: [{ make: 'dinner' }] });
+    expect(first).toMatchObject({ isError: true });
+    expect(first.text).toBe('A label is already called that. No change was made.');
+    const later = await connect({ 'POST /labels': changed([...LABELS, vegan], vegan) });
+    const { isError, text } = await later.call('change_labels', {
+      changes: [{ make: 'Vegan' }, { delete: 'Supper' }, { delete: 'Lunch' }],
+    });
+    expect(isError).toBe(true);
+    expect(text).toBe(
+      'No label is called "Supper". Labels here: Dinner, Lunch, Vegan. Made before it: Made "Vegan" (green). The changes after it were not tried.',
+    );
+    expect(later.sent.filter((s) => s.method === 'DELETE')).toEqual([]);
+    for (const [status, error, message] of [
+      [400, 'invalid_label_name', "A label's name is 1 to 40 characters, with no comma."],
+      [409, 'label_limit', 'This knowledgebase has 100 labels, the most it can hold.'],
+      [403, 'forbidden', 'This connection acts for a Viewer here, so it cannot change labels.'],
+    ] as const) {
+      const refused = await connect({ 'POST /labels': refuse(status, error, message) });
+      const answer = await refused.call('change_labels', { changes: [{ make: 'A' }] });
+      expect(answer.isError).toBe(true);
+      expect(answer.text).toContain(message);
+    }
+    // A name over the limit is refused before the api is asked.
+    const long = await connect();
+    expect(
+      (await long.call('change_labels', { changes: [{ make: 'x'.repeat(41) }] })).isError,
+    ).toBe(true);
+    expect(long.sent).toEqual([]);
+  });
+
+  it('label_page puts labels on and takes them off by name, in one request', async () => {
+    const { call, sent } = await connect();
+    const { out } = await call('label_page', {
+      page: 'Deploys',
+      add: ['Dinner', 'Vegan'],
+      remove: ['Lunch'],
+    });
+    expect(sent.map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([
+      ['PUT /pages/Deploys/labels', { add: ['Dinner', 'Vegan'], remove: ['Lunch'] }],
+    ]);
+    expect(out).toMatchObject({
+      page: 'deploys',
+      title: 'Deploys',
+      labels: ['Dinner', 'Vegan'],
+      made: ['Vegan'],
+    });
+    const nothing = await connect();
+    const empty = await nothing.call('label_page', { page: 'Deploys' });
+    expect(empty).toMatchObject({ isError: true });
+    expect(nothing.sent).toEqual([]);
+  });
+
+  it('label_page answers each refusal in the api’s words', async () => {
+    for (const [status, error, message] of [
+      [
+        409,
+        'page_label_limit',
+        'A page carries at most 10 labels. "Deploys" has 9, and this adds 2: take one off first.',
+      ],
+      [404, 'unknown_label', 'No label is called "Supper". Labels here: Dinner, Lunch.'],
+      [400, 'invalid_label_name', '"a,b": A label\'s name is 1 to 40 characters, with no comma.'],
+      [409, 'label_limit', 'This knowledgebase has 100 labels, the most it can hold.'],
+    ] as const) {
+      const { call } = await connect({
+        'PUT /pages/deploys/labels': refuse(status, error, message),
+      });
+      const { isError, text } = await call('label_page', { page: 'deploys', add: ['a'] });
+      expect(isError).toBe(true);
+      expect(text).toContain(message);
+    }
+  });
+
+  it('create_page and write_page put labels on after the write; write_page with labels alone writes nothing else', async () => {
+    const made = await connect();
+    const { out } = await made.call('create_page', {
+      title: 'Hotfixes',
+      markdown: 'Any day.',
+      labels: ['Dinner', 'Vegan'],
+    });
+    expect(made.sent.map((s) => `${s.method} ${s.path}`)).toEqual([
+      'POST /pages',
+      'PUT /pages/new/labels',
+    ]);
+    expect(made.sent[1]!.body).toEqual({ add: ['Dinner', 'Vegan'] });
+    expect(out.labels).toEqual(['Dinner', 'Vegan']);
+    const written = await connect();
+    const both = await written.call('write_page', {
+      page: 'deploys',
+      markdown: 'x',
+      labels: ['Vegan'],
+    });
+    expect(written.sent.map((s) => `${s.method} ${s.path}`)).toEqual([
+      'PUT /pages/deploys',
+      'PUT /pages/deploys/labels',
+    ]);
+    expect(both.out).toMatchObject({ rev: 8, labels: ['Dinner', 'Vegan'] });
+    const alone = await connect();
+    const only = await alone.call('write_page', { page: 'deploys', labels: ['Vegan'] });
+    expect(alone.sent.map((s) => `${s.method} ${s.path}`)).toEqual(['PUT /pages/deploys/labels']);
+    expect(only.out).toMatchObject({ page: 'deploys', labels: ['Dinner', 'Vegan'] });
+    expect(only.out).not.toHaveProperty('rev');
+  });
+
+  it('create_document makes its pages’ labels with it, in the one request', async () => {
+    const { call, sent } = await connect({
+      'POST /api/documents': () =>
+        Response.json({ document: { id: 'r', name: 'Recipes', tabs: [] } }, { status: 201 }),
+    });
+    const { out, isError } = await call('create_document', {
+      name: 'Recipes',
+      pages: [
+        { title: 'Lentil Soup', labels: ['Dinner', 'Vegan'] },
+        { title: 'Porridge', labels: ['breakfast', 'VEGAN'] },
+        { title: 'Notes' },
+      ],
+    });
+    expect(isError).toBe(false);
+    const create = sent.find((s) => s.method === 'POST' && s.path === '/api/documents')!;
+    const body = create.body as {
+      knowledgeSettings: { labels: { id: string; name: string; colour: string }[] };
+      tabs: { name: string; labels?: string[] }[];
+    };
+    const labels = body.knowledgeSettings.labels;
+    expect(labels.map((l) => [l.name, l.colour])).toEqual([
+      ['Dinner', 'blue'],
+      ['Vegan', 'green'],
+      ['breakfast', 'orange'],
+    ]);
+    const idOf = (name: string) => labels.find((l) => l.name === name)!.id;
+    expect(body.tabs.map((t) => t.labels)).toEqual([
+      [idOf('Dinner'), idOf('Vegan')],
+      [idOf('breakfast'), idOf('Vegan')],
+      undefined,
+    ]);
+    expect((out.pages as { labels?: string[] }[]).map((p) => p.labels)).toEqual([
+      ['Dinner', 'Vegan'],
+      ['breakfast', 'Vegan'],
+      undefined,
+    ]);
+    const bad = await connect();
+    const refused = await bad.call('create_document', {
+      name: 'Recipes',
+      pages: [{ title: 'Soup', labels: ['Fish, Chips'] }],
+    });
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toContain(
+      'Page "Soup": "Fish, Chips": A label\'s name is 1 to 40 characters',
+    );
+  });
+});
+
+// Removing a passage (knowledgebase-for-agents.md "Removing a passage with suggest_edit", Work Tracker 1680).
+describe('suggest_edit removing a passage', () => {
+  it('sends an empty new_text with old_text as a removal, and says the passage stays until accepted', async () => {
+    const { call, sent } = await connect({
+      'POST /pages/deploys/suggestions': () =>
+        Response.json(
+          {
+            suggestion: {
+              id: 'sg_0000000002',
+              tab: 'deploys',
+              title: 'Deploys',
+              agent: 'test-client',
+              reason: 'r',
+              summary: 'r',
+              kind: 'remove',
+              before: 'See [[Rollbacks]].',
+              after: '',
+              createdAt: 1,
+            },
+            pending: 1,
+          },
+          { status: 201 },
+        ),
+    });
+    const { out, isError } = await call('suggest_edit', {
+      page: 'deploys',
+      reason: 'The last line is out of date.',
+      old_text: 'See [[Rollbacks]].',
+      new_text: '',
+    });
+    expect(isError).toBe(false);
+    expect(sent[0]!.body).toEqual({
+      reason: 'The last line is out of date.',
+      before: 'See [[Rollbacks]].',
+      after: '',
+    });
+    expect(out).toMatchObject({ kind: 'remove', pending: 1 });
+    expect(out.next).toContain('still on the page');
+  });
+
+  it('refuses an empty new_text with no old_text before asking the api', async () => {
+    const { call, sent } = await connect();
+    const { isError, text } = await call('suggest_edit', {
+      page: 'deploys',
+      reason: 'r',
+      new_text: ' ',
+    });
+    expect(isError).toBe(true);
+    expect(text).toContain('old_text with an empty new_text');
+    expect(sent).toEqual([]);
+  });
+
+  it('answers the api’s words when the removal would empty the page', async () => {
+    const { call } = await connect({
+      'POST /pages/holidays/suggestions': refuse(
+        400,
+        'would_empty_page',
+        "This removes all of the page's writing. Suggest a smaller passage, or ask a person to move the page to the Trash.",
+      ),
+    });
+    const { isError, text } = await call('suggest_edit', {
+      page: 'holidays',
+      reason: 'r',
+      old_text: 'Everyone takes the last week of December off.',
+      new_text: '',
+    });
+    expect(isError).toBe(true);
+    expect(text).toContain("all of the page's writing");
   });
 });

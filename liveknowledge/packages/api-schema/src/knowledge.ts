@@ -48,6 +48,15 @@ export type KnowledgeLabelChangeResponse = {
   label?: KnowledgeLabelWire;
   labels: KnowledgeLabelWire[];
 };
+/** `PUT .../pages/<page>/labels` (knowledgebase-for-agents.md "Labels for agents"): labels taken off and put on a page,
+ *  each a name (ignoring case) or an id; an added label the knowledgebase lacks is made. A labeller's. */
+export type PageLabelsRequest = { add?: string[]; remove?: string[] };
+/** What it answers: the page, the labels it carries now by name, in its order, and any labels made. */
+export type PageLabelsResponse = {
+  page: { id: string; title: string };
+  labels: string[];
+  made: KnowledgeLabelWire[];
+};
 /** `PUT .../knowledge-settings`: Editor only. Answers the settings as stored. */
 /** `PUT .../knowledge-settings`: any of these, at least one. The AI fields are an Editor's in person (ai-editing.md). */
 export type KnowledgeSettingsRequest = {
@@ -488,7 +497,8 @@ export type KnowledgeEmailResult =
         | 'verification_off';
     };
 /** An agent's edit waiting for an Editor (insights.md "Edits suggested by agents"): a passage of the page's
- *  Markdown (`before`) replaced by `after`, or `after` appended to the page (`before` is then empty). */
+ *  Markdown (`before`) replaced by `after`, removed (`remove`: `after` is empty), or `after` appended to the page
+ *  (`before` is then empty). */
 export type KnowledgeSuggestion = {
   id: string;
   tab: string;
@@ -497,13 +507,14 @@ export type KnowledgeSuggestion = {
   /** Why, in the agent's words; `summary` is its first line, for a card's heading. */
   reason: string;
   summary: string;
-  kind: 'replace' | 'append';
+  kind: 'replace' | 'append' | 'remove';
   before: string;
   after: string;
   createdAt: number;
 };
 export type KnowledgeSuggestionsResponse = { suggestions: KnowledgeSuggestion[] };
-/** `POST .../pages/<tab>/suggestions`: `before` absent or empty appends `after` to the page. */
+/** `POST .../pages/<tab>/suggestions`: `before` absent or empty appends `after` to the page; an empty `after` with
+ *  `before` removes that passage. */
 export type SuggestEditRequest = { reason: string; after: string; before?: string };
 export type SuggestEditResponse = { suggestion: KnowledgeSuggestion; pending: number };
 /** `POST .../suggestions/<id>/accept`: the page's new revision. */

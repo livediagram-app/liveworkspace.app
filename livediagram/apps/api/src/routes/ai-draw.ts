@@ -215,6 +215,9 @@ async function handlePlan(
       tookMs: Date.now() - started,
       ...extra,
     });
+  // Each answer that could not be used, by the problem's codes: never its words, which can quote the tab and answer.
+  for (const refusal of planned.refusals)
+    console.info('[ai-draw] refused', { ...refusal, provider: ai.provider });
   if (!planned.ok) {
     log(planned.error, planned.findings ? { findings: planned.findings.map((f) => f.code) } : {});
     if (planned.error === 'ai_draw_unclean')

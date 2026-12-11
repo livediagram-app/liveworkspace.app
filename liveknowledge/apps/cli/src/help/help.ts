@@ -6,8 +6,9 @@ import { COMMAND_ALIASES, RESOURCES, verbsOf, type Verb } from '@liveknowledge/a
 import { fieldsOf, flagOf, keyOf, restName } from '@liveworkspace/cli-kit/fields';
 
 // 540 since approval, comments and discuss joined the top level (docs/specs/030-knowledgebase/approval.md); 560 since
-// trash and restore did (the page Trash).
-export const HELP_TOP_MAX_TOKENS = 590;
+// trash and restore did (the page Trash); 620 since labels and label did (knowledgebase-for-agents.md "Labels for
+// agents").
+export const HELP_TOP_MAX_TOKENS = 620;
 export const HELP_RESOURCE_MAX_TOKENS = 250;
 export const HELP_VERB_MAX_TOKENS = 400;
 
@@ -66,6 +67,7 @@ export function topHelp(): string {
     '  context, pages, search, read    read a knowledgebase',
     '  new, suggest, write, move, gap  change its pages; report a gap',
     '  trash, restore                  the page Trash: move a page in, bring one back',
+    '  labels, label                   list or change labels; label a page',
     '  approval, comments, discuss     ask for approval; comment',
     '  import, export                  a Markdown folder in or out',
     '',

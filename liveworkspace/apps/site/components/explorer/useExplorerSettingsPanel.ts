@@ -11,6 +11,8 @@ import { signInHref } from '@/lib/accounts';
 import { appSignInHref } from '@/lib/explorer/app-session';
 import {
   EXPORT_LINK_PARAM,
+  keepFrom,
+  keptApp,
   SECTION_PARAM,
   SETTINGS_PARAM,
   settingsOpening,
@@ -95,12 +97,12 @@ export function useExplorerSettingsPanel({
       : null;
   }, [asked, identity, host]);
   useEffect(() => {
-    if (asked === 'teams') router.replace('/explorer/invites');
+    if (asked === 'teams') router.replace(keepFrom('/explorer/invites', keptApp(arrived)));
     else if (asked && !askedFor) {
       const here = window.location.pathname + window.location.search;
       window.location.assign(host ? appSignInHref(here) : signInHref(here));
     }
-  }, [asked, askedFor, host, router]);
+  }, [asked, askedFor, host, router, arrived]);
   const shownSettings = settingsAt ?? askedFor;
   const closeSettings = useCallback(() => {
     setSettingsAt(null);

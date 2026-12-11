@@ -326,7 +326,8 @@ Owner, 2026-11-21 (Work Tracker 1343): "The page tree gives one way to organise 
   - The filter is this person's, in this browser tab, for this knowledgebase: it is not kept, so a reload shows every
     page again. A label deleted while it filters leaves the filter.
 - **Ask and agents** can be told to answer from the pages of a label only ([Search and Ask](search-and-ask.md)).
-  `read_page` and `list_pages` carry each page's labels by name.
+  `read_page` and `list_pages` carry each page's labels by name, and agents make labels and put them on pages with
+  the rules above ([Knowledgebase for agents](../024-agents/knowledgebase-for-agents.md#labels-for-agents)).
 - **Exports.** A copy of the knowledgebase, its Drive file and a snapshot carry the labels and which pages carry
   them. The PDF, Word and Markdown exports leave them out: they are the writing.
 - **Offline.** A knowledgebase kept Offline keeps its labels in this browser, and labels, filters and searches the

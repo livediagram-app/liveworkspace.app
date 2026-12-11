@@ -2,6 +2,14 @@
 // knowledgebase-for-agents.md): the routes' paths and the trust fields every answer carries.
 export { jsonBody, knowledgePath } from './paths';
 export {
+  LabelChangeStopped,
+  changeLabels,
+  labelPage,
+  labelRowsOf,
+  listLabels,
+  type LabelRow,
+} from './labels';
+export {
   AI_EDITING_VALUES,
   aiEditingFieldsOf,
   aiEditingLine,
