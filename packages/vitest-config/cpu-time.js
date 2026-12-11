@@ -170,3 +170,47 @@ export function cpuGrowthRatio(small, large, { ceiling, runs = 5, attempts = 3 }
   }
   return ratio;
 }
+
+/**
+ * A growth check's ratio for one piece of work on two inputs, `large` `scale` times the size of `small`, with both
+ * sizes timed in samples of about the same length: a sample of the smaller input runs `work` `scale` times as often
+ * as one of the larger, and the ratio is scaled back, so linear work reads about `scale` and quadratic about
+ * `scale` squared, as with `cpuGrowthRatio`, which it samples through. `work` builds nothing it is timed on: the
+ * inputs come in built. One untimed run of the smaller input sets how many runs of `work` make a sample of the
+ * larger one take at least `sampleMs` (2).
+ *
+ * Why the same length: the fastest of several samples is the work alone only when some sample ran with nothing
+ * else on the core, and a short sample finds such a quiet stretch far more often than one four times as long. On a
+ * shared CI runner, whose second core is often the first one's hyperthread, the smaller size's best read quiet and
+ * the larger's never did: cleanInline's `[a](` read 8.81 against 8 after six rounds, and the Settings merge 8.45
+ * and 9.22, where both read 4 to 5 locally (2026-12-10 and 11). Samples of one length meet the same stretches.
+ *
+ * @template T
+ * @param {(input: T) => unknown} work
+ * @param {T} small
+ * @param {T} large
+ * @param {{ scale: number, ceiling: number, sampleMs?: number, runs?: number, attempts?: number }} options
+ * @returns {number}
+ */
+export function cpuInputGrowthRatio(work, small, large, options) {
+  const { scale, ceiling, sampleMs = 2, runs, attempts } = options;
+  if (!Number.isInteger(scale) || scale < 1)
+    throw new RangeError('scale must be a whole number of 1 or more');
+  work(small);
+  // `process.cpuUsage` counts in microseconds, so a fast run can read 0: floor it there.
+  const once = Math.max(
+    cpuMsOf(() => void work(small)),
+    0.001,
+  );
+  const largeRuns = Math.max(1, Math.ceil(sampleMs / (once * scale)));
+  const repeat = (input, times) => () =>
+    cpuMsOf(() => {
+      for (let i = 0; i < times; i++) work(input);
+    });
+  const ratio = cpuGrowthRatio(repeat(small, largeRuns * scale), repeat(large, largeRuns), {
+    ceiling: ceiling / scale,
+    runs,
+    attempts,
+  });
+  return ratio * scale;
+}

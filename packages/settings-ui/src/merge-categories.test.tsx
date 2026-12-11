@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   cpuBudgetMs,
-  cpuGrowthRatio,
+  cpuInputGrowthRatio,
   cpuMsOf,
   cpuRatioCeiling,
 } from '@liveworkspace/vitest-config/cpu-time';
@@ -63,9 +63,6 @@ const both = ['a.app', 'b.app'];
 const RATIO_CEILING = cpuRatioCeiling(8);
 // Merges of the large catalogue timed for its budget, the fastest kept: interference only adds CPU time.
 const BUDGET_RUNS = 5;
-// Merges a growth sample times together: one merge of a smaller catalogue takes about a millisecond, and timed alone
-// the same code read 2.0 to 6.5.
-const MERGES_A_SAMPLE = 4;
 
 describe('mergeAppCategories', () => {
   it('lists one category per place across Common and every app, nesting sub-categories the same way', () => {
@@ -311,8 +308,8 @@ describe('mergeAppCategories', () => {
     expect(searchSettings(onlyA, 'alignment').totalMatches).toBe(1);
   });
 
-  // Timed in CPU time, the fastest of several samples (cpuGrowthRatio warms each size and times them in turns), so the
-  // collector and a busy machine cannot pass for the merge: one merge of 40,000 rows timed once read 57 to 139 ms
+  // Timed in CPU time, the fastest of several samples (cpuInputGrowthRatio warms each size and times them in turns), so
+  // the collector and a busy machine cannot pass for the merge: one merge of 40,000 rows timed once read 57 to 139 ms
   // and failed 2 of 5 runs against 250 under load (Work Tracker 1127), where its fastest reads 22 to 26. Growth is
   // checked both ways, more categories and more rows in each, so a quadratic step over either reads sixteen rather
   // than hiding under the other's linear work. The rows switch through one plain function rather than a mock each:
@@ -338,13 +335,9 @@ describe('mergeAppCategories', () => {
           })),
         ),
       );
-    // One sample: `merges` merges timed together, so the timer's noise reads small beside them.
-    const sample =
-      (sources: MergeSource[], only?: string, merges = 1) =>
-      () =>
-        cpuMsOf(() => {
-          for (let i = 0; i < merges; i++) mergeAppCategories(sources, APPS_GROUP, { only });
-        });
+    // One merge, timed for the budget.
+    const sample = (sources: MergeSource[], only?: string) => () =>
+      cpuMsOf(() => void mergeAppCategories(sources, APPS_GROUP, { only }));
     // Each side's larger input stays a few thousand rows, so the collector and the cache stay out of it: the merge
     // costs the same per row from 1,600 rows to 6,400, then about a fifth more by 16,000 and nearly twice by 32,000
     // (measured 2026-11-19), which read 8.26 against 8 on CI with the rows side at 4,000 against 16,000.
@@ -356,10 +349,15 @@ describe('mergeAppCategories', () => {
     };
     for (const [side, [small, large]] of Object.entries(growth)) {
       for (const only of [undefined, 'a.app']) {
-        const ratio = cpuGrowthRatio(
-          sample(small!, only, MERGES_A_SAMPLE),
-          sample(large!, only, MERGES_A_SAMPLE),
-          { ceiling: RATIO_CEILING },
+        // Samples of one length (cpuInputGrowthRatio): the smaller catalogue merged four times as often, at least
+        // four merges, as one merge of it (about a millisecond) timed alone read 2.0 to 6.5. When each sample was
+        // four merges of either size, the larger's samples ran four times as long, found a quiet stretch of a
+        // shared CI core less often than the smaller's, and read 8.45 and 9.22 against 8 (2026-12-10 and 11).
+        const ratio = cpuInputGrowthRatio(
+          (sources: MergeSource[]) => mergeAppCategories(sources, APPS_GROUP, { only }),
+          small!,
+          large!,
+          { scale: 4, ceiling: RATIO_CEILING },
         );
         expect(ratio, `${side}, ${only ?? 'every app'}`).toBeLessThan(RATIO_CEILING);
       }

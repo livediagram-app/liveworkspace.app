@@ -317,6 +317,17 @@ time, so a noisy round settles while a quadratic step reads sixteen in every rou
 through it: liveplanner's target-noting check, timed one size after the other, read 8.86 against 8 on CI
 (2026-11-11), where in turns it reads 4.8 to 5.6 (40 runs) and a quadratic `includes` scan still reads 17.4.
 
+A check that times one piece of work on two inputs, the larger a whole number of times the smaller, goes through
+**`cpuInputGrowthRatio(work, small, large, { scale, ceiling })`**, which samples through `cpuGrowthRatio` with both
+sizes timed in samples of one length: the smaller input runs `scale` times as often a sample, and the ratio is
+scaled back, so linear work still reads `scale` and quadratic work its square. The fastest of several samples is
+the work alone only when some sample ran with nothing else on the core, and a short sample finds such a quiet
+stretch far more often than one four times as long. Timed in equal runs a sample, the larger size's samples were
+four times as long, the smaller's best read quiet and the larger's never did: on CI's shared runners cleanInline's
+`[a](` read 8.81 against 8 after six rounds, and the Settings merge 8.45 and 9.22 (2026-12-10 and 11), where both
+read 4 to 5 locally. Under twelve busy processes and a 1 MB young generation, cleanInline's checks read a worst of
+5.4 to 5.7 in samples of one length and 6.1 to 7.6 in equal runs.
+
 The Checks job's **Speed budgets use CPU time** step (`.github/scripts/cpu-budget-guard.mjs`, also in
 the pre-push hook) fails a change that adds `performance.now()` to a test file. No test outside `e2e/` holds one for a budget
 any more (Work Tracker 217 moved the last ones); the few left, such as a fake frame's timestamp, say why in a
