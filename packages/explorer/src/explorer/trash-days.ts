@@ -11,7 +11,9 @@ import {
   TRASH_DAYS_FREE,
   TRASH_DAYS_MAX,
   trashDaysLeft,
-  trashPurgeDueAt,
+  trashLeavingSoon,
+  trashSoonWindow,
+  trashStayDays,
 } from '@liveworkspace/api-schema/trash';
 import type { Tier } from '@liveworkspace/subscription';
 import type { Words } from '../words';
@@ -20,9 +22,6 @@ import type { ShelfStat } from './ShelfIntro';
 
 /** What the Offline Mode Trash keeps, on every tier: nothing in this browser knows one. */
 export const TRASH_DAYS = TRASH_DAYS_MAX;
-const DAY_MS = 24 * 60 * 60 * 1000;
-// The most days an item counts as leaving soon (its meter amber, counted in the band): a week, on Pro's 30.
-const SOON_DAYS = 7;
 
 type Dated = Pick<ShownItem, 'trashedAt' | 'purgeAt'>;
 
@@ -54,8 +53,7 @@ export function daysLeftLabel(trashedAt: number, now: number, purgeAt?: number |
 
 /** The whole stay an item was given, in days (at least 1): what its meter fills against. */
 export function staySpan(item: Dated, now: number): number {
-  const trashedAt = item.trashedAt ?? now;
-  return Math.max(1, Math.round((trashPurgeDueAt(trashedAt, item.purgeAt) - trashedAt) / DAY_MS));
+  return trashStayDays(item.trashedAt ?? now, item.purgeAt);
 }
 
 /**
@@ -72,18 +70,12 @@ export function trashKeepDays(tier: Tier | null, items: readonly Dated[], now: n
   return newest ? staySpan(newest, now) : TRASH_DAYS_MAX;
 }
 
-/**
- * The days at the end of an item's stay in which it is leaving soon: the last quarter, at least 1 day and at most
- * SOON_DAYS. Free's 7 days give the last 2, so nothing turns amber the moment it is deleted; Pro's 30 the last 7.
- */
-export function soonWindow(stay: number): number {
-  return Math.min(SOON_DAYS, Math.max(1, Math.ceil(stay / 4)));
-}
+/** The days at the end of an item's stay in which it is leaving soon (the shared rule, `trashSoonWindow`). */
+export const soonWindow = trashSoonWindow;
 
-/** Whether an item is in the last part of its stay (soonWindow). */
+/** Whether an item is in the last part of its stay: the same rule the index counts the Dashboard's by. */
 export function leavingSoon(item: Dated, now: number): boolean {
-  const trashedAt = item.trashedAt ?? now;
-  return daysLeft(trashedAt, now, item.purgeAt) <= soonWindow(staySpan(item, now));
+  return trashLeavingSoon(item.trashedAt ?? now, now, item.purgeAt);
 }
 
 /** "Kept for 7 days". */
