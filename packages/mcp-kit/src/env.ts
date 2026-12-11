@@ -13,6 +13,9 @@ export type Env = {
   // The liveworkspace telemetry service (liveworkspace/docs/specs/008-telemetry/telemetry.md). Unset means production's,
   // TELEMETRY_URL in @liveworkspace/telemetry; staging and local development name their own.
   TELEMETRY_URL?: string;
+  // The telemetry Worker over the one MCP's service binding, used first at TELEMETRY_URL's path: the one MCP runs on
+  // liveworkspace.app's zone, where a fetch to the public route is never routed to it (Work Tracker 1718).
+  TELEMETRY?: Fetcher;
   // The product's secret on that service, sent as X-Telemetry-Key (the same value as its api
   // worker's TELEMETRY_KEY): it is what lets a post with no Origin speak for the product's site. A secret;
   // unset means this worker sends no telemetry, which is also what a deployment gets with no configuration.

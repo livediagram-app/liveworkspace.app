@@ -74,7 +74,8 @@ const fieldsArg = z
       'change_card_types first (addFields or addCustom). A new card must give every custom field list_items marks required. An image field ' +
       '(one picture, or several with multiple) and attachments take picture ids from upload_image: ' +
       '{"add": ["<id>"]} (added at the end, up to 20; an image field holding one is set to it), {"remove": ["<id>"]}, ' +
-      'both, or [] to clear; a bare id or a list of ids reads as add. Only a picture uploaded for this plan is placed.',
+      'both, {"set": ["<id>"]} for exactly those (the rest taken off), or [] to clear; a bare id or a list of ids ' +
+      'reads as add. Only a picture uploaded for this plan is newly placed; one the card already holds is kept.',
   );
 
 export const listItemsShape = {
@@ -255,13 +256,42 @@ const itemChange = z.discriminatedUnion('op', [
 export const uploadPlanImageShape = {
   projectId: projectId.describe('The plan whose cards the picture is for (from find_projects).'),
   ...uploadImageShape,
+  putUrl: z
+    .boolean()
+    .optional()
+    .describe(
+      'true, with no data or url: for a file on disk. Answers a short-lived, single-use putUrl to send the ' +
+        'file’s raw bytes to (curl -T file.png "<putUrl>"); that PUT answers the picture, its image.id what ' +
+        'change_items places. No bytes pass through this call.',
+    ),
 };
 
+// Every field of the picture is there when the bytes came in the call; with putUrl the answer is the URL instead
+// (docs/specs/015-api/mcp-server.md §4.5b "A file on disk").
+const uploadedPicture = Object.fromEntries(
+  Object.entries(uploadImageOutput).map(([key, schema]) => [key, schema.optional()]),
+) as { [K in keyof typeof uploadImageOutput]: z.ZodOptional<(typeof uploadImageOutput)[K]> };
+
 export const uploadPlanImageOutput = {
-  ...uploadImageOutput,
+  ...uploadedPicture,
   id: z
     .string()
+    .optional()
     .describe('What change_items places on an Image field or attachments ({"add": ["<id>"]}).'),
+  putUrl: z
+    .string()
+    .optional()
+    .describe(
+      'With putUrl: where to PUT the file’s raw bytes, once, before expiresAt. Keep it secret.',
+    ),
+  method: z.literal('PUT').optional().describe('With putUrl: the method to send the bytes with.'),
+  expiresAt: z.string().optional().describe('With putUrl: when the URL lapses, ISO 8601.'),
+  maxBytes: z.number().optional().describe('With putUrl: the largest file it takes, in bytes.'),
+  acceptedTypes: z
+    .array(z.string())
+    .optional()
+    .describe('With putUrl: the picture types it takes.'),
+  next: z.string().optional().describe('With putUrl: what to do with it.'),
 };
 
 export const changeItemsShape = {

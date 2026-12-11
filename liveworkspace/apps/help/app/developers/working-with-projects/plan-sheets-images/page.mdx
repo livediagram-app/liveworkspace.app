@@ -198,7 +198,20 @@ curl -X POST "https://www.liveplanner.app/api/images?p=$DOC"   -H "Authorization
 
 It answers with `{ "image": { "id": …, … }, "deduped": false }`. The picture lands in your Image Gallery, and the plan shows it to everyone who can read the plan. Then write the `id` to the card's Image field, such as `"f-cover": "<id>"`, or a list of ids for a field that holds several. PNG, JPEG, WebP and GIF are taken, up to 10 MB each (with subscriptions on, up to the better of your tier's limit and the plan's owner's: 25 MB on every plan, named in the refusal's `limitBytes`); anything else answers `415 unsupported_type`, and a bigger file `413 file_too_large`. Uploading needs the right to change the plan's cards, so an Editor or a Participant can, and a Viewer can't.
 
-An AI assistant does the same with `upload_plan_image` (from a public web address or the picture itself), then places the id with `change_cards`; see [Connect an AI Tool (MCP)](/help/account-and-data/connect-ai-mcp/). On the command line, it's `image add`.
+A picture goes only on the plan it was uploaded for: one uploaded for another plan, or only to your gallery, is refused when it is added to a card. Pictures already on a card are never checked again, so taking some off always works.
+
+### A file without sending its bytes
+
+For a file on disk, ask for an upload address first, then send the file straight to it:
+
+```bash
+curl -X POST "https://www.liveplanner.app/api/images/upload-url?p=$DOC" -H "Authorization: Bearer $TOKEN"
+curl -T cover.png "https://www.liveplanner.app<path it answered>"
+```
+
+The first answers `{ "path", "method": "PUT", "expiresAt", "maxBytes", "acceptedTypes" }`, after the same checks as an upload. The address works once, for 10 minutes, for that plan, and takes no more than `maxBytes`; the picture goes into the gallery of whoever asked for it, and the `PUT` answers `{ "image", "deduped" }` like an upload. A used, expired or unknown address answers `404 upload_url_unknown`. Keep it to yourself until it is used: it needs no token.
+
+An AI assistant does the same with `upload_plan_image` (from a public web address, the picture itself, or `putUrl: true` for an upload address), then places the id with `change_cards`; see [Connect an AI Tool (MCP)](/help/account-and-data/connect-ai-mcp/). On the command line, it's `image add`.
 
 ## A Tab as a Picture
 

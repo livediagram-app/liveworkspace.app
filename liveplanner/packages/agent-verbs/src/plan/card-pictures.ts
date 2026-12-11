@@ -1,10 +1,11 @@
 // The pictures an agent places on cards (docs/specs/015-api/mcp-server.md §4.5b, docs/specs/026-plan/item-types.md
 // "Image fields", items.md "Attachments"): an Image field's, a Several Images field's and Attachments' values as
 // change_items' add and set take them, checked against the plan's grants before a card is written, and listed back
-// with a link the agent can read. A value is `{ "add": [ids] }`, `{ "remove": [ids] }` (both together too), a bare id
-// or a list of ids (read as add), or [] / null / "" (the field cleared). Only ids the plan holds a grant for (uploaded
-// for it, with upload_image or the card panel) are placed, and an Attachments entry is made from the upload's own
-// name, size and type, never the agent's.
+// with a link the agent can read. A value is `{ "add": [ids] }`, `{ "remove": [ids] }` (both together too),
+// `{ "set": [ids] }` (exactly those), a bare id or a list of ids (read as add), or [] / null / "" (the field cleared).
+// Only ids the plan holds a grant for (uploaded for it, with upload_image, the CLI's image add or the card panel) are
+// newly placed; an id the card already holds is kept unchecked, so taking pictures off is never refused (Work Tracker
+// 1718). An Attachments entry is made from the upload's own name, size and type, never the agent's.
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import {
   IMAGE_GRANT_CHECK_MAX,
@@ -33,8 +34,12 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 
-// A picture field's change: ids added at the end and ids taken off, or the field emptied.
-export type PictureEdit = { add: string[]; remove: string[] } | 'clear';
+// A picture field's change: ids added at the end and ids taken off, or the field emptied. `exact`: the field becomes
+// `add` alone, in its order (`{ "set": [ids] }`).
+export type PictureEdit = { add: string[]; remove: string[]; exact?: true } | 'clear';
+
+// Which front door the agent came through, so a refusal names the step it can take there.
+export type PictureDoor = 'mcp' | 'cli';
 
 // The pictures the plan holds grants for, by id, as the api answered them: read once a call, asked again only for
 // an id not yet asked about.
@@ -49,10 +54,19 @@ const refuse = (code: string, message: string): Refusal => ({ ok: false, code, m
 
 // The words that say how a picture field takes its value, for a refusal.
 const PICTURE_VALUE_HINT =
-  'give picture ids from upload_image: {"add": ["<id>"]}, {"remove": ["<id>"]}, or [] to clear it';
+  'give picture ids from upload_image: {"add": ["<id>"]}, {"remove": ["<id>"]}, {"set": ["<id>"]} for exactly those, ' +
+  'or [] to clear it';
 
-export const IMAGE_UNKNOWN_MESSAGE =
-  'That picture was not uploaded for this plan: upload it with upload_image first.';
+// A picture placed on a plan it was not uploaded for (or uploaded only to a gallery): which plan was asked, and the
+// step that uploads it for this plan from the door the agent used (docs/specs/015-api/mcp-server.md §4.5b).
+export function imageUnknownMessage(id: string, projectId: string, door: PictureDoor): string {
+  const head =
+    `Picture ${JSON.stringify(id)} was not uploaded for plan ${projectId}: ` +
+    'a picture is placed only on the plan it was uploaded for.';
+  return door === 'cli'
+    ? `${head} Upload it for this plan with: liveplanner image add ${projectId} <file>, then place the id it prints.`
+    : `${head} Upload it for this plan with upload_image (projectId ${JSON.stringify(projectId)}), then place the id it answers.`;
+}
 
 // The custom Image field a key names on `type`, or Attachments; undefined for any other field.
 function pictureFieldOf(
@@ -104,9 +118,23 @@ export function pictureEditOf(value: unknown, label: string): Checked<{ edit: Pi
   if (isBlank(value)) return { ok: true, edit: 'clear' };
   if (typeof value === 'object' && !Array.isArray(value) && !('id' in value!)) {
     const rec = value as Record<string, unknown>;
-    const other = Object.keys(rec).find((k) => k !== 'add' && k !== 'remove');
-    if (other !== undefined || (rec['add'] === undefined && rec['remove'] === undefined))
+    const other = Object.keys(rec).find((k) => k !== 'add' && k !== 'remove' && k !== 'set');
+    if (
+      other !== undefined ||
+      (rec['add'] === undefined && rec['remove'] === undefined && rec['set'] === undefined)
+    )
       return refuse('value_invalid', `${label} takes pictures by id: ${PICTURE_VALUE_HINT}.`);
+    if (rec['set'] !== undefined) {
+      if (rec['add'] !== undefined || rec['remove'] !== undefined)
+        return refuse(
+          'value_invalid',
+          `${label}: give "set" alone (exactly these pictures), or "add" and "remove".`,
+        );
+      if (isBlank(rec['set'])) return { ok: true, edit: 'clear' };
+      const exact = idsOf(rec['set'], label);
+      if (!exact.ok) return exact;
+      return { ok: true, edit: { add: exact.ids, remove: [], exact: true } };
+    }
     const add = isBlank(rec['add']) ? { ok: true as const, ids: [] } : idsOf(rec['add'], label);
     if (!add.ok) return add;
     const remove = isBlank(rec['remove'])
@@ -148,11 +176,29 @@ export function splitPictureFields(
   return { ok: true, rest, pictures };
 }
 
-// Every id the changes add, each once.
-export function addedPictureIds(pictures: ReadonlyMap<string, PictureEdit>): string[] {
+// The pictures a field holds now, by id: its Attachments entries' or its Image field's.
+function heldPictureIds(key: string, type: ItemTypeDef, had: Readonly<Record<string, unknown>>) {
+  const picture = pictureFieldOf(key, type);
+  if (!picture) return [];
+  if ('attachments' in picture)
+    return (normaliseAttachments(had[ATTACHMENTS_FIELD]) ?? []).map((a) => a.id);
+  return fieldImageIds(picture.field, had[key]);
+}
+
+// Every id the changes newly put on the card, each once: an id its field already holds (`had`, the card as read;
+// nothing for a new card) is kept, never placed again, so it is never checked (Work Tracker 1718). Without `type`,
+// every id named.
+export function addedPictureIds(
+  pictures: ReadonlyMap<string, PictureEdit>,
+  type?: ItemTypeDef,
+  had: Readonly<Record<string, unknown>> = {},
+): string[] {
   const out: string[] = [];
-  for (const edit of pictures.values())
-    if (edit !== 'clear') for (const id of edit.add) if (!out.includes(id)) out.push(id);
+  for (const [key, edit] of pictures) {
+    if (edit === 'clear') continue;
+    const held = type ? heldPictureIds(key, type, had) : [];
+    for (const id of edit.add) if (!held.includes(id) && !out.includes(id)) out.push(id);
+  }
   return out;
 }
 
@@ -163,6 +209,7 @@ export async function checkPictureGrants(
   projectId: string,
   ids: readonly string[],
   granted: GrantedPictures,
+  door: PictureDoor = 'mcp',
 ): Promise<Checked<object>> {
   const ask = [...new Set(ids)].filter((id) => !granted.has(id));
   if (ask.length > IMAGE_GRANT_CHECK_MAX)
@@ -189,7 +236,7 @@ export async function checkPictureGrants(
   }
   const unknown = ids.find((id) => !granted.get(id));
   if (unknown !== undefined)
-    return refuse('image_unknown', `${IMAGE_UNKNOWN_MESSAGE} (${JSON.stringify(unknown)})`);
+    return refuse('image_unknown', imageUnknownMessage(unknown, projectId, door));
   return { ok: true };
 }
 
@@ -226,9 +273,11 @@ export function pictureValue(
   if (edit === 'clear') return { ok: true, value: undefined };
   const picture = pictureFieldOf(key, type)!;
   if ('attachments' in picture) {
-    const kept = (normaliseAttachments(had[ATTACHMENTS_FIELD]) ?? []).filter(
-      (a) => !edit.remove.includes(a.id),
-    );
+    // `set`: only the entries it lists stay, in its order.
+    const held = normaliseAttachments(had[ATTACHMENTS_FIELD]) ?? [];
+    const kept = edit.exact
+      ? edit.add.flatMap((id) => held.filter((a) => a.id === id))
+      : held.filter((a) => !edit.remove.includes(a.id));
     const added: ItemAttachment[] = [];
     for (const id of edit.add) {
       // One the card already holds stays as it is (its name and cover kept).
@@ -246,7 +295,8 @@ export function pictureValue(
     return { ok: true, value: list.length ? list : undefined };
   }
   const { field } = picture;
-  const kept = withoutImages(fieldImageIds(field, had[key]), edit.remove);
+  // `set` keeps nothing the field held but what it lists again.
+  const kept = edit.exact ? [] : withoutImages(fieldImageIds(field, had[key]), edit.remove);
   if (!holdsSeveralImages(field)) {
     if (edit.add.length > 1)
       return refuse(

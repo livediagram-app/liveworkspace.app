@@ -303,15 +303,40 @@ ask, 2026-11-11): first the picture, then the card.
 size, uploadedAt, deduped }` (livediagram's answer, `uploadImageOutput`); `id` is what `change_items` places. Its refusals are livediagram's words (too large, not a
   picture it takes, not valid base64, a URL it will not fetch, a full gallery with how full it is), and a plan the
   caller can't edit says so ("You can view this plan but not add pictures to it.").
+- **A file on disk** (Work Tracker 1718): `upload_image` with `{ projectId, putUrl: true, name? }` and neither `data`
+  nor `url` sends no bytes through the call. It answers `{ putUrl, method: "PUT", expiresAt, maxBytes, acceptedTypes,
+next }`, where `putUrl` is `<editor origin>/api/images/upload/<ticket>?p=<projectId>` from `POST
+/api/images/upload-url?p={projectId}` ([api.md](api.md) "Images"); the agent then sends the file's raw bytes there
+  (`curl -T design.png "<putUrl>"`), and the PUT answers the picture as `upload_image` does (`{ image, deduped }`,
+  `image.id` what `change_items` places). The URL is the upload, not a way round its rules: minting it checks
+  everything the upload route checks before a byte (the caller can edit the plan's cards, the plan is theirs to reach,
+  their size limit), and the ticket in it is 32 random bytes kept only as its SHA-256 in the plan's own object
+  (`image_upload_tickets`), **bound to the person and the plan** (it uploads into the minter's gallery and grants only
+  that plan; another plan's `p` finds no ticket), **single-use** (the first PUT takes it, whatever then happens),
+  **short-lived** (`IMAGE_UPLOAD_TICKET_TTL_MS`, ten minutes) and **size-capped** (the minter's limit when it was made,
+  read through a counter that stops there). The PUT needs no token: the ticket is its credential, so the URL is as
+  secret as a token while it lives and is never logged. The bytes go to the same media service, through the same
+  checks (type read from the bytes, never SVG, the service's dedupe and caps), and are made by AI (`X-Image-Source`
+  from the minting call). At most `IMAGE_UPLOAD_TICKETS_MAX` (50) tickets wait on one plan; past that the mint is
+  refused until one is used or lapses. Nothing new is stored but the ticket rows: the picture lands in the existing
+  service and bucket.
 - **Placing it**: `change_items`' `add` and `set` take, per Image field or Attachments (by name or id), `{ "add":
 ["<id>", ...] }` (an Image field set to it, a Several Images field and Attachments added at the end, up to 20, an id
   held already left where it is), `{ "remove": ["<id>", ...] }`, both at once, or `[]`, `null` or `""` (or the field
-  in `clear`) to empty it. A bare id, a comma list or a list of ids reads as `add`, and so do the `{ id, link }`
-  entries `list_items` gives, so a listing can be written back. An id the plan holds no grant for is refused before
-  any card in the call is written ("That picture was not uploaded for this plan: upload it with upload_image first.",
-  naming the id), so an agent can't place a picture uploaded for another plan, or someone else's. The check is one
-  request for the whole call, `POST /api/images/grants?p={projectId}` ([api.md](api.md) "Images"), plus one for a
-  change whose card an earlier change in the call makes. An Attachments entry is made from the upload's own name, size
+  in `clear`) to empty it, or `{ "set": ["<id>", ...] }` for exactly those pictures in that order (any the field held
+  and the list leaves out are taken off; `{ "set": [] }` empties it; `set` goes alone, never with `add` or `remove`).
+  A bare id, a comma list or a list of ids reads as `add`, and so do the `{ id, link }` entries `list_items` gives, so
+  a listing can be written back. Only a picture the change newly puts on the card is checked: an id the field already
+  holds (kept by a `set`, written back from a listing, or named in `add` again) and every `remove` are never checked,
+  so taking pictures off, or keeping some, is never refused (Work Tracker 1718). A newly added id the plan holds no
+  grant for is refused before any card in the call is written, naming the id and the plan asked, and the tool to use
+  from where the agent is: `Picture "<id>" was not uploaded for plan <projectId>: a picture is placed only on the plan
+it was uploaded for. Upload it for this plan with upload_image (projectId "<projectId>"), then place the id it
+answers.` (the one MCP names it `upload_plan_image`), and from the CLI `... with: liveplanner image add <projectId>
+<file>, then place the id it prints.` So an agent can't place a picture uploaded for another plan, one only in a
+  gallery, or someone else's, through any door. The check is one request for the whole call, `POST
+/api/images/grants?p={projectId}` ([api.md](api.md) "Images"), plus one for a change whose card an earlier change
+  in the call makes. An Attachments entry is made from the upload's own name, size
   and type, read from the grant's record at the service, never from the agent, and only a PNG, JPEG, WebP or GIF up
   to 10 MB is one. Refused, with nothing written: a field that would pass 20 pictures (saying how many more fit), more
   than one picture for an Image field that holds one (it says to make it hold several with `change_card_types`'

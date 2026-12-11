@@ -15,6 +15,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@liveworkspace/auth-client": "workspace:*"
+  },
   "devDependencies": {
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.11",

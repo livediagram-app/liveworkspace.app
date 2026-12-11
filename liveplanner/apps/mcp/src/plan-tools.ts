@@ -20,6 +20,7 @@ import {
   resolveListingFilter,
   trackerImportAnswer,
   uploadForPlan,
+  mintPlanUploadUrl,
 } from '@liveplanner/agent-verbs';
 import {
   mcpAddBoard,
@@ -84,9 +85,25 @@ export function registerPlanTools(server: McpServer, env: Env): void {
 
   // A picture for the plan's cards (docs/specs/015-api/mcp-server.md §4.5b), as the caller through their own api:
   // the upload route keeps every rule and records the plan's grant. A refusal is a tool error in words.
+  // With putUrl, a short-lived URL the agent PUTs a file on disk to instead (§4.5b "A file on disk"): no bytes in the call.
   registerTool(server, env, mcpUploadImage, async (args, extra) => {
     const api = clientFor(env, requireToken(extra));
-    const { projectId, ...from } = args;
+    const { projectId, putUrl, ...from } = args;
+    if (putUrl) {
+      if (from.data !== undefined || from.url !== undefined)
+        return errorResult('Give putUrl alone, or the picture as data or url: not both.');
+      const minted = await mintPlanUploadUrl(api, projectId, from.name, 'mcp');
+      return textResult({
+        putUrl: `${appBase(env)}${minted.path}`,
+        method: minted.method,
+        expiresAt: minted.expiresAt,
+        maxBytes: minted.maxBytes,
+        acceptedTypes: minted.acceptedTypes,
+        next:
+          'Send the file’s raw bytes once, before expiresAt: curl -sS -T <file> "<putUrl>". It answers ' +
+          '{ image, deduped }; place image.id with change_items ({"add": ["<id>"]}).',
+      });
+    }
     return textResult(await uploadForPlan(api, projectId, from, 'mcp'));
   });
 

@@ -21,6 +21,11 @@ import {
   planServesImage,
   recordImageGrant,
 } from './image-grants';
+import {
+  mintUploadTicketHere,
+  takeUploadTicketHere,
+  type UploadTicket,
+} from './image-upload-tickets';
 import { exportPlanCopy, readPlanMeta, readPlanOutline } from './plan-content';
 import { copiedPlacedImages, noteCopyClaim } from './copy-image-claims';
 import {
@@ -516,6 +521,30 @@ export function grantImageHere(room: PlanRoom, planId: string, imageId: string):
   room.bindPlan(planId);
   ensureSchema(room);
   recordImageGrant(room.state.storage.sql, planId, imageId, Date.now());
+}
+
+// An agent's upload URL for this plan (image-upload-tickets.ts): recorded, unless too many already wait.
+export function mintUploadTicket(
+  room: PlanRoom,
+  planId: string,
+  hash: string,
+  ticket: UploadTicket,
+): 'minted' | 'full' {
+  room.bindPlan(planId);
+  ensureSchema(room);
+  return mintUploadTicketHere(room.state.storage.sql, planId, hash, ticket, Date.now());
+}
+
+// The ticket an upload URL's PUT names, taken once. A plan never started holds none, and asking does not start it.
+export function takeUploadTicket(
+  room: PlanRoom,
+  planId: string,
+  hash: string,
+): UploadTicket | null {
+  if (room.holdsNothing()) return null;
+  room.bindPlan(planId);
+  ensureSchema(room);
+  return takeUploadTicketHere(room.state.storage.sql, planId, hash, Date.now());
 }
 
 // The owner and team a grant names, taken as the plan's own copy. A failure is logged, never the caller's: the next

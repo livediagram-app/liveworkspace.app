@@ -296,8 +296,9 @@ export const mcpUploadImage = mcpTool('upload_image', {
     'works too), or a public https URL in url for the server to fetch. PNG, JPEG, WebP or GIF, up to ' +
     `${AGENT_IMAGE_UPLOAD_MB} MB; SVG is refused (render it to PNG first). Answers its id, name, width, height and size; ` +
     'the same bytes again answer the picture the gallery already holds (deduped). Then place the id on a card with ' +
-    'change_items: an Image field or attachments takes {"add": ["<id>"]}. Only an Editor or a Participant of the ' +
-    'plan adds its pictures. The gallery shows it as Made by AI.',
+    'change_items: an Image field or attachments takes {"add": ["<id>"]}. For a file on disk, putUrl: true answers a ' +
+    'short-lived URL to PUT its bytes to instead, so they never pass through the call. Only an Editor or a ' +
+    'Participant of the plan adds its pictures. The gallery shows it as Made by AI.',
   inputSchema: uploadPlanImageShape,
   outputSchema: uploadPlanImageOutput,
 });

@@ -95,6 +95,9 @@ export type Env = {
   // The liveworkspace Community service (liveworkspace/docs/specs/007-community/community.md), which keeps every app's posts. Unset means
   // production's, https://www.liveworkspace.app/api/community; staging and local development name their own.
   COMMUNITY_URL?: string;
+  // The Community Worker over a service binding, used first at COMMUNITY_URL's path: a call the one MCP makes starts on
+  // liveworkspace.app's zone, where the public route is never routed to it (Work Tracker 1718). Absent, the URL.
+  COMMUNITY?: Fetcher;
   // livediagram's secret on that service, sent as a bearer token on its app routes. A secret (wrangler secret put
   // COMMUNITY_KEY); unset, this deploy has no Community to publish to.
   COMMUNITY_KEY?: string;
@@ -102,6 +105,10 @@ export type Env = {
   // images. Unset means production's, https://www.liveworkspace.app/api/media; staging and local development name
   // their own.
   MEDIA_URL?: string;
+  // The media service over a service binding (liveworkspace-media), the public MEDIA_URL only its fallback
+  // (liveworkspace/docs/specs/006-media/media.md "Over the binding"): a request that reaches this api through the
+  // one MCP fetches from liveworkspace.app's zone, where the public route is never routed to the service.
+  MEDIA?: Fetcher;
   // livediagram's secret on that service, sent as a bearer token. A secret (wrangler secret put MEDIA_KEY); unset,
   // this deploy has no images, and the image endpoints answer 503 so the editor hides them.
   MEDIA_KEY?: string;
@@ -141,6 +148,9 @@ export type Env = {
   // The liveworkspace telemetry service (liveworkspace/docs/specs/008-telemetry/telemetry.md). Unset means production's,
   // https://www.liveworkspace.app/api/telemetry; staging and local development name their own.
   TELEMETRY_URL?: string;
+  // The telemetry Worker over a service binding, used first at TELEMETRY_URL's path, for the same reason as COMMUNITY
+  // (Work Tracker 1718). Absent, the URL.
+  TELEMETRY?: Fetcher;
   // livediagram's secret on that service, sent as X-Telemetry-Key: it proves a batch with no Origin
   // is this app's own. A secret (wrangler secret put TELEMETRY_KEY); unset sends nothing.
   TELEMETRY_KEY?: string;

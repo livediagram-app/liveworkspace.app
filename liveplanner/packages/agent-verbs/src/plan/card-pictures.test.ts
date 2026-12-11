@@ -5,7 +5,7 @@ import { fakeApi } from '../testing/fake-api';
 import {
   addedPictureIds,
   checkPictureGrants,
-  IMAGE_UNKNOWN_MESSAGE,
+  imageUnknownMessage,
   pictureEditOf,
   pictureLinkFor,
   pictureValue,
@@ -77,6 +77,28 @@ describe('pictureEditOf', () => {
     });
   });
 
+  it('reads set as exactly those pictures, alone, and an empty set as clearing', () => {
+    expect(pictureEditOf({ set: ['b', 'a', 'b'] }, 'Designs')).toEqual({
+      ok: true,
+      edit: { add: ['b', 'a'], remove: [], exact: true },
+    });
+    expect(pictureEditOf({ set: 'a, b' }, 'Designs')).toMatchObject({
+      edit: { add: ['a', 'b'], exact: true },
+    });
+    for (const blank of [[], null, ''])
+      expect(pictureEditOf({ set: blank }, 'Designs')).toEqual({ ok: true, edit: 'clear' });
+    for (const both of [
+      { set: ['a'], add: ['b'] },
+      { set: ['a'], remove: ['b'] },
+    ])
+      expect(pictureEditOf(both, 'Designs')).toEqual({
+        ok: false,
+        code: 'value_invalid',
+        message: 'Designs: give "set" alone (exactly these pictures), or "add" and "remove".',
+      });
+    expect(pictureEditOf({ set: [3] }, 'Designs')).toMatchObject({ ok: false });
+  });
+
   it('reads [], null and "" as clearing the field', () => {
     for (const blank of [[], null, '', '  ', undefined])
       expect(pictureEditOf(blank, 'Designs')).toEqual({ ok: true, edit: 'clear' });
@@ -86,7 +108,7 @@ describe('pictureEditOf', () => {
     for (const bad of [
       3,
       true,
-      { set: ['a'] },
+      { put: ['a'] },
       {},
       { add: [1] },
       { remove: [{}] },
@@ -134,6 +156,26 @@ describe('splitPictureFields', () => {
     expect(splitPictureFields({ Designs: 5 }, WORK)).toMatchObject({ ok: false });
   });
 
+  it('leaves out every id the field already holds: only a picture newly put on the card is checked', () => {
+    const had = {
+      'f-designs': ['a', 'b'],
+      'f-mock': 'm',
+      attachments: [{ id: 'x', name: 'x.png', size: 1, type: 'image/png' }],
+    };
+    const pictures = new Map([
+      ['f-designs', { add: ['a', 'c'], remove: ['b'] }],
+      ['f-mock', { add: ['m'], remove: [] }],
+      ['attachments', { add: ['x', 'y'], remove: [] }],
+    ]);
+    expect(addedPictureIds(pictures, WORK, had)).toEqual(['c', 'y']);
+    expect(addedPictureIds(pictures, WORK)).toEqual(['a', 'c', 'm', 'x', 'y']);
+    expect(addedPictureIds(pictures)).toEqual(['a', 'c', 'm', 'x', 'y']);
+    // A key that is no picture field of the type holds nothing, so every id it names is new.
+    expect(addedPictureIds(new Map([['title', { add: ['a'], remove: [] }]]), WORK, had)).toEqual([
+      'a',
+    ]);
+  });
+
   it('counts a cleared field as adding nothing', () => {
     const split = splitPictureFields({ Designs: [] }, WORK);
     expect(split.ok && addedPictureIds(split.pictures)).toEqual([]);
@@ -165,7 +207,25 @@ describe('checkPictureGrants', () => {
     expect(await checkPictureGrants(api, D, ['other'], known)).toEqual({
       ok: false,
       code: 'image_unknown',
-      message: `${IMAGE_UNKNOWN_MESSAGE} ("other")`,
+      message: imageUnknownMessage('other', D, 'mcp'),
+    });
+  });
+
+  it('names the plan asked and the step to take from the door the agent used', async () => {
+    const { api } = asking(() => Response.json({ images: [] }));
+    expect(await checkPictureGrants(api, D, ['img-9'], new Map())).toEqual({
+      ok: false,
+      code: 'image_unknown',
+      message:
+        'Picture "img-9" was not uploaded for plan plan-1: a picture is placed only on the plan it was uploaded ' +
+        'for. Upload it for this plan with upload_image (projectId "plan-1"), then place the id it answers.',
+    });
+    expect(await checkPictureGrants(api, D, ['img-9'], new Map(), 'cli')).toEqual({
+      ok: false,
+      code: 'image_unknown',
+      message:
+        'Picture "img-9" was not uploaded for plan plan-1: a picture is placed only on the plan it was uploaded ' +
+        'for. Upload it for this plan with: liveplanner image add plan-1 <file>, then place the id it prints.',
     });
   });
 
@@ -216,6 +276,36 @@ describe('pictureValue', () => {
     expect(pictureValue('f-designs', WORK, 'clear', had, all)).toEqual({
       ok: true,
       value: undefined,
+    });
+  });
+
+  it('sets a field to exactly the pictures given, in their order', () => {
+    expect(
+      pictureValue('f-designs', WORK, { add: ['b', 'c'], remove: [], exact: true }, had, all),
+    ).toEqual({
+      ok: true,
+      value: ['b', 'c'],
+    });
+    expect(
+      pictureValue('f-mock', WORK, { add: ['m2'], remove: [], exact: true }, had, all),
+    ).toEqual({
+      ok: true,
+      value: 'm2',
+    });
+    const two = {
+      attachments: [
+        { id: 'x', name: 'x.png', size: 10, type: 'image/png', cover: true },
+        { id: 'z', name: 'z.png', size: 10, type: 'image/png' },
+      ],
+    };
+    expect(
+      pictureValue('attachments', WORK, { add: ['z', 'c'], remove: [], exact: true }, two, all),
+    ).toEqual({
+      ok: true,
+      value: [
+        { id: 'z', name: 'z.png', size: 10, type: 'image/png' },
+        { id: 'c', name: 'c.png', size: 2048, type: 'image/png' },
+      ],
     });
   });
 
@@ -373,9 +463,91 @@ describe('change_items with pictures (applyItemChanges)', () => {
     expect(result.applied).toEqual([]);
     expect(result.refusal).toEqual({
       code: 'image_unknown',
-      message: `${IMAGE_UNKNOWN_MESSAGE} ("elsewhere")`,
+      message: imageUnknownMessage('elsewhere', D, 'mcp'),
     });
     expect(writes).toEqual([]);
+  });
+
+  it('words the refusal for the CLI when the CLI made the call', async () => {
+    const { api } = harness([]);
+    const result = await applyItemChanges(
+      api,
+      D,
+      [{ op: 'set', item: '#1', fields: { Designs: 'elsewhere' } }],
+      state(),
+      'cli',
+    );
+    expect(result.refusal?.message).toBe(imageUnknownMessage('elsewhere', D, 'cli'));
+  });
+
+  // Hit again on 11 Dec (Work Tracker 1718): keeping some of a card's pictures was refused as though they were new.
+  describe('taking pictures off is never refused', () => {
+    const nine = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9'];
+    const held = () => state([card({ 'f-designs': nine })]);
+
+    it('a subset of the pictures already on the card, as a list, asks nothing and is not refused', async () => {
+      const { api, asked, writes } = harness([]);
+      const result = await applyItemChanges(
+        api,
+        D,
+        [{ op: 'set', item: '#1', fields: { Designs: ['p1', 'p2', 'p3'] } }],
+        held(),
+      );
+      expect(result.refusal).toBeUndefined();
+      expect(asked).toEqual([]);
+      expect(writes).toEqual([{ set: { 'f-designs': nine } }]);
+    });
+
+    it('set to a subset keeps only those, asking nothing', async () => {
+      const { api, asked, writes } = harness([]);
+      const result = await applyItemChanges(
+        api,
+        D,
+        [{ op: 'set', item: '#1', fields: { Designs: { set: ['p3', 'p1', 'p2'] } } }],
+        held(),
+      );
+      expect(result.refusal).toBeUndefined();
+      expect(asked).toEqual([]);
+      expect(writes).toEqual([{ set: { 'f-designs': ['p3', 'p1', 'p2'] } }]);
+    });
+
+    it('remove asks nothing, and a set with a new picture checks that one alone', async () => {
+      const removed = harness([]);
+      expect(
+        (
+          await applyItemChanges(
+            removed.api,
+            D,
+            [{ op: 'set', item: '#1', fields: { Designs: { remove: nine.slice(3) } } }],
+            held(),
+          )
+        ).refusal,
+      ).toBeUndefined();
+      expect(removed.asked).toEqual([]);
+      const added = harness(['new']);
+      const result = await applyItemChanges(
+        added.api,
+        D,
+        [{ op: 'set', item: '#1', fields: { Designs: { set: ['p1', 'new'] } } }],
+        held(),
+      );
+      expect(result.refusal).toBeUndefined();
+      expect(added.asked).toEqual([['new']]);
+      expect(added.writes).toEqual([{ set: { 'f-designs': ['p1', 'new'] } }]);
+    });
+
+    it('still refuses a new picture the plan holds no grant for beside kept ones', async () => {
+      const { api, asked, writes } = harness([]);
+      const result = await applyItemChanges(
+        api,
+        D,
+        [{ op: 'set', item: '#1', fields: { Designs: { set: ['p1', 'elsewhere'] } } }],
+        held(),
+      );
+      expect(asked).toEqual([['elsewhere']]);
+      expect(result.refusal?.code).toBe('image_unknown');
+      expect(writes).toEqual([]);
+    });
   });
 
   it('leaves a change whose type it cannot name to its own refusal', async () => {

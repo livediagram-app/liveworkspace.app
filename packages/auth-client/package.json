@@ -18,7 +18,8 @@
     "./token-answer": "./src/token-answer.ts",
     "./api-tokens": "./src/api-tokens.ts",
     "./workbench-sessions": "./src/workbench-sessions.ts",
-    "./ai-key": "./src/ai-key.ts"
+    "./ai-key": "./src/ai-key.ts",
+    "./binding-fetch": "./src/binding-fetch.ts"
   },
   "scripts": {
     "lint": "oxlint",

@@ -71,6 +71,9 @@ export type Env = {
   // posts. Unset means production's, https://www.liveworkspace.app/api/community; staging and local development name
   // their own.
   COMMUNITY_URL?: string;
+  // The Community Worker over a service binding, used first at COMMUNITY_URL's path: a call the one MCP makes starts on
+  // liveworkspace.app's zone, where the public route is never routed to it (Work Tracker 1718). Absent, the URL.
+  COMMUNITY?: Fetcher;
   // liveknowledge' secret on that service (the same value as its COMMUNITY_KEY_LIVEKNOWLEDGE), sent as a bearer token
   // on its app routes. A secret (wrangler secret put COMMUNITY_KEY); unset, this deploy has no Community: publishing
   // answers 404 and the capabilities say it is off.
@@ -79,6 +82,10 @@ export type Env = {
   // images. Unset means production's, https://www.liveworkspace.app/api/media; staging and local development name
   // their own.
   MEDIA_URL?: string;
+  // The media service over a service binding (liveworkspace-media), the public MEDIA_URL only its fallback
+  // (liveworkspace/docs/specs/006-media/media.md "Over the binding"): a request that reaches this api through the
+  // one MCP fetches from liveworkspace.app's zone, where the public route is never routed to the service.
+  MEDIA?: Fetcher;
   // liveknowledge' secret on that service, sent as a bearer token. A secret (wrangler secret put MEDIA_KEY);
   // unset, this deploy has no images, and the image endpoints answer 503 so the editor hides them.
   MEDIA_KEY?: string;
@@ -142,6 +149,9 @@ export type Env = {
   // liveworkspace's central telemetry service (liveworkspace/docs/specs/008-telemetry/telemetry.md). Unset means
   // production's, TELEMETRY_URL in @liveworkspace/telemetry.
   TELEMETRY_URL?: string;
+  // The telemetry Worker over a service binding, used first at TELEMETRY_URL's path, for the same reason as COMMUNITY
+  // (Work Tracker 1718). Absent, the URL.
+  TELEMETRY?: Fetcher;
   // liveknowledge' Worker key for that service (a secret, the same value as the mcp worker's),
   // sent as X-Telemetry-Key. Unset means this worker sends no telemetry.
   TELEMETRY_KEY?: string;

@@ -4,6 +4,7 @@
 // only it knows: who may publish, where a document stands, and who copied it. Every call carries the app's
 // COMMUNITY_KEY as a bearer token and names the app. Server-side only (the `./app` entry), so no page loads it.
 
+import { bindingFetch } from '@liveworkspace/auth-client/binding-fetch';
 import type { CommunityApp } from '../apps';
 import { COMMUNITY_KEY_HEADER } from '../post';
 import {
@@ -20,6 +21,10 @@ export type CommunityAppEnv = {
   COMMUNITY_ENABLED?: string;
   // The service's API; unset means production's.
   COMMUNITY_URL?: string;
+  // A service binding to the Community Worker, used first (at COMMUNITY_URL's path): the api's own fetch to the
+  // service's public route is not routed there when the call starts on the liveworkspace.app zone, as one the one MCP
+  // makes does (Work Tracker 1718). Unset (a local run, self-hosting), COMMUNITY_URL is fetched as it is.
+  COMMUNITY?: { fetch(input: string | Request, init?: RequestInit): Promise<Response> };
   // The app's key on the service (a secret); unset, the app has no Community to publish to.
   COMMUNITY_KEY?: string;
 };
@@ -101,7 +106,7 @@ const owner = (ownerId: string) => `?owner=${encodeURIComponent(ownerId)}`;
 // The client one app's api uses: every call names `app`.
 export function communityAppClient(app: CommunityApp): CommunityAppClient {
   const call: CommunityAppClient['call'] = (env, path, init = {}) =>
-    fetch(`${env.COMMUNITY_URL || COMMUNITY_API_URL}/app${path}`, {
+    bindingFetch(env.COMMUNITY)(`${env.COMMUNITY_URL || COMMUNITY_API_URL}/app${path}`, {
       method: init.method ?? 'GET',
       headers: {
         Authorization: `Bearer ${env.COMMUNITY_KEY ?? ''}`,

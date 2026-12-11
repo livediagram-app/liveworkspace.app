@@ -23,6 +23,9 @@ export type WorkerEnv = PerApp<'_API', Fetcher> &
     CONSENT_BASE_URL?: string;
     // The liveworkspace telemetry service. Unset is production's; staging and local development name their own.
     TELEMETRY_URL?: string;
+    // The telemetry Worker, which this Worker's zone can't reach by TELEMETRY_URL alone (Work Tracker 1718); handed to
+    // every app's package, whose own Mcp·Used posts go over it first.
+    TELEMETRY?: Fetcher;
     // `true` only in local development (the dev script): `/<app>/mcp` serves that app's package as it is, its own
     // tool names and no renaming, for the apps' evals (app-workers.ts).
     SERVE_APP_PACKAGES?: string;

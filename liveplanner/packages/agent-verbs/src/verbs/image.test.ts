@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from '@liveworkspace/api-client';
 import { ITEM_TYPES, type Item } from '@liveplanner/items';
 import { VerbRefusal } from '../define';
-import { uploadForPlan } from '../images/plan-upload';
+import { mintPlanUploadUrl, uploadForPlan } from '../images/plan-upload';
 import { apiRefusalOf } from '../plan/api-refusal';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { imageAdd } from './image';
@@ -101,6 +101,58 @@ describe('uploadForPlan', () => {
       hint: '',
     });
     expect(apiRefusalOf(err)).toEqual({ code: 'file_too_large', message: 'Too big.' });
+  });
+});
+
+describe('mintPlanUploadUrl', () => {
+  const mintPath = `/images/upload-url?p=${DOC_A}`;
+  const mints = (answer: (r: Request) => Response | Promise<Response>) => {
+    const seen: Request[] = [];
+    const api = fakeApi({
+      ...library,
+      ...tabsOfA,
+      [mintPath]: (r: Request) => {
+        seen.push(r);
+        return answer(r);
+      },
+    });
+    return { api, seen };
+  };
+  const minted = {
+    path: '/api/images/upload/t-1',
+    method: 'PUT',
+    expiresAt: '2026-12-11T21:00:00.000Z',
+    maxBytes: 10_000_000,
+    acceptedTypes: ['image/png'],
+  };
+
+  it('mints an upload URL as the caller, naming the tool and the file', async () => {
+    const { api, seen } = mints(() => Response.json(minted));
+    expect(await mintPlanUploadUrl(api, DOC_A, 'mock.png', 'cli')).toEqual(minted);
+    expect(seen[0]!.method).toBe('POST');
+    expect(seen[0]!.headers.get('X-Image-Source')).toBe('cli');
+    expect(await seen[0]!.json()).toEqual({ name: 'mock.png' });
+    const unnamed = mints(() => Response.json(minted));
+    await mintPlanUploadUrl(unnamed.api, DOC_A, undefined, 'mcp');
+    expect(await unnamed.seen[0]!.json()).toEqual({});
+  });
+
+  it('words a Viewer, a plan it cannot reach and too many waiting URLs; anything else as the api says', async () => {
+    const refusal = async (status: number, body: object) => {
+      const { api } = mints(() => Response.json(body, { status }));
+      try {
+        await mintPlanUploadUrl(api, DOC_A, undefined, 'mcp');
+      } catch (err) {
+        return err;
+      }
+      throw new Error('no refusal');
+    };
+    expect(await refusal(403, { error: 'forbidden' })).toMatchObject({ code: 'forbidden' });
+    expect(await refusal(404, { error: 'not_found' })).toMatchObject({ code: 'not_found' });
+    const full = (await refusal(429, { error: 'too_many' })) as VerbRefusal;
+    expect(full).toBeInstanceOf(VerbRefusal);
+    expect(full).toMatchObject({ status: 429, code: 'upload_tickets_full' });
+    expect(await refusal(403, { error: 'read_only_token' })).toBeInstanceOf(ApiError);
   });
 });
 

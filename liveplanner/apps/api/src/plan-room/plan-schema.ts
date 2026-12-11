@@ -48,6 +48,7 @@ import { addIntakeTarget, EMAIL_INTAKES_SCHEMA } from '../email-intake/intake-st
 import { PLAN_METERS_SCHEMA } from './tier/plan-meters';
 import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
+import { IMAGE_UPLOAD_TICKETS_SCHEMA } from './image-upload-tickets';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -650,6 +651,10 @@ const V46 =
 // public-roadmap.md "Ideas: limits and trust"): which card each made and the browser's hashed voter id.
 const V47 = ROADMAP_IDEAS_SCHEMA;
 
+// Step 48: an agent's upload URLs (image-upload-tickets.ts; docs/specs/015-api/mcp-server.md §4.5b "A file on disk",
+// Work Tracker 1718): one row per URL waiting, its secret only as a hash, taken once by its PUT.
+const V48 = IMAGE_UPLOAD_TICKETS_SCHEMA;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -698,6 +703,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V45,
   V46,
   V47,
+  V48,
 ];
 
 export const PLAN_SCHEMA_VERSION = STEPS.length;

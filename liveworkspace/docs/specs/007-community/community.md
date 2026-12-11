@@ -574,13 +574,20 @@ deleted, so those links close at once. Only the gallery's card lags, by up to on
 | Where          | Setting                                                                                             |
 | -------------- | --------------------------------------------------------------------------------------------------- |
 | api Worker     | `COMMUNITY_URL` var (default `https://www.liveworkspace.app/api/community`), `COMMUNITY_KEY` secret |
+| api Worker     | `COMMUNITY` binding to `liveworkspace-community` (`-staging`), used first at `COMMUNITY_URL`'s path |
 | Browser builds | `NEXT_PUBLIC_COMMUNITY_API` (same default)                                                          |
 | App router     | `COMMUNITY_URL` var, for the Community page's head and the sitemap                                  |
 | Both           | The app's own `COMMUNITY_ENABLED` still switches its Community off                                  |
 | api Worker     | The sweep's door (`/api/internal/items/community-states`) takes the same `COMMUNITY_KEY` as bearer  |
 | The service    | `APP_ORIGIN_<APP>` vars: where each app answers the sweep's door. Unset, that app is not swept      |
 | The service    | `ACCOUNTS_URL`, `INDEX_AUDIENCES` vars and the `ACCOUNTS` binding: the Forum's account check        |
-| The service    | The optional `[ai]` binding `AI`: the Forum's check. Without it every new Forum post waits Pending  |
+
+An api calls the service over its `COMMUNITY` binding, falling back to `COMMUNITY_URL` with no binding or when local
+dev's Community Worker isn't running (`bindingFetch`, `@liveworkspace/auth-client/binding-fetch`). The public route
+alone fails for a call the one MCP makes: it starts on liveworkspace.app's zone, where a Worker's fetch to another
+Worker's route is not routed to it (liveworkspace/docs/specs/006-media/media.md "Over the binding", liveplanner Work
+Tracker 1718).
+| The service | The optional `[ai]` binding `AI`: the Forum's check. Without it every new Forum post waits Pending |
 
 Without `COMMUNITY_KEY`, an app has no Community: it reports `communityEnabled: false`, and publishing
 answers 404. The service's own `COMMUNITY_ENABLED` (`false`, `0` or `off`) answers every route 404.

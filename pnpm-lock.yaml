@@ -7704,9 +7704,15 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../../liveknowledge/packages/api-schema
+      '@liveplanner/agent-verbs':
+        specifier: workspace:^
+        version: link:../../../liveplanner/packages/agent-verbs
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema
+      '@liveworkspace/api-client':
+        specifier: workspace:^
+        version: link:../../../packages/api-client
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
@@ -8969,6 +8975,9 @@ importers:
 
   packages/community:
     dependencies:
+      '@liveworkspace/auth-client':
+        specifier: workspace:*
+        version: link:../auth-client
       '@liveworkspace/index-client':
         specifier: workspace:*
         version: link:../index-client
@@ -10322,6 +10331,10 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   packages/telemetry:
+    dependencies:
+      '@liveworkspace/auth-client':
+        specifier: workspace:*
+        version: link:../auth-client
     devDependencies:
       '@liveworkspace/vitest-config':
         specifier: workspace:*

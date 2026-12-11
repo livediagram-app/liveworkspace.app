@@ -143,6 +143,31 @@ describe('postTelemetry', () => {
     });
   });
 
+  // The one MCP is on liveworkspace.app's zone, where the public route never reaches the telemetry Worker
+  // (Work Tracker 1718): with the TELEMETRY binding it hands over, the post goes over it, at TELEMETRY_URL's path.
+  it('posts over the TELEMETRY binding when the one MCP hands one over, never the public route', async () => {
+    const { env, calls } = envWith(() => new Response(null, { status: 204 }));
+    const bound: Request[] = [];
+    const TELEMETRY = {
+      fetch: async (input: string | Request, init?: RequestInit) => {
+        bound.push(new Request(input, init));
+        return new Response(null, { status: 204 });
+      },
+    } as unknown as Fetcher;
+    postTelemetry(
+      { ...env, TELEMETRY, TELEMETRY_URL: 'https://staging.liveworkspace.app/api/telemetry' },
+      'Mcp',
+      'Used',
+      'ReadProject',
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(bound.map((r) => r.url)).toEqual([
+      'https://staging.liveworkspace.app/api/telemetry/events',
+    ]);
+    expect(bound[0]!.headers.get('X-Telemetry-Key')).toBe('k');
+    expect(calls).toHaveLength(0);
+  });
+
   it('sends nothing without a Worker key', () => {
     const { env, calls } = envWith(() => new Response(null, { status: 204 }));
     postTelemetry({ ...env, TELEMETRY_KEY: undefined }, 'Mcp', 'Used', 'ReadProject');

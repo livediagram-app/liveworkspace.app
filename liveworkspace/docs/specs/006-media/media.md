@@ -440,11 +440,24 @@ report`).
 
 ## Configuring an app
 
-| Where      | Setting                                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------- |
-| api Worker | `MEDIA_URL` var (default `https://www.liveworkspace.app/api/media`), `MEDIA_KEY` secret               |
-| Service    | `MEDIA_KEY_<APP>` secret, the same value: `LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN` |
-| Export     | `MEDIA_KEY_EXPORT` secret, the data export service's own (read only, above)                           |
+| Where      | Setting                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| api Worker | `MEDIA` service binding to `liveworkspace-media` (`-staging`), `MEDIA_URL` var (default `https://www.liveworkspace.app/api/media`), `MEDIA_KEY` secret |
+| Service    | `MEDIA_KEY_<APP>` secret, the same value: `LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`                                                  |
+| Export     | `MEDIA_KEY_EXPORT` secret, the data export service's own (read only, above)                                                                            |
+
+**Over the binding.** Every app's api reaches the service through its `MEDIA` binding, the request's URL still
+`MEDIA_URL`'s (the service routes on `/api/media`), and falls back to the public `MEDIA_URL` only when there is no
+binding, it throws, or local dev says the media Worker isn't running (`accountsFetch`, `@liveworkspace/auth-client`).
+The Community and telemetry calls go the same way, over the `COMMUNITY` and `TELEMETRY` bindings.
+A fetch to the public route alone is not enough: a request that reaches an api through the one MCP
+(`mcp.liveworkspace.app`, a Custom Domain on liveworkspace.app's zone, calling the api over its service binding) makes
+its subrequests from liveworkspace.app's zone, and a Worker's fetch to another Worker's route on its own zone is not
+routed to that Worker (the api Workers have no `global_fetch_strictly_public`). It reached `www.liveworkspace.app`'s
+own Worker instead, which has no `/api/media` and answered 404, so every media call an agent made through the one MCP
+read as "no such picture": `POST /api/images/grants` left every id out and `change_cards` refused pictures the CLI
+had uploaded for the same plan (liveplanner Work Tracker 1718), and its uploads failed the same way. The editor and the
+CLI reach the api through the app's own domain (another zone), so theirs always reached the service.
 
 An app without a key can't use the service, and the sweep doesn't wait for it. The same key lets the service ask
 the app's export door for a drawing: every app's previews (Explorer thumbnails, live images, share cards) live here

@@ -108,14 +108,14 @@
                     "type": "string"
                   },
                   "status": {
-                    "description": "The column it starts in, at the end, by name. Left out, it waits off every board.",
+                    "description": "The column it starts in, at the end, by name. Left out, its type’s Default State, else the first column it can be in.",
                     "type": "string"
                   },
                   "fields": {
                     "type": "object",
                     "propertyNames": { "type": "string" },
                     "additionalProperties": {},
-                    "description": "Fields by name: description (Markdown: # headings, **bold**, *italic*, [links](https://…), - bullets; shown formatted on the card), status (a column name), assignee (a person’s name, e.g. \"Sam\"; \"me\" hands the card to you, the AI assistant calling; an assistant by its name as listed, e.g. \"Claude (Sam)\"), priority (urgent|high|medium|low), labels ([\"seo\",\"copy\"] or \"seo, copy\"), estimate (0-999), start and due (YYYY-MM-DD), color (a #rrggbb colour, e.g. #18181b #71717a #2563eb #eab308), checklist [{text,done}], parent (\"#12\", a Project), flagged (every card: true flags it for attention, false unflags it), and the card type’s custom fields by name (\"Severity\": \"S2\"; a Card field takes \"#12\"; a field marked multiple takes a list or a comma list, \"Sam, Ana\" or \"#3, #5\", and [] or null clears it; a longtext field takes Markdown, as description does). A title holds up to 500 characters, the description and a Long Text field 10,000 (as plain text, once Markdown is read), a Text field 2,000, and a checklist 50 rows of up to 200 characters. A field the card type lacks, built-in (priority on a type without it) or custom, is refused: add it with change_card_types first (addFields or addCustom). A new card must give every custom field list_items marks required. An image field (one picture, or several with multiple) and attachments take picture ids from upload_image: {\"add\": [\"<id>\"]} (added at the end, up to 20; an image field holding one is set to it), {\"remove\": [\"<id>\"]}, both, or [] to clear; a bare id or a list of ids reads as add. Only a picture uploaded for this plan is placed."
+                    "description": "Fields by name: description (Markdown: # headings, **bold**, *italic*, [links](https://…), - bullets; shown formatted on the card), status (a column name), assignee (a person’s name, e.g. \"Sam\"; \"me\" hands the card to you, the AI assistant calling; an assistant by its name as listed, e.g. \"Claude (Sam)\"), priority (urgent|high|medium|low), labels ([\"seo\",\"copy\"] or \"seo, copy\"), estimate (0-999), start and due (YYYY-MM-DD), color (a #rrggbb colour, e.g. #18181b #71717a #2563eb #eab308), checklist [{text,done}], parent (\"#12\", a Project), flagged (every card: true flags it for attention, false unflags it), and the card type’s custom fields by name (\"Severity\": \"S2\"; a Card field takes \"#12\"; a field marked multiple takes a list or a comma list, \"Sam, Ana\" or \"#3, #5\", and [] or null clears it; a longtext field takes Markdown, as description does). A title holds up to 500 characters, the description and a Long Text field 10,000 (as plain text, once Markdown is read), a Text field 2,000, and a checklist 50 rows of up to 200 characters. A field the card type lacks, built-in (priority on a type without it) or custom, is refused: add it with change_card_types first (addFields or addCustom). A new card must give every custom field list_items marks required. An image field (one picture, or several with multiple) and attachments take picture ids from upload_image: {\"add\": [\"<id>\"]} (added at the end, up to 20; an image field holding one is set to it), {\"remove\": [\"<id>\"]}, both, {\"set\": [\"<id>\"]} for exactly those (the rest taken off), or [] to clear; a bare id or a list of ids reads as add. Only a picture uploaded for this plan is newly placed; one the card already holds is kept."
                   },
                   "template": {
                     "description": "Start it from one of its card type’s templates, by name or id (list_items lists each type’s templates): it takes the template’s title, description, checklist, labels and field values, and title and fields given here win over them, field by field.",
@@ -252,7 +252,7 @@
   {
     "name": "upload_image",
     "title": "Upload a picture for a plan’s cards",
-    "description": "Upload a picture for a plan’s cards, into the user’s image gallery: its bytes as base64 in data (a data: URL works too), or a public https URL in url for the server to fetch. PNG, JPEG, WebP or GIF, up to 10 MB; SVG is refused (render it to PNG first). Answers its id, name, width, height and size; the same bytes again answer the picture the gallery already holds (deduped). Then place the id on a card with change_items: an Image field or attachments takes {\"add\": [\"<id>\"]}. Only an Editor or a Participant of the plan adds its pictures. The gallery shows it as Made by AI.",
+    "description": "Upload a picture for a plan’s cards, into the user’s image gallery: its bytes as base64 in data (a data: URL works too), or a public https URL in url for the server to fetch. PNG, JPEG, WebP or GIF, up to 10 MB; SVG is refused (render it to PNG first). Answers its id, name, width, height and size; the same bytes again answer the picture the gallery already holds (deduped). Then place the id on a card with change_items: an Image field or attachments takes {\"add\": [\"<id>\"]}. For a file on disk, putUrl: true answers a short-lived URL to PUT its bytes to instead, so they never pass through the call. Only an Editor or a Participant of the plan adds its pictures. The gallery shows it as Made by AI.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -271,6 +271,10 @@
         "name": {
           "description": "The name the gallery lists it by, such as \"Q3 revenue chart.png\". Default: the URL’s file name.",
           "type": "string"
+        },
+        "putUrl": {
+          "description": "true, with no data or url: for a file on disk. Answers a short-lived, single-use putUrl to send the file’s raw bytes to (curl -T file.png \"<putUrl>\"); that PUT answers the picture, its image.id what change_items places. No bytes pass through this call.",
+          "type": "boolean"
         }
       },
       "required": ["projectId"],
@@ -333,6 +337,10 @@
                   "field": {
                     "description": "The Comments field of the card’s type to start it in, by name or id (as list_threads names a thread’s field); the built-in Comments when omitted.",
                     "type": "string"
+                  },
+                  "needsResponse": {
+                    "description": "true when this comment asks the people in the thread for an answer or a decision: only then does it reach their Inbox, marked Needs your response. Leave it out for a remark, a summary or a finished task.",
+                    "type": "boolean"
                   }
                 },
                 "required": ["op", "item", "text"],
@@ -351,6 +359,10 @@
                     "minLength": 1,
                     "maxLength": 2000,
                     "description": "The comment, plain text (up to 2,000 characters). It is marked Generated by AI."
+                  },
+                  "needsResponse": {
+                    "description": "Same as \"changes[](op=start).needsResponse\" above.",
+                    "type": "boolean"
                   }
                 },
                 "required": ["op", "thread", "text"],

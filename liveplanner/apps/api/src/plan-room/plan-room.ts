@@ -36,14 +36,8 @@ import { readItem } from '../db/items';
 import type { Item } from '@liveplanner/items';
 import { planShares, type ShareAnswer, type ShareMessage, type SharedTabCopy } from './tab-shares';
 import type { CardThread } from '@liveplanner/project';
-import {
-  threadsForVia,
-  threadsRelayed,
-  writeThread,
-  type ThreadOp,
-  type ThreadsRelay,
-  type ThreadWriteResult,
-} from './card-thread-store';
+import type { ThreadOp, ThreadsRelay, ThreadWriteResult } from './card-thread-store';
+import { threadsFor, threadWrite, threadsRelayed } from './plan-room-thread-doors';
 import { hasPlanSchema } from './plan-schema';
 import {
   importPlanCopy,
@@ -75,7 +69,8 @@ import {
   writeDirectoryEntry,
   type IntakeEntry,
 } from '../email-intake/intake-directory';
-import { ensureSchema, bindStoredPlan, noteWrite, drain, purge } from './plan-room-content';
+import { ensureSchema, noteWrite, drain, purge } from './plan-room-content';
+import { incomingHook, emailOptOut, github, calendarFeed } from './plan-room-token-doors';
 import {
   route,
   communityOf,
@@ -88,6 +83,8 @@ import {
   removeConnectedTab,
   servesImage,
   grantedImages,
+  mintUploadTicket,
+  takeUploadTicket,
   exportCopy,
   revokeCodes,
   joined,
@@ -101,17 +98,17 @@ import {
   roomPlanViews,
   takeHeadHere,
 } from './plan-room-doors';
+import type { UploadTicket } from './image-upload-tickets';
 import { renewGrant, acceptSession } from './plan-room-grants';
 import { broadcast, broadcastSystemOp, broadcastOrderedSystemOp } from './plan-room-sockets';
 import { webSocketMessage } from './plan-room-frames';
-import { answerHookCall, type HookAnswer, type HookCall } from './automations/automation-incoming';
-import { optOutAddress } from './automations/automation-addresses';
-import { answerGithubCall, type GithubRoomAnswer, type GithubRoomCall } from './github/github-room';
+import type { HookAnswer, HookCall } from './automations/automation-incoming';
+import type { GithubRoomAnswer, GithubRoomCall } from './github/github-room';
 import { roomEnv, roomHead, roomParticipantWrites, roomInternal } from './plan-room-wiring';
 import { automationLimitsOf, roomTier } from './tier/room-tier';
 import { dropSession, broadcastPresence } from './plan-room-presence';
 import { restoreRoom } from './plan-room-restore';
-import { answerFeedCall, type FeedRoomAnswer, type FeedRoomCall } from '../calendar/feed-room';
+import type { FeedRoomAnswer, FeedRoomCall } from '../calendar/feed-room';
 import type { SheetWatches } from './sheet-watchers';
 import type { SentCards } from './sent-cards';
 import type { PlanViews } from './plan-views';
@@ -465,6 +462,19 @@ export class PlanRoom extends DurableObject<Env> {
     return grantedImages(this, planId, imageIds);
   }
 
+  // An agent's upload URL (image-upload-tickets.ts): minted for the plan, and taken once by its PUT.
+  async mintUploadTicket(
+    planId: string,
+    hash: string,
+    ticket: UploadTicket,
+  ): Promise<'minted' | 'full'> {
+    return mintUploadTicket(this, planId, hash, ticket);
+  }
+
+  async takeUploadTicket(planId: string, hash: string): Promise<UploadTicket | null> {
+    return takeUploadTicket(this, planId, hash);
+  }
+
   exportCopy(
     planId: string,
     onlyTabId: string | null,
@@ -558,32 +568,24 @@ export class PlanRoom extends DurableObject<Env> {
 
   // ---------- RPC: a card's comment threads across plans (card-thread-store.ts) ------------------------------
 
-  // On the home: the threads of `ids` listing a card of `via`. A plan with nothing stored holds none.
-  async threadsFor(planId: string, ids: string[], via: string): Promise<CardThread[]> {
-    if (this.holdsNothing()) return [];
-    this.bindPlan(planId);
-    return threadsForVia(this.requireEnv(), planId, ids, via);
+  // On the home: the threads of `ids` listing a card of `via`.
+  threadsFor(planId: string, ids: string[], via: string): Promise<CardThread[]> {
+    return threadsFor(this, planId, ids, via);
   }
 
-  // On the home: one write on a thread it stores, made through plan `via` (which checked the caller's role there).
-  async threadWrite(
+  // On the home: one write on a thread it stores, made through plan `via`.
+  threadWrite(
     planId: string,
     threadId: string,
     op: ThreadOp,
     via: string,
   ): Promise<ThreadWriteResult> {
-    if (this.holdsNothing()) return { ok: false, error: 'thread_not_found' };
-    this.bindPlan(planId);
-    return writeThread(this.requireEnv(), planId, threadId, op, via, (p) =>
-      this.state.waitUntil(p),
-    );
+    return threadWrite(this, planId, threadId, op, via);
   }
 
-  // Another plan's write on a thread on this plan's cards. A plan with nothing stored holds no link to any.
-  async threadsRelayed(planId: string, relay: ThreadsRelay): Promise<string[]> {
-    if (this.holdsNothing()) return relay.upserts.map((t) => t.id);
-    this.bindPlan(planId);
-    return threadsRelayed(this.requireEnv(), planId, relay);
+  // Another plan's write on a thread on this plan's cards.
+  threadsRelayed(planId: string, relay: ThreadsRelay): Promise<string[]> {
+    return threadsRelayed(this, planId, relay);
   }
 
   // ---------- RPC: token doors (automation-incoming, automation-addresses, github-room, feed-room, roadmap-room) ---
@@ -614,36 +616,24 @@ export class PlanRoom extends DurableObject<Env> {
     sourceChangedHere(this, planId, change);
   }
 
-  // One call to a rule's address. An id nothing has written answers 401 and stays empty; a stored plan's schema is
-  // brought up to date first (V20 holds the secrets).
-  async incomingHook(planId: string, ruleId: string, call: HookCall): Promise<HookAnswer> {
-    const schema = bindStoredPlan(this, planId);
-    const env = this.requireEnv();
-    return answerHookCall(
-      { env, planId, automations: this.automations, schema, putAway: this.standing.putAway },
-      ruleId,
-      call,
-      Date.now(),
-    );
+  // One call to a rule's address (plan-room-token-doors.ts).
+  incomingHook(planId: string, ruleId: string, call: HookCall): Promise<HookAnswer> {
+    return incomingHook(this, planId, ruleId, call);
   }
 
-  // One typed-in address's unsubscribe, by the token its email carried. An id nothing has written answers false and
-  // stays empty; a stored plan's schema is brought up to date first (V28 holds the tokens).
-  async emailOptOut(planId: string, token: string): Promise<boolean> {
-    if (!bindStoredPlan(this, planId)) return false;
-    return optOutAddress(this.state.storage.sql, token, Date.now());
+  // One typed-in address's unsubscribe, by the token its email carried.
+  emailOptOut(planId: string, token: string): Promise<boolean> {
+    return emailOptOut(this, planId, token);
   }
 
-  // A connect's callback or a verified delivery. An id nothing has written answers without making a schema.
-  async github(planId: string, call: GithubRoomCall): Promise<GithubRoomAnswer> {
-    const schema = bindStoredPlan(this, planId);
-    return answerGithubCall({ env: this.requireEnv(), planId, schema }, call, Date.now());
+  // A connect's callback or a verified delivery.
+  github(planId: string, call: GithubRoomCall): Promise<GithubRoomAnswer> {
+    return github(this, planId, call);
   }
 
-  // The feed a token's hash names, or its calendar once the worker checked access. An id nothing has written answers
-  // null and stays empty; a stored plan's schema is brought up to date first (V30 holds the feeds).
-  async calendarFeed(planId: string, call: FeedRoomCall): Promise<FeedRoomAnswer> {
-    return bindStoredPlan(this, planId) ? answerFeedCall(this.requireEnv(), planId, call) : null;
+  // The feed a token's hash names, or its calendar once the worker checked access.
+  calendarFeed(planId: string, call: FeedRoomCall): Promise<FeedRoomAnswer> {
+    return calendarFeed(this, planId, call);
   }
 
   // A visitor's public roadmap read or vote, as no one (../roadmap/roadmap-room.ts).

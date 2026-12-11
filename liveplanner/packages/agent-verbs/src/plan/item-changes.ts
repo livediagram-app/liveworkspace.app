@@ -58,6 +58,7 @@ import {
   picturesText,
   splitPictureFields,
   type GrantedPictures,
+  type PictureDoor,
   type PictureEdit,
 } from './card-pictures';
 import { itemsPath } from '../verbs/shared';
@@ -249,6 +250,8 @@ export async function applyItemChanges(
   projectId: string,
   changes: readonly ItemChange[],
   state: PlanState,
+  // The front door the changes came through, so a picture's refusal names the step to take there.
+  door: PictureDoor = 'mcp',
 ): Promise<ItemChangesResult> {
   const base = itemsPath(projectId);
   const types = state.plan.types;
@@ -294,8 +297,9 @@ export async function applyItemChanges(
     }
     return { fields, clear };
   };
-  // Pictures (docs/specs/015-api/mcp-server.md §4.5b): the ids each change adds, checked against the plan's grants,
-  // then the field's new value from the card as read. `granted` keeps every answer for the call.
+  // Pictures (docs/specs/015-api/mcp-server.md §4.5b): the ids each change newly puts on the card, checked against the
+  // plan's grants (one the card already holds is kept unchecked: removing is never refused), then the field's new
+  // value from the card as read. `granted` keeps every answer for the call.
   const granted: GrantedPictures = new Map();
   const placePictures = async (
     pictures: ReadonlyMap<string, PictureEdit>,
@@ -305,7 +309,9 @@ export async function applyItemChanges(
     const set: Record<string, unknown> = {};
     const clear: string[] = [];
     if (pictures.size === 0) return { set, clear };
-    must(await checkPictureGrants(api, projectId, addedPictureIds(pictures), granted));
+    must(
+      await checkPictureGrants(api, projectId, addedPictureIds(pictures, type, had), granted, door),
+    );
     for (const [key, edit] of pictures) {
       const { value } = must(pictureValue(key, type, edit, had, granted));
       if (value === undefined) clear.push(key);
@@ -499,9 +505,12 @@ export async function applyItemChanges(
       if (c.op !== 'add' && c.op !== 'set') continue;
       const type = c.fields ? typeBefore(c) : null;
       const split = type ? splitPictureFields(c.fields, type) : null;
-      if (split?.ok) early.push(...addedPictureIds(split.pictures));
+      // A set's card as read: the pictures it already holds are kept, never checked.
+      const target = c.op === 'set' ? resolveItem(c.item, items) : null;
+      const had = target?.ok ? target.item.fields : {};
+      if (split?.ok) early.push(...addedPictureIds(split.pictures, type!, had));
     }
-    if (early.length) must(await checkPictureGrants(api, projectId, early, granted));
+    if (early.length) must(await checkPictureGrants(api, projectId, early, granted, door));
     for (const c of changes) {
       if (c.op === 'add') {
         // A new card waits for the cards added beside it, so a run of them lands in one write. A card that names one

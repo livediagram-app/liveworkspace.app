@@ -2234,6 +2234,65 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 404, 503],
   },
   {
+    method: 'POST',
+    path: '/images/upload-url',
+    segment: 'images',
+    tag: 'Images',
+    summary:
+      "A short-lived, single-use URL to PUT one picture's raw bytes to, for an agent with a file on disk (body { name? }). Checks what the upload does before a byte: the caller, plan p, that they may write its cards, and their size limit, which the URL keeps. 429 upload_tickets_full when too many wait on the plan. An Editor or a Participant of the plan.",
+    auth: 'guest-or-clerk',
+    tokenUsable: true,
+    query: [{ name: 'p', required: true, description: 'The plan the picture is for.' }],
+    requestSchema: {
+      type: 'object',
+      properties: { name: { type: 'string' } },
+    },
+    responseSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string' },
+        method: { type: 'string', enum: ['PUT'] },
+        expiresAt: { type: 'string' },
+        maxBytes: { type: 'integer' },
+        acceptedTypes: { type: 'array', items: { type: 'string' } },
+      },
+      required: ['path', 'method', 'expiresAt', 'maxBytes', 'acceptedTypes'],
+    },
+    statuses: [200, 400, 401, 403, 404, 429, 503],
+  },
+  {
+    method: 'PUT',
+    path: '/images/upload/{ticket}',
+    segment: 'images',
+    tag: 'Images',
+    summary:
+      "The picture's raw bytes, for a URL minted by POST /images/upload-url. The ticket in the path is the credential (no token), taken once; a used, lapsed or unknown one is 404. The type is read from the bytes (PNG, JPEG, WebP or GIF). The picture then goes into the minter's gallery and the plan serves it, as an upload would.",
+    auth: 'public',
+    query: [{ name: 'p', required: true, description: 'The plan the URL was minted for.' }],
+    requestSchema: { type: 'string', format: 'binary' },
+    responseSchema: {
+      type: 'object',
+      properties: {
+        image: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            contentType: { type: 'string' },
+            byteSize: { type: 'integer' },
+            width: { type: 'integer' },
+            height: { type: 'integer' },
+            originalName: { type: 'string' },
+            createdAt: { type: 'integer' },
+          },
+          required: ['id', 'contentType', 'byteSize', 'width', 'height', 'createdAt'],
+        },
+        deduped: { type: 'boolean' },
+      },
+      required: ['image', 'deduped'],
+    },
+    statuses: [200, 400, 404, 413, 415, 503],
+  },
+  {
     method: 'GET',
     path: '/images',
     segment: 'images',

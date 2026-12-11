@@ -281,6 +281,23 @@ service = "liveworkspace-index"
 binding = "SUBSCRIPTION"
 service = "liveworkspace-subscription"
 
+# The media service (liveworkspace/docs/specs/006-media/media.md "Over the binding"): a request that reaches this api
+# through the one MCP fetches from liveworkspace.app's zone, where a fetch to the public MEDIA_URL is never routed to
+# the media Worker (liveplanner Work Tracker 1718). MEDIA_URL stays the fallback and names the path.
+[[services]]
+binding = "MEDIA"
+service = "liveworkspace-media"
+
+# The Community and telemetry Workers, for the same reason as MEDIA (Work Tracker 1718): COMMUNITY_URL and
+# TELEMETRY_URL stay the fallback and name the paths.
+[[services]]
+binding = "COMMUNITY"
+service = "liveworkspace-community"
+
+[[services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry"
+
 # ---------------------------------------------------------------------------
 # Staging (docs/specs/016-platform/staging-environment.md). Deploys as `livehuddle-api-staging` via
 # `wrangler deploy --env staging`.
@@ -414,3 +431,15 @@ service = "liveworkspace-index-staging"
 [[env.staging.services]]
 binding = "SUBSCRIPTION"
 service = "liveworkspace-subscription-staging"
+
+[[env.staging.services]]
+binding = "MEDIA"
+service = "liveworkspace-media-staging"
+
+[[env.staging.services]]
+binding = "COMMUNITY"
+service = "liveworkspace-community-staging"
+
+[[env.staging.services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry-staging"

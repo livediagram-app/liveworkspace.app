@@ -22,6 +22,64 @@ const GALLERY_WORDS: UploadWords = {
 // The upload route for a plan: the picture goes into the caller's gallery, and the plan records a grant for it.
 export const planUploadPath = (projectId: string) => `/images?p=${encodeURIComponent(projectId)}`;
 
+// An upload URL for a plan (docs/specs/015-api/mcp-server.md §4.5b "A file on disk", Work Tracker 1718): minted by
+// `POST /api/images/upload-url?p={projectId}` as the caller, every rule of the upload checked there; the file's bytes
+// then go straight to the URL, never through the call.
+export type PlanUploadUrl = {
+  path: string;
+  method: 'PUT';
+  expiresAt: string;
+  maxBytes: number;
+  acceptedTypes: string[];
+};
+
+export async function mintPlanUploadUrl(
+  api: ApiClient,
+  projectId: string,
+  name: string | undefined,
+  source: 'mcp' | 'cli',
+): Promise<PlanUploadUrl> {
+  try {
+    return await api.json<PlanUploadUrl>(`/images/upload-url?p=${encodeURIComponent(projectId)}`, {
+      method: 'POST',
+      headers: { 'X-Image-Source': source },
+      body: JSON.stringify(name ? { name } : {}),
+    });
+  } catch (err) {
+    planRefusal(err);
+    if (err instanceof ApiError && err.status === 429) {
+      throw new VerbRefusal({
+        status: 429,
+        code: 'upload_tickets_full',
+        message: 'Too many upload URLs are waiting on this plan.',
+        hint: 'use the ones you have, or wait ten minutes for them to lapse',
+      });
+    }
+    throw err;
+  }
+}
+
+// A refusal the plan's upload routes share: a Viewer, a link that only reads, or a plan the caller can't reach.
+function planRefusal(err: unknown): void {
+  // A Viewer, or a link that only reads (a read-only token says so in its own words).
+  if (err instanceof ApiError && err.status === 403 && err.code !== 'read_only_token') {
+    throw new VerbRefusal({
+      status: 403,
+      code: 'forbidden',
+      message: 'You can view this plan but not add pictures to it.',
+      hint: 'an Editor or a Participant of the plan adds its pictures',
+    });
+  }
+  if (err instanceof ApiError && err.status === 404) {
+    throw new VerbRefusal({
+      status: 404,
+      code: 'not_found',
+      message: 'No such plan, or it is not shared with you.',
+      hint: 'find_projects lists the plans you can reach',
+    });
+  }
+}
+
 export async function uploadForPlan(
   api: ApiClient,
   projectId: string,
@@ -35,23 +93,7 @@ export async function uploadForPlan(
       path: planUploadPath(projectId),
     });
   } catch (err) {
-    // A Viewer, or a link that only reads (a read-only token says so in its own words).
-    if (err instanceof ApiError && err.status === 403 && err.code !== 'read_only_token') {
-      throw new VerbRefusal({
-        status: 403,
-        code: 'forbidden',
-        message: 'You can view this plan but not add pictures to it.',
-        hint: 'an Editor or a Participant of the plan adds its pictures',
-      });
-    }
-    if (err instanceof ApiError && err.status === 404) {
-      throw new VerbRefusal({
-        status: 404,
-        code: 'not_found',
-        message: 'No such plan, or it is not shared with you.',
-        hint: 'find_projects lists the plans you can reach',
-      });
-    }
+    planRefusal(err);
     throw err;
   }
 }
