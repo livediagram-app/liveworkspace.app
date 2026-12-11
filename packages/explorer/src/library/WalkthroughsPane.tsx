@@ -29,7 +29,6 @@ import { lucide } from '../ui/icons';
 import { WalkthroughIcon } from '../ui/library-icons';
 import { SIDEBAR_LABELS } from '../views';
 import { useSpacePage } from './space-page';
-import { AssetSwitch } from './AssetSwitch';
 import { TeamNotFound } from '../explorer/TeamPane';
 import { LibraryUsage } from './LibraryUsage';
 import type { WalkthroughEntry, WalkthroughsHost } from './types';
@@ -94,8 +93,6 @@ export function WalkthroughsView({ team = null }: { team?: string | null }) {
   return (
     <div data-explorer-view="walkthroughs" data-space={team ?? 'personal'}>
       <PaneHeader
-        leading={<AssetSwitch kind="walkthroughs" team={team} />}
-
         actions={walkthroughs?.helpHref ? <HelpButton href={walkthroughs.helpHref} /> : null}
       />
       {walkthroughs ? (

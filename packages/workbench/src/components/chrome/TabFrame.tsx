@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
-import { CollapseWidth } from '../primitives/CollapseWidth';
+import { CollapseWidth } from '@liveworkspace/ui/tab-folder';
 import { TAB_SLIDE_MS } from './useTabSlider';
 import { TAB_CARET_CLASS, TAB_NAME_BUTTON_CLASS, TAB_NAME_CLASS, tabShapeClass } from './tab-shape';
 

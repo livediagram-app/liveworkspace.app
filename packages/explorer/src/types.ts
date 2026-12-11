@@ -63,6 +63,8 @@ export type DashboardPick =
   | 'Dashboard.Images'
   | 'Dashboard.People'
   | 'Dashboard.Activity'
+  | 'Dashboard.Trash'
+  | 'Dashboard.Links'
   | 'Dashboard.Stat'
   | 'Dashboard.Heading';
 

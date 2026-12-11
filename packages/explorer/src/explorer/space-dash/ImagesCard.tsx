@@ -182,8 +182,6 @@ export function StorageCard({
       id="storage"
       title="Image Storage"
       busy={loading}
-      // On a phone the Image Storage stat says it; the stack leaves the card out (the design's phone).
-      className="hidden @2xl:flex"
       link={<CardLink view={to} label={toLabel} />}
     >
       {loading ? (

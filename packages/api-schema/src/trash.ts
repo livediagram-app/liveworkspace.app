@@ -91,3 +91,25 @@ export function restorableDaysOf(
 /** The words every agent surface gives a whole item's stay, where no single item's date is known (a tool's
  *  description): the tiers' days, in one phrase. */
 export const TRASH_DAYS_PHRASE = `${TRASH_DAYS_FREE} days on Free, ${TRASH_DAYS_PRO} on Pro`;
+
+/** The most days an item counts as leaving soon (its meter amber): a week, on Pro's 30. */
+export const TRASH_SOON_DAYS_MAX = 7;
+
+/** The whole stay an item was given, in days (at least 1): what its meter fills against. */
+export function trashStayDays(trashedAt: number, purgeAt?: number | null): number {
+  return Math.max(1, Math.round((trashPurgeDueAt(trashedAt, purgeAt) - trashedAt) / DAY_MS));
+}
+
+/** The days at the end of a stay in which an item is leaving soon: the last quarter, at least 1 day and at most a
+ *  week. Free's 7 days give the last 2, so nothing turns amber the moment it is deleted; Pro's 30 the last 7. */
+export function trashSoonWindow(stay: number): number {
+  return Math.min(TRASH_SOON_DAYS_MAX, Math.max(1, Math.ceil(stay / 4)));
+}
+
+/** Whether an item is in the last part of its stay (`trashSoonWindow`): the Trash's amber, the Dashboard's "leaving
+ *  soon", the same rule in the Explorer and the index. */
+export function trashLeavingSoon(trashedAt: number, now: number, purgeAt?: number | null): boolean {
+  return (
+    trashDaysLeft(trashedAt, now, purgeAt) <= trashSoonWindow(trashStayDays(trashedAt, purgeAt))
+  );
+}

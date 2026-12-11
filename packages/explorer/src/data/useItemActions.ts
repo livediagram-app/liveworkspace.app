@@ -14,6 +14,7 @@ import type { OrganiseTelemetry } from '../types';
 import { isolated, quoted } from '../quoted';
 import { daysUntilPurge, trashDaysWords } from '@liveworkspace/api-schema/trash';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
+import { moveTrashCount, noteTrashCount, trashKeyOfItem } from './trash-count';
 
 /** The move-to-Trash toast: how long it waits there with Pro on (its space's tier, Work Tracker 1582), the plain line
  *  with Pro off or from an index that gave no date. */
@@ -78,13 +79,16 @@ export function createItemActions({
 }): ItemActions {
   // Every toast names what it acted on.
   const named = (item: Item) => quoted(item.title || 'Untitled');
-  // Patch, call, and on a refusal take the patch back and say why.
+  // Patch, call, and on a refusal take the patch back and say why. `trash` moves the space's Trash count with it (+1 in,
+  // -1 out), so its Trash tab shows or goes at once (data/trash-count.ts).
   async function optimistic(
     item: Item,
     patch: ItemPatch,
     call: () => Promise<unknown>,
     fallback: string,
+    trash = 0,
   ): Promise<boolean> {
+    const unmove = trash ? moveTrashCount(client, trashKeyOfItem(item), trash) : null;
     const undo = overlay.patch(item.id, patch);
     try {
       await call();
@@ -95,6 +99,7 @@ export function createItemActions({
       return true;
     } catch (e) {
       undo();
+      unmove?.();
       toast.error(failureText(e, fallback, named(item)));
       return false;
     }
@@ -184,8 +189,12 @@ export function createItemActions({
     trash: async (item) => {
       const hosted = hostTrash?.(item);
       if (hosted) {
+        const unmove = moveTrashCount(client, trashKeyOfItem(item), 1);
         const done = await hosted;
-        if (!done) toast.error(`Couldn’t delete ${named(item)}. Try again.`);
+        if (!done) {
+          unmove();
+          toast.error(`Couldn’t delete ${named(item)}. Try again.`);
+        }
         return done;
       }
       let moved: { purgeAt: number } | undefined;
@@ -196,6 +205,7 @@ export function createItemActions({
           moved = await client.deleteItem(item.id);
         },
         `Couldn’t delete ${named(item)}. Try again.`,
+        1,
       );
       if (ok) {
         toast.show(trashedToast(named(item), moved?.purgeAt), {
@@ -210,6 +220,7 @@ export function createItemActions({
         { trashedAt: null, trashReason: null },
         () => client.restoreItem(item.id),
         `Couldn’t restore ${named(item)}. It is still in the Trash.`,
+        -1,
       );
       if (ok) onOrganise?.('Trash·Restored', trashOf(item), item.app);
       if (ok) toast.show(`${named(item)} restored.`, { tone: 'success' });
@@ -221,6 +232,8 @@ export function createItemActions({
         { gone: true },
         () => client.deleteItem(item.id, { permanent: true }),
         `Couldn’t delete ${named(item)}. Try again.`,
+        // Delete Forever from the Trash takes one out of it; from anywhere else (a live item) it was never in.
+        item.trashedAt ? -1 : 0,
       );
       if (ok) {
         onOrganise?.('Trash·Deleted', trashOf(item), item.app);
@@ -252,6 +265,7 @@ export function createItemActions({
         if (teamId) query.team = teamId;
         // The index purges a batch a call: asked again while one comes back full, so a big Trash empties too.
         const { purged } = await emptyWholeTrash(client.emptyTrash, query);
+        noteTrashCount(client, teamId ?? '', 0);
         onOrganise?.('Trash·Cleared', teamId ? 'Team' : 'Personal');
         reloadLists();
         toast.show(purged === 1 ? 'Deleted 1 item for good.' : `Deleted ${purged} items for good.`);

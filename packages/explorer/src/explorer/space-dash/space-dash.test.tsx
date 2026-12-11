@@ -12,6 +12,7 @@ import type { ExplorerView } from '../../views';
 import type { HomeTelemetry } from '../../types';
 import { Explorer } from '../Explorer';
 import { teamChanges } from '../../data/teamChanges';
+import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 
 // An event on item `item` (makeItem's `item-<n>`).
 let eventN = 0;
@@ -157,11 +158,8 @@ describe('My Work’s Dashboard', () => {
     });
     renderDash({ kind: 'dashboard' }, index);
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
-      'dashboard',
-      'files',
-      'trash',
-    ]);
+    // Its Trash holds nothing: no Trash tab (Work Tracker 1716).
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['dashboard', 'files']);
     expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
 
     const recent = await region('Recently Changed');
@@ -282,7 +280,8 @@ describe('Most Used Images and Image Storage', () => {
     expect(within(storage).getByText('PNG')).toBeTruthy();
     expect(within(storage).getByText('JPEG')).toBeTruthy();
     expect(within(storage).getByText('SVG')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /^Image Storage: 5 MB, in 3 pictures/ })).toBeTruthy();
+    // The Image Storage card says it; no stat repeats it (Work Tracker 1687).
+    expect(screen.queryByRole('link', { name: /^Image Storage/ })).toBeNull();
     // One list and one usage read, however many cards draw them.
     expect(host.list).toHaveBeenCalledTimes(1);
     expect(host.usage).toHaveBeenCalledTimes(1);
@@ -383,5 +382,155 @@ describe('a team’s Dashboard', () => {
         true,
       ),
     );
+  });
+});
+
+const DAY = 24 * 60 * MIN;
+
+describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
+  it('takes the duplicate storage stat’s place: how many, and when the next go by the real dates', async () => {
+    const index = createFakeIndex({
+      items: [
+        // Pro's 30 days: one due tomorrow, one in 19 days.
+        makeItem(1, { title: 'Pricing v1', trashedAt: NOW - 29 * DAY, purgeAt: NOW + DAY }),
+        makeItem(2, { title: 'Draft FAQ', trashedAt: NOW - 11 * DAY, purgeAt: NOW + 19 * DAY }),
+        // Free's 7 days: due in 2, the last 2 of its stay.
+        makeItem(3, { title: 'Sprint 41', trashedAt: NOW - 5 * DAY, purgeAt: NOW + 2 * DAY }),
+        makeItem(4, { title: 'Live', updatedAt: NOW }),
+      ],
+    });
+    const { onNavigate } = renderDash({ kind: 'dashboard' }, index);
+    const stat = await screen.findByRole('link', { name: /^Trash: 3/ });
+    expect(stat.getAttribute('aria-label')).toBe(
+      `Trash: 3, 2 leaving by ${DAY_MONTH.format(NOW + 2 * DAY)}`,
+    );
+    expect(stat.getAttribute('href')).toBe('/explorer/trash');
+    // Amber: some are leaving soon.
+    expect(stat.querySelector('.text-amber-700')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Image Storage/ })).toBeNull();
+
+    const card = await region('Trash');
+    const rows = within(card).getAllByRole('link', { name: /left|clean-up/ });
+    // The soonest first, each with its own days left, amber near the end.
+    expect(rows.map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Pricing v1, 1 day left',
+      'Sprint 41, 2 days left',
+      'Draft FAQ, 19 days left',
+    ]);
+    expect(card.querySelectorAll('[data-days-soon]')).toHaveLength(2);
+    expect(within(card).getByText('3')).toBeTruthy();
+    expect(
+      within(card).getByText(
+        `Kept for 30 days. The next ones go on ${DAY_MONTH.format(NOW + DAY)}, at the daily clean-up.`,
+      ),
+    ).toBeTruthy();
+    fireEvent.click(rows[0]!);
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'trash' }, '/explorer/trash');
+  });
+
+  it('restores in place, as the Trash does: the row goes and the count drops at once', async () => {
+    const onHome = vi.fn<HomeTelemetry>();
+    const index = createFakeIndex({
+      items: [
+        makeItem(1, { title: 'Old Brief', trashedAt: NOW - DAY, purgeAt: NOW + 29 * DAY }),
+        makeItem(2, { title: 'Old Map', trashedAt: NOW - 2 * DAY, purgeAt: NOW + 28 * DAY }),
+      ],
+    });
+    renderDash({ kind: 'dashboard' }, index, { onHome });
+    const card = await region('Trash');
+    fireEvent.click(await within(card).findByRole('button', { name: 'Restore Old Brief' }));
+    await waitFor(() => expect(index.count('restoreItem')).toBe(1));
+    expect(index.calls.find((c) => c.method === 'restoreItem')?.args).toEqual(['item-1']);
+    expect(await screen.findByText('“⁨Old Brief⁩” restored.')).toBeTruthy();
+    await waitFor(() => expect(within(card).queryByText('Old Brief')).toBeNull());
+    expect(await screen.findByRole('link', { name: /^Trash: 1,/ })).toBeTruthy();
+    fireEvent.click(within(card).getByRole('link', { name: /^Old Map/ }));
+    expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Trash');
+  });
+
+  it('says how long an empty Trash keeps things, and a failed read says so', async () => {
+    renderDash({ kind: 'dashboard' }, createFakeIndex({}));
+    const card = await region('Trash');
+    expect(await within(card).findByText('Trash is empty')).toBeTruthy();
+    expect(
+      within(card).getByText(
+        'Deleted files wait here for 30 days, then they are removed for good.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Trash: 0, Kept for 30 days' })).toBeTruthy();
+    cleanup();
+    const index = createFakeIndex({});
+    index.fail.set('spaceDash', new Error('down') as never);
+    renderDash({ kind: 'dashboard' }, index);
+    expect(await screen.findByText('Couldn’t load this dashboard.')).toBeTruthy();
+    expect(within(await region('Trash')).getByText('Couldn’t load the Trash.')).toBeTruthy();
+    expect(
+      within(await region('Shared by Link')).getByText('Couldn’t load share links.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Trash: / })).toBeNull();
+  });
+});
+
+describe('Shared by Link on a space’s Dashboard (Work Tracker 1687)', () => {
+  it('counts what is open by link, by each item’s most open link, the ones to look at first', async () => {
+    const onHome = vi.fn<HomeTelemetry>();
+    const items = Array.from({ length: 7 }, (_, i) =>
+      makeItem(i + 1, { title: `Doc ${i + 1}`, teamId: 't1', updatedAt: NOW - i * MIN }),
+    );
+    const index = createFakeIndex({
+      items,
+      links: [
+        { itemId: 'item-1', level: 'view' },
+        { itemId: 'item-2', level: 'edit' },
+        { itemId: 'item-3', level: 'view', public: true },
+        { itemId: 'item-4', level: 'view', expiresAt: NOW + 3 * DAY },
+        { itemId: 'item-5', level: 'participate' },
+        { itemId: 'item-5', level: 'view' },
+        { itemId: 'item-6', level: 'view' },
+        { itemId: 'item-7', level: 'edit', expiresAt: NOW - DAY },
+      ],
+    });
+    renderDash({ kind: 'team', id: 't1' }, index, {
+      teamsHost: teamsHost(details('member')),
+      onHome,
+    });
+    const card = await region('Shared by Link');
+    expect(await within(card).findByText('6 files')).toBeTruthy();
+    expect(
+      within(card).getByRole('img', { name: 'Editor 1, Participant 1, Viewer 3, Public 1' }),
+    ).toBeTruthy();
+    const rows = within(card).getAllByRole('link');
+    expect(rows.map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Doc 2, Editor link',
+      'Doc 3, Public link',
+      'Doc 4, Viewer link, expires in 3 days',
+      'Doc 1, Viewer link',
+      'Doc 5, Participant link',
+    ]);
+    expect(within(card).getByText('Expires in 3 days')).toBeTruthy();
+    expect(rows[1]!.querySelector('[data-link-level]')?.getAttribute('data-link-level')).toBe(
+      'public',
+    );
+    expect(rows[0]!.getAttribute('href')).toBe('/p/item-2');
+    // The rest the read holds unfold in place.
+    fireEvent.click(within(card).getByRole('button', { name: '+1 more' }));
+    expect(await within(card).findByRole('link', { name: 'Doc 6, Viewer link' })).toBeTruthy();
+    expect(within(card).queryByRole('button', { name: /more/ })).toBeNull();
+    fireEvent.click(rows[0]!);
+    expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Links');
+    // A team's Dashboard keeps its Trash beside its People.
+    expect(await region('Trash')).toBeTruthy();
+  });
+
+  it('says when nothing is open by link, in My Work’s words', async () => {
+    renderDash(
+      { kind: 'dashboard' },
+      createFakeIndex({ items: [makeItem(1, { updatedAt: NOW })] }),
+    );
+    const card = await region('Shared by Link');
+    expect(await within(card).findByText('No share links')).toBeTruthy();
+    expect(
+      within(card).getByText('Only you can open your files, unless you share them.'),
+    ).toBeTruthy();
   });
 });

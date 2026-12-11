@@ -27,6 +27,11 @@ export const STAT_CELL = 'w-[11.5rem] shrink-0 snap-start @md:w-auto';
 export const WIDGETS_GRID =
   'flex flex-col gap-4 @2xl:grid @2xl:grid-cols-2 @2xl:items-start @5xl:grid-cols-3';
 export const WIDGET_COLUMN = 'contents @2xl:flex @2xl:min-w-0 @2xl:flex-col @2xl:gap-4';
+/** On a phone the stack runs Recently Changed, Trash, Shared by Link, then the rest in their columns' order (the
+ *  design's phone); from two columns each sits in its own column. */
+export const STACK_FIRST = '-order-3 @2xl:order-none';
+export const STACK_SECOND = '-order-2 @2xl:order-none';
+export const STACK_THIRD = '-order-1 @2xl:order-none';
 /** A card the width of every column (a team's Activity). */
 export const WIDGET_FULL = '@2xl:col-span-2 @5xl:col-span-3';
 

@@ -18,6 +18,18 @@ export const SPACE_DASH_ACTIVITY_MAX = 12;
 export const SPACE_DASH_ACTIVITY_ITEMS = 16;
 export const SPACE_DASH_EVENTS_PER_ITEM = 3;
 
+/** The most of the Trash's items the Trash card lists, the soonest due first (Work Tracker 1687). */
+export const SPACE_DASH_TRASH_MAX = 4;
+/** How many of a space's trashed items the due order and "leaving soon" walk, the longest there first. */
+export const SPACE_DASH_TRASH_SCAN = 2000;
+
+/** The most items with a share link the Shared by Link card holds (five shown, the rest unfolded in place). */
+export const SPACE_DASH_LINKS_MAX = 20;
+/** How many of a space's last changed items the share links are looked for on. */
+export const SPACE_DASH_LINK_SCAN = 5000;
+/** A link expiring within this long is one to look at. */
+export const SPACE_DASH_LINK_EXPIRING_MS = 7 * 24 * 60 * 60 * 1000;
+
 /** "This week": the past seven days. */
 export const SPACE_DASH_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /** "Today", for the Changed This Week card: the past day. */
@@ -62,6 +74,40 @@ export type SpaceDashEvent = {
   item: Item;
 };
 
+/** The space's Trash, as its Trash tab lists it (Work Tracker 1687). */
+export type SpaceDashTrash = {
+  count: SpaceDashCount;
+  /** How many are leaving soon (the Trash's amber rule), and when the last of those is due (epoch ms). */
+  soon: number;
+  soonBy: number | null;
+  /** When the next goes (epoch ms), or null for an empty Trash. */
+  nextAt: number | null;
+  /** The next to go, the soonest first. */
+  items: Item[];
+};
+
+/** A share link's level, as the Shared by Link card counts an item: its most open link. */
+export type SpaceDashLinkLevel = 'edit' | 'participate' | 'view';
+
+/** One of Shared by Link's rows: the item, its most open link and its soonest expiry. */
+export type SpaceDashLink = {
+  item: Item;
+  level: SpaceDashLinkLevel;
+  /** Any of its links is a Community post's public one. */
+  public: boolean;
+  expiresAt: number | null;
+};
+
+/** The space's items open by a live share link, each counted once by its most open link (Work Tracker 1687). */
+export type SpaceDashLinks = {
+  files: number;
+  edit: number;
+  participate: number;
+  view: number;
+  public: number;
+  items: SpaceDashLink[];
+};
+
 export type SpaceDash = {
   /** The space's live items. */
   items: SpaceDashCount;
@@ -73,6 +119,9 @@ export type SpaceDash = {
   today: SpaceDashCount;
   recent: SpaceDashChange[];
   activity: SpaceDashEvent[];
+  /** Absent from an index older than Work Tracker 1687. */
+  trash?: SpaceDashTrash;
+  links?: SpaceDashLinks;
 };
 
 /** A count read with one row past the cap, as the answer carries it. */

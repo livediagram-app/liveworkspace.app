@@ -51,6 +51,7 @@ import {
 } from './team/library';
 import type { RowOptions } from './rows';
 import { Callout } from '@liveworkspace/ui/callout';
+import { noteTrashCount } from '../data/trash-count';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
@@ -180,6 +181,21 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     });
   }
   const libraryCounts = counted?.key === viewKey ? counted : null;
+  // A space's Trash loaded whole, unfiltered, tells its Trash tab how many it holds (data/trash-count.ts): an emptied
+  // Trash, or its last item restored, hides the tab.
+  const trashTeam = view.kind === 'trash' ? (view.team ?? '') : null;
+  const trashWhole =
+    trashTeam !== null &&
+    !lensOn &&
+    !only &&
+    !state.loading &&
+    !state.error &&
+    !state.hasMore &&
+    !state.moreFailed;
+  const trashShown = state.items.length;
+  useEffect(() => {
+    if (trashWhole && trashTeam !== null) noteTrashCount(client, trashTeam, trashShown);
+  }, [client, trashWhole, trashTeam, trashShown]);
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
   const libraryTabCount = libraryCounts ? libraryCounts.total + libraryCounts.folders : null;

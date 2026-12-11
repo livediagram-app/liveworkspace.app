@@ -59,7 +59,8 @@ describe('My Work’s Usage tab', () => {
   it('stands after Trash and opens its own address', async () => {
     const onNavigate = open({ kind: 'all' });
     const usage = await screen.findByRole('tab', { name: 'Usage' });
-    expect(tabNames().slice(-2)).toEqual(['trash', 'usage']);
+    // After the Trash, which shows only while it holds something (Work Tracker 1716): here it holds nothing.
+    expect(tabNames().slice(-2)).toEqual(['files', 'usage']);
     fireEvent.click(usage);
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'usage' }, '/explorer/usage');
   });
@@ -89,7 +90,7 @@ describe('My Work’s Usage tab', () => {
     setProForTests(false);
     const { fetcher, calls } = service();
     const onNavigate = open({ kind: 'all' }, fetcher);
-    await screen.findByRole('tab', { name: /Trash/ });
+    await screen.findByRole('tab', { name: /Files/ });
     expect(screen.queryByRole('tab', { name: 'Usage' })).toBeNull();
     expect(calls).toEqual([]);
     cleanup();
@@ -102,7 +103,7 @@ describe('My Work’s Usage tab', () => {
 
   it('is not there signed out, nor when the service can’t be reached', async () => {
     open({ kind: 'all' }, service().fetcher, 'guest');
-    await screen.findByRole('tab', { name: /Trash/ });
+    await screen.findByRole('tab', { name: /Files/ });
     expect(screen.queryByRole('tab', { name: 'Usage' })).toBeNull();
     cleanup();
     const down = open({ kind: 'usage' }, serviceFetch({ down: true }).fetcher);

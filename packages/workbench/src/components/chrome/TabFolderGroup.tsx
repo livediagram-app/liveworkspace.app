@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CollapseWidth, COLLAPSE_WIDTH_MS } from '../primitives/CollapseWidth';
+import { folderStyle, resolveFolderHue } from './folder-colour';
 import {
+  CollapseWidth,
+  COLLAPSE_WIDTH_MS,
   FOLDER_CHIP_CLASS,
   FOLDER_SHELF_CLASS,
-  folderStyle,
-  resolveFolderHue,
-} from './folder-colour';
-import { FolderStackGlyph } from './FolderStackGlyph';
+  FolderStackGlyph,
+} from '@liveworkspace/ui/tab-folder';
 
 // One tab folder in the strip (docs/specs/006-document/tab-folders.md "Tab bar rendering"), the same in every editor.
 // It stands on its shelf, a tinted container shaped like a tab. Its chip, the folder's header, comes first: a folder

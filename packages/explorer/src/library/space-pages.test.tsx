@@ -3,7 +3,7 @@
 // gallery by role, and a space's Library items.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFakeIndex } from '../test/fakeClient';
+import { createFakeIndex, makeItem, type FakeIndex } from '../test/fakeClient';
 import { Explorer } from '../explorer/Explorer';
 import { explorerPath, teamOfView, viewFromLocation, type ExplorerView } from '../views';
 import { spaceHostsOf } from './context';
@@ -61,12 +61,16 @@ function libraryHost(
 
 const TEAM = { id: 't1', name: 'Design Team' };
 
-function page(view: ExplorerView, spaces: (team: string | null) => SpaceLibraryHosts) {
+function page(
+  view: ExplorerView,
+  spaces: (team: string | null) => SpaceLibraryHosts,
+  index: FakeIndex = createFakeIndex({}),
+) {
   const onNavigate = vi.fn();
   render(
     <Explorer
       app="livediagram"
-      client={createFakeIndex({}).client}
+      client={index.client}
       view={view}
       onNavigate={onNavigate}
       itemHref={(i) => `/d/${i.id}`}
@@ -135,9 +139,13 @@ describe('spaceHostsOf', () => {
 });
 
 describe('a space’s tabs', () => {
-  it('gives My Work Files, Assets and Trash, Assets opening its first kind', async () => {
-    const onNavigate = page({ kind: 'all' }, () => ({ gallery: galleryHost([]) }));
-    const tabs = await screen.findAllByRole('tab');
+  it('gives My Work Files, Assets and Trash, Assets opening Images', async () => {
+    // Something in the Trash: its tab shows (Work Tracker 1716).
+    const index = createFakeIndex({ items: [makeItem(1, { trashedAt: Date.now() - 1000 })] });
+    const onNavigate = page({ kind: 'all' }, () => ({ gallery: galleryHost([]) }), index);
+    await screen.findByRole('tab', { name: 'Trash' });
+    // The folded Assets folder's kinds are inert, out of reach until it opens.
+    const tabs = screen.getAllByRole('tab').filter((t) => !t.closest('[inert]'));
     expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
       'dashboard',
       'files',
@@ -159,49 +167,9 @@ describe('a space’s tabs', () => {
   it('leaves Assets out where the host keeps none of its kinds', async () => {
     page({ kind: 'all' }, () => ({}));
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
-      'dashboard',
-      'files',
-      'trash',
-    ]);
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['dashboard', 'files']);
+    expect(document.querySelector('[data-assets-folder]')).toBeNull();
   });
-
-  it('switches a team’s Assets between its kinds, and opens on the one last picked', async () => {
-    const spaces = (team: string | null) => ({
-      gallery: galleryHost([]),
-      ...(team ? { library: libraryHost({ items: [], canTidy: false }) } : {}),
-    });
-    const onNavigate = page({ kind: 'gallery', team: 't1' }, spaces);
-    expect(await screen.findByRole('tab', { name: 'Assets', selected: true })).toBeTruthy();
-    const kinds = screen.getAllByRole('radio');
-    expect(kinds.map((k) => k.textContent)).toEqual(['Images', 'Shapes']);
-    expect(kinds[0]!.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(screen.getByRole('radio', { name: 'Shapes' }));
-    expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'shape-libraries', team: 't1' },
-      '/explorer/shape-libraries?team=t1',
-    );
-    // The arrow keys move between the kinds, as a radio group's do.
-    fireEvent.keyDown(screen.getByRole('radio', { name: 'Images' }), { key: 'ArrowRight' });
-    expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'shape-libraries', team: 't1' },
-      '/explorer/shape-libraries?team=t1',
-    );
-    cleanup();
-    // Back on the team's Files, Assets returns to Shapes, the kind last picked.
-    const again = page({ kind: 'team', id: 't1' }, spaces);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Assets' }));
-    expect(again).toHaveBeenLastCalledWith(
-      { kind: 'shape-libraries', team: 't1' },
-      '/explorer/shape-libraries?team=t1',
-    );
-    fireEvent.click(screen.getByRole('tab', { name: 'Trash' }));
-    expect(again).toHaveBeenLastCalledWith(
-      { kind: 'trash', team: 't1' },
-      '/explorer/trash?team=t1',
-    );
-  });
-
   it('keeps the space’s row lit on its Assets tab', async () => {
     const walkthroughs: WalkthroughsHost = {
       list: vi.fn(async () => []),

@@ -1,13 +1,17 @@
 // A space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A space's dashboard"):
 //
-//   GET /space-dash?team=<id>   (no team: the person's own space)   → {items, added, changed, today, recent, activity}
+//   GET /space-dash?team=<id>   (no team: the person's own space)
+//     → {items, added, changed, today, recent, activity, trash, links}
 //
 // One batch of bounded statements over the space's one scope: four counts that stop one row past the cap, the last
 // changed items with their newest edit's actor, and the newest events of the last changed few, each walked through its
 // own index (`items_live` or `items_live_app`, `items_new` or `items_new_app`, `events_item`). Only the space's scope:
-// never the Trash, Archived (another scope) or anything reached through a link. A team answers only to its members,
+// never Archived (another scope) or anything reached through a link. Its Trash (Work Tracker 1687) is the one its
+// Trash tab lists (a person's own and Archived scopes, a team's), walked through `items_trash`, and its share links
+// are those of its own live items, through `share_links_item`: both bounded however large the space. A team answers only to its members,
 // checked now (`inTeamNow`), so a member removed within the token's hour reads nothing.
 
+import { trashLeavingSoon } from '@liveworkspace/api-schema/trash';
 import {
   SPACE_ACTIVITY_TYPES,
   SPACE_DASH_ACTIVITY_ITEMS,
@@ -15,20 +19,29 @@ import {
   SPACE_DASH_COUNT_CAP,
   SPACE_DASH_DAY_MS,
   SPACE_DASH_EVENTS_PER_ITEM,
+  SPACE_DASH_LINK_EXPIRING_MS,
+  SPACE_DASH_LINK_SCAN,
+  SPACE_DASH_LINKS_MAX,
   SPACE_DASH_RECENT_MAX,
+  SPACE_DASH_TRASH_MAX,
+  SPACE_DASH_TRASH_SCAN,
   SPACE_DASH_WEEK_MS,
   isSpaceActivityType,
   spaceDashCount,
   type App,
   type SpaceDash,
+  type SpaceDashLinkLevel,
+  type SpaceDashLinks,
+  type SpaceDashTrash,
 } from '@liveworkspace/index-client';
-import { personalScope, teamScope, type Person } from './auth';
+import { ownScopes, personalScope, teamScope, type Person } from './auth';
 import { isId } from './codec';
 import type { PersonContext } from './context';
 import { inTeamNow } from './fresh-teams';
 import { editorOf, type BuiltQuery } from './home-dash';
 import { badRequest, json, notFound } from './http';
-import { decorate, ITEM_COLUMNS, type ItemRow } from './rows';
+import { decorate, ITEM_COLUMNS, LIVE_LINK, type ItemRow } from './rows';
+import { PURGE_DUE_SQL } from './trash-retention';
 
 const ACTIVITY_TYPES = JSON.stringify(SPACE_ACTIVITY_TYPES);
 
@@ -84,7 +97,95 @@ export function buildSpaceActivityQuery(scope: string, app: App | undefined): Bu
   return { sql, args: [scope, ...(app ? [app] : []), ACTIVITY_TYPES] };
 }
 
+/** The Trash's scopes (its Trash tab's: a person's own and Archived, a team's) counted one past the cap through
+ *  `items_trash`. */
+export function buildTrashCountQuery(scopes: readonly string[], app: App | undefined): BuiltQuery {
+  const inApp = app ? ' AND x.app = ?' : '';
+  const sql = `SELECT COUNT(*) AS n FROM (SELECT 1 FROM items x INDEXED BY items_trash
+    WHERE x.scope IN (SELECT value FROM json_each(?)) AND x.trashed_at IS NOT NULL${inApp} LIMIT ${SPACE_DASH_COUNT_CAP + 1})`;
+  return { sql, args: [JSON.stringify(scopes), ...(app ? [app] : [])] };
+}
+
+/** Each scope's trashed items, at most SPACE_DASH_TRASH_SCAN of each through `items_trash`, as `cols` with their due
+ *  date (`due`). One bounded walk a scope, so a vast Trash costs the same. */
+function trashScan(scopes: readonly string[], app: App | undefined, cols: string) {
+  const inApp = app ? ' AND x.app = ?' : '';
+  const one = `SELECT * FROM (SELECT ${cols}, ${PURGE_DUE_SQL.replace(/(purge_at|trashed_at)/g, 'x.$1')} AS due
+      FROM items x INDEXED BY items_trash WHERE x.scope = ? AND x.trashed_at IS NOT NULL${inApp}
+      ORDER BY x.updated_at ASC, x.id ASC LIMIT ${SPACE_DASH_TRASH_SCAN})`;
+  return {
+    sql: scopes.map(() => one).join(' UNION ALL '),
+    args: scopes.flatMap((scope) => [scope, ...(app ? [app] : [])]),
+  };
+}
+
+/** Every walked trashed item's dates, the soonest due first: for the next date and the "leaving soon" count. */
+export function buildTrashDueQuery(scopes: readonly string[], app: App | undefined): BuiltQuery {
+  const scan = trashScan(scopes, app, 'x.trashed_at, x.purge_at');
+  return {
+    sql: `SELECT trashed_at, purge_at, due FROM (${scan.sql}) ORDER BY due ASC`,
+    args: scan.args,
+  };
+}
+
+/** The next SPACE_DASH_TRASH_MAX to go, whole. */
+export function buildTrashNextQuery(scopes: readonly string[], app: App | undefined): BuiltQuery {
+  const scan = trashScan(scopes, app, 'x.id');
+  const sql = `SELECT ${ITEM_COLUMNS} FROM (SELECT id, due FROM (${scan.sql}) ORDER BY due ASC, id ASC LIMIT ${SPACE_DASH_TRASH_MAX}) t
+    JOIN items i ON i.id = t.id ORDER BY t.due ASC, t.id ASC`;
+  return { sql, args: scan.args };
+}
+
+/** The space's live items with a live share link, each once by its most open link: the last changed
+ *  SPACE_DASH_LINK_SCAN of them through `items_live`, each item's links through `share_links_item`. */
+function linkedItems(scope: string, app: App | undefined, now: number) {
+  const index = app ? 'items_live_app' : 'items_live';
+  const inApp = app ? ' AND x.app = ?' : '';
+  const sql = `SELECT r.id, r.updated_at, MAX(sl.public) AS pub,
+      MAX(CASE sl.level WHEN 'edit' THEN 3 WHEN 'participate' THEN 2 ELSE 1 END) AS rank,
+      MIN(sl.expires_at) AS expires_at
+    FROM (SELECT x.id, x.updated_at FROM items x INDEXED BY ${index}
+        WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}
+        ORDER BY x.updated_at DESC, x.id DESC LIMIT ${SPACE_DASH_LINK_SCAN}) r
+    JOIN share_links sl INDEXED BY share_links_item ON sl.item_id = r.id
+    WHERE ${LIVE_LINK('sl')}
+    GROUP BY r.id`;
+  return { sql, args: [scope, ...(app ? [app] : []), now] };
+}
+
+/** How many of the space's items are open by link, by each one's most open link. */
+export function buildLinkCountQuery(scope: string, app: App | undefined, now: number): BuiltQuery {
+  const linked = linkedItems(scope, app, now);
+  const sql = `SELECT CASE WHEN pub = 1 THEN 'public' WHEN rank = 3 THEN 'edit' WHEN rank = 2 THEN 'participate' ELSE 'view' END AS k,
+      COUNT(*) AS n FROM (${linked.sql}) GROUP BY k`;
+  return { sql, args: linked.args };
+}
+
+/** The items open by link to look at first (an Editor or public link, or one expiring within the week), then the last
+ *  changed, whole. */
+export function buildLinkItemsQuery(scope: string, app: App | undefined, now: number): BuiltQuery {
+  const linked = linkedItems(scope, app, now);
+  const sql = `SELECT ${ITEM_COLUMNS}, l.pub AS link_public, l.rank AS link_rank, l.expires_at AS link_expires_at
+    FROM (${linked.sql}) l JOIN items i ON i.id = l.id
+    ORDER BY (l.pub = 1 OR l.rank = 3 OR (l.expires_at IS NOT NULL AND l.expires_at < ?)) DESC,
+      l.updated_at DESC, l.id DESC
+    LIMIT ${SPACE_DASH_LINKS_MAX}`;
+  return { sql, args: [...linked.args, now + SPACE_DASH_LINK_EXPIRING_MS] };
+}
+
+const LEVEL_OF_RANK: Record<number, SpaceDashLinkLevel> = {
+  3: 'edit',
+  2: 'participate',
+  1: 'view',
+};
+
 type RecentRow = ItemRow & { editor: string | null };
+type DueRow = { trashed_at: number; purge_at: number | null; due: number };
+type LinkRow = ItemRow & {
+  link_public: number;
+  link_rank: number;
+  link_expires_at: number | null;
+};
 type ActivityRow = ItemRow & {
   event_id: string;
   event_type: string;
@@ -95,15 +196,17 @@ type ActivityRow = ItemRow & {
 /** The space a request names: the person's own scope, a team's they are in now, or why not. */
 async function scopeOfRequest(
   ctx: PersonContext,
-): Promise<{ scope: string } | { refused: Response }> {
+): Promise<{ scope: string; trash: string[] } | { refused: Response }> {
   const { person, url, env } = ctx;
   // The Drive mirror and the data export read no dashboards; a grant-only caller never gets this far.
   if (person.drive || person.export) return { refused: notFound() };
   const team = url.searchParams.get('team');
-  if (team === null || team === '') return { scope: personalScope(person.id) };
+  // A person's own Trash holds what they archived and then deleted too, as GET /trash lists it.
+  if (team === null || team === '')
+    return { scope: personalScope(person.id), trash: ownScopes(person.id) };
   if (!isId(team)) return { refused: badRequest('invalid_team') };
   if (!(await inTeamNow(env, person, team))) return { refused: notFound() };
-  return { scope: teamScope(team) };
+  return { scope: teamScope(team), trash: [teamScope(team)] };
 }
 
 /** GET /space-dash. */
@@ -111,7 +214,7 @@ export async function handleSpaceDash(ctx: PersonContext): Promise<Response> {
   if (ctx.request.method !== 'GET' || ctx.segments.length !== 1) return notFound();
   const at = await scopeOfRequest(ctx);
   if ('refused' in at) return at.refused;
-  return json(await readSpaceDash(ctx, ctx.person, at.scope, Date.now()));
+  return json(await readSpaceDash(ctx, ctx.person, at.scope, Date.now(), at.trash));
 }
 
 /** The dashboard of one scope the person reaches, in one batch. */
@@ -120,6 +223,7 @@ export async function readSpaceDash(
   person: Person,
   scope: string,
   now: number,
+  trashScopes: readonly string[] = [scope],
 ): Promise<SpaceDash> {
   const db = ctx.env.INDEX_DB;
   const app = person.app;
@@ -131,6 +235,11 @@ export async function readSpaceDash(
     buildSpaceCountQuery(scope, app, { column: 'updated_at', at: now - SPACE_DASH_DAY_MS }),
     buildSpaceRecentQuery(scope, app),
     buildSpaceActivityQuery(scope, app),
+    buildTrashCountQuery(trashScopes, app),
+    buildTrashDueQuery(trashScopes, app),
+    buildTrashNextQuery(trashScopes, app),
+    buildLinkCountQuery(scope, app, now),
+    buildLinkItemsQuery(scope, app, now),
   ];
   const answers = await db.batch(queries.map((q) => db.prepare(q.sql).bind(...q.args)));
   const count = (i: number) =>
@@ -139,9 +248,14 @@ export async function readSpaceDash(
   const activityRows = (answers[5] as D1Result<ActivityRow>).results.filter((r) =>
     isSpaceActivityType(r.event_type),
   );
+  const dueRows = (answers[7] as D1Result<DueRow>).results;
+  const nextRows = (answers[8] as D1Result<ItemRow>).results;
+  const linkCounts = (answers[9] as D1Result<{ k: keyof SpaceDashLinks; n: number }>).results;
+  const linkRows = (answers[10] as D1Result<LinkRow>).results;
   // Each item once, decorated as the lists' are: a row the person cannot reach is dropped.
   const rows = new Map<string, ItemRow>();
-  for (const r of [...recentRows, ...activityRows]) if (!rows.has(r.id)) rows.set(r.id, r);
+  for (const r of [...recentRows, ...activityRows, ...nextRows, ...linkRows])
+    if (!rows.has(r.id)) rows.set(r.id, r);
   const items = new Map(
     (await decorate(ctx.env, person, [...rows.values()])).map((i) => [i.id, i]),
   );
@@ -160,5 +274,70 @@ export async function readSpaceDash(
         ? [{ id: r.event_id, type: r.event_type, at: r.event_at, editor: editorOf(r.editor), item }]
         : [];
     }),
+    trash: trashOf(count(6), dueRows, nextRows, items, now),
+    links: linksOf(linkCounts, linkRows, items),
   };
+}
+
+/** The Trash's figures from its rows: when the next goes, how many are leaving soon and by when. */
+export function trashOf(
+  count: SpaceDash['items'],
+  due: readonly DueRow[],
+  next: readonly ItemRow[],
+  items: ReadonlyMap<string, SpaceDashTrash['items'][number]>,
+  now: number,
+): SpaceDashTrash {
+  let soon = 0;
+  let soonBy: number | null = null;
+  for (const row of due) {
+    if (!trashLeavingSoon(row.trashed_at, now, row.purge_at)) continue;
+    soon += 1;
+    soonBy = Math.max(soonBy ?? 0, row.due);
+  }
+  return {
+    count,
+    soon,
+    soonBy,
+    nextAt: due[0]?.due ?? null,
+    items: next.flatMap((r) => {
+      const item = items.get(r.id);
+      return item ? [item] : [];
+    }),
+  };
+}
+
+/** The share links' figures and rows. */
+export function linksOf(
+  counts: readonly { k: keyof SpaceDashLinks; n: number }[],
+  rows: readonly LinkRow[],
+  items: ReadonlyMap<string, SpaceDashTrash['items'][number]>,
+): SpaceDashLinks {
+  const links: SpaceDashLinks = {
+    files: 0,
+    edit: 0,
+    participate: 0,
+    view: 0,
+    public: 0,
+    items: [],
+  };
+  for (const { k, n } of counts) {
+    if (k === 'edit' || k === 'participate' || k === 'view' || k === 'public') {
+      links[k] = n;
+      links.files += n;
+    }
+  }
+  links.items = rows.flatMap((r) => {
+    const item = items.get(r.id);
+    return item
+      ? [
+          {
+            item,
+            level: LEVEL_OF_RANK[r.link_rank] ?? 'view',
+            public: r.link_public === 1,
+            expiresAt: r.link_expires_at ?? null,
+          },
+        ]
+      : [];
+  });
+  return links;
 }

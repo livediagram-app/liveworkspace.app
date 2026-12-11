@@ -504,7 +504,8 @@ What a space's Dashboard tab reads from the index (one-explorer.md "[A space's
 Dashboard](one-explorer.md#a-spaces-dashboard)"). The shapes and limits are `@liveworkspace/index-client`'s
 `space-dash.ts`.
 
-- **`GET /space-dash?team=<id>`** (no `team`: the person's own space) → `{items, added, changed, today, recent, activity}`.
+- **`GET /space-dash?team=<id>`** (no `team`: the person's own space) → `{items, added, changed, today, recent, activity,
+trash, links}`.
   A team the person is not in now (the token's claim, then accounts asked once, as `inTeamNow`) is 404 `not_found`,
   the same answer as a team that doesn't exist; a `team` that is no id is 400 `invalid_team`. A guest has a space of
   their own and no teams. The Drive mirror and the data export get 404 (they read no dashboards). An app acting for
@@ -518,8 +519,24 @@ Dashboard](one-explorer.md#a-spaces-dashboard)"). The shapes and limits are `@li
     `SPACE_DASH_ACTIVITY_ITEMS` (16) items changed last, at most `SPACE_DASH_EVENTS_PER_ITEM` (3) each through
     `events_item`, of the types every member may read (`SPACE_ACTIVITY_TYPES`: never a visitor's open or copy, which
     are the owner's History alone, nor a team's account events). `editor` is `{id, name, agent?}` as Live Now's.
-  - Every item is a full `Item`, decorated as the lists' are. Never an item in the Trash, Archived or reached through
-    a link: the space's scope alone. The statements ride one batch, each bounded by its limit, so the read costs the
+  - `trash` (Work Tracker 1687): `{count, soon, soonBy, nextAt, items}` over the space's Trash as `GET /trash` lists
+    it (a person's own scope and their Archived scope; a team's scope), each item due at its stored purge date
+    (`PURGE_DUE_SQL`, trash-retention.ts: `COALESCE(purge_at, trashed_at + 30 days)`). `count` as the counts above
+    (through `items_trash`, up to the cap); `items`: up to `SPACE_DASH_TRASH_MAX` (4) full `Item`s, the soonest due
+    first; `nextAt`: the soonest due date, or null; `soon`: how many are leaving soon (in the last quarter of their
+    stay, at most seven days, `trashLeavingSoon` in `@liveworkspace/api-schema/trash`, the Trash's own amber rule) and
+    `soonBy` the date the last of those is due (null when none). The due order and `soon` walk at most
+    `SPACE_DASH_TRASH_SCAN` (2,000) of each of its scopes' trashed items, the least recently changed first (`items_trash`), so
+    a vast Trash costs the same; within one space every item keeps to one tier, so those are the soonest due.
+  - `links` (Work Tracker 1687): `{files, edit, participate, view, public, items}`, the live share links (never an
+    expired one) of the space's live items, walking at most `SPACE_DASH_LINK_SCAN` (5,000) of its last changed items
+    through `items_live` and `share_links_item`. Each item counts once, by its most open link: `public` when any is a
+    Community post's public link, else its highest level; `files` is them all. `items`: up to `SPACE_DASH_LINKS_MAX`
+    (20) `{item, level, public, expiresAt}`, those with an Editor or public link or a link expiring within seven days
+    first, then the last changed; `expiresAt` its soonest expiry, or null. Whoever reads the dashboard may manage
+    these items' links (the owner of a personal item, every member of a team's), as `loadItem`'s `manage` allows.
+  - Every item is a full `Item`, decorated as the lists' are. Never an item reached through a link or Archived in
+    `recent` and `activity` (the space's scope alone); `trash.items` are the space's Trash's. The statements ride one batch, each bounded by its limit, so the read costs the
     same however large the space.
 - **Agents.** The MCP and CLI have no dashboard verb: an agent lists a space's items with `find_items`.
 

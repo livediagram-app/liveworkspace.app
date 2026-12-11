@@ -62,7 +62,8 @@ function renderPage(
 
 const sections = () => within(screen.getByRole('navigation', { name: 'Sections' }));
 // The space's Trash tab, its drop target.
-const trashTab = () => screen.getByRole('tab', { name: 'Trash' });
+// Hidden while the space's Trash holds nothing (Work Tracker 1716); still the drop target, woken by a drag.
+const trashTab = () => document.querySelector<HTMLElement>('[data-space-tab="trash"]')!;
 const rowOf = (name: string) =>
   sections().getByRole('treeitem', { name }).firstElementChild as HTMLElement;
 const findRow = async (name: string) =>
@@ -92,7 +93,9 @@ describe('drag and drop on the Explorer page', () => {
     await itemRow('item-1');
     expect(sections().queryByRole('treeitem', { name: 'Library' })).toBeNull();
     expect(sections().queryByRole('treeitem', { name: 'Trash' })).toBeNull();
-    expect(screen.getByRole('tab', { name: 'Trash' })).toBeTruthy();
+    // Its Trash holds nothing: the tab is hidden until something goes in (Work Tracker 1716).
+    expect(screen.queryByRole('tab', { name: 'Trash' })).toBeNull();
+    expect(trashTab().hidden).toBe(true);
   });
 
   it('moves a dragged row into a sidebar folder, says where, and undoes', async () => {
@@ -189,10 +192,13 @@ describe('drag and drop on the Explorer page', () => {
     renderPage(index);
     const row = await itemRow('item-1');
     const trash = trashTab();
-    // At rest the tab is text alone, as every other tab is; its bin shows only while it takes a drop.
+    // At rest the tab is text alone, as every other tab is; its bin shows only while it takes a drop. The Trash holds
+    // nothing, so it is hidden until the drag wakes it.
     expect(trash.querySelector('svg')).toBeNull();
+    expect(trash.hidden).toBe(true);
     const dt = transfer();
     fireEvent.dragStart(row, { dataTransfer: dt });
+    expect(trash.hidden).toBe(false);
     expect(within(trash).getByRole('status').textContent).toBe('Drop to Trash');
     expect(trash.getAttribute('data-trash-bin')).toBe('waiting');
     expect(trash.querySelector('svg')).toBeTruthy();
@@ -207,8 +213,11 @@ describe('drag and drop on the Explorer page', () => {
     await waitFor(() => expect(index.count('deleteItem')).toBe(1));
     expect(await screen.findByText('Moved “\u2068Item 1\u2069” to the Trash.')).toBeTruthy();
     expect(within(trash).getByText('Trash')).toBeTruthy();
+    // It holds the item now: the tab stays, and goes again once it is restored.
+    expect(trash.hidden).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
+    await waitFor(() => expect(trash.hidden).toBe(true));
   });
 
   it('wakes a team’s Trash tab for the team’s item alone, and trashes it into the team’s', async () => {
