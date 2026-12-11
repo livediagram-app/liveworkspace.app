@@ -284,6 +284,16 @@ describe('usePagesMode', () => {
     act(() => result.current.focusPage('a'));
     act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
     unmount();
+    // A frame the chrome makes during a landing (Contents docking) keeps following, from the page it framed.
+    const docked = mount({ tab: { id: 't', pages: pages3, fits: true }, kit });
+    frame();
+    act(() => docked.result.current.focusPage('b'));
+    act(() => glides.calls.at(-1)!.landed!());
+    offset.mockClear();
+    lane = 35;
+    act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
+    expect(offset).toHaveBeenCalledTimes(1);
+    docked.unmount();
     const again = mount({ tab: { id: 't', pages: pages3, fits: true }, kit });
     frame();
     act(() => void window.dispatchEvent(new KeyboardEvent('keydown')));

@@ -183,9 +183,11 @@ describe('the Quick Style lane', () => {
     expect(pageLeft()).toBeCloseTo(before, 3);
   });
 
-  it('stops following the chrome once another frame is asked for', () => {
+  it('stops following the chrome once a person asks for another frame', () => {
     const { land, frame, pageLeft } = setup();
     land();
+    // Their press (a page in Contents, Prototype's Close) ends the landing before the frame it asks for.
+    act(() => void window.dispatchEvent(new Event('pointerdown')));
     const framed = frame();
     lane.setAttribute('data-quick-style-lane', '');
     laneRect = new DOMRect(252, 70, 266, 0);
@@ -195,5 +197,19 @@ describe('the Quick Style lane', () => {
     // Framed by request before the lane came: nothing frames it again for the lane.
     expect(pageLeft()).toBeLessThan(530);
     expect(framed).toBeTruthy();
+  });
+
+  // A frame the chrome makes while the landing follows (Contents docking) keeps following: the lane arriving after it
+  // still moves the page clear.
+  it('keeps following the chrome through a frame the chrome makes', () => {
+    const { land, frame, pageLeft } = setup();
+    land();
+    frame();
+    lane.setAttribute('data-quick-style-lane', '');
+    laneRect = new DOMRect(252, 70, 266, 0);
+    act(() => {
+      vi.advanceTimersByTime(LANDING_CHECK_MS * 3);
+    });
+    expect(pageLeft()).toBeGreaterThanOrEqual(529.5);
   });
 });
