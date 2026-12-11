@@ -636,11 +636,12 @@ due dates, Activity, email), because it lives on an element: a **margin note**.
 
 ## Article style
 
-Set from **Style** and **Text** in the page's title bar, beside its cog, each opening a popover
-anchored to its button (a bottom sheet on a phone), as an infographic or slide page's Layouts and
-Background do; **Background** sits beside them (`PageArticleButtons`, `PageBackgroundButton`). The
-cog's panel keeps only **Page** (size and orientation) and the page's actions, so the title bar
-carries what is changed often and the cog what is set once. The page toolbar's **Style** command
+Set from **Style** and **Text** in the page's title bar (`PageArticleButtons`), each opening a popover
+anchored to its button (a bottom sheet on a phone), as an infographic or slide page's Layouts does. There is no
+Background button: a page's background is Tab Style's **Page Design** (**Design** at the foot of Contents, or the Tab
+Style row that leads **Style**), since 2026-11-25. Page Settings (Contents' ⋯ menu) keeps only **Page** (size and
+orientation) and the page's actions, so the title bar carries what is changed often and Page Settings what is set
+once. The page toolbar's **Style** command
 opens the Style popover of the page it is on. A locked page shows none of the three. **Style** holds Looks, Accent, Headings in the
 Accent, Margins, Page Numbers and Header and Footer; **Text** holds Fonts, then Text Size, Line Spacing, Paragraph
 Spacing and Lines Under Text (under **Size and Spacing**). Every change is one edit, previewed on the page while
