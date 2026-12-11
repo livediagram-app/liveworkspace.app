@@ -1254,7 +1254,8 @@ is while the rest of the tab is worked on.
   - **Whenever the view rests**: the same holds after anything else that moves the view (the zoom
     cluster's buttons, the Map, the arrow keys) once the view has rested 250 ms with no pointer
     held. Not while following someone (their view is the follow's, and a move of your own would
-    end it).
+    end it). Nor while an element's menu is open as a sheet on a phone: the view moved to keep the
+    element above the sheet, and goes back when the sheet closes ("A menu sheet keeps its element in view").
   - For everyone who can see the pages, on a phone and a desktop alike; no setting.
 - **Back to the page you were on**: landing on a tab of pages (switching back to it, a reload) fits the page you were last on rather than the first, so moving between tabs
   never loses your place. The page you are on is the one under the middle of the view (else the

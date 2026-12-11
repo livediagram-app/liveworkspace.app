@@ -1851,7 +1851,8 @@ whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Opt
     or a line being written on): the view moves for the caret then (kept in sight as it is written
     on, above a phone's keyboard, onto the next page), and snapping back to the page would take the
     caret out of sight again. A pan or zoom by hand still lets go
-    onto a page.
+    onto a page. Nor while an element's menu is open as a sheet on a phone: the view moved to keep the
+    element above the sheet, and goes back when the sheet closes ("A menu sheet keeps its element in view").
   - **Writing on a touch screen** zooms the page in for writing and back to its fit once the writing is left
     ([Article pages](article-pages.md) "The writing zoom"), so a page fits the screen whenever nobody writes on it.
   - For everyone who can see the pages, on a phone and a desktop alike; no setting.
