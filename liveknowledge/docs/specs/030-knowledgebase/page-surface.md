@@ -423,8 +423,9 @@ opens in the Title (owner, 2026-11-21): a `/` typed there is just a character of
   highlighted block as it will look on the page, in the knowledgebase's own fonts and accent (a heading at its
   size, a list's bullets, a quote's bar, a table's grid, a chart's bars, a footnote's number and note), with its
   name, a line on what it does and its shortcut (the key, or the Markdown typed at a block's start).
-- **Where it sits**: under the `/`, its left edge at the `/`; where it would run past the window's foot it opens
-  above the `/` instead, and it never runs past the window's sides (8 px from them). With no room for the preview
+- **Where it sits**: under the `/`, its left edge at the `/`; where it would run past the window's foot, or over the
+  bottom bar standing there, it opens above the `/` instead (the page link picker too), and it never runs past the
+  window's sides (8 px from them) nor over the bottom bar. With no room for the preview
   beside the list, the list alone shows.
 - **Motion**: it unfolds from the `/` (the menus' 150 ms open, from its top-left corner, or its bottom-left when it
   opens above); with reduced motion it appears at once.
