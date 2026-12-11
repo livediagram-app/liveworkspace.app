@@ -57,7 +57,12 @@ import type {
 } from './types';
 import type { CreateWebhookInput, UpdateWebhookInput, Webhook, WebhookDelivery } from './webhooks';
 import { type ConnectionInput, type ConnectionMade, type ConnectionOpen } from './connections';
-import type { LinkedTabsInput, LinkedTabsMade, LinkedTabsRead } from './linked-tabs';
+import type {
+  LinkedTabsInput,
+  LinkedTabsMade,
+  LinkedTabsRead,
+  LinkedTabsSourceRead,
+} from './linked-tabs';
 import type { BesideInput } from './beside';
 import type { KitRemoveInput, KitRun, KitStartInput } from './kits';
 import type { SheetList, SheetRangeAsk, SheetRangeRead } from './sheet-sources';
@@ -89,6 +94,7 @@ import type {
 } from './item-calls';
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
 import type { HomeDash, HomeLayout } from './home-dash';
+import type { SpaceDash } from './space-dash';
 import type { PlanDataAsk, PlanDataListing, PlanDataRead } from './live-data';
 import type { PlanRecordsAsk, PlanRecordsRead } from './plan-records';
 import type {
@@ -368,6 +374,11 @@ export function createIndexClient({
       call<void>('/home-layout', { method: 'PUT', body: layout }),
     resetHomeLayout: () => call<void>('/home-layout', { method: 'DELETE' }),
 
+    // A space's Dashboard (space-dash.ts): My Work's without `team`, a team's with it. One bounded read; a team the
+    // person is not in answers 404.
+    spaceDash: (query: { team?: string | null } = {}, options: RequestOptions = {}) =>
+      call<SpaceDash>('/space-dash', { query, signal: options.signal }),
+
     // Where New files an item
     listPlacementDefaults: () => call<{ defaults: PlacementDefault[] }>('/placement-defaults'),
     setPlacementDefault: (key: string, folderId: string) =>
@@ -434,10 +445,18 @@ export function createIndexClient({
         query: { with: targetId },
         signal: options.signal,
       }),
-    linkTabs: (sourceId: string, targetId: string) =>
+    // The source alone, for a destination still to be made.
+    linkedTabsSource: (sourceId: string, options: RequestOptions = {}) =>
+      call<LinkedTabsSourceRead>(`/items/${enc(sourceId)}/linked-tabs`, {
+        signal: options.signal,
+      }),
+    // `oneWay`: only the source gets its tab.
+    linkTabs: (sourceId: string, targetId: string, options: { oneWay?: boolean } = {}) =>
       call<LinkedTabsMade>(`/items/${enc(sourceId)}/linked-tabs`, {
         method: 'POST',
-        body: { targetId } satisfies LinkedTabsInput,
+        body: (options.oneWay
+          ? { targetId, oneWay: true }
+          : { targetId }) satisfies LinkedTabsInput,
       }),
 
     // Project kits (kits.md), signed in only: start one (or, with `folderId` and `made`, finish one that was partly

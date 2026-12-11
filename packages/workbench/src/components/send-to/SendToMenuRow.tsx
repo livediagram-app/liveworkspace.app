@@ -17,7 +17,8 @@ export function SendToMenuRow({
   ask: () => SendToAsk;
   // Closes the menu the row sits in.
   onClose: () => void;
-  // A group of its own: a separator above it (the selection menu).
+  // A group of its own: a separator above it (the selection menu), and then no hairline of its own, so exactly one rule
+  // sits above it (Work Tracker 1676).
   group?: boolean;
 }) {
   if (!canSendToHere()) return null;
@@ -27,6 +28,7 @@ export function SendToMenuRow({
       <MenuDialogSection
         title="Send To"
         icon={<SendToGlyph />}
+        flush={group}
         onOpen={() => {
           const asked = ask();
           onClose();

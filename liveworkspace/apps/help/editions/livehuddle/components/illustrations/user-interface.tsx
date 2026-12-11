@@ -46,9 +46,9 @@ export function QuickControls() {
       <Plant cx={250} cy={30} />
       <BottomBar y={70} w={420} tabs={['Tab 1']} />
       <rect
-        x={420 - 144}
+        x={420 - 108}
         y={73}
-        width={140}
+        width={104}
         height={20}
         rx={6}
         fill="none"

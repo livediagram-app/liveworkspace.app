@@ -146,10 +146,15 @@ moves between them, and the one account that joins them.
    ring as cursors (Ada by livediagram, Jo by liveknowledge); no cards, no characters, nothing held. **Phones**
    (below `sm`): the hero is centred, the calls to action stacked at the full width, and the orbit stays, smaller,
    under the promises, its names smaller, with no cursors and no hover labels; it is the phone's list of the apps.
-   The orbit carries no tour. **Height:** from `sm`
-   it fills the first screen under the 64px header, capped at 72rem and never shorter than its content, the words
-   and the prism centred in it (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`,
-   the header's height handed over as `--hero-tall-header`); a phone keeps its content's height. **Paint:** the
+   The orbit carries no tour. **Height** (Work Tracker 1669, Thomas: the quieter hero "doesn't need to be quite as
+   tall", still spacious, with "at least part of the next section" on the screen): from `sm` it fills the first
+   screen under the 64px header less a 9rem peek (`--hero-tall-peek`), so the tour band shows below it at 1280x720,
+   1440x900 and 1920x1080; capped at 72rem and never shorter than its content, the words and the prism centred in it
+   (the products' shared `hero-tall` stylesheet from `@liveworkspace/marketing-site`, the header's height handed over
+   as `--hero-tall-header`). From `lg` the orbit is 520px wide on a tall screen and shrinks with a short one (the
+   screen's height less 16rem, never under 400px), so a laptop's hero ends above the fold; the padding round the
+   words is 2.5rem above and 3rem below there. A phone keeps its content's height, with a little less padding and a
+   smaller gap between the words and the orbit. **Paint:** the
    soft glow of each app's colour behind the prism is a radial gradient that fades out on its own, never a CSS
    `filter` blur, and nothing over the art (the app tiles and the calls to action) uses `backdrop-filter`;
    the tiles are near-opaque instead. A large blur repainted in tiles, and backdrop layers sampling it, re-rasterise
@@ -289,9 +294,9 @@ two pages of the three, so a reader who came to the wrong one is one click from 
 
 **Web Extension (`/extension`)**
 
-- **Hero:** "Web Extension", "Every app, beside every tab", the lede; Add to Chrome (the store listing,
-  `EXTENSION_STORE_URL`, or the help article until it is published) and Read the Guide; the browsers it works in,
-  free; a drawing of the popup.
+- **Hero:** "Web Extension", "Every app, beside every tab", the lede; Add to Chrome (the Chrome Web Store listing,
+  `EXTENSION_STORE_URL` in `@liveworkspace/sites/extension`) and Read the Guide; the browsers it works in, free; a
+  drawing of the popup.
 - **Get started:** three steps (add it, sign in to liveworkspace in that browser, press Alt L on any page).
 - **What it does:** six features (search from any tab, Capture, the side panel, share with a right-click, live links,
   calls).
@@ -611,11 +616,14 @@ built once here. It is shown here and, through each switched-on app's router, at
   Explorer. The index's reads are bounded too (15 s, `INDEX_READ_TIMEOUT_MS`): a stalled one fails, and its section
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
-  brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. It
-  never narrows a list: every view lists every app's items, wherever the Explorer opens, and there is no switch
-  between this app's items and all of them ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
+  brand ramp, light and dark), its logo in the header and its backdrop on Home's hero, and New makes its kind. The
+  page opens on every app's items, every time, wherever the Explorer opens; the header's **Which apps** switch, just
+  before the account control, narrows every list to that app's items and back (Work Tracker 1671, one-explorer.md
+  "Which apps"). The choice lasts while the person moves between the Explorer's pages and is never kept: a reload or
+  a new tab opens on **All Apps** again. Below `lg` each side of the switch is its logo alone, so it fits a phone's
+  header ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
   Someone who came straight here (the account menu's **Explorer**, a bookmark, a page of this site) is in no app,
-  in liveworkspace's own colours. The last app used here (kept in this browser) only picks whose welcome Home shows.
+  in liveworkspace's own colours, with no Which apps switch (there is no app to narrow to). The last app used here (kept in this browser) only picks whose welcome Home shows.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
   logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for, and under 360px it leaves the header to the bottom bar's Search) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
@@ -633,8 +641,8 @@ built once here. It is shown here and, through each switched-on app's router, at
   view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
   (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings**, **Notifications** (the bell) and
-  **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), each named beside its
-  icon on a wide screen (`md` up) and an icon alone on a narrow one, each 4px from the next from `sm` up so the space after
+  **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), Search and
+  Appearance named beside their icons on a wide screen (`md` up) and icons alone on a narrow one, Settings and the bell icons alone at every width (Settings named in its hover card, Work Tracker 1674), each 4px from the next from `sm` up so the space after
   Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and
   opens the Settings panel ([below](#settings)) in a dialog over the Explorer, without leaving the page: filtered to
   the app the person came from (All one click away), or on All from no app. On an app's address it shows for a
@@ -1000,14 +1008,31 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   [data-export.md](../003-accounts/data-export.md#settings)). **Browser Extension** signposts the extension for Chrome, Brave
   and Edge ([extension.md](../024-extension/extension.md)): a drawing of a browser with the extension's side panel
   and command bar, one line on what it does (the command bar on Alt L, capture to a card, the side panel, Live
-  links and the new tab), **Add to Chrome**, and **Learn More**, the help article
-  (`/help/supported-devices/browser-extension` on liveworkspace.app). Add to Chrome opens the Chrome Web Store
-  listing in a new tab; until the listing is published (`EXTENSION_STORE_URL` in
-  `account-panels/extension/extension-links.ts` is null) it opens the help article, which says how to install it.
-  It needs no door of the host's, so every signed-in panel lists it, in every app and on liveworkspace.app; the
-  panel does not try to tell whether the extension is already installed. The switches are plain data in
-  `@liveworkspace/settings/account`, worded as the apps' own Settings word them; the shared keys that only mean
-  something in an editor (UI scale, panel opacity and the rest) are left to that editor's own rows.
+  links and the new tab), then one of two states, by whether the extension is installed in this browser. The panel
+  asks the extension itself (`hello`, [extension.md](../024-extension/extension.md#talking-to-the-sites)); with no
+  extension that could answer (`chrome.runtime` absent: not installed, or not a Chromium browser) it knows at once,
+  and otherwise waits at most 1.5 seconds, the space below the words empty meanwhile, before reading silence as not
+  installed. Nothing asks the person anything or logs an error.
+  - **Not installed:** **Add to Chrome**, the Chrome Web Store listing (`EXTENSION_STORE_URL` in
+    `@liveworkspace/sites/extension`, the one address the site's Web Extension page and the help article use too)
+    in a new tab, and **Learn More**, the help article (`/help/supported-devices/browser-extension/` on
+    liveworkspace.app). A line under them suits the browser: free from the Chrome Web Store for Chrome, Brave and
+    the other Chromium browsers; in Edge, allow extensions from other stores when it asks; in Firefox, Safari or on
+    a phone, it runs in a Chromium browser on a computer.
+  - **Installed:** **Connected: the extension is installed in this browser.** in green, then **Find it in Chrome**:
+    click the puzzle piece at the right of the toolbar, then the pin beside liveworkspace, drawn as the toolbar with
+    its extensions menu open, the two places numbered (our own drawing, not Google's pixels), and **Learn More**.
+    No install button.
+    Below them, when the installed copy says it can (`features` includes `settings`), **Extension Settings**: the
+    settings it lets a page change, one grouped card of the shared Settings rows built from the schema it sends
+    (a switch for a toggle, a segmented choice for a choice), so nothing in the panel names them. Each change is
+    shown at once, sent to the extension, and its answer kept; a refusal or no answer puts the old value back
+    with a short error. The panel reads them each time it opens, so a change made in the extension shows then. A
+    line under the card says Live links and the shortcuts stay in the extension's own Settings. An older
+    extension, or a read that fails, shows no settings section and no error.
+    It needs no door of the host's, so every signed-in panel lists it, in every app and on liveworkspace.app. The switches are plain data in
+    `@liveworkspace/settings/account`, worded as the apps' own Settings word them; the shared keys that only mean
+    something in an editor (UI scale, panel opacity and the rest) are left to that editor's own rows.
   - **How the categories merge** (`mergeAppCategories`, `packages/settings-ui/src/merge-categories.ts`). The
     sources are the common settings (every editor setting two or more apps have, `COMMON_SETTING_KEYS`,
     [accounts.md](../003-accounts/accounts.md#common-settings), built from the apps' catalogues by `commonCatalogue` in

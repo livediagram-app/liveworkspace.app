@@ -130,6 +130,14 @@ line "Say what it is about and what it should say. AI picks a layout and writes 
 - **The page limit or a lock reached meanwhile** (a peer's edit while it made): nothing is added, and the dialog says
   so.
 
+## A tab wearing a brand kit
+
+On a tab wearing a brand kit the person can read, the page is drafted in the kit
+([brand-kit.md](../011-theme/brand-kit.md) "AI page building", Work Tracker 1662): its headings (texts drawn at 36 px or
+more) in the kit's heading face, its other texts in the body face, and a drafted article or card in both faces and
+the kit's accent. The page goes after the page here, so it is never the title slide and carries no logo. With no kit
+worn, or one the person can't read, it is drafted as on any tab.
+
 ## Which AI makes it
 
 Ask AI's rules ([ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md) "Which AI answers"): the item's team's key

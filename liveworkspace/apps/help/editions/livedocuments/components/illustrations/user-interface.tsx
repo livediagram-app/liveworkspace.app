@@ -56,9 +56,9 @@ export function QuickControls() {
       </Page>
       <BottomBar y={150 - BAR_H} w={W} tabs={['Pitch Deck', 'Brief']} />
       <rect
-        x={W - 142}
+        x={W - 106}
         y={150 - BAR_H + 4}
-        width={138}
+        width={102}
         height={20}
         rx={6}
         fill="none"

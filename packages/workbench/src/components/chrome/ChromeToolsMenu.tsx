@@ -20,6 +20,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  CountBadge,
   DialogCloseButton,
   closeDialogSlot,
   openDialogSlot,
@@ -86,13 +87,65 @@ export type ChromeToolsItem = {
    *  noun) for one that needs the item saved to the server. Not drawn on its icon (Thomas, 2026-12-09): a press opens
    *  the tool, whose gate or view says what is missing. */
   badges?: readonly string[];
-  /** A mark at the row's end (Automations' on-count, Suggest's waiting count). */
+  /** How many the tool holds (Automations' rules, an item's walkthroughs, meetings or slides), drawn on its icon's
+   *  corner by `ToolCountBadge` (none at 0). */
+  count?: ToolCount;
+  /** Any other mark on its icon's corner (Subscribe to Calendar's Pro mark), drawn only while no count shows. */
   aside?: ReactNode;
   /** Wants seeing with the popover shut: a dot on the button (amber for a paused rule, the brand's for suggestions
    *  waiting), and `attentionLabel` in its name. */
   attention?: 'amber' | 'brand';
   attentionLabel?: string;
 };
+
+/** A tool's count (footer-tools-menu.md "Marks on an icon"; Work Tracker 1675): the figure, what one and many of
+ *  them are called for its spoken label ("1 rule", "12 rules"), the most its read returns (Meetings' 20, shown "20+"),
+ *  and amber for one with a fault in it (a paused rule). */
+export type ToolCount = {
+  value: number;
+  one: string;
+  many: string;
+  cap?: number;
+  tone?: 'brand' | 'amber';
+};
+
+/** Past this a count reads "99+", as a phone's badge does. */
+export const TOOL_COUNT_MAX = 99;
+
+/** What the badge shows: null at 0 (no badge), "<cap>+" at its read's cap, "99+" past 99, else the figure. */
+export function toolCountText({ value, cap }: Pick<ToolCount, 'value' | 'cap'>): string | null {
+  if (!(value > 0)) return null;
+  if (cap !== undefined && value >= cap && cap <= TOOL_COUNT_MAX) return `${cap}+`;
+  if (value > TOOL_COUNT_MAX) return `${TOOL_COUNT_MAX}+`;
+  return String(value);
+}
+
+/** What the badge says: "12 rules", "1 meeting", "20+ meetings"; empty at 0. */
+export function toolCountLabel(count: ToolCount): string {
+  const text = toolCountText(count);
+  if (text === null) return '';
+  return `${text} ${text === '1' ? count.one : count.many}`;
+}
+
+/** The one count badge every tool's icon wears (footer-tools-menu.md "Marks on an icon"): a brand pill (amber for a
+ *  fault), its figure capped, its label spoken. Nothing at 0. */
+export function ToolCountBadge({ count, id }: { count: ToolCount; id?: string }) {
+  const text = toolCountText(count);
+  if (text === null) return null;
+  return (
+    <span
+      id={id}
+      role="img"
+      aria-label={toolCountLabel(count)}
+      data-tools-count=""
+      className="flex"
+    >
+      <CountBadge size="md" tone={count.tone ?? 'brand'}>
+        {text}
+      </CountBadge>
+    </span>
+  );
+}
 
 // Wide enough for the header's line to sit clear of its art, which stands 108px in from the right edge. The list and
 // every tool inside it share it.
@@ -369,38 +422,44 @@ export function ChromeToolsMenu({
   };
   // One icon with its short name under it; no hover card (Thomas, 2026-12-10). Its full name and line are its accessible
   // name and description.
-  const icon = (item: ChromeToolsItem) => (
-    <Fragment key={item.id}>
-      <button
-        type="button"
-        data-tools-item={item.id}
-        data-tools-group={item.group}
-        aria-label={item.label}
-        aria-describedby={`${titleId}-line-${item.id}`}
-        className={TILE}
-        onClick={() => press(item)}
-      >
-        <span className={ICON}>
-          <span aria-hidden className="flex">
-            {item.icon}
-          </span>
-          {item.aside ? (
-            <span
-              data-tools-aside=""
-              className="absolute -right-2 -top-2 flex rounded-full ring-2 ring-white dark:ring-slate-900"
-            >
-              {item.aside}
+  const icon = (item: ChromeToolsItem) => {
+    // Its count on the corner (read after its line, so it is spoken with the icon), else any other mark.
+    const counted = item.count && toolCountText(item.count) !== null ? item.count : null;
+    const countId = `${titleId}-count-${item.id}`;
+    const mark = counted ? <ToolCountBadge count={counted} id={countId} /> : item.aside;
+    return (
+      <Fragment key={item.id}>
+        <button
+          type="button"
+          data-tools-item={item.id}
+          data-tools-group={item.group}
+          aria-label={item.label}
+          aria-describedby={`${titleId}-line-${item.id}${counted ? ` ${countId}` : ''}`}
+          className={TILE}
+          onClick={() => press(item)}
+        >
+          <span className={ICON}>
+            <span aria-hidden className="flex">
+              {item.icon}
             </span>
-          ) : null}
+            {mark ? (
+              <span
+                data-tools-aside=""
+                className="absolute -right-2 -top-2 flex rounded-full ring-2 ring-white dark:ring-slate-900"
+              >
+                {mark}
+              </span>
+            ) : null}
+          </span>
+          <span className={NAME}>{toolShortLabel(item)}</span>
+        </button>
+        {/* Its line, for a screen reader only: nothing shows on hover (no hover card). */}
+        <span id={`${titleId}-line-${item.id}`} className="sr-only">
+          {item.description}
         </span>
-        <span className={NAME}>{toolShortLabel(item)}</span>
-      </button>
-      {/* Its line, for a screen reader only: nothing shows on hover (no hover card). */}
-      <span id={`${titleId}-line-${item.id}`} className="sr-only">
-        {item.description}
-      </span>
-    </Fragment>
-  );
+      </Fragment>
+    );
+  };
   // Every tool, in the groups' order (Find first), so each group stays together without a heading.
   const gridded = TOOL_GROUPS.flatMap((g) => shown.filter((i) => i.group === g.id));
   // One width for the list and every tool inside it, so stepping in and out never moves the popover's sides.

@@ -15,7 +15,7 @@ export type ConnectedTabView =
   | { state: 'link_removed' }
   // The tab came with a copy, an export or an import: the index knows its id for another host or tab.
   | { state: 'copy' }
-  // A linked tab (Connect as tabs) to a file the reader cannot open: it shares nothing, so they ask for access.
+  // A linked tab (Add as a connected tab) to a file the reader cannot open: it shares nothing, so they ask for access.
   | { state: 'locked' }
   // The host is offline (an offline item, or no network).
   | { state: 'offline' }

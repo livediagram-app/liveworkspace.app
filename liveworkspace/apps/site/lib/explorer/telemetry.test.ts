@@ -21,6 +21,8 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', fetchMock);
   vi.resetModules();
   t = await import('./telemetry');
+  // The telemetry code is its own chunk; most cases start with it landed (one case covers before).
+  await t.loadExplorerTelemetry();
 });
 
 afterEach(() => {
@@ -139,6 +141,31 @@ describe("the Explorer's telemetry on liveworkspace.app", () => {
     t.trackHome('Loaded', 'Retry');
     vi.advanceTimersByTime(TELEMETRY_FLUSH_DELAY_MS);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('checks the events tracked before the Explorer’s list lands once it does, never sending them unchecked', async () => {
+    vi.resetModules();
+    t = await import('./telemetry');
+    t.setExplorerConsent(true);
+    t.setExplorerSender('liveplanner');
+    t.trackViewToggled('ExplorerViewCard');
+    t.trackHome('Loaded', 'Someone typed this' as never);
+    t.trackLens('OpensIn');
+    vi.advanceTimersByTime(TELEMETRY_FLUSH_DELAY_MS);
+    expect(fetchMock).not.toHaveBeenCalled();
+    await t.loadExplorerTelemetry();
+    t.trackInbox('Opened');
+    vi.advanceTimersByTime(TELEMETRY_FLUSH_DELAY_MS);
+    expect(batches().map((b) => [b.app, b.events])).toEqual([
+      [
+        'liveplanner.app',
+        [
+          { category: 'UI', action: 'Toggled', type: 'ExplorerViewCard' },
+          { category: 'Explorer', action: 'Selected', type: 'OpensIn' },
+          { category: 'Activity', action: 'Opened', type: null },
+        ],
+      ],
+    ]);
   });
 
   it('keeps 1,000 events to a handful of requests', () => {

@@ -214,8 +214,8 @@ export function BarTab({
 }
 
 /** The bottom bar across a scene `w` wide with its top at y: the tabs (`tabs`, the first open unless `active`
- *  says), +, then Tools, Settings, notifications and the appearance switch at the right. `compact` drops the
- *  Tools and Settings names, as a narrow window does. */
+ *  says), +, then Tools, Settings, notifications and the appearance switch at the right. Settings is an icon
+ *  alone. `compact` drops the Tools name too, as a narrow window does. */
 export function BottomBar({
   y,
   w,
@@ -267,14 +267,12 @@ export function BottomBar({
         </>
       ) : (
         <>
-          <Icon prims={ICONS.tools} x={right - 133} y={cy} size={8} />
-          <Label x={right - 126} y={cy + 0.5} size={9} tone="body">
+          <Icon prims={ICONS.tools} x={right - 97} y={cy} size={8} />
+          <Label x={right - 90} y={cy + 0.5} size={9} tone="body">
             Tools
           </Label>
-          <Icon prims={ICONS.settings} x={right - 90} y={cy} size={8} />
-          <Label x={right - 83} y={cy + 0.5} size={9} tone="body">
-            Settings
-          </Label>
+          {/* Settings, an icon alone at every width (Work Tracker 1674). */}
+          <Icon prims={ICONS.settings} x={right - 52} y={cy} size={8} />
         </>
       )}
       <Icon prims={ICONS.bell} x={right - 34} y={cy} size={8} />

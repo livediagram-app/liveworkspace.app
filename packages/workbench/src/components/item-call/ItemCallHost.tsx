@@ -13,8 +13,9 @@ import { lucideVideo } from '@liveworkspace/icons/lucide';
 import type { ChromeToolsItem } from '../chrome/ChromeToolsMenu';
 import { usePublishToolsItems } from '../chrome/tools-door';
 import { resetCallChooser, useCallChooser } from './call-chooser-store';
-import { setCallSource } from './item-call-store';
+import { setCallSource, useItemCalls } from './item-call-store';
 import { loadStartCallPopover } from './start-call-chunk';
+import { ITEM_CALLS_READ_MAX } from '@liveworkspace/index-client';
 import { nameItemTab } from '@liveworkspace/index-client/browser';
 
 const MeetingsScreen = lazy(() =>
@@ -79,6 +80,9 @@ export function ItemCallHost({
   // Another item (or none) closes a popover left open for the last one.
   useEffect(() => resetCallChooser, [live]);
   const chooser = useCallChooser();
+  // The meetings on Meetings' icon, from the read the Call button already holds: none until it lands, and no read of
+  // its own (footer-tools-menu.md "Marks on an icon").
+  const meetingCount = useItemCalls().read?.meetings.length ?? 0;
 
   const rows = useMemo<readonly ChromeToolsItem[]>(
     () =>
@@ -86,6 +90,12 @@ export function ItemCallHost({
         ? [
             {
               id: 'meetings',
+              count: {
+                value: meetingCount,
+                one: 'meeting',
+                many: 'meetings',
+                cap: ITEM_CALLS_READ_MAX,
+              },
               group: 'collaborate',
               label: 'Meetings',
               description: 'Calls about it, with their summaries and actions.',
@@ -110,7 +120,7 @@ export function ItemCallHost({
             },
           ]
         : [],
-    [live],
+    [live, meetingCount],
   );
   usePublishToolsItems('item-meetings', rows);
 

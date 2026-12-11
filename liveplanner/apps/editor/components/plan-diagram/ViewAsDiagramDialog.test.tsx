@@ -238,7 +238,7 @@ describe('ViewAsDiagramDialog', () => {
   });
 });
 
-// Connect as tabs (connected-tabs.md "Linked from a Send to"): the diagram's tab back to the plan.
+// Add as a connected tab (connected-tabs.md "Linked from a Send to"): the diagram's tab back to the plan.
 describe('connect as tabs', () => {
   it("gives the diagram a tab back to the plan after the plan's own, unless switched off", async () => {
     const connect = { grant: vi.fn().mockResolvedValue('grant'), add: vi.fn() };
@@ -251,7 +251,7 @@ describe('connect as tabs', () => {
     });
     const onClose = vi.fn();
     open(c, { connect, boards: [board('Sprint')], onClose });
-    const row = screen.getByRole('switch', { name: 'Connect as tabs' });
+    const row = screen.getByRole('switch', { name: 'Add as a connected tab' });
     expect(row.getAttribute('aria-checked')).toBe('true');
     // A diagram still to be made needs no read.
     expect(c.linkedTabs).not.toHaveBeenCalled();
@@ -264,7 +264,7 @@ describe('connect as tabs', () => {
     const off = client();
     const closed = vi.fn();
     open(off, { connect, boards: [board('Sprint')], onClose: closed });
-    fireEvent.click(screen.getByRole('switch', { name: 'Connect as tabs' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Add as a connected tab' }));
     fireEvent.click(screen.getByRole('button', { name: 'Make Diagram' }));
     await waitFor(() => expect(closed).toHaveBeenCalled());
     expect(off.linkTabs).not.toHaveBeenCalled();

@@ -40,13 +40,16 @@ function roundedBox(ctx: CanvasRenderingContext2D, el: CanvasPicture, r: number)
   ctx.closePath();
 }
 
-/** Paint `img` as the element `el` shows it. `radius` rounds an unmasked box's corners. */
+/** Paint `img` as the element `el` shows it. `radius` rounds an unmasked box's corners. `backing: false` leaves out
+ *  the white under it, so its transparency shows the page (livedocuments' brand-kit logo, images.md "The white under a
+ *  picture"). */
 export function drawPictureOnCanvas(
   ctx: CanvasRenderingContext2D,
   el: CanvasPicture,
   img: HTMLImageElement,
   objectFit: 'cover' | 'contain',
   radius: number,
+  { backing = true }: { backing?: boolean } = {},
 ): void {
   const image = el.type === 'image' ? el : undefined;
   const mask = image && isImageMask(image.mask) ? image.mask : undefined;
@@ -57,8 +60,10 @@ export function drawPictureOnCanvas(
     roundedBox(ctx, el, radius);
     ctx.clip();
   }
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(el.x, el.y, el.width, el.height);
+  if (backing) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(el.x, el.y, el.width, el.height);
+  }
   const iw = img.naturalWidth || img.width || 0;
   const ih = img.naturalHeight || img.height || 0;
   // Greyscale: the canvas filter where there is one, else a grey copy of the picture.

@@ -1,6 +1,6 @@
 // A team's Library toolbar on a phone (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page", Work
 // Tracker 1516): one row of Sort as an icon and New, Help moved to the team's ⋯ menu; a wider screen keeps the toolbar
-// it had. There is no scope switch: the Explorer lists every app's items.
+// it had. The Which apps switch is the page header's alone (Work Tracker 1671), never in the toolbar.
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TeamDetails, TeamsHost } from '../data/teams';
@@ -43,7 +43,7 @@ async function library(extra: Partial<React.ComponentProps<typeof Explorer>> = {
     <Explorer
       app="liveplanner"
       client={createFakeIndex({ items: [makeItem(1, { teamId: 't1' })] }).client}
-      view={{ kind: 'team', id: 't1' }}
+      view={{ kind: 'team', id: 't1', tab: 'files' }}
       onNavigate={vi.fn()}
       itemHref={(i) => `/p/${i.id}`}
       onCreate={vi.fn()}
@@ -99,7 +99,10 @@ describe('a team’s Library toolbar', () => {
     phone(false);
     await library();
     expect(document.querySelector('[data-phone-toolbar]')).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Which apps' })).toBeNull();
+    // The page header holds the Which apps switch; the team's pane draws none of its own.
+    const pane = document.querySelector<HTMLElement>('[data-explorer-view="team"]')!;
+    expect(within(pane).queryByRole('group', { name: 'Which apps' })).toBeNull();
+    expect(screen.getAllByRole('group', { name: 'Which apps' })).toHaveLength(1);
     expect(screen.getByRole('link', { name: /Help/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Web options' }));
     const menu = await screen.findByRole('menu');

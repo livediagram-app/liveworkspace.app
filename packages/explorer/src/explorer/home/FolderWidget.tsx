@@ -51,13 +51,13 @@ export default function FolderWidget({
   onRemove: () => void;
   className?: string;
 }) {
-  const { client, overlay, epoch, folders, teamName, navigate } = useExplorer();
+  const { client, overlay, epoch, folders, teamName, navigate, only } = useExplorer();
   const folder = folders.byId.get(folderId) ?? null;
   const gone = !folder && !folders.loading && !folders.error;
   const wide = look === 'wide';
   const list = useMemo(
-    () => viewList(client, { kind: 'folder', id: folderId }),
-    [client, folderId],
+    () => viewList(client, { kind: 'folder', id: folderId }, undefined, null, only),
+    [client, folderId, only],
   );
   const state = useItemList({
     key: `home-folder:${list?.key ?? folderId}`,

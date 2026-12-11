@@ -305,11 +305,16 @@ describe('createIndexClient linked tabs', () => {
     const client = createIndexClient({ getToken: () => 'tok', fetch: doFetch });
     await client.linkedTabs('d/1', 'p 1');
     await client.linkTabs('d/1', 'p1');
+    await client.linkedTabsSource('d/1');
+    await client.linkTabs('d/1', 'p1', { oneWay: true });
     expect(seen.map((s) => `${s.method} ${s.url}`)).toEqual([
       'GET /api/index/items/d%2F1/linked-tabs?with=p+1',
       'POST /api/index/items/d%2F1/linked-tabs',
+      'GET /api/index/items/d%2F1/linked-tabs',
+      'POST /api/index/items/d%2F1/linked-tabs',
     ]);
     expect(seen[1]!.body).toEqual({ targetId: 'p1' });
+    expect(seen[3]!.body).toEqual({ targetId: 'p1', oneWay: true });
     expect(seen.every((s) => s.headers.get('Authorization') === 'Bearer tok')).toBe(true);
   });
 });

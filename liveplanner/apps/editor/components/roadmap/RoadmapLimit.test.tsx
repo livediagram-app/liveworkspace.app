@@ -253,6 +253,58 @@ describe('Publish Roadmap at the owner’s limit', () => {
   });
 });
 
+// A re-read (a look back at the window, a change of tier) lands while the person works in the dialog: it refreshes the
+// list and the limit and moves nothing they chose or typed (Work Tracker 1661). Opened from a board's pill, the dialog
+// goes to that board's tab on the first read alone, never back to it on a later one.
+describe('a re-read while the dialog is in use', () => {
+  const ELSEWHERE: RoadmapBoard = {
+    ...BOARD,
+    id: 'b3',
+    title: 'Website',
+    tabId: 't2',
+    tabName: 'Web',
+  };
+
+  it('keeps the tab picked since it opened, and the Intro typed into it', async () => {
+    client.readRoadmaps.mockResolvedValue({
+      roadmaps: [],
+      boards: [BOARD, ELSEWHERE],
+      forms: [],
+      usage: { used: 0, limit: null },
+      owner: ownerOf('owner'),
+    });
+    const service = proService('owner', {});
+    render(
+      withPro(
+        <RoadmapDialog scope={SCOPE} startTabId="t1" startBoardId="b1" onClose={() => {}} />,
+        service.fetcher,
+      ),
+    );
+    const tabPicker = await screen.findByRole('group', { name: 'Tab' });
+    const web = within(tabPicker).getByRole('button', { name: /Web/ });
+    fireEvent.click(web);
+    await waitFor(() => expect(web.getAttribute('aria-pressed')).toBe('true'));
+    const intro = screen.getByLabelText<HTMLInputElement>(/Intro/);
+    fireEvent.change(intro, { target: { value: 'What we build next.' } });
+    const reads = client.readRoadmaps.mock.calls.length;
+    window.dispatchEvent(new Event('focus'));
+    await waitFor(() => expect(client.readRoadmaps.mock.calls.length).toBe(reads + 1));
+    await waitFor(() => expect(screen.queryByText('Couldn’t load your roadmap.')).toBeNull());
+    expect(web.isConnected).toBe(true);
+    expect(web.getAttribute('aria-pressed')).toBe('true');
+    expect(intro.isConnected).toBe(true);
+    expect(intro.value).toBe('What we build next.');
+    fireEvent.blur(intro);
+    client.saveRoadmap.mockResolvedValue({
+      roadmap: { ...out('b3', 'Website'), intro: 'What we build next.' },
+    });
+    fireEvent.click(publish());
+    await waitFor(() => expect(client.saveRoadmap).toHaveBeenCalled());
+    expect(client.saveRoadmap.mock.calls[0]![1]).toBe('b3');
+    expect(client.saveRoadmap.mock.calls[0]![2]).toMatchObject({ intro: 'What we build next.' });
+  });
+});
+
 describe('roadmapLimitOf', () => {
   const res = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 

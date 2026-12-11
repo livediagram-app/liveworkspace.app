@@ -126,6 +126,7 @@ function PageSheetTitleBarView({
               <PageAppearanceButton
                 key="appearance"
                 pageId={id}
+                kind={page.kind}
                 rows={appearanceRows(buttons)}
                 labelled={appearanceLabelled}
                 // Design is Tab Style on Page Design, dropping from Appearance; the rest open their own sheets.

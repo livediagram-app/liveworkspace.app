@@ -34,7 +34,9 @@ and the closing card. This tour's part:
   is on screen does nothing ("One tour at a time").
 - **The tour page** is picked at the press: of the pages on screen, unlocked and showing their title bar, the one
   showing the most of itself in the window, a page of a kind not yet taken first; its kind picks the track. With
-  no such page on screen a press does nothing.
+  no such page on screen a press does nothing. A page shows its title bar by its corner, where its panel hangs
+  (`[data-page-panel-anchor]`), drawn for an Editor on every kind: the page has had no cog since 2026-11-25, and
+  looking for one found no page anywhere, so the button did nothing on any kind (Work Tracker 1660).
 - **Gone once taken, back from Settings.** The button offers the Pages tour only while a track is owed for a page
   kind on the open tab: once every chosen kind there has been taken, it is not drawn (unless an element tour is on
   offer). A track counts as taken as soon as it starts, so finishing or skipping it takes it away. Turning that
@@ -110,8 +112,8 @@ rings the phone's own way to it, and every track teaches the same ideas:
 2. **Change the Background** (the Background popover, opened): colours, gradients, animated backgrounds and
    pictures, a pattern on top; hover to preview, press to keep it.
 3. **Add Slide** (the + after the last page, or the Toolbar strip's + while that one is out of the window, else
-   Contents' Add Slide): the next slide comes laid out, title and content after a title slide, else the layout of the
-   slide before ([Pages](pages-mode.md) "A new slide's layout").
+   Contents' Add Slide): the next slide comes laid out, said simply: the same layout as the slide before, or Title and
+   Bullets after a title or blank slide ([Pages](pages-mode.md) "A new slide's layout").
 4. **Your Slides** (the tour page's row in Contents, opened first while it is minimised or on a phone): every slide
    is in the show already, in this order; drag a row to move it, press one to go to that slide.
 5. **Each Slide's Menu** (the row's ⋯ menu, opened): hide a slide from the show, or present from it.

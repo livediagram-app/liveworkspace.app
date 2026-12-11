@@ -77,7 +77,7 @@ export function HubArt() {
   return (
     <nav
       aria-label="The apps"
-      className="relative mx-auto aspect-square w-full max-w-[330px] select-none sm:max-w-[440px] lg:max-w-[520px]"
+      className="relative mx-auto aspect-square w-full max-w-[330px] select-none sm:max-w-[440px] lg:max-w-[clamp(400px,100svh-16rem,520px)]"
     >
       {apps.map(({ app, place }) => (
         <div

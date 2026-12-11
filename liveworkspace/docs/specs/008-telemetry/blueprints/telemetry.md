@@ -27,7 +27,7 @@ Scope, by file:
 | `packages/telemetry/src/event-check.ts`                         | `telemetryEventCheck`, `TelemetryEventOf`: the one ingest check of an event over an app vocabulary each api-schema binds                        |
 | `packages/telemetry/src/emitter.ts`                             | `createTelemetryEngine`: the browser's buffer, timer, one retry, per-app batches, page-hide beacon                                              |
 | `packages/telemetry/src/server.ts`                              | `postServerEvents`: an app Worker's keyed send                                                                                                  |
-| `packages/telemetry/src/explorer-events.ts`                     | `EXPLORER_TELEMETRY_EVENTS`, `isExplorerTelemetryEvent`, `TEAM_ITEM_TYPES`                                                                      |
+| `packages/telemetry/src/explorer-events.ts`                     | `EXPLORER_TELEMETRY_EVENTS`, `isExplorerTelemetryEvent`, `TEAM_ITEM_TYPES`; its own entry (`/explorer-events`), which the site loads on demand  |
 | `packages/attribution/src/first-touch.ts`                       | `FIRST_TOUCH_COOKIE`, `FIRST_TOUCH_CARRY_PARAM`, `FIRST_TOUCH_MAX_AGE_SECONDS`, `FirstTouch`, `parseFirstTouch`, `firstTouchFromCookies`        |
 | `packages/attribution/src/channels.ts`                          | `SIGNUP_CHANNELS`, `SignupChannel`, `signupChannelOf`, `signupChannelFromCookies`: the closed channel list and its rules                        |
 | `packages/attribution/src/boot-script.ts`                       | `firstTouchBootScript({ preferencesKey, enabled })`: the inline capture and the cross-site carry                                                |

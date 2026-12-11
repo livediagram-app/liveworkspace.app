@@ -89,6 +89,15 @@ documentId, tabId)` (`lib/api/versions.ts`).
   (its ids the ones that landed), the view to the first new page; the notes go to the deck
   (`PageDeckControls.adoptNotes`, `adoptImportedSlides`), as an import's do. `blankPageOf` is
   `@livedocuments/document`'s (`article-pages.ts`), read by the build and the dialog alike.
+- **The brand kit**: `DescribeDocumentHost.land` asks `draftBrand({ tab, teamId, titleSlide, placeLogo })`
+  (`lib/brand-kit/draft-brand.ts`), `titleSlide` on a deck's blank tab, where the kit's light-pages and dark-pages
+  logos are placed (`placeBrandLogo`, once when they are the same picture) before the edit. `addDraftedDocument(build,
+engine, after, brand)` runs `withDraftBranded` on the build and on its rebuild: a build that took a blank tab's
+  place (`replaced`, of any kind) has the whole kit applied over the Look (`withBrandKitApplied`, the
+  logo of the side `brandLogoSide` reads off the built title slide); any other has the kit's faces put on the elements
+  and the article it made (`withBrandFacesOn`). `blankPageOf` (`@livedocuments/document`) counts a tab whose only
+  elements are kit logos (`isBrandLogo`, the `brand-logo-` id) as blank, and `pageRemoved` takes the logo with the
+  blank page.
 - **UI** (`components/canvas/describe-page/`):
   - `describe-scope.ts`: `openingScope` (the whole document on a tab holding only its blank page), apart from the
     dialogs so the button and the request host read it unloaded.

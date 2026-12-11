@@ -202,7 +202,11 @@ as before: the rule is a deck's alone.
 **Words for a page** (Work Tracker 1654): every surface names a page by the tab's kind word, never a mix: the
 Contents rows' names ("Slide 2", "Page 2", "Card 2"), Add Slide / Add Page / Add Card, the row menu's **Insert Slide
 Above**, **Insert Slide Below** and **Slide Settings**, the page panel's name and placeholder, the page navigator
-("Slide 3 of 10"), and the toasts that name a page (Tidy Up, a background copied). The words of the empty tab's start
+("Slide 3 of 10"), the toasts that name a page (Tidy Up, a background copied), and the rest of a tab's chrome
+(Work Tracker 1660): Contents Options' **Stack Slides** (Stack Cards, Stack Pages), the empty page's invites ("Start
+from a ready-made slide", "Background and art behind your slides"), Appearance's rows on a phone, and the page limit
+("A tab holds up to 100 slides", "... 100 cards", "... 100 pages") in Add Slide's and Describe a Slide's tooltips and
+a card's split. The words of the empty tab's start
 (**Start Making Pages**, **Blank Pages**) stay as they are: the tab has no kind yet, so they keep the neutral word.
 An agent's words (the MCP's and the CLI's) stay as their own specs say.
 
@@ -1351,13 +1355,13 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
 - **An empty page offers a layout, quietly**: an empty infographic or slide page (nothing on
   it) shows a small **Use a Layout** invite in its middle, for an Editor: a soft white card (a
   hairline border, a gentle shadow, dark in dark mode) holding a brand tile with the layouts glyph,
-  **Use a Layout**, and under it, muted, "Start from a ready-made page". It is held at one screen
+  **Use a Layout**, and under it, muted, "Start from a ready-made slide" (a page on an infographic, "Words for a page"). It is held at one screen
   size whatever the zoom, rises in as the page appears (a fade alone under reduced motion), and
   lifts a little on hover. A press opens that page's title-bar **Layout** popover, anchored to the
   button as a press on it would (a bottom sheet on a phone), so there is one gallery and one place
   it lives; it is tracked as `UI / Opened / EmptyPageInvite`. Under it, the same card again for
   someone who may style the tab: **Change Design** (a palette glyph, "Background and art behind your
-  pages"), which opens Tab Style on Page Design as a centred modal (a bottom sheet on a phone),
+  slides", or pages, in the tab's kind word), which opens Tab Style on Page Design as a centred modal (a bottom sheet on a phone),
   tracked as `UI / Opened / EmptyPageDesign` (owner, 2026-11-25). The two are an invite, never in the way:
   it steps aside the moment anything is on the page, while a palette tool is armed (tap to drop or
   drag to draw: the page is where it lands), while a layout is previewed on the page, on the first
@@ -1411,7 +1415,8 @@ canvas's ink.
   holds an Editor's **Add Page** and, after it, **Describe a Page**'s AI button ([Describe a Page](describe-a-page.md)
   "The button"), with **Contents Options** to their right (a square button the height of Add Page, a
   cog glyph; tooltip "Contents Options"; tinted while its menu is open). It opens a small menu above it
-  (`ContentsOptions`, `../packages/workbench/src/components/canvas/ContentsOptions.tsx`): **Stack Pages**, a switch
+  (`ContentsOptions`, `../packages/workbench/src/components/canvas/ContentsOptions.tsx`): **Stack Pages** (**Stack
+  Slides** in a deck, **Stack Cards** in flashcards: the tab's kind word, "Words for a page"), a switch
   for the tab ("Stacked or side by side"; an Editor's, on a tab not locked and not an article's), then, under a
   separator, **Collapse Contents** (tuck Contents into its button, bottom right; was the foot's own Minimise button
   before 2026-11-04). A Viewer or Participant, who has no Add Page, finds the cog alone at the foot's right, holding
@@ -1464,7 +1469,9 @@ Both show the same list:
   a portrait A4, sits centred in the row's picture space), and its name: its own, else
   its title, else its place in the tab's kind word ("Slide 3", "Page 3", "Card 3"). A slide's or an infographic's title is the first line of
   its biggest words, the topmost (then leftmost) where two are as big, cut at 60 characters
-  (`lib/page-title.ts`), read as the tab's words settle rather than on every frame of a drag or
+  (`lib/page-title.ts`). Words are what name it: a text with no letter in it (a Section Header's "01", a big "86%")
+  is passed over while the page has text with letters, so a Section Header slide is named by its section title, and
+  a page of figures alone still goes by its biggest figure (Work Tracker 1660). It is read as the tab's words settle rather than on every frame of a drag or
   every key a peer types; an article's or a card deck's is its title (and its line then leaves the
   title out, unless the page has a name of its own, when the line says it). Nobody has to rename a
   page for its row to say what it is; renaming it still wins. A locked page's row carries the padlock. Nothing more: the picture says what the page is. The
@@ -1763,7 +1770,7 @@ dimmer the further back) and pages before it not drawn. One stage serves both (`
 How a tab's pages stand is the tab's own (`Tab.pageArrangement`: `stack` or `row`; absent, its kind's default, read
 by `tabStacksPages` in `@livedocuments/document`): **flashcards stack; infographic pages and slides stand side by
 side**, as before. Whatever the kind, the stack's Previous and Next, its flip and its up-and-down-only wheel follow
-whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Options switches it for the tab, for any kind but an article.
+whether the tab stands as a stack, not its kind. **Stack Pages** in Contents Options (Stack Slides in a deck, Stack Cards in flashcards) switches it for the tab, for any kind but an article.
 
 - **Not for an article**: an article's writing runs on from page to page, so it is read along the row; its Contents
   Options hold Collapse Contents alone, and a stored `stack` on an article's tab is ignored.

@@ -49,6 +49,8 @@ import {
   heroWords as heroWordsFor,
   FILE_WORDS,
   kindWords,
+  listWords,
+  type AppFilter,
   type HeroWords,
   type Words,
 } from '../words';
@@ -114,7 +116,13 @@ type ExplorerContextValue = {
   // every app's items; in no app the hero offers every app's kinds and New every app's (createChoices).
   inApp: boolean;
   client: IndexClient;
-  // "Plan" for the host's own kind (New makes it); the lists, which mix every app's items, say "file".
+  // Which apps' items the lists show (the header's Which apps, one-explorer.md "Which apps"): every app's by default.
+  filter: AppFilter;
+  setFilter: (filter: AppFilter) => void;
+  // The app the lists are narrowed to (`app` while the filter is on it), or null for every app's items.
+  only: App | null;
+  // "Plan" for the host's own kind (New makes it); the lists say "file" while they mix every app's items, and the
+  // app's kind while narrowed to it.
   kind: Words;
   words: Words;
   overlay: ItemOverlay;
@@ -245,6 +253,9 @@ export type ExplorerProviderProps = {
   // Whether the Explorer is in an app (ExplorerContextValue.inApp); in one when omitted.
   inApp?: boolean;
   client: IndexClient;
+  // Which apps' items the lists show (ExplorerContextValue.filter): every app's when omitted.
+  filter?: AppFilter;
+  setFilter?: (filter: AppFilter) => void;
   view: ExplorerView;
   onNavigate: (view: ExplorerView, href: string, options?: NavigateOptions) => void;
   itemHref: ItemHref;
@@ -288,11 +299,14 @@ export type ExplorerProviderProps = {
 const NO_TEAMS: TeamRef[] = [];
 const NO_TEMPLATES: readonly LensOption[] = [];
 const NO_DEFAULT_OPTIONS: readonly DefaultFolderOption[] = [];
+const KEEP_FILTER = () => {};
 
 export function ExplorerProvider({
   app,
   inApp = true,
   client,
+  filter: askedFilter = 'all',
+  setFilter = KEEP_FILTER,
   view,
   onNavigate,
   itemHref: hostItemHref,
@@ -438,13 +452,19 @@ export function ExplorerProvider({
   // New offers every app's kind in no app, where the host gives them (liveworkspace.app): the Explorer then speaks of
   // files, not of the one app New would make by default. In an app, New makes that app's kind.
   const createChoices = !inApp && newApps && newApps.length > 1 ? newApps : null;
+  // In no app there is no app to narrow to: every app's items, whatever was asked.
+  const filter: AppFilter = inApp ? askedFilter : 'all';
+  const only = filter === 'app' ? app : null;
   const value = useMemo<ExplorerContextValue>(
     () => ({
       app,
       inApp,
       client,
+      filter,
+      setFilter,
+      only,
       kind: createChoices ? FILE_WORDS : kindWords(app),
-      words: FILE_WORDS,
+      words: listWords(app, filter),
       overlay,
       epoch,
       placedEpoch,
@@ -492,6 +512,9 @@ export function ExplorerProvider({
       app,
       inApp,
       client,
+      filter,
+      setFilter,
+      only,
       overlay,
       epoch,
       placedEpoch,

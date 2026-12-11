@@ -75,6 +75,8 @@ export function buildManifest(
         description: 'Capture part of this page',
       },
     },
+    // liveworkspace's own sites may ask whether it is installed (background/external.ts); no other page can.
+    externally_connectable: { matches: hostPermissions(environment) },
     web_accessible_resources: [
       { resources: ['icons/*'], matches: ['<all_urls>'], use_dynamic_url: true },
     ],

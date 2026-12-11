@@ -144,6 +144,21 @@ describe('a page slide’s name', () => {
     expect(presentedSlideTitle(pageSlide('s1'), t)).toBe(rows[0]!.name);
   });
 
+  // Work Tracker 1660: a Section Header goes by its section title in the presenting bar, the jump list and Contents.
+  it('names a Section Header slide by its title words, not its number', async () => {
+    const { buildPageLayout } = await import('@livedocuments/templates/page-layout-build');
+    const pages = [{ id: 's1', orientation: 'landscape', size: 'slide', kind: 'slide' }];
+    const laid = layOutPages(pages as unknown as Page[]);
+    const els = buildPageLayout('slide-section', laid[0]!).map((el) =>
+      el.type === 'text' && el.label === 'Section title' ? { ...el, label: 'Market Research' } : el,
+    );
+    const t = { id: 't', name: 'Deck', elements: els, pages } as unknown as Tab;
+    expect(presentedSlideName(pageSlide('s1'), t, 0)).toBe('Market Research');
+    const byPage = elementsByPage(laid, t.elements);
+    const rows = contentsRows(laid, { titleOf: (id) => pageTitleOf(byPage.get(id) ?? []) });
+    expect(rows[0]!.name).toBe('Market Research');
+  });
+
   it("falls back to the page's place in its kind word, never the tab's name", async () => {
     const t = await titleSlideTab('Q4 Review');
     expect(presentedSlideTitle(pageSlide('s2'), t)).toBeNull();

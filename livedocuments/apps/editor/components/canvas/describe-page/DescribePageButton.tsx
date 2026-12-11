@@ -7,7 +7,7 @@
 // In badge and opens the sign-in gate (describe-a-page.md "A guest"). The dialog's code loads only once it is pressed.
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { MAX_PAGES, pageKindOf, type PageKind } from '@livedocuments/document';
+import { pageKindOf, pageLimitWords, type PageKind } from '@livedocuments/document';
 import { SIGN_IN_BADGE_WORDS, SignInBadge, SparkleIcon, Tooltip } from '@livedocuments/ui';
 import { useEditorAiScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
@@ -53,7 +53,7 @@ export function DescribePageButton({
   const kind = pageKindOf(lastPage);
   const words = DESCRIBE_PAGE_WORDS[kind];
   const label = full
-    ? `A tab holds up to ${MAX_PAGES} pages`
+    ? pageLimitWords(kind)
     : guest
       ? `${words.title} with AI: ${SIGN_IN_BADGE_WORDS}`
       : `${words.title} with AI`;

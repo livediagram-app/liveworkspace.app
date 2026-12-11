@@ -31,6 +31,12 @@ import { selectPage } from './select-page';
 import { useConnectedRows } from './useConnectedRows';
 import { useOpenedPages } from './useOpenedPages';
 import { useLabelFilterPages } from '@/components/page-labels/useLabelFilter';
+import { bothKeep, quickFilterSets } from '@/lib/knowledge/pages-quick-filter';
+import {
+  sidebarViewStore,
+  useSidebarViewState,
+  type PagesFilter,
+} from '@/lib/knowledge/sidebar-view-store';
 
 /** The link to one page of a knowledgebase: the knowledgebase's address with the page pinned in its fragment, which
  *  is where the editor reads the page to open (seed-fetched-document.ts). */
@@ -44,7 +50,17 @@ export function pageLinkOf(
   return `${origin}${path}#t=${encodeURIComponent(pageId)}`;
 }
 
+/** The Pages view's quick filters (sidebar-views.md "Pages"): the one on, each one's count, and the choice. */
+export type PagesQuick = {
+  filter: PagesFilter;
+  counts: Record<Exclude<PagesFilter, 'all'>, number>;
+  onFilter: (filter: PagesFilter) => void;
+};
+
 type PageTreeModel = PageTreeProps & {
+  /** The label filter's pages alone, for its heading's "no page matches" line. */
+  labelOnly: ReadonlySet<string> | null;
+  quick: PagesQuick;
   name: string;
   onRenameKnowledgebase: ((name: string) => void) | undefined;
   // The Connect File dialog while it is open (links-and-embeds.md "Connected files in the sidebar").
@@ -215,7 +231,45 @@ export function usePageTreeModel(): PageTreeModel {
 
   const { connected, dialog: connectDialog } = useConnectedRows();
   // The label filter's pages (page-surface.md "The label filter"): one pass when the filter or the pages change.
-  const only = useLabelFilterPages();
+  const labelOnly = useLabelFilterPages();
+  // The quick filters, from the marks the rows already show; a filter left on whose pages are gone reads as All.
+  const self = useEditorChrome((s) => s.accountUserId ?? null);
+  const { pagesFilter } = useSidebarViewState(documentId);
+  const sets = useMemo(
+    () =>
+      quickFilterSets({
+        pages: tabs,
+        marks: knowledge.marks ?? new Map(),
+        approvalMarks: knowledge.approvalMarks ?? new Map(),
+        suggestionCounts: knowledge.suggestionCounts,
+        ownerOf: (id) => {
+          const tab = tabs.find((t) => t.id === id);
+          return tab
+            ? pageTrust(pageKnowledgeStore.fieldsOf(tab), reviewEvery, now).fields.owner
+            : undefined;
+        },
+        self,
+      }),
+    [tabs, knowledge, self, reviewEvery, now],
+  );
+  const quickSet = pagesFilter === 'all' ? null : sets[pagesFilter];
+  const filter: PagesFilter = quickSet && quickSet.size > 0 ? pagesFilter : 'all';
+  const only = useMemo(
+    () => bothKeep(labelOnly, filter === 'all' ? null : sets[filter]),
+    [labelOnly, filter, sets],
+  );
+  const quick = useMemo<PagesQuick>(
+    () => ({
+      filter,
+      counts: { mine: sets.mine.size, due: sets.due.size, waiting: sets.waiting.size },
+      onFilter: (next) => {
+        if (!documentId) return;
+        track('UI', 'Used', `PagesFilter${next[0]!.toUpperCase()}${next.slice(1)}`);
+        sidebarViewStore.setPagesFilter(documentId, next);
+      },
+    }),
+    [filter, sets, documentId],
+  );
 
   return {
     tabs,
@@ -223,6 +277,8 @@ export function usePageTreeModel(): PageTreeModel {
     connected,
     connectDialog,
     only,
+    labelOnly,
+    quick,
     opened,
     onSetOpen,
     canEdit,

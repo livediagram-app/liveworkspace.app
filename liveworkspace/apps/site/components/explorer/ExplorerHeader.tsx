@@ -2,7 +2,7 @@
 
 // The Explorer's header on liveworkspace.app (liveworkspace/docs/specs/010-site/site.md "The Explorer"): the shared
 // `liveworkspace | app` header (AppPageHeader.tsx), with the search box in the middle (on Home the hero holds it
-// instead). In no app the site header's Product and Support menus stand on its right too (HeaderMenus, the same
+// instead) and, opened for an app, the Which apps switch beside the account menu (Work Tracker 1671). In no app the site header's Product and Support menus stand on its right too (HeaderMenus, the same
 // component, its open menu still lazy). Search, Settings and Appearance are on the bottom bar (ExplorerBottomBar.tsx).
 // Either way the account menu's Settings opens the Explorer's own Settings panel in place (`settings`).
 //
@@ -29,10 +29,13 @@ if (typeof window !== 'undefined' && !pageApp()) void HeaderMenus.preload();
 export function ExplorerHeader({
   app,
   search,
+  scope = null,
   settings = null,
 }: {
   app: AppName | null;
   search: ReactNode;
+  // This app's items or every app's (@liveworkspace/explorer's HeaderScope), beside the account control; none in no app.
+  scope?: ReactNode;
   // The Explorer's Settings panel, for whoever has settings here (null: a guest on liveworkspace.app has none).
   settings?: SettingsControl | null;
 }) {
@@ -48,6 +51,7 @@ export function ExplorerHeader({
       // an app (or on an app's address, which is always for that app) the page is the app's, so liveworkspace's menus
       // would be out of place.
       menus={app ? null : <HeaderMenus />}
+      end={scope}
       hrefFor={hrefFor}
       settings={settings}
       // ExplorerShell has SiteSubscription around the whole page.

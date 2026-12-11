@@ -112,12 +112,14 @@ export function SendToKnowledgeDialog({
   const [after, setAfter] = useState('');
   const [newTitle, setNewTitle] = useState(sourceTitle.trim() || 'Untitled');
   const [parent, setParent] = useState('');
-  // Connect as tabs (connected-tabs.md "Linked from a Send to"): the source and the knowledgebase, once written.
+  // Add as a connected tab (connected-tabs.md "Linked from a Send to"): the source and the knowledgebase, once written.
   // Never for an answer's words: an answer is not a file (ask.md "Sending an answer on").
   const link = useLinkTabs({
     sourceId: source.itemId,
     targetId: capture ? (kb?.id ?? null) : null,
     client,
+    enabled: !!capture,
+    remember: 'knowledge',
   });
   const [heading, setHeading] = useState((words ?? capture).heading.slice(0, HEADING_MAX));
   const [focus, setFocus] = useState('');

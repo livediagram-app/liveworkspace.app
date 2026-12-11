@@ -262,6 +262,10 @@ A): Tools' band names it, its back button leads to the Tools home and its close 
 - Summary and Actions show only to a reader who can open that knowledgebase or plan themselves, so neither name
   reaches anyone who could not see it.
 
+Meetings' icon in Tools counts the item's meetings on its corner (Work Tracker 1675; none with none, "20+" at the
+cap, spoken "3 meetings"), from the read the Call button already holds, so opening Tools reads nothing
+([Tools](./footer-tools-menu.md) "Marks on an icon").
+
 ## Recording
 
 A call is never recorded: livehuddle records nothing. Every person who joins a call from an item is told so once, in

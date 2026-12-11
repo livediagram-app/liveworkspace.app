@@ -170,8 +170,13 @@ describe('the filter lens', () => {
       '/explorer/shared?q=made-by%3Aai',
       undefined,
     );
+    // My Work opens on its Dashboard, which takes no lens.
     fireEvent.click(within(nav).getByText('My Work'));
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all', undefined);
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'dashboard' },
+      '/explorer/dashboard',
+      undefined,
+    );
   });
 
   it('offers Space only on a list across places', async () => {

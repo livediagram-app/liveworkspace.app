@@ -42,6 +42,7 @@ describe('viewOfItem', () => {
     expect(viewOfItem(item({ ownerId: 'someone', teamId: 'marketing' }), ME)).toEqual({
       kind: 'team',
       id: 'marketing',
+      tab: 'files',
     });
   });
 

@@ -2,8 +2,9 @@
 
 // The Explorer's bottom bar (liveworkspace/docs/specs/010-site/site.md "The Explorer", The bottom bar): stuck to the foot of the
 // page, as the apps' own Explorers had it, its controls on the right: Search, Settings (a guest's too, on an app's
-// address), Notifications (the bell, an icon alone) and Appearance, each with its name beside its icon on a wide screen, icons alone on a narrow one. Its
-// hints are portalled and open upward.
+// address), Notifications (the bell) and Appearance. Search and Appearance have their names beside their icons on a
+// wide screen, icons alone on a narrow one; Settings and the bell are icons alone at every width (Work Tracker 1674),
+// named in their hover cards. Its hints are portalled and open upward.
 // The toasts and the Drive reconnect notice stand on it (`--explorer-floor`, EXPLORER_FLOOR).
 
 import { SearchIcon, SettingsIcon } from '@livediagram/ui';
@@ -87,7 +88,6 @@ export function ExplorerBottomBar({
               className={BTN}
             >
               <SettingsIcon size={16} />
-              <span className={LABEL}>Settings</span>
             </button>
           ) : (
             <a
@@ -97,7 +97,6 @@ export function ExplorerBottomBar({
               className={BTN}
             >
               <SettingsIcon size={16} />
-              <span className={LABEL}>Settings</span>
             </a>
           )}
         </HoverCard>

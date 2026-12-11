@@ -65,6 +65,9 @@ logo's shape makes it (at most a third of the page). The light-pages logo on a l
 dark one, each falling back to the other. In a document kept in the cloud the logo is uploaded through the editor's
 image upload as it is applied (the gallery keeps one copy however often it is applied) and placed by its gallery id;
 an Offline document keeps it inline. Applying again moves and redraws the logo rather than adding a second.
+Unlike any other picture it is drawn with no white under it ([images.md](../009-elements/images.md) "The white under a
+picture"), on screen and in every export, so its transparency shows the slide and a dark-pages logo sits on the dark
+page itself.
 **Logo on Title Slides** off takes it away, on puts it back, each one undo step. Infographics, cards and articles
 get no logo (an article's header is words; a later step).
 
@@ -93,10 +96,29 @@ personal document, or one kept Offline, never starts branded; its Tab Style offe
 
 ## AI page building
 
-- **Describe a Page** ([describe-a-page.md](../007-editor/describe-a-page.md)) on a tab wearing a kit makes its page in
-  the kit: the page lands in the tab's theme and font as every new page does, so it is drawn in the kit's colours
-  and its body face. Its headings taking the heading face, and a drafted title slide its logo, wait for Describe a
-  Page's own rework (Work Tracker 1647) to land; until then **Brand Fonts** in Text sets the headings in one press.
+Describe a Page ([describe-a-page.md](../007-editor/describe-a-page.md)) and Describe a Document
+([describe-a-document.md](../007-editor/describe-a-document.md)) draft in the kit the tab wears (Work Tracker 1662):
+
+- **Which kit.** The kit whose theme the tab wears, among those the document offers this person (the read Tab Style
+  makes, asked as the dialog opens). A tab wearing no kit, and a person who can't read the kit the tab wears (someone
+  outside the team: the theme names its colours, so the pages still draw in them), draft as before: the pages take
+  the tab's theme and font as every new page does, and nothing more.
+- **Faces.** Every drafted text that draws at 36 px or more (a heading, as Apply's fonts count one) takes the kit's
+  heading face; every other drafted text the body face (it follows the tab's font, which is the body face while the
+  tab wears the kit, else it is given the body face). A drafted article (Describe an Article, a card, a whole
+  article) takes the heading and body faces and the kit's accent, as Apply gives every article. Only what the draft
+  made is touched: the tab's other pages keep the faces they have.
+- **A drafted deck's title slide.** Describe a Document on a deck's blank tab makes its title slide, which carries the
+  kit's logo exactly as Apply Brand Kit places it (below, "The logo"): the light-pages or dark-pages logo by how the
+  slide draws, uploaded as Apply's is before the pages land, and left off when it can't be placed. Describe a Page
+  adds its slide after the page here, and a build onto a deck that has pages goes after them, so neither makes a title
+  slide: the deck's own stays as it is.
+- **A blank tab's Look.** On a blank tab wearing the kit, the outline's Look gives the pages its finish and page
+  designs, and the kit is applied over it in the same edit, so the colours and faces are the kit's. A blank slide that
+  holds only the kit's logo (a team deck started branded) is still the blank page the build takes the place of.
+- **One edit, for everyone.** The kit's faces and the logo land in the draft's one edit (one Undo takes it all
+  away), so every peer sees the same pages; a draft made again on a tab a peer changed meanwhile takes the same kit
+  and the same placed logo (`apps/editor/lib/brand-kit/draft-brand.ts`).
 - **Agents** read the kit's theme in the [style guide](style-guide.md#brand-kits) (its Brand Kits section):
   `tab_style` takes a `kit-…` theme id like any built-in one, so an agent handed a kit's colours can dress a tab in
   them.

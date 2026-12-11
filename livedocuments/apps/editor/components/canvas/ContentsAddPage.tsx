@@ -7,7 +7,7 @@
 // disabled, a Tooltip naming the limit. In a deck a chevron right of it opens Add Slide's menu (ContentsAddMenu: Add
 // Slide, Add Blank Slide). Describe a Page's AI button sits right after it
 // (docs/specs/007-editor/describe-a-page.md "The button"); docked, Contents Options (`end`) to the right of both.
-import { MAX_PAGES, pageKindOf } from '@livedocuments/document';
+import { pageKindOf, pageLimitWords } from '@livedocuments/document';
 import { lucidePlus } from '@liveworkspace/icons/lucide';
 import { lucideGlyph, Tooltip } from '@livedocuments/ui';
 import type { ReactNode } from 'react';
@@ -47,7 +47,8 @@ export function ContentsAddPage({
   ) : null;
   if (!canAdd) return endOnly;
   const another = lastPage ? addAnotherLabel(lastPage) : 'Add Page';
-  const limit = `A tab holds up to ${MAX_PAGES} pages`;
+  // The limit in the tab's kind word: "A tab holds up to 100 slides" (pages-mode.md "Words for a page").
+  const limit = pageLimitWords(lastPage?.kind);
   const short = addPageLabel(lastPage);
   // A deck's Add Slide has a menu: Add Slide laid out, or Add Blank Slide (pages-mode.md "A new slide's layout").
   const slideMenu = addLike && lastPage && pageKindOf(lastPage) === 'slide';
