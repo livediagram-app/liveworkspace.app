@@ -208,9 +208,12 @@ The session loads deferred, so `/new` cannot wait for the token request without 
 - **The page itself** never settles as a guest while `ldoc_signed_in=1` and the session hasn't answered: the 5-second
   give-up (a stalled proxy must not hold the canvas) applies only without the hint. When the accounts site doesn't
   answer (the api's `503 accounts_unreachable`, a network error, no answer in 10 seconds, or nothing after 5 seconds),
-  the page shows **Can’t reach your account right now** with **Try Again**, starts no guest hand-off, and carries on
-  by itself once the session answers ([accounts.md](../../../../liveworkspace/docs/specs/003-accounts/accounts.md#when-the-accounts-site-doesnt-answer)).
-  A `401` is signed out at once, as before.
+  the page shows **Can’t reach your account. Your work is safe, and this page carries on once it answers.** with
+  **Try Again** (it asks again at once, without a reload), starts no guest hand-off, and carries on by itself once the
+  session answers. It asks again about every 15 s at most, and at once when the page comes back into view, is restored
+  from the back-forward cache or comes back online; each such wait is counted as `Error·Warning·AccountWait.*`
+  ([accounts.md](../../../../liveworkspace/docs/specs/003-accounts/accounts.md#when-the-accounts-site-doesnt-answer),
+  Work Tracker 1750). A `401` is signed out at once, as before.
 - The hint only decides a default. Every request still authenticates the real way, and a guest whose cookie misleads gets a document kept Offline, the safe direction.
 
 ### The account name cookie

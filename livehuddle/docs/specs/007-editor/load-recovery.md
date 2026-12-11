@@ -194,6 +194,11 @@ link, the repair, another browser or network).
 - `Error·Warning·SessionToken.Unreachable`: a signed-in request went unsent for want of a token,
   and the last token ask got no answer it could read (the api or the accounts Worker unreachable, or the
   network not back yet), so the `Auth.NoSessionToken` beside it is not a session that ended.
+- `Error·Warning·AccountWait.<Reason>.<Asks>`: a signed-in browser's first session answer was a wait, counted
+  once per page (liveworkspace's [accounts.md](../../../../liveworkspace/docs/specs/003-accounts/accounts.md#signing-in-without-a-click)
+  "Counted", Work Tracker 1750): `Timeout`, `Network` or `Server` (the last failed ask), `SignedOut` (the session had
+  ended), or `Slow` (the answer came after the notice's 5 s), and `One`, `Few` (2 to 4) or `Many` (5+) asks. The
+  load's watchdog starts only once this answer is in, so this is the one count of time spent before it.
 - `UI·Copied·Diagnostics` and `UI·Cleared·BrowserRepair`, typed by surface
   where it matters (`Diagnostics` from the editor, `Diagnostics.Help` from the
   help page; `BrowserRepair` and `BrowserRepair.Help`). A repair fires before
