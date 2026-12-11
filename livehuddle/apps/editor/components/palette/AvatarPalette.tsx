@@ -28,7 +28,7 @@ import {
 import { useBarLabels } from '@liveworkspace/workbench/components/palette/useBarLabels';
 import { useStripCrowding } from '@liveworkspace/workbench/components/palette/useStripCrowded';
 import { CORNER_CARD_EVENT } from '@liveworkspace/workbench/components/canvas/menu-join';
-import { buildingStripWidth, roomForBuildingStrip } from './strip-hold-room';
+import { buildingStripWidth, centredRect, roomForBuildingStrip } from './strip-hold-room';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import {
@@ -180,7 +180,6 @@ export function AvatarPalette(props: AvatarPaletteProps) {
   // Left of centre by as much as the building strip, started at this strip's x, would run under the corner card
   // (strip-hold-room): screen px.
   const [roomShift, setRoomShift] = useState(0);
-  const roomShiftRef = useRef(0);
   // The strip's whole width, measured only while it stands whole: the strip that gave way fits the gap, so judging by
   // its own width would flip it back and forth.
   const wholeWidth = useRef(0);
@@ -202,14 +201,17 @@ export function AvatarPalette(props: AvatarPaletteProps) {
       // there, the centre would be wrong.
       if (card.style.getPropertyValue('translate') || card.style.getPropertyValue('margin-left'))
         return;
-      const shift = roomForBuildingStrip({
-        centredLeft: card.getBoundingClientRect().left + roomShiftRef.current,
-        leftBound: menu ? menu + 16 : 0,
-        rightBound: window.innerWidth - right,
-        buildWidth: buildingStripWidth(card),
-      });
-      roomShiftRef.current = shift;
-      setRoomShift(shift);
+      const centred = centredRect(card);
+      // A hidden strip has no place to measure: it keeps the shift it has.
+      if (centred.width <= 0) return;
+      setRoomShift(
+        roomForBuildingStrip({
+          centredLeft: centred.left,
+          leftBound: menu ? menu + 16 : 0,
+          rightBound: window.innerWidth - right,
+          buildWidth: buildingStripWidth(card),
+        }),
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);

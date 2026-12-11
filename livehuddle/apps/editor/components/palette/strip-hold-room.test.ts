@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { buildingStripWidth, roomForBuildingStrip } from './strip-hold-room';
+import { buildingStripWidth, centredRect, roomForBuildingStrip } from './strip-hold-room';
 
 // docs/specs/007-editor/toolbar-layout.md "The toggle holds its place": the avatar strip leaves room for the
 // building strip to come in at its x.
@@ -41,5 +41,21 @@ describe('buildingStripWidth', () => {
     expect(buildingStripWidth(document.getElementById('b')!)).toBe(500);
     document.body.innerHTML = '<div id="c"></div>';
     expect(buildingStripWidth(document.getElementById('c')!)).toBe(0);
+  });
+});
+
+describe('centredRect', () => {
+  it("reads the card with its root's shift off, and puts the shift back", () => {
+    document.body.innerHTML = `<div data-avatar-palette style="translate: -28px"><div id="card"></div></div>`;
+    const root = document.querySelector<HTMLElement>('[data-avatar-palette]')!;
+    const card = document.getElementById('card')!;
+    let shiftWhileRead = 'unread';
+    card.getBoundingClientRect = () => {
+      shiftWhileRead = root.style.getPropertyValue('translate');
+      return new DOMRect(434, 12, 570, 48);
+    };
+    expect(centredRect(card).left).toBe(434);
+    expect(shiftWhileRead).toBe('');
+    expect(root.style.getPropertyValue('translate')).toBe('-28px');
   });
 });

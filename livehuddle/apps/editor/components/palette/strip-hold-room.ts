@@ -53,3 +53,16 @@ export function roomForBuildingStrip({
   const overrun = Math.ceil(centredLeft + buildWidth - rightBound);
   return Math.max(0, Math.min(overrun, Math.floor(centredLeft - leftBound)));
 }
+
+/** The avatar strip's card where it stands centred: read with its root's shift taken off for the read, so a shift
+ *  already on screen, or one set but not yet drawn, never feeds the next (a measure that added the last shift ran away
+ *  while React caught up, and pushed the strip, its name tray with it, off the window's left). */
+export function centredRect(card: HTMLElement): DOMRect {
+  const root = card.closest<HTMLElement>('[data-avatar-palette]');
+  const shift = root?.style.getPropertyValue('translate') ?? '';
+  if (!root || !shift) return card.getBoundingClientRect();
+  root.style.removeProperty('translate');
+  const rect = card.getBoundingClientRect();
+  root.style.setProperty('translate', shift);
+  return rect;
+}
