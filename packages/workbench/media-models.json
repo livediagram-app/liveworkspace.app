@@ -1,4 +1,11 @@
 {
+  "editors": [
+    "livediagram/apps/editor",
+    "livedocuments/apps/editor",
+    "livedesign/apps/live",
+    "livehuddle/apps/editor",
+    "liveknowledge/apps/editor"
+  ],
   "models": [
     {
       "file": "isnet-general-use-w8-d07d8d30efc0e38cfce9dcb8ec4fc03909ba3613d732f3a9de9c688389dce338.onnx",

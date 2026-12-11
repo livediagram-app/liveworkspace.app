@@ -169,7 +169,7 @@ export async function apiFetchImageDataUrl(
 }
 
 // The original bytes of one picture as a Blob, read with the caller's own access (Remove Background cuts it out,
-// docs/specs/009-elements/remove-background.md). Null on any refusal.
+// liveworkspace/docs/specs/011-workbench/remove-background.md). Null on any refusal.
 export async function apiFetchImageBlob(
   ownerId: string,
   imageId: string,

@@ -23,7 +23,7 @@ export function elementsImageIds(elements: readonly Element[]): string[] {
   return [...ids];
 }
 
-/** The picture an image's cut-out was made from (docs/specs/009-elements/remove-background.md), or null. */
+/** The picture an image's cut-out was made from (liveworkspace/docs/specs/011-workbench/remove-background.md), or null. */
 export function elementOriginalImageId(el: Element): string | null {
   return el.type === 'image' && typeof el.originalImageId === 'string' && el.originalImageId
     ? el.originalImageId

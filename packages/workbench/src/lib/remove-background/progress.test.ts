@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ESTIMATE_MS, stageProgress, stageWords } from './progress';
 
-// docs/specs/009-elements/remove-background.md "In the editor": the bar's stages, always moving forward.
+// liveworkspace/docs/specs/011-workbench/remove-background.md "In the editor": the bar's stages, always moving forward.
 
 describe('stageProgress', () => {
   it('gives each stage its span, in order', () => {

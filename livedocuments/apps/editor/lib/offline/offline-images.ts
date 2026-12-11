@@ -35,7 +35,7 @@ export function isDataImageId(imageId: string | null | undefined): boolean {
 
 // Every picture a tab names: its image elements' and its pages' backgrounds
 // (docs/specs/007-editor/pages-mode.md "Image backgrounds"), and the originals cut-outs were made from
-// (docs/specs/009-elements/remove-background.md), so an offline copy can still Restore Original.
+// (liveworkspace/docs/specs/011-workbench/remove-background.md), so an offline copy can still Restore Original.
 export function tabImageIds(tab: Tab): string[] {
   const ids = new Set<string>(pageImageIds(tab.pages));
   // An image's picture and a quote's photo (docs/specs/009-elements/quote.md), then the originals.

@@ -138,7 +138,7 @@ describe('imageBackingStyle', () => {
   });
 });
 
-// livedocuments' docs/specs/009-elements/remove-background.md and images.md "The white under a picture".
+// liveworkspace/docs/specs/011-workbench/remove-background.md and images.md "The white under a picture".
 describe('imageHasBacking', () => {
   it('backs every picture but a cut-out', () => {
     expect(imageHasBacking({})).toBe(true);

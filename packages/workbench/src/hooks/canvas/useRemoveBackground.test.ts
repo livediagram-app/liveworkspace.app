@@ -1,33 +1,41 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createImage, type Element, type ImageElement } from '@livedocuments/document';
+import {
+  removeBackgroundOf,
+  restoreOriginalOf,
+  cutoutName,
+  useRemoveBackground,
+} from './useRemoveBackground';
+import {
+  removeBackgroundRun,
+  setRemoveBackgroundRun,
+  dismissRemoveBackground,
+} from '../../lib/remove-background/remove-background-store';
+import { CutoutError } from '../../lib/remove-background/run-cutout';
 
-// docs/specs/009-elements/remove-background.md: Remove Background swaps in a gallery cut-out that remembers the
-// original, as one undoable picture change; Restore Original swaps back; every way it can end is said on the bar.
+// liveworkspace/docs/specs/011-workbench/remove-background.md: Remove Background swaps in a gallery cut-out that
+// remembers the original, as one undoable picture change; Restore Original swaps back; every way it can end is said
+// on the bar. The editor's own parts (its gallery read and upload, its telemetry) come in as deps.
 
-const { apiFetchImageBlob, addImageFileForDocument, track } = vi.hoisted(() => ({
-  apiFetchImageBlob: vi.fn(),
-  addImageFileForDocument: vi.fn(),
-  track: vi.fn(),
-}));
-vi.mock('@/lib/api-client', () => ({ apiFetchImageBlob }));
-vi.mock('@/lib/telemetry', () => ({ track }));
-vi.mock('@/lib/upload-image', async () => {
-  class ImageUploadError extends Error {}
-  return { addImageFileForDocument, ImageUploadError };
-});
+type Element = {
+  id: string;
+  type: string;
+  imageId?: string | null;
+  originalImageId?: string;
+  alt?: string;
+  naturalWidth?: number;
+  naturalHeight?: number;
+};
 
-const { removeBackgroundOf, restoreOriginalOf, cutoutName, useRemoveBackground } =
-  await import('./useRemoveBackground');
-const { removeBackgroundRun, setRemoveBackgroundRun, dismissRemoveBackground } =
-  await import('@/lib/remove-background/remove-background-store');
-const { CutoutError } = await import('@/lib/remove-background/run-cutout');
-const { ImageUploadError } = await import('@/lib/upload-image');
+class ImageUploadError extends Error {}
+const readPicture = vi.fn();
+const uploadCutout = vi.fn();
+const track = vi.fn();
 
-const picture = (over: Partial<ImageElement> = {}): ImageElement => ({
-  ...createImage(0, 0),
+const picture = (over: Partial<Element> = {}): Element => ({
   id: 'img',
+  type: 'image',
   imageId: 'orig',
   alt: 'A red mug',
   ...over,
@@ -42,9 +50,10 @@ function setup(elements: Element[] = [picture()]) {
     allowed: true,
     elements: () => els,
     commitPicture,
-    ownerId: 'user_1',
-    documentId: 'doc-1',
-    shareCode: null,
+    readPicture,
+    uploadCutout,
+    uploadErrorMessage: (e: unknown) => (e instanceof ImageUploadError ? e.message : null),
+    track,
   };
   return { deps, commitPicture, current: () => els, set: (next: Element[]) => (els = next) };
 }
@@ -64,11 +73,8 @@ const cutoutModule = (
   })) as unknown as Parameters<typeof removeBackgroundOf>[2];
 
 beforeEach(() => {
-  apiFetchImageBlob.mockResolvedValue(new Blob(['orig']));
-  addImageFileForDocument.mockResolvedValue({
-    image: { id: 'cut', width: 10, height: 8 },
-    deduped: false,
-  });
+  readPicture.mockResolvedValue(new Blob(['orig']));
+  uploadCutout.mockResolvedValue({ id: 'cut', width: 10, height: 8 });
 });
 
 afterEach(() => {
@@ -80,11 +86,8 @@ describe('removeBackgroundOf', () => {
   it('uploads the cut-out under its own name and swaps it in, remembering the original', async () => {
     const t = setup();
     await removeBackgroundOf('img', t.deps, cutoutModule());
-    expect(apiFetchImageBlob).toHaveBeenCalledWith('user_1', 'orig', {
-      documentId: 'doc-1',
-      shareCode: null,
-    });
-    const file = addImageFileForDocument.mock.calls[0]![2] as File;
+    expect(readPicture).toHaveBeenCalledWith('orig');
+    const file = uploadCutout.mock.calls[0]![0] as File;
     expect(file.name).toBe('A red mug (no background).png');
     expect(t.commitPicture).toHaveBeenCalledTimes(1);
     expect(t.current()[0]).toMatchObject({
@@ -93,7 +96,7 @@ describe('removeBackgroundOf', () => {
       naturalWidth: 10,
       naturalHeight: 8,
     });
-    expect(track).toHaveBeenCalledWith('Element', 'Changed', 'ImageBackgroundRemoved');
+    expect(track).toHaveBeenCalledWith('ImageBackgroundRemoved');
     expect(removeBackgroundRun()).toBeNull();
   });
 
@@ -128,16 +131,41 @@ describe('removeBackgroundOf', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue({ blob: async () => new Blob(['x']) } as Response);
     await removeBackgroundOf('img', t.deps, cutoutModule());
-    expect(apiFetchImageBlob).not.toHaveBeenCalled();
+    expect(readPicture).not.toHaveBeenCalled();
     expect(t.current()[0]).toMatchObject({ originalImageId: 'data:image/png;base64,AAAA' });
     fetchSpy.mockRestore();
   });
 
+  it("takes the cut-out's own size when the gallery doesn't say one", async () => {
+    uploadCutout.mockResolvedValue({ id: 'cut' });
+    const t = setup();
+    await removeBackgroundOf('img', t.deps, cutoutModule());
+    expect(t.current()[0]).toMatchObject({ imageId: 'cut', naturalWidth: 10, naturalHeight: 8 });
+  });
+
+  it('reads a picture whose read throws as unreadable, and a refusal with no sentence of its own', async () => {
+    readPicture.mockRejectedValue(new Error('offline'));
+    const t = setup();
+    await removeBackgroundOf('img', t.deps, cutoutModule());
+    expect((removeBackgroundRun() as { message: string }).message).toContain(
+      "Couldn't read this picture",
+    );
+    setRemoveBackgroundRun(null);
+    readPicture.mockResolvedValue(new Blob(['orig']));
+    uploadCutout.mockRejectedValue(new ImageUploadError('full'));
+    const { uploadErrorMessage: _drop, ...bare } = t.deps;
+    void _drop;
+    await removeBackgroundOf('img', bare, cutoutModule());
+    expect((removeBackgroundRun() as { message: string }).message).toContain(
+      "Couldn't remove the background",
+    );
+  });
+
   it('leaves the element as it is when the picture changed meanwhile, saying so', async () => {
     const t = setup();
-    addImageFileForDocument.mockImplementation(async () => {
+    uploadCutout.mockImplementation(async () => {
       t.set([picture({ imageId: 'someone-elses' })]);
-      return { image: { id: 'cut', width: 1, height: 1 }, deduped: false };
+      return { id: 'cut', width: 1, height: 1 };
     });
     await removeBackgroundOf('img', t.deps, cutoutModule());
     expect(t.commitPicture).not.toHaveBeenCalled();
@@ -150,7 +178,7 @@ describe('removeBackgroundOf', () => {
   it.each([
     [
       'an unreadable picture',
-      () => apiFetchImageBlob.mockResolvedValue(null),
+      () => readPicture.mockResolvedValue(null),
       "Couldn't read this picture",
     ],
     [
@@ -171,13 +199,12 @@ describe('removeBackgroundOf', () => {
     ],
     [
       'a refused upload',
-      () =>
-        addImageFileForDocument.mockRejectedValue(new ImageUploadError('Your gallery is full.')),
+      () => uploadCutout.mockRejectedValue(new ImageUploadError('Your gallery is full.')),
       'Your gallery is full.',
     ],
     [
       'a failed upload',
-      () => addImageFileForDocument.mockRejectedValue(new Error('net')),
+      () => uploadCutout.mockRejectedValue(new Error('net')),
       "Couldn't remove the background",
     ],
   ] as const)('says so on the bar for %s, changing nothing', async (_n, arrange, words, run?) => {
@@ -241,7 +268,7 @@ describe('removeBackgroundOf', () => {
     await removeBackgroundOf('empty', t.deps, cutoutModule());
     await removeBackgroundOf('img', { ...t.deps, allowed: false }, cutoutModule());
     expect(removeBackgroundRun()).toBeNull();
-    expect(apiFetchImageBlob).not.toHaveBeenCalled();
+    expect(readPicture).not.toHaveBeenCalled();
   });
 });
 
@@ -252,7 +279,7 @@ describe('restoreOriginalOf', () => {
     expect(t.commitPicture).toHaveBeenCalledTimes(1);
     expect(t.current()[0]).toMatchObject({ imageId: 'orig' });
     expect(t.current()[0]).not.toHaveProperty('originalImageId');
-    expect(track).toHaveBeenCalledWith('Element', 'Changed', 'ImageOriginalRestored');
+    expect(track).toHaveBeenCalledWith('ImageOriginalRestored');
   });
 
   it('does nothing without an original or where not allowed', () => {

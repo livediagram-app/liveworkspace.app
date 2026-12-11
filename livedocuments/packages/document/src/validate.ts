@@ -280,7 +280,7 @@ const IMAGE_FIELD_CHECKS: readonly FieldCheck[] = [
   },
   { field: 'mask', valid: isImageMask, rule: oneOfRule([...IMAGE_MASKS]) },
   { field: 'greyscale', valid: (v) => v === true, rule: 'true' },
-  // The picture a cut-out was made from (docs/specs/009-elements/remove-background.md).
+  // The picture a cut-out was made from (liveworkspace/docs/specs/011-workbench/remove-background.md).
   {
     field: 'originalImageId',
     valid: (v) => typeof v === 'string' && v.length > 0,

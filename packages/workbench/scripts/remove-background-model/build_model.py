@@ -1,5 +1,5 @@
 """Rebuilds the Remove Background model the editor ships
-(docs/specs/009-elements/remove-background.md "The model").
+(liveworkspace/docs/specs/011-workbench/remove-background.md "The model").
 
 The source is IS-Net general use (xuebinqin/DIS, Apache-2.0), in the ONNX form rembg (MIT) publishes. This script:
 

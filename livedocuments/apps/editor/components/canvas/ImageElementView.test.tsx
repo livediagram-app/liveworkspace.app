@@ -465,7 +465,7 @@ describe('the white under a picture', () => {
     expect(frame.className).not.toContain('bg-white');
   });
 
-  // docs/specs/009-elements/remove-background.md: the page shows through a cut-out.
+  // liveworkspace/docs/specs/011-workbench/remove-background.md: the page shows through a cut-out.
   it('draws no white under a cut-out, neither the frame nor the bands', () => {
     ready();
     const frame = box(

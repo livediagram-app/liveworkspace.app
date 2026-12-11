@@ -23,7 +23,7 @@ describe('validation', () => {
     expect(elementValidationIssue({ ...img, greyscale: 'yes' })?.field).toBe('greyscale');
   });
 
-  // docs/specs/009-elements/remove-background.md "The field".
+  // liveworkspace/docs/specs/011-workbench/remove-background.md "The field".
   it("takes a cut-out's original as a non-empty string and names anything else", () => {
     expect(elementValidationIssue({ ...img, originalImageId: 'orig' })).toBeNull();
     expect(elementValidationIssue({ ...img, originalImageId: '' })?.field).toBe('originalImageId');

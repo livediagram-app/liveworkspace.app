@@ -1,4 +1,4 @@
-// The page and the Remove Background worker (docs/specs/009-elements/blueprints/remove-background.md "Interfaces and
+// The page and the Remove Background worker (liveworkspace/docs/specs/011-workbench/blueprints/remove-background.md "Interfaces and
 // contracts"). One run a worker: the page sends `start`, the worker answers with stages and download progress, then
 // `done` or `failed`, and the page ends it. Cancel ends it early.
 

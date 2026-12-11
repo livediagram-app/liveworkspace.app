@@ -5,8 +5,8 @@ import { createImage, type Element } from '@livedocuments/document';
 import { EditorContextMenu } from './EditorContextMenu';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 
-// docs/specs/009-elements/remove-background.md "In the editor" and "Share roles": the Image section's Remove
-// Background, or Restore Original once cut out, offered only where the picture may change.
+// liveworkspace/docs/specs/011-workbench/remove-background.md "In the editor" and "Share roles": livedocuments' Image
+// section offers Remove Background, or Restore Original once cut out, only where the picture may change.
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
     observe() {}

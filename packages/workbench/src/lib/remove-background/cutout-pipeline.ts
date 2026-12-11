@@ -1,4 +1,4 @@
-// One cutout run, as the worker does it (docs/specs/009-elements/remove-background.md "How the cut-out is made"):
+// One cutout run, as the worker does it (liveworkspace/docs/specs/011-workbench/remove-background.md "How the cut-out is made"):
 // decode the picture at the cut-out's size, key a flat ground or run the model, keep the subject, encode a PNG under
 // the gallery's cap. The browser pieces (decoding, drawing, the model) come in as deps so the order and every failure
 // are tested in Node; remove-background.worker.ts binds the real ones.

@@ -23,7 +23,7 @@ export type CanvasPicture = {
   crop?: ImageCrop;
   mask?: unknown;
   greyscale?: boolean;
-  // A cut-out's original (livedocuments' Remove Background): it is drawn with no white under it (imageHasBacking).
+  // A cut-out's original (Remove Background): it is drawn with no white under it (imageHasBacking).
   originalImageId?: unknown;
 };
 

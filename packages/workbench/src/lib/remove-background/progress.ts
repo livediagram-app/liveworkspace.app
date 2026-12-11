@@ -1,4 +1,4 @@
-// The Remove Background bar's fraction (docs/specs/009-elements/blueprints/remove-background.md "Performance and
+// The Remove Background bar's fraction (liveworkspace/docs/specs/011-workbench/blueprints/remove-background.md "Performance and
 // limits"): each stage owns a span of the bar, so it only ever moves forward. Preparing 0 to 0.05, downloading 0.05 to
 // 0.75 by bytes, finding up to 0.95 by the time the last run took here, saving 0.95 to 1. Pure.
 import type { CutoutStage } from './protocol';

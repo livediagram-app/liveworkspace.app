@@ -4,7 +4,7 @@ import { runCutoutRequest, scaleRgba, type PipelineDeps } from './cutout-pipelin
 import type { ModelCapability } from './capability';
 import type { CutoutRequest, CutoutResponse } from './protocol';
 
-// docs/specs/009-elements/remove-background.md "How the cut-out is made", "Devices" and "Failures": the worker's run,
+// liveworkspace/docs/specs/011-workbench/remove-background.md "How the cut-out is made", "Devices" and "Failures": the worker's run,
 // with the browser's pieces faked.
 
 type Paint = (x: number, y: number, size: Size) => [number, number, number];

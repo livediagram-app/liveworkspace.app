@@ -1,4 +1,4 @@
-// The flat-background key (docs/specs/009-elements/remove-background.md "How the cut-out is made"): a logo or a
+// The flat-background key (liveworkspace/docs/specs/011-workbench/remove-background.md "How the cut-out is made"): a logo or a
 // graphic on one colour, or a product shot on white, needs no model. When nearly all of the border is one colour,
 // that colour is keyed out: everything of it joined to the border, and in a graphic (a few flat colours) the same
 // colour enclosed too, such as the inside of an O. The edge ramps over a narrow band of colour distance, so

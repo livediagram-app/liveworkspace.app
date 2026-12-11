@@ -1,7 +1,7 @@
-// The page's side of a cutout run (docs/specs/009-elements/remove-background.md "In the editor"): one worker per
+// The page's side of a cutout run (liveworkspace/docs/specs/011-workbench/remove-background.md "In the editor"): one worker per
 // run, ended as soon as it answers, so its memory (the model alone is a few hundred MB while it runs) goes back at
 // once. Cancel ends it mid-run. Loaded only when Remove Background is pressed (remove-background-lazy.test.ts).
-import { MAX_IMAGE_BYTES } from '@livedocuments/api-schema';
+import { MAX_IMAGE_BYTES } from '@liveworkspace/media';
 import { CUTOUT_MAX_EDGE } from './cutout-math';
 import { DEFAULT_ESTIMATE_MS } from './progress';
 import type { CutoutFailure, CutoutRequest, CutoutResponse, CutoutStage } from './protocol';
@@ -31,7 +31,7 @@ const newWorker = (): WorkerLike =>
   new Worker(new URL('./remove-background.worker.ts', import.meta.url), { type: 'module' });
 
 // The time the model last took on this device, so the bar's finding stage fills over a fair span.
-const ESTIMATE_KEY = 'livedocuments:remove-background-ms';
+const ESTIMATE_KEY = 'liveworkspace:remove-background-ms';
 
 export function readEstimateMs(storage: Pick<Storage, 'getItem'> | null = safeStorage()): number {
   const n = Number(storage?.getItem(ESTIMATE_KEY));

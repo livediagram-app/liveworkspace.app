@@ -8,7 +8,7 @@ import {
   isGraphic,
 } from './flat-background';
 
-// docs/specs/009-elements/remove-background.md "How the cut-out is made": the flat-background key.
+// liveworkspace/docs/specs/011-workbench/remove-background.md "How the cut-out is made": the flat-background key.
 
 type Px = [number, number, number];
 const picture = (w: number, h: number, at: (x: number, y: number) => Px) => {

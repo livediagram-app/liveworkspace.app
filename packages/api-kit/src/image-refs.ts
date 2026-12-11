@@ -39,7 +39,7 @@ export function imageRefIds(elements: unknown, pages?: unknown, cover?: unknown)
         originalImageId?: unknown;
       };
       if ((type === 'image' || type === 'shape') && isGalleryImageId(imageId)) ids.add(imageId);
-      // The picture a cut-out was made from (livedocuments' docs/specs/009-elements/remove-background.md): kept while
+      // The picture a cut-out was made from (liveworkspace/docs/specs/011-workbench/remove-background.md): kept while
       // Restore Original can put it back.
       if (type === 'image' && isGalleryImageId(originalImageId)) ids.add(originalImageId);
     }

@@ -114,7 +114,7 @@ describe('drawPictureOnCanvas', () => {
     expect(k2.some((c) => c[0] === 'arcTo')).toBe(true);
   });
 
-  // livedocuments' docs/specs/009-elements/remove-background.md: the page shows through a cut-out.
+  // liveworkspace/docs/specs/011-workbench/remove-background.md: the page shows through a cut-out.
   it('paints no white under a cut-out', () => {
     const { ctx, calls } = recorder();
     drawPictureOnCanvas(ctx, pic({ originalImageId: 'orig' }), img(100, 100), 'contain', 0);

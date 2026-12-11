@@ -1,10 +1,10 @@
-// Fetching the model (docs/specs/009-elements/remove-background.md "The model"): Cache Storage first, so only the
+// Fetching the model (liveworkspace/docs/specs/011-workbench/remove-background.md "The model"): Cache Storage first, so only the
 // first Remove Background that needs it downloads it; then each missing part streamed with its bytes counted, checked
 // against its SHA-256 and kept. A part whose bytes do not match is dropped from the cache and fetched once more.
 import type { ModelPart } from './model-files';
 
 /** The Cache Storage cache the parts are kept in. A new model gets new hashed URLs, so the name never changes. */
-export const MODEL_CACHE = 'livedocuments-remove-background';
+export const MODEL_CACHE = 'remove-background';
 
 export class ModelDownloadError extends Error {
   constructor(message: string) {

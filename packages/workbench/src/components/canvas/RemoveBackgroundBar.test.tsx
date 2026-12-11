@@ -5,9 +5,9 @@ import { RemoveBackgroundBar } from './RemoveBackgroundBar';
 import {
   removeBackgroundRun,
   setRemoveBackgroundRun,
-} from '@/lib/remove-background/remove-background-store';
+} from '../../lib/remove-background/remove-background-store';
 
-// docs/specs/009-elements/remove-background.md "In the editor": the bar at the foot of the screen.
+// liveworkspace/docs/specs/011-workbench/remove-background.md "In the editor": the bar at the foot of the screen.
 
 afterEach(() => {
   cleanup();

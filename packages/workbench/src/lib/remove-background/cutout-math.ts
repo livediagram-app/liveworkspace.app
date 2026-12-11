@@ -1,4 +1,4 @@
-// The arithmetic of a cut-out (docs/specs/009-elements/remove-background.md "How the cut-out is made"), pure so it
+// The arithmetic of a cut-out (liveworkspace/docs/specs/011-workbench/remove-background.md "How the cut-out is made"), pure so it
 // is tested without a browser: the model's input tensor, its mask, the alpha scaled to the cut-out, and the cut-out's
 // size. The worker (remove-background.worker.ts) runs them; nothing here touches the page.
 

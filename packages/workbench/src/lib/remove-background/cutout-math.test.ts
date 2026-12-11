@@ -11,7 +11,7 @@ import {
   subjectShare,
 } from './cutout-math';
 
-// docs/specs/009-elements/remove-background.md "How the cut-out is made" and the blueprint's constants.
+// liveworkspace/docs/specs/011-workbench/remove-background.md "How the cut-out is made" and the blueprint's constants.
 
 describe('modelInput', () => {
   it('lays out planar RGB at v / 255 - 0.5', () => {

@@ -38,7 +38,7 @@ describe('elementImageId', () => {
   });
 });
 
-// docs/specs/009-elements/remove-background.md "The field": a cut-out remembers its original.
+// liveworkspace/docs/specs/011-workbench/remove-background.md "The field": a cut-out remembers its original.
 describe('a cut-out and its original', () => {
   const cut = { ...createImage(0, 0), imageId: 'cut', originalImageId: 'orig' };
 

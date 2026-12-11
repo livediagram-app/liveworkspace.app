@@ -1,4 +1,4 @@
-// What this device can do (docs/specs/009-elements/remove-background.md "Devices"). The key needs a worker that can
+// What this device can do (liveworkspace/docs/specs/011-workbench/remove-background.md "Devices"). The key needs a worker that can
 // decode and draw (createImageBitmap, OffscreenCanvas); the model needs that and WebAssembly with SIMD, and at least
 // MIN_DEVICE_MEMORY_GB where the browser says how much memory it has. Read inside the worker.
 

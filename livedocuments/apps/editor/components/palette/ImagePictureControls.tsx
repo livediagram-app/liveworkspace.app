@@ -13,12 +13,7 @@ import {
   type ImageElement,
   type ImageMask,
 } from '@livedocuments/document';
-import {
-  lucideCrop,
-  lucideHistory,
-  lucideScissors,
-  lucideSquareDashed,
-} from '@liveworkspace/icons/lucide';
+import { lucideCrop, lucideSquareDashed } from '@liveworkspace/icons/lucide';
 import { Glyph, lucideGlyph, Prims } from '@livedocuments/ui';
 import type { IconPrim } from '@liveworkspace/icons';
 import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hover-preview';
@@ -29,10 +24,6 @@ import { SizeButton } from '@liveworkspace/workbench/components/palette/palette-
 import type { ElementStyleOps } from '@/lib/element-style-ops';
 
 export const CropGlyph = lucideGlyph(lucideCrop, MENU_ICON_PX);
-// Remove Background cuts the subject out; Restore Original goes back to the picture before
-// (docs/specs/009-elements/remove-background.md).
-export const RemoveBackgroundGlyph = lucideGlyph(lucideScissors, MENU_ICON_PX);
-export const RestoreOriginalGlyph = lucideGlyph(lucideHistory, MENU_ICON_PX);
 // A mask tile's shape: a little larger than a row icon, as the tile is the preview.
 const MASK_GLYPH_PX = 18;
 

@@ -9,7 +9,7 @@ import {
 import { DEFAULT_ESTIMATE_MS } from './progress';
 import type { CutoutRequest, CutoutResponse } from './protocol';
 
-// docs/specs/009-elements/remove-background.md "In the editor": one worker a run, ended when it answers or on Cancel.
+// liveworkspace/docs/specs/011-workbench/remove-background.md "In the editor": one worker a run, ended when it answers or on Cancel.
 
 function fakeWorker() {
   const worker: WorkerLike & {

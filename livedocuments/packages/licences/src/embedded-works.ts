@@ -1,14 +1,14 @@
-import type { EmbeddedWork } from '@liveworkspace/licences/tables';
+import {
+  ORT_WASM,
+  REMOVE_BACKGROUND_WORKS,
+  type EmbeddedWork,
+} from '@liveworkspace/licences/tables';
 import type { TextRef } from '@liveworkspace/licences/texts';
 
 // The works this product's bundlers cannot see into (docs/specs/002-project-scope/third-party-licences.md
 // "What counts as shipped"). Every emitted binary asset must match at least one entry.
 
 const WEBP_WASM = /^webp_(enc|dec)(_simd)?\.[\w-]+\.wasm$/;
-// Remove Background's runtime (docs/specs/009-elements/remove-background.md "The model").
-const ORT_WASM = /^ort-wasm[\w.-]*\.wasm$/;
-// The module that names the model's files: shipping it ships the model.
-const REMOVE_BACKGROUND_MODEL = ['apps/editor/lib/remove-background/model-files.ts'];
 
 const text = (file: string): TextRef[] => [{ label: 'LICENSE', file }];
 
@@ -25,43 +25,8 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     trigger: { assets: WEBP_WASM },
     texts: [{ label: 'COPYING', package: '@jsquash/webp', path: 'codec/LICENSE.codec.md' }],
   },
-  // Remove Background's runtime compiled to WebAssembly. ONNX Runtime's notices cover the libraries built into it; the
-  // onnxruntime-web package's entry (its JavaScript) carries the same texts through OVERRIDES.
-  {
-    id: 'onnxruntime',
-    name: 'ONNX Runtime (WebAssembly)',
-    version: '1.31.1',
-    licence: 'MIT',
-    carrier: 'onnxruntime-web (WebAssembly)',
-    homepage: 'https://github.com/microsoft/onnxruntime',
-    trigger: { assets: ORT_WASM },
-    texts: [
-      { label: 'LICENSE', file: 'onnxruntime-1.31.1-LICENSE.txt' },
-      { label: 'ThirdPartyNotices.txt', file: 'onnxruntime-1.31.1-ThirdPartyNotices.txt' },
-    ],
-  },
-  // Remove Background's model: IS-Net general use weights (Apache-2.0), from rembg's ONNX export (MIT), stored
-  // with 8-bit weights by apps/editor/scripts/remove-background-model/build_model.py.
-  {
-    id: 'isnet-general-use',
-    name: 'IS-Net general use (Remove Background model)',
-    version: 'b6764e2',
-    licence: 'Apache-2.0',
-    carrier: 'Remove Background model (ONNX weights)',
-    homepage: 'https://github.com/xuebinqin/DIS',
-    trigger: { sources: REMOVE_BACKGROUND_MODEL },
-    texts: text('dis-b6764e2-LICENSE.txt'),
-  },
-  {
-    id: 'rembg-isnet-onnx',
-    name: 'rembg (IS-Net ONNX export)',
-    version: 'df5c92f',
-    licence: 'MIT',
-    carrier: 'Remove Background model (ONNX weights)',
-    homepage: 'https://github.com/danielgatis/rembg',
-    trigger: { sources: REMOVE_BACKGROUND_MODEL },
-    texts: text('rembg-df5c92f-LICENSE.txt'),
-  },
+  // Remove Background's runtime and model (liveworkspace/docs/specs/011-workbench/remove-background.md).
+  ...REMOVE_BACKGROUND_WORKS,
   // The runtime Emscripten compiles into those modules.
   {
     id: 'emscripten',

@@ -1,44 +1,62 @@
 'use client';
 
-// Remove Background and Restore Original (docs/specs/009-elements/remove-background.md): read the picture with the
-// reader's own access, cut it out in a worker, upload the cut-out to the gallery (embedded in an Offline document),
-// then swap it in as one undoable picture change that remembers the original. Restore Original swaps back.
+// Remove Background and Restore Original (liveworkspace/docs/specs/011-workbench/remove-background.md), every editor's
+// one copy: read the picture with the reader's own access, cut it out in a worker, put the cut-out in the gallery
+// (embedded in an Offline item), then swap it in as one undoable picture change that remembers the original. Restore
+// Original swaps back.
 //
-// Offered where the picker opens (an Editor, outside an embed; a locked image too, since a lock holds its place,
-// not its picture): the caller passes `allowed`, and without it neither handler exists.
+// Each editor binds only its own parts ("What each editor binds"): its elements and its picture commit, its gallery
+// read and upload, and its telemetry. Offered where the picker opens (an Editor, outside an embed; a locked image too,
+// since a lock holds its place, not its picture): the caller passes `allowed`, and without it neither handler exists.
 import { useMemo } from 'react';
-import type { Element, ImageElement } from '@livedocuments/document';
-import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
-import { apiFetchImageBlob } from '@/lib/api-client';
-import { isDataImageId } from '@/lib/offline/offline-images';
-import { track } from '@/lib/telemetry';
-import { addImageFileForDocument, ImageUploadError } from '@/lib/upload-image';
+import { debugLog } from '../../lib/debug-log';
+import { useLatest } from '../ui/useLatest';
 import {
   CUTOUT_FAILURE_SENTENCE,
   PICTURE_CHANGED_SENTENCE,
   removeBackgroundRun,
   setRemoveBackgroundRun,
   updateRunning,
-} from '@/lib/remove-background/remove-background-store';
-import { DEFAULT_ESTIMATE_MS } from '@/lib/remove-background/progress';
+} from '../../lib/remove-background/remove-background-store';
+import { DEFAULT_ESTIMATE_MS } from '../../lib/remove-background/progress';
 
 /** How long "One background at a time" shows on the running bar. */
 export const BUSY_NOTICE_MS = 4000;
 
-export type RemoveBackgroundDeps = {
-  allowed: boolean;
-  elements: () => readonly Element[];
-  commitPicture: (mapElements: (els: Element[]) => Element[]) => void;
-  ownerId: string;
-  documentId: string | null;
-  shareCode: string | null;
+/** What Remove Background reads of an element: any product's image element has these. */
+type PictureFields = {
+  id: string;
+  type: string;
+  imageId?: string | null;
+  originalImageId?: string;
+  alt?: string;
 };
 
-type CutoutModule = typeof import('@/lib/remove-background/run-cutout');
-const loadCutout = (): Promise<CutoutModule> => import('@/lib/remove-background/run-cutout');
+/** A cut-out the gallery took: its id and, when known, its size. */
+export type UploadedCutout = { id: string; width?: number; height?: number };
 
-const pictureOf = (els: readonly Element[], id: string): ImageElement | null => {
+/** The two telemetry names, each `Element · Changed · <name>`. */
+export type RemoveBackgroundEvent = 'ImageBackgroundRemoved' | 'ImageOriginalRestored';
+
+export type RemoveBackgroundDeps<E extends { id: string; type: string }> = {
+  allowed: boolean;
+  elements: () => readonly E[];
+  /** One undoable picture change over the active tab's elements. */
+  commitPicture: (mapElements: (els: E[]) => E[]) => void;
+  /** A gallery picture's bytes, read with the reader's own access; null on a refusal. (A `data:` id is read here.) */
+  readPicture: (imageId: string) => Promise<Blob | null>;
+  /** Puts the cut-out in the gallery, or embeds it in an Offline item. Throws on a refusal. */
+  uploadCutout: (file: File) => Promise<UploadedCutout>;
+  /** A refused upload's own sentence (a full gallery), or null for the general one. */
+  uploadErrorMessage?: (e: unknown) => string | null;
+  track: (event: RemoveBackgroundEvent) => void;
+};
+
+type CutoutModule = typeof import('../../lib/remove-background/run-cutout');
+const loadCutout = (): Promise<CutoutModule> => import('../../lib/remove-background/run-cutout');
+
+// Every element reads as PictureFields: its picture fields are optional, so a non-image has none.
+const pictureOf = (els: readonly PictureFields[], id: string) => {
   const el = els.find((e) => e.id === id);
   return el?.type === 'image' && typeof el.imageId === 'string' && el.imageId ? el : null;
 };
@@ -59,13 +77,13 @@ export function cutoutName(alt: string | undefined): string {
   return `${base} (no background).png`;
 }
 
-async function readPicture(deps: RemoveBackgroundDeps, imageId: string): Promise<Blob | null> {
+async function readPicture(
+  deps: Pick<RemoveBackgroundDeps<never>, 'readPicture'>,
+  imageId: string,
+): Promise<Blob | null> {
   try {
-    if (isDataImageId(imageId)) return await (await fetch(imageId)).blob();
-    return await apiFetchImageBlob(deps.ownerId, imageId, {
-      documentId: deps.documentId ?? undefined,
-      shareCode: deps.shareCode,
-    });
+    if (imageId.startsWith('data:')) return await (await fetch(imageId)).blob();
+    return await deps.readPicture(imageId);
   } catch {
     return null;
   }
@@ -75,9 +93,9 @@ const ended = (elementId: string, message: string) =>
   setRemoveBackgroundRun({ kind: 'ended', elementId, message });
 
 /** One Remove Background, start to end. Exported for tests; the editor calls it through the hook. */
-export async function removeBackgroundOf(
+export async function removeBackgroundOf<E extends { id: string; type: string }>(
   elementId: string,
-  deps: RemoveBackgroundDeps,
+  deps: RemoveBackgroundDeps<E>,
   load: () => Promise<CutoutModule> = loadCutout,
 ): Promise<void> {
   const el = pictureOf(deps.elements(), elementId);
@@ -128,15 +146,12 @@ export async function removeBackgroundOf(
   debugLog(`[remove-background] cut out by ${cutout.how}, ${cutout.width}x${cutout.height}`);
   updateRunning(elementId, { stage: 'saving' });
   const file = new File([cutout.png], cutoutName(el.alt), { type: 'image/png' });
-  let uploaded;
+  let uploaded: UploadedCutout;
   try {
-    uploaded = await addImageFileForDocument(deps.ownerId, deps.documentId, file);
+    uploaded = await deps.uploadCutout(file);
   } catch (e) {
     if (cancelled()) return;
-    return ended(
-      elementId,
-      e instanceof ImageUploadError ? e.message : CUTOUT_FAILURE_SENTENCE.model,
-    );
+    return ended(elementId, deps.uploadErrorMessage?.(e) ?? CUTOUT_FAILURE_SENTENCE.model);
   }
   if (cancelled()) return;
   // The element must still show the picture that was cut out: another person's change, a delete or an undo since
@@ -146,40 +161,46 @@ export async function removeBackgroundOf(
     debugLog('[remove-background] picture changed; cut-out not placed');
     return ended(elementId, PICTURE_CHANGED_SENTENCE);
   }
-  const cutId = uploaded.image.id;
   deps.commitPicture((els) =>
-    els.map((e) =>
-      e.id === elementId && e.type === 'image' && e.imageId === source && !e.originalImageId
-        ? {
-            ...e,
-            imageId: cutId,
-            originalImageId: source,
-            naturalWidth: uploaded.image.width,
-            naturalHeight: uploaded.image.height,
-          }
-        : e,
-    ),
+    els.map((e) => {
+      const p = e as unknown as PictureFields;
+      if (e.id !== elementId || p.type !== 'image' || p.imageId !== source || p.originalImageId)
+        return e;
+      return {
+        ...e,
+        imageId: uploaded.id,
+        originalImageId: source,
+        naturalWidth: uploaded.width ?? cutout.width,
+        naturalHeight: uploaded.height ?? cutout.height,
+      };
+    }),
   );
-  track('Element', 'Changed', 'ImageBackgroundRemoved');
+  deps.track('ImageBackgroundRemoved');
   setRemoveBackgroundRun(null);
 }
 
 /** Restore Original: the picture the cut-out was made from, back on the element. */
-export function restoreOriginalOf(elementId: string, deps: RemoveBackgroundDeps): void {
+export function restoreOriginalOf<E extends { id: string; type: string }>(
+  elementId: string,
+  deps: RemoveBackgroundDeps<E>,
+): void {
   if (!deps.allowed) return;
   const el = pictureOf(deps.elements(), elementId);
   if (!el?.originalImageId) return;
   deps.commitPicture((els) =>
     els.map((e) => {
-      if (e.id !== elementId || e.type !== 'image' || !e.originalImageId) return e;
-      const { originalImageId, ...rest } = e;
-      return { ...rest, imageId: originalImageId };
+      const p = e as unknown as PictureFields;
+      if (e.id !== elementId || p.type !== 'image' || !p.originalImageId) return e;
+      const { originalImageId, ...rest } = p;
+      return { ...rest, imageId: originalImageId } as unknown as typeof e;
     }),
   );
-  track('Element', 'Changed', 'ImageOriginalRestored');
+  deps.track('ImageOriginalRestored');
 }
 
-export function useRemoveBackground(deps: RemoveBackgroundDeps): {
+export function useRemoveBackground<E extends { id: string; type: string }>(
+  deps: RemoveBackgroundDeps<E>,
+): {
   removeBackground?: (elementId: string) => void;
   restoreOriginal?: (elementId: string) => void;
 } {

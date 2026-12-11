@@ -1,6 +1,6 @@
 'use client';
 
-// The Remove Background bar (docs/specs/009-elements/remove-background.md "In the editor"): fixed at the foot of the
+// The Remove Background bar (liveworkspace/docs/specs/011-workbench/remove-background.md "In the editor"): fixed at the foot of the
 // screen while a background is removed, where the crop bar sits, the same size at any zoom and on a phone. What is
 // happening, a progress bar and Cancel; when a run ends without a cut-out, its sentence and Close. It reads only the
 // run's small store, so it is in the editor's first load without the worker or the model.
@@ -10,8 +10,8 @@ import {
   ONE_AT_A_TIME_SENTENCE,
   dismissRemoveBackground,
   useRemoveBackgroundRun,
-} from '@/lib/remove-background/remove-background-store';
-import { stageProgress, stageWords } from '@/lib/remove-background/progress';
+} from '../../lib/remove-background/remove-background-store';
+import { stageProgress, stageWords } from '../../lib/remove-background/progress';
 
 // How often the finding stage's fill moves while the model runs.
 const FINDING_TICK_MS = 250;

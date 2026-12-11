@@ -1,4 +1,4 @@
-// The Remove Background worker (docs/specs/009-elements/remove-background.md "Performance"): decoding, the key, the
+// The Remove Background worker (liveworkspace/docs/specs/011-workbench/remove-background.md "Performance"): decoding, the key, the
 // model, the mask and the PNG all run here, never on the page, so the editor never waits on them. One run a worker:
 // the page ends it after `done` or `failed`, or at once on Cancel, which also stops a download mid-part.
 import { canDraw, modelCapability } from './capability';

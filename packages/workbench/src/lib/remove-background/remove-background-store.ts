@@ -1,4 +1,4 @@
-// The one Remove Background run and what its bar shows (docs/specs/009-elements/remove-background.md "In the
+// The one Remove Background run and what its bar shows (liveworkspace/docs/specs/011-workbench/remove-background.md "In the
 // editor"): a small external store, so the hook that runs it and the bar at the foot of the screen agree without a
 // prop through the editor. Holds no heavy import: the bar and the menu read it in the first load.
 import { useSyncExternalStore } from 'react';

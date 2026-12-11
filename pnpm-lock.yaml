@@ -2853,9 +2853,6 @@ importers:
       next:
         specifier: ^16.5.0
         version: 16.5.0(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      onnxruntime-web:
-        specifier: 1.31.1
-        version: 1.31.1
       prosemirror-commands:
         specifier: ^1.7.2
         version: 1.7.2
@@ -10668,6 +10665,9 @@ importers:
       '@liveworkspace/ui':
         specifier: workspace:*
         version: link:../ui
+      onnxruntime-web:
+        specifier: 1.31.1
+        version: 1.31.1
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

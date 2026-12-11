@@ -65,6 +65,6 @@ export function useUnusedImageOffer(deps: Deps): (removed: Element[]) => void {
       deps.setUserPreferences(withUnusedImageChoice(deps.userPreferences, choice)),
   });
   // An image's picture and a quote's photo (docs/specs/009-elements/quote.md), and a cut-out's original
-  // (docs/specs/009-elements/remove-background.md "The gallery").
+  // (liveworkspace/docs/specs/011-workbench/remove-background.md "The gallery").
   return (removed) => offer(elementsHeldImageIds(removed));
 }

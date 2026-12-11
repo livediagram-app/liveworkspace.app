@@ -27,12 +27,12 @@ import {
 } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { ImageCreditRow } from '@liveworkspace/workbench/components/palette/ImageCreditRow';
 import { ImageAltTextField } from '@/components/palette/ImageAltTextField';
+import { CropGlyph, ImagePictureControls } from '@/components/palette/ImagePictureControls';
 import {
-  CropGlyph,
-  ImagePictureControls,
-  RemoveBackgroundGlyph,
-  RestoreOriginalGlyph,
-} from '@/components/palette/ImagePictureControls';
+  RemoveBackgroundTile,
+  hasRemoveBackgroundTile,
+  imageTileCols,
+} from '@liveworkspace/workbench/components/palette/RemoveBackgroundTile';
 import { startImageCrop } from '@liveworkspace/workbench/lib/image-crop-store';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import type { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
@@ -42,15 +42,9 @@ import { inkSwatch, shownColour } from '@liveworkspace/workbench/components/pale
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
 // The Image section's tiles: Change Image, Crop Image (not on a locked image), Remove Background or Restore Original
-// (where the picture may change), Remove Image. Four sit two by two, so their labels never wrap to three lines.
-function imageTileCols(
-  target: Extract<Element, { type: 'image' }>,
-  props: Pick<EditorContextMenuProps, 'onRemoveBackground' | 'onRestoreOriginal'>,
-): 2 | 3 {
-  const background = target.originalImageId ? props.onRestoreOriginal : props.onRemoveBackground;
-  const tiles = 2 + (target.locked ? 0 : 1) + (background ? 1 : 0);
-  return tiles === 3 ? 3 : 2;
-}
+// (where the picture may change), Remove Image.
+const imageTiles = (target: Extract<Element, { type: 'image' }>, props: EditorContextMenuProps) =>
+  2 + (target.locked ? 0 : 1) + (hasRemoveBackgroundTile(target, props) ? 1 : 0);
 
 // The lower, content / metadata sections of the single-element context menu:
 // Text (labelled arrow / table cells), Image, Table structure and Link. Assign Action, Comments, Link and Note are on
@@ -156,7 +150,7 @@ export function ElementContentSections({
       {target.type === 'image' ? (
         <MenuAccordionSection title="Image" icon={<ImageGlyph />} {...sectionProps('image')}>
           {hasImage ? (
-            <MenuTileGrid cols={imageTileCols(target, props)}>
+            <MenuTileGrid cols={imageTileCols(imageTiles(target, props))}>
               <MenuTile
                 icon={<ImageGlyph />}
                 label="Change Image"
@@ -176,26 +170,14 @@ export function ElementContentSections({
                   }}
                 />
               )}
-              {/* Remove Background, or Restore Original once cut out (docs/specs/009-elements/remove-background.md). */}
-              {target.originalImageId && props.onRestoreOriginal ? (
-                <MenuTile
-                  icon={<RestoreOriginalGlyph />}
-                  label="Restore Original"
-                  onClick={() => {
-                    props.onRestoreOriginal?.(target.id);
-                    onClose();
-                  }}
-                />
-              ) : !target.originalImageId && props.onRemoveBackground ? (
-                <MenuTile
-                  icon={<RemoveBackgroundGlyph />}
-                  label="Remove Background"
-                  onClick={() => {
-                    props.onRemoveBackground?.(target.id);
-                    onClose();
-                  }}
-                />
-              ) : null}
+              {/* Remove Background, or Restore Original once cut out
+                  (liveworkspace/docs/specs/011-workbench/remove-background.md). */}
+              <RemoveBackgroundTile
+                target={target}
+                onRemoveBackground={props.onRemoveBackground}
+                onRestoreOriginal={props.onRestoreOriginal}
+                onClose={onClose}
+              />
               <MenuTile
                 icon={<RemoveIconGlyph />}
                 label="Remove Image"

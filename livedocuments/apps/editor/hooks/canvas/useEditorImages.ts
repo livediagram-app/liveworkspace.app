@@ -220,7 +220,7 @@ export function useEditorImages(deps: EditorImagesDeps) {
           return { ...el, imageId: image.id };
         if (el.id !== elementId || !isBoxed(el) || el.type !== 'image') return el;
         // The crop named a part of the old picture (picture-crop-and-mask.md "A new picture starts whole"), and an
-        // original belonged to the old cut-out (remove-background.md "Restore Original").
+        // original belonged to the old cut-out (liveworkspace/docs/specs/011-workbench/remove-background.md "Restore Original").
         const { credit: _old, crop: _crop, originalImageId: _original, ...rest } = el;
         void _old;
         void _crop;

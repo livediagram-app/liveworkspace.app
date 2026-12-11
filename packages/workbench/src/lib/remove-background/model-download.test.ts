@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ModelDownloadError, downloadModel } from './model-download';
 import { MODEL_BYTES, MODEL_PARTS, MODELS_PATH, type ModelPart } from './model-files';
 
-// docs/specs/009-elements/remove-background.md "The model": Cache Storage first, streamed fetches checked by hash.
+// liveworkspace/docs/specs/011-workbench/remove-background.md "The model": Cache Storage first, streamed fetches checked by hash.
 
 const sha = async (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const bytesOf = (s: string) => new TextEncoder().encode(s);

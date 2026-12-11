@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canDraw, modelCapability } from './capability';
 
-// docs/specs/009-elements/remove-background.md "Devices".
+// liveworkspace/docs/specs/011-workbench/remove-background.md "Devices".
 
 class FakeCanvas {}
 const full = {

@@ -1107,7 +1107,22 @@
     "./hooks/collab/usePeerEditReveals": "./src/hooks/collab/usePeerEditReveals.ts",
     "./hooks/collab/usePeerMarks": "./src/hooks/collab/usePeerMarks.tsx",
     "./hooks/collab/usePresenceState": "./src/hooks/collab/usePresenceState.ts",
-    "./components/canvas/ChangesetRevealOverlay": "./src/components/canvas/ChangesetRevealOverlay.tsx"
+    "./components/canvas/ChangesetRevealOverlay": "./src/components/canvas/ChangesetRevealOverlay.tsx",
+    "./lib/remove-background/capability": "./src/lib/remove-background/capability.ts",
+    "./lib/remove-background/cutout-math": "./src/lib/remove-background/cutout-math.ts",
+    "./lib/remove-background/cutout-pipeline": "./src/lib/remove-background/cutout-pipeline.ts",
+    "./lib/remove-background/flat-background": "./src/lib/remove-background/flat-background.ts",
+    "./lib/remove-background/lazy-guard": "./src/lib/remove-background/lazy-guard.ts",
+    "./lib/remove-background/model-download": "./src/lib/remove-background/model-download.ts",
+    "./lib/remove-background/model-files": "./src/lib/remove-background/model-files.ts",
+    "./lib/remove-background/progress": "./src/lib/remove-background/progress.ts",
+    "./lib/remove-background/protocol": "./src/lib/remove-background/protocol.ts",
+    "./lib/remove-background/remove-background-store": "./src/lib/remove-background/remove-background-store.ts",
+    "./lib/remove-background/remove-background.worker": "./src/lib/remove-background/remove-background.worker.ts",
+    "./lib/remove-background/run-cutout": "./src/lib/remove-background/run-cutout.ts",
+    "./components/canvas/RemoveBackgroundBar": "./src/components/canvas/RemoveBackgroundBar.tsx",
+    "./components/palette/RemoveBackgroundTile": "./src/components/palette/RemoveBackgroundTile.tsx",
+    "./hooks/canvas/useRemoveBackground": "./src/hooks/canvas/useRemoveBackground.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -1144,7 +1159,8 @@
     "@liveworkspace/telemetry": "workspace:^",
     "@liveworkspace/telemetry-client": "workspace:*",
     "@liveworkspace/trusted-types": "workspace:*",
-    "@liveworkspace/ui": "workspace:*"
+    "@liveworkspace/ui": "workspace:*",
+    "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",
