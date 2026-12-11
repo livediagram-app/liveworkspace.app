@@ -54,9 +54,15 @@ const state = (s: Partial<OnboardingState>): OnboardingState => ({
 describe('the card', () => {
   it('says how many steps are left and names them', () => {
     expect(stepsLeftLine(state({ done: ['you', 'tools'] }))).toBe(
-      '4 steps left: Team, Connect, Your AI and Start.',
+      '4 steps left: Connect, Your AI, Team and Start.',
     );
-    expect(stepsLeftLine(state({ done: ['you', 'team', 'connect', 'ai', 'tools'] }))).toBe(
+    expect(stepsLeftLine(state({ done: ['you'] }))).toBe(
+      '5 steps left: Connect, Your AI, Assistant and CLI, Team and Start.',
+    );
+    expect(stepsLeftLine(state({ done: ['team'] }))).toBe(
+      '5 steps left: You, Connect, Your AI, Assistant and CLI, and Start.',
+    );
+    expect(stepsLeftLine(state({ done: ['you', 'connect', 'ai', 'tools', 'team'] }))).toBe(
       '1 step left: Start.',
     );
   });

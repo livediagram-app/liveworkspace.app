@@ -7,14 +7,13 @@ import { useState } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
 import { stepsLeft, type OnboardingState } from '@liveworkspace/settings/onboarding';
-import { STEP_LABELS } from '@/lib/onboarding';
+import { joinWords, STEP_LABELS } from '@/lib/onboarding';
 
-/** "4 steps left: Team, Connect, Your AI and Start." */
+/** "4 steps left: Connect, Your AI, Team and Start." */
 export function stepsLeftLine(state: OnboardingState): string {
   const left = stepsLeft(state).map((s) => STEP_LABELS[s]);
   if (left.length === 0) return 'Nothing left but a look around.';
-  const named = left.length === 1 ? left[0] : `${left.slice(0, -1).join(', ')} and ${left.at(-1)}`;
-  return `${left.length} ${left.length === 1 ? 'step' : 'steps'} left: ${named}.`;
+  return `${left.length} ${left.length === 1 ? 'step' : 'steps'} left: ${joinWords(left)}.`;
 }
 
 export function SetupCard({

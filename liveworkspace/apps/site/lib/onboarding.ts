@@ -88,20 +88,20 @@ export function welcomeAgain(search: string): boolean {
 /** Each step's name in the step bar, the resume line and Home's card. */
 export const STEP_LABELS: Record<OnboardingStep, string> = {
   you: 'You',
-  team: 'Team',
   connect: 'Connect',
   ai: 'Your AI',
   tools: 'Assistant and CLI',
+  team: 'Team',
   start: 'Start',
 };
 
 /** The heading each step's resume line names ("Picking up at Choose your AI"). */
 export const STEP_TITLES: Record<OnboardingStep, string> = {
   you: 'First, how people see you',
-  team: 'Bring your people',
   connect: 'Connect what you already use',
   ai: 'Choose your AI',
   tools: 'Work from your assistant and your terminal',
+  team: 'Bring your people',
   start: 'Make your first thing',
 };
 
@@ -109,9 +109,17 @@ export const STEP_TITLES: Record<OnboardingStep, string> = {
 export const STEP_TELEMETRY: Record<OnboardingStep | 'welcome', OnboardingTelemetryStep> = {
   welcome: 'Welcome',
   you: 'You',
-  team: 'Team',
   connect: 'Connect',
   ai: 'Ai',
   tools: 'Tools',
+  team: 'Team',
   start: 'Start',
 };
+
+/** Steps named in a line: "Connect and Your AI", "You, Connect and Your AI", and "Your AI, Assistant and CLI, and
+ *  Start" (a comma before the last "and" when the name before it has its own). */
+export function joinWords(words: readonly string[]): string {
+  if (words.length <= 1) return words[0] ?? '';
+  const glue = words.length > 2 && words.at(-2)!.includes(' and ') ? ', and ' : ' and ';
+  return `${words.slice(0, -1).join(', ')}${glue}${words.at(-1)}`;
+}
