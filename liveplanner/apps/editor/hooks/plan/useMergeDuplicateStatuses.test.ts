@@ -53,4 +53,26 @@ describe('useMergeDuplicateStatuses', () => {
     expect(run(false).tickTabs).not.toHaveBeenCalled();
     expect(run(true, false).tickTabs).not.toHaveBeenCalled();
   });
+
+  // A Plan template's example cards are written just after its tabs land, so the boards have merged before they
+  // arrive: they still go to the kept state (Team Retro added beside a Kanban, its Actions board's To Do).
+  it('moves a card that arrives in a merged state later', () => {
+    const tickTabs = vi.fn<Parameters<typeof useMergeDuplicateStatuses>[0]['tickTabs']>();
+    const writeQuiet = vi.fn(async () => true);
+    const { rerender } = renderHook(
+      (p: { tabs: Tab[]; items: Map<string, Item> }) =>
+        useMergeDuplicateStatuses({ ...p, enabled: true, itemsReady: true, tickTabs, writeQuiet }),
+      { initialProps: { tabs, items } },
+    );
+    const mergedTabs = tickTabs.mock.calls[0]![0](tabs);
+    writeQuiet.mockClear();
+    const kept = new Map([card('c1', 'todo'), card('c2', 'todo')]);
+    rerender({ tabs: mergedTabs, items: kept });
+    expect(writeQuiet).not.toHaveBeenCalled();
+    rerender({ tabs: mergedTabs, items: new Map([...kept, card('c3', 'todo~ab12')]) });
+    expect(writeQuiet).toHaveBeenCalledWith({
+      kind: 'patches',
+      patches: [{ id: 'c3', patch: { set: { status: 'todo' } } }],
+    });
+  });
 });

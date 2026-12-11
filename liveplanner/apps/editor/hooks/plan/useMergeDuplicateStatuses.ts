@@ -6,8 +6,10 @@
 // same one. Its boards take the kept state (a board holding both drops the later column) and its cards move to it,
 // as one write. Done by someone who may edit, once the cards have loaded, without an undo step: undoing it would
 // only split the cards again. It runs whenever the project's duplicates change, so an undo that brings one back,
-// or a board that arrives with one, is merged too.
-import { useEffect, useMemo } from 'react';
+// or a board that arrives with one, is merged too. A card that lands in a merged state afterwards (a Plan template's
+// example cards, written just after its tabs; a collaborator's late write) is moved to the kept state as it arrives,
+// while no board holds the merged state again.
+import { useEffect, useMemo, useRef } from 'react';
 import type { Tab } from '@liveplanner/project';
 import {
   duplicateStatuses,
@@ -37,8 +39,13 @@ export function useMergeDuplicateStatuses(opts: {
     [tabs],
   );
   const signature = [...merged].map(([from, to]) => `${from}>${to}`).join(',');
+  // Every merge this session, each taken to the state it ends in (a merged state merged again follows on).
+  const mergedSoFar = useRef(new Map<string, string>());
   useEffect(() => {
     if (!enabled || !itemsReady || merged.size === 0) return;
+    const sofar = mergedSoFar.current;
+    for (const [from, to] of merged) sofar.set(from, to);
+    for (const [from, to] of sofar) if (merged.has(to)) sofar.set(from, merged.get(to)!);
     tickTabs((ts) =>
       ts.map((t) => {
         let changed = false;
@@ -57,4 +64,18 @@ export function useMergeDuplicateStatuses(opts: {
     debugLog('[plan] states.merged', { states: merged.size, cards: patches.length });
     // oxlint-disable-next-line react/exhaustive-deps -- runs once per set of duplicates: the merge empties it, and a new duplicate changes it
   }, [signature, enabled, itemsReady]);
+
+  // Cards that arrive in a state merged away. Nothing to do (and no pass over the cards) until a merge has happened.
+  useEffect(() => {
+    const sofar = mergedSoFar.current;
+    if (!enabled || !itemsReady || sofar.size === 0 || merged.size > 0) return;
+    const held = new Set(
+      statusColumnsOfSetups(projectBoardSetups(tabs, '')).map(([status]) => status),
+    );
+    const late = new Map([...sofar].filter(([from]) => !held.has(from)));
+    if (late.size === 0) return;
+    const patches = mergedStatusPatches(items.values(), late);
+    if (patches.length) void writeQuiet({ kind: 'patches', patches });
+    // oxlint-disable-next-line react/exhaustive-deps -- reruns as cards or boards change; the write callback is stable enough
+  }, [items, tabs, enabled, itemsReady, merged]);
 }
