@@ -119,3 +119,39 @@ describe('reaching a toast from the keyboard', () => {
     expect(document.activeElement).toBe(here);
   });
 });
+
+// toasts.md "Stacking order": a standing info toast waits while a dialog is open (a floor had lifted it over the
+// dialog's fields); a failure still shows over it.
+describe('a dialog over the page', () => {
+  it('holds back a standing info toast until it closes, never a failure', async () => {
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    render(
+      <ToastProvider>
+        <Grab />
+      </ToastProvider>,
+    );
+    act(() => {
+      api.action({
+        key: 'examples',
+        message: 'Example cards show how this board runs.',
+        sticky: true,
+        actions: [],
+      });
+      api.error('Could not save');
+    });
+    expect(screen.queryByText('Example cards show how this board runs.')).not.toBeNull();
+    await act(async () => {
+      document.body.appendChild(dialog);
+      await new Promise((r) => setTimeout(r, 250));
+    });
+    expect(screen.queryByText('Example cards show how this board runs.')).toBeNull();
+    expect(screen.queryByText('Could not save')).not.toBeNull();
+    await act(async () => {
+      dialog.remove();
+      await new Promise((r) => setTimeout(r, 250));
+    });
+    expect(screen.queryByText('Example cards show how this board runs.')).not.toBeNull();
+  });
+});

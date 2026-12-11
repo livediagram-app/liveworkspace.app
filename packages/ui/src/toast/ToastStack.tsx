@@ -46,6 +46,11 @@ const subscribeVisibility = (fire: () => void) => {
 const pageHidden = () => document.visibilityState === 'hidden';
 const noDialog = () => false;
 
+// A standing toast that is no failure (the example cards toast, the guest sign-in toast) waits while a dialog is open,
+// as a notice does: lifted by the chrome under it, it sat over the dialog's fields (toasts.md "Stacking order").
+export const waitsForDialog = (t: ToastEntry): boolean =>
+  !!t.sticky && (t.tone === 'info' || t.tone === 'success');
+
 export type ToastAnswers = {
   // Closed (the close button or Escape): an offer's decline.
   close: (entry: ToastEntry) => void;
@@ -79,14 +84,17 @@ export function ToastStack({ toasts, on }: { toasts: ToastEntry[]; on: ToastAnsw
   // Mounted after hydration (the static HTML has no stack), then always, so a toast added to it is announced.
   const hydrated = useSyncExternalStore(subscribeNever, onClient, onServer);
   const notices = useSyncExternalStore(onNoticeRow, noticeCount, () => 0);
-  // A dialog over the page: the notices wait (toasts stay, as a failure must show). Watched only while one is up.
+  // A dialog over the page: the notices and the standing toasts that are no failure wait (a failure still shows).
+  // Watched only while one of those is up.
+  const watch = notices > 0 || toasts.some(waitsForDialog);
   const dialog = useSyncExternalStore(
-    notices > 0 ? subscribeDialogs : subscribeNever,
-    notices > 0 ? dialogOpenNow : noDialog,
+    watch ? subscribeDialogs : subscribeNever,
+    watch ? dialogOpenNow : noDialog,
     onServer,
   );
-  const showing = toasts.length > 0 || notices > 0;
-  const placement = useToastFloor(showing, toasts.length + notices);
+  const drawn = dialog ? toasts.filter((t) => !waitsForDialog(t)) : toasts;
+  const showing = drawn.length > 0 || notices > 0;
+  const placement = useToastFloor(showing, drawn.length + notices);
   const row = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!hydrated || !row.current) return;
@@ -162,7 +170,7 @@ export function ToastStack({ toasts, on }: { toasts: ToastEntry[]; on: ToastAnsw
       >
         {/* The notice row: `contents`, so each notice is one of the stack's own items, 8px from the next. */}
         <div ref={row} data-toast-notices="" className={dialog ? 'hidden' : 'contents'} />
-        {toasts.map((t) => (
+        {drawn.map((t) => (
           <ToastItem key={t.id} toast={t} on={on} answered={giveBack} />
         ))}
       </section>

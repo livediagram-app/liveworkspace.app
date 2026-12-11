@@ -38,7 +38,9 @@ it shows, how long it stays, what closing it means); only where and how it looks
 three toasts the stack holds at most, it never collapses into the bell and it is not written to the notification
 list (the Inbox and the suggestion's own memory keep it). In the stack, notices sit above the toasts, so the newest
 toast is still nearest the bottom edge. A notice waits, undrawn, while a dialog is open over the page, so it never
-sits on a dialog (a phone's bottom sheet above all); a toast still shows over a dialog, as a failure must.
+sits on a dialog (a phone's bottom sheet above all), and so does a standing toast that is no failure (an info or
+success toast with no timeout: liveplanner's example cards toast, the guest sign-in toast), which a floor had lifted
+over a dialog's fields; any other toast still shows over a dialog, as a failure must.
 
 **One floating notice at a time** (the notice slot): an Inbox notice, the paste notice and Nothing in View each hold
 the slot while they show, and a suggestion shows only while nothing holds it ([Suggestions](./suggestions.md) "One at a
@@ -272,7 +274,7 @@ A toast is easy to miss. Every one is also written to a list the person can open
   1587); with less than a toast's narrowest (320px) between them, the stack stands 8px above the side instead, still
   at the column's left. On a phone it changes nothing.
 - **Stacking order.** Toasts sit at the top of the stacking ladder (`--z-toast`), over dialogs, so a failure shows even
-  while a dialog is open.
+  while a dialog is open; a standing info or success toast waits, undrawn, until the dialog closes.
 - **One stack per page.** A page has one toast stack and one list: the Explorer panel inside an editor raises its
   toasts into the editor's stack, never a second one.
 
