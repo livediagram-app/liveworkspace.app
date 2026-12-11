@@ -22,7 +22,9 @@ import { logoStripSize } from './logo-strip-size';
 // text colour. The fill/text pair is what every theme guarantees legible
 // together, so the card components built on a `surface` with `ink` text stay
 // readable on light AND dark themes.
-type ComponentColors = { accent: string; surface: string; ink: string };
+// `pageInk` is the text colour for words drawn straight on the page (a process's captions): the theme's own
+// text colour when it has one, else none, so they follow the page's ground like a timeline's.
+type ComponentColors = { accent: string; surface: string; ink: string; pageInk?: string };
 
 // The component catalogue. The ids are the palette's (tile ids, favourites
 // and telemetry types all key off them), so they stay as they were even
@@ -109,6 +111,11 @@ function createWebShape(kind: ShapeKind, cx: number, cy: number, c: ComponentCol
   const base = createShape(kind, cx - width / 2, cy - height / 2);
   if (kind === 'banner' || kind === 'site-header') {
     return { ...base, strokeColor: c.accent, textColor: ACCENT_BAR_TEXT };
+  }
+  // Process steps draw no card: circles and connectors in the accent, captions on the page
+  // (docs/specs/009-elements/web-components-and-no-groups.md "Colours"). A card's ink there is dark on a dark page.
+  if (kind === 'process') {
+    return { ...base, strokeColor: c.accent, ...(c.pageInk ? { textColor: c.pageInk } : {}) };
   }
   return { ...base, fillColor: c.surface, strokeColor: c.accent, textColor: c.ink };
 }
