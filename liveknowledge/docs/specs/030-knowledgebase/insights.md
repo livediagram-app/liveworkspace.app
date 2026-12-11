@@ -185,7 +185,8 @@ page's trust (green and amber) or a comment.
   ([Verification](verification.md) "Page Health"): no read of their own, and never polled. The same read carries the
   pending count of every page the reader may see, for the tree's dots. When a suggestion is made, accepted or
   dismissed the room tells its open editors (`suggestions-changed`, the pages' ids only), and each reads its open
-  page's health again once: a new suggestion shows and a decided one goes without a reload. Accepting changes the
+  page's health again once: a new suggestion shows and a decided one goes without a reload. Word that lands while
+  that read is still out reads once more after it, so two suggestions made a moment apart both show (round 12 sweep). Accepting changes the
   writing as any save does, which every open editor sees at once.
 - **The address:** `#t=<page>&suggestion=<id>` opens the page with that suggestion's popover open (the Inbox's Open,
   below); a suggestion no longer waiting opens the page alone.

@@ -96,6 +96,8 @@ export function createPageKnowledgeStore(
   // read: the tree's dots. Replaced, never changed in place.
   const suggestionCounts = new Map<string, Readonly<Record<string, number>>>();
   const loading = new Map<string, Promise<void>>();
+  // A fresh read waiting for the one out to land, at most one a page.
+  const again = new Map<string, Promise<void>>();
   const overrides = new Map<string, Override>();
   const listeners = new Set<() => void>();
   let version = 0;
@@ -144,7 +146,7 @@ export function createPageKnowledgeStore(
     }
   }
 
-  return {
+  const store = {
     subscribe: (listener: () => void): (() => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -178,7 +180,7 @@ export function createPageKnowledgeStore(
     /** Every name the reads brought, a new map each time one lands. */
     names: (): ReadonlyMap<string, string> => names,
     /** Read a page's health: once per page for the session unless `fresh`, or on every open (`opened`, which also
-     *  counts the person's read); concurrent asks share one request. A failure leaves what was held (the fields still
+     *  counts the person's read); concurrent asks share one request, but a `fresh` one reads again after it. A failure leaves what was held (the fields still
      *  show from the tab, the last counts stay until the new ones land). */
     load(
       who: KnowledgeCaller,
@@ -190,6 +192,18 @@ export function createPageKnowledgeStore(
       const key = keyOf(documentId, tab);
       if (!fresh && !opened && health.has(key)) return Promise.resolve();
       const running = loading.get(key);
+      // A fresh read asked while one is out (the room's word of a second suggestion a moment after the first) waits
+      // for it and reads once more: the read already out may have left before what the word is about.
+      if (running && fresh) {
+        const queued = again.get(key);
+        if (queued) return queued;
+        const next = running.then(() => {
+          again.delete(key);
+          return store.load(who, documentId, tab, true);
+        });
+        again.set(key, next);
+        return next;
+      }
       if (running) return running;
       const request = api
         .health(who, documentId, tab, undefined, opened)
@@ -273,6 +287,7 @@ export function createPageKnowledgeStore(
       );
     },
   };
+  return store;
 
   function fieldsOfPage(page: KnowledgePage): KnowledgeFields {
     const fields = fieldsOf(page);
