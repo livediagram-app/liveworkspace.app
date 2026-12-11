@@ -65,6 +65,10 @@ describe('the target picker', () => {
     // The dialog hero header with art of its own, and its close (Work Tracker 1706).
     const dialog = await screen.findByRole('dialog', { name: 'Pick a Plan' });
     expect(dialog.querySelector('[data-dialog-hero="target-picker"]')).toBeTruthy();
+    // The find field still takes focus on open, not the hero's close that comes first.
+    expect(document.activeElement).toBe(
+      within(dialog).getByRole('textbox', { name: 'Find a plan' }),
+    );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     await within(dialog).findByText('Launch Board');

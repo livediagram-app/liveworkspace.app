@@ -18,8 +18,7 @@ import { liveStatusHeroArt } from './LiveStatusHeroArt';
 // Save writes it, Remove takes it off, each one undo step; Cancel and Escape change nothing.
 
 // The dialog's purpose in one line, short enough for the hero's two lines on a phone.
-export const LIVE_STATUS_LINE =
-  'Show whether the service this shape stands for is up, checked about once a minute.';
+export const LIVE_STATUS_LINE = "Show if this shape's service is up, checked every minute.";
 
 export function LiveStatusDialog({
   url,

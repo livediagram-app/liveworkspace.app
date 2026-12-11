@@ -59,6 +59,11 @@ export function TargetPicker({
   const files = useRecentFiles(client, hostId);
   const [query, setQuery] = useState('');
   const titleId = useId();
+  // The find field takes focus on open, as it did before the hero's close came first in the panel; not on a touch
+  // screen, where focusing it would raise the keyboard for a field nobody tapped (the focus trap's own rule).
+  const [findFirst] = useState(
+    () => typeof window !== 'undefined' && !window.matchMedia?.('(pointer: coarse)').matches,
+  );
   const shown = useMemo(
     () => (files.state === 'ready' ? targetItems(files.items, apps, query) : []),
     [files, apps, query],
@@ -80,6 +85,7 @@ export function TargetPicker({
           <SearchGlyph />
           <input
             aria-label={`Find a ${noun}`}
+            autoFocus={findFirst}
             placeholder={`Find a ${noun}`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
