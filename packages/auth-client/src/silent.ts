@@ -345,7 +345,10 @@ export function silentSignInBootScript(options: SilentBootOptions): string {
     `var hinted=has('${hint}','1');` +
     `w[${retry}]=function(){try{w[${retry}]=function(){};c=d.cookie||'';` +
     `if(!hinted||${settled}${afterPaint ? '||used' : ''}||skipped(l.pathname))return;` +
-    `var r=l.pathname+l.search+l.hash;${tooLong}st.setItem(${key},'1');${leaving}${go}return true}catch(e){}};` +
+    // Restored from the back-forward cache mid-bounce (the person came back before the accounts site answered): the
+    // page's code is still waiting on a bounce no longer under way, so it loads properly (Work Tracker 1750).
+    `var r=l.pathname+l.search+l.hash;${tooLong}st.setItem(${key},'1');${leaving}` +
+    `w.addEventListener('pageshow',function(e){if(e.persisted)l.reload()});${go}return true}catch(e){}};` +
     `if(${settled})return;` +
     (afterPaint
       ? // A prerendered page nobody is looking at yet, or a tab that already bounced, waits for nothing.
