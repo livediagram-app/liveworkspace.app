@@ -175,7 +175,12 @@ left (the owner, 2026-11-30: popping into Edit to move a chair sent you back to 
   and a little air), you land shoulder to shoulder beside them, never overlapping, on the pad, right first, then left, then a row behind or in front, so a
   Space that everyone joins at once fills its pad rather than stacking everyone on one point (QA 2026-11-30: a guest
   arrived inside the owner's character). A seated character does not count. Only where it lands changes: the beam
-  and the wave play as on the core (`freePadSpot` in `@livehuddle/avatar`).
+  and the wave play as on the core (`freePadSpot` in `@livehuddle/avatar`). For ten seconds after landing, while it
+  still stands where it landed, the arrival keeps looking (every 0.8 s): someone found on its spot then, whose
+  presence came after the pad did (a guest's list of who is on the tab can take seconds on a slow join; QA 2026-12-11
+  saw a second arrival standing inside the first), sends it beside them. Two who land together both find the other
+  on their spot, so each picks its side at random and they part rather than stepping to the same place again
+  (`padSettleStep`, `PAD_SETTLE_MS`). Someone who has stood on the pad longer never moves for a newcomer.
 - **Placing, moving or deleting a pad never moves anyone already walking.** A pad decides where people
   _arrive_; a character already in the mode stays where it is, on your screen and everyone else's, and the
   change applies at the next entry. The same goes for a peer moving the pad under you.
