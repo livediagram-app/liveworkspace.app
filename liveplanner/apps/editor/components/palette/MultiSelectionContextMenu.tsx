@@ -110,6 +110,7 @@ export function MultiSelectionContextMenu({
     <ContextMenu
       position={position}
       label="Selection menu"
+      avoidIds={props.selectionElements.map((el) => el.id)}
       onClose={onClose}
       flush
       anchorBottom={anchorBottom}
