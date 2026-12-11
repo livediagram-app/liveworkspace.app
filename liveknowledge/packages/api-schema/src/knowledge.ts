@@ -702,6 +702,30 @@ export type KnowledgeOverviewResponse = {
   mostFollowed?: KnowledgeFollowedPage[];
   /** Pages With the Best Health: the highest scores not among the low ones, at most 20; absent from an older api. */
   bestHealth?: KnowledgeBestHealthPage[];
+  /** Edits Over 14 Days (insights.md, Work Tracker 1699): saves by day, people and agents apart, oldest first.
+   *  `keptSince`: the first UTC day the activity log still holds, when it is full and holds fewer than 14 days.
+   *  Absent from an older api. */
+  edits?: { days: KnowledgeReadsDay[]; keptSince?: string };
+  /** Top Contributors (Work Tracker 1700): up to 5 writers by pages written in 90 days; absent from an older api. */
+  writers?: KnowledgeWriter[];
+  /** Pages With One Writer (Work Tracker 1700): the 10 longest untouched pages one person alone has written, and how
+   *  many; absent from an older api. */
+  oneWriter?: { pages: KnowledgeOneWriterPage[]; total: number };
+};
+/** A writer of Top Contributors: a person, or an agent (`agent`) with the person it acts for. `person` is absent for
+ *  someone with no name kept, never an account id. `pages`: pages written in the last 90 days. */
+export type KnowledgeWriter = {
+  agent?: string;
+  person?: KnowledgePersonShown;
+  pages: number;
+  lastAt: number;
+};
+/** A page one person alone has written: its writer (absent with no name kept) and its last edit. */
+export type KnowledgeOneWriterPage = {
+  tab: string;
+  title: string;
+  writer?: KnowledgePersonShown;
+  lastAt: number;
 };
 /** An open comment thread of Needs Attention (insights.md, Work Tracker 1701): its first comment's first line, who
  *  wrote it (an agent's `agent` beside the person's name), when, and how many replies follow it. */

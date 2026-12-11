@@ -19,9 +19,15 @@ export const AGENT_BG = 'bg-brand-400 dark:bg-brand-600';
 export function ReadsSparkline({
   days,
   tall = false,
+  label,
+  className,
 }: {
   days: readonly KnowledgeReadsDay[];
   tall?: boolean;
+  /** Its spoken label: the reads' by default; Edits Over 14 Days says its own (Work Tracker 1699). */
+  label?: string;
+  /** The height, where neither the tile's 28px nor the tall 40px fits (the Reading tile's edits line). */
+  className?: string;
 }) {
   const H = tall ? TALL_H : TILE_H;
   const most = Math.max(1, ...days.map((day) => day.people + day.agents));
@@ -29,11 +35,11 @@ export function ReadsSparkline({
   return (
     <svg
       role="img"
-      aria-label={readsSparkLabel(days)}
+      aria-label={label ?? readsSparkLabel(days)}
       viewBox={`0 0 ${width} ${H}`}
       preserveAspectRatio="none"
       data-reads-sparkline=""
-      className={`block w-full ${tall ? 'h-10' : 'h-7'}`}
+      className={`block w-full ${className ?? (tall ? 'h-10' : 'h-7')}`}
     >
       {days.map((day, at) => {
         const x = at * (BAR + GAP);

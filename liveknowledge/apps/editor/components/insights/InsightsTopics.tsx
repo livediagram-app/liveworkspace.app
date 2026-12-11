@@ -43,6 +43,8 @@ import {
   SuggestionSmallIcon,
 } from './insights-icons';
 import { ReadsSparkline, ReadsSplit } from './ReadsSparkline';
+import { EditsLine } from './EditsTrendCard';
+import { editsFigures, editsSparkLabel } from '@/lib/knowledge-ask/writing-words';
 import { HealthGauge } from './HealthGauge';
 import { AgentShareBar } from './TileVisuals';
 import { ABOVE_COVER, PreviewNote, PreviewRow, TopicPreview, TopicTile } from './TopicTile';
@@ -235,7 +237,9 @@ export function InsightsTopics({
         icon={ICON.reads}
         figure={count(figures.readsWeek.total)}
         line="reads this week"
-        spoken={readsSparkLabel(overview.reads.days)}
+        spoken={`${readsSparkLabel(overview.reads.days)}${
+          overview.edits ? ` ${editsSparkLabel(editsFigures(overview.edits))}` : ''
+        }`}
         onOpen={() => onOpen('reads')}
       >
         <span aria-hidden className="mt-3 block">
@@ -244,6 +248,8 @@ export function InsightsTopics({
         <span className="mt-1 block text-[11px] leading-4 text-slate-500 dark:text-slate-400">
           <ReadsSplit people={figures.readsWeek.people} agents={figures.readsWeek.agents} />
         </span>
+        {/* Writing beside reading (Work Tracker 1699): absent from an older api. */}
+        {overview.edits ? <EditsLine edits={overview.edits} /> : null}
         {overview.reads.mostRead.length === 0 ? (
           <PreviewNote>No reads yet. Opening a page counts a read.</PreviewNote>
         ) : (

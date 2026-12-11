@@ -23,10 +23,12 @@ const suggestion = (extra: Partial<KnowledgeSuggestion> = {}): KnowledgeSuggesti
   ...extra,
 });
 
-const row = (s: KnowledgeSuggestion, onAccept = () => {}) =>
+const DAY = 86_400_000;
+const row = (s: KnowledgeSuggestion, onAccept = () => {}, now = 0) =>
   render(
     <SuggestionRow
       suggestion={s}
+      now={now}
       canResolve
       accepting={false}
       dismissing={false}
@@ -55,5 +57,22 @@ describe('SuggestionRow', () => {
     expect(screen.queryByText('Removed from the Page')).toBeNull();
     expect(container.querySelectorAll('del')).toHaveLength(1);
     expect(container.querySelector('ins')?.textContent).toContain('Garnish with coriander.');
+  });
+
+  // Work Tracker 1703 Option 1: who suggested it beside the page, and how long it has waited on a chip, amber from a week.
+  it('says who suggested it and how long it has waited, amber from a week', () => {
+    row(suggestion(), undefined, DAY / 2);
+    expect(screen.getByText('from Claude')).toBeTruthy();
+    const chip = () => document.querySelector('[data-suggestion-wait]')!;
+    expect(chip().textContent).toBe('Since today');
+    expect(chip().className).not.toContain('amber');
+    cleanup();
+    row(suggestion(), undefined, 3 * DAY);
+    expect(chip().textContent).toBe('Waiting 3 days');
+    expect(chip().className).not.toContain('amber');
+    cleanup();
+    row(suggestion(), undefined, 9 * DAY);
+    expect(chip().textContent).toBe('Waiting 9 days');
+    expect(chip().className).toContain('text-amber-800');
   });
 });

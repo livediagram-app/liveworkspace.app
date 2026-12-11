@@ -17,6 +17,21 @@ export function waitingText(at: number, now: number): string {
     : `Waiting ${count(days)} ${days === 1 ? 'day' : 'days'}`;
 }
 
+/** A suggested edit's wait, on its row's chip: "Since today", "Waiting 1 day", "Waiting 9 days". */
+export function suggestionWaitText(at: number, now: number): string {
+  return daysSince(at, now) === 0 ? 'Since today' : waitingText(at, now);
+}
+
+/** A week or more waited: amber, as on Needs Attention's tiles. */
+export const waitedAWeek = (at: number, now: number): boolean => daysSince(at, now) >= 7;
+
+/** When a pair of pages that disagree was found: "Found today", "Found yesterday", "Found 9 days ago". */
+export function foundText(at: number, now: number): string {
+  const days = daysSince(at, now);
+  if (days === 0) return 'Found today';
+  return days === 1 ? 'Found yesterday' : `Found ${count(days)} days ago`;
+}
+
 /** "Opened today", "Opened yesterday", "Opened 5 days ago". */
 export function openedText(at: number, now: number): string {
   const days = daysSince(at, now);

@@ -9,6 +9,7 @@ import type { KnowledgeConflict, KnowledgeConflictSide } from '@liveknowledge/ap
 import { likelierRight } from '@liveknowledge/knowledge';
 import { Button } from '@liveknowledge/ui';
 import { HealthChip } from '@/components/knowledge/HealthChip';
+import { foundText } from '@/lib/knowledge-ask/attention-words';
 import { ownersEmailedText } from '@/lib/knowledge-ask/email-words';
 import { trustText } from '@/lib/knowledge-ask/source-meta';
 import { MailIcon } from './insights-icons';
@@ -88,9 +89,14 @@ export function ConflictRow({
   );
   return (
     <div data-conflict={conflict.id}>
-      <p className="break-words text-sm font-medium text-slate-900 dark:text-slate-100">
-        {conflict.question}
-      </p>
+      <div className="flex items-baseline gap-2.5">
+        <p className="min-w-0 flex-1 break-words text-sm font-medium text-slate-900 dark:text-slate-100">
+          {conflict.question}
+        </p>
+        <span data-conflict-found="" className={`shrink-0 text-xs ${INSIGHTS_MUTED}`}>
+          {foundText(conflict.foundAt, now)}
+        </span>
+      </div>
       {likely ? (
         <p data-likelier-right={likely} className={`mt-1 text-xs ${INSIGHTS_MUTED}`}>
           <span className="font-medium text-slate-800 dark:text-slate-200">

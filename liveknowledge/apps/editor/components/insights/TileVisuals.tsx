@@ -1,21 +1,22 @@
-// The figures band's pictures (docs/specs/030-knowledgebase/insights.md "Every tile draws a picture"): a 28px
-// strip at each tile's foot, the same height as the Reads sparkline so the six line up. Each is hidden from screen
-// readers; its words are said as the tile's description (FigureTiles passes them as `spoken`).
-import type { KnowledgeConflict } from '@liveknowledge/api-schema';
+// The figure tiles' pictures (docs/specs/030-knowledgebase/insights.md "The figure tiles", Work Tracker 1704): three
+// named rows at each Needs Attention tile's foot, a name, a bar and a figure, and Connected Agents' share bar. Each is
+// hidden from screen readers; its words are said as the tile's description (FigureTiles passes them as `spoken`).
+import type { ReactNode } from 'react';
 import {
-  OLD_WAIT_DAYS,
-  TRACK_DAYS,
+  CONFLICT_BAR_DAYS,
+  daysOpenText,
   type AgentShare,
-  type QuestionBar,
-  type WaitingDot,
+  type ConflictTileRow,
+  type QuestionRow,
+  type WaitBuckets,
 } from '@/lib/knowledge-ask/tile-visuals';
+import { NoneIcon } from './insights-icons';
 import { AGENT_BG, PEOPLE_BG } from './ReadsSparkline';
 
 const STRIP = 'mt-2 block h-7';
 const CAPTION =
   'mt-1 flex min-w-0 items-center gap-1.5 text-[11px] leading-4 text-slate-500 dark:text-slate-400';
 const BAR = 'flex h-2 gap-px overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800';
-const HAIRLINE = 'block h-px w-full bg-slate-200 dark:bg-slate-700';
 
 /** The agents' tones, most reading first, then Others in grey: light to dark steps apart in both themes. */
 const AGENT_TONES = [
@@ -58,104 +59,180 @@ export function AgentShareBar({
   );
 }
 
-/** Open Questions: a bar per question, its height its asks, people under agents, scaled to the most asked. */
-export function QuestionBars({ bars }: { bars: readonly QuestionBar[] }) {
-  if (bars.length === 0)
-    return (
-      <span aria-hidden data-tile-visual="questions" className={`${STRIP} flex items-end`}>
-        <span className={HAIRLINE} />
-      </span>
-    );
-  const most = Math.max(...bars.map((bar) => bar.asked));
+// Needs Attention's figure tiles (Work Tracker 1704): three rows each of a name, a bar and a figure, under a hairline at
+// the tile's foot, then a foot line. The same grammar in all three, so the eye learns one way to read them.
+const ROWS = 'mt-auto block border-t border-slate-100 pt-2.5 dark:border-slate-800';
+const ROW = 'grid h-[26px] grid-cols-[minmax(0,1fr)_56px_52px] items-center gap-2.5';
+const NAME = 'min-w-0 truncate text-[12.5px] leading-4 text-slate-700 dark:text-slate-200';
+const FIGURE =
+  'whitespace-nowrap text-right text-xs leading-4 tabular-nums text-slate-600 dark:text-slate-400';
+const FOOT =
+  'mt-1.5 flex min-w-0 items-center justify-between gap-2 text-[11px] leading-4 text-slate-500 dark:text-slate-400';
+const TRACK = 'flex h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800';
+const AMBER_FIGURE = 'font-semibold text-amber-800 dark:text-amber-300';
+
+/** A bar's piece: its share of the track, never thinner than 2px while above 0. */
+const share = (value: number, most: number) => ({
+  width: `${Math.min(1, value / Math.max(1, most)) * 100}%`,
+  minWidth: value > 0 ? 2 : 0,
+});
+
+function Row({
+  name,
+  bar,
+  figure,
+  data,
+}: {
+  name: ReactNode;
+  bar: ReactNode;
+  figure: ReactNode;
+  data?: Record<string, string | number>;
+}) {
   return (
-    <span aria-hidden data-tile-visual="questions" className={`${STRIP} flex items-end gap-[3px]`}>
-      {bars.map((bar) => (
-        <span
-          key={bar.key}
-          data-question-bar={bar.asked}
-          className="flex max-w-[14px] flex-1 flex-col justify-end overflow-hidden rounded-[2px]"
-          style={{ height: `${Math.max(8, (bar.asked / most) * 100)}%` }}
-        >
-          {bar.agents > 0 ? <span className={AGENT_BG} style={{ flexGrow: bar.agents }} /> : null}
-          {bar.people > 0 ? <span className={PEOPLE_BG} style={{ flexGrow: bar.people }} /> : null}
-        </span>
-      ))}
+    <span className={ROW} {...data}>
+      <span className={NAME}>{name}</span>
+      <span className={TRACK}>{bar}</span>
+      <span className={FIGURE}>{figure}</span>
     </span>
   );
 }
 
-const PAGE_LINE =
-  'flex min-w-0 items-center text-[11px] font-medium leading-[14px] text-slate-700 dark:text-slate-200';
-
-/** Pages That Disagree: the oldest conflict's two pages, a not-equal mark between, and how many more are open. */
-export function ConflictPair({
-  oldest,
-}: {
-  oldest: { conflict: KnowledgeConflict; others: number } | null;
-}) {
-  if (!oldest)
-    return (
-      <span aria-hidden data-tile-visual="conflicts" className={`${STRIP} flex items-end`}>
-        <span className={HAIRLINE} />
+function Key() {
+  return (
+    <span className="flex shrink-0 items-center gap-2.5">
+      <span className="flex items-center gap-1">
+        <Dot tone={PEOPLE_BG} />
+        People
       </span>
-    );
-  const { a, b } = oldest.conflict;
-  // The two pages on two lines, so each title has the tile's width; the second starts with the not-equal mark.
+      <span className="flex items-center gap-1">
+        <Dot tone={AGENT_BG} />
+        Agents
+      </span>
+    </span>
+  );
+}
+
+const more = (n: number) => (n > 0 ? `+${n.toLocaleString('en')} more` : '');
+
+/** A tile with nothing waiting: a tick and what lands there, at its foot. */
+export function TileEmpty({ kind, words }: { kind: string; words: string }) {
   return (
     <span
       aria-hidden
-      data-tile-visual="conflicts"
-      className={`${STRIP} flex flex-col justify-center`}
+      data-tile-visual={kind}
+      data-tile-empty=""
+      className="mt-auto flex items-start gap-2 border-t border-slate-100 pt-3 text-xs leading-[17px] text-slate-600 dark:border-slate-800 dark:text-slate-400"
     >
-      <span className={PAGE_LINE}>
-        <span className="w-3 shrink-0" />
-        <span className="truncate">{a.title}</span>
+      <span className="mt-px flex shrink-0 text-brand-700 dark:text-brand-300">
+        <NoneIcon />
       </span>
-      <span className={PAGE_LINE}>
-        <span className="w-3 shrink-0 font-semibold text-amber-600 dark:text-amber-400">≠</span>
-        <span className="truncate">{b.title}</span>
-        {oldest.others > 0 ? (
-          <span className="ml-auto shrink-0 pl-1 font-medium tabular-nums text-slate-500 dark:text-slate-400">
-            +{oldest.others}
-          </span>
-        ) : null}
+      {words}
+    </span>
+  );
+}
+
+/** Open Questions: the most asked by name, each its asks, the bar people and agents apart. */
+export function QuestionTileRows({
+  rows,
+  most,
+  more: rest,
+}: {
+  rows: readonly QuestionRow[];
+  most: number;
+  more: number;
+}) {
+  return (
+    <span aria-hidden data-tile-visual="questions" className={ROWS}>
+      {rows.map((row) => (
+        <Row
+          key={row.key}
+          data={{ 'data-question-row': row.asked }}
+          name={row.question}
+          bar={
+            <>
+              <span className={PEOPLE_BG} style={share(row.people, most)} />
+              <span className={AGENT_BG} style={share(row.agents, most)} />
+            </>
+          }
+          figure={row.asked.toLocaleString('en')}
+        />
+      ))}
+      <span className={FOOT}>
+        <span>{more(rest)}</span>
+        <Key />
       </span>
     </span>
   );
 }
 
-// The track's dots: 6px, 7px a step up the stack, three rows at most (a busier day still shows as three).
-const STACK_ROWS = 3;
-
-/** Suggested Edits: the last TRACK_DAYS days, today at the right, a dot per waiting edit on the day it came. */
-export function WaitingTrack({ dots }: { dots: readonly WaitingDot[] }) {
-  const last = TRACK_DAYS - 1;
+/** Pages That Disagree: the pairs open longest, "A ≠ B", the bar their days open, amber from a week. */
+export function ConflictTileRows({
+  rows,
+  more: rest,
+}: {
+  rows: readonly ConflictTileRow[];
+  more: number;
+}) {
   return (
-    <span aria-hidden data-tile-visual="suggestions" className={`${STRIP} relative`}>
-      <span className="absolute inset-x-1 bottom-3 top-0">
-        {dots
-          .filter((dot) => dot.stack < STACK_ROWS)
-          .map((dot) => (
+    <span aria-hidden data-tile-visual="conflicts" className={ROWS}>
+      {rows.map((row) => (
+        <Row
+          key={row.id}
+          data={{ 'data-conflict-days': row.days }}
+          name={
+            <>
+              {row.a} <span className="px-0.5 font-bold text-amber-800 dark:text-amber-300">≠</span>{' '}
+              {row.b}
+            </>
+          }
+          bar={
             <span
-              key={dot.id}
-              data-wait-days={dot.days}
-              className={`absolute h-1.5 w-1.5 -translate-x-1/2 rounded-full ring-2 ring-white dark:ring-slate-900 ${
-                dot.old ? 'bg-amber-500' : 'bg-brand-600 dark:bg-brand-400'
-              }`}
-              style={{ left: `${((last - dot.days) / last) * 100}%`, bottom: 2 + dot.stack * 7 }}
+              className={row.old ? 'bg-amber-500' : 'bg-slate-300 dark:bg-slate-600'}
+              style={share(Math.max(row.days, 0.15), CONFLICT_BAR_DAYS)}
             />
-          ))}
+          }
+          figure={
+            <span className={row.old ? AMBER_FIGURE : undefined}>{daysOpenText(row.days)}</span>
+          }
+        />
+      ))}
+      <span className={FOOT}>
+        <span>{more(rest)}</span>
+        <span className="truncate">Bar: days open, amber from a week</span>
       </span>
-      {/* The track: a hairline, the week-old mark a touch darker. */}
-      <span className="absolute inset-x-1 bottom-3 h-px bg-slate-200 dark:bg-slate-700" />
-      <span
-        className="absolute bottom-2.5 h-[5px] w-px bg-slate-300 dark:bg-slate-600"
-        style={{ left: `calc(0.25rem + (100% - 0.5rem) * ${(last - OLD_WAIT_DAYS) / last})` }}
-      />
-      <span className="absolute inset-x-0 bottom-0 flex justify-between text-[10px] leading-[10px] text-slate-500 dark:text-slate-400">
-        <span>2 wk</span>
-        <span>1 wk</span>
-        <span>Today</span>
+    </span>
+  );
+}
+
+const BUCKETS = [
+  { key: 'today', name: 'Today', tone: 'bg-slate-200 dark:bg-slate-700' },
+  { key: 'week', name: 'This week', tone: 'bg-slate-500 dark:bg-slate-400' },
+  { key: 'older', name: 'A week or more', tone: 'bg-amber-500' },
+] as const;
+
+/** Suggested Edits: how many have waited since today, this week, and a week or more. */
+export function WaitTileRows({ buckets }: { buckets: WaitBuckets }) {
+  const most = Math.max(1, buckets.today, buckets.week, buckets.older);
+  return (
+    <span aria-hidden data-tile-visual="suggestions" className={ROWS}>
+      {BUCKETS.map((bucket) => {
+        const value = buckets[bucket.key];
+        return (
+          <Row
+            key={bucket.key}
+            data={{ 'data-wait-bucket': bucket.key }}
+            name={bucket.name}
+            bar={<span className={bucket.tone} style={share(value, most)} />}
+            figure={
+              <span className={bucket.key === 'older' && value > 0 ? AMBER_FIGURE : undefined}>
+                {value.toLocaleString('en')}
+              </span>
+            }
+          />
+        );
+      })}
+      <span className={FOOT}>
+        <span className="truncate">Edits by how long they have waited</span>
       </span>
     </span>
   );

@@ -2,12 +2,11 @@
 
 // A topic's page on Insights (docs/specs/030-knowledgebase/insights.md "A topic's page"): every card of the topic
 // whole, with all its rows and actions. The page's name and its way back to the dashboard are the header's
-// (InsightsView, Work Tracker 1543), so the cards start at the top. Needs Attention's page leads with
-// its figure tiles, which filter the card; the others lay their cards in two columns from a laptop's width.
+// (InsightsView, Work Tracker 1543), so the cards start at the top. Needs Attention's page leads with its figure tiles,
+// then a container a kind (Work Tracker 1703); the others lay their cards in two columns from a laptop's width.
 import { NOT_READ_DAYS } from '@liveknowledge/knowledge';
 import { forwardRef, type ReactNode } from 'react';
 import type { KnowledgeAiEditing, KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
-import { prefersReducedMotion } from '@liveknowledge/ui';
 import type { AskRights } from '@/lib/knowledge-ask/ask-rights';
 import { dashboardFigures, type AttentionFilter } from '@/lib/knowledge-ask/dashboard-figures';
 import { insightsTopicLabel, type InsightsTopic } from '@/lib/knowledge-ask/insights-topic';
@@ -19,9 +18,11 @@ import { BestHealthCard } from './BestHealthCard';
 import { MostFollowedCard, MostLikedCard } from './PageFavourCards';
 import type { DashboardActions } from './InsightsDashboard';
 import { MostReadCard } from './MostReadCard';
-import { ATTENTION_PAGE_CAP, NeedsAttention } from './NeedsAttention';
+import { NeedsAttention } from './NeedsAttention';
 import { NotReadCard } from './NotReadCard';
 import { ReadsTrendCard } from './ReadsTrendCard';
+import { EditsTrendCard } from './EditsTrendCard';
+import { OneWriterCard, TopContributorsCard } from './WritersCards';
 import { RequiredReadingCard } from './RequiredReadingCard';
 
 // One column of cards: a stack of its own, so a card's height never moves a card in the other.
@@ -34,14 +35,6 @@ function Columns({ left, right }: { left: ReactNode; right: ReactNode }) {
       <div className={COLUMN}>{right}</div>
     </div>
   );
-}
-
-// Needs Attention brought into view and focused after a figure tile filters it.
-function goToAttention(): void {
-  const card = document.querySelector<HTMLElement>('[data-ai-section="ai-attention"]');
-  if (!card) return;
-  card.scrollIntoView?.({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  card.focus({ preventScroll: true });
 }
 
 type TopicPageProps = {
@@ -95,19 +88,11 @@ function TopicCards({
   if (topic === 'attention')
     return (
       <>
-        <AttentionTiles
-          overview={overview}
-          filter={show}
-          onFilter={(to) => {
-            onShow(to);
-            goToAttention();
-          }}
-        />
+        <AttentionTiles overview={overview} onShow={onShow} />
         <NeedsAttention
           overview={overview}
-          filter={show}
-          onFilter={onShow}
-          cap={ATTENTION_PAGE_CAP}
+          show={show}
+          onShow={onShow}
           canResolve={rights.resolve}
           canAcceptSuggestions={rights.acceptSuggestions}
           canDraft={rights.makePages}
@@ -174,6 +159,24 @@ function TopicCards({
     return (
       <>
         <ReadsTrendCard days={overview.reads.days} week={dashboardFigures(overview).readsWeek} />
+        {/* Writing (Work Tracker 1699, 1700): each absent from an older api, not drawn. */}
+        {overview.edits ? <EditsTrendCard edits={overview.edits} /> : null}
+        {overview.writers || overview.oneWriter ? (
+          <Columns
+            left={
+              overview.writers ? <TopContributorsCard writers={overview.writers} now={now} /> : null
+            }
+            right={
+              overview.oneWriter ? (
+                <OneWriterCard
+                  pages={overview.oneWriter.pages}
+                  now={now}
+                  onOpenPage={actions.openPage}
+                />
+              ) : null
+            }
+          />
+        ) : null}
         <Columns
           left={
             <>

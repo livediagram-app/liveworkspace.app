@@ -15,11 +15,7 @@ const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 
 
 /** How many agents the Connected Agents bar names before the rest become "others". */
 const AGENTS_SHOWN = 4;
-/** How many open questions the Open Questions bars show. */
-const QUESTIONS_SHOWN = 12;
-/** The Suggested Edits track's length in days, today included. */
-export const TRACK_DAYS = 14;
-/** A wait this many days or longer is amber. */
+/** A wait, or a pair open, this many days or longer is amber. */
 export const OLD_WAIT_DAYS = 7;
 
 /** `person`: whose agent it is, where every connection of that name acts for the same named person. */
@@ -72,17 +68,44 @@ export function agentsCaption(
   return `${who}, ${Math.round(top.share * 100)}% of reads`;
 }
 
-export type QuestionBar = { key: string; people: number; agents: number; asked: number };
+/** How many rows each of Needs Attention's figure tiles names (Work Tracker 1704). */
+export const TILE_ROWS = 3;
+/** A conflict's bar is full at this many days open. */
+export const CONFLICT_BAR_DAYS = 14;
 
-/** Each open question's asks, most asked first, QUESTIONS_SHOWN at most. */
-export function questionBars(questions: readonly KnowledgeQuestion[]): QuestionBar[] {
-  return [...questions]
+export type QuestionRow = {
+  key: string;
+  question: string;
+  people: number;
+  agents: number;
+  asked: number;
+};
+
+/** The Open Questions tile's rows: the TILE_ROWS most asked (a tie the latest asked), each its asks by people and by
+ *  agents, the most asked's asks to scale the bars, and how many more are open. */
+export function questionRows(questions: readonly KnowledgeQuestion[]): {
+  rows: QuestionRow[];
+  most: number;
+  more: number;
+} {
+  const rows = [...questions]
     .sort((a, b) => b.asked - a.asked || b.lastAt - a.lastAt)
-    .slice(0, QUESTIONS_SHOWN)
+    .slice(0, TILE_ROWS)
     .map((question) => {
       const people = Math.min(question.byPeople, question.asked);
-      return { key: question.key, people, agents: question.asked - people, asked: question.asked };
+      return {
+        key: question.key,
+        question: question.question,
+        people,
+        agents: question.asked - people,
+        asked: question.asked,
+      };
     });
+  return {
+    rows,
+    most: Math.max(1, rows[0]?.asked ?? 0),
+    more: Math.max(0, questions.length - rows.length),
+  };
 }
 
 /** The Open Questions line: the asks and how many were agents'. */
@@ -100,10 +123,15 @@ export function questionsLine(questions: readonly KnowledgeQuestion[]): string {
   return `${asked}, ${count(byAgents)} by agents`;
 }
 
-/** The Open Questions bars' words. */
-export function questionsSpoken(bars: readonly QuestionBar[]): string {
-  if (bars.length === 0) return '';
-  return `Asks per open question, most first: ${bars.map((bar) => count(bar.asked)).join(', ')}.`;
+/** The Open Questions rows' words: "Most asked: Who approves a refund?, 9 asks; How many days?, 7; and 3 more." */
+export function questionsSpoken(rows: readonly QuestionRow[], more: number): string {
+  if (rows.length === 0) return '';
+  const said = rows.map((row, at) =>
+    at === 0
+      ? `${row.question}, ${plural(row.asked, 'ask', 'asks')}`
+      : `${row.question}, ${count(row.asked)}`,
+  );
+  return `Most asked: ${said.join('; ')}${more > 0 ? `; and ${count(more)} more` : ''}.`;
 }
 
 /** Whole days from `at` to `now`, never below 0. */
@@ -113,50 +141,62 @@ const daysAgo = (at: number, now: number) => Math.max(0, Math.floor((now - at) /
 const agoText = (days: number) =>
   days === 0 ? 'today' : days === 1 ? 'yesterday' : `${count(days)} days ago`;
 
-/** The open conflict found first, and how many others are open; null with none. */
-export function oldestConflict(
+export type ConflictTileRow = { id: string; a: string; b: string; days: number; old: boolean };
+
+/** The Pages That Disagree tile's rows: the TILE_ROWS open longest, each its two pages and days open, `old` from a
+ *  week, and how many more are open. */
+export function conflictRows(
   conflicts: readonly KnowledgeConflict[],
-): { conflict: KnowledgeConflict; others: number } | null {
-  if (conflicts.length === 0) return null;
-  const conflict = conflicts.reduce((oldest, c) => (c.foundAt < oldest.foundAt ? c : oldest));
-  return { conflict, others: conflicts.length - 1 };
-}
-
-/** The Pages That Disagree line. */
-export function conflictsLine(conflicts: readonly KnowledgeConflict[], now: number): string {
-  const oldest = oldestConflict(conflicts);
-  if (!oldest) return 'None found';
-  const ago = agoText(daysAgo(oldest.conflict.foundAt, now));
-  return conflicts.length === 1 ? `Found ${ago}` : `Oldest found ${ago}`;
-}
-
-/** The Pages That Disagree picture's words. */
-export function conflictsSpoken(conflicts: readonly KnowledgeConflict[]): string {
-  const oldest = oldestConflict(conflicts);
-  if (!oldest) return '';
-  const { a, b } = oldest.conflict;
-  const more = oldest.others > 0 ? `, and ${plural(oldest.others, 'more', 'more')}` : '';
-  return `${a.title} disagrees with ${b.title}${more}.`;
-}
-
-export type WaitingDot = { id: string; days: number; stack: number; old: boolean };
-
-/** Each waiting edit on the track: its whole days waited (capped at the track's left end), its place in its day's
- *  stack, and whether it has waited OLD_WAIT_DAYS or more. */
-export function waitingDots(
-  suggestions: readonly KnowledgeSuggestion[],
   now: number,
-): WaitingDot[] {
-  const stacks = new Map<number, number>();
-  return [...suggestions]
-    .sort((a, b) => a.createdAt - b.createdAt)
-    .map((suggestion) => {
-      const waited = daysAgo(suggestion.createdAt, now);
-      const days = Math.min(waited, TRACK_DAYS - 1);
-      const stack = stacks.get(days) ?? 0;
-      stacks.set(days, stack + 1);
-      return { id: suggestion.id, days, stack, old: waited >= OLD_WAIT_DAYS };
+): { rows: ConflictTileRow[]; more: number } {
+  const rows = [...conflicts]
+    .sort((a, b) => a.foundAt - b.foundAt)
+    .slice(0, TILE_ROWS)
+    .map((conflict) => {
+      const days = daysAgo(conflict.foundAt, now);
+      return {
+        id: conflict.id,
+        a: conflict.a.title || 'Untitled Page',
+        b: conflict.b.title || 'Untitled Page',
+        days,
+        old: days >= OLD_WAIT_DAYS,
+      };
     });
+  return { rows, more: Math.max(0, conflicts.length - rows.length) };
+}
+
+/** "9 days", "1 day", "Today": how long a pair has been open. */
+export const daysOpenText = (days: number): string =>
+  days === 0 ? 'Today' : plural(days, 'day', 'days');
+
+/** The Pages That Disagree line: how long the oldest has been open. */
+export function conflictsLine(conflicts: readonly KnowledgeConflict[], now: number): string {
+  if (conflicts.length === 0) return 'None found';
+  const oldest = Math.min(...conflicts.map((conflict) => conflict.foundAt));
+  const days = daysAgo(oldest, now);
+  if (conflicts.length === 1) return `Found ${agoText(days)}`;
+  return days === 0 ? 'Oldest found today' : `Oldest open ${plural(days, 'day', 'days')}`;
+}
+
+/** The Pages That Disagree rows' words. */
+export function conflictsSpoken(rows: readonly ConflictTileRow[], more: number): string {
+  if (rows.length === 0) return '';
+  const said = rows.map((row) => `${row.a} and ${row.b}, ${daysOpenText(row.days).toLowerCase()}`);
+  return `Open longest: ${said.join('; ')}${more > 0 ? `; and ${count(more)} more` : ''}.`;
+}
+
+/** The Suggested Edits tile's three rows: how many edits have waited since today, 1 to 6 days, and a week or more. */
+export type WaitBuckets = { today: number; week: number; older: number };
+
+export function waitBuckets(suggestions: readonly KnowledgeSuggestion[], now: number): WaitBuckets {
+  const buckets: WaitBuckets = { today: 0, week: 0, older: 0 };
+  for (const suggestion of suggestions) {
+    const waited = daysAgo(suggestion.createdAt, now);
+    if (waited === 0) buckets.today += 1;
+    else if (waited < OLD_WAIT_DAYS) buckets.week += 1;
+    else buckets.older += 1;
+  }
+  return buckets;
 }
 
 /** The Suggested Edits line: the oldest wait. */
@@ -164,15 +204,14 @@ export function suggestionsLine(suggestions: readonly KnowledgeSuggestion[], now
   if (suggestions.length === 0) return 'None waiting';
   const oldest = Math.min(...suggestions.map((suggestion) => suggestion.createdAt));
   const days = daysAgo(oldest, now);
-  const subject = suggestions.length === 1 ? 'Waiting' : 'Oldest waiting';
+  const subject = suggestions.length === 1 ? 'Waiting' : 'Oldest waits';
   return days === 0 ? `${subject} since today` : `${subject} ${plural(days, 'day', 'days')}`;
 }
 
-/** The Suggested Edits track's words. */
-export function suggestionsSpoken(dots: readonly WaitingDot[]): string {
-  if (dots.length === 0) return '';
-  const old = dots.filter((dot) => dot.old).length;
-  return `${plural(dots.length, 'edit', 'edits')} waiting${old > 0 ? `, ${count(old)} for a week or more` : ''}.`;
+/** The Suggested Edits rows' words. */
+export function suggestionsSpoken(buckets: WaitBuckets): string {
+  if (buckets.today + buckets.week + buckets.older === 0) return '';
+  return `Waiting today: ${count(buckets.today)}; this week: ${count(buckets.week)}; a week or more: ${count(buckets.older)}.`;
 }
 
 export type VerifiedParts = { verified: number; due: number; never: number; total: number };
