@@ -49,7 +49,6 @@ export function SpaceHead({
     // My Work's first tab, the one it opens on (a team's, while accounts can't be asked); Offline has none.
     ...(dashboardViewOf(space) ? (['dashboard'] as const) : []),
     'files',
-
     ...(kinds.length > 0 ? (['assets'] as const) : []),
     'trash',
     ...(ownUsage ? (['usage'] as const) : []),
@@ -79,7 +78,8 @@ export function SpaceHead({
         label={title}
         tabs={tabs}
         current={tab}
-        counts={{ files }}
+        // Offline counts only what its own list says: no room kept for a count that may never come.
+        counts={'offline' in space && files === null ? {} : { files }}
         onTab={(next) => {
           if (next !== tab) go(next);
         }}

@@ -41,6 +41,7 @@ import {
   holdSearchFocus,
   searchClosed,
   searchMoreFor,
+  sameSpacePage,
   viewFromLocation,
   type ExplorerView,
   type NavigateOptions,
@@ -226,12 +227,14 @@ export function ExplorerShell() {
     [pathname, searchParams],
   );
   const onNavigate = useCallback(
-    (_view: ExplorerView, href: string, options?: NavigateOptions) => {
+    (next: ExplorerView, href: string, options?: NavigateOptions) => {
       const to = keepFrom(href, kept);
       if (options?.replace) router.replace(to, { scroll: false });
+      // A move between one space's tabs keeps the page where it is: Next would scroll it to the top (Work Tracker 1719).
+      else if (sameSpacePage(view, next)) router.push(to, { scroll: false });
       else router.push(to);
     },
-    [router, kept],
+    [router, kept, view],
   );
   // New makes the chosen app's kind, where the page offers every app's (newApps), else this app's.
   const onCreate = useCallback(

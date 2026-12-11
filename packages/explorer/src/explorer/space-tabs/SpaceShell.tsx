@@ -9,6 +9,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { useExplorer } from '../context';
 import { SpaceHead } from './lazy';
 import { spaceTabIdOf } from './space';
+import { SPACE_PANEL_CLASS } from './steady';
 
 export function SpaceShell({
   children,
@@ -20,7 +21,14 @@ export function SpaceShell({
   return (
     <div className="flex flex-col gap-5" data-space-page={key}>
       <SpaceHead {...head} />
-      <div role="tabpanel" aria-labelledby={spaceTabIdOf(tab, view)} id={`space-panel-${tab}`}>
+      {/* Keyed by the open tab, so the incoming one fades in (steady.ts); the head above never moves. */}
+      <div
+        key={spaceTabIdOf(tab, view)}
+        role="tabpanel"
+        aria-labelledby={spaceTabIdOf(tab, view)}
+        id={`space-panel-${tab}`}
+        className={SPACE_PANEL_CLASS}
+      >
         {children}
       </div>
     </div>
