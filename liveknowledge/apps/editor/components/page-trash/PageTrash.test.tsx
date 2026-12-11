@@ -279,7 +279,10 @@ async function openDialog(rights = editor, focus: string | null = null) {
 describe('the Trash dialog', () => {
   it('lists each page with its subpages, who and when, and Restore and Delete Forever for an Editor', async () => {
     await openDialog();
-    const dialog = screen.getByRole('dialog');
+    const dialog = screen.getByRole('dialog', { name: 'Trash' });
+    // The hero header with art of its own and its line (Work Tracker 1706).
+    const hero = dialog.querySelector('[data-dialog-hero="page-trash"]')!;
+    expect(hero.textContent).toContain('Deleted pages wait here for 30 days.');
     expect(dialog.textContent).toContain('Release Process');
     expect(dialog.textContent).toContain('and 2 Subpages');
     expect(dialog.textContent).toContain(

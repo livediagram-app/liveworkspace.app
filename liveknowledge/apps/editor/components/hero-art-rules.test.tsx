@@ -6,6 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { HeroBand, HeroTitleMark, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { aiEditingHeroArt } from './ai-editing/ai-editing-art';
 import { aiSettingsHeroArt } from './ask/AiSettingsHeroArt';
+import { pagePickerHeroArt } from './ask/PagePickerHeroArt';
+import { describeStructureHeroArt } from './describe-structure/DescribeStructureHeroArt';
+import { pageTrashHeroArt } from './page-trash/PageTrashHeroArt';
+import { publishHeroArt } from './publishing/PublishHeroArt';
+import { setupHeroArt } from './setup/SetupHeroArt';
 
 // liveworkspace/docs/specs/004-index/dialog-hero-header.md "Art": liveknowledge's own dialogs' art, each beside its
 // dialog, held to the rules the shared folder's art is held to.
@@ -13,6 +18,12 @@ const COMPONENTS = import.meta.dirname;
 const arts: { file: string; art: HeroArt }[] = [
   { file: 'ai-editing/ai-editing-art.tsx', art: aiEditingHeroArt },
   { file: 'ask/AiSettingsHeroArt.tsx', art: aiSettingsHeroArt },
+  // Work Tracker 1706: the modals that waited for art of their own.
+  { file: 'publishing/PublishHeroArt.tsx', art: publishHeroArt },
+  { file: 'ask/PagePickerHeroArt.tsx', art: pagePickerHeroArt },
+  { file: 'setup/SetupHeroArt.tsx', art: setupHeroArt },
+  { file: 'page-trash/PageTrashHeroArt.tsx', art: pageTrashHeroArt },
+  { file: 'describe-structure/DescribeStructureHeroArt.tsx', art: describeStructureHeroArt },
 ];
 
 describe.each(arts.map((a) => ({ ...a, name: a.art.name })))('$name', ({ file, art }) => {

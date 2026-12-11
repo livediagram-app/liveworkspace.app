@@ -75,6 +75,8 @@ async function open(over: Record<string, unknown> = {}) {
   const utils = renderInEditor(<PublishHost />, chromeValue('edit', { tabs: TABS, ...over }));
   act(() => openPublishing());
   const dialog = await screen.findByRole('dialog', { name: 'Publish to the Web' });
+  // The hero header with art of its own (Work Tracker 1706).
+  expect(dialog.querySelector('[data-dialog-hero="publish"]')).toBeTruthy();
   // The state's own line (a limit notice is a status too).
   const status = () => dialog.querySelector('[data-publish-status] [role="status"]')!;
   await waitFor(() => expect(status().textContent).not.toBe(''));

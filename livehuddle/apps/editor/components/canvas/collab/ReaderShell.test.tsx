@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useAvatarActionKeys } from '@livehuddle/avatar/hooks/useAvatarActionKeys';
 import { NO_KEYS_HELD, useAvatarKeys } from '@livehuddle/avatar/hooks/useAvatarKeys';
 import { walkInputBlocked } from '@livehuddle/avatar/walk-guard';
+import { noticeBoardHeroArt } from './NoticeBoardHeroArt';
 import { ReaderShell } from './ReaderShell';
 
 afterEach(cleanup);
@@ -14,6 +15,7 @@ describe('the reader (docs/specs/008-canvas/avatar-mode.md "The reader")', () =>
     render(
       <ReaderShell
         title="Kitchen"
+        hero={noticeBoardHeroArt}
         subtitle={<span>In Use</span>}
         footer={<button type="button">Knock</button>}
         onClose={() => {}}
@@ -28,10 +30,10 @@ describe('the reader (docs/specs/008-canvas/avatar-mode.md "The reader")', () =>
     expect(knock.closest('.overflow-y-auto')).toBeNull();
   });
 
-  it("looks like every dialog: the dialog header's title and its close button", () => {
+  it("looks like every dialog: the hero header with the piece's art, its title and its close button", () => {
     const onClose = vi.fn();
     render(
-      <ReaderShell title="Notice Board" onClose={onClose}>
+      <ReaderShell title="Notice Board" hero={noticeBoardHeroArt} onClose={onClose}>
         <p>Notes</p>
       </ReaderShell>,
     );
@@ -39,6 +41,9 @@ describe('the reader (docs/specs/008-canvas/avatar-mode.md "The reader")', () =>
     expect(dialog.className).toContain('rounded-xl');
     expect(dialog.className).toContain('border-slate-200');
     expect(screen.getByRole('heading', { level: 2, name: 'Notice Board' })).toBeTruthy();
+    // The dialog hero header, never the plain title row (Work Tracker 1706).
+    expect(dialog.querySelector('[data-dialog-hero="notice-board"]')).toBeTruthy();
+    expect(dialog.querySelector('[data-dialog-hero-art="notice-board"] svg')).toBeTruthy();
     // The backdrop is a Close too (out of the tab order); this is the header's.
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -63,7 +68,7 @@ describe('the reader (docs/specs/008-canvas/avatar-mode.md "The reader")', () =>
   it('Escape closes it', () => {
     const onClose = vi.fn();
     render(
-      <ReaderShell title="Notice Board" onClose={onClose}>
+      <ReaderShell title="Notice Board" hero={noticeBoardHeroArt} onClose={onClose}>
         <p>Times</p>
       </ReaderShell>,
     );
@@ -89,7 +94,7 @@ function Walk({ reader, onMove }: { reader: boolean; onMove: (what: string) => v
     onBurst: () => onMove('burst'),
   });
   return reader ? (
-    <ReaderShell title="Notice Board" onClose={() => {}}>
+    <ReaderShell title="Notice Board" hero={noticeBoardHeroArt} onClose={() => {}}>
       <input aria-label="Add a note" value={text} onChange={(e) => setText(e.target.value)} />
     </ReaderShell>
   ) : null;

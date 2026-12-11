@@ -48,7 +48,9 @@ the interface says "Publish to the Web", "public site" and "Published", never "P
 
 - **Publish to the Web** is a row of [the knowledgebase's menu](knowledgebases-and-pages.md#the-knowledgebases-menu),
   after Export, for the Editors above. It opens the **Publish to the Web** dialog (the centred dialog, a bottom
-  sheet on a phone).
+  sheet on a phone), in the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md): its line "A public help centre anyone can read, from this
+  knowledgebase's saved pages.", its art a page going into a browser window holding the help centre, the globe on it
+  (Work Tracker 1706). The body keeps its steady height and scrolls under the header.
 - The dialog shows, top to bottom:
   - **The state**: "Not Published", or "Live on the Web" with the site's link, **Copy Link** and an open-the-site
     button, and when it was last published. On a phone the two buttons sit on a row of their own under the link.

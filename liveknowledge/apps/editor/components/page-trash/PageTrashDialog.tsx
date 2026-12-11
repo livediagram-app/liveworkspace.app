@@ -7,14 +7,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ApiError } from '@liveworkspace/workbench/lib/api/api-error';
 import { trashDaysLeft, type TrashedPage } from '@liveknowledge/api-schema';
-import {
-  Button,
-  CompactEmptyState,
-  DialogCloseButton,
-  DialogFooter,
-  DialogHeader,
-} from '@liveknowledge/ui';
+import { Button, CompactEmptyState, DialogFooter } from '@liveknowledge/ui';
 import { Callout } from '@liveworkspace/ui/callout';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
@@ -24,6 +19,7 @@ import { openPagesMax } from '@/lib/knowledge-tier';
 import { pageTrashStore, usePageTrashState } from '@/lib/knowledge/page-trash-store';
 import { track } from '@/lib/telemetry';
 import { DeleteIcon, PagesIcon } from '@/components/page-tree/page-tree-icons';
+import { pageTrashHeroArt } from './PageTrashHeroArt';
 import type { PageTrashRights } from './usePageTrash';
 
 const UNTITLED = 'Untitled Page';
@@ -124,10 +120,14 @@ export function PageTrashDialog({
 
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="md" phoneSheet>
-      <DialogHeader title={<span id={titleId}>Trash</span>}>
-        <DialogCloseButton onClick={onClose} />
-      </DialogHeader>
-      <div className="flex flex-col gap-3 px-6 py-4">
+      <HeroDialogHeader
+        art={pageTrashHeroArt}
+        titleId={titleId}
+        title="Trash"
+        subtitle="Deleted pages wait here for 30 days."
+        onClose={onClose}
+      />
+      <div className="flex min-h-0 flex-col gap-3 px-6 py-4">
         <Callout tone="info">
           Deleted pages wait here for 30 days, then they are removed for good. Restoring one puts it
           back where it was.

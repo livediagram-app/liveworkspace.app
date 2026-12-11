@@ -3,7 +3,8 @@
 // A piece opened large on screen (docs/specs/008-canvas/avatar-mode.md "The reader"): a dialog centred over a dimmed
 // backdrop, its name and Close at the top, focus kept inside, Escape and the backdrop dismissing it. Its type is the
 // screen's, not the canvas's, so it reads at any zoom. It looks like every dialog in the app (the shared Dialog's card
-// and backdrop, DialogHeader and DialogCloseButton); only the Screen's player keeps a dark bar over its video. Not
+// and backdrop, the dialog hero header with the piece's own art and DialogCloseButton); only the Screen's player keeps
+// a dark bar over its video. Not
 // built on Dialog itself: a reader is opened from a piece on the canvas, so it keeps every press and Escape from
 // reaching the piece and the walk behind it, which Dialog leaves to its caller. The Screen's large player
 // (docs/specs/009-elements/screen-and-room-sign.md "Screen") and the reading pieces' reader share it.
@@ -13,7 +14,6 @@ import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
 import {
   DialogCloseButton,
   DialogFooter,
-  DialogHeader,
   Portal,
   useEscape,
   useFocusTrap,
@@ -30,6 +30,10 @@ const TONES = {
       'border border-slate-200 bg-white text-slate-800 shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40',
   },
 } as const;
+
+// The light tone always wears the dialog hero header with the piece's own art (Work Tracker 1706); the dark tone, the
+// Screen's video bar, never does.
+type ReaderTone = { tone?: 'light'; hero: HeroArt } | { tone: 'dark'; hero?: undefined };
 
 export function ReaderShell({
   title,
@@ -52,7 +56,6 @@ export function ReaderShell({
   // The dialog's action row, pinned under the scrolling body (the Room Sign's Knock and Walk In).
   footer?: ReactNode;
   onClose: () => void;
-  tone?: keyof typeof TONES;
   // The panel's width cap: a reader is up to 720 px; the Screen's player is sized to its video.
   widthClassName?: string;
   // Where focus lands as it opens: the first control, or the dialog itself (the Arcade's game, where Space must
@@ -64,11 +67,8 @@ export function ReaderShell({
   // This Tab on the Screen and Open in its app).
   barStart?: ReactNode;
   barActions?: ReactNode;
-  // The light tone's header as the dialog hero header with this art (a game's panel, the Ping-Pong Table's), its
-  // `subtitle` the line under the title.
-  hero?: HeroArt;
   children: ReactNode;
-} & { [attr: `data-${string}`]: string | boolean | undefined }) {
+} & ReaderTone & { [attr: `data-${string}`]: string | boolean | undefined }) {
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useFocusTrap(panel, true, initialFocus);
@@ -103,7 +103,8 @@ export function ReaderShell({
           {...data}
           className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-xl shadow-2xl outline-none motion-safe:animate-dialog-in sm:max-h-[calc(100dvh-4rem)] ${widthClassName} ${TONES[tone].panel}`}
         >
-          {tone === 'light' && hero ? (
+          {hero ? (
+            // The light tone's header: the dialog hero header with the piece's art, `subtitle` the line under the title.
             <HeroDialogHeader
               art={hero}
               titleId={titleId}
@@ -111,10 +112,6 @@ export function ReaderShell({
               subtitle={subtitle}
               onClose={onClose}
             />
-          ) : tone === 'light' ? (
-            <DialogHeader title={title} subtitle={subtitle}>
-              <DialogCloseButton onClick={onClose} />
-            </DialogHeader>
           ) : (
             // Over the Screen's video: a dark bar, its close the one circled X in its dark tone, which reads on black.
             <div className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-3">

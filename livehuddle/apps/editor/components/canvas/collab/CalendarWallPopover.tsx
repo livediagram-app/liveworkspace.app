@@ -30,6 +30,7 @@ import {
 } from '@/lib/calendar-month';
 import { notesByDay } from './calendar-notes';
 import { ReaderShell } from './ReaderShell';
+import { calendarWallHeroArt } from './CalendarWallHeroArt';
 import { NOTE_SIZES, NoteAddForm, NoteCard } from './NoteParts';
 import { useNoteSigner } from './useNoteSigner';
 
@@ -68,6 +69,7 @@ export function CalendarWallReader({
   return (
     <ReaderShell
       title={element.label?.trim() || 'Calendar Wall'}
+      hero={calendarWallHeroArt}
       onClose={onClose}
       data-calendar-reader
     >

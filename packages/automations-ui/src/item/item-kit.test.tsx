@@ -447,6 +447,8 @@ describe('Test Rule', () => {
     await screen.findByRole('textbox', { name: 'Rule name' });
     fireEvent.click(screen.getByRole('button', { name: 'Test Rule' }));
     const ask = screen.getByRole('dialog', { name: 'Test Rule' });
+    // Which Tab? wears the hero header with its own art (Work Tracker 1706).
+    expect(ask.querySelector('[data-dialog-hero="tab-ask"]')).toBeTruthy();
     const select = within(ask).getByRole<HTMLSelectElement>('combobox', { name: 'Tab' });
     expect(select.value).toBe(ITEM.currentTabId);
     expect(client.test).not.toHaveBeenCalled();
@@ -533,6 +535,7 @@ describe('Run Rule', () => {
     await screen.findByText('Reset');
     fireEvent.click(within(row('r2')).getByRole('button', { name: 'Run Rule: Reset' }));
     const ask = screen.getByRole('dialog', { name: 'Run Rule' });
+    expect(ask.querySelector('[data-dialog-hero="tab-ask"]')).toBeTruthy();
     expect(client.run).not.toHaveBeenCalled();
     expect(within(ask).getByRole<HTMLSelectElement>('combobox', { name: 'Tab' }).value).toBe('t2');
     await act(async () => {
