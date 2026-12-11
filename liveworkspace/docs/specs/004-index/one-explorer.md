@@ -99,7 +99,9 @@ another tab starts there, and nothing remembers the other side between visits. P
 that app's items in place (My Work, a folder, a team's Files, Recent, Shared With Me, Archived, the Trash, Search's
 list, and Home's Most Used, Recent, New, pins, Live Now and the hero's count), and picking All Apps lists every app's
 again; the choice holds as the person moves between the Explorer's pages until the page is left. Narrowed to the
-app, the lists' words are that app's kind ("12 plans"); on All Apps they are files. The Inbox, the Search panel and
+app, the lists' words are that app's kind ("12 plans"); on All Apps they are files. A folder's count, its mosaic and
+its app badges narrow with the lists (Work Tracker 1681): a folder holding 1 plan and 2 other files reads 1 on This
+App, with the app's badge alone, and 3 on All Apps (["What a folder holds, at a glance"](#what-a-folder-holds-at-a-glance)). The Inbox, the Search panel and
 a space's Dashboard always span every app. Below `lg` the switch keeps both sides, each its logo alone (the name
 read to a screen reader and in its hover card), so it fits a phone's header beside the account menu. It is the one
 place the scope changes: no pane, toolbar or Library page draws a switch of its own, and the editors' Explorer
@@ -701,6 +703,13 @@ and in the editors' Explorer panel, all drawn by one shared part (`explorer/Fold
 The counts ride on the previews the cards already ask for (`GET /folders/previews`, one request per 60 cards, never
 one per folder), as `apps`: each app's live items in the folder and every folder under it, the walk stopping at
 1000 items per folder so a deep tree costs what one of a thousand does.
+
+**Narrowed to one app** (the header's Which apps on the app, Work Tracker 1681), a folder says only that app's: its
+count pill and Details Size count the app's items directly inside (in its kind's words, "2 folders · 1 plan"), its
+mosaic shows the app's newest items, and its badges show the app's logo alone, counted through every folder inside;
+a folder with none of the app's items and no subfolder reads Empty. The cards ask the same previews with `app=`
+(still one request per 60 cards), and `apps` already spans every app, so the badges narrow from what the answer
+holds. Picking All Apps again asks the previews afresh, every app's.
 
 #### Cards on a phone
 

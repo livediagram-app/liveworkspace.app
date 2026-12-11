@@ -620,7 +620,10 @@ built once here. It is shown here and, through each switched-on app's router, at
   page opens on every app's items, every time, wherever the Explorer opens; the header's **Which apps** switch, just
   before the account control, narrows every list to that app's items and back (Work Tracker 1671, one-explorer.md
   "Which apps"). The choice lasts while the person moves between the Explorer's pages and is never kept: a reload or
-  a new tab opens on **All Apps** again. Below `lg` each side of the switch is its logo alone, so it fits a phone's
+  a new tab opens on **All Apps** again. The app itself is kept: every move between the Explorer's pages (a link, a
+  folder, a tab, a search result) carries `?from=<app>` on, so a reload or a copied address of a later page opens in
+  the same app, in its colours and with its switch (Work Tracker 1681). On an app's own address the address names
+  the app, so nothing is added. Below `lg` each side of the switch is its logo alone, so it fits a phone's
   header ([one-explorer.md](../004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
   Someone who came straight here (the account menu's **Explorer**, a bookmark, a page of this site) is in no app,
   in liveworkspace's own colours, with no Which apps switch (there is no app to narrow to). The last app used here (kept in this browser) only picks whose welcome Home shows.

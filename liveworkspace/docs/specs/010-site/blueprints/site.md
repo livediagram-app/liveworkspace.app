@@ -69,7 +69,10 @@ consent step after signing in still has it ([sign-in.md](../../003-accounts/blue
 
 ### The Explorer's host (`lib/explorer/host.ts`)
 
-The app the person came from: `?from=<app>`, else the referrer's site, else none (every app's work). The last app is
+The app the person came from: `?from=<app>`, else the referrer's site, else none (every app's work). Decided once a
+visit (`components/explorer/explorer-landing.ts`); then `keepFrom` puts `?from=<app>` back on every Explorer address
+the page moves to (the Explorer's links, its navigation, a search result, an editor's door), unless the page is on
+the app's own address (Work Tracker 1681). The last app is
 kept in `localStorage` (`liveworkspace:explorer-app`): what New makes and whose welcome Home shows in no app; it never
 filters the lists. On an app's address the app is the host's. Settings opens through `?settings=<section>`.
 
