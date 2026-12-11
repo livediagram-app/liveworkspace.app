@@ -170,6 +170,10 @@ describe('splitPictureFields', () => {
     expect(addedPictureIds(pictures, WORK, had)).toEqual(['c', 'y']);
     expect(addedPictureIds(pictures, WORK)).toEqual(['a', 'c', 'm', 'x', 'y']);
     expect(addedPictureIds(pictures)).toEqual(['a', 'c', 'm', 'x', 'y']);
+    // A key that is no picture field of the type holds nothing, so every id it names is new.
+    expect(addedPictureIds(new Map([['title', { add: ['a'], remove: [] }]]), WORK, had)).toEqual([
+      'a',
+    ]);
   });
 
   it('counts a cleared field as adding nothing', () => {
