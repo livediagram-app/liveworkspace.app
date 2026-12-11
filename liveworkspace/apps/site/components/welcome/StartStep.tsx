@@ -6,6 +6,7 @@
 import type { CSSProperties } from 'react';
 import { BRAND_APPS, type BrandApp, type BrandStep } from '@liveworkspace/brand';
 import { WORK_KINDS, workKindQuery, type WorkKind } from '@liveworkspace/explorer/work-kinds';
+import { safeDestination } from './destinations';
 import { useStep } from './flow-context';
 import { START_KINDS } from './art';
 import { WELCOME_APPS } from './stage-parts';
@@ -113,7 +114,7 @@ export function StartStep({ app, onPick, importHref }: StartProps) {
             return (
               <li key={source.id}>
                 <a
-                  href={href}
+                  href={safeDestination(href)}
                   className={`relative inline-flex h-11 items-center rounded-full bg-white/75 px-3.5 text-[13px] font-semibold ring-1 ring-slate-900/10 hover:bg-white sm:h-9 dark:bg-white/[0.06] dark:ring-white/15 dark:hover:bg-white/[0.12] ${INK}`}
                 >
                   <span className="text-optical-centre">{source.label}</span>

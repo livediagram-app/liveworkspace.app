@@ -6,6 +6,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { useCopiedFlash } from '@liveworkspace/ui';
+import { safeDestination } from './destinations';
 import { CheckIcon, CopyIcon } from './icons';
 
 const FOCUS =
@@ -63,7 +64,7 @@ export function Pill({
   );
   if (href)
     return (
-      <a href={href} className={classes} onClick={onClick} {...aria}>
+      <a href={safeDestination(href)} className={classes} onClick={onClick} {...aria}>
         {content}
       </a>
     );

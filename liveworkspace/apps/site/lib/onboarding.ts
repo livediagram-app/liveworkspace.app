@@ -11,7 +11,7 @@ import {
 } from '@liveworkspace/settings/onboarding';
 import type { OnboardingTelemetryStep } from '@liveworkspace/telemetry';
 import { accountApi } from './account-api';
-import { isSameSitePath } from '@liveworkspace/auth-client/return-path';
+import { sameOriginPath } from '@liveworkspace/auth-client/return-path';
 
 /** How long the detour after a sign-up waits for the read before going on without it. */
 export const ONBOARDING_READ_TIMEOUT_MS = 1500;
@@ -76,8 +76,8 @@ export function welcomeHref(next: string | null, again = false): string {
 
 /** Where the welcome goes after: `next` when it is a path on this site (never another origin), else the Explorer. */
 export function welcomeNext(search: string): string {
-  const next = new URLSearchParams(search).get('next');
-  return isSameSitePath(next) && !next.startsWith(WELCOME_PATH) ? next : WELCOME_FALLBACK;
+  const next = sameOriginPath(new URLSearchParams(search).get('next'));
+  return next !== null && !next.startsWith(WELCOME_PATH) ? next : WELCOME_FALLBACK;
 }
 
 /** Help and Settings open the flow again at its start, whatever its state (`?again`). */

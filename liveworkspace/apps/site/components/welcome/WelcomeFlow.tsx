@@ -57,6 +57,7 @@ import {
   type Move,
   type Screen,
 } from './flow-model';
+import { safeDestination } from './destinations';
 import { CheckIcon } from './icons';
 import {
   ARROW,
@@ -135,10 +136,11 @@ export function WelcomeFlow() {
         teams.myTeams().catch(() => null),
         profileHost.load().catch(() => null),
       ]);
-      if (!read.ok) return window.location.replace(next.current);
+      if (!read.ok) return window.location.replace(safeDestination(next.current));
       setExplorerConsent(read.all.telemetryEnabled !== false);
       const state = read.state;
-      if (state?.status === 'done' && !again.current) return window.location.replace(next.current);
+      if (state?.status === 'done' && !again.current)
+        return window.location.replace(safeDestination(next.current));
       let away = false;
       try {
         away = sessionStorage.getItem(AWAY_KEY) === '1';
@@ -318,13 +320,16 @@ export function Flow({
   );
   useEffect(() => {
     if (screen !== 'finish' || !finishOpens) return;
-    const timer = setTimeout(() => window.location.assign(startHrefFor(startApp)), FINISH_OPENS_MS);
+    const timer = setTimeout(
+      () => window.location.assign(safeDestination(startHrefFor(startApp))),
+      FINISH_OPENS_MS,
+    );
     return () => clearTimeout(timer);
   }, [screen, finishOpens, startApp, startHrefFor]);
 
   const leaveFor = (href: string) => {
     setLeaving(true);
-    window.location.assign(href);
+    window.location.assign(safeDestination(href));
   };
 
   const onContinue = async () => {
