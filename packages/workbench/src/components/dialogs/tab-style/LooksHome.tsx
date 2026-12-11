@@ -81,14 +81,18 @@ export function LooksHome<Look extends TabStyleLook, Pattern extends string>({
   const activeLook = profile.looks.activeId(settings);
   return (
     <div className="flex flex-col gap-5">
-      <LooksCarousel
-        profile={profile}
-        lookFilter={surface.lookFilter}
-        settings={settings}
-        activeLook={activeLook}
-        onPickLook={onPickLook}
-        headingClass={SECTION_LABEL}
-      />
+      {/* The carousel insets its heading and tiles by its pages' ring room (PagedCarousel's p-1): drawn into the
+          dialog body's padding, they line up with the sections below rather than 4 px inside them. */}
+      <div className="-mx-1">
+        <LooksCarousel
+          profile={profile}
+          lookFilter={surface.lookFilter}
+          settings={settings}
+          activeLook={activeLook}
+          onPickLook={onPickLook}
+          headingClass={SECTION_LABEL}
+        />
+      </div>
 
       {surface.renderHomeExtra?.()}
 
