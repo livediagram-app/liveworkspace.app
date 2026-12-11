@@ -166,8 +166,10 @@ A state carries `checkedAt` (ms) and, for anything but Up, a `reason`: `http_sta
   reads the same whether bound or not; the row's mark shows when one is). Offered only to an **Editor**, only on a
   shape that takes a badge (not a self-drawing kind, not a locked shape), and only when the deployment checks
   (`liveStatusEnabled`). A Participant and a Viewer never see it: their element menu is the read-only one.
-- **What it holds.** A title "Live Status" with the help link, one sentence of purpose ("Show whether the service
-  this shape stands for is up. While the canvas is open, it's checked about once a minute."), a **Status URL**
+- **What it holds.** The dialog hero header ([dialog-hero-header.md](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)):
+  the title "Live Status" over one line of purpose ("Show if this shape's service is up, checked every minute.", short enough for the hero's two lines on a phone), the help link beside the close, and art of
+  its own (status on the shape: a globe, a dashed line to a shape, its status pill on its shoulder; a pulse line for
+  its mark). Under it a **Status URL**
   field, a note that the address is part of the canvas ("Anyone who can open this canvas can read the address, so
   never put a key or token in it."), and, when the shape is bound, its current badge and when it was checked.
 - **Checking as you type.** The field is read through the same `parsePublicHttpsUrl` the document's validation uses,

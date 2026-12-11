@@ -268,7 +268,7 @@ function Insights({ session }: { session: AskSession }) {
       {adding && rights.context ? (
         <PagePickerDialog
           title="Add a Page to Always in Context"
-          about="Every agent is handed this page before it starts. A page that would pass the budget is refused."
+          about="Every agent is handed this page first. One over the budget is refused."
           confirmLabel="Add to Context"
           pages={pages}
           disabledReason={(page) => (inContext.has(page.id) ? 'Already In' : undefined)}

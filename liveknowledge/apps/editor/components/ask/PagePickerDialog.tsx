@@ -5,16 +5,11 @@
 // leaves, so the dialog never jumps.
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { isConnectedRow, pageTreeRows } from '@liveknowledge/document';
-import {
-  Button,
-  DialogCloseButton,
-  DialogFooter,
-  DialogHeader,
-  NoMatches,
-  TextInput,
-} from '@liveknowledge/ui';
+import { Button, DialogFooter, NoMatches, TextInput } from '@liveknowledge/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { PageIcon } from './ask-icons';
+import { pagePickerHeroArt } from './PagePickerHeroArt';
 
 type PickablePage = { id: string; name: string; parent?: string };
 
@@ -57,10 +52,14 @@ export function PagePickerDialog({
 
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="md" phoneSheet>
-      <DialogHeader title={<span id={titleId}>{title}</span>} subtitle={about}>
-        <DialogCloseButton onClick={onClose} />
-      </DialogHeader>
-      <div className="flex flex-col gap-3 px-6 py-4">
+      <HeroDialogHeader
+        art={pagePickerHeroArt}
+        titleId={titleId}
+        title={title}
+        subtitle={about}
+        onClose={onClose}
+      />
+      <div className="flex min-h-0 flex-col gap-3 px-6 py-4">
         <TextInput
           type="search"
           value={query}

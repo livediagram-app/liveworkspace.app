@@ -13,6 +13,7 @@ import { loadRoomSignReader } from '@/lib/editor-deferred-code';
 import { appBoardHeroArt } from './app-board-hero-art';
 import { appBoardWords } from './app-board-words';
 import { ReaderShell } from './ReaderShell';
+import { readerHeroArt } from './ReaderHeroArt';
 import { ScreenReaderBody } from './ScreenReaderBody';
 
 // The Room Sign's door panel loads the first time one is read (docs/specs/016-platform/web-performance.md "A piece's
@@ -62,9 +63,9 @@ export function ElementReader({ element, onClose }: { element: Element; onClose:
       ? label
       : titleCase(kindLabel(element));
   // An app board with no file, read by a Participant or a Viewer (an Editor's press opens its dialog instead), wears its
-  // own illustrated header.
+  // own illustrated header; every other piece the reader's shared drawing of a piece opened large.
   const board = element.type === 'shape' && isAppBoardShape(element.shape) ? element.shape : null;
-  const hero = board ? appBoardHeroArt(board) : undefined;
+  const hero = board ? appBoardHeroArt(board) : readerHeroArt;
   return (
     <ReaderShell
       title={title}

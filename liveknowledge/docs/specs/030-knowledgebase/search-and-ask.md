@@ -424,7 +424,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
   - Under the box, one quiet line: answers come from the knowledgebase and its connected items, so check the
     sources.
 - **Save as Page** makes a subpage of a page the person chooses, titled from the question, holding the answer
-  without its markers and a Sources list linking each cited page.
+  without its markers and a Sources list linking each cited page. The page is chosen in the page picker, a dialog in
+  the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), its line "The answer becomes a subpage of the page you pick, its sources
+  linked."; its art, shared with Always in Context's Add a Page, is the tree with one page chosen (Work Tracker 1706).
 - **Draft a Page** makes a top-level page titled from the question whose first line is "Draft,
   Not Verified", then the question as a heading, then a draft from one more Ask call. If that call fails the page
   holds the mark and the heading alone. The draft's Ask call counts against the limits like any question. A title

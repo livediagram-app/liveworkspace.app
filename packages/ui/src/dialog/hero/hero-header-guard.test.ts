@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 // - the plain `DialogHeader`, which the spec keeps only for a dialog drawn inline inside Tools (and
 //   HeroDialogHeader draws that inline row itself), anywhere outside its own file;
 // - the shared `Dialog` shell rendered by a file that names no hero header and hands no art to a frame that draws one.
-// A file that must keep its own head is listed below with why; a modal still waiting for art of its own is listed
-// with that reason, so the list is the work left.
+// A file that must keep its own head is listed below with why. A modal never waits on the list for art: the last nine
+// that did got their own in Work Tracker 1706, and a new one ships with its own.
 
 const ROOT = join(__dirname, '..', '..', '..', '..', '..');
 const SCANNED = [
@@ -42,22 +42,8 @@ const DIALOG_USE = /<Dialog[\s>]/;
 // A hero header, or art handed to a frame that draws one (OrganiseDialogFrame, a movable panel's `hero`).
 const HERO = /HeroDialogHeader|\bart=\{|\bhero=\{|[A-Za-z]HeroArt\b/;
 
-const WAITING_FOR_ART =
-  'a modal with a plain title row, waiting for art of its own (Work Tracker 1695 PR)';
-
 // Files that draw a modal without the hero header, each with why.
 const ALLOWED: Readonly<Record<string, string>> = {
-  // Modals still waiting for art of their own: each needs its own drawing, not one borrowed.
-  'livediagram/apps/editor/components/dialogs/LiveStatusDialog.tsx': WAITING_FOR_ART,
-  'livehuddle/apps/editor/components/canvas/collab/ReaderShell.tsx': WAITING_FOR_ART,
-  'packages/automations-ui/src/cross-app/TargetPicker.tsx': WAITING_FOR_ART,
-  'packages/automations-ui/src/item/TabAskDialog.tsx': WAITING_FOR_ART,
-  'liveknowledge/apps/editor/components/publishing/PublishDialog.tsx': WAITING_FOR_ART,
-  'liveknowledge/apps/editor/components/ask/PagePickerDialog.tsx': WAITING_FOR_ART,
-  'liveknowledge/apps/editor/components/setup/SetupDialog.tsx': WAITING_FOR_ART,
-  'liveknowledge/apps/editor/components/page-trash/PageTrashDialog.tsx': WAITING_FOR_ART,
-  'liveknowledge/apps/editor/components/describe-structure/DescribeStructureDialog.tsx':
-    WAITING_FOR_ART,
   // Their header is drawn by a part in another file that wears the hero.
   'packages/explorer/src/library/HistoryDialog.tsx':
     'its header is HistoryParts’ HistoryHeader, which wears the hero',

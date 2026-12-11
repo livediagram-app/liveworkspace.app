@@ -2,7 +2,8 @@
 
 import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
-import { Button, DialogCloseButton, DialogHeader, TextInput } from '@livediagram/ui';
+import { Button, TextInput } from '@livediagram/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import type { ServiceStatus } from '@livediagram/api-schema';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
@@ -10,10 +11,14 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { ServiceStatusPill } from '@/components/canvas/ServiceStatusBadge';
 import { readStatusUrlInput } from '@/lib/live-status-input';
 import { serviceStatusCopy } from '@/lib/service-status-copy';
+import { liveStatusHeroArt } from './LiveStatusHeroArt';
 
 // The Editor's Live Status dialog (docs/specs/009-elements/live-status.md "The Live Status dialog"): binds a shape to
 // a public https status URL, checked as it is typed against the same rules the document's validation holds it to.
 // Save writes it, Remove takes it off, each one undo step; Cancel and Escape change nothing.
+
+// The dialog's purpose in one line, short enough for the hero's two lines on a phone.
+export const LIVE_STATUS_LINE = "Show if this shape's service is up, checked every minute.";
 
 export function LiveStatusDialog({
   url,
@@ -37,6 +42,7 @@ export function LiveStatusDialog({
   const refusal = !read.ok && read.error !== 'empty' ? read.message : null;
   const messageId = useId();
   const fieldId = useId();
+  const titleId = useId();
   const current = url !== undefined && status ? serviceStatusCopy(status, url, now) : null;
 
   const save = () => {
@@ -46,15 +52,16 @@ export function LiveStatusDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} ariaLabel="Live Status" size="md">
-      <DialogHeader
+    <Dialog open onClose={onClose} titleId={titleId} size="md">
+      <HeroDialogHeader
+        art={liveStatusHeroArt}
+        titleId={titleId}
         title="Live Status"
-        subtitle="Show whether the service this shape stands for is up. While the canvas is open, it's checked about once a minute."
-      >
-        <HelpArticleLink size="md" article="liveStatus" />
-        <DialogCloseButton onClick={onClose} />
-      </DialogHeader>
-      <div className="flex flex-col gap-2 px-6 py-4">
+        subtitle={LIVE_STATUS_LINE}
+        actions={<HelpArticleLink size="md" article="liveStatus" />}
+        onClose={onClose}
+      />
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-6 py-4">
         <label htmlFor={fieldId} className="text-xs font-medium text-slate-600 dark:text-slate-300">
           Status URL
         </label>

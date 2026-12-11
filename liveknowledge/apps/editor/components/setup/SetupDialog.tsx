@@ -11,7 +11,8 @@ import {
 } from '@/components/ask/AiCreditsNotice';
 import { openAiSettingsFrom } from '@/components/ask/AiSettingsButton';
 import { useEffect, useId } from 'react';
-import { Button, DialogCloseButton, DialogFooter, DialogHeader } from '@liveknowledge/ui';
+import { Button, DialogFooter } from '@liveknowledge/ui';
+import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Callout } from '@liveworkspace/ui/callout';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { SETUP_BUILT_IN_PER_PERSON_PER_DAY } from '@liveknowledge/knowledge';
@@ -23,6 +24,7 @@ import type { SetupMode } from '@/lib/knowledge-setup/setup-open';
 import { createLabel, setupFailureWords, setupTitle } from '@/lib/knowledge-setup/setup-words';
 import { DescribeStep } from './DescribeStep';
 import { ReviewStep } from './ReviewStep';
+import { setupHeroArt } from './SetupHeroArt';
 import { SetupCreating, SetupDone, SetupSuggesting } from './SetupStates';
 import { useSetupFlow, type SetupStep } from './useSetupFlow';
 
@@ -178,16 +180,17 @@ function SetupDialogBody({
   const describing = flow.step === 'describe';
   return (
     <Dialog open onClose={close} titleId={titleId} size="lg" phoneSheet>
-      <DialogHeader
-        title={<span id={titleId}>{setupTitle(mode)}</span>}
+      <HeroDialogHeader
+        art={setupHeroArt}
+        titleId={titleId}
+        title={setupTitle(mode)}
+        onClose={close}
         subtitle={
           mode === 'add'
             ? 'Say what is missing and AI proposes pages to add under the open page.'
             : 'Say what this knowledgebase is for and AI proposes its pages.'
         }
-      >
-        <DialogCloseButton onClick={close} />
-      </DialogHeader>
+      />
       {/* One height whatever step is showing, so nothing jumps between them. */}
       <div
         className="flex h-[29rem] max-h-[calc(100dvh-13rem)] flex-col gap-4 px-6 py-5"

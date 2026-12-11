@@ -131,7 +131,8 @@ and picks that structure on its start, so it is created exactly as a pick here i
 
 ## The flow
 
-One centred dialog of steady height, in three steps.
+One centred dialog of steady height, in three steps, in the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md) with the Describe family's art (the
+words becoming a knowledgebase's tree of pages; Work Tracker 1706). Describe to Add Pages wears the same.
 
 1. **Describe.** A text field, "What Is This Knowledgebase For?", with an example under it ("The engineering
    handbook for a 12 person logistics startup: how we ship, on-call, architecture and decisions."), 20 to 1,000
@@ -238,8 +239,10 @@ will sit under, a line under each on what goes there, and where it helps a list,
   signed-in person with an edit link to that one page), never a Viewer, a link visitor without an account, an agent,
   or anyone in a knowledgebase kept **Offline** (there is no server to ask). It shows on Pages alone: not over Version
   History, Ask, Insights or a new knowledgebase's start screen.
-- **The dialog**, centred (on a phone a sheet from the foot): titled **Describe Structure**, the line "Say what this
-  page is for and AI drafts its headings. Nothing is saved until you press Save." One field, **What Is This Page For?**
+- **The dialog**, centred (on a phone a sheet from the foot): in the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md) (the
+  Describe family's art, the words becoming a draft page's headings; Work Tracker 1706): titled **Describe
+  Structure**, the line "Say what this page is for and AI drafts headings. Nothing saves until you do.", short enough
+  for the hero's two lines on a phone. One field, **What Is This Page For?**
   (up to 500 characters, optional when the page has a title), its placeholder built from the title ("What goes on
   Deploys, in your own words."), and under it the quiet line saying which AI answers, as Ask and Describe to Set Up say
   it (**Uses built-in AI**, or the key that answers Ask: the knowledgebase's, the team's or the person's own,

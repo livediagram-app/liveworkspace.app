@@ -6,6 +6,7 @@ import { lucideStickyNote } from '@liveworkspace/icons/lucide';
 import { NOTES_MAX, notesNewestFirst, type ShapeElement } from '@livehuddle/document';
 import { CompactEmptyState, lucideGlyph } from '@livehuddle/ui';
 import { ReaderShell } from './ReaderShell';
+import { noticeBoardHeroArt } from './NoticeBoardHeroArt';
 import { NOTE_SIZES, NoteAddForm, NoteCard } from './NoteParts';
 import { useNoteSigner } from './useNoteSigner';
 
@@ -43,6 +44,7 @@ export function NoticeBoardReader({
   return (
     <ReaderShell
       title={element.label?.trim() || 'Notice Board'}
+      hero={noticeBoardHeroArt}
       onClose={onClose}
       data-notice-reader
     >

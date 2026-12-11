@@ -186,7 +186,9 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
   (owner 2026-11-21), with its count a badge at its right (the pages a person sees in the Trash, a subpage counted
   with its page); an empty Trash shows no row, and a link to a trashed page still opens it. It is absent for a Viewer, a link confined to one page, a
   Community visitor, an embed and an Offline knowledgebase. On the rail, it is an icon button under New Page.
-- **The Trash** opens over the page as a centred dialog (a sheet on a phone), "Trash", with a note that pages wait
+- **The Trash** opens over the page as a centred dialog (a sheet on a phone) in the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md):
+  "Trash", its line "Deleted pages wait here for 30 days.", its art the bin and the accent's Restore arrow lifting a
+  page back to the gap it left in the tree (Work Tracker 1706). Under it a note that pages wait
   here for 30 days and then are removed for good. Each page put in the Trash at once with its subpages is one row:
   its name, "and 3 Subpages" under it when it took some, who moved it there and when ("Deleted by Ana, 3 Nov"), the
   days it has left ("12 days left"), **Restore** and **Delete Forever**. Newest first. An Editor has **Empty Trash** in

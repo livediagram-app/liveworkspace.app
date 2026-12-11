@@ -629,8 +629,9 @@ tiles the Verified bar, the sparkline and the agents' bar.
 - **The two email buttons** are a signed-in Editor's and are drawn only where the deployment sends email (the read
   says so). Each shows what happened in a toast, in words ("Sent to 2 owners.", "The owners were already reminded
   this week. They can be reminded again on 25 Nov."); a request that fails outright is said above the cards.
-- **Always in Context's meter** reads "4,410 of 8,000 tokens"; **Add a Page** opens a page picker. A page that would
-  pass the budget is refused in the route's own words.
+- **Always in Context's meter** reads "4,410 of 8,000 tokens"; **Add a Page** opens a page picker (Save as Page's, in the
+  dialog hero header with its tree art), its line "Every agent is handed this page first. One over the budget is
+  refused." A page that would pass the budget is refused in the route's own words.
 - **What an Agent Sees:** a card in the page's theme like every section (light in light, dark in dark, switching
   with the theme; Work Tracker 1696), its sample in a monospace well, with a short sample of how one search result reads to an agent, built from a
   real passage of this knowledgebase when the read holds one. It shows the trust line and the page's Health Score

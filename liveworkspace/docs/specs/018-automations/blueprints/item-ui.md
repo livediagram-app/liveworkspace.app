@@ -302,7 +302,9 @@ reaches `kit.values` as `place.step`, which this stage adds to stage 3 (`PanelOu
 
 - **Test Rule** (`ItemTestRule`): a rule whose trigger is `tabbed` asks **Which Tab?** first, on the person's
   current tab, then shows `TestRuleResult` with the tab's name under the title and **Another Tab**. Any other rule
-  runs at once (`TestRuleDialog`). An item with no tab says so.
+  runs at once (`TestRuleDialog`). An item with no tab says so. Which Tab? (`TabAskDialog`) wears the dialog hero
+  header with `tabAskHeroArt` (`@liveworkspace/ui/dialog-hero-art/tab-ask`: a tab strip, the tab the rule runs on
+  raised in the accent with its bolt; Work Tracker 1706), its title Test Rule or Run Rule and its line under it.
 - **Run Rule** (`ItemRunRule`, behind the kit's new `runRule`): a Run by Hand rule that is on shows **Run Rule** on
   its row (a button with a tooltip) and in its ⋯ menu. It asks Which Tab? only when the rule reads the run's tab
   (`ruleWantsTab`: a Tab condition, a step on the run's tab, a `{{tab.…}}` value). Then a toast: "Ran “<rule>”"

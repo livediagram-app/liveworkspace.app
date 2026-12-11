@@ -16,6 +16,7 @@ import { arcadeScoreFor } from '@/lib/arcade/arcade-post';
 import type { MoonMailRun } from '@/lib/arcade/moon-mail';
 import { track } from '@/lib/telemetry';
 import { ReaderShell } from '../ReaderShell';
+import { moonMailHeroArt } from '../MoonMailHeroArt';
 import { signingKeyOf } from '../useNoteSigner';
 import { HighScores } from './HighScores';
 import { MoonMailScreen, type RunResult } from './MoonMailScreen';
@@ -62,6 +63,7 @@ export default function ArcadePanel({
   return (
     <ReaderShell
       title="Moon Mail"
+      hero={moonMailHeroArt}
       onClose={onClose}
       widthClassName="max-w-[360px]"
       initialFocus="container"

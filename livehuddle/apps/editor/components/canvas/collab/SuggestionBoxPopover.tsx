@@ -12,6 +12,7 @@ import { shortDay } from '@/lib/calendar-month';
 import { isOfflineIdSync } from '@/lib/offline/offline-ids';
 import { track } from '@/lib/telemetry';
 import { ReaderShell } from './ReaderShell';
+import { suggestionBoxHeroArt } from './SuggestionBoxHeroArt';
 
 // A Suggestion Box (docs/specs/009-elements/team-pieces.md "Suggestion Box"): anyone taking part drops an anonymous
 // note in; only an Editor reads them. The notes live beside the Space (the api's suggestion routes), never in the
@@ -72,6 +73,7 @@ export function SuggestionBoxReader({
   return (
     <ReaderShell
       title={element.label?.trim() || 'Suggestion Box'}
+      hero={suggestionBoxHeroArt}
       onClose={onClose}
       data-suggestion-reader
     >

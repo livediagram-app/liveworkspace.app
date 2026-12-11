@@ -257,4 +257,10 @@ rules above.
 headed without the hero (Work Tracker 1695): the plain `DialogHeader` anywhere (the hero draws the inline row inside
 Tools itself), or the shared `Dialog` rendered by a file that names no `HeroDialogHeader` and hands no art to a frame
 that draws one. What must keep its own head (a confirm, a popover's body, a drawer, a view of its own) is listed there
-with why; a modal still waiting for art of its own is listed with that reason, so the list is the work left.
+with why. Every modal it once listed as waiting for art now wears its own (Work Tracker 1706): livediagram's Live
+Status, livehuddle's light reader (each piece its own drawing: Notice Board, Calendar Wall, Room Sign in both its
+states, Moon Mail and its loading frame, Suggestion Box, and one shared drawing for every other piece, the app boards
+and Ping-Pong keeping theirs), the Automations target picker and its Test Rule and Run Rule tab question, and
+liveknowledge's Publish to the Web, page picker (Save as Page, Add a Page to Always in Context), Describe to Set Up,
+page Trash and Describe Structure. The light reader always draws the hero (its `hero` is required); only the Screen's
+dark video bar keeps a bar of its own. A new modal is never added to the list to wait for art: it ships with its own.
