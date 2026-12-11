@@ -118,16 +118,31 @@ slide deck.
 **Walkthroughs** is a row in the footer's [Tools](../../../../liveworkspace/docs/specs/004-index/footer-tools-menu.md)
 menu, under **Collaborate**: its glyph, **Walkthroughs**, one line ("Record yourself talking through it." for an
 Editor, "Play a recorded talk-through." for anyone else) and, on its icon's corner, this item's count of recorded walkthroughs in
-Tools' one count badge (none at 0). It is an ordinary Tools row, so it never has a button of its own in the header or the footer. Pressing it closes
-Tools and opens the **Walkthroughs** panel from the Tools button, the way Tools opens (a popover with a pointer at the
-button):
+Tools' one count badge (none at 0). It is an ordinary Tools row, so it never has a button of its own in the header or the footer. Pressing it opens the **Walkthroughs** list inside Tools, under its back bar; playing or recording closes Tools. The
+list leads with the newest recording, the way a video app opens (Work Tracker 1683):
 
-- **Each walkthrough** as a row: a play mark, its title, and its length, who made it ("You" for yours, else the name
-  they had) and when ("2 days ago"). Pressing the row plays it. A row you may delete carries a delete button, with a
-  confirm beside it ("Delete this walkthrough? It is deleted for everyone who can open this canvas.").
-- **Record Walkthrough**, for an Editor, at the foot.
-- **Empty**, for an Editor: "Record yourself talking through this canvas. Anyone who can open it can play it back."
-  For anyone else there is nothing to show, so there is no row.
+- **Newest**: a large 16:9 preview with a play button always on it, a **Newest** mark, the speaker's avatar and name
+  over its lower left and its length over its lower right. Under it, its title, when it was made, and word chips:
+  **Camera** when the camera was on, else **Screen** for a screen recording or **Replay** for one recorded before
+  screen recordings, and **Public Link** while its link is on. Its ⋯ menu sits beside the title.
+- **Earlier**, with its count, then every older walkthrough as a compact row: an 88 by 50 preview with its length on
+  it, the title with icon-only marks beside it (camera, replay, public link, each named for screen readers and in a
+  tooltip), and the speaker's avatar, name ("You" for yours, else the name they had) and when ("2 days ago").
+- **States.** Hovering a preview or a row dims its preview under a play disc and shows the row's ⋯; on a touch screen
+  the ⋯ always shows. Keyboard focus rings the whole row (the hero's preview). The one being fetched to play shows a
+  spinner on its preview and "Opening…" for its time. Deleting dims it until it goes.
+- **The preview** is the poster frame the recorder grabbed about a second in, the camera bubble in it when the camera
+  was on ([walkthroughs.md](../../../../liveworkspace/docs/specs/006-media/walkthroughs.md) "Poster frames"). One
+  without a poster (recorded before posters, a replay, or one whose poster failed) shows the Explorer's cover, the
+  brand gradient with the recorder's initials. Each preview is drawn at its full size with a skeleton until its picture
+  arrives, so nothing moves, and is read only as it comes into view.
+- **Each walkthrough's ⋯ menu**: Rename in place, Share (screen recordings) and Delete, with a confirm beside it
+  ("Delete this walkthrough? It is deleted for everyone who can open this canvas."). Pressing the preview or the row
+  plays it.
+- **Record Walkthrough**, for an Editor, pinned at the foot under the list; with Pro on and the person's walkthroughs
+  full, the Walkthroughs Stored notice stands in its place.
+- **Empty**, for an Editor: the tool's explainer, "No walkthroughs yet", with three steps from Record Walkthrough to
+  the saved video. For anyone else there is nothing to show, so there is no row.
 
 Escape or a press outside closes the panel. The row is not in Tools on a phone (below `sm`, where recording has no
 dock), in an embed or the workbench frame, before the design has hydrated, for a design kept Offline, or
@@ -159,7 +174,7 @@ Trash deletes every walkthrough on it, and deleting an account deletes every wal
 
 ## Out of scope
 
-- Recording your screen or another window: a walkthrough records the canvas's own moves, never pixels.
+- Recording another window or the whole screen: a walkthrough films this tab only.
 - Editing a recording (trimming, cutting), and captions or a transcript.
 - Comments on a moment in a walkthrough.
 - A walkthrough link for someone who cannot open the design.

@@ -4,16 +4,19 @@ Derived from [walkthroughs.md](../walkthroughs.md) and the products' `012-collab
 decides; this file adds engineering precision. Defaults applied where the spec is silent are ledgered in
 [DEFAULTS.md](DEFAULTS.md) as `WLKn`. Paths are relative to the repository root.
 
-| File                                                        | Role                                                                                                                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/media/src/walkthrough.ts`                         | Limits, `Walkthrough`, `WalkthroughEvents`, `sealWalkthroughEvents`, `parseWalkthroughEvents`, `parseWalkthroughStart`, sniffing                |
-| `packages/media/src/walkthrough-client.ts`                  | `walkthroughCalls`: the service's routes for `createMediaClient().walkthroughs`                                                                 |
-| `packages/media/src/walkthrough-door.ts`                    | `handleWalkthroughDoor`: each app's `/api/walkthroughs`                                                                                         |
-| `liveworkspace/apps/media/src/walkthroughs.ts`              | `handleWalkthroughs` (the service's routes), the table's reads and writes, `deleteOwnerWalkthroughs`, `sweepPendingWalkthroughs`                |
-| `liveworkspace/apps/media/migrations/0005_walkthroughs.sql` | `walkthroughs`                                                                                                                                  |
-| `packages/capture/src/*`                                    | `@liveworkspace/capture`: `MIC_CONSTRAINTS`, `CAMERA_CONSTRAINTS`, `canCapture`, `listDevices`, `useMediaDevices`, `levelMeter`, `DevicePicker` |
-| `packages/walkthrough/src/*`                                | `@liveworkspace/walkthrough`: the timeline, the recorder, the browser client, the DOM bridge and the UI                                         |
-| `<app>/apps/api/src/routes/walkthroughs.ts`                 | Each app's binding of the door: its media owner, its grant, its Community check                                                                 |
+| File                                                              | Role                                                                                                                                            |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/media/src/walkthrough.ts`                               | Limits, `Walkthrough`, `WalkthroughEvents`, `sealWalkthroughEvents`, `parseWalkthroughEvents`, `parseWalkthroughStart`, sniffing                |
+| `packages/media/src/walkthrough-client.ts`                        | `walkthroughCalls`: the service's routes for `createMediaClient().walkthroughs`                                                                 |
+| `packages/media/src/walkthrough-door.ts`                          | `handleWalkthroughDoor`: each app's `/api/walkthroughs`                                                                                         |
+| `liveworkspace/apps/media/src/walkthroughs.ts`                    | `handleWalkthroughs` (the service's routes), the table's reads and writes, `deleteOwnerWalkthroughs`, `sweepPendingWalkthroughs`                |
+| `liveworkspace/apps/media/migrations/0005_walkthroughs.sql`       | `walkthroughs`                                                                                                                                  |
+| `liveworkspace/apps/media/migrations/0009_walkthrough_poster.sql` | `walkthroughs.poster`                                                                                                                           |
+| `packages/walkthrough/src/poster.ts`                              | `grabPoster`: one frame of the shared tab as a JPEG, while recording                                                                            |
+| `packages/walkthrough/src/ui/WalkthroughPoster.tsx`               | The list's preview: the poster read as it comes into view, else the cover                                                                       |
+| `packages/capture/src/*`                                          | `@liveworkspace/capture`: `MIC_CONSTRAINTS`, `CAMERA_CONSTRAINTS`, `canCapture`, `listDevices`, `useMediaDevices`, `levelMeter`, `DevicePicker` |
+| `packages/walkthrough/src/*`                                      | `@liveworkspace/walkthrough`: the timeline, the recorder, the browser client, the DOM bridge and the UI                                         |
+| `<app>/apps/api/src/routes/walkthroughs.ts`                       | Each app's binding of the door: its media owner, its grant, its Community check                                                                 |
 
 ## Domain and naming
 
@@ -25,6 +28,7 @@ decides; this file adds engineering precision. Defaults applied where the spec i
 | Author      | `walkthroughs.author`                                         | Their display name when they recorded it, at most 80 characters       |
 | Media       | R2 `walkthroughs/<id>/media`                                  | The audio or video file                                               |
 | Events      | R2 `walkthroughs/<id>/events.json`; `WalkthroughEvents`       | The timeline                                                          |
+| Poster      | R2 `walkthroughs/<id>/poster`; `walkthroughs.poster` (0, 1)   | One JPEG frame of a screen recording, the list's preview              |
 | Ready       | `walkthroughs.ready` (0, 1)                                   | Its media has arrived; only ready ones are listed or read             |
 | Host        | `WalkthroughHost` (`@liveworkspace/walkthrough`)              | What an editor binds: viewport store, tabs, slides, fingerprints, api |
 
@@ -134,19 +138,21 @@ with empty device ids.
 
 ## Interfaces and contracts
 
-`Walkthrough` = `{ id, item, title, author: string | null, durationMs, mediaType, mediaBytes, camera, createdAt,
-ready }`. The door answers `WalkthroughSummary` = `Walkthrough` without `item` and `ready`, plus `mine: boolean` and
+`Walkthrough` = `{ id, item, title, author: string | null, durationMs, mediaType, mediaBytes, camera, screen,
+shareCode, poster: boolean, createdAt, ready }`. The door answers `WalkthroughSummary` = `Walkthrough` without `item` and `ready`, plus `mine: boolean` and
 `canDelete: boolean`.
 
-| Door route (app api)                 | Grant                                        | Service call                                    | Answers                                                                        |
-| ------------------------------------ | -------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------ |
-| `GET /api/walkthroughs?d=`           | read, whole item, not trashed, not Community | `GET /walkthroughs?item=`                       | `{ walkthroughs: WalkthroughSummary[] }`, `canRecord`                          |
-| `POST /api/walkthroughs?d=`          | edit, a person with an owner                 | `POST /walkthroughs?owner=`                     | `201 { walkthrough }`; the service's refusals                                  |
-| `PUT /api/walkthroughs/:id/media?d=` | edit, the same owner                         | `PUT /walkthroughs/:id/media?owner=` (streamed) | `{ walkthrough }`                                                              |
-| `GET /api/walkthroughs/:id?d=`       | read, whole item                             | `GET /walkthroughs/:id` (item must equal `d`)   | `{ walkthrough, events }`                                                      |
-| `GET /api/walkthroughs/:id/media?d=` | read, whole item                             | `GET /walkthroughs/:id/media`                   | bytes, `private, max-age=86400`, `nosniff`                                     |
-| `DELETE /api/walkthroughs/:id?d=`    | its owner (any read), or edit                | `DELETE …?owner=` or `?item=`                   | `{ ok: true }`                                                                 |
-| `GET /api/walkthroughs?space=`       | a person; the index lists the space's items  | `POST /walkthroughs/items` (≤ 500 ids a call)   | `{ walkthroughs: WalkthroughLibraryEntry[] }`, each with `item` and `itemName` |
+| Door route (app api)                  | Grant                                        | Service call                                    | Answers                                                                        |
+| ------------------------------------- | -------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------ |
+| `GET /api/walkthroughs?d=`            | read, whole item, not trashed, not Community | `GET /walkthroughs?item=`                       | `{ walkthroughs: WalkthroughSummary[] }`, `canRecord`                          |
+| `POST /api/walkthroughs?d=`           | edit, a person with an owner                 | `POST /walkthroughs?owner=`                     | `201 { walkthrough }`; the service's refusals                                  |
+| `PUT /api/walkthroughs/:id/media?d=`  | edit, the same owner                         | `PUT /walkthroughs/:id/media?owner=` (streamed) | `{ walkthrough }`                                                              |
+| `GET /api/walkthroughs/:id?d=`        | read, whole item                             | `GET /walkthroughs/:id` (item must equal `d`)   | `{ walkthrough, events }`                                                      |
+| `GET /api/walkthroughs/:id/media?d=`  | read, whole item                             | `GET /walkthroughs/:id/media`                   | bytes, `private, max-age=86400`, `nosniff`                                     |
+| `PUT /api/walkthroughs/:id/poster?d=` | edit, the same owner                         | `PUT /walkthroughs/:id/poster?owner=`           | `{ walkthrough }` with `poster: true`                                          |
+| `GET /api/walkthroughs/:id/poster?d=` | read, whole item                             | `GET /walkthroughs/:id/poster?item=`            | JPEG, `private, max-age=86400`, `nosniff`                                      |
+| `DELETE /api/walkthroughs/:id?d=`     | its owner (any read), or edit                | `DELETE …?owner=` or `?item=`                   | `{ ok: true }`                                                                 |
+| `GET /api/walkthroughs?space=`        | a person; the index lists the space's items  | `POST /walkthroughs/items` (≤ 500 ids a call)   | `{ walkthroughs: WalkthroughLibraryEntry[] }`, each with `item` and `itemName` |
 
 A space's list (`?space=personal` or a team id): the app binds `spaceItems(space)`, the index's `listItems({ app, team,
 limit: 200 })` walked by its cursor as the caller's delegate, at most `WALKTHROUGH_SPACE_ITEMS_MAX` (1,000) items,
@@ -170,7 +176,13 @@ CREATE TABLE walkthroughs (
 CREATE INDEX walkthroughs_item_idx ON walkthroughs (app, item, created_at DESC);
 CREATE INDEX walkthroughs_owner_idx ON walkthroughs (owner);
 CREATE INDEX walkthroughs_pending_idx ON walkthroughs (ready, created_at);
+-- 0006: screen INTEGER NOT NULL DEFAULT 0, share_code TEXT (unique where set)
+-- 0009: poster INTEGER NOT NULL DEFAULT 0 (a poster frame is stored at walkthroughs/<id>/poster)
+ALTER TABLE walkthroughs ADD COLUMN poster INTEGER NOT NULL DEFAULT 0;
 ```
+
+Every delete (one, an item's purge, an account, the sweep) deletes all three keys of each row; deleting a poster key
+that was never written is a no-op in R2.
 
 The owner's bytes count `media_bytes + events_bytes` of every row, pending included, so a run of starts cannot pass
 the cap before their media lands.
@@ -257,6 +269,10 @@ site charts them (`apps/site/app/telemetry/_shared/snapshot-walkthrough-metrics.
 | `WALKTHROUGH_AUTHOR_MAX`          | `80`               | `walkthrough.ts`       |
 | `WALKTHROUGHS_PER_ITEM_MAX`       | `50`               | `walkthrough.ts`       |
 | `WALKTHROUGH_PENDING_MS`          | `3_600_000`        | `walkthrough.ts`       |
+| `WALKTHROUGH_POSTER_MAX_BYTES`    | `256 * 1024`       | `walkthrough.ts`       |
+| `WALKTHROUGH_POSTER_WIDTH`        | `640`              | `walkthrough.ts`       |
+| `POSTER_AT_MS`                    | `1_000`            | `packages/walkthrough` |
+| `POSTER_QUALITY`                  | `0.72`             | `packages/walkthrough` |
 | `WALKTHROUGH_MAX_PER_OWNER`       | `"50"`             | the service's `[vars]` |
 | `WALKTHROUGH_MAX_BYTES_PER_OWNER` | `"1073741824"`     | the service's `[vars]` |
 | `SAMPLE_MS`                       | `100`              | `packages/walkthrough` |
