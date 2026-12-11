@@ -133,10 +133,10 @@ moves between them, and the one account that joins them.
    listed apps). No badge above the headline. Two calls to action: **Create your free account** (`/sign-up`, back
    here after) and **Explore the apps**; signed in, they are hidden. Under them, one row: three ticked promises
    (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
-   tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in two minutes", that leads down
+   tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in five minutes", that leads down
    to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
    `TourTrigger` and `TourPoster`): dark in both themes, as a screen frames a video, the poster from
-   `public/tour-poster.webp` large on the left, and beside it "See liveworkspace in two minutes", a line and the
+   `public/tour-poster.webp` large on the left, and beside it "See liveworkspace in five minutes", a line and the
    chapters in two columns, each opening the tour at its start. Beside the words (under them below `lg`), **the
    orbit** (`components/landing/HubArt.tsx`): the platform's prism in a disc at the centre, and the six apps' prisms
    on one ring round it at the points of a hexagon, clockwise from the top in the order work moves through them,

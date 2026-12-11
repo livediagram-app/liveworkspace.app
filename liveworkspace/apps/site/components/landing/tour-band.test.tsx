@@ -6,18 +6,18 @@ import { TourBand, TourLink } from './TourBand';
 describe('the tour on the front door', () => {
   it('links from the promises row down to the band', () => {
     expect(renderToStaticMarkup(<TourLink />)).toMatch(
-      /href="#tour"[^>]*>.*See it in two minutes/s,
+      /href="#tour"[^>]*>.*See it in five minutes/s,
     );
   });
 
   it('plays from its poster, and from each chapter at that chapter', () => {
     const html = renderToStaticMarkup(<TourBand />);
     expect(html).toContain('id="tour"');
-    expect(html).toMatch(/aria-label="Watch the liveworkspace tour, 1:57"/);
+    expect(html).toMatch(/aria-label="Watch the liveworkspace tour, 4:53"/);
     expect(html).toMatch(
-      /aria-label="Watch the liveworkspace tour, 1:57, from 0:17"[^>]*>.*Start a Project/s,
+      /aria-label="Watch the liveworkspace tour, 4:53, from 0:47"[^>]*>.*livedocuments/s,
     );
-    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(9);
+    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(14);
     expect(html).toMatch(/<img [^>]*src="\/tour-poster\.webp"[^>]*loading="lazy"/);
   });
 });

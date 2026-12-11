@@ -23,7 +23,7 @@ export function TourLink() {
       <GlyphDisc size={28} className="bg-slate-900 text-white dark:bg-white dark:text-slate-900">
         {PLAY}
       </GlyphDisc>
-      <span className="text-optical-line">See it in two minutes</span>
+      <span className="text-optical-line">See it in five minutes</span>
     </a>
   );
 }
@@ -49,7 +49,7 @@ export function TourBand() {
             id="tour-title"
             className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
           >
-            See liveworkspace in two minutes
+            See liveworkspace in five minutes
           </h2>
           <p className="mt-3 text-lg text-slate-300">
             Six apps, one account, and everything they share, start to finish ({tourLength(seconds)}
