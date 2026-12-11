@@ -2,18 +2,25 @@
 
 // A team's page in the Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page"): the header (the
 // team's badge, name, plan, who is in it, the members' discs that open People, Copy Link, Invite People and its menu), the
-// space's tabs (one-explorer.md "A space's tabs": Dashboard, the default, Files, Assets, Brand, Trash, then People, Usage
-// with Pro on, and for its admins Audit Log), and the open tab. On a phone the menu also holds Help, which leaves the Files
+// space's tabs (one-explorer.md "A space's tabs": Dashboard, the default, Files, Assets, its Brand one of Assets' kinds
+// (Work Tracker 1720), Trash, then People, Usage with Pro on, and for its admins Audit Log), and the open tab. On a phone the menu also holds Help, which leaves the Files
 // tab's one-row toolbar there (Work Tracker 1516). The People tab is drawn here; the Dashboard, Files, Assets, Trash and the
 // Audit Log come in from the caller, which owns the lists and loads the log's code only when it is opened. The Dashboard
 // reads the team's members from here (DashTeamContext), so its People costs no second request.
 
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAssetKinds, useFilesCount, useSpaceTabNav } from '../../explorer/space-tabs/hooks';
+import { SPACE_PANEL_CLASS } from '../../explorer/space-tabs/steady';
 import { teamMemberSelector, useRingArrived } from '../../explorer/space-dash/ring-arrived';
 import { DashTeamContext } from '../../explorer/space-dash/team-context';
 import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
-import { spaceTabIdOf, type SpaceTab } from '../../explorer/space-tabs/space';
+import {
+  assetKindOfView,
+  assetsViewOf,
+  spaceTabIdOf,
+  type AssetKind,
+  type SpaceTab,
+} from '../../explorer/space-tabs/space';
 import { HoverCard, PictureDisc } from '@liveworkspace/ui';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
@@ -71,24 +78,28 @@ export function TeamView({
 }) {
   const actions = useTeamActions({ details, reload, viewerId, onGone });
   const space = { team: details.team.id };
-  const assets = useAssetKinds(space).length > 0;
+  const hostKinds = useAssetKinds(space);
   const goSpaceTab = useSpaceTabNav(space);
   const composer = useRef<InviteComposerHandle>(null);
   // A Member who follows an Audit Log link lands on Files, as with no tab named: the log is the admins' alone.
   // Usage only while the service has the team (Pro on, answered): a link to it lands on Files until then.
   const usage = useTeamSubscription(details.team.id) !== null;
-  // Brand where the host can read a team's kit (brand-kit.md "Where people edit it"); every member sees it.
+  // Brand where the host can read a team's kit (brand-kit.md "Where people edit it"), the Assets folder's last kind
+  // (Work Tracker 1720); every member sees it.
   const { host } = useTeams();
   const brand = Boolean(host?.brandKit && host.saveBrandKit);
+  const kinds = useMemo<AssetKind[]>(
+    () => (brand ? [...hostKinds, 'brand'] : hostKinds),
+    [brand, hostKinds],
+  );
+  const { view, navigate } = useExplorer();
+  const brandOpen = assetKindOfView(view) === 'brand';
   const shown: SpaceTab =
-    (tab === 'audit' && !actions.admin) ||
-    (tab === 'usage' && !usage) ||
-    (tab === 'brand' && !brand)
+    (tab === 'audit' && !actions.admin) || (tab === 'usage' && !usage) || (brandOpen && !brand)
       ? DEFAULT_TEAM_TAB
       : tab;
   const files = useFilesCount(space, shown, filesCount);
   // The member People opens at (a press on the Dashboard's People): their row scrolled to and ringed.
-  const { view, navigate } = useExplorer();
   const at = view.kind === 'team' && view.tab === 'people' ? (view.at ?? null) : null;
   const dashTeam = useMemo(() => ({ details, admin: actions.admin }), [details, actions.admin]);
   // The team view's own tabs are in its address (the Dashboard, the default, rides none); Assets and Trash are views of
@@ -99,9 +110,13 @@ export function TeamView({
     if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });
     else if (next === 'files')
       navigate(withLens(teamFilesView(teamId), view.kind === 'team' ? viewLens(view) : ''));
-    else if (next === 'brand' || next === 'people' || next === 'usage' || next === 'audit')
+    else if (next === 'people' || next === 'usage' || next === 'audit')
       navigate({ kind: 'team', id: teamId, tab: next });
-    else goSpaceTab(next);
+    else if (next === 'assets') {
+      // The folder opens at its first kind, Brand where it is the only one.
+      const to = assetsViewOf(kinds, teamId);
+      if (to) navigate(to);
+    } else goSpaceTab(next);
   };
   const invite = () => {
     go('people');
@@ -125,8 +140,7 @@ export function TeamView({
         tabs={[
           'dashboard',
           'files',
-          ...(assets ? (['assets'] as const) : []),
-          ...(brand ? (['brand'] as const) : []),
+          ...(kinds.length > 0 ? (['assets'] as const) : []),
           'trash',
           'people',
           ...(usage ? (['usage'] as const) : []),
@@ -134,9 +148,17 @@ export function TeamView({
         ]}
         current={shown}
         counts={{ files, people: details.members.length }}
+        kinds={kinds}
         onTab={go}
       />
-      <div role="tabpanel" aria-labelledby={spaceTabIdOf(shown, view)} id={`space-panel-${shown}`}>
+      {/* Keyed by the open tab, so the incoming one fades in (steady.ts); the head above never moves. */}
+      <div
+        key={spaceTabIdOf(shown, view)}
+        role="tabpanel"
+        aria-labelledby={spaceTabIdOf(shown, view)}
+        id={`space-panel-${shown}`}
+        className={SPACE_PANEL_CLASS}
+      >
         {shown === 'people' ? (
           <PeopleTab
             details={details}
@@ -146,7 +168,7 @@ export function TeamView({
             composer={composer}
             at={at}
           />
-        ) : shown === 'brand' && host ? (
+        ) : shown === 'assets' && brandOpen && host ? (
           <TeamBrandTab teamId={details.team.id} teamName={details.team.name} host={host} />
         ) : shown === 'usage' ? (
           <TeamUsage teamId={details.team.id} />

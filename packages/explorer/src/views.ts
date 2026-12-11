@@ -32,9 +32,10 @@ export type ExplorerView =
   // Search results: every item the person can open, narrowed by the lens (words and filters).
   | { kind: 'search'; q: string }
   | ({ kind: 'folder'; id: string } & Lensed)
-  // A team's view: at its root a tab (its Dashboard, the default, Files, Brand, People, Usage or, for admins, its Audit
-  // Log), or one of its folders. Its Assets and Trash tabs are the team's Assets kinds and Trash below. `at` names the
-  // member People opens at (a press on the Dashboard's People).
+  // A team's view: at its root a tab (its Dashboard, the default, Files, People, Usage or, for admins, its Audit Log),
+  // or one of its folders. Its Assets and Trash tabs are the team's Assets kinds and Trash below, but for its Brand,
+  // an Assets kind drawn by the team's page (`tab: 'brand'`, Work Tracker 1720). `at` names the member People opens at
+  // (a press on the Dashboard's People).
   | ({ kind: 'team'; id: string; folderId?: string; tab?: TeamTab; at?: string } & Lensed)
   // The team invitations waiting for the person, each answered where teams are run.
   | { kind: 'invites' }
@@ -54,10 +55,11 @@ export type ExplorerView =
  *  null for a view that lists no items of its own (typing there opens Search results). */
 /** The tabs a team's view itself shows at its root, in the order they are drawn; the Dashboard is the default and
  *  rides no `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own.
- *  An older link's `tab=library` is the Dashboard, by being no tab named here. */
+ *  An older link's `tab=library` is the Dashboard, by being no tab named here. `brand` is the team's page's Brand, a kind of
+ *  its Assets folder (Work Tracker 1720), written `tab=assets&kind=brand`; an older link's `tab=brand` still lands there. */
 export const TEAM_TABS = ['dashboard', 'files', 'brand', 'people', 'usage', 'audit'] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
-export const DEFAULT_TEAM_TAB: TeamTab = 'dashboard';
+export const DEFAULT_TEAM_TAB = 'dashboard' satisfies TeamTab;
 
 /** A team's Files tab, its root list: where a breadcrumb, Open Containing Folder and the editor panel go. */
 export const teamFilesView = (id: string): ExplorerView => ({ kind: 'team', id, tab: 'files' });
@@ -134,7 +136,13 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
       if (view.folderId) {
         return `${b}/team?id=${enc(view.id)}&folder=${enc(view.folderId)}${lens('&')}`;
       }
-      const tab = view.tab && view.tab !== DEFAULT_TEAM_TAB ? `&tab=${view.tab}` : '';
+      // Brand is a kind of the Assets folder: its address names the folder and the kind.
+      const tab =
+        view.tab === 'brand'
+          ? '&tab=assets&kind=brand'
+          : view.tab && view.tab !== DEFAULT_TEAM_TAB
+            ? `&tab=${view.tab}`
+            : '';
       const at = view.at && view.tab === 'people' ? `&at=${enc(view.at)}` : '';
       return `${b}/team?id=${enc(view.id)}${tab}${at}${lens('&')}`;
     }
@@ -173,7 +181,10 @@ export function viewFromLocation(
   const lensed = (view: ExplorerView) => withLens(view, q);
   // A space's page addressed with its Assets tab and a kind (one-explorer.md "A space's tabs", Work Tracker 1717): a
   // team's `team?id=…&tab=assets&kind=…`, My Work's on its Dashboard or Files. That kind's own page, the folder open at
-  // it; no kind, or one not known, is Images.
+  // it; no kind, or one not known, is Images. A team's Brand is its team view's (Work Tracker 1720), as the older
+  // `tab=brand` below is.
+  if (params.get('tab') === 'assets' && params.get('kind') === 'brand' && section === 'team' && id)
+    return { kind: 'team', id, tab: 'brand' };
   if (
     params.get('tab') === 'assets' &&
     (section === 'dashboard' || section === 'all' || (section === 'team' && id))
