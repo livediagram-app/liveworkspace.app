@@ -91,6 +91,25 @@ describe('the comments at a page’s foot, by role', () => {
       );
     });
 
+  it('posts a reply typed but not sent before resolving, and keeps the thread open if it cannot post', async () => {
+    const { change, unmount } = draw('editor', [OPEN]);
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: ' Done, closing. ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve' }));
+    await waitFor(() => expect(change).toHaveBeenCalledTimes(2));
+    expect(change.mock.calls).toEqual([
+      [{ op: 'reply', thread: 't1', text: 'Done, closing.' }],
+      [{ op: 'resolve', thread: 't1' }],
+    ]);
+    unmount();
+    const refused = vi.fn(async (c: { op: string }) => c.op !== 'reply');
+    draw('editor', [OPEN], refused);
+    fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'Not sent' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve' }));
+    await waitFor(() => expect(refused).toHaveBeenCalledTimes(1));
+    expect(refused).not.toHaveBeenCalledWith({ op: 'resolve', thread: 't1' });
+    expect((screen.getByLabelText('Reply') as HTMLTextAreaElement).value).toBe('Not sent');
+  });
+
   it('offers Edit and Delete on one’s own comment only, and asks before deleting', async () => {
     const { change } = draw('participant', [OPEN]);
     expect(screen.getAllByRole('button', { name: 'Edit Comment' })).toHaveLength(1);
