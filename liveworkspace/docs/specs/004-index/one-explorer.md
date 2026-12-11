@@ -1634,6 +1634,12 @@ shows none.
 footer, the Inbox reader and the Details view alike). A card's footer sets it in small capitals; the words are the same.
 Only the Space dashboard's tight rows shorten further ("1 hr ago", "Mon").
 
+**A row's buttons, by name.** A button that acts on one row is named by the words it shows, then the row's name, so
+a voice command saying what the button shows still finds it: a one-word label runs straight on ("Restore Plan",
+"Rename Plan", "Open Plan"), and a label of two or more words takes a colon so the name never reads as part of it
+("Delete Forever: Plan", "Empty Trash: Design Crew"). A label that already ends in a preposition needs neither ("Menu
+for Plan", "Role for Ana").
+
 **Names in sentences.** A toast or a confirmation that names an item, a folder, a team or a picture ("Moved “Plan”
 to the Trash.", "Delete “Plan” for good?") isolates the name (FSI … PDI, `quoted` and `isolated` in the package): a
 right-to-left name, or one holding a bidi override, stays inside its own run and never turns the words after it
