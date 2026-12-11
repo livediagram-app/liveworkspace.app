@@ -15,6 +15,7 @@ export function TopicTile({
   label,
   icon,
   figure,
+  badge,
   line,
   spoken,
   attention = false,
@@ -25,6 +26,8 @@ export function TopicTile({
   label: string;
   icon: ReactNode;
   figure: string;
+  // Beside the figure: its word (Page Health's "Fair").
+  badge?: ReactNode;
   // Under the figure: what it counts.
   line: ReactNode;
   // Said with the line as the button's description: a picture's words.
@@ -75,8 +78,11 @@ export function TopicTile({
           </span>
         </button>
       </h2>
-      <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
-        {figure}
+      <p className="mt-3 flex min-w-0 items-baseline gap-2">
+        <span className="text-3xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
+          {figure}
+        </span>
+        {badge}
       </p>
       <p id={about} className={`mt-0.5 min-w-0 text-[13px] leading-5 ${INSIGHTS_MUTED}`}>
         {line}

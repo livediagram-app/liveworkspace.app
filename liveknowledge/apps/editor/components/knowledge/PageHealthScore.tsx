@@ -62,8 +62,9 @@ const FIX_ICONS: Record<PageHealthFix, () => React.JSX.Element> = {
   suggestions: SuggestionFixIcon,
 };
 
-// The ring: the score's share of 100 in the word's colour over a faint track, the figure inside.
-function ScoreRing({ score, label }: { score: number; label: PageHealthLabel }) {
+// The ring: the score's share of 100 in the word's colour over a faint track, the figure inside. Insights' Knowledge
+// Health draws the knowledgebase's average in it (insights.md "Knowledge Health", Work Tracker 1694).
+export function ScoreRing({ score, label }: { score: number; label: PageHealthLabel }) {
   const r = 24;
   const c = 2 * Math.PI * r;
   return (

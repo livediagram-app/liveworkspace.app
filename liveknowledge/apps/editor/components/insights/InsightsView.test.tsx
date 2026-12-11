@@ -55,8 +55,16 @@ const toast = vi.hoisted(() => ({
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('@/lib/knowledge/go-to-block', () => ({ BLOCK_HIT_MS: 1600, goToBlock: vi.fn() }));
+// The part of the page (a thread, the approval pill) is looked for on a timer for 4 s; it is tested on its own
+// (go-to-page-part.test.ts), so here it only records what was asked for, and no timer outlives the test.
+const pagePart = vi.hoisted(() => ({ whenPagePart: vi.fn() }));
+vi.mock('@/lib/knowledge/go-to-page-part', async (actual) => ({
+  ...(await actual<typeof import('@/lib/knowledge/go-to-page-part')>()),
+  ...pagePart,
+}));
 
 import { ContextBudgetError } from '@/lib/api/knowledge';
+import { APPROVAL_PILL_SELECTOR, pageThreadSelector } from '@/lib/knowledge/go-to-page-part';
 import { track } from '@/lib/telemetry';
 import { goToBlock } from '@/lib/knowledge/go-to-block';
 import { closeAiSettings, useAiSettingsOpen } from '@/lib/knowledge-ask/ai-settings-open';
@@ -229,6 +237,10 @@ const go = (topic: InsightsTopic | null) => act(() => showInsightsTopic(topic, {
 const section = (name: string): BoundFunctions<typeof queries> =>
   within(screen.getByRole('region', { name }));
 const WHO = { ownerId: 'me', shareCode: null };
+const attentionKinds = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-attention-item]')].map(
+    (li) => li.dataset.attentionItem,
+  );
 const showDisagreements = () =>
   fireEvent.click(
     within(section('Needs Attention').getByRole('group', { name: 'Show' })).getByRole('button', {
@@ -483,12 +495,110 @@ describe.each(ROLES)('as %s', (role) => {
       'ReadsSuggests Edits',
     );
     expect(agent.queryByRole('button', { name: 'More for Coding Agent' })).toBeNull();
-    expect(section('Connected Agents').getByText(/^AI Editing: Suggest Edits Only\./)).toBeTruthy();
-    expect(has(section('Connected Agents'), 'Change AI Editing')).toBe(editor);
+    expect(section('Agents').getByText(/^AI Editing: Suggest Edits Only\./)).toBeTruthy();
+    expect(has(section('Agents'), 'Change AI Editing')).toBe(editor);
     // Everyone signed in may connect an agent, a Viewer's reading (mcp-connect.md "Share roles"): in the header and
     // beside Connected Agents' heading, and see how the key stands.
     expect(screen.getAllByRole('button', { name: 'Connect an Agent' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'AI Settings' })).toBeTruthy();
+  });
+
+  // Work Tracker 1697, 1701, 1702, 1705: every new list is every role's to see, with nothing to press but a way in.
+  it('shows open comments, approvals, whose agent each is, best health and most liked and followed', async () => {
+    api.apiKnowledgeOverview.mockResolvedValue(
+      full({
+        agents: [
+          {
+            id: 'a1',
+            name: 'Claude Code',
+            person: { name: 'Thomas Owner', color: '#f97316' },
+            readsThisWeek: 2,
+            topPages: [],
+          },
+          {
+            id: 'a2',
+            name: 'Claude Code',
+            person: { name: 'Priya Shah' },
+            readsThisWeek: 2,
+            topPages: [],
+          },
+        ],
+        openComments: {
+          total: 1,
+          threads: [
+            {
+              tab: 'p1',
+              title: 'Release Process',
+              id: 't1',
+              line: 'Is Friday still frozen?',
+              author: 'Thomas Owner',
+              ai: true,
+              agent: 'Claude',
+              createdAt: Date.now() - 3 * 86_400_000,
+              replies: 2,
+            },
+          ],
+        },
+        approvals: {
+          total: 1,
+          pages: [
+            {
+              tab: 'p2',
+              title: 'Hotfixes',
+              requestedAt: Date.now() - 8 * 86_400_000,
+              by: { name: 'Priya Shah' },
+            },
+          ],
+        },
+        bestHealth: [{ tab: 'p1', title: 'Release Process', score: 92, label: 'healthy' }],
+        mostLiked: [
+          { tab: 'p1', title: 'Release Process', reactions: 2, emoji: '👍', emojiCount: 2 },
+        ],
+        mostFollowed: [{ tab: 'p2', title: 'Hotfixes', followers: 3 }],
+      }),
+    );
+    await open(role);
+    const attention = section('Needs Attention');
+    const comment = within(document.querySelector<HTMLElement>('[data-open-comment="t1"]')!);
+    expect(comment.getByText('Is Friday still frozen?')).toBeTruthy();
+    expect(comment.getByText('Claude for Thomas Owner')).toBeTruthy();
+    expect(comment.getByText('Opened 3 days ago')).toBeTruthy();
+    expect(comment.getByText('2 replies')).toBeTruthy();
+    const approval = within(document.querySelector<HTMLElement>('[data-waiting-approval="p2"]')!);
+    expect(approval.getByText('Priya Shah')).toBeTruthy();
+    expect(approval.getByText('Waiting 8 days')).toBeTruthy();
+    // The approval waits on a person, before the agents' and the comments; nothing on either row decides anything.
+    expect([...attentionKinds()].slice(0, 4)).toEqual([
+      'conflict',
+      'approval',
+      'suggestion',
+      'comment',
+    ]);
+    expect(has(attention, 'Approve')).toBe(false);
+    fireEvent.click(comment.getByRole('button', { name: 'Open the Comment' }));
+    expect(vi.mocked(goToBlock).mock.calls.at(-1)!.slice(1)).toEqual(['p1', '']);
+    expect(pagePart.whenPagePart.mock.calls.at(-1)![0]).toBe(pageThreadSelector('t1'));
+    // Pages showed; back at Needs Attention for the approval.
+    go('attention');
+    fireEvent.click(
+      within(document.querySelector<HTMLElement>('[data-waiting-approval="p2"]')!).getByRole(
+        'button',
+        { name: 'Open the Approval' },
+      ),
+    );
+    expect(vi.mocked(goToBlock).mock.calls.at(-1)!.slice(1)).toEqual(['p2', '']);
+    expect(pagePart.whenPagePart.mock.calls.at(-1)![0]).toBe(APPROVAL_PILL_SELECTOR);
+    go('agents');
+    // Two agents of one name from two people: two cards, each naming its own person.
+    const people = [...document.querySelectorAll<HTMLElement>('[data-agent="Claude Code"]')].map(
+      (card) => card.querySelector('p')!.textContent,
+    );
+    expect(people).toEqual(['Claude Code for Thomas Owner', 'Claude Code for Priya Shah']);
+    go('health');
+    expect(section('Pages With the Best Health').getByText('Release Process')).toBeTruthy();
+    go('reads');
+    expect(section('Most Liked').getByText('Release Process')).toBeTruthy();
+    expect(section('Most Followed').getByText('3 followers')).toBeTruthy();
   });
 
   it('without a key, an Editor gets Open AI Settings and anyone else is told who can add one', async () => {
@@ -628,7 +738,7 @@ describe('Connect an Agent where no agent can connect', () => {
   it('is not drawn signed out', async () => {
     await open('view', { accountUserId: null }, 'agents');
     expect(screen.queryByRole('button', { name: 'Connect an Agent' })).toBeNull();
-    expect(section('Connected Agents').getByText('Coding Agent')).toBeTruthy();
+    expect(section('Agents').getByText('Coding Agent')).toBeTruthy();
   });
 
   it('is not drawn for a knowledgebase kept Offline', () => {
@@ -666,7 +776,7 @@ describe('the header on a topic’s page', () => {
   it('names the topic with a way back to Insights, from a link or a reload, and Insights on the dashboard', async () => {
     resetKnowledgeViewTrail();
     await open('view', {}, 'agents');
-    expect(heading()).toBe('Agents');
+    expect(heading()).toBe('Connected Agents');
     // No BackBar in the page: its cards start at the top.
     expect(document.querySelector('[data-insights] nav')).toBeNull();
     const back = screen.getByRole('button', { name: 'Back to Insights' });

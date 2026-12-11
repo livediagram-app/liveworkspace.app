@@ -7,10 +7,8 @@ import {
   TRACK_DAYS,
   type AgentShare,
   type QuestionBar,
-  type VerifiedParts,
   type WaitingDot,
 } from '@/lib/knowledge-ask/tile-visuals';
-import { HEALTH_FILL } from './HealthAndContext';
 import { AGENT_BG, PEOPLE_BG } from './ReadsSparkline';
 
 const STRIP = 'mt-2 block h-7';
@@ -158,33 +156,6 @@ export function WaitingTrack({ dots }: { dots: readonly WaitingDot[] }) {
         <span>2 wk</span>
         <span>1 wk</span>
         <span>Today</span>
-      </span>
-    </span>
-  );
-}
-
-/** Verified: every page in three parts, with a legend of each count. */
-export function VerifiedBar({ parts }: { parts: VerifiedParts }) {
-  const pieces = [
-    { key: 'verified', n: parts.verified, word: 'verified', tone: HEALTH_FILL.verified },
-    { key: 'reviewDue', n: parts.due, word: 'due', tone: HEALTH_FILL.reviewDue },
-    { key: 'neverVerified', n: parts.never, word: 'never', tone: HEALTH_FILL.neverVerified },
-  ].filter((part) => part.n > 0);
-  return (
-    <span aria-hidden data-tile-visual="verified" className={STRIP}>
-      <span className={BAR}>
-        {pieces.map((part) => (
-          <span key={part.key} className={part.tone} style={piece(part.n / parts.total)} />
-        ))}
-      </span>
-      <span className={`${CAPTION} gap-x-2.5 overflow-hidden`}>
-        {pieces.length === 0 ? <span className="truncate">Nothing to verify</span> : null}
-        {pieces.map((part) => (
-          <span key={part.key} className="flex items-center gap-1 whitespace-nowrap">
-            <Dot tone={part.tone} />
-            <span className="tabular-nums">{part.n.toLocaleString('en')}</span>
-          </span>
-        ))}
       </span>
     </span>
   );

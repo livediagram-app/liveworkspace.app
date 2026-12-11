@@ -17,6 +17,13 @@ import { InsightsViewIcon } from '@/components/ask/ask-icons';
 import { AgentIcon } from './insights-icons';
 import { KnowledgeViewHeader } from '@/components/ask/KnowledgeViewFrame';
 import { openPassage } from '@/components/ask/open-passage';
+import {
+  APPROVAL_PILL_SELECTOR,
+  pageThreadSelector,
+  pressPagePart,
+  showPagePart,
+  whenPagePart,
+} from '@/lib/knowledge/go-to-page-part';
 import { PagePickerDialog } from '@/components/ask/PagePickerDialog';
 import { useAskSession, type AskSession } from '@/components/ask/useAskSession';
 import { useDraftPage } from '@/components/ask/useDraftPage';
@@ -92,6 +99,15 @@ function Insights({ session }: { session: AskSession }) {
   const openPage = (tab: string, block = '') => {
     if (!openPassage(chrome, tab, block))
       toast.info('That page is no longer in this knowledgebase.');
+  };
+  // A page at a part of its own (Work Tracker 1701): an open comment's thread brought into view, a waiting approval's
+  // popover opened, once the page shows.
+  const openPagePart = (tab: string, selector: string, act: (el: HTMLElement) => void) => {
+    if (!openPassage(chrome, tab)) {
+      toast.info('That page is no longer in this knowledgebase.');
+      return;
+    }
+    whenPagePart(selector, () => chrome.get().activeId === tab, act);
   };
   const setContext = (tab: string, context: boolean) =>
     run(
@@ -185,6 +201,9 @@ function Insights({ session }: { session: AskSession }) {
                       }
                     : {}),
                   openPage,
+                  openComment: (thread) =>
+                    openPagePart(thread.tab, pageThreadSelector(thread.id), showPagePart),
+                  openApproval: (tab) => openPagePart(tab, APPROVAL_PILL_SELECTOR, pressPagePart),
                   connect,
                   openAiSettings: openAiSettingsFrom,
                   setPeriod,

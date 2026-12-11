@@ -14,7 +14,7 @@ Most of it needs no model: it is bookkeeping the room already has.
 
 One card per agent that has read or written this knowledgebase in the last 30 days: its name (the MCP client's, else its
 API token's label, the same name a page's Created and Updated give its writes, so a CLI connection is "Claude Code" on
-both and never "Agent"; "MCP", "CLI" or "API Token" only for a connection with neither), how it connects, what it may do (**Reads**, **Suggests Edits**, **Writes**), pages read this week and the
+both and never "Agent"; "MCP", "CLI" or "API Token" only for a connection with neither), the person it acts for, how it connects, what it may do (**Reads**, **Suggests Edits**, **Writes**), pages read this week and the
 three it read most. **Connect an Agent** opens the [Connect](mcp-connect.md) view: the steps for an AI app over the
 MCP server, the CLI and tokens.
 
@@ -25,6 +25,18 @@ only ([Knowledgebase for agents](../024-agents/knowledgebase-for-agents.md)).
 
 An agent acts for a person or a token and can open only what they can: share roles apply to agents exactly as to
 people.
+
+**Whose agent it is** (Work Tracker 1697, owner 2026-12-11: "it doesn't tell me whose agent they are"). Each card
+names the person its token acts for, as a page's Created and Updated name an agent's writes (Work Tracker 1360, 1381):
+"Claude Code for Thomas", with that person's avatar (their initials in their colour) and the AI sparkle
+(`AiWriterMark`). Two agents of one name from two people are two cards, each naming its own person. The room keeps
+the account a token acts for on the connection's row (`agent_seen.person`, written on the same hourly note as the
+rest of the row) and the overview read turns it into a name and a colour on the server: no account id reaches the
+client. A row noted before the room kept the person, an agent known only by its reads, and a person with no name
+show the agent's name alone, never a guess. Every role that sees Insights sees the names, a Viewer's included, as
+they see Created and Updated. The reads stay counted under the agent's name alone (no reader's identity is kept,
+"Reads"), so two cards of one name show the same reads. The Connected Agents tile's caption names the person of the
+agent that reads most where one person's agent holds that name ("Claude Code for Thomas, 72% of reads").
 
 ## Reads
 
@@ -253,14 +265,18 @@ what agents and Ask make of this one page. It looks as the rest of the rail does
 
 ## Knowledge Health
 
-Counts of Verified, Review Due and Never Verified pages as one stacked bar with a legend, the knowledgebase's
-**average Health Score** ([Verification](verification.md#health-score)) beside the verified share, the pages with
-low health, and **Remind the Owners**
-(one email each, at most once a week per knowledgebase). The counts are worked out under the knowledgebase's one
-Review Period ([Verification](verification.md) "The Review Period") when the view is read. Under Never
-verification is off ([Verification](verification.md#under-a-review-period-of-never)): the card leads with the average
-Health Score ("71 average health across 24 pages"), keeps Pages With Low Health, and draws no verified share, no bar
-or legend and no Remind the Owners.
+Leads with the knowledgebase's **average Health Score** ([Verification](verification.md#health-score); Work Tracker
+1694, owner 2026-12-11: "instead of focusing on verified pages, it should focus on the average health"): a ring that
+fills to the average out of 100 in its word's colour (Healthy brand green, Fair amber, Needs Work rose, the colours a
+page's own Health Score wears), the figure inside it, the word beside it ("Fair") and "average health across 24
+pages". Pages verified is the secondary figure under it: "66% of pages verified", then the counts of Verified, Review
+Due and Never Verified pages as one stacked bar with a legend. Then the pages with low health, and **Remind the
+Owners** (one email each, at most once a week per knowledgebase). The counts are worked out under the knowledgebase's
+one Review Period ([Verification](verification.md) "The Review Period") when the view is read. Under Never
+verification is off ([Verification](verification.md#under-a-review-period-of-never)): the average still leads, and
+there is no verified line, no bar or legend and no Remind the Owners. The average is a whole number from every page's
+own Health Score, the same function each page's Page Health runs, so the figures agree. With no pages there is no
+ring and no figure: "No Pages Yet", never 0 or a blank.
 
 **Pages With Low Health** (owner 2026-11-21: "Knowledge health should show up to 5 pages with low health"): the 5
 lowest-scoring pages whose score is under the Healthy line (75), lowest first, a tie the most read this week first,
@@ -270,6 +286,16 @@ the page. With none: "Every Page Is Healthy", saying every page scores 75 or mor
 whole number, "No pages yet" with none. Both come from the overview's one read (`GET knowledge`, still one
 request): the api scores every page with the same function from one statement over the room's tables, no read a
 page.
+
+**Pages With the Best Health** (Work Tracker 1705, owner 2026-12-11: "it'd also be quite good to see ones that have got
+the highest health"): a card of its own beside Knowledge Health on Page Health's page. The highest-scoring pages,
+highest first, a tie the one verified or edited most recently first, then tree order. Each row is the page's title, its
+score and word chip, and its owner's name ("No owner" with none); pressing it opens the page. A page listed under
+Pages With Low Health is left out, so in a small knowledgebase no page is in both lists. 5 rows show, then **Show
+All** opens the rest of the 20 the read carries. With no pages: "No Pages Yet"; with every page already among the low
+ones: "No Healthy Pages Yet", saying a page scoring 75 or more shows here. The same one statement scores them; the
+owners' names come from the one profile read the overview makes for every name it carries. Every role that sees
+Insights sees it; it changes nothing.
 
 **Remind the Owners** sends each owner one email, **Pages to Review**, listing their pages that are Review Due or
 Never Verified (each named with its state and linked; the first 100, the rest counted). It is a
@@ -286,7 +312,7 @@ working through it.
 
 - One read of `GET .../knowledge` each time the view opens and one after each action taken in it. Nothing is polled.
   Every figure below comes from that one read; moving between the dashboard and a topic's page reads nothing more.
-- **Header:** on the dashboard "Insights" and its one line; on a topic's page the topic's name ("Agents") and the
+- **Header:** on the dashboard "Insights" and its one line; on a topic's page the topic's name ("Connected Agents") and the
   topic's line, with the way back to Insights before it ([A topic's page](#a-topics-page)). **Connect an Agent**
   and **AI Settings** stand at its right on both. Connect an Agent is every signed-in role's, a Viewer's too (their
   agent reads, [Connect](mcp-connect.md) "Share roles"), and is not drawn where no agent can connect: signed out, or
@@ -298,12 +324,17 @@ working through it.
 Every card the view has belongs to one of four topics, and is on its topic's page whole, with all its rows and
 actions: nothing that was on Insights is left out.
 
-| Topic           | Address            | Its page                                                                                    |
-| --------------- | ------------------ | ------------------------------------------------------------------------------------------- |
-| Needs Attention | `&topic=attention` | the Open Questions, Pages That Disagree and Suggested Edits tiles; the Needs Attention card |
-| Page Health     | `&topic=health`    | Knowledge Health (Pages With Low Health, Remind the Owners); Not Read in 90 Days            |
-| Reading         | `&topic=reads`     | Reads Over 14 Days; Most Read; Required Reading                                             |
-| Agents          | `&topic=agents`    | Connected Agents; Always in Context; What an Agent Sees                                     |
+| Topic            | Address            | Its page                                                                                                     |
+| ---------------- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Needs Attention  | `&topic=attention` | the Open Questions, Pages That Disagree and Suggested Edits tiles; the Needs Attention card                  |
+| Page Health      | `&topic=health`    | Knowledge Health (Pages With Low Health, Remind the Owners); Pages With the Best Health; Not Read in 90 Days |
+| Reading          | `&topic=reads`     | Reads Over 14 Days; Most Read; Most Liked; Most Followed; Required Reading                                   |
+| Connected Agents | `&topic=agents`    | Agents; Always in Context; What an Agent Sees                                                                |
+
+The fourth topic is **Connected Agents** (Work Tracker 1698, owner 2026-12-11: "rename agents to connected agents in
+the dashboard and on the page"): its tile's heading, its page's title in the header and the page's region name all say
+it. Its address stays `&topic=agents`, so every link made before still opens it. Its first card, which was "Connected
+Agents", is **Agents** under that title, so the page does not say the same words twice.
 
 ### The dashboard
 
@@ -313,19 +344,24 @@ page (its heading is its one button, stretched over the tile: a pointer, a borde
 ring round the whole tile, and a chevron at its top right that nudges on hover). Each tile says where to look, from
 the one read:
 
-- **Needs Attention:** how many things wait for someone ("6 waiting"), an amber mark while any do, and three counts,
-  **Questions**, **Disagreements** and **Suggested Edits**, each a button of its own that opens the page at that
-  filter. Under them the first three things waiting, most urgent first as the card orders them, one line each with
+- **Needs Attention:** how many things wait for someone ("6 waiting"), an amber mark while any do, and five counts,
+  **Questions**, **Disagreements**, **Suggested Edits**, **Comments** (open comment threads) and **Approvals** (pages
+  waiting for approval), each a button of its own that opens the page at that filter (three across on a phone, five
+  from a tablet's width). Under them the first three things waiting, most urgent first as the card orders them, one line each with
   its kind's icon (a conflict's question, a suggestion's page and reason, a question's words), then "3 more" past
   them. With none: "Nothing Needs Attention" and a line saying what lands here.
-- **Page Health:** the verified share as its figure ("66%" and "of 3 pages verified") with the three-part Verified
-  bar and its caption; under a Review Period of Never the average Health Score instead ("74", "average health
-  across 3 pages") and no bar. Then up to 3 of the lowest-health pages, each with its score chip, and how many pages
-  were not read in 90 days. An amber mark while a page is Review Due. With no pages: "No pages yet".
+- **Page Health:** the average Health Score as its figure, with its word ("71 Fair") and "average health across 3
+  pages", and its picture a gauge of 0 to 100 filled to the average in the word's colour, with marks at Fair (45) and
+  Healthy (75). Pages verified is the secondary line under it ("66% of pages verified: 2 verified, 1 never"); under a
+  Review Period of Never that line is not drawn. Then up to 3 of the lowest-health pages, each with its score chip,
+  and how many pages were not read in 90 days. An amber mark while a page is Review Due. With no pages: "None" and
+  "No pages yet", and the gauge's bare track.
 - **Reading:** reads this week as its figure, by people and by agents apart, and the 14-day sparkline; then the 3
   pages read most this week, each with its reads, and how many pages are asked to be read when any are.
-- **Agents:** how many agents connected in 30 days as its figure, how many may write (an Editor's full connection,
-  while AI Editing is not Suggest Edits Only), and the bar of who reads
+- **Connected Agents:** how many agents connected in 30 days as its figure, how many may write (an Editor's full connection,
+  while AI Editing is not Suggest Edits Only) and how many only read (a read-only token, or an agent known only by
+  its reads): "2 may write, 1 read only", "all read only", and "all read and suggest" only when every agent
+  suggests; and the bar of who reads
   most; then Always in Context's budget ("4,410 of 8,000 tokens in context").
 
 ### A topic's page
@@ -344,12 +380,13 @@ the one read:
   already has its header.
 - **On a phone** the header keeps one row: a long topic name cuts with an ellipsis before the header's buttons.
 - **The address** names the topic (`?view=insights&topic=health`), so a topic can be linked to and survives a
-  reload. Needs Attention's filter is in it too (`&show=questions`, `conflicts` or `suggestions`; none is All), so
+  reload. Needs Attention's filter is in it too (`&show=questions`, `conflicts`, `suggestions`, `comments` or
+  `approvals`; none is All), so
   Review All on a page's Suggested Edits, a Health Score's Show Conflicts and the **Two Pages Disagree** email open
   it at their filter. Changing the filter replaces the address, so it adds no history entry. An unknown topic or
   filter reads as the dashboard, or as All. Moving to another view drops the topic, so the footer's Insights tab
   always opens the dashboard, and pressed on a topic's page it goes back to the dashboard too. Connect's way to the
-  agents opens Agents.
+  agents opens Connected Agents.
 - **Opening a topic** from the dashboard is a new history entry, so the browser's Back returns to the dashboard.
   A topic's page opens at its top with the focus on its region, so a screen reader says where they are. Back on the
   dashboard, the scroll is where the person left it and the focus is on the tile of the topic they came from.
@@ -396,26 +433,38 @@ tiles the Verified bar, the sparkline and the agents' bar.
   for each waiting edit on the day it was suggested (stacked on a busy day); a dot 7 days or older is amber, and
   one older than the track sits at its left end. The line says the oldest wait ("Oldest waits 4 days"). None
   waiting: the bare track.
-- **Verified** (the Page Health tile): how far the pages can be trusted. A bar of every page in three parts,
-  verified (brand), Review Due (amber) and never verified (grey), with each part's count beside its colour as its
-  caption (its words also said as the tile's description). No pages: a hairline.
+- **Average Health** (the Page Health tile, Work Tracker 1694): how far the pages can be relied on. A track of 0 to
+  100 filled to the average in its word's colour, with two small marks at 45 (Fair) and 75 (Healthy); its words
+  ("Average health 71 of 100, Fair") are said as the tile's description. No pages: the bare track. The verified
+  share and its parts are the line under it, in words.
 
 ### The cards
 
 - **Needs Attention:** the work waiting for someone, in one list, most urgent first: pages
-  that disagree (a wrong answer is being given now), then edits agents suggested (an agent is waiting), then
-  questions nobody could answer, the most asked first. A switch above it shows **All**, **Questions**,
-  **Disagreements** or **Edits** (an agent's suggested edits). Each row says what kind it is with an icon and a word, and keeps its
+  that disagree (a wrong answer is being given now), then pages waiting for approval (a person waits on a decision),
+  then edits agents suggested (an agent is waiting), then open comment threads, the oldest first, then questions
+  nobody could answer, the most asked first. A switch above it shows **All**, **Questions**, **Disagreements**,
+  **Edits** (an agent's suggested edits), **Comments** or **Approvals**. Each row says what kind it is with an icon and a word, and keeps its
   actions as below. At most 10 rows show; **Show All 19** opens the rest in place and **Show Fewer** folds them.
-- **Knowledge Health:** the verified share as a large figure with the average Health Score beside it ("Average
-  health 71"), the stacked bar and its legend, **Pages With Low Health** (at most 5 rows, under the legend), and
-  **Remind the Owners**.
-- **Connected Agents:** compact cards, two across, at most 4 before **Show All**; **Connect an
-  Agent** at the card's top right.
+- **Knowledge Health:** the average Health Score in its ring with its word, "average health across 24 pages", then
+  "66% of pages verified", the stacked bar and its legend, **Pages With Low Health** (at most 5 rows, under the
+  legend), and **Remind the Owners**.
+- **Pages With the Best Health:** beside Knowledge Health, as [Knowledge Health](#knowledge-health) says: a row a page,
+  its title, its owner and its score chip, opening the page; 5 before **Show All**.
+- **Agents** (the Connected Agents page's first card): compact cards, two across, at most 4 before **Show All**;
+  **Connect an Agent** at the card's top right.
 - **Always in Context:** the budget meter, each page with its size and a remove button, at most 5 before **Show All**,
   and **Add a Page**.
 - **Most Read:** the 5 pages read most in the last 7 days, each with a bar of its reads, people and agents in the
   same two tones as the sparkline, and its figures. A row opens its page. A deleted page is left out.
+- **Most Liked** (Work Tracker 1702): beside Most Read, the 5 pages with the most emoji reactions made in the last 30
+  days, most first (a tie the one reacted to most recently first), each with its count and its most used emoji with
+  that emoji's count ("👍 4"). A row opens its page; a deleted page is left out. With none: "No Reactions Yet",
+  saying a reaction at a page's foot counts here.
+- **Most Followed** (Work Tracker 1702): the 5 pages the most people follow, most first (a tie the one followed most
+  recently first). A person following the page alone and one following it with its subpages (the page's two follow
+  scopes) each count once on the page they follow. A row opens its page; a deleted page is left out. With none: "No
+  Followers Yet", saying Follow on a page counts here.
 - **Not Read in 90 Days:** beside Knowledge Health, as [Not Read in 90 Days](#not-read-in-90-days) says: a row a
   page, its title and when it was last edited, a chevron, opening the page.
 - **Required Reading** ([Required Reading](required-reading.md)): each page asked to be read, least read first, with
@@ -430,7 +479,9 @@ tiles the Verified bar, the sparkline and the agents' bar.
     suggested edit). Each filter with nothing has its own: "No Unanswered Questions Yet" (Ask, an agent's search
     or its `report_gap` logs one), "No Disagreements Yet" (checked when a page is verified or saved), "No
     Suggested Edits Yet" (an agent with Suggests Edits sends one).
-  - Connected Agents: "No Agents Yet" with **Connect an Agent**.
+  - Agents: "No Agents Yet" with **Connect an Agent**.
+  - Comments: "No Open Comments", saying a comment thread at a page's foot shows here until it is resolved.
+    Approvals: "No Pages Waiting for Approval", saying a page sent for approval shows here until it is decided.
   - Most Read: "No Reads Yet": opening a page counts a read, as does an agent's `read_page` or search result.
   - Knowledge Health: "No Pages Yet". Always in Context: "No Pages in Context Yet" (an Editor's line says how to add
     one; anyone else's who can).
@@ -441,7 +492,8 @@ tiles the Verified bar, the sparkline and the agents' bar.
 - **Connect an Agent** opens the [Connect](mcp-connect.md) view (owner 2026-11-21), which replaced the dialog it
   opened: the steps for each AI app, what a connection may do and that AI Editing decides how far it writes, the
   command line and **Open API Tokens**.
-- **An agent's card:** an icon, the name, how it connects and when it was last seen (what the room noted of its
+- **An agent's card:** an icon, the name and the person it acts for ("Claude Code for Thomas", their avatar and the AI
+  sparkle; the name alone where the room has no person for it), how it connects and when it was last seen (what the room noted of its
   token), a "Connected" dot, what it may do here as chips, pages read this week and the three it read most, each
   opening its page. The chips are its person's role read through the knowledgebase's [AI Editing](ai-editing.md),
   the one control (owner 2026-11-30, Work Tracker 1542): **Reads**; **Suggests Edits** for an Editor's or a
@@ -460,10 +512,25 @@ tiles the Verified bar, the sparkline and the agents' bar.
 - **A suggestion's row:** the page, the agent, the reason's first line, the lines taken out and put in (a sign and a
   strike as well as a colour), **Accept**, **Open the Page**, **Dismiss**. A suggestion that no longer fits its page
   says so in words.
+- **An open comment's row** (Work Tracker 1701): the page's title, the thread's first comment's first line quoted (at
+  most 160 characters), who wrote it (an agent's as "Claude for Thomas" with the AI sparkle), how long ago, and its
+  replies. **Open the Comment** opens the page with the thread brought into view. Every role reads it; replying and
+  resolving stay on the page.
+- **A waiting approval's row** (Work Tracker 1701): the page's title, who asked (an agent's request as "Claude for
+  Thomas" with the AI sparkle) and how long it has waited ("Waiting 3 days"). **Open the Approval** opens the page
+  with its approval popover open, where an Editor approves or rejects.
 - **Knowledge Health's bar:** Verified, Review Due and Never Verified, dark, mid and light so they differ in lightness
   as well as hue, with one spoken label and a legend of the three counts. **Remind the Owners** sits at the card's
   right while a page is Review Due or Never Verified; for a week after a reminder "Owners reminded 14 Nov" stands in
   its place.
+- **Open comments and waiting approvals** come from the overview's one read: two bounded statements over the room's
+  own `page_threads` (open ones, the oldest 50, each reading only its first comment's words, name and agent out of the
+  comments' JSON and its length) and `page_approvals` (pending ones, the oldest 50, on the `page_approvals_waiting`
+  index), each with its total. A page no longer in the knowledgebase is left out. A request's account id is turned
+  into a name on the server, in the one profile read the overview makes; no account id reaches the client.
+- **Most Liked and Most Followed** come from the same read: one statement each over `page_reactions` (the last 30
+  days, grouped by page and emoji, the 10 most reacted pages) and `page_watchers` (grouped by page, the 10 most
+  followed), each page's title from the knowledgebase. Bounded at 500 pages.
 - **The two email buttons** are a signed-in Editor's and are drawn only where the deployment sends email (the read
   says so). Each shows what happened in a toast, in words ("Sent to 2 owners.", "The owners were already reminded
   this week. They can be reminded again on 25 Nov."); a request that fails outright is said above the cards.

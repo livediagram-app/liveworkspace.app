@@ -836,6 +836,52 @@ describe('Connected Agents in GET knowledge', () => {
     expect(agents[1]).not.toHaveProperty('tokenId');
   });
 
+  // Work Tracker 1697: whose agent it is, named on the server; the account id never leaves the room.
+  it('names the person each connection acts for, to every role, without their account id', async () => {
+    setTestProfile('user_o', 'Thomas Owner', '#f97316');
+    setTestProfile('user_p', 'Priya Part');
+    try {
+      await get('agent-stored', 'pages');
+      for (const who of ['editor', 'viewer', 'link'] as const) {
+        const [agent] = await agentsFor(who);
+        expect(agent!.person).toEqual({ name: 'Thomas Owner', color: '#f97316' });
+        expect(JSON.stringify(agent)).not.toContain('user_o');
+      }
+      expect(kit.db.sql.prepare('SELECT person FROM agent_seen').all()).toEqual([
+        { person: 'user_o' },
+      ]);
+      // The same token now acting for another person is written at once, inside the hour.
+      await get('participant-agent', 'pages');
+      expect((await agentsFor('editor'))[0]!.person).toEqual({
+        name: 'Priya Part',
+        color: '#0ea5e9',
+      });
+    } finally {
+      clearTestProfiles();
+    }
+  });
+
+  it('names nobody for a row noted before the person was kept, a person with no name, or an agent known by reads', async () => {
+    await get('agent-stored', 'pages');
+    // No profile for user_o: the agent's name alone, never a guess.
+    expect((await agentsFor('editor'))[0]).not.toHaveProperty('person');
+    setTestProfile('user_o', 'Thomas Owner');
+    try {
+      kit.db.sql.exec('UPDATE agent_seen SET person = NULL');
+      kit.db.sql.exec(
+        `INSERT INTO page_reads (day, tab, reader_kind, agent, reads)
+           VALUES ('${new Date().toISOString().slice(0, 10)}', 'holidays', 'agent', 'CLI', 2)`,
+      );
+      const agents = await agentsFor('editor');
+      expect(agents.map((a) => [a.name, a.person ?? null])).toEqual([
+        ['Coding Agent', null],
+        ['CLI', null],
+      ]);
+    } finally {
+      clearTestProfiles();
+    }
+  });
+
   it('writes the row once an hour, and again when what it says changes', async () => {
     const rows = () =>
       kit.db.sql.prepare('SELECT last_seen AS at, read_only AS ro FROM agent_seen').all();

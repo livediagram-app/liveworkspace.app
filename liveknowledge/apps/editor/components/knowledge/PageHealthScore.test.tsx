@@ -247,7 +247,12 @@ describe('the score elsewhere', () => {
       open,
     );
     expect(screen.getByText('Pages With Low Health')).toBeTruthy();
-    expect(document.querySelector('[data-health-average]')!.textContent).toBe('Average health 60');
+    // The average leads, in its ring and its word (Work Tracker 1694).
+    const average = document.querySelector<HTMLElement>('[data-health-average]')!;
+    expect(average.dataset.healthAverage).toBe('fair');
+    expect(average.textContent).toBe(
+      '60Average health 60 of 100, Fair. Fairaverage health across 3 pages',
+    );
     fireEvent.click(screen.getByRole('button', { name: /Holidays/ }));
     expect(open).toHaveBeenCalledWith('h');
     expect(screen.getByText('2 broken links')).toBeTruthy();
@@ -268,7 +273,7 @@ describe('the score elsewhere', () => {
       />,
     );
     expect(document.querySelector('[data-health-average]')!.textContent).toBe(
-      '71average health across 3 pages',
+      '71Average health 71 of 100, Fair. Fairaverage health across 3 pages',
     );
     expect(screen.queryByRole('button', { name: /Remind/ })).toBeNull();
     expect(screen.queryByText(/verified/i)).toBeNull();

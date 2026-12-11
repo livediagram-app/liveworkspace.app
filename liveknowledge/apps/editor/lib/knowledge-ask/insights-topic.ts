@@ -14,27 +14,36 @@ export const INSIGHTS_TOPICS: readonly { topic: InsightsTopic; label: string; ab
   {
     topic: 'attention',
     label: 'Needs Attention',
-    about: 'Questions nobody could answer, pages that disagree and edits agents suggested.',
+    about:
+      'Questions nobody could answer, pages that disagree, edits agents suggested, open comments and approvals.',
   },
   {
     topic: 'health',
     label: 'Page Health',
-    about: 'How far the pages can be trusted, and the pages to review, update or retire.',
+    about: 'How far the pages can be relied on, the pages to fix, and the best ones to copy.',
   },
   {
     topic: 'reads',
     label: 'Reading',
-    about: 'What people and agents read, and the pages everyone is asked to read.',
+    about: 'What people and agents read, like and follow, and the pages everyone is asked to read.',
   },
   {
+    // Connected Agents (Work Tracker 1698); its address stays `agents`, so links made before still open it.
     topic: 'agents',
-    label: 'Agents',
-    about: 'The agents connected, what they may do, and what every agent is handed first.',
+    label: 'Connected Agents',
+    about:
+      'The agents connected, whose they are, what they may do, and what every agent is handed first.',
   },
 ];
 
 const TOPICS: ReadonlySet<string> = new Set(INSIGHTS_TOPICS.map(({ topic }) => topic));
-const FILTERS: ReadonlySet<string> = new Set(['questions', 'conflicts', 'suggestions']);
+const FILTERS: ReadonlySet<string> = new Set([
+  'questions',
+  'conflicts',
+  'suggestions',
+  'comments',
+  'approvals',
+]);
 
 /** A topic's name. */
 export const insightsTopicLabel = (topic: InsightsTopic): string =>

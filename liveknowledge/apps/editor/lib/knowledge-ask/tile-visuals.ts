@@ -7,6 +7,7 @@ import type {
   KnowledgeQuestion,
   KnowledgeSuggestion,
 } from '@liveknowledge/api-schema';
+import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 
 const DAY = 24 * 60 * 60 * 1000;
 const count = (n: number) => n.toLocaleString('en');
@@ -21,22 +22,39 @@ export const TRACK_DAYS = 14;
 /** A wait this many days or longer is amber. */
 export const OLD_WAIT_DAYS = 7;
 
-export type AgentShare = { name: string; reads: number; share: number };
+/** `person`: whose agent it is, where every connection of that name acts for the same named person. */
+export type AgentShare = { name: string; reads: number; share: number; person?: string };
 
 /** The agents reading most this week (AGENTS_SHOWN at most), then one "Others" piece for the rest, as shares of the
- *  week's agent reads; empty with no agent reads. */
+ *  week's agent reads; empty with no agent reads. Reads are counted under an agent's name alone (insights.md
+ *  "Reads"), so two connections of one name from two people are one piece, counted once. */
 export function agentShares(agents: readonly KnowledgeAgent[]): AgentShare[] {
-  const reading = agents
-    .filter((agent) => agent.readsThisWeek > 0)
-    .sort((a, b) => b.readsThisWeek - a.readsThisWeek || a.name.localeCompare(b.name));
-  const total = reading.reduce((sum, agent) => sum + agent.readsThisWeek, 0);
+  const byName = new Map<
+    string,
+    { name: string; reads: number; people: Set<string | undefined> }
+  >();
+  for (const agent of agents) {
+    if (agent.readsThisWeek <= 0) continue;
+    const held = byName.get(agent.name);
+    if (held) held.people.add(agent.person?.name);
+    else
+      byName.set(agent.name, {
+        name: agent.name,
+        reads: agent.readsThisWeek,
+        people: new Set([agent.person?.name]),
+      });
+  }
+  const reading = [...byName.values()].sort(
+    (a, b) => b.reads - a.reads || a.name.localeCompare(b.name),
+  );
+  const total = reading.reduce((sum, agent) => sum + agent.reads, 0);
   if (total === 0) return [];
-  const shown = reading.slice(0, AGENTS_SHOWN).map((agent) => ({
-    name: agent.name,
-    reads: agent.readsThisWeek,
-    share: agent.readsThisWeek / total,
-  }));
-  const rest = reading.slice(AGENTS_SHOWN).reduce((sum, agent) => sum + agent.readsThisWeek, 0);
+  const shown = reading.slice(0, AGENTS_SHOWN).map((agent) => {
+    const [person] = agent.people;
+    const share = { name: agent.name, reads: agent.reads, share: agent.reads / total };
+    return agent.people.size === 1 && person ? { ...share, person } : share;
+  });
+  const rest = reading.slice(AGENTS_SHOWN).reduce((sum, agent) => sum + agent.reads, 0);
   return rest > 0 ? [...shown, { name: 'Others', reads: rest, share: rest / total }] : shown;
 }
 
@@ -48,8 +66,10 @@ export function agentsCaption(
   if (agents.length === 0) return 'Connect one to start';
   const top = shares[0];
   if (!top) return 'No reads this week';
-  if (shares.length === 1) return `Only ${top.name} reads`;
-  return `${top.name}, ${Math.round(top.share * 100)}% of reads`;
+  // Whose agent it is where one person's agent holds the name (Work Tracker 1697).
+  const who = agentForPerson(top.name, top.person);
+  if (shares.length === 1) return `Only ${who} reads`;
+  return `${who}, ${Math.round(top.share * 100)}% of reads`;
 }
 
 export type QuestionBar = { key: string; people: number; agents: number; asked: number };

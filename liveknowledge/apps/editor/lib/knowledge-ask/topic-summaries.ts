@@ -1,14 +1,21 @@
 // What each of the dashboard's topic tiles says (docs/specs/030-knowledgebase/insights.md "The dashboard"): the
 // first few things to look at in each topic, from the one overview read. Pure.
 import type { KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
-import { attentionItems, type AttentionItem } from './dashboard-figures';
+import { attentionItems, type AttentionItem, type AttentionSource } from './dashboard-figures';
 
 /** How many rows a tile previews. */
 const TOPIC_PREVIEW_ROWS = 3;
 
-/** A thing waiting, in one line: a conflict's question, a suggestion's page and reason, a question's words. */
+/** A thing waiting, in one line: a conflict's question, a suggestion's page and reason, a waiting approval's page, an
+ *  open comment's page and words, a question's words. */
 export function attentionLine(item: AttentionItem): string {
   if (item.kind === 'conflict') return item.conflict.question || 'Two pages disagree';
+  if (item.kind === 'approval')
+    return `${item.approval.title || 'Untitled Page'}: waiting for approval`;
+  if (item.kind === 'comment') {
+    const page = item.thread.title || 'Untitled Page';
+    return item.thread.line ? `${page}: ${item.thread.line}` : page;
+  }
   if (item.kind === 'suggestion') {
     const page = item.suggestion.title || 'Untitled Page';
     const reason = item.suggestion.summary || item.suggestion.reason.split('\n')[0];
@@ -18,14 +25,21 @@ export function attentionLine(item: AttentionItem): string {
 }
 
 /** Needs Attention's tile: the first things waiting, most urgent first, and how many more there are. */
-export function attentionPreview(
-  overview: Pick<KnowledgeOverviewResponse, 'conflicts' | 'suggestions' | 'questions'>,
-): { rows: AttentionItem[]; more: number } {
+export function attentionPreview(overview: AttentionSource): {
+  rows: AttentionItem[];
+  more: number;
+} {
   const items = attentionItems(overview, 'all');
-  return {
-    rows: items.slice(0, TOPIC_PREVIEW_ROWS),
-    more: Math.max(0, items.length - TOPIC_PREVIEW_ROWS),
-  };
+  // The lists carry their first 50; the rest are counted.
+  const total =
+    items.length +
+    Math.max(
+      0,
+      (overview.openComments?.total ?? 0) - (overview.openComments?.threads.length ?? 0),
+    ) +
+    Math.max(0, (overview.approvals?.total ?? 0) - (overview.approvals?.pages.length ?? 0));
+  const rows = items.slice(0, TOPIC_PREVIEW_ROWS);
+  return { rows, more: Math.max(0, total - rows.length) };
 }
 
 /** "4 pages not read in 90 days", "1 page not read in 30 days"; null with none, or from an older api. */
