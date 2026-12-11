@@ -2,7 +2,7 @@
 // A phone's top row (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md): the logo and Apps in the menu card
 // in place of the hamburger, the corner card gone with its actions in the Apps drawer, per role, and the desktop as it
 // was.
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetWorkbenchForTests } from '../../../bindings';
@@ -324,6 +324,26 @@ describe('on a phone', () => {
     expect(tileNames()).not.toContain('share');
     const slots = drawer().querySelector('[data-phone-apps-slots]');
     expect(slots && within(slots as HTMLElement).getByText('Share Form')).toBeTruthy();
+  });
+
+  // phone-apps-drawer.md "The item's own actions are tiles too": in the tiles' grid, and pressing one closes the drawer.
+  it('draws the app’s own actions in the tiles’ grid and closes the drawer when one is pressed', async () => {
+    const onPrototype = vi.fn();
+    editor({
+      corner: {
+        leadAction: (
+          <button type="button" onClick={onPrototype}>
+            <span className="phone:sr-only">Prototype</span>
+          </button>
+        ),
+      },
+    });
+    await openApps();
+    const grid = drawer().querySelector('[data-phone-apps-grid]') as HTMLElement;
+    expect(grid.querySelector('[data-apps-tile="explorer"]')).toBeTruthy();
+    fireEvent.click(within(grid).getByRole('button', { name: 'Prototype' }));
+    expect(onPrototype).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('has no Inbox tile in an app without one, and no dot', async () => {
