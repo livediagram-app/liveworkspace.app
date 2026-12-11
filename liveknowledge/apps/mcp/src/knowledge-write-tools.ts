@@ -88,9 +88,9 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
       url: deepLink(env, args.documentId),
       next:
         (suggestion.kind === 'remove'
-          ? 'The passage is still on the page: it goes only when an Editor accepts the removal. '
-          : 'Nothing changed yet: ') +
-        'an Editor accepts or dismisses it under Insights, Edits Suggested by Agents. Tell the user it waits there.',
+          ? 'The passage is still on the page: it goes only when an Editor accepts the removal, or dismisses it, '
+          : 'Nothing changed yet: an Editor accepts or dismisses it ') +
+        'under Insights, Edits Suggested by Agents. Tell the user it waits there.',
     });
   });
 
