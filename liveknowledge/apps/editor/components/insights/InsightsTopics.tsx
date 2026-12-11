@@ -4,7 +4,8 @@
 // where to look in it and opening its page. Every figure is from the one overview read.
 import type { ReactNode } from 'react';
 import type { KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
-import { HEALTH_HEALTHY_MIN, NOT_READ_DAYS } from '@liveknowledge/knowledge';
+import { HEALTH_HEALTHY_MIN, HEALTH_LABEL_WORDS, NOT_READ_DAYS } from '@liveknowledge/knowledge';
+import { HEALTH_TONE } from '@/components/knowledge/PageHealthScore';
 import { HoverCard } from '@liveknowledge/ui';
 import { HealthChip } from '@/components/knowledge/HealthChip';
 import {
@@ -15,11 +16,12 @@ import {
 import { INSIGHTS_TOPICS, type InsightsTopic } from '@/lib/knowledge-ask/insights-topic';
 import { budgetText } from '@/lib/knowledge-ask/overview-words';
 import {
-  agentShares,
-  agentsCaption,
-  verifiedCaption,
-  verifiedParts,
-} from '@/lib/knowledge-ask/tile-visuals';
+  averageHealthOf,
+  averageHealthSpoken,
+  verifiedLine,
+} from '@/lib/knowledge-ask/health-words';
+import { agentShares, agentsCaption, verifiedParts } from '@/lib/knowledge-ask/tile-visuals';
+import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import {
   attentionLine,
   attentionPreview,
@@ -28,7 +30,9 @@ import {
 } from '@/lib/knowledge-ask/topic-summaries';
 import {
   AgentIcon,
+  ApprovalSmallIcon,
   AttentionIcon,
+  CommentSmallIcon,
   ConflictSmallIcon,
   ContextIcon,
   HealthIcon,
@@ -38,7 +42,8 @@ import {
   SuggestionSmallIcon,
 } from './insights-icons';
 import { ReadsSparkline, ReadsSplit } from './ReadsSparkline';
-import { AgentShareBar, VerifiedBar } from './TileVisuals';
+import { HealthGauge } from './HealthGauge';
+import { AgentShareBar } from './TileVisuals';
 import { ABOVE_COVER, PreviewNote, PreviewRow, TopicPreview, TopicTile } from './TopicTile';
 
 const count = (n: number) => n.toLocaleString('en');
@@ -53,7 +58,9 @@ const ICON: Record<InsightsTopic, ReactNode> = {
 
 const KIND_ICON = {
   conflict: <ConflictSmallIcon />,
+  approval: <ApprovalSmallIcon />,
   suggestion: <SuggestionSmallIcon />,
+  comment: <CommentSmallIcon />,
   question: <QuestionSmallIcon />,
 } as const;
 
@@ -100,9 +107,16 @@ export function InsightsTopics({
   onOpen: (topic: InsightsTopic, show?: AttentionFilter) => void;
 }) {
   const figures = dashboardFigures(overview);
-  const waiting = figures.questions + figures.conflicts + figures.suggestions;
+  const waiting =
+    figures.questions +
+    figures.conflicts +
+    figures.suggestions +
+    figures.comments +
+    figures.approvals;
   const preview = attentionPreview(overview);
   const parts = verifiedParts(overview.health);
+  const average = averageHealthOf(overview.health);
+  const verified = figures.verificationOn ? verifiedLine(overview.health, parts) : null;
   const shares = agentShares(overview.agents);
   const agentsWords = agentsCaption(overview.agents, shares);
   const notRead = notReadText(overview.notRead, overview.notRead?.days ?? NOT_READ_DAYS);
@@ -126,7 +140,8 @@ export function InsightsTopics({
         attention={waiting > 0}
         onOpen={() => onOpen('attention')}
       >
-        <div className="mt-4 grid grid-cols-3 gap-2">
+        {/* Five counts: three across on a phone, five from a tablet's width. */}
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
           <AttentionCount
             name="Questions"
             figure={figures.questions}
@@ -145,10 +160,23 @@ export function InsightsTopics({
             hint="Agents' edits waiting to be accepted or dismissed. Opens Needs Attention at them."
             onPress={() => onOpen('attention', 'suggestions')}
           />
+          <AttentionCount
+            name="Comments"
+            figure={figures.comments}
+            hint="Comment threads on pages that nobody has resolved. Opens Needs Attention at them."
+            onPress={() => onOpen('attention', 'comments')}
+          />
+          <AttentionCount
+            name="Approvals"
+            figure={figures.approvals}
+            hint="Pages sent for approval and not yet decided. Opens Needs Attention at them."
+            onPress={() => onOpen('attention', 'approvals')}
+          />
         </div>
         {preview.rows.length === 0 ? (
           <PreviewNote>
-            Questions nobody could answer, pages that disagree and edits agents suggest land here.
+            Questions nobody could answer, pages that disagree, edits agents suggest, open comments
+            and pages sent for approval land here.
           </PreviewNote>
         ) : (
           <>
@@ -162,45 +190,43 @@ export function InsightsTopics({
         )}
       </TopicTile>
 
-      {figures.verificationOn ? (
-        <TopicTile
-          topic="health"
-          label={label('health')}
-          icon={ICON.health}
-          figure={figures.verifiedShare === null ? 'None' : `${figures.verifiedShare}%`}
-          line={
-            figures.pages === 0
-              ? 'No pages yet'
-              : `of ${plural(figures.pages, 'page', 'pages')} verified${
-                  figures.averageHealth === undefined
-                    ? ''
-                    : `, average health ${figures.averageHealth}`
-                }`
-          }
-          spoken={`${verifiedCaption(parts)}.`}
-          attention={figures.reviewDue > 0}
-          onOpen={() => onOpen('health')}
-        >
-          <VerifiedBar parts={parts} />
-          <HealthPreview lowest={lowest} notRead={notRead} pages={figures.pages} />
-        </TopicTile>
-      ) : (
-        // Verification off (a Review Period of Never): the average Health Score leads, with no share or bar.
-        <TopicTile
-          topic="health"
-          label={label('health')}
-          icon={ICON.health}
-          figure={figures.averageHealth === undefined ? 'None' : String(figures.averageHealth)}
-          line={
-            figures.pages === 0
-              ? 'No pages yet'
-              : `average health across ${plural(figures.pages, 'page', 'pages')}`
-          }
-          onOpen={() => onOpen('health')}
-        >
-          <HealthPreview lowest={lowest} notRead={notRead} pages={figures.pages} />
-        </TopicTile>
-      )}
+      {/* The average Health Score leads (Work Tracker 1694), its gauge the picture; pages verified is the line under
+          it, not drawn under a Review Period of Never. */}
+      <TopicTile
+        topic="health"
+        label={label('health')}
+        icon={ICON.health}
+        figure={average ? String(average.average) : 'None'}
+        badge={
+          average ? (
+            <span
+              data-health-word={average.label}
+              className={`text-[15px] font-semibold tracking-tight ${HEALTH_TONE[average.label].ink}`}
+            >
+              {HEALTH_LABEL_WORDS[average.label]}
+            </span>
+          ) : undefined
+        }
+        line={
+          figures.pages === 0
+            ? 'No pages yet'
+            : `average health across ${plural(figures.pages, 'page', 'pages')}`
+        }
+        spoken={`${averageHealthSpoken(average)}${verified ? ` ${verified}.` : ''}`}
+        attention={figures.verificationOn && figures.reviewDue > 0}
+        onOpen={() => onOpen('health')}
+      >
+        <HealthGauge average={average?.average} label={average?.label} />
+        {verified ? (
+          <p
+            data-verified-line=""
+            className="mt-1 truncate text-xs leading-5 text-slate-600 dark:text-slate-300"
+          >
+            {verified}
+          </p>
+        ) : null}
+        <HealthPreview lowest={lowest} notRead={notRead} pages={figures.pages} />
+      </TopicTile>
 
       <TopicTile
         topic="reads"
@@ -261,7 +287,8 @@ export function InsightsTopics({
             <PreviewRow
               key={agent.id}
               icon={<AgentIcon />}
-              text={agent.name}
+              // Whose agent it is (Work Tracker 1697): "Claude Code for Thomas".
+              text={agentForPerson(agent.name, agent.person?.name)}
               end={
                 <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
                   {plural(agent.readsThisWeek, 'read', 'reads')}

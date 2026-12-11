@@ -1,12 +1,13 @@
 'use client';
 
 // Needs Attention (docs/specs/030-knowledgebase/insights.md "The view, as built"): the work waiting for someone
-// in one list, most urgent first (attentionItems): pages that disagree, edits agents suggested, questions nobody
-// could answer. A switch shows one kind; the figure tiles set it too. At most NEEDS_ATTENTION_CAP rows show until
+// in one list, most urgent first (attentionItems): pages that disagree, pages waiting for approval, edits agents
+// suggested, open comment threads, questions nobody could answer (Work Tracker 1701 added the approvals and comments). A switch shows one kind; the figure tiles set it too. At most NEEDS_ATTENTION_CAP rows show until
 // Show All. Each row keeps its own actions, gated by role as before.
 import { useEffect, type ReactNode } from 'react';
 import type {
   KnowledgeLikelySource,
+  KnowledgeOpenThread,
   KnowledgeOverviewResponse,
   KnowledgeQuestion,
   KnowledgeSuggestion,
@@ -15,7 +16,11 @@ import { CompactEmptyState, SegmentedToggle } from '@liveknowledge/ui';
 import { AI_CREDIT_COSTS, aiCreditsWords } from '@liveworkspace/subscription';
 import { attentionItems, type AttentionFilter } from '@/lib/knowledge-ask/dashboard-figures';
 import {
+  ApprovalIcon,
+  ApprovalSmallIcon,
   AttentionIcon,
+  CommentIcon,
+  CommentSmallIcon,
   ConflictIcon,
   ConflictSmallIcon,
   QuestionIcon,
@@ -24,6 +29,8 @@ import {
   SuggestionSmallIcon,
 } from './insights-icons';
 import { INSIGHTS_MUTED, InsightsSection } from './InsightsSection';
+import { ApprovalRow } from './ApprovalRow';
+import { CommentRow } from './CommentRow';
 import { ConflictKeyNote, ConflictRow } from './ConflictRow';
 import { QuestionRow } from './QuestionRow';
 import { SuggestionRow } from './SuggestionRow';
@@ -48,6 +55,16 @@ const FILTERS = [
     label: 'Edits',
     description: "Agents' edits waiting to be accepted or dismissed.",
   },
+  {
+    value: 'comments',
+    label: 'Comments',
+    description: 'Comment threads on pages that nobody has resolved, the oldest first.',
+  },
+  {
+    value: 'approvals',
+    label: 'Approvals',
+    description: 'Pages sent for approval and not yet decided, the longest waiting first.',
+  },
 ] as const satisfies readonly { value: AttentionFilter; label: string; description: string }[];
 
 const EMPTY: Record<AttentionFilter, { icon: ReactNode; title: string; description: string }> = {
@@ -55,7 +72,7 @@ const EMPTY: Record<AttentionFilter, { icon: ReactNode; title: string; descripti
     icon: <AttentionIcon />,
     title: 'Nothing Needs Attention',
     description:
-      'Questions nobody could answer, pages that disagree and edits agents suggest land here, most urgent first.',
+      'Questions nobody could answer, pages that disagree, edits agents suggest, open comments and pages sent for approval land here, most urgent first.',
   },
   questions: {
     icon: <QuestionIcon />,
@@ -75,13 +92,34 @@ const EMPTY: Record<AttentionFilter, { icon: ReactNode; title: string; descripti
     description:
       'An agent allowed to suggest edits sends its change here with its reason, to accept or dismiss.',
   },
+  comments: {
+    icon: <CommentIcon />,
+    title: 'No Open Comments',
+    description:
+      'A comment thread at the foot of a page shows here until someone resolves it, the oldest first.',
+  },
+  approvals: {
+    icon: <ApprovalIcon />,
+    title: 'No Pages Waiting for Approval',
+    description: 'A page sent for approval shows here until it is approved or rejected.',
+  },
 };
 
 // Each kind's eyebrow: its glyph in its tone and its word.
 const KIND: Record<
-  'conflict' | 'suggestion' | 'question',
+  'conflict' | 'approval' | 'suggestion' | 'comment' | 'question',
   { icon: ReactNode; word: string; tone: string }
 > = {
+  approval: {
+    icon: <ApprovalSmallIcon />,
+    word: 'Waiting for Approval',
+    tone: 'text-violet-700 dark:text-violet-300',
+  },
+  comment: {
+    icon: <CommentSmallIcon />,
+    word: 'Open Comment',
+    tone: 'text-indigo-700 dark:text-indigo-300',
+  },
   conflict: {
     icon: <ConflictSmallIcon />,
     word: 'Pages Disagree',
@@ -102,7 +140,7 @@ const KIND: Record<
 export type NeedsAttentionProps = {
   overview: Pick<
     KnowledgeOverviewResponse,
-    'conflicts' | 'suggestions' | 'questions' | 'hasAi' | 'hasKey'
+    'conflicts' | 'suggestions' | 'questions' | 'hasAi' | 'hasKey' | 'openComments' | 'approvals'
   >;
   filter: AttentionFilter;
   onFilter: (filter: AttentionFilter) => void;
@@ -126,6 +164,10 @@ export type NeedsAttentionProps = {
   onAccept: (suggestion: KnowledgeSuggestion) => void;
   onDismissSuggestion: (suggestion: KnowledgeSuggestion) => void;
   onOpenAiSettings: () => void;
+  /** Open the Comment: the page with the thread in view; absent, the page alone. */
+  onOpenComment?: ((thread: KnowledgeOpenThread) => void) | undefined;
+  /** Open the Approval: the page with its approval open; absent, the page alone. */
+  onOpenApproval?: ((tab: string) => void) | undefined;
   // How many rows show before Show All.
   cap?: number;
 };
@@ -141,7 +183,12 @@ export function NeedsAttention(props: NeedsAttentionProps) {
   const { shown, toggle, fold } = useShowAll(items, props.cap ?? NEEDS_ATTENTION_CAP);
   // Another kind starts folded.
   useEffect(fold, [filter, fold]);
-  const total = overview.conflicts.length + overview.suggestions.length + overview.questions.length;
+  const total =
+    overview.conflicts.length +
+    overview.suggestions.length +
+    overview.questions.length +
+    (overview.openComments?.total ?? 0) +
+    (overview.approvals?.total ?? 0);
   const empty = EMPTY[filter];
   return (
     <InsightsSection
@@ -198,6 +245,22 @@ export function NeedsAttention(props: NeedsAttentionProps) {
                       onOpenPage={props.onOpenPage}
                       onDismiss={props.onDismissConflict}
                       onAskOwners={props.onAskOwners}
+                    />
+                  ) : item.kind === 'approval' ? (
+                    <ApprovalRow
+                      approval={item.approval}
+                      now={now}
+                      onOpen={() => (props.onOpenApproval ?? props.onOpenPage)(item.approval.tab)}
+                    />
+                  ) : item.kind === 'comment' ? (
+                    <CommentRow
+                      thread={item.thread}
+                      now={now}
+                      onOpen={() =>
+                        props.onOpenComment
+                          ? props.onOpenComment(item.thread)
+                          : props.onOpenPage(item.thread.tab)
+                      }
                     />
                   ) : item.kind === 'suggestion' ? (
                     <SuggestionRow

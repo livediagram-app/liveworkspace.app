@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type {
   KnowledgeLikelySource,
+  KnowledgeOpenThread,
   KnowledgeOverviewResponse,
   KnowledgeQuestion,
   KnowledgeSuggestion,
@@ -25,6 +26,10 @@ import { InsightsTopics } from './InsightsTopics';
 /** What the dashboard's controls do: InsightsView's handlers, each checking its right again. */
 export type DashboardActions = {
   openPage: (tab: string, block?: string) => void;
+  /** An open comment: its page with the thread brought into view (Work Tracker 1701). */
+  openComment?: (thread: KnowledgeOpenThread) => void;
+  /** A waiting approval: its page with the approval's popover open (Work Tracker 1701). */
+  openApproval?: (tab: string) => void;
   // With Pro on, Most Read's period (tiers.md "AI Knowledge History").
   setPeriod?: (days: number) => void;
   connect: () => void;

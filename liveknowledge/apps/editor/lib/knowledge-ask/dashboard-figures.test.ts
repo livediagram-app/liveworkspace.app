@@ -73,6 +73,65 @@ describe('attentionItems', () => {
     ]);
     expect(attentionItems(base, 'suggestions')).toEqual([]);
     expect(attentionItems(base, 'conflicts')).toHaveLength(2);
+    // An older api has no comments or approvals: none, and no count.
+    expect(attentionItems(base, 'comments')).toEqual([]);
+    expect(dashboardFigures(base)).toMatchObject({ comments: 0, approvals: 0 });
+  });
+
+  // Work Tracker 1701: a waiting approval after the conflicts (a person waits), open comments the oldest first after
+  // the suggested edits, each kind a block of its own.
+  it('orders waiting approvals and open comments by urgency, each the longest waiting first', () => {
+    const thread = (id: string, createdAt: number) => ({
+      tab: 't',
+      title: 'T',
+      id,
+      line: id,
+      author: 'A',
+      createdAt,
+      replies: 0,
+    });
+    const withMore: KnowledgeOverviewResponse = {
+      ...base,
+      questions: [base.questions[1]!],
+      suggestions: [
+        {
+          id: 's',
+          tab: 't',
+          title: 'T',
+          agent: 'A',
+          reason: 'r',
+          summary: 'r',
+          kind: 'append',
+          before: '',
+          after: 'x',
+          createdAt: 1,
+        },
+      ],
+      openComments: { total: 70, threads: [thread('late', 9), thread('early', 2)] },
+      approvals: {
+        total: 2,
+        pages: [
+          { tab: 'b', title: 'B', requestedAt: 5 },
+          { tab: 'a', title: 'A', requestedAt: 3 },
+        ],
+      },
+    };
+    expect(attentionItems(withMore, 'all').map((item) => item.id)).toEqual([
+      'conflict:new',
+      'conflict:old',
+      'approval:a',
+      'approval:b',
+      'suggestion:s',
+      'comment:t:early',
+      'comment:t:late',
+      'question:b',
+    ]);
+    expect(attentionItems(withMore, 'comments')).toHaveLength(2);
+    expect(attentionItems(withMore, 'approvals').map((item) => item.kind)).toEqual([
+      'approval',
+      'approval',
+    ]);
+    expect(dashboardFigures(withMore)).toMatchObject({ comments: 70, approvals: 2 });
   });
 });
 

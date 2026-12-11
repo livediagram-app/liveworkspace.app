@@ -2,9 +2,14 @@
 
 // One connection in Connected Agents (docs/specs/030-knowledgebase/insights.md "Connected agents"): its name,
 // how it connects, when it was last seen, what it may do here as chips (its role's scopes read through AI Editing,
-// the one control of what agents change, Work Tracker 1542) and its reads. Nothing on the card changes it.
+// the one control of what agents change, Work Tracker 1542) and its reads. Nothing on the card changes it. It names the
+// person its token acts for, "Claude Code for Thomas" with their avatar on the agent's icon and the AI sparkle, as a
+// page's Created and Updated name an agent's writes (Work Tracker 1697); with no person kept, the agent's name alone.
 import type { ReactNode } from 'react';
 import type { KnowledgeAgent, KnowledgeAiEditing } from '@liveknowledge/api-schema';
+import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
+import { AiWriterMark } from '@liveworkspace/ui/ai-writer-mark';
+import { Disc } from '@/components/knowledge/PageHealthCard';
 import {
   agentAbilityChips,
   agentDoor,
@@ -37,21 +42,32 @@ export function AgentCard({
   onOpenPage: (tab: string) => void;
 }) {
   const { door, how } = agentDoor(agent);
+  const { person } = agent;
   return (
     <li
       data-agent={agent.name}
+      data-agent-person={person ? '' : undefined}
       className="rounded-xl border border-slate-200 p-3.5 dark:border-slate-700"
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-brand-300 dark:bg-slate-800"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-brand-300 dark:bg-slate-800"
         >
           {DOOR_ICON[door]}
+          {/* Whose agent it is: their avatar on the agent's corner. */}
+          {person ? (
+            <span className="absolute -bottom-1.5 -right-1.5">
+              <Disc name={person.name} color={person.color} size="size-5" />
+            </span>
+          ) : null}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-            {agent.name}
+          <p className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+              {agentForPerson(agent.name, person?.name)}
+            </span>
+            {person ? <AiWriterMark words={`An AI agent acting for ${person.name}`} /> : null}
           </p>
           <p className={`line-clamp-2 text-xs ${INSIGHTS_MUTED}`}>{how}</p>
           {/* Connected, then when it was last seen, on one line under how it connects. */}

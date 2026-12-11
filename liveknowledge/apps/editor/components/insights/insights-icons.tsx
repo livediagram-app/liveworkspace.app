@@ -8,17 +8,22 @@ import {
   lucideCircleHelp,
   lucideCpu,
   lucideEllipsis,
+  lucideEye,
   lucideEyeOff,
   lucideGitPullRequest,
+  lucideHeart,
   lucideHeartPulse,
   lucideKey,
   lucideLayers,
   lucideMail,
+  lucideMessageSquare,
   lucidePencilLine,
   lucidePlus,
   lucideScale,
   lucideShieldCheck,
   lucideSquareCode,
+  lucideStamp,
+  lucideStar,
   lucideWorkflow,
   lucideX,
 } from '@liveworkspace/icons/lucide';
@@ -48,3 +53,11 @@ export const WriteIcon = lucideGlyph(lucidePencilLine, 14);
 export const AiEditingSmallIcon = lucideGlyph(lucideShieldCheck, 16);
 export const MailIcon = lucideGlyph(lucideMail, 14);
 export const RemindIcon = lucideGlyph(lucideBell, 14);
+// Work Tracker 1701, 1702, 1705: open comments, waiting approvals, Most Liked, Most Followed, Best Health.
+export const CommentIcon = lucideGlyph(lucideMessageSquare, 18);
+export const CommentSmallIcon = lucideGlyph(lucideMessageSquare, 14);
+export const ApprovalIcon = lucideGlyph(lucideStamp, 18);
+export const ApprovalSmallIcon = lucideGlyph(lucideStamp, 14);
+export const LikedIcon = lucideGlyph(lucideHeart, 18);
+export const FollowedIcon = lucideGlyph(lucideEye, 18);
+export const BestHealthIcon = lucideGlyph(lucideStar, 18);
