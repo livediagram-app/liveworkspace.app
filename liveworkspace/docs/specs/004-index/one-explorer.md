@@ -822,7 +822,10 @@ between them, the same on every space and in every app's Explorer:
   kinds slide out beside the chip, in the same row, each a tab of the same `tablist`, the open one selected, as an
   open tab folder's tabs do: **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and
   **Walkthroughs** (`/explorer/walkthroughs`), a team's adding `?team=<id>`: the Library pages' old addresses, so
-  every old link lands on the same page, with the folder open at that kind. Choosing another kind there moves the
+  every old link lands on the same page, with the folder open at that kind. A space's page addressed with the Assets
+  tab and a kind lands there too (Work Tracker 1717): `/explorer/team?id=<id>&tab=assets&kind=images|shapes|walkthroughs`
+  a team's, and My Work's `/explorer/dashboard?tab=assets&kind=…` (or `/explorer/all?…`), read as that kind's own
+  address; no kind, or one it doesn't know, is Images. Choosing another kind there moves the
   page; leaving for any other tab folds the folder again. A space with only some kinds shows only those; one with
   none has no Assets tab. There is no other switch above the Assets pages. The chip is named "Assets" (its description says how many kinds it holds) and
   says whether it is open (`aria-expanded`); the arrow keys move across the chip and the open folder's kinds as

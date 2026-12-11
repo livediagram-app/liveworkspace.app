@@ -141,6 +141,42 @@ describe('views and their addresses', () => {
   });
 });
 
+describe('a space’s Assets tab addressed with a kind (Work Tracker 1717)', () => {
+  const read = (path: string) => {
+    const [pathname, search = ''] = path.split('?');
+    return viewFromLocation(pathname!, search);
+  };
+
+  it('opens a team’s Images, Shapes and Walkthroughs from tab=assets&kind=', () => {
+    expect(read('/explorer/team?id=t1&tab=assets&kind=images')).toEqual({
+      kind: 'gallery',
+      team: 't1',
+    });
+    expect(read('/explorer/team?id=t1&tab=assets&kind=shapes')).toEqual({
+      kind: 'shape-libraries',
+      team: 't1',
+    });
+    expect(read('/explorer/team?id=t1&tab=assets&kind=walkthroughs')).toEqual({
+      kind: 'walkthroughs',
+      team: 't1',
+    });
+  });
+
+  it('opens My Work’s kinds from its Dashboard’s or Files’ address', () => {
+    expect(read('/explorer/dashboard?tab=assets&kind=images')).toEqual({ kind: 'gallery' });
+    expect(read('/explorer/dashboard?tab=assets&kind=shapes')).toEqual({ kind: 'shape-libraries' });
+    expect(read('/explorer/all?tab=assets&kind=walkthroughs')).toEqual({ kind: 'walkthroughs' });
+  });
+
+  it('falls back to Images for no kind or an unknown one, and lands on the kind’s own address', () => {
+    expect(read('/explorer/team?id=t1&tab=assets')).toEqual({ kind: 'gallery', team: 't1' });
+    expect(read('/explorer/dashboard?tab=assets&kind=videos')).toEqual({ kind: 'gallery' });
+    expect(explorerPath(read('/explorer/team?id=t1&tab=assets&kind=shapes'))).toBe(
+      '/explorer/shape-libraries?team=t1',
+    );
+  });
+});
+
 describe('words', () => {
   it('names each app’s kind, and its lists say files', () => {
     expect(APPS.map((a) => kindWords(a).one)).toEqual([

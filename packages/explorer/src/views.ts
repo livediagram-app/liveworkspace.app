@@ -171,6 +171,17 @@ export function viewFromLocation(
   const id = params.get('id');
   const q = params.get('q') ?? '';
   const lensed = (view: ExplorerView) => withLens(view, q);
+  // A space's page addressed with its Assets tab and a kind (one-explorer.md "A space's tabs", Work Tracker 1717): a
+  // team's `team?id=…&tab=assets&kind=…`, My Work's on its Dashboard or Files. That kind's own page, the folder open at
+  // it; no kind, or one not known, is Images.
+  if (
+    params.get('tab') === 'assets' &&
+    (section === 'dashboard' || section === 'all' || (section === 'team' && id))
+  )
+    return spaced(
+      ASSET_KIND_OF_PARAM[params.get('kind') ?? ''] ?? 'gallery',
+      section === 'team' ? id : null,
+    );
   switch (section) {
     case 'all':
     case 'recent':
@@ -228,6 +239,15 @@ export function viewFromLocation(
       return { kind: 'home' };
   }
 }
+
+/** The Assets kind a `kind=` names: its tab's word or its page's own name. */
+const ASSET_KIND_OF_PARAM: Record<string, 'gallery' | 'shape-libraries' | 'walkthroughs'> = {
+  images: 'gallery',
+  gallery: 'gallery',
+  shapes: 'shape-libraries',
+  'shape-libraries': 'shape-libraries',
+  walkthroughs: 'walkthroughs',
+};
 
 /** A space's Assets kind: My Work's, or a team's with `team`. */
 function spaced(
