@@ -23,7 +23,9 @@ export const LIST_PREVIEW_MEMBERS = 4;
 export interface MyTeam {
   id: string;
   name: string;
+  // The organisation's name (organisations.md: every team is in one).
   organisation: string | null;
+  organisationId: string | null;
   role: TeamRole;
   memberCount: number;
   // Invitations still waiting.
@@ -35,6 +37,7 @@ interface MyTeamRow {
   id: string;
   name: string;
   organisation: string | null;
+  organisationId: string | null;
   role: TeamRole;
   memberCount: number;
   invitedCount: number;
@@ -53,7 +56,8 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
   const { results } = await db
     .prepare(
       `WITH mine AS (
-         SELECT t.id, t.name, t.organisation, m.role FROM team t JOIN team_member m ON m.teamId = t.id
+         SELECT t.id, t.name, t.organisationId, COALESCE(o.name, t.organisation) AS organisation, m.role
+         FROM team t JOIN team_member m ON m.teamId = t.id LEFT JOIN organisation o ON o.id = t.organisationId
          WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL
        ),
        counts AS (
@@ -73,7 +77,7 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
          LEFT JOIN profile p ON p.owner_id = c.userId
          WHERE c.status = 'joined'
        )
-       SELECT mine.id, mine.name, mine.organisation, mine.role,
+       SELECT mine.id, mine.name, mine.organisation, mine.organisationId, mine.role,
               COALESCE(counts.memberCount, 0) AS memberCount,
               COALESCE(counts.invitedCount, 0) AS invitedCount,
               r.id AS memberId, r.name AS memberName, r.email AS memberEmail, r.role AS memberRole,
@@ -93,6 +97,7 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
         id: row.id,
         name: row.name,
         organisation: row.organisation,
+        organisationId: row.organisationId,
         role: row.role,
         memberCount: row.memberCount,
         invitedCount: row.invitedCount,
@@ -117,20 +122,51 @@ interface TeamClaim {
   id: string;
   name: string;
   role: TeamRole;
+  // A team the account reaches only as its organisation's admin (organisations.md "Entering a team you are not in").
+  via?: 'organisation';
 }
+
+// Teams entered as an organisation's admin, at most this many in one answer: an organisation's own cap.
+export const MAX_ENTERED_TEAMS = 200;
 
 // What the apps' access tokens carry: every team the account is in, so an app can tell from the token
 // alone when its copy of the account's teams is out of date (liveworkspace/docs/specs/003-accounts/accounts.md).
-export async function teamsClaim(db: D1Database, userId: string): Promise<TeamClaim[]> {
-  const { results } = await db
+// With `entered` (the "now" answers the index and the apps ask on a miss, never a minted token, which stays small),
+// also every team of the organisations the account runs that it is not in, as an admin, `via: 'organisation'`.
+export async function teamsClaim(
+  db: D1Database,
+  userId: string,
+  options: { entered?: boolean } = {},
+): Promise<TeamClaim[]> {
+  // A team they are in as a member, in an organisation they run, is theirs to run as an admin.
+  const { results: joined } = await db
     .prepare(
-      `SELECT t.id, t.name, m.role FROM team t JOIN team_member m ON m.teamId = t.id
+      `SELECT t.id, t.name,
+              CASE WHEN m.role = 'admin' OR EXISTS (SELECT 1 FROM organisation_admin a
+                WHERE a.organisationId = t.organisationId AND a.userId = m.userId) THEN 'admin' ELSE 'member' END
+              AS role
+       FROM team t JOIN team_member m ON m.teamId = t.id
        WHERE m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL
        ORDER BY t.id LIMIT ?`,
     )
     .bind(userId, MAX_TEAMS_PER_ACCOUNT)
     .all<TeamClaim>();
-  return results;
+  if (!options.entered) return joined;
+  const { results: entered } = await db
+    .prepare(
+      `SELECT t.id, t.name FROM organisation_admin a
+       JOIN organisation o ON o.id = a.organisationId AND o.deletedAt IS NULL
+       JOIN team t ON t.organisationId = a.organisationId AND t.deletedAt IS NULL
+       WHERE a.userId = ?1 AND NOT EXISTS (
+         SELECT 1 FROM team_member m WHERE m.teamId = t.id AND m.userId = ?1 AND m.status = 'joined')
+       ORDER BY t.id LIMIT ?2`,
+    )
+    .bind(userId, MAX_ENTERED_TEAMS)
+    .all<{ id: string; name: string }>();
+  return [
+    ...joined,
+    ...entered.map((t) => ({ ...t, role: 'admin' as const, via: 'organisation' as const })),
+  ];
 }
 
 export interface Invitation {
@@ -153,10 +189,12 @@ export async function listMyInvitations(
   if (!email) return [];
   const { results } = await db
     .prepare(
-      `SELECT m.id, m.teamId, t.name AS teamName, t.organisation, m.role, u.name AS invitedByName,
+      `SELECT m.id, m.teamId, t.name AS teamName, COALESCE(o.name, t.organisation) AS organisation, m.role,
+              u.name AS invitedByName,
               m.createdAt,
               (SELECT COUNT(*) FROM team_member c WHERE c.teamId = t.id AND c.status = 'joined') AS memberCount
        FROM team_member m JOIN team t ON t.id = m.teamId
+       LEFT JOIN organisation o ON o.id = t.organisationId
        LEFT JOIN "user" u ON u.id = m.invitedBy
        WHERE m.email = ? AND m.status = 'invited' AND t.deletedAt IS NULL AND ${UNEXPIRED}
        ORDER BY m.createdAt DESC`,
@@ -173,6 +211,59 @@ interface Membership {
   organisation: string | null;
 }
 
+// Who someone is to a team, for what its admins may do (organisations.md "Entering a team you are not in"): its admin
+// by their own row, or by running its organisation; a member; or nobody (null). `memberId` is their own joined row,
+// null for a team they entered as its organisation's admin (`via: 'organisation'`).
+export interface TeamAuthority {
+  memberId: string | null;
+  role: TeamRole;
+  teamName: string;
+  organisation: string | null;
+  organisationId: string | null;
+  via: 'team' | 'organisation';
+}
+
+export async function getTeamAuthority(
+  db: D1Database,
+  teamId: string,
+  userId: string,
+): Promise<TeamAuthority | null> {
+  const row = await db
+    .prepare(
+      `SELECT t.name AS teamName, COALESCE(o.name, t.organisation) AS organisation, t.organisationId,
+              m.id AS memberId, m.role,
+              EXISTS (SELECT 1 FROM organisation_admin a WHERE a.organisationId = t.organisationId
+                      AND a.userId = ?2) AS orgAdmin
+       FROM team t LEFT JOIN organisation o ON o.id = t.organisationId
+       LEFT JOIN team_member m ON m.teamId = t.id AND m.userId = ?2 AND m.status = 'joined'
+       WHERE t.id = ?1 AND t.deletedAt IS NULL`,
+    )
+    .bind(teamId, userId)
+    .first<{
+      teamName: string;
+      organisation: string | null;
+      organisationId: string | null;
+      memberId: string | null;
+      role: TeamRole | null;
+      orgAdmin: number;
+    }>();
+  if (!row) return null;
+  const base = {
+    teamName: row.teamName,
+    organisation: row.organisation,
+    organisationId: row.organisationId,
+  };
+  if (row.memberId && row.role) {
+    return {
+      ...base,
+      memberId: row.memberId,
+      role: row.orgAdmin ? 'admin' : row.role,
+      via: 'team',
+    };
+  }
+  return row.orgAdmin ? { ...base, memberId: null, role: 'admin', via: 'organisation' } : null;
+}
+
 export async function getMembership(
   db: D1Database,
   teamId: string,
@@ -180,8 +271,8 @@ export async function getMembership(
 ): Promise<Membership | null> {
   return db
     .prepare(
-      `SELECT m.id AS memberId, m.role, t.name AS teamName, t.organisation
-       FROM team_member m JOIN team t ON t.id = m.teamId
+      `SELECT m.id AS memberId, m.role, t.name AS teamName, COALESCE(o.name, t.organisation) AS organisation
+       FROM team_member m JOIN team t ON t.id = m.teamId LEFT JOIN organisation o ON o.id = t.organisationId
        WHERE m.teamId = ? AND m.userId = ? AND m.status = 'joined' AND t.deletedAt IS NULL`,
     )
     .bind(teamId, userId)

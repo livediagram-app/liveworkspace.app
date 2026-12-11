@@ -164,15 +164,25 @@ describe('the join link', () => {
 });
 
 describe('the organisation line', () => {
-  it('is kept with the team and changed by an admin, apart from the name', async () => {
+  it('names the new organisation the team is made in, and stays its organisation whatever a PATCH sends', async () => {
     const made = await createTeam(db, ADA, 'Design', T0, '  Northwind  ');
     if (!made.ok) throw new Error(made.error);
     expect(made.value.organisation).toBe('Northwind');
+    expect(made.value.organisationId).toMatch(/^org_/);
+    // The line is the organisation's name now (organisations.md): an older client's `organisation` changes nothing.
     const changed = await updateTeam(db, ADA, made.value.id, { organisation: '' }, T0);
-    expect(changed).toMatchObject({ ok: true, value: { name: 'Design', organisation: null } });
-    expect(await updateTeam(db, ADA, made.value.id, { name: 'Brand' }, T0)).toMatchObject({
-      value: { name: 'Brand', organisation: null },
+    expect(changed).toMatchObject({
+      ok: true,
+      value: { name: 'Design', organisation: 'Northwind' },
     });
+    expect(await updateTeam(db, ADA, made.value.id, { name: 'Brand' }, T0)).toMatchObject({
+      value: { name: 'Brand', organisation: 'Northwind' },
+    });
+  });
+
+  it("names a team's new organisation after the team when no line is given", async () => {
+    const made = await createTeam(db, ADA, 'Design', T0);
+    expect(made).toMatchObject({ ok: true, value: { organisation: 'Design' } });
   });
 });
 
@@ -541,9 +551,9 @@ describe('the account API routes', () => {
     const { id } = (await made.json()) as { id: string };
     await call(`/teams/${id}`, 'PATCH', { organisation: 'Northwind Ltd' });
     const detail = (await (await call(`/teams/${id}/members`)).json()) as {
-      team: { name: string; organisation: string };
+      team: { name: string; organisation: string; via: string };
     };
-    expect(detail.team).toMatchObject({ name: 'Design', organisation: 'Northwind Ltd' });
+    expect(detail.team).toMatchObject({ name: 'Design', organisation: 'Northwind', via: 'team' });
   });
 });
 

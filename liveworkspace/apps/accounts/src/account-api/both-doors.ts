@@ -19,7 +19,7 @@ import {
   answerInvitation,
   listMyTeams,
   listMyInvitations,
-  getMembership,
+  getTeamAuthority,
   listMembers,
   currentInviteLink,
 } from '../teams.ts';
@@ -31,6 +31,8 @@ import { endTokenWorkbench } from '../workbench/revoke.ts';
 import { tellAssistantRevoked } from '../assistant-revoked.ts';
 import { answer, error, json, readBody, type WaitUntil } from './http.ts';
 import { type Reader, tellAdmins } from './shared.ts';
+import { listMyOrganisations } from '../organisations/reads.ts';
+import { organisationRoutes } from '../organisations/routes.ts';
 
 // Team·Removed's type for who went (removeMember), as the apps have always named it. Kept beside its one emit
 // site: the telemetry scan (liveworkspace/apps/site emitter-scan.ts) reads a lookup table only from the same file.
@@ -126,7 +128,14 @@ export async function teamRoutes(
       if (method === 'GET') return myTeams(db, actor);
       if (method === 'POST') {
         const body = await readBody(request);
-        const result = await createTeam(db, actor, body.name, Date.now(), body.organisation);
+        const result = await createTeam(
+          db,
+          actor,
+          body.name,
+          Date.now(),
+          body.organisation,
+          body.organisationId,
+        );
         if (result.ok) reportServerEvent(env, 'Team', 'Created', null, home);
         return answer(result, 201);
       }
@@ -206,6 +215,9 @@ export async function teamRoutes(
     }
   }
 
+  // Organisations (organisations.md "The API").
+  if (section === 'organisations') return organisationRoutes(request, env, actor, parts);
+
   if (
     section === 'invitations' &&
     id &&
@@ -241,11 +253,12 @@ export async function teamRoutes(
 // --- The reads both doors answer: the session's on liveworkspace.app, the bearer's on an app's address ---
 
 async function myTeams(db: Env['AUTH_DB'], actor: Reader): Promise<Response> {
-  const [teams, invitations] = await Promise.all([
+  const [teams, invitations, organisations] = await Promise.all([
     listMyTeams(db, actor.id),
     listMyInvitations(db, actor.email),
+    listMyOrganisations(db, actor.id),
   ]);
-  return json({ teams, invitations });
+  return json({ teams, invitations, organisations });
 }
 
 async function teamMembers(
@@ -254,7 +267,8 @@ async function teamMembers(
   actor: Reader,
   id: string,
 ): Promise<Response> {
-  const me = await getMembership(db, id, actor.id);
+  // A team's member, or an admin of its organisation who entered it (organisations.md).
+  const me = await getTeamAuthority(db, id, actor.id);
   if (!me) return error(404, 'not_found');
   const [members, inviteLink] = await Promise.all([
     listMembers(db, id),
@@ -265,8 +279,11 @@ async function teamMembers(
       id,
       name: me.teamName,
       organisation: me.organisation,
+      organisationId: me.organisationId,
       myRole: me.role,
       myMemberId: me.memberId,
+      // `organisation` when the reader is not in it and runs it as its organisation's admin.
+      via: me.via,
     },
     members,
     // The join link admits anyone signed in, so only the admins see it.

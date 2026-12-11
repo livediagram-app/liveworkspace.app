@@ -600,6 +600,7 @@ describe('the account API, for the apps', () => {
       );
     expect(await (await index('merge-key')).json()).toEqual({
       teams: [{ id: team.id, name: 'Design', role: 'admin' }],
+      organisations: [{ id: expect.stringMatching(/^org_/), name: 'Design', role: 'admin' }],
     });
     expect((await index('nope')).status).toBe(401);
   });
