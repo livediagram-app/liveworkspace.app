@@ -170,7 +170,8 @@ The **Visualisations** palette category charts the cards. Each is resizable (720
   click gives the project that week (start on the day, due six days later), and a drag gives the days it spans
   (either way), named above it as it grows (**6 Oct → 12 Oct**). It is one change (start and due together), after
   which the bar's ends and body drag as any bar's. A press on that row's timeline draws; it does not open the card
-  (its name does). Escape or a cancelled pointer drops the draw. Telemetry: `Plan` · `Changed` · `GanttDrawn`.
+  (its name does), not even through the click that follows a one-day tap, which lands on the bar the draw has just
+  put under the pointer. Escape or a cancelled pointer drops the draw. Telemetry: `Plan` · `Changed` · `GanttDrawn`.
 - **Dependency arrows**: the chart draws an arrow from each blocker's row to each row it blocks, through any
   [Blocked By](item-types.md#blocked-by) field (both cards must be rows the chart shows, in an open lane, and both
   must have a bar or diamond). It leaves the blocker's mark at its right end, at its row's middle, steps 8 px right,

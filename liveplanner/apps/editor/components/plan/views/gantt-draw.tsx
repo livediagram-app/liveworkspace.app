@@ -70,8 +70,10 @@ export function GanttDrawRow({
     stop.current = followWindowDrag(onMove, (commit) => {
       stop.current = null;
       setDraw(null);
-      // A drag across days can be let go over another row: its click must not open that card.
-      if (b !== a) swallowNextClick();
+      // The draw's click must never open a card: a drag across days can be let go over another row, and a tap's
+      // click lands on the bar the draw has just put under the pointer, whose row opens the card (plan-views.md
+      // "Drawing dates").
+      swallowNextClick();
       if (commit) onCommit(row.item.id, { set: ganttDrawn(a, b, dates, row.item).set });
     });
   };
