@@ -153,7 +153,8 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
           settleOnPad(at, pad, deadline);
         return;
       }
-      const to = padSettleStep(pad, at, readOthers());
+      const step = padSettleStep(pad, at, readOthers());
+      const to = step && (step.x !== at.x || step.y !== at.y) ? step : null;
       if (to) walkAsideRef?.current(to);
       settleOnPad(to ?? at, pad, deadline);
     }, PAD_SETTLE_EVERY_MS);
