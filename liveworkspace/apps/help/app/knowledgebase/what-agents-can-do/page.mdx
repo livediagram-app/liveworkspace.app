@@ -17,8 +17,8 @@ An agent connected to a Knowledgebase can do three kinds of thing, each called a
 
 | Scope     | What it lets the agent do                                                                 |
 | --------- | ----------------------------------------------------------------------------------------- |
-| `read`    | Read the context pages, the page tree and pages; search; report a question nobody could answer |
-| `suggest` | Everything `read` does, plus create a page, suggest an edit to a page, and move a page nobody has verified |
+| `read`    | Read the context pages, the page tree, pages and labels; search; report a question nobody could answer |
+| `suggest` | Everything `read` does, plus create a page, suggest an edit to a page (or removing a passage), move a page nobody has verified, and make labels and put them on pages |
 | `write`   | Everything `suggest` does, plus replace a page's writing (as far as AI Editing allows), move any page, and move a page to the Trash or bring it back |
 
 - An **Editor's** full API token, and a connection their AI tool made through the MCP server, hold all three.
@@ -32,6 +32,21 @@ An agent that builds pages can also put them in order. With `suggest`, it moves 
 - A page that is **Verified** or **Review Due**, or one with such a page under it, still needs `write`. The agent is told which page holds it back, and can ask you to move it.
 - AI Editing does not limit moving: it bounds what an agent writes, and a move writes nothing.
 - Anyone watching the page hears of a move to a new parent under the agent's name, as they would of yours.
+
+## Labels
+
+An agent tags pages with labels, as you do, rather than making pages that stand for tags. Ask it to "label the recipes by meal and diet" and it makes the labels it needs and puts them on the pages.
+
+- `list_knowledge_labels` lists the labels, with how many pages carry each.
+- `change_knowledge_labels` makes, renames, recolours and deletes them, by name.
+- `label_knowledge_page` puts labels on a page and takes them off. `create_knowledge_page`, `write_knowledge_page` and a new Knowledgebase's pages take labels too, making any that do not exist yet.
+- The CLI's `liveknowledge labels` and `liveknowledge label` do the same.
+
+The rules are yours: a name is 1 to 40 characters with no comma, no two labels share a name, a Knowledgebase holds up to 100 labels and a page up to 10. Labelling changes none of a page's writing, so an agent labels at every AI Editing level, Suggest Edits Only included. A Participant's or an Editor's agent can label; a Viewer's cannot. Each change shows in the Knowledgebase's **History** as made by the agent for its person.
+
+## Suggesting a Removal
+
+To take a passage out of a page it may not change itself, an agent suggests the removal with `suggest_knowledge_edit`, naming the passage and leaving the new text empty. The Editor sees the passage struck through under **Edits Suggested by Agents**, marked **Removed from the Page**, and **Accept** takes out exactly that passage. A removal can never take all of a page's writing.
 
 ## The Trash
 
@@ -98,6 +113,7 @@ Only an Editor sees **AI Editing**. An Editor's own agent, connected with a full
 | Action                                | Editor | Participant | Viewer |
 | ------------------------------------- | ------ | ----------- | ------ |
 | See what each agent may do            | Yes    | Yes         | Yes    |
+| Let your agent label pages            | Yes    | Yes         | No     |
 | Change AI Editing                     | Yes    | No          | No     |
 
 </ArticleLayout>

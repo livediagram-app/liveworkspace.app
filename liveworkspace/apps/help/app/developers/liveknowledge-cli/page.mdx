@@ -38,14 +38,16 @@ Every command takes the Knowledgebase first: its name, the start of its id, or i
 | `pages <kb> [--under <page>] [--labels <l>] [--limit <n>] [--offset <n>]` | The page tree, each page with its id and trust; only those pages, or part of the list |
 | `search <kb> <words…> [--limit <n>] [--labels <l>]` | Passages that match, with their page, headings and trust (20 by default), only pages with those labels if you give some |
 | `read <kb> <page> [--heading <h>] [--max-chars <n>]` | A page as Markdown, then its trust, backlinks, subpages, labels and cover |
-| `new <kb> <title> [<file>] [--parent <page>] [--sent-from <ref>]` | A new page from a Markdown file, or `-` for what is piped in; empty without either |
-| `suggest <kb> <page> --reason <r> [--old <text>] --new <text>` | A suggested edit for a person to accept. Leave out `--old` to append. `--new-file` reads the Markdown from a file |
+| `new <kb> <title> [<file>] [--parent <page>] [--labels <l>] [--sent-from <ref>]` | A new page from a Markdown file, or `-` for what is piped in; empty without either. `--labels` puts labels on it by name, making any that do not exist |
+| `suggest <kb> <page> --reason <r> [--old <text>] --new <text>` | A suggested edit for a person to accept. Leave out `--old` to append; `--new ""` with `--old` suggests removing that passage. `--new-file` reads the Markdown from a file |
 | `write <kb> <page> [<file>] [--append [--after <heading>]]` | Replaces a page's writing, or adds after it or under a heading; the cover flags set or remove its cover, with a file or alone. An Editor's credential only |
 | `move <kb> <page> [--parent <page> \| --top] [--before <page>]` | Moves a page and its subpages. A verified subtree needs the write scope |
 | `gap <kb> <question…>`                      | Records a question the Knowledgebase could not answer                         |
 | `approval <kb> <page> [--withdraw]`         | Puts a page Pending Approval, for a person to approve (which verifies it) or reject; `--withdraw` takes the request back |
 | `comments <kb> <page> [--status <s>]`       | The comment threads at the foot of a page, open ones unless `--status resolved` or `all` |
 | `discuss <kb> <page> <text…>`               | Starts a comment thread at the foot of a page, or replies (`--thread`), resolves (`--resolve`) or reopens (`--reopen`) one; with `--thread`, `--edit <comment>` or `--delete <comment>` changes one of your own comments |
+| `labels <kb> [--make <n> \| --rename <n> --to <n> \| --recolour <n> --colour <c> \| --delete <n>]` | The labels, with how many pages carry each; or one change to them, with a person's rules |
+| `label <kb> <page> [--add <l>] [--remove <l>]` | Puts labels on a page and takes them off by name, making any that do not exist. Changes none of its writing |
 | `trash <kb> [page]`                         | Moves a page and its subpages to the page Trash; with no page, lists the Trash |
 | `restore <kb> <page>`                       | Brings a page back from the page Trash, by its id or title, with its subpages  |
 | `ai-editing <kb> <suggest\|unverified\|any> [--unverifies on\|off]` | Sets what agents may change in a Knowledgebase, only when its person asks; an Editor's connection only, and shown in History |
