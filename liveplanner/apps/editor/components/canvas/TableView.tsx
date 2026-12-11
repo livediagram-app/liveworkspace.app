@@ -427,6 +427,7 @@ export function TableView({
             onHoverLeave={scheduleHoverClear}
             menu={menu}
             onToggle={toggle}
+            selectedCell={selectedCell}
           />
         </div>
       ) : null}
