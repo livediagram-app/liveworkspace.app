@@ -108,7 +108,12 @@ describe('readCookie and configured', () => {
 
 describe('the options a product binds', () => {
   it('gives the user the family name beside the given name', async () => {
-    const id = jwt({ sub: 'u', given_name: 'Ada', family_name: ' Lovelace ' });
+    const id = jwt({
+      sub: 'u',
+      given_name: 'Ada',
+      family_name: ' Lovelace ',
+      display_name: 'Ada L',
+    });
     fetchMock.mockResolvedValueOnce(tokenResponse(id));
     const withFamily = routes();
     const res = await call(withFamily, '/api/auth/token', {
@@ -122,11 +127,13 @@ describe('the options a product binds', () => {
       'givenName',
       'familyName',
       'name',
+      'displayName',
       'color',
       'picture',
       'pictureHidden',
     ]);
     expect(body.user.familyName).toBe('Lovelace');
+    expect(body.user.displayName).toBe('Ada L');
   });
 
   it('says the token age only when asked, and only with an issue time', async () => {

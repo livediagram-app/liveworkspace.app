@@ -309,7 +309,7 @@ function OpenItemHistory({
       user
         ? {
             fill: accountAvatarFill(user, saved),
-            initials: accountInitials(user),
+            initials: accountInitials(user, saved),
             picture: user.picture ?? null,
           }
         : null,

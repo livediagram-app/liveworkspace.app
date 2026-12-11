@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { accountColourOf, accountPictureOf } from '@liveworkspace/auth-client/account-name';
 import { forgetPushDevice, sessionPushRemover } from '@liveworkspace/auth-client/push-sign-out';
+import { onProfileSaved } from '@liveworkspace/settings-ui/profile-events';
 import { call, displayName, fullNameOf, timeZoneHeader } from './accounts';
 import { pageApp } from './explorer/page-app';
 
@@ -41,6 +42,13 @@ function set(next: Session) {
 function ask() {
   if (asked) return;
   asked = true;
+  // A display name saved in Settings › Profile on this page repaints the avatar's initials at once, as the editors'
+  // discs do (accounts.md "The avatar's name"); the next page's `/get-session` carries it anyway.
+  onProfileSaved((saved) => {
+    if (current.state !== 'in' || saved.patch.name === undefined || !saved.name) return;
+    const fullName = saved.name === current.name ? null : saved.name;
+    if (fullName !== current.fullName) set({ ...current, fullName });
+  });
   // The Explorer on an app's own address: liveworkspace.app's session isn't this page's to read, the app's is
   // (components/explorer/AppAccountControl.tsx). The sign-in pages served there read theirs through lib/accounts.ts.
   if (pageApp() && /^\/explorer(?:[/.]|$)/.test(window.location.pathname)) return;

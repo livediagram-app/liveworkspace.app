@@ -64,6 +64,17 @@ describe('idTokenClaims', () => {
     expect(idTokenClaims(user, ['openid', 'email'], look)).not.toHaveProperty('presence_color');
   });
 
+  it('carries the display name the person chose, for their avatar, and only when there is one', () => {
+    const look = { color: null, showPicture: true, name: 'Rob Lee' };
+    expect(idTokenClaims(user, ['openid', 'profile'], look)).toMatchObject({
+      display_name: 'Rob Lee',
+    });
+    expect(idTokenClaims(user, ['openid', 'profile'], { ...look, name: '  ' })).not.toHaveProperty(
+      'display_name',
+    );
+    expect(idTokenClaims(user, ['openid', 'email'], look)).not.toHaveProperty('display_name');
+  });
+
   it("carries the account's own Google picture, and says when others don't see it", () => {
     const picture = 'https://lh3.googleusercontent.com/a/ACg8ocAda=s96-c';
     const withPicture = { ...user, image: picture };

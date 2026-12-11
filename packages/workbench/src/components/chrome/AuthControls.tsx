@@ -125,7 +125,7 @@ export function AuthControls({ onOpenAccount, picture }: AuthControlsProps) {
             style={{ '--avatar': accountAvatarFill(user, savedLook) } as CSSProperties}
             className="bg-(--avatar) text-[10px] font-semibold text-white"
           >
-            {accountInitials(user)}
+            {accountInitials(user, savedLook)}
           </PictureDisc>
         </HeaderGlyph>
         <span className="max-w-[4.5rem] truncate">{pillLabel ?? 'Account'}</span>
