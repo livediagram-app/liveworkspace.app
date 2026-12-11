@@ -138,27 +138,30 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   // For PAD_SETTLE_MS after landing on a pad, while the character stands where it landed (or where it last stepped
   // aside to), anybody found standing on that spot sends it beside them (avatar-pad.md "Somebody on the pad already"):
   // a guest's list of who is on the tab can come seconds after the pad does, and two who land together part.
-  const settleOnPad = (at: AvatarPoint, pad: AvatarPadBox, until: number) => {
+  const settleOnPad = (at: AvatarPoint, pad: AvatarPadBox, until: number | null) => {
     if (!readOthers) return;
     settleTimerRef.current = setTimeout(() => {
       settleTimerRef.current = null;
-      if (!activeRef.current || seatedRef.current || performance.now() > until) return;
+      // The window opens at the first look, PAD_SETTLE_EVERY_MS after landing.
+      const deadline = until ?? performance.now() + PAD_SETTLE_MS - PAD_SETTLE_EVERY_MS;
+      if (!activeRef.current || seatedRef.current || performance.now() > deadline) return;
       const now = posRef.current;
       if (!now) return;
       if (now.x !== at.x || now.y !== at.y) {
         // Still on its way to the spot it stepped aside to: look again; walked off anywhere else: done.
-        if (Math.hypot(now.x - at.x, now.y - at.y) < 4 * PAD_SPOT_GAP) settleOnPad(at, pad, until);
+        if (Math.hypot(now.x - at.x, now.y - at.y) < 4 * PAD_SPOT_GAP)
+          settleOnPad(at, pad, deadline);
         return;
       }
       const to = padSettleStep(pad, at, readOthers());
       if (to) walkAsideRef?.current(to);
-      settleOnPad(to ?? at, pad, until);
+      settleOnPad(to ?? at, pad, deadline);
     }, PAD_SETTLE_EVERY_MS);
   };
   // Waves hello once the view has come to it, unless it has already set off, sat down or started another move.
   const waveOnLanding = (at: AvatarPoint, pad?: AvatarPadBox) => {
     cancelWave();
-    if (pad) settleOnPad(at, pad, performance.now() + PAD_SETTLE_MS);
+    if (pad) settleOnPad(at, pad, null);
     waveTimerRef.current = setTimeout(() => {
       waveTimerRef.current = null;
       const now = posRef.current;
