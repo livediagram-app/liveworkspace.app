@@ -74,7 +74,8 @@ const fieldsArg = z
       'change_card_types first (addFields or addCustom). A new card must give every custom field list_items marks required. An image field ' +
       '(one picture, or several with multiple) and attachments take picture ids from upload_image: ' +
       '{"add": ["<id>"]} (added at the end, up to 20; an image field holding one is set to it), {"remove": ["<id>"]}, ' +
-      'both, or [] to clear; a bare id or a list of ids reads as add. Only a picture uploaded for this plan is placed.',
+      'both, {"set": ["<id>"]} for exactly those (the rest taken off), or [] to clear; a bare id or a list of ids ' +
+      'reads as add. Only a picture uploaded for this plan is newly placed; one the card already holds is kept.',
   );
 
 export const listItemsShape = {

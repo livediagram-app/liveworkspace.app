@@ -81,7 +81,7 @@ async function changeOne(
   change: ItemChange,
 ): Promise<{ item: Item; types: readonly ItemTypeDef[] }> {
   const { projectId, state } = await planOf(ctx, projectRef);
-  const result = await applyItemChanges(ctx.api, projectId, [change], state);
+  const result = await applyItemChanges(ctx.api, projectId, [change], state, 'cli');
   if (result.refusal)
     throw new VerbRefusal({
       status: 400,
@@ -404,7 +404,8 @@ export const itemSet = defineVerb({
   description:
     'Sets fields of an item as key=value, clears fields by name, or changes its type. flagged=true flags it, ' +
     'flagged=false or --clear flagged unflags it. An Image field or attachments ' +
-    'takes picture ids from image add (key=<id>, several as a comma list, added at the end); --remove takes them off.',
+    'takes picture ids from image add (key=<id>, several as a comma list, added at the end); --remove takes them off, ' +
+    'and key=\'{"set":["<id>"]}\' keeps exactly those.',
   behaviour: 'write',
   input: z.object({
     project: projectArg,
@@ -504,7 +505,13 @@ export const itemRm = defineVerb({
         hint: 'list them with: liveplanner item ls <project>',
       });
     const id = target.item.id;
-    const result = await applyItemChanges(ctx.api, projectId, [{ op: 'delete', item: id }], state);
+    const result = await applyItemChanges(
+      ctx.api,
+      projectId,
+      [{ op: 'delete', item: id }],
+      state,
+      'cli',
+    );
     if (result.refusal)
       throw new VerbRefusal({
         status: 400,
@@ -581,7 +588,7 @@ export const itemApply = defineVerb({
       'for example: [{"op":"add","title":"Fix login","status":"To Do"},{"op":"set","item":"#12","fields":{"priority":"high"}}]',
     );
     const { projectId, state } = await planOf(ctx, input.project);
-    const result = await applyItemChanges(ctx.api, projectId, changes, state);
+    const result = await applyItemChanges(ctx.api, projectId, changes, state, 'cli');
     if (result.refusal)
       throw new VerbRefusal({
         status: 400,
