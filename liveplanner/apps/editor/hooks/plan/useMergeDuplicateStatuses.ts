@@ -8,16 +8,19 @@
 // only split the cards again. It runs whenever the project's duplicates change, so an undo that brings one back,
 // or a board that arrives with one, is merged too. A card that lands in a merged state afterwards (a Plan template's
 // example cards, written just after its tabs; a collaborator's late write) is moved to the kept state as it arrives,
-// while no board holds the merged state again.
+// while no board holds the merged state again, and a card type whose statuses still name a merged state (one the
+// type joined from the template's board before the merge) takes the kept one there too.
 import { useEffect, useMemo, useRef } from 'react';
 import type { Tab } from '@liveplanner/project';
 import {
   duplicateStatuses,
   mergeBoardStatuses,
   mergedStatusPatches,
+  mergeTypeStatuses,
   normaliseBoardSetup,
   statusColumnsOfSetups,
   type Item,
+  type ItemTypeCatalogue,
   type ItemWrite,
 } from '@liveplanner/items';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
@@ -31,8 +34,11 @@ export function useMergeDuplicateStatuses(opts: {
   items: ReadonlyMap<string, Item>;
   tickTabs: (map: (tabs: Tab[]) => Tab[]) => void;
   writeQuiet: (write: ItemWrite) => Promise<boolean>;
+  // The card types, and their quiet change (useItemTypes), for the types' statuses; absent leaves the types alone.
+  catalogue?: ItemTypeCatalogue | null;
+  quietTypes?: (remake: (stored: ItemTypeCatalogue | null) => ItemTypeCatalogue | null) => void;
 }): void {
-  const { tabs, enabled, itemsReady, items, tickTabs, writeQuiet } = opts;
+  const { tabs, enabled, itemsReady, items, tickTabs, writeQuiet, catalogue, quietTypes } = opts;
   // In tab order (no tab first), so the kept state is the same for everyone.
   const merged = useMemo(
     () => duplicateStatuses(statusColumnsOfSetups(projectBoardSetups(tabs, ''))),
@@ -76,6 +82,8 @@ export function useMergeDuplicateStatuses(opts: {
     if (late.size === 0) return;
     const patches = mergedStatusPatches(items.values(), late);
     if (patches.length) void writeQuiet({ kind: 'patches', patches });
-    // oxlint-disable-next-line react/exhaustive-deps -- reruns as cards or boards change; the write callback is stable enough
-  }, [items, tabs, enabled, itemsReady, merged]);
+    if (quietTypes && mergeTypeStatuses(catalogue ?? null, late))
+      quietTypes((stored) => mergeTypeStatuses(stored, late));
+    // oxlint-disable-next-line react/exhaustive-deps -- reruns as cards, boards or types change; the write callbacks are stable enough
+  }, [items, tabs, catalogue, enabled, itemsReady, merged]);
 }

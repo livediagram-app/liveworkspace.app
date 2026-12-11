@@ -10,6 +10,7 @@ import {
   boardStatusJoins,
   boardTypeStatuses,
   planStatusOrder,
+  mergeTypeStatuses,
   typeStatusesOf,
   withTypeStatuses,
 } from './type-statuses';
@@ -175,5 +176,30 @@ describe('withTypeStatuses', () => {
     const big = { version: 1, types } as ItemTypeCatalogue;
     expect(validateItemTypeCatalogue(big).ok).toBe(true);
     expect(withTypeStatuses(big, { planStatuses: statuses })).toBeNull();
+  });
+});
+
+// docs/specs/026-plan/plan-templates.md "Example cards", "In the plan's own states".
+describe('mergeTypeStatuses', () => {
+  const merged = new Map([
+    ['todo', 'todo~ab12'],
+    ['done', 'done~ab12'],
+  ]);
+  it("takes a type's merged states to the kept ones, each once and in place", () => {
+    const next = mergeTypeStatuses(
+      catalogue(
+        { ...task, statuses: ['todo', 'doing', 'done', 'todo~ab12'], defaultStatus: 'todo' },
+        note,
+      ),
+      merged,
+    );
+    const t = next!.types.find((x) => x.id === 'task')!;
+    expect(t.statuses).toEqual(['todo~ab12', 'doing', 'done~ab12']);
+    expect(t.defaultStatus).toBe('todo~ab12');
+    expect(next!.types.find((x) => x.id === 'note')?.statuses).toBeUndefined();
+  });
+  it('changes nothing when no type names a merged state', () => {
+    expect(mergeTypeStatuses(catalogue({ ...task, statuses: ['doing'] }), merged)).toBeNull();
+    expect(mergeTypeStatuses(catalogue(task), new Map())).toBeNull();
   });
 });
