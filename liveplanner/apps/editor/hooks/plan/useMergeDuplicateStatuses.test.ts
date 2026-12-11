@@ -87,7 +87,8 @@ describe('useMergeDuplicateStatuses', () => {
   // The template's type joined its board's own To Do before the merge: it takes the kept one.
   it("takes a card type's merged state to the kept one", () => {
     const tickTabs = vi.fn<Parameters<typeof useMergeDuplicateStatuses>[0]['tickTabs']>();
-    const quietTypes = vi.fn();
+    const quietTypes =
+      vi.fn<NonNullable<Parameters<typeof useMergeDuplicateStatuses>[0]['quietTypes']>>();
     const catalogue = {
       version: 1,
       types: [{ ...presetTaskType(), statuses: ['todo~ab12', 'todo'] }],
@@ -108,7 +109,7 @@ describe('useMergeDuplicateStatuses', () => {
     );
     rerender({ tabs: tickTabs.mock.calls[0]![0](tabs) });
     expect(quietTypes).toHaveBeenCalledOnce();
-    const next = quietTypes.mock.calls[0]![0](catalogue) as ItemTypeCatalogue;
+    const next = quietTypes.mock.calls[0]![0](catalogue)!;
     expect(next.types[0]!.statuses).toEqual(['todo']);
   });
 });
