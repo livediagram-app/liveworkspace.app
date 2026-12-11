@@ -58,9 +58,8 @@ import { rowsOf, runAll, sqlOf } from '../knowledge/knowledge-db';
 import { contextPages, knowledgeHealthCounts } from '../knowledge/knowledge-reads';
 import { pageHealthScores } from '../knowledge/page-health-read';
 import { insightsPeople } from '../knowledge/insights-people';
+import { insightsLists } from '../knowledge/insights-lists-shape';
 import {
-  FAVOUR_PAGES,
-  commentLine,
   mostFollowedRead,
   mostLikedRead,
   openThreadsRead,
@@ -235,11 +234,6 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
     ...approvals.map((a) => a.requestedBy),
     ...best.map((p) => ownerOf.get(p.tab)),
   ]);
-  const named = <T>(rows: readonly T[], tab: (row: T) => string) =>
-    rows.flatMap((row) => {
-      const title = titles.get(tab(row));
-      return title === undefined ? [] : [{ row, title }];
-    });
   const lastAt = new Map(questions.map((q) => [q.key, q.lastAt]));
   // An unanswered question's likely item in another app, only when this reader can open it (insights.md "Likely
   // answered elsewhere"): one read and one index call.
@@ -291,39 +285,8 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
       const person = owner ? people.get(owner) : undefined;
       return person ? { tab, title, score, label, owner: person } : { tab, title, score, label };
     }),
-    openComments: {
-      total: threads[0]?.total ?? 0,
-      threads: named(threads, (t) => t.tab).map(({ row, title }) => ({
-        tab: row.tab,
-        title,
-        id: row.id,
-        line: commentLine(row.text),
-        author: row.author?.trim() || 'Someone',
-        ...(row.ai ? { ai: true as const } : {}),
-        ...(row.agent ? { agent: row.agent } : {}),
-        createdAt: row.createdAt,
-        replies: Math.max(0, row.comments - 1),
-      })),
-    },
-    approvals: {
-      total: approvals[0]?.total ?? 0,
-      pages: named(approvals, (a) => a.tab).map(({ row, title }) => {
-        const by = people.get(row.requestedBy);
-        return {
-          tab: row.tab,
-          title,
-          requestedAt: row.requestedAt,
-          ...(by ? { by } : {}),
-          ...(row.agent ? { agent: row.agent } : {}),
-        };
-      }),
-    },
-    mostLiked: named(liked, (l) => l.tab)
-      .map(({ row, title }) => ({ ...row, title }))
-      .slice(0, FAVOUR_PAGES),
-    mostFollowed: named(followed, (f) => f.tab)
-      .map(({ row, title }) => ({ tab: row.tab, title, followers: row.followers }))
-      .slice(0, FAVOUR_PAGES),
+    // Open comments, waiting approvals, Most Liked and Most Followed (insights-lists-shape.ts).
+    ...insightsLists({ threads, approvals, liked, followed, titles, people }),
     // Not Read in 90 Days (insights.md): from the same facts rows, each with its last read day.
     notRead: {
       days: notReadDays,
