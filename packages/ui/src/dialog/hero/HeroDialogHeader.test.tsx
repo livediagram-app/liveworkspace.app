@@ -50,6 +50,8 @@ describe('the dialog hero header', () => {
     const { container } = header();
     const root = container.querySelector<HTMLElement>('[data-dialog-hero]')!;
     expect(root.className).toMatch(/(^|\s)h-\[100px\]/);
+    // A phone on its side (480px tall or less) is the one exception: 64px, its line left out.
+    expect(root.className).toContain('[@media(max-height:480px)]:h-16');
     expect(root.className).not.toContain('max-sm:py-');
     expect(root.className).toContain('px-4');
     expect(root.className).toContain('sm:px-6');
