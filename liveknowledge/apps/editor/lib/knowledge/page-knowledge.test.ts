@@ -166,6 +166,27 @@ describe('the store', () => {
     expect(api.health).toHaveBeenCalledTimes(2);
   });
 
+  // insights.md "On the page": the room's word of two suggestions a moment apart; the second lands while the first
+  // read is out, so one more read follows it, and a third word in that wait shares that one.
+  it('reads once more when a fresh read is asked while one is out', async () => {
+    let suggestions = 1;
+    const api = {
+      health: vi.fn(async () => ({ ...health(), suggestionCounts: { t1: suggestions } })),
+      verify: vi.fn(),
+      set: vi.fn(),
+    };
+    const store = createPageKnowledgeStore(api);
+    const first = store.load(who, 'd1', 't1', true);
+    suggestions = 2;
+    await Promise.all([
+      first,
+      store.load(who, 'd1', 't1', true),
+      store.load(who, 'd1', 't1', true),
+    ]);
+    expect(api.health).toHaveBeenCalledTimes(2);
+    expect(store.suggestionCountsOf('d1')).toEqual({ t1: 2 });
+  });
+
   it('keeps what it held when a read fails', async () => {
     const api = {
       health: vi.fn().mockRejectedValue(new Error('down')),
