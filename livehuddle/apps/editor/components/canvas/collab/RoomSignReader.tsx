@@ -26,6 +26,7 @@ import {
   type SignPerson,
 } from '@/lib/office/meeting-live';
 import { ReaderShell } from './ReaderShell';
+import { roomSignHeroArt } from './RoomSignHeroArt';
 import { KnockGlyph } from './RoomSignView';
 import { useKnockedRecently, useMinuteClock } from './room-sign-clock';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -137,6 +138,7 @@ export function RoomSignReader({ elementId, onClose }: { elementId: string; onCl
       <ReaderShell
         title={live.name}
         subtitle={subtitle}
+        hero={roomSignHeroArt}
         onClose={onClose}
         widthClassName="max-w-[440px]"
         data-element-reader={elementId}
@@ -215,6 +217,7 @@ export function RoomSignReader({ elementId, onClose }: { elementId: string; onCl
     <ReaderShell
       title={live.name}
       subtitle={subtitle}
+      hero={roomSignHeroArt}
       footer={footer}
       onClose={onClose}
       widthClassName="max-w-[440px]"

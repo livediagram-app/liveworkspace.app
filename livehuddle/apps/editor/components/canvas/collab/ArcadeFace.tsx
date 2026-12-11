@@ -12,6 +12,7 @@ import type { ShapeElement } from '@livehuddle/document';
 import { formatArcadeScore } from '@/lib/arcade/arcade-format';
 import { pieceControlProps } from '@/lib/piece-control';
 import { ReaderShell } from './ReaderShell';
+import { moonMailHeroArt } from './MoonMailHeroArt';
 import { pieceBubbleSide, pieceBubbleStyle, useSideInView } from '@/lib/piece-bubble-style';
 import { PieceBubblePortal } from '../PieceBubbleLayer';
 import { useArcadeBubbleSide, useNearArcade } from './useSocialPieces';
@@ -94,6 +95,7 @@ function ArcadeLoading({ onClose }: { onClose: () => void }) {
     // Focus on the panel, as the loaded one has it: a Space pressed while it loads must not press Close.
     <ReaderShell
       title="Moon Mail"
+      hero={moonMailHeroArt}
       onClose={onClose}
       widthClassName="max-w-[360px]"
       initialFocus="container"
