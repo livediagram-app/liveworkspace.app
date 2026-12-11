@@ -4,7 +4,7 @@
 // the page, where it is, its verified state and the matching lines with the matched words marked. Text and `<mark>`
 // only: a snippet is never drawn as HTML.
 import type { KnowledgeSearchResult } from '@liveknowledge/api-schema';
-import { markedParts } from '@/lib/knowledge/knowledge-search';
+import { markedParts, snippetUnderHeading } from '@/lib/knowledge/knowledge-search';
 import { trustMark } from '@/lib/knowledge/page-trust';
 import { TrustBadge } from './TrustBadge';
 
@@ -32,11 +32,15 @@ export function KnowledgeResultRow({
   result,
   place,
 }: {
-  result: Pick<KnowledgeSearchResult, 'title' | 'titleMarked' | 'trust' | 'isTitle' | 'snippet'>;
+  result: Pick<
+    KnowledgeSearchResult,
+    'title' | 'titleMarked' | 'trust' | 'isTitle' | 'snippet' | 'headings'
+  >;
   // Its ancestors, and for a passage the headings it sits under, joined: where the page is.
   place: string;
 }) {
   const mark = trustMark(result.trust);
+  const lines = result.isTitle ? '' : snippetUnderHeading(result.snippet, result.headings.at(-1));
   return (
     <span data-knowledge-result="" className="flex min-w-0 flex-1 flex-col gap-0.5 py-0.5">
       <span className="flex items-center gap-2">
@@ -48,9 +52,9 @@ export function KnowledgeResultRow({
       {place ? (
         <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">{place}</span>
       ) : null}
-      {result.isTitle || !result.snippet ? null : (
+      {!lines ? null : (
         <span className="line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
-          <Marked text={result.snippet} />
+          <Marked text={lines} />
         </span>
       )}
     </span>
