@@ -163,11 +163,29 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
   expectNoPageErrors(pageErrors);
 });
 
-// The Explorer lists what the index holds for the person, every app's items, with no switch to narrow it to one app
-// (owner, 2026-12-09).
-test('the Explorer offers every app’s items, with no app switch', async ({ page, pageErrors }) => {
+// The Explorer lists what the index holds for the person, every app's items each time it opens, and the header's Which
+// apps switch narrows it to this app's and back (Work Tracker 1671).
+test('the Explorer opens on every app’s items, and the header’s switch narrows them to livedesign’s', async ({
+  page,
+  pageErrors,
+}) => {
+  // The switch sits in the page header, beside the account menu, and opens on All Apps (Work Tracker 1671).
   await page.goto('/explorer');
   await showMyWorkFiles(page);
-  await expect(page.getByRole('group', { name: 'Which apps' })).toHaveCount(0);
+  const show = page.getByRole('group', { name: 'Which apps' });
+  await expect(show.getByRole('button', { name: 'All Apps' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await show.getByRole('button', { name: 'livedesign' }).click();
+  await expect(show.getByRole('button', { name: 'livedesign' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await show.getByRole('button', { name: 'All Apps' }).click();
+  await expect(show.getByRole('button', { name: 'All Apps' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   expectNoPageErrors(pageErrors);
 });

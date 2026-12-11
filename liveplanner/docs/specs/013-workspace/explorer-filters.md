@@ -28,8 +28,8 @@ An **aggregate view** lists items from every place at once: **Recent**, **Shared
 and **Search results**. Only aggregate views have no scope to narrow by, so only they show the **Space**
 chip and apply the `space:` token. My Work, a folder and a team are **scoped views**.
 
-Every list holds every app's items (one-explorer.md "The Explorer is built once"); which app is not a dimension
-of the lens.
+Which apps' items a list holds is the header's **Which apps** switch (one-explorer.md "Which apps", Work Tracker
+1671): every app's when the Explorer opens, or the app's own once narrowed; it is not a dimension of the lens.
 
 ## Views
 

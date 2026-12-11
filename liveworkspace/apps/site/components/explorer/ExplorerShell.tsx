@@ -5,7 +5,8 @@
 // layout, so a list already loaded stays loaded from view to view.
 //
 // It asks the index as the person: the signed-in account, or this browser's guest (lib/explorer/token.ts). It wears
-// the colours and logo of the app the person came from (`?from=` or the referrer), lists every app's items, and sends
+// the colours and logo of the app the person came from (`?from=` or the referrer), opens on every app's items with the
+// header's Which apps switch narrowing them to that app's (none in no app; Work Tracker 1671), and sends
 // every item, New and template back to its own app (lib/explorer/host.ts). The Settings panel opens over it in place
 // (`?settings=`, the bar, the account menu).
 //
@@ -53,7 +54,7 @@ import {
 import { createIndexClient } from '@liveworkspace/index-client';
 import { useSearchShortcut } from '@liveworkspace/explorer/search-shortcut';
 import { BrandMark } from '@livediagram/ui';
-import { APP_NAMES, siteOfApp, type AppName } from '@liveworkspace/sites';
+import { APP_NAMES, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { signInHref, signUpHref } from '@/lib/accounts';
 import { useSession } from '@/lib/session';
 import { pageApp } from '@/lib/explorer/page-app';
@@ -126,8 +127,10 @@ const SiteSettingsDialog = lazy(loadSettings);
 // The toasts and the Drive reconnect notice stand on the bottom bar.
 const FLOOR = { '--explorer-floor': EXPLORER_FLOOR } as CSSProperties;
 
-// The apps' logos: each app's prism in its accent.
-const renderAppLogo: RenderAppLogo = (app) => <BrandMark accentColor={siteOfApp(app).accent} />;
+// The apps' logos: each app's prism in its accent, and liveworkspace's own (the Wordmark's) for the switch's All Apps.
+const renderAppLogo: RenderAppLogo = (app) => (
+  <BrandMark accentColor={app === 'all' ? PLATFORM_SITE.accent : siteOfApp(app).accent} />
+);
 
 const client = createIndexClient({ getToken: workspaceToken });
 // The person's own accounts routes on this origin: people's names (owners, who did what, one cache; a guest's too),
@@ -381,8 +384,8 @@ export function ExplorerShell() {
     closeSettings,
   } = useExplorerSettingsPanel({ arrived, host, identity, signedIn, ready, searchParams, router });
   const header = useCallback(
-    ({ search }: { search: ReactNode }) => (
-      <ExplorerHeader app={arrived.app} search={search} settings={settingsControl} />
+    ({ search, scope }: { search: ReactNode; scope: ReactNode }) => (
+      <ExplorerHeader app={arrived.app} search={search} scope={scope} settings={settingsControl} />
     ),
     [arrived.app, settingsControl],
   );

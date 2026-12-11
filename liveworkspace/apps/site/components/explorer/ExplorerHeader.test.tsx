@@ -50,10 +50,19 @@ describe('ExplorerHeader', () => {
     expect(rows.map((row) => row.getAttribute('href'))).toContain('/compare');
   });
 
-  it('shows neither menu when the Explorer is opened for an app', async () => {
+  it('shows neither menu when the Explorer is opened for an app, and its Which apps switch before the account', async () => {
     const ExplorerHeader = await load();
-    const { container } = render(<ExplorerHeader app="liveplanner" search={null} />);
+    const { container } = render(
+      <ExplorerHeader
+        app="liveplanner"
+        search={null}
+        scope={<div role="group" aria-label="Which apps" />}
+      />,
+    );
     await screen.findByRole('banner');
+    // The switch stands at the header's right, in the row with the account control (Work Tracker 1671).
+    const scope = screen.getByRole('group', { name: 'Which apps' });
+    expect(scope.parentElement!.className).toContain('ml-auto');
     expect(screen.queryByRole('button', { name: 'Product' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Support' })).toBeNull();
     expect(container.querySelector('[data-header-menu]')).toBeNull();

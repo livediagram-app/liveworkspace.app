@@ -40,7 +40,10 @@
  * (`dark:text-violet-400`) must sort after this sheet's own `text-brand-700`, or the logo's "live" stays at the
  * light ink on the dark header (2.7:1). */
 @source '../../../../../packages/brand/src';
-/* The bottom bar's Appearance switch, so its wide-screen label's classes sort with this sheet's own. */
+/* The header's Which apps switch (@liveworkspace/ui AppScopeToggle, drawn by SegmentedToggle): its `dark:` segment
+ * classes and its logo-only labels below `lg` must sort after this sheet's own light ones. */
+@source '../../../../../packages/ui/src/AppScopeToggle.tsx';
+@source '../../../../../packages/ui/src/SegmentedToggle.tsx';
 
 /* The scrollbar's gutter stays whether a view scrolls or not (liveworkspace/docs/specs/004-index/one-explorer.md "The
  * page's width"), so going from Home to a short view (Inbox, an empty folder) doesn't slide the header, its search and

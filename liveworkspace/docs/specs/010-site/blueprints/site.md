@@ -298,6 +298,15 @@ site's own export: 398,453 bytes (389.1 KiB), the same 24 scripts; the first-loa
 and the extra script's framing is the rest. `app/first-load-lazy.test.ts` keeps both imports dynamic. The budget stays
 at 390 KiB.
 
+**The not-found card's logo ships no script, and the Which apps switch fits (2026-12-10, Work Tracker 1671).** Next
+carries `app/not-found.tsx`'s tree in every page, and its card drew the live `WorkspaceWordmark`, a client component:
+its chunk (the apps' palettes from `@liveworkspace/brand`, the colour helpers and the logo's sizes) loaded on every
+page beside the copy the page's own code already had, two copies of the same modules in one first load. The card now
+draws `StaticWorkspaceWordmark` (`@liveworkspace/brand/static`, no `'use client'`, the prism at rest), rendered on the
+server. Measured with the site's own export: `/explorer` 389.2 to 380.8 KiB (24 to 23 scripts), and with the header's
+Which apps switch back in, 382.0 KiB; `/` 214.8 to 215.0 KiB. `app/first-load-lazy.test.ts` keeps the card on the
+static logo. The budget stays at 390 KiB.
+
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
 stack and floor hook are in `/explorer`'s first load, and the first cut added 135 bytes gzipped (389,052 to 389,187,

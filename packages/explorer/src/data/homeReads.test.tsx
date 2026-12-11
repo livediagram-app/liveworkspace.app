@@ -81,6 +81,27 @@ describe('Home’s requests', () => {
 });
 
 describe('the folding', () => {
+  it('folds reads narrowed to one app only with each other, and asks the index for that app alone', async () => {
+    const index = createFakeIndex({
+      items: [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas' })],
+    });
+    const [all, planner, plannerToo] = await Promise.all([
+      readMineCount(index.client, 200),
+      readMineCount(index.client, 200, undefined, 'liveplanner'),
+      readRecentForHome(index.client, { limit: 8, used: 4 }, undefined, 'liveplanner'),
+    ]);
+    expect(index.count('listItems')).toBe(2);
+    expect(all).toEqual({ count: 2, more: false });
+    expect(planner).toEqual({ count: 1, more: false });
+    expect(plannerToo.items.every((i) => i.app === 'liveplanner')).toBe(true);
+    const asked = index.calls.filter((c) => c.method === 'listItems').map((c) => c.args[0]);
+    expect(asked.filter((q) => (q as { app?: string }).app === 'liveplanner')).toHaveLength(1);
+    await readSharedFirstPage(index.client, 4, undefined, 'liveplanner');
+    expect(index.calls.find((c) => c.method === 'listShared')!.args[0]).toMatchObject({
+      app: 'liveplanner',
+    });
+  });
+
   it('answers every asker of one tick from one request, each its own part', async () => {
     const index = seeded();
     const [recent, mine, any] = await Promise.all([
