@@ -123,7 +123,7 @@ export function HistoryDialog({
         </p>
         <p className={`-mt-2 text-xs ${MUTED}`}>Check your connection, then try again.</p>
         <button type="button" onClick={() => again(null)} className={BUTTON}>
-          Try again
+          Try Again
         </button>
       </div>
     );

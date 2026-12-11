@@ -88,7 +88,7 @@ describe('Invites', () => {
       />,
     );
     expect(await screen.findByText('Couldn’t load your invites')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(await screen.findByText('Ops Crew')).toBeTruthy();
     expect(screen.queryByText('Couldn’t load your invites')).toBeNull();
   });
