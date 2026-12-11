@@ -857,7 +857,8 @@ Explorer does.
 - **Partly done.** "Some of your project couldn't be made." over the rows, with **Retry** (the same kit, role and
   folder; only what is missing is made) and **Remove Files** (asks once, in place: "Delete the files this
   made? This can't be undone." Delete Them, Cancel; then the setup comes back). A run that made nothing at all
-  ("Couldn't start your project.") offers Try Again alone.
+  ("Couldn't start your project.") offers Try Again alone, and its empty folder is taken back at once, so Try Again
+  is a new run ([kits.md](../004-index/kits.md) "When part of it fails").
 - **A refused run** (the network, the index) leaves the setup as it was with the reason under Create, in words. Too
   many runs in a minute (the index's `429 rate_limited`) reads "You've started a lot of projects in the last minute.
   Wait a minute, then try again."
