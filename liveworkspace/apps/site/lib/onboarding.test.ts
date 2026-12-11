@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { OnboardingState } from '@liveworkspace/settings/onboarding';
 import {
   onboardingDetour,
   readOnboardingSetting,
@@ -19,7 +20,7 @@ afterEach(() => {
 });
 
 const answer = (read: OnboardingRead) => () => Promise.resolve(read);
-const due = { ok: true, state: { status: 'due', skipped: [], done: [] }, all: {} } as const;
+const due: OnboardingRead = { ok: true, state: { status: 'due', skipped: [], done: [] }, all: {} };
 
 describe('the detour after a sign-up', () => {
   it('goes to the welcome when the setup is due, carrying the destination', async () => {
@@ -27,11 +28,11 @@ describe('the detour after a sign-up', () => {
     expect(await onboardingDetour('/telemetry', answer(due))).toBe('/welcome?next=%2Ftelemetry');
   });
 
-  it.each([
+  it.each<[string, OnboardingState]>([
     ['open', { status: 'open', step: 'ai', skipped: [], done: ['you'] }],
     ['later', { status: 'later', skipped: [], done: [] }],
     ['done', { status: 'done', skipped: [], done: [] }],
-  ] as const)('goes straight on when it is %s', async (_, state) => {
+  ])('goes straight on when it is %s', async (_, state) => {
     expect(await onboardingDetour('/explorer', answer({ ok: true, state, all: {} }))).toBe(
       '/explorer',
     );

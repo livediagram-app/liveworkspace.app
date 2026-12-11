@@ -9,6 +9,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { joinSettings } from '@liveworkspace/settings';
+import {
+  ONBOARDING_KEY,
+  onboardingValue,
+  readOnboarding,
+  showsSetupCard,
+  type OnboardingState,
+} from '@liveworkspace/settings/onboarding';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import type { AppScopes } from '@liveworkspace/settings-ui';
 import { settingsStore, type AppId } from '@/lib/app-settings';
@@ -18,6 +25,11 @@ type ExplorerSettings = {
   // Controlled when known (signed in); undefined lets the Explorer keep the choice in this browser.
   heroHidden: boolean | undefined;
   onHideHero: () => void;
+  // The first-run setup when Home shows Finish setting up for it (onboarding.md "Finish setting up, on Home"): due or
+  // left part way. Null otherwise, for a guest and until the settings are read.
+  setup: OnboardingState | null;
+  // Dismiss on that card: marked done, on every device.
+  onDismissSetup: () => void;
 };
 
 /** The person's telemetry choice, for the site's emitter (telemetry.ts): read once the page knows who it is for
@@ -83,9 +95,25 @@ export function useExplorerSettings(
     });
   }, [kind, site]);
 
+  const onDismissSetup = useCallback(() => {
+    if (kind !== 'account' || read?.site !== site) return;
+    const state = readOnboarding(read.scopes.all[ONBOARDING_KEY]);
+    if (!state) return;
+    const value = onboardingValue({ ...state, status: 'done' });
+    const all = { ...read.scopes.all, [ONBOARDING_KEY]: value };
+    settingsStore.rememberShared(all);
+    setRead({ site, scopes: { ...read.scopes, all } });
+    void settingsStore.patchShared({ [ONBOARDING_KEY]: value }).then((result) => {
+      if (result.ok) settingsStore.rememberShared(result.data.all);
+    });
+  }, [kind, site, read]);
+
   const heroHidden =
     kind === 'account' && scopes
       ? joinSettings(scopes.all, scopes.app).homeBanner === false
       : undefined;
-  return { heroHidden, onHideHero };
+  const onboarding =
+    kind === 'account' && scopes ? readOnboarding(scopes.all[ONBOARDING_KEY]) : null;
+  const setup = showsSetupCard(onboarding) ? onboarding : null;
+  return { heroHidden, onHideHero, setup, onDismissSetup };
 }
