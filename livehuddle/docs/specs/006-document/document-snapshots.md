@@ -102,8 +102,11 @@ Purging a document (routes/internal-items.ts) asks the media service to drop its
   back to the Explorer) paints from it at once, and two thumbnails of one
   document share one request. The cache owns each blob URL and revokes it
   on eviction.
+- **The still sketch is a Space's floor plan**, dashed: a room's walls with a doorway and its door's swing, a wall
+  part-way across, and the Avatar Pad you arrive on, in the loader's 64 x 40 box (QA 2026-12-11: livediagram's
+  three nodes and arrows read as a diagram in a list of Spaces).
 - While the snapshot is on its way the box shows the **loader**: the
-  placeholder's three-node sketch drawing itself in the placeholder's own
+  shared three-node sketch drawing itself in the placeholder's own
   slate, so it never reads as a real preview. On a 5.4s loop the first
   node traces, then a small spinner appears and turns inside it, the
   connectors grow and their arrowheads land, the other two nodes trace, a
@@ -121,7 +124,7 @@ Purging a document (routes/internal-items.ts) asks the media service to drop its
   `empty` per document (`DocumentSummary`, and the index's Shared With You rows): true when its
   first tab has nothing to draw (no element and no form: `drawnCount` in
   `@livehuddle/document`), or it has no tab. Such a row shows the still,
-  dashed sketch at once, captioned "Nothing drawn yet" where there is room,
+  dashed sketch at once, captioned "Nothing built yet" where there is room,
   and makes no request, so an Explorer of new or blank documents fires no
   404s. The list knows without reading any tab body: each tab row keeps its
   drawn count (`tabs.element_count`: its elements, plus one for a form), and a list reads the first tab's
@@ -158,7 +161,7 @@ Purging a document (routes/internal-items.ts) asks the media service to drop its
 - Degrades gracefully otherwise: nothing drawn, no access, the service
   down, or an answer the browser cannot draw as a picture (its `<img>`
   fails to decode) → the row shows the still, dashed sketch, captioned
-  "Nothing drawn yet" where there is room, never a broken-image glyph. A
+  "Nothing built yet" where there is room, never a broken-image glyph. A
   picture that fails to decode is remembered as broken for that version,
   so a remount shows the sketch at once.
 
