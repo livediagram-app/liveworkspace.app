@@ -1,6 +1,6 @@
 import type { FolderStore } from '../data/useFolders';
 import type { ThisBrowserFolder } from '../this-browser';
-import { VIEW_TITLES, type ExplorerView } from '../views';
+import { SIDEBAR_LABELS, VIEW_TITLES, type ExplorerView } from '../views';
 
 /** The name a view goes by: its pane heading's title, and the phone's sections bar (one-explorer.md "The sidebar",
  *  On a phone). A folder's own name ("Folder" while the folders load), a team's name at its root and on its Assets
@@ -20,6 +20,9 @@ export function viewTitle(
       );
     case 'folder':
       return folders.byId.get(view.id)?.name ?? 'Folder';
+    // The page's own header names it, once read.
+    case 'organisation':
+      return SIDEBAR_LABELS.organisation;
     case 'team':
       return view.folderId
         ? (folders.byId.get(view.folderId)?.name ?? 'Folder')

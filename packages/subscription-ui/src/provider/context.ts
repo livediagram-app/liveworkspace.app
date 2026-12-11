@@ -5,7 +5,9 @@ import { createContext } from 'react';
 import type {
   LimitKey,
   OwnerScope,
+  PayerScope,
   PriceList,
+  SubscriptionBrowserClient,
   TeamRequestResponse,
 } from '@liveworkspace/subscription';
 import type { OwnerViewLoad, SubscriptionLoad } from '../state';
@@ -35,10 +37,17 @@ export type SubscriptionHost = {
   askPrices: () => void;
   openUpgrade: (target?: UpgradeTarget) => void;
   openAskAdmin: (target?: UpgradeTarget) => void;
-  /** Starts a checkout for `owner` and sends the browser to it. Rejects with the service's refusal. */
-  checkout: (owner: OwnerScope) => Promise<void>;
+  /** Starts a checkout for `owner` (a person, a team or an organisation) and sends the browser to it. Rejects with
+   *  the service's refusal. */
+  checkout: (owner: PayerScope) => Promise<void>;
   /** Opens the billing portal for `owner`. Rejects with the service's refusal. */
-  portal: (owner: OwnerScope) => Promise<void>;
+  portal: (owner: PayerScope) => Promise<void>;
+  /** An organisation's billing reads and changes, for its admins (subscription.md "Organisations"); absent where the
+   *  host has no service. */
+  organisations?: Pick<
+    SubscriptionBrowserClient,
+    'organisation' | 'organisationCoverage' | 'organisationMerge'
+  >;
   /** Asks a team's admins for Pro for Teams, as one of its members; the team's `askedAt` follows the answer.
    *  Rejects with the service's refusal. */
   askTeam: (

@@ -44,6 +44,8 @@ import {
 import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
 import { TeamBrandTab } from './TeamBrandTab';
 import { useTeams } from '../context';
+import { teamErrorMessage } from '../../data/teams';
+import { Callout } from '@liveworkspace/ui/callout';
 import { useExplorer } from '../../explorer/context';
 
 export function TeamView({
@@ -110,6 +112,9 @@ export function TeamView({
   };
   return (
     <div className="flex flex-col gap-5" data-team-page={details.team.id}>
+      {details.team.via === 'organisation' ? (
+        <EnteredBanner details={details} reload={reload} />
+      ) : null}
       <TeamHeader
         details={details}
         actions={actions}
@@ -159,6 +164,58 @@ export function TeamView({
         )}
       </div>
       {actions.dialogs}
+    </div>
+  );
+}
+
+// ---------- Entered as the organisation's admin ----------
+
+/** A team its organisation's admin entered without joining (organisations.md "Entering a team you are not in"): they
+ *  run it as its admins do, it stays out of their sidebar, and Join Team makes them a member. */
+function EnteredBanner({ details, reload }: { details: TeamDetails; reload: () => void }) {
+  const { host, teamsChanged, organisations } = useTeams();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const { team } = details;
+  const orgName =
+    organisations.find((o) => o.id === team.organisationId)?.name ??
+    team.organisation ??
+    'organisation';
+  const join = async () => {
+    if (!host?.joinEnteredTeam || !team.organisationId || busy) return;
+    setBusy(true);
+    const result = await host.joinEnteredTeam(team.organisationId, team.id);
+    setBusy(false);
+    if (!result.ok) {
+      toast.error(`${team.name}: ${teamErrorMessage(result.error)}`);
+      return;
+    }
+    toast.show(`You joined ${team.name}. It’s in your sidebar now.`, { tone: 'success' });
+    teamsChanged();
+    reload();
+  };
+  return (
+    <div data-entered-team="">
+      <Callout
+        tone="info"
+        role="status"
+        action={
+          host?.joinEnteredTeam
+            ? {
+                label: busy ? 'Joining…' : 'Join Team',
+                onSelect: () => void join(),
+                disabled: busy,
+              }
+            : undefined
+        }
+      >
+        You’re here as a{' '}
+        <b>
+          <bdi>{orgName}</bdi> admin
+        </b>
+        . You can do anything a team admin can, but you aren’t a member, so <bdi>{team.name}</bdi>{' '}
+        stays out of your sidebar.
+      </Callout>
     </div>
   );
 }

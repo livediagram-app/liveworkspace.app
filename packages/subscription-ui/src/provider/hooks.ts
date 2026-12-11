@@ -100,7 +100,10 @@ export function useUpgrade(): Upgrade {
   return { inPlace: false, openUpgrade: toPricing, openAskAdmin: toPricing, pricingHref };
 }
 
-export type Billing = Pick<SubscriptionHost, 'checkout' | 'portal' | 'askTeam' | 'dismissEnded'>;
+export type Billing = Pick<
+  SubscriptionHost,
+  'checkout' | 'portal' | 'askTeam' | 'dismissEnded' | 'organisations'
+>;
 
 /** Starting a checkout, opening the billing portal, asking a team's admins for Pro for Teams and dismissing
  *  "You're Back on Free", or null without a provider. */

@@ -108,6 +108,14 @@ export function emptyCopy(
         description: `${w.many} here are open to everyone in the team.`,
         cta: true,
       };
+    // An organisation's page lists no items: its Teams tab says when it has none.
+    case 'organisation':
+      return {
+        icon: <TeamIcon />,
+        title: 'No teams yet',
+        description: 'Teams made in this organisation show here.',
+        cta: false,
+      };
     case 'invites':
       return {
         icon: <MailIcon />,

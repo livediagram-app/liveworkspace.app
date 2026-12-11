@@ -176,6 +176,18 @@ export const MyWorkIcon = lucide(
   13,
 );
 export const LibraryIcon = lucide(<path d="m16 6 4 14M12 6v14M8 8v12M4 4v16" />, 13);
+/** An organisation (lucide building-2): its sidebar heading's button, and its page. */
+export const OrganisationIcon = lucide(
+  <>
+    <path d="M10 12h4" />
+    <path d="M10 8h4" />
+    <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+    <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
+    <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
+  </>,
+  13,
+);
+
 export const TeamIcon = lucide(
   <>
     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />

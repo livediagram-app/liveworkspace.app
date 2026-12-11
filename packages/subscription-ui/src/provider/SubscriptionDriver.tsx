@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import {
   createSubscriptionBrowserClient,
+  isOwnerScope,
   type LimitKey,
   type OwnerScope,
+  type PayerScope,
   type PaidTier,
   type PriceList,
   type SubscriptionSummary,
@@ -247,7 +249,7 @@ export function SubscriptionDriver({
   );
   // Off to the checkout or the portal for `owner`. Only the checkout's way back says so in the address.
   const leaveFor = useCallback(
-    async (kind: Leaving['kind'], owner: OwnerScope) => {
+    async (kind: Leaving['kind'], owner: PayerScope) => {
       const { url } = await client[kind](
         owner,
         returnAddress(
@@ -255,13 +257,22 @@ export function SubscriptionDriver({
           kind === 'checkout',
         ),
       );
-      markLeaving({ owner, kind });
+      // An organisation's way back is its own page's: the person's and a team's read follows it as a team's would.
+      if (isOwnerScope(owner)) markLeaving({ owner, kind });
       leave(url);
     },
     [client, leave],
   );
-  const checkout = useCallback((owner: OwnerScope) => leaveFor('checkout', owner), [leaveFor]);
-  const portal = useCallback((owner: OwnerScope) => leaveFor('portal', owner), [leaveFor]);
+  const checkout = useCallback((owner: PayerScope) => leaveFor('checkout', owner), [leaveFor]);
+  const portal = useCallback((owner: PayerScope) => leaveFor('portal', owner), [leaveFor]);
+  const organisations = useMemo(
+    () => ({
+      organisation: client.organisation,
+      organisationCoverage: client.organisationCoverage,
+      organisationMerge: client.organisationMerge,
+    }),
+    [client],
+  );
 
   // What a write changed of the person's own read, kept on screen without reading it all again.
   const patchOwner = useCallback(
@@ -319,6 +330,7 @@ export function SubscriptionDriver({
       portal,
       askTeam,
       dismissEnded,
+      organisations,
       pricingHref: pricingHrefOn(origin),
       signInHref: signInHref ?? null,
     }),
@@ -336,6 +348,7 @@ export function SubscriptionDriver({
       portal,
       askTeam,
       dismissEnded,
+      organisations,
       origin,
       signInHref,
     ],

@@ -3,7 +3,7 @@
 // Pro off never makes one of these.
 
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
-import type { OwnerScope } from './owner';
+import type { OwnerScope, PayerScope } from './owner';
 import type { LimitKey } from './tiers';
 import {
   SUBSCRIPTION_API_PATH,
@@ -12,6 +12,7 @@ import {
   type MockCheckoutAction,
   type MockPortal,
   type MockPortalRequest,
+  type OrganisationBilling,
   type OwnerView,
   type PricesResponse,
   type RedirectResponse,
@@ -46,8 +47,22 @@ export type SubscriptionBrowserClient = {
   me: () => Promise<MeResponse | null>;
   /** What this person may know of an item's owner, or null when signed out. */
   ownerView: (owner: OwnerScope) => Promise<OwnerView | null>;
-  checkout: (owner: OwnerScope, returnTo: string) => Promise<RedirectResponse>;
-  portal: (owner: OwnerScope, returnTo: string) => Promise<RedirectResponse>;
+  /** A person's, a team's, or an organisation's (`o:<id>`, for its admins). */
+  checkout: (owner: PayerScope, returnTo: string) => Promise<RedirectResponse>;
+  portal: (owner: PayerScope, returnTo: string) => Promise<RedirectResponse>;
+  /** An organisation's billing, for its admins (subscription.md "Organisations"). */
+  organisation: (organisationId: string) => Promise<OrganisationBilling | null>;
+  /** All teams or Chosen teams (`all`), or one team's switch (`team`, `on`). */
+  organisationCoverage: (
+    organisationId: string,
+    change: { all: boolean } | { team: string; on: boolean },
+  ) => Promise<OrganisationBilling>;
+  /** Moves `from`'s billing into `into` before accounts merges them; `check` only asks whether it may. */
+  organisationMerge: (
+    from: string,
+    into: string,
+    check?: boolean,
+  ) => Promise<{ ok: boolean; moves: boolean }>;
   /** Asks a team's admins for Pro for Teams, as one of its members, with the limit that prompted it and a note.
    *  `sent` false: already asked today. */
   askTeam: (
@@ -120,6 +135,12 @@ export function createSubscriptionBrowserClient(
     ownerView: (owner) => signedIn<OwnerView>(`/owner?scope=${encodeURIComponent(owner)}`),
     checkout: (owner, returnTo) => write<RedirectResponse>('/checkout', { owner, returnTo }),
     portal: (owner, returnTo) => write<RedirectResponse>('/portal', { owner, returnTo }),
+    organisation: (organisationId) =>
+      signedIn<OrganisationBilling>(`/organisation?id=${encodeURIComponent(organisationId)}`),
+    organisationCoverage: (organisation, change) =>
+      write<OrganisationBilling>('/organisation/coverage', { organisation, ...change }),
+    organisationMerge: (from, into, check = false) =>
+      write<{ ok: boolean; moves: boolean }>('/organisation/merge', { from, into, check }),
     askTeam: (owner, limit, note) =>
       write<TeamRequestResponse>('/team-request', {
         owner,

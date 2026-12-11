@@ -30,6 +30,7 @@ import {
   InboxPane,
   ThisBrowserPane,
   InvitesPane,
+  OrganisationPane,
   MyWorkUsage,
   OfflineTrashPane,
   preloadExplorerPanesWhenIdle,
@@ -437,6 +438,8 @@ function Pane({
       return <InboxPane />;
     case 'invites':
       return <InvitesPane />;
+    case 'organisation':
+      return <OrganisationPane organisationId={view.id} tab={view.tab} />;
     case 'usage':
       return <OwnUsagePane />;
     // A space's Dashboard (one-explorer.md "A space's Dashboard"): My Work's, and a team's at its own address. A team's

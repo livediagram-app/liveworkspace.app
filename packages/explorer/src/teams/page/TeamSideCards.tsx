@@ -140,7 +140,9 @@ export function RolesCard({ helpHref }: { helpHref?: string }) {
 }
 
 export function LeaveTeam({ actions }: { actions: TeamActions }) {
-  const blocked = !actions.rule.canLeave || !actions.me;
+  // An organisation's admin who entered the team is not in it: nothing to leave.
+  if (!actions.me) return null;
+  const blocked = !actions.rule.canLeave;
   return (
     <div className="flex flex-col gap-1 max-sm:items-center">
       <QuietAction onClick={actions.askLeave} disabled={blocked} icon={<LogOutIcon />}>

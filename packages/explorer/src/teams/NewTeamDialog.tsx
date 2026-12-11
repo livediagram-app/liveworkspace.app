@@ -13,9 +13,12 @@ import { TeamFormDialog } from './TeamFormDialog';
 export function NewTeamDialog({
   onClose,
   onMade,
+  organisation = null,
 }: {
   onClose: () => void;
   onMade: (team: TeamRef) => void;
+  /** Made in this organisation (its admins): from its sidebar heading or its page. */
+  organisation?: { id: string; name: string } | null;
 }) {
   const { create, findMadeTeam } = useTeams();
   const toast = useToast();
@@ -30,9 +33,12 @@ export function NewTeamDialog({
   return (
     <TeamFormDialog
       mode="create"
+      inOrganisation={organisation?.name ?? null}
       onClose={onClose}
       onSubmit={async (input) => {
-        const result = await create(input);
+        const result = await create(
+          organisation ? { name: input.name, organisationId: organisation.id } : input,
+        );
         if (result.ok) opened(result.value);
         return result;
       }}

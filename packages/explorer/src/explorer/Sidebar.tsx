@@ -10,7 +10,11 @@
 //
 // It is one keyboard tree (sidebar/useTreeNavigation): one tab stop, arrows, Home and End, Left and Right to fold and
 // open, type-ahead. Folder rows and My Work carry a menu (⋯, right-click, Shift+F10) and rename in place.
-import { SpaceProBadge } from '../teams/TeamPlan';
+//
+// Organisations (one-explorer.md "The sidebar", Work Tracker 1540): Spaces keeps My Work and Offline, and each
+// organisation the person is in is a section of its own, headed by its name with its Organisation button (its page)
+// and, for its admins, New Team; it lists only the person's own teams in it. No space carries a Pro badge here: a
+// space's own page says its plan.
 import {
   useId,
   useLayoutEffect,
@@ -32,6 +36,7 @@ import {
   ShareIcon,
   TeamIcon,
   ArchiveIcon,
+  OrganisationIcon,
 } from '../ui/icons';
 import { inboxBadge } from './inbox/inbox-count';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
@@ -120,9 +125,12 @@ function SidebarGroup({
   children,
   after,
   action,
+  dataOrganisation,
 }: {
   title: string;
   first?: boolean;
+  /** An organisation's section: its id, for tests and tours. */
+  dataOrganisation?: string;
   children: ReactNode;
   // At the far right of the heading: a quiet icon button (Spaces' New Team).
   action?: ReactNode;
@@ -131,8 +139,9 @@ function SidebarGroup({
   after?: ReactNode;
 }) {
   const id = useId();
+  const empty = Array.isArray(children) ? children.every((c) => !c) : !children;
   return (
-    <section>
+    <section {...(dataOrganisation ? { 'data-sidebar-organisation': dataOrganisation } : {})}>
       <div className={`flex items-center pb-2 pl-2.5 pr-1 ${first ? '' : 'mt-6 pt-1'}`}>
         <h2
           id={id}
@@ -144,9 +153,13 @@ function SidebarGroup({
           <div className="-my-1.5 flex shrink-0 pointer-coarse:-my-3.5">{action}</div>
         ) : null}
       </div>
-      <ul role="tree" aria-labelledby={id}>
-        {children}
-      </ul>
+      {/* A section with no rows (an organisation run with none of its teams joined) holds no tree: an empty tree is a
+          broken one. */}
+      {empty ? null : (
+        <ul role="tree" aria-labelledby={id}>
+          {children}
+        </ul>
+      )}
       {after}
     </section>
   );
@@ -219,6 +232,50 @@ function FolderSubtree({
 
 const MY_WORK_ROOT: DropPlace = { teamId: null, folderId: null };
 
+/** A team of the person's and its folders, in Spaces or under its organisation. */
+function TeamRow({
+  team,
+  expanded,
+  toggle,
+  rename,
+  lit,
+}: {
+  team: { id: string; name: string };
+  expanded: ReadonlySet<string>;
+  toggle: (key: string) => void;
+  rename: SidebarRename;
+  lit: (key: string) => boolean;
+}) {
+  const { folders, navigate } = useExplorer();
+  const roots = folders.childrenOf(null, team.id);
+  const key = teamKey(team.id);
+  return (
+    <SidebarRow
+      icon={<TeamIcon />}
+      tone="indigo"
+      label={team.name}
+      selected={lit(key)}
+      onActivate={() => navigate({ kind: 'team', id: team.id })}
+      depth={0}
+      dropTo={{ teamId: team.id, folderId: null }}
+      expandable={roots.length > 0}
+      expanded={expanded.has(key)}
+      onToggleExpand={() => toggle(key)}
+    >
+      {roots.map((f) => (
+        <FolderSubtree
+          key={f.id}
+          folder={f}
+          depth={1}
+          expanded={expanded}
+          toggle={toggle}
+          rename={rename}
+        />
+      ))}
+    </SidebarRow>
+  );
+}
+
 export function Sidebar() {
   const { view, navigate, folders, teams, inbox, hasInbox, viewerId } = useExplorer();
   const { sidebarLinks } = useHostExtras();
@@ -232,8 +289,14 @@ export function Sidebar() {
   const navRef = useRef<HTMLElement>(null);
   const tree = useTreeNavigation(navRef);
   const { sharedCount, signedIn, signInHref } = useExtras();
-  const { myTeams, canRun } = useTeams();
-  const [newTeam, setNewTeam] = useState(false);
+  const { myTeams, canRun, organisations, organisationOf } = useTeams();
+  // New Team: `true` from Spaces (a new organisation), or the organisation it is made in.
+  const [newTeam, setNewTeam] = useState<false | true | { id: string; name: string }>(false);
+  // A team whose organisation accounts named shows under it; the rest (before accounts' list is read, or a team
+  // listed only in the token) stay in Spaces.
+  const known = new Set(organisations.map((o) => o.id));
+  const unsorted = teams.filter((t) => !known.has(organisationOf.get(t.id) ?? ''));
+  const lit = (key: string) => tabKey === key || inFolded(key);
   const invites = myTeams?.invitations.length ?? 0;
   const is = (v: ExplorerView) => sameView(view, v);
   const myRoots = folders.childrenOf(null, null);
@@ -292,7 +355,6 @@ export function Sidebar() {
           icon={<MyWorkIcon />}
           tone="sky"
           label={SIDEBAR_LABELS.myWork}
-          marker={<SpaceProBadge teamId={null} />}
           // Lit on every one of its tabs (Files, Assets, Trash), and while folded over a folder inside it.
           selected={tabKey === MY_WORK || inFolded(MY_WORK)}
           onActivate={() => navigate({ kind: 'dashboard' })}
@@ -315,37 +377,16 @@ export function Sidebar() {
             />
           ))}
         </SidebarRow>
-        {teams.map((t) => {
-          const roots = folders.childrenOf(null, t.id);
-          const key = teamKey(t.id);
-          return (
-            <SidebarRow
-              key={t.id}
-              icon={<TeamIcon />}
-              tone="indigo"
-              label={t.name}
-              selected={tabKey === key || inFolded(key)}
-              onActivate={() => navigate({ kind: 'team', id: t.id })}
-              depth={0}
-              dropTo={{ teamId: t.id, folderId: null }}
-              expandable={roots.length > 0}
-              expanded={expanded.has(key)}
-              onToggleExpand={() => toggle(key)}
-              marker={<SpaceProBadge teamId={t.id} />}
-            >
-              {roots.map((f) => (
-                <FolderSubtree
-                  key={f.id}
-                  folder={f}
-                  depth={1}
-                  expanded={expanded}
-                  toggle={toggle}
-                  rename={rename}
-                />
-              ))}
-            </SidebarRow>
-          );
-        })}
+        {unsorted.map((t) => (
+          <TeamRow
+            key={t.id}
+            team={t}
+            expanded={expanded}
+            toggle={toggle}
+            rename={rename}
+            lit={lit}
+          />
+        ))}
         {/* While this browser holds anything (one-explorer.md "Offline, a Space"). */}
         <ThisBrowserSpaceRow expanded={expanded} toggle={toggle} rename={rename} />
         {/* Shown while an invitation waits, or while its view is open, so the highlight never vanishes. */}
@@ -364,11 +405,54 @@ export function Sidebar() {
         ) : null}
         {newTeam ? (
           <NewTeamDialog
+            organisation={newTeam === true ? null : newTeam}
             onClose={() => setNewTeam(false)}
             onMade={(team) => navigate({ kind: 'team', id: team.id })}
           />
         ) : null}
       </SidebarGroup>
+      {organisations.map((org) => {
+        const mine = teams.filter((t) => organisationOf.get(t.id) === org.id);
+        const here = view.kind === 'organisation' && view.id === org.id;
+        return (
+          <SidebarGroup
+            key={org.id}
+            title={org.name}
+            dataOrganisation={org.id}
+            action={
+              <>
+                <HeaderIconButton
+                  label={`${org.name}: ${SIDEBAR_LABELS.organisation}`}
+                  dataId={here ? 'organisation-current' : 'organisation'}
+                  onClick={() => navigate({ kind: 'organisation', id: org.id })}
+                >
+                  <OrganisationIcon />
+                </HeaderIconButton>
+                {org.role === 'admin' && canRun ? (
+                  <HeaderIconButton
+                    label={`${org.name}: ${SIDEBAR_LABELS.newTeam}`}
+                    dataId="organisation-new-team"
+                    onClick={() => setNewTeam({ id: org.id, name: org.name })}
+                  >
+                    <PlusIcon />
+                  </HeaderIconButton>
+                ) : null}
+              </>
+            }
+          >
+            {mine.map((t) => (
+              <TeamRow
+                key={t.id}
+                team={t}
+                expanded={expanded}
+                toggle={toggle}
+                rename={rename}
+                lit={lit}
+              />
+            ))}
+          </SidebarGroup>
+        );
+      })}
       <SidebarGroup title="More">
         {/* Recent and Archived span every space, so they stay out of any one space. */}
         <SidebarRow

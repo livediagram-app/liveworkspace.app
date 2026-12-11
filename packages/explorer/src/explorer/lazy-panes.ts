@@ -18,6 +18,10 @@ export const InboxPane = lazyPanel('inbox', () => import('./InboxPane').then((m)
 export const InvitesPane = lazyPanel('invites', () =>
   import('./InvitesPane').then((m) => m.InvitesPane),
 );
+/** An organisation's page (`/explorer/organisation?id=…`), from a chunk of its own. */
+export const OrganisationPane = lazyPanel('organisation', () =>
+  import('../organisations/OrganisationPage').then((m) => m.OrganisationPane),
+);
 export const GalleryView = lazyPanel('gallery', () =>
   import('../library/LibraryViews').then((m) => m.GalleryView),
 );
