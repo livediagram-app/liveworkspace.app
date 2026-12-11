@@ -12,6 +12,7 @@ import { usePageEditors, type PageEditor } from '@/lib/page-edit/page-edit-store
 import {
   agentChangeDetail,
   draftStatus,
+  draftWriterName,
   editorsPhrase,
   modifierName,
 } from '@/lib/page-edit/page-edit-text';
@@ -236,7 +237,8 @@ export function PageEditBar() {
   const mayEdit = useEditorChrome((s) => s.pageEditing.mayEdit);
   const agentChanges = useEditorChrome((s) => s.pageEditing.agentChanges);
   const tabId = useEditorChrome((s) => s.pageTab.id);
-  const me = useEditorChrome((s) => s.selfParticipant.name.trim() || 'Guest');
+  // As the draft was stamped (draftWriterName), so a guest's own draft is theirs.
+  const me = useEditorChrome((s) => draftWriterName(!!s.accountUserId, s.selfParticipant.name));
   const since = useEditorChrome((s) => s.pageEditing.since);
   // A relative time ticks with the shared clock; the draft's record moves at most once a minute.
   const now = useRelativeNow();

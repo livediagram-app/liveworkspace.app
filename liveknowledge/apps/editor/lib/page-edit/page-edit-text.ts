@@ -1,5 +1,6 @@
 // The words of read and edit mode (docs/specs/030-knowledgebase/blueprints/editing.md "Presentation and UX"). Pure.
 import { draftDiffers, draftOf, type Tab } from '@liveknowledge/document';
+import { guestName } from '@liveknowledge/knowledge';
 import { relativeSince } from '@/lib/relative-time';
 
 /** "Priya", "Priya and Sam", "Priya and 2 others": the people editing, for "Being edited by …". */
@@ -8,6 +9,15 @@ export function editorsPhrase(names: readonly string[]): string {
   if (names.length === 1) return names[0]!;
   if (names.length === 2) return `${names[0]} and ${names[1]}`;
   return `${names[0]} and ${names.length - 1} others`;
+}
+
+/**
+ * The name a draft is stamped with, and the one the draft bar knows as this person's own: a signed-in person's name,
+ * a guest's with "(Guest)" after it ("Bright Marlin (Guest)", owner 2026-11-21). One rule for both, so a guest's own
+ * draft reads "Unsaved changes", never "from Bright Marlin (Guest)".
+ */
+export function draftWriterName(signedIn: boolean, name: string): string {
+  return signedIn ? name.trim() || 'Guest' : guestName(name);
 }
 
 const differsCache = new WeakMap<Tab, boolean>();
