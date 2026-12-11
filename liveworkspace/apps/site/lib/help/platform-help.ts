@@ -71,6 +71,7 @@ const VIEW_ARTICLE: Record<string, string> = {
   search: '/help/explorer/filters/',
   folder: '/help/explorer/folders/',
   team: '/help/explorer/team-spaces/',
+  organisation: '/help/collaboration/teams/organisations/',
 };
 
 /** The path of the article a view's Help button opens, or undefined for a view with none. */

@@ -96,6 +96,9 @@ describe('platformHelpHref', () => {
     expect(platformHelpHref({ kind: 'team', id: 't1' } as never)).toBe(
       '/help/explorer/team-spaces/',
     );
+    expect(platformHelpHref({ kind: 'organisation', id: 'org_1' } as never)).toBe(
+      '/help/collaboration/teams/organisations/',
+    );
   });
 
   it('has no article for a view without one', () => {
