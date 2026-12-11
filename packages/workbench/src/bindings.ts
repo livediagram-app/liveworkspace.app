@@ -32,6 +32,7 @@ export type WorkbenchTelemetryAction =
   | 'Started'
   | 'Toggled'
   | 'Used'
+  | 'Warning'
   | 'Zoomed';
 export type WorkbenchTrack = (
   category: WorkbenchTelemetryCategory,
