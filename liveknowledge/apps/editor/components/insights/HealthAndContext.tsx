@@ -327,25 +327,28 @@ export function ContextSection({
   );
 }
 
-/** What an Agent Sees: a short sample of how one search result reads to an agent. Dark in both themes, as a
- *  terminal is; the sample is text. */
+/** What an Agent Sees: a short sample of how one search result reads to an agent, in the page's theme like every
+ *  section (Work Tracker 1696: it stayed dark in the light theme); the sample is text in a code well. */
 export function AgentSampleCard({ sample }: { sample: string }) {
   return (
     <section
       aria-labelledby="ai-sample"
       data-ai-section="ai-sample"
-      className="rounded-2xl border border-slate-800 bg-slate-950 p-4 text-slate-100 sm:p-5"
+      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 sm:p-5 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
     >
-      <h2 id="ai-sample" className="text-base font-semibold tracking-tight text-white">
+      <h2
+        id="ai-sample"
+        className="text-base font-semibold tracking-tight text-slate-900 dark:text-white"
+      >
         What an Agent Sees
       </h2>
-      <p className="mt-0.5 text-[13px] leading-5 text-slate-200">
+      <p className="mt-0.5 text-[13px] leading-5 text-slate-600 dark:text-slate-300">
         A search result as an agent reads it: the passage, its page, and how far to trust it.
       </p>
       <pre
         tabIndex={0}
         aria-label="A sample search result"
-        className="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl bg-slate-900 p-4 font-mono text-[12.5px] leading-6 text-brand-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+        className="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-4 font-mono text-[12.5px] leading-6 text-slate-800 ring-1 ring-inset ring-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-slate-950 dark:text-brand-200 dark:ring-slate-800 dark:focus-visible:outline-brand-400"
       >
         {sample}
       </pre>
