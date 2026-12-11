@@ -15,6 +15,7 @@ import { isolated, quoted } from '../quoted';
 import { daysUntilPurge, trashDaysWords } from '@liveworkspace/api-schema/trash';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { moveTrashCount, noteTrashCount, trashKeyOfItem } from './trash-count';
+import { moveFilesCount } from '../explorer/space-tabs/space';
 
 /** The move-to-Trash toast: how long it waits there with Pro on (its space's tier, Work Tracker 1582), the plain line
  *  with Pro off or from an index that gave no date. */
@@ -87,8 +88,11 @@ export function createItemActions({
     call: () => Promise<unknown>,
     fallback: string,
     trash = 0,
+    files = 0,
   ): Promise<boolean> {
     const unmove = trash ? moveTrashCount(client, trashKeyOfItem(item), trash) : null;
+    // And its Files count the other way (space.ts `moveFilesCount`), so the Files tab's number never goes stale.
+    const unfile = moveFilesCount(item, files);
     const undo = overlay.patch(item.id, patch);
     try {
       await call();
@@ -100,6 +104,7 @@ export function createItemActions({
     } catch (e) {
       undo();
       unmove?.();
+      unfile();
       toast.error(failureText(e, fallback, named(item)));
       return false;
     }
@@ -190,9 +195,11 @@ export function createItemActions({
       const hosted = hostTrash?.(item);
       if (hosted) {
         const unmove = moveTrashCount(client, trashKeyOfItem(item), 1);
+        const unfile = moveFilesCount(item, -1);
         const done = await hosted;
         if (!done) {
           unmove();
+          unfile();
           toast.error(`Couldn’t delete ${named(item)}. Try again.`);
         }
         return done;
@@ -206,6 +213,7 @@ export function createItemActions({
         },
         `Couldn’t delete ${named(item)}. Try again.`,
         1,
+        -1,
       );
       if (ok) {
         toast.show(trashedToast(named(item), moved?.purgeAt), {
@@ -221,6 +229,7 @@ export function createItemActions({
         () => client.restoreItem(item.id),
         `Couldn’t restore ${named(item)}. It is still in the Trash.`,
         -1,
+        1,
       );
       if (ok) onOrganise?.('Trash·Restored', trashOf(item), item.app);
       if (ok) toast.show(`${named(item)} restored.`, { tone: 'success' });
@@ -234,6 +243,8 @@ export function createItemActions({
         `Couldn’t delete ${named(item)}. Try again.`,
         // Delete Forever from the Trash takes one out of it; from anywhere else (a live item) it was never in.
         item.trashedAt ? -1 : 0,
+        // A live item deleted for good leaves Files; one in the Trash had left already.
+        item.trashedAt ? 0 : -1,
       );
       if (ok) {
         onOrganise?.('Trash·Deleted', trashOf(item), item.app);

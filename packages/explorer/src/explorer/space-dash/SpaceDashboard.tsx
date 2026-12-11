@@ -185,7 +185,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
           : null,
       line: line?.words ?? null,
       soon: line?.soon,
-      to: trashTo,
+      // A plain stat while the Trash holds nothing: its Trash tab is hidden then, so there is nowhere to go.
+      to: trash && (trashCount ?? trash.count.count) === 0 ? undefined : trashTo,
     });
   }
 

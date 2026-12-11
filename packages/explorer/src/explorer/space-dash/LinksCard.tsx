@@ -34,12 +34,14 @@ export const LEVEL_WORDS: Record<Part, string> = {
   public: 'Public',
 };
 
-// Each level's swatch, light and dark: the most open warm, the calmest slate, Public the brand's.
+// Each level's swatch, light and dark: the most open warm, the calmest slate, Public the brand's. Its 700 in light: the
+// site's root keeps a slate 500 for the platform, which read as a second Viewer, and 700 sits deeper than
+// Participant's sky, of a piece with the pill's ink.
 const PART_FILL: Record<Part, string> = {
   edit: 'bg-orange-500 dark:bg-orange-400',
   participate: 'bg-sky-500 dark:bg-sky-400',
   view: 'bg-slate-400 dark:bg-slate-500',
-  public: 'bg-brand-500 dark:bg-brand-400',
+  public: 'bg-brand-700 dark:bg-brand-400',
 };
 
 // A level's pill: Editor and Public stand out (worth a look), the rest stay quiet.
