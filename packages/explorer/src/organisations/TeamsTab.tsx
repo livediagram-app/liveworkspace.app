@@ -59,7 +59,7 @@ export function TeamsTab({
         // ancestor it sat at the table's far edge outside it, and widened a phone's whole page.
         <div className={`${LIST_CARD} relative overflow-x-auto`}>
           <table
-            className="w-full min-w-[36rem] border-collapse text-sm"
+            className="w-full min-w-[36rem] border-collapse max-sm:min-w-0 text-sm"
             data-organisation-teams=""
           >
             <thead className="border-b border-slate-100 dark:border-slate-700/60">

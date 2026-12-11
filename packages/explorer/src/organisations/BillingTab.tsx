@@ -72,7 +72,7 @@ export function BillingTab({
       </section>
       <ProFor allTeams={billing.allTeams} onChange={(all) => void onCoverage({ all })} />
       <div className={`${LIST_CARD} relative overflow-x-auto`}>
-        <table className="w-full min-w-[28rem] border-collapse text-sm">
+        <table className="w-full min-w-[28rem] border-collapse max-sm:min-w-0 text-sm">
           <thead className="border-b border-slate-100 dark:border-slate-700/60">
             <tr>
               <th scope="col" className={TH}>

@@ -34,7 +34,7 @@ export function PeopleTab({
         className="w-64 max-sm:w-full"
       />
       <div className={`${LIST_CARD} relative overflow-x-auto`}>
-        <table className="w-full min-w-[32rem] border-collapse text-sm" data-organisation-people="">
+        <table className="w-full min-w-[32rem] border-collapse max-sm:min-w-0 text-sm" data-organisation-people="">
           <thead className="border-b border-slate-100 dark:border-slate-700/60">
             <tr>
               <th scope="col" className={TH}>
