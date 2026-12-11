@@ -13,7 +13,10 @@ import {
   TRASH_RETENTION_MS,
   trashDaysLeft,
   trashDaysWords,
+  trashLeavingSoon,
   trashPurgeDueAt,
+  trashSoonWindow,
+  trashStayDays,
 } from './trash';
 
 // The Trash's clock (docs/specs/013-workspace/trash.md): 30 days from
@@ -100,5 +103,27 @@ describe('trash clock with the index’s date', () => {
     expect(daysUntilPurge(T0 + 7 * DAY, T0)).toBe(7);
     expect(daysUntilPurge(T0 + 7 * DAY, T0 + 1)).toBe(7);
     expect(daysUntilPurge(T0, T0 + DAY)).toBe(0);
+  });
+});
+
+describe('leaving soon', () => {
+  it('is the last quarter of the stay, at least a day and at most a week', () => {
+    expect(trashSoonWindow(30)).toBe(7);
+    expect(trashSoonWindow(7)).toBe(2);
+    expect(trashSoonWindow(1)).toBe(1);
+    expect(trashStayDays(T0, T0 + 7 * DAY)).toBe(7);
+    expect(trashStayDays(T0)).toBe(30);
+    expect(trashStayDays(T0, T0)).toBe(1);
+  });
+
+  it('turns on by the item’s own date, on Free and on Pro', () => {
+    // Pro: 30 days, soon from the last 7.
+    expect(trashLeavingSoon(T0, T0 + 22 * DAY, null)).toBe(false);
+    expect(trashLeavingSoon(T0, T0 + 23 * DAY, null)).toBe(true);
+    // Free: 7 days, soon from the last 2.
+    const free = T0 + 7 * DAY;
+    expect(trashLeavingSoon(T0, T0 + 4 * DAY, free)).toBe(false);
+    expect(trashLeavingSoon(T0, T0 + 5 * DAY, free)).toBe(true);
+    expect(trashLeavingSoon(T0, T0 + 9 * DAY, free)).toBe(true);
   });
 });

@@ -4,13 +4,25 @@
 import {
   SPACE_DASH_ACTIVITY_MAX,
   SPACE_DASH_COUNT_CAP,
+  SPACE_DASH_LINKS_MAX,
   SPACE_DASH_RECENT_MAX,
+  SPACE_DASH_TRASH_MAX,
   spaceDashCount,
   type SpaceDash,
 } from '@liveworkspace/index-client';
 import type { SQLInputValue } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
-import { buildSpaceActivityQuery, buildSpaceCountQuery, buildSpaceRecentQuery } from './space-dash';
+import {
+  buildLinkCountQuery,
+  buildLinkItemsQuery,
+  buildSpaceActivityQuery,
+  buildSpaceCountQuery,
+  buildSpaceRecentQuery,
+  buildTrashCountQuery,
+  buildTrashDueQuery,
+  buildTrashNextQuery,
+  linksOf,
+} from './space-dash';
 import { body, call, h, makeItem, person, useHarness } from './test-support';
 
 useHarness();
@@ -169,6 +181,148 @@ describe('GET /space-dash', () => {
   });
 });
 
+const trashAt = (id: string, trashedAt: number, purgeAt: number | null) =>
+  h.db.sql
+    .prepare('UPDATE items SET trashed_at = ?, purge_at = ? WHERE id = ?')
+    .run(trashedAt, purgeAt, id);
+let linkN = 0;
+const link = (
+  itemId: string,
+  level: 'view' | 'participate' | 'edit',
+  extra: { public?: boolean; expiresAt?: number | null } = {},
+) =>
+  h.db.sql
+    .prepare(
+      `INSERT INTO share_links (code, item_id, level, expires_at, created_at, public) VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      `sdl-${linkN++}`,
+      itemId,
+      level,
+      extra.expiresAt ?? null,
+      Date.now(),
+      extra.public ? 1 : 0,
+    );
+
+describe('GET /space-dash: the Trash (Work Tracker 1687)', () => {
+  it('counts the Trash, the next to go soonest first, and how many leave soon by the real dates', async () => {
+    const ada = await person('user_sd_t');
+    const now = Date.now();
+    const titles = ['Tomorrow', 'Free soon', 'Later', 'Much later', 'Last'];
+    const made = [];
+    for (const title of titles) made.push(await makeItem(ada.auth, { title }));
+    // Pro: 30 days; due tomorrow, in 3 days and in 19.
+    trashAt(made[0]!.id, now - 29 * DAY, now - 29 * DAY + 30 * DAY);
+    trashAt(made[2]!.id, now - 11 * DAY, null);
+    trashAt(made[3]!.id, now - 1 * DAY, now + 29 * DAY);
+    trashAt(made[4]!.id, now - 1 * MINUTE, now + 30 * DAY);
+    // Free: 7 days, due in 2.
+    trashAt(made[1]!.id, now - 5 * DAY, now + 2 * DAY);
+    const live = await makeItem(ada.auth, { title: 'Live' });
+    const got = await read(ada.auth);
+    expect(got.items.count).toBe(1);
+    expect(got.recent.map((r) => r.item.title)).toEqual([live.title]);
+    expect(got.trash!.count).toEqual({ count: 5, more: false });
+    expect(got.trash!.items.map((i) => i.title)).toEqual(
+      ['Tomorrow', 'Free soon', 'Later', 'Much later'].slice(0, SPACE_DASH_TRASH_MAX),
+    );
+    expect(got.trash!.items[0]!.purgeAt).toBe(now + DAY);
+    expect(got.trash!.nextAt).toBe(now + DAY);
+    // Tomorrow (the last of 30) and Free soon (the last 2 of 7) are leaving soon; Later has 19 days left.
+    expect(got.trash!.soon).toBe(2);
+    expect(got.trash!.soonBy).toBe(now + 2 * DAY);
+  });
+
+  it("holds what the person archived and then deleted, as their Trash does; a team's holds the team's", async () => {
+    const ada = await person('user_sd_ta', { teams: [{ id: 'team_sd_t' }] });
+    const bob = await person('user_sd_tb', { teams: [{ id: 'team_sd_t' }] });
+    const archived = await makeItem(ada.auth, { title: 'Archived then deleted' });
+    await call(`/items/${archived.id}/archive`, { method: 'POST', auth: ada.auth });
+    await call(`/items/${archived.id}`, { method: 'DELETE', auth: ada.auth });
+    const inTeam = await makeItem(ada.auth, { title: 'Team bin', teamId: 'team_sd_t' });
+    await call(`/items/${inTeam.id}`, { method: 'DELETE', auth: ada.auth });
+    const mine = await read(ada.auth);
+    expect(mine.trash!.items.map((i) => i.title)).toEqual(['Archived then deleted']);
+    // Every member sees the team's Trash, whoever deleted it.
+    const team = await read(bob.auth, 'team_sd_t');
+    expect(team.trash!.count.count).toBe(1);
+    expect(team.trash!.items.map((i) => i.title)).toEqual(['Team bin']);
+    expect((await read(bob.auth)).trash!.count.count).toBe(0);
+  });
+
+  it('answers an empty Trash with nothing due', async () => {
+    const ada = await person('user_sd_te');
+    const got = await read(ada.auth);
+    expect(got.trash).toEqual({
+      count: { count: 0, more: false },
+      soon: 0,
+      soonBy: null,
+      nextAt: null,
+      items: [],
+    });
+  });
+});
+
+describe('GET /space-dash: Shared by Link (Work Tracker 1687)', () => {
+  it('counts each item once by its most open live link, and lists the ones to look at first', async () => {
+    const ada = await person('user_sd_l', { teams: [{ id: 'team_sd_l' }] });
+    const bob = await person('user_sd_lm', { teams: [{ id: 'team_sd_l' }] });
+    const now = Date.now();
+    const viewer = await makeItem(ada.auth, { title: 'Viewer', teamId: 'team_sd_l' });
+    const editor = await makeItem(ada.auth, { title: 'Editor', teamId: 'team_sd_l' });
+    const pub = await makeItem(ada.auth, { title: 'Public', teamId: 'team_sd_l' });
+    const expiring = await makeItem(ada.auth, { title: 'Expiring', teamId: 'team_sd_l' });
+    const expired = await makeItem(ada.auth, { title: 'Expired', teamId: 'team_sd_l' });
+    const both = await makeItem(ada.auth, { title: 'Both', teamId: 'team_sd_l' });
+    const trashed = await makeItem(ada.auth, { title: 'Trashed', teamId: 'team_sd_l' });
+    const own = await makeItem(ada.auth, { title: 'Ada own' });
+    setTimes(viewer.id, now);
+    setTimes(editor.id, now - 5 * MINUTE);
+    setTimes(pub.id, now - 6 * MINUTE);
+    setTimes(expiring.id, now - 7 * MINUTE);
+    setTimes(both.id, now - 2 * MINUTE);
+    link(viewer.id, 'view');
+    link(editor.id, 'edit');
+    link(pub.id, 'view', { public: true });
+    link(expiring.id, 'view', { expiresAt: now + 3 * DAY });
+    link(expired.id, 'edit', { expiresAt: now - DAY });
+    link(both.id, 'view');
+    link(both.id, 'participate');
+    link(trashed.id, 'edit');
+    link(own.id, 'edit');
+    await call(`/items/${trashed.id}`, { method: 'DELETE', auth: ada.auth });
+
+    // Any member sees the team's links, as each item's Share does.
+    const got = (await read(bob.auth, 'team_sd_l')).links!;
+    expect([got.files, got.edit, got.participate, got.view, got.public]).toEqual([5, 1, 1, 2, 1]);
+    expect(got.items.map((l) => [l.item.title, l.level, l.public])).toEqual([
+      ['Editor', 'edit', false],
+      ['Public', 'view', true],
+      ['Expiring', 'view', false],
+      ['Viewer', 'view', false],
+      ['Both', 'participate', false],
+    ]);
+    expect(got.items[2]!.expiresAt).toBe(now + 3 * DAY);
+    // A person's own space counts only their own items' links.
+    const mine = (await read(ada.auth)).links!;
+    expect(mine.files).toBe(1);
+    expect(mine.items.map((l) => l.item.title)).toEqual(['Ada own']);
+  });
+
+  it('keeps to its limit, and drops a row the read could not decorate', () => {
+    expect(SPACE_DASH_LINKS_MAX).toBe(20);
+    const got = linksOf(
+      [
+        { k: 'view', n: 2 },
+        { k: 'files' as never, n: 9 },
+      ],
+      [{ id: 'gone', link_public: 0, link_rank: 9, link_expires_at: null } as never],
+      new Map(),
+    );
+    expect(got).toEqual({ files: 2, edit: 0, participate: 0, view: 2, public: 0, items: [] });
+  });
+});
+
 describe('the bound', () => {
   const plan = (sql: string, args: unknown[]) =>
     h.db.sql
@@ -206,6 +360,29 @@ describe('the bound', () => {
       const activity = plan(a.sql, a.args);
       noScan(activity);
       expect(activity.join('\n')).toContain('events_item');
+    }
+  });
+
+  it('walks items_trash for the Trash and items_live with share_links_item for the links', () => {
+    for (const app of ['liveplanner', undefined] as const) {
+      for (const q of [
+        buildTrashCountQuery(['p:a', 'a:a'], app),
+        buildTrashDueQuery(['p:a', 'a:a'], app),
+        buildTrashNextQuery(['t:team'], app),
+      ]) {
+        const lines = plan(q.sql, q.args);
+        noScan(lines);
+        expect(lines.join('\n')).toContain('items_trash');
+      }
+      for (const q of [
+        buildLinkCountQuery('t:team', app, 1),
+        buildLinkItemsQuery('t:team', app, 1),
+      ]) {
+        const lines = plan(q.sql, q.args);
+        noScan(lines);
+        expect(lines.filter((l) => /\bSCAN sl\b/.test(l))).toEqual([]);
+        expect(lines.join('\n')).toContain('share_links_item');
+      }
     }
   });
 });
