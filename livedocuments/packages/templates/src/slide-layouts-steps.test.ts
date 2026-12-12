@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   growTextToLabel,
+  shrinkTextToColumn,
   textWordsWidth,
   type Element,
   type ShapeElement,
@@ -35,6 +36,21 @@ describe('each Steps slide', () => {
           )
           .map((t) => `${t.label} (${Math.round(t.width)} wide, words ${textWordsWidth(t)})`);
         expect(grows).toEqual([]);
+      });
+      // A row's names stay one size: each sample, and a two-word name typed over a bold name (not a figure or a
+      // step number), fits its box at the layout's size, wrapping to a second line rather than shrinking.
+      it(`${layout.id} on a ${name} slide fits its samples and two-word names at full size`, () => {
+        const shrinks = texts(layout.build(box)).flatMap((t) =>
+          [
+            t.label ?? '',
+            ...(t.textBold && !/^(\d|Under )/.test(t.label ?? '')
+              ? ['Medication review', 'Discharge letter', 'Ward pharmacist']
+              : []),
+          ]
+            .filter((label) => shrinkTextToColumn({ ...t, label }).textScale !== t.textScale)
+            .map((label) => `${label} in ${t.label ?? ''}`),
+        );
+        expect(shrinks).toEqual([]);
       });
       it(`${layout.id} on a ${name} slide keeps every part inside its box, no two texts overlapping`, () => {
         const els = layout.build(box);
@@ -149,7 +165,12 @@ describe('each Steps slide', () => {
         expect(cards[i]!.y).toBeGreaterThan(cards[i - 1]!.y + cards[i - 1]!.height);
         expect(cards[i]!.x).toBeGreaterThan(cards[i - 1]!.x + cards[i - 1]!.width / 2);
       }
-      expect(arrows(els)).toHaveLength(3);
+      // Unbroken where they cross the lane hairlines: none routes behind a shape it passes.
+      expect(arrows(els).map((a) => a.type === 'arrow' && a.routeBehind)).toEqual([
+        false,
+        false,
+        false,
+      ]);
     }
   });
 });

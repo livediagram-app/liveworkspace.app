@@ -2012,11 +2012,14 @@ Slide.
   four lanes across the slide between hairlines, each named on the left (the role in bold over where they work,
   quieter); four step cards (soft), one in each owner's lane, stepping down and to the right, each half as wide again as
   the step between them so the next card starts clear of the middle where its arrow leaves; each a numbered accent
-  disc, the step in bold and when (quieter), joined in order by angled pinned arrows. _When_: a handover between roles; one person's steps are Four
+  disc, the step in bold and when (quieter), joined in order by angled pinned arrows drawn unbroken over the lane hairlines (they don't route behind them). _When_: a handover between roles; one person's steps are Four
   Steps.
 
 Every text of a Steps slide sits in a box more than 15% wider than its sample's words, so longer words typed in it wrap
-or shrink inside its column instead of widening across a neighbour (canvas "Text sized to its words").
+or shrink inside its column instead of widening across a neighbour (canvas "Text sized to its words"). Each sample,
+and a two-word name typed over a step's or a lane's name, fits its box at the layout's size on a 16:9 and a 4:3 slide:
+the name boxes hold two lines, set to their foot, so a two-word name wraps rather than shrinking and a row stays one
+size.
 
 They replace the Steps slides that scored 3 to 4 out of 10 in the real renderer (Process, Process Flow, Funnel and
 Cycle, ids `slide-process`, `slide-process-flow`, `slide-funnel`, `slide-cycle`): type too small to read across a room,

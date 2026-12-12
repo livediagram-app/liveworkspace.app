@@ -104,9 +104,14 @@ export function fourStepsSlide(k: Kit): Element[] {
       const [name, note, time] = FOUR_STEPS[i]!;
       return [
         accentNumber(k, at, railY - d / 2, d, String(i + 1).padStart(2, '0')),
-        k.text(at, u * 57, size, u * 7, name, { ...sized(k, 4.4, 3.8), textBold: true }),
-        muted(k.text(at, u * 65.5, size - u * 2, u * 18, note, sized(k, 3.4, 3))),
-        tagPill(k, 'tint', at, u * 87, Math.min(size, u * (narrow ? 20 : 22)), u * 6.5, time),
+        // The name over up to two lines at one size, held to the foot of its box so a short one sits just over its note.
+        k.text(at, u * 54, size, u * 13, name, {
+          ...sized(k, 4.4, 3.8),
+          textBold: true,
+          textAlignY: 'bottom',
+        }),
+        muted(k.text(at, u * 68, size - u * 2, u * 20, note, sized(k, 3.4, 3))),
+        tagPill(k, 'tint', at, u * 89, Math.min(size, u * (narrow ? 20 : 22)), u * 6.5, time),
       ];
     }),
   ];
@@ -315,7 +320,7 @@ export function cycleRingSlide(k: Kit): Element[] {
         textAlignX: 'center',
       }),
     ),
-    muted(eyebrow(k, x0, 0, w, 'HOW WE SHIP · EVERY TWO WEEKS')),
+    muted(eyebrow(k, x0, 0, w, 'HOW WE SHIP')),
     displayTitle(
       k,
       x0,
@@ -331,16 +336,16 @@ export function cycleRingSlide(k: Kit): Element[] {
       return [
         hairline(k, x0, y, w),
         muted(
-          k.text(x0, y + u * 2.6, numW, u * 6, String(i + 1).padStart(2, '0'), {
+          k.text(x0, y + u * 2.2, numW, u * 6, String(i + 1).padStart(2, '0'), {
             ...sized(k, 3.6, 3.2),
             textBold: true,
           }),
         ),
-        k.text(x0 + numW, y + u * 2.6, w - numW, u * 6, name, {
+        k.text(x0 + numW, y + u * 2.2, w - numW, u * 6, name, {
           ...sized(k, 3.8, 3.4),
           textBold: true,
         }),
-        muted(k.text(x0 + numW, y + u * 8.6, w - numW, rowH - u * 9.4, note, sized(k, 3, 2.7))),
+        muted(k.text(x0 + numW, y + u * 8.2, w - numW, rowH - u * 8.6, note, sized(k, 3, 2.7))),
       ];
     }),
   ];
@@ -508,7 +513,7 @@ export function checklistSlide(k: Kit): Element[] {
 
 const LANES = [
   ['Inspector', 'On site'],
-  ['Reviewer', 'At the office'],
+  ['Reviewer', 'Back office'],
   ['Finance', 'Accounts'],
   ['Client', 'By email'],
 ] as const;
@@ -530,7 +535,7 @@ export function whoDoesWhatSlide(k: Kit): Element[] {
   const narrow = narrowSlide(k);
   const top = u * 32;
   const laneH = (H - top) / LANES.length;
-  const lx = u * (narrow ? 23 : 30);
+  const lx = u * (narrow ? 24 : 30);
   // Each card starts one step right of the last and is half as wide again as a step, so the next card's left edge is
   // clear of the middle of the card before it, where its arrow leaves.
   const step = (W - lx) / (LANES.length + 0.5);
@@ -543,8 +548,13 @@ export function whoDoesWhatSlide(k: Kit): Element[] {
     const y = top + i * laneH;
     els.push(
       hairline(k, 0, y, W),
-      k.text(0, y + u * 2.6, lx - u * 3, u * 5.4, role, { ...sized(k, 3.4, 3), textBold: true }),
-      muted(k.text(0, y + u * 8.2, lx - u * 3, u * 5, where, sized(k, 2.8, 2.5))),
+      // The role over up to two lines at one size, held to the foot of its box over where they work.
+      k.text(0, y + u * 1.4, lx - u * 3, u * 9.6, role, {
+        ...sized(k, 3.4, 3),
+        textBold: true,
+        textAlignY: 'bottom',
+      }),
+      muted(k.text(0, y + u * 11.2, lx - u * 3, u * 5, where, sized(k, 2.8, 2.5))),
     );
   });
   HANDOFFS.forEach(([name, when], i) => {
@@ -574,7 +584,10 @@ export function whoDoesWhatSlide(k: Kit): Element[] {
     ),
     ...els,
     hairline(k, 0, H - u * 0.2, W),
-    ...cards.slice(1).map((c, i) => connector(cards[i]!, 's', c, 'w', true)),
+    // Drawn over the lane hairlines unbroken: a hairline is no box for an arrow to pass behind.
+    ...cards
+      .slice(1)
+      .map((c, i) => ({ ...connector(cards[i]!, 's', c, 'w', true), routeBehind: false })),
   ];
 }
 
