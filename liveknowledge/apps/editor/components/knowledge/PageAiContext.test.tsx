@@ -2,12 +2,27 @@
 
 // AI Context in the right rail (docs/specs/030-knowledgebase/insights.md "AI Context on a page"), from plain
 // props, a share role at a time.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { knowledgeRights } from '@/lib/knowledge/knowledge-rights';
-import { PageAiContext, aboutTokens, type PageAiContextProps } from './PageAiContext';
+import {
+  PageAiContext,
+  PageRailAiContext,
+  aboutTokens,
+  type PageAiContextProps,
+} from './PageAiContext';
+import type { PageKnowledgeView } from './usePageKnowledge';
 
-afterEach(cleanup);
+vi.mock('@/app/document/[id]/EditorContext', () => ({
+  useEditorChrome: (pick: (s: { documentId: string }) => unknown) => pick({ documentId: 'kb1' }),
+}));
+vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({ useIsOfflineDocument: () => false }));
+
+afterEach(() => {
+  cleanup();
+  setAiOff(false);
+});
 
 const view = (props: Partial<PageAiContextProps> = {}) =>
   render(<PageAiContext inContext={false} tokens={1200} onSetContext={undefined} {...props} />);
@@ -74,5 +89,22 @@ describe('the words', () => {
   it('counts asks and tokens in words', () => {
     expect(aboutTokens(1)).toBe('About 1 token');
     expect(aboutTokens(8000)).toBe('About 8,000 tokens');
+  });
+});
+
+describe('AI Context with No AI', () => {
+  it('leaves the rail while AI is off, and is back with AI', async () => {
+    const page = {
+      pageId: 'p1',
+      trust: { fields: { context: false } },
+      health: undefined,
+      rights: { editFields: false },
+      setFields: vi.fn(),
+    } as unknown as PageKnowledgeView;
+    setAiOff(true);
+    render(<PageRailAiContext page={page} />);
+    expect(screen.queryByRole('region', { name: 'AI Context' })).toBeNull();
+    act(() => setAiOff(false));
+    expect(await screen.findByRole('region', { name: 'AI Context' })).toBeTruthy();
   });
 });

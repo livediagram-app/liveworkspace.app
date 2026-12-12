@@ -33,6 +33,7 @@ import { ItemRunRule, runOffered } from './ItemRunRule';
 import { itemTestRule } from './ItemTestRule';
 import { buildItemKinds, freshMessage } from './kit-kinds';
 import { makeUseItemOutline } from './outline';
+import { runsAi } from '../runs-ai';
 import { itemValueGroups, ruleWantsTab, summarisedBefore } from './rule-reads';
 import { ItemTemplateScene } from './scenes/ItemTemplateScene';
 import { DEFAULT_TONE } from './scenes/tones';
@@ -131,7 +132,11 @@ export function defineItemAutomationsKit(input: ItemAutomationsKitInput): AnyAut
       }),
     valuesLine: tabbed(`Put a value of the ${item}, like its name or the tab’s, at the caret.`),
     templates: {
-      list: input.templates.list,
+      // Built once over an empty item, only to read whether its steps run AI.
+      list: input.templates.list.map((t) => ({
+        ...t,
+        ai: runsAi(t.build({ tabs: [], people: [], timeZone: 'UTC' }).body),
+      })),
       categories: input.templates.categories,
       build: (id, outline, timeZone) =>
         templates.get(id)?.build({

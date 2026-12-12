@@ -761,6 +761,9 @@ describe('the kit itself', () => {
     expect(kit.kinds.conditions['who']!.personal).toBe(true);
     expect(kit.templates.scene('nope')).toBeNull();
     expect(kit.templates.build('nope', {}, 'UTC')).toBeNull();
+    // Each template is marked by its own steps: none of these run AI, so No AI leaves them all in.
+    expect(kit.templates.list.length).toBeGreaterThan(0);
+    expect(kit.templates.list.every((t) => t.ai === false)).toBe(true);
     expect(kit.incoming.runsOn({ conditions: [], steps: [] } as never)).toMatch(/document alone/);
     expect(
       kit.incoming.runsOn({ conditions: [{ kind: 'tab', tabs: ['t1'] }], steps: [] } as never),
