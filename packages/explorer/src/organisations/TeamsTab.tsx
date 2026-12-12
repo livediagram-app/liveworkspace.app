@@ -92,7 +92,7 @@ export function TeamsTab({
                 return (
                   <tr key={team.id} data-organisation-team={team.id}>
                     <td
-                      className={`${TD} max-w-0 font-medium text-slate-900 sm:max-w-none dark:text-slate-100`}
+                      className={`${TD} w-full max-w-0 font-medium text-slate-900 dark:text-slate-100`}
                     >
                       {/* The team's name opens it (or enters it, for its organisation's admin): on a phone this is
                           the row's tap target, and the separate Open or Enter button is folded away. */}
@@ -113,7 +113,7 @@ export function TeamsTab({
                     <td className={`${TD} tabular-nums ${MUTED} max-sm:hidden`}>
                       {team.memberCount}
                     </td>
-                    <td className={`${TD} ${MUTED} max-md:hidden`}>
+                    <td className={`${TD} whitespace-nowrap ${MUTED} max-md:hidden`}>
                       <bdi>{team.admins.join(', ') || 'None'}</bdi>
                     </td>
                     <td className={TD}>
