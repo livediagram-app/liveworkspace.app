@@ -11,7 +11,8 @@ the repository root.
 | `packages/marketing-site/src/lib/tour-url.ts`                                        | `tourVideoUrl`, `tourPreviewUrl`: the addresses, apart so only the lazy player and preview load the sites list                                                                                     |
 | `packages/marketing-site/src/components/tour/TourTrigger.tsx`                        | Names the button where the page renders (no client code), then `TourButton`                                                                                                                        |
 | `packages/marketing-site/src/components/tour/TourButton.tsx`                         | The client button that holds the dialog, loading `TourDialog` with `import()` on the first press                                                                                                   |
-| `packages/marketing-site/src/components/tour/TourDialog.tsx`                         | `VideoDialog` with the Tour art, the chapters row, the loading and error states, the resume point                                                                                                  |
+| `packages/marketing-site/src/components/tour/TourDialog.tsx`                         | `VideoDialog` with the Tour art, the chapters row, the loading, slow-start and error states, the resume point; holds `tour-player` while open                                                      |
+| `packages/marketing-site/src/lib/tour-player.ts`                                     | `holdTourPlayer`, `useTourPlayerOpen`: whether a tour's player is open on the page, for the previews to let their files go                                                                         |
 | `packages/marketing-site/src/components/tour/TourPoster.tsx`                         | The poster, its play disc and its length chip                                                                                                                                                      |
 | `packages/marketing-site/src/components/tour/tour-telemetry.tsx`                     | `TourTelemetry`, `TourTelemetryProvider`, `useTourTelemetry`: when each `Intro` event happens                                                                                                      |
 | `<product>/packages/ui/src/intro-telemetry.ts`                                       | `INTRO_TELEMETRY`: the product's `Intro` events written out over its `siteTrack`                                                                                                                   |
@@ -24,7 +25,7 @@ the repository root.
 | `<product>/apps/marketing/public/tour-poster.webp`                                   | Each site's poster (`liveworkspace/apps/site/public/tour-poster.webp` for the platform's)                                                                                                          |
 | `liveworkspace/apps/site/public/tour-posters/<app>.webp`                             | Copies of each app's poster for the front door's apps section (`apps-tours.test.tsx` holds them equal)                                                                                             |
 | `liveworkspace/apps/site/components/landing/AppTour.tsx`                             | An app's tour in its section: the figure, the `TourTrigger` pill over it, the caption, `TourTranscript` with its placement                                                                         |
-| `liveworkspace/apps/site/components/landing/TourPreview.tsx`                         | The client preview: the IntersectionObserver, reduced motion, the lazy `tourPreviewUrl`, the Pause button, the hold while the player is open                                                       |
+| `liveworkspace/apps/site/components/landing/TourPreview.tsx`                         | The client preview: the IntersectionObserver, reduced motion, the lazy `tourPreviewUrl`, the Pause button, letting its file go off screen and while a player is open                               |
 | `<product>/apps/marketing/public/_headers`, `liveworkspace/apps/site`                | `Permissions-Policy` with `fullscreen=(self)`                                                                                                                                                      |
 
 ## Route
@@ -51,8 +52,14 @@ nosniff`, `Cache-Control: public, max-age=31536000, immutable`, `Content-Length`
   fetches a poster at once); both are set once the address is known (on the first intersection at 0.35, never under
   `prefers-reduced-motion: reduce`), its `src` ending `#t=<first chapter>`; it fades in on `playing` over the lazy
   poster image, in a box with `aspect-video`.
-- It plays when on screen, not paused by the visitor and not held; `held` is set by a click captured on the box's own
-  `button[data-tour]` and cleared when that button takes focus back.
+- The file is set on the element itself (`src` is never a React prop) while it is **live**: on screen, motion allowed and
+  no tour player open (`useTourPlayerOpen`). Leaving live keeps `currentTime` as its resume point, pauses, removes `src`
+  and calls `load()` (which ends the request and frees the connection's window); coming back sets `src` to
+  `<address>#t=<resume point>`. It plays while live and not paused by the visitor.
+- Why (Work Tracker 1761): paused media keeps its request open with its buffer full, so on liveworkspace.app's one
+  HTTP/2 or HTTP/3 connection the unread bytes fill the connection's flow-control window and every other request to
+  the origin (the player's video, even its code chunk) waits until Chrome drops an idle player, or for good while one
+  keeps playing.
 - It reports nothing: the apps section is outside `IntroTelemetry`, so neither its previews nor its players send an
   `Intro` event.
 
@@ -64,8 +71,12 @@ nosniff`, `Cache-Control: public, max-age=31536000, immutable`, `Content-Length`
   point; the button's name gains ", from <time>".
 - `TourDialog` keeps the resume point in a module-level `Map<TourSite, number>`, written on close: one visit only,
   nothing stored.
-- Loading: a `loading` flag set on open, cleared on `loadeddata`; the spinner shows when it is still set 400 ms on.
-- Error: the video's `error` event sets `failed`; Try Again clears it and calls `load()` then `play()`.
+- Loading: a `loading` flag set on open, cleared on `loadeddata`; the spinner shows when it is still set 400 ms on, and
+  `stalled` (the slow-start message with Try Again) when it is still set 12 s on.
+- `TourDialog` calls `holdTourPlayer()` on mount and lets go on unmount; `VideoDialog` removes `src` and calls `load()`
+  as the video leaves the page.
+- Error: the video's `error` event sets `failed`; Try Again clears it (and `stalled`) and calls `load()` then `play()`.
+- Resume: written on close, dropped when the video had ended, so a finished tour opens from the start.
 - Chapters: buttons in a wrapping row (no scrollbar: the row grows), 44px tall on a phone, `aria-current="true"` on the playing one
   (`chapterAt(chapters, currentTime)`), updated on `timeupdate`.
 
@@ -76,7 +87,10 @@ nosniff`, `Cache-Control: public, max-age=31536000, immutable`, `Content-Length`
 - `packages/marketing-site/src/lib/tours.test.ts`: every site has a tour, chapters ascend from after the intro and
   end before the length, `tourLength`, `tourVideoUrl` for production and staging hosts, `chapterAt`.
 - `packages/marketing-site/src/components/tour/TourTrigger.test.tsx`: the button's name and `aria-haspopup`, the dialog
-  opening on press with its title, the chapters jumping the video, the error state and Try Again, focus returning.
+  opening on press with its title, the chapters jumping the video, the error state and Try Again, the slow start, focus returning, resume, and opening
+  one tour after another (each closed one released, the next given its file).
+- `liveworkspace/apps/site/components/landing/TourPreview.test.tsx`: the file set on screen from the first chapter,
+  let go off screen and while a player is open, and set again from where it stopped.
 - Each hero's own test asserts its tour card is there, a button with the tour's name.
 - `liveworkspace/apps/site/components/landing/apps-tours.test.tsx`: each app's section holds its tour's button, a
   muted inline looping video's poster, the caption, the transcript and a VideoObject with the app's poster and anchor.

@@ -66,12 +66,21 @@ liveworkspace.app's apps section the app's copy) until its first frame: the titl
 as the video moves. The video starts as the dialog opens, with sound, since the visitor pressed play; it shows the
 poster until its first frame. Nothing about the video loads before that press: the page holds only the poster.
 
-- **Loading:** a spinner over the poster from 400 ms after the press until the first frame, never a black box.
+- **Loading:** a spinner over the poster from 400 ms after the press until the first frame, never a black box. If
+  no first frame has come 12 seconds after the press (a request that never got going), the spinner gives way to "This
+  tour is taking a while to start" and Try Again, which loads it again; it keeps loading under the message, and its
+  first frame clears it. A wait never goes on without a way out.
 - **Error:** if the file cannot be played (offline, not yet uploaded, a network failure), the video gives way to "This
   tour won't play right now" and Try Again, which reloads it; the dialog stays, Close still closes it.
 - **Closing** (Close, Escape, the backdrop, or leaving the page) pauses it, lets go of the file (no more of it loads
   and nothing of it plays on) and returns focus to the card that opened it. Opening it again in the same visit carries on where it stopped, unless the card that opens it names a chapter
   (the front door's band does), which starts it there.
+- **The connection is the player's:** a browser streams every video on the page from liveworkspace.app over the same
+  connection, and a video that holds its file keeps its share of it even when paused, so a page holding several can
+  leave a new tour's request waiting forever (Work Tracker 1761: the second tour opened never loaded until a refresh).
+  So while a tour's player is open it is the only video with a file: every preview on the page lets its file go (and
+  picks up where it stopped when the player closes), and a closed player has let go of its own. A tour that had played
+  to its end opens again from the start.
 - **One video, one sound:** the page only ever holds the one video it shows. Pausing it silences the tour, and opening,
   closing and opening it again never leaves another copy playing where nobody can see or stop it. The video is given
   its file and told to start only once it is on the page: a copy drawn and then dropped before it got there (the page
@@ -113,14 +122,15 @@ choose one:
   it paints), rounded and ringed like the tour band's poster, on the app's poster (`/tour-posters/<app>.webp`, a lazy
   image under the video). It is a `<video muted playsinline loop preload="none">` given its file (built as the
   player's address is, from the page's host, so staging plays staging's) only when its section first comes on screen,
-  starting at the tour's first chapter; it plays while on screen and pauses off it. With reduced motion, or with Save-Data on
+  starting at the tour's first chapter; it plays while on screen; off screen, and while any tour's player on the page is open, it lets its file go
+  ("The player" above), and carries on from where it stopped when it is back. With reduced motion, or with Save-Data on
   (the preview streams about 1.5 Mbit/s while on screen), it never loads or plays: the poster stays. A small Pause button at its upper right stops and starts the preview (a moving picture longer
   than five seconds can be paused), and a preview the visitor paused stays paused. The preview is a `<figure>`: the video is
   named "<app> tour preview" and described by the figure's caption, the app's line on what the tour shows (the
   `label` in `Apps.tsx`), kept for screen readers and the page's Markdown rather than shown.
 - **Watch with sound:** a pill at the preview's upper left (clear of the captions the cut shows along its foot), "Watch the tour" with a play disc and the length (below `sm` the disc and the length alone, the Pause button a size smaller), is the
   shared `TourTrigger` laid over the whole preview, so a press anywhere on it (but the Pause button) opens the shared
-  player with sound and chapters, named "Watch the <app> tour, <length>". The preview pauses while the player is open
+  player with sound and chapters, named "Watch the <app> tour, <length>". The preview lets its file go while the player is open
   and carries on when it closes.
 - **In words:** under the preview, the tour's transcript disclosure (the shared `TourTranscript`, its summary "Read the
   tour: what the <length> video shows") and the tour's `VideoObject`, with the app's poster as its thumbnail and each
