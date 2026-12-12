@@ -28,11 +28,19 @@ How [Model pages](../model-pages.md) are built.
 
 - Each part's solid is `shape.transform(partMatrix).asOriginal()`, so its original id names it through booleans.
 - A unit is a group (`Part.group`) or a part alone. A group with a solid: `difference(union(solids), union(holes))`;
-  a part alone, or a group of holes only: its parts' solids composed, flagged `hole` when every part is one.
+  a part alone, or a group of holes only: each part's own mesh laid beside the others (`sideBySide`), never united,
+  so overlapping holes still show as each of them, flagged `hole` when every part is one. manifold-3d 4 dropped
+  `compose`, so the meshes are joined after `meshOf`, not as solids.
+- Outlines (text, outline parts and finish patterns) read their contours with `CrossSection.nonZero` or `.evenOdd` by
+  the outline's `fill`; a wave's own outline is the plain constructor's Positive fill.
+- A side finish pushes the outline inward along its wave (`waveOutline`, `build/finish.ts`). A sliver of rib pinched
+  off at a corner, smaller than a twentieth of depth by spacing, is dropped, so a finished part is as many pieces as
+  its plain one (manifold-3d 4 splits such a sliver off where 3 kept it joined by a point).
 - `meshOf` calculates normals (35° sharp edges) and maps each triangle run's original id back to its part
   (`BuiltMesh.triPart`): the viewport colours and picks by it, and 3MF paints by it.
 - An imported model (`shape: 'mesh'`) builds from its stored triangles, handed to the builder by id (`setMesh`), merged
-  and made a manifold, then scaled to the part's size; a part whose triangles have not arrived builds nothing yet.
+  and made a manifold, its zero-area triangles dropped (`removeDegenerates`: manifold-3d 4 keeps them, 3 did not),
+  then scaled to the part's size; a part whose triangles have not arrived builds nothing yet.
   `isSolid` is the import's check that they close round a solid.
 - Measured: a 50-part group (10 holes) builds cold in 80 ms in node (`build.test.ts` keeps it under 2 s on CI).
 

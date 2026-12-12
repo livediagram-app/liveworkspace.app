@@ -68,7 +68,20 @@ export function waveOutline(k: ManifoldToplevel, cs: CS, wave: Wave, size: Finis
     }
     rings.push(out);
   }
-  return new k.CrossSection(rings, 'Positive');
+  const waved = new k.CrossSection(rings);
+  // Where a groove from one side crosses a rib from the other at a corner, a sliver of rib can be pinched off. Manifold
+  // 3 kept it on by a point; Manifold 4 lets it go as a piece of its own, a speck that would print loose. One smaller
+  // than a groove's own detail goes (unless it is all there is).
+  const pieces = waved.decompose();
+  try {
+    const least = (size.depth * size.spacing) / 20;
+    const kept = pieces.filter((p) => p.area() >= least);
+    if (kept.length === pieces.length || kept.length === 0) return waved;
+    waved.delete();
+    return k.CrossSection.union(kept);
+  } finally {
+    for (const p of pieces) p.delete();
+  }
 }
 
 /** `cs` extruded `h` tall about its middle, with finish `finish` cut into its walls. `round`: it is a circle's (a
@@ -383,7 +396,7 @@ export function topGrooves(k: ManifoldToplevel, cs: CS, finish: FinishId, size: 
             ? lines(30)
             : lines(size.direction === 'level' ? 0 : size.direction === 'slant' ? 45 : 90);
     // NonZero: each groove fills whichever way round it winds.
-    const pattern = keep(new CrossSection(polys, 'NonZero'));
+    const pattern = keep(CrossSection.nonZero(polys));
     return pattern.intersect(cs);
   } finally {
     for (const o of owned) o.delete();

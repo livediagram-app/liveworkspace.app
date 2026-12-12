@@ -61,7 +61,7 @@
     "@liveworkspace/vector-export": "workspace:*",
     "@liveworkspace/walkthrough": "workspace:*",
     "@liveworkspace/workbench": "workspace:*",
-    "manifold-3d": "3.5.5",
+    "manifold-3d": "4.0.0",
     "next": "^16.5.1",
     "polygon-clipping": "0.15.7",
     "react": "^19.3.1",

@@ -11,6 +11,7 @@ import {
   finishesOf,
   type PartFinish,
   type Model,
+  type Outline,
   type Part,
 } from '../model';
 import { finishedPrism, topGrooves } from './finish';
@@ -89,6 +90,20 @@ function fittedPolygon(n: number): [number, number][] {
   const cx = (Math.max(...xs) + Math.min(...xs)) / 2;
   const cy = (Math.max(...ys) + Math.min(...ys)) / 2;
   return pts.map(([x, y]) => [(x - cx) / sx, (y - cy) / sy]);
+}
+
+/** A text or outline part's contours, from the unit square to `w` by `d` about the origin, filled by its rule. */
+function outlineSection(
+  k: Kernel,
+  contours: readonly (readonly [number, number][])[],
+  w: number,
+  d: number,
+  fill: Outline['fill'] | undefined,
+): CS {
+  const rings = contours.map((ring) =>
+    ring.map(([x, y]) => [(x - 0.5) * w, (y - 0.5) * d] as [number, number]),
+  );
+  return fill === 'evenodd' ? k.CrossSection.evenOdd(rings) : k.CrossSection.nonZero(rings);
 }
 
 /** A part's solid about its centre, unplaced. The caller owns it (and deletes it). A mesh part takes its triangles
@@ -180,14 +195,7 @@ export function shapeSolid(k: Kernel, p: Part, mesh?: MeshData): M {
       case 'text':
       case 'outline': {
         const contours = p.outline?.contours ?? [];
-        const flat = keep(
-          new CrossSection(
-            contours.map((ring) =>
-              ring.map(([x, y]) => [(x - 0.5) * w, (y - 0.5) * d] as [number, number]),
-            ),
-            p.outline?.fill === 'evenodd' ? 'EvenOdd' : 'NonZero',
-          ),
-        );
+        const flat = keep(outlineSection(k, contours, w, d, p.outline?.fill));
         return Manifold.extrude(flat, h, 0, 0, [1, 1], true);
       }
       case 'mesh': {
@@ -277,14 +285,7 @@ function finishedSolid(k: Kernel, p: Part, finishes: readonly PartFinish[]): M {
       }
       default: {
         const contours = p.outline?.contours ?? [];
-        cs = keep(
-          new CrossSection(
-            contours.map((ring) =>
-              ring.map(([x, y]) => [(x - 0.5) * w, (y - 0.5) * d] as [number, number]),
-            ),
-            p.outline?.fill === 'evenodd' ? 'EvenOdd' : 'NonZero',
-          ),
-        );
+        cs = keep(outlineSection(k, contours, w, d, p.outline?.fill));
         body = keep(walls(cs, false));
       }
     }
@@ -311,11 +312,14 @@ export function meshManifold(k: Kernel, data: MeshData): M {
     triVerts: data.triangles,
   });
   mesh.merge();
-  const solid = new k.Manifold(mesh);
-  if (solid.status() !== 'NoError' || solid.isEmpty()) {
-    solid.delete();
+  const raw = new k.Manifold(mesh);
+  if (raw.status() !== 'NoError' || raw.isEmpty()) {
+    raw.delete();
     throw new Error('not a closed solid');
   }
+  // Manifold 4 keeps a file's sliver (zero-area) triangles; 3 dropped them on the way in, and so do we.
+  const solid = raw.removeDegenerates();
+  raw.delete();
   return solid;
 }
 
@@ -330,10 +334,10 @@ export function meshIsSolid(k: Kernel, data: MeshData): boolean {
 }
 
 function meshOf(m: M, parts: string[], originals: Map<number, number>): BuiltMesh | null {
-  // Manifold counts the normal's index among the properties after x, y, z: 0 puts it right after them.
-  const withNormals = m.calculateNormals(0, 35);
+  // Manifold keeps the normals in the properties right after x, y, z.
+  const withNormals = m.calculateNormals(35);
   try {
-    const mesh = withNormals.getMesh(0);
+    const mesh = withNormals.getMesh();
     const tris = mesh.triVerts.length / 3;
     if (tris === 0) return null;
     const n = mesh.numProp;
@@ -359,6 +363,29 @@ function meshOf(m: M, parts: string[], originals: Map<number, number>): BuiltMes
   } finally {
     withNormals.delete();
   }
+}
+
+/** Meshes laid together as one, untouched: each keeps its own triangles and parts. */
+export function sideBySide(meshes: readonly (BuiltMesh | null)[]): BuiltMesh | null {
+  const all = meshes.filter((m): m is BuiltMesh => m !== null);
+  if (all.length <= 1) return all[0] ?? null;
+  const verts = all.reduce((n, m) => n + m.positions.length, 0);
+  const tris = all.reduce((n, m) => n + m.triPart.length, 0);
+  const positions = new Float32Array(verts);
+  const normals = new Float32Array(verts);
+  const indices = new Uint32Array(tris * 3);
+  const triPart = new Uint16Array(tris);
+  let v = 0;
+  let t = 0;
+  for (const m of all) {
+    positions.set(m.positions, v);
+    normals.set(m.normals, v);
+    for (let i = 0; i < m.indices.length; i++) indices[t * 3 + i] = m.indices[i]! + v / 3;
+    triPart.set(m.triPart, t);
+    v += m.positions.length;
+    t += m.triPart.length;
+  }
+  return { positions, normals, indices, triPart, parts: all[0]!.parts };
 }
 
 /** A hole leaves its walls in the solid it cuts: those faces take that solid's part (its colour, its object), not the
@@ -490,16 +517,14 @@ export class ModelBuilder {
       const holes = placed.filter((_, i) => parts[i]!.hole).map((pl) => pl.solid);
       let unit: BuiltUnit;
       if (!group || solids.length === 0) {
-        // Alone (or a group of holes only): each part's own solid, side by side.
-        const all =
-          parts.length === 1 ? placed[0]!.solid : Manifold.compose(placed.map((pl) => pl.solid));
+        // Alone (or a group of holes only): each part's own solid, side by side, never united, so holes that overlap
+        // still show as each of them.
         unit = {
           key,
           group,
           hole: parts.every((p) => p.hole),
-          mesh: meshOf(all, ids, originals),
+          mesh: sideBySide(placed.map((pl) => meshOf(pl.solid, ids, originals))),
         };
-        if (all !== placed[0]!.solid) all.delete();
       } else {
         const joined = solids.length === 1 ? solids[0]! : Manifold.union(solids);
         let result = joined;
