@@ -144,7 +144,7 @@ export function TourPreview({
           aria-label={paused ? 'Play the preview' : 'Pause the preview'}
           aria-pressed={paused}
           onClick={() => setPaused((p) => !p)}
-          className="touch-target absolute right-3 bottom-3 flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-950/70 text-white ring-1 ring-white/20 transition-colors duration-micro ease-out hover:bg-slate-950/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:right-4 sm:bottom-4"
+          className="touch-target absolute top-3 right-3 flex size-9 cursor-pointer items-center justify-center rounded-full bg-slate-950/70 text-white ring-1 ring-white/20 transition-colors duration-micro ease-out hover:bg-slate-950/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:top-4 sm:right-4"
         >
           <span className="text-optical-centre">{paused ? PLAY : PAUSE}</span>
         </button>

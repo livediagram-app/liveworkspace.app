@@ -48,11 +48,11 @@ export function AppTour({
           <TourTrigger
             site={site}
             poster={poster}
-            className="absolute inset-0 flex items-end rounded-2xl p-3 ring-1 ring-slate-900/10 transition-shadow duration-micro ease-out hover:ring-slate-900/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 sm:p-4 dark:ring-white/10 dark:hover:ring-white/30 dark:focus-visible:outline-white"
+            className="absolute inset-0 flex items-start rounded-2xl p-3 ring-1 ring-slate-900/10 transition-shadow duration-micro ease-out hover:ring-slate-900/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 sm:p-4 dark:ring-white/10 dark:hover:ring-white/30 dark:focus-visible:outline-white"
           >
-            <span className="inline-flex min-h-10 items-center gap-2.5 rounded-full bg-white/95 py-1 pr-4 pl-1 text-sm font-semibold text-slate-900 shadow-[0_8px_22px_rgb(0_0_0/0.3)] transition-transform duration-micro ease-out group-hover:-translate-y-px motion-reduce:transition-none">
+            <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-white/95 py-1 pr-3.5 pl-1 text-sm font-semibold text-slate-900 shadow-[0_8px_22px_rgb(0_0_0/0.3)] transition-transform duration-micro ease-out group-hover:-translate-y-px motion-reduce:transition-none">
               <GlyphDisc
-                className="size-8 text-[13px] text-white"
+                className="size-7 text-[12px] text-white"
                 style={{ backgroundColor: accent }}
               >
                 {PLAY}

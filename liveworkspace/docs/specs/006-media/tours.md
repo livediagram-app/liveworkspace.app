@@ -114,11 +114,11 @@ choose one:
   image under the video). It is a `<video muted playsinline loop preload="none">` given its file (built as the
   player's address is, from the page's host, so staging plays staging's) only when its section first comes on screen,
   starting at the tour's first chapter; it plays while on screen and pauses off it. With reduced motion it never
-  loads or plays: the poster stays. A small Pause button on it stops and starts the preview (a moving picture longer
+  loads or plays: the poster stays. A small Pause button at its upper right stops and starts the preview (a moving picture longer
   than five seconds can be paused), and a preview the visitor paused stays paused. The preview is a `<figure>`: the video is
   named "<app> tour preview" and described by the figure's caption, the app's line on what the tour shows (the
   `label` in `Apps.tsx`), kept for screen readers and the page's Markdown rather than shown.
-- **Watch with sound:** a pill at the preview's lower left, "Watch the tour" with a play disc and the length, is the
+- **Watch with sound:** a pill at the preview's upper left (clear of the captions the cut shows along its foot), "Watch the tour" with a play disc and the length, is the
   shared `TourTrigger` laid over the whole preview, so a press anywhere on it (but the Pause button) opens the shared
   player with sound and chapters, named "Watch the <app> tour, <length>". The preview pauses while the player is open
   and carries on when it closes.
