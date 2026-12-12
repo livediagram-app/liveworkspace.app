@@ -2,6 +2,7 @@
 // attributes", VW50): each style key's field when present and different from what the kind's factory
 // writes, keyed as edit operations write it.
 import {
+  backdropOf,
   createPinnedArrow,
   createShape,
   createSticky,
@@ -66,11 +67,19 @@ function viewTextSize(el: Element): unknown {
 
 export function styleAttributesOf(el: Element, baselineOf: StyleBaselines): ViewAttribute[] {
   const baseline = baselineOf(el);
-  return styleKeysFor(el.type).flatMap(({ key, field }) => {
-    // A text's size is the size its words draw at (a 48 px text scaled 1.5 is text=72), so it writes back unchanged.
-    const value = printable(field === 'textSize' ? viewTextSize(el) : fieldOf(el, field));
-    if (value === null) return [];
-    if (baseline !== null && printable(fieldOf(baseline, field)) === value) return [];
-    return [{ key, value, text: `${key}=${attrValue(value)}` }];
-  });
+  // A text's pinned Backdrop (docs/specs/011-theme/page-designs.md "Backdrop per text box"); Auto prints nothing.
+  const backdrop = backdropOf(el);
+  const pinned: ViewAttribute[] = backdrop
+    ? [{ key: 'backdrop', value: backdrop, text: `backdrop=${backdrop}` }]
+    : [];
+  return [
+    ...styleKeysFor(el.type).flatMap(({ key, field }) => {
+      // A text's size is the size its words draw at (a 48 px text scaled 1.5 is text=72), so it writes back unchanged.
+      const value = printable(field === 'textSize' ? viewTextSize(el) : fieldOf(el, field));
+      if (value === null) return [];
+      if (baseline !== null && printable(fieldOf(baseline, field)) === value) return [];
+      return [{ key, value, text: `${key}=${attrValue(value)}` }];
+    }),
+    ...pinned,
+  ];
 }

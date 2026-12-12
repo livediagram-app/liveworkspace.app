@@ -16,7 +16,9 @@ import {
   coerceShapeKind,
   fieldValueIssue,
   isElementFieldName,
+  isTextBackdrop,
   mergeElementUpdate,
+  TEXT_BACKDROPS,
   themeColourFields,
   type Element,
   type TextSize,
@@ -181,6 +183,15 @@ export function writeFieldsOnto<T extends Element>(
         value,
         'is not a value it takes',
         `${key} takes ${ELEMENT_FIELD_VALUES[key]!.join(', ')}.`,
+      );
+    // A text's Backdrop (docs/specs/011-theme/page-designs.md "Backdrop per text box"): on or off; null is Auto.
+    if (key === 'backdrop' && value !== null && !isTextBackdrop(value))
+      return invalidValue(
+        operation,
+        key,
+        value,
+        'is not a value it takes',
+        `backdrop takes ${TEXT_BACKDROPS.join(', ')}, or null to follow the contrast guard.`,
       );
     if (RAW_COLOURS.has(key) && el.type !== 'sticky' && isHexColour(value))
       warnings.push(overridesTheme(ref, key, value));

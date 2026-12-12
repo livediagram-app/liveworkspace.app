@@ -284,3 +284,20 @@ describe('writeFieldsOnto', () => {
     expect(nextOf(write(stroke, { points: [{ x: 0, y: 0 }] })).points).toEqual([{ x: 0, y: 0 }]);
   });
 });
+
+// docs/specs/011-theme/page-designs.md "Backdrop per text box": agents pin a text's plate On or Off, or free it.
+describe('a text backdrop', () => {
+  it('writes on and off onto a text, and null frees it to follow the guard', () => {
+    expect(write(text, { backdrop: 'on' }).next).toMatchObject({ backdrop: 'on' });
+    const pinned = write(text, { backdrop: 'off' }).next;
+    expect(pinned).toMatchObject({ backdrop: 'off' });
+    expect('backdrop' in write(pinned, { backdrop: null }).next).toBe(false);
+  });
+
+  it('refuses a value off its list, naming the two, and the field on another kind', () => {
+    const out = refusal(text, { backdrop: 'auto' });
+    expect(out.code).toBe('invalid_value');
+    expect(out.hint).toContain('backdrop takes on, off');
+    expect(refusal(square, { backdrop: 'on' }).code).toBe('unknown_field');
+  });
+});
