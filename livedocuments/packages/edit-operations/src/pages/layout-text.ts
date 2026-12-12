@@ -93,9 +93,10 @@ function oneSizeFigures(built: readonly Element[], elements: Element[]): Element
   const scaleOf = new Map<string, number>();
   for (const ids of groups.values()) {
     if (ids.length < 2) continue;
+    // Every one was keyed by its own textScale, and the refit keeps a text's scale a number.
     const scales = elements
       .filter((el) => ids.includes(el.id))
-      .map((el) => (el as { textScale?: number }).textScale ?? 1);
+      .map((el) => (el as { textScale: number }).textScale);
     const least = Math.min(...scales);
     for (const id of ids) scaleOf.set(id, least);
   }
