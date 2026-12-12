@@ -13,12 +13,18 @@ export const BOARD_UPDATE: LayoutDeck = {
   slides: [
     {
       name: 'Board Update',
-      layout: 'slide-keynote',
+      layout: 'slide-cover',
       labels: [
         'LUMEN · BOARD UPDATE',
-        'Q2 2027',
+        '14 JULY 2027',
         'Ahead on growth, behind on hiring',
-        'Priya Shah, CEO · Board Meeting · 14 July 2027',
+        'Q2 2027: the quarter against the plan, the one risk and the decision we need',
+        'Presented by',
+        'Priya Shah',
+        'Role',
+        'CEO, Lumen',
+        'Length',
+        '40 minutes',
       ],
     },
     {

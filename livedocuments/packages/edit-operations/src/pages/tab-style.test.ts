@@ -126,7 +126,7 @@ describe('tab_style', () => {
     const keynote = () => {
       const made = run(tabOf({ elements: [] }), [{ op: 'tab_style', style: 'keynote' }]);
       return run(made.tab, [
-        { op: 'layout', page: 1, layout: 'slide-title' },
+        { op: 'layout', page: 1, layout: 'slide-cover' },
         { op: 'add', kind: 'slide', layout: 'slide-three-stats' },
       ]).tab;
     };
@@ -179,7 +179,7 @@ describe('tab_style', () => {
 
     it('leaves a light deck’s words in the light half', () => {
       const light = run(tabOf({ elements: [] }), [
-        { op: 'layout', page: 1, layout: 'slide-title' },
+        { op: 'layout', page: 1, layout: 'slide-cover' },
       ]).tab;
       const out = run(light, [{ op: 'tab_style', theme: 'forest' }]).tab;
       const ink = resolveThemeIn('forest', 'light')!.elementText;

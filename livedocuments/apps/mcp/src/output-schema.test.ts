@@ -298,7 +298,7 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
   {
     tool: 'change_pages',
     output: 'changePagesOutput',
-    args: { documentId: 'd1', changes: [{ op: 'add', kind: 'slide', layout: 'slide-title' }] },
+    args: { documentId: 'd1', changes: [{ op: 'add', kind: 'slide', layout: 'slide-cover' }] },
   },
   {
     tool: 'write_article',

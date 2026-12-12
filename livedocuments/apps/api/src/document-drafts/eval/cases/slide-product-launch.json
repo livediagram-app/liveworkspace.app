@@ -11,11 +11,11 @@
     "outline": "{\"title\": \"Meet Jot\", \"summary\": \"Notes that organise themselves\", \"style\": \"product-pitch\", \"rows\": [{\"title\": \"Meet Jot\", \"points\": [\"Notes that organise themselves\"]}, {\"title\": \"How many notes did you lose last week?\", \"points\": [\"Opening question\"]}, {\"title\": \"Four ideas behind Jot\", \"points\": [\"Capture fast\", \"Auto tags\", \"Search everything\", \"Share a page\"]}, {\"title\": \"Early numbers\", \"points\": [\"12k beta users\", \"4.8 rating\", \"3 notes a day\"]}, {\"title\": \"How it works\", \"points\": [\"Capture\", \"Tag\", \"Find\", \"Share\"]}, {\"title\": \"Get Jot today\", \"points\": [\"Free for everyone\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-keynote\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Meet Jot\", \"subtitle\": \"Notes that organise themselves\", \"body[0]\": \"LAUNCH\", \"body[1]\": \"Product launch · November 2026\", \"notes\": \"Thanks for coming. Today we are launching Jot, a notes app that does the filing for you.\"}"
       ],
       [
-        "{\"layout\": \"slide-question\"}",
+        "{\"layout\": \"slide-opening-question\"}",
         "{\"title\": \"How many notes did you lose last week?\", \"subtitle\": \"Most people say at least one.\", \"body[0]\": \"A QUICK QUESTION\", \"notes\": \"Think about the last note you could not find. Keep it in mind; Jot was built for that moment.\"}"
       ],
       [

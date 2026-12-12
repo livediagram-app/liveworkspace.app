@@ -189,7 +189,7 @@ describe('carryPageContent', () => {
 
   it('carries into slide layouts too', () => {
     const page = relabel(build('title'), 'Your big headline', 'Q3 Results');
-    const slide = carryPageContent(page, pageLayoutById('slide-title').build(TALL));
+    const slide = carryPageContent(page, pageLayoutById('slide-cover').build(TALL));
     expect(labels(slide)).toContain('Q3 Results');
   });
 

@@ -12,7 +12,7 @@
     "outline": "{\"title\": \"Stay Safe Online\", \"summary\": \"Ten minutes on phishing and passwords\", \"style\": \"teaching\", \"rows\": [{\"title\": \"Would you click this link?\", \"points\": [\"Opening question\"]}, {\"title\": \"Most breaches start with one email\", \"points\": [\"Phishing is the top cause\"]}, {\"title\": \"Four habits that protect you\", \"points\": [\"Check sender\", \"Long passwords\", \"Two-factor\", \"Report it\"]}, {\"title\": \"Real email or phishing?\", \"points\": [\"Signs of each\"]}, {\"title\": \"If in doubt, report it\", \"points\": [\"Why reporting matters\"]}, {\"title\": \"Questions?\", \"points\": [\"Security team contact\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-question\"}",
+        "{\"layout\": \"slide-opening-question\"}",
         "{\"title\": \"Would you click this link?\", \"subtitle\": \"Keep your answer in mind for the next ten minutes.\", \"body[0]\": \"BEFORE WE START\", \"notes\": \"Picture an email from your bank asking you to confirm a payment. Would you click? Most of us have.\"}"
       ],
       [

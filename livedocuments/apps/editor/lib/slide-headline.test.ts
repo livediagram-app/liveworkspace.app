@@ -120,8 +120,8 @@ describe('a page slide’s name', () => {
       { id: 's2', orientation: 'landscape', size: 'slide', kind: 'slide' },
     ];
     const laid = layOutPages(pages as unknown as Page[]);
-    const els = buildPageLayout('slide-title', laid[0]!).map((el) =>
-      el.type === 'text' && el.label === 'Your presentation title'
+    const els = buildPageLayout('slide-cover', laid[0]!).map((el) =>
+      el.type === 'text' && el.label === 'Onboarding that sells itself'
         ? { ...el, label: title ?? '' }
         : el,
     );
@@ -149,8 +149,10 @@ describe('a page slide’s name', () => {
     const { buildPageLayout } = await import('@livedocuments/templates/page-layout-build');
     const pages = [{ id: 's1', orientation: 'landscape', size: 'slide', kind: 'slide' }];
     const laid = layOutPages(pages as unknown as Page[]);
-    const els = buildPageLayout('slide-section', laid[0]!).map((el) =>
-      el.type === 'text' && el.label === 'Section title' ? { ...el, label: 'Market Research' } : el,
+    const els = buildPageLayout('slide-section-opener', laid[0]!).map((el) =>
+      el.type === 'text' && el.label === 'Win the first week'
+        ? { ...el, label: 'Market Research' }
+        : el,
     );
     const t = { id: 't', name: 'Deck', elements: els, pages } as unknown as Tab;
     expect(presentedSlideName(pageSlide('s1'), t, 0)).toBe('Market Research');

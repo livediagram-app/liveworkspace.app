@@ -11,7 +11,7 @@
     "outline": "{\"title\": \"Welcome to Support\", \"summary\": \"Your first week on the team\", \"style\": \"teaching\", \"rows\": [{\"title\": \"Welcome to Support\", \"points\": [\"For new starters\"]}, {\"title\": \"What we do\", \"points\": [\"Answer\", \"Fix\", \"Learn\"]}, {\"title\": \"How a ticket flows\", \"points\": [\"Triage\", \"Reply\", \"Resolve\", \"Review\"]}, {\"title\": \"Where to find help\", \"points\": [\"Handbook\", \"Buddy\", \"Team channel\", \"Weekly clinic\"]}, {\"title\": \"Questions?\", \"points\": [\"Ask anytime\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-title\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Welcome to Support\", \"subtitle\": \"Your first week on the team\", \"body[0]\": \"Support team · New starters\", \"notes\": \"Welcome to the team. This deck covers your first week; keep it open as you settle in.\"}"
       ],
       [

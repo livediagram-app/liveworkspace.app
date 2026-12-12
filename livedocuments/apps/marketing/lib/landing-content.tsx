@@ -204,9 +204,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore slide decks',
     title: 'Build the deck, then present it',
     description:
-      'Start a slide from one of 64 ready-made layouts, or bring in a PowerPoint deck, then present the deck full screen on your screen alone, each point building in on a click, your notes behind a button, with a laser and a spotlight to point the room at what you mean.',
+      'Start a slide from one of 65 ready-made layouts, or bring in a PowerPoint deck, then present the deck full screen on your screen alone, each point building in on a click, your notes behind a button, with a laser and a spotlight to point the room at what you mean.',
     metaDescription:
-      'Slide decks from 64 ready-made layouts, presented full screen with builds, private notes, a timer, a laser pointer and a spotlight.',
+      'Slide decks from 65 ready-made layouts, presented full screen with builds, private notes, a timer, a laser pointer and a spotlight.',
     highlights: [
       'Slide pages, ready-made layouts',
       'Builds, one point at a time',
@@ -220,7 +220,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Build',
         title: 'Slide pages, ready-made layouts',
         description:
-          'Add a 16:9 or classic 4:3 slide page and start it from one of 64 layouts: a keynote title, an agenda, three big numbers, a roadmap, a call to action and more. One press puts it in the deck, and it presents edge to edge.',
+          'Add a 16:9 or classic 4:3 slide page and start it from one of 65 layouts: a keynote opener, an agenda, three big numbers, a roadmap, a call to action and more. One press puts it in the deck, and it presents edge to edge.',
       },
       {
         art: <FlashcardStackArt />,
@@ -333,7 +333,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/pages/infographic-layouts/',
         title: 'Start a page from a layout',
         description:
-          'Ninety-two ready-made pages in eight categories, from a magazine cover and a gig poster to a KPI dashboard, a SWOT and a cheat sheet. Hover one to preview it on your page, press it to place it, then make it yours.',
+          'Ninety-two ready-made pages in eleven categories, from a magazine cover and a gig poster to a KPI dashboard, a SWOT and a cheat sheet. Hover one to preview it on your page, press it to place it, then make it yours.',
       },
       {
         art: <TidyPageArt />,

@@ -11,7 +11,7 @@
     "outline": "{\"title\": \"Quarter in Review\", \"summary\": \"Where we landed, what we heard and where we go next\", \"style\": \"strategy\", \"rows\": [{\"title\": \"Quarter in Review\", \"points\": [\"Quarterly all-hands\", \"For the whole company\"]}, {\"title\": \"One sentence on the quarter\", \"points\": [\"We grew faster than planned\", \"and kept customers happier\"]}, {\"title\": \"The quarter in numbers\", \"points\": [\"Revenue up 18%\", \"Churn down to 2.1%\", \"Two new markets\"]}, {\"title\": \"Before and after the new onboarding\", \"points\": [\"Setup took days, now minutes\", \"Support tickets halved\"]}, {\"title\": \"How we ship now\", \"points\": [\"Plan, build, launch, learn\", \"A release every week\"]}, {\"title\": \"What customers told us\", \"points\": [\"They want mobile editing\", \"Sharing must be simpler\", \"Price is rarely the issue\"]}, {\"title\": \"The plan for next quarter\", \"points\": [\"Now: mobile beta\", \"Next: team spaces\", \"Later: public API\"]}, {\"title\": \"Three things that matter most\", \"points\": [\"Focus\", \"Quality\", \"Speed\"]}, {\"title\": \"What we need from you\", \"points\": [\"Owners and dates for each action\"]}, {\"title\": \"Thank you\", \"points\": [\"Questions welcome\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-title\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Quarter in Review\", \"subtitle\": \"Where we landed and where we go next\", \"body[0]\": \"All-hands · Q3 2026\", \"notes\": \"Welcome everyone. This is our review of the quarter, and it is short: ten slides, then questions. Hold your thoughts until the end.\"}"
       ],
       [

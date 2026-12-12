@@ -50,7 +50,7 @@ const slides: DocumentPageDraft[] = [
   {
     draft: {
       kind: 'layout',
-      layout: 'slide-title',
+      layout: 'slide-cover',
       label: 'Title Slide',
       text: { title: 'Offsite' },
     },

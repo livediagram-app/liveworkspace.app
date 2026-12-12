@@ -12,7 +12,7 @@
     "outline": "{\"title\": \"The Water Cycle\", \"summary\": \"Where the rain comes from\", \"style\": \"teaching\", \"rows\": [{\"title\": \"The Water Cycle\", \"points\": [\"Science, year 5\"]}, {\"title\": \"Four stages\", \"points\": [\"Evaporation\", \"Condensation\", \"Precipitation\", \"Collection\"]}, {\"title\": \"Four water facts\", \"points\": [\"Fact one\", \"Fact two\", \"Fact three\", \"Fact four\"]}, {\"title\": \"Is this water old?\", \"points\": [\"Question for the class\"]}, {\"title\": \"Well done!\", \"points\": [\"Recap\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-title\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"The Water Cycle\", \"subtitle\": \"Where the rain comes from\", \"body[0]\": \"Science · Year 5\", \"notes\": \"Today we follow a raindrop on its journey round the world, and back again.\"}"
       ],
       [
@@ -24,7 +24,7 @@
         "{\"title\": \"Four water facts\", \"body\": [\"Mostly sea\", \"Almost all water on Earth is salty.\", \"Ice caps\", \"Most fresh water is frozen.\", \"Your body\", \"You are more than half water.\", \"Clouds\", \"One cloud can weigh as much as a lorry.\"], \"notes\": \"Read each fact aloud and ask who knew it already.\"}"
       ],
       [
-        "{\"layout\": \"slide-question\"}",
+        "{\"layout\": \"slide-opening-question\"}",
         "{\"title\": \"Could your glass of water be older than the dinosaurs?\", \"subtitle\": \"Talk to the person next to you.\", \"body[0]\": \"THINK ABOUT IT\", \"notes\": \"Let them guess before you reveal it: the water has been going round for billions of years.\"}"
       ],
       [

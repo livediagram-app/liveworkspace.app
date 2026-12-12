@@ -81,21 +81,33 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
     slides: [
       {
         name: 'Launch',
-        layout: 'slide-keynote',
+        layout: 'slide-cover',
         labels: [
-          'INTRODUCING',
+          'LUMEN · LAUNCH EVENT',
+          'MARCH 2027',
           'Lumen 2.0',
           'Notes that find you, before you go looking',
-          'Priya Shah · Lumen Launch Event · March 2027',
+          'Presented by',
+          'Priya Shah',
+          'Role',
+          'CEO, Lumen',
+          'Length',
+          '20 minutes',
         ],
       },
       {
         name: 'The Hook',
-        layout: 'slide-question',
+        layout: 'slide-opening-question',
         labels: [
           'A QUICK QUESTION',
           'How much of what you wrote down last month could you find right now?',
-          'Most people say less than a third. We think that is the real problem.',
+          'Most people say less than a third.',
+          'A',
+          'Almost all of it',
+          'B',
+          'About half',
+          'C',
+          'Less than a third',
         ],
       },
       {
@@ -167,12 +179,18 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
     slides: [
       {
         name: 'Q3 Review',
-        layout: 'slide-keynote',
+        layout: 'slide-cover',
         labels: [
           'QUARTERLY BUSINESS REVIEW',
+          'OCTOBER 2026',
           'Customer Support, Q3',
           'Faster answers, happier customers, a smaller backlog',
-          'Support Leadership · Monthly All-Hands · October 2026',
+          'Presented by',
+          'Support Leadership',
+          'Meeting',
+          'Monthly All-Hands',
+          'Length',
+          '30 minutes',
         ],
       },
       {
@@ -268,24 +286,34 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
     slides: [
       {
         name: 'Welcome',
-        layout: 'slide-keynote',
+        layout: 'slide-cover',
         labels: [
           'YOUR FIRST DAY',
+          'WEEK ONE',
           'Welcome to the team',
           'Everything you need for a great first week, in six slides',
-          'People Team · Onboarding · Week One',
+          'From',
+          'People Team',
+          'For',
+          'New joiners',
+          'Length',
+          '15 minutes',
         ],
       },
       {
         name: 'Your Manager',
-        layout: 'slide-speaker',
+        layout: 'slide-speaker-intro',
         labels: [
           'MEET YOUR MANAGER',
           'Sam Okafor',
           'Engineering Lead, Payments',
-          'Here six years, two of them on your team',
-          'Runs a 1:1 with you every Tuesday',
-          'Ask about the time the coffee machine flooded',
+          'Here six years, two of them leading your team. Ask about the time the coffee machine flooded.',
+          '6 yrs',
+          'at the company',
+          '2 yrs',
+          'leading your team',
+          'Tue',
+          'your weekly 1:1',
         ],
       },
       {
@@ -361,12 +389,18 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
     slides: [
       {
         name: 'Welcome',
-        layout: 'slide-keynote',
+        layout: 'slide-cover',
         labels: [
           'DESIGN WORKSHOP',
+          'STUDIO B',
           'Rethinking checkout',
           'Twelve complaints, three ideas to test',
-          'Facilitated by Lee Park · Studio B · 9:30 to 13:00',
+          'Facilitated by',
+          'Lee Park',
+          'When',
+          '9:30 to 13:00',
+          'Format',
+          'Hands-on',
         ],
       },
       {
@@ -455,12 +489,18 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
     slides: [
       {
         name: 'Today',
-        layout: 'slide-keynote',
+        layout: 'slide-cover',
         labels: [
           'YEAR 7 SCIENCE',
+          'LAB 2',
           'The Water Cycle',
           'Where every drop of rain has been, and where it goes next',
-          'Ms Chen · Lab 2 · Tuesday, period 3',
+          'Teacher',
+          'Ms Chen',
+          'Lesson',
+          'Tuesday, period 3',
+          'Length',
+          '50 minutes',
         ],
       },
       {
@@ -483,11 +523,17 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
       },
       {
         name: 'Think',
-        layout: 'slide-question',
+        layout: 'slide-opening-question',
         labels: [
           'TALK TO YOUR PARTNER',
           'Where was the water in this glass a week ago?',
-          'Write one guess each. There is no wrong answer yet.',
+          'Agree one answer with your partner.',
+          'A',
+          'In a cloud',
+          'B',
+          'In the sea',
+          'C',
+          'Under the ground',
         ],
       },
       {

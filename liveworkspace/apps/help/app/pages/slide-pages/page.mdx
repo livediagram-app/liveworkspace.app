@@ -6,7 +6,7 @@ import { SlidePagesScene } from '@/editions/livedocuments/components/illustratio
 export const metadata = helpMetadata({
   title: 'Slide Pages',
   description:
-    'Build a slide deck from slide pages: 16:9 or 4:3 slide pages with 64 layouts, each in the deck in page order, and full-screen presenting.',
+    'Build a slide deck from slide pages: 16:9 or 4:3 slide pages with 65 layouts, each in the deck in page order, and full-screen presenting.',
   path: '/help/pages/slide-pages/',
 });
 
@@ -34,21 +34,33 @@ A **slide page** is a kind of page ([Working with Pages](/help/pages/working-wit
 
 ## Slide Layouts
 
-A slide page's **Layout** button, in its title bar between **Style** and **Background**, opens its layouts on any slide, empty or not, and an empty slide page also shows a **Use a Layout** card in its middle that opens the same popover. They offer the **slide layouts** instead of the infographic ones, built for a landscape slide in your tab's theme, with type sized for a room. They are grouped into six categories:
+A slide page's **Layout** button, in its title bar between **Style** and **Background**, opens its layouts on any slide, empty or not, and an empty slide page also shows a **Use a Layout** card in its middle that opens the same popover. They offer the **slide layouts** instead of the infographic ones, built for a landscape slide in your tab's theme, with type sized for a room. They are grouped by the job they do, in the same categories as the infographic layouts (Design has no slide layouts yet):
 
-| Category       | Layouts                                                                                                                                                                                |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Openers        | Title Slide, Section Header, Agenda, Title and Image, Keynote Title, Opening Question, About the Speaker, Objectives, Agenda Grid, Agenda and Image                                    |
-| Content        | Title and Bullets, Two Columns, Image and Text, Statement, Testimonials, Quote, Three Points, Full Image, Key Takeaway, Logo Strip, Four Ideas, Title Only, Sidebar Title, Compare Two |
-| Pictures       | Text and Picture, Picture and Text, Hero Picture, Picture Band, Picture and Card, Quote and Picture, Two Pictures, Three Pictures, Picture Mosaic                                      |
-| Data           | Big Number, Pricing Table, Number and Picture, Key Stats, Chart Story, Comparison, Three Big Numbers, Big Chart, Chart and Insights, Goals Progress, KPI Dashboard, Market Share       |
-| Steps and Time | Process, Timeline, Roadmap, Process Flow, Milestones, Now, Next, Later, Funnel, Cycle, Project Plan                                                                                    |
-| Closers        | Thank You, Team, Team of Three, Summary, Call to Action, Next Steps, Contact, Questions, Thank You and Image, Resources                                                                |
+| Category   | Layouts                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Intro      | Cover, Photo Cover, Keynote Opener, Speaker Intro, Opening Question, Section Opener, Why We're Here                                                           |
+| Agenda     | Objectives, Agenda Grid, Agenda and Image, Agenda                                                                                                             |
+| Content    | Title and Bullets, Two Columns, Image and Text, Three Points, Four Ideas, Title Only, Sidebar Title                                                           |
+| Highlights | Statement, Key Takeaway, Quote, Testimonials, Logo Strip                                                                                                      |
+| Media      | Text and Picture, Picture and Text, Hero Picture, Full Image, Picture Band, Picture and Card, Quote and Picture, Two Pictures, Three Pictures, Picture Mosaic |
+| Data       | Big Number, Number and Picture, Three Big Numbers, Key Stats, Chart Story, Big Chart, Chart and Insights, Goals Progress, KPI Dashboard, Market Share         |
+| Steps      | Process, Process Flow, Funnel, Cycle                                                                                                                          |
+| Time       | Timeline, Milestones, Roadmap, Now, Next, Later, Project Plan                                                                                                 |
+| Detail     | Comparison, Compare Two, Pricing Table                                                                                                                        |
+| Closing    | Summary, Call to Action, Next Steps, Team, Team of Three, Contact, Questions, Thank You, Thank You and Image, Resources                                       |
 
-That is 64 in all. A few are worth knowing by name:
+That is 65 in all. The **Intro** slides each open a deck or a part of it in their own way:
 
-- **Title Slide**: a large title, a subtitle, and the presenter and date at the foot.
-- **Section Header**: a big section number, the section's title and a line.
+- **Cover**: the title set huge under a header line (who and what, and the date), a line on what the deck answers, and who is presenting, their role and how long. Use it to open a talk or report with no picture.
+- **Photo Cover**: the title and a line beside a tall picture, with a caption naming it, and who presents and when. Use it when a photo sets the scene.
+- **Keynote Opener**: the event in a coloured pill, a very large title, and the speaker with their photo, venue and date. Use it to open a talk on a stage.
+- **Speaker Intro**: a tall portrait, the name set large, the role, a short bio and three credentials as figures. Use it to introduce yourself or a guest.
+- **Opening Question**: one question set very large and three answers to vote on, A, B and C. Use it to get hands up at the start.
+- **Section Opener**: the part's number set huge, its title and a line, and every part along the foot with this one marked. Use one at the start of each part of a longer deck.
+- **Why We're Here**: the meeting's goal as one large sentence, and the decision, who decides and the time on three cards. Use it to open a working meeting.
+
+A few of the others are worth knowing by name:
+
 - **Title and Bullets**: a title over five bullet points.
 - **Two Columns**: a title over two columns, each a heading and three bullet points.
 - **Image and Text**: an image filling the left half, with a title, a line and three bullet points to its right.
@@ -56,14 +68,13 @@ That is 64 in all. A few are worth knowing by name:
 - **Hero Picture**: a picture filling the whole slide, darkened, with a large title over it in white.
 - **Statement**: one sentence set very large and centred, with a line under it.
 - **Thank You**: a large "Thank you", "Questions?" and a contact line.
-- **Opening Question**: one question set large to open the talk, and a line under it.
 - **Three Big Numbers**: three figures across, all the same size, a caption and a note under each.
 - **Now, Next, Later**: a roadmap in three columns of cards.
 - **Call to Action**: one bold ask, centred, with a button-like pill and where to start.
 - **Testimonials**: two customers in their own words, each with a portrait, a name and a role.
 - **Pricing Table**: plans compared feature by feature in ticks and crosses, the recommended one highlighted.
 
-The rest are the same layouts as the infographic ones of the same name. Hover a layout to preview it on the page, and click to place it: it is placed at once, your titles, words and pictures carried into it, and one **Undo** brings the old layout back. Every layout is ordinary elements holding sample text, so change anything you like. See [Infographic Layouts](/help/pages/infographic-layouts/) for how the browser works.
+Hover a layout to preview it on the page, and click to place it: it is placed at once, your titles, words and pictures carried into it, and one **Undo** brings the old layout back. Every layout is ordinary elements holding sample text, so change anything you like. A slide you made from a layout that has since left the gallery keeps everything on it. See [Infographic Layouts](/help/pages/infographic-layouts/) for how the browser works.
 
 ## Slides in the Deck
 

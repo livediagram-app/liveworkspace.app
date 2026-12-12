@@ -55,7 +55,7 @@ const slideBuild: DocumentBuild = {
   outline,
   pages: [
     {
-      draft: { kind: 'layout', layout: 'slide-title', label: 'Title', text: { title: 'Offsite' } },
+      draft: { kind: 'layout', layout: 'slide-cover', label: 'Title', text: { title: 'Offsite' } },
     },
   ],
 };

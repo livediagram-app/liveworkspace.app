@@ -6,14 +6,14 @@ import { LayoutGalleryScene } from '@/editions/livedocuments/components/illustra
 export const metadata = helpMetadata({
   title: 'Infographic Layouts',
   description:
-    'Infographic layouts: start a page from ninety-two ready-made designs in eight categories, preview each on your page before you pick, and fit it to any size.',
+    'Infographic layouts: start a page from ninety-two ready-made designs in eleven categories, preview each on your page before you pick, and fit it to any size.',
   path: '/help/pages/infographic-layouts/',
 });
 
 <ArticleLayout
   path="pages/infographic-layouts"
   title="Infographic Layouts"
-  description="Ninety-two ready-made pages in eight categories, previewed on your page as you hover."
+  description="Ninety-two ready-made pages in eleven categories, previewed on your page as you hover."
   categoryTitle="Pages"
   categorySlug="pages"
   subArticles={getSubArticles('infographic-layouts')}
@@ -33,7 +33,7 @@ Every infographic page has a **Layout** button in its title bar, above its top-r
 
 The gallery shows every layout at once, in large tiles grouped under each category's heading as you scroll. To narrow it down:
 
-- **Press a category chip** (Covers, Posters, Data and the rest, each with its count) to see that category alone; **All** brings them all back.
+- **Press a category chip** (Intro, Agenda, Content and the rest, each with its count) to see that category alone; **All** brings them all back.
 - **Type in the search** to find a layout by its name or what it holds: "picture", "chart", "timeline", "quote". Every word you type must match.
 - **Press Surprise Me** for a random layout from those shown. In the Layout popover it stays open, so you can keep pressing it and watch your page change until one feels right.
 
@@ -53,15 +53,13 @@ After placing, nothing is selected and the popover closes, so the page reads cle
 
 ## The Layouts
 
-There are ninety-two layouts in eight categories, at most twelve to a category: **Covers** (12), **Posters** (11), **Data** (12), **Steps and Time** (12), **Compare** (12), **People and Ideas** (12), **Social** (12) and **Explainers** (9).
+There are ninety-two layouts in eleven categories, each named for the job its layouts do: **Intro** (9), **Agenda** (4), **Content** (12), **Highlights** (12), **Media** (10), **Data** (12), **Steps** (9), **Time** (3), **Design** (7), **Detail** (12) and **Closing** (2). Slides use the same eleven categories for their own [slide layouts](/help/pages/slide-pages/#slide-layouts); no layout is in both.
 
-### Covers
+### Intro
 
 | Layout          | What it gives you                                                                          |
 | --------------- | ------------------------------------------------------------------------------------------ |
 | Title Page      | A small heading, a big title, a line of text, an image and a footer                        |
-| Quote           | A large quote and who said it, with a round photo                                          |
-| Event           | An invitation: a title, an image, when and where, and a call to action                     |
 | Section Divider | A big section number, a title and a line on what follows                                   |
 | Report Cover    | An annual report's front: the year set huge, a title, a picture and three headline figures |
 | Magazine Cover  | A masthead, an issue strip, cover lines beside the picture and the cover story             |
@@ -69,24 +67,65 @@ There are ninety-two layouts in eight categories, at most twelve to a category: 
 | Proposal Cover  | A logo, a Confidential badge, the title, and who it is for, who it is by and when          |
 | Case Study      | An outcome headline, a picture, a client quote and three results                           |
 | Newsletter      | A masthead band, the lead story with its picture, and what is in this issue                |
-| Contents        | Six numbered chapters, each with a note and its page number                                |
-| Certificate     | A name set large inside a double rule, the reason, two signature lines and an award seal   |
+| Carousel Cover  | A carousel's first slide: a hook set large, a teaser and "Swipe for all 7"                 |
 
-### Posters
+### Agenda
 
-| Layout          | What it gives you                                                                       |
-| --------------- | --------------------------------------------------------------------------------------- |
-| Poster          | A large image, a bold headline and a footer                                             |
-| Gig Poster      | The band's name huge, the support acts, a photo, a ticket-stub row and a tickets banner |
-| Research Poster | A title and its authors over sections from Introduction to References, with a chart     |
-| Coming Soon     | A key image, the title huge, a tagline, the release date and a billing block of credits |
-| Exhibition      | A two-word title set huge, an artwork with its caption, and the dates, hours and where  |
-| Travel          | The destination set huge, a big photo with a fare stamp, three facts and how to book    |
-| Workshop        | A title, a photo beside three points, when and how much, and a tear-off strip           |
-| We're Hiring    | "We're hiring." set huge, three open-role cards, three perks and an apply-by banner     |
-| Big Sale        | "Up to 50% off" in a big disc, the dates, department pills and a banner                 |
-| Notice          | A Caution band, a shield, the rule set large, three dos and a contact                   |
-| Motivational    | A type-only poster: three words set huge, each over its phrase, and who said it         |
+| Layout   | What it gives you                                                                    |
+| -------- | ------------------------------------------------------------------------------------ |
+| Agenda   | Six timed items, each with a note                                                    |
+| Contents | Six numbered chapters, each with a note and its page number                          |
+| Workshop | A title, a photo beside three points, when and how much, and a tear-off strip        |
+| Webinar  | A free live webinar: its title, when and where, the host's card and a booking button |
+
+### Content
+
+| Layout                | What it gives you                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| Top Tips              | Five tips, each an icon beside a line                                              |
+| Questions and Answers | Four questions and their answers                                                   |
+| Notice                | A Caution band, a shield, the rule set large, three dos and a contact              |
+| Our Values            | Six values, each an icon, a name and a line                                        |
+| Idea Board            | A "How might we" question, six sticky notes with their votes, and a next step      |
+| Tip of the Day        | A numbered tip set large, three reasons why and "Save for later"                   |
+| Key Concepts          | One big idea in a hub and the six ideas behind it, each an icon, a name and a note |
+| Cheat Sheet           | Four groups of four keyboard shortcuts, each a keycap beside what it does          |
+| Glossary              | Eight terms from A to Z, each under its letter with a plain-words definition       |
+| Myths and Facts       | Four myths, each joined by an arrow to the fact that corrects it                   |
+| Fact File             | An image, a table of six key facts, a "Did you know?" callout and a source line    |
+| Lesson Summary        | What you can now do, three key points, four key words and a four-answer quiz       |
+
+### Highlights
+
+| Layout            | What it gives you                                                                |
+| ----------------- | -------------------------------------------------------------------------------- |
+| Quote             | A large quote and who said it, with a round photo                                |
+| Announcement      | A New badge, a big headline, an image and a call to action                       |
+| Did You Know?     | One surprising fact, set large under an icon, with its source                    |
+| Save the Date     | The date in a calendar tile, the event and where                                 |
+| Motivational      | A type-only poster: three words set huge, each over its phrase, and who said it  |
+| Testimonials      | Three customer quotes, each with a star rating, a photo, a name and a role       |
+| Spotlight         | An employee spotlight: a photo, three quick facts and a short interview          |
+| Shout-outs        | A Colleague of the Month card and three thank-you notes                          |
+| Milestone         | "We just hit" a big follower count, a thank-you and the climb as a line chart    |
+| Countdown         | The event's name, days, hours and minutes on three tiles, and a reminders button |
+| Product Spotlight | A large product photo with a price badge, a star rating and a Shop now button    |
+| Welcome Aboard    | A new colleague's round photo, name and role, and three facts about them         |
+
+### Media
+
+| Layout            | What it gives you                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| Event             | An invitation: a title, an image, when and where, and a call to action                  |
+| Poster            | A large image, a bold headline and a footer                                             |
+| Gig Poster        | The band's name huge, the support acts, a photo, a ticket-stub row and a tickets banner |
+| Coming Soon       | A key image, the title huge, a tagline, the release date and a billing block of credits |
+| Exhibition        | A two-word title set huge, an artwork with its caption, and the dates, hours and where  |
+| Travel            | The destination set huge, a big photo with a fare stamp, three facts and how to book    |
+| We're Hiring      | "We're hiring." set huge, three open-role cards, three perks and an apply-by banner     |
+| Big Sale          | "Up to 50% off" in a big disc, the dates, department pills and a banner                 |
+| Behind the Scenes | A two-line title and a mosaic of three photos, each step named on a chip                |
+| Giveaway          | The prize and its photo, three numbered steps to enter, and the small print             |
 
 ### Data
 
@@ -105,87 +144,63 @@ There are ninety-two layouts in eight categories, at most twelve to a category: 
 | Market Share    | A doughnut of five shares with the leader's in the hole, and a table of how each moved   |
 | Stat Mosaic     | Six tiles of mixed sizes: a hero figure, a star score, a progress ring and an area chart |
 
-### Steps and Time
+### Steps
 
-| Layout           | What it gives you                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| Process          | Four numbered steps, each with a note, and a closing callout on wide pages               |
-| Timeline         | Five dated milestones, each with a note                                                  |
-| Checklist        | Six items, ticked or not, and how many are done                                          |
-| Roadmap          | Now, Next and Later, three items each                                                    |
-| Agenda           | Six timed items, each with a note                                                        |
-| Cycle            | Four stages round a loop, each with an icon and a note                                   |
-| Funnel           | Four narrowing stages and the conversion between them                                    |
-| Staircase        | Five levels climbing step by step, each a number, a name and a note                      |
-| Customer Journey | Five stages: what the customer does, where, how it feels and what to fix next            |
-| Project Plan     | Five workstreams as bars across six weeks, a launch milestone and a Today line           |
-| Decision Flow    | Three yes-or-no questions from a new idea to Build it, each No ending in its own outcome |
-| How-To           | Time, servings and difficulty, then six numbered steps, each a photo, a name and a note  |
+| Layout           | What it gives you                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| Process          | Four numbered steps, each with a note, and a closing callout on wide pages                |
+| Checklist        | Six items, ticked or not, and how many are done                                           |
+| Cycle            | Four stages round a loop, each with an icon and a note                                    |
+| Funnel           | Four narrowing stages and the conversion between them                                     |
+| Staircase        | Five levels climbing step by step, each a number, a name and a note                       |
+| Customer Journey | Five stages: what the customer does, where, how it feels and what to fix next             |
+| Decision Flow    | Three yes-or-no questions from a new idea to Build it, each No ending in its own outcome  |
+| How-To           | Time, servings and difficulty, then six numbered steps, each a photo, a name and a note   |
+| How It Works     | An image with four numbered hotspots, a key to each step and the one figure that sells it |
 
-### Compare
+### Time
+
+| Layout       | What it gives you                                                              |
+| ------------ | ------------------------------------------------------------------------------ |
+| Timeline     | Five dated milestones, each with a note                                        |
+| Roadmap      | Now, Next and Later, three items each                                          |
+| Project Plan | Five workstreams as bars across six weeks, a launch milestone and a Today line |
+
+### Design
+
+| Layout            | What it gives you                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| Certificate       | A name set large inside a double rule, the reason, two signature lines and an award seal |
+| Effort vs Impact  | Quick wins, big bets, fill-ins and money pits as quadrants, with seven ideas plotted     |
+| Spectrum          | Five options placed along a rail from simple to powerful, one marked as our pick         |
+| Venn              | Two overlapping circles, three traits in each and three they share                       |
+| Org Chart         | A lead joined to three crews, each with its own lead and members                         |
+| Anatomy           | An image down the middle and six named parts, each joined to its spot by a line          |
+| Formula Explained | A formula set large, what each term means, a worked example and a chart of the result    |
+
+### Detail
 
 | Layout           | What it gives you                                                                      |
 | ---------------- | -------------------------------------------------------------------------------------- |
 | Comparison       | Before and After columns of three points each, and a verdict                           |
+| Profile          | A round photo, a name, a role, a short bio and three facts                             |
 | Pros and Cons    | Four pros and four cons side by side, and a verdict                                    |
 | Before and After | Two panels, an image and three points each, and the change in one figure               |
 | Feature Matrix   | Three options against five features, ticks and dashes, one recommended                 |
+| Research Poster  | A title and its authors over sections from Introduction to References, with a chart    |
 | Versus           | Two contenders face to face with a VS badge, and four stats as paired bars             |
 | Pricing Tiers    | Three plan cards with their prices, features and a button, the middle one Most popular |
 | SWOT             | Strengths, Weaknesses, Opportunities and Threats, three points each                    |
-| Effort vs Impact | Quick wins, big bets, fill-ins and money pits as quadrants, with seven ideas plotted   |
 | Scorecard        | Three options, each an overall score and star ratings on four criteria, one Top score  |
-| Spectrum         | Five options placed along a rail from simple to powerful, one marked as our pick       |
-| Venn             | Two overlapping circles, three traits in each and three they share                     |
 | Three Options    | Three option cards, each a cost, an image, and points for and against, one Recommended |
+| Persona          | A user persona: a photo, a quote, goals and frustrations, and two trait bars           |
 
-### People and Ideas
+### Closing
 
-| Layout                | What it gives you                                                                      |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| Top Tips              | Five tips, each an icon beside a line                                                  |
-| Team                  | Six people, each a round photo, a name and a role                                      |
-| Questions and Answers | Four questions and their answers                                                       |
-| Profile               | A round photo, a name, a role, a short bio and three facts                             |
-| Org Chart             | A lead joined to three crews, each with its own lead and members                       |
-| Testimonials          | Three customer quotes, each with a star rating, a photo, a name and a role             |
-| Meet the Speakers     | Four speakers, each a photo, a time, a name, a role and the talk, and a booking banner |
-| Spotlight             | An employee spotlight: a photo, three quick facts and a short interview                |
-| Our Values            | Six values, each an icon, a name and a line                                            |
-| Idea Board            | A "How might we" question, six sticky notes with their votes, and a next step          |
-| Persona               | A user persona: a photo, a quote, goals and frustrations, and two trait bars           |
-| Shout-outs            | A Colleague of the Month card and three thank-you notes                                |
-
-### Social
-
-| Layout            | What it gives you                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------ |
-| Announcement      | A New badge, a big headline, an image and a call to action                           |
-| Did You Know?     | One surprising fact, set large under an icon, with its source                        |
-| Save the Date     | The date in a calendar tile, the event and where                                     |
-| Carousel Cover    | A carousel's first slide: a hook set large, a teaser and "Swipe for all 7"           |
-| Tip of the Day    | A numbered tip set large, three reasons why and "Save for later"                     |
-| Milestone         | "We just hit" a big follower count, a thank-you and the climb as a line chart        |
-| Behind the Scenes | A two-line title and a mosaic of three photos, each step named on a chip             |
-| Countdown         | The event's name, days, hours and minutes on three tiles, and a reminders button     |
-| Product Spotlight | A large product photo with a price badge, a star rating and a Shop now button        |
-| Giveaway          | The prize and its photo, three numbered steps to enter, and the small print          |
-| Welcome Aboard    | A new colleague's round photo, name and role, and three facts about them             |
-| Webinar           | A free live webinar: its title, when and where, the host's card and a booking button |
-
-### Explainers
-
-| Layout            | What it gives you                                                                         |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| How It Works      | An image with four numbered hotspots, a key to each step and the one figure that sells it |
-| Anatomy           | An image down the middle and six named parts, each joined to its spot by a line           |
-| Key Concepts      | One big idea in a hub and the six ideas behind it, each an icon, a name and a note        |
-| Cheat Sheet       | Four groups of four keyboard shortcuts, each a keycap beside what it does                 |
-| Glossary          | Eight terms from A to Z, each under its letter with a plain-words definition              |
-| Myths and Facts   | Four myths, each joined by an arrow to the fact that corrects it                          |
-| Fact File         | An image, a table of six key facts, a "Did you know?" callout and a source line           |
-| Lesson Summary    | What you can now do, three key points, four key words and a four-answer quiz              |
-| Formula Explained | A formula set large, what each term means, a worked example and a chart of the result     |
+| Layout            | What it gives you                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| Team              | Six people, each a round photo, a name and a role                                      |
+| Meet the Speakers | Four speakers, each a photo, a time, a name, a role and the talk, and a booking banner |
 
 ## How Layouts Fit Your Page
 

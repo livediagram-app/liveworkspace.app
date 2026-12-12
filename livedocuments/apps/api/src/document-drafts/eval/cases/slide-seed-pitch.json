@@ -11,7 +11,7 @@
     "outline": "{\"title\": \"Wheelhouse\", \"summary\": \"Bike sharing for mid-size cities\", \"style\": \"product-pitch\", \"rows\": [{\"title\": \"Wheelhouse\", \"points\": [\"Bike sharing for mid-size cities\"]}, {\"title\": \"The market\", \"points\": [\"64% of trips are under 5 km\"]}, {\"title\": \"Cars against bikes\", \"points\": [\"Cost\", \"Time\", \"Parking\"]}, {\"title\": \"How we got here\", \"points\": [\"2023 founded\", \"2024 first city\", \"2025 three cities\", \"2026 profitable\"]}, {\"title\": \"From rider to member\", \"points\": [\"Downloads\", \"First ride\", \"Weekly rider\", \"Member\"]}, {\"title\": \"Traction\", \"points\": [\"180k rides\", \"3 cities\", \"92% uptime\"]}, {\"title\": \"The ask\", \"points\": [\"Raising £2M\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-title\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Wheelhouse\", \"subtitle\": \"Bike sharing for mid-size cities\", \"body[0]\": \"Seed round · 2026\", \"notes\": \"Thank you for your time. Wheelhouse brings bike sharing to the cities the big operators skip.\"}"
       ],
       [

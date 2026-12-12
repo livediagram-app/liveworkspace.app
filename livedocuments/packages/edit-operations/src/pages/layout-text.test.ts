@@ -115,7 +115,7 @@ describe('a layout written by slot', () => {
     // A layout's ids are fresh each time it is built: the headline is found by its slot.
     const headline = (text?: { title: string }) => {
       const out = run(fresh(), [
-        { op: 'add', kind: 'slide', layout: 'slide-title', ...(text ? { text } : {}) },
+        { op: 'add', kind: 'slide', layout: 'slide-cover', ...(text ? { text } : {}) },
       ]);
       const [id] = slotIds(out.laid, 'title');
       return (out.tab.elements.find((el) => el.id === id) as { textScale: number }).textScale;
@@ -193,7 +193,7 @@ describe('a layout written by slot', () => {
   });
 
   it('answers no texts for a page the call laid out and then deleted', () => {
-    const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-title' }]).tab;
+    const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-cover' }]).tab;
     const out = run(tab, [
       { op: 'add', kind: 'slide', layout: 'slide-bullets' },
       { op: 'delete', page: 2 },
@@ -204,7 +204,7 @@ describe('a layout written by slot', () => {
 
 describe('the answer’s texts', () => {
   it('lists each laid-out page’s texts with the refs the views print', () => {
-    const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-title' }]).tab;
+    const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-cover' }]).tab;
     const out = run(tab, [
       { op: 'add', kind: 'slide', layout: 'slide-bullets', text: { title: 'Why now' } },
     ]);

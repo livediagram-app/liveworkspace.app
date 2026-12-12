@@ -261,8 +261,8 @@ describe('page ls and page set', () => {
   it('makes one change from the flags', async () => {
     const cases: [Record<string, unknown>, unknown][] = [
       [
-        { add: 'slide', layout: 'slide-title', name: 'Cover' },
-        { op: 'add', kind: 'slide', name: 'Cover', layout: 'slide-title' },
+        { add: 'slide', layout: 'slide-cover', name: 'Cover' },
+        { op: 'add', kind: 'slide', name: 'Cover', layout: 'slide-cover' },
       ],
       [
         { page: '2', delete: true },
@@ -588,7 +588,7 @@ describe('page set: background, lock, laid-out texts and checked changes', () =>
     const { ctx } = setUp(undefined, () => Response.json(laid));
     const out = await pageSet.run!(
       ctx,
-      pageSet.input.parse({ doc: DOC_A, page: '1', layout: 'slide-title' }),
+      pageSet.input.parse({ doc: DOC_A, page: '1', layout: 'slide-cover' }),
     );
     expect(pageSet.text!(out)).toEqual([
       '~ Added page 2 (slide, Slide (16:9)).',

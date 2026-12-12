@@ -39,8 +39,8 @@ describe('PageLayoutsButton', () => {
   it('places a pressed layout, clears the preview and closes', () => {
     const { onApply, onPreview } = show();
     fireEvent.click(screen.getByRole('button', { name: 'Layout' }));
-    fireEvent.click(document.querySelector('[data-layout-tile="slide-title"]')!);
-    expect(onApply).toHaveBeenCalledWith('slide-title');
+    fireEvent.click(document.querySelector('[data-layout-tile="slide-cover"]')!);
+    expect(onApply).toHaveBeenCalledWith('slide-cover');
     expect(onPreview).toHaveBeenCalledWith(null);
     expect(document.querySelector('[data-page-layouts-popover]')).toBeNull();
   });
