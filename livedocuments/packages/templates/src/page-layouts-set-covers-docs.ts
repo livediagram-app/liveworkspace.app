@@ -1,5 +1,5 @@
 // The Covers set's document fronts (docs/specs/007-editor/pages-mode.md "Layouts"): a report
-// cover, a proposal cover and a contents page. Same contract as
+// cover and a proposal cover. Same contract as
 // page-layouts.ts: the page's content box in, uncoloured elements out, a tall page stacking and a
 // wide one setting side by side.
 import type { Element } from '@livedocuments/document';
@@ -194,72 +194,5 @@ function proposalCover(k: Kit): Element[] {
   ];
 }
 
-const CONTENTS = [
-  ['Foreword', 'A letter from our chair', '03'],
-  ['The year at a glance', 'Twelve months in numbers', '06'],
-  ['Our work', 'Thirty-eight projects in three regions', '10'],
-  ['People', 'The staff and volunteers behind it', '18'],
-  ['Money', 'Where every pound went', '24'],
-  ['What comes next', 'Our plan for 2027', '30'],
-] as const;
-
-// The contents' rows down a column: a number, a section and its note, the page it starts on.
-function contentsRows(k: Kit, x: number, y: number, w: number, h: number): Element[] {
-  const { u } = k;
-  const rowH = h / CONTENTS.length;
-  const withNotes = rowH >= u * 15;
-  const numW = Math.min(u * 16, w * 0.18);
-  const pageW = u * 12;
-  const numH = Math.min(rowH - u * 4, u * 11);
-  const textX = x + numW + u * 3;
-  const textW = w - numW - u * 3 - pageW;
-  return CONTENTS.flatMap(([name, note, page], i) => {
-    const ry = y + i * rowH;
-    const nameY = withNotes ? ry + (rowH - u * 14) / 2 : ry + (rowH - u * 7) / 2;
-    return [
-      hairline(k, x, ry, w),
-      fitted(k, x, ry + (rowH - numH) / 2, numW, numH, `0${i + 1}`),
-      k.text(textX, nameY, textW, u * 7, name, {
-        textSize: 'lg',
-        textBold: true,
-        textAlignY: 'middle',
-      }),
-      ...(withNotes
-        ? [k.text(textX, nameY + u * 7.5, textW, u * 6, note, { textAlignY: 'top' })]
-        : []),
-      k.text(x + w - pageW, ry, pageW, rowH, page, {
-        textSize: 'lg',
-        textAlignX: 'right',
-        textAlignY: 'middle',
-      }),
-    ];
-  });
-}
-
-function contents(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const intro = 'Six chapters on the year that was.';
-  if (k.wide) {
-    const colW = W * 0.32;
-    const listX = colW + u * 8;
-    return [
-      kicker(k, 0, 0, colW, 'Inside this report'),
-      fitted(k, 0, u * 7, colW, u * 16, 'Contents'),
-      k.text(0, u * 27, colW, u * 16, intro, { textSize: 'lg' }),
-      k.image(0, u * 51, colW, H - u * 51),
-      ...contentsRows(k, listX, 0, W - listX, H),
-    ];
-  }
-  const top = u * 40;
-  return [
-    kicker(k, 0, 0, W, 'Inside this report'),
-    fitted(k, 0, u * 7, W, u * 16, 'Contents'),
-    k.text(0, u * 27, W, u * 7, intro, { textSize: 'lg', textAlignY: 'middle' }),
-    ...contentsRows(k, 0, top, W, H - top),
-  ];
-}
-
 export const buildReportCover = (b: LayoutBox) => reportCover(kit(b));
 export const buildProposalCover = (b: LayoutBox) => proposalCover(kit(b));
-export const buildContents = (b: LayoutBox) => contents(kit(b));

@@ -4,15 +4,11 @@
 // page-layouts-set-covers-docs.ts (document fronts) and page-layouts-set-covers-print.ts (print
 // fronts), on the parts in page-layouts-set-covers-parts.ts.
 import type { PageLayout } from './page-layouts';
-import {
-  buildContents,
-  buildProposalCover,
-  buildReportCover,
-} from './page-layouts-set-covers-docs';
+import { buildProposalCover, buildReportCover } from './page-layouts-set-covers-docs';
 import { buildCertificate, buildMagazineCover } from './page-layouts-set-covers-print';
 
 export type CoversSetLayoutId =
-  'report-cover' | 'magazine-cover' | 'proposal-cover' | 'contents' | 'certificate';
+  'report-cover' | 'magazine-cover' | 'proposal-cover' | 'certificate';
 
 export const COVERS_SET_LAYOUTS: readonly PageLayout[] = [
   {
@@ -41,15 +37,6 @@ export const COVERS_SET_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'The first page of a proposal, quote or bid: who it is for, from whom, when and its reference number.',
     build: buildProposalCover,
-  },
-  {
-    id: 'contents',
-    category: 'agenda',
-    label: 'Contents',
-    description: 'Six numbered chapters, a note and a page number each',
-    whenToUse:
-      'A table of contents for a report or guide: numbered chapters with a page number each.',
-    build: buildContents,
   },
   {
     id: 'certificate',

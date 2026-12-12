@@ -1,10 +1,9 @@
 // Social posts, part two (docs/specs/007-editor/pages-mode.md "Layouts"): a product
-// spotlight, a behind-the-scenes mosaic, a giveaway and a webinar promo. Same contract as page-layouts.ts:
+// spotlight, a behind-the-scenes mosaic, and a giveaway. Same contract as page-layouts.ts:
 // the page's content box in, uncoloured elements out, built first for Square, Portrait post (4:5)
 // and Story (9:16) pages, a tall page stacking and a wide one setting the picture beside the words.
 import type { Element } from '@livedocuments/document';
 import type { Kit, LayoutBox } from './page-layout-kit';
-import { iconRow } from './page-layout-parts';
 import {
   big,
   bigH,
@@ -254,88 +253,6 @@ function giveaway(k: Kit): Element[] {
   ];
 }
 
-// --- Webinar --------------------------------------------------------------------------------
-
-const WEBINAR_TAG = 'FREE LIVE WEBINAR';
-const WEBINAR_TITLE = ['Design systems', 'that scale'] as const;
-const WEBINAR_DETAILS = [
-  ['calendar', 'Wednesday 26 November'],
-  ['clock', '4pm GMT · 45 minutes'],
-  ['monitor', 'Online, link sent on sign-up'],
-] as const;
-const HOST = 'Dr Lena Fischer';
-const HOST_ROLE = 'Head of Design, Northwind';
-const WEBINAR_CTA = 'Save your seat';
-
-function webinar(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const gap = u * GAP;
-  const tagH = u * 8;
-  const ctaH = u * 12;
-  const rowF = 4.2;
-  const rowH = Math.max(bigH(k, rowF), u * 7);
-  const detailsH = WEBINAR_DETAILS.length * rowH + (WEBINAR_DETAILS.length - 1) * u * 2;
-  const details = (x: number, y: number, w: number) =>
-    WEBINAR_DETAILS.flatMap(([iconId, line], i) =>
-      iconRow(k, x, y + i * (rowH + u * 2), w, u * 7, iconId, line, {
-        lineH: rowH,
-        ...big(k, rowF),
-      }),
-    );
-  const hostLabel = (x: number, y: number, w: number) =>
-    k.text(x, y, w, u * 6, 'YOUR HOST', { textBold: true, textAlignY: 'middle' });
-  const nameH = bigH(k, 4.6);
-  const roleH = bigH(k, 3.8);
-  if (k.wide) {
-    // The talk down the left, the host's portrait and name on the right.
-    const colW = W * 0.56;
-    const room = H - tagH - detailsH - ctaH - gap * 5;
-    const title = titleStack(k, 0, 0, colW, Math.min(room, H * 0.4), WEBINAR_TITLE);
-    const ys = spread(0, H, [tagH, title.h, detailsH, ctaH], gap);
-    const hostX = W * 0.64;
-    const hostW = W - hostX;
-    const imgH = H - u * 6 - nameH - roleH - u * 4;
-    return [
-      pill(k, 0, ys[0]!, pillW(k, WEBINAR_TAG), tagH, WEBINAR_TAG),
-      ...titleStack(k, 0, ys[1]!, colW, Math.min(room, H * 0.4), WEBINAR_TITLE).els,
-      ...details(0, ys[2]!, colW),
-      pill(k, 0, ys[3]!, Math.min(colW, u * 60), ctaH, WEBINAR_CTA, 'lg'),
-      k.image(hostX, 0, hostW, imgH),
-      hostLabel(hostX, imgH + u * 2, hostW),
-      k.text(hostX, imgH + u * 8, hostW, nameH, HOST, { ...big(k, 4.6), textBold: true }),
-      k.text(hostX, H - roleH, hostW, roleH, HOST_ROLE, big(k, 3.8)),
-    ];
-  }
-  // Tall: the tag, the talk's title, when and where, the host on a card, and the button.
-  // A square drops the "Your host" line and closes up, so the title keeps its size.
-  const sq = isSquare(k);
-  const tight = sq ? u * COMPACT_GAP : gap;
-  const labelH = sq ? 0 : u * 6;
-  const pad = u * 4;
-  const cardH = pad * 2 + labelH + nameH + roleH + (sq ? 0 : u * 2);
-  const room = H - tagH - detailsH - cardH - ctaH - tight * 4;
-  const title = titleStack(k, 0, 0, W, Math.min(room, H * 0.36), WEBINAR_TITLE);
-  const ys = spread(0, H, [tagH, title.h, detailsH, cardH, ctaH], tight);
-  const d = cardH - pad * 2;
-  const tx = pad + d + u * 5;
-  const tw = W - tx - pad;
-  const cardY = ys[3]!;
-  const textY = cardY + (cardH - (labelH + nameH + roleH)) / 2;
-  return [
-    pill(k, 0, ys[0]!, pillW(k, WEBINAR_TAG), tagH, WEBINAR_TAG),
-    ...titleStack(k, 0, ys[1]!, W, Math.min(room, H * 0.36), WEBINAR_TITLE).els,
-    ...details(0, ys[2]!, W),
-    k.shape('square', 0, cardY, W, cardH, { label: '', borderRadius: 'lg' }),
-    { ...k.image(pad, cardY + pad, d, d), borderRadius: 'full', aspectLocked: true },
-    ...(sq ? [] : [hostLabel(tx, textY, tw)]),
-    k.text(tx, textY + labelH, tw, nameH, HOST, { ...big(k, 4.6), textBold: true }),
-    k.text(tx, textY + labelH + nameH, tw, roleH, HOST_ROLE, big(k, 3.8)),
-    pill(k, 0, H - ctaH, W, ctaH, WEBINAR_CTA, 'lg'),
-  ];
-}
-
 export const buildProductSpotlight = (b: LayoutBox) => productSpotlight(socialKit(b));
 export const buildBehindTheScenes = (b: LayoutBox) => behindTheScenes(socialKit(b));
 export const buildGiveaway = (b: LayoutBox) => giveaway(socialKit(b));
-export const buildWebinar = (b: LayoutBox) => webinar(socialKit(b));
