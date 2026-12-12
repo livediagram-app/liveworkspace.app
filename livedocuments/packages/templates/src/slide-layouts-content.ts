@@ -38,30 +38,6 @@ export function threePointsSlide(k: Kit): Element[] {
   ];
 }
 
-/** A picture filling the slide, with a caption card over its lower left. */
-export function fullImageSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const cardW = Math.min(W * 0.58, u * 92);
-  const cardH = u * 30;
-  const x = u * 5;
-  const y = H - cardH - u * 5;
-  const pad = u * 5;
-  return [
-    k.image(0, 0, W, H),
-    card(k, x, y, cardW, cardH),
-    k.title(x + pad, y + pad, cardW - 2 * pad, u * 10, 'Where it all started'),
-    k.text(
-      x + pad,
-      y + pad + u * 12,
-      cardW - 2 * pad,
-      cardH - 2 * pad - u * 12,
-      'One line on what to notice in this picture.',
-      slideType(k, 3.8),
-    ),
-  ];
-}
-
 /** The one thing to remember, large on a card, and three points that back it. */
 export function takeawaySlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
