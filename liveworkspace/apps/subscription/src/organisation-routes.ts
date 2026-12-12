@@ -89,13 +89,16 @@ export async function organisationView(
     amount: seats * unitAmount,
     periodEnd: live ? live.period_end : null,
     teams: read.teams.map((team) => {
-      const covered = coverage.all || chosen.has(team.id);
+      const included = coverage.all || chosen.has(team.id);
       return {
         teamId: team.id,
         name: team.name,
         members: team.members,
-        seats: covered ? team.seats : 0,
-        covered,
+        seats: included ? team.seats : 0,
+        chosen: included,
+        // Pro only while the organisation's subscription is live, as its team rows are (organisations.ts): the
+        // choice alone, All teams by default, is never Pro (Work Tracker 1754).
+        covered: included && live !== null,
         paysItself: paysItself(rows.get(teamScope(team.id)), now),
       };
     }),

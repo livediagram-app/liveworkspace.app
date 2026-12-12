@@ -252,9 +252,13 @@ export type OrganisationTeamBilling = {
   teamId: string;
   name: string;
   members: number;
-  /** The seats it adds: its people not already counted under a covered team before it by name. 0 when uncovered. */
+  /** The seats it adds (or would, before the organisation subscribes): its people not already counted under a chosen
+   *  team before it by name. 0 when not chosen. */
   seats: number;
-  /** Whether the organisation's choice covers it (its Pro switch). */
+  /** Whether the organisation's choice (All teams, or its switch under Chosen teams) includes it, subscribed or not. */
+  chosen: boolean;
+  /** Whether the organisation pays for its Pro now: chosen, while the organisation's own subscription is live. Never
+   *  true before it subscribes or after its subscription ended, so nothing reads as Pro that the limits don't give. */
   covered: boolean;
   /** Whether it pays for Pro for Teams itself (its own subscription, live), "Pays itself". While covered too, the
    *  organisation takes it on when what it paid for ends. */
