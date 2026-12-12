@@ -81,9 +81,10 @@ with the sticky notes it sent, 2026-11-27: [The Write category](../002-project-s
      a note's title or else its words, first line>
    ```
    **Write With AI** (an account, under Ask AI's key rules: the host's key, their team's, or built-in AI's daily
-   allowance; [Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md)) asks for a summary of the notes, "What was
-   decided, the actions with who owns them, and the questions still open", and puts its answer in the text area,
-   under the facts, its citations taken out. While it writes, the button reads **Writing…** and the text area is
+   allowance; [Ask AI](../../../../liveworkspace/docs/specs/020-ask/ask.md)) reads every note on the call's Notice
+   Boards in full (each note's title and words, a passage per board, where the draft holds first lines only), asks for
+   a summary of them, "What was decided, the actions with who owns them, and the questions still open", and puts its
+   answer in the text area under the facts (the draft's opening line, kept as it was), its citation markers taken out. While it writes, the button reads **Writing…** and the text area is
    read-only; a failure shows its words under the text area and leaves the text as it was. The text stays editable.
 2. **Send To**: a knowledgebase, picked from a list of the knowledgebases the host can edit (most recent first), starting on
    the default the index offers (the one connected to the item, else the newest of the item's team). **Send Summary**

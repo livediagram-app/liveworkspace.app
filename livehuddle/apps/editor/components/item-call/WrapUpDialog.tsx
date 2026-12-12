@@ -7,7 +7,8 @@
 // "The Write category").
 // Loaded on its first open.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { askSender, tabPassages } from '@liveworkspace/ask/ui';
+import { answerWithoutMarkers } from '@liveworkspace/ask';
+import { askSender } from '@liveworkspace/ask/ui';
 import { ITEM_CALL_SUMMARY_MAX, type Item, type SpaceCall } from '@liveworkspace/index-client';
 import { Button } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -19,7 +20,13 @@ import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import type { Tab } from '@livehuddle/document';
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
-import { SUMMARY_QUESTION, summaryDraft, type NoteTab } from './wrap-up-notes';
+import {
+  SUMMARY_QUESTION,
+  draftFacts,
+  summaryDraft,
+  wrapUpPassages,
+  type NoteTab,
+} from './wrap-up-notes';
 
 type Kbs = { state: 'loading' } | { state: 'ready'; items: Item[] } | { state: 'failed' };
 
@@ -92,19 +99,23 @@ export function WrapUpDialog({
     const controller = new AbortController();
     abort.current = controller;
     let text = '';
+    // The answer goes under the call's facts (calls-from-items.md "Wrap Up").
+    const facts = draftFacts(draft.body);
+    // Its citation markers are taken out: the page carries no passages to cite.
+    const under = (answer: string) => `${facts}\n\n${answerWithoutMarkers(answer).trim()}`;
     try {
-      const passages = tabPassages(tabs);
+      const passages = wrapUpPassages(tabs as unknown as readonly NoteTab[]);
       const outcome = await askSender(accountId)(
         { question: SUMMARY_QUESTION, passages },
         {
           signal: controller.signal,
           onDelta: (piece) => {
             text += piece;
-            setBody(text);
+            setBody(under(text));
           },
         },
       );
-      if (outcome.type === 'done') setBody(outcome.text || text);
+      if (outcome.type === 'done') setBody(under(outcome.text || text));
       else {
         setBody(body);
         toast.error(outcome.message);
