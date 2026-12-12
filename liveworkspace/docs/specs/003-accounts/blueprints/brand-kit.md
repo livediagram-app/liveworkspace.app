@@ -14,6 +14,7 @@ Scope, by file:
 | `liveworkspace/apps/accounts/src/account-api/bearer-door.ts`, `signed-in.ts` | the routes on both doors                                                                           |
 | `packages/settings-ui/src/brand-kit/`                                        | `BrandKitEditor`, `useBrandKitDraft`, `fitLogo`, `BrandKitPanel` (Settings › Brand Kit)            |
 | `packages/explorer/src/teams/page/TeamBrandTab.tsx`                          | The team page's Brand, a kind of its Assets folder                                                 |
+| `packages/explorer/src/teams/team-logos.ts`, `TeamLogo.tsx`                  | The kept team logos (`teamLogoStore`) and the team icon that wears one (`TeamLogo`)                 |
 
 ## Domain and naming
 
@@ -36,6 +37,16 @@ Scope, by file:
 - **Delete** (`deleteBrandKitStatement`): `DELETE FROM settings WHERE owner_id = ? AND scope IN (…three…)`.
 - **Team rules**: `getMembership` (joined, the team not deleted); no membership answers `404 not_found`; a member's
   write `403 admin_only`.
+- **Team logos** (`readTeamLogos`): one statement over the person's joined teams (`team_member` joined, the team not
+  deleted) joined to their logo rows on the primary key (`owner_id = 'team:' || teamId`), only where the team's
+  `brand-kit` row exists (a logo row alone is no kit). Each `url` is checked with `isBrandLogo`; a team with neither
+  logo left is not in the answer.
+- **Kept on the client** (`teamLogoStore(host)`): one store per `TeamsHost` (a `WeakMap`), holding
+  `Map<teamId, { light, dark }>`. `load()` asks `host.teamLogos()` once (a second call while it runs or after it is
+  answered does nothing); `refresh()` asks again; `set(teamId, logos)` lays a saved kit's logos over the kept ones.
+  `useTeamLogo(teamId)` reads it through `useSyncExternalStore` and calls `load()` once on mount, so every icon shares
+  the one request. `TeamsProvider`'s `changed()` (a team made, joined or left) calls `refresh()`; `TeamBrandTab`'s save
+  calls `set()`. A failed read keeps nothing and answers the glyph; the next `refresh()` tries again.
 - **Reset All Settings** deletes `WHERE owner_id = ? AND scope NOT LIKE 'brand-kit%'`.
 - **Closing an account**: `deleteSettings` already deletes every row of the owner.
 
@@ -47,6 +58,10 @@ and at most `BRAND_LOGO_MAX_CHARS` (15 000), else null; the check walks the base
 Colours: an array; each entry an object whose `hex` is `#rrggbb` (kept lower case) with a name (trimmed, cut to 24,
 else the role's label) and a role from the list (else `other`); at most `BRAND_COLOURS_MAX` (10) kept, in order.
 Fonts: each an id `^[a-z0-9-]{1,40}$`, else `inter`. `startBranded`: `true` only for `true`.
+
+`TeamsHost.teamLogos?(signal?): Promise<Record<string, TeamLogos>>` where `TeamLogos = { light: string | null; dark:
+string | null }`, read through `isBrandLogo` on the client too. `teamLogoFor(logos, dark)`: the dark logo in dark mode
+when set, else the light; the light in light mode, else the dark; with the ground it was made for (`'light' | 'dark'`).
 
 The routes answer as the spec's table. `brand_kit_invalid` (400), `brand_kit_too_large` (413), `admin_only` (403),
 `not_found` (404).
@@ -72,7 +87,9 @@ the apps draw it as an `<img>` or an image element.
 
 ## Performance and limits
 
-One read is one query on the primary key prefix; one save is at most four statements in one batch. The body cap
+One read is one query on the primary key prefix; the team logos are one query, each team's rows found on the primary
+key, and at most 50 teams × 2 logos × 15 000 characters (about 1.5 MB at the very worst, a few KB for a typical
+person), read once per page; one save is at most four statements in one batch. The body cap
 (`BRAND_KIT_BODY_MAX`, 48 KB) bounds what is parsed. `parseBrandKit` is linear in its input.
 
 ## Testing
@@ -81,7 +98,9 @@ One read is one query on the primary key prefix; one save is at most four statem
 `liveworkspace/apps/accounts/src/brand-kit.test.ts` (read, save, delete, the team rules, the reset keeping the kit, the
 team delete taking it, the size refusals); `packages/settings-ui/src/brand-kit/*.test.tsx` (the editor's states, the
 draft, the logo fitting); `packages/explorer/src/teams/page/team-brand-tab.test.tsx` (the tab for an admin and a
-member).
+member, and a save updating the kept logo); `packages/explorer/src/teams/team-logos.test.tsx` (one request shared by
+every icon, refresh, set, a failed read, the light and dark choice, the glyph without a logo, the sidebar row and the
+rail entry wearing it).
 
 ## Constants and configuration
 

@@ -65,6 +65,7 @@ On both doors (the session on liveworkspace.app, an account's bearer through an 
 | `DELETE /api/account/brand-kit`        | the person | `{ kit: null }`                                                                                          |
 | `GET /api/account/teams/:id/brand-kit` | a member   | `{ kit, canEdit }`, `canEdit` for an admin; `404 not_found` for anyone else                              |
 | `PUT` and `DELETE` the same            | an admin   | as the person's; `403 admin_only` for a member                                                           |
+| `GET /api/account/brand-kit/team-logos` | the person | `{ logos: { [teamId]: { light, dark } } }`: every team they have joined whose kit has a logo, nothing else |
 
 A body over 48 KB is refused before it is read (`413 brand_kit_too_large`). A kit with nothing in it (no logo, no
 colour, the default faces, no name) saves as no kit.
@@ -85,6 +86,27 @@ own face) and, on a team's kit, the **Start new team documents branded** switch 
 document's style." Beside it a **Preview** shows a title slide in the kit's dark ground and an article in its light
 one, in its faces and colours. Changes are a draft until **Save Kit**; **Discard** drops them; a team's kit says
 who may edit it. Every state is drawn: loading, a read that failed (with Try Again), saving, a refusal in words.
+
+## A team's logo is its icon
+
+A team whose kit has a logo wears it as its icon in every app's Explorer, in place of the generic team glyph, so
+people in several teams tell them apart at a glance (owner, 2026-12-12, Work Tracker 1766: "if a team sets a logo in
+brand kit, use it in the sidebar for the team icon"). It shows wherever the team's sidebar icon does: the sidebar's
+team row (desktop and the phone's Menu drawer) and the editor panel's rail entry (its chips on a phone)
+([one-explorer.md](../004-index/one-explorer.md#the-sidebar)). A team with no logo keeps the team glyph.
+
+- **Which logo.** In dark mode the logo for dark pages when the kit has one, else the one for light pages; in light
+  mode the one for light pages, else the dark one. Each sits on the ground it was made for, so it always reads: a
+  light-page logo on a white tile, a dark-page logo on a near-black one, whatever the theme.
+- **How it fits.** Drawn as an `<img>` the size of the team glyph's tile, scaled to fit inside it with a 2 px pad and
+  never stretched or cropped (`object-fit: contain`), so a wide wordmark shows whole, centred. The team's name
+  beside it names the row, so the picture is decorative (`alt=""`).
+- **One request, kept.** The Explorer reads every one of its teams' logos in one request
+  (`GET /api/account/brand-kit/team-logos`) the first time a team icon draws, and keeps the answer for the page's
+  life, shared by every icon: never a request per team or per render. It reads again after the person's teams change
+  (a team made or joined). Saving a team's kit in its Brand tab updates the kept logos at once, so the new logo shows
+  on save; another tab or app shows it on its next load.
+- Until the logos are read, and if the read fails, the team glyph shows.
 
 ## Telemetry
 
