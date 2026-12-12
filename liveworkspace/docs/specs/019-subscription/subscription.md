@@ -520,6 +520,15 @@ answer 404, and the organisation's page shows no Billing tab and no Pro switches
 | `POST /organisation/coverage` `{ organisation, all?, team?, on? }` | All teams or Chosen teams, or one team's switch (admins)                                                    |
 | `POST /organisation/merge` `{ from, into }`                        | checks (`check: true`) or moves the absorbed one's billing (an admin of `into`, after accounts merged them) |
 | `POST /checkout`, `/portal` `{ owner: 'o:<id>' }`                  | as for a team, for the organisation's admins                                                                |
+| `GET /team?id=`                                                    | one team's plan as `/me` shows a team's, for a team its organisation's admin entered (see below)            |
+
+**A team an organisation's admin enters.** Accounts lets an organisation's admin run any team in it as its admin
+without joining ([organisations.md](../003-accounts/organisations.md#entering-a-team-you-are-not-in)), so the
+team isn't in their token and `/me` doesn't list it. The page asks `GET /team?id=` once on entering: for a team the
+token names it answers as `/me` would; otherwise it asks accounts now (`teams/of`, `via: 'organisation'`) and
+answers as the team's admin, or `404` for anyone else (`503` while accounts can't say). The browser lists the answer
+among the person's teams, so the team's plan, Trash days and usage show as any team's. A team's billing checks
+(checkout, portal, the members' requests) count an organisation's admin as the team's admin the same way.
 
 ## What people see
 

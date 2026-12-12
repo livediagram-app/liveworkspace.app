@@ -736,8 +736,9 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
   organisation's name, listing the teams in it the person has joined and their folders, never a team they only
   entered as its admin ([organisations.md](../003-accounts/organisations.md#entering-a-team-you-are-not-in)). At the
   right of its heading, **Organisation** (its building glyph; opens [the organisation's page](#an-organisations-page))
-  and, for its admins, **New Team** (a plus; makes a team in it). Organisations come in name order; one the person
-  runs but has no team in still shows, with its buttons and no rows.
+  and, for its admins, **New Team** (a plus; makes a team in it). Organisations come in name order. One with none of
+  the person's teams in it (its last moved out, or they run it from outside its teams) shows only to its admins,
+  with its buttons and no rows, so they can delete it; anyone else's sidebar drops it (owner, 2026-12-12).
 - **No Pro badge** on any space's row, My Work included (owner, 2026-12-11: the space's own page shows its plan). Inside a space the sidebar lists
   its folders and nothing else: a space's images, shapes, walkthroughs and Trash are tabs on the space's own page
   ([A space's tabs](#a-spaces-tabs), owner 2026-12-02; until then a folded **Library** row after the folders held
@@ -1683,8 +1684,10 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
 
 - **Header**: the organisation's initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an
-  address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation** and
-  **Merge Into This Organisation** (another organisation they run). A member who runs a team elsewhere has **Add a
+  address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation**,
+  **Add a Team**, **Merge Into This Organisation** (another organisation they run) and, once it has no team left,
+  **Delete Organisation** (after a confirm; refused while it still pays, until its subscription is cancelled on
+  Billing). A member who runs a team elsewhere has **Add a
   Team** there instead, which asks the organisation's admins.
 - **Tabs**, for admins: **Teams**, **People**, **Billing** (with Pro on), **Join Requests** (with the count waiting)
   and **Audit Log**. A member sees **Teams** alone, as the directory, and a team's admin also **Join Requests** while
@@ -1705,8 +1708,9 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
   **Refuse**; the person who asked sees theirs as Waiting. A team's admin sees the requests to join their team.
 - **Audit Log**: the organisation's log ([team-audit-log.md](./team-audit-log.md)).
 
-On a phone the tabs scroll sideways, and the tables drop their quieter columns (Members, Admins, a person's teams) and
-scroll sideways for the rest, every action kept.
+On a phone the tabs scroll sideways and the tables drop their quieter columns (Members, Admins, a person's teams). In
+the Teams table a team's name is the row's tap target (Open, or Enter for an organisation's admin), so the Open and
+Enter buttons fold away and a row fits a 390px screen with no sideways scroll; Ask to Join stays a button.
 
 **Entering a team.** A team its organisation's admin is not in opens as its own page with, under the header, a sky
 banner: "You're here as a <organisation> admin. You can do anything a team admin can, but you aren't a member, so

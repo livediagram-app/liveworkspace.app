@@ -121,6 +121,7 @@ On both doors, as the team routes are ([accounts.md](accounts.md#the-api)):
 | `POST /api/account/teams` `{ name, organisation?, organisationId? }` | in `organisationId` (its admins), or a new organisation named `organisation` or `name`     |
 | `GET /api/account/organisations/:id`                                 | the organisation, its teams, and for admins its people and open requests (members: theirs) |
 | `PATCH /api/account/organisations/:id` `{ name }`                    | renames it (admins)                                                                        |
+| `DELETE /api/account/organisations/:id`                              | deletes it once no team is left in it (admins; `409 organisation_not_empty` otherwise)     |
 | `POST /api/account/organisations/:id/admins` `{ userId }`            | makes a member an admin (admins)                                                           |
 | `DELETE /api/account/organisations/:id/admins/:userId`               | removes an admin, never the last (admins)                                                  |
 | `POST /api/account/organisations/:id/teams` `{ teamId }`             | adds a team directly (an admin of both)                                                    |

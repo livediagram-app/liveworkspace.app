@@ -12,7 +12,8 @@ The engineering of [../organisations.md](../organisations.md).
   for the subscription service (`organisationBilling`: admins, teams with members, seats counted once).
 - `src/organisations/writes.ts`: making one with a team, renaming, admins (`addOrganisationAdmin`,
   `removeOrganisationAdmin` with the last-admin guard in the statement), adding a team directly, requests and their
-  answers, an admin joining a team they entered, merging, and closing an account's admin rows.
+  answers, an admin joining a team they entered, merging, deleting one left with no team (`deleteOrganisation`, the
+  emptiness checked in the deleting statement), and closing an account's admin rows.
 - `src/organisations/routes.ts`: `/api/account/organisations/…` on both doors (`organisationRoutes`).
 - `src/teams/reads.ts`: `getTeamAuthority` (a team's admin by membership, or by being its organisation's admin),
   used by every admin-only team write and the team's members read; `teamsClaim(db, userId, { entered: true })` adds
