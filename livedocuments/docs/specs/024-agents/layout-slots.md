@@ -111,7 +111,6 @@ rewrites it; prettier then lines up its columns).
 | `survey-results`         | Survey Results        | title, subtitle, body ×4, figures ×3        |
 | `progress-report`        | Progress Report       | title, subtitle, body ×5, figures ×4        |
 | `roadmap`                | Roadmap               | title, subtitle, body ×12                   |
-| `agenda`                 | Agenda                | title, subtitle, body ×12, figures ×6       |
 | `questions`              | Questions and Answers | title, body ×8                              |
 | `profile`                | Profile               | title, subtitle, body ×4, figures ×3        |
 | `pros-cons`              | Pros and Cons         | title, subtitle, body ×11                   |
@@ -127,17 +126,22 @@ rewrites it; prettier then lines up its columns).
 | `report-cover`           | Report Cover          | title, subtitle, body ×6, figures ×4        |
 | `magazine-cover`         | Magazine Cover        | title, body ×9, figures ×1                  |
 | `proposal-cover`         | Proposal Cover        | title, subtitle, body ×14, figures ×1       |
-| `contents`               | Contents              | title, subtitle, body ×13, figures ×12      |
 | `certificate`            | Certificate           | title, subtitle, body ×7                    |
 | `question-cover`         | Big Question          | title, body ×9, figures ×3                  |
 | `foreword`               | Foreword              | title, subtitle, body ×3                    |
 | `programme-cover`        | Programme Cover       | title, subtitle, body ×17                   |
+| `agenda`                 | Agenda                | title, subtitle, body ×20, figures ×8       |
+| `contents`               | Contents              | title, subtitle, body ×14, figures ×12      |
+| `meeting-agenda`         | Meeting Agenda        | title, body ×34, figures ×16                |
+| `objectives`             | Objectives            | title, body ×13                             |
+| `course-outline`         | Course Outline        | title, subtitle, body ×19, figures ×7       |
+| `in-this-issue`          | In This Issue         | title, subtitle, body ×12, figures ×4       |
+| `event-schedule`         | Conference Schedule   | title, subtitle, body ×8, table             |
 | `gig-poster`             | Gig Poster            | title, body ×8, figures ×2                  |
 | `research-poster`        | Research Poster       | title, body ×17                             |
 | `coming-soon`            | Coming Soon           | title, body ×5, figures ×1                  |
 | `exhibition`             | Exhibition            | title, body ×13                             |
 | `travel-poster`          | Travel                | title, subtitle, body ×7, figures ×4        |
-| `workshop`               | Workshop              | title, body ×17, figures ×3                 |
 | `hiring`                 | We're Hiring          | title, body ×13                             |
 | `big-sale`               | Big Sale              | title, body ×9, figures ×1                  |
 | `notice`                 | Notice                | title, body ×6                              |
@@ -175,7 +179,6 @@ rewrites it; prettier then lines up its columns).
 | `product-spotlight`      | Product Spotlight     | title, subtitle, body ×4, figures ×1        |
 | `giveaway`               | Giveaway              | title, subtitle, body ×6, figures ×3        |
 | `welcome`                | Welcome Aboard        | title, subtitle, body ×6                    |
-| `webinar`                | Webinar               | title, body ×9                              |
 | `explain-how-it-works`   | How It Works          | title, subtitle, body ×10, figures ×9       |
 | `explain-anatomy`        | Anatomy               | title, subtitle, body ×12                   |
 | `explain-key-concepts`   | Key Concepts          | title, subtitle, body ×13                   |

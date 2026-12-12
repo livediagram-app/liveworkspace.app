@@ -3,13 +3,7 @@ import type { Element } from '@livedocuments/document';
 import { PAGE_LAYOUTS } from '@livedocuments/templates';
 
 // docs/specs/007-editor/pages-mode.md "Layouts": the Covers set's openers and front pages.
-const IDS = [
-  'report-cover',
-  'magazine-cover',
-  'proposal-cover',
-  'contents',
-  'certificate',
-] as const;
+const IDS = ['report-cover', 'magazine-cover', 'proposal-cover', 'certificate'] as const;
 
 const TALL = { x: 0, y: 0, width: 680, height: 980 };
 const WIDE = { x: 0, y: 0, width: 980, height: 680 };
@@ -25,13 +19,12 @@ const xs = (els: Element[], label: string) =>
   els.find((e) => 'label' in e && e.label === label) as unknown as Box;
 
 describe('the Covers set', () => {
-  it('files the five covers under the category of their job', () => {
+  it('files the four covers under the category of their job', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
       ['report-cover', 'intro'],
       ['magazine-cover', 'intro'],
       ['proposal-cover', 'intro'],
-      ['contents', 'agenda'],
       ['certificate', 'design'],
     ]);
   });
@@ -99,13 +92,5 @@ describe('the Covers set', () => {
     const square = labels(layout('proposal-cover').build(SQUARE));
     expect(square).toEqual(expect.arrayContaining(['Prepared for', 'Date']));
     expect(square).not.toContain('Reference');
-  });
-
-  it('lists six chapters with their pages, dropping notes where rows are short (a square)', () => {
-    const tall = labels(layout('contents').build(TALL));
-    for (const n of ['01', '02', '03', '04', '05', '06', '03', '30']) expect(tall).toContain(n);
-    expect(tall).toContain('A letter from our chair');
-    const short = labels(layout('contents').build(SQUARE));
-    expect(short).not.toContain('A letter from our chair');
   });
 });

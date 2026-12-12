@@ -4,7 +4,7 @@
 import type { PageLayout } from './page-layouts';
 import { buildComingSoon, buildExhibition, buildGigPoster } from './page-layouts-set-posters-2';
 import { buildHiring, buildResearch } from './page-layouts-set-posters-3';
-import { buildTravel, buildWorkshop } from './page-layouts-set-posters-4';
+import { buildTravel } from './page-layouts-set-posters-4';
 import { buildBigSale, buildMotivational, buildNotice } from './page-layouts-set-posters-5';
 
 export type PostersSetLayoutId =
@@ -12,7 +12,6 @@ export type PostersSetLayoutId =
   | 'coming-soon'
   | 'exhibition'
   | 'travel-poster'
-  | 'workshop'
   | 'research-poster'
   | 'hiring'
   | 'big-sale'
@@ -62,15 +61,6 @@ export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'Sells a destination or trip: its name set huge, a big photo, three facts and the offer.',
     build: buildTravel,
-  },
-  {
-    id: 'workshop',
-    category: 'agenda',
-    label: 'Workshop',
-    description: 'A class: what you learn, when and how much, and a tear-off strip to take away',
-    whenToUse:
-      'A class or workshop flyer: what people will learn, when, what it costs and how to book.',
-    build: buildWorkshop,
   },
   {
     id: 'hiring',
