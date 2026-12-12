@@ -6,6 +6,7 @@ import { SLIDE_LAYOUTS } from './slide-layouts';
 import { INTRO_SLIDE_LAYOUTS } from './slide-layouts-intro';
 import { AGENDA_SLIDE_LAYOUTS } from './slide-layouts-agenda';
 import { CONTENT_SLIDE_LAYOUTS } from './slide-layouts-explain';
+import { MEDIA_SLIDE_LAYOUTS } from './slide-layouts-media';
 
 // docs/specs/007-editor/pages-mode.md "Layouts" and "Slide layouts" (Work Tracker 1728): both catalogues file their
 // layouts under the same eleven categories, in one order; no layout is in both; every layout says when to use it.
@@ -105,6 +106,41 @@ describe('the layout catalogues', () => {
       'slide-four-ideas',
       'slide-title-only',
       'slide-sidebar-title',
+    ]) {
+      expect(pageLayoutById(gone as never)).toBeUndefined();
+    }
+  });
+
+  // Work Tracker 1732: Media holds at least six picture-led slides, each a different job, none an infographic's.
+  it('let a picture lead with at least six Media slides, each a different job', () => {
+    const media = SLIDE_LAYOUTS.filter((l) => l.category === 'media');
+    expect(media.length).toBeGreaterThanOrEqual(6);
+    expect(media.map((l) => l.id)).toEqual(MEDIA_SLIDE_LAYOUTS.map((l) => l.id));
+    for (const l of media) {
+      // Each says when not to use it, naming the layout to use instead, and what to fill in.
+      expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
+      expect(l.whenToUse, l.id).toMatch(/\bFill\b/);
+      // And each is led by a picture.
+      expect(
+        l
+          .build({ x: 0, y: 0, width: 1780, height: 1000, bleed: 60 })
+          .some((el) => el.type === 'image'),
+        l.id,
+      ).toBe(true);
+    }
+    expect(new Set(media.map((l) => l.label)).size).toBe(media.length);
+    // The Media slides they replace are gone (documents that placed them keep their slides as they are).
+    for (const gone of [
+      'slide-split-image-right',
+      'slide-split-image-left',
+      'slide-hero-image',
+      'slide-full-image',
+      'slide-image-band',
+      'slide-image-side-card',
+      'slide-quote-image',
+      'slide-two-images',
+      'slide-three-images',
+      'slide-image-mosaic',
     ]) {
       expect(pageLayoutById(gone as never)).toBeUndefined();
     }

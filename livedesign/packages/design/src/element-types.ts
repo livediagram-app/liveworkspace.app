@@ -18,7 +18,7 @@ import type { AccentEdge } from '@liveworkspace/element-model/accent-edge';
 import type { CardMedia } from '@liveworkspace/element-model/card';
 import type { ChipLook } from '@liveworkspace/element-model/chip';
 import type { AttachPoint } from '@liveworkspace/element-model/attachment';
-import type { ImageCrop, ImageMask } from '@liveworkspace/element-model/image-frame';
+import type { ImageCrop, ImageFaceArea, ImageMask } from '@liveworkspace/element-model/image-frame';
 import type { ConceptAnim, ConceptRow, PyramidVariant } from '@liveworkspace/element-model/concept';
 import type { PenColourName } from '@liveworkspace/element-model/pen-colours';
 import type { QuickSwatchSlot } from '@liveworkspace/element-model/quick-swatches';
@@ -800,6 +800,10 @@ export type ImageElement = {
   // box (cropping) — used by the hero + avatar (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md) so a
   // photo fills the area / circle rather than letterboxing.
   objectFit?: 'cover' | 'contain';
+  // Where the empty frame's face (No image yet and its Select Image button) sits, as fractions of the box: set by a
+  // layout that lays words or a panel over part of the frame (docs/specs/009-elements/images.md "Placeholder
+  // rendering"). Absent = the whole box.
+  emptyFaceArea?: ImageFaceArea;
   // The part of the picture shown, the shape it is cut to, and drawn without colour
   // (docs/specs/009-elements/picture-crop-and-mask.md). Absent = the whole picture, the box, in colour.
   crop?: ImageCrop;

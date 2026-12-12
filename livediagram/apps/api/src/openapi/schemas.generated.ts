@@ -4563,6 +4563,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "credit": {
         "$ref": "#/components/schemas/ImageCredit"
       },
+      "emptyFaceArea": {
+        "$ref": "#/components/schemas/ImageFaceArea"
+      },
       "fillColor": {
         "type": "string"
       },
@@ -4688,6 +4691,30 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "width",
       "height",
       "imageId"
+    ],
+    "type": "object"
+  },
+  "ImageFaceArea": {
+    "additionalProperties": false,
+    "properties": {
+      "height": {
+        "type": "number"
+      },
+      "width": {
+        "type": "number"
+      },
+      "x": {
+        "type": "number"
+      },
+      "y": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "x",
+      "y",
+      "width",
+      "height"
     ],
     "type": "object"
   },

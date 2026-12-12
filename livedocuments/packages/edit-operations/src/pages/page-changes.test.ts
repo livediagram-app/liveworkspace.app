@@ -523,7 +523,7 @@ describe('worst case', () => {
 describe('picture frames a change leaves empty', () => {
   it('says how many a layout added, and nothing for a layout with none', () => {
     const framed = run(tabOf({ pages: [page('p1', { kind: 'slide' })] }), [
-      { op: 'layout', page: 1, layout: 'slide-two-images' },
+      { op: 'layout', page: 1, layout: 'slide-before-after' },
     ]);
     const frames = framed.tab.elements.filter((el) => el.type === 'image').length;
     expect(frames).toBeGreaterThan(1);

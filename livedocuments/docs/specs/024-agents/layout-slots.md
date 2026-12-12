@@ -38,16 +38,13 @@ rewrites it; prettier then lines up its columns).
 | `slide-quote`             | Quote                 | title, body ×2, figures ×1                  |
 | `slide-testimonial`       | Testimonials          | title, body ×2                              |
 | `slide-logos`             | Logo Strip            | title, subtitle, body ×1                    |
-| `slide-split-image-right` | Text and Picture      | title, subtitle, bullets ×3, body ×1        |
-| `slide-split-image-left`  | Picture and Text      | title, subtitle, bullets ×3, body ×1        |
-| `slide-hero-image`        | Hero Picture          | title, subtitle, body ×1                    |
-| `slide-full-image`        | Full Image            | title, subtitle                             |
-| `slide-image-band`        | Picture Band          | title, subtitle, body ×1                    |
-| `slide-image-side-card`   | Picture and Card      | title, bullets ×3, body ×1                  |
-| `slide-quote-image`       | Quote and Picture     | title, body ×1                              |
-| `slide-two-images`        | Two Pictures          | title, body ×2, figures ×2                  |
-| `slide-three-images`      | Three Pictures        | title, body ×6                              |
-| `slide-image-mosaic`      | Picture Mosaic        | title, subtitle, body ×1                    |
+| `slide-full-bleed-photo`  | Full Bleed Photo      | title, subtitle, body ×2                    |
+| `slide-photo-words`       | Photo and Words       | title, subtitle, body ×7                    |
+| `slide-photo-gallery`     | Photo Gallery         | title, body ×4                              |
+| `slide-product-shot`      | Product Shot          | title, subtitle, body ×4, figures ×3        |
+| `slide-screenshot`        | Screenshot            | title, body ×1                              |
+| `slide-before-after`      | Before and After      | title, body ×6, figures ×3                  |
+| `slide-photo-story`       | Photo Story           | title, body ×4, figures ×3                  |
 | `slide-big-number`        | Big Number            | title, body ×2, figures ×1                  |
 | `slide-stat-image`        | Number and Picture    | title, subtitle, body ×2, figures ×1        |
 | `slide-three-stats`       | Three Big Numbers     | title, body ×7, figures ×3                  |

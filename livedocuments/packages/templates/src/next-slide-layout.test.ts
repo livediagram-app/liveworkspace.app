@@ -6,6 +6,7 @@ import {
 } from './next-slide-layout';
 import { PAGE_LAYOUTS } from './page-layouts';
 import { SLIDE_LAYOUTS } from './slide-layouts';
+import { MEDIA_SLIDE_LAYOUTS } from './slide-layouts-media';
 import { AGENDA_SLIDE_LAYOUTS } from './slide-layouts-agenda';
 
 // docs/specs/007-editor/pages-mode.md "A new slide's layout" (Work Tracker 1653).
@@ -25,6 +26,10 @@ describe('the layout a new slide takes', () => {
   it("repeats a content slide's layout", () => {
     expect(nextSlideLayout('slide-three-ideas')).toBe('slide-three-ideas');
     expect(nextSlideLayout('slide-key-points')).toBe('slide-key-points');
+  });
+
+  it("repeats a Media slide's layout: one photo slide leads to the next", () => {
+    for (const { id } of MEDIA_SLIDE_LAYOUTS) expect(nextSlideLayout(id)).toBe(id);
   });
 
   it('is title and content after a slide whose layout is not known', () => {
@@ -49,6 +54,15 @@ describe('the layout a new slide takes', () => {
       'slide-sidebar-title',
     ]) {
       expect(nextSlideLayout(gone)).toBe('slide-key-points');
+    }
+    // Nor one placed from a Media layout since removed (Work Tracker 1732).
+    for (const gone of [
+      'slide-hero-image',
+      'slide-full-image',
+      'slide-two-images',
+      'slide-quote-image',
+    ]) {
+      expect(nextSlideLayout(gone)).toBe(TITLE_AND_CONTENT_LAYOUT);
     }
     // An infographic layout never lands on a slide: the two catalogues share no layout.
     expect(nextSlideLayout(PAGE_LAYOUTS[0]!.id)).toBe('slide-key-points');
