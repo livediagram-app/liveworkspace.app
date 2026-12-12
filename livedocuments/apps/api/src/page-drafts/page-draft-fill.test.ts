@@ -230,8 +230,8 @@ describe('cards written whole', () => {
     )!.text;
     expect(read.body!.slice(0, 2)).toEqual(['Revenue', 'Users']);
     expect(read.figures!.slice(0, 4)).toEqual(['£3.1M', '+12%', '91k', '']);
-    // The third card had no label: dropped with the fourth.
-    expect(read.figures!.slice(4)).toEqual(['', '', '']);
+    // The third card had no label: dropped with the fourth (whose change, a move in points, is a figure too).
+    expect(read.figures!.slice(4)).toEqual(['', '', '', '']);
   });
 
   it('spreads four stats evenly over a layout’s two stat rows', () => {

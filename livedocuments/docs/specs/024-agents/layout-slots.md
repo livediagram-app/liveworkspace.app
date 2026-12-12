@@ -130,7 +130,7 @@ rewrites it; prettier then lines up its columns).
 | `big-sale`               | Big Sale              | title, body ×9, figures ×1                  |
 | `notice`                 | Notice                | title, body ×6                              |
 | `motivational`           | Motivational          | title, body ×6                              |
-| `kpi-dashboard`          | KPI Dashboard         | title, subtitle, body ×6, figures ×7        |
+| `kpi-dashboard`          | KPI Dashboard         | title, subtitle, body ×5, figures ×8        |
 | `trend-story`            | Trend Story           | title, subtitle, body ×11, figures ×1       |
 | `market-share`           | Market Share          | title, subtitle, body ×2, figures ×1, table |
 | `stat-mosaic`            | Stat Mosaic           | title, subtitle, body ×6, figures ×5        |

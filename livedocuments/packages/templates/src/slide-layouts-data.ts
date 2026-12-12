@@ -194,18 +194,21 @@ export function chartHeadlineSlide(k: Kit): Element[] {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 
 /** Trend and Benchmark: an eyebrow and the headline; a line chart of the measure in the theme's chart colour against
- *  its benchmark (the same months last year, the plan) in the context slate, its key above it; beside it, behind a thin rail, three labelled figures. */
+ *  its benchmark (the same months last year, the plan) in the context slate, its axis over the data rather than from
+ *  zero so the gap between the lines reads, its key under it; beside it, behind a thin rail, three labelled figures:
+ *  where the measure stands, how far it moved against the benchmark, and what that is worth. */
 export function trendBenchmarkSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
-  const top = u * 31;
+  // Straight under a headline of two lines, so no band opens between the head and the chart.
+  const top = u * 26;
   const railW = narrowSlide(k) ? u * 34 : u * 40;
   const chartW = W - railW - u * 8;
-  const chartH = H - top - u * 9;
+  const chartH = H - top - u * 8;
   const x = chartW + u * 8;
   const facts = [
     ['June churn', '2.1%'],
-    ['June 2026', '3.5%'],
+    ['On last June', '−1.4 pts'],
     ['Customers kept', '1,900'],
   ] as const;
   const step = (chartH - u * 2) / facts.length;
@@ -222,8 +225,9 @@ export function trendBenchmarkSlide(k: Kit): Element[] {
         { name: '2026', values: [3.4, 3.5, 3.6, 3.5, 3.6, 3.5], color: CHART_CONTEXT },
       ],
       chartLegend: true,
-      chartLegendPosition: 'top',
+      chartLegendPosition: 'bottom',
       chartAxis: true,
+      chartAxisFromData: true,
       textSize: chartTextPx(k, chartW, chartH, 2.8),
     }),
     railLine(k, x, top, chartH),
@@ -286,7 +290,8 @@ export function goalScorecardSlide(k: Kit): Element[] {
   const barW = W - barX - statusW - ofW - u * 7;
   const headY = u * 31;
   const top = u * 38;
-  const rowH = (H - top) / GOALS.length;
+  // The rows stop short of the foot, so a deck's corner ornament there never runs into the last row's pill.
+  const rowH = (H - top - u * 7) / GOALS.length;
   const quiet = (x: number, w: number, label: string) =>
     muted(k.text(x, headY, w, u * 5, label, { ...slideType(k, 2.6), textBold: true }));
   return [
@@ -309,12 +314,11 @@ export function goalScorecardSlide(k: Kit): Element[] {
           ...display(k, 5.4, 4.6),
           textAlignY: 'middle',
         }),
-        // The theme's Soft preset: a tinted track, the filled part in the theme's accent, both re-derived on a theme change.
+        // The theme's own bar, its fill the theme's accent on a light page and a dark one alike, with no percentage of
+        // its own: the figure and the target beside it say how far.
         k.shape('progress-bar', barX, mid - u * 1.7, barW, u * 3.4, {
           progress,
-          label: '',
-          colorPreset: 'soft',
-          strokeColor: undefined,
+          progressHidePercent: true,
         }),
         muted(
           k.text(barX + barW + u * 3, y, ofW, rowH, target, {
@@ -456,8 +460,10 @@ const REGION_TABLE = [
   ['Bradford', '690', '780', '850', '−8%'],
 ] as const;
 
-/** A table of figures filling a box: names down the left, figures set right, a header row, column `highlight` picked
- *  out in the theme's tint. */
+/** A table of figures filling a box: names down the left, figures set right, a quiet header row with no band, a
+ *  hairline between rows and no column rules or frame (tableRules 'rows'), roomy cells, and column `highlight` picked
+ *  out in a soft wash of the theme with its figures in bold, as is a figure below zero (the one that misses). Its rules
+ *  run the box's full width, from margin to margin. */
 function figuresTable(
   k: Kit,
   y: number,
@@ -477,13 +483,17 @@ function figuresTable(
     colWidths: [Math.round(W * 0.26), ...Array.from({ length: cols - 1 }, () => null)],
     headerRow: true,
     headerColumn: false,
+    headerFill: 'transparent',
+    tableRules: 'rows',
+    padding: 'lg',
     zebra: false,
     // Slide-sized type: a table's own text size is an exact px, the header row's a step quieter.
     textSize: labelPx(k, 3.4),
     cellStyles: rows.map((r, ri) =>
-      r.map((_, c) => ({
+      r.map((cell, c) => ({
         alignX: c === 0 ? ('left' as const) : ('right' as const),
         ...(ri === 0 ? { textSize: labelPx(k, 2.7) } : {}),
+        ...(ri > 0 && (c === highlight || /^[−-]\d/.test(cell)) ? { bold: true } : {}),
       })),
     ),
     highlightColumn: highlight,

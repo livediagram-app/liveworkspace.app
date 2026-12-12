@@ -122,5 +122,29 @@ describe('each Data slide', () => {
     ]);
     const bars = els.filter((el) => el.type === 'shape' && el.shape === 'progress-bar');
     expect(bars.map((b) => (b as ShapeElement).progress)).toEqual([80, 63, 96, 75]);
+    // The figure and the target beside each bar say how far: the bar draws no percentage of its own.
+    expect(bars.every((b) => (b as ShapeElement).progressHidePercent === true)).toBe(true);
+  });
+
+  // Work Tracker 1733 rework: the trend's axis runs over its data, its key under it; the table reads as rows.
+  it('runs the trend’s axis over its data, and draws the table of figures as rows', () => {
+    const trend = DATA_SLIDE_LAYOUTS.find((l) => l.id === 'slide-trend-benchmark')!.build(WIDE);
+    const line = trend.find(
+      (el) => el.type === 'shape' && el.shape === 'line-chart',
+    ) as ShapeElement;
+    expect(line.chartAxisFromData).toBe(true);
+    expect(line.chartLegendPosition).toBe('bottom');
+    expect(trend.some((el) => el.type === 'text' && el.label === '−1.4 pts')).toBe(true);
+    const table = DATA_SLIDE_LAYOUTS.find((l) => l.id === 'slide-figures-table')!
+      .build(WIDE)
+      .find((el) => el.type === 'table')!;
+    if (table.type !== 'table') throw new Error('no table');
+    expect(table.tableRules).toBe('rows');
+    expect(table.headerFill).toBe('transparent');
+    expect(table.padding).toBe('lg');
+    const bold = (r: number, c: number) => table.cellStyles?.[r]?.[c]?.bold === true;
+    expect([1, 2, 3, 4].every((r) => bold(r, 2))).toBe(true);
+    expect(bold(4, 4)).toBe(true);
+    expect(bold(1, 4)).toBe(false);
   });
 });
