@@ -89,7 +89,7 @@ function Tile({ tile, all, href }: { tile: WorkTile; all: boolean; href: string 
   );
   const data = { 'data-work-kind': kind.id, 'data-work-app': app };
   return href ? (
-    <Tooltip label={name}>
+    <Tooltip label={name} below>
       <a
         href={href}
         aria-label={name}

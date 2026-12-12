@@ -304,7 +304,9 @@ Plan, Document, Design, Space, Knowledgebase). Every app's set has the same layo
 the tiles stand two by two in the hero's right column; below `lg` they sit under the search field, four across, a
 phone included (smaller there, so the hero stays short), inside the page's 16 px gutter. No app's set keeps the same
 tile: a tighter 4 px gap and 11 px names below `sm` so the longest name holds one line on a 390 px phone, and three
-over three, each tile the same size. The same set shows on a first run, in the welcome's hero.
+over three, each tile the same size. The same set shows on a first run, in the welcome's hero. A tile's tooltip ("New
+Canvas in livediagram", on hover or keyboard focus) opens below the tile, and above it only when there is no room
+below, so it never covers the What You Can Make heading over the tiles (Work Tracker 1757).
 
 A bar sits under the tiles, in an app and in no app, the grid's full width and 44 px tall, far shorter than a tile:
 **Start a Project**, to liveworkspace's `/kits` ([../010-site/site.md](../010-site/site.md) "Start a Project"). Its
@@ -1017,6 +1019,30 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   card, the next card cut by the edge), then the widgets stacked: Recently Changed, Trash, Shared by Link, Most Used
   Images, Image Storage, People, Activity. 16px between everything; every card's heading sits on the same line as its
   neighbours'.
+- **Upgrade to Pro** (owner, 2026-12-12, Work Tracker 1757: "Dashboard should have an upgrade to Pro if the space
+  (team or my work) is on the free plan"): a slim card the width of the widgets, between the stats and them, on a
+  space whose plan is Free, so Pro is met before a limit is (`explorer/space-dash/ProCard.tsx`, its rules in
+  `pro-offer.ts`). It reads the space's true plan, the tier the limits use (`/me`: the person's own for My Work, the
+  team's row for a team, which is Pro for Teams while it pays itself or its organisation covers it), never an
+  organisation's choice of teams. The outline Pro badge, "Free Plan", one line on what Pro adds, then the three limits
+  that matter on this page, Free's figure beside the paid tier's from the same table Pricing compares (Image Storage,
+  Trash, AI Credits: "500 MB → 25 GB"; a team's as Pro for Teams gives them, "25 GB a member"). Its action:
+  - **My Work on Free:** "Pro raises your limits in every app." and **Upgrade to Pro**, the upgrade dialog on Just Me,
+    whose button is the checkout (as the account menu's Upgrade to Pro).
+  - **A Free team, for its admins:** "Pro for Teams raises the team's limits in every app." and **Upgrade Team**, the upgrade
+    dialog on A Team with this team chosen, its button the team's checkout. When the reader also runs the team's
+    organisation and the organisation already pays for Pro for Teams (its Billing read says so; this team is not
+    among those it covers), the line is "<Organisation> pays for Pro for Teams. Include this team from its Teams tab."
+    and **Open Teams** goes to the organisation's Teams tab, where its Pro switch is once it subscribes. Nothing shows while that read is
+    out; if it fails, Upgrade Team.
+  - **A Free team, for its members:** the same line and figures and **Ask an Admin**, the shared Ask an Admin dialog.
+  - **Not Now**, a quiet text button, hides it on this space in this browser for 14 days (kept per space in
+    localStorage, `liveworkspace:explorer-dash-pro-hidden:<team id or personal>`); it comes back after.
+  - **Never shown** while the space is on Pro, Pro for Teams or covered by its organisation, while the plan is loading
+    or couldn't be read, for a team `/me` doesn't list, with Pro off in the build (a self-hosted deployment), or
+    without a subscription provider. It goes at once when an upgrade lands (the page's subscription is read again).
+  - On a phone it stacks: badge and words, the figures one under another, then the two buttons. Calm, never a
+    banner or a warning colour: the white card of the widgets, the brand only on its one button.
 - **Loading** draws each card's skeleton in its own shape (rows, tiles, a bar), never a spinner; the stats draw
   placeholder numbers. A space opened again draws its last answer at once and reads again quietly.
 - **Empty** widgets use the shared compact empty state (`CompactEmptyState`): Recently Changed "Nothing here yet"

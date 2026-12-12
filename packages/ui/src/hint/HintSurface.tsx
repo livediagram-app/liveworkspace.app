@@ -72,11 +72,14 @@ export function HintSurface({
   kind,
   anchor,
   surfaceProps,
+  order,
   children,
 }: {
   kind: HintKind;
   anchor: () => Element | null;
   surfaceProps: HintSurfaceProps;
+  /** The sides tried, in turn (placeHint's own order when absent). */
+  order?: readonly HintPlacement[] | undefined;
   children: ReactNode;
 }) {
   const id = useId();
@@ -100,6 +103,7 @@ export function HintSurface({
           viewport: { width: win.innerWidth, height: win.innerHeight },
           gap: look.gap,
           margin: POPOVER_VIEWPORT_MARGIN,
+          ...(order ? { order } : {}),
         }),
       );
     };
@@ -137,7 +141,7 @@ export function HintSurface({
       win.removeEventListener('scroll', place, true);
       win.removeEventListener('resize', place);
     };
-  }, [anchor, look.gap, children]);
+  }, [anchor, look.gap, children, order]);
 
   const host = hintHost(anchor());
   if (!host) return null;
