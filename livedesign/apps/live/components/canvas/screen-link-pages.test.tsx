@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { memo } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { endImageCrop, startImageCrop } from '@liveworkspace/workbench/lib/image-crop-store';
 import { describe, expect, it, vi } from 'vitest';
 import { createShape, type Element, type ElementLink, type Page } from '@livedesign/design';
@@ -20,15 +20,18 @@ const el = (link: ElementLink | undefined, extra: Partial<Element> = {}): Elemen
   ({ ...createShape('square', 0, 0), id: 'el', link, ...extra }) as Element;
 
 const renders = vi.fn();
-let lastPress: (() => void) | undefined;
+// The marker's press is wired to a button, so a test presses it the way the canvas does.
 const Marker = memo(function Marker({ element }: { element: Element }) {
   renders(element.id);
   const marker = useScreenLinkMarker(element);
-  lastPress = marker?.press;
   return (
-    <p data-testid={element.id}>{marker ? `${marker.state}: ${marker.description}` : 'none'}</p>
+    <>
+      <p data-testid={element.id}>{marker ? `${marker.state}: ${marker.description}` : 'none'}</p>
+      {marker ? <button onClick={marker.press}>Press</button> : null}
+    </>
   );
 });
+const press = () => fireEvent.click(screen.getByRole('button', { name: 'Press' }));
 
 function mount(
   pages: Page[],
@@ -53,7 +56,7 @@ describe('useScreenLinkMarker', () => {
       el({ kind: 'page', pageId: 'page-2' }),
     );
     expect(screen.getByTestId('el').textContent).toBe('page: Goes to Checkout');
-    lastPress?.();
+    press();
     expect(focusPage).toHaveBeenCalledWith('page-2');
     expect(pick).not.toHaveBeenCalled();
   });
@@ -74,7 +77,7 @@ describe('useScreenLinkMarker', () => {
   it('reads a back link, whose press does nothing', () => {
     const { focusPage, pick } = mount([wire('page-1')], el({ kind: 'back' }));
     expect(screen.getByTestId('el').textContent).toBe('back: Goes back to the screen before');
-    lastPress?.();
+    press();
     expect(focusPage).not.toHaveBeenCalled();
     expect(pick).not.toHaveBeenCalled();
   });
@@ -88,13 +91,13 @@ describe('useScreenLinkMarker', () => {
     expect(screen.getByTestId('el').textContent).toBe(
       'broken: Broken link: its screen was deleted',
     );
-    lastPress?.();
+    press();
     expect(a.pick).toHaveBeenCalledWith('el');
     expect(a.focusPage).not.toHaveBeenCalled();
     for (const can of [viewer, participant]) {
       document.body.innerHTML = '';
       const b = mount([wire('page-1')], broken, { canLink: can.linkScreens });
-      lastPress?.();
+      press();
       expect(b.pick).not.toHaveBeenCalled();
     }
     // A Participant's own element is its to mend.
@@ -102,7 +105,7 @@ describe('useScreenLinkMarker', () => {
     const own = mount([wire('page-1')], el({ kind: 'page', pageId: 'gone' }, { addedBy: ME }), {
       canLink: participant.linkScreens,
     });
-    lastPress?.();
+    press();
     expect(own.pick).toHaveBeenCalledWith('el');
   });
 
