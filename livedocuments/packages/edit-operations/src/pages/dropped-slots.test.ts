@@ -53,8 +53,9 @@ describe('dropped slots', () => {
     expect(markDropped({})).toEqual({});
   });
 
+  // The infographic Key Stats: the stat-row layout left (its slide copy went with Work Tracker 1733).
   it('takes four figures of six off a stat layout: its last stats go, never "N/A" or a sample', () => {
-    const tab = laid('slide', 'key-stats', {
+    const tab = laid('infographic', 'key-stats', {
       title: 'Our Year',
       subtitle: '',
       figures: ['1.2M', '99.9%', '40', '4.8', '', ''],
