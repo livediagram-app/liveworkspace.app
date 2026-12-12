@@ -224,16 +224,8 @@ export const COMMUNITY_STRUCTURES: readonly SetupStructure[] = [
       ]),
       p(
         'Programmes',
-        'The services and activities the organisation runs.',
-        ['Current Programmes'],
-        [
-          p('Programme Template', 'The page to copy for a new programme.', [
-            'Purpose',
-            'Who It Helps',
-            'How It Runs',
-            'Results',
-          ]),
-        ],
+        'The services and activities the organisation runs, and what each achieves.',
+        ['Current Programmes', 'Starting a Programme', 'Results'],
       ),
       p(
         'Fundraising',
@@ -297,18 +289,15 @@ export const COMMUNITY_STRUCTURES: readonly SetupStructure[] = [
         'Where the event happens, and everything needed to run it.',
         [],
         [
-          p('Venue', 'The venue, its rooms and its rules.', [
+          p('Venue', 'The venue, its rooms and how people get there and stay.', [
             'Address and Access',
             'Rooms',
-            'Rules',
+            'Getting There',
+            'Hotels',
           ]),
           p('Suppliers', 'Catering, equipment and everyone else booked, with their contacts.', [
             'Bookings',
             'Contacts',
-          ]),
-          p('Travel and Accommodation', 'Getting people there, and where they stay.', [
-            'Getting There',
-            'Hotels',
           ]),
         ],
       ),
@@ -329,11 +318,11 @@ export const COMMUNITY_STRUCTURES: readonly SetupStructure[] = [
         'Invitations, registration and looking after people.',
         [],
         [
-          p('Invitations', 'Who is invited, and how.', ['Guest List', 'Sending Invitations']),
-          p('Registration', 'How people sign up, and the numbers so far.', [
-            'Signing Up',
-            'Numbers',
-          ]),
+          p(
+            'Invitations and Registration',
+            'Who is invited, how they sign up and the numbers so far.',
+            ['Guest List', 'Sending Invitations', 'Numbers So Far'],
+          ),
           p('Accessibility', 'Making sure everyone can take part.', [
             'Access Needs',
             'Dietary Requirements',

@@ -9,6 +9,10 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
     line: 'Everything worth remembering in one place: ideas, notes on what you read, your projects and the areas of your life.',
     group: 'personal',
     pages: [
+      p('Start Here', 'How this second brain is arranged, and where a new note goes.', [
+        'Where Things Go',
+        'Weekly Tidy',
+      ]),
       p('Inbox', 'Quick notes to sort later, so nothing is lost.', ['To Sort']),
       p('Projects', 'What you are working on now, each with an outcome and an end.', [
         'Active',
@@ -61,11 +65,11 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
     line: 'For a job hunt: what you want, the roles you apply for, every interview and the stories to tell in them.',
     group: 'personal',
     pages: [
-      p(
-        'What I Am Looking For',
-        'The role, the company and the terms you want, and the ones you will not take.',
-        ['Roles', 'Must Haves', 'Deal Breakers'],
-      ),
+      p('Overview', 'What you are looking for, and where the search stands this week.', [
+        'What I Want',
+        'Deal Breakers',
+        'This Week',
+      ]),
       p(
         'My Story',
         'What you bring, told well.',
@@ -86,8 +90,12 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
       p(
         'Applications',
         'Every role applied for, and where each one stands.',
-        ['Applied', 'Interviewing', 'Offers', 'Closed'],
+        ['Applied', 'Interviewing', 'Closed'],
         [
+          p('CV and Cover Letters', 'The versions you send, and which went where.', [
+            'CV Versions',
+            'Cover Letters',
+          ]),
           p('Application Template', 'The page to copy for each new application.', [
             'The Role',
             'Why Me',
@@ -129,8 +137,8 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
     group: 'personal',
     pages: [
       p('Start Here', 'How the recipes are arranged, and how to add one.', [
-        'How It Works',
         'Adding a Recipe',
+        'Family Favourites',
       ]),
       p(
         'Recipes',

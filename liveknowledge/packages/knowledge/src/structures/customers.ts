@@ -10,7 +10,7 @@ export const CUSTOMER_STRUCTURES: readonly SetupStructure[] = [
     group: 'support',
     pages: [
       p('Help Center', 'Where to find an answer, and how to reach us.', [
-        'Finding an Answer',
+        'Popular Answers',
         'Contact Us',
       ]),
       p(
@@ -56,7 +56,7 @@ export const CUSTOMER_STRUCTURES: readonly SetupStructure[] = [
     pages: [
       p('Start Here', 'How the sales team works, and how to use this playbook.', [
         'How We Sell',
-        'Using This Playbook',
+        'This Quarter’s Focus',
       ]),
       p(
         'Our Customers',
@@ -95,7 +95,11 @@ export const CUSTOMER_STRUCTURES: readonly SetupStructure[] = [
         [],
         [
           p('Pitch', 'The story, in one minute and in ten.', ['Short Pitch', 'Full Pitch']),
-          p('Objections', 'The common objections, and how to answer each.', ['Objections']),
+          p('Objections', 'The common objections, and how to answer each.', [
+            'Price',
+            'Timing',
+            'Switching',
+          ]),
           p('Competitors', 'How the product compares with each competitor.', ['Comparisons']),
         ],
       ),

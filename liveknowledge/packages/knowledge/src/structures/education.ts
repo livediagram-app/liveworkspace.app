@@ -11,7 +11,7 @@ export const EDUCATION_STRUCTURES: readonly SetupStructure[] = [
     pages: [
       p('Welcome', 'What the course is about, and how it runs.', [
         'About This Course',
-        'How to Use This Handbook',
+        'Who Teaches It',
       ]),
       p('Syllabus', 'What the course covers, and what students can do by the end of it.', [
         'Learning Outcomes',
@@ -144,7 +144,7 @@ export const EDUCATION_STRUCTURES: readonly SetupStructure[] = [
     pages: [
       p('Welcome', 'What the academy offers, and how to start learning.', [
         'What We Offer',
-        'Where to Start',
+        'Who to Ask',
       ]),
       p(
         'Learning Paths',

@@ -26,17 +26,17 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
         ],
       ),
       p(
-        'Features',
-        'Each feature, what it does and how to use it.',
-        [],
+        'Guides',
+        'Step by step help for the things people do most.',
+        ['Finding a Guide'],
         [
-          p('Feature One', 'What the first feature does and how to use it.', [
-            'What It Does',
-            'How to Use It',
+          p('Inviting Your Team', 'Adding people, and choosing what each of them can do.', [
+            'Inviting People',
+            'Roles and Permissions',
           ]),
-          p('Feature Two', 'What the second feature does and how to use it.', [
-            'What It Does',
-            'How to Use It',
+          p('Importing Your Data', 'Bringing work in from the tools you used before.', [
+            'Supported Formats',
+            'Running an Import',
           ]),
           p('Settings', 'Every setting, and what it changes.', ['Account', 'Workspace']),
         ],
@@ -55,8 +55,8 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
     group: 'product',
     pages: [
       p('About This Library', 'What is kept here, and how to find a study.', [
-        'What Is Here',
         'Finding a Study',
+        'Adding a Study',
       ]),
       p(
         'Studies',
@@ -74,7 +74,10 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
         [],
         [
           p('Key Findings', 'The findings that hold across several studies.', ['Findings']),
-          p('Personas', 'Who the users are, and what they need.', ['Personas']),
+          p('Personas', 'Who the users are, and what they need.', [
+            'Who They Are',
+            'What They Need',
+          ]),
           p('Open Questions', 'What is not known yet, and how it could be learned.', ['Questions']),
         ],
       ),
@@ -149,7 +152,10 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
     line: 'Where the product is going and why: its vision, its roadmap, the bets and how they are measured.',
     group: 'product',
     pages: [
-      p('Vision', 'What the product will be, and for whom.', ['Vision', 'Who It Is For']),
+      p('Vision', 'What the product will be, and for whom.', [
+        'Where We Are Going',
+        'Who It Is For',
+      ]),
       p(
         'Strategy',
         'How the product gets there.',
@@ -159,20 +165,15 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
             'The Market',
             'Competitors',
           ]),
-          p('Principles', 'The rules product decisions follow.', ['Principles']),
+          p('Principles', 'The rules product decisions follow.', ['Our Principles', 'Using Them']),
           p('Bets', 'The big bets for this year, and why each one.', ['This Year']),
         ],
       ),
-      p(
-        'Roadmap',
-        'What is being built now, next and later.',
-        ['Now', 'Next', 'Later'],
-        [
-          p('Launches', 'Each launch: what shipped, and how it was announced.', [
-            'Recent Launches',
-          ]),
-        ],
-      ),
+      p('Roadmap', 'What is being built now, next and later.', ['Now', 'Next', 'Later']),
+      p('Launches', 'Each launch: what shipped, and how it was announced.', [
+        'Recent Launches',
+        'Announcing a Launch',
+      ]),
       p('Metrics', 'How success is measured, and the numbers today.', ['Key Metrics', 'Targets']),
       p('Decisions', 'Product decisions taken, with their reasons.', ['Decision Log']),
     ],

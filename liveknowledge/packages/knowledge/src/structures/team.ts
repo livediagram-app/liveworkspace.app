@@ -11,7 +11,7 @@ export const TEAM_STRUCTURES: readonly SetupStructure[] = [
     pages: [
       p('Welcome', 'What the company does, and how to find your way around.', [
         'About Us',
-        'Finding Your Way',
+        'Who to Ask',
       ]),
       p(
         'Company',
@@ -73,7 +73,7 @@ export const TEAM_STRUCTURES: readonly SetupStructure[] = [
     pages: [
       p('Welcome', 'What this team does, and how to find your way around this handbook.', [
         'What We Do',
-        'How to Use This Handbook',
+        'Who It Is For',
       ]),
       p('Who We Are', 'The people on the team and what each of them looks after.', [
         'The Team',
@@ -193,7 +193,10 @@ export const TEAM_STRUCTURES: readonly SetupStructure[] = [
         [],
         [
           p('Pay', 'Pay bands, pay days and pay reviews.', ['Pay Bands', 'Pay Reviews']),
-          p('Benefits', 'What the company offers, and how to claim it.', ['Benefits']),
+          p('Benefits', 'What the company offers, and how to claim it.', [
+            'What You Get',
+            'How to Claim',
+          ]),
         ],
       ),
       p(

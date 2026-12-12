@@ -11,7 +11,7 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
     pages: [
       p('Overview', 'What engineering builds, and how this knowledgebase is arranged.', [
         'Our Systems',
-        'Where to Start',
+        'Your First Change',
       ]),
       p(
         'Architecture',
@@ -63,6 +63,10 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
     line: 'What to do when something breaks: the rota, the incident process and a runbook per system.',
     group: 'engineering',
     pages: [
+      p('Start Here', 'What to do first when something breaks, and where each runbook is.', [
+        'If Something Is Broken Now',
+        'Severity at a Glance',
+      ]),
       p('On-Call', 'How on-call works, and what is expected of whoever holds it.', [
         'The Rota',
         'Handing Over',
@@ -185,7 +189,10 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
         'Every endpoint, its parameters and its responses.',
         ['Conventions'],
         [
-          p('Endpoints', 'Each endpoint, grouped by what it works on.', ['Endpoints']),
+          p('Endpoints', 'Each endpoint, grouped by what it works on.', [
+            'By Resource',
+            'Pagination',
+          ]),
           p('Errors', 'Every error code, and what to do about it.', ['Error Codes']),
           p('Rate Limits', 'How many requests are allowed, and what happens past that.', [
             'Limits',
@@ -197,7 +204,10 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
           ]),
         ],
       ),
-      p('Libraries', 'The client libraries, by language.', ['Libraries']),
+      p('Libraries', 'The client libraries, by language.', [
+        'Official Libraries',
+        'Community Libraries',
+      ]),
       p('Changelog', 'What changed in each version of the API.', ['Latest Changes']),
     ],
   },
