@@ -162,16 +162,20 @@ export function roadmapLanesSlide(k: Kit): Element[] {
   // Today's line through the lanes (clear of the quarters' names) under the bars, so it never runs through their words;
   // its pill at the lanes' foot.
   const tx = at(ROADMAP_TODAY);
-  els.push(hairline(k, 0, bottom, W), markerLine(k, tx, top - u * 2, bottom - top + u * 2));
+  // The launch's upright hairline goes under the bars too (clear of the quarters' names, like today's).
+  const lxAt = at(ROADMAP_LAUNCH);
+  els.push(
+    hairline(k, 0, bottom, W),
+    markerLine(k, tx, top - u * 2, bottom - top + u * 2),
+    uprightHairline(k, lxAt, top - u * 2, bottom - top + u * 4),
+  );
   for (const [lane, from, to, name, state] of WORK) {
     const y = top + lane * lh + (lh - barH) / 2;
     els.push(workBar(k, state, at(from) + u * 0.8, y, (to - from) * gw - u * 1.6, barH, name));
   }
-  // The launch: an upright hairline through the lanes to an accent diamond under them, named to its left.
-  const lxAt = at(ROADMAP_LAUNCH);
+  // The launch: its hairline (above) leads to an accent diamond under the lanes, named to its left.
   const nameW = u * 40;
   els.push(
-    uprightHairline(k, lxAt, qTop, bottom - qTop + u * 2),
     milestoneDiamond(k, lxAt, u * 93, u * 5, 'accent'),
     k.text(lxAt - u * 4 - nameW, u * 88, nameW, u * 5.4, 'Mid-market launch', {
       ...sized(k, 2.9, 2.6),
