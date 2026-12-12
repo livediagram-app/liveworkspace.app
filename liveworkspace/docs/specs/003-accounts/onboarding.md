@@ -146,9 +146,11 @@ Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile
     step's controls slide in over `short` (24 px, the shared `view-forward` and `view-back`). The background's glow
     eases to the next app's colour over `long`.
   - **The dock stays.** The glass dock and its actions never leave or re-enter between steps: only what changes in
-    them cross-fades (the main action's words, Back arriving on the second step, "n of 6"). The dock's height and the
-    heading's ease to the new step's over `short` (ease-out), so nothing below them jumps, and the picture's scale on
-    a short window eases after them.
+    them cross-fades (the main action's words, Back arriving on the second step, "n of 6"). On a desktop the
+    picture's box and the heading's height are the same on every step (the picture sized so the tallest step's dock
+    fits under it, the heading kept to a one-line title and a two-line lede), so moving between steps shifts nothing:
+    only the dock's own height eases to the new step's, over `short` (ease-out), below everything else. The picture is
+    larger on the welcome and the finish, which have no dock.
   - **Inside a step**, a choice that changes the picture or the rows animates instead of jumping: the picture's
     pieces move, grow and change colour over `long` (the ease-out); a beam fades to its new brightness; a mark that
     appears (a saved key's lock, an invitee) pops in from 80 % and transparent over `long`; rows, status lines and

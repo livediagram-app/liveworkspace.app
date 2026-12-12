@@ -13,6 +13,8 @@ from the code. Paths are relative to the repository root.
 | `liveworkspace/apps/site/app/welcome/page.tsx`                              | The page (static, `noindex`)                                                           |
 | `liveworkspace/apps/site/components/welcome/`                               | The flow: `WelcomeFlow`, the stage art, the dock and each step                         |
 | `liveworkspace/apps/site/components/welcome/step-swap.tsx`                  | A step change: the leaving layer, the arriving one, the eased height                   |
+| `liveworkspace/apps/site/components/welcome/flow-screens.tsx`               | The swapped parts: the stage picture, and the heading with the off-step actions        |
+| `liveworkspace/apps/site/components/welcome/welcome-history.ts`             | `useWelcomeHistory`: the `?step=` address, Back and Forward, the 10-minute memory      |
 | `liveworkspace/apps/site/components/welcome/art/orbit.tsx`                  | The orbits' clock, ring maths and the items riding them                                |
 | `liveworkspace/apps/site/components/welcome/welcome-memory.ts`              | The 10-minute memory of where the flow was, and the `?step=` address                   |
 | `liveworkspace/apps/site/components/explorer/SetupCard.tsx`                 | Home's Finish setting up card                                                          |
@@ -107,8 +109,10 @@ tool) writes `mcp`. `GET /tokens` answers it. Rows made before the column read `
   (reduced motion, tests). The layer's own height eases (`short`, ease-out) from a measured inner box. The dock's
   `<section>` is keyed only on being a step, and its body is the shared `AnimatedHeightBox`
   (`@liveworkspace/workbench`, `enter` `forward` or `back`), which also eases every in-step height change. The
-  desktop stage's scale is worked out again only once the heights have settled (`long` after the last change), and
-  eases there. The backdrop's colours and the picture's colours are registered custom properties (`@property`, `<color>`), so they
+  desktop stage's scale (`stageScale`, flow-chrome.tsx) depends only on the window and on whether the screen is a
+  step: a step keeps 566 px under it (`STEP_REST_LG_PX`: the heading's reserved 145 px, `STEP_HEAD_LG_PX`, and the
+  Team step's dock), the welcome, invitation and finish 330 px; never below 0.72. With the heading's height reserved
+  too, a move between steps shifts no box (cumulative layout shift 0 on every move). The backdrop's colours and the picture's colours are registered custom properties (`@property`, `<color>`), so they
   ease over `long`. The beams sweep in turn (`wl-beam`, 80 ms apart). Reduced motion (the system's, or Settings'
   `data-reduce-motion`) leaves no old layer, makes `wl-step-in` a 150 ms fade, and stops the orbit clock. The heading
   takes focus on each step (`preventScroll`), and the page scrolls to the top.
