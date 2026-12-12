@@ -69,7 +69,8 @@ export function BackdropRow({
       />
       <p
         data-quick-backdrop-line=""
-        className="max-w-[142px] px-0.5 text-[11px] leading-snug text-slate-600 dark:text-slate-300"
+        // The popover is 166 px wide; a phone's sheet is the screen's width, so the line runs on there.
+        className={`${showTitle ? 'max-w-[142px]' : ''} px-0.5 text-[11px] leading-snug text-slate-600 dark:text-slate-300`}
       >
         {backdropLine(backdrop.value, drawnOf(backdrop.ids, plated))}
       </p>
