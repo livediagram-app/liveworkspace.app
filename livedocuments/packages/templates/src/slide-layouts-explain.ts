@@ -17,7 +17,6 @@ import {
   displayTitle,
   eyebrow,
   hairline,
-  lead,
   muted,
   slideType,
   smallLabel,
@@ -68,13 +67,20 @@ export function keyPointsSlide(k: Kit): Element[] {
   return [
     muted(eyebrow(k, 0, 0, colW, 'ONBOARDING · WHAT CHANGES')),
     displayTitle(k, 0, u * 9, colW, u * 50, 'New teams get value on day one', 10, 7.6),
-    lead(
-      k,
-      0,
-      u * 64,
-      colW,
-      u * 24,
-      'Four changes to the first week, each where teams stall today.',
+    // The lead sits at the foot of the column, level with the last point, so it reads as placed however many lines
+    // the claim runs to (top-aligned at a fixed height it floated in the middle of the column).
+    muted(
+      k.text(
+        0,
+        H - u * 24,
+        colW,
+        u * 24,
+        'Four changes to the first week, each where teams stall today.',
+        {
+          ...slideType(k, 4.2),
+          textAlignY: 'bottom',
+        },
+      ),
     ),
     ...POINTS.flatMap(([words, reason], i) => {
       const top = i * rowH;

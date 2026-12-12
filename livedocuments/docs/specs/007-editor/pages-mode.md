@@ -1661,7 +1661,7 @@ light and dark, 16:9 and 4:3.
 
 - **Key Points** (`slide-key-points`). _Purpose_: the everyday slide that makes a claim and gives the points behind
   it; the title-and-content layout Add Slide starts on after an Intro slide. _Leads the eye_: the claim, set large in a
-  left column. _Parts_: an eyebrow (quieter), the claim, a lead (quieter) on the left; down the right four points, each
+  left column. _Parts_: an eyebrow (quieter), the claim, a lead (quieter) at the column's foot; down the right four points, each
   an accent dot, the point in bold and a line of why in the quieter ink, hairlines between them. _When_: two to four
   points that back one claim; not points that are steps (Steps), figures (Data) or two sides (Detail).
 - **Three Ideas** (`slide-three-ideas`). _Purpose_: three ideas of equal weight, each explained in a sentence or two.
