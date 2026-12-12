@@ -1822,6 +1822,73 @@ slide placed from one keeps its elements as they are; its stored layout names a 
 so Add Slide after it starts on the title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an
 agent or a draft asking for one by id is refused (`layout_unknown`) naming the closest.
 
+### Data
+
+The slides that show numbers (Work Tracker 1733): a chart that proves one point, a trend against its benchmark, three
+headline figures, goals against their targets, a ranking, a share of a whole and a table of figures to read. Each does
+one data job, its headline stating the insight (what the numbers say, never only what they are), in the Intro slides'
+parts: the theme's ink, the quieter ink, hairlines, the accent on a shape (a pill) and display type that steps down on
+a 4:3 slide. Charts are real chart elements an author edits in Data, never drawn shapes, with their text sized for the
+room (the chart's Text Size set so its axis and category labels stand about three units of the slide tall). A chart is
+**highlighted** by colour: the mark the headline is about keeps the theme's chart colour, and the marks that are context
+take a quiet slate of their own (a per-datum colour, `#8a98ac`; a share's smaller parts step lighter, `#b4bfcd` and
+`#d5dce5`), so the eye lands on the one that matters and a theme change still re-colours it; the chart draws the slate
+adapted to the page as it draws any series ([Charts adapt as they are drawn](#charts-adapt-as-they-are-drawn)). Every
+Data slide names its source in a quiet line at its foot. Picked from three directions each
+([design canvas](https://claude.ai/artifact/8N1vscvHwYQGhZd76z2dzf)); each scored 8/10 or more in the real renderer,
+light and dark, 16:9 and 4:3. The sample figures tell one story, Fieldwork's second quarter of 2027.
+
+- **Chart and Headline** (`slide-chart-headline`). _Purpose_: one chart that proves one point. _Leads the eye_: the
+  column in colour, then the headline. _Parts_: down the left third an eyebrow (quieter), the headline and, over a
+  hairline at the foot, the figure that sums the chart up in display type and what it counts (quieter); a column chart
+  filling the right, its value over each column, the last (the one the headline is about) in the theme's chart colour
+  and the rest in the slate, the source under it. _When_: one series that makes one point; not a trend read against a
+  benchmark (Trend and Benchmark) or things ranked (Ranked Bars).
+- **Trend and Benchmark** (`slide-trend-benchmark`). _Purpose_: show how a measure moved over time against a
+  benchmark: the same months last year, the plan or a target. _Leads the eye_: the coloured line pulling away from the
+  slate one. _Parts_: an eyebrow and the headline; a line chart with its value axis and its key above it, the measure
+  in the theme's chart colour and the benchmark in the slate; beside it, behind a thin upright rail, three labelled
+  figures (a figure in display type over a quiet label saying what it counts); the source. _When_: a measure and what it is judged against;
+  one series alone is a Chart and Headline.
+- **Three Numbers** (`slide-three-numbers`). _Purpose_: three headline figures of equal weight and how each moved.
+  _Leads the eye_: the three figures, set very large along the foot. _Parts_: an eyebrow and the headline; three
+  columns, each over a hairline: the figure, what it counts in bold, how it moved in a tinted pill, in words (▲ 61% ON Q1, so it is a line to write, never a figure slot) and a note
+  (quieter); the source. _When_: three figures that together make the headline's point; one figure is a Big Number
+  (Highlights), goals with targets a Goal Scorecard.
+- **Goal Scorecard** (`slide-goal-scorecard`). _Purpose_: a regular check of four goals against their targets.
+  _Leads the eye_: the one goal off track, its status a solid accent pill among tinted ones. _Parts_: an eyebrow and the
+  headline (how many are on track); a quiet header row (Goal, So far, Against the year's target, Status); four rows over
+  hairlines, each the goal in bold, the figure so far in display type, a progress bar filled to its share of the target
+  (the theme's Soft preset: a tinted track, the filled part in the theme's colour) and the target in words (out of 60k, quieter), and its
+  status in a pill: tinted when on track, solid in the accent when behind. The solid pill is the last row's, so the goal behind goes last (a deck orders its goals so). _When_: goals with targets, read each month or
+  quarter; figures with no target are Three Numbers.
+- **Ranked Bars** (`slide-ranked-bars`). _Purpose_: things ranked by one measure, the leader named. _Leads the eye_: the
+  leader's bar, in colour at the top. _Parts_: down the left an eyebrow naming the measure, the headline naming the
+  leader, a lead saying why (quieter) and the source at the foot; a horizontal bar chart down the right, ranked, each bar
+  named on its axis and its value at its end, the leader in the theme's chart colour and the rest in the slate. _When_:
+  up to eight regions, products or teams compared on one measure; a change over time is a Chart and Headline.
+- **Share of Total** (`slide-share-of-total`). _Purpose_: the parts of a whole, one part leading. _Leads the eye_: the
+  share set large in the doughnut's hole, then its part in colour. _Parts_: a doughnut down the left, the leading part in
+  the theme's chart colour and the others in stepping slates, the chart's own key under it, the share and its name set
+  in the hole; down the right an eyebrow, the headline, a lead (quieter) and, over a hairline at the foot, three labelled
+  facts and the source. _When_: up to five parts of one whole; more parts compare better as Ranked Bars.
+- **Table of Figures** (`slide-figures-table`). _Purpose_: exact figures the room reads up close. _Leads the eye_: the
+  headline, then the picked-out column. _Parts_: an eyebrow and the headline; a table under them with a header row (a
+  step smaller), names down the left and figures set right, in slide-sized type, the column the headline is about
+  picked out in the theme's tint (`highlightColumn`); the source. _When_: a few rows of figures that must be read exactly;
+  plans compared feature by feature are a Pricing Table (Detail).
+
+They replace the Data slides that scored 3 to 6 out of 10 in the real renderer (Three Big Numbers, Key Stats, Chart
+Story, Big Chart, Chart and Insights, Goals Progress, KPI Dashboard and Market Share, ids `slide-three-stats`,
+`slide-key-stats`, `slide-chart-story`, `slide-big-chart`, `slide-chart-insights`, `slide-goals`,
+`slide-kpi-dashboard`, `slide-market-share`): small type, charts the size of a thumbnail, titles that named a topic
+rather than a finding, and on a dark page grey figures and rings that sank into it. A slide placed from one keeps its
+elements as they are; its stored layout names a layout no longer in the catalogue, so Add Slide after it starts on the
+title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an agent or a draft asking for one by id
+is refused (`layout_unknown`) naming the closest. The template decks that used them (Board Update, Launch Keynote and
+Quarterly Review) use Three Numbers, Trend and Benchmark, Chart and Headline and Goal Scorecard, their figures
+written large and on one line, so none is clipped and no ring's percentage sits on a figure of its own.
+
 ### The other categories
 
 Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
@@ -1831,14 +1898,9 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   **Testimonials** (two quote cards side by side, each a customer's words, their initial in a disc, their name and
   role; see [quote.md](../009-elements/quote.md)) and **Logo Strip** (an eyebrow, a title and a line over six
   greyscale logos evenly spaced, [Logo strip](../009-elements/logo-strip.md)).
-- **Data**: **Big Number** (`slide-big-number`), **Number and Picture** (a picture down the left edge, full bleed, an
-  eyebrow, one large figure, what it counts, a note and a source beside it), **Three Big Numbers** (three figures
-  across, fitted as the longest so all stand the same size, a caption and a note under each), **Key Stats**
-  (`slide-key-stats`), **Chart Story** (`slide-chart-story`), **Big Chart** (a full-height bar chart and its headline
-  figure on a card beside it), **Chart and Insights** (an area chart beside three numbered insights), **Goals
-  Progress** (three progress rings, never wider than their column, each a goal and its target), **KPI Dashboard**
-  (`slide-kpi-dashboard`) and **Market Share** (`slide-market-share`). Each of the slide's own figures cites its
-  source at the foot.
+- **Data**: **Big Number** (`slide-big-number`) and **Number and Picture** (a picture down the left edge, full bleed,
+  an eyebrow, one large figure, what it counts, a note and a source beside it), until the Highlights card takes them
+  (Big Number becomes a Highlights slide).
 - **Steps**: **Process** (`slide-process`), **Process Flow** (four steps as pills joined by arrows, a note under each),
   **Funnel** (`slide-funnel`) and **Cycle** (`slide-cycle`).
 - **Time**: **Timeline** (`slide-timeline`), **Milestones** (five years along a rail, a dot on it for each, what
@@ -1856,7 +1918,7 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   and a contact line), **Thank You and Image** (a thank you beside a full-height picture) and **Resources** (four
   links, each an icon in a disc, a title and where to find it).
 
-Sixty-five in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
+Sixty-four in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
 and no two of its text boxes overlap on either shape.
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs

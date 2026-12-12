@@ -10,73 +10,72 @@ rewrites it; prettier then lines up its columns).
 
 ## Slides
 
-| Layout                    | Name                  | Slots                                       |
-| ------------------------- | --------------------- | ------------------------------------------- |
-| `slide-cover`             | Cover                 | title, subtitle, body ×8                    |
-| `slide-cover-photo`       | Photo Cover           | title, subtitle, body ×6                    |
-| `slide-keynote-opener`    | Keynote Opener        | title, body ×4                              |
-| `slide-speaker-intro`     | Speaker Intro         | title, subtitle, body ×5, figures ×3        |
-| `slide-opening-question`  | Opening Question      | title, subtitle, body ×7                    |
-| `slide-section-opener`    | Section Opener        | title, subtitle, body ×6, figures ×1        |
-| `slide-meeting-purpose`   | Why We're Here        | title, subtitle, body ×7                    |
-| `slide-agenda`            | Agenda                | title, subtitle, body ×13, figures ×4       |
-| `slide-schedule`          | Schedule              | title, body ×17, figures ×8                 |
-| `slide-meeting-agenda`    | Meeting Agenda        | title, body ×26, figures ×4                 |
-| `slide-objectives`        | Objectives            | title, body ×7                              |
-| `slide-contents`          | Contents              | title, subtitle, body ×12, figures ×6       |
-| `slide-time-plan`         | Time Plan             | title, body ×14                             |
-| `slide-programme`         | Programme             | title, body ×19                             |
-| `slide-key-points`        | Key Points            | title, subtitle, bullets ×4, body ×5        |
-| `slide-three-ideas`       | Three Ideas           | title, body ×7, figures ×3                  |
-| `slide-statement-support` | Statement and Support | title, subtitle, body ×7                    |
-| `slide-questions-answers` | Questions and Answers | title, bullets ×3, body ×4                  |
-| `slide-key-idea`          | Key Idea              | title, subtitle, body ×5                    |
-| `slide-tips`              | Tips                  | title, subtitle, body ×9, figures ×4        |
-| `slide-walkthrough`       | Walkthrough           | title, body ×7, figures ×6                  |
-| `slide-statement`         | Statement             | title, subtitle                             |
-| `slide-takeaway`          | Key Takeaway          | title, bullets ×3, body ×2                  |
-| `slide-quote`             | Quote                 | title, body ×2, figures ×1                  |
-| `slide-testimonial`       | Testimonials          | title, body ×2                              |
-| `slide-logos`             | Logo Strip            | title, subtitle, body ×1                    |
-| `slide-full-bleed-photo`  | Full Bleed Photo      | title, subtitle, body ×2                    |
-| `slide-photo-words`       | Photo and Words       | title, subtitle, body ×7                    |
-| `slide-photo-gallery`     | Photo Gallery         | title, body ×4                              |
-| `slide-product-shot`      | Product Shot          | title, subtitle, body ×4, figures ×3        |
-| `slide-screenshot`        | Screenshot            | title, body ×1                              |
-| `slide-before-after`      | Before and After      | title, body ×6, figures ×3                  |
-| `slide-photo-story`       | Photo Story           | title, body ×4, figures ×3                  |
-| `slide-big-number`        | Big Number            | title, body ×2, figures ×1                  |
-| `slide-stat-image`        | Number and Picture    | title, subtitle, body ×2, figures ×1        |
-| `slide-three-stats`       | Three Big Numbers     | title, body ×7, figures ×3                  |
-| `slide-key-stats`         | Key Stats             | title, subtitle, body ×7, figures ×6        |
-| `slide-chart-story`       | Chart Story           | title, subtitle, body ×5, figures ×1        |
-| `slide-big-chart`         | Big Chart             | title, subtitle, body ×2, figures ×1        |
-| `slide-chart-insights`    | Chart and Insights    | title, body ×4, figures ×3                  |
-| `slide-goals`             | Goals Progress        | title, body ×6, figures ×4                  |
-| `slide-kpi-dashboard`     | KPI Dashboard         | title, subtitle, body ×6, figures ×7        |
-| `slide-market-share`      | Market Share          | title, subtitle, body ×3, figures ×1, table |
-| `slide-process`           | Process               | title, subtitle, body ×9                    |
-| `slide-process-flow`      | Process Flow          | title, subtitle, body ×8                    |
-| `slide-funnel`            | Funnel                | title, subtitle, body ×8, figures ×4        |
-| `slide-cycle`             | Cycle                 | title, body ×8                              |
-| `slide-timeline`          | Timeline              | title, subtitle, body ×8, figures ×8        |
-| `slide-milestones`        | Milestones            | title, body ×5, figures ×5                  |
-| `slide-roadmap`           | Roadmap               | title, subtitle, body ×12                   |
-| `slide-now-next-later`    | Now, Next, Later      | title, bullets ×9, body ×3                  |
-| `slide-project-plan`      | Project Plan          | title, body ×22, figures ×9                 |
-| `slide-comparison`        | Comparison            | title, subtitle, body ×9                    |
-| `slide-compare-cards`     | Compare Two           | title, bullets ×6, body ×5                  |
-| `slide-pricing-table`     | Pricing Table         | title, subtitle, table                      |
-| `slide-summary`           | Summary               | title, body ×6, figures ×3                  |
-| `slide-cta`               | Call to Action        | title, body ×3                              |
-| `slide-next-steps`        | Next Steps            | title, subtitle, body ×11                   |
-| `slide-team`              | Team                  | title, subtitle, body ×12                   |
-| `slide-team-three`        | Team of Three         | title, body ×9                              |
-| `slide-contact`           | Contact               | title, subtitle, body ×3, figures ×1        |
-| `slide-questions`         | Questions             | title, subtitle                             |
-| `slide-closing`           | Thank You             | title, body ×2                              |
-| `slide-thanks-image`      | Thank You and Image   | title, subtitle, body ×1                    |
-| `slide-resources`         | Resources             | title, body ×8                              |
+| Layout                    | Name                  | Slots                                 |
+| ------------------------- | --------------------- | ------------------------------------- |
+| `slide-cover`             | Cover                 | title, subtitle, body ×8              |
+| `slide-cover-photo`       | Photo Cover           | title, subtitle, body ×6              |
+| `slide-keynote-opener`    | Keynote Opener        | title, body ×4                        |
+| `slide-speaker-intro`     | Speaker Intro         | title, subtitle, body ×5, figures ×3  |
+| `slide-opening-question`  | Opening Question      | title, subtitle, body ×7              |
+| `slide-section-opener`    | Section Opener        | title, subtitle, body ×6, figures ×1  |
+| `slide-meeting-purpose`   | Why We're Here        | title, subtitle, body ×7              |
+| `slide-agenda`            | Agenda                | title, subtitle, body ×13, figures ×4 |
+| `slide-schedule`          | Schedule              | title, body ×17, figures ×8           |
+| `slide-meeting-agenda`    | Meeting Agenda        | title, body ×26, figures ×4           |
+| `slide-objectives`        | Objectives            | title, body ×7                        |
+| `slide-contents`          | Contents              | title, subtitle, body ×12, figures ×6 |
+| `slide-time-plan`         | Time Plan             | title, body ×14                       |
+| `slide-programme`         | Programme             | title, body ×19                       |
+| `slide-key-points`        | Key Points            | title, subtitle, bullets ×4, body ×5  |
+| `slide-three-ideas`       | Three Ideas           | title, body ×7, figures ×3            |
+| `slide-statement-support` | Statement and Support | title, subtitle, body ×7              |
+| `slide-questions-answers` | Questions and Answers | title, bullets ×3, body ×4            |
+| `slide-key-idea`          | Key Idea              | title, subtitle, body ×5              |
+| `slide-tips`              | Tips                  | title, subtitle, body ×9, figures ×4  |
+| `slide-walkthrough`       | Walkthrough           | title, body ×7, figures ×6            |
+| `slide-statement`         | Statement             | title, subtitle                       |
+| `slide-takeaway`          | Key Takeaway          | title, bullets ×3, body ×2            |
+| `slide-quote`             | Quote                 | title, body ×2, figures ×1            |
+| `slide-testimonial`       | Testimonials          | title, body ×2                        |
+| `slide-logos`             | Logo Strip            | title, subtitle, body ×1              |
+| `slide-full-bleed-photo`  | Full Bleed Photo      | title, subtitle, body ×2              |
+| `slide-photo-words`       | Photo and Words       | title, subtitle, body ×7              |
+| `slide-photo-gallery`     | Photo Gallery         | title, body ×4                        |
+| `slide-product-shot`      | Product Shot          | title, subtitle, body ×4, figures ×3  |
+| `slide-screenshot`        | Screenshot            | title, body ×1                        |
+| `slide-before-after`      | Before and After      | title, body ×6, figures ×3            |
+| `slide-photo-story`       | Photo Story           | title, body ×4, figures ×3            |
+| `slide-big-number`        | Big Number            | title, body ×2, figures ×1            |
+| `slide-stat-image`        | Number and Picture    | title, subtitle, body ×2, figures ×1  |
+| `slide-chart-headline`    | Chart and Headline    | title, body ×3, figures ×1            |
+| `slide-trend-benchmark`   | Trend and Benchmark   | title, body ×5, figures ×3            |
+| `slide-three-numbers`     | Three Numbers         | title, body ×11, figures ×3           |
+| `slide-goal-scorecard`    | Goal Scorecard        | title, body ×17, figures ×4           |
+| `slide-ranked-bars`       | Ranked Bars           | title, subtitle, body ×2              |
+| `slide-share-of-total`    | Share of Total        | title, subtitle, body ×6, figures ×4  |
+| `slide-figures-table`     | Table of Figures      | title, body ×2, table                 |
+| `slide-process`           | Process               | title, subtitle, body ×9              |
+| `slide-process-flow`      | Process Flow          | title, subtitle, body ×8              |
+| `slide-funnel`            | Funnel                | title, subtitle, body ×8, figures ×4  |
+| `slide-cycle`             | Cycle                 | title, body ×8                        |
+| `slide-timeline`          | Timeline              | title, subtitle, body ×8, figures ×8  |
+| `slide-milestones`        | Milestones            | title, body ×5, figures ×5            |
+| `slide-roadmap`           | Roadmap               | title, subtitle, body ×12             |
+| `slide-now-next-later`    | Now, Next, Later      | title, bullets ×9, body ×3            |
+| `slide-project-plan`      | Project Plan          | title, body ×22, figures ×9           |
+| `slide-comparison`        | Comparison            | title, subtitle, body ×9              |
+| `slide-compare-cards`     | Compare Two           | title, bullets ×6, body ×5            |
+| `slide-pricing-table`     | Pricing Table         | title, subtitle, table                |
+| `slide-summary`           | Summary               | title, body ×6, figures ×3            |
+| `slide-cta`               | Call to Action        | title, body ×3                        |
+| `slide-next-steps`        | Next Steps            | title, subtitle, body ×11             |
+| `slide-team`              | Team                  | title, subtitle, body ×12             |
+| `slide-team-three`        | Team of Three         | title, body ×9                        |
+| `slide-contact`           | Contact               | title, subtitle, body ×3, figures ×1  |
+| `slide-questions`         | Questions             | title, subtitle                       |
+| `slide-closing`           | Thank You             | title, body ×2                        |
+| `slide-thanks-image`      | Thank You and Image   | title, subtitle, body ×1              |
+| `slide-resources`         | Resources             | title, body ×8                        |
 
 ## Infographics
 
