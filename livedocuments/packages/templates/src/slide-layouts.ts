@@ -16,12 +16,8 @@ import {
 import { agendaGridSlide, objectivesSlide } from './slide-layouts-openers';
 import { INTRO_SLIDE_LAYOUTS, type IntroSlideLayoutId } from './slide-layouts-intro';
 import { CONTENT_SLIDE_LAYOUTS, type ContentSlideLayoutId } from './slide-layouts-explain';
-import {
-  slideChartStory,
-  slideBigNumber,
-  slideKeyStats,
-  slideKpiDashboard,
-} from './slide-layouts-carried-figures';
+import { HIGHLIGHTS_SLIDE_LAYOUTS, type HighlightsSlideLayoutId } from './slide-layouts-highlights';
+import { slideChartStory, slideKeyStats, slideKpiDashboard } from './slide-layouts-carried-figures';
 import { slideComparison, slideMarketShare } from './slide-layouts-carried-compare';
 import {
   slideCycle,
@@ -32,12 +28,11 @@ import {
 import {
   slideAgenda,
   slideProjectPlan,
-  slideQuote,
   slideRoadmap,
   slideTeam,
 } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
-import { fullImageSlide, takeawaySlide } from './slide-layouts-content';
+import { fullImageSlide } from './slide-layouts-content';
 import {
   heroImageSlide,
   imageBandSlide,
@@ -49,12 +44,7 @@ import {
   threeImagesSlide,
   twoImagesSlide,
 } from './slide-layouts-pictures';
-import {
-  agendaImageSlide,
-  compareCardsSlide,
-  statImageSlide,
-  teamThreeSlide,
-} from './slide-layouts-designed';
+import { agendaImageSlide, compareCardsSlide, teamThreeSlide } from './slide-layouts-designed';
 import { milestonesSlide, nowNextLaterSlide, processFlowSlide } from './slide-layouts-steps';
 import {
   callToActionSlide,
@@ -66,22 +56,18 @@ import {
   thanksImageSlide,
 } from './slide-layouts-closers';
 
-import { logoStripSlide } from './slide-layouts-logos';
-
 export { slideType } from './slide-layout-kit';
-import { pricingTableSlide, testimonialSlide } from './slide-layouts-proof';
+import { pricingTableSlide } from './slide-layouts-proof';
 import { PAGE_LAYOUT_CATEGORIES, type PageLayout, type PageLayoutId } from './page-layouts';
 
 export type SlideLayoutId =
   | IntroSlideLayoutId
   | ContentSlideLayoutId
-  | 'slide-statement'
+  | HighlightsSlideLayoutId
   | 'slide-closing'
   | 'slide-objectives'
   | 'slide-agenda-grid'
   | 'slide-full-image'
-  | 'slide-takeaway'
-  | 'slide-logos'
   | 'slide-three-stats'
   | 'slide-big-chart'
   | 'slide-chart-insights'
@@ -107,14 +93,10 @@ export type SlideLayoutId =
   | 'slide-quote-image'
   | 'slide-agenda-image'
   | 'slide-compare-cards'
-  | 'slide-stat-image'
   | 'slide-team-three'
-  | 'slide-testimonial'
   | 'slide-pricing-table'
   // The slide-owned copies of what were infographic layouts (slide-layouts-carried-*.ts).
   | 'slide-agenda'
-  | 'slide-quote'
-  | 'slide-big-number'
   | 'slide-key-stats'
   | 'slide-chart-story'
   | 'slide-comparison'
@@ -130,25 +112,6 @@ export type SlideLayoutId =
 
 // The slide catalogue's categories: the eleven both catalogues share, in order.
 export const SLIDE_LAYOUT_CATEGORIES = PAGE_LAYOUT_CATEGORIES;
-
-function statementSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const textH = H * 0.42;
-  const top = (H - textH - u * 14) / 2;
-  return [
-    k.text(W * 0.06, top, W * 0.88, textH, 'One sentence that changes how the room sees it.', {
-      ...slideType(k, 9),
-      textBold: true,
-      textAlignX: 'center',
-      textAlignY: 'middle',
-    }),
-    k.text(W * 0.15, top + textH + u * 4, W * 0.7, u * 10, 'The line that backs it up.', {
-      ...slideType(k),
-      textAlignX: 'center',
-    }),
-  ];
-}
 
 function closingSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -233,46 +196,8 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ),
   // The Content ones (slide-layouts-explain.ts).
   ...CONTENT_SLIDE_LAYOUTS,
-  own(
-    'slide-statement',
-    'highlights',
-    'Statement',
-    'One sentence set very large, and a line under it',
-    'Use for the one sentence the room must remember; one idea only.',
-    statementSlide,
-  ),
-  own(
-    'slide-takeaway',
-    'highlights',
-    'Key Takeaway',
-    'The one thing to remember on a card, and why',
-    'Use to land the main point of a section with three reasons behind it.',
-    takeawaySlide,
-  ),
-  copied(
-    'slide-quote',
-    'highlights',
-    'Quote',
-    'A big quote and who said it',
-    'Use when the words of someone else make the point; one quote with a name and role.',
-    slideQuote,
-  ),
-  own(
-    'slide-testimonial',
-    'highlights',
-    'Testimonials',
-    'Two customers in their own words, each with a portrait, name and role',
-    'Use for proof from two customers in their own words.',
-    testimonialSlide,
-  ),
-  own(
-    'slide-logos',
-    'highlights',
-    'Logo Strip',
-    'Who trusts you: six logos in grey, evenly spaced',
-    'Use to show the customers or partners who back you, by their logos.',
-    logoStripSlide,
-  ),
+  // The Highlights ones (slide-layouts-highlights.ts).
+  ...HIGHLIGHTS_SLIDE_LAYOUTS,
   own(
     'slide-split-image-right',
     'media',
@@ -352,22 +277,6 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
     'A title beside one large picture and two small ones',
     'Use for a set of three photos with a title and a line.',
     imageMosaicSlide,
-  ),
-  copied(
-    'slide-big-number',
-    'data',
-    'Big Number',
-    'One huge figure, its caption and a short paragraph',
-    'Use for one figure that matters, with what it means.',
-    slideBigNumber,
-  ),
-  own(
-    'slide-stat-image',
-    'data',
-    'Number and Picture',
-    'A picture down the left edge, one large figure beside it',
-    'Use for one figure with a photo that gives it a face.',
-    statImageSlide,
   ),
   own(
     'slide-three-stats',

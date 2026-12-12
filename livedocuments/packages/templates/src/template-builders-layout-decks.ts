@@ -473,14 +473,13 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
       },
       {
         name: 'Ground Rules',
-        layout: 'slide-takeaway',
+        layout: 'slide-key-takeaway',
         labels: [
           'THE ONE RULE',
           'Quantity first. Judge later.',
-          'What that means today',
-          'Every idea goes on a sticky',
-          'Laptops closed unless we are looking something up',
-          'Build on ideas: "yes, and"',
+          'So today',
+          'Every idea goes on a sticky, laptops stay closed, and we build with "yes, and".',
+          'Workshop · Ground rules',
         ],
       },
       {
@@ -570,14 +569,13 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
       },
       {
         name: 'Check',
-        layout: 'slide-takeaway',
+        layout: 'slide-key-takeaway',
         labels: [
           'QUICK CHECK',
           'Show me the stage on your whiteboard.',
-          'I will describe',
-          'A mirror mists up after a shower',
-          'A puddle is gone by the afternoon',
-          'Snow falls on the hills',
+          'How',
+          'I describe a moment, like a misted mirror, and you name its stage.',
+          'Water cycle · Lesson 3',
         ],
       },
       {

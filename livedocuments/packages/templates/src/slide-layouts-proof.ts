@@ -1,46 +1,9 @@
-// Slides that prove a point (docs/specs/007-editor/pages-mode.md "Slide layouts", docs/specs/009-elements/quote.md and
-// comparison-tables.md "Templates"): a Testimonial (Content), two customers' words in quote cards, and a Pricing Table
-// (Data), plans compared in ticks and crosses with the recommended one highlighted. Pure builders on the slide kit, in
-// units of the slide's height.
+// The Pricing Table slide (docs/specs/007-editor/pages-mode.md "Slide layouts", comparison-tables.md "Templates"):
+// plans compared in ticks and crosses with the recommended one highlighted. A pure builder on the slide kit, in units
+// of the slide's height.
 import { createTable, type Element, type TableElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
-import { columns, slideHeading, slideType } from './slide-layout-kit';
-
-const QUOTES = [
-  [
-    'We cut our weekly planning meeting from an hour to fifteen minutes.',
-    'Priya Shah',
-    'Head of Delivery, Northwind',
-  ],
-  [
-    'The first tool the whole company opened without being asked to.',
-    'Marcus Lee',
-    'COO, Bluebird',
-  ],
-] as const;
-
-/** Two testimonials side by side, each a quote card with its speaker's portrait, name and role. */
-export function testimonialSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = slideHeading(k, 'What our customers say');
-  const top = head.top + u * 2;
-  const h = H - top - u * 4;
-  return [
-    ...head.els,
-    ...columns(W, QUOTES.length, u * 6).map(({ at, size }, i) => {
-      const [words, name, role] = QUOTES[i]!;
-      return k.shape('quote', at, top, size, h, {
-        label: words,
-        pageTitle: name,
-        pageSubtitle: role,
-        cardMedia: 'initial',
-        ...slideType(k, 5),
-        textBold: true,
-      });
-    }),
-  ];
-}
+import { slideHeading } from './slide-layout-kit';
 
 /** A comparison table filling a box: features down the side, plans across, `recommended` highlighted. */
 function comparisonTable(

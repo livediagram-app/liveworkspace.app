@@ -16,6 +16,7 @@ export * from './page-layouts';
 export * from './slide-layouts';
 export * from './slide-layouts-intro';
 export * from './slide-layouts-explain';
+export * from './slide-layouts-highlights';
 export * from './layout-categories';
 export * from './layout-catalogue';
 export { buildPageLayout, buildPageLayoutOver } from './page-layout-build';

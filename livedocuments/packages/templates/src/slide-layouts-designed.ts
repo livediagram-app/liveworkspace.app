@@ -9,7 +9,6 @@ import {
   bullets,
   card,
   columns,
-  eyebrow,
   numberDisc,
   over,
   slideHeading,
@@ -86,32 +85,6 @@ export function compareCardsSlide(k: Kit): Element[] {
     }),
     k.shape('circle', (W - d) / 2, head.top + (cardH - d) / 2, d, d, { label: '' }),
     over(k, (W - d) / 2, head.top + (cardH - d) / 2, d, d, 'vs', 3.6),
-  ];
-}
-
-/** A picture filling the left of the slide; one large figure, what it counts and why to its right. */
-export function statImageSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u, bleed: b } = k;
-  const imageW = W * 0.45;
-  const x = imageW + u * 10;
-  const w = W - x;
-  const top = H * 0.14;
-  return [
-    bleedImage(k, -b, -b, imageW + b, H + 2 * b),
-    eyebrow(k, x, top, w, 'THIS YEAR'),
-    k.title(x, top + u * 7, w, u * 30, '3.2M'),
-    k.text(x, top + u * 45, w, u * 9, 'meals delivered by volunteers', {
-      ...slideType(k, 4.8),
-      textBold: true,
-    }),
-    k.text(x, top + u * 55, w, u * 14, 'Up from 1.9M last year, across 40 cities.', {
-      ...slideType(k, 3.8),
-    }),
-    k.text(x, H - u * 6, w, u * 6, 'Source: say where this number comes from.', {
-      ...slideType(k, 2.8),
-      textAlignY: 'bottom',
-    }),
   ];
 }
 
