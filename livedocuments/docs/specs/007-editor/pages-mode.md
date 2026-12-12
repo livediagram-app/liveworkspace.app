@@ -181,21 +181,31 @@ tooltip and name say what it adds, in the tab's kind word ("Words for a page"): 
 Card** in flashcards, **Add Page** on an infographic or an article (where the new page starts the next article).
 There is no way to choose another kind: the tab has one ("One kind a tab").
 
-**A new slide's layout** (Work Tracker 1653): in a deck, Add Slide (the +, Contents' **Add Slide**, and a row's
-**Insert Slide Above** and **Insert Slide Below**) never makes an empty slide that asks for a layout. It looks at the
-slide the new one is made beside (the page here for Add Slide, the row's own slide for Insert), as a slide app does:
+**A new slide's layout** (Work Tracker 1653, 1751): in a deck, Add Slide (the +, Contents' **Add Slide**, and a row's
+**Insert Slide Above** and **Insert Slide Below**) never makes an empty slide that asks for a layout. It starts each
+new slide on a different layout from the Content and Highlights categories, so a deck comes out varied without the
+author changing layouts by hand. The pick reads the deck around the place the new slide lands (after the page here for
+Add Slide; above or below the row's own slide for Insert):
 
+- it comes from the **new-slide rotation**, the general-purpose Content and Highlights layouts in this order: **Key
+  Points**, **Three Ideas**, **Key Takeaway**, **Tips**, **Statement and Support**, **Questions and Answers**, **Key
+  Idea** and **The Change**. Layouts that need very particular content (Quote, Big Number, Customer Story, Trusted By,
+  Announcement, and Walkthrough with its picture) are left out, so a plain new slide never looks odd; they stay one
+  press away in the gallery;
+- it is the rotation's layout **used longest ago** in the slides up to the new one (one never used first, in the
+  rotation's order), never the slide right after it where there is one, so it always differs from the slide before
+  it and several slides added in a row each look different; once all eight are used, it goes round again;
 - after a **title or section slide** (one whose layout is in the Intro category: Cover, Photo Cover, Keynote Opener,
   Speaker Intro, Opening Question, Section Opener or Why We're Here), or after an **agenda slide** (one in the Agenda
   category: Agenda, Schedule, Meeting Agenda, Objectives, Contents, Time Plan or Programme; a deck has one, and what
-  follows it is content), the new slide is **Key Points**, the title-and-content layout (Work Tracker 1730; it was
-  Title and Bullets);
-- after a **content slide** (any other slide layout), the new slide **repeats that layout**, freshly built, so its
-  places hold the layout's own placeholder words and sample pictures, never the slide's content;
-- after a slide whose layout is not known (a blank slide, one from before this rule, a template's or an agent's
-  slide, or one whose layout has since left the catalogue), the new slide is **Key Points**.
+  follows it is content), the pick is taken from the rotation's **Content** layouts only, so the first slide of a
+  part is plain content: Key Points in a new deck (Work Tracker 1730; it was Title and Bullets);
+- slides of any other layout (Media, Data, Steps and the rest), blank slides, a template's or an agent's slides, and
+  slides whose layout has since left the catalogue do not count as uses: a layout that leaves the catalogue leaves the
+  rotation too, and a deck of none of them starts on **Key Points**.
 
-The layout is placed exactly as a press in the gallery places it (in the tab's theme and the deck's design, on the
+The pick is a pure function of the deck's slide layouts in order, so it never changes on a re-render, and undo takes
+the new slide away with its layout. The layout is placed exactly as a press in the gallery places it (in the tab's theme and the deck's design, on the
 background the new slide carries over), in the same edit that adds the slide: one undo takes both away. A slide
 remembers the layout last placed on it (`Page.layout`, "A page"), by the gallery, the hover preview's press or Add
 Slide; a duplicate keeps it. **Add Blank Slide**, in Add Slide's menu in Contents' foot ("Contents" "Adding"), still

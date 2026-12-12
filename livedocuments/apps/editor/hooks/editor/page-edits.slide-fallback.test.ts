@@ -4,7 +4,8 @@ import { pageEdits } from './page-edits';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 // The layout builders failing to load (a chunk gone after a release, the network down).
-vi.mock('./new-slide-layout', () => ({
+vi.mock('./new-slide-layout', async (actual) => ({
+  ...(await actual<typeof import('./new-slide-layout')>()),
   newSlideLayoutFor: () => Promise.reject(new Error('chunk failed')),
   withNewSlideLayout: (t: Tab) => t,
 }));

@@ -56,7 +56,12 @@ import { backgroundCopyEdits } from './pages-background-copy-edits';
 import { pageSplitEdits } from './page-split-edits';
 import { pageTidyEdits } from './page-tidy-edits';
 import { pageLayoutEdits } from './page-layout-place';
-import { newSlideLayoutFor, withNewSlideLayout, type NewSlideLayout } from './new-slide-layout';
+import {
+  newSlideLayoutFor,
+  slidesAround,
+  withNewSlideLayout,
+  type NewSlideLayout,
+} from './new-slide-layout';
 
 export type { CardSplitState } from './page-split-edits';
 import type { PageEdits } from './page-edits-type';
@@ -234,12 +239,13 @@ export function pageEdits({
     onGoTo(id);
     debugLog('[page] page added', { tabId, count: current.length + 1 });
   };
-  // A new slide (pages-mode.md "A new slide's layout"): laid out by the rule from the slide it is made beside, in the
-  // one edit that adds it, once the builders are in (at once after the first). Should they fail to load, the slide is
+  // A new slide (pages-mode.md "A new slide's layout"): laid out by the rule from the deck around `at`, where it lands
+  // (in front of `current[at]`), in the one edit that adds it, once the builders are in (at once after the first). Should they fail to load, the slide is
   // still added, empty, so the press is never lost. `blank` (Add Blank Slide) skips the layout. False when the page
   // made is not a laid-out slide, for the caller to add at once.
   const addSlideWithLayout = (
     beside: Page,
+    at: number,
     blank: boolean,
     make: (t: Tab, slide: NewSlideLayout | null) => Tab | null,
     then: () => void,
@@ -250,7 +256,7 @@ export function pageEdits({
       commitTab((t) => make(t, slide));
       then();
     };
-    void newSlideLayoutFor(beside.layout).then(land, (err: unknown) => {
+    void newSlideLayoutFor(slidesAround(current, at)).then(land, (err: unknown) => {
       debugLog('[page] new slide layout failed to load', { tabId, err: String(err) });
       land(null);
     });
@@ -269,7 +275,9 @@ export function pageEdits({
       const added = themed(edited(t, pageAddedLike(t, pageId, id, flow, after)), id);
       return added && slide ? withNewSlideLayout(added, id, slide) : added;
     };
-    const laidOut = addSlideWithLayout(page(after) ?? source, opts.blank === true, make, () => {
+    const beside = page(after) ?? source;
+    const at = current.findIndex((p) => p.id === beside.id) + 1;
+    const laidOut = addSlideWithLayout(beside, at, opts.blank === true, make, () => {
       onLayoutPlaced();
       onGoTo(id);
       debugLog('[page] slide added with a layout', { tabId, from: pageId });
@@ -302,7 +310,8 @@ export function pageEdits({
       onLayoutPlaced();
       onGoTo(id);
     };
-    if (addSlideWithLayout(source, false, make, goToNew)) return;
+    const at = current.findIndex((p) => p.id === source.id) + (where === 'below' ? 1 : 0);
+    if (addSlideWithLayout(source, at, false, make, goToNew)) return;
     commitTab((t) => make(t, null));
     onGoTo(id);
     if (kind === 'article' || kind === 'flashcard') onArticleCreated?.(flow);
