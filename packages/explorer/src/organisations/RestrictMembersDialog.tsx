@@ -6,7 +6,7 @@
 // anyone outside the domains.
 
 import { useId, useState, type KeyboardEvent } from 'react';
-import { Switch } from '@liveworkspace/ui';
+import { isComposingKey, Switch } from '@liveworkspace/ui';
 import { settingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/settings';
 import { useOptionalExplorer } from '../explorer/context';
 import { useTeams } from '../teams/context';
@@ -63,6 +63,8 @@ export function RestrictMembersDialog({
     return true;
   };
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    // A word an input method is still composing keeps its Enter.
+    if (isComposingKey(e)) return;
     if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
       e.preventDefault();
       add();
