@@ -353,7 +353,7 @@ export function questionsPage(k: Kit): Element[] {
           const qh = Math.max(...cells.map(([qt]) => qt!.height));
           return cells.flatMap(([qt, ans], c) => [
             hairline(k, c * (cw + gap), cy, cw),
-            { ...qt!, height: qh, textAlignY: 'bottom' } as Element,
+            { ...qt!, height: qh, textAlignY: 'bottom' },
             { ...ans!, y: ay },
           ]);
         }),
