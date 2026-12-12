@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LAYOUT_CATEGORIES } from './layout-categories';
-import { layoutCatalogueFor, pageLayoutById } from './layout-catalogue';
+import { layoutCatalogueFor, layoutsInCategory, pageLayoutById } from './layout-catalogue';
 import { PAGE_LAYOUTS } from './page-layouts';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 import { INTRO_SLIDE_LAYOUTS } from './slide-layouts-intro';
@@ -251,5 +251,26 @@ describe('the layout catalogues', () => {
         l.id,
       ).toBe(false);
     }
+  });
+});
+
+// Work Tracker 1767: an agent picks a category first, then reads that category's layouts alone.
+describe('one category of a catalogue', () => {
+  it('holds that category’s layouts of the kind, in the catalogue’s order, and together every layout', () => {
+    for (const kind of ['slide', 'infographic'] as const) {
+      const all = layoutCatalogueFor(kind).layouts;
+      const joined = LAYOUT_CATEGORIES.flatMap((c) => {
+        const one = layoutsInCategory(kind, c.id)!;
+        expect(one.category).toBe(c);
+        expect(one.layouts.every((l) => l.category === c.id)).toBe(true);
+        return one.layouts.map((l) => l.id);
+      });
+      expect([...joined].sort()).toEqual(all.map((l) => l.id).sort());
+    }
+  });
+
+  it('answers null for a category that is not one of the eleven', () => {
+    expect(layoutsInCategory('slide', 'nonsense')).toBeNull();
+    expect(layoutsInCategory('slide', 'Intro')).toBeNull();
   });
 });
