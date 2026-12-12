@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { preloadAccountPanels } from '@liveworkspace/settings-ui';
+import { PLATFORM_SITE } from '@liveworkspace/sites';
 import { settingsStore } from '@/lib/app-settings';
 import SiteSettingsDialog from './SiteSettingsDialog';
 import { deleteAppAccount, endAppSession, sendAppDeletionCode } from './AppDeleteAccountDialog';
@@ -164,6 +165,40 @@ describe('the Explorer’s Settings on an app’s address, signed in', () => {
     act(() => buttonIn(dialog(), 'Cancel')!.click());
     await until(() => !dialog());
     expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'DELETE')).toBe(false);
+  });
+});
+
+describe('the Explorer’s Settings on an app’s address, once the account is deleted', () => {
+  it('ends the app’s session and lands on liveworkspace.app’s Sorry to See You Go page', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign, replace: vi.fn() });
+    await openSignedIn();
+    act(() => buttonIn(cell('deleteAccount'), 'Delete Account')!.click());
+    const dialog = () =>
+      document.querySelector('[role="dialog"][aria-labelledby="delete-account-title"]');
+    await until(dialog);
+    const email = dialog()!.querySelector<HTMLInputElement>('#delete-confirm-email')!;
+    act(() => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(email, 'ada@example.com');
+      email.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => buttonIn(dialog(), 'Send Code')!.click());
+    await until(() => dialog()?.textContent?.includes('We emailed a 6-digit code'));
+    const first = dialog()!.querySelector<HTMLInputElement>('input[aria-label^="Digit"]')!;
+    act(() => {
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+      Object.assign(event, { clipboardData: { getData: () => '123456' } });
+      first.dispatchEvent(event);
+    });
+    act(() => buttonIn(dialog(), 'Delete Account')!.click());
+    await until(() => assign.mock.calls.length > 0);
+    expect(assign).toHaveBeenCalledWith(`${PLATFORM_SITE.url}/goodbye`);
+    // The app's session ended first, with no "signed out of this app only" note: no app is left signed in.
+    expect(app.signOut).toHaveBeenCalledWith(expect.any(Function), { noteHereOnly: false });
+    expect(track).toHaveBeenCalledWith('Session', 'Deleted', 'Account');
+    const close = fetchMock.mock.calls.find(([, init]) => init?.method === 'DELETE')!;
+    expect(close[1]?.body).toBe(JSON.stringify({ code: '123456' }));
   });
 });
 

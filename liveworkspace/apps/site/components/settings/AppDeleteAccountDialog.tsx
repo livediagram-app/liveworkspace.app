@@ -4,24 +4,19 @@
 // "Settings", "Your Account"; Work Tracker 1228): the app's own dialog, the one its editor opens
 // (@liveworkspace/workbench DeleteAccountDialog), unchanged. The typed email, then the code emailed to the account, both
 // asked of the app's own api on this address with the app's token: it checks the code, deletes the app's data and
-// closes the account. Then the app's session ends and the page goes to the app's landing page as a fresh guest.
+// closes the account. Then the app's session ends and the page goes to liveworkspace.app's Sorry to See You Go page
+// (Work Tracker 1759).
 
-import { useMemo } from 'react';
-import { DeleteAccountDialog } from '@liveworkspace/workbench/components/dialogs/DeleteAccountDialog';
-import {
-  DEFERRED_AUTH_DEFAULT,
-  DeferredAuthContext,
-  type DeferredAuthState,
-} from '@liveworkspace/workbench/components/providers/deferred-auth';
 import {
   accountDeletionOf,
   deletionCodeSentOf,
   type AccountDeletion,
   type DeletionCodeSent,
 } from '@liveworkspace/workbench/lib/account-deletion';
-import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
+import { APP_ITEMS, goodbyeUrlFor, type AppName } from '@liveworkspace/sites';
 import { appAccount, appSignOut } from '@/lib/explorer/app-session';
 import { trackAppEvent } from '@/lib/explorer/telemetry';
+import { HostedDeleteAccountDialog } from './HostedDeleteAccountDialog';
 
 /** The app's own `POST /api/account/deletion-code`, with the app's token. */
 export async function sendAppDeletionCode(): Promise<DeletionCodeSent> {
@@ -63,40 +58,19 @@ export default function AppDeleteAccountDialog({
   account: { id: string; email: string | null };
   onClose: () => void;
 }) {
-  // The person, as the editor's auth bridge would publish them: all the dialog reads is the address and the way to end
-  // the session.
-  const auth = useMemo<DeferredAuthState>(
-    () => ({
-      ...DEFERRED_AUTH_DEFAULT,
-      authLoaded: true,
-      isSignedIn: true,
-      userId: account.id,
-      user: {
-        id: account.id,
-        firstName: null,
-        lastName: null,
-        fullName: null,
-        username: null,
-        email: account.email,
-        createdAt: null,
-      },
-      deleteAccount: endAppSession,
-    }),
-    [account.id, account.email],
-  );
   return (
-    <DeferredAuthContext.Provider value={auth}>
-      <DeleteAccountDialog
-        open
-        onClose={onClose}
-        onDeleted={() => window.location.assign('/')}
-        appName={app}
-        localItems={APP_ITEMS[app].nouns}
-        sendCode={sendAppDeletionCode}
-        deleteAccount={deleteAppAccount}
-        // The account-lifecycle counter, in the app's name, as its editor counts it.
-        onDataDeleted={() => trackAppEvent('Session', 'Deleted', 'Account')}
-      />
-    </DeferredAuthContext.Provider>
+    <HostedDeleteAccountDialog
+      account={account}
+      endSession={endAppSession}
+      onClose={onClose}
+      // liveworkspace.app's Sorry to See You Go page, staging's from a staging app (Work Tracker 1759).
+      onDeleted={() => location.assign(goodbyeUrlFor(location.host))}
+      appName={app}
+      localItems={APP_ITEMS[app].nouns}
+      sendCode={sendAppDeletionCode}
+      deleteAccount={deleteAppAccount}
+      // The account-lifecycle counter, in the app's name, as its editor counts it.
+      onDataDeleted={() => trackAppEvent('Session', 'Deleted', 'Account')}
+    />
   );
 }

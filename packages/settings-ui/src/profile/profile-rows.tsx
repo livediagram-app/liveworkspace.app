@@ -22,6 +22,7 @@ const PROFILE_SECTIONS = {
   security: 'Sign-in Methods',
   devices: 'Where You’re Signed In',
   account: 'Your Account',
+  danger: 'Danger Zone',
 } as const;
 
 const PROFILE_KEYWORDS = 'name display colour color cursor avatar presence profile';
@@ -76,8 +77,7 @@ function SignOutRow({ onSignOut }: { onSignOut: NonNullable<AccountSection['onSi
 
 /** The signed-in Profile's rows; none when the host has nothing to show. */
 export function profileRows(section: AccountSection): SettingsRow[] {
-  const { identity, profile, security, onSignOut, closeAccountHelp, deleteAccount, setupHref } =
-    section;
+  const { identity, profile, security, onSignOut, deleteAccount, setupHref } = section;
   const rows: SettingsRow[] = [];
   if (identity) {
     rows.push({
@@ -158,7 +158,6 @@ export function profileRows(section: AccountSection): SettingsRow[] {
     });
   }
   if (deleteAccount && rows.length > 0) rows.push(deleteAccountRow(deleteAccount));
-  else if (closeAccountHelp && rows.length > 0) rows.push(closeAccountRow(closeAccountHelp));
   return rows;
 }
 
@@ -181,9 +180,10 @@ function setupRow(href: string): SettingsRow {
   };
 }
 
-// Delete Account where the host can close the account but draws no row for it (the Explorer on an app's address,
-// liveworkspace/docs/specs/010-site/site.md "Settings", "Your Account"; Work Tracker 1228): the editors' row, its button
-// opening the host's own dialog, which asks for the typed email and the emailed code as it does in the editor.
+// Delete Account where the host can close the account but draws no row for it (liveworkspace.app's Settings, Work
+// Tracker 1758, and the Explorer on an app's address, Work Tracker 1228; liveworkspace/docs/specs/010-site/site.md
+// "Settings", "Your Account"): the editors' row in its own Danger Zone, as theirs is, its button opening the host's
+// own dialog, which asks for the typed email and the emailed code as it does in the editor.
 const DELETE_ACCOUNT_DESCRIPTION =
   'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.';
 
@@ -197,7 +197,7 @@ function deleteAccountRow(open: () => void): SettingsRow {
     kind: 'custom',
     ...row,
     keywords: 'delete close remove erase account data leave danger',
-    section: PROFILE_SECTIONS.account,
+    section: PROFILE_SECTIONS.danger,
     render: () => (
       <SettingsRowShell
         row={row}
@@ -209,28 +209,6 @@ function deleteAccountRow(open: () => void): SettingsRow {
         }
       />
     ),
-  };
-}
-
-// Delete Account where the host can't close the account itself (liveworkspace/docs/specs/010-site/site.md "Settings",
-// "Your Account"): closing is asked for by an app's server, which deletes its own data first, so this row says where it
-// lives, in any app, and links to the app's help article on it. No second dialog: one way to close an account.
-const CLOSE_ACCOUNT_DESCRIPTION =
-  'Permanently deletes your liveworkspace account and everything you own in every app. You close it from inside any app: open Settings there, then Profile, and choose Delete Account under Danger Zone. We email you a code to confirm it.';
-
-function closeAccountRow(helpHref: string): SettingsRow {
-  const row = {
-    key: 'closeAccount',
-    label: 'Delete Account',
-    description: CLOSE_ACCOUNT_DESCRIPTION,
-    link: { href: helpHref, label: 'How to Delete Your Account' },
-  };
-  return {
-    kind: 'custom',
-    ...row,
-    keywords: 'delete close remove erase account data leave danger',
-    section: PROFILE_SECTIONS.account,
-    render: () => <SettingsRowShell row={row} />,
   };
 }
 

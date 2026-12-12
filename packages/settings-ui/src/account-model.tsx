@@ -54,14 +54,11 @@ export interface AccountSection {
   security?: AccountSecurity;
   // Signing out, where the host can.
   onSignOut?: () => Promise<boolean> | boolean | void;
-  // Where closing the account is explained, for a host that can't close it itself (liveworkspace.app: closing is asked
-  // for by an app's server): an app's help article "Deleting your account". With it, Your Account ends with a Delete
-  // Account row that says where closing lives and links there. An editor draws its own Delete Account and hands none.
-  closeAccountHelp?: string;
   // Opens the host's own Delete Account dialog, for a host that can close the account but draws no Delete Account row
-  // of its own: the Explorer on an app's address, whose dialog is that app's editor's (liveworkspace/docs/specs/010-site/
-  // site.md "Settings", "Your Account"; Work Tracker 1228). With it, Your Account has a Delete Account row under Sign
-  // Out whose button calls it. A host hands this or closeAccountHelp, never both; an editor hands neither.
+  // of its own: liveworkspace.app's Settings (Work Tracker 1758) and the Explorer on an app's address, whose dialog is
+  // that app's editor's (liveworkspace/docs/specs/010-site/site.md "Settings", "Your Account"; Work Tracker 1228). With
+  // it, the Profile ends with a Danger Zone holding Delete Account, whose button calls it. An editor hands none: its
+  // own catalogue draws the row.
   deleteAccount?: () => void;
   // The first-run setup, opened again at its start (liveworkspace/docs/specs/003-accounts/onboarding.md "Reopening"):
   // liveworkspace.app's `/welcome?again=1`. With it, Your Account starts with a Set Up liveworkspace row linking there.

@@ -24,6 +24,8 @@ export type Session =
       picture: string | null;
       // For Settings' Profile header: the account's address and when it was made (ISO), where the answer had them.
       email?: string | null;
+      // The account's id, for Settings' Delete Account (Work Tracker 1758), where the answer had it.
+      id?: string | null;
       joined?: string | null;
     };
 
@@ -65,6 +67,7 @@ function ask() {
               picture: (user as Record<string, unknown>).image as string,
             }),
             email: textOf((user as Record<string, unknown>).email),
+            id: textOf((user as Record<string, unknown>).id),
             joined: textOf((user as Record<string, unknown>).createdAt),
           }
         : { state: 'out' },

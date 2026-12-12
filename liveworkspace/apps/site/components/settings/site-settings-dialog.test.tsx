@@ -20,6 +20,7 @@ vi.mock('@/lib/session', () => ({
     fullName: 'Ada Lovelace',
     colour: '#8b5cf6',
     email: 'ada@example.com',
+    id: 'user_ada',
     joined: '2026-10-23T15:13:54.270Z',
   }),
   setSessionColour: () => {},
@@ -95,6 +96,26 @@ const scopeButton = (name: string) =>
       '[role="group"][aria-label="Show settings for"] button',
     ),
   ].find((b) => b.textContent?.trim() === name)!;
+
+const buttonNamed = (el: Element | null, name: string) =>
+  [...(el?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === name);
+
+function typeInto(input: HTMLInputElement, value: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+// The six boxes take a pasted code whole, as the sign-in page's do.
+function pasteCode(dialog: Element, code: string) {
+  const first = dialog.querySelector<HTMLInputElement>('input[aria-label^="Digit"]')!;
+  act(() => {
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.assign(event, { clipboardData: { getData: () => code } });
+    first.dispatchEvent(event);
+  });
+}
 
 async function open(
   app: AppId | null,
@@ -333,30 +354,67 @@ describe('the Settings panel, on All', () => {
     expect(signOut).toHaveBeenCalledTimes(1);
   });
 
-  it('ends Your Account with Delete Account: where closing lives, and the help article of the app it was opened for', async () => {
-    const cell = () => document.querySelector('[data-settings-cell="closeAccount"]');
-    const link = () => cell()?.querySelector('a');
-    fetchMock.mockImplementation(answer);
+  // Work Tracker 1758: liveworkspace.app's own Settings closes the account as every app's does, over its session.
+  it('ends Profile with a Danger Zone Delete Account: the typed email, then the emailed code, then /goodbye', async () => {
+    signOut.mockClear();
+    const replace = vi.fn();
+    vi.stubGlobal('location', { ...window.location, replace, assign: vi.fn() });
+    fetchMock.mockImplementation((url, init) => {
+      if (url === '/api/account/deletion-code') return json(200, { sent: true });
+      if (url === '/api/account/close') {
+        const { code } = JSON.parse(init!.body as string) as { code: string };
+        return code === '123456'
+          ? json(200, { deleted: true })
+          : json(403, { error: 'invalid_code' });
+      }
+      return answer(url, init);
+    });
     await open(null, { initialCategoryId: 'account:account' });
+    const cell = () => document.querySelector('[data-settings-cell="deleteAccount"]');
     await until(cell);
-    expect(cell()!.textContent).toContain('Delete Account');
-    expect(cell()!.textContent).toContain('Danger Zone');
-    // Opened for no app: livediagram's article, in a new tab.
-    expect(link()!.getAttribute('href')).toBe(
-      'https://www.livediagram.app/help/account-and-data/deleting-your-data/#deleting-your-account',
+    // The old pointer to an app's Settings is gone: the real control is here.
+    expect(document.querySelector('[data-settings-cell="closeAccount"]')).toBeNull();
+    expect(cell()!.textContent).toContain(
+      'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.',
     );
-    expect(link()!.getAttribute('target')).toBe('_blank');
-    // Nothing on the site closes an account itself: no Delete Account button.
-    expect(
-      [...document.querySelectorAll('button')].some((b) => b.textContent === 'Delete Account'),
-    ).toBe(false);
-    act(() => root.unmount());
-    root = createRoot(container);
-    await open('liveplanner.app', { initialCategoryId: 'account:account' });
-    await until(cell);
-    expect(link()!.getAttribute('href')).toBe(
-      'https://www.liveplanner.app/help/account-and-data/deleting-your-data/#deleting-your-account',
+    expect(cell()!.querySelector('a')).toBeNull();
+    const before = fetchMock.mock.calls.length;
+    act(() => buttonNamed(cell(), 'Delete Account')!.click());
+    const dialog = () =>
+      document.querySelector('[role="dialog"][aria-labelledby="delete-account-title"]');
+    await until(dialog);
+    // Nothing is asked until the person goes through it; it names no app and nothing Offline.
+    expect(fetchMock.mock.calls.length).toBe(before);
+    expect(dialog()!.textContent).toContain('everything you own in every liveworkspace app');
+    expect(dialog()!.textContent).not.toContain('not just');
+    expect(dialog()!.textContent).not.toContain('Offline');
+    expect(buttonNamed(dialog(), 'Send Code')!.disabled).toBe(true);
+    typeInto(
+      dialog()!.querySelector<HTMLInputElement>('#delete-confirm-email')!,
+      'Ada@Example.com',
     );
+    act(() => buttonNamed(dialog(), 'Send Code')!.click());
+    await until(() => dialog()?.textContent?.includes('We emailed a 6-digit code'));
+    const sent = fetchMock.mock.calls.find(([url]) => url === '/api/account/deletion-code')!;
+    expect(sent[1]?.method).toBe('POST');
+    // A wrong code deletes nothing and says so.
+    pasteCode(dialog()!, '000000');
+    act(() => buttonNamed(dialog(), 'Delete Account')!.click());
+    await until(() => dialog()?.querySelector('[role="alert"]'));
+    expect(dialog()!.querySelector('[role="alert"]')!.textContent).toContain('Nothing was deleted');
+    expect(signOut).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    // The right one closes the account, ends the session and lands on the goodbye page.
+    pasteCode(dialog()!, '123456');
+    act(() => buttonNamed(dialog(), 'Delete Account')!.click());
+    await until(() => replace.mock.calls.length > 0);
+    expect(replace).toHaveBeenCalledWith('/goodbye');
+    expect(signOut).toHaveBeenCalled();
+    const closes = fetchMock.mock.calls.filter(([url]) => url === '/api/account/close');
+    expect(closes.map(([, init]) => [init?.method, init?.body])).toEqual([
+      ['POST', JSON.stringify({ code: '000000' })],
+      ['POST', JSON.stringify({ code: '123456' })],
+    ]);
   });
 });
 
