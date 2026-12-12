@@ -82,11 +82,11 @@ export function objectivesPage(k: Kit): Element[] {
     const rx = W * 0.48;
     return [
       kicker(k, 0, 0, colW, OBJECTIVES.eyebrow),
-      display(k, 0, u * 8, colW, u * 50, OBJECTIVES.leadIn, 7),
+      display(k, 0, u * 8, colW, u * 50, OBJECTIVES.leadIn, 6.4),
       ...OBJECTIVES.facts.flatMap(([label, value], i) =>
         labelledFact(k, 0, H - u * 37 + i * u * 12.5, colW, label, value),
       ),
-      ...outcomeRows(k, rx, u * 8, W - rx, (H - u * 8) / n, 4),
+      ...outcomeRows(k, rx, u * 8, W - rx, (H - u * 8) / n, 3.2),
     ];
   }
   const tall = shape === 'tall';
@@ -404,7 +404,7 @@ export const AGENDA_SET_LAYOUTS: readonly PageLayout[] = [
     label: 'Agenda',
     description: "A day's running order down a time rail, the keynote marked",
     whenToUse:
-      "One day's timed running order. Not rooms side by side (Conference Schedule). Fill title, lead, 8 slots: time, session, who.",
+      "A day's timed running order. Not rooms (Schedule). Fill title, lead, 8 slots: time, session, who.",
     build: (b: LayoutBox) => agendaDay(kit(b)),
   },
   {
@@ -413,7 +413,7 @@ export const AGENDA_SET_LAYOUTS: readonly PageLayout[] = [
     label: 'Contents',
     description: "A report's six chapters with pages, one marked to start with",
     whenToUse:
-      "A report or guide's chapters. Not a newsletter (In This Issue). Fill 6 chapters: number, name, a line, page; lead.",
+      "A report's chapters. Not a newsletter. Fill lead, 6 chapters: number, name, line, page.",
     build: (b: LayoutBox) => contentsPage(kit(b)),
   },
   {
@@ -422,7 +422,7 @@ export const AGENDA_SET_LAYOUTS: readonly PageLayout[] = [
     label: 'Meeting Agenda',
     description: "A meeting's purpose, its items with leads and needs, its time",
     whenToUse:
-      'A working meeting. Not an event (Agenda). Fill purpose (under 9 words), when, where, chair, 5 items: lead, need, minutes.',
+      'A working meeting. Not an event. Fill purpose, when, where, chair, 5 items: lead, need, min.',
     build: (b: LayoutBox) => meetingAgenda(kit(b)),
   },
   {
@@ -431,7 +431,7 @@ export const AGENDA_SET_LAYOUTS: readonly PageLayout[] = [
     label: 'Objectives',
     description: 'What a session leaves people able to do: three ticked outcomes',
     whenToUse:
-      'What a class or workshop teaches. Not its timings (Agenda). Fill lead-in, 3 outcomes (verb first) with a line, for, bring.',
+      'What training teaches. Not timings. Fill lead-in, 3 outcomes (verb first) with a line.',
     build: (b: LayoutBox) => objectivesPage(kit(b)),
   },
   {
@@ -439,8 +439,7 @@ export const AGENDA_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'agenda',
     label: 'Course Outline',
     description: 'A course week by week down a rail, and its length and cost',
-    whenToUse:
-      'A course over weeks. Not one day (Agenda) or dated plans (Timeline). Fill title, lead, 6 weeks: theme, what you make.',
+    whenToUse: 'A course over weeks. Not one day. Fill title, lead, 6 weeks: theme, what you make.',
     build: (b: LayoutBox) => courseOutline(kit(b)),
   },
   {
@@ -449,7 +448,7 @@ export const AGENDA_SET_LAYOUTS: readonly PageLayout[] = [
     label: 'In This Issue',
     description: "A newsletter's cover story with its picture, and four more",
     whenToUse:
-      "A newsletter's contents. Not a report (Contents). Fill cover headline, standfirst, page; 4 stories: page, section, headline.",
+      "A newsletter's contents. Not a report. Fill cover story, 4 stories: page, section, headline.",
     build: (b: LayoutBox) => inThisIssue(kit(b)),
   },
   {
@@ -458,7 +457,7 @@ export const AGENDA_SET_LAYOUTS: readonly PageLayout[] = [
     label: 'Conference Schedule',
     description: 'A day of sessions in a table of rooms and times',
     whenToUse:
-      'Parallel sessions by room. Not one track (Agenda). Fill title, lead, the table (times down, rooms across), three facts.',
+      'Talks in rooms at once. Not one track. Fill title, lead, table (times down, rooms across).',
     build: (b: LayoutBox) => eventSchedule(kit(b)),
   },
 ];
