@@ -17,7 +17,6 @@ import {
   buildPoster,
   buildProfile,
   buildProgressReport,
-  buildQuestions,
   buildRoadmap,
   buildSurveyResults,
 } from './page-layouts-more';
@@ -34,6 +33,7 @@ import {
   type IntroSetLayoutId,
 } from './page-layouts-set-intro';
 import { AGENDA_SET_LAYOUTS, type AgendaSetLayoutId } from './page-layouts-set-agenda-2';
+import { CONTENT_SET_LAYOUTS, type ContentSetLayoutId } from './page-layouts-set-content-3';
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
@@ -52,6 +52,7 @@ export type PageLayoutId =
   | CoversSetLayoutId
   | IntroSetLayoutId
   | AgendaSetLayoutId
+  | ContentSetLayoutId
   | PostersSetLayoutId
   | DataSetLayoutId
   | StepsSetLayoutId
@@ -66,7 +67,6 @@ export type PageLayoutId =
   | 'timeline'
   | 'comparison'
   | 'chart-story'
-  | 'top-tips'
   | 'quote'
   | 'team'
   | 'facts-grid'
@@ -78,7 +78,6 @@ export type PageLayoutId =
   | 'progress-report'
   | 'roadmap'
   | 'agenda'
-  | 'questions'
   | 'profile'
   | 'pros-cons'
   | 'before-after'
@@ -365,34 +364,6 @@ function chartStory(k: Kit): Element[] {
   ];
 }
 
-function topTips(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Five tips to get started');
-  const tips = [
-    ['zap', 'Start small: one page, one idea.'],
-    ['target', 'Lead with the number that matters most.'],
-    ['star', 'Use one accent colour, and use it on purpose.'],
-    ['clock', 'Cut every word that does not earn its place.'],
-    ['check-circle', 'Read it at a glance before you share it.'],
-  ] as const;
-  const rowH = Math.min(u * 24, (H - head.top) / tips.length);
-  const icon = Math.min(u * 12, rowH * 0.6);
-  return [
-    ...head.els,
-    ...tips.flatMap(([iconId, line], i) => {
-      const y = head.top + i * rowH;
-      return [
-        k.shape('icon', 0, y, icon, icon, { iconId }),
-        k.text(icon + u * 5, y, W - icon - u * 5, icon, line, {
-          textSize: 'lg',
-          textAlignY: 'middle',
-        }),
-      ];
-    }),
-  ];
-}
-
 export type PageLayout = {
   id: PageLayoutId;
   label: string;
@@ -465,15 +436,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'A bar chart with its headline percentage and three takeaways; use when a trend tells the story.',
     build: (b) => chartStory(kit(b)),
-  },
-  {
-    id: 'top-tips',
-    category: 'content',
-    label: 'Top Tips',
-    description: 'Five tips, each an icon beside a line',
-    whenToUse:
-      'Five practical tips on one topic, each one line; use for advice people act on, not for data.',
-    build: (b) => topTips(kit(b)),
   },
   {
     id: 'quote',
@@ -557,14 +519,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     description: 'Now, Next and Later, three items each',
     whenToUse: 'What comes now, next and later; use for a plan without fixed dates.',
     build: buildRoadmap,
-  },
-  {
-    id: 'questions',
-    category: 'content',
-    label: 'Questions and Answers',
-    description: 'Four questions and their answers',
-    whenToUse: 'Four common questions answered plainly; use for an FAQ or to clear up confusion.',
-    build: buildQuestions,
   },
   {
     id: 'profile',
@@ -664,6 +618,7 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...COVERS_SET_LAYOUTS,
   ...INTRO_SET_LAYOUTS,
   ...AGENDA_SET_LAYOUTS,
+  ...CONTENT_SET_LAYOUTS,
   ...POSTERS_SET_LAYOUTS,
   ...DATA_SET_LAYOUTS,
   ...STEPS_SET_LAYOUTS,

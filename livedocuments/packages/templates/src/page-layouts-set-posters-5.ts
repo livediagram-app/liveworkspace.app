@@ -1,14 +1,12 @@
-// Posters layouts, part four (docs/specs/007-editor/pages-mode.md "Layouts"): a big sale, a
-// workplace notice and a motivational poster. Pure builders on the shared kit: the page's content
+// Posters layouts, part four (docs/specs/007-editor/pages-mode.md "Layouts"): a big sale and a
+// motivational poster. Pure builders on the shared kit: the page's content
 // box in, uncoloured elements out, a tall page stacking and a squarer or wide one side by side.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { iconDisc, iconRow } from './page-layout-parts';
 import {
   centredTitle,
   column,
   eyebrow,
-  hairline,
   isSplit,
   matchedTitles,
   type Block,
@@ -124,108 +122,6 @@ function bigSale(k: Kit): Element[] {
   );
 }
 
-const RULES = [
-  'Wear a hi-vis jacket at all times',
-  'Sign in at the site office first',
-  'Visitors must be escorted',
-] as const;
-
-function notice(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const split = isSplit(k);
-  // The sign's head: a tinted band, a warning icon at each end and the word set large.
-  const bandH = u * 22;
-  const icon = u * 12;
-  const band = [
-    k.shape('square', 0, 0, W, bandH, { label: '', borderRadius: 'md' }),
-    k.shape('icon', u * 6, (bandH - icon) / 2, icon, icon, { iconId: 'alert-triangle' }),
-    k.shape('icon', W - u * 6 - icon, (bandH - icon) / 2, icon, icon, {
-      iconId: 'alert-triangle',
-    }),
-    centredTitle(k, icon + u * 10, u * 3, W - 2 * (icon + u * 10), bandH - u * 6, 'CAUTION'),
-  ];
-  const top = bandH + u * 6;
-  const x = split ? W * 0.36 + u * 6 : 0;
-  const w = W - x;
-  const align = split ? {} : centre;
-  const headline: Block = {
-    h: u * 18,
-    grow: 1,
-    max: u * 28,
-    draw: (y, h) =>
-      matchedTitles(
-        k,
-        [
-          [x, y, w, h / 2, 'Hard hats must be worn'],
-          [x, y + h / 2, w, h / 2, 'beyond this point'],
-        ],
-        align,
-      ),
-  };
-  const rules: Block = {
-    h: u * 27,
-    gap: u * 6,
-    draw: (y, h) => {
-      const rowH = h / RULES.length;
-      const ic = Math.min(u * 7, rowH * 0.8);
-      const rx = split ? x : W * 0.12;
-      return RULES.flatMap((line, i) =>
-        iconRow(
-          k,
-          rx,
-          y + i * rowH + (rowH - ic) / 2,
-          split ? w : W * 0.8,
-          ic,
-          'check-circle',
-          line,
-          {
-            textSize: 'lg',
-          },
-        ),
-      );
-    },
-  };
-  const foot: Block = {
-    h: u * 10,
-    gap: u * 6,
-    draw: (y) => [
-      hairline(k, x, y, w, u * 0.8),
-      k.text(x, y + u * 3, w, u * 7, 'Site office: extension 214 · Emergency: 999', {
-        textBold: true,
-        ...align,
-      }),
-    ],
-  };
-  if (split) {
-    const d = Math.min(W * 0.36, H - top);
-    return [
-      ...band,
-      ...iconDisc(k, 0, top + (H - top - d) / 2, d, 'shield').els,
-      ...column(top, H - top, [headline, rules, foot], u * 4, true),
-    ];
-  }
-  return [
-    ...band,
-    ...column(
-      top,
-      H - top,
-      [
-        {
-          h: u * 26,
-          grow: 1,
-          max: u * 50,
-          draw: (y, h) => iconDisc(k, (W - h) / 2, y, h, 'shield').els,
-        },
-        { ...headline, gap: u * 6 },
-        rules,
-        foot,
-      ],
-      u * 4,
-    ),
-  ];
-}
-
 const MANTRA = [
   ['START', 'where you are.'],
   ['USE', 'what you have.'],
@@ -299,5 +195,4 @@ function motivational(k: Kit): Element[] {
 }
 
 export const buildBigSale = (b: LayoutBox) => bigSale(kit(b));
-export const buildNotice = (b: LayoutBox) => notice(kit(b));
 export const buildMotivational = (b: LayoutBox) => motivational(kit(b));

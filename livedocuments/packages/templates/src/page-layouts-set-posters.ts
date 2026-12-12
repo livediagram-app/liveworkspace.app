@@ -5,7 +5,7 @@ import type { PageLayout } from './page-layouts';
 import { buildComingSoon, buildExhibition, buildGigPoster } from './page-layouts-set-posters-2';
 import { buildHiring, buildResearch } from './page-layouts-set-posters-3';
 import { buildTravel } from './page-layouts-set-posters-4';
-import { buildBigSale, buildMotivational, buildNotice } from './page-layouts-set-posters-5';
+import { buildBigSale, buildMotivational } from './page-layouts-set-posters-5';
 
 export type PostersSetLayoutId =
   | 'gig-poster'
@@ -15,7 +15,6 @@ export type PostersSetLayoutId =
   | 'research-poster'
   | 'hiring'
   | 'big-sale'
-  | 'notice'
   | 'motivational';
 
 export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
@@ -77,15 +76,6 @@ export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
     description: 'Up to 50% off set in a big disc, the dates, the departments and where to shop',
     whenToUse: 'A shop sale: the discount set huge, the dates and where to shop.',
     build: buildBigSale,
-  },
-  {
-    id: 'notice',
-    category: 'content',
-    label: 'Notice',
-    description: 'A workplace sign: a Caution band, a big icon, the rule and what else to do',
-    whenToUse:
-      'A workplace sign or rule people must follow, with what to do instead; short and direct.',
-    build: buildNotice,
   },
   {
     id: 'motivational',

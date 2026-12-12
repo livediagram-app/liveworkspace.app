@@ -1,108 +1,10 @@
-// People and Ideas layouts, part two (docs/specs/007-editor/pages-mode.md "Layouts"): values,
-// an idea board, a user persona and shout-outs. Pure builders on the shared kit, laid out in
+// People and Ideas layouts, part two (docs/specs/007-editor/pages-mode.md "Layouts"): a user
+// persona and shout-outs. Pure builders on the shared kit, laid out in
 // proportions of the page's content box so each fits every size and orientation.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
 import { CROSS_ROSE, iconDisc, iconRow, TICK_GREEN } from './page-layout-parts';
-import { avatar, card, clamp, eyebrow, rule, sticky } from './page-layouts-set-people-parts';
-
-const VALUES = [
-  ['heart', 'Care first', 'We ask how someone is before we ask for the update.'],
-  ['eye', 'Say it plainly', 'Clear beats clever, in code, copy and conversation.'],
-  ['users', 'Win together', 'Credit is shared. So are the hard days.'],
-  ['zap', 'Ship and learn', 'Small steps in front of real people, every week.'],
-  ['shield', 'Own it', 'If you see it, it is yours until it finds a home.'],
-  ['smile', 'Make room for joy', 'Good work and a good laugh are not opposites.'],
-] as const;
-
-function values(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'What we stand for', 'Six promises we make to each other.');
-  // Three across unless the page is much taller than wide (a square and a 4:5 post take three).
-  const cols = H < W * 1.3 ? 3 : 2;
-  const rows = VALUES.length / cols;
-  const gapX = u * 6;
-  const gapY = u * 4;
-  const cellW = (W - gapX * (cols - 1)) / cols;
-  const cellH = (H - head.top - gapY * (rows - 1)) / rows;
-  const textH = u * 20;
-  const d = clamp(cellH - textH - u * 3, u * 9, Math.min(u * 20, cellW * 0.4));
-  const centred = { textAlignX: 'center' } as const;
-  return [
-    ...head.els,
-    ...VALUES.flatMap(([iconId, name, line], i) => {
-      const x = (i % cols) * (cellW + gapX);
-      // Each value as one block, centred down its cell.
-      const blockH = d + u * 3 + textH;
-      const y =
-        head.top + Math.floor(i / cols) * (cellH + gapY) + Math.max(0, (cellH - blockH) / 2);
-      const nameY = y + d + u * 3;
-      return [
-        ...iconDisc(k, x + (cellW - d) / 2, y, d, iconId).els,
-        k.text(x, nameY, cellW, u * 6, name, { textSize: 'lg', textBold: true, ...centred }),
-        k.text(x + u, nameY + u * 9.5, cellW - u * 2, u * 10.5, line, centred),
-      ];
-    }),
-  ];
-}
-
-const IDEAS = [
-  ['No meetings before 10am', 12],
-  ['Walking one-to-ones', 9],
-  ['A shared playlist for the office', 7],
-  ['Demo one small thing every week', 6],
-  ['Breakfast on the first Monday', 4],
-  ['Write the week’s goal on the wall', 3],
-] as const;
-// The slight turn each note is stuck on at, so the board reads as hand-made.
-const TILTS = [-2.5, 1.5, -1, 2, -1.5, 1] as const;
-// A note's widest, as a share of its height.
-const NOTE_ASPECT = 1.35;
-
-function ideaBoard(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'How might we fix Mondays?', 'Team brainstorm, 14 October: 41 votes.');
-  const nextH = u * 18;
-  const cols = W >= H * 0.9 ? 3 : 2;
-  const rows = IDEAS.length / cols;
-  const cellW = W / cols;
-  const cellH = (H - head.top - nextH - u * 4) / rows;
-  // Each note square, inset in its cell so a turned corner stays on the page.
-  // Each note a little wider than tall at most, inset in its cell so a turned corner stays on the
-  // page and the vote disc on its corner clears the next.
-  const h = cellH - u * 6;
-  const vote = clamp(h * 0.3, u * 8, u * 12);
-  const w = Math.min(cellW - u * 4 - vote * 0.6, h * NOTE_ASPECT);
-  return [
-    ...head.els,
-    ...IDEAS.flatMap(([idea, votes], i) => {
-      const x = (i % cols) * cellW + (cellW - w) / 2;
-      const y = head.top + Math.floor(i / cols) * cellH + (cellH - h) / 2;
-      return [
-        sticky(k, x, y, w, h, idea, {
-          rotation: TILTS[i],
-          textSize: h > u * 28 && w > u * 34 ? 'lg' : 'md',
-          textAlignX: 'center',
-          textAlignY: 'middle',
-          textBold: i === 0,
-        }),
-        // The votes it drew, in a disc stuck over its bottom corner.
-        k.shape('circle', x + w - vote * 0.7, y + h - vote * 0.7, vote, vote, {
-          label: `${votes}`,
-          textBold: true,
-          textSize: 'lg',
-        }),
-      ];
-    }),
-    k.callout(0, H - nextH, W, nextH, {
-      pageTitle: 'Next step',
-      label: 'Trial the top two for a month, then vote again on 14 November.',
-      textSize: 'md',
-    }),
-  ];
-}
+import { avatar, card, clamp, eyebrow, rule } from './page-layouts-set-people-parts';
 
 const GOALS = [
   'See the whole week at a glance',
@@ -297,7 +199,5 @@ function shoutOuts(k: Kit): Element[] {
   ];
 }
 
-export const buildValues = (b: LayoutBox) => values(kit(b));
-export const buildIdeaBoard = (b: LayoutBox) => ideaBoard(kit(b));
 export const buildPersona = (b: LayoutBox) => persona(kit(b));
 export const buildShoutOuts = (b: LayoutBox) => shoutOuts(kit(b));

@@ -8,7 +8,6 @@ import {
   buildCarouselCover,
   buildCountdown,
   buildMilestone,
-  buildTipOfTheDay,
   buildWelcome,
 } from './page-layouts-set-social-2';
 import {
@@ -18,7 +17,6 @@ import {
 } from './page-layouts-set-social-3';
 
 export type SocialSetLayoutId =
-  | 'tip-of-the-day'
   | 'milestone'
   | 'countdown'
   | 'welcome'
@@ -36,14 +34,6 @@ export const SOCIAL_SET_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'The first card of a social carousel: one hook that makes people swipe; not for detail.',
     build: buildCarouselCover,
-  },
-  {
-    id: 'tip-of-the-day',
-    category: 'content',
-    label: 'Tip of the Day',
-    description: 'A numbered tip set large and three reasons it works',
-    whenToUse: 'One tip set large with three reasons it works; use for a single habit or trick.',
-    build: buildTipOfTheDay,
   },
   {
     id: 'milestone',
