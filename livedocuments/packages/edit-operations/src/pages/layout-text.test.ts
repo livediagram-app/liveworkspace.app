@@ -134,7 +134,7 @@ describe('a layout written by slot', () => {
     const body = slotIds(out.laid, 'body');
     expect(labelOf(out.tab, body[0]!)).toBe('First goal');
     expect(
-      out.lines.some((l) => l.startsWith("Page 1: 5 body texts keep the layout's sample")),
+      out.lines.some((l) => l.startsWith("Page 1: 6 body texts keep the layout's sample")),
     ).toBe(true);
   });
 

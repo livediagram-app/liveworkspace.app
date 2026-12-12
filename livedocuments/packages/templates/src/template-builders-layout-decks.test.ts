@@ -115,7 +115,8 @@ describe('the slide deck templates built from layouts', () => {
         expect(heading && buildOf(heading), `${kind} ${slide.name}`).toBeUndefined();
       });
     }
-    expect(built).toBeGreaterThanOrEqual(9);
+    // Builds go column by column, so a slide of rows (Objectives, Work Tracker 1729) shows its points at once.
+    expect(built).toBeGreaterThanOrEqual(8);
   });
 
   it('charts its own figures, and fills each ring to the figure written on it', () => {
@@ -159,3 +160,24 @@ function slideElements(kind: LayoutDeckKind, name: string): Element[] {
   const i = LAYOUT_DECKS[kind].slides.findIndex((s) => s.name === name);
   return buildLayoutDeck(kind).filter((e) => pageAt(pages, centre(e)) === pages[i]);
 }
+
+describe('accent shapes in the decks (Work Tracker 1729)', () => {
+  it('leaves an accent shape and what is on it to the theme: the Objectives ticks stay near white', () => {
+    // Re-inking a deck's pages measured the tick on an accent disc against a default fill and greyed it. A box the
+    // theme fills is a surface of unknown tone, left as it is with what sits on it.
+    let ticks = 0;
+    for (const kind of kinds) {
+      for (const el of buildLayoutDeck(kind)) {
+        if (el.type !== 'shape') continue;
+        if (el.shape === 'icon' && el.iconId === 'check' && el.strokeColor === '#fbfcfd')
+          ticks += 1;
+        if (el.colorPreset === 'bold') {
+          expect(el.fillColor, `${kind} ${el.label}`).toBeUndefined();
+          expect(el.textColor, `${kind} ${el.label}`).toBeUndefined();
+        }
+      }
+    }
+    // Three Objectives slides (Team Welcome, Workshop Kickoff, Class Lesson), three ticks each.
+    expect(ticks).toBe(9);
+  });
+});

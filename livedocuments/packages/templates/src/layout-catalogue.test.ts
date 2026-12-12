@@ -4,6 +4,7 @@ import { layoutCatalogueFor, pageLayoutById } from './layout-catalogue';
 import { PAGE_LAYOUTS } from './page-layouts';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 import { INTRO_SLIDE_LAYOUTS } from './slide-layouts-intro';
+import { AGENDA_SLIDE_LAYOUTS } from './slide-layouts-agenda';
 import { CONTENT_SLIDE_LAYOUTS } from './slide-layouts-explain';
 
 // docs/specs/007-editor/pages-mode.md "Layouts" and "Slide layouts" (Work Tracker 1728): both catalogues file their
@@ -64,6 +65,23 @@ describe('the layout catalogues', () => {
       'slide-speaker',
       'slide-question',
     ]) {
+      expect(pageLayoutById(gone as never)).toBeUndefined();
+    }
+  });
+
+  it('say what is coming with at least six Agenda slides, each a different job', () => {
+    const agenda = SLIDE_LAYOUTS.filter((l) => l.category === 'agenda');
+    expect(agenda.length).toBeGreaterThanOrEqual(6);
+    expect(agenda.map((l) => l.id)).toEqual(AGENDA_SLIDE_LAYOUTS.map((l) => l.id));
+    expect(new Set(agenda.map((l) => l.label)).size).toBe(agenda.length);
+    // Each says when not to use it, naming the layout to use instead, and what to fill in.
+    for (const l of agenda) {
+      expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
+      expect(l.whenToUse, l.id).toMatch(/\bFill\b/);
+    }
+    // The Agenda slides they replace are gone (documents that placed them keep their slides as they are); Agenda and
+    // Objectives keep their ids, rebuilt.
+    for (const gone of ['slide-agenda-grid', 'slide-agenda-image']) {
       expect(pageLayoutById(gone as never)).toBeUndefined();
     }
   });

@@ -2,7 +2,7 @@
 // under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
 // also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
 // (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts,
-// slide-layouts-explain.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// slide-layouts-agenda.ts, slide-layouts-explain.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
 // 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -13,8 +13,8 @@ import {
   goalsProgressSlide,
   threeStatsSlide,
 } from './slide-layouts-data';
-import { agendaGridSlide, objectivesSlide } from './slide-layouts-openers';
 import { INTRO_SLIDE_LAYOUTS, type IntroSlideLayoutId } from './slide-layouts-intro';
+import { AGENDA_SLIDE_LAYOUTS, type AgendaSlideLayoutId } from './slide-layouts-agenda';
 import { CONTENT_SLIDE_LAYOUTS, type ContentSlideLayoutId } from './slide-layouts-explain';
 import {
   slideChartStory,
@@ -30,7 +30,6 @@ import {
   slideTimeline,
 } from './slide-layouts-carried-steps';
 import {
-  slideAgenda,
   slideProjectPlan,
   slideQuote,
   slideRoadmap,
@@ -49,12 +48,7 @@ import {
   threeImagesSlide,
   twoImagesSlide,
 } from './slide-layouts-pictures';
-import {
-  agendaImageSlide,
-  compareCardsSlide,
-  statImageSlide,
-  teamThreeSlide,
-} from './slide-layouts-designed';
+import { compareCardsSlide, statImageSlide, teamThreeSlide } from './slide-layouts-designed';
 import { milestonesSlide, nowNextLaterSlide, processFlowSlide } from './slide-layouts-steps';
 import {
   callToActionSlide,
@@ -74,11 +68,10 @@ import { PAGE_LAYOUT_CATEGORIES, type PageLayout, type PageLayoutId } from './pa
 
 export type SlideLayoutId =
   | IntroSlideLayoutId
+  | AgendaSlideLayoutId
   | ContentSlideLayoutId
   | 'slide-statement'
   | 'slide-closing'
-  | 'slide-objectives'
-  | 'slide-agenda-grid'
   | 'slide-full-image'
   | 'slide-takeaway'
   | 'slide-logos'
@@ -105,14 +98,12 @@ export type SlideLayoutId =
   | 'slide-two-images'
   | 'slide-image-mosaic'
   | 'slide-quote-image'
-  | 'slide-agenda-image'
   | 'slide-compare-cards'
   | 'slide-stat-image'
   | 'slide-team-three'
   | 'slide-testimonial'
   | 'slide-pricing-table'
   // The slide-owned copies of what were infographic layouts (slide-layouts-carried-*.ts).
-  | 'slide-agenda'
   | 'slide-quote'
   | 'slide-big-number'
   | 'slide-key-stats'
@@ -195,43 +186,11 @@ const copied = (
   build: (b: LayoutBox) => Element[],
 ): SlideLayout => ({ id, category, label, description, whenToUse, build });
 
-// Every slide layout, in category order: the Intro ones first (slide-layouts-intro.ts), the Content ones after Agenda
-// (slide-layouts-explain.ts), then the rest.
+// Every slide layout, in category order: the Intro ones first (slide-layouts-intro.ts), the Agenda ones
+// (slide-layouts-agenda.ts), the Content ones (slide-layouts-explain.ts), then the rest.
 export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...INTRO_SLIDE_LAYOUTS,
-  own(
-    'slide-objectives',
-    'agenda',
-    'Objectives',
-    'Three numbered cards: what the room will leave with',
-    'Use near the start to say what the audience will be able to do by the end; three outcomes.',
-    objectivesSlide,
-  ),
-  own(
-    'slide-agenda-grid',
-    'agenda',
-    'Agenda Grid',
-    'Four numbered parts on cards, each with its time',
-    'Use for a short running order of four parts with their times.',
-    agendaGridSlide,
-  ),
-  own(
-    'slide-agenda-image',
-    'agenda',
-    'Agenda and Image',
-    'A picture down the left edge, four numbered parts beside it',
-    'Use for a four-part running order when you have a photo that sets the scene.',
-    agendaImageSlide,
-  ),
-  copied(
-    'slide-agenda',
-    'agenda',
-    'Agenda',
-    'Six timed items, each with a note',
-    'Use for a longer running order where each part has a time and a note.',
-    slideAgenda,
-  ),
-  // The Content ones (slide-layouts-explain.ts).
+  ...AGENDA_SLIDE_LAYOUTS,
   ...CONTENT_SLIDE_LAYOUTS,
   own(
     'slide-statement',

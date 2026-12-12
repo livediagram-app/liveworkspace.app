@@ -175,7 +175,6 @@ livedocuments/packages/document/src/nearest-towards.ts	liveknowledge/packages/do
 livedocuments/packages/document/src/page-content.ts	liveknowledge/packages/document/src/page-content.ts
 livedocuments/packages/document/src/page-default-background.ts	liveknowledge/packages/document/src/page-default-background.ts
 livedocuments/packages/document/src/page-image.ts	liveknowledge/packages/document/src/page-image.ts
-livedocuments/packages/document/src/page-ink.ts	liveknowledge/packages/document/src/page-ink.ts
 livedocuments/packages/document/src/page-theme-fills.ts	liveknowledge/packages/document/src/page-theme-fills.ts
 livedocuments/packages/document/src/pages-background-copy.ts	liveknowledge/packages/document/src/pages-background-copy.ts
 livedocuments/packages/document/src/paginate.ts	liveknowledge/packages/document/src/paginate.ts

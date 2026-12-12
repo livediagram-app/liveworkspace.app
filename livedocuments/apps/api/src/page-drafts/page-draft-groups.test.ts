@@ -164,19 +164,15 @@ describe('reading the groups', () => {
   });
 
   it('never puts a number longer than a part’s number slot holds into it', () => {
-    const [part] = groupsOf('slide', 'slide-agenda-grid');
+    const [part] = groupsOf('slide', 'slide-contents');
     expect(part!.figureMax).toBe(3);
     expect(groupsOf('slide', 'slide-key-stats')[0]!.figureMax).toBeNull();
     // A facts grid's "7" is a figure like its other cards'.
     expect(groupsOf('infographic', 'facts-grid').every((g) => g.figureMax === null)).toBe(true);
-    const read = readGroups(
-      [part!],
-      [
-        { label: 'Customers', value: '1.4M' },
-        { label: 'Welcome', value: '01' },
-      ],
-      words,
-    );
+    // A chapter of Contents: its number, its name and its line (Work Tracker 1729).
+    const item = (figure: string, name: string) =>
+      Object.fromEntries(part!.members.map((m) => [m.key, m.key === part!.figure ? figure : name]));
+    const read = readGroups([part!], [item('1.4M', 'Customers'), item('01', 'Welcome')], words);
     expect([...read.words.values()]).toContain('01');
     expect([...read.words.values()]).not.toContain('1.4M');
   });
