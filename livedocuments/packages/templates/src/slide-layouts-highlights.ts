@@ -7,6 +7,7 @@
 // Every figure is words, never sample bars or rings a text fill cannot change. Sample words tell one story:
 // Fieldwork's 2026 year and its customers.
 import type { Element } from '@livedocuments/document';
+import { LABEL_FONT_PX, LABEL_LINE_HEIGHT } from '@livedocuments/document';
 import { headlineTextScale, kit, type Kit, type LayoutBox } from './page-layout-kit';
 import {
   accentShape,
@@ -60,8 +61,9 @@ function big(
   return k.text(x, y, w, h, label, { ...sized(k, wide, n), textBold: true, textAlignY: 'top' });
 }
 
-/** A figure in display type: `big`, but never larger than one line of it fills its box, so a figure never breaks
- *  across lines (a longer one is set smaller instead). */
+/** A figure in display type: `big`, but never larger than one line of it fills its box, and the box one line tall,
+ *  so a figure never breaks across lines: a longer one written in (change_pages) wraps past the box and is shrunk
+ *  to one line instead. */
 function figure(
   k: Kit,
   x: number,
@@ -73,10 +75,8 @@ function figure(
   n: number,
 ) {
   const el = big(k, x, y, w, h, label, wide, n);
-  return {
-    ...el,
-    textScale: Math.min(el.textScale ?? 1, headlineTextScale(el.width, el.height, label)),
-  };
+  const textScale = Math.min(el.textScale ?? 1, headlineTextScale(el.width, el.height, label));
+  return { ...el, textScale, height: Math.ceil(LABEL_FONT_PX.lg * textScale * LABEL_LINE_HEIGHT) };
 }
 
 /** A small bold label in the quieter ink over the words it names (Why it moved). */

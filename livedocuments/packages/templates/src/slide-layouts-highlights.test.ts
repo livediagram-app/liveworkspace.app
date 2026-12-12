@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { Element } from '@livedocuments/document';
+import {
+  LABEL_FONT_PX,
+  LABEL_LINE_HEIGHT,
+  shrinkTextToBox,
+  textLinesAt,
+  type Element,
+} from '@livedocuments/document';
 import { headlineTextScale } from './page-layout-kit';
 import { HIGHLIGHTS_SLIDE_LAYOUTS } from './slide-layouts-highlights';
 
@@ -46,11 +52,24 @@ describe('the Highlights slides', () => {
         }
       });
 
-      it('sets every figure on one line: never larger than one line of it fits its box', () => {
+      it('sets every figure on one line, in a box one line tall, so a longer one written in shrinks', () => {
         for (const el of [...texts(wide), ...texts(classic)]) {
           if (hasLetter(el.label) || !/\d/.test(el.label)) continue;
           expect(el.textScale!, el.label).toBeLessThanOrEqual(
-            headlineTextScale(el.width, el.height, el.label),
+            headlineTextScale(el.width, Infinity, el.label),
+          );
+          const line = LABEL_FONT_PX.lg * el.textScale! * LABEL_LINE_HEIGHT;
+          expect(el.height, el.label).toBeGreaterThanOrEqual(line);
+          expect(el.height, el.label).toBeLessThan(line * 2);
+        }
+      });
+
+      it('shrinks a longer figure written in to one line', () => {
+        for (const el of texts(classic)) {
+          if (hasLetter(el.label) || !/\d/.test(el.label)) continue;
+          const longer = { ...el, label: `${el.label}00` };
+          expect(textLinesAt(shrinkTextToBox(longer), shrinkTextToBox(longer).textScale ?? 1)).toBe(
+            1,
           );
         }
       });

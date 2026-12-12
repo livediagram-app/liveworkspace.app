@@ -29,6 +29,19 @@ function relabel(el: Element, label: string, slot: string): Element {
     fields.textSize === 'lg' &&
     typeof fields.textScale === 'number' &&
     fields.textAlignY === 'middle';
+  // A figure of one word (`£12.4m`) never wraps by the line count shrinkTextToBox reads, but the canvas breaks it
+  // between its characters: its type shrinks until the word fits the box's width, as a headline's does.
+  const word =
+    slot.startsWith('figures') &&
+    el.type === 'text' &&
+    typeof fields.textScale === 'number' &&
+    !/\s/.test(label.trim());
+  if (word) {
+    const across =
+      (headlineTextScale(el.width, Infinity, label) * labelFontPx('lg')) / textPxOf(el);
+    const fitted = Math.floor(Math.min(1, across) * (fields.textScale as number) * 100) / 100;
+    return shrinkTextToBox({ ...el, label, textScale: fitted });
+  }
   if (!headline) return el.type === 'text' ? shrinkTextToBox({ ...el, label }) : { ...el, label };
   const fitted = headlineTextScale(el.width, el.height, label);
   return { ...el, label, textScale: Math.min(fields.textScale as number, fitted) };
