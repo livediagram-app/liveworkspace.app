@@ -143,6 +143,10 @@ order, a failure on the last step leaves a signed-in person who can try again wi
 other way round, the app's data would be left with no account to reach it. The accounts Worker
 needs the app's client secret as well as the token, so it runs in the Worker.
 
+Once the account is closed and the page's session ended, the page goes to liveworkspace.app's Sorry to See You Go page
+(`goodbyeUrlFor(location.host)` from `@liveworkspace/sites`, [site.md](../010-site/site.md#sorry-to-see-you-go-goodbye)),
+as every app's does.
+
 ## Checking the token in the API Worker
 
 Build the verifier once at module scope so the key set

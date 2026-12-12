@@ -1210,17 +1210,18 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     On an app's address and in an editor, the same two sections in place, over the app's token; Google's
     **Connect** goes to Google and comes back to the app with Settings open.
   - **Your Account**: **Sign Out** where the host can sign out (`AccountHost.onSignOut`), and, in an editor's All, the
-    editor's Trash, Cloud Sync, Reset All Settings and Delete Account, folded in as above. On liveworkspace.app, under
-    Sign Out, a **Delete Account** row that says where closing the account lives (`AccountHost.closeAccountHelp`):
-    "Permanently deletes your liveworkspace account and everything you own in every app. You close it from inside
-    any app: open Settings there, then Profile, and choose Delete Account under Danger Zone. We email you a code to
-    confirm it." Its **How to Delete Your Account** link opens the help article "Deleting your account" in a new tab,
-    the one of the app the panel was opened for (livediagram's when it was opened for none). The site draws no Delete
-    Account of its own: closing is asked for by an app's server, with its own client and the person's token for it,
-    and deletes that app's data first ([accounts.md](../003-accounts/accounts.md#closing-an-account)); liveworkspace.app
-    has neither, so a second dialog here would be a second way to close an account, not the same one.
+    editor's Trash, Cloud Sync, Reset All Settings and Delete Account, folded in as above. Under it, a **Danger Zone** with
+    **Delete Account** (Work Tracker 1758), as every app's Settings has: "Permanently deletes your liveworkspace account
+    and everything you own in every liveworkspace app.", whose **Delete Account** button (`AccountHost.deleteAccount`)
+    opens the dialog every editor opens (`DeleteAccountDialog` in `@liveworkspace/workbench`), its confirmation
+    unchanged: the typed email, then the 6-digit code emailed to the account. On liveworkspace.app it asks over the
+    person's own session, `POST /api/account/deletion-code` and `POST /api/account/close { code }` on the account API
+    ([accounts.md](../003-accounts/accounts.md#closing-an-account)), which runs the same close an app's server asks
+    for; the dialog names no app ("everything you own in every liveworkspace app", with no "not just" and no Offline
+    line: liveworkspace.app keeps nothing Offline). Deleted, the site's session ends (its `signOut`, clearing the
+    cookie of a session the close already ended) and the page goes to the Sorry to See You Go page (`/goodbye`).
     On an app's own address (the Explorer at `www.livediagram.app/explorer`, signed in with that app's token), Your
-    Account has the app's own two rows (Work Tracker 1228): **Sign Out**, which signs out of the app as its editor's
+    Account has the app's own Sign Out and its Danger Zone the app's Delete Account (Work Tracker 1228): **Sign Out**, which signs out of the app as its editor's
     Sign Out does (`appSignOut`: every liveworkspace app in this browser, through the accounts site's hop), landing on
     the app's landing page (`/`) as a visitor, never back in the Explorer, whose reload would start a guest (Work
     Tracker 1443). It is the editors' sign-out, not a lighter one (Work Tracker 1283): the page posts to the app's
@@ -1237,8 +1238,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     Delete Account dialog, the one its editor opens (`DeleteAccountDialog` in `@liveworkspace/workbench`, with the
     app's name and its Offline items), its confirmation unchanged: the typed email, then the code emailed to the
     account, sent to the app's own `POST /api/account/deletion-code` and `DELETE /api/account` on this address with the
-    app's token, which deletes the app's data and closes the account. Deleted, the page goes to the app's landing page
-    as a fresh guest. Signed out (a guest's settings for the app), neither row shows, as no account rows do.
+    app's token, which deletes the app's data and closes the account. Deleted, the page goes to liveworkspace.app's Sorry to See You Go
+    page (`/goodbye`). Signed out (a guest's settings for the app), neither row shows, as no account rows do.
   - **Reset All Settings**, an editor's row directly above Delete Account (`ResetSettingsRow`,
     `packages/settings-ui/src/reset-settings/`): **Reset** asks first in place (**Reset Now** and **Keep**, as Revoke
     does), then, for an account, sends one `DELETE /api/account/settings` over the app's token
@@ -1348,6 +1349,26 @@ the press until the browser has gone where the step sends it: through the sessio
 hand-off and the navigation ([busy-buttons.md](../../../livediagram/docs/specs/004-interface-design/busy-buttons.md)).
 A failed step, or a page that stays (signed in from the site's header with nowhere to go back to), makes them
 pressable again, and so does coming Back to a page the browser kept.
+
+### Sorry to See You Go (`/goodbye`)
+
+Where every Delete Account ends (Work Tracker 1759): each app's editor, the Explorer's Settings on an app's own address
+and liveworkspace.app's own Settings, once the account is closed and the session ended, go to liveworkspace.app's
+`/goodbye` (`GOODBYE_PATH` and `goodbyeUrlFor(host)` in `@liveworkspace/sites`: staging's site from a staging app, the
+local site on a dev server). It says goodbye warmly and briefly, and never guilt-trips:
+
+- **"Sorry to see you go"**, over the six app marks: the account is deleted, with everything the person owned in every
+  app, and thanks for the time they spent with us.
+- **Come back anytime**: a new account takes a minute, and every app works without one. **Sign Up** goes to
+  `/sign-up`.
+- **Tell us why you left**: an invitation, not a form on the page. **Tell Us Why** opens the site's contact form (the
+  one the legal pages use, `CONTACT_URL` in `lib/legal.ts`) in a new tab with its Subject filled in as "I deleted my
+  account" (the form's pre-filled answer, `?q.<question id>=`, `CONTACT_DELETED_ACCOUNT_URL`).
+- A quiet way to the home page.
+
+The page is static, needs no session and reads no account data, so it says the same to anyone who opens it. It is
+kept out of search (`robots: { index: false, follow: false }`) and out of the sitemap, and it draws the sign-in
+pages' frame (`AccountPage`, the dotted ground and one card), light and dark, desktop and phone.
 
 ### The welcome (`/welcome`)
 
