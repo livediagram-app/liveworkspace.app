@@ -1,5 +1,8 @@
 // The account API's door for the apps' servers, /api/account/internal/* (account-api.ts).
 
+import { organisationBilling } from '../organisations/reads.ts';
+import { isOrganisationId, organisationEvent } from '../organisations/shared.ts';
+import { accountName } from './shared.ts';
 import { basicClientId, type Introspected } from '../app-caller.ts';
 import { AUTH_BASE_PATH } from '../auth-options.ts';
 import { noteGuestSeen } from '../guest-sweep.ts';
@@ -195,7 +198,10 @@ export async function handleInternal(
       id: person,
       email: user.emailVerified ? user.email.toLowerCase() : null,
     };
-    return answer(await createTeam(db, actor, body.name, Date.now(), body.organisation), 201);
+    return answer(
+      await createTeam(db, actor, body.name, Date.now(), body.organisation, body.organisationId),
+      201,
+    );
   }
 
   // The invitations waiting for an account, for an app's Invites view (internal-invitations.ts).
@@ -363,7 +369,47 @@ export async function handleInternal(
   if (route === 'POST teams/of') {
     const { userId } = await readBody(request);
     if (typeof userId !== 'string' || !USER_ID.test(userId)) return error(400, 'invalid_user');
-    return json({ teams: await teamsClaim(db, userId) });
+    // With the teams they reach as an organisation's admin, `via: 'organisation'` (organisations.md).
+    return json({ teams: await teamsClaim(db, userId, { entered: true }) });
+  }
+
+  // An organisation's teams, admins and seats, for the subscription service (subscription.md "Organisations").
+  if (route === 'POST organisations/read') {
+    const { organisationId, covered } = await readBody(request);
+    if (!isOrganisationId(organisationId)) return error(400, 'invalid_organisation');
+    const teams =
+      covered === 'all'
+        ? 'all'
+        : Array.isArray(covered) && covered.every((id) => typeof id === 'string')
+          ? (covered as string[])
+          : null;
+    if (!teams) return error(400, 'invalid_covered');
+    const found = await organisationBilling(db, organisationId, teams);
+    return found ? json(found) : error(404, 'not_found');
+  }
+
+  // A billing change to an organisation, for its audit log, told by the subscription service.
+  if (route === 'POST organisations/event') {
+    const { organisationId, actorId, change } = await readBody(request);
+    if (!isOrganisationId(organisationId)) return error(400, 'invalid_organisation');
+    if (typeof change !== 'string' || change.length > 40) return error(400, 'invalid_change');
+    if (actorId !== null && (typeof actorId !== 'string' || !USER_ID.test(actorId)))
+      return error(400, 'invalid_user');
+    const org = await db
+      .prepare('SELECT name FROM organisation WHERE id = ? AND deletedAt IS NULL')
+      .bind(organisationId)
+      .first<{ name: string }>();
+    if (!org) return error(404, 'not_found');
+    const now = Date.now();
+    await organisationEvent(db, {
+      organisationId,
+      organisationName: org.name,
+      change: 'billing_changed',
+      actor: actorId ? { id: actorId, name: await accountName(db, actorId) } : null,
+      at: now,
+      detail: { billing: change },
+    }).run();
+    return json({ ok: true });
   }
 
   // Phone notifications an app has decided on, sent after the answer (push/routes.ts).

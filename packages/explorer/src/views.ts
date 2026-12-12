@@ -39,6 +39,9 @@ export type ExplorerView =
   | ({ kind: 'team'; id: string; folderId?: string; tab?: TeamTab; at?: string } & Lensed)
   // The team invitations waiting for the person, each answered where teams are run.
   | { kind: 'invites' }
+  // An organisation's page (one-explorer.md "An organisation's page"): its Teams, the default, People, Billing, Join
+  // Requests and Audit Log.
+  | { kind: 'organisation'; id: string; tab?: OrganisationTab }
   // A space's Assets tab, one kind at a time (one-explorer.md "A space's tabs"): My Work's without `team`, a team's
   // with it. Its images, from the host's media source (only where the host has one); `at` the picture it opens at (a
   // press on the Dashboard's Most Used Images).
@@ -60,6 +63,11 @@ export type ExplorerView =
 export const TEAM_TABS = ['dashboard', 'files', 'brand', 'people', 'usage', 'audit'] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
 export const DEFAULT_TEAM_TAB = 'dashboard' satisfies TeamTab;
+
+/** An organisation's page's tabs, in the order they are drawn; Teams is the default and rides no `tab`. */
+export const ORGANISATION_TABS = ['teams', 'people', 'billing', 'requests', 'audit'] as const;
+export type OrganisationTab = (typeof ORGANISATION_TABS)[number];
+export const DEFAULT_ORGANISATION_TAB: OrganisationTab = 'teams';
 
 /** A team's Files tab, its root list: where a breadcrumb, Open Containing Folder and the editor panel go. */
 export const teamFilesView = (id: string): ExplorerView => ({ kind: 'team', id, tab: 'files' });
@@ -114,7 +122,8 @@ export type ItemsView = Exclude<
       | 'walkthroughs'
       | 'offline'
       | 'usage'
-      | 'dashboard';
+      | 'dashboard'
+      | 'organisation';
   }
 >;
 
@@ -152,6 +161,10 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
     case 'shape-libraries':
     case 'walkthroughs':
       return `${b}/${view.kind}${view.team ? `?team=${enc(view.team)}` : ''}`;
+    case 'organisation': {
+      const tab = view.tab && view.tab !== DEFAULT_ORGANISATION_TAB ? `&tab=${view.tab}` : '';
+      return `${b}/organisation?id=${enc(view.id)}${tab}`;
+    }
     // My Work's Trash keeps the one Trash's old address, so an old link lands on it.
     case 'trash':
       if (view.offline) return `${b}/trash?space=offline`;
@@ -234,6 +247,13 @@ export function viewFromLocation(
       return { kind: 'search', q: 'made-by:ai' };
     case 'folder':
       return id ? lensed({ kind: 'folder', id }) : { kind: 'home' };
+    case 'organisation': {
+      if (!id) return { kind: 'home' };
+      const tab = ORGANISATION_TABS.find((t) => t === params.get('tab'));
+      return tab && tab !== DEFAULT_ORGANISATION_TAB
+        ? { kind: 'organisation', id, tab }
+        : { kind: 'organisation', id };
+    }
     case 'team': {
       if (!id) return { kind: 'home' };
       const folderId = params.get('folder');
@@ -314,7 +334,7 @@ export function sameView(a: ExplorerView, b: ExplorerView): boolean {
 /** A view without its lens, a team's without its tab and a picture's `at`: the place it shows. */
 function placeOf(view: ExplorerView): ExplorerView {
   const { at: _at, ...bare } = withLens(view, '') as ExplorerView & { at?: string };
-  if (bare.kind !== 'team' || !bare.tab) return bare;
+  if ((bare.kind !== 'team' && bare.kind !== 'organisation') || !bare.tab) return bare;
   const { tab: _tab, ...rest } = bare;
   return rest;
 }
@@ -329,6 +349,7 @@ export const SIDEBAR_LABELS = {
   trash: 'Trash',
   archived: 'Archived',
   newTeam: 'New Team',
+  organisation: 'Organisation',
   invites: 'Invites',
   gallery: 'Image Gallery',
   shapeLibraries: 'Shape Libraries',
@@ -355,4 +376,6 @@ export const VIEW_TITLES: Record<Exclude<ExplorerViewKind, 'folder' | 'team'>, s
   'shape-libraries': SIDEBAR_LABELS.shapeLibraries,
   walkthroughs: SIDEBAR_LABELS.walkthroughs,
   offline: SIDEBAR_LABELS.thisBrowser,
+  // An organisation's page, whose heading names it.
+  organisation: SIDEBAR_LABELS.organisation,
 };

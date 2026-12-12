@@ -21,9 +21,13 @@ export function TeamFormDialog({
   onSubmit,
   onRefresh,
   onClose,
+  inOrganisation = null,
 }: {
   mode: 'create' | 'edit';
   initial?: { name: string; organisation: string | null };
+  /** The organisation it is made in, named in the subtitle; without one (a new team in a new organisation), the
+   *  Organisation field names the new one. Editing never shows it: an organisation is renamed on its own page. */
+  inOrganisation?: string | null;
   onSubmit: (input: { name: string; organisation: string | null }) => Promise<TeamResult<unknown>>;
   /** Refresh beside "The team may have been made": checks for a team of `name`, its answer said like a submit's. */
   onRefresh?: (name: string) => Promise<TeamResult<unknown>>;
@@ -79,7 +83,9 @@ export function TeamFormDialog({
           title={title}
           subtitle={
             mode === 'create'
-              ? 'One home for your work, in every app.'
+              ? inOrganisation
+                ? `A team in ${inOrganisation}, in every app.`
+                : 'One home for your work, in every app.'
               : 'Saved for the whole team, in every app.'
           }
           onClose={onClose}
@@ -103,23 +109,28 @@ export function TeamFormDialog({
               className={`${TEAM_FIELD} mt-1.5`}
             />
           </div>
-          <div>
-            <label
-              htmlFor={orgId}
-              className="text-xs font-medium text-slate-700 dark:text-slate-300"
-            >
-              Organisation{' '}
-              <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
-            </label>
-            <input
-              id={orgId}
-              maxLength={ORGANISATION_MAX}
-              placeholder="Northwind Ltd"
-              value={organisation}
-              onChange={(e) => setOrganisation(e.target.value)}
-              className={`${TEAM_FIELD} mt-1.5`}
-            />
-          </div>
+          {mode === 'create' && !inOrganisation ? (
+            <div>
+              <label
+                htmlFor={orgId}
+                className="text-xs font-medium text-slate-700 dark:text-slate-300"
+              >
+                Organisation{' '}
+                <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
+              </label>
+              <input
+                id={orgId}
+                maxLength={ORGANISATION_MAX}
+                placeholder="Northwind Ltd"
+                value={organisation}
+                onChange={(e) => setOrganisation(e.target.value)}
+                className={`${TEAM_FIELD} mt-1.5`}
+              />
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                The team starts a new organisation, named this or after the team, and you run it.
+              </p>
+            </div>
+          ) : null}
           {error ? (
             <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
               {teamErrorMessage(error)}

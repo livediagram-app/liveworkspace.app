@@ -71,6 +71,8 @@ export function accountsStub(keys: Signer, teams: Record<string, TeamPersonStub[
     asked: [] as string[],
     counted: [] as string[][],
     names: {} as Record<string, string>,
+    /** The teams each account reaches as its organisation's admin (`teams/of`, `via: 'organisation'`). */
+    entered: {} as Record<string, string[]>,
   };
   const env: Pick<Env, 'ACCOUNTS' | 'ACCOUNTS_CLIENT_ID' | 'ACCOUNTS_CLIENT_SECRET'> = {
     ACCOUNTS_CLIENT_ID: 'client-1',
@@ -97,6 +99,18 @@ export function accountsStub(keys: Signer, teams: Record<string, TeamPersonStub[
             profiles: ids
               .filter((id) => state.names[id] !== undefined)
               .map((id) => ({ id, name: state.names[id], color: null })),
+          });
+        }
+        if (url.endsWith('/teams/of')) {
+          if (state.down) return new Response(null, { status: 503 });
+          const { userId } = JSON.parse(String(init?.body)) as { userId: string };
+          return Response.json({
+            teams: (state.entered[userId] ?? []).map((id) => ({
+              id,
+              name: 'T',
+              role: 'admin',
+              via: 'organisation',
+            })),
           });
         }
         if (!url.endsWith('/teams/members')) return keys.env.ACCOUNTS!.fetch(input, init);

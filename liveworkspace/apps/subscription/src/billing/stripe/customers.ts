@@ -1,10 +1,10 @@
 // `stripe_customers` (migrations/0001_subscription.sql): each owner's Stripe customer, made by its first checkout and kept,
 // and the one checkout an owner may have open (subscription.md "Stripe", "Checkout").
 
-import type { OwnerScope } from '@liveworkspace/subscription';
+import type { PayerScope } from '@liveworkspace/subscription';
 
 type StripeCustomerRow = {
-  owner: OwnerScope;
+  owner: PayerScope;
   customer: string | null;
   open_checkout: string | null;
   open_checkout_expires: number | null;
@@ -12,7 +12,7 @@ type StripeCustomerRow = {
 
 export function readStripeCustomer(
   db: D1Database,
-  owner: OwnerScope,
+  owner: PayerScope,
 ): Promise<StripeCustomerRow | null> {
   return db
     .prepare(
@@ -25,7 +25,7 @@ export function readStripeCustomer(
 /** The statement that keeps an owner's customer. A customer once kept is never replaced by another. */
 export function rememberCustomer(
   db: D1Database,
-  owner: OwnerScope,
+  owner: PayerScope,
   customer: string,
   now: number,
 ): D1PreparedStatement {
@@ -41,7 +41,7 @@ export function rememberCustomer(
 /** Keeps the checkout now open for an owner, in place of any before it. */
 export function rememberOpenCheckout(
   db: D1Database,
-  owner: OwnerScope,
+  owner: PayerScope,
   session: string,
   expires: number,
   now: number,
@@ -59,7 +59,7 @@ export function rememberOpenCheckout(
 /** The statement that forgets an owner's open checkout, once it is paid. */
 export function clearOpenCheckout(
   db: D1Database,
-  owner: OwnerScope,
+  owner: PayerScope,
   now: number,
 ): D1PreparedStatement {
   return db

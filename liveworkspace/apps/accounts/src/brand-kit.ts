@@ -12,7 +12,7 @@ import {
   type BrandKit,
 } from '@liveworkspace/settings/brand-kit';
 import { error, json } from './account-api/http.ts';
-import { getMembership } from './teams/reads.ts';
+import { getTeamAuthority } from './teams/reads.ts';
 
 const SCOPES = [BRAND_KIT_SCOPE, BRAND_LOGO_SCOPES.light, BRAND_LOGO_SCOPES.dark] as const;
 const IN_SCOPES = `scope IN ('${SCOPES.join("', '")}')`;
@@ -111,7 +111,7 @@ export async function brandKitRoutes(
   const teamId = parts.length === 3 ? parts[1]! : null;
   let canEdit = true;
   if (teamId) {
-    const me = await getMembership(db, teamId, actorId);
+    const me = await getTeamAuthority(db, teamId, actorId);
     if (!me) return error(404, 'not_found');
     canEdit = me.role === 'admin';
   }

@@ -1,0 +1,61 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Organisations',
+  description:
+    'How an organisation groups your teams: its roles, entering a team as its admin, asking to join, bringing a team in, and Pro with seats counted once.',
+  path: '/help/collaboration/teams/organisations/',
+});
+
+<ArticleLayout path="collaboration/teams/organisations" title="Organisations" description="The parent of your teams: its admins run every team in it, its members find teams to join, and one subscription can pay for the teams it chooses." categoryTitle="Collaboration" categorySlug="collaboration" parentArticle={{ title: "Teams", slug: "teams" }} subArticles={getSubArticles("teams").filter((a) => a.slug !== "organisations")}>
+
+Every team belongs to one **organisation**: your company, school or club. The organisation is where its teams are run together: who runs them, who can find them, and who pays for Pro. It is the same organisation in every liveworkspace app, <AppName /> included.
+
+## In the Sidebar
+
+The Explorer sidebar keeps **Spaces** for your own **My Work** and **Offline**. Each organisation you're in has a section of its own below, headed by its name, listing the teams in it that you belong to. On the heading, **Organisation** opens the organisation's page, and its admins also have **New Team** there, which makes a team inside it.
+
+**New Team** on the Spaces heading makes a team in a new organisation of its own, named after the team, and you become that organisation's admin. You can rename it later.
+
+## Roles
+
+An organisation has two roles:
+
+- **Admin:** changes the organisation's name, its teams and its billing, and makes or removes its other admins. An organisation always keeps at least one admin.
+- **Member:** anyone in one of its teams. Members see the organisation's directory of teams and can ask to join one.
+
+Being an organisation admin doesn't put you in every team. You can **Enter** any team in it from the organisation's page and do anything that team's admins can: a banner says you're there as the organisation's admin, and the team stays out of your sidebar. **Join Team** on the banner adds you to it properly.
+
+## The Organisation's Page
+
+At the top are the organisation's name, your role, and how many teams and people it has. Its admins also have **Invite People** (to one of its teams), **New Team** and a **⋯** menu with **Rename Organisation**, **Add a Team** and **Merge Into This Organisation**. Below are its tabs:
+
+- **Teams:** every team in the organisation, with how many members and who its admins are. **Open** a team you're in, **Enter** one you run as its organisation admin, or **Ask to Join** one you're not in. The team's name opens or enters it too, which is how it works on a phone. Admins rename and delete a team from its row's **⋯**; deleting goes through the team's own delete, so its work goes to the Trash as usual.
+- **People** (admins): everyone in the organisation, with the teams each is in. **Make Admin** and **Remove Admin** change who runs it.
+- **Billing** (admins): the organisation's Pro subscription, described below.
+- **Join Requests:** people asking to join a team, and team admins asking to bring a team in. Organisation admins answer them all; a team's admins see and answer the requests to join their own team.
+- **Audit Log** (admins): every change to the organisation, kept for a year like a team's [Audit Log](/help/collaboration/teams/audit-log/).
+
+## Bringing a Team In
+
+A team moves from one organisation to another in one of two ways. If you're an admin of both the team and the organisation, **Add a Team** moves it at once. Otherwise, a team's admin asks from the organisation's page and an organisation admin accepts on **Join Requests**. The team keeps its people and its work.
+
+If you run two organisations, **Merge Into This Organisation** moves one into the other: its teams, its admins and its billing, and the merged one closes.
+
+When the last team moves out of an organisation, it leaves the sidebar of everyone who isn't its admin. Its admins still see it, and can remove it with **Delete Organisation** in its page's **⋯** menu. An organisation that still pays for Pro needs its subscription cancelled on **Billing** first.
+
+## Pro for an Organisation
+
+An organisation can pay for Pro once for its teams. On **Billing**, choose **All teams**, which includes every team made later, or **Chosen teams**, and turn Pro on or off for each team with the switch on its row of the **Teams** tab. Seats are counted once a person: someone in three Pro teams is one seat. The tab shows each team's seats and cost, and the total.
+
+A team the organisation doesn't cover can still subscribe on its own. If the organisation covers it later, the team keeps the time it already paid for and moves onto the organisation's subscription when that ends, so it is never charged twice.
+
+The Explorer sidebar shows no Pro mark on any space. A team's own page says its plan, and "Pro, paid by" its organisation when the organisation pays.
+
+## Existing Teams
+
+Every team made before organisations arrived was given an organisation of its own, named after its organisation line if it had one, or after the team. Its admins became that organisation's admins, and nothing about the team changed.
+
+</ArticleLayout>

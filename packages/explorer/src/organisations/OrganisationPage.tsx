@@ -1,0 +1,531 @@
+'use client';
+
+// An organisation's page (liveworkspace/docs/specs/004-index/one-explorer.md "An organisation's page", Thomas's
+// Option 1): its header (the organisation's badge, name, the reader's role, its teams, people and Pro, and for its
+// admins Invite People, New Team and a menu), then its tabs. Teams (the default) is everyone's: a directory of its
+// teams, each opened, entered or asked to join; for its admins, each with its Pro switch. People, Billing, Join
+// Requests and Audit Log are its admins' (Join Requests also for a team's admins, with the requests for their teams).
+// It loads in a chunk of its own, the first time an organisation is opened.
+
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import type { OrganisationBilling } from '@liveworkspace/subscription';
+import { billingErrorMessage, proOn, useBilling } from '@liveworkspace/subscription-ui';
+import { ConfirmDialog } from '@liveworkspace/ui';
+import {
+  teamErrorMessage,
+  type OrganisationPage as Page,
+  type OrganisationTeam,
+} from '../data/teams';
+import { isAbort } from '../data/errors';
+import { useExplorer } from '../explorer/context';
+import { NotFoundCard } from '../explorer/NotFoundCard';
+import { NewTeamDialog } from '../teams/NewTeamDialog';
+import { useTeams } from '../teams/context';
+import { initialsOf } from '../teams/team-details';
+import { deleteCopy } from '../teams/rules';
+import { TeamFormDialog } from '../teams/TeamFormDialog';
+import { RowMenu } from '../teams/page/PeopleList';
+import { MUTED, SKELETON } from '../ui/classes';
+import { OrganisationIcon, PencilIcon, PlusIcon, TeamIcon, TrashIcon } from '../ui/icons';
+import { useToast } from '../ui/Toasts';
+import { DEFAULT_ORGANISATION_TAB, type OrganisationTab } from '../views';
+import { AuditTab } from './AuditTab';
+import { BillingTab } from './BillingTab';
+import { JoinRequestsTab } from './JoinRequestsTab';
+import {
+  AddTeamDialog,
+  InvitePeopleDialog,
+  MergeDialog,
+  RenameOrganisationDialog,
+  teamsToBringIn,
+} from './OrganisationDialogs';
+import { PeopleTab } from './PeopleTab';
+import { ADMIN_PILL, PILL, PRIMARY_BUTTON, SECONDARY_BUTTON, TAB, TAB_OFF, TAB_ON } from './styles';
+import { TeamsTab } from './TeamsTab';
+
+export const ORGANISATION_TAB_LABELS: Record<OrganisationTab, string> = {
+  teams: 'Teams',
+  people: 'People',
+  billing: 'Billing',
+  requests: 'Join Requests',
+  audit: 'Audit Log',
+};
+
+type Load =
+  { state: 'loading' } | { state: 'found'; page: Page } | { state: 'gone' } | { state: 'unknown' };
+
+/** The organisation's page as accounts has it for the reader, read as it opens and on `reload`. */
+function useOrganisation(organisationId: string) {
+  const { host } = useTeams();
+  const [load, setLoad] = useState<{ id: string; load: Load }>({
+    id: organisationId,
+    load: { state: 'loading' },
+  });
+  const [epoch, setEpoch] = useState(0);
+  useEffect(() => {
+    if (!host?.organisation) return;
+    const controller = new AbortController();
+    host.organisation(organisationId, controller.signal).then(
+      (page) =>
+        setLoad({ id: organisationId, load: page ? { state: 'found', page } : { state: 'gone' } }),
+      (e: unknown) => {
+        if (!isAbort(e)) setLoad({ id: organisationId, load: { state: 'unknown' } });
+      },
+    );
+    return () => controller.abort();
+  }, [host, organisationId, epoch]);
+  const reload = useCallback(() => setEpoch((n) => n + 1), []);
+  const current: Load = !host?.organisation
+    ? { state: 'unknown' }
+    : load.id === organisationId
+      ? load.load
+      : { state: 'loading' };
+  return [current, reload] as const;
+}
+
+/** The organisation's billing, for its admins with Pro on: null until read, or where it can't be. */
+function useOrganisationBilling(organisationId: string, admin: boolean) {
+  const billing = useBilling();
+  const reader = proOn() && admin ? billing?.organisations : undefined;
+  const [answer, setAnswer] = useState<{ id: string; billing: OrganisationBilling | null } | null>(
+    null,
+  );
+  const [epoch, setEpoch] = useState(0);
+  useEffect(() => {
+    if (!reader) return;
+    let live = true;
+    reader.organisation(organisationId).then(
+      (read) => live && setAnswer({ id: organisationId, billing: read }),
+      () => live && setAnswer({ id: organisationId, billing: null }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [reader, organisationId, epoch]);
+  const reload = useCallback(() => setEpoch((n) => n + 1), []);
+  const current = answer?.id === organisationId ? answer.billing : null;
+  return {
+    billing: current,
+    setBilling: (b: OrganisationBilling) => setAnswer({ id: organisationId, billing: b }),
+    reload,
+    reader,
+  };
+}
+
+export function OrganisationPane({
+  organisationId,
+  tab = DEFAULT_ORGANISATION_TAB,
+}: {
+  organisationId: string;
+  tab?: OrganisationTab;
+}) {
+  const [load, reload] = useOrganisation(organisationId);
+  if (load.state === 'loading') return <OrganisationSkeleton />;
+  if (load.state !== 'found') return <OrganisationNotFound />;
+  return <OrganisationView page={load.page} tab={tab} reload={reload} />;
+}
+
+type Asking =
+  | null
+  | { kind: 'new-team' }
+  | { kind: 'invite' }
+  | { kind: 'rename' }
+  | { kind: 'add-team' }
+  | { kind: 'merge' }
+  | { kind: 'delete-organisation' }
+  | { kind: 'rename-team'; team: OrganisationTeam }
+  | { kind: 'delete-team'; team: OrganisationTeam };
+
+function OrganisationView({
+  page,
+  tab,
+  reload,
+}: {
+  page: Page;
+  tab: OrganisationTab;
+  reload: () => void;
+}) {
+  const { navigate } = useExplorer();
+  const teams = useTeams();
+  const toast = useToast();
+  const { organisation } = page;
+  const admin = organisation.myRole === 'admin';
+  const org = useOrganisationBilling(organisation.id, admin);
+  const [asking, setAsking] = useState<Asking>(null);
+  const pro = proOn() && admin && Boolean(org.reader);
+  const tabs: OrganisationTab[] = [
+    'teams',
+    ...(admin ? (['people'] as const) : []),
+    ...(pro ? (['billing'] as const) : []),
+    ...(admin || page.requests.length > 0 ? (['requests'] as const) : []),
+    ...(admin ? (['audit'] as const) : []),
+  ];
+  const shown = tabs.includes(tab) ? tab : DEFAULT_ORGANISATION_TAB;
+  const go = (next: OrganisationTab) =>
+    navigate(
+      next === DEFAULT_ORGANISATION_TAB
+        ? { kind: 'organisation', id: organisation.id }
+        : { kind: 'organisation', id: organisation.id, tab: next },
+    );
+  // After a change here: the page is read again, and so are the sidebar's teams and the token.
+  const changed = () => {
+    reload();
+    teams.teamsChanged();
+  };
+  const fail = (error: string) => toast.error(`${organisation.name}: ${teamErrorMessage(error)}`);
+  const deleteOrganisation = async () => {
+    setAsking(null);
+    // A paying organisation stops paying first, in the billing portal: deleting it never leaves a subscription behind.
+    if (org.billing?.tier === 'team')
+      return toast.error(`Cancel ${organisation.name}'s subscription on Billing first.`);
+    const result = await teams.host?.deleteOrganisation?.(organisation.id);
+    if (!result) return;
+    if (!result.ok) return fail(result.error);
+    toast.show(`${organisation.name} was deleted.`, { tone: 'success' });
+    teams.teamsChanged();
+    navigate({ kind: 'all' });
+  };
+  const covered =
+    org.billing?.tier === 'team' ? org.billing.teams.filter((t) => t.covered).length : 0;
+  const facts = [
+    `${page.teams.length} ${page.teams.length === 1 ? 'team' : 'teams'}`,
+    `${organisation.people} ${organisation.people === 1 ? 'person' : 'people'}`,
+    covered > 0 ? `Pro for ${covered} ${covered === 1 ? 'team' : 'teams'}` : null,
+  ].filter((part): part is string => part !== null);
+
+  const deleteTeam = async (team: OrganisationTeam) => {
+    setAsking(null);
+    // The team's own delete, as from its page: accounts deletes it, and its work goes where the team's does.
+    const result = await teams.remove(team.id);
+    if (!result.ok) return fail(result.error);
+    toast.show(`${team.name} was deleted.`, { tone: 'success' });
+    changed();
+  };
+
+  return (
+    <div className="flex flex-col gap-5" data-organisation-page={organisation.id}>
+      <header className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-4 sm:min-w-[18rem] sm:flex-1">
+          <span
+            aria-hidden
+            className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-600 to-slate-800 text-xl font-bold text-white shadow-sm max-sm:size-12 max-sm:text-lg dark:from-slate-500 dark:to-slate-700"
+          >
+            {initialsOf(organisation.name)}
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+              <h1 className="m-0 min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 max-sm:text-xl dark:text-slate-100">
+                <bdi>{organisation.name}</bdi>
+              </h1>
+              <span className={admin ? ADMIN_PILL : PILL}>
+                <span className="text-optical-line">
+                  {admin ? 'Organisation Admin' : 'Organisation Member'}
+                </span>
+              </span>
+            </div>
+            <p className={`m-0 truncate text-[13px] ${MUTED}`}>{facts.join(' · ')}</p>
+          </div>
+        </div>
+        {admin ? (
+          <div className="flex shrink-0 items-center gap-2 max-sm:flex-wrap">
+            <button
+              type="button"
+              className={`${SECONDARY_BUTTON} max-sm:flex-1`}
+              onClick={() => setAsking({ kind: 'invite' })}
+            >
+              <PlusIcon />
+              Invite People
+            </button>
+            <button
+              type="button"
+              className={PRIMARY_BUTTON}
+              onClick={() => setAsking({ kind: 'new-team' })}
+            >
+              <PlusIcon />
+              New Team
+            </button>
+            <RowMenu
+              label={`${organisation.name} options`}
+              rows={[
+                {
+                  label: 'Rename Organisation',
+                  icon: <PencilIcon />,
+                  run: () => setAsking({ kind: 'rename' }),
+                },
+                {
+                  label: 'Add a Team',
+                  icon: <TeamIcon />,
+                  run: () => setAsking({ kind: 'add-team' }),
+                },
+                {
+                  label: 'Merge Into This Organisation',
+                  icon: <OrganisationIcon />,
+                  run: () => setAsking({ kind: 'merge' }),
+                },
+                // Left with no team (its last moved out or was deleted), it can go.
+                ...(page.teams.length === 0
+                  ? [
+                      {
+                        label: 'Delete Organisation',
+                        icon: <TrashIcon />,
+                        run: () => setAsking({ kind: 'delete-organisation' }),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </div>
+        ) : teamsToBringIn(teams.myTeams, organisation.id, page).length > 0 ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              className={`${SECONDARY_BUTTON} max-sm:flex-1`}
+              onClick={() => setAsking({ kind: 'add-team' })}
+            >
+              <PlusIcon />
+              Add a Team
+            </button>
+          </div>
+        ) : null}
+      </header>
+
+      <div
+        role="tablist"
+        aria-label={organisation.name}
+        data-organisation-tabs=""
+        className="relative -mx-1 flex gap-1 overflow-x-auto border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] max-sm:gap-0 dark:border-slate-700"
+      >
+        {tabs.map((t) => {
+          const on = t === shown;
+          const count =
+            t === 'requests' ? page.requests.length : t === 'teams' ? page.teams.length : null;
+          return (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              id={`organisation-tab-${t}`}
+              aria-selected={on}
+              aria-controls={`organisation-panel-${t}`}
+              tabIndex={on ? 0 : -1}
+              data-organisation-tab={t}
+              onClick={() => go(t)}
+              onKeyDown={(e) => {
+                const at = tabs.indexOf(t);
+                const next =
+                  e.key === 'ArrowRight'
+                    ? tabs[(at + 1) % tabs.length]
+                    : e.key === 'ArrowLeft'
+                      ? tabs[(at - 1 + tabs.length) % tabs.length]
+                      : e.key === 'Home'
+                        ? tabs[0]
+                        : e.key === 'End'
+                          ? tabs[tabs.length - 1]
+                          : undefined;
+                if (!next) return;
+                e.preventDefault();
+                go(next);
+                requestAnimationFrame(() =>
+                  document.getElementById(`organisation-tab-${next}`)?.focus(),
+                );
+              }}
+              className={`${TAB} ${on ? TAB_ON : TAB_OFF}`}
+            >
+              <span className="text-optical-line">{ORGANISATION_TAB_LABELS[t]}</span>
+              {count ? (
+                <span
+                  className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
+                    on
+                      ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
+                      : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  <span className="text-optical-line">{count.toLocaleString()}</span>
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`organisation-panel-${shown}`}
+        aria-labelledby={`organisation-tab-${shown}`}
+      >
+        {shown === 'teams' ? (
+          <TeamsTab
+            page={page}
+            billing={pro ? org.billing : null}
+            onBilling={() => go('billing')}
+            onCoverage={async (change) => {
+              if (!org.reader) return;
+              try {
+                org.setBilling(await org.reader.organisationCoverage(organisation.id, change));
+              } catch (failure) {
+                toast.error(billingErrorMessage(failure));
+              }
+            }}
+            onAsk={async (team) => {
+              const result = await teams.host?.requestForOrganisation?.(
+                organisation.id,
+                'join_team',
+                team.id,
+              );
+              if (!result) return;
+              if (!result.ok) return fail(result.error);
+              toast.show(`Asked to join ${team.name}. Its admins will answer.`, {
+                tone: 'success',
+              });
+              reload();
+            }}
+            onRename={(team) => setAsking({ kind: 'rename-team', team })}
+            onDelete={(team) => setAsking({ kind: 'delete-team', team })}
+          />
+        ) : shown === 'people' ? (
+          <PeopleTab
+            page={page}
+            onAdmin={async (person, makeAdmin) => {
+              const result = await teams.host?.setOrganisationAdmin?.(
+                organisation.id,
+                person.userId,
+                makeAdmin,
+              );
+              if (!result) return;
+              if (!result.ok) return fail(result.error);
+              changed();
+            }}
+          />
+        ) : shown === 'billing' ? (
+          <BillingTab
+            organisationId={organisation.id}
+            billing={org.billing}
+            onCoverage={async (change) => {
+              if (!org.reader) return;
+              try {
+                org.setBilling(await org.reader.organisationCoverage(organisation.id, change));
+              } catch (failure) {
+                toast.error(billingErrorMessage(failure));
+              }
+            }}
+          />
+        ) : shown === 'requests' ? (
+          <JoinRequestsTab
+            page={page}
+            onAnswer={async (request, accept) => {
+              const result = await teams.host?.answerOrganisationRequest?.(
+                organisation.id,
+                request.id,
+                accept,
+              );
+              if (!result) return;
+              if (!result.ok) return fail(result.error);
+              toast.show(accept ? 'Accepted.' : 'Refused.', { tone: 'success' });
+              changed();
+            }}
+          />
+        ) : (
+          <AuditTab page={page} />
+        )}
+      </div>
+
+      {asking?.kind === 'new-team' ? (
+        <NewTeamDialog
+          organisation={{ id: organisation.id, name: organisation.name }}
+          onClose={() => setAsking(null)}
+          onMade={() => {
+            org.reload();
+            reload();
+          }}
+        />
+      ) : asking?.kind === 'invite' ? (
+        <InvitePeopleDialog page={page} onClose={() => setAsking(null)} onSent={reload} />
+      ) : asking?.kind === 'rename' ? (
+        <RenameOrganisationDialog
+          organisation={organisation}
+          onClose={() => setAsking(null)}
+          onDone={changed}
+        />
+      ) : asking?.kind === 'add-team' ? (
+        <AddTeamDialog
+          organisation={organisation}
+          page={page}
+          onClose={() => setAsking(null)}
+          onDone={() => {
+            changed();
+            org.reload();
+          }}
+        />
+      ) : asking?.kind === 'merge' ? (
+        <MergeDialog
+          organisation={organisation}
+          onClose={() => setAsking(null)}
+          onDone={() => {
+            changed();
+            org.reload();
+          }}
+        />
+      ) : asking?.kind === 'rename-team' ? (
+        <TeamFormDialog
+          mode="edit"
+          initial={{ name: asking.team.name, organisation: null }}
+          onClose={() => setAsking(null)}
+          onSubmit={async (input) => {
+            const result = await teams.update(asking.team.id, { name: input.name });
+            if (result.ok) {
+              setAsking(null);
+              changed();
+            }
+            return result;
+          }}
+        />
+      ) : asking?.kind === 'delete-organisation' ? (
+        <ConfirmDialog
+          open
+          title="Delete Organisation?"
+          message={`${organisation.name} has no teams left. Deleting it takes it out of everyone's sidebar, and closes its requests. This can't be undone.`}
+          confirmLabel="Delete Organisation"
+          onCancel={() => setAsking(null)}
+          onConfirm={() => void deleteOrganisation()}
+        />
+      ) : asking?.kind === 'delete-team' ? (
+        <ConfirmDialog
+          open
+          title={deleteCopy(asking.team.name).title}
+          message={deleteCopy(asking.team.name).message}
+          confirmLabel={deleteCopy(asking.team.name).confirm}
+          onCancel={() => setAsking(null)}
+          onConfirm={() => void deleteTeam(asking.team)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+// ---------- Loading and not found ----------
+
+function OrganisationSkeleton() {
+  return (
+    <div className="flex flex-col gap-5" aria-busy data-organisation-loading="">
+      <div className="flex items-center gap-4">
+        <span className={`size-14 shrink-0 rounded-2xl ${SKELETON}`} />
+        <span className="flex flex-1 flex-col gap-2">
+          <span className={`h-6 w-48 ${SKELETON}`} />
+          <span className={`h-3.5 w-64 ${SKELETON}`} />
+        </span>
+      </div>
+      <span className="h-11 border-b border-slate-200 dark:border-slate-700" />
+      <span className={`h-40 w-full ${SKELETON}`} />
+    </div>
+  );
+}
+
+function OrganisationNotFound(): ReactNode {
+  return (
+    <div data-organisation-not-found="">
+      <NotFoundCard title="Organisation not found">
+        This organisation doesn’t exist, or you’re in none of its teams.
+      </NotFoundCard>
+    </div>
+  );
+}

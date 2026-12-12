@@ -1,6 +1,6 @@
 // The `subscriptions` table: one row per owner that has ever subscribed. Every read here is by the primary key.
 
-import type { OwnerScope } from '@liveworkspace/subscription';
+import type { PayerScope } from '@liveworkspace/subscription';
 import { changed, isLive, type SubscriptionChange, type SubscriptionRow } from './state';
 
 const COLUMNS =
@@ -11,7 +11,7 @@ const COLUMNS =
 /** An owner's row, or null when it has never subscribed. One indexed read. */
 export function readSubscription(
   db: D1Database,
-  owner: OwnerScope,
+  owner: PayerScope,
 ): Promise<SubscriptionRow | null> {
   return db
     .prepare(`SELECT ${COLUMNS} FROM subscriptions WHERE owner = ?`)
@@ -22,7 +22,7 @@ export function readSubscription(
 /** The statement that reads several owners' rows, for a batch. At most 90 owners: D1 binds no more than 100. */
 export function subscriptionsOf(
   db: D1Database,
-  owners: readonly OwnerScope[],
+  owners: readonly PayerScope[],
 ): D1PreparedStatement {
   const marks = owners.map(() => '?').join(', ');
   return db
@@ -79,7 +79,7 @@ type ChangeRefusal = 'not_subscribed' | 'invalid_state';
  */
 export async function applyChange(
   db: D1Database,
-  owner: OwnerScope,
+  owner: PayerScope,
   change: SubscriptionChange,
   now: number,
 ): Promise<SubscriptionRow | ChangeRefusal> {
@@ -118,7 +118,7 @@ export async function applyChange(
  * The owner has read "You're Back on Free" (subscription.md): the ending their row holds is not said again, in any
  * browser. Nothing is written for an owner with no row or one that is live, so a paid tier's next ending is said.
  */
-export async function dismissEnded(db: D1Database, owner: OwnerScope, now: number): Promise<void> {
+export async function dismissEnded(db: D1Database, owner: PayerScope, now: number): Promise<void> {
   const row = await readSubscription(db, owner);
   if (!row || isLive(row, now) || row.ended_seen === 1) return;
   await db

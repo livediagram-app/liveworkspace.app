@@ -9,6 +9,7 @@ import {
   seatsFor,
   type Entitlement,
   type OwnerScope,
+  type PayerScope,
   type SubscriptionSummary,
   type Tier,
   type Usage,
@@ -17,7 +18,7 @@ import { freeLimits } from '../dev-limits';
 import { endedAt, isLive, liveUntil, stateAt, type SubscriptionRow } from './state';
 
 /** The tier a row gives its owner at `now`. A person's row is only ever Pro, a team's only ever Pro for Teams. */
-export function tierAt(owner: OwnerScope, row: SubscriptionRow | null, now: number): Tier {
+export function tierAt(owner: PayerScope, row: SubscriptionRow | null, now: number): Tier {
   if (!row || !isLive(row, now)) return 'free';
   return paidTierOf(owner);
 }

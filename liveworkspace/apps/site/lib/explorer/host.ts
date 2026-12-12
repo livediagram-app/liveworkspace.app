@@ -145,6 +145,7 @@ const VIEW_HELP: Partial<Record<ExplorerView['kind'], string>> = {
   all: 'explorer/personal-space',
   folder: 'explorer/folders',
   team: 'explorer/team-spaces',
+  organisation: 'collaboration/teams/organisations',
   recent: 'explorer/recent',
   shared: 'explorer/shared-with-you',
   inbox: 'explorer/activity',

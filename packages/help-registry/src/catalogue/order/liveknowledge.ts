@@ -67,6 +67,7 @@ export const ORDER: readonly string[] = [
   'collaboration/teams/roles-and-invites',
   'collaboration/teams/team-shared-documents',
   'collaboration/teams/audit-log',
+  'collaboration/teams/organisations',
   'explorer/explorer-page',
   'explorer/home',
   'explorer/personal-space',

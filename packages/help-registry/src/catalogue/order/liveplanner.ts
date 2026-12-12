@@ -133,6 +133,7 @@ export const ORDER: readonly string[] = [
   'user-interface/redo',
   'user-interface/themes/changing-theme',
   'collaboration/teams/audit-log',
+  'collaboration/teams/organisations',
   'collaboration/teams/roles-and-invites',
   'collaboration/teams/team-shared-projects',
   'collaboration/sharing/finding-community-documents',

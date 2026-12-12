@@ -60,6 +60,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'roles-and-invites': '#a855f7',
   'team-shared-documents': '#0ea5e9',
   'audit-log': '#10b981',
+  organisations: '#0ea5e9',
   automations: '#7c3aed',
   'dark-mode': '#475569',
   'panel-layout': '#6366f1',

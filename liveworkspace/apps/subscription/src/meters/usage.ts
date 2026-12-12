@@ -76,7 +76,7 @@ export async function readOwners(
     ]);
     if (at === 0) read.beside = rest;
     for (const row of subscriptions!.results as SubscriptionRow[])
-      read.subscriptions.set(row.owner, row);
+      read.subscriptions.set(row.owner as OwnerScope, row);
     for (const row of spent!.results as Counted[]) {
       if (isSpendMeter(row.meter)) usageOf(row.owner)[row.meter] = { used: row.used };
     }

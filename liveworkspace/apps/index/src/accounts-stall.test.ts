@@ -55,6 +55,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('who runs a team or an organisation', () => {
+  it('counts the organisations a person runs as theirs to read the log of, with the teams they run', async () => {
+    const binding = {
+      fetch: async () =>
+        Response.json({
+          teams: [
+            { id: 't1', name: 'Design', role: 'admin' },
+            { id: 't2', name: 'Support', role: 'member' },
+            { id: 't3', name: 'Engineering', role: 'admin', via: 'organisation' },
+          ],
+          organisations: [
+            { id: 'org_a', name: 'Northwind', role: 'admin' },
+            { id: 'org_b', name: 'Acme', role: 'member' },
+          ],
+        }),
+    };
+    const runs = await accountsAdminTeams(envWith(binding))('user_a');
+    expect([...(runs ?? [])].sort()).toEqual(['org_a', 't1', 't3']);
+  });
+});
+
 describe('the index asking accounts', () => {
   it("answers 'can't say' within the deadline when the binding stalls: who runs a team, and names", async () => {
     const { binding, urls } = stalledBinding();

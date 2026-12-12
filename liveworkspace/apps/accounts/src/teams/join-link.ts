@@ -16,7 +16,13 @@ import {
   REV,
   teamEvent,
 } from './shared.ts';
-import { getMembership, JOINED_TEAMS, joinedTeamCount, OPEN_MEMBERS } from './reads.ts';
+import {
+  getMembership,
+  getTeamAuthority,
+  JOINED_TEAMS,
+  joinedTeamCount,
+  OPEN_MEMBERS,
+} from './reads.ts';
 
 // --- The join link ---
 
@@ -76,7 +82,7 @@ export async function makeInviteLink(
   baseUrl: string,
   now = Date.now(),
 ): Promise<Result<InviteLink>> {
-  const me = await getMembership(db, teamId, actor.id);
+  const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   if (me.role !== 'admin') return fail(403, 'admin_only');
   const nonce = randomSecret();
@@ -96,7 +102,7 @@ export async function clearInviteLink(
   actor: Actor,
   teamId: string,
 ): Promise<Result<{ id: string }>> {
-  const me = await getMembership(db, teamId, actor.id);
+  const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   if (me.role !== 'admin') return fail(403, 'admin_only');
   await db

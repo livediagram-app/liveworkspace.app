@@ -16,7 +16,7 @@ import { accountName } from '../account-api/shared.ts';
 import { error, json, readBody, type WaitUntil } from '../account-api/http.ts';
 import type { Env } from '../env.ts';
 import { rangeOf } from '../rate-limit.ts';
-import { getMembership } from '../teams.ts';
+import { getTeamAuthority } from '../teams.ts';
 import { sendAiKeyChanged, teamAiKeyEvent, type AiKeyChange } from './notify.ts';
 import { aiKeyHint, aiKeySecrets, isAiKeyShaped, sealAiKey, type AiKeyOwner } from './seal.ts';
 import {
@@ -106,7 +106,7 @@ export async function aiKeyRoutes(
 
   let owner: Owner = { kind: 'account', id: actor.id };
   if (team) {
-    const me = await getMembership(db, parts[1]!, actor.id);
+    const me = await getTeamAuthority(db, parts[1]!, actor.id);
     if (!me) return error(404, 'not_found');
     if (me.role !== 'admin') return error(403, 'admin_only');
     owner = { kind: 'team', id: parts[1]!, teamName: me.teamName };

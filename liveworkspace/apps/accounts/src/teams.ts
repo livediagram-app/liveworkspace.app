@@ -26,6 +26,8 @@ export {
   type Invitation,
   listMyInvitations,
   getMembership,
+  getTeamAuthority,
+  type TeamAuthority,
   type Member,
   listMembers,
 } from './teams/reads.ts';

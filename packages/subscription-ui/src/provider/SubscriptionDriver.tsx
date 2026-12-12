@@ -4,11 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import {
   createSubscriptionBrowserClient,
+  isOwnerScope,
   type LimitKey,
   type OwnerScope,
+  type PayerScope,
   type PaidTier,
   type PriceList,
   type SubscriptionSummary,
+  type TeamSubscription,
 } from '@liveworkspace/subscription';
 import {
   OWNER_ERROR,
@@ -127,12 +130,41 @@ export function SubscriptionDriver({
     };
   }, [account, read]);
 
+  // ---- Teams an organisation's admin entered (subscription.md "A team an organisation's admin enters") ------------
+  // Not in their token, so not in `/me`: each is read once on entering and shown among their teams, so its page,
+  // Trash and usage read its plan as any team's.
+  const [entered, setEntered] = useState<Readonly<Record<string, TeamSubscription>>>({});
+  const asking = useRef(new Set<string>());
+  const enterTeam = useCallback(
+    (teamId: string) => {
+      if (asking.current.has(teamId)) return;
+      asking.current.add(teamId);
+      client.team(teamId).then(
+        (team) => {
+          if (team) setEntered((current) => ({ ...current, [teamId]: team }));
+        },
+        // Not theirs after all, or the service is out of reach: no plan shows, as before; entering again asks again.
+        () => asking.current.delete(teamId),
+      );
+    },
+    [client],
+  );
+  const withEntered = useMemo((): SubscriptionLoad => {
+    const extra = Object.values(entered);
+    if (fetched.status !== 'ready' || extra.length === 0) return fetched;
+    const listed = new Set(fetched.me.teams.map((team) => team.teamId));
+    const more = extra.filter((team) => !listed.has(team.teamId));
+    return more.length === 0
+      ? fetched
+      : { status: 'ready', me: { ...fetched.me, teams: [...fetched.me.teams, ...more] } };
+  }, [fetched, entered]);
+
   const load: SubscriptionLoad =
     account === 'out'
       ? SUBSCRIPTION_SIGNED_OUT
       : account === 'checking'
         ? SUBSCRIPTION_LOADING
-        : fetched;
+        : withEntered;
 
   // ---- The owners of the items the page has open -----------------------------------------------------------------
   const [ownerViews, setOwnerViews] = useState<Record<string, OwnerViewLoad>>({});
@@ -247,7 +279,7 @@ export function SubscriptionDriver({
   );
   // Off to the checkout or the portal for `owner`. Only the checkout's way back says so in the address.
   const leaveFor = useCallback(
-    async (kind: Leaving['kind'], owner: OwnerScope) => {
+    async (kind: Leaving['kind'], owner: PayerScope) => {
       const { url } = await client[kind](
         owner,
         returnAddress(
@@ -255,13 +287,22 @@ export function SubscriptionDriver({
           kind === 'checkout',
         ),
       );
-      markLeaving({ owner, kind });
+      // An organisation's way back is its own page's: the person's and a team's read follows it as a team's would.
+      if (isOwnerScope(owner)) markLeaving({ owner, kind });
       leave(url);
     },
     [client, leave],
   );
-  const checkout = useCallback((owner: OwnerScope) => leaveFor('checkout', owner), [leaveFor]);
-  const portal = useCallback((owner: OwnerScope) => leaveFor('portal', owner), [leaveFor]);
+  const checkout = useCallback((owner: PayerScope) => leaveFor('checkout', owner), [leaveFor]);
+  const portal = useCallback((owner: PayerScope) => leaveFor('portal', owner), [leaveFor]);
+  const organisations = useMemo(
+    () => ({
+      organisation: client.organisation,
+      organisationCoverage: client.organisationCoverage,
+      organisationMerge: client.organisationMerge,
+    }),
+    [client],
+  );
 
   // What a write changed of the person's own read, kept on screen without reading it all again.
   const patchOwner = useCallback(
@@ -319,6 +360,8 @@ export function SubscriptionDriver({
       portal,
       askTeam,
       dismissEnded,
+      organisations,
+      enterTeam,
       pricingHref: pricingHrefOn(origin),
       signInHref: signInHref ?? null,
     }),
@@ -336,6 +379,8 @@ export function SubscriptionDriver({
       portal,
       askTeam,
       dismissEnded,
+      organisations,
+      enterTeam,
       origin,
       signInHref,
     ],

@@ -1,7 +1,7 @@
 // How pages and the apps' Workers talk to liveworkspace's subscription service (subscription.md "The subscription
 // Worker"): where it lives, the headers it reads, and the shapes it takes and gives.
 
-import type { OwnerScope } from './owner';
+import type { OrganisationScope, OwnerScope, PayerScope } from './owner';
 import type { Currency, PaidTier, PriceList } from './prices';
 import { TIER_LIMITS, type LimitKey, type Limits, type Tier } from './tiers';
 
@@ -242,6 +242,44 @@ export type TeamSubscription = SubscriptionSummary & {
   requests?: TeamRequests;
   /** When the caller themself last asked this team's admins, in ms. Absent when they have not lately. */
   askedAt?: number;
+  /** The organisation that pays for its Pro for Teams (subscription.md "Organisations"), its id. Absent when the
+   *  team pays itself or is Free. */
+  paidBy?: string;
+};
+
+/** One team of an organisation as its Billing tab shows it (subscription.md "Organisations"). */
+export type OrganisationTeamBilling = {
+  teamId: string;
+  name: string;
+  members: number;
+  /** The seats it adds: its people not already counted under a covered team before it by name. 0 when uncovered. */
+  seats: number;
+  /** Whether the organisation's choice covers it (its Pro switch). */
+  covered: boolean;
+  /** Whether it pays for Pro for Teams itself (its own subscription, live), "Pays itself". While covered too, the
+   *  organisation takes it on when what it paid for ends. */
+  paysItself: boolean;
+};
+
+/** An organisation's billing, for its admins: `GET /organisation?id=`. */
+export type OrganisationBilling = {
+  owner: OrganisationScope;
+  organisationId: string;
+  name: string;
+  /** All teams (new ones included), or the teams chosen one by one. */
+  allTeams: boolean;
+  /** The organisation's own subscription; Free when it has none. */
+  tier: Tier;
+  state: SubscriptionState | null;
+  currency: Currency;
+  /** One seat's monthly price. */
+  unitAmount: number;
+  /** People counted once across the covered teams (never fewer than the fewest a team pays for), and what they cost a
+   *  month. */
+  seats: number;
+  amount: number;
+  periodEnd: number | null;
+  teams: OrganisationTeamBilling[];
 };
 
 export type MeResponse = {
@@ -295,6 +333,12 @@ export const SUBSCRIPTION_ERRORS = [
   'billing_unavailable',
   /** A team's billing needs accounts to say the caller is one of its admins now, and accounts could not. Try again. */
   'accounts_unavailable',
+  /** A team its organisation pays for: its billing is the organisation's (subscription.md "Organisations"). */
+  'paid_by_organisation',
+  /** An organisation's billing is its admins'. */
+  'not_organisation_admin',
+  /** Two organisations that both pay can't be merged: one would pay twice. */
+  'both_subscribed',
 ] as const;
 export type SubscriptionError = (typeof SUBSCRIPTION_ERRORS)[number];
 
@@ -303,7 +347,8 @@ export type SubscriptionError = (typeof SUBSCRIPTION_ERRORS)[number];
 /** What the mock checkout page shows. Its id is an unguessable token, as a hosted checkout's link is. */
 export type MockCheckout = {
   id: string;
-  owner: OwnerScope;
+  /** A person, a team, or an organisation paying for its teams. */
+  owner: PayerScope;
   /** The person's or the team's name. */
   ownerName: string;
   tier: Exclude<Tier, 'free'>;

@@ -68,7 +68,8 @@ export function useTeamActions({
   const [asking, setAsking] = useState<Asking>(null);
   const homeRef = useRef<HTMLButtonElement | null>(null);
   const isSelf = (m: TeamMember) =>
-    m.id === team.myMemberId || (m.userId !== null && m.userId === viewerId);
+    (team.myMemberId !== null && m.id === team.myMemberId) ||
+    (m.userId !== null && m.userId === viewerId);
   const me = details.members.find((m) => m.id === team.myMemberId);
 
   // Named by its team, so the refusal still says where it happened in the notification list.
@@ -185,10 +186,11 @@ export function useTeamActions({
       {asking?.kind === 'edit' ? (
         <TeamFormDialog
           mode="edit"
-          initial={{ name: team.name, organisation: team.organisation }}
+          initial={{ name: team.name, organisation: null }}
           onClose={() => setAsking(null)}
           onSubmit={async (input) => {
-            const result = await teams.update(team.id, input);
+            // The organisation is renamed on its own page: the team's name alone.
+            const result = await teams.update(team.id, { name: input.name });
             if (result.ok) {
               setAsking(null);
               reload();

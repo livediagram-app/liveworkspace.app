@@ -81,6 +81,8 @@ export type Service = {
   down?: boolean;
   /** What a request for Pro for Teams is answered: sent now, unless told it was already asked. */
   teamRequest?: { sent: boolean; askedAt: number };
+  /** `/team?id=`: the teams an organisation's admin may read though their token doesn't name them. */
+  entered?: Record<string, TeamSubscription>;
 };
 
 /** When the tests' requests for Pro for Teams are made: 21 November 2026. */
@@ -105,6 +107,10 @@ export function serviceFetch(service: Service = {}) {
     if (service.down) return json({ error: 'unavailable' }, 503);
     if (path === '/prices') return json({ prices: priceList('GBP') });
     if (path === '/me') return json(service.me === undefined ? meResponse() : service.me);
+    if (path.startsWith('/team?')) {
+      const found = service.entered?.[url.searchParams.get('id') ?? ''];
+      return found ? json({ team: found }) : json({ error: 'not_found' }, 404);
+    }
     if (path.startsWith('/owner')) {
       const scope = url.searchParams.get('scope') ?? '';
       const view = service.owners?.[scope];

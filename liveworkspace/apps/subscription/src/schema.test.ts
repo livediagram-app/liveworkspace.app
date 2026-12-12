@@ -35,6 +35,8 @@ describe('the schema', () => {
       'item_usage',
       'mock_checkout_sessions',
       'mock_portal_sessions',
+      'organisation_billing',
+      'organisation_teams',
       'spend_counters',
       'stripe_customers',
       'subscriptions',
