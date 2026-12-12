@@ -10,7 +10,15 @@ import { APP_ITEMS } from '@liveworkspace/sites';
 import { KitMarks, kitsUrl } from '../kits';
 import type { CSSProperties } from 'react';
 import { siteOf } from '../words';
-import { workKindQuery, workTiles, type WorkTile } from './work-kinds';
+import {
+  WORK_ART_LINK,
+  WORK_CHEVRON,
+  WORK_LINK,
+  WORK_SURFACE,
+  workKindQuery,
+  workTiles,
+  type WorkTile,
+} from './work-kinds';
 import { lucideGlyph, Tooltip } from '@liveworkspace/ui';
 
 /** Where a tile opens: the app's New route with its start query (`category=boards`, workKindQuery), or null for no
@@ -54,10 +62,7 @@ export const defaultStartHref =
   (app, query) =>
     `${app === host ? '' : siteOf(app).url}${APP_ITEMS[app].newPath}?${query}`;
 
-const TILE =
-  'flex h-full min-w-0 flex-col gap-1.5 rounded-xl border border-slate-200 bg-white/90 p-1 pb-2 sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pb-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:border-slate-700 dark:bg-slate-800/80';
-const LINKED =
-  'transition duration-micro hover:border-[color:var(--wk-400)] hover:shadow-[0_0_0_3px_color-mix(in_oklab,var(--wk-300)_30%,transparent),0_14px_28px_-16px_color-mix(in_oklab,var(--wk-600)_55%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--wk-500)] motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none';
+const TILE = `flex h-full min-w-0 flex-col gap-1.5 rounded-xl p-1 pb-2 sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pb-2.5 ${WORK_SURFACE}`;
 
 function Tile({ tile, all, href }: { tile: WorkTile; all: boolean; href: string | null }) {
   const { app, kind, label } = tile;
@@ -68,7 +73,7 @@ function Tile({ tile, all, href }: { tile: WorkTile; all: boolean; href: string 
         viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
         aria-hidden="true"
         focusable="false"
-        className="lw-work-art block h-auto w-full rounded-lg sm:rounded-xl"
+        className={`lw-work-art block h-auto w-full rounded-lg sm:rounded-xl ${href ? WORK_ART_LINK : ''}`}
       >
         <rect width={VIEW.w} height={VIEW.h} className="fill-brand-50" />
         {kind.draw(BOX)}
@@ -89,7 +94,7 @@ function Tile({ tile, all, href }: { tile: WorkTile; all: boolean; href: string 
         href={href}
         aria-label={name}
         style={rampOf(app)}
-        className={`${TILE} ${LINKED}`}
+        className={`${TILE} ${WORK_LINK}`}
         {...data}
       >
         {body}
@@ -124,7 +129,7 @@ function KitsBar() {
     <a
       href={kitsUrl()}
       data-work-kits=""
-      className="group mt-1 flex min-h-11 items-center gap-2.5 rounded-xl border border-slate-200 bg-white/90 py-1.5 pr-2 pl-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition duration-micro hover:border-brand-400 hover:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-brand-300)_30%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none sm:mt-3 sm:rounded-2xl dark:border-slate-700 dark:bg-slate-800/80 dark:hover:border-brand-400"
+      className={`mt-1 flex min-h-11 items-center gap-2.5 rounded-xl py-1.5 pr-2 pl-2.5 sm:mt-3 sm:rounded-2xl ${WORK_SURFACE} ${WORK_LINK}`}
     >
       <KitMarks ring="bg-white ring-white dark:bg-slate-800 dark:ring-slate-800" />
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -135,10 +140,7 @@ function KitsBar() {
           {WORK_KINDS_COPY.kitsLine}
         </span>
       </span>
-      <span
-        aria-hidden
-        className="shrink-0 text-slate-400 transition-transform duration-micro group-hover:text-brand-600 motion-safe:group-hover:translate-x-0.5 dark:text-slate-500 dark:group-hover:text-brand-300"
-      >
+      <span aria-hidden className={`shrink-0 ${WORK_CHEVRON}`}>
         <ChevronGlyph />
       </span>
     </a>

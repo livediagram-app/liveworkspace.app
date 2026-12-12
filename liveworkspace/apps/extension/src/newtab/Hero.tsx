@@ -2,7 +2,14 @@
 // day, the greeting, the one box, and What you can make beside it. Static SVG and CSS; nothing is fetched to draw it.
 import { BRAND_APPS, type BrandStep } from '@liveworkspace/brand';
 import { heroHeadingFace } from '@liveworkspace/explorer/hero-theme';
-import { workKindQuery, workTiles, type WorkTile } from '@liveworkspace/explorer/work-kinds';
+import {
+  WORK_ART_LINK,
+  WORK_LINK,
+  WORK_SURFACE,
+  workKindQuery,
+  workTiles,
+  type WorkTile,
+} from '@liveworkspace/explorer/work-kinds';
 import { lazy, Suspense, type CSSProperties } from 'react';
 import { newItemUrl, type AppName } from '../shared/apps';
 import { teamForNew, type Scope } from '../shared/scope';
@@ -115,13 +122,14 @@ function MakeTile({ tile, href }: { tile: WorkTile; href: string }) {
       aria-label={`New ${tile.label} in ${tile.app}`}
       style={rampVars(tile.app, '--wk')}
       data-work-app={tile.app}
-      className="flex h-full min-w-0 flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white/90 p-1.5 pb-2 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:border-[color:var(--wk-400)] hover:shadow-[0_0_0_3px_color-mix(in_oklab,var(--wk-300)_30%,transparent),0_14px_28px_-16px_color-mix(in_oklab,var(--wk-600)_55%,transparent)] motion-safe:hover:-translate-y-0.5 dark:border-slate-700 dark:bg-slate-800/80"
+      // The Explorer's tile surface and calm hover (Work Tracker 1755), the same as every app's Home.
+      className={`flex h-full min-w-0 flex-col gap-1.5 rounded-2xl p-1.5 pb-2 ${WORK_SURFACE} ${WORK_LINK}`}
     >
       <svg
         viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
         aria-hidden="true"
         focusable="false"
-        className="lw-work-art block h-auto w-full rounded-xl"
+        className={`lw-work-art block h-auto w-full rounded-xl ${WORK_ART_LINK}`}
       >
         <rect width={VIEW.w} height={VIEW.h} className="fill-brand-50" />
         {tile.kind.draw(BOX)}
