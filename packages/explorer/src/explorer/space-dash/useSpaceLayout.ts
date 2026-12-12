@@ -6,24 +6,18 @@
 // (`spaceLayouts`, @liveworkspace/settings/space-layouts) through the host, so it follows them to every device and app;
 // with no host (a guest, an app that keeps no settings) in this browser.
 
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import {
   PERSONAL_SPACE,
   readSpaceLayouts,
   withSpaceLayout,
-  type SpaceLayouts,
 } from '@liveworkspace/settings/space-layouts';
 import { readStored, writeStored } from '../../ui/storage';
 import { useBrowserValue } from '../../ui/useChanged';
 import { normaliseSpaceColumns, sameColumns, type SpaceColumns } from './space-layout';
+import { SpaceLayoutsContext } from './space-layouts-context';
 
-/** The host's side: the account's layouts (null while unread) and a write of one space's (null: Reset). */
-export type SpaceLayoutsHost = {
-  layouts: SpaceLayouts | null;
-  save: (space: string, columns: SpaceColumns | null) => void;
-};
-
-export const SpaceLayoutsContext = createContext<SpaceLayoutsHost | null>(null);
+export type { SpaceLayoutsHost } from './space-layouts-context';
 
 const LOCAL_KEY = 'liveworkspace:explorer-space-layouts';
 const readLocalRaw = () => readStored(LOCAL_KEY);

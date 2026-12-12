@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
 import { MyWorkIcon } from '../../ui/icons';
-import { SpacePlanBadge } from '../../teams/TeamPlan';
+import { SpacePlanBadge } from '../../teams/plan-badge';
 import { SIDEBAR_LABELS } from '../../views';
 import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';

@@ -1,6 +1,6 @@
 // What a host hands <Explorer> (Explorer.tsx), which re-exports the type.
 
-import type { SpaceLayoutsHost } from './space-dash/useSpaceLayout';
+import type { SpaceLayoutsHost } from './space-dash/space-layouts-context';
 import { type ReactNode } from 'react';
 import type { App, IndexClient, Item } from '@liveworkspace/index-client';
 import type { LibraryHostProps } from '../library/types';

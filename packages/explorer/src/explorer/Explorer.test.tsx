@@ -43,8 +43,10 @@ const describedBy = (el: Element) => byIds(el, 'aria-describedby');
 // Create, once the pane has settled: an empty place drops its chips' row as it loads (one-explorer.md, owner
 // 2026-12-12), so the toolbar is laid again and a button found during the load is no longer the one on the page.
 // The header's Which apps picker and one of its rows.
-function openWhichApps() {
+// The panel loads the first time it opens (HeaderScope.tsx), so wait for it.
+async function openWhichApps() {
   fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
+  await screen.findByRole('checkbox', { name: /^All Apps/ });
 }
 const appBox = (name: string | RegExp) =>
   screen.getByRole<HTMLInputElement>('checkbox', { name: typeof name === 'string' ? name : name });
@@ -221,7 +223,7 @@ describe('<Explorer>', () => {
     );
     // The header's Which apps picker (owner, 2026-12-12): on All Apps every time it opens.
     expect(screen.getByRole('button', { name: 'Which apps: All Apps' })).toBeTruthy();
-    openWhichApps();
+    await openWhichApps();
     expect(appBox(/^All Apps/).checked).toBe(true);
     expect(appBox('liveplanner').checked).toBe(false);
     const flow = screen.getByRole('link', { name: 'Flow' });
@@ -326,7 +328,7 @@ describe('<Explorer>', () => {
     await waitFor(() => expect(rows()).toHaveLength(2));
     const lastList = () => index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0];
 
-    openWhichApps();
+    await openWhichApps();
     fireEvent.click(appBox('liveplanner'));
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(lastList()).toMatchObject({ app: 'liveplanner' });
@@ -351,7 +353,7 @@ describe('<Explorer>', () => {
     });
     renderExplorer(index, { kind: 'all' });
     await waitFor(() => expect(rows()).toHaveLength(3));
-    openWhichApps();
+    await openWhichApps();
     fireEvent.click(appBox('liveplanner'));
     fireEvent.click(appBox('livediagram'));
     await waitFor(() => expect(rows()).toHaveLength(2));
@@ -369,7 +371,7 @@ describe('<Explorer>', () => {
     });
     const { rerender, onNavigate, onCreate, unmount } = renderExplorer(index, { kind: 'all' });
     await waitFor(() => expect(rows()).toHaveLength(2));
-    openWhichApps();
+    await openWhichApps();
     fireEvent.click(appBox('liveplanner'));
     await waitFor(() => expect(rows()).toHaveLength(1));
     rerender(

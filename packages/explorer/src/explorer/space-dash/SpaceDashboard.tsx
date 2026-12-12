@@ -29,7 +29,7 @@ import { proOn, useSubscription } from '@liveworkspace/subscription-ui';
 import { useNamedEditors } from '../../data/names';
 import { useSpaceHosts } from '../../library/context';
 import { memberName } from '../../teams/rules';
-import { useSpaceFree } from '../../teams/TeamPlan';
+import { useSpaceFree } from '../../teams/plan-badge';
 import { useClock } from '../../time';
 import { withLens, type ExplorerView } from '../../views';
 import { useExplorer } from '../context';

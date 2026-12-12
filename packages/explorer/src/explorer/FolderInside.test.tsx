@@ -284,7 +284,7 @@ describe('on the Explorer and its panel', () => {
 
     // The header's Which apps picker (owner, 2026-12-12): one app ticked narrows the counts.
     fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'liveplanner' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'liveplanner' }));
     await waitFor(() => expect(count()).toBe('1 plan'));
     expect(badges()).toBe('liveplanner');
     expect(tiles()).toBe(1);
@@ -320,7 +320,7 @@ describe('on the Explorer and its panel', () => {
       document.querySelector('[data-folder-row="mix"] [data-folder-held]')?.textContent;
     await waitFor(() => expect(held()).toMatch(/^2 /));
     fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'liveplanner' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'liveplanner' }));
     await waitFor(() => expect(held()).toBe('1 plan'));
     expect(
       document

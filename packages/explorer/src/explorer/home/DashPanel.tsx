@@ -5,11 +5,15 @@
 // Reorder). It fills the height its place gives it, so panels side by side end level. While the layout is edited, a
 // movable widget's panel wears its move bar over the heading (`editBar`).
 
-import { DashArt as CardLight } from '../space-dash/dash-art';
-import type { MouseEvent, ReactNode } from 'react';
+import { lazy, Suspense, type MouseEvent, type ReactNode } from 'react';
 import { FOCUS_RING, SECTION_LINK } from '../../ui/classes';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
+
+// The panel's art is decoration, so it loads after the Explorer's first paint (site.md "Performance and limits").
+const CardLight = lazy(() =>
+  import('../space-dash/dash-art').then((m) => ({ default: m.DashArt })),
+);
 
 export const DASH_SURFACE =
   'rounded-[20px] border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-700 dark:bg-slate-800';
@@ -66,7 +70,9 @@ export function DashPanel({
       }
       className={`relative isolate flex min-w-0 flex-col ${DASH_SURFACE} ${className}`}
     >
-      <CardLight id={id} />
+      <Suspense fallback={null}>
+        <CardLight id={id} />
+      </Suspense>
       {editBar}
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-2 pt-3.5">
         <h2 id={headingId} className={`flex min-w-0 items-center gap-2 ${HEADING}`}>

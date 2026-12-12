@@ -8,7 +8,7 @@
 // livediagram's Explorer does: the host's header (with the search field in its middle), then the sidebar and the
 // pane, Home's hero heading the pane beside the sidebar.
 
-import { SpaceLayoutsContext } from './space-dash/useSpaceLayout';
+import { SpaceLayoutsContext } from './space-dash/space-layouts-context';
 import {
   useCallback,
   useEffect,
