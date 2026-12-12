@@ -38,7 +38,7 @@ export const OBJECTIVES = {
   ] as const,
   facts: [
     ['For', 'Product teams'],
-    ['Bring', 'Your sign-up numbers'],
+    ['Bring', 'Sign-up numbers'],
     ['Length', '90 minutes'],
   ] as const,
 };
@@ -82,7 +82,7 @@ export function objectivesPage(k: Kit): Element[] {
     const rx = W * 0.48;
     return [
       kicker(k, 0, 0, W, OBJECTIVES.eyebrow),
-      display(k, 0, u * 8, colW, u * 50, OBJECTIVES.leadIn, 6.4),
+      display(k, 0, u * 8, colW, u * 50, OBJECTIVES.leadIn, 7.6),
       ...OBJECTIVES.facts.flatMap(([label, value], i) =>
         labelledFact(k, 0, H - u * 37 + i * u * 12.5, colW, label, value),
       ),
@@ -174,7 +174,7 @@ export function courseOutline(k: Kit): Element[] {
     const railTop = u * 12;
     return [
       ...top,
-      display(k, 0, u * 12, colW, u * 26, COURSE.title, 7.4),
+      display(k, 0, u * 12, colW, u * 26, COURSE.title, 6.6),
       lead(k, 0, u * 39, colW, u * 18, COURSE.lead, 3.1),
       ...COURSE.facts.flatMap(([label, value], i) =>
         labelledFact(k, 0, H - u * 37 + i * u * 12.5, colW, label, value),
