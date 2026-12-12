@@ -32,6 +32,7 @@ import type {
   TeamsHost,
 } from '../data/teams';
 import { useChanged } from '../ui/useChanged';
+import { teamLogoStore } from './team-logos';
 
 type TeamsContext = {
   host: TeamsHost | null;
@@ -180,6 +181,8 @@ export function TeamsProvider({
       .then(() => refreshSubscription())
       .catch(() => {});
     if (eager) refresh();
+    // A team made or joined may wear a logo (brand-kit.md "A team's logo is its icon"): read them again, if read.
+    teamLogoStore(live)?.refresh();
   }, [live, eager, refresh, refreshSubscription]);
 
   const value = useMemo<TeamsContext>(() => {

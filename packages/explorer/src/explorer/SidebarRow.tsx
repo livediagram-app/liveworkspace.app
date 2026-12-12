@@ -58,10 +58,13 @@ export function SidebarRow({
   trailing,
   onContextMenu,
   renaming = null,
+  picture,
   children,
 }: {
   icon: ReactNode;
   tone?: Tone;
+  // Drawn in place of the toned tile, the tile's size (a team's brand kit logo, teams/TeamLogo).
+  picture?: ReactNode;
   label: string;
   selected: boolean;
   onActivate: () => void;
@@ -178,7 +181,9 @@ export function SidebarRow({
                 : 'font-medium text-slate-700 dark:text-slate-200'
             }`}
           >
-            {tone ? (
+            {picture ? (
+              <span className="flex size-6 shrink-0">{picture}</span>
+            ) : tone ? (
               <span className={`${TILE} ${selected ? TILE_CURRENT : TONES[tone]}`}>{icon}</span>
             ) : (
               <span
