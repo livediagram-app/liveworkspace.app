@@ -152,9 +152,20 @@ export async function sendDeletionCode(
 ): Promise<Response> {
   const caller = await introspectCaller(request, config);
   if (!caller.ok) return caller.response;
+  return sendDeletionCodeTo(db, caller.userId, () => clientApp(db, caller.clientId), config);
+}
+
+/** Emails `userId` a new code, in the brand `appOf` names (read only once the code is made). The apps' door above,
+ *  and liveworkspace.app's own (account-api/signed-in.ts), which has no client, so no app. */
+export async function sendDeletionCodeTo(
+  db: D1Database,
+  userId: string,
+  appOf: () => Promise<Awaited<ReturnType<typeof clientApp>>>,
+  config: Pick<DeletionCodeConfig, 'emailLimiter' | 'send'>,
+): Promise<Response> {
   const email = await db
     .prepare('SELECT email FROM "user" WHERE id = ?')
-    .bind(caller.userId)
+    .bind(userId)
     .first<string>('email');
   if (!email) return answer({ error: 'unknown_account' }, 404);
   if (
@@ -164,8 +175,8 @@ export async function sendDeletionCode(
     return answer({ error: 'rate_limited' }, 429);
   }
   const code = newDeletionCode();
-  await storeDeletionCode(db, caller.userId, code);
-  await config.send(email, code, await clientApp(db, caller.clientId));
+  await storeDeletionCode(db, userId, code);
+  await config.send(email, code, await appOf());
   return answer({ sent: true });
 }
 

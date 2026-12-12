@@ -20,6 +20,10 @@ import { reportServerEvent } from '../telemetry.ts';
 import { handleDataExport } from '../data-export/routes.ts';
 import { aiKeyRoutes } from '../ai-keys/routes.ts';
 import { answer, error, json, type WaitUntil } from './http.ts';
+import { deleteAccountConfig, deletionCodeConfig } from '../closing-config.ts';
+import { closeAccount } from '../delete-account.ts';
+import { sendDeletionCodeTo } from '../deletion-code.ts';
+import { sendAccountClosedEmail } from '../email.ts';
 import { overLinkLimit, patchSharedSettings, peopleNames, tellAdmins } from './shared.ts';
 import {
   appSettings,
@@ -135,6 +139,16 @@ export async function handleSignedIn(
   // goes (telemetry.ts).
   const home = () => signupAppOf(db, actor.id);
 
+  // Closing their account from liveworkspace.app's own Settings (Work Tracker 1758): the code emailed first, then the
+  // close with it, the same send and close an app's server asks for (closing-config.ts). Both are writes, so both have
+  // passed the same-origin check above; the session alone closes nothing without the code from the inbox.
+  if (section === 'deletion-code' && !id && method === 'POST') {
+    return sendDeletionCodeTo(db, actor.id, async () => null, deletionCodeConfig(env, auth));
+  }
+  if (section === 'close' && !id && method === 'POST') {
+    return closeOwnAccount(request, env, auth, actor.id, waitUntil);
+  }
+
   // Their AI key and their teams' (ai-keys/routes.ts); a write has passed the same-origin check above.
   const ai = await aiKeyRoutes(request, env, actor, parts, waitUntil);
   if (ai) return ai;
@@ -193,4 +207,34 @@ export async function handleSignedIn(
   }
 
   return error(404, 'not_found');
+}
+
+// `POST /api/account/close { code }`: the account closed with its code, then, once it is, the confirmation sent to the
+// address it had (read first: the close deletes it), after the answer and best effort.
+async function closeOwnAccount(
+  request: Request,
+  env: Env,
+  auth: Auth,
+  userId: string,
+  waitUntil: WaitUntil,
+): Promise<Response> {
+  const db = env.AUTH_DB;
+  const body: unknown = await request.json().catch(() => null);
+  const code = body && typeof body === 'object' ? (body as { code?: unknown }).code : undefined;
+  const email = await db
+    .prepare('SELECT email FROM "user" WHERE id = ?')
+    .bind(userId)
+    .first<string>('email');
+  const closed = await closeAccount(db, userId, code, deleteAccountConfig(env, waitUntil, auth));
+  if (closed.ok && email) {
+    waitUntil(
+      sendAccountClosedEmail(env, email).catch((err: unknown) =>
+        console.warn(
+          '[accounts] account closed email failed',
+          err instanceof Error ? err.message : 'unknown',
+        ),
+      ),
+    );
+  }
+  return closed;
 }

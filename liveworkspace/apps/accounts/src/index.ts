@@ -16,10 +16,8 @@ import {
   DELETION_CHECK_PATH,
   DELETION_CODE_PATH,
   sendDeletionCode,
-  type DeletionCodeConfig,
 } from './deletion-code.ts';
-import { disconnectDrive, driveDisconnectConfig } from './drive-disconnect.ts';
-import { removePersonalExport } from './data-export/routes.ts';
+import { deleteAccountConfig, deletionCodeConfig } from './closing-config.ts';
 import {
   END_SESSION_PATH,
   endSessionFromApp,
@@ -56,7 +54,7 @@ import { LINK_GOOGLE_PATH, linkGoogleHop } from './link-google.ts';
 
 const GET_SESSION_PATH = '/get-session';
 import { SIGN_IN_OPTIONS_PATH, signInOptions } from './sign-in-options.ts';
-import { sendDeletionCodeEmail, sendEmail, sendTeamInviteEmail } from './email.ts';
+import { sendEmail, sendTeamInviteEmail } from './email.ts';
 import { runLifecycle, sendWelcomes, takeWelcomes, type SendEmail } from './lifecycle.ts';
 import { sweepInvitations, type ReminderEmail } from './teams.ts';
 import { canSendEmail, cronRun } from './cron-run.ts';
@@ -70,7 +68,6 @@ import {
 } from './index-events.ts';
 import { flushServerEvents, flushServerEventsAfter } from './telemetry.ts';
 import { WORKSPACE_TOKEN_PATH, workspaceToken } from './workspace-token.ts';
-import { closeAccountWorkbench } from './workbench/revoke.ts';
 import { AI_KEY_INTERNAL_PATH, handleAiKeyInternal } from './ai-keys/internal.ts';
 import { resealAiKeys } from './ai-keys/store.ts';
 import { aiKeySecrets } from './ai-keys/seal.ts';
@@ -240,18 +237,11 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
     return checkDeletionCodeRoute(request, env.AUTH_DB, deletionCodeConfig(env));
   }
   if (request.method === 'POST' && pathname === `${AUTH_BASE_PATH}${DELETE_ACCOUNT_PATH}`) {
-    return deleteAccount(request, env.AUTH_DB, {
-      auth: getAuth(env),
-      checkLimiter: env.CODE_IP_LIMITER,
-      index: indexPurgeConfig(env),
-      closeWorkbench: (userId) =>
-        closeAccountWorkbench(env, userId, (promise) => ctx.waitUntil(promise)),
-      // After the answer: Google's revoke never holds the close up.
-      disconnectDrive: (userId) =>
-        ctx.waitUntil(disconnectDrive(driveDisconnectConfig(env), userId)),
-      // Their Download Your Data zip goes too (data-export/routes.ts), after the answer.
-      removeExport: (userId) => ctx.waitUntil(removePersonalExport(env, userId)),
-    });
+    return deleteAccount(
+      request,
+      env.AUTH_DB,
+      deleteAccountConfig(env, (promise) => ctx.waitUntil(promise)),
+    );
   }
 
   if (pathname === AUTH_BASE_PATH || pathname.startsWith(`${AUTH_BASE_PATH}/`)) {
@@ -458,16 +448,6 @@ async function step(name: string, run: () => Promise<void>): Promise<void> {
   } catch (error) {
     console.error(`[accounts] cron step failed: ${name}`, error);
   }
-}
-
-// The deletion code's doors: sending shares the sign-in send's per-address bucket, checking is per account.
-function deletionCodeConfig(env: Env): DeletionCodeConfig {
-  return {
-    auth: getAuth(env),
-    emailLimiter: env.CODE_EMAIL_LIMITER,
-    checkLimiter: env.CODE_IP_LIMITER,
-    send: (to, code, app) => sendDeletionCodeEmail(env, to, code, app),
-  };
 }
 
 const lifecycleSender =
