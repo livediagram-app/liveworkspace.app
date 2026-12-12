@@ -78,7 +78,8 @@ And six more, one module a category (`template-builders-office-more.ts`, `templa
   in front of it, a **Drinks Cabinet** and a **Drinks Fridge** behind, two lounges (a sofa and a chair on a rug each)
   either side of the doorway, trees and **Outdoor Plants** round the edge, and a **Hammock** in each side corner.
 - **Cafe** (Recreation): a counter (a Bar) with four stools, a coffee machine and a drinks fridge behind it, two tables
-  (meeting tables) on the right, a pair of chairs facing each other, and a sofa nook on a rug.
+  (meeting tables) on the right, open floor in the middle for the Avatar Pad, and a sofa nook on a rug. (A pair of
+  chairs stood in the middle with no table between them until Work Tracker 1725, which took them out.)
 - **Garden Retreat** (Outdoor): a lawn of **Grass** fenced by a **Garden Fence** with a gateway in the bottom, a
   **Garden Path** from the gate to a **Summer House** (a room with a meeting table) and two side paths, one to a
   **Bench** and one to two Benches round a **Campfire**, a **Pond** under the trees, a **Hammock** between the first trees, a **Team Garden** on the lawn, **Trees** and Outdoor Plants round
@@ -132,8 +133,8 @@ built the same way, are filed under [Venues](#venues) since Work Tracker #641.
   the **Rooftop Lift**.
 - **Co-working Tower** (three floors, three tabs): the **Ground Floor** (wood), with **Hot Desks** (three islands of
   four, a print corner and lockers), a **Meeting Room**, a **Cafe** (a counter with stools, coffee, a fridge, two chairs)
-  and the **North Lift** and **South Lift** off the open floor by the entrance, a coat rack and an umbrella stand
-  inside it; **Level 2** (carpet tiles), **Phone Booths** (six Office Pods in two rows), a **Quiet Room**, two meeting
+  and the **North Lift** and **South Lift** in a **Lift Hall** beside a walled **Lobby** with a Reception Desk (Work
+  Tracker 1725), a coat rack and an umbrella stand by the entrance; **Level 2** (carpet tiles), **Phone Booths** (six Office Pods in two rows), a **Quiet Room**, two meeting
   rooms and a **Restroom** (two cubicles, a hand dryer and two basins); **Level 3** (parquet), the **Event Floor** (a Stage, two Screens
   and twenty chairs either side of a centre aisle), a **Green Room** and a **Roof Bar**. Every floor has both lifts,
   in the same places, so riding one steps out where you expect.
@@ -338,6 +339,12 @@ Room Sign and 160 px of open floor in front of its Door, and a Directory stands 
   **Pitch Room** (a table and a Screen, a sliding Door) and a **Quiet Room** of two Phone Booths and an Office Pod
   along the top. Below them the lounge: two sofas on rugs, a **coffee bar** (a Bar, four stools, a coffee machine and
   a drinks fridge) and the front desk by the entrance. The Avatar Pad waits in the lounge.
+- **The waiting area and the lounge are rooms** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)
+  "Layout"): the **Waiting Area** and the **Lounge** each have walls, their back wall the front wall of the rooms
+  along the top and their Door the building's front door, so the building reads as one closed outline. The Pitch Room
+  and the Quiet Room are as deep as the Boardroom, so the lounge has one straight back wall. Before, both were bare
+  ground with no walls and their pieces stood about on it. The suite is 900 deep and the lounge 1040 (were 1000 and 1160), so
+  neither room's front half stands bare; the suite's front desk stands right of its front door, the Directory left.
 
 ### Classroom and Hackathon Hall
 

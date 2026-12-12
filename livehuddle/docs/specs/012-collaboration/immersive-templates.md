@@ -125,6 +125,9 @@ Riverside Town and the Company Campus after the change.
 - **Desks** grows 15% deeper (it is at 0.31): a **Focus Light** on every one of the six desks (four more), a **Plan
   Board** on the back wall for the team's work, and two small portrait **Posters** either side of it.
 - **Meeting Room**: a **Small Diagram Board** on its side wall and a **Clock** over the door.
+- **Work Tracker 1725** ([Template quality](../008-canvas/template-quality.md)): the six desks are one bench, four in
+  the far row and two in the near row clear of the doorway (the sixth stood alone on the right); the Kitchen's two
+  chairs and Fish Tank stand on a rug; the plan opens out by 10% (`ROOMY_BY_KIND`), not a quarter.
 - **Kitchen**: keeps its Fish Tank; a **Calendar Wall** of team events on its back wall beside the counter run.
 - **Lounge**: the **Jukebox** moves here from the Focus Room, a **Chess Table** for two by the bookshelf, and a
   **Floor Lamp** at the sofa's end.
@@ -143,6 +146,9 @@ Riverside Town and the Company Campus after the change.
 - **Print corner**: a Printer and a Copier against the wall by the Lockers.
 - **Walls**: a **Calendar Wall** of member events beside the Notice Board, and four **Posters** along the back wall.
 - **Lounge**: a **Kilim Rug** under its sofa, two **Floor Lamps** either end and a **Reading Nook**.
+- **Shared table** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)): a Meeting Table in the
+  middle of the floor between the standing desks and the booths, where the floor stood bare, and the glass **Meeting
+  Room** as deep as the two booths beside it (440), so the three glass rooms end on one line.
 - **By the entrance**: a Coat Rack, an Umbrella Stand and a **Directory**.
 - **Booth 2** gains a second Phone Booth, matching Booth 1.
 - **Meeting Room**: a **Small Diagram Board** on its right wall beside the table.
@@ -261,7 +267,7 @@ A light touch round the wall screen and the table (Work Tracker 1608): the scree
 - **Town Hall**: a **Podium** on the stage and **Balloons** either side for launch day.
 - **Kitchen Bar**: a Kitchen Counter, a Fridge, a Microwave and a **Floor Lamp**.
 - **Games Room**: a **Foosball Table** and a **Chess Table** (it is at 0.16, with room).
-- **Garden**: a short service **Road** along the site's edge with a **Food Truck**, two **Team Gardens**, trees by
+- **Garden**: a service **Road** along the site's whole front (Work Tracker 1725: it started halfway along) with a **Food Truck**, two **Team Gardens**, trees by
   species (two cherries and a birch).
 - **Lit by**: six Focus Lights and a Floor Lamp indoors; outdoors two **Street Lamps** by the service road, **Bollard
   Lights** along the front path and **Festoon Lights** behind the campfire circle.

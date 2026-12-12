@@ -1,12 +1,14 @@
 'use client';
 
 // An organisation's Billing tab (its admins', with Pro on): its subscription, Subscribe or Manage Billing, "Pro for",
-// and each covered team's seats and cost with the total (subscription.md "Organisations").
+// and each covered team's seats and cost with the total (subscription.md "Organisations"). Before it subscribes, the
+// table is the teams the subscription will take, and under Chosen teams each team's switch to include it, since the
+// Teams tab shows no switch until then (Work Tracker 1754).
 
 import { useState } from 'react';
 import { formatPrice, TIER_NAMES, type OrganisationBilling } from '@liveworkspace/subscription';
 import { billingErrorMessage, useBilling } from '@liveworkspace/subscription-ui';
-import { Button } from '@liveworkspace/ui';
+import { Button, Switch } from '@liveworkspace/ui';
 import { LIST_CARD, MUTED, SKELETON } from '../ui/classes';
 import { ProFor } from './TeamsTab';
 import { TD, TH } from './styles';
@@ -18,7 +20,7 @@ export function BillingTab({
 }: {
   organisationId: string;
   billing: OrganisationBilling | null;
-  onCoverage: (change: { all: boolean }) => Promise<void>;
+  onCoverage: (change: { all: boolean } | { team: string; on: boolean }) => Promise<void>;
 }) {
   const host = useBilling();
   const [opening, setOpening] = useState(false);
@@ -41,7 +43,13 @@ export function BillingTab({
       setError(billingErrorMessage(failure));
     });
   };
-  const covered = billing.teams.filter((t) => t.covered);
+  // Subscribed: the teams it pays for. Before that: the teams it will, and every team to choose from under Chosen.
+  const choosing = !subscribed && !billing.allTeams;
+  const listed = subscribed
+    ? billing.teams.filter((t) => t.covered)
+    : choosing
+      ? billing.teams
+      : billing.teams.filter((t) => t.chosen);
   return (
     <div className="flex flex-col gap-4" data-organisation-billing={billing.tier}>
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
@@ -70,7 +78,11 @@ export function BillingTab({
           </Button>
         ) : null}
       </section>
-      <ProFor allTeams={billing.allTeams} onChange={(all) => void onCoverage({ all })} />
+      <ProFor
+        allTeams={billing.allTeams}
+        onChange={(all) => void onCoverage({ all })}
+        later={!subscribed}
+      />
       <div className={`${LIST_CARD} relative overflow-x-auto`}>
         <table className="w-full min-w-[28rem] border-collapse max-sm:min-w-0 text-sm">
           <thead className="border-b border-slate-100 dark:border-slate-700/60">
@@ -90,9 +102,19 @@ export function BillingTab({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
-            {covered.map((team) => (
-              <tr key={team.teamId}>
+            {listed.map((team) => (
+              <tr key={team.teamId} data-organisation-billing-team={team.teamId}>
                 <td className={`${TD} font-medium text-slate-900 dark:text-slate-100`}>
+                  {choosing ? (
+                    <span className="mr-2.5 inline-flex align-middle">
+                      <Switch
+                        size="sm"
+                        label={`Include ${team.name}`}
+                        checked={team.chosen}
+                        onChange={(on) => void onCoverage({ team: team.teamId, on })}
+                      />
+                    </span>
+                  ) : null}
                   <bdi>{team.name}</bdi>
                   {team.paysItself ? (
                     <span className={`ml-2 text-xs ${MUTED}`}>

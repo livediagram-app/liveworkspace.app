@@ -38,3 +38,4 @@ Follow the references below only as needed; never upfront.
 - ./drag-preview.md - when working on how a move, resize or reshape draws while it lasts, writes on release, and shows live to collaborators
 - ./finish.md - when working on Finish: the Flexible / Professional / Sketch / Marker drawing style of a tab and its elements (element follows its tab unless set), what each changes, where it is set, roles
 - ./accent-edge.md - (Gone from livehuddle, Work Tracker #459 part 5) when working on Accent edge: A coloured bar along the left, top or bottom of a box shape (square, stadium, card), clipped to its outline, set from Border, drawn the same in every export
+- ./template-quality.md - when changing, adding or reviewing a Space template: the 8.5/10 bar on the shared template quality guide, how a Space is looked at (arrival and Edit, light and dark), the five criteria read for Spaces, and what Work Tracker 1725's pass changed

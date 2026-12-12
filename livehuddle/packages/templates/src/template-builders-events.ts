@@ -12,16 +12,17 @@ import { floorLamp, lampOnTable } from './template-events-parts';
 import { hangSized, postersOn } from './template-place-parts';
 
 // Drawn at its final size for the 3D view (virtual-office-template.md "Laid out for the 3D view").
-const ROOM_W = 1380;
-// A hundred px deeper than before the immersive pass, for the easels and the wall pieces it gained.
-const ROOM_H = 1100;
+// Sized to its four tables and the aisles round them (docs/specs/008-canvas/template-quality.md "Economy", Work
+// Tracker 1725): it was 1380 by 1100, and the floor in front of the back row stood empty.
+const ROOM_W = 1240;
+const ROOM_H = 1000;
 const ROOM = { w: ROOM_W, h: ROOM_H };
 // The stage at its own size, centred across the room on the back wall.
 // Wide enough for the trainer's Podium beside the Large Screen behind it.
 const STAGE_W = 480;
 const STAGE_X = (ROOM_W - STAGE_W) / 2;
 // The four group tables, two either side of a centre aisle, their rows an aisle apart.
-const TABLE_XS = [180, 968];
+const TABLE_XS = [180, 828];
 const TABLE_YS = [340, 680];
 
 export function buildTrainingRoom(cx: number, cy: number): Element[] {
@@ -54,10 +55,10 @@ export function buildTrainingRoom(cx: number, cy: number): Element[] {
         // A lamp on each table for the evening sessions (immersive-templates.md "Light indoors").
         ...TABLE_YS.flatMap((y) => TABLE_XS.map((x) => lampOnTable(x, y))),
         // The front wall: a Large Screen behind the stage for the slides, the day's agenda on a Plan Board to its
-        // left, a Clock to its right (docs/specs/012-collaboration/immersive-templates-more.md "Training Room").
+        // left, a Clock on the right wall (docs/specs/012-collaboration/immersive-templates-more.md "Training Room").
         hangSized('screen', 'n', ROOM_W / 2, ROOM, 'large'),
-        against('plan-board', 'n', 300, ROOM),
-        against('world-clock', 'n', 1230, ROOM),
+        against('plan-board', 'n', 255, ROOM),
+        against('world-clock', 'e', 420, ROOM),
         // A Small Diagram Board on the right wall above the tables, for the questions that come up
         // (docs/specs/009-elements/app-boards.md).
         hangSized('diagram-board', 'e', 200, ROOM, 'small'),
@@ -69,7 +70,7 @@ export function buildTrainingRoom(cx: number, cy: number): Element[] {
         against('water-cooler', 'w', 250, ROOM),
         against('plant', 'n', 50, ROOM),
         // A Timer to timebox the group work, beside the stage (docs/specs/009-elements/timer-and-stopwatch.md).
-        { kind: 'timer', x: STAGE_X + STAGE_W + 90, y: 60 },
+        { kind: 'timer', x: STAGE_X + STAGE_W + 14, y: 60 },
         against('plant', 'n', ROOM_W - 50, ROOM),
         // A Suggestion Box by the way out, for feedback on the session: anonymous, and only Editors read it
         // (docs/specs/009-elements/team-pieces.md "Suggestion Box").

@@ -202,8 +202,10 @@ describe.each(TABS)('the %s site', (_name, kind, els, first) => {
         );
       }
     }
-    // A Front Entrance (a hotel's or a tower's porch) has two: its Revolving Door out and its door into the lobby.
-    const porches = rooms.filter((r) => r.label === 'Front Entrance').length;
+    // A Front Entrance (a hotel's or a tower's porch) has two: its Revolving Door out and its door into the lobby, unless
+    // the lobby is a room whose own Door is that inner one (the hotel's, Work Tracker 1725).
+    const lobbyRoom = rooms.some((r) => r.label === 'Lobby');
+    const porches = lobbyRoom ? 0 : rooms.filter((r) => r.label === 'Front Entrance').length;
     expect(doors).toHaveLength(rooms.length + porches);
   });
 

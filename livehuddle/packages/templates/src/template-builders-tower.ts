@@ -16,7 +16,6 @@ import type { OfficePiece } from './template-office-parts';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
 import { against, outside, standAt } from './template-3d-place';
 import { hangSized } from './template-place-parts';
-import { withExtraDoors } from './template-new-parts';
 
 const W = 2200;
 
@@ -119,6 +118,14 @@ const GROUND_FLOOR_H = 1260;
 const PORCH = { w: 400, h: 260 };
 const GROUND_H = GROUND_FLOOR_H + PORCH.h;
 const GROUND_MID = W / 2;
+// The ground floor's open floor is two rooms of its own (docs/specs/008-canvas/template-quality.md "Layout", Work
+// Tracker 1725): it had no walls, so the lobby's pieces stood on the bare ground round the rooms. The Lift Hall runs
+// down the left with both lifts and the Stairs; the Lobby lies under the Hot Desks between it and the Cafe, its front
+// wall the Front Entrance's back one.
+const LIFT_HALL = { x: 40, y: 60, w: 270, h: GROUND_FLOOR_H + 36 - 60 };
+const GROUND_LOBBY = { x: 300, y: 600 - 36, w: 1470 - 300, h: GROUND_FLOOR_H + 36 - (600 - 36) };
+// The Cafe runs down to the Lobby's front wall, its Door in the wall it shares with the Lobby.
+const GROUND_CAFE = { x: 1460, y: 600, w: 680, h: GROUND_FLOOR_H + 36 - 600 };
 
 const GROUND_ROOMS: IndoorRoom[] = [
   {
@@ -174,15 +181,13 @@ const GROUND_ROOMS: IndoorRoom[] = [
   meetingRoom('Meeting Room', 1460, 60, 680),
   {
     name: 'Cafe',
-    x: 1460,
-    y: 600,
-    w: 680,
-    h: 460,
+    ...GROUND_CAFE,
     indoor: true,
-    door: { side: 's', at: 560, sign: -1 },
+    door: { side: 'w', at: 560, sign: -1 },
     windows: [
       { side: 'e', at: 200 },
       { side: 'e', at: 340 },
+      { side: 's', at: 400 },
     ],
     pieces: [
       { kind: 'bar', x: 40, y: 40 },
@@ -191,14 +196,34 @@ const GROUND_ROOMS: IndoorRoom[] = [
       { kind: 'chair', x: 40, y: 360, facing: 'w' },
       { kind: 'chair', x: 124, y: 360, facing: 'e' },
       // A Kitchen Counter on the front wall with a Kettle and a Microwave on it.
-      against('kitchen-counter', 's', 330, { w: 680, h: 460 }),
-      standAt('kettle', 300, 420),
-      standAt('microwave', 350, 420),
+      against('kitchen-counter', 's', 330, GROUND_CAFE),
+      standAt('kettle', 300, GROUND_CAFE.h - 40),
+      standAt('microwave', 350, GROUND_CAFE.h - 40),
       standAt('floor-lamp', 230, 400),
+      // A sofa on its rug by the windows, for a coffee away from the bar.
+      { kind: 'rug', x: 420, y: 300 },
+      { kind: 'sofa', x: 444, y: 320, facing: 'n' },
       { kind: 'water-cooler', x: 440, y: 40 },
       { kind: 'fridge', x: 516, y: 36 },
       { kind: 'plant', x: 600, y: 44 },
     ],
+  },
+  {
+    name: 'Lift Hall',
+    ...LIFT_HALL,
+    indoor: true,
+    door: { side: 'e', at: 940, sign: 1 },
+    windows: [{ side: 'w', at: 480 }],
+    pieces: [],
+  },
+  {
+    name: 'Lobby',
+    ...GROUND_LOBBY,
+    indoor: true,
+    // Its Door is the Front Entrance's inner one, on the wall the two share.
+    door: { side: 's', at: GROUND_MID - GROUND_LOBBY.x, sign: 1 },
+    windows: [],
+    pieces: [],
   },
 ];
 
@@ -212,15 +237,18 @@ const GROUND_FLOOR: OfficePiece[] = [
   standAt('floor-lamp', 490, 880),
   standAt('floor-lamp', 710, 880),
   standAt('fish-tank', 1250, 900),
-  { kind: 'plant', x: 300, y: 1120 },
-  { kind: 'plant', x: 1380, y: 1120 },
+  // The front desk facing the entrance, so whoever walks in from the porch is greeted (Work Tracker 1725: the lobby,
+  // a room now, stood near empty).
+  { kind: 'reception-desk', x: 1000, y: 780 },
+  { kind: 'plant', x: 360, y: 1120 },
+  { kind: 'plant', x: 1400, y: 640 },
   // A coat rack and an umbrella stand inside the entrance.
-  { kind: 'coat-rack', x: GROUND_MID + 160, y: 1110 },
-  { kind: 'umbrella-stand', x: GROUND_MID + 220, y: 1172 },
+  { kind: 'coat-rack', x: GROUND_MID - 200, y: 1110 },
+  { kind: 'umbrella-stand', x: GROUND_MID - 260, y: 1172 },
 ];
 
 export function buildTowerGround(cx: number, cy: number): Element[] {
-  const plan = campusPlan(cx, cy, {
+  return campusPlan(cx, cy, {
     width: W,
     height: GROUND_H,
     rooms: GROUND_ROOMS,
@@ -231,7 +259,6 @@ export function buildTowerGround(cx: number, cy: number): Element[] {
       dy: 350 - PORCH.h / 2,
     },
   });
-  return withExtraDoors(plan, [{ room: 'Front Entrance', side: 'n', at: PORCH.w / 2 }]);
 }
 
 // --- Level 2 -----------------------------------------------------------------------------

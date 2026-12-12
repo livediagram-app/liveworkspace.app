@@ -19,6 +19,11 @@ expect (`template-tower-stairs.test.ts`, `template-floors.test.ts`).
 
 - A **Revolving Door** at the entrance, in a **Front Entrance** porch below the lobby (the Directory just inside it,
   its inner door onto the lobby), and a lobby **Fish Tank** beside the Reception Desk.
+- **The Lobby is a room** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)): its walls run
+  under the band of rooms along the back (the Lobby Bar, the Ballroom and the Business Centre, now as deep as the other
+  two, with a second row of desks), and its Door is the porch's inner door. The **Library Lounge** stands in the front
+  right corner beside it, under the Business Centre, its Door onto the lobby, so the hotel's outline is one rectangle
+  and the porch. Before, the lobby was bare ground with no walls and the Library Lounge stood apart.
 - **Persian Rugs** in place of the two plain ones, a **Floor Lamp** at each end of every sofa group, a **Team Photo
   Wall** and two large **Posters**.
 - **Lobby Bar** (at 0.13): a **Jukebox**, a **Floor Lamp** and two Meeting Tables as lounge tables, each with a
@@ -56,6 +61,12 @@ keeps its width and the Suites Lift and Directory stay at its end.
 
 - A **Revolving Door** in a **Front Entrance** porch below the ground floor's lobby (the Directory just inside it, its
   inner door onto the lobby), a **Fish Tank** in the lobby and two **Floor Lamps** by the lobby sofa.
+- **The open floor is two rooms** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)): a **Lift
+  Hall** down the left holding both lifts and the Stairs (in the same places as on every floor), its Door onto the
+  lobby, and the **Lobby** under the Hot Desks, its Door the porch's inner one, with a **Reception Desk** facing the
+  entrance. The **Cafe** runs down to the lobby's
+  front wall, its Door in the wall it shares with the lobby, a sofa on a rug by its windows. Before, the floor between
+  the rooms was bare ground with no walls.
 - **Hot Desks**: a **Focus Light** on all twelve, a **Plan Board** and four **Posters**.
 - **Meeting Room**: a **Small Diagram Board**.
 - **Cafe**: a Kitchen Counter, a Kettle and a Microwave on it.
@@ -178,6 +189,9 @@ staying where they are.
 - **Trees**: all four become **Palms**, and four more palms join them.
 - **On the sand**: a **Food Truck** as the beach shack, three more Garden Umbrellas with Benches along the shore, two
   **Picnic Tables**, two more **Hammocks** and an outdoor **Chess Table**.
+- **Tidied** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)): the Food Truck stands on the
+  sand clear of the walk (in 3D it stood on the walk's edge), and the two Hammocks hang in two rows, each between a pair
+  of Palms, where they lay at odd angles across the grove.
 - **Beach Hut**: a **Plan Board** of the offsite's plan and a sofa.
 - **Tiki Bar**: a Small **Screen** with a **Karaoke Mic** before it, and **Balloons** either side of the door.
 - **Lit by**: four **Garden Torches** round the campfire circle and more along the boardwalk paths, **Festoon
@@ -238,6 +252,8 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 - **Walls**: a **Small Diagram Board** on a side wall, a **Plan Board** of the day's agenda, two **Posters** and a
   **Clock**.
 - **Corners**: a Coat Rack by the door and a **Floor Lamp** in each back corner.
+- **Size**: 1240 by 1000, sized to its four tables and the aisles round them (Work Tracker 1725,
+  [Template quality](../008-canvas/template-quality.md)); at 1380 by 1100 the floor before the back row stood empty.
 
 ### Classroom
 
@@ -284,7 +300,9 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 
 - **Party Room** (glass, with its Screen): a **Karaoke Mic** and three **Balloons** for birthday parties.
 - **Arcade Floor** (at 0.12): six **Posters** of high-score art on the walls, two **Foosball Tables** and a **Pool
-  Table**.
+  Table**. It is 800 deep (was 900), the Prize Counter, the Directory and the corner lamps moved up with its front
+  wall, so the floor before the tables no longer stands bare (Work Tracker 1725,
+  [Template quality](../008-canvas/template-quality.md)).
 - **Chill Lounge**: two **Floor Lamps**.
 - **Snack Bar**: a **Clock**.
 
@@ -296,8 +314,10 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 - **Games Room** (at 0.13): two **Arcade Machines**, a Small **Screen** with a **Karaoke Mic** before it, and
   **Balloons**.
 - **Kitchen**: a Fridge, flush to its wall.
-- **Hall** (at 0.05, 2340 × 520): it keeps its size and is dressed as a hallway: a **Team Photo Wall**, four
-  **Posters**, two Benches and two **Floor Lamps**.
+- **Hall** (at 0.05, 2340 × 400): dressed as a hallway: a **Team Photo Wall**, four **Posters**, two Benches and
+  two **Floor Lamps**. It was 520 deep, the biggest room in the house and the emptiest; at 400 (Work Tracker 1725,
+  [Template quality](../008-canvas/template-quality.md)) its pieces moved up with its front wall and the Avatar Pad
+  stands between the reading corner and the front door.
 
 ### Sports Bar
 

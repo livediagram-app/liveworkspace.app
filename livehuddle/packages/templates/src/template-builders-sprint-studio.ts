@@ -21,7 +21,9 @@ const TOP_H = 640;
 const RETRO = { x: 75, y: 75, w: 720, h: TOP_H };
 const PLAN = { x: besideX(RETRO), y: 75, w: 1000, h: TOP_H };
 const PODS = { x: besideX(PLAN), y: 75, w: 640, h: TOP_H };
-const TEAM = { x: 75, y: belowY(RETRO), w: PODS.x + PODS.w - 75, h: 800 };
+// 700 deep, and a third desk island on its right: at 800 with two islands its right half and front strip stood bare
+// (Work Tracker 1725, docs/specs/008-canvas/template-quality.md "Economy").
+const TEAM = { x: 75, y: belowY(RETRO), w: PODS.x + PODS.w - 75, h: 700 };
 const KITCHEN = { x: 75, y: belowY(TEAM), w: 780, h: 480 };
 const GAMES = { x: besideX(KITCHEN), y: KITCHEN.y, w: 700, h: 480 };
 const W = TEAM.x + TEAM.w + 75;
@@ -75,32 +77,33 @@ const rooms = (): IndoorRoom[] => [
       { side: 'w', at: 560 },
     ],
     pieces: [
-      // Two islands of four desks, a Focus Light on each (team-pieces.md "Focus Light").
+      // Three islands of four desks, a Focus Light on each (team-pieces.md "Focus Light").
       ...island(330, 230),
       ...island(830, 230),
+      ...island(1720, 230),
       // Two Standing Desks by the left wall, their sitters on the wall side.
       { kind: 'standing-desk', x: 60, y: 200, facing: 'e' },
       { kind: 'focus-light', x: 76, y: 210 },
-      { kind: 'standing-desk', x: 60, y: 420, facing: 'e' },
-      { kind: 'focus-light', x: 76, y: 430 },
-      against('bookshelf', 'w', 640, TEAM),
+      { kind: 'standing-desk', x: 60, y: 370, facing: 'e' },
+      { kind: 'focus-light', x: 76, y: 380 },
+      against('bookshelf', 'w', 580, TEAM),
       // The Stand-up Corner: a Round Rug to stand on before the Plan Board, the Timer for the fifteen minutes, the
       // Clock of the team's time zones and the dog's bed.
       against('plan-board', 'n', 1400, TEAM),
       { kind: 'rug', x: 1320, y: 280, variant: 'round' },
       { kind: 'timer', x: 1520, y: 300 },
       against('world-clock', 'e', 220, TEAM),
-      standAt('pet-bed', 1620, 560),
+      standAt('pet-bed', 1560, 470),
       // The values on the back wall either side of the Notice Board, between the doors.
       against('notice-board', 'n', 1050, TEAM, { notes: STUDIO_NOTES }),
       ...postersOn('n', [380, 470, 1640, 1720], TEAM, 'portrait'),
       // Lit at its edges as well as at every desk, and plants by the walls.
       against('floor-lamp', 'w', 120, TEAM),
-      against('floor-lamp', 'e', 640, TEAM),
+      against('floor-lamp', 'e', 580, TEAM),
       against('plant', 'e', 420, TEAM),
       against('plant', 's', 2200, TEAM),
-      // The Directory by the entrance.
-      standAt('directory', ENTRANCE - 170, 690),
+      // The Directory by the entrance, on its right past the Games Corner's wall.
+      standAt('directory', ENTRANCE + 170, 560),
     ],
   },
   {
@@ -194,6 +197,6 @@ export function buildSprintStudio(cx: number, cy: number): Element[] {
     signs: false,
     open: [],
     // On the Team Floor between the two desk islands, the Stand-up Corner in view.
-    arrival: padAt(W, H, TEAM.x + 700, TEAM.y + 600),
+    arrival: padAt(W, H, TEAM.x + 700, TEAM.y + 520),
   });
 }

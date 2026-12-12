@@ -119,14 +119,17 @@ const beach = (): OfficePiece[] => [
   { kind: 'festoon-lights', x: 970, y: 603, w: 240, h: 96 },
   // Garden Torches along the walk, on the sand above it, clear of the Doors' paths.
   ...lineAlong('garden-torch', [220, 480, 1500, 1700, 2200, 2500], WALK_Y - 16),
-  // The beach shack: a Food Truck on the sand below the walk, its hatch facing down the beach.
-  standAt('food-truck', 430, 880),
-  // Hammocks under the palms.
+  // The beach shack: a Food Truck on the sand below the walk, clear of it (it stood on the walk's edge in 3D), its
+  // hatch facing down the beach.
+  standAt('food-truck', 470, 950),
+  // Hammocks under the palms: two rows, each slung between a pair (Work Tracker 1725: they lay at odd angles to their
+  // palms, the grove scattered).
   treeOf('palm', 100, 1010),
   standAt('hammock', 280, 1040),
   treeOf('palm', 460, 1010),
-  standAt('hammock', 230, 1300),
-  treeOf('palm', 400, 1280),
+  treeOf('palm', 100, 1280),
+  standAt('hammock', 280, 1310),
+  treeOf('palm', 460, 1280),
   // The campfire circle: three benches round the fire, facing it.
   standAt('bench', 1250, 980, 'n'),
   standAt('bench', 1090, 1110, 'w'),
