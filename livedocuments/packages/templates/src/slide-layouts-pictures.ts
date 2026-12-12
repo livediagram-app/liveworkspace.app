@@ -16,10 +16,11 @@ import {
 } from './slide-layout-kit';
 
 // The hero slide's panel and the words on it: its own colours, so they read on any picture
-// whatever the theme.
+// whatever the theme. Near white, not white: a view re-inks a colour equal to one its theme painted (a theme's white
+// paper) into the dark half, which sank the words into the panel on Ocean's dark half.
 const SCRIM = '#0b1220';
 const SCRIM_OPACITY = 0.78;
-const ON_SCRIM = '#ffffff';
+const ON_SCRIM = '#fbfcfd';
 
 /** An eyebrow, a two-line title, a lead and three points, down a column `w` wide. */
 function storyColumn(k: Kit, x: number, w: number): Element[] {
