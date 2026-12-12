@@ -85,12 +85,6 @@ export function figureTextScale(w: number, label: string): number {
   return Math.floor((fontPx / LABEL_FONT_PX.lg) * 100) / 100;
 }
 
-/** The width a figure's box needs for one line of `label` at `fontPx`: figureTextScale's measure turned round, so a
- *  layout can set a unit just after a figure. */
-export function figureBoxWidth(fontPx: number, label: string): number {
-  return 2 * FIGURE_PAD_PX + [...label].length * FIGURE_GLYPH_WIDTH * fontPx;
-}
-
 export function kit(box: LayoutBox): Kit {
   const r = (n: number) => Math.round(n);
   return {

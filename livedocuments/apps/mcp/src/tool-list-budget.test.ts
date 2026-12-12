@@ -10,7 +10,7 @@
 // (2026-12-12): seven Media slides in place of ten, each saying when to use it, when not and what to fill in, 123,743
 // measured.
 // 125,500 since Work Tracker 1731 (2026-12-12): the seven new Highlights slides say when to use each, when not and
-// what to fill in, where the layouts they replace said a line (MEASURED measured).
+// what to fill in, where the layouts they replace said a line (125,263 measured, with the Media slides).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({

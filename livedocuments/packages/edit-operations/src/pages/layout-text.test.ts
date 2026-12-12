@@ -196,6 +196,44 @@ describe('a layout written by slot', () => {
     expect(textLinesAt(words, words.textScale)).toBe(1);
   });
 
+  it('keeps The Change’s before and after at the layout’s size, and at one size, whatever is written in', () => {
+    // Work Tracker 1731: each side's box holds five characters at full size, so real figures keep it; when one must
+    // shrink, both do.
+    for (const size of ['slide', 'slide-classic'] as const) {
+      const sides = (figures?: string[]) => {
+        const out = run(fresh(), [
+          {
+            op: 'add',
+            kind: 'slide',
+            size,
+            layout: 'slide-change',
+            ...(figures ? { text: { figures } } : {}),
+          },
+        ]);
+        return slotIds(out.laid, 'figures')
+          .map((id) => out.tab.elements.find((el) => el.id === id))
+          .filter((el): el is TextElement & { textScale: number } => el?.type === 'text');
+      };
+      const [own] = sides();
+      for (const [before, after] of [
+        ['11', '3'],
+        ['£1.2m', '£300k'],
+        ['120', '45'],
+      ] as const) {
+        const [b, a] = sides([before, '→', after]);
+        expect(b!.label, size).toBe(before);
+        expect(a!.label, size).toBe(after);
+        expect(b!.textScale, `${size} ${before}`).toBe(own!.textScale);
+        expect(a!.textScale, `${size} ${after}`).toBe(own!.textScale);
+      }
+      // Longer ones shrink to one line, both sides together.
+      const [b, a] = sides(['9 days', '→', '2']);
+      expect(b!.textScale, size).toBeLessThan(own!.textScale);
+      expect(textLinesAt(b!, b!.textScale), size).toBe(1);
+      expect(a!.textScale, size).toBe(b!.textScale);
+    }
+  });
+
   it('writes a layout change by slot too, the last layout of a page the one answered', () => {
     const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-key-points' }]).tab;
     const out = run(tab, [

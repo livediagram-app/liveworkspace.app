@@ -33,11 +33,13 @@ rewrites it; prettier then lines up its columns).
 | `slide-key-idea`          | Key Idea              | title, subtitle, body ×5                    |
 | `slide-tips`              | Tips                  | title, subtitle, body ×9, figures ×4        |
 | `slide-walkthrough`       | Walkthrough           | title, body ×7, figures ×6                  |
-| `slide-statement`         | Statement             | title, subtitle                             |
-| `slide-takeaway`          | Key Takeaway          | title, bullets ×3, body ×2                  |
-| `slide-quote`             | Quote                 | title, body ×2, figures ×1                  |
-| `slide-testimonial`       | Testimonials          | title, body ×2                              |
-| `slide-logos`             | Logo Strip            | title, subtitle, body ×1                    |
+| `slide-hero-number`       | Big Number            | title, subtitle, body ×6, figures ×1        |
+| `slide-pull-quote`        | Quote                 | title, body ×3, figures ×1                  |
+| `slide-customer-story`    | Customer Story        | title, body ×5, figures ×2                  |
+| `slide-key-takeaway`      | Key Takeaway          | title, body ×4                              |
+| `slide-announcement`      | Announcement          | title, subtitle, body ×7                    |
+| `slide-trusted-by`        | Trusted By            | title, body ×9, figures ×1                  |
+| `slide-change`            | The Change            | title, body ×5, figures ×3                  |
 | `slide-full-bleed-photo`  | Full Bleed Photo      | title, subtitle, body ×2                    |
 | `slide-photo-words`       | Photo and Words       | title, subtitle, body ×7                    |
 | `slide-photo-gallery`     | Photo Gallery         | title, body ×4                              |
@@ -45,8 +47,6 @@ rewrites it; prettier then lines up its columns).
 | `slide-screenshot`        | Screenshot            | title, body ×1                              |
 | `slide-before-after`      | Before and After      | title, body ×6, figures ×3                  |
 | `slide-photo-story`       | Photo Story           | title, body ×4, figures ×3                  |
-| `slide-big-number`        | Big Number            | title, body ×2, figures ×1                  |
-| `slide-stat-image`        | Number and Picture    | title, subtitle, body ×2, figures ×1        |
 | `slide-three-stats`       | Three Big Numbers     | title, body ×7, figures ×3                  |
 | `slide-key-stats`         | Key Stats             | title, subtitle, body ×7, figures ×6        |
 | `slide-chart-story`       | Chart Story           | title, subtitle, body ×5, figures ×1        |

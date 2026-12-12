@@ -9,7 +9,13 @@ import {
   type LayoutTextSlot,
   type SlotElement,
 } from '@liveworkspace/edit-operations/layout-slots';
-import { labelFontPx, shrinkTextToBox, type Element, type TextSize } from '@livedocuments/document';
+import {
+  LABEL_LINE_HEIGHT,
+  labelFontPx,
+  shrinkTextToBox,
+  type Element,
+  type TextSize,
+} from '@livedocuments/document';
 import { figureTextScale, headlineTextScale } from '@livedocuments/templates';
 
 /** The px a text's words draw at: its size, scaled. */
@@ -30,15 +36,17 @@ function relabel(el: Element, label: string, slot: string): Element {
     typeof fields.textScale === 'number' &&
     fields.textAlignY === 'middle';
   // A figure of one word (`£12.4m`) never wraps by the line count shrinkTextToBox reads, but the canvas breaks it
-  // between its characters: its type shrinks until the word fits the box's width (`figureTextScale`, a bold
-  // figure's glyphs and the room the canvas keeps inside the box).
-  const word =
+  // between its characters, and one of two words (`9 days`) in a box one line tall wraps past it: its type shrinks
+  // until the words fit the box's width on one line (`figureTextScale`, a bold figure's glyphs and the room the
+  // canvas keeps inside the box).
+  const figure =
     slot.startsWith('figures') &&
     el.type === 'text' &&
     typeof fields.textScale === 'number' &&
-    !/\s/.test(label.trim());
-  if (word) {
-    const across = (figureTextScale(el.width, label) * labelFontPx('lg')) / textPxOf(el);
+    !label.includes('\n') &&
+    (!/\s/.test(label.trim()) || el.height < textPxOf(el) * LABEL_LINE_HEIGHT * 2);
+  if (figure) {
+    const across = (figureTextScale(el.width, label.trim()) * labelFontPx('lg')) / textPxOf(el);
     const fitted = Math.floor(Math.min(1, across) * (fields.textScale as number) * 100) / 100;
     return shrinkTextToBox({ ...el, label, textScale: fitted });
   }
@@ -59,5 +67,41 @@ export function layoutTextOf(
       lines: [],
       slots: layoutSlots(built, textPxOf).map((s) => ({ ...s, sample: true as const })),
     };
-  return fillLayoutSlots(built, text, textPxOf, relabel);
+  const filled = fillLayoutSlots(built, text, textPxOf, relabel);
+  return { ...filled, elements: oneSizeFigures(built, filled.elements) };
+}
+
+// Figures the layout set at one size (The Change's before and after, Three Big Numbers) stay at one size: when the
+// words written into one shrink it, the others take the same size.
+function oneSizeFigures(built: readonly Element[], elements: Element[]): Element[] {
+  const sizeOf = (el: Element) => {
+    const { textSize, textScale } = el as { textSize?: unknown; textScale?: unknown };
+    return el.type === 'text' && typeof textScale === 'number'
+      ? `${String(textSize)}|${textScale}`
+      : undefined;
+  };
+  const figures = new Set(
+    layoutSlots(built, textPxOf)
+      .filter((s) => s.slot?.startsWith('figures'))
+      .map((s) => s.id),
+  );
+  const groups = new Map<string, string[]>();
+  for (const el of built) {
+    const key = figures.has(el.id) ? sizeOf(el) : undefined;
+    if (key) groups.set(key, [...(groups.get(key) ?? []), el.id]);
+  }
+  const scaleOf = new Map<string, number>();
+  for (const ids of groups.values()) {
+    if (ids.length < 2) continue;
+    const scales = elements
+      .filter((el) => ids.includes(el.id))
+      .map((el) => (el as { textScale?: number }).textScale ?? 1);
+    const least = Math.min(...scales);
+    for (const id of ids) scaleOf.set(id, least);
+  }
+  return elements.map((el) =>
+    scaleOf.has(el.id) && (el as { textScale?: number }).textScale !== scaleOf.get(el.id)
+      ? ({ ...el, textScale: scaleOf.get(el.id) } as Element)
+      : el,
+  );
 }

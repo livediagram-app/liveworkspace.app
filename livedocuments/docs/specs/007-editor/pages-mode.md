@@ -1808,11 +1808,12 @@ renderer, light and dark, 16:9 and 4:3, on the Default scheme and Ocean.
   agent writes them, and a picture can replace any.
 - **The Change** (`slide-change`). _Purpose_: one change that lands, where it was and where it is now. _Leads the
   eye_: the after figure on its card. _Parts_: an eyebrow and the change as a headline over two lines; then before (a
-  small label naming when, the figure in display type with its unit set beside it on its baseline, both in the
-  quieter ink, and a line of how) in the left third, an accent arrow disc close beside it, and after (the same, in
-  full ink) on a soft card filling the rest. The figure's box is as wide as its words need (`figureBoxWidth`), so the
-  unit sits just after it and a longer figure written in shrinks rather than running into it. _When_: one measure
-  that moved; several are Data, two photos of before and after are Media's Before and After.
+  small label naming the side and the unit, BEFORE · DAYS TO CLOSE, the figure in display type in the quieter ink,
+  and a line of how), an accent arrow disc, and after (the same, in full ink) on a soft card, the band set midway
+  down the room under the headline. The two sides are as wide as each other, and both figures take one size, set so
+  five characters fill a side (`figureTextScale` of five), so the figures written in (`£1.2m` and `£300k`, `120` and
+  `45`) keep the sample's size, and a longer one shrinks both sides together. _When_: one measure that moved;
+  several are Data, two photos of before and after are Media's Before and After.
 
 They replace the Highlights slides that scored 4 to 6 out of 10 (Statement, Key Takeaway, Quote, Testimonials, Logo
 Strip, Big Number and Number and Picture, ids `slide-statement`, `slide-takeaway`, `slide-quote`, `slide-testimonial`,

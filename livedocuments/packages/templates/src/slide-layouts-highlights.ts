@@ -8,7 +8,7 @@
 // Fieldwork's 2026 year and its customers.
 import type { Element } from '@livedocuments/document';
 import { LABEL_FONT_PX, LABEL_LINE_HEIGHT } from '@livedocuments/document';
-import { figureBoxWidth, figureTextScale, kit, type Kit, type LayoutBox } from './page-layout-kit';
+import { figureTextScale, kit, type Kit, type LayoutBox } from './page-layout-kit';
 import {
   accentShape,
   card,
@@ -379,50 +379,44 @@ export function trustedBySlide(k: Kit): Element[] {
   ];
 }
 
-// Where a line's baseline sits above the foot of its box, as a share of its type: half the line spacing and a
-// descender.
-const BASELINE_LIFT = 0.33;
+// The figures a side of The Change holds at full size: a before and after such as £1.2m and £300k, or 120 and 45.
+const CHANGE_FIGURE_CHARS = 5;
 
 /** The Change: the change as a headline, before in the quieter ink, an accent arrow disc, and after on a soft card,
- *  each a small label, the figure in display type with its unit set beside it, and a line of how. */
+ *  each a small label naming the side and the unit, the figure in display type, and a line of how. Both figures take
+ *  one size, set so five characters fit a side's width, so the figures an agent writes in keep it. */
 export function changeSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const tight = narrow(k);
-  const bandY = u * 38;
-  const d = u * 11;
-  const colW = W * 0.36;
-  const arrowX = colW + u * 4;
-  const cardX = arrowX + d + u * 4;
+  const d = u * 10;
+  const gap = u * 3;
   const pad = u * 5;
-  const figPx = u * (tight ? 20 : 26);
-  const unitPx = u * (tight ? 5.5 : 7);
-  const side = (
-    x: number,
-    w: number,
-    label: string,
-    value: string,
-    unit: string,
-    note: string,
-    quiet: boolean,
-  ) => {
-    const y = bandY + u * 11;
-    // The figure's box is as wide as its own words need (and figureTextScale keeps it there when other words are
-    // written in), so its unit sits beside it, on its baseline.
-    const figW = figureBoxWidth(figPx, value);
-    const fig = figure(k, x, y, figW, figPx * LABEL_LINE_HEIGHT, value, 26, 20);
-    const unitBottom = y + fig.height - BASELINE_LIFT * (figPx - unitPx);
-    const unitText = k.text(x + figW, unitBottom - unitPx * 1.6, w - figW, unitPx * 1.6, unit, {
-      ...slideType(k, unitPx / u),
+  // The two sides are as wide as each other: before on the slide, after inside the card's padding.
+  const sideW = (W - 2 * gap - d - 2 * pad) / 2;
+  const cardX = sideW + gap + d + gap;
+  const figScale = Math.min(
+    slideType(k, 22).textScale,
+    figureTextScale(sideW, '0'.repeat(CHANGE_FIGURE_CHARS)),
+  );
+  const figH = Math.ceil(LABEL_FONT_PX.lg * figScale * LABEL_LINE_HEIGHT);
+  // The band (labels, figures, lines of how, the card) sits midway down the room under the headline, so a 4:3
+  // slide's shorter figures leave no hollow foot.
+  const bandH = u * 10 + figH + u * 14 + pad;
+  const bandY = u * 38 + Math.max(0, H - u * 38 - bandH) / 2;
+  const figY = bandY + u * 10;
+  const side = (x: number, label: string, value: string, note: string, quiet: boolean) => {
+    const fig = k.text(x, figY, sideW, figH, value, {
+      textSize: 'lg',
+      textScale: figScale,
       textBold: true,
-      textAlignY: 'bottom',
+      textAlignY: 'top',
     });
     return [
-      smallLabel(k, x, bandY + u * 5, w, label),
+      smallLabel(k, x, bandY + u * 5, sideW, label),
       quiet ? muted(fig) : fig,
-      quiet ? muted(unitText) : unitText,
       muted(
-        k.text(x, y + fig.height + u * 3, w, u * 14, note, {
+        k.text(x, figY + figH + u * 2, sideW, u * 14, note, {
           ...sized(k, 4, 3.5),
           textAlignY: 'top',
         }),
@@ -431,29 +425,21 @@ export function changeSlide(k: Kit): Element[] {
   };
   return [
     muted(eyebrow(k, 0, 0, W * 0.7, 'MONTH-END CLOSE · HALDEN FOODS')),
-    // Narrow enough to break after "takes", so "two days, not nine" holds together.
+    // Narrow enough to break after "takes", so "two days, not eleven" holds together.
     big(
       k,
       0,
       u * 8,
-      tight ? u * 82 : u * 100,
+      tight ? u * 90 : u * 112,
       u * 28,
-      'Closing the books takes two days, not nine',
+      'Closing the books takes two days, not eleven',
       9,
       7.4,
     ),
-    ...side(0, colW, 'BEFORE · 2025', '9', 'days', 'Spreadsheets by email', true),
-    markDisc(k, arrowX, bandY + u * 11 + (figPx * LABEL_LINE_HEIGHT - d) / 2, d, '→'),
-    card(k, cardX, bandY, W - cardX, H - bandY),
-    ...side(
-      cardX + pad,
-      W - cardX - pad * 2,
-      'AFTER · 2026',
-      '2',
-      'days',
-      'One shared ledger',
-      false,
-    ),
+    ...side(0, 'BEFORE · DAYS TO CLOSE', '11', 'Spreadsheets by email', true),
+    markDisc(k, sideW + gap, figY + (figH - d) / 2, d, '→'),
+    card(k, cardX, bandY, W - cardX, Math.min(H - bandY, bandH)),
+    ...side(cardX + pad, 'AFTER · DAYS TO CLOSE', '2', 'One shared ledger', false),
   ];
 }
 
@@ -487,49 +473,49 @@ export const HIGHLIGHTS_SLIDE_LAYOUTS: readonly HighlightsLayout[] = [
     'slide-hero-number',
     'Big Number',
     'One figure set enormous, how it moved in a pill, why it moved beside it, and its source',
-    'One headline figure to remember, with how it moved and why. Not for several figures of equal weight (Data). Fill figures with the number (£4.2m), title with why it moved in one sentence, subtitle with a supporting line, and body in order: what it counts, how it moved (▲ 62% YEAR ON YEAR, under 20 letters), where it came from, the label over the reason, the source and a footer.',
+    'One headline figure, how it moved and why. Not for several figures of equal weight (Data). Fill figures with the number (£4.2m), title with why it moved, subtitle with a supporting line, and body: what it counts, the move (▲ 62% ON LAST YEAR, under 20 letters), where it came from, the reason’s label, the source, a footer.',
     heroNumberSlide,
   ),
   highlight(
     'slide-pull-quote',
     'Quote',
     'One quote set large under a quote mark, and who said it',
-    'Someone else’s words make the point. Not for a customer’s words with results (Customer Story). Fill title with the quote (under 30 words, no quote marks), figures with the mark (“), and body with the name, role and where or when it was said.',
+    'Someone else’s words make the point. Not for a customer’s words with results (Customer Story). Fill title with the quote (under 30 words, no quote marks), figures with “, and body with name, role and where or when said.',
     pullQuoteSlide,
   ),
   highlight(
     'slide-customer-story',
     'Customer Story',
     'A customer’s words and who said them, beside two results set large on a card',
-    'Proof from one customer: what they said and what they got. Not for words with no results (Quote). Fill title with their words in quote marks (under 30 words), figures with the two results (3×, £180k), and body in order: the eyebrow (CUSTOMER STORY · the customer), name, role, then each result’s caption.',
+    'Proof from one customer: what they said and got. Not for words without results (Quote). Fill title with their words in quote marks (under 30 words), figures with two results (3×, £180k), and body: the eyebrow (CUSTOMER STORY · who), name, role, each result’s caption.',
     customerStorySlide,
   ),
   highlight(
     'slide-key-takeaway',
     'Key Takeaway',
     'The one thing to remember set very large under a pill, and so what follows',
-    'The one sentence to remember from a section, or a statement that must land. Not for a statement with three reasons (Statement and Support). Fill title with the takeaway (under 16 words), body with the pill (KEY TAKEAWAY or THE ONE RISK), "So what", the consequence in one sentence and where in the deck.',
+    'The one sentence to remember, or a statement that must land. Not for a statement with three reasons (Statement and Support). Fill title with the takeaway (under 16 words), body with the pill (KEY TAKEAWAY), "So what", the consequence and where in the deck.',
     keyTakeawaySlide,
   ),
   highlight(
     'slide-announcement',
     'Announcement',
     'News set huge and centred under a New pill, a line of what it is, and who, price and when',
-    'Tells the room something new: a launch, a change or a date. Not to open the deck (Cover). Fill title with the news (under 6 words), subtitle with one line of what it is, and body with the pill (NEW), then three facts, each a label and its value (who it is for, price, available).',
+    'News for the room: a launch, a change or a date. Not to open the deck (Cover). Fill title with the news (under 6 words), subtitle with what it is, and body with the pill (NEW), then three facts, each a label and value (who for, price, available).',
     announcementSlide,
   ),
   highlight(
     'slide-trusted-by',
     'Trusted By',
     'How many use it set huge, a rating in a pill, and six customers named in a grid',
-    'Social proof: how many use it, how they rate it, and who. Not for a result (Big Number) or several metrics (Data). Fill figures with the count (4,800), title with what they do, and body with the eyebrow (TRUSTED BY), the rating (4.8 OUT OF 5), how many rated it, then six customer names.',
+    'How many use it, how they rate it, and who. Not for a result (Big Number) or several metrics (Data). Fill figures with the count (4,800), title with what they do, and body: the eyebrow (TRUSTED BY), rating (4.8 OUT OF 5), how many rated it, six customer names.',
     trustedBySlide,
   ),
   highlight(
     'slide-change',
     'The Change',
-    'The change as a headline, then before and after set large with their unit, an arrow between',
-    'One measure that moved, from where it was to where it is now. Not for several measures (Data), two options to choose between (Detail) or two photos (Media). Fill title with the change (under 10 words), figures with before, the arrow and after as bare numbers (9, →, 2), and body with the eyebrow, then each side’s label (BEFORE · 2025), its unit (days) and its line of how.',
+    'The change as a headline, then before and after set large at one size, an arrow between',
+    'One measure that moved. Not for several measures (Data), two options (Detail) or two photos (Media). Fill title with the change (under 10 words), figures with before, the arrow and after, each up to five characters (£1.2m, →, £300k), and body with the eyebrow, then each side’s label naming the unit (BEFORE · DAYS TO CLOSE) and its line of how.',
     changeSlide,
   ),
 ];

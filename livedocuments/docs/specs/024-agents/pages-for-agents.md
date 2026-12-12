@@ -169,7 +169,7 @@ body[0] "Presenter name · October 2026"`), so a page is not shared still readin
   silence. A headline given longer words is refitted as the layout fits its own (`headlineTextScale`: the type shrinks
   until one line fills the box's width, never grows). So is a figure of one word given more characters than the
   layout's sample (`£12.4m` for `£4.2m`): one word never wraps by the line count `shrinkTextToBox` reads, but the
-  canvas breaks it between its characters, so its type shrinks until the word fits the box's width (Work Tracker 1731). `text` without a `layout` is refused (`invalid_value`), and so
+  canvas breaks it between its characters, so its type shrinks until the word fits the box's width; a figure of more than one word (`9 days`) in a box one line tall does the same, so it stays on one line. Figures the layout set at one size stay at one size: when the words written into one shrink it, the others in its set take the same size (The Change's before and after, Three Big Numbers) (Work Tracker 1731). `text` without a `layout` is refused (`invalid_value`), and so
   is a key other than the four, a slot that is not text, or a list past `LAYOUT_SLOT_ITEMS_MAX` (60) items or a text
   past `LAYOUT_TEXT_MAX` (2,000) characters.
 

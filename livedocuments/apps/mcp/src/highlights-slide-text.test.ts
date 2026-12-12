@@ -98,11 +98,9 @@ const REAL: Record<HighlightsSlideLayoutId, Text> = {
     title: 'A new hip now means one night in hospital, not eight',
     body: [
       'ORTHOPAEDICS · ROYAL INFIRMARY',
-      'BEFORE · 2024',
-      'nights',
+      'BEFORE · NIGHTS ON THE WARD, 2024',
       'Bed rest first, physiotherapy later',
-      'AFTER · 2027',
-      'night',
+      'AFTER · NIGHTS ON THE WARD, 2027',
       'Walking the same evening',
     ],
     figures: ['8', '→', '1'],

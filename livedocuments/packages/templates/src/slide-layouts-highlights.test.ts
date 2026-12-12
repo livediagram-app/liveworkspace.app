@@ -7,7 +7,7 @@ import {
   type Element,
   type TextElement,
 } from '@livedocuments/document';
-import { figureBoxWidth, figureTextScale } from './page-layout-kit';
+import { figureTextScale } from './page-layout-kit';
 import { HIGHLIGHTS_SLIDE_LAYOUTS } from './slide-layouts-highlights';
 
 // docs/specs/007-editor/pages-mode.md "Slide layouts", Highlights (Work Tracker 1731).
@@ -63,19 +63,14 @@ describe('the Highlights slides', () => {
         }
       });
 
-      // The Change's figures sit in boxes as wide as their own words, with a unit just after: one word there is
-      // refitted to the box's width (layout-text.ts), and two are more than the box can take.
-      it.skipIf(layout.id === 'slide-change')(
-        'shrinks a figure of two words written in to one line: its box holds one',
-        () => {
-          for (const el of texts(classic) as (Texted & TextElement)[]) {
-            if (hasLetter(el.label) || !/\d/.test(el.label)) continue;
-            const longer = shrinkTextToBox({ ...el, label: `${el.label} 2` });
-            expect(longer.textScale!, el.label).toBeLessThan(el.textScale!);
-            expect(textLinesAt(longer, longer.textScale!), el.label).toBe(1);
-          }
-        },
-      );
+      it('keeps a figure of two words written in on one line, smaller if it must be', () => {
+        for (const el of texts(classic) as (Texted & TextElement)[]) {
+          if (hasLetter(el.label) || !/\d/.test(el.label)) continue;
+          const longer = shrinkTextToBox({ ...el, label: `${el.label} 2` });
+          expect(longer.textScale!, el.label).toBeLessThanOrEqual(el.textScale!);
+          expect(textLinesAt(longer, longer.textScale!), el.label).toBe(1);
+        }
+      });
 
       it('sets its words a step smaller on the narrower slide', () => {
         const largest = (els: Element[]) =>
@@ -102,17 +97,13 @@ describe('a figure on a 4:3 slide', () => {
     expect(5 * 0.72 * px + 16).toBeLessThanOrEqual(fig.width);
   });
 
-  it('sets The Change’s unit just after its figure, on its baseline', () => {
-    const t = texts(els('slide-change')) as (Texted & TextElement)[];
-    for (const [value, unit] of [
-      ['9', 'days'],
-      ['2', 'days'],
-    ] as const) {
-      const fig = t.find((x) => x.label === value)!;
-      const after = t.find((x) => x.label === unit && x.x >= fig.x)!;
-      const px = LABEL_FONT_PX.lg * fig.textScale!;
-      expect(Math.abs(after.x - (fig.x + figureBoxWidth(px, value)))).toBeLessThan(2);
-      expect(after.y + after.height).toBeLessThanOrEqual(fig.y + fig.height);
+  it('sets The Change’s two figures at one size, in boxes as wide as each other with room for five characters', () => {
+    for (const b of [box, WIDE, CLASSIC]) {
+      const built = HIGHLIGHTS_SLIDE_LAYOUTS.find((l) => l.id === 'slide-change')!.build(b);
+      const [before, after] = ['11', '2'].map((v) => texts(built).find((t) => t.label === v)!);
+      expect(after!.textScale).toBe(before!.textScale);
+      expect(after!.width).toBeCloseTo(before!.width, 0);
+      expect(figureTextScale(before!.width, '£1.2m')).toBeGreaterThanOrEqual(before!.textScale!);
     }
   });
 });
