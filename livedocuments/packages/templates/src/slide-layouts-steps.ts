@@ -85,14 +85,14 @@ export function fourStepsSlide(k: Kit): Element[] {
   const narrow = narrowSlide(k);
   const d = u * 11;
   const railY = u * 46;
-  const totalW = W * 0.24;
+  const totalW = W * (narrow ? 0.32 : 0.28);
   return [
     ...head(
       k,
       'HOW A REPORT GETS SIGNED OFF',
       'From site visit to signed report in under a day',
       0,
-      W * 0.7,
+      W * (narrow ? 0.64 : 0.7),
     ),
     muted({ ...eyebrow(k, W - totalW, 0, totalW, 'END TO END'), textAlignX: 'right' as const }),
     k.text(W - totalW, u * 7.5, totalW, u * 9, 'Under 3 hours', {
@@ -113,18 +113,14 @@ export function fourStepsSlide(k: Kit): Element[] {
 }
 
 const HOW_TO = [
-  ['Sign in with your work email', 'Use the code we text you; there is no password to remember.'],
-  ['Download today’s sites', 'Tap Sync while you are still on the office Wi-Fi.'],
-  ['Check the camera', 'Take one test photo; it files itself to Practice site.'],
-  ['Turn on offline mode', 'Reports save on the tablet when the signal drops.'],
-  ['Start the first site', 'Open it from the list and follow its checklist.'],
+  ['Sign in with your email', 'Use the code we text you; there is no password to remember.'],
+  ['Download today’s sites', 'Tap Sync while on the office Wi-Fi.'],
+  ['Check the camera', 'Take one photo to see it file.'],
+  ['Turn on offline mode', 'Reports save when the signal drops.'],
+  ['Start the first site', 'Open it and follow the list.'],
 ] as const;
 
-const NEEDS = [
-  'The tablet and its charger',
-  'Your Fieldwork sign-in',
-  'Today’s site list',
-] as const;
+const NEEDS = ['Tablet and charger', 'Your sign-in', 'Today’s site list'] as const;
 
 /** How-To: down the left an eyebrow, the title, how long it takes and a soft card of what to have ready (each item
  *  beside an accent dot); down the right five steps over hairlines, each its number in bold display type in the quieter
@@ -188,7 +184,7 @@ const STAGES = [
   ['Started a trial', '12,400'],
   ['Invited a colleague', '7,900'],
   ['Filed a first report', '3,100'],
-  ['Became a paying team', '2,050'],
+  ['Started paying', '2,050'],
 ] as const;
 
 // The share of each stage that goes on to the next, and which of those is the worst drop.
@@ -266,7 +262,7 @@ export function funnelStagesSlide(k: Kit): Element[] {
       k.text(x0, footTop + u * 16, w, u * 5, 'of trials become paying teams', sized(k, 3, 2.7)),
     ),
     muted(
-      k.text(x0, H - u * 5, w, u * 5, 'Source: billing and product records, Q2 2027.', {
+      k.text(x0, H - u * 5, w, u * 5, 'Source: billing records, Q2 2027.', {
         ...slideType(k, 2.6),
         textAlignY: 'bottom',
       }),
@@ -275,7 +271,7 @@ export function funnelStagesSlide(k: Kit): Element[] {
 }
 
 const LOOP = [
-  ['Plan', 'Pick the three problems inspectors raised most.'],
+  ['Plan', 'Pick the three problems raised most.'],
   ['Build', 'Ship it behind a switch to ten pilot teams.'],
   ['Measure', 'Watch time on site and reports sent back.'],
   ['Learn', 'Keep it, fix it or drop it, then plan again.'],
@@ -370,7 +366,7 @@ export function decisionFlowSlide(k: Kit): Element[] {
   ] as const;
   const outcomes = [
     [rows[0], ch, 'Full fire inspection', '3 hours · two inspectors'],
-    [rows[1], ch, 'Desk review', '20 minutes · from the office'],
+    [rows[1], ch, 'Desk review', '20 minutes · remote'],
     [lastY, H - lastY, 'Standard inspection', '90 minutes · one inspector'],
   ] as const;
   const qCards = rows.map((y) => card(k, 0, y, qw, ch) as ShapeElement);
@@ -467,7 +463,7 @@ export function checklistSlide(k: Kit): Element[] {
   const textW = W - textX - whenW - u * 3;
   const footTop = u * 62;
   return [
-    muted(eyebrow(k, 0, 0, colW, 'GO-LIVE · NORTHGATE COUNCIL')),
+    muted(eyebrow(k, 0, 0, colW, 'GO-LIVE · NORTHGATE')),
     displayTitle(k, 0, u * 7.5, colW, u * 30, 'Ready to go live on 14 July?', 6.4, 5.2),
     hairline(k, 0, footTop, colW),
     k.text(0, footTop + u * 3, colW, u * 14, '5 of 7', display(k, 11, 9)),
@@ -513,16 +509,16 @@ export function checklistSlide(k: Kit): Element[] {
 const LANES = [
   ['Inspector', 'On site'],
   ['Reviewer', 'At the office'],
-  ['Accounts', 'Finance team'],
+  ['Finance', 'Accounts'],
   ['Client', 'By email'],
 ] as const;
 
 // Each step in its owner's lane, in order: what it is and when.
 const HANDOFFS = [
-  ['Inspect and file', 'Day 1, morning'],
-  ['Review the report', 'Day 1, afternoon'],
-  ['Send the invoice', 'Day 1, by 5 pm'],
-  ['Read and act', 'Day 2'],
+  ['Inspect', 'Day 1, 9 am'],
+  ['Review', 'Day 1, 2 pm'],
+  ['Invoice', 'Day 1, 5 pm'],
+  ['Act on it', 'Day 2'],
 ] as const;
 
 /** Who Does What: an eyebrow and the headline; four lanes across the slide between hairlines, each named on the left

@@ -2015,6 +2015,9 @@ Slide.
   disc, the step in bold and when (quieter), joined in order by angled pinned arrows. _When_: a handover between roles; one person's steps are Four
   Steps.
 
+Every text of a Steps slide sits in a box more than 15% wider than its sample's words, so longer words typed in it wrap
+or shrink inside its column instead of widening across a neighbour (canvas "Text sized to its words").
+
 They replace the Steps slides that scored 3 to 4 out of 10 in the real renderer (Process, Process Flow, Funnel and
 Cycle, ids `slide-process`, `slide-process-flow`, `slide-funnel`, `slide-cycle`): type too small to read across a room,
 headings that named a topic, and a loop whose words were a footnote to its icons. A slide placed from one keeps its

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Element, ShapeElement } from '@livedocuments/document';
+import {
+  growTextToLabel,
+  textWordsWidth,
+  type Element,
+  type ShapeElement,
+} from '@livedocuments/document';
 import { FUNNEL_TAPER, STEPS_SLIDE_LAYOUTS } from './slide-layouts-steps';
 
 // docs/specs/007-editor/pages-mode.md "Slide layouts", Steps (Work Tracker 1734): every part inside the slide's box on
@@ -19,6 +24,18 @@ describe('each Steps slide', () => {
       ['16:9', WIDE],
       ['4:3', CLASSIC],
     ] as const) {
+      // Typed longer words wrap or shrink in the text's own column, never widen it across its neighbours: a box
+      // sized to its sample's one line would grow (canvas "Text sized to its words"), so each is wider than that.
+      it(`${layout.id} on a ${name} slide keeps every text's column when longer words are typed`, () => {
+        const grows = texts(layout.build(box))
+          .filter(
+            (t) =>
+              growTextToLabel(t, { ...t, label: `${t.label} and a good many more words` }).width !==
+              t.width,
+          )
+          .map((t) => `${t.label} (${Math.round(t.width)} wide, words ${textWordsWidth(t)})`);
+        expect(grows).toEqual([]);
+      });
       it(`${layout.id} on a ${name} slide keeps every part inside its box, no two texts overlapping`, () => {
         const els = layout.build(box);
         for (const el of els) {
