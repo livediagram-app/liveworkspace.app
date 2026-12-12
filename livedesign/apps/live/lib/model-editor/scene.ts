@@ -38,7 +38,6 @@ import {
   boundsOnScreen,
   CameraRig,
   growBox,
-  openingBounds,
   spanOnScreen,
   toScreen,
   viewAim,
@@ -46,6 +45,9 @@ import {
   type ScreenBox,
 } from './scene-camera';
 import { followGrip, handleAt, styleGizmo } from './scene-gizmo';
+import { meshBounds, openingAim } from './scene-opening';
+
+export { meshBounds, openingAim } from './scene-opening';
 import { SelectionMarks } from './scene-glow';
 import { holeEdges, PartMaterials, unitGeometry } from './scene-units';
 
@@ -286,8 +288,7 @@ export class ModelScene {
       view.ids = this.idsOf(view.unit);
     }
     this.drawPlate();
-    // The page's first model decides its opening view: framed on its parts, or Home for an empty plate. Decided once,
-    // so a part added later never moves a camera nobody has touched.
+    // The first model decides the opening view, once: a part added later never moves a camera nobody has touched.
     if (this.opensOnParts === null) {
       this.opensOnParts = this.units.size > 0;
       if (this.rig.untouched) this.viewOpening();
@@ -358,16 +359,7 @@ export class ModelScene {
   }
 
   private selectedBounds(): { min: Vector3; max: Vector3 } | null {
-    const views = this.selectedViews();
-    if (!views.length) return null;
-    const min = new Vector3(Infinity, Infinity, Infinity);
-    const max = new Vector3(-Infinity, -Infinity, -Infinity);
-    for (const v of views) {
-      const b = v.mesh.geometry.boundingBox!;
-      min.min(b.min);
-      max.max(b.max);
-    }
-    return { min, max };
+    return meshBounds(this.selectedViews().map((v) => v.mesh));
   }
 
   /** Whether any of these parts is locked. */
@@ -662,26 +654,16 @@ export class ModelScene {
   /** The first view (docs/specs/032-model/model-pages.md "The viewport", Views): the parts framed from Home's side, a
    *  small part grown into a share of the plate round it; Home for an empty plate. Placed at once, never glided. */
   viewOpening(): void {
-    const bounds = this.opensOnParts ? openingBounds(this.allBounds(), plateOf(this.model)) : null;
-    if (!bounds) return this.view('home', false);
-    const { fov, aspect } = this.camera;
-    const { to, target, dist } = viewAim('fit', plateOf(this.model), bounds, fov, aspect);
-    this.rig.go(to, target, dist, false);
+    const aim = openingAim(this.opensOnParts, this.allBounds(), plateOf(this.model), this.camera);
+    if (aim) this.rig.go(aim.to, aim.target, aim.dist, false);
+    else this.view('home', false);
   }
 
   // Review: a flyover round the whole model; Stop swings back to where it set off.
   stopReview = (): void => this.reviewer.stop();
 
   private allBounds(): { min: Vector3; max: Vector3 } | null {
-    const views = [...this.units.values()];
-    if (!views.length) return null;
-    const min = new Vector3(Infinity, Infinity, Infinity);
-    const max = new Vector3(-Infinity, -Infinity, -Infinity);
-    for (const v of views) {
-      min.min(v.mesh.geometry.boundingBox!.min);
-      max.max(v.mesh.geometry.boundingBox!.max);
-    }
-    return { min, max };
+    return meshBounds([...this.units.values()].map((v) => v.mesh));
   }
 
   /** Draws at the next frame (once however many changes ask). */
