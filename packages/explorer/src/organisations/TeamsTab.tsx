@@ -1,7 +1,9 @@
 'use client';
 
 // An organisation's Teams tab (one-explorer.md "An organisation's page"): the directory of its teams, each opened,
-// entered or asked to join, and for its admins the row menu and, with Pro on, the Pro switch and "Pro for".
+// entered or asked to join, and for its admins the row menu and, with Pro on, each team's Pro. While the organisation
+// subscribes that is a switch and "Pro for"; before it does (or once its subscription ended) every team reads Free
+// (or "Pays itself"), with no switch, and the line under the table points to Billing (Work Tracker 1754).
 
 import { useState } from 'react';
 import { Switch } from '@liveworkspace/ui';
@@ -39,6 +41,8 @@ export function TeamsTab({
   const shown = page.teams.filter((t) => !needle || t.name.toLowerCase().includes(needle));
   const pro = new Map(billing?.teams.map((t) => [t.teamId, t]) ?? []);
   const coveredCount = billing?.teams.filter((t) => t.covered).length ?? 0;
+  // Pro is the organisation's only while its subscription is live: before that the choice is Billing's to make.
+  const subscribed = billing?.tier === 'team';
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -48,7 +52,7 @@ export function TeamsTab({
           onChange={setFind}
           className="w-64 max-sm:w-full"
         />
-        {billing ? (
+        {billing && subscribed ? (
           <ProFor allTeams={billing.allTeams} onChange={(all) => void onCoverage({ all })} />
         ) : null}
       </div>
@@ -133,6 +137,10 @@ export function TeamsTab({
                           <span className={PILL}>
                             <span className="text-optical-line">Pays itself</span>
                           </span>
+                        ) : !subscribed ? (
+                          <span className={PILL} data-organisation-team-free="">
+                            <span className="text-optical-line">Free</span>
+                          </span>
                         ) : (
                           <Switch
                             size="sm"
@@ -184,20 +192,32 @@ export function TeamsTab({
           </table>
         </div>
       )}
-      {billing && billing.tier === 'team' ? (
+      {billing && subscribed ? (
         <p className={`m-0 text-[13px] ${MUTED}`} data-organisation-seats="">
           {billing.seats} Pro {billing.seats === 1 ? 'seat' : 'seats'} across {coveredCount}{' '}
           {coveredCount === 1 ? 'team' : 'teams'}. Someone in several Pro teams counts once.{' '}
-          <button
-            type="button"
-            onClick={onBilling}
-            className="cursor-pointer font-semibold text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
-          >
-            Billing
-          </button>
+          <BillingLink onClick={onBilling}>Billing</BillingLink>
+        </p>
+      ) : billing ? (
+        <p className={`m-0 text-[13px] ${MUTED}`} data-organisation-seats="none">
+          No subscription yet. Choose <BillingLink onClick={onBilling}>Billing</BillingLink> to
+          cover your teams.
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** The inline link to the organisation's Billing tab. */
+function BillingLink({ onClick, children }: { onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="cursor-pointer rounded-sm font-semibold text-brand-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-brand-300"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -256,17 +276,21 @@ function TeamAction({
   );
 }
 
+/** "Pro for" All teams or Chosen teams. Before the organisation subscribes it reads as the choice its subscription
+ *  will take: "Pro for, once you subscribe". */
 export function ProFor({
   allTeams,
   onChange,
+  later = false,
 }: {
   allTeams: boolean;
   onChange: (all: boolean) => void;
+  later?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-2 text-[13px]">
+    <div className="flex flex-wrap items-center gap-2 text-[13px]">
       <span className={MUTED} id="organisation-pro-for">
-        Pro for
+        {later ? 'Pro for, once you subscribe' : 'Pro for'}
       </span>
       <div
         role="radiogroup"
