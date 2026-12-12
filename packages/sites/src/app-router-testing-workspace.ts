@@ -49,26 +49,41 @@ export function describeWorkspaceRoutes(facts: AppRouterFacts, harness: AppRoute
         },
       });
 
-    it('serves every /explorer address from liveworkspace.app, path and query kept, the page never cached', async () => {
+    it('sends every /explorer address to liveworkspace.app, path and query kept and the app named, never cached', async () => {
+      // One Explorer, on liveworkspace.app (one-explorer.md, owner 2026-12-12): a 302, so the move can be undone.
       const fetchMock = vi.fn((_req: Request) => Promise.resolve(page()));
       vi.stubGlobal('fetch', fetchMock);
       try {
         const { env, live, marketing } = makeEnv();
-        for (const path of [
-          '/explorer',
-          '/explorer/recent',
-          '/explorer/team?id=t1&folder=f2',
-          '/explorer/profile',
-          '/explorer?settings=notifications',
-          '/explorer/offline',
-        ]) {
-          const res = await router.fetch(new Request(`${site}${path}#ignored`), env);
-          expect(res.status).toBe(200);
+        for (const [path, to] of [
+          ['/explorer', `/explorer?from=${app}`],
+          ['/explorer/recent', `/explorer/recent?from=${app}`],
+          ['/explorer/team?id=t1&folder=f2', `/explorer/team?id=t1&folder=f2&from=${app}`],
+          ['/explorer?settings=notifications', `/explorer?settings=notifications&from=${app}`],
+        ] as const) {
+          const res = await router.fetch(new Request(`${site}${path}`), env);
+          expect(res.status).toBe(302);
           expect(res.headers.get('Cache-Control')).toBe('no-store');
-          expect(fetchMock.mock.lastCall![0].url).toBe(`https://www.liveworkspace.app${path}`);
+          expect(res.headers.get('Location')).toBe(`https://www.liveworkspace.app${to}`);
         }
+        expect(fetchMock).not.toHaveBeenCalled();
         expect(live.urls).toEqual([]);
         expect(marketing.urls).toEqual([]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('still serves Offline from this address, its offline files being this address’s own', async () => {
+      const fetchMock = vi.fn((_req: Request) => Promise.resolve(page()));
+      vi.stubGlobal('fetch', fetchMock);
+      try {
+        const res = await router.fetch(new Request(`${site}/explorer/offline`), makeEnv().env);
+        expect(res.status).toBe(200);
+        expect(res.headers.get('Cache-Control')).toBe('no-store');
+        expect(fetchMock.mock.lastCall![0].url).toBe(
+          'https://www.liveworkspace.app/explorer/offline',
+        );
       } finally {
         vi.unstubAllGlobals();
       }
@@ -124,15 +139,15 @@ export function describeWorkspaceRoutes(facts: AppRouterFacts, harness: AppRoute
         Promise.resolve(
           new Response(null, {
             status: 307,
-            headers: { Location: 'https://www.liveworkspace.app/explorer/recent' },
+            headers: { Location: 'https://www.liveworkspace.app/explorer/offline' },
           }),
         ),
       );
       vi.stubGlobal('fetch', fetchMock);
       try {
-        const res = await dispatch('/explorer/recent/', makeEnv().env);
+        const res = await dispatch('/explorer/offline/', makeEnv().env);
         expect(res.status).toBe(307);
-        expect(res.headers.get('Location')).toBe('/explorer/recent');
+        expect(res.headers.get('Location')).toBe('/explorer/offline');
       } finally {
         vi.unstubAllGlobals();
       }
@@ -143,13 +158,13 @@ export function describeWorkspaceRoutes(facts: AppRouterFacts, harness: AppRoute
       vi.stubGlobal('fetch', fetchMock);
       try {
         const { env } = makeEnv();
-        const self = await router.fetch(new Request(`${site}/explorer`), {
+        const self = await router.fetch(new Request(`${site}/explorer/offline`), {
           ...env,
           WORKSPACE_ORIGIN: `${site}`,
         });
         expect(self.status).toBe(508);
         const again = await router.fetch(
-          new Request(`${site}/explorer`, {
+          new Request(`${site}/explorer/offline`, {
             headers: { 'X-Liveworkspace-Proxy': app },
           }),
           env,
