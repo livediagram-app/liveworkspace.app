@@ -578,6 +578,13 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   none: it names the folder, and the breadcrumb above it leads back to My Work. So anyone in a team can see it is on Pro from the library; a Free team's header
   keeps "Free Plan".
   Joining or making a team reads the subscription again with the renewed token, so the badge shows at once.
+- **A space's Dashboard** (Work Tracker 1757): a Free space's Dashboard, My Work's or a team's, carries a slim
+  Upgrade to Pro card under its stats, with the three limits Pro raises there (Image Storage, Trash, AI Credits) in
+  the comparison's own figures: Upgrade to Pro for the person, Upgrade Team for a team's admin (Open Billing, to the
+  organisation's Billing tab, when the reader runs an organisation that already pays and doesn't cover this team),
+  Ask an Admin for a team's member. Not Now hides it on that space for 14 days. It reads the tier the limits use, so
+  a team its organisation covers is Pro and shows none; it is absent with Pro off and while the plan loads
+  ([one-explorer.md](../004-index/one-explorer.md#a-spaces-dashboard)).
 - **The upgrade dialog:** Subscribe For Just Me or A Team, and the comparison of every limit by tier beside your
   usage now, grouped (Automation; Publishing; AI, AI Knowledge History among it; Storage and History; Recording and Calls),
   each row with the logos of the apps it applies to and an explanation: its info button opens a card with the

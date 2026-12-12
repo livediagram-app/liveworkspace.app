@@ -136,7 +136,8 @@ These meet WCAG 2.2 AA, including 1.4.13 Content on Hover or Focus.
 - **One at a time.** Opening a hint closes any other.
 - **No layout shift.** A hint floats in a layer above the page. Showing it moves nothing.
 - **Placement.** Above the control by preference; below, right or left when there is no room, kept
-  inside the viewport. The pointer tracks the control's centre when the hint slides to stay on screen.
+  inside the viewport. A control that sits right under its own heading (Home's What You Can Make tiles) prefers
+  below, then above, so its tooltip never covers the heading (`Tooltip`'s `below`). The pointer tracks the control's centre when the hint slides to stay on screen.
 - **Motion.** A hint fades in as a small fade (see [Motion](./motion.md)), and not at all under reduced
   motion. The wait before a tooltip or a preview is an intent timer, not motion, and does not count against the
   motion budget.
