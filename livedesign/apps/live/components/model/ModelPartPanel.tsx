@@ -63,6 +63,12 @@ const KINDS = [
   { id: 'hole', label: 'Hole' },
 ] as const satisfies readonly { id: 'solid' | 'hole' | 'mixed'; label: string }[];
 
+// The words alone: patchParts takes the whole group, which would give a Name Tag's plate and ring hole the words' size.
+const patchWords = (model: Model, id: string, fields: Partial<Omit<Part, 'id'>>): Model => ({
+  ...model,
+  parts: model.parts.map((p) => (p.id === id ? { ...p, ...fields } : p)),
+});
+
 export function ModelPartPanel({
   model: view,
   sheet = false,
@@ -170,7 +176,7 @@ export function ModelPartPanel({
     const depth = one.size[1];
     view.edit(
       (m) =>
-        patchParts(m, [one.id], {
+        patchWords(m, one.id, {
           text,
           outline: made.outline,
           size: [Math.min(1000, depth * made.aspect), depth, one.size[2]],
@@ -188,7 +194,7 @@ export function ModelPartPanel({
       if (!made) return;
       const depth = one.size[1];
       view.edit((m) =>
-        patchParts(m, [one.id], {
+        patchWords(m, one.id, {
           font,
           outline: made.outline,
           size: [Math.min(1000, depth * made.aspect), depth, one.size[2]],

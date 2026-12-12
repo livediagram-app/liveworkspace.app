@@ -189,6 +189,48 @@ describe('ModelPartPanel', () => {
     }
   });
 
+  it("retypes a Name Tag's words without resizing its plate or ring hole", async () => {
+    vi.useFakeTimers();
+    try {
+      const v = modelView([
+        { ...box, id: 'plate', size: [60, 20, 3] as [number, number, number], group: 'tag' },
+        {
+          ...box,
+          id: 'ring',
+          shape: 'cylinder' as const,
+          size: [5, 5, 3] as [number, number, number],
+          hole: true,
+          group: 'tag',
+        },
+        {
+          ...box,
+          id: 'words',
+          shape: 'text' as const,
+          text: 'Maya',
+          size: [40, 10, 2] as [number, number, number],
+          group: 'tag',
+        },
+      ]);
+      // The whole tag selected, as a click on it selects it.
+      modelUi.select('p1', ['plate']);
+      render(<ModelPartPanel model={v.view} />);
+      fireEvent.change(screen.getByRole('textbox', { name: 'Text' }), {
+        target: { value: 'Priya' },
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300);
+      });
+      const [plate, ring, words] = v.box.model.parts;
+      expect(words!.text).toBe('Priya');
+      expect(words!.size).toEqual([40, 10, 2]);
+      expect(plate!.size).toEqual([60, 20, 3]);
+      expect(ring!.size).toEqual([5, 5, 3]);
+      expect(plate!.text).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('is read-only for a Participant and a Viewer', () => {
     const v = modelView([box], false);
     modelUi.select('p1', ['a']);
