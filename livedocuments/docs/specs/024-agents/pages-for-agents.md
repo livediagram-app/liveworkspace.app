@@ -137,7 +137,7 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
   (`page_limit`).
 - **Text slots** ([Layout text slots](layout-slots.md) lists every layout's): an `add` with a `layout`, and a
   `layout` change, take `text`, the words for the layout's sample text by slot, so a deck is laid out and written in
-  one call: `{"op": "add", "kind": "slide", "layout": "slide-bullets", "text": {"title": "Why now", "bullets": ["...",
+  one call: `{"op": "add", "kind": "slide", "layout": "slide-key-points", "text": {"title": "Why now", "bullets": ["...",
 "..."]}}`. A six-slide deck was four calls and about 40 texts replaced by ref (create, lay out, read the refs, write
   them); it is now two. The slots are **read from the layout as built**, never marked by hand, so every layout has
   them and a new one needs nothing (`layoutSlots`, `@liveworkspace/edit-operations/layout-slots`, shared with
