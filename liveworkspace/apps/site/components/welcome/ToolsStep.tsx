@@ -4,6 +4,7 @@
 // the one CLI, each copied in one press with where it goes. While the step is open and the tab is shown, the account's
 // API tokens are read every few seconds: a token the MCP connection made says Connected, one the CLI's sign-in made
 // says Signed in (accounts.md "API tokens", each token's `source`).
+import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
 import { useEffect, useState } from 'react';
 import type { ApiToken } from '@liveworkspace/api-schema/api-tokens';
 import type { SettingsRequest } from '@liveworkspace/settings-ui/request';
@@ -92,7 +93,11 @@ export function ToolsStep({
           </h2>
           <StatusPill ok={mcp}>{mcp ? `Connected · ${live.mcp}` : 'Waiting'}</StatusPill>
         </div>
-        <CopyField text={address} label="Copy the MCP Address" />
+        <CopyField
+          text={address}
+          label="Copy the MCP Address"
+          onCopied={() => ONBOARDING_TELEMETRY.pick('Tools.Mcp')}
+        />
         <p className={`text-[13px] leading-[19px] ${MUTED}`}>
           Claude: Settings › Connectors › Add custom connector.{' '}
           <a
@@ -117,7 +122,11 @@ export function ToolsStep({
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           <CopyField text={CLI_INSTALL} label="Copy the Install Command" />
-          <CopyField text={CLI_SIGN_IN} label="Copy the Sign-In Command" />
+          <CopyField
+            text={CLI_SIGN_IN}
+            label="Copy the Sign-In Command"
+            onCopied={() => ONBOARDING_TELEMETRY.pick('Tools.Cli')}
+          />
         </div>
         <p className={`text-[13px] leading-[19px] ${FAINT}`}>
           Sign-in opens this browser to approve the device.

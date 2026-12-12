@@ -44,7 +44,7 @@ import {
 } from './sign-in-flow-model';
 import { NameFields, GoogleGlyph } from './SignInFlowParts';
 import { forgetInvitedAddress, invitedAddress } from '@/lib/invited-address';
-import { onboardingDetour } from '@/lib/onboarding';
+import { onboardingDetour, WELCOME_PATH } from '@/lib/onboarding';
 import { sameOriginPath } from '@liveworkspace/auth-client/return-path';
 export { codeDayMessage } from './sign-in-flow-model';
 
@@ -273,7 +273,16 @@ export function SignInFlow({ flow }: { flow: Flow }) {
       return setError('That sign-in has expired. Go back to the app and try again.');
     }
     if (continueTo.current) {
-      return window.location.assign(await afterSignIn(continueTo.current, query));
+      const next = await afterSignIn(continueTo.current, query);
+      // Signed in here for an app (its OAuth callback, on its own origin): a new account takes the welcome first and
+      // goes on to the app after it (onboarding.md "Who sees it"). On an app's address the hand-off does the same.
+      const forApp =
+        !onAppAddress() && new URL(next, window.location.href).origin !== window.location.origin;
+      if (!forApp) return window.location.assign(next);
+      // The welcome hands on to the app's own address, not this callback: its one-time code would expire meanwhile,
+      // and the app signs in again at once from the session made here.
+      const detour = await onboardingDetour(`${new URL(next, window.location.href).origin}/`);
+      return window.location.assign(detour.startsWith(WELCOME_PATH) ? detour : next);
     }
     // Signed in from the site's header: back to the page it was on. Opened at /sign-in or /sign-up itself, with
     // nowhere to go back to: on to the Explorer's Home, where the work is (a path on this address, so on an app's

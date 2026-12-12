@@ -25,9 +25,11 @@ import {
   type KitTelemetryAction,
   type KitTelemetryType,
   type OnboardingTelemetryAction,
+  type OnboardingTelemetryPick,
   type OnboardingTelemetryStep,
   type TelemetrySender,
   type TelemetryWireEvent,
+  type WorkspaceTelemetryPick,
 } from '@liveworkspace/telemetry';
 import type { TelemetryEngine } from '@liveworkspace/telemetry/emitter';
 import type {
@@ -396,7 +398,17 @@ export const ONBOARDING_TELEMETRY = {
   step: (action: OnboardingTelemetryAction, step: OnboardingTelemetryStep) => {
     if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Onboarding', action, step);
   },
+  // What was chosen inside a step (owner, 2026-12-12): by kind only, never which template, name or address.
+  pick: (type: OnboardingTelemetryPick) => {
+    if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Onboarding', 'Selected', type);
+  },
 };
+
+/** The one Explorer's newer controls (one-explorer.md "Telemetry"), liveworkspace.app's own: the Explorer lives only
+ *  there now. By control only; on an app's own address (Offline) nothing is sent. */
+export function trackWorkspace(type: WorkspaceTelemetryPick) {
+  if (!pageApp()) send(PLATFORM_TELEMETRY_APP, 'Workspace', 'Selected', type);
+}
 
 export function trackKit(action: KitTelemetryAction, type: KitTelemetryType) {
   if (pageApp()) return;

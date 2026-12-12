@@ -23,6 +23,7 @@ const events = vi.hoisted(() => [] as string[]);
 vi.mock('@/lib/explorer/telemetry', () => ({
   ONBOARDING_TELEMETRY: {
     step: (action: string, step: string) => events.push(`${action} ${step}`),
+    pick: (type: string) => events.push(`Selected ${type}`),
   },
   setExplorerConsent: () => {},
 }));
@@ -45,6 +46,7 @@ vi.mock('@/lib/account-security', () => ({
 
 const { WelcomeFlow } = await import('./WelcomeFlow');
 const { WELCOME_MEMORY_KEY, WELCOME_MEMORY_MS } = await import('./welcome-memory');
+const { AWAY_KEY } = await import('./ConnectStep');
 
 type Answer = { status?: number; body: unknown };
 let routes: Record<string, (body: unknown) => Answer>;
@@ -275,10 +277,11 @@ describe('an invitation', () => {
     expect(await heading('Product Design is waiting for you.')).toBeTruthy();
     expect(screen.getByText(/Maya Chen · Member · invite ends in 26 days/)).toBeTruthy();
     press('Join Product Design');
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('/explorer/team?id=t1'));
+    // Joined, and the welcome carries on to You: Team is done, nothing leaves the flow.
+    expect(await heading('First, how people see you.')).toBeTruthy();
     expect(accepted).toEqual(['i1']);
-    // Not done: Home shows the card for the rest.
-    expect(patches.at(-1)).toEqual({ status: 'later', skipped: [], done: ['team'] });
+    expect(assign).not.toHaveBeenCalled();
+    expect(patches.at(-1)).toMatchObject({ status: 'open', done: ['team'] });
     expect(events).toContain('Completed Team');
   });
 
@@ -347,6 +350,20 @@ describe('the top of the page', () => {
     expect(screen.queryByRole('list', { name: 'Setup steps' })).toBeNull();
     expect(screen.getAllByText('2 of 6').length).toBeGreaterThan(0);
     expect(screen.getByText(/Saved as you go · 2 of 6/)).toBeTruthy();
+  });
+});
+
+describe('a trip out to Google from Connect', () => {
+  // Connecting Google or Drive goes to Google and back (owner, 2026-12-12): it lands on the welcome again, on Connect,
+  // as a continuation with no "Welcome back", never on the app or Home.
+  it('comes back to Connect, still in the welcome', async () => {
+    setup({ status: 'open', step: 'connect', skipped: [], done: ['you'] });
+    sessionStorage.setItem(AWAY_KEY, '1');
+    render(<WelcomeFlow />);
+    await heading('Connect what you already use.');
+    expect(screen.queryByText(/Welcome back/)).toBeNull();
+    expect(assign).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(AWAY_KEY)).toBeNull();
   });
 });
 
@@ -437,9 +454,12 @@ describe('back where you were', () => {
     remember({ at: Date.now() - WELCOME_MEMORY_MS + 60_000, screen: 'start' });
     setup({ status: 'due' });
     render(<WelcomeFlow />);
-    expect(await heading('Make your first thing.')).toBeTruthy();
+    expect(await heading('Create your first masterpiece.')).toBeTruthy();
     expect(screen.queryByText(/Welcome back/)).toBeNull();
-    expect(screen.getByRole('button', { name: /Open Slide Deck/ })).toBeTruthy();
+    // Nothing is picked for the person: the button waits for a template.
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: /Pick a Starting Point/ }).disabled,
+    ).toBe(true);
     expect(window.location.search).toBe('?step=start');
   });
 
@@ -463,9 +483,10 @@ describe('back where you were', () => {
     remember({ screen: 'start' });
     setup({ status: 'due' });
     render(<WelcomeFlow />);
-    await heading('Make your first thing.');
+    await heading('Create your first masterpiece.');
     press('Skip');
-    expect(await heading('You are all set, Sam.')).toBeTruthy();
+    // Skipping Start finishes and leaves at once: no finish screen (owner, 2026-12-12).
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/explorer'));
     await waitFor(() => expect(window.localStorage.getItem(WELCOME_MEMORY_KEY)).toBeNull());
   });
 
@@ -497,29 +518,33 @@ describe('back where you were', () => {
   });
 });
 
-describe('the finish', () => {
-  it('names the steps skipped in plain words, and where to finish them', async () => {
+describe('the end of the flow', () => {
+  it('skipping Start marks the setup done and goes where the welcome was headed', async () => {
     setup({ status: 'later', step: 'start', skipped: ['team', 'connect'], done: ['you'] });
     render(<WelcomeFlow />);
-    await heading('Make your first thing.');
+    await heading('Create your first masterpiece.');
     press('Skip');
-    await heading('You are all set, Sam.');
-    expect(
-      screen.getByText(
-        'You skipped Connect, Team and Start. Pick them up any time from Finish setting up on Home.',
-      ),
-    ).toBeTruthy();
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/explorer'));
+    const last = patches.at(-1) as { status: string; skipped: string[] };
+    expect(last.status).toBe('done');
+    expect([...last.skipped].sort()).toEqual(['connect', 'start', 'team']);
+    expect(screen.queryByRole('heading', { name: /You are all set/ })).toBeNull();
   });
 
-  it('says nothing about skipping when nothing was skipped', async () => {
+  it('opens the chosen start straight away, with no finish screen', async () => {
     remember({ screen: 'start', state: { status: 'open', step: 'start', skipped: [], done: [] } });
     setup({ status: 'open', step: 'start', skipped: [], done: [] });
-    const { container } = render(<WelcomeFlow />);
-    await heading('Make your first thing.');
-    press('Open Slide Deck');
-    await heading('You are all set, Sam.');
-    expect(container.querySelector('[data-skipped-line]')).toBeNull();
-    expect(screen.queryByText(/You skipped/)).toBeNull();
+    render(<WelcomeFlow />);
+    await heading('Create your first masterpiece.');
+    await waitFor(() => expect(screen.getAllByRole('radio').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByRole('radio')[0]!);
+    fireEvent.click(screen.getByRole('button', { name: /^Open / }));
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+    expect(String(assign.mock.calls[0]![0])).toContain('template=');
+    expect(patches.at(-1)).toMatchObject({ status: 'done' });
+    expect(screen.queryByRole('heading', { name: /You are all set/ })).toBeNull();
+    // What was opened, by kind only (a Blank or a template), for the setup's telemetry.
+    expect(events.some((e) => /^Selected Start\.(Blank|Template)$/.test(e))).toBe(true);
   });
 });
 

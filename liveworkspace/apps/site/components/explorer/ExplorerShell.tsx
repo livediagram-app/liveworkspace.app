@@ -54,11 +54,11 @@ import {
 import { createIndexClient } from '@liveworkspace/index-client';
 import { useSearchShortcut } from '@liveworkspace/explorer/search-shortcut';
 import { BrandMark } from '@livediagram/ui';
-import { APP_NAMES, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
+import { APP_NAMES, isAppName, PLATFORM_SITE, siteOfApp, type AppName } from '@liveworkspace/sites';
 import { signInHref, signUpHref } from '@/lib/accounts';
 import { useSession } from '@/lib/session';
 import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
-import { WELCOME_PATH } from '@/lib/onboarding';
+import { WELCOME_PATH, welcomeHref } from '@/lib/onboarding';
 import { SetupCard } from './SetupCard';
 import { explorerDrive } from '@/lib/drive/client';
 import { appSignInHref, appSignUpHref } from '@/lib/explorer/app-session';
@@ -100,6 +100,7 @@ import {
   trackViewToggled,
   trackWelcome,
   trackWelcomeOpened,
+  trackWorkspace,
 } from '@/lib/explorer/telemetry';
 import { prefetchPreview, renderPreview } from '@/lib/explorer/previews';
 import { prefetchItem } from '@/lib/explorer/item-prefetch';
@@ -123,6 +124,9 @@ import { ExplorerUnreachable } from './ExplorerUnreachable';
 import { explorerPath, linkKeeping } from './explorer-link';
 import { useExplorerIdentity } from './useExplorerIdentity';
 import { takeInviteFromAddress } from '@/lib/invited-address';
+
+/** The account the Explorer last sent this tab to a due welcome for. */
+const WELCOME_DETOUR_KEY = 'lw.welcome-detour';
 
 // The Search panel and its entries: fetched when Search is pointed at or pressed, never with the page.
 const loadSearch = () => import('./ExplorerSearch');
@@ -213,6 +217,24 @@ export function ExplorerShell() {
   const settings = useExplorerSettings(app, identity?.kind ?? null);
   // On an app's own address, the app's returning visitor once the person is known, as its editor counts it (once a
   // day at most, whichever page opens first).
+  // A sign-up through an app lands here with its welcome never opened: it opens once, on liveworkspace.app, coming back
+  // to this page after (onboarding.md "Who sees it"). Once a tab, so a welcome that fails open never loops.
+  const welcomeDue = settings.welcomeDue;
+  const accountSub = identity?.kind === 'account' ? identity.sub : null;
+  useEffect(() => {
+    if (!welcomeDue || !accountSub) return;
+    // Once per account in this tab: a new account signed up in a tab another used still gets its welcome.
+    try {
+      if (sessionStorage.getItem(WELCOME_DETOUR_KEY) === accountSub) return;
+      sessionStorage.setItem(WELCOME_DETOUR_KEY, accountSub);
+    } catch {
+      return;
+    }
+    const here = pageApp()
+      ? window.location.href
+      : window.location.pathname + window.location.search;
+    window.location.assign(workspaceHref(welcomeHref(here)));
+  }, [welcomeDue, accountSub]);
   const identityKind = identity?.kind ?? null;
   useEffect(() => {
     if (identityKind) trackExplorerDailyReturn(identityKind === 'account');
@@ -395,14 +417,18 @@ export function ExplorerShell() {
     [arrived.app, settingsControl],
   );
 
-  // Dialogs and menus render into <body>, outside the page's wrapper: they wear the app's colours from there too.
+  // The page's colours follow the Which apps picker (owner, 2026-12-12): one app chosen wears that app's, several or
+  // All wear liveworkspace's. The choice rides in the address (`?apps=`).
+  const chosenApps = (searchParams?.get('apps') ?? '').split(',').filter(isAppName);
+  const colourApp: AppName | null = chosenApps.length === 1 ? chosenApps[0]! : null;
+  // Dialogs and menus render into <body>, outside the page's wrapper: they wear the same colours from there too.
   useEffect(() => {
-    if (!arrived.app) return;
-    document.body.dataset.explorerApp = arrived.app;
+    if (!colourApp) return;
+    document.body.dataset.explorerApp = colourApp;
     return () => {
       delete document.body.dataset.explorerApp;
     };
-  }, [arrived.app]);
+  }, [colourApp]);
 
   if (!ready) return null;
   return (
@@ -410,7 +436,7 @@ export function ExplorerShell() {
     // only the account menu. Nothing is asked until the person is known, and nothing for a guest.
     <SiteSubscription account={signedIn ? 'in' : identity ? 'out' : 'checking'}>
       <div
-        data-explorer-app={arrived.app ?? undefined}
+        data-explorer-app={colourApp ?? undefined}
         className="flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-950"
         style={FLOOR}
       >
@@ -472,7 +498,9 @@ export function ExplorerShell() {
             }
             heroHidden={settings.heroHidden}
             onHideHero={settings.onHideHero}
+            spaceLayouts={settings.spaceLayouts}
             onHome={trackHome}
+            onWorkspace={trackWorkspace}
             onOrganise={trackOrganise}
             lensTemplates={lensTemplatesFor(app)}
             defaultFolderOptions={defaultFolderOptionsFor(app)}

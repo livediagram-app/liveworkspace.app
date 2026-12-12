@@ -121,9 +121,9 @@ describe('the moves', () => {
     });
   });
 
-  it('joining the invited team completes Team and leaves the rest for later', () => {
+  it('joining an invited team completes Team, and the welcome carries on', () => {
     expect(joinTeam({ status: 'open', step: 'you', skipped: [], done: [] })).toEqual({
-      state: { status: 'later', skipped: [], done: ['team'] },
+      state: { status: 'open', step: 'you', skipped: [], done: ['team'] },
       events: [['Completed', 'Team']],
     });
   });

@@ -124,6 +124,7 @@ describe('the tabs', () => {
       'Project Kits',
       'Front Door Tour',
       'Onboarding',
+      'Explorer Controls',
       'Connections',
       'Forum Checks',
       'Busiest Events',

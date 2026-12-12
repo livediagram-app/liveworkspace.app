@@ -44,7 +44,6 @@ import {
   writeOnboarding,
 } from '@/lib/onboarding';
 import { setSessionColour, useSession } from '@/lib/session';
-import { teamPath } from '@/lib/teams';
 import { settingsErrorMessage } from '@/components/settings/settings-ui';
 import { Wordmark } from '@/components/Wordmark';
 import { START_KINDS, type ArtItems, type ArtState } from './art';
@@ -71,19 +70,18 @@ import {
   type Move,
   type Screen,
 } from './flow-model';
-import { safeDestination } from './destinations';
+import { DESTINATION_FALLBACK, safeDestination } from './destinations';
 import { CheckIcon } from './icons';
 import {
   ARROW,
   backdrop,
-  FINISH_OPENS_MS,
   Loading,
   PHONE_BAR_PX,
   useKeyboardInset,
   useReducedMotionQuery,
   useStageScale,
 } from './flow-chrome';
-import { StartStep, startQuery } from './StartStep';
+import { StartStep, startQuery, type StartTemplate } from './StartStep';
 import { FlowHead, StagePicture } from './flow-screens';
 import { StepSwap } from './step-swap';
 import { useWelcomeHistory } from './welcome-history';
@@ -142,7 +140,11 @@ export function WelcomeFlow() {
   useEffect(() => {
     if (session.state === 'checking' || started.current) return;
     const search = window.location.search;
-    next.current = welcomeNext(search);
+    // A sign-up through an app comes with that app's address: back there after.
+    next.current = welcomeNext(search, (href) => {
+      const safe = safeDestination(href);
+      return safe === DESTINATION_FALLBACK ? null : safe;
+    });
     again.current = welcomeAgain(search);
     if (session.state === 'out') {
       window.location.replace(
@@ -242,7 +244,18 @@ export function Flow({
   const [leaving, setLeaving] = useState(false);
   const [toolsLive, setToolsLive] = useState(false);
   const [startApp, setStartApp] = useState<BrandApp>(boot.startApp ?? 'livediagram');
-  const [finishOpens, setFinishOpens] = useState(false);
+  // The template chosen on Start once an app is (null: the app's own starting point), and the app whose templates show.
+  const [startTemplate, setStartTemplate] = useState<StartTemplate | null>(null);
+  const [startFilter, setStartFilter] = useState<BrandApp | null>(null);
+  const pickStart = useCallback((app: BrandApp, template: StartTemplate | null) => {
+    setStartApp(app);
+    setStartTemplate(template);
+  }, []);
+  const startLabel = startTemplate?.name ?? START_KINDS[startApp].label;
+  // Nothing is picked until the person picks (owner, 2026-12-12): Start's button waits for a template.
+  const startUnpicked = screen === 'start' && !startTemplate;
+  // The finish is reached now only from an old address or the browser's Forward: Start opens its choice itself.
+  const finishOpens = false;
   const [message, setMessage] = useState('');
   const [joinError, setJoinError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
@@ -262,7 +275,13 @@ export function Flow({
   const continueRun = useRef<(() => Promise<boolean>) | null>(null);
   const keyboard = useKeyboardInset();
   const reduceQuery = useReducedMotionQuery();
-  const invitation = boot.invitations[0] ?? null;
+  // Invitations joined here leave the list; the welcome carries on (onboarding.md "Invited").
+  const [joinedIds, setJoinedIds] = useState<readonly string[]>([]);
+  const invitations = useMemo(
+    () => boot.invitations.filter((i) => !joinedIds.includes(i.id)),
+    [boot.invitations, joinedIds],
+  );
+  const invitation = invitations[0] ?? null;
   const invited = invitation !== null;
   const reduceMotion = boot.reduceMotion || reduceQuery;
 
@@ -286,7 +305,7 @@ export function Flow({
     connect: { drive: false, google: false, push: false },
     ai: { own: false, saved: false, off: false },
     tools: { mcp: false, cli: false },
-    start: { app: startApp, label: START_KINDS[startApp].label },
+    start: { app: startApp, label: startLabel, focus: null },
   }));
 
   const ctx = useMemo<StepContext>(
@@ -372,19 +391,11 @@ export function Flow({
     heading.current?.focus({ preventScroll: true });
   }, [screen]);
 
-  // The finish opens the chosen start by itself, a moment later.
+  // The chosen start's address, for the finish's Open button.
   const startHrefFor = useCallback(
     (app: BrandApp) => `${appOrigin(app)}${APP_ITEMS[app].newPath}?${startQuery(app)}`,
     [],
   );
-  useEffect(() => {
-    if (screen !== 'finish' || !finishOpens) return;
-    const timer = setTimeout(
-      () => window.location.assign(safeDestination(startHrefFor(startApp))),
-      FINISH_OPENS_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [screen, finishOpens, startApp, startHrefFor]);
 
   // Leaving the flow for good (Finish later, Skip to my work, a team joined): nothing to come back to.
   const leaveFor = (href: string) => {
@@ -399,15 +410,25 @@ export function Flow({
     const ok = continueRun.current ? await continueRun.current().catch(() => false) : true;
     setBusy(false);
     if (!ok) return;
+    // Start is the last step: its choice opens straight away, with no finish screen between (owner, 2026-12-12).
     if (screen === 'start') {
-      setFinishOpens(true);
-      go('finish', [(s) => complete(s, 'start')]);
+      if (!startTemplate) return;
+      ONBOARDING_TELEMETRY.pick(
+        /^Blank /.test(startTemplate.name) ? 'Start.Blank' : 'Start.Template',
+      );
+      apply([(s) => complete(s, 'start'), (s) => arrive(s, 'finish')]);
+      leaveFor(startTemplate?.href ?? startHrefFor(startApp));
       return;
     }
     go(nextScreen(screen, invited), [(s) => complete(s, screen)]);
   };
   const onSkip = () => {
-    if (screen === 'start') setFinishOpens(false);
+    // Skipping Start finishes too, and goes where the welcome was always headed.
+    if (screen === 'start') {
+      apply([(s) => skip(s, 'start'), (s) => arrive(s, 'finish')]);
+      leaveFor(next);
+      return;
+    }
     go(nextScreen(screen, invited), [(s) => skip(s, screen)]);
   };
   const onBack = () => {
@@ -422,13 +443,16 @@ export function Flow({
     state.current = startOver();
     go('welcome');
   };
-  const onJoin = async (teamId?: string) => {
+  // Joined: the invitation leaves the list, Team counts as done, and the welcome carries on to the next step.
+  const joinedOne = (invitationId: string, teamName: string) => {
+    ONBOARDING_TELEMETRY.pick('Team.Joined');
+    setJoinedIds((ids) => [...ids, invitationId]);
+    setMessage(`Joined ${teamName}.`);
+    go(screen === 'invited' ? 'you' : nextScreen(screen, false), [joinTeam]);
+  };
+  const onJoin = async (joinedHere?: { invitationId: string; teamName: string }) => {
+    if (joinedHere) return joinedOne(joinedHere.invitationId, joinedHere.teamName);
     if (!invitation) return;
-    if (teamId) {
-      apply([joinTeam]);
-      leaveFor(teamPath(teamId));
-      return;
-    }
     setJoining(true);
     setJoinError(null);
     const result = await teams.answer(invitation.id, true);
@@ -439,19 +463,16 @@ export function Flow({
       setMessage(words);
       return;
     }
-    setArtState((a) =>
-      a.invitation ? { ...a, invitation: { ...a.invitation, joined: true } } : a,
-    );
-    setMessage(`Joined ${invitation.teamName}.`);
-    apply([joinTeam]);
-    leaveFor(teamPath(result.value.teamId));
+    setJoining(false);
+    joinedOne(invitation.id, invitation.teamName);
   };
 
   const importHref = useCallback(
     (source: { id: string; app: BrandApp }) =>
       source.app === 'livediagram'
         ? appImportHref('livediagram', source.id, 'items', null, appOrigin('livediagram'))
-        : `${appOrigin(source.app)}${APP_ITEMS[source.app].newPath}?category=team`,
+        : // Each source opens its own import in a new knowledgebase (liveknowledge's `/new?import=`).
+          `${appOrigin(source.app)}${APP_ITEMS[source.app].newPath}?blank=1&import=${source.id === 'markdown' ? 'markdown-folder' : source.id}`,
     [],
   );
 
@@ -460,9 +481,11 @@ export function Flow({
   const scale = useStageScale(isStep);
   const skipped = skippedLine(progress.skipped);
 
-  const primary = isStep
-    ? primaryLabel(screen, { toolsConnected: toolsLive, startLabel: START_KINDS[startApp].label })
-    : '';
+  const primary = !isStep
+    ? ''
+    : startUnpicked
+      ? 'Pick a Starting Point'
+      : primaryLabel(screen, { toolsConnected: toolsLive, startLabel });
 
   const stepBody = (() => {
     switch (screen) {
@@ -479,13 +502,13 @@ export function Flow({
         return (
           <TeamStep
             teams={teams}
-            invitations={boot.invitations}
-            memberOf={boot.memberOf}
+            invitations={invitations}
+            memberOf={boot.memberOf + joinedIds.length}
             organisations={boot.organisations}
             made={madeTeam}
             onMade={setMadeTeam}
             onNo={onSkip}
-            onJoined={(teamId) => void onJoin(teamId)}
+            onJoined={(joined) => void onJoin(joined)}
           />
         );
       case 'connect':
@@ -502,7 +525,25 @@ export function Flow({
       case 'tools':
         return <ToolsStep request={request} onLive={setToolsLive} />;
       case 'start':
-        return <StartStep app={startApp} onPick={setStartApp} importHref={importHref} />;
+        return (
+          <StartStep
+            app={startApp}
+            template={startTemplate}
+            onPick={pickStart}
+            filter={startFilter}
+            onFilter={(a) => {
+              if (a) ONBOARDING_TELEMETRY.pick('Start.App');
+              setStartFilter(a);
+            }}
+            onAllTemplates={(href) => {
+              // Every template of the app: a new item on its start-with screen, Start done (owner, 2026-12-12).
+              ONBOARDING_TELEMETRY.pick('Start.AllTemplates');
+              apply([(s) => complete(s, 'start'), (s) => arrive(s, 'finish')]);
+              leaveFor(href);
+            }}
+            importHref={importHref}
+          />
+        );
       default:
         return null;
     }
@@ -602,8 +643,8 @@ export function Flow({
                     firstName={firstName}
                     invitation={invitation}
                     openedAt={openedAt}
-                    opens={finishOpens ? startApp : null}
-                    startHref={startHrefFor(startApp)}
+                    opens={finishOpens ? { app: startApp, label: startLabel } : null}
+                    startHref={startTemplate?.href ?? startHrefFor(startApp)}
                     next={next}
                     skipped={skipped}
                     leaving={leaving}
@@ -665,6 +706,7 @@ export function Flow({
                     <Pill
                       onClick={() => void onContinue()}
                       busy={busy}
+                      disabled={startUnpicked}
                       after={ARROW}
                       className="max-lg:ml-auto max-lg:min-w-0 max-lg:flex-1"
                     >

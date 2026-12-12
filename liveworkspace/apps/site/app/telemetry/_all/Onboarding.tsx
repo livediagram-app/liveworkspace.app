@@ -2,11 +2,17 @@
 
 import { useMemo } from 'react';
 import { CompactEmptyState } from '@liveworkspace/ui';
-import type { TelemetrySummary, TelemetryWindowKey } from '@liveworkspace/telemetry';
+import {
+  ONBOARDING_TELEMETRY_PICKS,
+  type TelemetrySummary,
+  type TelemetryWindowKey,
+} from '@liveworkspace/telemetry';
 import { FlagGlyph } from '../_shared/glyphs';
 import { previousSpanLabel, windowHighlightFrom, windowLabel } from '../_shared/windows';
 import { formatShare } from './apps-compared';
 import { onboardingFigures } from './onboarding-figures';
+import { pickFigures } from './pick-figures';
+import { PickTable } from './PickTable';
 import { CARD } from './styles';
 import { ChartBlock, SECOND, Tile } from './VisitorsAndAccounts';
 
@@ -24,6 +30,25 @@ const STEP_NAMES: Record<string, string> = {
   Start: 'Start',
 };
 
+const PICK_NAMES: Record<string, string> = {
+  'Start.App': 'Start: an App Chosen',
+  'Start.Blank': 'Start: a Blank Opened',
+  'Start.Template': 'Start: a Template Opened',
+  'Start.AllTemplates': 'Start: All Templates',
+  'Start.Import': 'Start: Bring Work In',
+  'Ai.BuiltIn': 'AI: Built-In',
+  'Ai.OwnKey': 'AI: Your Own Key',
+  'Ai.Off': 'AI: No AI',
+  'Connect.Google': 'Connect: Google Sign-In',
+  'Connect.Drive': 'Connect: Google Drive',
+  'Connect.Push': 'Connect: Notifications',
+  'Tools.Mcp': 'Tools: MCP Address Copied',
+  'Tools.Cli': 'Tools: CLI Sign-In Copied',
+  'Team.Created': 'Team: Made',
+  'Team.Joined': 'Team: Joined',
+  'Team.Invited': 'Team: People Invited',
+};
+
 export function Onboarding({
   summary,
   active,
@@ -32,6 +57,10 @@ export function Onboarding({
   active: TelemetryWindowKey;
 }) {
   const figures = useMemo(() => onboardingFigures(summary, active), [summary, active]);
+  const picks = useMemo(
+    () => pickFigures(summary, active, 'Onboarding', 'Selected', ONBOARDING_TELEMETRY_PICKS),
+    [summary, active],
+  );
   const daily = summary.daily;
   const against = previousSpanLabel(summary, active);
   const highlight = daily ? windowHighlightFrom(daily, active) : 0;
@@ -127,6 +156,10 @@ export function Onboarding({
                 ))}
               </tbody>
             </table>
+            {/* What people chose inside the steps (owner, 2026-12-12), by kind only. */}
+            <div className="mt-6">
+              <PickTable caption="What people chose in the setup" rows={picks} names={PICK_NAMES} />
+            </div>
             <div className="mt-6">
               <ChartBlock
                 title="Reached and Finished per Day"

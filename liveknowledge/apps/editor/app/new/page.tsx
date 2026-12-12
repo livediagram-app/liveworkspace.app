@@ -18,6 +18,8 @@ import { DocumentLoading } from '@/components/chrome/DocumentLoading';
 import { OpeningScreen } from '@/components/chrome/OpeningScreen';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
 import { useCtaAttribution } from './useCtaAttribution';
+import { handArrival } from '@/lib/knowledge-home/arrival-handoff';
+import { importSourceOf } from '@/lib/knowledge-home/import-arrival';
 import { apiCreateDocument, apiLoadSelf, apiSaveSelf } from '@/lib/api-client';
 import {
   createFailureCopy,
@@ -122,6 +124,13 @@ export default function NewDocumentPage() {
       : baseId
         ? { id: baseId, name: seed.name, color: seed.color, status: 'online' }
         : PENDING_SELF;
+  // A `/new?import=<source>` link (the liveworkspace welcome's Or Bring Work In): the knowledgebase made here opens
+  // Import on that source (arrival-handoff.ts). Handed once, before anything is made.
+  // An effect, declared before the one that makes the knowledgebase, so it runs first.
+  useEffect(() => {
+    const source = importSourceOf(new URLSearchParams(window.location.search).get('import'));
+    if (source) handArrival({ kind: 'import', documentId: null, source });
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   // A `/new?category=` link shows the start before anything is made (new-document-route.md "Start first"); the pick made
   // there, once made, which the document's own start then makes.

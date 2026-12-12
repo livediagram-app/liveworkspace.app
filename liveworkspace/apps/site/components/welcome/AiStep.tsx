@@ -4,6 +4,7 @@
 // person's own key, or No AI (ai-keys.md "No AI"), saved as the step is left. The key goes out once, in the AI keys flow's own PUT, checked with the provider and sealed there;
 // the field is masked text the browser never fills in or offers to keep, and is cleared once sent. Nothing here keeps
 // the key: not the page, the onboarding state, telemetry nor an address.
+import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { AiKeysAnswer } from '@liveworkspace/settings-ui/ai-source';
 import {
@@ -268,8 +269,17 @@ export function AiStep({ request }: { request: SettingsRequest }) {
   // Continue with a key typed saves it first; with Built-in, or a key already kept, it just moves on.
   useContinue(async () => {
     if (!(await saveOff(choice === 'off'))) return false;
-    if (choice !== 'own' || saved || !key.trim()) return true;
-    return send();
+    const report = () =>
+      ONBOARDING_TELEMETRY.pick(
+        choice === 'own' ? 'Ai.OwnKey' : choice === 'off' ? 'Ai.Off' : 'Ai.BuiltIn',
+      );
+    if (choice !== 'own' || saved || !key.trim()) {
+      report();
+      return true;
+    }
+    const ok = await send();
+    if (ok) report();
+    return ok;
   });
 
   const unavailable = answer !== null && !answer.available;
@@ -319,7 +329,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
           picked={choice === 'built-in'}
           onPick={() => pick('built-in')}
           icon={<SparkIcon size={16} className="text-lime-700 dark:text-lime-300" />}
-          title="Built-In AI"
+          title="Built-In AI (Recommended)"
           body="Included with your account. A daily allowance, no key, no bill."
         />
         <Option
@@ -361,7 +371,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
                 body: 'Nothing to copy, keep or renew.',
               },
             ]}
-            foot="Want no limits? Pick Your Own Key, now or any time in Settings › AI."
+            foot="Want no limits? Pick Your Own Key or subscribe to Pro"
           >
             {refusalLine}
           </Detail>
