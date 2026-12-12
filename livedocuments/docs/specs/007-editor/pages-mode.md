@@ -1649,6 +1649,59 @@ stored layout (`Page.layout`) names a layout no longer in the catalogue, so Add 
 Bullets ([A new slide's layout](#a-new-slides-layout)), and an agent or a draft asking for one by id is refused
 (`layout_unknown`) naming the closest. The Intro slides all count as title slides for Add Slide.
 
+### Media
+
+The slides a picture leads (Work Tracker 1732): a photo, a product, a screen, a set of photos, a change or a sequence of
+moments. Each does one picture job, led by its picture, with the words in the theme's ink, the quieter ink, hairlines
+and the accent on a shape, as the Intro slides are. A picture set to the slide's edges reaches exactly its bleed. Words
+set over a picture (a headline, a caption) carry their own near-white ink on a dark scrim of their own, so they read
+on any picture in any theme and on either half. Each picture frame starts empty when placed, ready for the author's
+own (the gallery tile shows the sample landscapes of [Layouts](#layouts)), and the layout reads as
+finished around an empty frame. Display type steps down a size on a 4:3 slide. Picked from three designs each
+([design canvas](https://claude.ai/artifact/2swwkZNTZpbqsg715QkyzA)); each scored 8/10 or more in the real renderer,
+light and dark, 16:9 and 4:3. The sample words follow Fieldwork's site inspectors and their new tablet.
+
+- **Full Bleed Photo** (`slide-full-bleed-photo`). _Purpose_: let one photo make the point: a place, a moment, a
+  mood. _Leads the eye_: the picture, filling the slide to its edges, then the headline. _Parts_: the picture; a dark
+  scrim panel from the lower left edge holding an eyebrow (place and date), the headline set large and a line under
+  it, all in near white; a credit on a scrim chip at the lower right. _When_: one strong photo and few words; not
+  when the photo needs explaining (Photo and Words).
+- **Photo and Words** (`slide-photo-words`). _Purpose_: say what a photo shows. _Leads the eye_: the picture, then
+  the title beside it. _Parts_: the picture filling the left two-fifths to the slide's edges; beside it an eyebrow
+  (quieter), the title, a paragraph (quieter) and, over a hairline at the foot, three labelled facts (Where, When,
+  Who). _When_: a photo with a story to tell in a few sentences; not several photos (Photo Gallery).
+- **Photo Gallery** (`slide-photo-gallery`). _Purpose_: show a set of related photos, each named. _Leads the eye_:
+  the large picture, then the two beside it. _Parts_: an eyebrow and a one-line title; one large picture on the left
+  and two stacked on the right, each with a numbered caption on a scrim strip along its foot. _When_: three photos of
+  one subject; not photos in time order (Photo Story) or two states compared (Before and After).
+- **Product Shot** (`slide-product-shot`). _Purpose_: present a physical product. _Leads the eye_: the product, then
+  its name. _Parts_: an accent pill (what is new), the product's name set huge, a pitch (quieter) and, over a hairline
+  at the foot, three labelled specs; on the right a soft panel holding the product's picture, fitted whole (contain)
+  so a cut-out product sits on the panel. _When_: one product to launch or sell; not a software screen (Screenshot).
+- **Screenshot** (`slide-screenshot`). _Purpose_: show a software screen or a page of the product. _Leads the eye_:
+  the screen, rising from the slide's foot in a window frame. _Parts_: an eyebrow and the title, centred; a window
+  frame in its own dark slate (three dots in its bar) holding the screenshot, its sides inside the margins and its
+  foot running to the slide's bottom edge. _When_: a feature, a page or a release; not a physical product (Product
+  Shot), and not a screen whose parts need notes (Walkthrough, Content).
+- **Before and After** (`slide-before-after`). _Purpose_: compare two states of the same place or thing. _Leads the
+  eye_: the two pictures side by side, then the After label. _Parts_: an eyebrow and the title; two pictures of equal
+  size, a Before label on a scrim pill and an After label on an accent pill at their top left; over a hairline at
+  the foot three results, each a figure in display type and a quiet caption. _When_: a change with a before and an
+  after; not two options to choose between (Detail).
+- **Photo Story** (`slide-photo-story`). _Purpose_: tell what happened in order, one picture per moment. _Leads the
+  eye_: the three pictures in a row, read left to right along the rail under them. _Parts_: an eyebrow and the title;
+  three pictures; a hairline rail across the slide with an accent dot under each picture; under each dot its time in
+  bold and a caption (quieter). _When_: a day, a visit or a process told in photos; not photos with no order (Photo
+  Gallery).
+
+They replace the Media slides that scored 4.5 to 6 out of 10 (Text and Picture, Picture and Text, Hero Picture, Full
+Image, Picture Band, Picture and Card, Quote and Picture, Two Pictures, Three Pictures and Picture Mosaic, ids
+`slide-split-image-right`, `slide-split-image-left`, `slide-hero-image`, `slide-full-image`, `slide-image-band`,
+`slide-image-side-card`, `slide-quote-image`, `slide-two-images`, `slide-three-images`, `slide-image-mosaic`). A
+slide placed from one keeps its elements as they are; its stored layout names a layout no longer in the catalogue,
+so Add Slide after it starts on the title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an
+agent or a draft asking for one by id is refused (`layout_unknown`) naming the closest.
+
 ### The other categories
 
 Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
@@ -1667,17 +1720,6 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   **Testimonials** (two quote cards side by side, each a customer's words, their initial in a disc, their name and
   role; see [quote.md](../009-elements/quote.md)) and **Logo Strip** (an eyebrow, a title and a line over six
   greyscale logos evenly spaced, [Logo strip](../009-elements/logo-strip.md)).
-- **Media**: slides led by a picture, as a slide app lays them out. **Text and Picture** (an eyebrow, a two-line
-  title, a lead and three points on the left half, a picture filling the right half to the slide's edges), **Picture
-  and Text** (the same words on the right, a picture filling the left two-fifths), **Hero Picture** (a picture filling
-  the slide under a dark scrim, an eyebrow, a large title and a line centred over it in white), **Full Image** (a
-  picture filling the slide under a caption card at its lower left), **Picture Band** (a picture across the top half,
-  edge to edge, an eyebrow and title beside a paragraph under it), **Picture and Card** (a picture filling the slide,
-  a full-height card on its right holding an eyebrow, a title and three points), **Quote and Picture** (an eyebrow
-  over a Plain quote on the left, its mark, its words, the speaker's initial, name and role, a picture filling the
-  right to the edges), **Two Pictures** and **Three Pictures** (a title over pictures side by side, a name and a
-  caption under each) and **Picture Mosaic** (an eyebrow, a title and a line beside one large picture and two small
-  ones stacked).
 - **Data**: **Big Number** (`slide-big-number`), **Number and Picture** (a picture down the left edge, full bleed, an
   eyebrow, one large figure, what it counts, a note and a source beside it), **Three Big Numbers** (three figures
   across, fitted as the longest so all stand the same size, a caption and a note under each), **Key Stats**
@@ -1703,14 +1745,14 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   and a contact line), **Thank You and Image** (a thank you beside a full-height picture) and **Resources** (four
   links, each an icon in a disc, a title and where to find it).
 
-Sixty-five in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
+Sixty-two in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
 and no two of its text boxes overlap on either shape.
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs
 past it (the margin, its **bleed**). A picture or panel set to the slide's edges reaches exactly that
 far, square-cornered, so it meets the page's own edge; it never stops in the margin short of it, and
 nothing else passes the margins. The words always stay inside them. Words a layout sets over a
-picture (Hero Picture) carry their own colours on a scrim of their own, so they read on any picture
+picture (Full Bleed Photo) carry their own colours on a scrim of their own, so they read on any picture
 in any theme.
 
 ## Page actions
