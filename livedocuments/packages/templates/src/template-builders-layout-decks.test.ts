@@ -66,7 +66,9 @@ describe('the slide deck templates built from layouts', () => {
   it('draws Team Welcome’s manager as a sample portrait inside the frame the layout leaves', () => {
     const pages = layOutPages(layoutDeckPages('team-welcome'));
     const manager = pages[LAYOUT_DECKS['team-welcome'].slides.findIndex((s) => s.portrait)]!;
-    const on = buildLayoutDeck('team-welcome').filter((e) => pageAt(pages, e)?.id === manager.id);
+    const on = buildLayoutDeck('team-welcome').filter(
+      (e) => pageAt(pages, centre(e))?.id === manager.id,
+    );
     expect(on.some((e) => e.type === 'image')).toBe(false);
     const frame = buildPageLayout('slide-speaker-intro', manager).find((e) => e.type === 'image')!;
     const drawn = samplePortrait(frame);
