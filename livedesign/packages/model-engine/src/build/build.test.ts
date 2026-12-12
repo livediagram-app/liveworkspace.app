@@ -1,6 +1,6 @@
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadKernel, ModelBuilder, shapeSolid, type Kernel } from './index';
+import { loadKernel, meshManifold, ModelBuilder, shapeSolid, type Kernel } from './index';
 import { PART_SHAPES, type Model, type Part } from '../model';
 import { outlineFromPaths } from '../outline';
 
@@ -127,6 +127,57 @@ describe('ModelBuilder', () => {
     });
     expect(again.units[0]).toBe(first.units[0]);
     expect(again.units[1]).not.toBe(first.units[1]);
+  });
+
+  it('keeps a group of holes only as each hole, overlapping ones too', () => {
+    const built = builder.build({
+      parts: [
+        part({ id: 'h1', hole: true, group: 'g' }),
+        part({ id: 'h2', hole: true, group: 'g', at: [10, 0, 0] }),
+      ],
+    });
+    const u = built.units[0]!;
+    expect(u.hole).toBe(true);
+    const m = u.mesh!;
+    expect(m.parts).toEqual(['h1', 'h2']);
+    // Two whole boxes, 12 triangles each, laid together, never united into one (Manifold 4 has no compose).
+    expect(m.triPart.length).toBe(24);
+    expect(m.triPart.filter((i) => i === 0)).toHaveLength(12);
+    expect(m.triPart.filter((i) => i === 1)).toHaveLength(12);
+    expect(Math.max(...m.indices)).toBe(m.positions.length / 3 - 1);
+  });
+
+  it("drops an imported mesh's sliver triangles", () => {
+    // A unit cube with one edge split at its middle by a zero-area triangle: still closed, one face a sliver.
+    const cube = k.Manifold.cube([1, 1, 1], true);
+    const raw = cube.getMesh();
+    cube.delete();
+    const pos = [...raw.vertProperties];
+    const tris = [...raw.triVerts];
+    const [a, b, c] = [tris[0]!, tris[1]!, tris[2]!];
+    const mid = pos.length / 3;
+    for (let j = 0; j < 3; j++) pos.push((pos[a * 3 + j]! + pos[b * 3 + j]!) / 2);
+    tris.splice(0, 3, a, mid, c, mid, b, c, mid, a, b);
+    const solid = meshManifold(k, {
+      positions: new Float32Array(pos),
+      triangles: new Uint32Array(tris),
+    });
+    const out = solid.getMesh();
+    for (let t = 0; t < out.triVerts.length; t += 3) {
+      const p = [0, 1, 2].map((i) =>
+        [0, 1, 2].map((j) => out.vertProperties[out.triVerts[t + i]! * out.numProp + j]!),
+      );
+      const u = [0, 1, 2].map((j) => p[1]![j]! - p[0]![j]!);
+      const v = [0, 1, 2].map((j) => p[2]![j]! - p[0]![j]!);
+      const area = Math.hypot(
+        u[1]! * v[2]! - u[2]! * v[1]!,
+        u[2]! * v[0]! - u[0]! * v[2]!,
+        u[0]! * v[1]! - u[1]! * v[0]!,
+      );
+      expect(area).toBeGreaterThan(1e-6);
+    }
+    expect(solid.volume()).toBeCloseTo(1, 5);
+    solid.delete();
   });
 
   it('builds 50 parts within budget', () => {

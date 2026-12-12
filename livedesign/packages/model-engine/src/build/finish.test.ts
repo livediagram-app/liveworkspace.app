@@ -71,6 +71,25 @@ describe('finishes', () => {
     }
   });
 
+  it('leaves no loose speck: a finished shape is as many pieces as its plain one', () => {
+    // Manifold 4 split a rib pinched off at a corner of ribbed text into a sliver of its own (waveOutline drops it).
+    const pieces = (p: Part) => {
+      const m = shapeSolid(k, p);
+      const each = m.decompose();
+      const n = each.length;
+      for (const e of each) e.delete();
+      m.delete();
+      return n;
+    };
+    for (const s of SHAPES) {
+      const plain = pieces(part(s));
+      for (const finish of finishes) {
+        if (!takesFinish(part(s), finish) || finish === 'smooth') continue;
+        expect(pieces(part({ ...s, ...on(finish) })), `${s.shape} ${finish}`).toBe(plain);
+      }
+    }
+  });
+
   it('cuts deeper and closer as Depth and Spacing say, within their limits', () => {
     const at = (more: Partial<PartFinish>) =>
       measure(part({ shape: 'cylinder', ...on('ribbed', more) })).volume;
