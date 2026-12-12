@@ -58,6 +58,8 @@ import { sendEmail, sendTeamInviteEmail } from './email.ts';
 import { runLifecycle, sendWelcomes, takeWelcomes, type SendEmail } from './lifecycle.ts';
 import { sweepInvitations, type ReminderEmail } from './teams.ts';
 import { canSendEmail, cronRun } from './cron-run.ts';
+import { keyOrganisationNames } from './organisations/names.ts';
+import { sweepNotices } from './organisations/notices.ts';
 import { parseTimeZone, sendWindowOf, TIME_ZONE_HEADER } from './send-window.ts';
 import { sweepExpiringTokens } from './token-expiry.ts';
 import {
@@ -369,6 +371,13 @@ const worker = {
       if (events.sent > 0 || events.waiting)
         console.info('[accounts] team events', JSON.stringify(events));
     });
+    // Every run: organisations not yet keyed by name (one an older Worker made, or one the migration couldn't key) are
+    // keyed, or renamed when their name is taken (organisations.md "Organisation names are unique").
+    await step('organisation names', async () => {
+      const names = await keyOrganisationNames(env.AUTH_DB, now);
+      if (names.keyed + names.renamed > 0)
+        console.info('[organisations] names keyed', JSON.stringify(names));
+    });
     // Every run: a welcome that failed is tried again within 15 minutes. Every hour: the whole series, the stages
     // after the welcome to those inside their send window. Without a way to send (no EMAIL binding outside
     // development), nothing is sent or stamped.
@@ -431,6 +440,11 @@ const worker = {
       if (swept > 0) console.info('[accounts] code days swept', swept);
     });
     if (!daily) return;
+    // Organisation notices over 90 days old go (organisations.md "Telling people").
+    await step('organisation notices', async () => {
+      const swept = await sweepNotices(env.AUTH_DB, now);
+      if (swept > 0) console.info('[organisations] notices swept', swept);
+    });
     // Guests who can never come back: what is kept against their ids goes (src/guest-sweep.ts).
     await step('idle guests', async () => {
       const guests = await sweepIdleGuests(env.AUTH_DB);

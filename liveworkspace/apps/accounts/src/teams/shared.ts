@@ -40,7 +40,9 @@ export interface Actor {
   name?: string | null;
 }
 
-export type Result<T> = { ok: true; value: T } | { ok: false; status: number; error: string };
+export type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; status: number; error: string; extra?: Record<string, unknown> };
 
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 export const fail = (status: number, error: string): Result<never> => ({

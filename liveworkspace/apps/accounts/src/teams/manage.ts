@@ -9,6 +9,7 @@ import {
   cleanOrganisation,
   cleanTeamName,
   fail,
+  isUniqueClash,
   MAX_TEAMS_PER_ACCOUNT,
   ok,
   type Result,
@@ -17,6 +18,14 @@ import {
 } from './shared.ts';
 import { getTeamAuthority, JOINED_TEAMS, joinedTeamCount, type MyTeam } from './reads.ts';
 import {
+  findOrganisationByName,
+  keyOrganisationNames,
+  nameTaken,
+  organisationNameKey,
+} from '../organisations/names.ts';
+import { requestStatement } from '../organisations/moves.ts';
+import {
+  isOrganisationId,
   MAX_TEAMS_PER_ORGANISATION,
   newOrganisationId,
   ORGANISATION_TEAMS,
@@ -26,7 +35,10 @@ import {
 
 // A team, with its maker as admin, in an organisation (organisations.md "What an organisation is"): `organisationId`,
 // which only its admins make teams in; or, with none, a new organisation of its own named `rawOrganisation` (or the
-// team's name), whose admin its maker becomes.
+// team's name), whose admin its maker becomes. Organisation names are unique ("Organisation names are unique"): a
+// taken `rawOrganisation` is refused (`409 organisation_name_taken`, naming it), and a team's name that is taken, with
+// the field left empty, makes the team on its own. `rawJoinOrganisationId` (Ask to Join) makes it on its own with a
+// request to that organisation's admins, or in it for one of them.
 export async function createTeam(
   db: D1Database,
   actor: Actor,
@@ -34,22 +46,37 @@ export async function createTeam(
   now = Date.now(),
   rawOrganisation: unknown = null,
   rawOrganisationId: unknown = null,
+  rawJoinOrganisationId: unknown = null,
 ): Promise<Result<MyTeam>> {
   const name = cleanTeamName(rawName);
   if (!name) return fail(400, 'name_required');
-  let organisation: { id: string; name: string; made: boolean };
-  if (rawOrganisationId !== null && rawOrganisationId !== undefined && rawOrganisationId !== '') {
+  const given = (v: unknown) => v !== null && v !== undefined && v !== '';
+  // Where it goes: an organisation it is made in (made with it, or not), or none (on its own).
+  let organisation: { id: string; name: string; made: boolean } | null;
+  // The organisation asked to take it in, when it is made on its own to wait for one.
+  let asking: { id: string; name: string } | null = null;
+  if (given(rawOrganisationId)) {
     if (typeof rawOrganisationId !== 'string') return fail(400, 'organisation_invalid');
     const standing = await organisationStanding(db, rawOrganisationId, actor.id);
     if (!standing?.role) return fail(404, 'not_found');
     if (standing.role !== 'admin') return fail(403, 'admin_only');
     organisation = { id: standing.id, name: standing.name, made: false };
+  } else if (given(rawJoinOrganisationId)) {
+    if (!isOrganisationId(rawJoinOrganisationId)) return fail(400, 'organisation_invalid');
+    const standing = await organisationStanding(db, rawJoinOrganisationId, actor.id);
+    if (!standing) return fail(404, 'not_found');
+    if (standing.role === 'admin')
+      organisation = { id: standing.id, name: standing.name, made: false };
+    else {
+      organisation = null;
+      asking = { id: standing.id, name: standing.name };
+    }
   } else {
-    organisation = {
-      id: newOrganisationId(),
-      name: cleanOrganisation(rawOrganisation) ?? name,
-      made: true,
-    };
+    await keyOrganisationNames(db, now);
+    const typed = cleanOrganisation(rawOrganisation);
+    const taken = await findOrganisationByName(db, typed ?? name);
+    if (taken && typed) return nameTaken(taken);
+    organisation = taken ? null : { id: newOrganisationId(), name: typed ?? name, made: true };
   }
   if ((await joinedTeamCount(db, actor.id)) >= MAX_TEAMS_PER_ACCOUNT) {
     return fail(409, 'team_limit_reached');
@@ -61,37 +88,50 @@ export async function createTeam(
   const teamMade = { sql: 'EXISTS (SELECT 1 FROM team WHERE id = ?)', args: [id] };
   // The caps again inside the insert, so creates racing past the count above can't together pass them; the admin row
   // (and a new organisation's) follows only a team that was made.
-  const [, , made] = await db.batch([
-    ...(organisation.made
-      ? [
-          db
-            .prepare(
-              `INSERT INTO organisation (id, name, createdAt, updatedAt)
-               SELECT ?, ?, ?, ? WHERE ${JOINED_TEAMS} < ?`,
-            )
-            .bind(organisation.id, organisation.name, now, now, actor.id, MAX_TEAMS_PER_ACCOUNT),
-        ]
-      : [db.prepare('SELECT 1')]),
+  const statements = [
+    organisation?.made
+      ? db
+          .prepare(
+            `INSERT INTO organisation (id, name, nameKey, createdAt, updatedAt)
+             SELECT ?, ?, ?, ?, ? WHERE ${JOINED_TEAMS} < ?`,
+          )
+          .bind(
+            organisation.id,
+            organisation.name,
+            organisationNameKey(organisation.name),
+            now,
+            now,
+            actor.id,
+            MAX_TEAMS_PER_ACCOUNT,
+          )
+      : db.prepare('SELECT 1'),
     db.prepare(BUMP),
-    db
-      .prepare(
-        `INSERT INTO team (id, name, organisation, organisationId, createdAt, updatedAt, rev)
-         SELECT ?, ?, NULL, ?, ?, ?, ${REV}
-         WHERE ${JOINED_TEAMS} < ? AND ${ORGANISATION_TEAMS} < ?
-           AND EXISTS (SELECT 1 FROM organisation WHERE id = ? AND deletedAt IS NULL)`,
-      )
-      .bind(
-        id,
-        name,
-        organisation.id,
-        now,
-        now,
-        actor.id,
-        MAX_TEAMS_PER_ACCOUNT,
-        organisation.id,
-        MAX_TEAMS_PER_ORGANISATION,
-        organisation.id,
-      ),
+    organisation
+      ? db
+          .prepare(
+            `INSERT INTO team (id, name, organisation, organisationId, createdAt, updatedAt, rev)
+             SELECT ?, ?, NULL, ?, ?, ?, ${REV}
+             WHERE ${JOINED_TEAMS} < ? AND ${ORGANISATION_TEAMS} < ?
+               AND EXISTS (SELECT 1 FROM organisation WHERE id = ? AND deletedAt IS NULL)`,
+          )
+          .bind(
+            id,
+            name,
+            organisation.id,
+            now,
+            now,
+            actor.id,
+            MAX_TEAMS_PER_ACCOUNT,
+            organisation.id,
+            MAX_TEAMS_PER_ORGANISATION,
+            organisation.id,
+          )
+      : db
+          .prepare(
+            `INSERT INTO team (id, name, organisation, organisationId, createdAt, updatedAt, rev)
+             SELECT ?, ?, NULL, NULL, ?, ?, ${REV} WHERE ${JOINED_TEAMS} < ?`,
+          )
+          .bind(id, name, now, now, actor.id, MAX_TEAMS_PER_ACCOUNT),
     db.prepare(BUMP),
     db
       .prepare(
@@ -99,7 +139,7 @@ export async function createTeam(
          SELECT ?, ?, ?, ?, 'admin', 'joined', NULL, ?, ?, ${REV} WHERE EXISTS (SELECT 1 FROM team WHERE id = ?)`,
       )
       .bind(memberId, id, actor.id, memberEmail, now, now, id),
-    ...(organisation.made
+    ...(organisation?.made
       ? [
           db
             .prepare(
@@ -109,19 +149,35 @@ export async function createTeam(
             .bind(organisation.id, actor.id, now, id),
         ]
       : []),
-    organisationEvent(
-      db,
-      {
-        organisationId: organisation.id,
-        organisationName: organisation.name,
-        change: 'team_created',
-        actor,
-        at: now,
-        detail: { targetTeamId: id, targetTeamName: name },
-      },
-      teamMade,
-    ),
-  ]);
+    ...(organisation
+      ? [
+          organisationEvent(
+            db,
+            {
+              organisationId: organisation.id,
+              organisationName: organisation.name,
+              change: 'team_created',
+              actor,
+              at: now,
+              detail: { targetTeamId: id, targetTeamName: name },
+            },
+            teamMade,
+          ),
+        ]
+      : []),
+    ...(asking ? [requestStatement(db, asking.id, id, actor.id, now, teamMade)] : []),
+  ];
+  let made: D1Result | undefined;
+  try {
+    [, , made] = await db.batch(statements);
+  } catch (err) {
+    // Another organisation took the name between the check and the write.
+    if (organisation?.made && isUniqueClash(err)) {
+      const taken = await findOrganisationByName(db, organisation.name);
+      if (taken) return nameTaken(taken);
+    }
+    throw err;
+  }
   if (!made?.meta.changes) {
     return fail(
       409,
@@ -133,8 +189,9 @@ export async function createTeam(
   return ok({
     id,
     name,
-    organisation: organisation.name,
-    organisationId: organisation.id,
+    organisation: organisation?.name ?? null,
+    organisationId: organisation?.id ?? null,
+    ...(asking ? { pendingOrganisation: { organisationId: asking.id, name: asking.name } } : {}),
     role: 'admin',
     memberCount: 1,
     invitedCount: 0,

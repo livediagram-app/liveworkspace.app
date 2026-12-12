@@ -32,6 +32,8 @@ import { tellAssistantRevoked } from '../assistant-revoked.ts';
 import { answer, error, json, readBody, type WaitUntil } from './http.ts';
 import { type Reader, tellAdmins } from './shared.ts';
 import { listMyOrganisations } from '../organisations/reads.ts';
+import { askToAddTeam, moveTeamToNewOrganisation, pendingMoveOf } from '../organisations/moves.ts';
+import { readOrganisationInbox } from '../organisations/notices.ts';
 import { organisationRoutes } from '../organisations/routes.ts';
 
 // Team·Removed's type for who went (removeMember), as the apps have always named it. Kept beside its one emit
@@ -135,6 +137,7 @@ export async function teamRoutes(
           Date.now(),
           body.organisation,
           body.organisationId,
+          body.joinOrganisationId,
         );
         if (result.ok) reportServerEvent(env, 'Team', 'Created', null, home);
         return answer(result, 201);
@@ -154,6 +157,13 @@ export async function teamRoutes(
         if (result.ok) reportServerEvent(env, 'Team', 'Deleted', null, home);
         return answer(result);
       }
+    } else if (sub === 'organisation' && !subId && method === 'POST') {
+      // Change Organisation (organisations.md "Changing a team's organisation"): a new one by name, or a request to one.
+      const body = await readBody(request);
+      if (body.organisationId !== undefined && body.organisationId !== null) {
+        return answer(await askToAddTeam(db, actor, body.organisationId, id));
+      }
+      return answer(await moveTeamToNewOrganisation(db, actor, id, body.name), 201);
     } else if (sub === 'invite-link' && !subId) {
       // The team's join link: on (or a new one, ending the old), and off. Admins only.
       if (method === 'POST') {
@@ -253,12 +263,14 @@ export async function teamRoutes(
 // --- The reads both doors answer: the session's on liveworkspace.app, the bearer's on an app's address ---
 
 async function myTeams(db: Env['AUTH_DB'], actor: Reader): Promise<Response> {
-  const [teams, invitations, organisations] = await Promise.all([
+  const [teams, invitations, organisations, organisationInbox] = await Promise.all([
     listMyTeams(db, actor.id),
     listMyInvitations(db, actor.email),
     listMyOrganisations(db, actor.id),
+    // What waits on them from organisations: requests to answer, and notices (organisations.md "Telling people").
+    readOrganisationInbox(db, actor.id),
   ]);
-  return json({ teams, invitations, organisations });
+  return json({ teams, invitations, organisations, organisationInbox });
 }
 
 async function teamMembers(
@@ -270,9 +282,11 @@ async function teamMembers(
   // A team's member, or an admin of its organisation who entered it (organisations.md).
   const me = await getTeamAuthority(db, id, actor.id);
   if (!me) return error(404, 'not_found');
-  const [members, inviteLink] = await Promise.all([
+  const [members, inviteLink, pendingOrganisation] = await Promise.all([
     listMembers(db, id),
     me.role === 'admin' ? currentInviteLink(db, id, env.BETTER_AUTH_SECRET, env.BASE_URL) : null,
+    // The team's request to join an organisation, while it waits: shown on the team's page.
+    pendingMoveOf(db, id),
   ]);
   return json({
     team: {
@@ -284,6 +298,7 @@ async function teamMembers(
       myMemberId: me.memberId,
       // `organisation` when the reader is not in it and runs it as its organisation's admin.
       via: me.via,
+      pendingOrganisation,
     },
     members,
     // The join link admits anyone signed in, so only the admins see it.

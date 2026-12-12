@@ -333,17 +333,10 @@ describe('a team joining an organisation', () => {
       (await listMyTeams(db, PEOPLE.ada.id)).find((t) => t.id === side.id)?.organisationId,
     ).toBe(org);
 
-    // Eve runs a team elsewhere and is a member of Northwind (through Support): she asks; Dee may not answer.
+    // Eve runs a team elsewhere, outside Northwind: she asks all the same (organisations.md "Changing a team's
+    // organisation"), learning nothing of it; Dee, a member, may not answer.
     const outside = (await as('eve', '/teams', 'POST', { name: 'Outside' })).body;
-    expect(
-      (
-        await as('eve', `/organisations/${org}/requests`, 'POST', {
-          kind: 'add_team',
-          teamId: outside.id,
-        })
-      ).status,
-    ).toBe(404);
-    await joinTeam(support, 'eve', 'member');
+    expect((await as('eve', `/organisations/${org}`)).status).toBe(404);
     const asked = await as('eve', `/organisations/${org}/requests`, 'POST', {
       kind: 'add_team',
       teamId: outside.id,

@@ -6,6 +6,8 @@ import { cleanTeamName } from '../teams/shared.ts';
 
 // Live teams one organisation holds at most (organisations.md "Limits").
 export const MAX_TEAMS_PER_ORGANISATION = 200;
+// An organisation's name, at most (a team's rule).
+export const ORGANISATION_NAME_MAX = 80;
 // Open requests one organisation's page shows at most.
 export const MAX_REQUESTS_SHOWN = 200;
 

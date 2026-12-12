@@ -23,6 +23,13 @@ import {
   organisationEvent,
   organisationStanding,
 } from './shared.ts';
+import {
+  findOrganisationByName,
+  keyOrganisationNames,
+  nameTaken,
+  organisationNameKey,
+} from './names.ts';
+import { noticeTo, noticeToAdmins } from './notices.ts';
 
 type Done = Result<{ ok: true }>;
 const DONE: Done = ok({ ok: true });
@@ -51,19 +58,33 @@ export async function renameOrganisation(
   const org = await asAdmin(db, organisationId, actor);
   if (!org.ok) return org;
   if (org.value.name === name) return ok({ id: organisationId, name });
-  await db.batch([
-    db
-      .prepare('UPDATE organisation SET name = ?, updatedAt = ? WHERE id = ? AND deletedAt IS NULL')
-      .bind(name, now, organisationId),
-    organisationEvent(db, {
-      organisationId,
-      organisationName: name,
-      change: 'renamed',
-      actor,
-      at: now,
-      detail: { from: org.value.name },
-    }),
-  ]);
+  // Unique names (organisations.md "Organisation names are unique"): another's name is refused, naming it; its own in
+  // other letters ("acme" to "Acme") is its own.
+  await keyOrganisationNames(db, now);
+  const taken = await findOrganisationByName(db, name);
+  if (taken && taken.id !== organisationId) return nameTaken(taken);
+  try {
+    await db.batch([
+      db
+        .prepare(
+          'UPDATE organisation SET name = ?, nameKey = ?, updatedAt = ? WHERE id = ? AND deletedAt IS NULL',
+        )
+        .bind(name, organisationNameKey(name), now, organisationId),
+      organisationEvent(db, {
+        organisationId,
+        organisationName: name,
+        change: 'renamed',
+        actor,
+        at: now,
+        detail: { from: org.value.name },
+      }),
+    ]);
+  } catch (err) {
+    if (!isUniqueClash(err)) throw err;
+    const clash = await findOrganisationByName(db, name);
+    if (clash) return nameTaken(clash);
+    throw err;
+  }
   return ok({ id: organisationId, name });
 }
 
@@ -186,14 +207,14 @@ async function personName(db: D1Database, userId: string): Promise<string | null
   return row?.name ?? null;
 }
 
-type MovingTeam = {
+export type MovingTeam = {
   id: string;
   name: string;
   organisationId: string | null;
   fromName: string | null;
 };
 
-async function teamToMove(db: D1Database, teamId: string): Promise<MovingTeam | null> {
+export async function teamToMove(db: D1Database, teamId: string): Promise<MovingTeam | null> {
   return db
     .prepare(
       `SELECT t.id, t.name, t.organisationId, o.name AS fromName FROM team t
@@ -204,8 +225,8 @@ async function teamToMove(db: D1Database, teamId: string): Promise<MovingTeam | 
 }
 
 /** The statements that move a team into an organisation (under its cap, checked inside the update), with an event in
- *  each organisation's log. */
-function moveTeamStatements(
+ *  each organisation's log, and the admins of the one it left told (but the actor). Its second statement is the move. */
+export function moveTeamStatements(
   db: D1Database,
   team: MovingTeam,
   into: { id: string; name: string },
@@ -257,6 +278,16 @@ function moveTeamStatements(
             },
             moved,
           ),
+          ...noticeToAdmins(db, {
+            kind: 'team_moved_out',
+            organisationId: team.organisationId,
+            organisationName: team.fromName,
+            teamId: team.id,
+            teamName: team.name,
+            at: now,
+            except: actor.id,
+            guard: moved,
+          }),
         ]
       : []),
   ];
@@ -297,6 +328,7 @@ export async function requestForOrganisation(
   now = Date.now(),
 ): Promise<Result<{ id: string | null; added?: boolean }>> {
   if (kind !== 'join_team' && kind !== 'add_team') return fail(400, 'kind_invalid');
+  // A team asking in is askToAddTeam's (moves.ts), which the route sends it to; kept here for a direct caller.
   if (typeof teamId !== 'string' || !teamId) return fail(400, 'team_invalid');
   const standing = await organisationStanding(db, organisationId, actor.id);
   if (!standing?.role) return fail(404, 'not_found');
@@ -400,19 +432,38 @@ export async function answerOrganisationRequest(
       args: [requestId, status, now],
     },
   );
+  // The person who asked a team in hears the answer (organisations.md "Telling people"), but not from themselves.
+  const told =
+    request.kind === 'add_team' && request.userId !== actor.id
+      ? [
+          noticeTo(db, request.userId, {
+            kind: accept ? 'request_approved' : 'request_declined',
+            organisationId,
+            organisationName: standing.name,
+            teamId: team.id,
+            teamName: team.name,
+            at: now,
+            guard: {
+              sql: 'EXISTS (SELECT 1 FROM organisation_request WHERE id = ? AND status = ? AND answeredAt = ?)',
+              args: [requestId, status, now],
+            },
+          }),
+        ]
+      : [];
   if (!accept) {
-    await db.batch([answered, logged]);
+    await db.batch([answered, logged, ...told]);
     return ok({ id: requestId, status });
   }
   if (request.kind === 'add_team') {
     if (team.organisationId === organisationId) {
-      await db.batch([answered, logged]);
+      await db.batch([answered, logged, ...told]);
       return ok({ id: requestId, status });
     }
     const [, moved] = await db.batch([
       ...moveTeamStatements(db, team, { id: organisationId, name: standing.name }, actor, now),
       answered,
       logged,
+      ...told,
     ]);
     return moved?.meta.changes
       ? ok({ id: requestId, status })
