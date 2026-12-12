@@ -49,8 +49,8 @@ const added = (before: Tab, after: Tab) =>
   pagesOf(after).find((p) => !pagesOf(before).some((q) => q.id === p.id))!;
 
 describe('a new slide’s layout', () => {
-  it('lays a slide added after a Title Slide out in title and content, in one edit', async () => {
-    const start = deck(['slide-title']);
+  it('lays a slide added after a Cover out in title and content, in one edit', async () => {
+    const start = deck(['slide-cover']);
     const h = harness(start);
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalledTimes(1));
@@ -61,12 +61,24 @@ describe('a new slide’s layout', () => {
     expect(h.onLayoutPlaced).toHaveBeenCalled();
   });
 
-  it('lays one out after a Section Header the same way', async () => {
-    const start = deck(['slide-section']);
+  it('lays one out after a Section Opener the same way', async () => {
+    const start = deck(['slide-section-opener']);
     const h = harness(start);
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     expect(added(start, h.tab()).layout).toBe('slide-bullets');
+  });
+
+  // Work Tracker 1728: a deck made before the Intro slides were rebuilt names a layout the catalogue no longer has.
+  it('adds a slide after one whose layout has left the catalogue, keeping that slide as it was', async () => {
+    const start = deck(['slide-keynote', 'slide-speaker']);
+    const h = harness(start);
+    h.edits().addPageLike!('s2');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const made = added(start, h.tab());
+    expect(made.layout).toBe('slide-bullets');
+    expect(onNew(h.tab(), made.id).length).toBeGreaterThan(0);
+    expect(pagesOf(h.tab()).find((p) => p.id === 's2')).toMatchObject({ layout: 'slide-speaker' });
   });
 
   it('repeats a content slide’s layout, freshly built, never its content', async () => {
@@ -84,7 +96,7 @@ describe('a new slide’s layout', () => {
   });
 
   it('takes the slide here, not the last, as the slide it follows', async () => {
-    const start = deck(['slide-statement', 'slide-title']);
+    const start = deck(['slide-statement', 'slide-cover']);
     const h = harness(start, () => 's1');
     h.edits().addPageLike!('s2', 's1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
@@ -102,7 +114,7 @@ describe('a new slide’s layout', () => {
   });
 
   it('adds a blank slide at once for Add Blank Slide', () => {
-    const start = deck(['slide-title']);
+    const start = deck(['slide-cover']);
     const h = harness(start);
     h.edits().addPageLike!('s1', 's1', { blank: true });
     expect(h.commitTabs).toHaveBeenCalledTimes(1);
@@ -113,7 +125,7 @@ describe('a new slide’s layout', () => {
   });
 
   it('inserts a slide below with a layout, by the row’s own slide', async () => {
-    const start = deck(['slide-title', 'slide-statement']);
+    const start = deck(['slide-cover', 'slide-statement']);
     const h = harness(start);
     h.edits().insertPageLike!('s1', 'below');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
@@ -146,7 +158,7 @@ describe('a new slide’s layout', () => {
   });
 
   it('adds nothing when editing went while the builders loaded', async () => {
-    const start = deck(['slide-title']);
+    const start = deck(['slide-cover']);
     let locked = false;
     const commitTabs = vi.fn();
     pageEdits({
@@ -167,7 +179,7 @@ describe('a new slide’s layout', () => {
 
   it('leaves the tab as it was when the new slide is gone', async () => {
     const built = await newSlideLayoutFor(undefined);
-    const tab = deck(['slide-title']);
+    const tab = deck(['slide-cover']);
     expect(withNewSlideLayout(tab, 'missing', built)).toBe(tab);
     expect(layoutPlacedTab(tab, 'missing', built.layout, built.build)).toBeNull();
   });
