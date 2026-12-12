@@ -4,6 +4,7 @@ import { layoutCatalogueFor, pageLayoutById } from './layout-catalogue';
 import { PAGE_LAYOUTS } from './page-layouts';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 import { INTRO_SLIDE_LAYOUTS } from './slide-layouts-intro';
+import { CONTENT_SLIDE_LAYOUTS } from './slide-layouts-explain';
 
 // docs/specs/007-editor/pages-mode.md "Layouts" and "Slide layouts" (Work Tracker 1728): both catalogues file their
 // layouts under the same eleven categories, in one order; no layout is in both; every layout says when to use it.
@@ -62,6 +63,30 @@ describe('the layout catalogues', () => {
       'slide-title-image',
       'slide-speaker',
       'slide-question',
+    ]) {
+      expect(pageLayoutById(gone as never)).toBeUndefined();
+    }
+  });
+
+  it('explain with at least six Content slides, each a different job (Work Tracker 1730)', () => {
+    const content = SLIDE_LAYOUTS.filter((l) => l.category === 'content');
+    expect(content.length).toBeGreaterThanOrEqual(6);
+    expect(content.map((l) => l.id)).toEqual(CONTENT_SLIDE_LAYOUTS.map((l) => l.id));
+    expect(new Set(content.map((l) => l.label)).size).toBe(content.length);
+    // Each says when not to use it and what to fill in.
+    for (const l of content) {
+      expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
+      expect(l.whenToUse, l.id).toMatch(/\bFill\b/);
+    }
+    // The Content slides they replace are gone (documents that placed them keep their slides as they are).
+    for (const gone of [
+      'slide-bullets',
+      'slide-two-columns',
+      'slide-image-text',
+      'slide-three-points',
+      'slide-four-ideas',
+      'slide-title-only',
+      'slide-sidebar-title',
     ]) {
       expect(pageLayoutById(gone as never)).toBeUndefined();
     }
