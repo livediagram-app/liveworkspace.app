@@ -189,6 +189,9 @@ staying where they are.
 - **Trees**: all four become **Palms**, and four more palms join them.
 - **On the sand**: a **Food Truck** as the beach shack, three more Garden Umbrellas with Benches along the shore, two
   **Picnic Tables**, two more **Hammocks** and an outdoor **Chess Table**.
+- **Tidied** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)): the Food Truck stands on the
+  sand clear of the walk (in 3D it stood on the walk's edge), and the two Hammocks hang in two rows, each between a pair
+  of Palms, where they lay at odd angles across the grove.
 - **Beach Hut**: a **Plan Board** of the offsite's plan and a sofa.
 - **Tiki Bar**: a Small **Screen** with a **Karaoke Mic** before it, and **Balloons** either side of the door.
 - **Lit by**: four **Garden Torches** round the campfire circle and more along the boardwalk paths, **Festoon

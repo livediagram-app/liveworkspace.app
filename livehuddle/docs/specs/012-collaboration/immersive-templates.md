@@ -125,6 +125,9 @@ Riverside Town and the Company Campus after the change.
 - **Desks** grows 15% deeper (it is at 0.31): a **Focus Light** on every one of the six desks (four more), a **Plan
   Board** on the back wall for the team's work, and two small portrait **Posters** either side of it.
 - **Meeting Room**: a **Small Diagram Board** on its side wall and a **Clock** over the door.
+- **Work Tracker 1725** ([Template quality](../008-canvas/template-quality.md)): the six desks are one bench, four in
+  the far row and two in the near row clear of the doorway (the sixth stood alone on the right); the Kitchen's two
+  chairs and Fish Tank stand on a rug; the plan opens out by 10% (`ROOMY_BY_KIND`), not a quarter.
 - **Kitchen**: keeps its Fish Tank; a **Calendar Wall** of team events on its back wall beside the counter run.
 - **Lounge**: the **Jukebox** moves here from the Focus Room, a **Chess Table** for two by the bookshelf, and a
   **Floor Lamp** at the sofa's end.
