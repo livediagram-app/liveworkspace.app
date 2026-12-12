@@ -42,3 +42,15 @@ describe('a Timeline on a dark page', () => {
     expect(defaultStrokeColor(shape('timeline-rail'), 'light')).toBe('#0ea5e9');
   });
 });
+
+// livedocuments' docs/specs/009-elements/progress.md "On a dark page" (Work Tracker 1733): a progress bar's fill is the
+// figure, so on a dark page it keeps the brand accent rather than the slate other shapes' edges take.
+describe('a progress element on a dark page', () => {
+  it('fills in the brand accent, readable on the dark track', () => {
+    for (const kind of ['progress-bar', 'progress-ring']) {
+      expect(defaultStrokeColor(shape(kind), 'dark')).toBe(DARK_INK.progress);
+      expect(defaultStrokeColor(shape(kind), 'light')).toBe(DARK_INK.progress);
+    }
+    expect(contrastRatio(DARK_INK.progress, DARK_INK.fill)).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -156,6 +156,9 @@ export type ShapeElement = BoxBase & {
   chartLegend?: boolean;
   chartValues?: boolean;
   chartAxis?: boolean;
+  /** A line chart's value axis over its data alone, not from zero (livedocuments' pie-chart.md "Axis from the
+   *  data"). */
+  chartAxisFromData?: boolean;
   chartLegendPosition?: 'top' | 'right' | 'bottom' | 'left';
   chartPalette?: ChartPaletteId;
   /** Meant to come from a liveplanner sheet, not linked yet: drawn faded under a "Not linked to a sheet yet" chip
@@ -165,6 +168,9 @@ export type ShapeElement = BoxBase & {
   chartVariant?: string;
   /** A progress bar or ring's percentage, a rating's stars (data-shapes.ts). */
   progress?: number;
+  /** A progress bar or ring drawn without its centred percentage (livedocuments' progress.md "Hide the percentage"):
+   *  the figure is written beside it, as a scorecard's bars are. */
+  progressHidePercent?: boolean;
   rating?: number;
   /** A mind node's parent and its map's flow (livediagram, liveplanner). */
   mindParentId?: ElementId;
@@ -297,6 +303,9 @@ export type TableElement = BoxBase & {
   rowHeights?: readonly (number | null)[];
   /** The recommended column of a comparison table (livedocuments, docs/specs/009-elements/comparison-tables.md). */
   highlightColumn?: number;
+  /** Which rules a table draws (livedocuments' canvas-and-palette.md "Table rules"): absent, the full grid; 'rows',
+   *  a hairline between rows only, no column rules or frame, its highlighted column a quiet wash. */
+  tableRules?: 'rows';
 };
 
 export type BoxedElement =

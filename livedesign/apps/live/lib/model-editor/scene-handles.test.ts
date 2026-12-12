@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { viewAim } from './scene-camera';
+import { OPENING_PLATE_SHARE, openingBounds, viewAim } from './scene-camera';
 import { heldZ, sizeScale } from './scene-gizmo';
 
 const grip = (axis: string, by: [number, number, number]) => ({
@@ -39,6 +39,29 @@ describe('views', () => {
     const tall = viewAim('home', plate, null, 40, 390 / 844).dist;
     expect(tall).toBeGreaterThan(wide * 1.8);
     expect(viewAim('home', plate, null, 40, 2).dist).toBe(wide);
+  });
+
+  // docs/specs/032-model/model-pages.md "The first view".
+  it('open on the parts, a small one grown into a share of the plate round it', () => {
+    const plate = { width: 256, depth: 256 };
+    const least = (Math.hypot(256, 256) / 2) * OPENING_PLATE_SHARE;
+    const tag = { min: new Vector3(10, 0, 0), max: new Vector3(70, 22, 3) };
+    const opening = openingBounds(tag, plate)!;
+    const half = opening.max.clone().sub(opening.min).multiplyScalar(0.5);
+    expect(half.length()).toBeCloseTo(least);
+    expect(opening.min.clone().add(opening.max).multiplyScalar(0.5)).toEqual(
+      new Vector3(40, 11, 1.5),
+    );
+    // Much closer than Home, which frames the whole plate.
+    expect(viewAim('fit', plate, opening, 40, 1.6).dist).toBeLessThan(
+      viewAim('home', plate, null, 40, 1.6).dist / 2,
+    );
+    // A part already that large is framed as it is; an empty plate has none to frame.
+    const pot = { min: new Vector3(-36, -36, 0), max: new Vector3(36, 36, 95) };
+    expect(openingBounds(pot, plate)).toBe(pot);
+    expect(openingBounds(null, plate)).toBeNull();
+    const dot = { min: new Vector3(5, 5, 0), max: new Vector3(5, 5, 0) };
+    expect(openingBounds(dot, plate)!.max.x).toBeCloseTo(5 + least);
   });
 });
 

@@ -167,7 +167,7 @@ describe('figures, never numbered parts', () => {
 
   it('marks a layout of numbered parts, and says so in the list, not for figures', () => {
     expect(entry('slide', 'slide-agenda').numbered).toBe(true);
-    expect(entry('slide', 'slide-key-stats').numbered).toBe(false);
+    expect(entry('slide', 'slide-three-numbers').numbered).toBe(false);
     expect(entry('infographic', 'facts-grid').numbered).toBe(false);
     expect(userText(chooseLayoutRequest('slide', 'Offsite agenda in four parts'))).toContain(
       'Numbered parts, not for figures.',
@@ -179,7 +179,7 @@ describe('figures, never numbered parts', () => {
   it('leaves them out for a request that gives figures, and reads none of them back', () => {
     const offered = offeredCatalogue('slide', plain).map((l) => l.id);
     expect(offered).not.toContain('slide-agenda');
-    expect(offered).toContain('slide-key-stats');
+    expect(offered).toContain('slide-three-numbers');
     expect(userText(chooseLayoutRequest('slide', plain))).not.toContain('- slide-agenda:');
     expect(readLayoutChoice('slide', '{"layout":"slide-agenda"}', plain)).not.toEqual({
       layout: entry('slide', 'slide-agenda'),
@@ -195,10 +195,10 @@ describe('charts and changes only for a trend', () => {
     offeredCatalogue(kind, prompt).map((l) => l.id);
 
   it('marks a layout with a chart, or with a change under each figure, as a trend layout', () => {
-    expect(entry('slide', 'slide-kpi-dashboard').trend).toBe(true);
+    expect(entry('slide', 'slide-trend-benchmark').trend).toBe(true);
     expect(entry('infographic', 'kpi-dashboard').trend).toBe(true);
-    expect(entry('slide', 'slide-big-chart').trend).toBe(true);
-    expect(entry('slide', 'slide-key-stats').trend).toBe(false);
+    expect(entry('slide', 'slide-chart-headline').trend).toBe(true);
+    expect(entry('slide', 'slide-three-numbers').trend).toBe(false);
     expect(entry('infographic', 'facts-grid').trend).toBe(false);
     expect(entry('slide', 'slide-agenda').trend).toBe(false);
   });
@@ -206,16 +206,16 @@ describe('charts and changes only for a trend', () => {
   it('offers them only when the request gives a trend, and lists and reads only what it offers', () => {
     const plain =
       'Our year in 4 key figures: 12k customers, 94% would recommend, 48 countries, 1.4M orders';
-    expect(ids('slide', plain)).not.toContain('slide-kpi-dashboard');
-    expect(ids('slide', plain)).toContain('slide-key-stats');
-    expect(userText(chooseLayoutRequest('slide', plain))).not.toContain('- slide-kpi-dashboard:');
-    expect(readLayoutChoice('slide', '{"layout":"slide-kpi-dashboard"}', plain)).not.toEqual({
-      layout: entry('slide', 'slide-kpi-dashboard'),
+    expect(ids('slide', plain)).not.toContain('slide-trend-benchmark');
+    expect(ids('slide', plain)).toContain('slide-three-numbers');
+    expect(userText(chooseLayoutRequest('slide', plain))).not.toContain('- slide-trend-benchmark:');
+    expect(readLayoutChoice('slide', '{"layout":"slide-trend-benchmark"}', plain)).not.toEqual({
+      layout: entry('slide', 'slide-trend-benchmark'),
     });
     const trend = 'Q3 KPIs against Q2: revenue £2.4M (+18%), churn 2.1%';
-    expect(ids('slide', trend)).toContain('slide-kpi-dashboard');
-    expect(readLayoutChoice('slide', '{"layout":"kpi-dashboard"}', trend)).toEqual({
-      layout: entry('slide', 'slide-kpi-dashboard'),
+    expect(ids('slide', trend)).toContain('slide-trend-benchmark');
+    expect(readLayoutChoice('slide', '{"layout":"trend-benchmark"}', trend)).toEqual({
+      layout: entry('slide', 'slide-trend-benchmark'),
     });
     expect(ids('infographic', plain).length).toBeLessThan(draftCatalogue('infographic').length);
   });

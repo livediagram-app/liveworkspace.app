@@ -186,7 +186,7 @@ function svgValueLabels(
   return labels
     .map((l) => {
       const ink = l.onMark !== undefined ? labelOn(fillOf(l.onMark)) : textColor;
-      const weight = l.category ? '' : ' font-weight="600"';
+      const weight = l.category && !l.strong ? '' : ' font-weight="600"';
       return `<text x="${r2(l.x)}" y="${r2(l.y)}" text-anchor="${l.anchor}"${font} font-size="${fontPx}"${weight} fill="${xmlEscape(ink)}">${xmlEscape(l.text)}</text>`;
     })
     .join('');
@@ -321,6 +321,7 @@ export function svgLineChart(
     el.y,
     el.chartAxis === true,
     tickPx,
+    el.chartAxisFromData === true,
   );
   const { x, y, w, h } = m.plot;
   const tickFont = ` font-family="${xmlEscape(fontFamily ?? EXPORT_DEFAULT_FONT)}" font-size="${tickPx}"`;

@@ -9,8 +9,10 @@ const entry = (kind: 'slide' | 'infographic', id: string): CatalogueEntry =>
   draftCatalogue(kind).find((l) => l.id === id)!;
 const agenda = () => entry('slide', 'slide-agenda');
 const facts = () => entry('infographic', 'facts-grid');
-const keyStats = () => entry('slide', 'slide-key-stats');
-const kpi = () => entry('slide', 'slide-kpi-dashboard');
+// Stat rows and KPI cards: the infographic Key Stats and KPI Dashboard (the slide ones left the catalogue, Work Tracker
+// 1733).
+const keyStats = () => entry('infographic', 'key-stats');
+const kpi = () => entry('infographic', 'kpi-dashboard');
 const tabled = () =>
   draftCatalogue('infographic').find((l) => l.samples.some((s) => s.slot === 'table'))!;
 
@@ -48,7 +50,7 @@ describe('the ask', () => {
     expect(r.system).toContain('Each card shows a different number');
     expect(r.system).toContain('never invent a caption');
     // A KPI's card: its label, value and change.
-    expect(userText(fillLayoutRequest('slide', kpi(), 'Q3 against Q2'))).toContain(
+    expect(userText(fillLayoutRequest('infographic', kpi(), 'Q3 against Q2'))).toContain(
       '{&quot;label&quot;:&quot;Revenue&quot;,&quot;value&quot;:&quot;£2.4M&quot;,&quot;delta&quot;:&quot;+18%&quot;}',
     );
   });
@@ -228,8 +230,8 @@ describe('cards written whole', () => {
     )!.text;
     expect(read.body!.slice(0, 2)).toEqual(['Revenue', 'Users']);
     expect(read.figures!.slice(0, 4)).toEqual(['£3.1M', '+12%', '91k', '']);
-    // The third card had no label: dropped with the fourth.
-    expect(read.figures!.slice(4)).toEqual(['', '', '']);
+    // The third card had no label: dropped with the fourth (whose change, a move in points, is a figure too).
+    expect(read.figures!.slice(4)).toEqual(['', '', '', '']);
   });
 
   it('spreads four stats evenly over a layout’s two stat rows', () => {

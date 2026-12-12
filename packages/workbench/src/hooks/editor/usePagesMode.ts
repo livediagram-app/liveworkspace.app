@@ -267,6 +267,11 @@ export function usePagesMode<
     [kit, storedPages, legacyOrientation],
   );
   const pages = useMemo(() => kit.layOutPages(current), [kit, current]);
+  // The row as last laid out, for a landing still following the chrome (settleLanding).
+  const pagesNow = useRef(pages);
+  useInsertionEffect(() => {
+    pagesNow.current = pages;
+  });
   const arrangement = activeTab.pageArrangement;
 
   // A stacked tab shows one page at a time, the page in front: the one gone to on this tab, else the first.
@@ -442,7 +447,10 @@ export function usePagesMode<
       const { m, key } = keyNow();
       if (!m || key === seen) return;
       seen = key;
-      const { zoom, offset } = frameFor(m, page);
+      // The page as it is now, not as it was when the landing began: content set after the landing (a template's
+      // sample) can resize it, and framing its old size would undo the frame that followed it.
+      const now = page ? (pagesNow.current.find((p) => p.id === page.id) ?? page) : page;
+      const { zoom, offset } = frameFor(m, now);
       deps.setViewportZoom(zoom);
       deps.setViewportOffset(offset);
       debugLog('[page] landing framed again', { tabId, inset: m.inset, sides: m.sides });

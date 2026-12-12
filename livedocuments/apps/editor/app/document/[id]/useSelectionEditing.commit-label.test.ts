@@ -198,6 +198,26 @@ describe('commitLabel: a fixed text sized to its one line of words', () => {
     expect(r.width).toBeGreaterThan(320);
   });
 
+  it('shrinks a figure that widened as far as it may and still cannot hold its word', () => {
+    const figure = {
+      ...createText(100, 0),
+      id: 'figure',
+      label: '£4.2m',
+      textSize: 'lg',
+      textBold: true,
+      textScale: 6,
+      textAlignX: 'left',
+    } as Element & { width: number; height: number; textScale?: number };
+    figure.width = textWordsWidth(figure as never);
+    figure.height = 220;
+    const s = setup(figure);
+    s.editing.commitLabel('figure', '£14,250,000');
+    const saved = s.saved() as Element & { width: number; textScale?: number };
+    expect(saved.width).toBe(1200);
+    expect(saved.textScale).toBeLessThan(6);
+    expect(textWordsWidth(saved as never)).toBeLessThanOrEqual(saved.width);
+  });
+
   it('leaves text that already wrapped at its width', () => {
     const s = setup(title('left', 60));
     s.editing.commitLabel('title', longer);

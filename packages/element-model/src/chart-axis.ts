@@ -23,10 +23,12 @@ function niceStep(raw: number): number {
   return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 5 ? 5 : 10) * power;
 }
 
-// The axis over `lo`..`hi`: zero always in range, both ends widened to a round step, a tick at each step.
-export function axisScale(lo: number, hi: number): AxisScale {
-  let min = Math.min(0, lo);
-  let max = Math.max(0, hi);
+// The axis over `lo`..`hi`: zero always in range, both ends widened to a round step, a tick at each step. `fromData`
+// (a line chart's Axis From the Data, pie-chart.md) runs it over the data alone, so a line that moves little within a
+// range far from zero fills the plot rather than a band at its top.
+export function axisScale(lo: number, hi: number, fromData = false): AxisScale {
+  let min = fromData ? lo : Math.min(0, lo);
+  let max = fromData ? hi : Math.max(0, hi);
   if (max === min) max = min + 1;
   const step = niceStep((max - min) / (AXIS_TARGET_TICKS - 1));
   min = Math.floor(min / step + 1e-9) * step;

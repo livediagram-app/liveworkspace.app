@@ -19,8 +19,8 @@
         "{\"title\": \"More of us gave time, and each gave more of it.\", \"figures\": [\"5,200\"], \"subtitle\": \"An average of 15 hours each, across every office.\", \"body\": [\"HOURS VOLUNTEERED BY 340 STAFF\", \"▲ 68% ON LAST YEAR\", \"from 3,100 hours in 2025\", \"WHY IT GREW\", \"Source: volunteering records, 2026.\", \"Volunteering report\"], \"notes\": \"The headline: five thousand two hundred hours, from three hundred and forty of us.\"}"
       ],
       [
-        "{\"layout\": \"slide-three-stats\"}",
-        "{\"title\": \"Where the hours went\", \"cards\": [{\"figure\": \"2,100\", \"caption\": \"hours in schools\", \"detail\": \"reading and mentoring\"}, {\"figure\": \"1,600\", \"caption\": \"hours at food banks\", \"detail\": \"sorting and delivery\"}, {\"figure\": \"1,500\", \"caption\": \"hours in parks\", \"detail\": \"planting and clearing\"}], \"body[6]\": \"Source: volunteering records, January to November 2026.\", \"notes\": \"Schools took the most hours, but every cause grew.\"}"
+        "{\"layout\": \"slide-three-numbers\"}",
+        "{\"title\": \"Where the hours went\", \"cards\": [{\"figure\": \"2,100\", \"caption\": \"hours in schools\", \"detail\": \"THE MOST\"}, {\"figure\": \"1,600\", \"caption\": \"hours at food banks\", \"detail\": \"SECOND\"}, {\"figure\": \"1,500\", \"caption\": \"hours in parks\", \"detail\": \"THIRD\"}], \"notes\": \"Schools took the most hours, but every cause grew.\", \"body[10]\": \"Source: volunteering records, January to November 2026.\", \"body[3]\": \"reading and mentoring\", \"body[6]\": \"sorting and delivery\", \"body[9]\": \"planting and clearing\"}"
       ],
       [
         "{\"layout\": \"comparison\"}",

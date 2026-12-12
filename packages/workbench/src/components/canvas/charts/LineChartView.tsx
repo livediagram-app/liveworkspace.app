@@ -61,6 +61,7 @@ export function LineChartView({
     0,
     element.chartAxis === true,
     tickPx,
+    element.chartAxisFromData === true,
   );
   // The second axis's edge in its first series' colour.
   const right = Math.max(

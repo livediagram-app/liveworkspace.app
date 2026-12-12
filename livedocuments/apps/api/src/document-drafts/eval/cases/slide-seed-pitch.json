@@ -31,8 +31,8 @@
         "{\"title\": \"From download to member\", \"subtitle\": \"Last quarter, our first city.\", \"body\": [\"Downloaded\", \"First ride\", \"50% go on\", \"Weekly rider\", \"35% go on\", \"Member\", \"40% go on\", \"Source: Wheelhouse data, July to September 2026.\"], \"figures\": [\"40,000\", \"20,000\", \"7,000\", \"2,800\"], \"notes\": \"This is last quarter in our first city. A third of first riders become weekly riders.\"}"
       ],
       [
-        "{\"layout\": \"key-stats\"}",
-        "{\"title\": \"Traction\", \"subtitle\": \"Three cities, two years.\", \"cards\": [{\"figure\": \"180k\", \"caption\": \"Rides\"}, {\"figure\": \"3\", \"caption\": \"Cities\"}, {\"figure\": \"92%\", \"caption\": \"Uptime\"}, {\"figure\": \"2,800\", \"caption\": \"Members\"}, {\"figure\": \"£1.20\", \"caption\": \"Per ride\"}, {\"figure\": \"11 min\", \"caption\": \"Average ride\"}], \"body[6]\": \"Every city has grown each month since launch.\", \"notes\": \"Traction so far, across all three cities.\"}"
+        "{\"layout\": \"three-numbers\"}",
+        "{\"title\": \"Traction\", \"body[0]\": \"TWO YEARS · THREE CITIES\", \"cards\": [{\"figure\": \"180k\", \"caption\": \"rides taken\", \"detail\": \"GROWING MONTHLY\"}, {\"figure\": \"2,800\", \"caption\": \"members\", \"detail\": \"IN THREE CITIES\"}, {\"figure\": \"92%\", \"caption\": \"bike uptime\", \"detail\": \"ACROSS THE FLEET\"}], \"body[3]\": \"every city has grown each month since launch\", \"body[6]\": \"£1.20 a ride on average\", \"body[9]\": \"an average ride takes 11 minutes\", \"body[10]\": \"Source: ride and fleet records, since launch.\", \"notes\": \"Traction so far, across all three cities.\"}"
       ],
       [
         "{\"layout\": \"slide-cta\"}",

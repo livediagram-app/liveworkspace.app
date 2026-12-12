@@ -312,15 +312,19 @@ export function lineMarks(
   showAxis = false,
   // The axis and category labels' size (chart-style.ts chartTickPx).
   tickPx = AXIS_TICK_FONT_PX,
+  // Axis From the Data (pie-chart.md): the value range over the data alone, not from zero (line and scatter; an
+  // area keeps zero, its fill standing on it).
+  fromData = false,
 ): LineMarks {
   const n = categories.length;
   // A series on the second axis, when another is on the first (chart-axis.ts).
   const onRight = rightAxisSeries(series);
   // Zero is always in range so the baseline reads naturally; an all-equal range widens so the line is not flat
   // against the top edge. With Show Axis the range runs to round ticks.
+  const fitData = fromData && variant !== 'area';
   const range = (right: boolean): { min: number; max: number; scale: AxisScale | null } => {
-    let minV = 0;
-    let maxV = 0;
+    let minV = fitData ? Infinity : 0;
+    let maxV = fitData ? -Infinity : 0;
     series.forEach((s, i) => {
       if (onRight[i] !== right) return;
       for (const v of s.values) {
@@ -328,9 +332,10 @@ export function lineMarks(
         if (v > maxV) maxV = v;
       }
     });
+    if (!Number.isFinite(minV)) minV = maxV = 0;
     if (maxV === minV) maxV = minV + 1;
     if (!showAxis) return { min: minV, max: maxV, scale: null };
-    const scale = axisScale(minV, maxV);
+    const scale = axisScale(minV, maxV, fitData);
     return { min: scale.min, max: scale.max, scale };
   };
   const left = range(false);
@@ -347,7 +352,10 @@ export function lineMarks(
     : Math.max(8, halfName(categories[n - 1]));
   // Room over the plot for the top point's number.
   const padTop = Math.max(12, Math.round(tickPx * 1.4));
-  const padBottom = Math.max(22, tickPx + 12);
+  // With Show Axis the names under the plot drop half a line further, clear of the lowest tick's number beside the
+  // first name ("0" sat on "Jan").
+  const tickClear = showAxis ? Math.round(tickPx * 0.5) : 0;
+  const padBottom = Math.max(22, tickPx + 12) + tickClear;
   const plotX0 = ox + area.x + padL;
   const plotW = Math.max(1, area.w - padL - padR);
   const plotY0 = oy + area.y + padTop;
@@ -402,7 +410,7 @@ export function lineMarks(
     lines,
     areas,
     labels,
-    labelY: plotY0 + plotH + tickPx + 4,
+    labelY: plotY0 + plotH + tickPx + 4 + tickClear,
     width,
     // A scatter's points are the marks, at least 8px across; a line's are small beads on it, its end a full dot.
     dot: variant === 'scatter' ? Math.max(4, width * 1.6) : Math.max(2.5, width * 1.15),

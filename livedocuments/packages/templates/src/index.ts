@@ -19,6 +19,7 @@ export * from './slide-layouts-agenda';
 export * from './slide-layouts-explain';
 export * from './slide-layouts-highlights';
 export * from './slide-layouts-media';
+export * from './slide-layouts-data';
 export * from './layout-categories';
 export * from './layout-catalogue';
 export { buildPageLayout, buildPageLayoutOver } from './page-layout-build';

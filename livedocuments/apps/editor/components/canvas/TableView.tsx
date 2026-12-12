@@ -253,6 +253,9 @@ export function TableView({
       ? element.highlightColumn
       : -1;
   const highlight = highlightColumn >= 0 ? tableHighlightColours(stroke) : null;
+  // Rules between rows only (canvas-and-palette.md "Table rules"): no column rules, no frame, and the highlighted
+  // column a quiet wash with no frame or accent header.
+  const rowsOnly = element.tableRules === 'rows';
   const alignX = element.textAlignX ?? 'center';
   const alignY = element.textAlignY ?? 'middle';
   const alignItems = alignY === 'top' ? 'flex-start' : alignY === 'bottom' ? 'flex-end' : 'center';
@@ -341,6 +344,7 @@ export function TableView({
     editorRef,
     cellPad,
     gridBorder,
+    rowsOnly,
     headerFill,
     headerTextColor,
     alignItems,
@@ -390,7 +394,7 @@ export function TableView({
           ...tableAnim.gridStyle,
           gridTemplateColumns: colTemplate,
           gridTemplateRows: rowTemplate,
-          border: gridBorder,
+          border: rowsOnly ? undefined : gridBorder,
           color: textColor,
           fontFamily,
         }}
@@ -406,7 +410,7 @@ export function TableView({
         ))}
       </div>
 
-      {highlight ? (
+      {highlight && !rowsOnly ? (
         // The highlighted column's frame, over the grid lines, on a grid laid out like the table's.
         <div
           aria-hidden

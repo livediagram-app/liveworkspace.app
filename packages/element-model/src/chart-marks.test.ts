@@ -259,3 +259,39 @@ describe('chart types in the export', () => {
     expect(scatter).toContain('r="4"');
   });
 });
+
+// livedocuments' docs/specs/009-elements/pie-chart.md "Axis from the data" (Work Tracker 1733): a line chart whose
+// values sit in a narrow band far from zero runs its axis over the data, so the lines fill the plot.
+describe('a line chart’s axis from the data', () => {
+  const box = { x: 0, y: 0, w: 400, h: 240 };
+  const churn = [
+    { name: '2027', values: [3.6, 3.4, 3.1, 2.7, 2.4, 2.1] },
+    { name: '2026', values: [3.4, 3.5, 3.6, 3.5, 3.6, 3.5] },
+  ];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+
+  it('starts its axis at zero by default, and near the data’s least value when asked', () => {
+    const zero = lineMarks(box, months, churn, 'line', 0, 0, true, 12);
+    const data = lineMarks(box, months, churn, 'line', 0, 0, true, 12, true);
+    expect(zero.axis.left[0]!.text).toBe('0');
+    const least = Number(data.axis.left[0]!.text);
+    expect(least).toBeGreaterThan(1);
+    expect(least).toBeLessThanOrEqual(2.1);
+    // The lines span far more of the plot.
+    const spread = (m: typeof zero) => {
+      const ys = m.points.flat().map((p) => p.y);
+      return (Math.max(...ys) - Math.min(...ys)) / m.plot.h;
+    };
+    expect(spread(data)).toBeGreaterThan(spread(zero) * 1.8);
+  });
+
+  it('keeps zero under an area, whose fill stands on it', () => {
+    const area = lineMarks(box, months, churn, 'area', 0, 0, true, 12, true);
+    expect(area.axis.left[0]!.text).toBe('0');
+  });
+
+  it('drops the names under the plot clear of the lowest tick when the axis shows', () => {
+    const shown = lineMarks(box, months, churn, 'line', 0, 0, true, 12);
+    expect(shown.labelY - (shown.plot.y + shown.plot.h)).toBeGreaterThanOrEqual(12 * 1.5 + 4);
+  });
+});

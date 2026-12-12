@@ -215,12 +215,13 @@ export function ModelCanvasOverlay({
   useEffect(() => {
     if (scene && viewAsked) scene.view(viewAsked.name);
   }, [scene, viewAsked]);
-  // A page in focus for the first time starts from Home; one seen before, from where it was left.
+  // A page in focus for the first time starts on its opening view (its parts framed, or Home for an empty plate); one
+  // seen before, from where it was left.
   useEffect(() => {
     if (!scene || !focusId) return;
     const pose = poses.get(focusId);
     if (pose) scene.setPose(pose);
-    else scene.view('home');
+    else scene.viewOpening();
     // oxlint-disable-next-line react/exhaustive-deps -- on a new scene only; focusId is the scene's own
   }, [scene]);
 

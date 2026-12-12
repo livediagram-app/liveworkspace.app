@@ -3,11 +3,13 @@ import {
   layOutPages,
   newSlidePage,
   pageAt,
+  shrinkTextToBox,
   slideBuildOrders,
   type Element,
   type ElementBuild,
 } from '@livedocuments/document';
 import { buildPageLayout } from './page-layout-build';
+import { pageLayoutById } from './layout-catalogue';
 import {
   BUILD_FOOT,
   BUILD_TOP,
@@ -115,14 +117,30 @@ describe('the slide deck templates built from layouts', () => {
         expect(heading && buildOf(heading), `${kind} ${slide.name}`).toBeUndefined();
       });
     }
-    // Builds go column by column, so a slide of rows (Objectives, Work Tracker 1729) shows its points at once.
-    expect(built).toBeGreaterThanOrEqual(8);
+    // Builds go column by column, so a slide of rows (Objectives, Work Tracker 1729; the Goal Scorecard, Work Tracker
+    // 1733) shows its points at once.
+    expect(built).toBeGreaterThanOrEqual(5);
   });
 
-  it('charts its own figures, and fills each ring to the figure written on it', () => {
+  // Work Tracker 1733: the Data slides' words fit their boxes as the deck writes them (Quarterly Review's chart figure
+  // "102" was clipped, and a ring's own percentage sat on the figure written over it, "45 45%").
+  it('writes its Data slides so every text fits its box and no ring repeats a figure', () => {
+    for (const kind of kinds) {
+      LAYOUT_DECKS[kind].slides.forEach((slide) => {
+        if (pageLayoutById(slide.layout)?.category !== 'data') return;
+        const on = slideElements(kind, slide.name);
+        expect(on.some((e) => e.type === 'shape' && e.shape === 'progress-ring')).toBe(false);
+        for (const e of on) {
+          if (e.type === 'text') expect(shrinkTextToBox(e), `${slide.name}: ${e.label}`).toBe(e);
+        }
+      });
+    }
+  });
+
+  it('charts its own figures, and fills each bar to the figure written beside it', () => {
     const quarter = slideElements('quarterly-review', 'The Quarter');
-    const bars = quarter.find((e) => e.type === 'shape' && e.shape === 'bar-chart');
-    expect(bars?.type === 'shape' && bars.pieSlices?.map((s) => s.value)).toEqual([
+    const chart = quarter.find((e) => e.type === 'shape' && e.shape === 'bar-chart');
+    expect(chart?.type === 'shape' && chart.pieSlices?.map((s) => s.value)).toEqual([
       1840, 2010, 2260, 2390, 2650, 2980,
     ]);
     // +62% from April to September, as the slide says.
@@ -134,15 +152,32 @@ describe('the slide deck templates built from layouts', () => {
       'Plan, £k',
     ]);
     expect(line?.type === 'shape' && line.chartLegend).toBe(true);
-    const rings = slideElements('board-update', 'Against the Plan').filter(
-      (e) => e.type === 'shape' && e.shape === 'progress-ring',
+    // Each goal's bar is filled to its share of the target, as written beside it (Work Tracker 1733).
+    const bars = slideElements('board-update', 'Against the Plan').filter(
+      (e) => e.type === 'shape' && e.shape === 'progress-bar',
     );
-    expect(rings.map((r) => (r.type === 'shape' ? r.progress : null))).toEqual([63, 80, 75]);
-    // A deck that names no figures keeps its layout's own.
+    expect(bars.map((r) => (r.type === 'shape' ? r.progress : null))).toEqual([63, 80, 74, 75]);
     const goals = slideElements('quarterly-review', 'Goals').filter(
-      (e) => e.type === 'shape' && e.shape === 'progress-ring',
+      (e) => e.type === 'shape' && e.shape === 'progress-bar',
     );
-    expect(goals.map((r) => (r.type === 'shape' ? r.progress : null))).toEqual([72, 45, 90]);
+    expect(goals.map((r) => (r.type === 'shape' ? r.progress : null))).toEqual([72, 90, 88, 45]);
+    // The goal behind is on the row whose pill is solid: the last.
+    for (const kind of ['quarterly-review', 'board-update'] as const) {
+      const name = kind === 'board-update' ? 'Against the Plan' : 'Goals';
+      const pills = slideElements(kind, name).filter(
+        (e) => e.type === 'shape' && (e.label === 'On track' || e.label === 'Behind'),
+      );
+      expect(pills.map((e) => e.label).at(-1)).toBe('Behind');
+      expect(pills.filter((e) => e.label === 'Behind')).toHaveLength(1);
+    }
+    // The highlighted month keeps the theme's colour; the rest take the context slate.
+    expect(bars.length + goals.length).toBe(8);
+    expect(
+      quarter
+        .flatMap((e) => (e.type === 'shape' && e.pieSlices ? e.pieSlices : []))
+        .filter((s) => s.color === undefined)
+        .map((s) => s.label),
+    ).toEqual(['Sep']);
   });
 });
 

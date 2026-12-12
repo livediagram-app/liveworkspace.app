@@ -231,6 +231,13 @@ export const videoPlayer = responsive(
     videoFrame(u, 0, top, vw, vh);
     videoMeta(u, 0, top + vh + 16, vw);
     if (rail) upNext(u, vw + 32, top, rail, H);
+    // Too narrow for a rail (a tablet): Up Next goes under the video, as on a phone, rather than leaving the screen's
+    // lower half empty.
+    const below = top + vh + 132;
+    if (!rail && H - below >= 132) {
+      u.text(0, below, vw, 22, 'Up Next', { size: 15, bold: true, color: WF.ink });
+      upNext(u, 0, below + 32, vw, H);
+    }
   },
 );
 

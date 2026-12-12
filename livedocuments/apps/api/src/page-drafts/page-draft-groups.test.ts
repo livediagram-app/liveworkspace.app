@@ -31,21 +31,29 @@ describe('finding the groups', () => {
   });
 
   it('a KPI card: its label above, its value, and the change under it', () => {
-    const [first] = groupsOf('slide', 'slide-kpi-dashboard');
+    const [first] = groupsOf('infographic', 'kpi-dashboard');
     expect(shape(first!)).toBe('label=body[0] value=figures[0] delta=figures[1]');
     expect(first!.required).toEqual(['value', 'label']);
     expect(first!.figure).toBe('value');
   });
 
   it('a stat row’s stats, each on its row; a free figure and the lines in its column', () => {
-    const stats = groupsOf('slide', 'slide-key-stats');
+    const stats = groupsOf('infographic', 'key-stats');
     expect(stats).toHaveLength(6);
     expect(new Set(stats.map((g) => g.row)).size).toBe(2);
     expect(shape(stats[0]!)).toBe('figure=figures[0] caption=body[0]');
-    expect(groupsOf('slide', 'slide-three-stats').map(shape)).toEqual([
-      'figure=figures[0] caption=body[0] detail=body[1]',
-      'figure=figures[1] caption=body[2] detail=body[3]',
-      'figure=figures[2] caption=body[4] detail=body[5]',
+    // Three Numbers (Work Tracker 1733): each figure, what it counts and the move in its pill; the note under them is
+    // a loose line.
+    expect(groupsOf('slide', 'slide-three-numbers').map(shape)).toEqual([
+      'figure=figures[0] caption=body[1] detail=body[2]',
+      'figure=figures[1] caption=body[4] detail=body[5]',
+      'figure=figures[2] caption=body[7] detail=body[8]',
+    ]);
+    // Trend and Benchmark: each figure down the rail over what it counts.
+    expect(groupsOf('slide', 'slide-trend-benchmark').map(shape)).toEqual([
+      'figure=figures[0] caption=body[1]',
+      'figure=figures[1] caption=body[2]',
+      'figure=figures[2] caption=body[3]',
     ]);
   });
 
@@ -166,7 +174,7 @@ describe('reading the groups', () => {
   it('never puts a number longer than a part’s number slot holds into it', () => {
     const [part] = groupsOf('slide', 'slide-contents');
     expect(part!.figureMax).toBe(3);
-    expect(groupsOf('slide', 'slide-key-stats')[0]!.figureMax).toBeNull();
+    expect(groupsOf('slide', 'slide-three-numbers')[0]!.figureMax).toBeNull();
     // A facts grid's "7" is a figure like its other cards'.
     expect(groupsOf('infographic', 'facts-grid').every((g) => g.figureMax === null)).toBe(true);
     // A chapter of Contents: its number, its name and its line (Work Tracker 1729).

@@ -8,6 +8,7 @@ import { AGENDA_SLIDE_LAYOUTS } from './slide-layouts-agenda';
 import { CONTENT_SLIDE_LAYOUTS } from './slide-layouts-explain';
 import { HIGHLIGHTS_SLIDE_LAYOUTS } from './slide-layouts-highlights';
 import { MEDIA_SLIDE_LAYOUTS } from './slide-layouts-media';
+import { DATA_SLIDE_LAYOUTS } from './slide-layouts-data';
 
 // docs/specs/007-editor/pages-mode.md "Layouts" and "Slide layouts" (Work Tracker 1728): both catalogues file their
 // layouts under the same eleven categories, in one order; no layout is in both; every layout says when to use it.
@@ -164,6 +165,50 @@ describe('the layout catalogues', () => {
       'slide-two-images',
       'slide-three-images',
       'slide-image-mosaic',
+    ]) {
+      expect(pageLayoutById(gone as never)).toBeUndefined();
+    }
+  });
+
+  // Work Tracker 1733: Data holds at least six slides that show numbers, each a different job, its charts real chart
+  // elements and every one naming its source.
+  it('show numbers with at least six Data slides, each a different job', () => {
+    const own = DATA_SLIDE_LAYOUTS.map((l) => l.id as string);
+    const data = SLIDE_LAYOUTS.filter((l) => l.category === 'data' && own.includes(l.id));
+    expect(data.length).toBeGreaterThanOrEqual(6);
+    expect(data.map((l) => l.id)).toEqual(own);
+    expect(new Set(data.map((l) => l.label)).size).toBe(data.length);
+    const labels = SLIDE_LAYOUTS.map((l) => l.label);
+    expect(new Set(labels).size, 'slide labels are unique').toBe(labels.length);
+    for (const l of data) {
+      expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
+      expect(l.whenToUse, l.id).toMatch(/\bFill\b/);
+      const built = l.build({ x: 0, y: 0, width: 1780, height: 1000, bleed: 60 });
+      // No picture frames: an agent can fill every part of a Data slide.
+      expect(
+        built.some((el) => el.type === 'image'),
+        l.id,
+      ).toBe(false);
+      // A chart or a table names where its figures came from.
+      const charted = built.some(
+        (el) => el.type === 'table' || (el.type === 'shape' && el.shape.endsWith('-chart')),
+      );
+      if (charted) {
+        expect(
+          built.some((el) => el.type === 'text' && el.label?.startsWith('Source:')),
+          l.id,
+        ).toBe(true);
+      }
+    }
+    for (const gone of [
+      'slide-three-stats',
+      'slide-key-stats',
+      'slide-chart-story',
+      'slide-big-chart',
+      'slide-chart-insights',
+      'slide-goals',
+      'slide-kpi-dashboard',
+      'slide-market-share',
     ]) {
       expect(pageLayoutById(gone as never)).toBeUndefined();
     }

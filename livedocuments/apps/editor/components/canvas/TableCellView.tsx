@@ -44,6 +44,8 @@ export type TableCellCtx = {
   editorRef: RefObject<HTMLDivElement | null>;
   cellPad: number;
   gridBorder: string | undefined;
+  // Rules between rows only (canvas-and-palette.md "Table rules").
+  rowsOnly: boolean;
   headerFill: string;
   headerTextColor: string | undefined;
   alignItems: string;
@@ -115,6 +117,7 @@ export function TableCellView({
     editorRef,
     cellPad,
     gridBorder,
+    rowsOnly,
     headerFill,
     headerTextColor,
     alignItems,
@@ -164,7 +167,7 @@ export function TableCellView({
   const isEditingCell = editing?.r === r && editing?.c === c;
   // The highlighted column's colours on its cells, its accent header on the header row's.
   const hl = highlight !== null && c === highlightColumn ? highlight : null;
-  const hlHeader = hl !== null && !!element.headerRow && r === 0 ? hl : null;
+  const hlHeader = hl !== null && !rowsOnly && !!element.headerRow && r === 0 ? hl : null;
   const baseBg = isHeader ? headerFill : (zebraBg ?? element.fillColor ?? 'transparent');
   const cellBg = cs?.bg ?? hlHeader?.header ?? baseBg;
   const cellInk = cs?.textColor ?? hlHeader?.headerInk ?? (isHeader ? headerTextColor : undefined);
@@ -251,7 +254,7 @@ export function TableCellView({
       style={{
         ...(animated ? ({ '--lvd-r': r, '--lvd-c': c } as CSSProperties) : {}),
         padding: cellPad,
-        borderRight: c < cols - 1 ? gridBorder : undefined,
+        borderRight: c < cols - 1 && !rowsOnly ? gridBorder : undefined,
         borderBottom: r < rows - 1 ? gridBorder : undefined,
         backgroundColor: cellBg,
         // A highlighted body cell takes the accent's wash under its own fill (a zebra stripe shows through).

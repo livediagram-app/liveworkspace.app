@@ -265,6 +265,13 @@ and each flow under the category of what it is for ([Template categories](../008
 A flow only uses layouts made for its device's form: the watch layouts on a watch, the rest on a phone, tablet,
 laptop or browser (`template-flows.test.ts` pins it).
 
+A flow's screens are white paper in either appearance (`TEMPLATE_PAPER`, docs/specs/008-canvas/template-quality.md
+"Light and dark"): their greys, ink buttons and grey pictures are drawn for white, so in the dark editor the screens
+stay white inside their dark devices, as an app in light mode shows on a dark desk, rather than putting light-grey
+pictures and white fields on the dark sheet. A blank wireframe keeps the plain paper. An ink block that carries white words placed over it as their own texts (a boarding pass's band,
+the event under way on a calendar) has its fill locked, and its quieter words are a grey no theme uses (`WF.onInk`), so
+a theme whose colours include the ink or the placeholder grey never redraws the block pale or those words dark.
+
 ### A flow's own words
 
 A flow's screens are the layouts' screens in the flow's own words, so every screen reads as part of one product:
@@ -279,6 +286,11 @@ A flow's screens are the layouts' screens in the flow's own words, so every scre
   stands where a real name, product or price fits ("Product Name"), the prices and totals of one flow agree from
   screen to screen, and no list repeats a row it already showed. Every word fits its box
   (`page-lint`'s `templates.test.ts` pins it for every template).
+- **Chips take their new words' width**: a row of chips (a feed's For You and Following, a class's times) sized for
+  the layout's words is sized again for the flow's, at the same padding, and the chips after it on that row move along
+  by the difference, so a word never wraps inside its chip (`refitChips` in `template-builders-wireframe-flows.ts`).
+- **No empty words**: a bar with no title (a product page's) draws no text at all, so the editor's "Text" hint never
+  shows on a template's screen.
 - **No two flows share their words**: each flow names its own product (no two brands alike) and writes its own
   headlines, body copy, messages and rows, so no screen reads like another template's with the name swapped (the
   Launch Site is Brightside, rooftop solar paid monthly, not the Website's team tool; the Company Site is Tidewater,
