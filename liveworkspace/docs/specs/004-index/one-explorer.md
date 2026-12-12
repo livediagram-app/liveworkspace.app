@@ -843,7 +843,7 @@ between them, the same on every space and in every app's Explorer:
   open (`data/space-filled.ts`): the Dashboard's answer (`items`), the Files list once loaded (any item at its root
   says yes; none and no folders says no), and the Files count's own read on another tab. While no read has said yet,
   the tab row keeps its place but draws no tabs, then draws them once, so the row never shows a Dashboard tab and
-  takes it away, or shifts the tabs to make room for one; a read that fails shows the Dashboard tab, as before.
+  takes it away, or shifts the tabs to make room for one; a Dashboard read that fails shows the Dashboard tab, as before, until another read (the Files count's) says the space holds nothing. The Files count kept for the page is per index client, as the Trash count is.
   Offline, with no Dashboard, is unchanged, and so is My Work's Usage tab. Files counts what its root lists once loaded whole (items and
   folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
   tab (`/explorer/trash`, `/explorer/images`, `/explorer/usage`, a team's) reads its root once to count Files, so

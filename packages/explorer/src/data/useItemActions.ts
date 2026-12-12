@@ -93,7 +93,7 @@ export function createItemActions({
   ): Promise<boolean> {
     const unmove = trash ? moveTrashCount(client, trashKeyOfItem(item), trash) : null;
     // And its Files count the other way (space.ts `moveFilesCount`), so the Files tab's number never goes stale.
-    const unfile = moveFilesCount(item, files);
+    const unfile = moveFilesCount(client, item, files);
     // Restored, moved or brought out of Archived into a space: it holds a file now, so its Dashboard tab shows at once
     // (data/space-filled.ts, Work Tracker 1756); a refusal is put right by the space's next read. What was archived and
     // then deleted goes back to Archived, never a space.
@@ -206,7 +206,7 @@ export function createItemActions({
       const hosted = hostTrash?.(item);
       if (hosted) {
         const unmove = moveTrashCount(client, trashKeyOfItem(item), 1);
-        const unfile = moveFilesCount(item, -1);
+        const unfile = moveFilesCount(client, item, -1);
         const done = await hosted;
         if (!done) {
           unmove();

@@ -13,7 +13,7 @@ import { teamChanges } from '../../data/teamChanges';
 
 const TEAM = { id: 't1', name: 'Design' };
 
-function page(view: ExplorerView, index: FakeIndex, teams = [TEAM]) {
+function page(view: ExplorerView, index: FakeIndex) {
   const onNavigate = vi.fn();
   const props = {
     app: 'liveplanner' as const,
@@ -23,7 +23,7 @@ function page(view: ExplorerView, index: FakeIndex, teams = [TEAM]) {
     onCreate: vi.fn(),
     viewerId: 'user_me',
     heroHidden: true,
-    teams,
+    teams: [TEAM],
   };
   const out = render(<Explorer {...props} view={view} />);
   return {
@@ -123,13 +123,23 @@ describe('a space with no files (Work Tracker 1756)', () => {
   });
 
   it('shows the Dashboard tab, with its own error, when the Dashboard’s read fails', async () => {
-    const index = createFakeIndex({});
+    // A file at the root: the Files count's read, after the failed answer, says the space holds files.
+    const index = createFakeIndex({ items: [makeItem(1)] });
     index.fail.set('spaceDash', new Error('down') as never);
     const { onNavigate } = page({ kind: 'dashboard' }, index);
     expect(await screen.findByText('Couldn’t load this dashboard.')).toBeTruthy();
     expect(await screen.findByRole('tab', { name: 'Dashboard', selected: true })).toBeTruthy();
     expect(tablist()?.hasAttribute('data-tabs-pending')).toBe(false);
     expect(onNavigate).not.toHaveBeenCalled();
+  });
+
+  it('lands on Files after a failed answer once the root says the space holds nothing', async () => {
+    const index = createFakeIndex({});
+    index.fail.set('spaceDash', new Error('down') as never);
+    const { onNavigate } = page({ kind: 'dashboard' }, index);
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, '/explorer/all', { replace: true }),
+    );
   });
 
   it('brings the Dashboard tab back with a first file, no reload, and the space opens on it from then on', async () => {
@@ -185,10 +195,9 @@ describe('a space with no files (Work Tracker 1756)', () => {
   });
 
   it('hears it from the Files count’s own read on another tab, before the Dashboard answers', async () => {
-    // A team no other test has opened, so the page keeps no Files count for it yet.
-    const index = createFakeIndex({ items: [binned(1, { teamId: 't7' })] });
+    const index = createFakeIndex({ items: [binned(1, { teamId: 't1' })] });
     index.hold.add('spaceDash');
-    page({ kind: 'trash', team: 't7' }, index, [{ id: 't7', name: 'Ops' }]);
+    page({ kind: 'trash', team: 't1' }, index);
     await waitFor(() => expect(index.count('listItems')).toBe(1));
     // The root, read whole, lists nothing: no Dashboard tab, while the Dashboard's answer is still out.
     await waitFor(() => expect(dashboardTab()?.hidden).toBe(true));

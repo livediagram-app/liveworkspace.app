@@ -118,7 +118,7 @@ export function useFilesCount(
   }, [client, team, readEmpty]);
   if (shown !== null) return shown;
   if (!ask || read?.key !== key || folders.loading) return null;
-  return filesCountOf(space, read.items + folders.childrenOf(null, team ?? null).length);
+  return filesCountOf(client, space, read.items + folders.childrenOf(null, team ?? null).length);
 }
 
 /** How many a space's Trash holds, for its Trash tab, which shows only while it holds something (one-explorer.md "A

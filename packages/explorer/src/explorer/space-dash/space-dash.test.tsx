@@ -491,7 +491,7 @@ describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
     expect(screen.queryByRole('link', { name: /^Trash: / })).toBeNull();
     expect(within(card).queryByRole('link', { name: /Trash/ })).toBeNull();
     cleanup();
-    const index = createFakeIndex({});
+    const index = filled();
     index.fail.set('spaceDash', new Error('down') as never);
     renderDash({ kind: 'dashboard' }, index);
     expect(await screen.findByText('Couldn’t load this dashboard.')).toBeTruthy();
