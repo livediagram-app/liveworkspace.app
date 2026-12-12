@@ -1,6 +1,10 @@
 import type { Page } from '@playwright/test';
 import { expect, expectNoPageErrors, test } from './fixtures';
 
+// The Files tab, named by its word and the count beside it once known ("Files 3"), which shows on every tab since
+// Work Tracker 1756.
+const FILES_TAB = /^Files\s*[\d,]*$/;
+
 // The shared Explorer (@liveworkspace/explorer, liveworkspace/docs/specs/004-index/one-explorer.md) as livedesign hosts it at
 // /explorer: what it lists is the index's, reached through /api/index on this origin, beside this browser's own
 // designs (Offline). One guest, one design, every verb a person uses on it: make it (Offline, a guest's
@@ -14,14 +18,12 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-// My Work opens on its Dashboard (one-explorer.md "A space's Dashboard"); its list is the Files tab.
+// My Work opens on its Dashboard while it holds files, else on Files (one-explorer.md "A space's tabs", Work Tracker
+// 1756); its list is the Files tab.
 async function showMyWorkFiles(page: Page): Promise<void> {
   await showView(page, 'My Work');
-  await page.getByRole('tab', { name: 'Files', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Files', exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await page.getByRole('tab', { name: FILES_TAB }).click();
+  await expect(page.getByRole('tab', { name: FILES_TAB })).toHaveAttribute('aria-selected', 'true');
 }
 
 // My Work's Trash is a tab of My Work's page (one-explorer.md "A space's tabs").
