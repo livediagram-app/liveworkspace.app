@@ -15,8 +15,8 @@
         "{\"title\": \"Volunteering in 2026\", \"subtitle\": \"Our annual volunteering report\", \"body[0]\": \"People team · December 2026\", \"notes\": \"This is our annual volunteering report. Thank you to everyone who took part.\"}"
       ],
       [
-        "{\"layout\": \"big-number\"}",
-        "{\"title\": \"hours volunteered by 340 staff\", \"figures\": [\"5,200\"], \"body\": [\"Up from 3,100 hours last year: an average of 15 hours each.\", \"Source: volunteering records, 2026.\"], \"notes\": \"The headline: five thousand two hundred hours, from three hundred and forty of us.\"}"
+        "{\"layout\": \"slide-hero-number\"}",
+        "{\"title\": \"More of us gave time, and each gave more of it.\", \"figures\": [\"5,200\"], \"subtitle\": \"An average of 15 hours each, across every office.\", \"body\": [\"HOURS VOLUNTEERED BY 340 STAFF\", \"▲ 68% ON LAST YEAR\", \"from 3,100 hours in 2025\", \"WHY IT GREW\", \"Source: volunteering records, 2026.\", \"Volunteering report\"], \"notes\": \"The headline: five thousand two hundred hours, from three hundred and forty of us.\"}"
       ],
       [
         "{\"layout\": \"slide-three-stats\"}",

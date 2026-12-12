@@ -61,7 +61,7 @@ describe('recordedStepAi', () => {
 describe('recordedPageAi', () => {
   it('lays a slide or an infographic page from the kind’s first case', async () => {
     expect(await replyOf(recordedPageAi('slide', 'Anything'))).toEqual({
-      layout: 'slide-statement',
+      layout: 'slide-key-takeaway',
     });
   });
 

@@ -153,13 +153,13 @@ describe('a new slide’s layout', () => {
   });
 
   it('takes the slide here, not the last, as the slide it follows', async () => {
-    const start = deck(['slide-statement', 'slide-cover']);
+    const start = deck(['slide-key-takeaway', 'slide-cover']);
     const h = harness(start, () => 's1');
     h.edits().addPageLike!('s2', 's1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     const pages = pagesOf(h.tab());
     expect(pages.map((p) => p.id).slice(0, 1)).toEqual(['s1']);
-    expect(pages[1]!.layout).toBe('slide-statement');
+    expect(pages[1]!.layout).toBe('slide-key-takeaway');
   });
 
   it('lays out title and content after a slide whose layout is not known', async () => {
@@ -167,6 +167,26 @@ describe('a new slide’s layout', () => {
     const h = harness(start);
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    expect(added(start, h.tab()).layout).toBe('slide-key-points');
+  });
+
+  it('lays out title and content after a slide placed from a removed Highlights layout, which keeps its own', async () => {
+    // Statement left the catalogue (Work Tracker 1731): a slide placed from it keeps its stored layout and elements.
+    const placed = withNewSlideLayout(
+      deck(['slide-key-takeaway']),
+      's1',
+      await newSlideLayoutFor('slide-key-takeaway'),
+    );
+    const start = {
+      ...placed,
+      pages: pagesOf(placed).map((p) => ({ ...p, layout: 'slide-statement' })),
+    } as Tab;
+    expect(onNew(start, 's1').length).toBeGreaterThan(0);
+    const h = harness(start);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    expect(pagesOf(h.tab())[0]!.layout).toBe('slide-statement');
+    expect(onNew(h.tab(), 's1')).toEqual(onNew(start, 's1'));
     expect(added(start, h.tab()).layout).toBe('slide-key-points');
   });
 
@@ -182,7 +202,7 @@ describe('a new slide’s layout', () => {
   });
 
   it('inserts a slide below with a layout, by the row’s own slide', async () => {
-    const start = deck(['slide-cover', 'slide-statement']);
+    const start = deck(['slide-cover', 'slide-key-takeaway']);
     const h = harness(start);
     h.edits().insertPageLike!('s1', 'below');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());

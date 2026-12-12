@@ -29,9 +29,10 @@ colour; a quiet greyscale row reads as one block and keeps the slide's own colou
 - **Palette**: **Logo Strip** in the **Media** category, after the Avatar ("A row of customer or partner logos, evenly
   spaced"). Like the other components it arms the draw gesture: a tap drops the strip at its natural size centred on
   the tap; a drag sizes it, the five logos sharing the dragged width (each at least 48 x 24) and taking its height.
-- **Slide layout**: **Logo Strip** in the **Content** slide layouts ([Pages](../007-editor/pages-mode.md) "Slide
-  layouts"): an eyebrow ("Trusted by"), a title ("Teams everywhere build with us"), a line under it, and a strip of six
-  logos across the slide's width, each a sixth of it less the gaps, centred in the lower half.
+- **Slide layout**: none of its own since Work Tracker 1731. The Highlights slide **Trusted By**
+  ([Pages](../007-editor/pages-mode.md) "Slide layouts", Highlights) names six customers as words an agent can write;
+  a Logo Strip from the palette dropped on it shows their logos instead. The Logo Strip slide it replaced (a title
+  over six grey logo frames) scored 5 out of 10.
 - **Agents** make one as a stack holding image elements with `greyscale` ([Picture crop, mask and
   greyscale](picture-crop-and-mask.md) "Agents").
 

@@ -9,6 +9,8 @@
 // when-to-use lines, about 2,000 characters together (123,018 measured). Held at 124,000 by Work Tracker 1732
 // (2026-12-12): seven Media slides in place of ten, each saying when to use it, when not and what to fill in, 123,743
 // measured.
+// 125,500 since Work Tracker 1731 (2026-12-12): the seven new Highlights slides say when to use each, when not and
+// what to fill in, where the layouts they replace said a line (125,263 measured, with the Media slides).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -19,7 +21,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 124_000;
+export const TOOL_LIST_BUDGET_BYTES = 125_500;
 const SCHEMA_RESOURCE = 'livedocuments://schema/elements';
 
 type Listed = {

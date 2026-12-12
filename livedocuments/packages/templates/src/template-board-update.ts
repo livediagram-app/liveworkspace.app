@@ -115,14 +115,13 @@ export const BOARD_UPDATE: LayoutDeck = {
     },
     {
       name: 'The One Risk',
-      layout: 'slide-takeaway',
+      layout: 'slide-key-takeaway',
       labels: [
         'THE ONE RISK',
         'Hiring is a quarter behind, and it is slowing the Teams roadmap.',
-        'What we are doing',
-        'Two senior engineers start in August',
-        'A recruiter on retainer until the plan is met',
-        'Shared notebooks moved from Q3 to Q4',
+        'What we do',
+        'Two senior engineers start in August; shared notebooks move to Q4.',
+        'Q2 2027 · Board update',
       ],
     },
     {

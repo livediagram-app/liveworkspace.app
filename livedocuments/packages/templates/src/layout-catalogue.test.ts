@@ -6,6 +6,7 @@ import { SLIDE_LAYOUTS } from './slide-layouts';
 import { INTRO_SLIDE_LAYOUTS } from './slide-layouts-intro';
 import { AGENDA_SLIDE_LAYOUTS } from './slide-layouts-agenda';
 import { CONTENT_SLIDE_LAYOUTS } from './slide-layouts-explain';
+import { HIGHLIGHTS_SLIDE_LAYOUTS } from './slide-layouts-highlights';
 import { MEDIA_SLIDE_LAYOUTS } from './slide-layouts-media';
 
 // docs/specs/007-editor/pages-mode.md "Layouts" and "Slide layouts" (Work Tracker 1728): both catalogues file their
@@ -110,7 +111,29 @@ describe('the layout catalogues', () => {
       expect(pageLayoutById(gone as never)).toBeUndefined();
     }
   });
-
+  it('make one thing land with at least six Highlights slides, each a different job (Work Tracker 1731)', () => {
+    const highlights = SLIDE_LAYOUTS.filter((l) => l.category === 'highlights');
+    expect(highlights.length).toBeGreaterThanOrEqual(6);
+    expect(highlights.map((l) => l.id)).toEqual(HIGHLIGHTS_SLIDE_LAYOUTS.map((l) => l.id));
+    expect(new Set(highlights.map((l) => l.label)).size).toBe(highlights.length);
+    // Each says when to use it, when not to (naming the layout to use instead) and what to fill in.
+    for (const l of highlights) {
+      expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
+      expect(l.whenToUse, l.id).toMatch(/\bFill\b/);
+    }
+    // The Highlights slides they replace are gone (documents that placed them keep their slides as they are).
+    for (const gone of [
+      'slide-statement',
+      'slide-takeaway',
+      'slide-quote',
+      'slide-testimonial',
+      'slide-logos',
+      'slide-big-number',
+      'slide-stat-image',
+    ]) {
+      expect(pageLayoutById(gone as never)).toBeUndefined();
+    }
+  });
   // Work Tracker 1732: Media holds at least six picture-led slides, each a different job, none an infographic's.
   it('let a picture lead with at least six Media slides, each a different job', () => {
     const media = SLIDE_LAYOUTS.filter((l) => l.category === 'media');

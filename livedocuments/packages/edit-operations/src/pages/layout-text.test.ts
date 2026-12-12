@@ -6,11 +6,13 @@ import { slotsInWords } from '@liveworkspace/edit-operations/layout-slots';
 import {
   createShape,
   createText,
+  textLinesAt,
   type Element,
+  type TextElement,
   type PageKind,
   type Tab,
 } from '@livedocuments/document';
-import { layoutCatalogueFor } from '@livedocuments/templates';
+import { figureTextScale, layoutCatalogueFor } from '@livedocuments/templates';
 import { applyPageChanges } from './page-changes';
 import { layoutTextOf } from './layout-text';
 import { pageSummaries, pagesTextsLeftOut } from './summary';
@@ -165,6 +167,71 @@ describe('a layout written by slot', () => {
       '4.9',
       '18m',
     ]);
+  });
+
+  it('shrinks a one-word figure longer than the sample to the box’s width, and leaves one that fits', () => {
+    // A figure of one word never wraps by line count, but the canvas breaks it between its characters (Work Tracker
+    // 1731): £12.4m in Big Number's box on a 4:3 slide drew as "£12.4" over "m".
+    const figure = (figures?: string[]) => {
+      const out = run(fresh(), [
+        {
+          op: 'add',
+          kind: 'slide',
+          size: 'slide-classic',
+          layout: 'slide-hero-number',
+          ...(figures ? { text: { figures } } : {}),
+        },
+      ]);
+      const [id] = slotIds(out.laid, 'figures');
+      return out.tab.elements.find((el) => el.id === id) as TextElement & { textScale: number };
+    };
+    const own = figure();
+    const longer = figure(['£12.4m']);
+    expect(longer.textScale).toBeLessThan(own.textScale);
+    expect(longer.textScale).toBeLessThanOrEqual(figureTextScale(longer.width, '£12.4m'));
+    expect(figure(['£9m']).textScale).toBe(own.textScale);
+    // Words of more than one wrap by line count as any text does: the figure's box is one line tall, so they shrink.
+    const words = figure(['1 in 4']);
+    expect(words.textScale).toBeLessThan(own.textScale);
+    expect(textLinesAt(words, words.textScale)).toBe(1);
+  });
+
+  it('keeps The Change’s before and after at the layout’s size, and at one size, whatever is written in', () => {
+    // Work Tracker 1731: each side's box holds five characters at full size, so real figures keep it; when one must
+    // shrink, both do.
+    for (const size of ['slide', 'slide-classic'] as const) {
+      const sides = (figures?: string[]) => {
+        const out = run(fresh(), [
+          {
+            op: 'add',
+            kind: 'slide',
+            size,
+            layout: 'slide-change',
+            ...(figures ? { text: { figures } } : {}),
+          },
+        ]);
+        return slotIds(out.laid, 'figures')
+          .map((id) => out.tab.elements.find((el) => el.id === id))
+          .filter((el): el is TextElement & { textScale: number } => el?.type === 'text');
+      };
+      const [own] = sides();
+      for (const [before, after] of [
+        ['11', '3'],
+        ['£1.2m', '£300k'],
+        ['120', '45'],
+      ] as const) {
+        const [b, a] = sides([before, '→', after]);
+        expect(b!.label, size).toBe(before);
+        expect(a!.label, size).toBe(after);
+        expect(b!.textScale, `${size} ${before}`).toBe(own!.textScale);
+        expect(a!.textScale, `${size} ${after}`).toBe(own!.textScale);
+      }
+      // Longer ones shrink to one line, both sides together.
+      const [b, a] = sides(['9 days', '→', '2']);
+      expect(b!.textScale, size).toBeLessThan(own!.textScale);
+      expect(textLinesAt(b!, b!.textScale), size).toBe(1);
+      expect(a!.textScale, size).toBe(b!.textScale);
+    }
   });
 
   it('writes a layout change by slot too, the last layout of a page the one answered', () => {

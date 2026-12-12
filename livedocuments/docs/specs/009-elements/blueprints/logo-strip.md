@@ -9,8 +9,6 @@ Scope, by file:
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/document/src/logo-strip.ts`                  | `LOGO_STRIP_*` constants, `createLogoStrip(box)`, `stackPicturesGreyscale`, `withStackPicturesGreyscale`                                     |
 | `packages/document/src/component-factories.ts`         | `ComponentKind` `'logo-strip'`, its `COMPONENT_SIZE`; `createComponent` gives the strip's stack alone (the draw path places the whole strip) |
-| `packages/templates/src/slide-layouts-logos.ts`        | `logoStripSlide`                                                                                                                             |
-| `packages/templates/src/slide-layouts.ts`              | `'slide-logos'` in the Content category                                                                                                      |
 | `apps/editor/lib/draw-commit.ts`                       | `buildDrawnLogoStrip`                                                                                                                        |
 | `apps/editor/hooks/canvas/useShapeDrawing.ts`          | The component branch commits the strip's elements together                                                                                   |
 | `apps/editor/components/palette/palette-tile-defs.tsx` | Tile `media:logo-strip`                                                                                                                      |
@@ -41,9 +39,6 @@ Banned synonyms: "logo wall" (the layout is a strip), "brand bar".
   `stackPicturesGreyscale(elements, stack)` (every held image has `greyscale`). Pressing commits
   `withStackPicturesGreyscale(elements, stackId, !checked)` through `ops.commitTab` with telemetry
   `ImageGreyscale`; it sets or deletes `greyscale` on each held image and returns the same array when nothing moved.
-- Slide layout `slide-logos`: eyebrow, title, lead, then `createLogoStrip` over the content box's width at a logo
-  height of `u * 12`, six logos, centred in the lower half; the layout's own colours are none (themed by
-  `themedForTab`).
 
 ## Interfaces and contracts
 

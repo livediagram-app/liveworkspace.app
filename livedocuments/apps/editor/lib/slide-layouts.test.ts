@@ -64,7 +64,7 @@ describe('slide layouts', () => {
 
   it('are found by id, a slide-only one too', () => {
     expect(pageLayoutById('slide-key-points').label).toBe('Key Points');
-    expect(pageLayoutById('slide-quote').label).toBe('Quote');
+    expect(pageLayoutById('slide-pull-quote').label).toBe('Quote');
     expect(pageLayoutById('quote').label).toBe('Quote');
   });
 
@@ -134,26 +134,10 @@ describe('slide layouts', () => {
   }
 });
 
-// docs/specs/009-elements/quote.md and comparison-tables.md "Templates": the slides built on the quote and the table.
-describe('the quote and pricing slides', () => {
+// docs/specs/009-elements/comparison-tables.md "Templates": the slide built on the table.
+describe('the pricing slide', () => {
   const [page] = layOutPages([newSlidePage('s', SLIDE_PAGE_SIZE_IDS[0])]);
   const build = (id: string) => buildPageLayout(id as never, page!);
-  const quotes = (els: Element[]) =>
-    els.filter((e) => e.type === 'shape' && e.shape === 'quote') as Extract<
-      Element,
-      { type: 'shape' }
-    >[];
-
-  it('Testimonials places two Card quotes, each with an initial portrait', () => {
-    const qs = quotes(build('slide-testimonial'));
-    expect(qs).toHaveLength(2);
-    for (const q of qs) {
-      expect(q.quoteLook).toBeUndefined();
-      expect(q.cardMedia).toBe('initial');
-      expect(q.pageTitle && q.pageSubtitle).toBeTruthy();
-    }
-  });
-
   it('Pricing Table is one table of ticks and crosses, its middle plan highlighted', () => {
     const tables = build('slide-pricing-table').filter((e) => e.type === 'table');
     expect(tables).toHaveLength(1);

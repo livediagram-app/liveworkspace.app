@@ -77,7 +77,7 @@ describe('the steps', () => {
     const asks: string[] = [];
     let n = 0;
     const replies = [
-      '{"layout":"slide-statement"}',
+      '{"layout":"slide-key-takeaway"}',
       '{"title":"Hi","subtitle":"There","notes":"Say hello."}',
     ];
     const step = await draftDocumentPage(
@@ -91,7 +91,7 @@ describe('the steps', () => {
       ['slide-cover'],
       { audience: 'Everyone', tone: 'bold' },
     );
-    expect(step).toMatchObject({ draft: { layout: 'slide-statement' }, notes: 'Say hello.' });
+    expect(step).toMatchObject({ draft: { layout: 'slide-key-takeaway' }, notes: 'Say hello.' });
     expect(asks[0]).toContain('For: Everyone');
     expect(asks[0]).toContain('Write boldly and with confidence.');
   });
