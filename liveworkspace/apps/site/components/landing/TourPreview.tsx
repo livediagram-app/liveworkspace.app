@@ -57,10 +57,14 @@ export function TourPreview({
   const [held, setHeld] = useState(false);
   const [showing, setShowing] = useState(false);
 
-  // Reduced motion keeps the poster, and turning it on stops a preview already playing.
+  // Reduced motion keeps the poster, and turning it on stops a preview already playing. So does Save-Data: the preview
+  // streams about 1.5 Mbit/s while on screen, which a visitor saving data never asked for.
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const read = () => setStill(query.matches);
+    const saveData = Boolean(
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+    );
+    const read = () => setStill(saveData || query.matches);
     read();
     query.addEventListener('change', read);
     return () => query.removeEventListener('change', read);

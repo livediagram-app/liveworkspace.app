@@ -113,8 +113,8 @@ choose one:
   it paints), rounded and ringed like the tour band's poster, on the app's poster (`/tour-posters/<app>.webp`, a lazy
   image under the video). It is a `<video muted playsinline loop preload="none">` given its file (built as the
   player's address is, from the page's host, so staging plays staging's) only when its section first comes on screen,
-  starting at the tour's first chapter; it plays while on screen and pauses off it. With reduced motion it never
-  loads or plays: the poster stays. A small Pause button at its upper right stops and starts the preview (a moving picture longer
+  starting at the tour's first chapter; it plays while on screen and pauses off it. With reduced motion, or with Save-Data on
+  (the preview streams about 1.5 Mbit/s while on screen), it never loads or plays: the poster stays. A small Pause button at its upper right stops and starts the preview (a moving picture longer
   than five seconds can be paused), and a preview the visitor paused stays paused. The preview is a `<figure>`: the video is
   named "<app> tour preview" and described by the figure's caption, the app's line on what the tour shows (the
   `label` in `Apps.tsx`), kept for screen readers and the page's Markdown rather than shown.
