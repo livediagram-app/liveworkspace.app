@@ -9,7 +9,8 @@
 //      server checks it before anything is deleted, deletes the app's data, then closes the liveworkspace account with
 //      it. Being signed in is not enough: someone at a machine left signed in can't get past this without the inbox.
 //
-// Then `deleteAccount()` ends this app's session, and `onDeleted` reloads to the landing page as a fresh guest.
+// Then `deleteAccount()` ends this app's session, and `onDeleted` goes to liveworkspace.app's Sorry to See You Go page
+// (`goodbyeUrlFor` in @liveworkspace/sites; Work Tracker 1759).
 
 import {
   Button,
@@ -33,9 +34,10 @@ export interface DeleteAccountDialogProps {
   open: boolean;
   onClose: () => void;
   onDeleted: () => Promise<void> | void;
-  // This app's name ('livediagram') and what its Offline items are called ('Canvases').
-  appName: string;
-  localItems: string;
+  // This app's name ('livediagram') and what its Offline items are called ('Canvases'); neither on liveworkspace.app's
+  // own Settings, which is no app and keeps nothing Offline (Work Tracker 1758).
+  appName?: string;
+  localItems?: string;
   sendCode: () => Promise<DeletionCodeSent>;
   deleteAccount: (code: string) => Promise<AccountDeletion>;
   // The account-lifecycle counter, fired once the server data is gone but before sign-out, so it still reaches the
@@ -48,7 +50,12 @@ const SEND_REFUSED: Record<Exclude<DeletionCodeSent, 'sent'>, string> = {
   failed: 'We could not send a code. Try again.',
 };
 
-function refusalOf(result: Exclude<AccountDeletion, 'deleted'>, appName: string): string {
+// What was deleted once the server answered, before the session ended: the app's data, or, from liveworkspace.app, the
+// account itself.
+const deletedOf = (appName: string | undefined) =>
+  appName ? `Your ${appName} data` : 'Your account';
+
+function refusalOf(result: Exclude<AccountDeletion, 'deleted'>, appName?: string): string {
   switch (result) {
     case 'invalid_code':
       return 'That code is wrong or has expired. Nothing was deleted.';
@@ -57,7 +64,7 @@ function refusalOf(result: Exclude<AccountDeletion, 'deleted'>, appName: string)
     case 'rate_limited':
       return 'Too many attempts. Wait a minute and try again.';
     case 'account_not_closed':
-      return `Your ${appName} data was deleted, but closing your liveworkspace account failed. Try again.`;
+      return `Your ${appName ? `${appName} ` : ''}data was deleted, but closing your liveworkspace account failed. Try again.`;
     case 'failed':
       return 'Could not delete server-side data. Try again.';
   }
@@ -200,7 +207,7 @@ export function DeleteAccountDialog({
       // The data is already gone; only ending the session failed (a network blip). Signing out finishes it.
       setBusy(null);
       setError(
-        `Your ${appName} data was deleted, but signing you out failed: ${messageOf(err)}. Sign out to finish.`,
+        `${deletedOf(appName)} was deleted, but signing you out failed: ${messageOf(err)}. Sign out to finish.`,
       );
       return;
     }
@@ -237,8 +244,8 @@ export function DeleteAccountDialog({
             >
               <p>
                 This permanently deletes your liveworkspace account and{' '}
-                <strong className={strong}>everything you own in every liveworkspace app</strong>,
-                not just {appName}:
+                <strong className={strong}>everything you own in every liveworkspace app</strong>
+                {appName ? `, not just ${appName}` : ''}:
               </p>
               <ul className="list-disc space-y-1 pl-5">
                 <li>
@@ -251,8 +258,8 @@ export function DeleteAccountDialog({
               </ul>
               <p>
                 You will be signed out of every app.{' '}
-                <strong className={strong}>This can’t be undone.</strong> {localItems} kept Offline
-                stay on this device.
+                <strong className={strong}>This can’t be undone.</strong>
+                {localItems ? ` ${localItems} kept Offline stay on this device.` : null}
               </p>
             </div>
           ) : (

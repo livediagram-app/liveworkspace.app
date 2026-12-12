@@ -1,5 +1,6 @@
 // Closing a liveworkspace account, asked for by an app's own server when the person deletes their
-// account there. The app sends its client credentials and the person's access token, both checked
+// account there, or by the person on liveworkspace.app's own Settings over their session (closeAccount, from
+// account-api/signed-in.ts; Work Tracker 1758). The app sends its client credentials and the person's access token, both checked
 // (app-caller.ts), and the code emailed to the person (deletion-code.ts): being signed in is not
 // enough, so an account left signed in on a shared machine can't be closed by whoever sits down at it.
 //
@@ -22,7 +23,10 @@ import { leaveAllTeams } from './teams.ts';
 
 export const DELETE_ACCOUNT_PATH = '/delete-account';
 
-interface DeleteAccountConfig extends CallerConfig {
+export type DeleteAccountConfig = CloseAccountConfig & CallerConfig;
+
+export interface CloseAccountConfig {
+  auth: CallerConfig['auth'];
   index?: IndexPurgeConfig;
   // The account's workbench: its store dropped and its rooms closed (workbench/revoke.ts). Never fails the close.
   closeWorkbench?: (userId: string) => Promise<void>;
@@ -41,12 +45,21 @@ export async function deleteAccount(
 ): Promise<Response> {
   const caller = await introspectCaller(request, config);
   if (!caller.ok) return caller.response;
-  const userId = caller.userId;
+  return closeAccount(db, caller.userId, caller.body.code, config);
+}
 
+/** Closes `userId`'s account with the code emailed to it: the apps' door above, and liveworkspace.app's own
+ *  (account-api/signed-in.ts), whose caller is the person's session. The same limit, check and steps for both. */
+export async function closeAccount(
+  db: D1Database,
+  userId: string,
+  code: unknown,
+  config: CloseAccountConfig,
+): Promise<Response> {
   if (!(await underCheckLimit(config.checkLimiter, userId))) {
     return Response.json({ error: 'rate_limited' }, { status: 429 });
   }
-  const checked = await checkDeletionCode(db, userId, String(caller.body.code ?? ''), {
+  const checked = await checkDeletionCode(db, userId, String(code ?? ''), {
     spend: true,
   });
   if (checked !== 'ok') return Response.json({ error: checked }, { status: 403 });

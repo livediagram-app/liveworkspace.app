@@ -105,6 +105,12 @@ alone sends, checks and closes nothing, and an app can act only for someone sign
 its sessions, its Google link, and every app's tokens and consents; refreshing then fails in every app, and an access
 token already issued runs out within 15 minutes.
 
+liveworkspace.app's own Settings closes an account too (Work Tracker 1758), with the same code: it has no app client,
+so it asks over the person's liveworkspace session, from its own origin only, on the account API
+(`POST /api/account/deletion-code`, then `POST /api/account/close { code }`), and the Worker runs the same send and
+the same close behind the same limits. A session alone closes nothing: the code from the inbox is still what counts
+([accounts.md](accounts.md#closing-an-account)).
+
 Every app's own data for the account goes with the close: the closing app deletes its own first, and the
 index purges every app's items and tells each app what was purged ([accounts.md](accounts.md#closing-an-account)).
 
@@ -306,13 +312,13 @@ is an error.
   `clientPrivileges` refuses everything without the admin token. Dynamic registration stays off.
 - **Account ids** keep the `user_` prefix (`src/ids.ts`). Imported accounts keep their exact
   Clerk id, and livediagram's guard against an account id sent as a guest id keeps working.
-- **Closing an account** needs an app's client secret, an access token issued to that app, and the code emailed to the
-  account. The deletion code keeps the sign-in code's rules: 6 digits, 10 minutes, 3 tries (a correct check gives the
+- **Closing an account** needs the code emailed to the account, and either an app's client secret with an access token
+  issued to that app, or the person's liveworkspace session on a request from liveworkspace.app's own origin. The deletion code keeps the sign-in code's rules: 6 digits, 10 minutes, 3 tries (a correct check gives the
   tries back, so checking and then closing with it works), stored hashed in Better Auth's `verification` table. Each
   try counts in one atomic write, so guesses sent at once can't share a count. Sending one is held to the sign-in
   code's per-address limit (3 a minute, shared with signing in, so the two together can't flood an inbox); checking
-  and closing to 10 a minute per account. It needs no Turnstile: only an app's server, for someone signed in to it, can
-  ask.
+  and closing to 10 a minute per account. It needs no Turnstile: only an app's server, for someone signed in to it, or the
+  signed-in person on liveworkspace.app itself can ask.
 - **Names** are trimmed and cut to 80 characters whenever an account is created or updated.
 - **Signing in on an app's address:** the hand-off that brings the session to liveworkspace.app is
   single-use, lasts 60 seconds, is stored hashed, is bound to the browser that started the sign-in

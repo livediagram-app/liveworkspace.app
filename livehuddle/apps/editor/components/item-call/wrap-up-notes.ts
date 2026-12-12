@@ -1,5 +1,6 @@
 // Wrap Up's first draft (docs/specs/012-collaboration/calls-from-items.md "Wrap Up"): the call's facts, then the notes
 // people pinned on the Space's Notice Boards, so the host edits a summary rather than writes one. Pure, linear in the elements.
+import type { AskPassage } from '@liveworkspace/ask';
 import type { SpaceCall } from '@liveworkspace/index-client';
 
 /** The most note lines a draft carries. */
@@ -45,6 +46,46 @@ export function wrapUpNotes(tabs: readonly NoteTab[]): { tab: string; lines: str
   }
   return out;
 }
+
+/** What Write With AI reads: one passage per Notice Board, every note's title and words in full (the draft's lines
+ *  are first lines only), the boards in the draft's order. */
+export function wrapUpPassages(tabs: readonly NoteTab[]): AskPassage[] {
+  const out: AskPassage[] = [];
+  for (const tab of tabs) {
+    const boards = tab.elements
+      .filter(
+        (e) => e.type === 'shape' && e.shape === 'notice-board' && Array.isArray(e.noticeNotes),
+      )
+      .sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0));
+    for (const board of boards) {
+      const text = (board.noticeNotes as unknown[])
+        .map((note) => {
+          if (!note || typeof note !== 'object') return '';
+          const { title, text: words } = note as { title?: unknown; text?: unknown };
+          const head = typeof title === 'string' ? title.trim() : '';
+          const body = typeof words === 'string' ? words.trim() : '';
+          return head && body ? `${head}: ${body}` : head || body;
+        })
+        .filter(Boolean)
+        .map((line) => `- ${line}`)
+        .join('\n');
+      if (!text) continue;
+      out.push({
+        id: `${tab.id}:${board.id}`,
+        tabId: tab.id,
+        tabName: tab.name || 'Floor',
+        elementId: board.id,
+        kind: 'Notice Board',
+        title: 'Notice Board',
+        text,
+      });
+    }
+  }
+  return out;
+}
+
+/** The draft's opening line of facts: the AI's summary goes under it. */
+export const draftFacts = (body: string) => body.split('\n\n', 1)[0] ?? '';
 
 const day = (at: number) =>
   new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });

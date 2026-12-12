@@ -121,6 +121,34 @@ export async function sendDeletionCodeEmail(
 
 const origin = (baseUrl: string) => withoutTrailingSlashes(baseUrl);
 
+// The confirmation once liveworkspace.app's own Settings closed the account (liveworkspace/docs/specs/003-accounts/
+// accounts.md "Closing an account"; Work Tracker 1758), as each app's api sends its own after its close. Sent once, to
+// the address the account had; it can't be turned off, and nothing follows it.
+export function accountClosedEmail(baseUrl: string) {
+  const subject = 'Your liveworkspace account has been deleted';
+  const lead =
+    'This confirms that your liveworkspace account and everything you owned in every liveworkspace app have been permanently deleted, as you asked. There’s nothing left for you to do.';
+  const back =
+    'If this wasn’t you, or you change your mind, you’re welcome back anytime: a new account takes a minute, and every app works without one.';
+  const footer =
+    'This is a one-time confirmation that your account was deleted. We won’t send any further email to this address.';
+  const link = `${origin(baseUrl)}/goodbye`;
+  const text = [lead, '', back, '', `Tell us why you left: ${link}`, '', footer].join('\n');
+  const html = frame(workspaceBrand({ BASE_URL: baseUrl }), {
+    preheader: 'Your liveworkspace account and everything in it are deleted.',
+    heading: 'Your account has been deleted',
+    body: `${paragraph(lead)}
+        ${paragraph(back)}
+        ${button('Tell us why you left', escapeHtml(link))}`,
+    footer,
+  });
+  return { subject, text, html };
+}
+
+export async function sendAccountClosedEmail(env: Env, to: string): Promise<void> {
+  await sendEmail(env, { to, ...accountClosedEmail(env.BASE_URL) });
+}
+
 // The account's notification settings on liveworkspace.app (this deployment's BASE_URL): the Explorer with the Settings
 // panel open on Notifications (liveworkspace/docs/specs/010-site/site.md "Settings"), where every email
 // that can be turned off is turned off, for every app. Signed out, it signs them in and comes back.

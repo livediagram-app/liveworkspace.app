@@ -139,9 +139,11 @@ describe('spaceHostsOf', () => {
 });
 
 describe('a space’s tabs', () => {
-  it('gives My Work Files, Assets and Trash, Assets opening Images', async () => {
-    // Something in the Trash: its tab shows (Work Tracker 1716).
-    const index = createFakeIndex({ items: [makeItem(1, { trashedAt: Date.now() - 1000 })] });
+  it('gives My Work its Dashboard, Files, Assets and Trash, Assets opening Images', async () => {
+    // Something in the Trash: its tab shows (Work Tracker 1716). A live file: the Dashboard's does (Work Tracker 1756).
+    const index = createFakeIndex({
+      items: [makeItem(1, { trashedAt: Date.now() - 1000 }), makeItem(2)],
+    });
     const onNavigate = page({ kind: 'all' }, () => ({ gallery: galleryHost([]) }), index);
     await screen.findByRole('tab', { name: 'Trash' });
     // The folded Assets folder's kinds are inert, out of reach until it opens.

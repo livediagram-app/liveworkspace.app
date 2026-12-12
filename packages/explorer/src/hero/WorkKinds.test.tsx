@@ -240,3 +240,47 @@ describe('the item a kind makes at once', () => {
     expect(workKindMakeQuery(WORK_KINDS.livediagram[1]!)).toBeNull();
   });
 });
+
+// The hover is calm (Work Tracker 1755): no jump, no ring or shadow in the app's colour; a neutral border, a solid
+// surface and a soft neutral shadow; a press that dims; the Explorer's one focus ring; dark steps of its own.
+describe('the tiles’ hover, press and focus', () => {
+  const classesOf = (el: Element) => el.className.split(/\s+/);
+  it('never moves or takes the app’s colour, on a tile or on Start a Project', () => {
+    const { container } = render(<WorkKinds app="liveplanner" all />);
+    const links = [
+      ...container.querySelectorAll<HTMLElement>('a[data-work-kind]'),
+      screen.getByRole('link', { name: /^Start a Project/ }),
+    ];
+    expect(links).toHaveLength(7);
+    for (const link of links) {
+      const c = link.className;
+      expect(c).not.toMatch(/translate/);
+      expect(c).not.toMatch(/--wk-|brand-[34]00|0_0_0_3px/);
+      expect(classesOf(link)).toEqual(
+        expect.arrayContaining([
+          'hover:border-slate-300',
+          'active:bg-slate-50',
+          'active:shadow-none',
+          'dark:hover:border-slate-600',
+          'dark:active:bg-slate-800/60',
+          'focus-visible:outline-brand-500',
+          'motion-reduce:transition-none',
+        ]),
+      );
+    }
+    // A tile's picture brightens with the hover; the bar's chevron darkens, and neither moves.
+    for (const art of container.querySelectorAll('a[data-work-kind] svg'))
+      expect(art.getAttribute('class')).toContain('group-hover/work:brightness-[1.03]');
+    const chevron = screen.getByRole('link', { name: /^Start a Project/ }).lastElementChild!;
+    expect(chevron.className).toContain('group-hover/work:text-slate-600');
+    expect(chevron.className).not.toMatch(/translate/);
+  });
+
+  it('keeps an unlinked tile still: no hover at all', () => {
+    const { container } = render(<WorkKinds app="liveplanner" all startHref={() => null} />);
+    const tile = container.querySelector<HTMLElement>('[data-work-kind]')!;
+    expect(tile.getAttribute('role')).toBe('img');
+    expect(tile.className).not.toMatch(/hover:/);
+    expect(tile.querySelector('svg')!.getAttribute('class')).not.toMatch(/group-hover/);
+  });
+});

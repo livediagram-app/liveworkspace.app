@@ -240,3 +240,27 @@ export function workKindMakeQuery(kind: WorkKind): string | null {
   );
   return params.toString();
 }
+
+// How a tile, and the Start a Project bar under the tiles, look and answer the pointer (one-explorer.md "What you can
+// make, on Home's hero", Work Tracker 1755): here once, so every app's Home (WorkKinds) and the browser extension's new
+// tab draw the same. Calm: on hover the border darkens one neutral step and a soft neutral shadow settles under it,
+// with no jump and none of the app's colour; pressed, the shadow goes and the surface dims a step (a touch screen,
+// which has no hover, gets the press alone); keyboard focus is the Explorer's one brand ring. Hover sets no background,
+// so the press's never ties with it (the site's hover-tie-guard.test.ts).
+// Each tile's own layout (padding, rounding) stays with its host.
+
+/** A tile's resting surface: a hairline border, the hero's white and the faintest shadow. */
+export const WORK_SURFACE =
+  'border border-slate-200 bg-white/90 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:border-slate-700 dark:bg-slate-800/80';
+
+/** A tile or bar that is a link: hover, press and focus. Names the group its picture (WORK_ART_LINK) and chevron answer. */
+export const WORK_LINK =
+  'group/work cursor-pointer transition-[border-color,background-color,box-shadow] duration-micro ease-out [-webkit-tap-highlight-color:transparent] hover:border-slate-300 hover:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_20px_-12px_rgba(15,23,42,0.22)] active:border-slate-300 active:bg-slate-50 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none dark:hover:border-slate-600 dark:hover:shadow-[0_1px_2px_rgba(0,0,0,0.3),0_8px_20px_-12px_rgba(0,0,0,0.6)] dark:active:border-slate-600 dark:active:bg-slate-800/60 dark:active:shadow-none';
+
+/** A linked tile's picture: brightens a touch while its tile is hovered. */
+export const WORK_ART_LINK =
+  'transition-[filter] duration-micro ease-out group-hover/work:brightness-[1.03] group-hover/work:saturate-[1.1] motion-reduce:transition-none dark:group-hover/work:brightness-110';
+
+/** The bar's chevron: darkens with the hover, never moves. */
+export const WORK_CHEVRON =
+  'text-slate-400 transition-colors duration-micro group-hover/work:text-slate-600 motion-reduce:transition-none dark:text-slate-500 dark:group-hover/work:text-slate-300';

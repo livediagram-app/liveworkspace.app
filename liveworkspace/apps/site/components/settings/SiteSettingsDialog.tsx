@@ -78,16 +78,10 @@ const SETUP_HREF = () => workspaceHref(welcomeHref(null, true));
 // PHONE_MEDIA_QUERY).
 const PHONE_QUERY = '(max-width: 639px), (pointer: coarse) and (max-height: 499px)';
 
-// Delete Account on liveworkspace.app (liveworkspace/docs/specs/010-site/site.md "Settings", "Your Account"): closing
-// the account is asked for by an app's server, so the row says where it lives and links to the help article of the
-// app the panel was opened for, else livediagram's.
-const HELP_FALLBACK = APP_SITES[0]!;
-const closeAccountHelp = (site: { url: string } | undefined) =>
-  `${(site ?? HELP_FALLBACK).url}/help/account-and-data/deleting-your-data/#deleting-your-account`;
-
-// The app's own Delete Account dialog, on an app's address (site.md "Settings", "Your Account"; Work Tracker 1228):
-// its code loads only when Delete Account is pressed.
+// Delete Account's dialog (site.md "Settings", "Your Account"): the app's own on an app's address (Work Tracker 1228),
+// liveworkspace.app's over its session here (Work Tracker 1758). Its code loads only when Delete Account is pressed.
 const AppDeleteAccountDialog = dynamic(() => import('./AppDeleteAccountDialog'), { ssr: false });
+const SiteDeleteAccountDialog = dynamic(() => import('./SiteDeleteAccountDialog'), { ssr: false });
 
 // Each app's prism in its accent, and liveworkspace's own for All and the Account section, as the Explorer's filter.
 const renderLogo = (id: SettingsAppId | 'all') => (
@@ -135,6 +129,10 @@ export default function SiteSettingsDialog({
   // address: over this site's session on liveworkspace.app, over the app's token on an app's own (accountApi goes
   // through the app's router there, and sign-in and devices through the account API's bearer door).
   const identity = useSettingsIdentity();
+  // liveworkspace.app's own account, for its Delete Account (Work Tracker 1758).
+  const session = useSession();
+  const sessionId = session.state === 'in' ? (session.id ?? '') : null;
+  const sessionEmail = session.state === 'in' ? (session.email ?? null) : null;
   const guestSignIn = guest?.signInHref ?? null;
   const accountName = identity?.name ?? '';
   const profile = useMemo<ProfileHost>(
@@ -149,9 +147,10 @@ export default function SiteSettingsDialog({
   // Cloud Sync, for an account: its section shows once the Drive service says the deployment offers it.
   const cloudSyncFor = useMemo(() => (guestSignIn ? null : cloudSyncHost()), [guestSignIn]);
   const cloudSync = useCloudSync(cloudSyncFor);
-  // On an app's address, the app account Delete Account was pressed for: its dialog shows while set.
+  // The account Delete Account was pressed for, with the app whose it is on an app's address (null on
+  // liveworkspace.app): its dialog shows while set.
   const [deleting, setDeleting] = useState<{
-    app: AppName;
+    app: AppName | null;
     account: { id: string; email: string | null };
   } | null>(null);
   const account = useMemo<AccountHost>(
@@ -192,10 +191,14 @@ export default function SiteSettingsDialog({
                 if (left) window.location.replace(SIGNED_OUT_HREF);
                 return left;
               },
-              closeAccountHelp: closeAccountHelp(site),
+              // The editors' Delete Account, over this site's session (Work Tracker 1758).
+              deleteAccount: () => {
+                if (sessionId !== null)
+                  setDeleting({ app: null, account: { id: sessionId, email: sessionEmail } });
+              },
               ...ACCOUNT_PANELS,
             },
-    [identity, guestSignIn, profile, cloudSync, site],
+    [identity, guestSignIn, profile, cloudSync, sessionId, sessionEmail, setDeleting],
   );
   // A guest's: the browser copy the app's editor keeps, made once per opening.
   const isGuest = guest !== null;
@@ -289,12 +292,14 @@ export default function SiteSettingsDialog({
             )
           }
         />
-        {deleting ? (
+        {deleting?.app ? (
           <AppDeleteAccountDialog
             app={deleting.app}
             account={deleting.account}
             onClose={() => setDeleting(null)}
           />
+        ) : deleting ? (
+          <SiteDeleteAccountDialog account={deleting.account} onClose={() => setDeleting(null)} />
         ) : null}
       </SettingsUiKitProvider>
     </Dialog>

@@ -319,39 +319,6 @@ describe('Sign Out', () => {
   });
 });
 
-describe('Delete Account, where the host can’t close the account itself', () => {
-  const HELP =
-    'https://www.livediagram.app/help/account-and-data/deleting-your-data/#deleting-your-account';
-
-  it('ends Your Account under Sign Out, saying where closing lives and linking to the help article', () => {
-    const rows = profileRows({
-      ...base,
-      identity: ada,
-      security: fakeSecurity(),
-      onSignOut: vi.fn(),
-      closeAccountHelp: HELP,
-    });
-    expect(rows.slice(-2).map((r) => [r.key, r.section])).toEqual([
-      ['signOut', 'Your Account'],
-      ['closeAccount', 'Your Account'],
-    ]);
-    drawn(rows.at(-1));
-    expect(screen.getByText('Delete Account')).toBeTruthy();
-    expect(screen.getByText(/open Settings there, then Profile/)).toBeTruthy();
-    const link = screen.getByRole('link', { name: /How to Delete Your Account/ });
-    expect(link.getAttribute('href')).toBe(HELP);
-    expect(link.getAttribute('target')).toBe('_blank');
-    // It points the way; it never closes the account itself.
-    expect(screen.queryByRole('button')).toBeNull();
-  });
-
-  it('is left out where the host hands no article (an editor draws its own Delete Account), or has nothing to show', () => {
-    const editor = profileRows({ ...base, identity: ada, onSignOut: vi.fn() });
-    expect(editor.some((r) => r.key === 'closeAccount')).toBe(false);
-    expect(profileRows({ ...base, closeAccountHelp: HELP })).toEqual([]);
-  });
-});
-
 // Work Tracker 1693: the first-run setup, opened again from Settings › Profile (onboarding.md "Reopening").
 describe('Set Up liveworkspace', () => {
   it('starts Your Account with a link to the setup, where the host hands one', () => {
@@ -376,10 +343,10 @@ describe('Set Up liveworkspace', () => {
   });
 });
 
-// Work Tracker 1228: the Explorer on an app's own address holds the app's token, so its Your Account signs out of the
-// app and opens the app's own Delete Account dialog.
+// Work Tracker 1228 and 1758: the Explorer on an app's own address, and liveworkspace.app's own Settings, open their
+// host's Delete Account dialog from a Danger Zone after Your Account, as every editor's Settings has.
 describe('Delete Account, where the host opens its own dialog', () => {
-  it('ends Your Account under Sign Out, its button opening the host’s dialog, and never the pointer row too', () => {
+  it('ends the Profile with a Danger Zone after Sign Out, its button opening the host’s dialog', () => {
     const deleteAccount = vi.fn();
     const rows = profileRows({
       ...base,
@@ -387,13 +354,11 @@ describe('Delete Account, where the host opens its own dialog', () => {
       security: fakeSecurity(),
       onSignOut: vi.fn(),
       deleteAccount,
-      closeAccountHelp: 'https://example.com/help',
     });
     expect(rows.slice(-2).map((r) => [r.key, r.section])).toEqual([
       ['signOut', 'Your Account'],
-      ['deleteAccount', 'Your Account'],
+      ['deleteAccount', 'Danger Zone'],
     ]);
-    expect(rows.some((r) => r.key === 'closeAccount')).toBe(false);
     drawn(rows.at(-1));
     expect(
       screen.getByText(
@@ -405,6 +370,13 @@ describe('Delete Account, where the host opens its own dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Account' }));
     expect(deleteAccount).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('is left out where the host hands none (an editor draws its own Delete Account)', () => {
+    const editor = profileRows({ ...base, identity: ada, onSignOut: vi.fn() });
+    expect(editor.some((r) => r.key === 'deleteAccount' || r.section === 'Danger Zone')).toBe(
+      false,
+    );
   });
 
   it('shows neither Sign Out nor Delete Account to a host with nothing signed in', () => {

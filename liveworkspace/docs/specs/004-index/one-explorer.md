@@ -310,7 +310,7 @@ A bar sits under the tiles, in an app and in no app, the grid's full width and 4
 **Start a Project**, to liveworkspace's `/kits` ([../010-site/site.md](../010-site/site.md) "Start a Project"). Its
 icon is a kit's apps' marks stacked (liveplanner, livediagram, livedocuments, livehuddle), then its name over the line
 "A file in every app, connected", as in the New menus (`NewProjectItem`), and a chevron. It
-wears the tiles' border and surface, the host's accent on hover.
+wears the tiles' border and surface, and the tiles' hover.
 
 Each tile opens the app's start on that kind's category, **before anything is made** (Work Tracker 1617): it is a
 link to the app's own New route with the start's category (`/new?category=<id>`, after `mode=<mode>` where the kind's
@@ -321,8 +321,17 @@ only then is the item made, as `/new` makes a blank, and the pick made on its fi
 pick there would be (`StartFirst` and `handStartChoice` in `@liveworkspace/workbench/components/start/start-first`).
 Back, or the start's × where it has one, returns to Home with nothing made. A Community tile on that start goes to its copy, as it does in
 the editor. A link that already says what to make (`?template=`, `?blank=1`, `?start=blank`, liveknowledge's
-`?structure=`) is made at once, as before. Hover lifts its edge
-in the app's colour over `duration-micro`. The pictures are static SVG drawn in the page's light or dark look; nothing
+`?structure=`) is made at once, as before.
+
+**Hover is calm** (owner, 2026-12-12, Work Tracker 1755: the old hover, a jump, a ring in the app's colour and a heavy
+coloured shadow, was "awful and tacky"). A tile, and the Start a Project bar with it, never moves and never takes the
+app's colour: on hover its border darkens one neutral step and a soft neutral shadow settles under it, and the
+picture brightens a touch, over `duration-micro`; the bar's chevron darkens. Pressed, the shadow
+goes and the surface dims a step, so a press reads at once, a touch included (touch screens get no hover, only the
+press). Keyboard focus is the Explorer's one ring (`FOCUS_RING`, the host's brand outline 2 px off the edge), never the
+app's colour. Dark mode follows with its own neutral steps. The classes are the package's (`WORK_SURFACE`,
+`WORK_LINK`, `WORK_ART_LINK` and `WORK_CHEVRON` in `hero/work-kinds.tsx`), so every app's Home and the browser
+extension's new tab draw the same tiles. The pictures are static SVG drawn in the page's light or dark look; nothing
 is fetched to draw them. They took the place of each app's fan of template previews (`heroArt`, from the apps' hero
 manifests), which differed in number and kind from app to app, showed only on a wide screen, and showed nothing
 in no app.
@@ -822,10 +831,26 @@ between them, the same on every space and in every app's Explorer:
 - **Order**: Dashboard (My Work's and a team's, [below](#a-spaces-dashboard)), Files, Assets (a team's **Brand** one of its
   kinds), then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
   **A space opens on its Dashboard** (owner, 2026-12-10, Work Tracker 1673): the sidebar's My Work and team rows, a
-  team made or joined, and Search's team results open it; Offline, which has none, opens on Files. Files counts what its root lists once loaded whole (items and
+  team made or joined, and Search's team results open it; Offline, which has none, opens on Files.
+  **A space with no files has no Dashboard tab and opens on Files** (owner, 2026-12-12, Work Tracker 1756: "For a new
+  team, the dashboard is always going to be empty, if there are no files yet in the team, don't show the dashboard tab
+  at all and default to files, so they can easily make something", then "Same for my work please"). A team or My Work
+  whose live items number none (what is in its Trash or Archived doesn't count) shows Files first, and anything that
+  opens its Dashboard (a sidebar row, a link straight to it, a remembered address, an emptied Trash) lands on Files
+  instead, replacing the address, with Files' own empty state that offers New. As soon as the space has a first file
+  the Dashboard tab appears, with no reload, and the space opens on it from then on; if its last file goes, the tab
+  goes with it. Whether a space has files comes from reads the page already makes, never a request of its own on each
+  open (`data/space-filled.ts`): the Dashboard's answer (`items`), the Files list once loaded (any item at its root
+  says yes; none and no folders says no), and the Files count's own read on another tab. While no read has said yet,
+  the tab row keeps its place but draws no tabs, then draws them once, so the row never shows a Dashboard tab and
+  takes it away, or shifts the tabs to make room for one; a Dashboard read that fails shows the Dashboard tab, as before, until another read (the Files count's) says the space holds nothing. The Files count kept for the page is per index client, as the Trash count is.
+  Offline, with no Dashboard, is unchanged, and so is My Work's Usage tab. Files counts what its root lists once loaded whole (items and
   folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
   tab (`/explorer/trash`, `/explorer/images`, `/explorer/usage`, a team's) reads its root once to count Files, so
-  the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts, and the Dashboard reads nothing more for it (its count shows once Files has been open on the page).
+  the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts. The
+  Dashboard reads it too, once its own answer has landed (so its read goes first), and only while the page knows no
+  count for the space: the count shows on every tab once known (Work Tracker 1756: an unknown count's kept room after
+  Files stood as a wide empty gap on the Dashboard, where it never came). Every tab sits the same gap from the next.
 - **Each tab is its own address**, so Back, a new tab and an old link all land where they should. **Assets is a
   folder of tabs in the row** (owner, 2026-12-11, Work Tracker 1717: "it should work like tab folders in the footer of
   the editor"): on any other tab the row shows **Assets** alone, folded, as a folder chip (the editors' stacked folder
@@ -887,7 +912,7 @@ between them, the same on every space and in every app's Explorer:
   itself once loaded whole, and Offline's list in this browser; a page opened straight on Files, Assets or Usage
   that has neither asks for the Dashboard's answer once for the page's life (the same answer the Dashboard draws
   at once when opened). A link or a remembered `/explorer/trash` on an empty Trash lands on the space's first tab
-  (its Dashboard; Offline's Files), replacing the address, never a blank page; so does the Trash tab once its last
+  (its Dashboard, or Files while the space has no files; Offline's Files), replacing the address, never a blank page; so does the Trash tab once its last
   item goes. At rest it is text alone, as every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the
   space's drop target, **hidden or not**: while something of its space drags on the page it appears in its place in
   the row and wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
