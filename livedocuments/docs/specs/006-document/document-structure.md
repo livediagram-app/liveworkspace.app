@@ -164,6 +164,14 @@ value out of its range is refused by the document's validation, as any malformed
   formatting yields to the element's own. Editing arched text shows it flat in the editor; the arc returns when
   editing ends.
 
+### Text backdrop
+
+A text element may carry `backdrop`: `on` or `off` (absent is Auto). It decides the soft plate under its words that
+a page design's contrast guard otherwise lays only where the words are hard to read: Auto follows the guard, On
+always draws the plate (on any page, with or without a design), Off never does ([Page designs](../011-theme/page-designs.md)
+"Backdrop per text box"). It is stored on the element, so it travels with a copy and survives a theme or design
+change; any other value is refused by the document's validation.
+
 ### Why element IDs are unique across the whole document, not per tab
 
 Element IDs are document-scoped so cross-tab links are stable even if elements move between tabs (e.g. cut from Tab A, paste into Tab B). The id doesn't change; the link still resolves.

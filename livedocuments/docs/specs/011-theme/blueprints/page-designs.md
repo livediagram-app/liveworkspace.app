@@ -13,6 +13,8 @@ Derived from [Page Designs](../page-designs.md). Paths are relative to `livedocu
 | tab design    | `Tab.pageDesign`                                   | `packages/document/src/tab-type.ts`               |
 | page override | `Page.design` (`PageDesign` or `PAGE_DESIGN_NONE`) | `packages/document/src/page.ts`                   |
 | scrim         | `DesignScrim`                                      | `packages/document/src/page-designs/render.ts`    |
+| backdrop      | `TextElement.backdrop` (`TextBackdrop`: on, off)   | `packages/document/src/text-backdrop.ts`          |
+| plate         | `plateUnder`, `pinnedPlates`                       | `packages/document/src/page-designs/backdrop.ts`  |
 | layer         | `DesignLayer` (one SVG, perhaps moving)            | `packages/document/src/page-designs/draw-kit.ts`  |
 
 ## Data and persistence
@@ -28,6 +30,10 @@ calm?; variant?; animate?: true; speed?; rhythm?: true; flow?: true; guard?: 'wa
 - Edits (`edits.ts`): `withTabPageDesign(tab, design | null)` (the same tab when nothing changes) and
   `pageDesignSet(tab, pageId, design | 'none' | null)` (a `PageEdit`: `unknown_page`, `locked` refused as
   `pageRenamed` does; `null` clears the override; an article's pages all take it).
+- `TextElement.backdrop?: 'on' | 'off'` (absent is Auto). Listed in `ELEMENT_FIELD_NAMES.text`
+  (`element-fields.ts`), checked by `TEXT_FIELD_CHECKS` in `validate.ts` (`isTextBackdrop`, one of `TEXT_BACKDROPS`);
+  `backdropOf(el)` answers a text's pin or undefined. Copy, paste, undo, redo and a theme switch
+  (`switchThemeElements`, which touches colour fields only) carry it as any field.
 - Apply to All Tabs: `pageDesign` joins `TAB_STYLE_KEYS` (`../packages/workbench/src/lib/tab-style-to-all.ts`).
 - The agents' route relays `pageDesign` with the pages (`PAGE_FIELDS` in `apps/api/src/changesets/pages.ts`).
 - Saved designs (`packages/document/src/page-designs/saved.ts`): a team Library item of kind `SAVED_DESIGN_KIND`
@@ -96,8 +102,21 @@ calm?; variant?; animate?: true; speed?; rhythm?: true; flow?: true; guard?: 'wa
   with a label and no opaque fill, the backdrop estimate is `base` mixed with each of `a`, `b`, `c` and `ink` at
   `busy x intensity x calmShareAt(calm, centre)`; each plate (`DesignLayer.plates`: a box, its colours and opacity, drawn by Polaroids and Bauhaus) whose box meets the text's box adds its colours mixed at `opacity x intensity x calmShareAt(the overlap's centre)`; its contrast is the worst against the text's colour (its
   `textColor`, else the page ink). Below `TEXT_CONTRAST` (or `LARGE_TEXT_CONTRAST` for large text) it fails. `scrim`
-  guard: a rounded plate (`SCRIM_PAD`, radius 12, `base` at `SCRIM_OPACITY`) per failing text; `warn`: none. Answers
-  `{ scrims, failing }`.
+  guard: a rounded plate (`SCRIM_PAD`, radius 12, `base` at `SCRIM_OPACITY`, `plateUnder`) per failing text; `warn`:
+  none. A text pinned On (`backdropOf`) gets the plate before any estimate, in either mode and with an opaque fill; a
+  text pinned Off that fails is left bare and listed in `waived`, never in `failing`. Answers
+  `{ scrims, failing, plated, waived }` (`plated`: every text with a plate).
+- **Pinned plates without a design** (`backdrop.ts`, `pinnedPlates(rect, elements, fill)`): each text pinned On with
+  words and its centre on the page gets `plateUnder` in the page's `base` (`designPalette(...).base`), so it is the
+  same plate as the guard's. `anyBackdropOn(elements)` is the one-pass check that lets a page with no design skip
+  the work. Exports: `pageDesignExportSvg` answers the plates alone (`<g transform=translate(page)>` of
+  `scrimsSvg`) when the page resolves no design; `pagePinnedPlates(tab, page, opts)` reads them where the row lays the
+  page, and `pageDrawsDesignLayer(tab, page)` (a design or such a plate) gives PPTX its picture background. Screen:
+  `pageDesignViews` answers a view with `painted: null` and the plates for such a page (key `plates#w#h#scrims`), and
+  `PageDesignLayer` draws only the plates layer for it.
+- **Backdrop's state on the bar**: every view carries `plated`; `usePageDesignViews` publishes their union
+  (`apps/editor/lib/backdrop-plated.ts`, `publishPlated`, only when the set changes), and the bar's Backdrop button
+  reads it (`usePlatedTexts`).
 - **Pick** (`pick.ts`, `pickPageDesign(words)`): each design's `keywords` matched (whole words, lower case) against
   the words; most matches wins, ties to catalogue order; none to `soft-mesh`.
 
@@ -151,12 +170,23 @@ The Page Design panel ([Tab Style dialog](../canvas-and-theme-dialog.md) "Page D
 - Tiles are 3 across (2 on a phone), 16:10, a 2 px brand ring when selected; the family chips scroll the grid to their
   heading. Sliders are the shared `RANGE_SLIDER`; colour swatches open the one colour picker.
 
+- **Backdrop** (`apps/editor/components/canvas/quick-style-backdrop.tsx`): the Quick Style bar's section `backdrop`
+  (`quickStyleView` offers it for any unlocked text; `value` shared or null, `ids` the texts), button **Backdrop**,
+  popover a `QuickRadioRow` of Auto, On and Off (`QUICK_BACKDROPS`) over `backdropLine(value, drawn)`;
+  `applyQuickBackdrop` drops the field for Auto. The element menu's Text flyout holds `BackdropMenuSection`
+  (`components/palette/BackdropMenuSection.tsx`, three tiles, `elementStyle.commit`), single and multi. Fine Tune's
+  guard line (`guardLine(warn, failing, scrimmed, waived)`) adds "N texts with Backdrop Off are not counted." and drops
+  "Every text reads clearly" beside a waived one; `designTileSvg` answers `scrimmed` as the guard's own plates and
+  `waived`.
+
 ## Accessibility
 
 - Every tile is a button named by its design with `aria-pressed`; the families are labelled sections.
 - Sliders carry their label; Shuffle, Try Another, Reset and the switches are named controls.
 - The design layer is `aria-hidden` and takes no pointer events.
 - Reduced motion shows the still frame (system setting and `:root.reduce-motion`).
+- The Backdrop row is a radio group named "Backdrop" (Auto, On, Off, each with a Tooltip); its line is plain text
+  under it, and the button's glyph is `aria-hidden` beside its name.
 
 ## Performance and limits
 
@@ -164,6 +194,8 @@ The Page Design panel ([Tab Style dialog](../canvas-and-theme-dialog.md) "Page D
   palette, the strip and (the Type Watermark only) the font. A deck of fifty same-sized slides draws once.
 - A test holds every design's drawing under a CPU budget and under 1,600 nodes.
 - The guard reads the settled elements, never a drag frame.
+- A tab with no design and no text pinned On returns before laying out a page (`anyBackdropOn`, one pass); the plated
+  set is published only when it changes, so the bar re-renders only then.
 - Animated layers move by transform and opacity; off-screen pages pause.
 
 ## Observability
@@ -185,6 +217,11 @@ counts `Tab·Changed·PageDesignSaved` (through the provider's `onSaved`, alongs
   sets, pick and the edits. `export.test.ts`: the still frame in exports.
 - Agents: `packages/edit-operations/src/pages/page-designs.test.ts`; the CLI flags in
   `packages/agent-verbs/src/verbs/pages.test.ts`; `create_document` in `apps/mcp/src/create-document-placement.test.ts`.
+- Backdrop: `packages/document/src/page-designs/backdrop.test.ts` (On, Off and Auto under both guard modes, no
+  design, an opt-out page, empty words, exports and PPTX's check, validation and the theme switch);
+  `apps/editor/lib/quick-style.test.ts` and `components/canvas/quick-style-backdrop.test.tsx` (the row, the line, the
+  button, the roles), `page-design-views.test.ts` (plates without a design), `guardLine` in `DesignFineTune.test.tsx`;
+  agents in `packages/edit-operations` (`set backdrop`) and `packages/document-views` (`backdrop=on`).
 - Editor: `PageDesignLayer.test.tsx` (layers, pause, decoration only), `PageDesignPanel.test.tsx` (pick, scope,
   tune, reset, sets, Keep Theme in Shuffle's row and hidden while Affect All Pages is off), `design-tune.test.ts`, and `usePageDesignEdits.test.ts` (one step a pick, a burst a drag, the
   lock, a set, a saved design, and the Participant and Viewer roles).
