@@ -180,6 +180,62 @@ describe('the sidebar', () => {
   });
 });
 
+describe('an organisation left with none of my teams', () => {
+  const emptyOf = (role: 'admin' | 'member') =>
+    fakeHost(role, {
+      myTeams: vi.fn(async () => ({
+        teams: [
+          {
+            id: 't1',
+            name: 'Design',
+            memberCount: 2,
+            organisationId: ORG,
+            organisation: 'Northwind',
+          },
+        ],
+        invitations: [],
+        organisations: [
+          { id: ORG, name: 'Northwind', role: 'member' as const },
+          { id: 'org_old', name: 'Old Co', role },
+        ],
+      })),
+      organisation: vi.fn(async (id: string) =>
+        id === 'org_old'
+          ? orgPage(role, {
+              organisation: { id: 'org_old', name: 'Old Co', myRole: role, people: 1 },
+              teams: [],
+            })
+          : orgPage('member'),
+      ),
+      deleteOrganisation: vi.fn(async () => ({ ok: true as const, value: null })),
+    });
+
+  it("leaves the sidebar of anyone who doesn't run it", async () => {
+    page({ kind: 'home' }, emptyOf('member'));
+    expect(await screen.findByRole('button', { name: 'Northwind: Organisation' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Old Co: Organisation' })).toBeNull();
+  });
+
+  it('stays for its admin, who deletes it after a confirm', async () => {
+    const host = emptyOf('admin');
+    const onNavigate = page({ kind: 'organisation', id: 'org_old' }, host);
+    expect(await screen.findByRole('button', { name: 'Old Co: Organisation' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Old Co options' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete Organisation' }));
+    const ask = await screen.findByRole('dialog', { name: 'Delete Organisation?' });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Delete Organisation' }));
+    await waitFor(() => expect(host.deleteOrganisation).toHaveBeenCalledWith('org_old'));
+    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith({ kind: 'all' }, '/explorer/all'));
+  });
+
+  it('is never offered for an organisation with teams in it', async () => {
+    page({ kind: 'organisation', id: ORG }, fakeHost('admin'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Northwind options' }));
+    expect(await screen.findByRole('menuitem', { name: 'Rename Organisation' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Delete Organisation' })).toBeNull();
+  });
+});
+
 describe("an organisation's page", () => {
   it('gives its admin every tab, and Enter for a team they are not in', async () => {
     page({ kind: 'organisation', id: ORG }, fakeHost('admin'));
@@ -310,6 +366,17 @@ describe("an organisation's page", () => {
     expect(await screen.findByRole('tablist', { name: 'Northwind' })).toBeTruthy();
     const pane = document.querySelector('[data-organisation-page]') as HTMLElement;
     expect(within(pane).queryByRole('button', { name: 'Add a Team' })).toBeNull();
+  });
+
+  it("opens or enters a team from its name, the row's tap target on a phone", async () => {
+    const onNavigate = page({ kind: 'organisation', id: ORG }, fakeHost('admin'));
+    await screen.findByRole('tablist', { name: 'Northwind' });
+    const row = document.querySelector('[data-organisation-team="t2"]') as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'Engineering' }));
+    expect(onNavigate).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'team', id: 't2' }),
+      expect.anything(),
+    );
   });
 
   it('lands a member who follows a People link on Teams', async () => {

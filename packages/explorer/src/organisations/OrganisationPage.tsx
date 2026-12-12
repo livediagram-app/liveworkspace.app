@@ -26,7 +26,7 @@ import { deleteCopy } from '../teams/rules';
 import { TeamFormDialog } from '../teams/TeamFormDialog';
 import { RowMenu } from '../teams/page/PeopleList';
 import { MUTED, SKELETON } from '../ui/classes';
-import { OrganisationIcon, PencilIcon, PlusIcon, TeamIcon } from '../ui/icons';
+import { OrganisationIcon, PencilIcon, PlusIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import { useToast } from '../ui/Toasts';
 import { DEFAULT_ORGANISATION_TAB, type OrganisationTab } from '../views';
 import { AuditTab } from './AuditTab';
@@ -132,6 +132,7 @@ type Asking =
   | { kind: 'rename' }
   | { kind: 'add-team' }
   | { kind: 'merge' }
+  | { kind: 'delete-organisation' }
   | { kind: 'rename-team'; team: OrganisationTeam }
   | { kind: 'delete-team'; team: OrganisationTeam };
 
@@ -172,6 +173,18 @@ function OrganisationView({
     teams.teamsChanged();
   };
   const fail = (error: string) => toast.error(`${organisation.name}: ${teamErrorMessage(error)}`);
+  const deleteOrganisation = async () => {
+    setAsking(null);
+    // A paying organisation stops paying first, in the billing portal: deleting it never leaves a subscription behind.
+    if (org.billing?.tier === 'team')
+      return toast.error(`Cancel ${organisation.name}'s subscription on Billing first.`);
+    const result = await teams.host?.deleteOrganisation?.(organisation.id);
+    if (!result) return;
+    if (!result.ok) return fail(result.error);
+    toast.show(`${organisation.name} was deleted.`, { tone: 'success' });
+    teams.teamsChanged();
+    navigate({ kind: 'all' });
+  };
   const covered =
     org.billing?.tier === 'team' ? org.billing.teams.filter((t) => t.covered).length : 0;
   const facts = [
@@ -249,6 +262,16 @@ function OrganisationView({
                   icon: <OrganisationIcon />,
                   run: () => setAsking({ kind: 'merge' }),
                 },
+                // Left with no team (its last moved out or was deleted), it can go.
+                ...(page.teams.length === 0
+                  ? [
+                      {
+                        label: 'Delete Organisation',
+                        icon: <TrashIcon />,
+                        run: () => setAsking({ kind: 'delete-organisation' }),
+                      },
+                    ]
+                  : []),
               ]}
             />
           </div>
@@ -455,6 +478,15 @@ function OrganisationView({
             }
             return result;
           }}
+        />
+      ) : asking?.kind === 'delete-organisation' ? (
+        <ConfirmDialog
+          open
+          title="Delete Organisation?"
+          message={`${organisation.name} has no teams left. Deleting it takes it out of everyone's sidebar, and closes its requests. This can't be undone.`}
+          confirmLabel="Delete Organisation"
+          onCancel={() => setAsking(null)}
+          onConfirm={() => void deleteOrganisation()}
         />
       ) : asking?.kind === 'delete-team' ? (
         <ConfirmDialog

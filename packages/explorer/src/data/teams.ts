@@ -197,6 +197,8 @@ export type TeamsHost = {
     requestId: string,
     accept: boolean,
   ) => Promise<TeamResult<null>>;
+  /** Deletes an organisation left with no team, for its admins. */
+  deleteOrganisation?: (organisationId: string) => Promise<TeamResult<null>>;
   /** Absorbs `from` into `into`: its teams, admins and open requests move. */
   mergeOrganisations?: (into: string, from: string) => Promise<TeamResult<null>>;
   /** A team was made, joined, renamed, left or deleted: the host renews its token, so it names the teams anew. */
@@ -225,6 +227,8 @@ const MESSAGES: Record<string, string> = {
   team_not_made: 'No team was made. You can create it now.',
   not_member: 'Only someone in the organisation can be one of its admins.',
   organisation_team_limit: 'An organisation can have up to 200 teams.',
+  organisation_not_empty:
+    'An organisation with a team in it can’t be deleted. Move or delete its teams first.',
   already_requested: 'That’s already been asked. An admin will answer it.',
   already_in_organisation: 'That team is already in this organisation.',
   already_member: 'You’re already in that team.',
@@ -381,6 +385,8 @@ export function createTeamsHost({
         undefined,
         none,
       ),
+    deleteOrganisation: (organisationId) =>
+      change(`/organisations/${id(organisationId)}`, 'DELETE', undefined, none),
     mergeOrganisations: (into, from) =>
       change(`/organisations/${id(into)}/merge`, 'POST', { from }, none),
     team: async (teamId, signal) => {

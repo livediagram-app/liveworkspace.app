@@ -380,6 +380,33 @@ describe('a team joining an organisation', () => {
   });
 });
 
+describe('deleting an organisation left empty', () => {
+  it("is its admins' alone, and only once no team is left in it", async () => {
+    // Side starts in an organisation of its own, Ada its admin; moving it into Northwind leaves that one empty.
+    const side = (await as('ada', '/teams', 'POST', { name: 'Side' })).body;
+    const empty = side.organisationId as string;
+    await joinTeam(side.id, 'bea', 'member');
+    expect(
+      (await as('ada', `/organisations/${org}/teams`, 'POST', { teamId: side.id })).status,
+    ).toBe(200);
+    // Northwind still has teams: never deleted, by anyone. Its member (Dee) and a team's admin (Bea) are refused.
+    expect((await as('ada', `/organisations/${org}`, 'DELETE')).status).toBe(409);
+    expect((await as('dee', `/organisations/${org}`, 'DELETE')).status).toBe(403);
+    expect((await as('bea', `/organisations/${org}`, 'DELETE')).status).toBe(403);
+    // The empty one: someone outside it (Bea, Cy) learns nothing; its admin deletes it, and it leaves their list.
+    expect((await as('bea', `/organisations/${empty}`, 'DELETE')).status).toBe(404);
+    expect((await as('cy', `/organisations/${empty}`, 'DELETE')).status).toBe(404);
+    expect(
+      ((await as('ada', '/teams')).body.organisations as { id: string }[]).map((o) => o.id),
+    ).toContain(empty);
+    expect((await as('ada', `/organisations/${empty}`, 'DELETE')).status).toBe(200);
+    expect(
+      ((await as('ada', '/teams')).body.organisations as { id: string }[]).map((o) => o.id),
+    ).not.toContain(empty);
+    expect((await as('ada', `/organisations/${empty}`, 'DELETE')).status).toBe(404);
+  });
+});
+
 describe('billing seats', () => {
   it('counts each person once across the covered teams, under the first team by name', async () => {
     await joinTeam(support, 'cy', 'member');

@@ -414,6 +414,9 @@ export function Sidebar() {
       {organisations.map((org) => {
         const mine = teams.filter((t) => organisationOf.get(t.id) === org.id);
         const here = view.kind === 'organisation' && view.id === org.id;
+        // An organisation with none of the person's teams (its last moved out) shows only to its admins, who can
+        // delete it from its page; anyone else's sidebar drops it.
+        if (mine.length === 0 && org.role !== 'admin') return null;
         return (
           <SidebarGroup
             key={org.id}

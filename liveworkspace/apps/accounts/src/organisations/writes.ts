@@ -67,6 +67,38 @@ export async function renameOrganisation(
   return ok({ id: organisationId, name });
 }
 
+/**
+ * Deletes an organisation left with no team (the last moved out or was deleted), for its admins: it leaves their
+ * sidebars, and its open requests close. One with a team is refused (`organisation_not_empty`): every team is in one.
+ */
+export async function deleteOrganisation(
+  db: D1Database,
+  actor: Actor,
+  organisationId: string,
+  now = Date.now(),
+): Promise<Done> {
+  const org = await asAdmin(db, organisationId, actor);
+  if (!org.ok) return org;
+  // Checked in the same statement that deletes it, so a team moving in at that moment keeps its organisation.
+  const [deleted] = await db.batch([
+    db
+      .prepare(
+        `UPDATE organisation SET deletedAt = ?1, updatedAt = ?1
+         WHERE id = ?2 AND deletedAt IS NULL AND ${ORGANISATION_TEAMS.replace('?', '?2')} = 0`,
+      )
+      .bind(now, organisationId),
+    db
+      .prepare(
+        `UPDATE organisation_request SET status = 'refused'
+         WHERE organisationId = ?1 AND status = 'open'
+           AND EXISTS (SELECT 1 FROM organisation WHERE id = ?1 AND deletedAt = ?2)`,
+      )
+      .bind(organisationId, now),
+  ]);
+  if (!deleted?.meta.changes) return fail(409, 'organisation_not_empty');
+  return DONE;
+}
+
 /** Makes someone in the organisation (in one of its teams) its admin. */
 export async function addOrganisationAdmin(
   db: D1Database,

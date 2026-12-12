@@ -10,6 +10,7 @@ import {
   addOrganisationAdmin,
   addTeamToOrganisation,
   answerOrganisationRequest,
+  deleteOrganisation,
   joinEnteredTeam,
   mergeOrganisations,
   removeOrganisationAdmin,
@@ -36,6 +37,7 @@ export async function organisationRoutes(
     if (method === 'PATCH') {
       return answer(await renameOrganisation(db, actor, id, (await readBody(request)).name));
     }
+    if (method === 'DELETE') return answer(await deleteOrganisation(db, actor, id));
     return null;
   }
   if (sub === 'admins') {
