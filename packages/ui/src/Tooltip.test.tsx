@@ -152,6 +152,49 @@ describe('Tooltip', () => {
     expect(hint()?.style.left).not.toBe(moved);
   });
 
+  it('opens below its control with `below`, above it only when there is no room below', () => {
+    const { rerender } = render(
+      <Tooltip label="New Canvas in livediagram" below>
+        <button type="button" aria-label="New Canvas in livediagram" />
+      </Tooltip>,
+    );
+    const button = screen.getByRole('button');
+    const at = (top: number) =>
+      vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(200, top, 80, 40));
+    at(300);
+    fireEvent.pointerEnter(button, mouse);
+    advance(TOOLTIP_OPEN_DELAY_MS);
+    // Under the tile's foot (340), never over the heading above it.
+    expect(Number.parseFloat(hint()?.style.top ?? '0')).toBeGreaterThan(340);
+    fireEvent.pointerLeave(button, mouse);
+    advance(HINT_CLOSE_GRACE_MS + 1);
+    expect(hint()).toBeNull();
+
+    // At the foot of the window there is no room below: it flips above.
+    at(window.innerHeight - 30);
+    rerender(
+      <Tooltip label="New Canvas in livediagram" below>
+        <button type="button" aria-label="New Canvas in livediagram" />
+      </Tooltip>,
+    );
+    fireEvent.pointerEnter(button, mouse);
+    advance(TOOLTIP_OPEN_DELAY_MS);
+    expect(Number.parseFloat(hint()?.style.top ?? '0')).toBeLessThan(window.innerHeight - 30);
+  });
+
+  it('opens above its control by default', () => {
+    render(
+      <Tooltip label="Zoom in">
+        <button type="button" aria-label="Zoom in" />
+      </Tooltip>,
+    );
+    const button = screen.getByRole('button');
+    vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(200, 300, 80, 40));
+    fireEvent.pointerEnter(button, mouse);
+    advance(TOOLTIP_OPEN_DELAY_MS);
+    expect(Number.parseFloat(hint()?.style.top ?? '0')).toBeLessThan(300);
+  });
+
   it('adds no box to the layout around its control', () => {
     const { container } = render(
       <Tooltip label="Zoom in">
