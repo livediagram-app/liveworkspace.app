@@ -166,8 +166,8 @@ export function pageEdits({
   // (a view role) must not write its last typed name.
   mayEdit?: () => boolean;
   commitTabs: (map: (ts: Tab[]) => Tab[]) => void;
-  // The page the view should glide to: a new page (added or duplicated), or the page before a
-  // deleted one.
+  // The page the view should glide to: a new page (added or duplicated), or the page after a
+  // deleted one (the one before, when the last goes).
   onGoTo: (pageId: string) => void;
   // What a page action says it did (Split Into Pages).
   toastInfo?: (message: string) => void;
