@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
-import { shade, tint } from '@livediagram/document';
+import { imageFaceRect, shade, tint } from '@livediagram/document';
 import { Glyph } from '@livediagram/ui';
 import {
   EMPTY_FACE,
@@ -15,7 +15,8 @@ import { track } from '@/lib/telemetry';
 // rings, "No image yet", a line saying where pictures come from and a Select Image button that
 // opens the picker (as a double-click on the box does). Scaled to the box and trimmed to what it
 // holds; a box too small for words (a small avatar) shows the badge alone, and for an editor the
-// badge is the button.
+// badge is the button. Where a layout lays words over part of the frame, the face sits in the part it
+// left clear (the element's `emptyFaceArea`), so nothing on top hides the button.
 //
 // Painted from the tone (inked for the paper, dressed in the tab's theme), never from Tailwind's
 // chrome-following tokens, as the rest of the placeholder is.
@@ -32,6 +33,9 @@ const SHADOW_ALPHA = '55';
 // How far the badge's gradient runs away from its glyph colour, so the glyph only gains contrast.
 const BADGE_GRADIENT = 0.22;
 
+// `n` of `of` px as a CSS share.
+const share = (n: number, of: number) => `${Math.round((n / Math.max(1, of)) * 10000) / 100}%`;
+
 // The pointer-down that starts a drag or a selection on the element must not start on the button.
 const stop = (e: PointerEvent | MouseEvent) => e.stopPropagation();
 
@@ -44,6 +48,7 @@ export function ImageEmptyFace({
   surface,
   radius,
   fontFamily,
+  area,
   onOpenPicker,
 }: {
   elementId: string;
@@ -55,11 +60,16 @@ export function ImageEmptyFace({
   surface: 'light' | 'dark';
   radius: number;
   fontFamily?: string;
+  /** The element's `emptyFaceArea`: the part of the box the face sits in. Absent, the whole box. */
+  area?: unknown;
   /** Opens the image picker for this element; absent for someone who cannot pick. */
   onOpenPicker?: (elementId: string) => void;
 }) {
   const canPick = !!onOpenPicker;
-  const layout = imageEmptyLayout(width, height, { canPick, round });
+  const at = imageFaceRect(area, width, height);
+  const layout = imageEmptyLayout(at.width, at.height, { canPick, round });
+  // The face's part and its glow as shares of the box, so the dashed outline's width never shifts them.
+  const glowAt = `${share(at.x + at.width / 2, width)} ${share(at.y + at.height * 0.45, height)}`;
   const badgeTo =
     tone.onAccent === '#ffffff'
       ? shade(tone.accent, BADGE_GRADIENT)
@@ -114,7 +124,7 @@ export function ImageEmptyFace({
     <div
       data-image-placeholder={surface}
       data-image-empty={layout.kind === 'face' ? 'face' : 'badge'}
-      className={`group flex h-full w-full flex-col items-center justify-center overflow-hidden border-dashed border-[var(--ph-border)] text-center font-sans ${
+      className={`group relative h-full w-full overflow-hidden border-dashed border-[var(--ph-border)] text-center font-sans ${
         canPick
           ? 'cursor-pointer transition-colors hover:border-[var(--ph-hover-border)] motion-reduce:transition-none'
           : ''
@@ -123,10 +133,8 @@ export function ImageEmptyFace({
         {
           borderRadius: radius,
           borderWidth: Math.max(1.5, px(1.5)),
-          background: `radial-gradient(circle at 50% 45%, ${tone.accent}${GLOW_ALPHA}, transparent 65%), ${tone.body}`,
+          background: `radial-gradient(circle at ${glowAt}, ${tone.accent}${GLOW_ALPHA}, transparent 65%), ${tone.body}`,
           fontFamily,
-          gap: px(EMPTY_FACE.gapPx),
-          padding: px(EMPTY_FACE.padPx),
           '--ph-body': tone.body,
           '--ph-border': tone.border,
           '--ph-ink': tone.ink,
@@ -136,65 +144,78 @@ export function ImageEmptyFace({
       role={layout.kind === 'badge' && !canPick ? 'img' : undefined}
       aria-label={layout.kind === 'badge' && !canPick ? IMAGE_EMPTY_TITLE : undefined}
     >
-      {layout.kind === 'badge' ? (
-        badge(layout.badgePx, Math.round(layout.badgePx * 0.45), layout.badgePx / 6, canPick)
-      ) : (
-        <>
-          <span style={{ padding: px(EMPTY_FACE.ringPx) }} className="flex">
-            {badge(px(EMPTY_FACE.badgePx), px(EMPTY_FACE.glyphPx), px(EMPTY_FACE.ringPx), false)}
-          </span>
-          {layout.parts.title || layout.parts.line ? (
-            <span className="flex flex-col items-center" style={{ gap: px(4) }}>
-              {layout.parts.title ? (
-                <span
-                  className="font-semibold not-italic leading-[1.3]"
-                  style={{ fontSize: px(EMPTY_FACE.titlePx), color: tone.ink }}
-                >
-                  {IMAGE_EMPTY_TITLE}
-                </span>
-              ) : null}
-              {layout.parts.line ? (
-                <span
-                  className="not-italic leading-[1.35] [text-wrap:balance]"
-                  style={{
-                    fontSize: px(EMPTY_FACE.linePx),
-                    maxWidth: px(EMPTY_FACE.lineMaxPx),
-                    color: tone.muted,
-                  }}
-                >
-                  {IMAGE_EMPTY_LINE}
-                </span>
-              ) : null}
+      <div
+        data-image-empty-area=""
+        className="absolute flex flex-col items-center justify-center"
+        style={{
+          left: share(at.x, width),
+          top: share(at.y, height),
+          width: share(at.width, width),
+          height: share(at.height, height),
+          gap: px(EMPTY_FACE.gapPx),
+          padding: px(EMPTY_FACE.padPx),
+        }}
+      >
+        {layout.kind === 'badge' ? (
+          badge(layout.badgePx, Math.round(layout.badgePx * 0.45), layout.badgePx / 6, canPick)
+        ) : (
+          <>
+            <span style={{ padding: px(EMPTY_FACE.ringPx) }} className="flex">
+              {badge(px(EMPTY_FACE.badgePx), px(EMPTY_FACE.glyphPx), px(EMPTY_FACE.ringPx), false)}
             </span>
-          ) : null}
-          {layout.parts.button ? (
-            <button
-              type="button"
-              data-image-empty-action=""
-              className="pointer-events-auto inline-flex cursor-pointer items-center font-semibold not-italic shadow-sm outline-none transition-[filter,transform] duration-150 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97] motion-reduce:transition-none"
-              style={
-                {
-                  height: px(EMPTY_FACE.buttonPx),
-                  gap: px(6),
-                  paddingInline: px(11),
-                  borderRadius: px(8),
-                  fontSize: px(EMPTY_FACE.buttonFontPx),
-                  background: tone.accent,
-                  color: tone.onAccent,
-                  '--tw-ring-color': tone.accent,
-                  '--tw-ring-offset-color': tone.body,
-                } as CSSProperties
-              }
-              onPointerDown={stop}
-              onDoubleClick={stop}
-              onClick={open}
-            >
-              <UploadGlyph size={px(13)} />
-              {IMAGE_EMPTY_ACTION}
-            </button>
-          ) : null}
-        </>
-      )}
+            {layout.parts.title || layout.parts.line ? (
+              <span className="flex flex-col items-center" style={{ gap: px(4) }}>
+                {layout.parts.title ? (
+                  <span
+                    className="font-semibold not-italic leading-[1.3]"
+                    style={{ fontSize: px(EMPTY_FACE.titlePx), color: tone.ink }}
+                  >
+                    {IMAGE_EMPTY_TITLE}
+                  </span>
+                ) : null}
+                {layout.parts.line ? (
+                  <span
+                    className="not-italic leading-[1.35] [text-wrap:balance]"
+                    style={{
+                      fontSize: px(EMPTY_FACE.linePx),
+                      maxWidth: px(EMPTY_FACE.lineMaxPx),
+                      color: tone.muted,
+                    }}
+                  >
+                    {IMAGE_EMPTY_LINE}
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
+            {layout.parts.button ? (
+              <button
+                type="button"
+                data-image-empty-action=""
+                className="pointer-events-auto inline-flex cursor-pointer items-center font-semibold not-italic shadow-sm outline-none transition-[filter,transform] duration-150 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97] motion-reduce:transition-none"
+                style={
+                  {
+                    height: px(EMPTY_FACE.buttonPx),
+                    gap: px(6),
+                    paddingInline: px(11),
+                    borderRadius: px(8),
+                    fontSize: px(EMPTY_FACE.buttonFontPx),
+                    background: tone.accent,
+                    color: tone.onAccent,
+                    '--tw-ring-color': tone.accent,
+                    '--tw-ring-offset-color': tone.body,
+                  } as CSSProperties
+                }
+                onPointerDown={stop}
+                onDoubleClick={stop}
+                onClick={open}
+              >
+                <UploadGlyph size={px(13)} />
+                {IMAGE_EMPTY_ACTION}
+              </button>
+            ) : null}
+          </>
+        )}
+      </div>
     </div>
   );
 }

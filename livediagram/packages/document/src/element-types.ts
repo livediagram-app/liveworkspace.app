@@ -5,6 +5,7 @@
 // stay in index.ts and are imported here (type-only, so no runtime cycle).
 import type { ChairFacing, RoomDoor } from './retired-elements';
 import type { Finish } from '@liveworkspace/element-model/finish';
+import type { ImageFaceArea } from '@liveworkspace/element-model/image-frame';
 import type { EventStormingNoteKind } from './event-storming';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
 import type { CommentThread } from './comments';
@@ -989,6 +990,10 @@ export type ImageElement = {
   // box (cropping) — used by the hero + avatar (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md) so a
   // photo fills the area / circle rather than letterboxing.
   objectFit?: 'cover' | 'contain';
+  // Where the empty frame's face (No image yet and its Select Image button) sits, as fractions of the box: set by a
+  // layout that lays words or a panel over part of the frame (docs/specs/009-elements/images.md "Placeholder
+  // rendering"). Absent = the whole box.
+  emptyFaceArea?: ImageFaceArea;
   // Hero caption card (docs/specs/009-elements/web-components-and-no-groups.md): a themed card inset near the bottom of the
   // image carrying a title + a supporting line, in `fillColor` with
   // `textColor` (white by default). Present = shown; the palette's Hero is an

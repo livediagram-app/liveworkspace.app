@@ -16,6 +16,7 @@ import type { Finish } from './finish';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
 import type { CommentThread } from './comments';
 import type { ElementAction } from '@liveworkspace/element-model/element-action';
+import type { ImageFaceArea } from '@liveworkspace/element-model/image-frame';
 import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
 import type {
   BorderStroke,
@@ -549,6 +550,10 @@ export type ImageElement = {
   // box (cropping) — used by the hero + avatar (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md) so a
   // photo fills the area / circle rather than letterboxing.
   objectFit?: 'cover' | 'contain';
+  // Where the empty frame's face (No image yet and its Select Image button) sits, as fractions of the box: set by a
+  // layout that lays words or a panel over part of the frame (docs/specs/009-elements/images.md "Placeholder
+  // rendering"). Absent = the whole box.
+  emptyFaceArea?: ImageFaceArea;
   // The picture this one was cut out of by Remove Background
   // (liveworkspace/docs/specs/011-workbench/remove-background.md): a gallery id, or a data: URI in an Offline
   // document. Restore Original puts it back.

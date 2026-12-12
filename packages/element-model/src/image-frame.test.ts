@@ -4,10 +4,12 @@ import {
   MASK_LABEL,
   cleanImageCrop,
   imageDrawsCover,
+  imageFaceRect,
   imageIsShaped,
   imageLayout,
   imageMaskPath,
   isImageCrop,
+  isImageFaceArea,
   isImageMask,
   withImageGreyscale,
   withImageMask,
@@ -150,5 +152,34 @@ describe('mask and greyscale edits', () => {
       'Star',
       'Blob',
     ]);
+  });
+});
+
+// images.md "Placeholder rendering": where words lie over an empty frame, its face sits in the part left clear.
+describe('an empty frame’s face area', () => {
+  it('takes a part of the box and refuses the rest', () => {
+    expect(isImageFaceArea({ x: 0.5, y: 0.1, width: 0.5, height: 0.4 })).toBe(true);
+    expect(isImageFaceArea({ x: 0, y: 0, width: 1, height: 1 })).toBe(true);
+    expect(isImageFaceArea({ x: 0.6, y: 0, width: 0.5, height: 1 })).toBe(false);
+    expect(isImageFaceArea({ x: 0, y: 0, width: 0.05, height: 1 })).toBe(false);
+    expect(isImageFaceArea({ x: -0.1, y: 0, width: 0.5, height: 1 })).toBe(false);
+    expect(isImageFaceArea({ x: 0, y: 0, width: Number.NaN, height: 1 })).toBe(false);
+    expect(isImageFaceArea('top right')).toBe(false);
+  });
+
+  it('places the face in that part, or across the whole box without one', () => {
+    expect(imageFaceRect({ x: 0.5, y: 0.1, width: 0.5, height: 0.4 }, 800, 400)).toEqual({
+      x: 400,
+      y: 40,
+      width: 400,
+      height: 160,
+    });
+    expect(imageFaceRect(undefined, 800, 400)).toEqual({ x: 0, y: 0, width: 800, height: 400 });
+    expect(imageFaceRect({ x: 0.9, y: 0, width: 0.5, height: 1 }, 800, 400)).toEqual({
+      x: 0,
+      y: 0,
+      width: 800,
+      height: 400,
+    });
   });
 });

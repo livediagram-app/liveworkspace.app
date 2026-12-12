@@ -26,6 +26,7 @@ import { ADDER_KEY_LENGTH } from '@liveworkspace/model-core/adder';
 import { ENTITY_MAX_FIELDS, PAGE_HEADING_MAX } from './data-shapes';
 import { isQuickSwatchSlot } from '@liveworkspace/element-model/quick-swatches';
 import { isImageCredit } from '@liveworkspace/model-core/image-credit';
+import { isImageFaceArea } from '@liveworkspace/element-model/image-frame';
 import {
   isBendDelta,
   isCurvePoints,
@@ -357,6 +358,12 @@ const IMAGE_FIELD_CHECKS: readonly FieldCheck[] = [
   },
   // Image search credit (docs/specs/009-elements/image-search.md).
   { field: 'credit', valid: isImageCredit, rule: 'an image credit' },
+  // Where an empty frame's face sits (docs/specs/009-elements/images.md "Placeholder rendering").
+  {
+    field: 'emptyFaceArea',
+    valid: isImageFaceArea,
+    rule: 'fractions { x, y, width, height } of the box, each side at least 0.1, inside 0..1',
+  },
   // The picture a cut-out was made from (liveworkspace/docs/specs/011-workbench/remove-background.md).
   {
     field: 'originalImageId',

@@ -28,6 +28,7 @@ import {
   IMAGE_CROP_MIN,
   IMAGE_MASKS,
   isImageCrop,
+  isImageFaceArea,
   isImageMask,
 } from '@liveworkspace/element-model/image-frame';
 import {
@@ -272,6 +273,12 @@ const IMAGE_FIELD_CHECKS: readonly FieldCheck[] = [
   },
   // Image search credit (docs/specs/009-elements/image-search.md).
   { field: 'credit', valid: isImageCredit, rule: 'an image credit' },
+  // Where an empty frame's face sits (docs/specs/009-elements/images.md "Placeholder rendering").
+  {
+    field: 'emptyFaceArea',
+    valid: isImageFaceArea,
+    rule: 'fractions { x, y, width, height } of the box, each side at least 0.1, inside 0..1',
+  },
   // Crop, mask and greyscale (docs/specs/009-elements/picture-crop-and-mask.md).
   {
     field: 'crop',

@@ -589,3 +589,9 @@ export * from './team-utility-kinds';
 export * from './office-team-utility';
 export * from './care-kinds';
 export * from './office-care';
+// Where an empty image frame's face sits (docs/specs/009-elements/images.md "Placeholder rendering").
+export {
+  imageFaceRect,
+  isImageFaceArea,
+  type ImageFaceArea,
+} from '@liveworkspace/element-model/image-frame';

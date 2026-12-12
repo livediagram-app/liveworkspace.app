@@ -553,3 +553,9 @@ export { loopSelfEdges } from './graph-self-loops';
 // The graph look's detour search, for a pass that reroutes lines after the layout (the api's Draw with AI).
 export { anchorsInUse, bestRoute, isBackdrop, through } from './graph-look-routes';
 export { ROUTER_BUDGET, runsOf, type RouterBudget, type Run } from './orthogonal-router';
+// Where an empty image frame's face sits (docs/specs/009-elements/images.md "Placeholder rendering").
+export {
+  imageFaceRect,
+  isImageFaceArea,
+  type ImageFaceArea,
+} from '@liveworkspace/element-model/image-frame';
