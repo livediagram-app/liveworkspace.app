@@ -19,8 +19,8 @@
         "{\"title\": \"What we do\", \"body\": [\"Answer\", \"Reply to every customer within four hours.\", \"Fix\", \"Solve the problem, not only the ticket.\", \"Learn\", \"Turn each answer into a help article.\"], \"notes\": \"Everything we do falls into three parts. You will spend time on all three in your first month.\"}"
       ],
       [
-        "{\"layout\": \"process\"}",
-        "{\"title\": \"How a ticket flows\", \"subtitle\": \"Four steps from question to answer.\", \"body\": [\"Triage\", \"Reply\", \"Resolve\", \"Review\", \"Tag it and set its priority.\", \"Answer in plain words.\", \"Confirm it is fixed.\", \"Note what we learned.\", \"Most tickets finish in a day.\"], \"notes\": \"Every ticket follows these four steps. Your buddy will walk through a few with you on day one.\"}"
+        "{\"layout\": \"slide-four-steps\"}",
+        "{\"title\": \"Every ticket takes the same four steps\", \"body\": [\"HOW A TICKET FLOWS\", \"QUESTION TO ANSWER\", \"Most in a day\", \"Triage\", \"Tag it and set its priority.\", \"FIRST HOUR\", \"Reply\", \"Answer in plain words.\", \"WITHIN 4 HOURS\", \"Resolve\", \"Confirm it is fixed.\", \"SAME DAY\", \"Review\", \"Note what we learned.\", \"END OF WEEK\"], \"notes\": \"Every ticket follows these four steps. Your buddy will walk through a few with you on day one.\"}"
       ],
       [
         "{\"layout\": \"slide-resources\"}",
