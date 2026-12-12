@@ -12,6 +12,7 @@ import {
   coverFill,
   coverKindOf,
   coverObjectPosition,
+  isLightCoverGradient,
   type TabCover,
 } from '@liveknowledge/document';
 import { fillCss } from '@/lib/page-paint';
@@ -85,6 +86,14 @@ function PageCoverBandView({ cover, editable }: { cover: TabCover; editable: boo
             loaded ? 'opacity-100' : 'opacity-0'
           }`}
           style={{ objectPosition: coverObjectPosition(focus) }}
+        />
+      ) : null}
+      {isLightCoverGradient(cover) ? (
+        // A light gradient in the dark appearance: veiled toward the dark ground, so it never glares (page-surface.md).
+        <span
+          aria-hidden
+          data-cover-veil=""
+          className="pointer-events-none absolute inset-0 hidden dark:block dark:bg-slate-950/55"
         />
       ) : null}
       {fill?.kind === 'gradient' && fill.motion ? (
