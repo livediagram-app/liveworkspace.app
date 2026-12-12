@@ -245,7 +245,15 @@ export function explainerPage(k: Kit): Element[] {
     const rx = colW + u * 6;
     const cw = (W - rx - gap) / 2;
     const head = intro(k, 0, u * 12, colW, EXPLAINER.title, 6.6, EXPLAINER.standfirst, 3);
-    return [...top, ...head.els, ...columns(rx, u * 12, cw, gap, 2.5, H), source(0, colW, 2.2)];
+    // The quote under the standfirst holds the left column; the paragraphs and In Short fill the two beside it.
+    const quote = block(k, 0, head.bottom + u * 6, colW, EXPLAINER.quote, bold(k, 3.6));
+    return [
+      ...top,
+      ...head.els,
+      quote,
+      ...columns(rx, u * 12, cw, gap, 3, H - u * 2, false),
+      source(0, colW, 2.2),
+    ];
   }
   const square = shape === 'square';
   const roomy = H / u >= 140;

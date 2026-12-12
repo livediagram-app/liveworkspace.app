@@ -1523,7 +1523,7 @@ US Letter).
   the facts in bold. _Parts_: a header line (who, what kind of leaflet); the title; a quiet lead; two column heads
   ("What people say", "What the research says"); five rows under hairlines, the myth struck through in the quieter ink
   on the left and the fact in bold on the right with an accent tick; the source at the foot. A landscape page sets the
-  title, lead and source down the left and the rows down the right. _When_: correcting what people believe; not pros
+  title and lead down the left, the source at that column's foot, and the rows down the right. _When_: correcting what people believe; not pros
   and cons (Detail) or before and after.
 - **Glossary** (`explain-glossary`). _Purpose_: the jargon of one subject in plain words. _Leads the eye_: the title,
   then the term to learn first. _Parts_: a header line ("Eight words to know"); the title; a quiet lead; eight terms A
