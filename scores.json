@@ -1,0 +1,344 @@
+{
+ "virtual-office": {
+  "r0": [
+   6.5,
+   "45%. Rooms far bigger than their few pieces; top row offset from the bottom row so the outline is ragged; the Kitchen's fish tank and chairs float mid-floor."
+  ],
+  "r1": [
+   8,
+   "Roomy at 10%: rooms sized to their pieces; a lone desk on the right of Desks, the kitchen chairs floating."
+  ],
+  "r2": [
+   8,
+   "Kitchen chairs and fish tank on a rug; the lone desk remains."
+  ],
+  "r4": [
+   8.5,
+   "The six desks one bench, four and two; every room furnished to its size."
+  ]
+ },
+ "coworking-space": {
+  "r0": [
+   6.5,
+   "42%, a long thin strip; the middle third of the floor is bare; the two glass booths stand inside each other's outline; the front wall is a row of odd machines."
+  ],
+  "r2": [
+   8.5,
+   "A shared table fills the middle; the three glass rooms end on one line."
+  ]
+ },
+ "team-pod": {
+  "r0": [
+   7,
+   "76%, reads well, but the centre of the pod is bare floor between the desks and the table."
+  ],
+  "r1": [
+   8.5,
+   "Not opened out: 91% in Edit, the pod reads close and full."
+  ]
+ },
+ "focus-library": {
+  "r0": [
+   7,
+   "64%; a bare middle; six desks split four and two, the two marooned under the pods."
+  ],
+  "r1": [
+   8.5,
+   "Roomy at 10%: 71%; shelves, desks, booths and two reading corners, no bare middle."
+  ]
+ },
+ "all-hands-hall": {
+  "r0": [
+   6.5,
+   "61%; chairs spread thin, a third of the hall empty behind the last row, the foyer a strip of loose pieces."
+  ],
+  "r1": [
+   8,
+   "Roomy at 5%: the empty band behind the rows gone; the foyer lamps stood out on the floor."
+  ],
+  "r2": [
+   8.5,
+   "Foyer lamps against the wall; stage, 32 seats at the minimum aisle, foyer tidy. The rows look light in 3D only because each needs its 120 px aisle."
+  ]
+ },
+ "training-room": {
+  "r0": [
+   7,
+   "61%; four tables in the back half, the front 40% of the room empty."
+  ],
+  "r1": [
+   8.5,
+   "1240 by 1000: the four tables fill the room before the stage."
+  ]
+ },
+ "rooftop-bar": {
+  "r0": [
+   8.5,
+   "68%; symmetric terrace, bar along the back, fire pit centre, lounges either side."
+  ]
+ },
+ "cafe": {
+  "r0": [
+   8,
+   "67%; clear counter, tables and terrace; the middle pair of chairs looked back to back at first glance but face their partners."
+  ],
+  "r1": [
+   8.5,
+   "The table-less pair of chairs gone: counter, kitchen, two tables, chess, sofa nook and terrace, the middle open for the pad."
+  ]
+ },
+ "garden-retreat": {
+  "r0": [
+   8.5,
+   "48%; a fenced garden with the summer house and glasshouse, paths meeting at the fountain; reads at once."
+  ]
+ },
+ "city-park": {
+  "r0": [
+   8.5,
+   "44%; paths cross at the fountain, river and bridge in front; tidy."
+  ]
+ },
+ "company-campus": {
+  "r0": [
+   8,
+   "29% for a whole site; clear garden, but the left column's rooms are cramped against roomy right ones."
+  ],
+  "r0b": [
+   8.5,
+   "Unchanged; rescored from the full-size round 0 shot: the left rooms are smaller but full, the garden and river tie the site together."
+  ]
+ },
+ "conference-venue": {
+  "r0": [
+   8,
+   "35%; main hall and courtyard read well; the breakouts are big rooms with one small table each."
+  ],
+  "r0b": [
+   8.5,
+   "Unchanged; rescored from the full-size round 0 shot: a breakout of 490 by 420 for one six-seat table suits its job."
+  ]
+ },
+ "startup-hq": {
+  "r0": [
+   7.5,
+   "36%; the road and bus stop start halfway along the site, so the plan's front edge is ragged."
+  ],
+  "r1": [
+   8.5,
+   "The road runs along the whole front."
+  ]
+ },
+ "school-quad": {
+  "r0": [
+   8.5,
+   "28% for a site; quad, rooms and paths tidy and readable."
+  ]
+ },
+ "hotel-and-suites": {
+  "r0": [
+   6,
+   "Lobby floor: the lobby had no walls, so its desk, sofas and fish tank stood on bare ground between floating rooms; the Library Lounge stood apart."
+  ],
+  "r1": [
+   8.5,
+   "The Lobby is a walled room under the band of rooms, the Library Lounge beside it, the Business Centre full depth: one outline and the porch."
+  ]
+ },
+ "coworking-tower": {
+  "r0": [
+   6,
+   "Ground floor: the same open lobby with no walls, lifts and stairs loose on the bare floor."
+  ],
+  "r1": [
+   8,
+   "Walled now: a Lift Hall and a Lobby; the lobby itself near empty."
+  ],
+  "r3": [
+   8.5,
+   "A Reception Desk faces the entrance; the lobby reads as a lobby."
+  ]
+ },
+ "expo-hall": {
+  "r0": [
+   8.5,
+   "Booth rows and aisles read at once; dense and even."
+  ]
+ },
+ "beach-offsite": {
+  "r0": [
+   8,
+   "A beach site; the huts and loungers are a little scattered but the shore, boardwalk and bar read clearly."
+  ],
+  "r4": [
+   8.5,
+   "Truck clear of the walk, hammocks hung between their palms: lagoon and huts, walk, campfire, pool and shore read as zones."
+  ]
+ },
+ "arcade-lounge": {
+  "r0": [
+   8,
+   "Arcade cabinets lining both walls, pool and air hockey in the middle; the centre of the floor is a little open."
+  ],
+  "r3": [
+   8.5,
+   "Floor 800 deep: machines, tables and desk fill it."
+  ]
+ },
+ "games-night-den": {
+  "r0": [
+   7.5,
+   "Three rooms read well, but the front hall is the biggest room in the house and nearly empty."
+  ],
+  "r1": [
+   8.5,
+   "The hall 400 deep: no longer the biggest, emptiest room."
+  ]
+ },
+ "sports-bar": {
+  "r0": [
+   8.5,
+   "Screens on every wall, tables in rows, bar along the back; dense."
+  ]
+ },
+ "family-house": {
+  "r0": [
+   8.5,
+   "Rooms, hall and garden read as a home; the garden is lively."
+  ]
+ },
+ "city-townhouse": {
+  "r0": [
+   8.5,
+   "A street-front house with the road, park strip and bus stop; tidy."
+  ]
+ },
+ "country-cottage": {
+  "r0": [
+   8.5,
+   "Cottage, garden, river and bridge; reads at once."
+  ]
+ },
+ "music-hall": {
+  "r0": [
+   8.5,
+   "Stage, seat rows, bar and foyer; clear and dense."
+  ]
+ },
+ "interview-suite": {
+  "r0": [
+   6,
+   "The waiting area had no walls: sofas, desk and plants floating on bare ground below the rooms."
+  ],
+  "r1": [
+   7.5,
+   "Walled now, but the waiting area's front half bare."
+  ],
+  "r2": [
+   8.5,
+   "900 deep: the waiting area holds its sofas, desk and wall pieces with no bare strip."
+  ]
+ },
+ "client-lounge": {
+  "r0": [
+   6,
+   "The same fault: the lounge, bar and desk floating on bare ground below the rooms."
+  ],
+  "r1": [
+   7.5,
+   "Walled now, but the lounge's front strip bare."
+  ],
+  "r2": [
+   8.5,
+   "1040 deep, the rooms one depth: one back wall, a full lounge."
+  ]
+ },
+ "document-room": {
+  "r0": [
+   8.5,
+   "One room, a long table on a rug facing the big screen; its purpose is plain."
+  ]
+ },
+ "classroom": {
+  "r0": [
+   8.5,
+   "Desk rows, the teacher's desk, breakout rooms down the side; tidy."
+  ]
+ },
+ "hackathon-hall": {
+  "r0": [
+   8.5,
+   "Team tables in rows, stage, demo area and kitchen; dense."
+  ]
+ },
+ "art-gallery": {
+  "r0": [
+   8.5,
+   "Galleries with hung walls and plinths, the sculpture garden in front; elegant."
+  ]
+ },
+ "wellness-studio": {
+  "r0": [
+   8.5,
+   "Studios and the garden with pond and paths; calm and full."
+  ]
+ },
+ "sprint-studio": {
+  "r0": [
+   7.5,
+   "Two desk islands on a 2240 by 800 floor: its right half and front strip bare."
+  ],
+  "r3": [
+   8.5,
+   "Three islands on a 700 deep floor; the stand-up corner between."
+  ]
+ },
+ "onboarding-centre": {
+  "r0": [
+   8.5,
+   "Rooms along a corridor and a garden path; reads well."
+  ]
+ },
+ "networking-mixer": {
+  "r0": [
+   8.5,
+   "Round tables on rugs, a speed-networking row, bar and library; dense."
+  ]
+ },
+ "celebration-hall": {
+  "r0": [
+   8.5,
+   "Dance floor, buffet, lounges and a garden; festive and full."
+  ]
+ },
+ "riverside-town": {
+  "r0": [
+   8.5,
+   "Streets, river, square and buildings; a whole town that reads."
+  ]
+ },
+ "career-fair": {
+  "r0": [
+   8.5,
+   "Stands in rows and interview booths along the front; tidy."
+  ]
+ },
+ "hospital": {
+  "r0": [
+   8.5,
+   "Wards along the back, corridor, departments, garden; tidy in light and dark."
+  ]
+ },
+ "festival-field": {
+  "r0": [
+   8.5,
+   "A fenced festival site: stage, bars, food trucks and paths; full and readable."
+  ]
+ },
+ "mountain-lodge": {
+  "r0": [
+   8.5,
+   "Lodge, cabins, river and campfire read at once; the lawn right of the dining hall a little open."
+  ]
+ }
+}
