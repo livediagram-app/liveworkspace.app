@@ -61,9 +61,16 @@ export const KeyIcon = (p: IconProps) => (
     <path d="m10.7 12.3 9.8-9.8M16 7l3 3M19 4l2 2" />
   </Line>
 );
+// AI: Lucide's "sparkles", the four-point star with its two small glints.
 export const SparkIcon = (p: IconProps) => (
   <Line {...p}>
-    <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
+    <path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" />
+    <path d="M20 3v4M22 5h-4M4 17v2M5 18H3" />
+  </Line>
+);
+export const InfinityIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z" />
   </Line>
 );
 // No AI: the spark struck through (Lucide's "ban" stroke over the spark's rays).
@@ -94,6 +101,17 @@ export const ClockIcon = (p: IconProps) => (
   <Line {...p}>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 7v5l3 2" />
+  </Line>
+);
+export const CardIcon = (p: IconProps) => (
+  <Line {...p}>
+    <rect x="2" y="5" width="20" height="14" rx="2" />
+    <path d="M2 10h20" />
+  </Line>
+);
+export const ChevronDownIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="m6 9 6 6 6-6" />
   </Line>
 );
 export const UsersIcon = (p: IconProps) => (

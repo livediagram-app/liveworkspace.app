@@ -43,7 +43,7 @@ export function startQuery(app: BrandApp): string {
 export const IMPORT_SOURCES = [
   { id: 'notion', label: 'Notion', app: 'liveknowledge' },
   { id: 'confluence', label: 'Confluence', app: 'liveknowledge' },
-  { id: 'markdown', label: 'Markdown folder', app: 'liveknowledge' },
+  { id: 'markdown', label: 'Markdown Folder', app: 'liveknowledge' },
   { id: 'drawio', label: 'draw.io', app: 'livediagram' },
 ] as const satisfies readonly { id: string; label: string; app: BrandApp }[];
 
@@ -127,7 +127,7 @@ export function StartStep({ app, onPick, importHref }: StartProps) {
         </div>
       </div>
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <span className={`text-[13px] font-semibold ${MUTED}`}>Or bring work in</span>
+        <span className={`text-[13px] font-semibold ${MUTED}`}>Or Bring Work In</span>
         <ul className="flex flex-wrap gap-2">
           {IMPORT_SOURCES.map((source) => {
             const href = importHref(source);

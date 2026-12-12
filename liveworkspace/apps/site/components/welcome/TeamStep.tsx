@@ -349,7 +349,7 @@ export function TeamStep({
             Waiting for {made.asked} to approve. It works on its own until then.
           </p>
         ) : null}
-        {made.link ? <CopyField text={made.link} label="Copy the join link" /> : null}
+        {made.link ? <CopyField text={made.link} label="Copy the Join Link" /> : null}
         {error ? (
           <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">
             {error}
@@ -397,19 +397,19 @@ export function TeamStep({
     >
       {!invitations.length ? (
         <div className="flex items-center justify-between gap-3">
-          <h2 className={`text-[15px] font-semibold ${INK}`}>Your new team</h2>
+          <h2 className={`text-[15px] font-semibold ${INK}`}>Your New Team</h2>
           <button
             type="button"
             onClick={() => go('ask')}
             className={`relative h-11 shrink-0 rounded-lg px-2 text-sm font-semibold underline decoration-slate-400 underline-offset-4 hover:decoration-current sm:h-8 ${INK}`}
           >
-            <span className="text-optical-centre">Not now</span>
+            <span className="text-optical-centre">Not Now</span>
           </button>
         </div>
       ) : null}
       {invitations.length ? (
         <section aria-label="Invitations waiting for you" className="flex flex-col gap-2">
-          <h2 className={`text-[13px] font-semibold ${MUTED}`}>Waiting for you</h2>
+          <h2 className={`text-[13px] font-semibold ${MUTED}`}>Waiting for You</h2>
           <ul className="flex flex-col gap-2">
             {invitations.map((invitation) => (
               <Invitation key={invitation.id} invitation={invitation} onJoin={join} now={now} />
@@ -475,7 +475,7 @@ export function TeamStep({
         </div>
         <div className="lg:col-span-4">
           <GlassField
-            label="Invite by email"
+            label="Invite by Email"
             inputMode="email"
             value={emails}
             onChange={setEmails}
@@ -486,9 +486,9 @@ export function TeamStep({
           />
         </div>
         <div className="flex flex-col gap-[7px] lg:col-span-2">
-          <span className={`text-[13px] font-semibold leading-[18px] ${MUTED}`}>Join link</span>
+          <span className={`text-[13px] font-semibold leading-[18px] ${MUTED}`}>Join Link</span>
           <span className="flex h-12 items-center gap-3">
-            <Toggle label="Make a join link" on={link} onChange={setLink} />
+            <Toggle label="Make a Join Link" on={link} onChange={setLink} />
             <span className={`text-sm ${MUTED}`}>Anyone with it can join</span>
           </span>
         </div>

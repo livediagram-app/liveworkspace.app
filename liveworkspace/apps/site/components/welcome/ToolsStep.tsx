@@ -92,7 +92,7 @@ export function ToolsStep({
           </h2>
           <StatusPill ok={mcp}>{mcp ? `Connected · ${live.mcp}` : 'Waiting'}</StatusPill>
         </div>
-        <CopyField text={address} label="Copy the MCP address" />
+        <CopyField text={address} label="Copy the MCP Address" />
         <p className={`text-[13px] leading-[19px] ${MUTED}`}>
           Claude: Settings › Connectors › Add custom connector.{' '}
           <a
@@ -102,7 +102,7 @@ export function ToolsStep({
             rel="noopener noreferrer"
             className={`font-semibold underline underline-offset-2 hover:decoration-2 ${INK}`}
           >
-            Other assistants
+            Other Assistants
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
@@ -113,11 +113,11 @@ export function ToolsStep({
           <h2 id="wl-cli" className={`text-[15px] font-semibold ${INK}`}>
             Terminal · CLI
           </h2>
-          <StatusPill ok={live.cli}>{live.cli ? 'Signed in' : 'Waiting'}</StatusPill>
+          <StatusPill ok={live.cli}>{live.cli ? 'Signed In' : 'Waiting'}</StatusPill>
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
-          <CopyField text={CLI_INSTALL} label="Copy the install command" />
-          <CopyField text={CLI_SIGN_IN} label="Copy the sign-in command" />
+          <CopyField text={CLI_INSTALL} label="Copy the Install Command" />
+          <CopyField text={CLI_SIGN_IN} label="Copy the Sign-In Command" />
         </div>
         <p className={`text-[13px] leading-[19px] ${FAINT}`}>
           Sign-in opens this browser to approve the device.

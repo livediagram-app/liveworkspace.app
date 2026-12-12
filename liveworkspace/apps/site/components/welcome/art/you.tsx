@@ -137,7 +137,12 @@ export function YouArt({
           </span>
         </At>
         <At aria-hidden x={cx + (phone ? 40 : 70)} y={cy + (phone ? 40 : 50)} style={{ zIndex: 4 }}>
-          <Cursor fill={me.colour.deep} name={me.displayName} size={phone ? 24 : 30} />
+          <span
+            className="wl-drift block"
+            style={{ '--wl-reach': phone ? 0.6 : 1 } as React.CSSProperties}
+          >
+            <Cursor fill={me.colour.deep} name={me.displayName} size={phone ? 24 : 30} />
+          </span>
         </At>
         {me.timeLabel && !phone ? (
           <At aria-hidden x={cx - 250} y={cy + 150} className="flex w-[500px] justify-center">

@@ -1,12 +1,48 @@
 'use client';
 
-// Your AI: built-in AI or the person's own key either side of the prism, and No AI under it, the chosen one lit from
-// the prism, each a button picking it. The beams and the lit ring ease to a new choice; with No AI both beams go grey
-// and only No AI's ring is lit. Part of the welcome's stage (../art.tsx).
+// Your AI: Built-In AI, Your Own Key and No AI as satellites orbiting the prism, in the options' order round the ring,
+// the chosen one lit and beamed to from the prism, each a button picking it. No AI is a little smaller and takes no
+// beam: picked, only its ring is lit. Part of the welcome's stage (../art.tsx).
 
 import { KeyIcon, LockIcon, NoAiIcon, SparkIcon } from '../icons';
-import { At, Beams, Halo, Prism, Satellite, StageLabel, type BeamSpec } from '../stage-parts';
+import { At, FollowBeam, Halo, Orbit, Prism, Satellite, StageLabel } from '../stage-parts';
 import { type ArtItems, type ArtState, W, H, CX, CY, PW, PH, PCX, ArtButton, Frame } from './frame';
+import { OrbitField, Orbiter, type Hub, type Ring } from './orbit';
+
+/** The three, a third of a lap apart and in the options' order as the ring turns: Built-In AI on the left, Your Own Key
+ *  up on the right, No AI in front. */
+export const AI_ITEMS = [
+  {
+    key: 'built-in',
+    angle: 200,
+    title: 'Built-In AI',
+    sub: 'Included · daily allowance',
+    color: '#84cc16',
+    beam: { light: '#65a30d', dark: '#a3e635' },
+    tone: 'text-lime-700 dark:text-lime-300',
+  },
+  {
+    key: 'own',
+    angle: 320,
+    title: 'Your Own Key',
+    sub: 'Anthropic or OpenAI',
+    color: '#f59e0b',
+    beam: { light: '#d97706', dark: '#f59e0b' },
+    tone: 'text-amber-700 dark:text-amber-300',
+  },
+  {
+    key: 'off',
+    angle: 80,
+    title: 'No AI',
+    sub: 'Hidden in every app',
+    color: '#64748b',
+    beam: null,
+    tone: 'text-slate-700 dark:text-slate-200',
+  },
+] as const;
+
+/** A lap in 72 seconds, its own pace beside Connect's minute. */
+export const AI_LAP_S = 72;
 
 export function AiArt({
   me,
@@ -20,128 +56,113 @@ export function AiArt({
   const w = phone ? PW : W;
   const h = phone ? PH : H;
   const cx = phone ? PCX : CX;
-  const cy = phone ? 76 : CY;
-  const { own, off } = me.ai;
-  const builtIn = !own && !off;
-  const lime = { light: '#65a30d', dark: '#a3e635' };
-  const amber = { light: '#d97706', dark: '#f59e0b' };
-  const grey = { light: '#94a3b8', dark: '#94a3b8' };
-  const side = phone ? 112 : 320;
-  const drop = phone ? 92 : 90;
-  const size = phone ? 76 : 120;
-  // No AI sits under the prism, between the two, a little lower and smaller: the choice of none.
-  const offDrop = phone ? 112 : 138;
-  const offSize = phone ? 60 : 96;
-  const beams: BeamSpec[] = [
-    {
-      x0: cx - 20,
-      y0: cy + 20,
-      x1: cx - side + (phone ? 10 : 20),
-      y1: cy + drop,
-      color: builtIn ? lime : grey,
-      w0: 4,
-      w1: phone ? 34 : 70,
-      opacity: builtIn ? 0.5 : 0.15,
-      darkOpacity: builtIn ? 0.65 : 0.2,
-    },
-    {
-      x0: cx + 20,
-      y0: cy + 20,
-      x1: cx + side - (phone ? 10 : 20),
-      y1: cy + drop,
-      color: own ? amber : grey,
-      w0: 4,
-      w1: phone ? 34 : 70,
-      opacity: own ? 0.5 : 0.15,
-      darkOpacity: own ? 0.65 : 0.2,
-    },
-  ];
-  const sats = [
-    {
-      key: 'built-in',
-      x: cx - side,
-      y: cy + drop,
-      size,
-      icon: <SparkIcon size={phone ? 28 : 40} strokeWidth={1.8} />,
-      color: '#84cc16',
-      tone: 'text-lime-700 dark:text-lime-300',
-      on: builtIn,
-      title: 'Built-in AI',
-      sub: 'Included · daily allowance',
-    },
-    {
-      key: 'own',
-      x: cx + side,
-      y: cy + drop,
-      size,
-      icon: <KeyIcon size={phone ? 28 : 40} strokeWidth={1.8} />,
-      color: '#f59e0b',
-      tone: 'text-amber-700 dark:text-amber-300',
-      on: own,
-      title: 'Your own key',
-      sub: 'Anthropic or OpenAI',
-    },
-    {
-      key: 'off',
-      x: cx,
-      y: cy + offDrop,
-      size: offSize,
-      icon: <NoAiIcon size={phone ? 24 : 34} strokeWidth={1.8} />,
-      color: '#64748b',
-      tone: 'text-slate-700 dark:text-slate-200',
-      on: off,
-      title: 'No AI',
-      sub: 'Hidden in every app',
-    },
-  ];
-  const interactive = sats.some((s) => items[s.key]);
+  const cy = phone ? 92 : CY;
+  const { own, off, saved } = me.ai;
+  const on = { 'built-in': !own && !off, own, off } as const;
+  const ring: Ring = {
+    cx,
+    cy: cy + 20,
+    rx: phone ? 140 : 330,
+    ry: phone ? 72 : 110,
+    tilt: -8,
+    lap: AI_LAP_S,
+    dir: 1,
+  };
+  const prism = phone ? 104 : 150;
+  const hub: Hub = { x: cx, y: cy - 8, half: prism / 2 };
+  const sizeOf = (key: string) => (key === 'off' ? (phone ? 52 : 72) : phone ? 62 : 90);
+  const glyph = (key: string) =>
+    key === 'built-in' ? (
+      <SparkIcon size={phone ? 26 : 36} strokeWidth={1.8} />
+    ) : key === 'own' ? (
+      <KeyIcon size={phone ? 26 : 36} strokeWidth={1.8} />
+    ) : (
+      <NoAiIcon size={phone ? 22 : 28} strokeWidth={1.8} />
+    );
+  const interactive = AI_ITEMS.some((s) => items[s.key]);
   return (
-    <Frame width={w} height={h} label={interactive ? 'Your AI, in the picture' : undefined}>
-      <div aria-hidden>
-        <Halo
-          x={cx}
-          y={cy}
-          r={phone ? 120 : 200}
-          color={{ light: '#65a30d', dark: '#84cc16' }}
-          alpha={0.16}
-          darkAlpha={0.25}
-        />
-        <Beams id={phone ? 'wl-ai-p' : 'wl-ai'} beams={beams} width={w} height={h} />
-        <Prism app={null} size={phone ? 92 : 140} x={cx} y={cy - 10} />
-        {!phone
-          ? sats.map((s) => (
-              <At
+    <OrbitField phone={phone}>
+      <Frame width={w} height={h} label={interactive ? 'Your AI, in the picture' : undefined}>
+        <div aria-hidden>
+          <Halo
+            x={cx}
+            y={cy + 10}
+            r={phone ? 130 : 220}
+            color={{ light: '#65a30d', dark: '#84cc16' }}
+            alpha={0.16}
+            darkAlpha={0.25}
+          />
+          <Orbit
+            cx={ring.cx}
+            cy={ring.cy}
+            rx={ring.rx}
+            ry={ring.ry}
+            rotate={ring.tilt}
+            width={w}
+            height={h}
+          />
+          {!phone ? (
+            <Orbit cx={cx} cy={cy + 20} rx={210} ry={70} rotate={10} width={w} height={h} faint />
+          ) : null}
+          {AI_ITEMS.map((s) =>
+            s.beam ? (
+              <FollowBeam
                 key={s.key}
-                x={s.x - 100}
-                y={s.y + s.size / 2 + 12}
-                className="flex w-[200px] justify-center"
-              >
-                <StageLabel title={s.title} sub={s.sub} />
-              </At>
-            ))
-          : null}
-      </div>
-      {sats.map((s) => {
-        const box = Math.max(s.size, 44);
-        return (
-          <At key={s.key} x={s.x - box / 2} y={s.y - box / 2 + (phone ? 4 : 0)}>
-            <ArtButton item={items[s.key]} size={s.size}>
-              <Satellite size={s.size} color={s.color} lit={s.on}>
-                <span className={`wl-ease ${s.on ? s.tone : 'text-slate-400 dark:text-slate-500'}`}>
-                  {s.icon}
-                </span>
-              </Satellite>
-            </ArtButton>
+                id={`wl-ai-${phone ? 'p' : 'd'}-${s.key}`}
+                ring={ring}
+                angle={s.angle}
+                x0={cx}
+                y0={cy + 10}
+                color={s.beam}
+                lit={on[s.key]}
+                width={w}
+                height={h}
+              />
+            ) : null,
+          )}
+          <At x={cx - prism / 2} y={cy - 8 - prism / 2} style={{ zIndex: 2 }}>
+            <Prism app={null} size={prism} />
           </At>
-        );
-      })}
-      {me.ai.saved ? (
-        <At aria-hidden x={cx + side + size / 2 - 14} y={cy + drop - size / 2 - 6}>
-          <span className="wl-pop flex size-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg dark:bg-emerald-500">
-            <LockIcon size={15} strokeWidth={2.2} />
-          </span>
-        </At>
-      ) : null}
-    </Frame>
+        </div>
+        {AI_ITEMS.map((s) => {
+          const size = sizeOf(s.key);
+          const box = Math.max(size, 44);
+          return (
+            <Orbiter
+              key={s.key}
+              ring={ring}
+              angle={s.angle}
+              hub={hub}
+              label={
+                phone ? undefined : (
+                  <At x={-90} y={size / 2 + 8} className="flex w-[180px] justify-center">
+                    <StageLabel title={s.title} sub={s.sub} />
+                  </At>
+                )
+              }
+            >
+              <At x={-box / 2} y={-box / 2}>
+                <ArtButton item={items[s.key]} size={size}>
+                  <Satellite size={size} color={s.color} lit={on[s.key]}>
+                    <span
+                      className={`wl-ease ${on[s.key] ? s.tone : 'text-slate-400 dark:text-slate-500'}`}
+                    >
+                      {glyph(s.key)}
+                    </span>
+                  </Satellite>
+                </ArtButton>
+              </At>
+              {s.key === 'own' && saved ? (
+                <At aria-hidden x={size / 2 - 14} y={-size / 2 - 6}>
+                  <span className="wl-pop flex size-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg dark:bg-emerald-500">
+                    <LockIcon size={15} strokeWidth={2.2} />
+                  </span>
+                </At>
+              ) : null}
+            </Orbiter>
+          );
+        })}
+      </Frame>
+    </OrbitField>
   );
 }

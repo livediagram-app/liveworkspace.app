@@ -21,7 +21,7 @@ export const CONNECT_ITEMS = [
   {
     key: 'google',
     angle: 320,
-    title: 'Google sign-in',
+    title: 'Google Sign-In',
     sub: 'One-click sign-in',
     color: '#4285f4',
   },

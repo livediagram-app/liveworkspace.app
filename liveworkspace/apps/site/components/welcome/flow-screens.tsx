@@ -35,7 +35,7 @@ export function ledeFor(
   opens: BrandApp | null,
 ): string {
   if (s === 'welcome')
-    return 'Six live apps, one account, and everyone already in the work. Take two minutes to make it yours.';
+    return 'Access every app in liveworkspace from one account, create a team to work together in realtime or just share a link. Want to take two minutes to make it yours?';
   if (s === 'invited')
     return invitation
       ? `${invitation.invitedByName ?? 'Someone'} invited you to their team${
@@ -124,7 +124,11 @@ export function FlowHead(p: FlowHeadProps) {
         stepIndex(s) >= 0 ? ({ '--wl-head': `${STEP_HEAD_LG_PX}px` } as CSSProperties) : undefined
       }
     >
-      <div className="mt-4 flex max-w-[1200px] flex-col items-center text-center lg:mt-2 lg:min-h-[var(--wl-head,0px)]">
+      <div
+        className={`flex max-w-[1200px] flex-col items-center text-center lg:min-h-[var(--wl-head,0px)] ${
+          s === 'welcome' ? 'mt-10 lg:mt-12' : 'mt-4 lg:mt-2'
+        }`}
+      >
         <h1
           ref={p.gone ? undefined : p.headingRef}
           tabIndex={p.gone ? undefined : -1}
@@ -145,7 +149,7 @@ export function FlowHead(p: FlowHeadProps) {
             Begin
           </Pill>
           <Pill kind="glass" onClick={p.onLater} disabled={p.leaving}>
-            Skip to my work
+            Skip to My Work
           </Pill>
         </div>
       ) : null}
@@ -157,7 +161,7 @@ export function FlowHead(p: FlowHeadProps) {
               {p.joining ? 'Joining…' : `Join ${invitation.teamName}`}
             </Pill>
             <Pill kind="glass" onClick={p.onProfileFirst}>
-              Set up my profile first
+              Set Up My Profile First
             </Pill>
           </div>
           <p className={`text-[13px] ${FAINT}`}>{invitationLine(invitation, p.openedAt)}</p>

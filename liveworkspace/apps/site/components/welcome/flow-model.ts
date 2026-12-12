@@ -111,7 +111,7 @@ export function primaryLabel(
   context: { toolsConnected: boolean; startLabel: string },
 ): string {
   if (screen === 'start') return `Open ${context.startLabel}`;
-  if (screen === 'tools' && !context.toolsConnected) return 'Continue without';
+  if (screen === 'tools' && !context.toolsConnected) return 'No Thanks';
   return 'Continue';
 }
 

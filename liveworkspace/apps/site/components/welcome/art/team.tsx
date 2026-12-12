@@ -76,7 +76,7 @@ export function TeamArt({ me, phone }: { me: ArtState; phone: boolean }) {
             className="flex w-[240px] justify-center"
             style={{ zIndex: 2 }}
           >
-            <StageLabel title={me.teamName || 'Your team'} sub="New team" />
+            <StageLabel title={me.teamName || 'Your Team'} sub="New team" />
           </At>
         ) : null}
         {members.map((m, k) => {

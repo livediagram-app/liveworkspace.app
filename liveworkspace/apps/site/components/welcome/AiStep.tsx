@@ -15,7 +15,17 @@ import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { accountErrorMessage } from '@liveworkspace/settings-ui/welcome';
 import type { SettingsRequest } from '@liveworkspace/settings-ui/request';
 import { useArtItems, useContinue, useStep } from './flow-context';
-import { AlertIcon, KeyIcon, LockIcon, NoAiIcon, SparkIcon } from './icons';
+import {
+  AlertIcon,
+  CardIcon,
+  ClockIcon,
+  InfinityIcon,
+  KeyIcon,
+  LockIcon,
+  NoAiIcon,
+  SparkIcon,
+  UsersIcon,
+} from './icons';
 import { FAINT, INK, MUTED, Pill } from './ui';
 
 type Choice = 'built-in' | 'own' | 'off';
@@ -70,6 +80,111 @@ function Option({
     </button>
   );
 }
+
+// The picked choice's panel, tinted in its colour: a badge and name, three points with bold leads, then where to
+// change it later. The key form sits under Your Own Key's points.
+const TONES = {
+  lime: {
+    panel: 'bg-lime-50/80 ring-lime-900/10 dark:bg-lime-400/[0.06] dark:ring-lime-300/15',
+    badge:
+      'bg-lime-600 text-white shadow-[0_8px_20px_-8px_rgba(77,124,15,0.7)] dark:bg-lime-400 dark:text-lime-950',
+    point: 'bg-lime-600/10 text-lime-800 dark:bg-lime-300/10 dark:text-lime-300',
+  },
+  amber: {
+    panel: 'bg-amber-50/80 ring-amber-900/10 dark:bg-amber-400/[0.06] dark:ring-amber-300/15',
+    badge:
+      'bg-amber-500 text-white shadow-[0_8px_20px_-8px_rgba(180,83,9,0.7)] dark:bg-amber-400 dark:text-amber-950',
+    point: 'bg-amber-600/10 text-amber-800 dark:bg-amber-300/10 dark:text-amber-300',
+  },
+  slate: {
+    panel: 'bg-slate-50/90 ring-slate-900/10 dark:bg-white/[0.04] dark:ring-white/10',
+    badge:
+      'bg-slate-700 text-white shadow-[0_8px_20px_-8px_rgba(15,23,42,0.6)] dark:bg-slate-200 dark:text-slate-900',
+    point: 'bg-slate-900/[0.06] text-slate-700 dark:bg-white/10 dark:text-slate-300',
+  },
+} as const;
+
+type Point = { icon: React.ReactNode; lead: string; body: string };
+
+function Detail({
+  tone,
+  icon,
+  title,
+  line,
+  points,
+  foot,
+  children,
+}: {
+  tone: keyof typeof TONES;
+  icon: React.ReactNode;
+  title: string;
+  line: string;
+  points: Point[];
+  foot?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const t = TONES[tone];
+  return (
+    <section
+      aria-label={title}
+      className={`flex flex-col gap-4 rounded-[22px] p-4 ring-1 lg:h-full lg:p-5 ${t.panel}`}
+    >
+      <header className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${t.badge}`}
+        >
+          {icon}
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className={`text-base font-semibold leading-tight ${INK}`}>{title}</span>
+          <span className={`text-[13px] leading-[18px] ${MUTED}`}>{line}</span>
+        </span>
+      </header>
+      <ul className="flex flex-col gap-2.5">
+        {points.map((p) => (
+          <li key={p.lead} className="flex w-full items-center gap-3">
+            <span
+              aria-hidden
+              className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${t.point}`}
+            >
+              {p.icon}
+            </span>
+            <span className={`min-w-0 text-[13px] leading-[18px] ${MUTED}`}>
+              <span className={`font-semibold ${INK}`}>{p.lead}</span> · {p.body}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {children}
+      {foot ? (
+        <p
+          className={`mt-auto border-t border-slate-900/[0.08] pt-3 text-[13px] dark:border-white/10 ${FAINT}`}
+        >
+          {foot}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+const OWN_POINTS: Point[] = [
+  {
+    icon: <InfinityIcon size={15} />,
+    lead: 'No daily limits',
+    body: 'As much as your provider allows.',
+  },
+  {
+    icon: <CardIcon size={15} />,
+    lead: 'Billed by them',
+    body: 'Anthropic or OpenAI charge you directly.',
+  },
+  {
+    icon: <LockIcon size={15} />,
+    lead: 'Checked, then encrypted',
+    body: 'Never shown again, even to you.',
+  },
+];
 
 export function AiStep({ request }: { request: SettingsRequest }) {
   const { setArt, announce } = useStep();
@@ -166,11 +281,11 @@ export function AiStep({ request }: { request: SettingsRequest }) {
   // The picture's three satellites pick, as the options do.
   useArtItems({
     'built-in': {
-      label: 'Choose Built-in AI',
+      label: 'Choose Built-In AI',
       pressed: choice === 'built-in',
       run: () => pick('built-in'),
     },
-    own: { label: 'Choose Your own key', pressed: choice === 'own', run: () => pick('own') },
+    own: { label: 'Choose Your Own Key', pressed: choice === 'own', run: () => pick('own') },
     off: { label: 'Choose No AI', pressed: choice === 'off', run: () => pick('off') },
   });
   // Which of the right-hand column's states shows: a change cross-fades it while the dock's height eases.
@@ -204,14 +319,14 @@ export function AiStep({ request }: { request: SettingsRequest }) {
           picked={choice === 'built-in'}
           onPick={() => pick('built-in')}
           icon={<SparkIcon size={16} className="text-lime-700 dark:text-lime-300" />}
-          title="Built-in AI"
+          title="Built-In AI"
           body="Included with your account. A daily allowance, no key, no bill."
         />
         <Option
           picked={choice === 'own'}
           onPick={() => pick('own')}
           icon={<KeyIcon size={16} className="text-amber-700 dark:text-amber-300" />}
-          title="Your own key"
+          title="Your Own Key"
           body="Anthropic or OpenAI bills you directly. No daily limit. Only you use it."
         />
         <Option
@@ -222,130 +337,178 @@ export function AiStep({ request }: { request: SettingsRequest }) {
           body="No AI features in any app, and nothing runs AI for you."
         />
       </div>
-      <div key={column} className="flex min-w-0 animate-fade-in flex-col gap-3">
+      <div key={column} className="flex min-w-0 animate-fade-in flex-col">
         {choice === 'built-in' ? (
-          <>
-            <p className={`text-sm leading-relaxed ${MUTED}`}>
-              Built-in AI costs you nothing and keeps no key: each app has its own daily limits.
-              With your own key the provider bills you and there are no daily limits; the key is
-              checked with them, kept encrypted and never shown again. Switch any time in Settings ›
-              AI.
-            </p>
-            {refusalLine}
-          </>
-        ) : choice === 'off' ? (
-          <>
-            <p className={`text-sm leading-relaxed ${MUTED}`}>
-              Ask AI, Describe and every other AI feature stay out of sight in every app, and
-              nothing runs AI for you, through the apps, the API or your assistant. Other people’s
-              AI in a shared item is theirs. Turn AI back on any time in Settings › AI.
-            </p>
-            {refusalLine}
-          </>
-        ) : failed ? (
-          <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">
-            Couldn’t reach your AI settings. Built-in AI still works; add a key later in Settings ›
-            AI.
-          </p>
-        ) : unavailable ? (
-          <p className={`text-sm ${MUTED}`}>
-            Keys can’t be kept here just now. Built-in AI still works.
-          </p>
-        ) : saved ? (
-          <div
-            role="status"
-            className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3.5 ring-1 ring-emerald-200 dark:bg-emerald-950/50 dark:ring-emerald-800"
+          <Detail
+            tone="lime"
+            icon={<SparkIcon size={20} strokeWidth={2.1} />}
+            title="Built-In AI"
+            line="Ready now, nothing to set up."
+            points={[
+              {
+                icon: <CardIcon size={15} />,
+                lead: 'Free with your account',
+                body: 'Nothing to pay, no card.',
+              },
+              {
+                icon: <ClockIcon size={15} />,
+                lead: 'A daily allowance',
+                body: 'Each app has its own daily limit.',
+              },
+              {
+                icon: <KeyIcon size={15} />,
+                lead: 'No key to manage',
+                body: 'Nothing to copy, keep or renew.',
+              },
+            ]}
+            foot="Want no limits? Pick Your Own Key, now or any time in Settings › AI."
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white dark:bg-emerald-600">
-              <LockIcon size={16} strokeWidth={2.2} />
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <span className={`text-[15px] font-semibold ${INK}`}>
-                {PROVIDER_NAMES[saved.provider] ?? saved.provider} key
-                {saved.hint ? ` ending ${saved.hint}` : ''}
-              </span>
-              <span className={`text-[13px] ${MUTED}`}>
-                Checked and saved, encrypted. Never shown again.
-              </span>
-            </span>
-          </div>
+            {refusalLine}
+          </Detail>
+        ) : choice === 'off' ? (
+          <Detail
+            tone="slate"
+            icon={<NoAiIcon size={20} strokeWidth={2.1} />}
+            title="No AI"
+            line="AI stays out of your way, everywhere."
+            points={[
+              {
+                icon: <NoAiIcon size={15} />,
+                lead: 'Hidden in every app',
+                body: 'Ask AI, Describe and the rest stay out of sight.',
+              },
+              {
+                icon: <LockIcon size={15} />,
+                lead: 'Nothing runs AI for you',
+                body: 'Not the apps, the API or your assistant.',
+              },
+              {
+                icon: <UsersIcon size={15} />,
+                lead: 'Others’ AI is theirs',
+                body: 'AI someone uses in a shared item is on them.',
+              },
+            ]}
+            foot="Turn AI back on any time in Settings › AI."
+          >
+            {refusalLine}
+          </Detail>
         ) : (
-          <>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <label htmlFor={providerId} className="sr-only">
-                Provider
-              </label>
-              <select
-                id={providerId}
-                value={chosen?.id ?? ''}
-                onChange={(e) => setProvider(e.target.value)}
-                disabled={!answer}
-                className={`h-12 w-full shrink-0 rounded-[14px] bg-white px-3 text-base font-semibold sm:w-auto ring-1 ring-slate-300 sm:text-sm dark:bg-[#151a24] dark:ring-white/15 ${INK}`}
+          <Detail
+            tone="amber"
+            icon={<KeyIcon size={20} strokeWidth={2.1} />}
+            title="Your Own Key"
+            line="Your provider, your bill."
+            points={OWN_POINTS}
+          >
+            {failed ? (
+              <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">
+                Couldn’t reach your AI settings. Built-In AI still works; add a key later in
+                Settings › AI.
+              </p>
+            ) : unavailable ? (
+              <p className={`text-sm ${MUTED}`}>
+                Keys can’t be kept here just now. Built-In AI still works.
+              </p>
+            ) : saved ? (
+              <div
+                role="status"
+                className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3.5 ring-1 ring-emerald-200 dark:bg-emerald-950/50 dark:ring-emerald-800"
               >
-                {providers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {PROVIDER_NAMES[p.id] ?? p.label}
-                  </option>
-                ))}
-              </select>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <label htmlFor={keyId} className="sr-only">
-                  {providerName} API key
-                </label>
-                <input
-                  id={keyId}
-                  // Write-only: masked text, never filled in, offered or saved by the browser, cleared once sent.
-                  type="text"
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  data-1p-ignore=""
-                  data-lpignore="true"
-                  maxLength={512}
-                  value={key}
-                  placeholder={chosen ? `${chosen.keyPrefix}…` : 'API key'}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={`${keyId}-hint`}
-                  onChange={(e) => setKey(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) void send();
-                  }}
-                  className={`h-12 w-full min-w-0 scroll-mb-40 rounded-[14px] bg-white px-3.5 font-mono text-base ring-1 ring-slate-300 [-webkit-text-security:disc] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm dark:bg-white/[0.06] dark:ring-white/15 dark:placeholder:text-slate-400 dark:focus:ring-sky-300 ${INK} ${error ? 'ring-2 ring-red-600 dark:ring-red-300' : ''}`}
-                />
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white dark:bg-emerald-600">
+                  <LockIcon size={16} strokeWidth={2.2} />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className={`text-[15px] font-semibold ${INK}`}>
+                    {PROVIDER_NAMES[saved.provider] ?? saved.provider} key
+                    {saved.hint ? ` ending ${saved.hint}` : ''}
+                  </span>
+                  <span className={`text-[13px] ${MUTED}`}>
+                    Checked and saved, encrypted. Never shown again.
+                  </span>
+                </span>
               </div>
-              <Pill
-                small
-                kind="glass"
-                busy={busy}
-                disabled={!key.trim()}
-                onClick={() => void send()}
-                className="sm:!h-12"
-              >
-                {busy ? 'Checking…' : 'Save'}
-              </Pill>
-            </div>
-            {error ? (
-              <p
-                ref={refusal}
-                role="alert"
-                className="flex scroll-mb-40 items-start gap-2 text-sm font-medium text-red-700 dark:text-red-300"
-              >
-                <AlertIcon size={16} className="mt-0.5 shrink-0" />
-                {error}
-              </p>
             ) : (
-              <p id={`${keyId}-hint`} className={`flex items-center gap-2 text-[13px] ${FAINT}`}>
-                <LockIcon size={14} className="shrink-0" />
-                We check it with {providerName} first, then keep it encrypted.
-              </p>
+              <>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <label htmlFor={providerId} className="sr-only">
+                    Provider
+                  </label>
+                  <select
+                    id={providerId}
+                    value={chosen?.id ?? ''}
+                    onChange={(e) => setProvider(e.target.value)}
+                    disabled={!answer}
+                    className={`h-12 w-full shrink-0 rounded-[14px] bg-white px-3 text-base font-semibold sm:w-auto ring-1 ring-slate-300 sm:text-sm dark:bg-[#151a24] dark:ring-white/15 ${INK}`}
+                  >
+                    {providers.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {PROVIDER_NAMES[p.id] ?? p.label}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <label htmlFor={keyId} className="sr-only">
+                      {providerName} API key
+                    </label>
+                    <input
+                      id={keyId}
+                      // Write-only: masked text, never filled in, offered or saved by the browser, cleared once sent.
+                      type="text"
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      data-1p-ignore=""
+                      data-lpignore="true"
+                      maxLength={512}
+                      value={key}
+                      placeholder={chosen ? `${chosen.keyPrefix}…` : 'API key'}
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={`${keyId}-hint`}
+                      onChange={(e) => setKey(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) void send();
+                      }}
+                      className={`h-12 w-full min-w-0 scroll-mb-40 rounded-[14px] bg-white px-3.5 font-mono text-base ring-1 ring-slate-300 [-webkit-text-security:disc] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm dark:bg-white/[0.06] dark:ring-white/15 dark:placeholder:text-slate-400 dark:focus:ring-sky-300 ${INK} ${error ? 'ring-2 ring-red-600 dark:ring-red-300' : ''}`}
+                    />
+                  </div>
+                  <Pill
+                    small
+                    kind="glass"
+                    busy={busy}
+                    disabled={!key.trim()}
+                    onClick={() => void send()}
+                    className="sm:!h-12"
+                  >
+                    {busy ? 'Checking…' : 'Save'}
+                  </Pill>
+                </div>
+                {error ? (
+                  <p
+                    ref={refusal}
+                    role="alert"
+                    className="flex scroll-mb-40 items-start gap-2 text-sm font-medium text-red-700 dark:text-red-300"
+                  >
+                    <AlertIcon size={16} className="mt-0.5 shrink-0" />
+                    {error}
+                  </p>
+                ) : (
+                  <p
+                    id={`${keyId}-hint`}
+                    className={`flex items-center gap-2 text-[13px] ${FAINT}`}
+                  >
+                    <LockIcon size={14} className="shrink-0" />
+                    We check it with {providerName} first, then keep it encrypted.
+                  </p>
+                )}
+                <KeyHelpLinks
+                  provider={chosen?.id ?? provider}
+                  className={`!text-[13px] ${FAINT}`}
+                  linkClassName={`font-semibold underline underline-offset-2 hover:decoration-2 ${INK}`}
+                />
+              </>
             )}
-            <KeyHelpLinks
-              provider={chosen?.id ?? provider}
-              className={`!text-[13px] ${FAINT}`}
-              linkClassName={`font-semibold underline underline-offset-2 hover:decoration-2 ${INK}`}
-            />
-          </>
+          </Detail>
         )}
       </div>
     </div>
