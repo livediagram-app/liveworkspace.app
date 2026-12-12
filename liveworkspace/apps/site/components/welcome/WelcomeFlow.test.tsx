@@ -26,7 +26,19 @@ vi.mock('@/lib/explorer/telemetry', () => ({
   },
   setExplorerConsent: () => {},
 }));
-vi.mock('@/lib/drive/client', () => ({ cloudSyncHost: () => null }));
+// Drive offered but off: its config is counted, so a test can pin that the Connect step reads it once.
+const driveConfig = vi.hoisted(() => ({ calls: 0 }));
+vi.mock('@/lib/drive/client', () => ({
+  cloudSyncHost: () => ({
+    workspaceOrigin: 'https://www.liveworkspace.app',
+    client: {
+      config: async () => {
+        driveConfig.calls++;
+        return { ok: true, data: { enabled: false, connected: false, clientId: null } };
+      },
+    },
+  }),
+}));
 vi.mock('@/lib/account-security', () => ({
   accountSecurity: { signInMethods: async () => null, connectGoogle: async () => false },
 }));
@@ -508,5 +520,39 @@ describe('the finish', () => {
     await heading('You are all set, Sam.');
     expect(container.querySelector('[data-skipped-line]')).toBeNull();
     expect(screen.queryByText(/You skipped/)).toBeNull();
+  });
+});
+
+describe('the Connect step’s reads', () => {
+  it('reads Drive and the push devices once per visit, however often the flow re-renders', async () => {
+    // A browser with push, so the step asks which devices the account keeps.
+    vi.stubGlobal('PushManager', function PushManager() {});
+    vi.stubGlobal('Notification', { permission: 'default' });
+    Object.defineProperty(navigator, 'serviceWorker', { value: {}, configurable: true });
+    let devices = 0;
+    remember({
+      screen: 'connect',
+      state: { status: 'open', step: 'connect', skipped: [], done: [] },
+    });
+    setup(
+      { status: 'open', step: 'connect', skipped: [], done: [] },
+      {
+        'GET /push/devices': () => {
+          devices++;
+          return { body: { publicKey: 'key', devices: [] } };
+        },
+      },
+    );
+    driveConfig.calls = 0;
+    render(<WelcomeFlow />);
+    await heading('Connect what you already use.');
+    expect(
+      await screen.findByRole('switch', { name: 'Notifications in this browser' }),
+    ).toBeTruthy();
+    // The picture's items, the art and the memory all re-render the flow after the reads land.
+    await act(() => new Promise((done) => setTimeout(done, 300)));
+    expect(driveConfig.calls).toBe(1);
+    expect(devices).toBe(1);
+    Reflect.deleteProperty(navigator, 'serviceWorker');
   });
 });

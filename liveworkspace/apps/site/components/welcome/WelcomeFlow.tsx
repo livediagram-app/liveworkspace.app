@@ -47,7 +47,7 @@ import { setSessionColour, useSession } from '@/lib/session';
 import { teamPath } from '@/lib/teams';
 import { settingsErrorMessage } from '@/components/settings/settings-ui';
 import { Wordmark } from '@/components/Wordmark';
-import { START_KINDS, StageArt, type ArtItems, type ArtState } from './art';
+import { START_KINDS, type ArtItems, type ArtState } from './art';
 import { ReduceMotionCtx } from './art/orbit';
 import { AiStep } from './AiStep';
 import { AWAY_KEY, ConnectStep } from './ConnectStep';
@@ -77,7 +77,6 @@ import {
   ARROW,
   backdrop,
   FINISH_OPENS_MS,
-  LEDES,
   Loading,
   PHONE_BAR_PX,
   useKeyboardInset,
@@ -85,19 +84,14 @@ import {
   useStageScale,
 } from './flow-chrome';
 import { StartStep, startQuery } from './StartStep';
+import { FlowHead, StagePicture } from './flow-screens';
 import { StepSwap } from './step-swap';
-import { invitationLine, TeamStep, type MadeTeam } from './TeamStep';
+import { useWelcomeHistory } from './welcome-history';
+import { TeamStep, type MadeTeam } from './TeamStep';
 import { ToolsStep } from './ToolsStep';
 import { FAINT, GLASS, INK, MUTED, Pill } from './ui';
 import { wornColour, YouStep } from './YouStep';
-import {
-  forgetWelcome,
-  moveDirection,
-  recallWelcome,
-  rememberWelcome,
-  stepFromSearch,
-  stepHref,
-} from './welcome-memory';
+import { forgetWelcome, moveDirection, recallWelcome, stepHref } from './welcome-memory';
 
 const request: SettingsRequest = accountApi;
 
@@ -266,8 +260,6 @@ export function Flow({
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const continueRun = useRef<(() => Promise<boolean>) | null>(null);
-  const rest = useRef<HTMLDivElement>(null);
-  const scale = useStageScale(rest);
   const keyboard = useKeyboardInset();
   const reduceQuery = useReducedMotionQuery();
   const invitation = boot.invitations[0] ?? null;
@@ -343,29 +335,17 @@ export function Flow({
     [apply],
   );
 
-  // The opening screen's own address, and the browser's Back and Forward moving between the steps.
-  useEffect(() => {
-    window.history.replaceState(
-      { welcome: boot.opening },
-      '',
-      stepHref(window.location.href, boot.opening),
-    );
-  }, [boot.opening]);
-  useEffect(() => {
-    const popped = () => {
-      const to = stepFromSearch(window.location.search) ?? 'welcome';
-      if (to !== here.current) go(to, [], false);
-    };
-    window.addEventListener('popstate', popped);
-    return () => window.removeEventListener('popstate', popped);
-  }, [go]);
-
-  // Each move is remembered for 10 minutes, for this account; the finish forgets it.
-  useEffect(() => {
-    if (!boot.account || leaving) return;
-    if (screen === 'finish') return forgetWelcome();
-    rememberWelcome({ account: boot.account, screen, startApp, state: progress });
-  }, [boot.account, screen, startApp, progress, leaving]);
+  const browserMove = useCallback((to: Screen) => go(to, [], false), [go]);
+  useWelcomeHistory({
+    opening: boot.opening,
+    here,
+    go: browserMove,
+    account: boot.account,
+    screen,
+    startApp,
+    progress,
+    leaving,
+  });
 
   // The opening screen counts as reached (the welcome, or the step it picks up at), once. A layout effect, so it is
   // sent as the screen is committed: a passive effect can wait past a first press (Begin, Skip to my work), whose
@@ -477,29 +457,8 @@ export function Flow({
 
   const stepNo = stepIndex(screen);
   const isStep = stepNo >= 0;
+  const scale = useStageScale(isStep);
   const skipped = skippedLine(progress.skipped);
-
-  const headingFor = (s: Screen): string => {
-    if (s === 'welcome') return `Welcome in, ${firstName}.`;
-    if (s === 'invited') return invitation ? `${invitation.teamName} is waiting for you.` : '';
-    if (s === 'finish') return `You are all set, ${firstName}.`;
-    return stepIndex(s) >= 0 ? `${STEP_TITLES[s]}.` : '';
-  };
-  const ledeFor = (s: Screen): string => {
-    if (s === 'welcome')
-      return 'Six live apps, one account, and everyone already in the work. Take two minutes to make it yours.';
-    if (s === 'invited')
-      return invitation
-        ? `${invitation.invitedByName ?? 'Someone'} invited you to their team${
-            invitation.organisation ? ` at ${invitation.organisation}` : ''
-          }. Join and go straight to their work.`
-        : '';
-    if (s === 'finish')
-      return finishOpens
-        ? `Every app is lit and ready. ${START_KINDS[startApp].label} is opening in ${startApp}.`
-        : 'Every app is lit and ready. Your Home is next.';
-    return stepIndex(s) >= 0 ? LEDES[s] : '';
-  };
 
   const primary = isStep
     ? primaryLabel(screen, { toolsConnected: toolsLive, startLabel: START_KINDS[startApp].label })
@@ -548,123 +507,6 @@ export function Flow({
         return null;
     }
   })();
-
-  // The picture: the desktop's stage, and the phone's own drawing. A leaving copy offers no buttons.
-  const pictureFor = (s: Screen, gone: boolean) => {
-    const items = gone || s !== screen ? undefined : (artItems ?? undefined);
-    return (
-      <div className="flex w-full justify-center">
-        <div
-          className="wl-height hidden lg:block"
-          style={{ width: 1000 * scale, height: 440 * scale }}
-        >
-          <div
-            className="wl-ease"
-            style={{
-              width: 1000,
-              height: 440,
-              transform: `scale(${scale})`,
-              transformOrigin: 'top left',
-            }}
-          >
-            <StageArt screen={s} me={art} phone={false} items={items} />
-          </div>
-        </div>
-        <div className="flex w-full max-w-[455px] justify-center lg:hidden">
-          {s === 'tools' ? (
-            <StageArt screen={s} me={art} phone items={items} />
-          ) : (
-            <div className="origin-top scale-100 sm:scale-125 sm:pb-[60px]">
-              <StageArt screen={s} me={art} phone items={items} />
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  // The heading, its lede, and the screens' own actions off the steps (the welcome, the invitation, the finish).
-  const headFor = (s: Screen, gone: boolean) => (
-    <div className="flex w-full flex-col items-center pb-1.5">
-      <div className="mt-4 flex max-w-[1200px] flex-col items-center text-center lg:mt-2">
-        <h1
-          ref={gone ? undefined : heading}
-          tabIndex={gone ? undefined : -1}
-          className={`text-balance text-[32px] font-bold leading-[1.08] tracking-[-0.035em] outline-none sm:text-[44px] lg:text-[56px] ${INK}`}
-        >
-          {headingFor(s)}
-        </h1>
-        <p
-          className={`mt-2.5 max-w-[620px] text-pretty text-base leading-relaxed lg:mt-3 lg:text-lg ${MUTED}`}
-        >
-          {ledeFor(s)}
-        </p>
-      </div>
-
-      {s === 'welcome' ? (
-        <div className="mt-7 flex w-full max-w-[360px] flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
-          <Pill
-            onClick={() => go(nextScreen('welcome', invited), [(m) => complete(m, 'welcome')])}
-            after={ARROW}
-          >
-            Begin
-          </Pill>
-          <Pill kind="glass" onClick={onLater} disabled={leaving}>
-            Skip to my work
-          </Pill>
-        </div>
-      ) : null}
-
-      {s === 'invited' && invitation ? (
-        <div className="mt-7 flex w-full max-w-[360px] flex-col items-center gap-3 sm:max-w-none">
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Pill onClick={() => void onJoin()} busy={joining} after={ARROW}>
-              {joining ? 'Joining…' : `Join ${invitation.teamName}`}
-            </Pill>
-            <Pill kind="glass" onClick={() => go('you')}>
-              Set up my profile first
-            </Pill>
-          </div>
-          <p className={`text-[13px] ${FAINT}`}>{invitationLine(invitation, openedAt)}</p>
-          {joinError ? (
-            <p
-              role="alert"
-              className="animate-fade-in text-sm font-medium text-red-700 dark:text-red-300"
-            >
-              {joinError}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {s === 'finish' ? (
-        <div className="mt-7 flex w-full max-w-[360px] flex-col items-center gap-5 sm:max-w-none">
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            {finishOpens ? (
-              <Pill href={startHrefFor(startApp)} after={ARROW}>
-                Open {START_KINDS[startApp].label}
-              </Pill>
-            ) : null}
-            <Pill
-              kind={finishOpens ? 'glass' : 'primary'}
-              href={next}
-              after={finishOpens ? undefined : ARROW}
-            >
-              Go to Home
-            </Pill>
-          </div>
-          {skipped ? (
-            <p
-              data-skipped-line=""
-              className={`${GLASS} max-w-[520px] !rounded-2xl px-4 py-3 text-sm ${MUTED}`}
-            >
-              {skipped}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
 
   return (
     <StepCtx.Provider value={ctx}>
@@ -735,16 +577,46 @@ export function Flow({
             <StepSwap
               id={screen}
               reduce={reduceMotion}
-              render={(s, gone) => pictureFor(s as Screen, gone)}
+              render={(s, gone) => (
+                <StagePicture
+                  screen={s as Screen}
+                  me={art}
+                  scale={scale}
+                  // A leaving copy offers no buttons.
+                  items={gone || s !== screen ? undefined : (artItems ?? undefined)}
+                />
+              )}
             />
 
-            <div ref={rest} className="flex w-full flex-col items-center">
+            <div className="flex w-full flex-col items-center">
               <StepSwap
                 id={screen}
                 reduce={reduceMotion}
                 late
                 clip
-                render={(s, gone) => headFor(s as Screen, gone)}
+                render={(s, gone) => (
+                  <FlowHead
+                    screen={s as Screen}
+                    gone={gone}
+                    headingRef={heading}
+                    firstName={firstName}
+                    invitation={invitation}
+                    openedAt={openedAt}
+                    opens={finishOpens ? startApp : null}
+                    startHref={startHrefFor(startApp)}
+                    next={next}
+                    skipped={skipped}
+                    leaving={leaving}
+                    joining={joining}
+                    joinError={joinError}
+                    onBegin={() =>
+                      go(nextScreen('welcome', invited), [(m) => complete(m, 'welcome')])
+                    }
+                    onLater={onLater}
+                    onJoin={() => void onJoin()}
+                    onProfileFirst={() => go('you')}
+                  />
+                )}
               />
 
               {isStep ? (

@@ -4,7 +4,6 @@
 // backdrop and scale, the keyboard's inset for the phone's action bar, reduced motion and the loading screen.
 // WelcomeFlow.tsx lays them out.
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { MOTION_MS } from '@liveworkspace/style-guards/motion';
 import { SCREEN_APP, type Screen } from './flow-model';
 import { ArrowIcon } from './icons';
 import { appGlow, Prism, tint } from './stage-parts';
@@ -43,44 +42,37 @@ export function backdrop(screen: Screen): CSSProperties {
   } as CSSProperties;
 }
 
-/** The desktop stage's scale: its 1000 × 440 box made smaller when the window is narrow or the heading and dock under
- *  it (`rest`, measured) leave it less room, never larger. A change of the heights under it (a step's, as they ease)
- *  is read once they have settled, `long` after the last, so the picture eases to its new size once rather than
- *  being worked out again every frame. */
-export function useStageScale(rest: React.RefObject<HTMLDivElement | null>): number {
-  const [scale, setScale] = useState(1);
+/** Room kept under the desktop stage on a step: the heading's reserved height (STEP_HEAD_LG_PX) and the tallest dock
+ *  (the Team step's fields), with the gaps between. Every step's stage is sized from it, so no step's dock moves the
+ *  picture (onboarding.md "Behaviour", Motion). */
+export const STEP_REST_LG_PX = 566;
+/** Room kept under the stage off the steps (the welcome, the invitation, the finish: a heading and its actions). */
+export const OPEN_REST_LG_PX = 330;
+/** The heading block's reserved height on a desktop step: a one-line title and a two-line lede. */
+export const STEP_HEAD_LG_PX = 145;
+/** The smallest the stage is drawn: below it, the page scrolls rather than shrinking the picture to a thumbnail. */
+const STAGE_MIN_SCALE = 0.72;
+
+/** The desktop stage's scale for a window: its 1000 × 440 box made smaller when the window is narrow or short, never
+ *  larger. It depends on the window and on whether the screen is a step, never on the step's own heights, so moving
+ *  between steps keeps the picture's box still (no layout shift); it changes only on entering or leaving the steps. */
+export function stageScale(width: number, height: number, onStep: boolean): number {
+  const rest = onStep ? STEP_REST_LG_PX : OPEN_REST_LG_PX;
+  return Math.max(
+    STAGE_MIN_SCALE,
+    Math.min(1, (width - 64) / 1000, (height - HEADER_LG_PX - rest) / 440),
+  );
+}
+
+export function useStageScale(onStep: boolean): number {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
-    let settle: ReturnType<typeof setTimeout> | undefined;
-    const later = () => {
-      clearTimeout(settle);
-      settle = setTimeout(fit, MOTION_MS.long);
-    };
-    const fit = () => {
-      const under = rest.current?.offsetHeight ?? 360;
-      setScale(
-        // Never below 0.72: a tall dock (the Team step with invitations) lets the page scroll rather than shrink
-        // the picture to a thumbnail.
-        Math.max(
-          0.72,
-          Math.min(
-            1,
-            (window.innerWidth - 64) / 1000,
-            (window.innerHeight - HEADER_LG_PX - under - 28) / 440,
-          ),
-        ),
-      );
-    };
+    const fit = () => setSize({ w: window.innerWidth, h: window.innerHeight });
     fit();
     window.addEventListener('resize', fit);
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(later);
-    if (rest.current) observer?.observe(rest.current);
-    return () => {
-      window.removeEventListener('resize', fit);
-      observer?.disconnect();
-      clearTimeout(settle);
-    };
-  }, [rest]);
-  return scale;
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  return size ? stageScale(size.w, size.h, onStep) : 1;
 }
 
 /** How far the on-screen keyboard covers the bottom of the page, so the phone's action bar rides above it. */
