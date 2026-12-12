@@ -21,29 +21,32 @@ import { isIconId } from '@liveworkspace/icons/search';
 // layout fitting a 16:9 and a 4:3 slide inside its margins, save a full-bleed picture or panel,
 // which runs to the slide's own edges and no further.
 describe('slide layouts', () => {
-  it('are the sixty-four of the spec, at least nine to a category, each unique', () => {
-    expect(SLIDE_LAYOUTS).toHaveLength(64);
+  it('are the sixty-five of the spec, each unique, filed under the eleven categories', () => {
+    expect(SLIDE_LAYOUTS).toHaveLength(65);
     expect(new Set(SLIDE_LAYOUTS.map((l) => l.id)).size).toBe(SLIDE_LAYOUTS.length);
-    for (const c of SLIDE_LAYOUT_CATEGORIES) {
-      expect(
-        SLIDE_LAYOUTS.filter((l) => l.category === c.id).length,
-        c.label,
-      ).toBeGreaterThanOrEqual(9);
-    }
     expect(SLIDE_LAYOUT_CATEGORIES.map((c) => c.label)).toEqual([
-      'Openers',
+      'Intro',
+      'Agenda',
       'Content',
-      'Pictures',
+      'Highlights',
+      'Media',
       'Data',
-      'Steps and Time',
-      'Closers',
+      'Steps',
+      'Time',
+      'Design',
+      'Detail',
+      'Closing',
     ]);
+    // Work Tracker 1728 rebuilt the Intro: seven openers, each a different job.
+    expect(SLIDE_LAYOUTS.filter((l) => l.category === 'intro').length).toBeGreaterThanOrEqual(6);
   });
 
-  it('reuse an infographic layout as the very same build', () => {
+  it('share no layout and no build with the infographics', () => {
     for (const l of SLIDE_LAYOUTS) {
-      const original = PAGE_LAYOUTS.find((p) => p.id === l.id);
-      if (original) expect(l.build).toBe(original.build);
+      expect(
+        PAGE_LAYOUTS.some((p) => p.id === l.id || p.build === l.build),
+        l.id,
+      ).toBe(false);
     }
   });
 
@@ -61,6 +64,7 @@ describe('slide layouts', () => {
 
   it('are found by id, a slide-only one too', () => {
     expect(pageLayoutById('slide-bullets').label).toBe('Title and Bullets');
+    expect(pageLayoutById('slide-quote').label).toBe('Quote');
     expect(pageLayoutById('quote').label).toBe('Quote');
   });
 

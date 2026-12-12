@@ -24,6 +24,7 @@ import { figureMaxFor } from './page-draft-trend';
 const fillSystem = (kind: LaidKind, layout: CatalogueEntry) =>
   [
     `You write the words for one ${NOUN[kind]} built on the layout "${layout.label}": ${layout.description}.`,
+    `What it is for and what to fill in: ${layout.whenToUse}`,
     'Each slot listed is a text on the page, with its role (where it sits and what it is: the page’s heading, the',
     'line under it, a text at the foot) and the layout’s sample words to show what goes there and about how long it',
     'is. A slot’s name is not its role: put the page’s title in the slot whose role is the page’s heading, whatever',

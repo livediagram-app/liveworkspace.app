@@ -38,9 +38,19 @@ const labels = (els: Element[]) =>
 const has = (els: Element[], label: string) => labels(els).includes(label);
 
 describe('Social set layouts', () => {
-  it('fill the Social category to twelve', () => {
-    for (const id of IDS) expect(layout(id).category).toBe('social');
-    expect(PAGE_LAYOUTS.filter((l) => l.category === 'social')).toHaveLength(12);
+  it('are filed under the category of their job', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
+      ['carousel-cover', 'intro'],
+      ['tip-of-the-day', 'content'],
+      ['milestone', 'highlights'],
+      ['behind-the-scenes', 'media'],
+      ['countdown', 'highlights'],
+      ['product-spotlight', 'highlights'],
+      ['giveaway', 'media'],
+      ['welcome', 'highlights'],
+      ['webinar', 'agenda'],
+    ]);
   });
 
   for (const id of IDS) {

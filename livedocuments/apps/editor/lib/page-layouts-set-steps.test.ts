@@ -21,11 +21,19 @@ const labelled = (els: Element[], label: string) =>
   els.filter((e) => 'label' in e && e.label === label);
 
 describe('Steps and Time layouts', () => {
-  it('are all in the Steps and Time category, twelve in all', () => {
-    for (const id of ['staircase', 'customer-journey', 'project-plan', 'decision-flow', 'how-to']) {
-      expect(layout(id).category).toBe('steps');
-    }
-    expect(PAGE_LAYOUTS.filter((l) => l.category === 'steps')).toHaveLength(12);
+  it('are filed under the category of their job', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(
+      (['staircase', 'customer-journey', 'project-plan', 'decision-flow', 'how-to'] as const).map(
+        (id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category],
+      ),
+    ).toEqual([
+      ['staircase', 'steps'],
+      ['customer-journey', 'steps'],
+      ['project-plan', 'time'],
+      ['decision-flow', 'steps'],
+      ['how-to', 'steps'],
+    ]);
   });
 
   it('Staircase rises as columns on a wide page and climbs as joined cards on a tall one', () => {

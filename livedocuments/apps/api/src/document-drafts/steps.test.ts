@@ -86,7 +86,7 @@ describe('the steps', () => {
       'slide',
       OUTLINE,
       1,
-      ['slide-title'],
+      ['slide-cover'],
       { audience: 'Everyone', tone: 'bold' },
     );
     expect(step).toMatchObject({ draft: { layout: 'slide-statement' }, notes: 'Say hello.' });

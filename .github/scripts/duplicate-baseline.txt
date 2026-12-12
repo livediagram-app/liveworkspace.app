@@ -207,12 +207,5 @@ livedocuments/packages/document/src/version-changes.ts	liveknowledge/packages/do
 livedocuments/packages/edit-operations/src/parse-line.ts	liveknowledge/packages/edit-operations/src/parse-line.ts
 livedocuments/packages/templates/src/article-templates-2.ts	liveknowledge/packages/templates/src/article-templates-2.ts
 livedocuments/packages/templates/src/beside-offers.ts	liveknowledge/packages/templates/src/beside-offers.ts
-livedocuments/packages/templates/src/page-layouts-set-compare.ts	liveknowledge/packages/templates/src/page-layouts-set-compare.ts
-livedocuments/packages/templates/src/page-layouts-set-covers.ts	liveknowledge/packages/templates/src/page-layouts-set-covers.ts
-livedocuments/packages/templates/src/page-layouts-set-explainers.ts	liveknowledge/packages/templates/src/page-layouts-set-explainers.ts
-livedocuments/packages/templates/src/page-layouts-set-people.ts	liveknowledge/packages/templates/src/page-layouts-set-people.ts
-livedocuments/packages/templates/src/page-layouts-set-posters.ts	liveknowledge/packages/templates/src/page-layouts-set-posters.ts
-livedocuments/packages/templates/src/page-layouts-set-social.ts	liveknowledge/packages/templates/src/page-layouts-set-social.ts
-livedocuments/packages/templates/src/template-board-update.ts	liveknowledge/packages/templates/src/template-board-update.ts
 livedocuments/packages/templates/src/template-resume-data.ts	liveknowledge/packages/templates/src/template-resume-data.ts
 livedocuments/packages/templates/src/template-year-review-data.ts	liveknowledge/packages/templates/src/template-year-review-data.ts

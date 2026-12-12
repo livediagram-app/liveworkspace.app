@@ -14,6 +14,7 @@ import {
   buildLayoutDeck,
   LAYOUT_DECKS,
   layoutDeckPages,
+  samplePortrait,
   type LayoutDeckKind,
 } from './template-builders-layout-decks';
 
@@ -47,13 +48,42 @@ describe('the slide deck templates built from layouts', () => {
     it(`${kind}: writes its own text, none of the layouts' samples, and no element notes`, () => {
       const els = buildLayoutDeck(kind);
       const labels = els.map((e) => (e as { label?: string }).label).filter(Boolean);
-      for (const sample of ['Alex Morgan', 'The next ten years', 'Three reasons it works']) {
+      for (const sample of [
+        'Alex Morgan',
+        'The next ten years',
+        'Three reasons it works',
+        'Maya Okafor',
+        'Onboarding that sells itself',
+      ]) {
         expect(labels).not.toContain(sample);
       }
       const notes = els.filter((e) => (e as { note?: string }).note);
       expect(notes).toHaveLength(0);
     });
   }
+
+  // Work Tracker 1728: Team Welcome's manager slide ships a sample portrait, never an empty frame, in its own colours.
+  it('draws Team Welcome’s manager as a sample portrait inside the frame the layout leaves', () => {
+    const pages = layOutPages(layoutDeckPages('team-welcome'));
+    const manager = pages[LAYOUT_DECKS['team-welcome'].slides.findIndex((s) => s.portrait)]!;
+    const on = buildLayoutDeck('team-welcome').filter(
+      (e) => pageAt(pages, centre(e))?.id === manager.id,
+    );
+    expect(on.some((e) => e.type === 'image')).toBe(false);
+    const frame = buildPageLayout('slide-speaker-intro', manager).find((e) => e.type === 'image')!;
+    const drawn = samplePortrait(frame);
+    expect(drawn).toHaveLength(3);
+    for (const e of drawn) {
+      const b = e as { x: number; y: number; width: number; height: number; fillColor?: string };
+      expect(b.fillColor).toBeTruthy();
+      expect(b.x).toBeGreaterThanOrEqual(frame.x - 1);
+      expect(b.y).toBeGreaterThanOrEqual(frame.y - 1);
+      expect(b.x + b.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+      expect(b.y + b.height).toBeLessThanOrEqual(frame.y + frame.height + 1);
+      const shown = on.find((o) => o.type === 'shape' && (o as typeof b).fillColor === b.fillColor);
+      expect(shown, 'kept its own colours').toBeTruthy();
+    }
+  });
 
   // docs/specs/008-canvas/blueprints/template-content.md "Builds".
   it('builds its points one column at a time, the heading and the source there from the start', () => {

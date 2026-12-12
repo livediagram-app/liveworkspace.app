@@ -14,6 +14,8 @@ export * from './template-layers';
 export { buildTemplate, templateTabs, type TemplateTabDef } from './build-template';
 export * from './page-layouts';
 export * from './slide-layouts';
+export * from './slide-layouts-intro';
+export * from './layout-categories';
 export * from './layout-catalogue';
 export { buildPageLayout, buildPageLayoutOver } from './page-layout-build';
 export { SOFT_BOX_OPACITY, SOFT_BOX_PRESET } from './layout-soft-boxes';

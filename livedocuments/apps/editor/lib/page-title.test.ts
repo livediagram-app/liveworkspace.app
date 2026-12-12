@@ -63,11 +63,11 @@ describe('pageTitleOf: the name Contents gives an unnamed page', () => {
     ).toBe('2026');
   });
 
-  it('names a Section Header slide by its section title, not its number', () => {
-    const section = SLIDE_LAYOUTS.find((l) => l.label === 'Section Header')!;
+  it('names a Section Opener slide by its section title, not its number', () => {
+    const section = SLIDE_LAYOUTS.find((l) => l.label === 'Section Opener')!;
     const els = section.build({ x: 0, y: 0, width: 1920, height: 1080 });
-    expect(els.some((el) => el.type === 'text' && el.label === '01')).toBe(true);
-    expect(pageTitleOf(els)).toBe('Section title');
+    expect(els.some((el) => el.type === 'text' && el.label === '02')).toBe(true);
+    expect(pageTitleOf(els)).toBe('Win the first week');
   });
 
   it('reads a letter in any script as words', () => {

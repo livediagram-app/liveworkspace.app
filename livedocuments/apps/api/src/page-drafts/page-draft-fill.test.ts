@@ -7,10 +7,10 @@ import { fillLayoutRequest, readLayoutFill } from './page-draft-fill';
 const userText = (r: { messages: { content: unknown }[] }) => String(r.messages[0]!.content);
 const entry = (kind: 'slide' | 'infographic', id: string): CatalogueEntry =>
   draftCatalogue(kind).find((l) => l.id === id)!;
-const agenda = () => entry('slide', 'agenda');
+const agenda = () => entry('slide', 'slide-agenda');
 const facts = () => entry('infographic', 'facts-grid');
-const keyStats = () => entry('slide', 'key-stats');
-const kpi = () => entry('slide', 'kpi-dashboard');
+const keyStats = () => entry('slide', 'slide-key-stats');
+const kpi = () => entry('slide', 'slide-kpi-dashboard');
 const tabled = () =>
   draftCatalogue('infographic').find((l) => l.samples.some((s) => s.slot === 'table'))!;
 

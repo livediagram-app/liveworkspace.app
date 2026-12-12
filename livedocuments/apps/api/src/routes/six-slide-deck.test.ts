@@ -30,7 +30,7 @@ function room() {
 
 const DECK = [
   {
-    layout: 'slide-title',
+    layout: 'slide-cover',
     text: { title: 'Acme in 2027', subtitle: 'Where we go next', body: ['Ada Lovelace, CEO'] },
   },
   {

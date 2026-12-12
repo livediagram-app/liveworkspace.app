@@ -11,7 +11,7 @@
     "outline": "{\"title\": \"Marketing Sync\", \"summary\": \"3 November\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"Marketing Sync\", \"points\": [\"3 November\"]}, {\"title\": \"The numbers\", \"points\": [\"Site visits 48k (+12%)\", \"Sign-ups 3.1k\", \"Trial to paid 21%\", \"Email opens 38%\", \"Webinar 420\", \"CAC £41\"]}, {\"title\": \"The plan\", \"points\": [\"Now: pricing page, webinar follow-ups, Acme case study\", \"Next: partner launch, video series, referrals\", \"Later: Berlin events, forum, podcast\"]}, {\"title\": \"Actions\", \"points\": [\"Priya: pricing copy, 10 Nov\", \"Tom: Acme case study, 14 Nov\", \"Sam: partner list, 17 Nov\", \"All: webinar follow-ups, 7 Nov\"]}, {\"title\": \"Thank you\", \"points\": [\"Next sync in two weeks\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-title\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Marketing Sync\", \"subtitle\": \"Numbers, plan and actions\", \"body[0]\": \"3 November\", \"notes\": \"This is the summary of the third of November sync, for anyone who missed it.\"}"
       ],
       [

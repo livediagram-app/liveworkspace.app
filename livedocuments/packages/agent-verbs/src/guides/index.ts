@@ -19,7 +19,7 @@ Start from a template, or empty, then write an article or add slides:
   livedocuments document create Brief
   livedocuments article set Brief brief.md  Markdown, flowed onto pages
 
-  livedocuments page set Launch --add slide --layout slide-title
+  livedocuments page set Launch --add slide --layout slide-cover
   livedocuments page ls Launch              each page's rectangle and the layouts
 
 Change what is on a page with edit operations, each box placed beside the one it names:

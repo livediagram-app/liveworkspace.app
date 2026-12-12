@@ -28,13 +28,19 @@ const labelled = (els: Element[], label: string) =>
   els.find((e) => 'label' in e && e.label === label) as Box | undefined;
 
 describe('the Compare set', () => {
-  it('lists every layout once, in the Compare category, twelve in all', () => {
-    for (const id of IDS) {
-      const found = PAGE_LAYOUTS.filter((l) => l.id === id);
-      expect(found).toHaveLength(1);
-      expect(found[0]!.category).toBe('compare');
-    }
-    expect(PAGE_LAYOUTS.filter((l) => l.category === 'compare')).toHaveLength(12);
+  it('files every layout once, each under the category of its job', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
+      ['versus', 'detail'],
+      ['pricing-tiers', 'detail'],
+      ['swot', 'detail'],
+      ['effort-impact', 'design'],
+      ['scorecard', 'detail'],
+      ['spectrum', 'design'],
+      ['venn', 'design'],
+      ['three-options', 'detail'],
+    ]);
+    for (const id of IDS) expect(PAGE_LAYOUTS.filter((l) => l.id === id)).toHaveLength(1);
   });
 
   it('Versus: a VS badge and a pair of bars for each of four stats, a source line', () => {

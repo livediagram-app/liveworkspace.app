@@ -23,11 +23,20 @@ const IDS = [
 ];
 
 describe('People and Ideas layouts', () => {
-  it('fill the category to twelve, each with its own label', () => {
-    const people = PAGE_LAYOUTS.filter((l) => l.category === 'people');
-    expect(people).toHaveLength(12);
-    for (const id of IDS) expect(people.some((l) => l.id === id)).toBe(true);
-    expect(new Set(people.map((l) => l.label)).size).toBe(12);
+  it('are filed under the category of their job, each with its own label', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
+      ['org-chart', 'design'],
+      ['testimonials', 'highlights'],
+      ['meet-the-speakers', 'closing'],
+      ['employee-spotlight', 'highlights'],
+      ['values', 'content'],
+      ['idea-board', 'content'],
+      ['persona', 'detail'],
+      ['shout-outs', 'highlights'],
+    ]);
+    const people = PAGE_LAYOUTS.filter((l) => IDS.includes(l.id));
+    expect(new Set(people.map((l) => l.label)).size).toBe(IDS.length);
   });
 
   it('org chart: a lead over three crews, joined by lines', () => {

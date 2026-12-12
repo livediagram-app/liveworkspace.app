@@ -1,6 +1,7 @@
 // Which layouts a page offers (docs/specs/007-editor/pages-mode.md "Layouts", "Slide
-// layouts"): an infographic page the page layouts, a slide page the slide layouts, each by its
-// own categories; and any layout by its id, for placing it.
+// layouts"): an infographic page the page layouts, a slide page the slide layouts, each filed
+// under the same eleven categories (layout-categories.ts) and never sharing a layout (Work Tracker
+// 1728); and any layout by its id, for placing it.
 import type { Element, PageKind } from '@livedocuments/document';
 import type { LayoutBox } from './page-layout-kit';
 import { PAGE_LAYOUT_CATEGORIES, PAGE_LAYOUTS, type PageLayoutId } from './page-layouts';
@@ -11,6 +12,8 @@ type CatalogueLayout = {
   label: string;
   category: string;
   description: string;
+  // When to reach for it, when not to and what to fill in: shown to agents and the AI page draft.
+  whenToUse: string;
   build: (box: LayoutBox) => Element[];
 };
 
@@ -31,7 +34,7 @@ export function layoutCatalogueFor(kind: PageKind): LayoutCatalogue {
   return kind === 'slide' ? SLIDE : INFOGRAPHIC;
 }
 
-/** A layout by its id, from any catalogue (a reused layout is the same in each). */
+/** A layout by its id, from either catalogue (no id is in both). */
 export function pageLayoutById(id: PageLayoutId): CatalogueLayout {
   return (PAGE_LAYOUTS.find((l) => l.id === id) ?? SLIDE_LAYOUTS.find((l) => l.id === id))!;
 }

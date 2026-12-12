@@ -147,15 +147,15 @@ describe('POST /api/document-drafts', () => {
       kind: 'slide',
       outline: OUTLINE,
       index: 1,
-      used: ['slide-title'],
+      used: ['slide-cover'],
       tone: 'friendly',
     });
     const answer = await res.json<DocumentDraftResponse>();
     expect(answer).toMatchObject({
-      page: { draft: { kind: 'layout', layout: 'agenda' }, notes: 'Two days, two halves.' },
+      page: { draft: { kind: 'layout', layout: 'slide-agenda' }, notes: 'Two days, two halves.' },
     });
     const choose = asked[0]!.messages.at(-1)!.content;
-    expect(choose).not.toContain('- slide-title:');
+    expect(choose).not.toContain('- slide-cover:');
     expect(choose).toContain('Slide 2 of 3');
   });
 
@@ -278,7 +278,7 @@ describe('POST /api/document-drafts', () => {
       { extra: { DRAFTS_RECORDED: '1' }, host: '127.0.0.1:3701' },
     );
     expect((await page.json<{ page: { draft: unknown } }>()).page.draft).toMatchObject({
-      layout: 'slide-title',
+      layout: 'slide-cover',
     });
   });
 

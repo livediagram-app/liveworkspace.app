@@ -117,9 +117,11 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
   the tool or command reads the caller's saved designs (`GET /page-designs`) only when a change names one, and sends
   the design it holds (a page's without `rhythm` and `flow`); an id the caller can't see is refused
   (`design_unknown`) listing the saved designs they can.
-- **Layouts**: a layout id the page's kind offers (`layoutCatalogueFor`). **A layout by its plain name**: ids carry
+- **Layouts**: a layout id the page's kind offers (`layoutCatalogueFor`). The slide and infographic catalogues share
+  no id, and the `layout` parameter of `change_pages` lists every id of each with its **whenToUse** line (when to use
+  it, when not to and what to fill in, Work Tracker 1728), so an agent picks a layout for the job its words do. **A layout by its plain name**: ids carry
   their page kind as a prefix (`slide-`), which a caller does not know before a first refusal, so a name is also read
-  without it, in any case and with spaces for hyphens, when exactly one of the kind's layouts has it (a slide asked for `title` is `slide-title`, `Three Points` is `slide-three-points`;
+  without it, in any case and with spaces for hyphens, when exactly one of the kind's layouts has it (a slide asked for `cover` is `slide-cover`, `Three Points` is `slide-three-points`;
   `layoutNamed`, `../packages/edit-operations/src/layout-named.ts`). Any other is refused (`layout_unknown`)
   naming what was asked, the closest ids when some are near, and the kind's layouts. Laid out in the page's content
   box, in the tab's theme.

@@ -308,7 +308,7 @@ export const articles: Article[] = [
     slug: 'infographic-layouts',
     title: 'Infographic Layouts',
     description:
-      'Ninety-two ready-made pages in eight categories, previewed on your page as you hover.',
+      'Ninety-two ready-made pages in eleven categories, previewed on your page as you hover.',
     keywords:
       'layout layouts template templates page template start from a layout ready made starter preview hover replace title page big number key stats statistics process steps timeline milestones comparison before after chart story top tips quote testimonial team people facts grid checklist event invitation poster layout button replace undo covers posters data explainers cover report cover annual report magazine book cover proposal case study newsletter contents certificate award gig concert research poster academic coming soon movie film exhibition travel workshop hiring job sale discount notice warning motivational kpi dashboard metrics trend market share pie doughnut stat mosaic staircase customer journey project plan gantt decision flow flowchart how-to recipe versus vs pricing price plans tiers swot effort impact matrix quadrant scorecard rating spectrum venn options org chart organisation organization testimonials reviews speakers spotlight employee values idea board brainstorm persona user persona shout-outs kudos thank you social media carousel instagram tip of the day milestone followers behind the scenes countdown product launch giveaway contest welcome onboarding webinar how it works anatomy diagram key concepts cheat sheet shortcuts glossary definitions myths facts fact file lesson summary quiz formula equation explainer education',
     category: 'Pages',
@@ -343,7 +343,7 @@ export const articles: Article[] = [
     slug: 'slide-pages',
     title: 'Slide Pages',
     description:
-      'Landscape 16:9 or 4:3 pages with 64 slide layouts, each in the deck from the moment you make it.',
+      'Landscape 16:9 or 4:3 pages with 65 slide layouts, each in the deck from the moment you make it.',
     keywords:
       'slide slides deck presentation present powerpoint keynote 16:9 4:3 widescreen classic landscape layouts title slide bullets agenda thank you add to slide deck hide show eye presenter',
     category: 'Pages',

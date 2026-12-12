@@ -185,12 +185,13 @@ There is no way to choose another kind: the tab has one ("One kind a tab").
 **Insert Slide Above** and **Insert Slide Below**) never makes an empty slide that asks for a layout. It looks at the
 slide the new one is made beside (the page here for Add Slide, the row's own slide for Insert), as a slide app does:
 
-- after a **title or section slide** (one whose layout is Title Slide, Section Header, Keynote Title or Title and
-  Image), the new slide is **Title and Bullets**, the title-and-content layout;
+- after a **title or section slide** (one whose layout is in the Intro category: Cover, Photo Cover, Keynote Opener,
+  Speaker Intro, Opening Question, Section Opener or Why We're Here), the new slide is **Title and Bullets**, the
+  title-and-content layout;
 - after a **content slide** (any other slide layout), the new slide **repeats that layout**, freshly built, so its
   places hold the layout's own placeholder words and sample pictures, never the slide's content;
 - after a slide whose layout is not known (a blank slide, one from before this rule, a template's or an agent's
-  slide), the new slide is **Title and Bullets**.
+  slide, or one whose layout has since left the catalogue), the new slide is **Title and Bullets**.
 
 The layout is placed exactly as a press in the gallery places it (in the tab's theme and the deck's design, on the
 background the new slide carries over), in the same edit that adds the slide: one undo takes both away. A slide
@@ -920,7 +921,11 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   the text floor), with no colours written by the layout itself. Placing it fills those colours from the tab's
   theme and the page's half (`themedForTab` takes a preset-bound shape's colours from its preset), and a theme
   picked later re-derives them as for any preset-bound shape. On the Default scheme the box keeps the plain look,
-  which is already a pale tint, on the thin border. **The panel is part see-through** (owner, Work Tracker 1501,
+  which is already a pale tint, on the thin border: Soft differs by half there, so its colours are left for the
+  viewer's chrome to draw. A shape bound to a preset the Default scheme draws the same in both halves (Bold, Solid,
+  Slate, Inked: a layout's accent pill, letter disc or marked part) does take that preset's colours on a Default tab,
+  so the accent is solid there too (Work Tracker 1728). A preset applied to a shape drawn with no border (a filled
+  bar) keeps it borderless. **The panel is part see-through** (owner, Work Tracker 1501,
   overturning the solid panel of 1481): a box with no words of its own is drawn at `SOFT_BOX_OPACITY` (0.6, the top
   of the asked-for 50 to 60%), so on a designed page it takes on the design rather than standing out as a solid
   block; a page design's bands now show through it, which is the point. The words a layout sets on it are their own
@@ -1251,22 +1256,19 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       result over time. Wide, square and 4:5 pages set the four meanings in a row, each linked to
       its term, with the example beside the chart below; a taller page sets the meanings two by two
       with no lines, then the chart, then the example at the foot.
-- **Categories**: the picker groups the layouts as /new groups templates, one category at a time,
-  at most twelve to a category: **Covers** (Title Page, Quote, Event, Section Divider, Report Cover,
-  Magazine Cover, Book Cover, Proposal Cover, Case Study, Newsletter, Contents, Certificate),
-  **Posters** (Poster, Gig Poster, Research Poster, Coming Soon, Exhibition, Travel, Workshop, We're
-  Hiring, Big Sale, Notice, Motivational), **Data** (Big Number, Key Stats, Chart Story, Facts Grid,
-  Survey Results, Progress Report, Pictogram, Ranking, KPI Dashboard, Trend Story, Market Share,
-  Stat Mosaic), **Steps and Time** (Process, Timeline, Checklist, Roadmap, Agenda, Cycle, Funnel,
-  Staircase, Customer Journey, Project Plan, Decision Flow, How-To), **Compare** (Comparison, Pros
-  and Cons, Before and After, Feature Matrix, Versus, Pricing Tiers, SWOT, Effort vs Impact,
-  Scorecard, Spectrum, Venn, Three Options), **People and Ideas** (Top Tips, Team, Questions and
-  Answers, Profile, Org Chart, Testimonials, Meet the Speakers, Spotlight, Our Values, Idea Board,
-  Persona, Shout-outs), **Social** (Announcement, Did You Know?, Save the Date, Carousel Cover, Tip
-  of the Day, Milestone, Behind the Scenes, Countdown, Product Spotlight, Giveaway, Welcome Aboard,
-  Webinar) and **Explainers** (How It Works, Anatomy, Key Concepts, Cheat Sheet, Glossary, Myths and
-  Facts, Fact File, Lesson Summary, Formula Explained). A category with no layouts is not offered. Every picker browses them in the **layout gallery**
-  (below).
+- **Categories** (Work Tracker 1728): both catalogues, the infographic layouts here and the slide layouts
+  ([Slide layouts](#slide-layouts)), file their layouts under the same eleven categories, each named for the job its
+  layouts do, in this order: **Intro** (open a document or a part of it: covers, title pages, dividers), **Agenda**
+  (what is coming and in what order), **Content** (say a few points: lists, tips, ideas), **Highlights** (make one
+  thing stand out: a quote, an announcement, a statement), **Media** (lead with pictures: posters and photo layouts),
+  **Data** (show the numbers: figures, charts and dashboards), **Steps** (how something is done, one step after
+  another), **Time** (when things happen: timelines, roadmaps and plans), **Design** (how ideas relate: frameworks
+  and diagrams such as a Venn or a matrix), **Detail** (detail to read up close: comparisons, tables and decisions)
+  and **Closing** (end well: thanks, next steps, who to contact). The infographic layouts are filed:
+  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `book-cover`, `proposal-cover`, `case-study-cover`, `newsletter-front`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `workshop`, `webinar`); **Content** (`top-tips`, `questions`, `notice`, `values`, `idea-board`, `tip-of-the-day`, `explain-key-concepts`, `explain-cheat-sheet`, `explain-glossary`, `explain-myths-facts`, `explain-fact-file`, `explain-lesson-summary`); **Highlights** (`quote`, `announcement`, `did-you-know`, `save-the-date`, `motivational`, `testimonials`, `employee-spotlight`, `shout-outs`, `milestone`, `countdown`, `product-spotlight`, `welcome`); **Media** (`event`, `poster`, `gig-poster`, `coming-soon`, `exhibition`, `travel-poster`, `hiring`, `big-sale`, `behind-the-scenes`, `giveaway`); **Data** (`big-number`, `key-stats`, `chart-story`, `facts-grid`, `survey-results`, `progress-report`, `pictogram`, `ranking`, `kpi-dashboard`, `trend-story`, `market-share`, `stat-mosaic`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
+  fill in, which the MCP pages schema lists against each id and the AI page draft reads when it picks a layout
+  ([Pages for agents](../024-agents/pages-for-agents.md) "Layouts"). A category with no layouts is not offered. Every
+  picker browses them in the **layout gallery** (below).
 - **Body type** is the page-sized medium and large text sizes, never the small one. Headlines
   are large text scaled to their box (`textScale`), so they read the same on the canvas and in
   every export.
@@ -1473,8 +1475,8 @@ Both show the same list:
   a portrait A4, sits centred in the row's picture space), and its name: its own, else
   its title, else its place in the tab's kind word ("Slide 3", "Page 3", "Card 3"). A slide's or an infographic's title is the first line of
   its biggest words, the topmost (then leftmost) where two are as big, cut at 60 characters
-  (`lib/page-title.ts`). Words are what name it: a text with no letter in it (a Section Header's "01", a big "86%")
-  is passed over while the page has text with letters, so a Section Header slide is named by its section title, and
+  (`lib/page-title.ts`). Words are what name it: a text with no letter in it (a Section Opener's "02", a big "86%")
+  is passed over while the page has text with letters, so a Section Opener slide is named by its section title, and
   a page of figures alone still goes by its biggest figure (Work Tracker 1660). It is read as the tab's words settle rather than on every frame of a drag or
   every key a peer types; an article's or a card deck's is its title (and its line then leaves the
   title out, unless the page has a name of its own, when the line says it). Nobody has to rename a
@@ -1588,72 +1590,121 @@ previews and rendered tiles). They are
 built for a landscape slide's content box (16:9 or 4:3), in the tab's theme, with type sized to
 be read across a room:
 
-- **Openers**: **Title Slide** (a large title, a subtitle, and the presenter and
-  date at the foot), **Section Header** (a big section number, the section's title
-  and a line), **Agenda** (the infographic Agenda), **Title and Image** (an eyebrow, a title
-  and a subtitle on the left half, a picture filling the right), **Keynote Title** (everything
-  centred: an eyebrow, a large title, a subtitle, the event at the foot), **Opening
-  Question** (an eyebrow, one question set very large and a line), **About the Speaker** (a
-  round photo, an eyebrow, the name, the role and three facts), **Objectives** (three
-  numbered cards, each a name and a note), **Agenda Grid** (four cards, two by two, each a large
-  number, the part and its time) and **Agenda and Image** (a picture down the left edge, full
-  bleed, four numbered parts beside it).
-- **Content**: **Title and Bullets** (a title over five bullet points, each a dot beside a line),
-  **Two Columns** (a title over two columns, each a heading and three bullet points), **Image and
-  Text** (an image filling the left half, a title, a line and three bullet points to its right),
-  **Statement** (one sentence set very large, centred, and a line under it),
-  **Quote** (the infographic Quote), **Three Points** (three icons in discs, each a heading and a
-  line), **Full Image** (a picture filling the slide under a caption card at its lower left), **Key
-  Takeaway** (a card holding the one thing to remember, set large, beside three supporting points),
-  **Four Ideas** (four cards, two by two, each an icon in a disc, a heading and a line), **Title
-  Only** (a title and a lead line, the rest of the slide left for the author's own content),
-  **Sidebar Title** (a panel in the theme's fill down the left edge, full bleed, holding an eyebrow
-  and the title, five bullet points beside it), **Compare Two** (two cards side by side, each a
-  name, a line and three points, a "vs" disc between them), **Logo Strip** (an eyebrow, a title and
-  a line over six greyscale logos evenly spaced, [Logo strip](../009-elements/logo-strip.md)) and
-  **Testimonials** (two quote cards side by side, each a customer's words, their initial in a disc, their name and
-  role; see [quote.md](../009-elements/quote.md)).
-- **Pictures**: slides led by a picture, as a slide app lays them out. **Text and Picture** (an
-  eyebrow, a two-line title, a lead and three points on the left half, a picture filling
-  the right half to the slide's edges), **Picture and Text** (the same words on the right, a
-  picture filling the left two-fifths), **Hero Picture** (a picture filling the slide under a dark
-  scrim, an eyebrow, a large title and a line centred over it in white), **Picture Band** (a
-  picture across the top half, edge to edge, an eyebrow and title beside a paragraph under it),
-  **Picture and Card** (a picture filling the slide, a full-height card on its right holding an
-  eyebrow, a title and three points), **Quote and Picture** (an eyebrow over a Plain quote on the left, its
-  mark, its words, the speaker's initial, name and role, a picture filling the right to the edges), **Two
-  Pictures** and **Three Pictures** (a title over pictures side by side, a name and a caption under
-  each) and **Picture Mosaic** (an eyebrow, a title and a line beside one large picture and
-  two small ones stacked).
-- **Data**: **Big Number**, **Number and Picture** (a picture down the left edge, full bleed, an
-  eyebrow, one large figure, what it counts, a note and a source beside it), **Key Stats**, **Chart Story**, **Comparison**, **KPI Dashboard** and
-  **Market Share** (the infographic ones, side by side), **Three Big Numbers** (three figures
-  across, fitted as the longest so all stand the same size, a caption and a note under
-  each), **Big Chart** (a full-height bar chart and its headline figure on a card beside it),
-  **Chart and Insights** (an area chart beside three numbered insights) and **Goals Progress**
-  (three progress rings, never wider than their column, each a goal and its target) and **Pricing
-  Table** (a title and a lead over one table: features down the side, three plans across in ticks,
-  crosses and prices, the middle plan's column highlighted; see
-  [comparison-tables.md](../009-elements/comparison-tables.md)). Each of the slide's own figures
-  cites its source at the foot.
-- **Steps and Time**: **Process**, **Timeline**, **Roadmap**, **Funnel**, **Cycle** and **Project
-  Plan** (the infographic ones), **Process Flow** (four steps as pills joined by arrows, a note under
-  each), **Milestones** (five years along a rail, a dot on it for each, what happened under it) and
-  **Now, Next, Later** (three cards of bullet points).
-- **Closers**: **Thank You** (a large "Thank you", "Questions?", and a contact line), **Team** (the
-  infographic Team), **Team of Three** (three round photos, each a name, a role and a line), **Summary** (three numbered takeaways, each a bold line and a note), **Call to
-  Action** (an eyebrow, one bold ask centred, a button-like pill and a link), **Next Steps** (four
-  actions, each with a tick, its owner and its date, a hairline between), **Contact** (a round
-  photo, an eyebrow, the name, the role and three ways to get in touch), **Questions** (an icon in
-  a disc over "Questions?" set large and how to ask later), **Thank You and Image** (a thank you
-  beside a full-height picture) and **Resources** (four links, each an icon in a disc, a title and
-  where to find it).
+The slide catalogue is its own (Work Tracker 1728): **no layout is in both catalogues**. The slide layouts that once
+reused an infographic layout (Agenda, Quote, Big Number, Key Stats, Chart Story, Comparison, KPI Dashboard, Market
+Share, Process, Timeline, Roadmap, Funnel, Cycle, Project Plan, Team) are copies the slides own, under ids of their own
+(`slide-agenda`, `slide-quote`, `slide-big-number` and so on), so rebuilding an infographic never moves a slide, and
+each category's card rebuilds its copies for a slide. They are filed under the eleven categories of
+[Layouts](#layouts), in the same order; a category with none (Design, for now) is not offered.
 
-Sixty-four in all, in six categories (Openers, Content, Pictures, Data, Steps and Time, Closers), at
-least nine to a category; a slide layout reused from the infographics is the same layout (same id,
-same build), filed under the slide category. Every one fits a 16:9 and a 4:3 slide inside its
-margins, every icon is one the catalogue draws, and no two of its text boxes overlap on either
-shape.
+### Intro
+
+The slides that open a deck or a part of it. Each does one opening job, led by one thing, with words in the theme's
+ink, a second quieter ink (the theme's own at about two-thirds strength, so it follows every theme and both halves),
+hairlines doing a job (under a header line, over a row of facts) and the accent carried by a shape in the theme's Bold
+colour (solid on the Default scheme too), never by a word-less bar. A template deck that puts a person on a Speaker
+Intro (Team Welcome) draws its frame as a sample portrait in its own colours, a head and shoulders on a sky backdrop,
+since a template carries no picture bytes. Display type steps down a size on a 4:3 slide so a title keeps its lines, and a
+title given longer words wraps and then shrinks to its box. Picked from three to five designs each
+([design canvas](https://claude.ai/artifact/V42kfRXegf2mhnak1iCZGM)); each scored 8/10 or more in the real renderer,
+light and dark, 16:9 and 4:3.
+
+- **Cover** (`slide-cover`). _Purpose_: the first slide of a talk or report deck when there is no picture to lead
+  with. _Leads the eye_: the title, set huge on the left over up to three lines. _Parts_: a header line (organisation
+  and event on the left, the date on the right, quieter) over a full-width hairline; the title; a lead in the quieter
+  ink; a hairline over three labelled facts (Presented by, Role, Length), each a small quiet label over its value in
+  bold. _When_: opening a deck; not a section inside it (Section Opener).
+- **Photo Cover** (`slide-cover-photo`). _Purpose_: the first slide when a photo of the place, product or people
+  sets the scene. _Leads the eye_: the title, then the picture beside it. _Parts_: an eyebrow, the title and a lead
+  down the left; who presents and the date as labelled facts at the foot; a tall rounded picture on the right
+  two-fifths with a caption chip naming it (its own white words on a dark scrim, so it reads on any picture). _When_:
+  there is a picture to add; without one, Cover.
+- **Keynote Opener** (`slide-keynote-opener`). _Purpose_: the opening of a talk on a stage, read from the back of
+  the room. _Leads the eye_: a very large title over two lines. _Parts_: the event in an accent pill; the title; a
+  hairline over the speaker's round photo, name (bold) and role, with the venue and date set right. _When_: a
+  conference or keynote; not an internal meeting (Why We're Here or Cover).
+- **Speaker Intro** (`slide-speaker-intro`). _Purpose_: introduce the person speaking, or a guest: why the room
+  should listen. _Leads the eye_: the speaker's face, then their name. _Parts_: a tall rounded portrait on the left
+  third; an eyebrow, the name set large, the role (quieter), a bio of a sentence or two; a hairline over three
+  credentials, each a figure in bold display type and a short quiet caption. _When_: early in a talk; not a team of
+  several (Closing has team layouts).
+- **Opening Question** (`slide-opening-question`). _Purpose_: open by asking the room something with three answers,
+  to get hands up. _Leads the eye_: the question, set very large on the left. _Parts_: an eyebrow, the question, how
+  to answer at the foot (quieter); down the right three soft cards, each a letter (A, B, C) in an accent disc and an
+  answer in bold. _When_: a question with answers to choose from; a question alone is a Statement (Highlights).
+- **Section Opener** (`slide-section-opener`). _Purpose_: open each part of a longer deck so the audience sees where
+  they are. _Leads the eye_: the part's number, set huge, then its title. _Parts_: a header line (the deck, "Part 2
+  of 4") over a hairline; the number; the part's title and a quiet line; along the foot every part, the current one
+  marked by an accent bar and its name in bold, the others on hairlines in the quieter ink. _When_: between parts;
+  not the first slide (Cover). It is repeated for each part with the next one marked.
+- **Why We're Here** (`slide-meeting-purpose`). _Purpose_: open a working meeting by saying what it must achieve.
+  _Leads the eye_: the goal, one sentence set large. _Parts_: an eyebrow, the goal, a line of context (quieter), and
+  three soft cards across the foot: the decision needed, who decides and the time, each a quiet label over its value
+  in bold. _When_: a meeting with a decision to make; not a talk to an audience (Cover or Keynote Opener).
+
+They replace the Intro slides that scored 4 to 6 out of 10 (Title Slide, Section Header, Title and Image, Keynote
+Title, Opening Question and About the Speaker, ids `slide-title`, `slide-section`, `slide-title-image`,
+`slide-keynote`, `slide-question`, `slide-speaker`). A slide placed from one keeps its elements as they are; its
+stored layout (`Page.layout`) names a layout no longer in the catalogue, so Add Slide after it starts on Title and
+Bullets ([A new slide's layout](#a-new-slides-layout)), and an agent or a draft asking for one by id is refused
+(`layout_unknown`) naming the closest. The Intro slides all count as title slides for Add Slide.
+
+### The other categories
+
+Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
+
+- **Agenda**: **Objectives** (three numbered cards, each a name and a note), **Agenda Grid** (four cards, two by two,
+  each a large number, the part and its time), **Agenda and Image** (a picture down the left edge, full bleed, four
+  numbered parts beside it) and **Agenda** (`slide-agenda`, six timed items, each with a note).
+- **Content**: **Title and Bullets** (a title over five bullet points, each a dot beside a line), **Two Columns** (a
+  title over two columns, each a heading and three bullet points), **Image and Text** (an image filling the left
+  half, a title, a line and three bullet points to its right), **Three Points** (three icons in discs, each a heading
+  and a line), **Four Ideas** (four cards, two by two, each an icon in a disc, a heading and a line), **Title Only** (a
+  title and a lead line, the rest of the slide left for the author's own content) and **Sidebar Title** (a panel in
+  the theme's fill down the left edge, full bleed, holding an eyebrow and the title, five bullet points beside it).
+- **Highlights**: **Statement** (one sentence set very large, centred, and a line under it), **Key Takeaway** (a card
+  holding the one thing to remember, set large, beside three supporting points), **Quote** (`slide-quote`),
+  **Testimonials** (two quote cards side by side, each a customer's words, their initial in a disc, their name and
+  role; see [quote.md](../009-elements/quote.md)) and **Logo Strip** (an eyebrow, a title and a line over six
+  greyscale logos evenly spaced, [Logo strip](../009-elements/logo-strip.md)).
+- **Media**: slides led by a picture, as a slide app lays them out. **Text and Picture** (an eyebrow, a two-line
+  title, a lead and three points on the left half, a picture filling the right half to the slide's edges), **Picture
+  and Text** (the same words on the right, a picture filling the left two-fifths), **Hero Picture** (a picture filling
+  the slide under a dark scrim, an eyebrow, a large title and a line centred over it in white), **Full Image** (a
+  picture filling the slide under a caption card at its lower left), **Picture Band** (a picture across the top half,
+  edge to edge, an eyebrow and title beside a paragraph under it), **Picture and Card** (a picture filling the slide,
+  a full-height card on its right holding an eyebrow, a title and three points), **Quote and Picture** (an eyebrow
+  over a Plain quote on the left, its mark, its words, the speaker's initial, name and role, a picture filling the
+  right to the edges), **Two Pictures** and **Three Pictures** (a title over pictures side by side, a name and a
+  caption under each) and **Picture Mosaic** (an eyebrow, a title and a line beside one large picture and two small
+  ones stacked).
+- **Data**: **Big Number** (`slide-big-number`), **Number and Picture** (a picture down the left edge, full bleed, an
+  eyebrow, one large figure, what it counts, a note and a source beside it), **Three Big Numbers** (three figures
+  across, fitted as the longest so all stand the same size, a caption and a note under each), **Key Stats**
+  (`slide-key-stats`), **Chart Story** (`slide-chart-story`), **Big Chart** (a full-height bar chart and its headline
+  figure on a card beside it), **Chart and Insights** (an area chart beside three numbered insights), **Goals
+  Progress** (three progress rings, never wider than their column, each a goal and its target), **KPI Dashboard**
+  (`slide-kpi-dashboard`) and **Market Share** (`slide-market-share`). Each of the slide's own figures cites its
+  source at the foot.
+- **Steps**: **Process** (`slide-process`), **Process Flow** (four steps as pills joined by arrows, a note under each),
+  **Funnel** (`slide-funnel`) and **Cycle** (`slide-cycle`).
+- **Time**: **Timeline** (`slide-timeline`), **Milestones** (five years along a rail, a dot on it for each, what
+  happened under it), **Roadmap** (`slide-roadmap`), **Now, Next, Later** (three cards of bullet points) and
+  **Project Plan** (`slide-project-plan`).
+- **Detail**: **Comparison** (`slide-comparison`), **Compare Two** (two cards side by side, each a name, a line and
+  three points, a "vs" disc between them) and **Pricing Table** (a title and a lead over one table: features down the
+  side, three plans across in ticks, crosses and prices, the middle plan's column highlighted; see
+  [comparison-tables.md](../009-elements/comparison-tables.md)).
+- **Closing**: **Summary** (three numbered takeaways, each a bold line and a note), **Call to Action** (an eyebrow, one
+  bold ask centred, a button-like pill and a link), **Next Steps** (four actions, each with a tick, its owner and its
+  date, a hairline between), **Team** (`slide-team`), **Team of Three** (three round photos, each a name, a role and a
+  line), **Contact** (a round photo, an eyebrow, the name, the role and three ways to get in touch), **Questions** (an
+  icon in a disc over "Questions?" set large and how to ask later), **Thank You** (a large "Thank you", "Questions?",
+  and a contact line), **Thank You and Image** (a thank you beside a full-height picture) and **Resources** (four
+  links, each an icon in a disc, a title and where to find it).
+
+Sixty-five in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
+and no two of its text boxes overlap on either shape.
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs
 past it (the margin, its **bleed**). A picture or panel set to the slide's edges reaches exactly that

@@ -3,7 +3,7 @@
 // discs and icon discs. A slide's content box is landscape, so its height is 100 units (a unit
 // is its short side over 100) and its width 133 (4:3) to 178 (16:9): every builder lays out in
 // those terms, so both shapes fit.
-import { LABEL_FONT_PX, type Element } from '@livedocuments/document';
+import { LABEL_FONT_PX, type Element, type ShapeElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 
 // Body type on a slide: large text scaled so its glyphs stand this many units tall.
@@ -127,5 +127,89 @@ export function bleedPanel(k: Kit, x: number, y: number, w: number, h: number): 
     label: '',
     borderRadius: 'none',
     strokeColor: 'transparent',
+  });
+}
+
+// ---------- The Intro layouts' parts (Work Tracker 1728): a second, quieter ink, hairlines, labelled facts and the
+// accent carried by a shape, all from the theme, so a theme change or a dark page re-inks them.
+
+/** How strongly secondary words are drawn: the theme's own ink at this opacity reads as a quieter grey in every theme
+ *  and both halves (about 6:1 on white and on slate-900), where a grey of the layout's own would not follow the theme. */
+export const MUTED_INK = 0.66;
+// A hairline: a filled sliver of a neutral slate this strong, this many units thick. A mid grey part see-through reads
+// as a faint line on a light page and on a dark one alike, in every theme, where the theme's own ink or fill would
+// vanish on one half (the Default scheme binds no preset, so an inked one draws as the pale plain fill).
+const HAIRLINE_FILL = '#94a3b8';
+const HAIRLINE_OPACITY = 0.55;
+const HAIRLINE_UNITS = 0.18;
+// The exact label sizes a shape stores (model-core's TEXT_PX_MIN and TEXT_PX_MAX).
+const LABEL_PX_MIN = 6;
+const LABEL_PX_MAX = 48;
+
+/** An element drawn in the quieter ink (MUTED_INK). */
+export function muted<E extends Element>(el: E): E {
+  return { ...el, opacity: MUTED_INK };
+}
+
+/** A full-width hairline doing a job (under a header line, over a row of facts): never a short stray bar. */
+export function hairline(k: Kit, x: number, y: number, w: number): Element {
+  return k.shape('square', x, y, w, Math.max(1, k.u * HAIRLINE_UNITS), {
+    label: '',
+    fillColor: HAIRLINE_FILL,
+    strokeColor: 'transparent',
+    // No border: a border's width is drawn inside the box, and would leave a sliver this thin no fill at all.
+    strokeWidth: 'none',
+    opacity: HAIRLINE_OPACITY,
+  });
+}
+
+/** A header line: who and what on the left, a second fact on the right, in the quieter ink, over a hairline. */
+export function headerLine(k: Kit, left: string, right: string): Element[] {
+  const { width: W } = k.box;
+  const { u } = k;
+  return [
+    muted(eyebrow(k, 0, 0, W * 0.64, left)),
+    muted({ ...eyebrow(k, W * 0.66, 0, W * 0.34, right), textAlignX: 'right' as const }),
+    hairline(k, 0, u * 8, W),
+  ];
+}
+
+/** A labelled fact: a small label in the quieter ink over its value in bold (Presented by / Maya Okafor). */
+export function labelledFact(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  label: string,
+  value: string,
+): Element[] {
+  const { u } = k;
+  return [
+    muted(k.text(x, y, w, u * 5, label, slideType(k, 2.9))),
+    k.text(x, y + u * 5.5, w, u * 6, value, { ...slideType(k, 3.6), textBold: true }),
+  ];
+}
+
+/** A shape label's size for slide type `units` tall: an exact px (a shape's label takes no textScale), held to the
+ *  largest exact size a label stores. */
+export function labelPx(k: Kit, units: number): number {
+  return Math.min(LABEL_PX_MAX, Math.max(LABEL_PX_MIN, Math.round(k.u * units)));
+}
+
+/** A shape in the theme's accent, solid (the Bold colour preset), its words if any in the preset's own ink. */
+export function accentShape(
+  k: Kit,
+  kind: 'square' | 'circle',
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  extra: Partial<ShapeElement> = {},
+): ShapeElement {
+  return k.shape(kind, x, y, w, h, {
+    label: '',
+    colorPreset: 'bold',
+    strokeColor: undefined,
+    ...extra,
   });
 }

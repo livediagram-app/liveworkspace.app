@@ -90,7 +90,7 @@ describe('the pages view', () => {
       'article art-1 "Brief" · pages 3-4 · 3 blocks · 4 words · 1 min read · Easy to read · look report',
     );
     expect(out.text).toContain('  ---\n  title: Brief\n  ---\n  \n  # Goals\n  \n  - Ship it');
-    expect(out.text).toMatch(/layouts slide: slide-title, /);
+    expect(out.text).toMatch(/layouts slide: slide-cover, /);
     expect(out.text).toMatch(/layouts infographic: /);
     const json = out.json as PagesView;
     expect(json.pagesMode).toBe(true);

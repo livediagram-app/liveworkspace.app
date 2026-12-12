@@ -23,9 +23,14 @@ const hasSource = (els: Element[]) => labels(els).some((l) => l.startsWith('Sour
 describe('Data set layouts', () => {
   const ids = ['kpi-dashboard', 'trend-story', 'market-share', 'stat-mosaic'];
 
-  it('are all in the Data category, which holds twelve', () => {
-    for (const id of ids) expect(layout(id).category).toBe('data');
-    expect(PAGE_LAYOUTS.filter((l) => l.category === 'data')).toHaveLength(12);
+  it('are filed under the category of their job', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(ids.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
+      ['kpi-dashboard', 'data'],
+      ['trend-story', 'data'],
+      ['market-share', 'data'],
+      ['stat-mosaic', 'data'],
+    ]);
   });
 
   for (const id of ids) {

@@ -11,7 +11,7 @@
     "outline": "{\"title\": \"The Keeper\", \"summary\": \"Book club, November\", \"style\": \"editorial\", \"rows\": [{\"title\": \"The Keeper\", \"points\": [\"Book club, November\"]}, {\"title\": \"Three themes\", \"points\": [\"Solitude\", \"Duty\", \"The sea\"]}, {\"title\": \"The line everyone quoted\", \"points\": [\"A favourite quote\"]}, {\"title\": \"Over to you\", \"points\": [\"Discussion\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-title\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"The Keeper\", \"subtitle\": \"Book club discussion\", \"body[0]\": \"November meeting\", \"notes\": \"Welcome back. Tonight we discuss The Keeper, our longest book this year.\"}"
       ],
       [

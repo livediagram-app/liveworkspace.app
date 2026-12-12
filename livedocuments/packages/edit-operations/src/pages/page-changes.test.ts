@@ -546,11 +546,11 @@ describe('picture frames a change leaves empty', () => {
 describe('a layout by its plain name', () => {
   it('reads a name without its page kind’s prefix, in any case, as the one layout it can mean', () => {
     const out = run(tabOf({ pages: [page('p1', { kind: 'slide' })] }), [
-      { op: 'layout', page: 1, layout: 'title' },
+      { op: 'layout', page: 1, layout: 'cover' },
       { op: 'add', kind: 'slide', layout: 'Three Points' },
     ]);
     expect(out.lines).toEqual([
-      'Laid out page 1 as Title Slide.',
+      'Laid out page 1 as Cover.',
       expect.stringContaining('from layout Three Points'),
     ]);
   });

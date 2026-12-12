@@ -11,7 +11,7 @@
     "outline": "{\"title\": \"Volunteering in 2026\", \"summary\": \"Our annual volunteering report\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"Volunteering in 2026\", \"points\": [\"Annual report\"]}, {\"title\": \"5,200 hours given\", \"points\": [\"Up from 3,100 hours\"]}, {\"title\": \"Where the hours went\", \"points\": [\"Schools 2,100\", \"Food banks 1,600\", \"Parks 1,500\"]}, {\"title\": \"2025 against 2026\", \"points\": [\"Volunteers 210 to 340\", \"Charities 8 to 14\", \"Satisfaction 81% to 93%\"]}, {\"title\": \"What volunteers said\", \"points\": [\"Cross-team work\", \"More weekend options\", \"Skills-based roles\"]}, {\"title\": \"Next year\", \"points\": [\"A volunteering day for every team\", \"Aim: 7,000 hours\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-title\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Volunteering in 2026\", \"subtitle\": \"Our annual volunteering report\", \"body[0]\": \"People team · December 2026\", \"notes\": \"This is our annual volunteering report. Thank you to everyone who took part.\"}"
       ],
       [

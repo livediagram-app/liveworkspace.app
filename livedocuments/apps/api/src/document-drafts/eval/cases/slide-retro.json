@@ -11,7 +11,7 @@
     "outline": "{\"title\": \"Sprint 42 Retro\", \"summary\": \"What we learned and what we change\", \"style\": \"workshop\", \"rows\": [{\"title\": \"Sprint 42 Retro\", \"points\": [\"Engineering team\"]}, {\"title\": \"Went well and did not\", \"points\": [\"Shipped search\", \"Flaky tests\", \"Late reviews\"]}, {\"title\": \"Our improvement loop\", \"points\": [\"Notice\", \"Plan\", \"Act\", \"Check\"]}, {\"title\": \"Actions\", \"points\": [\"Owners and dates\"]}, {\"title\": \"Thanks, team\", \"points\": [\"See you at planning\"]}]}",
     "pages": [
       [
-        "{\"layout\": \"slide-title\"}",
+        "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Sprint 42 Retro\", \"subtitle\": \"What we learned and what we change\", \"body[0]\": \"Engineering · 14 November\", \"notes\": \"Thanks for joining. Forty minutes, no blame, and we leave with actions.\"}"
       ],
       [

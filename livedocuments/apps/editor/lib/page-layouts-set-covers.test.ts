@@ -28,10 +28,18 @@ const xs = (els: Element[], label: string) =>
   els.find((e) => 'label' in e && e.label === label) as unknown as Box;
 
 describe('the Covers set', () => {
-  it('holds all twelve covers, the eight new ones among them', () => {
-    const covers = PAGE_LAYOUTS.filter((l) => l.category === 'covers');
-    expect(covers).toHaveLength(12);
-    for (const id of IDS) expect(layout(id).category).toBe('covers');
+  it('files the eight covers under the category of their job', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
+      ['report-cover', 'intro'],
+      ['magazine-cover', 'intro'],
+      ['book-cover', 'intro'],
+      ['proposal-cover', 'intro'],
+      ['case-study-cover', 'intro'],
+      ['newsletter-front', 'intro'],
+      ['contents', 'agenda'],
+      ['certificate', 'design'],
+    ]);
   });
 
   it('labels each in Title Case, with a one-line description', () => {
