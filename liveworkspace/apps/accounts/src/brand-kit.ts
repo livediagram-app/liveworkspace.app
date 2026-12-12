@@ -7,6 +7,7 @@ import {
   BRAND_KIT_SCOPE,
   BRAND_LOGO_SCOPES,
   brandKitOwner,
+  isBrandLogo,
   isEmptyBrandKit,
   parseBrandKit,
   type BrandKit,
@@ -82,9 +83,43 @@ export function saveBrandKitStatements(
   return statements;
 }
 
-/** Whether `parts` is a brand kit route (`['brand-kit']`, `['teams', id, 'brand-kit']`). */
+/** A team's logos, either of them null. */
+export type TeamLogos = { light: string | null; dark: string | null };
+
+/** The logos of every team `userId` has joined whose kit has one (brand-kit.md "A team's logo is its icon"), by team
+ *  id: one statement, each team's logo rows found on the settings key, and a logo row with no kit row is no logo. */
+export async function readTeamLogos(
+  db: D1Database,
+  userId: string,
+): Promise<Record<string, TeamLogos>> {
+  const { results } = await db
+    .prepare(
+      `SELECT m.teamId, s.scope, s.prefs
+       FROM team_member m JOIN team t ON t.id = m.teamId AND t.deletedAt IS NULL
+       JOIN settings s ON s.owner_id = 'team:' || m.teamId AND s.scope IN (?2, ?3)
+       WHERE m.userId = ?1 AND m.status = 'joined'
+         AND EXISTS (SELECT 1 FROM settings k WHERE k.owner_id = s.owner_id AND k.scope = ?4)`,
+    )
+    .bind(userId, BRAND_LOGO_SCOPES.light, BRAND_LOGO_SCOPES.dark, BRAND_KIT_SCOPE)
+    .all<{ teamId: string; scope: string; prefs: string }>();
+  const logos: Record<string, TeamLogos> = {};
+  for (const row of results) {
+    const url = (readJson(row.prefs) as { url?: unknown } | null)?.url;
+    if (!isBrandLogo(url)) continue;
+    const team = (logos[row.teamId] ??= { light: null, dark: null });
+    team[row.scope === BRAND_LOGO_SCOPES.dark ? 'dark' : 'light'] = url;
+  }
+  return logos;
+}
+
+const isTeamLogosPath = (parts: string[]): boolean =>
+  parts.length === 2 && parts[0] === 'brand-kit' && parts[1] === 'team-logos';
+
+/** Whether `parts` is a brand kit route (`['brand-kit']`, `['brand-kit', 'team-logos']`,
+ *  `['teams', id, 'brand-kit']`). */
 export const isBrandKitPath = (parts: string[]): boolean =>
   (parts.length === 1 && parts[0] === 'brand-kit') ||
+  isTeamLogosPath(parts) ||
   (parts.length === 3 && parts[0] === 'teams' && !!parts[1] && parts[2] === 'brand-kit');
 
 // A save's body, read whole only when it is small enough: a kit at its limits is well under BRAND_KIT_BODY_MAX.
@@ -108,6 +143,9 @@ export async function brandKitRoutes(
 ): Promise<Response | null> {
   if (!isBrandKitPath(parts)) return null;
   const { method } = request;
+  if (isTeamLogosPath(parts)) {
+    return method === 'GET' ? json({ logos: await readTeamLogos(db, actorId) }) : null;
+  }
   const teamId = parts.length === 3 ? parts[1]! : null;
   let canEdit = true;
   if (teamId) {
