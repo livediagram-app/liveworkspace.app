@@ -1281,7 +1281,10 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   setting's row in the name of the app its wording came from (the app the panel was opened for when it has the
   setting), since it is one write to `all`; a merged row over several apps' own scopes once for each app it writes. An app picks a
   change up the next time it opens: each app reads its settings once per load, and the server's copy wins over its
-  cached one.
+  cached one. The AI choice (Built-In AI, Your Own Key or No AI) is the exception: it applies in every app at once,
+  since the servers read it on each AI call and an open app reads No AI again on focus
+  ([ai-keys.md "No AI"](../003-accounts/ai-keys.md#no-ai)). The signed-in footer says so: "Saved to your account as
+  you change them. Your AI choice applies in every app at once; the rest, the next time each app opens."
 - **On an app's address** (the Explorer there) the panel is the same, over `/api/workspace/account/settings…` with
   the app's token; its Profile header is the app's session's, its Name and Colour is set in place over the same
   token (`/api/workspace/account/profile`), and so are its Sign-in Methods, Where You're Signed In, API Tokens

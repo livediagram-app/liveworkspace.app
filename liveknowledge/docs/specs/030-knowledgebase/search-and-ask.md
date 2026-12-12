@@ -220,7 +220,14 @@ A person can turn every AI feature off for their account, in Settings › AI
   Home's Ask button, its "Ask goes to" scope and Ask Again, Describe to Set Up (the sidebar's button, the start
   screen's card and foot entry) and Describe to Add Pages (the knowledgebase menu and the command palette), Describe
   the Structure on a page, AI Settings (the knowledgebase menu's row, the Insights view's button, and the dialog, which
-  closes if open), Send to Diagram's AI draft, and the Ask tour in Get Started.
+  closes if open), Send to Diagram's AI draft, the Ask tour in Get Started, and the page rail's **AI Context** section
+  with its Always in Context switch ([insights.md "AI Context on a page"](insights.md#ai-context-on-a-page)), which
+  only tells AI what to read (decided 2026-12-12; Thomas can overturn). Templates in Automations leaves out those
+  whose steps run AI.
+- **Insights stays.** What it shows is bookkeeping the room keeps (reads, edits, writers, questions nobody could
+  answer, health, Always in Context's list), not made by AI for this person: Draft a Page goes without AI as below,
+  and its AI Settings button goes. Pages that disagree come from the knowledgebase's background check, which no
+  person starts.
 - **Draft a Page** still makes the page from an unanswered question in Insights, with no AI call: the question is its
   first heading, as where no AI answers.
 - **Back as it was** the moment AI is on again, in every open tab, with no reload.

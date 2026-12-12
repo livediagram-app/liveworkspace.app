@@ -44,7 +44,8 @@ owner, 2026-12-11).
    its action inside it on the right): three side by side on a desktop, stacked full width on a phone, and the note
    under them ("Drive and Google sign-in open Google…") sits apart from the tiles. In the picture the three orbit the
    prism, and pressing one there does what its tile's action does (Connect, or turning notifications on).
-3. **Your AI.** Built-in AI (included, a daily allowance, no key), your own key (Anthropic or OpenAI, billed by the
+3. **Your AI.** Its line: "Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off."
+   Built-in AI (included, a daily allowance, no key), your own key (Anthropic or OpenAI, billed by the
    provider, no daily limit), or, under Your own key, **No AI** ("No AI features in any app, and nothing runs AI for
    you"; [ai-keys.md "No AI"](ai-keys.md#no-ai)), saved as the step is left (`PUT /api/account/ai-off`), and turned
    back off when the step is left on another choice. A step opened with No AI on starts on it. A key goes through the existing AI keys flow and nothing else

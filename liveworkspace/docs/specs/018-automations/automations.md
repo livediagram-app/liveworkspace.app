@@ -308,8 +308,10 @@ Automation Rules are the **owner's**, over everything they own in every app (own
   for Run Rule. Describe a Rule's dialog and each AI step's panel show the source line (`AiSource`); an AI step's
   reads "Built-in AI" with "Rules run on built-in AI, with this item's daily AI steps" and no action.
 - **No AI** ([ai-keys.md "No AI"](../003-accounts/ai-keys.md#no-ai)). For a person with No AI on, New Rule and the
-  empty list have no Describe a Rule, the action picker has no AI actions (`ai_…`), and Describe a Rule's route
-  answers `403 ai_off`. A rule's AI steps are the item's, so they stay and run as before, whoever turned AI off.
+  empty list have no Describe a Rule, the action picker has no AI actions (`ai_…`), Templates leaves out every
+  template whose steps run AI (an AI step or an `ai_…` action anywhere, an If / Else's lists included; the kit reads
+  this once from each template's own steps, `runsAi`, so no app marks them by hand) along with a category chip it
+  leaves empty, and Describe a Rule's route answers `403 ai_off`. A rule's AI steps are the item's, so they stay and run as before, whoever turned AI off.
 
 ## Connections
 
