@@ -94,7 +94,7 @@ describe('each Time slide', () => {
       ]);
       expect(
         shapes(els)
-          .filter((s) => s.colorPreset === 'outline' && s.fillColor === 'transparent' && s.label)
+          .filter((s) => s.strokeStyle === 'dashed' && s.fillColor === 'transparent' && s.label)
           .map((s) => s.label),
       ).toEqual(['Photo checks', 'Client portal']);
       // Shipped work outlined at full strength, so it reads on a dark page (never faded).

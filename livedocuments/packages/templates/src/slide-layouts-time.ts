@@ -85,6 +85,8 @@ function workBar(
       colorPreset: 'outline',
       strokeColor: undefined,
       fillColor: 'transparent',
+      strokeStyle: 'dashed',
+      strokeWidth: 'medium',
     });
   }
   // Shipped: a grey outline at full strength, so its swatch in the key reads on a dark page too.
@@ -512,8 +514,8 @@ export function keyDatesSlide(k: Kit): Element[] {
   const narrow = narrowSlide(k);
   // On 16:9 each tile takes its column's full width and the row sits a little higher, so the dates fill the slide and
   // its foot is not left empty; on 4:3 the tiles are square.
-  const tileTop = u * (narrow ? 35 : 33);
-  const th = u * (narrow ? 24 : 30);
+  const tileTop = u * (narrow ? 35 : 31);
+  const th = u * (narrow ? 24 : 36);
   const nameTop = tileTop + th + u * (narrow ? 5 : 6);
   return [
     ...head(
@@ -534,7 +536,7 @@ export function keyDatesSlide(k: Kit): Element[] {
             })
           : card(k, at, tileTop, tw, th),
         k.text(at, tileTop + th * 0.04, tw, th * 0.6, day, {
-          ...display(k, 12.5, 9),
+          ...display(k, 14, 9),
           textAlignX: 'center',
           textAlignY: 'bottom',
           ...ink,
@@ -547,9 +549,9 @@ export function keyDatesSlide(k: Kit): Element[] {
             ...ink,
           }),
         ),
-        k.text(at, nameTop, size, u * 6.8, name, { ...sized(k, 4.2, 3), textBold: true }),
+        k.text(at, nameTop, size, u * 6.8, name, { ...sized(k, 4.4, 3), textBold: true }),
         muted(
-          k.text(at, nameTop + u * 8, size - u * 2, H - nameTop - u * 8, note, sized(k, 3.2, 2.6)),
+          k.text(at, nameTop + u * 8, size - u * 2, H - nameTop - u * 8, note, sized(k, 3.4, 2.6)),
         ),
       ];
     }),
