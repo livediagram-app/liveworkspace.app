@@ -97,9 +97,13 @@ export function ToolsStep({
           Claude: Settings › Connectors › Add custom connector.{' '}
           <a
             href="/ai"
+            // A new tab, so the welcome stays on this step (onboarding.md "Saved as you go").
+            target="_blank"
+            rel="noopener noreferrer"
             className={`font-semibold underline underline-offset-2 hover:decoration-2 ${INK}`}
           >
             Other assistants
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
       </section>

@@ -6,9 +6,10 @@
 // shade as custom properties, and app/welcome/welcome-motion.css picks one by the page's `.dark` class, so the stage follows
 // the appearance with no script. All of it is decorative: the step's heading and controls say what it shows.
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { BRAND_APPS, BrandMark, type BrandApp } from '@liveworkspace/brand';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
+import { useOrbitFollow, type Ring } from './art/orbit';
 
 /** The six apps, in the welcome's order (the step bar's colours and the Start step's row). */
 export const WELCOME_APPS: readonly BrandApp[] = [
@@ -42,15 +43,21 @@ export function At({
   children,
   className = '',
   style,
+  'aria-hidden': hidden,
 }: {
   x: number;
   y: number;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
+  'aria-hidden'?: boolean;
 }) {
   return (
-    <div className={`absolute ${className}`} style={{ left: x, top: y, ...style }}>
+    <div
+      aria-hidden={hidden || undefined}
+      className={`absolute ${className}`}
+      style={{ left: x, top: y, ...style }}
+    >
       {children}
     </div>
   );
@@ -142,6 +149,23 @@ export type BeamSpec = {
   inward?: boolean;
 };
 
+/** A beam's outline: a quad from its narrow start to its wide end, as SVG points. */
+export function beamPoints(b: Pick<BeamSpec, 'x0' | 'y0' | 'x1' | 'y1' | 'w0' | 'w1'>): string {
+  const w0 = b.w0 ?? 4;
+  const w1 = b.w1 ?? 36;
+  const angle = Math.atan2(b.y1 - b.y0, b.x1 - b.x0);
+  const nx = -Math.sin(angle);
+  const ny = Math.cos(angle);
+  return [
+    [b.x0 + nx * w0, b.y0 + ny * w0],
+    [b.x1 + nx * w1, b.y1 + ny * w1],
+    [b.x1 - nx * w1, b.y1 - ny * w1],
+    [b.x0 - nx * w0, b.y0 - ny * w0],
+  ]
+    .map(([x, y]) => `${x!.toFixed(1)},${y!.toFixed(1)}`)
+    .join(' ');
+}
+
 /** Beams of light, fading from their start, in one SVG over the stage (multiplied on daybreak, screened at night). */
 export function Beams({
   beams,
@@ -199,19 +223,7 @@ export function Beams({
         })}
       </defs>
       {beams.map((b, i) => {
-        const w0 = b.w0 ?? 4;
-        const w1 = b.w1 ?? 36;
-        const angle = Math.atan2(b.y1 - b.y0, b.x1 - b.x0);
-        const nx = -Math.sin(angle);
-        const ny = Math.cos(angle);
-        const points = [
-          [b.x0 + nx * w0, b.y0 + ny * w0],
-          [b.x1 + nx * w1, b.y1 + ny * w1],
-          [b.x1 - nx * w1, b.y1 - ny * w1],
-          [b.x0 - nx * w0, b.y0 - ny * w0],
-        ]
-          .map(([x, y]) => `${x!.toFixed(1)},${y!.toFixed(1)}`)
-          .join(' ');
+        const points = beamPoints(b);
         return (
           <polygon
             key={i}
@@ -427,5 +439,133 @@ export function StageLabel({ title, sub }: { title: string; sub?: string }) {
         </span>
       ) : null}
     </span>
+  );
+}
+
+/** A beam from a fixed start to an item travelling a ring, following it every frame; faded out while `lit` is off,
+ *  and faded in (over `long`) when it comes on. */
+export function FollowBeam({
+  id,
+  ring,
+  angle,
+  x0,
+  y0,
+  color,
+  lit,
+  width,
+  height,
+  w0 = 3,
+  w1 = 22,
+}: {
+  id: string;
+  ring: Ring;
+  angle: number;
+  x0: number;
+  y0: number;
+  color: string | Tone;
+  lit: boolean;
+  width: number;
+  height: number;
+  w0?: number;
+  w1?: number;
+}) {
+  const shape = useRef<SVGPolygonElement>(null);
+  const fade = useRef<SVGLinearGradientElement>(null);
+  useOrbitFollow(ring, angle, (p) => {
+    shape.current?.setAttribute('points', beamPoints({ x0, y0, x1: p.x, y1: p.y, w0, w1 }));
+    fade.current?.setAttribute('x2', p.x.toFixed(1));
+    fade.current?.setAttribute('y2', p.y.toFixed(1));
+  });
+  const c = tone(color);
+  return (
+    <svg
+      aria-hidden
+      className="wl-beams pointer-events-none absolute inset-0 overflow-visible"
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+    >
+      <defs>
+        <linearGradient ref={fade} id={id} gradientUnits="userSpaceOnUse" x1={x0} y1={y0}>
+          <stop
+            offset="0"
+            className="wl-stop"
+            style={
+              {
+                '--wl-l': c.light,
+                '--wl-d': c.dark,
+                '--wl-ol': 0.45,
+                '--wl-od': 0.7,
+              } as CSSProperties
+            }
+          />
+          <stop
+            offset="1"
+            className="wl-stop wl-stop-end"
+            style={{ '--wl-l': c.light, '--wl-d': c.dark } as CSSProperties}
+          />
+        </linearGradient>
+      </defs>
+      <polygon
+        ref={shape}
+        fill={`url(#${id})`}
+        className="wl-ease"
+        style={{ opacity: lit ? 1 : 0 }}
+      />
+    </svg>
+  );
+}
+
+/** A curved line from a fixed point to an item travelling a ring, following it (the Team's people). */
+export function FollowLink({
+  ring,
+  angle,
+  x0,
+  y0,
+  lift,
+  color,
+  dashed = false,
+  width,
+  height,
+  strokeWidth = 1.5,
+}: {
+  ring: Ring;
+  angle: number;
+  x0: number;
+  y0: number;
+  /** How far above the higher end the curve bows. */
+  lift: number;
+  color: string;
+  dashed?: boolean;
+  width: number;
+  height: number;
+  strokeWidth?: number;
+}) {
+  const path = useRef<SVGPathElement>(null);
+  useOrbitFollow(ring, angle, (p) => {
+    const cx = (x0 + p.x) / 2;
+    const cy = Math.min(y0, p.y) - lift;
+    path.current?.setAttribute(
+      'd',
+      `M${x0} ${y0} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`,
+    );
+  });
+  return (
+    <svg
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-visible"
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+    >
+      <path
+        ref={path}
+        fill="none"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeDasharray={dashed ? '4 6' : undefined}
+        className={dashed ? 'wl-dash' : undefined}
+      />
+    </svg>
   );
 }

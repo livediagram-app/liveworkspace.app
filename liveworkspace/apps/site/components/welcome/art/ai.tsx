@@ -1,13 +1,21 @@
 'use client';
 
-// Your AI: built-in AI or the person's own key, the chosen one lit from the prism. Part of the welcome's stage
-// (../art.tsx).
+// Your AI: built-in AI or the person's own key, the chosen one lit from the prism, each a button picking it. The beams
+// and the lit ring ease to a new choice. Part of the welcome's stage (../art.tsx).
 
 import { KeyIcon, LockIcon, SparkIcon } from '../icons';
 import { At, Beams, Halo, Prism, Satellite, StageLabel, type BeamSpec } from '../stage-parts';
-import { type ArtState, W, H, CX, CY, PW, PH, PCX, Frame } from './frame';
+import { type ArtItems, type ArtState, W, H, CX, CY, PW, PH, PCX, ArtButton, Frame } from './frame';
 
-export function AiArt({ me, phone }: { me: ArtState; phone: boolean }) {
+export function AiArt({
+  me,
+  phone,
+  items = {},
+}: {
+  me: ArtState;
+  phone: boolean;
+  items?: ArtItems;
+}) {
   const w = phone ? PW : W;
   const h = phone ? PH : H;
   const cx = phone ? PCX : CX;
@@ -45,6 +53,7 @@ export function AiArt({ me, phone }: { me: ArtState; phone: boolean }) {
   ];
   const sats = [
     {
+      key: 'built-in',
       x: cx - side,
       icon: <SparkIcon size={phone ? 28 : 40} strokeWidth={1.8} />,
       color: '#84cc16',
@@ -53,6 +62,7 @@ export function AiArt({ me, phone }: { me: ArtState; phone: boolean }) {
       sub: 'Included · daily allowance',
     },
     {
+      key: 'own',
       x: cx + side,
       icon: <KeyIcon size={phone ? 28 : 40} strokeWidth={1.8} />,
       color: '#f59e0b',
@@ -61,49 +71,56 @@ export function AiArt({ me, phone }: { me: ArtState; phone: boolean }) {
       sub: 'Anthropic or OpenAI',
     },
   ];
+  const interactive = sats.some((s) => items[s.key]);
+  const box = Math.max(size, 44);
   return (
-    <Frame width={w} height={h}>
-      <Halo
-        x={cx}
-        y={cy}
-        r={phone ? 120 : 200}
-        color={{ light: '#65a30d', dark: '#84cc16' }}
-        alpha={0.16}
-        darkAlpha={0.25}
-      />
-      <Beams id={phone ? 'wl-ai-p' : 'wl-ai'} beams={beams} width={w} height={h} />
-      <Prism app={null} size={phone ? 92 : 140} x={cx} y={cy - 10} />
+    <Frame width={w} height={h} label={interactive ? 'Your AI, in the picture' : undefined}>
+      <div aria-hidden>
+        <Halo
+          x={cx}
+          y={cy}
+          r={phone ? 120 : 200}
+          color={{ light: '#65a30d', dark: '#84cc16' }}
+          alpha={0.16}
+          darkAlpha={0.25}
+        />
+        <Beams id={phone ? 'wl-ai-p' : 'wl-ai'} beams={beams} width={w} height={h} />
+        <Prism app={null} size={phone ? 92 : 140} x={cx} y={cy - 10} />
+        {!phone
+          ? sats.map((s) => (
+              <At
+                key={s.key}
+                x={s.x - 100}
+                y={cy + drop + size / 2 + 12}
+                className="flex w-[200px] justify-center"
+              >
+                <StageLabel title={s.title} sub={s.sub} />
+              </At>
+            ))
+          : null}
+      </div>
       {sats.map((s) => (
-        <div key={s.title}>
-          <At x={s.x - size / 2} y={cy + drop - size / 2 + (phone ? 4 : 0)}>
+        <At key={s.key} x={s.x - box / 2} y={cy + drop - box / 2 + (phone ? 4 : 0)}>
+          <ArtButton item={items[s.key]} size={size}>
             <Satellite size={size} color={s.color} lit={s.on}>
               <span
-                className={
+                className={`wl-ease ${
                   s.on
                     ? s.color === '#84cc16'
                       ? 'text-lime-700 dark:text-lime-300'
                       : 'text-amber-700 dark:text-amber-300'
                     : 'text-slate-400 dark:text-slate-500'
-                }
+                }`}
               >
                 {s.icon}
               </span>
             </Satellite>
-          </At>
-          {!phone ? (
-            <At
-              x={s.x - 100}
-              y={cy + drop + size / 2 + 12}
-              className="flex w-[200px] justify-center"
-            >
-              <StageLabel title={s.title} sub={s.sub} />
-            </At>
-          ) : null}
-        </div>
+          </ArtButton>
+        </At>
       ))}
       {me.ai.saved ? (
-        <At x={cx + side + size / 2 - 14} y={cy + drop - size / 2 - 6}>
-          <span className="flex size-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg dark:bg-emerald-500">
+        <At aria-hidden x={cx + side + size / 2 - 14} y={cy + drop - size / 2 - 6}>
+          <span className="wl-pop flex size-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg dark:bg-emerald-500">
             <LockIcon size={15} strokeWidth={2.2} />
           </span>
         </At>

@@ -1,134 +1,152 @@
 'use client';
 
-// You: the person's avatar in their colour, the other presence colours in orbit, and their time. Part of the welcome's
-// stage (../art.tsx).
+// You: the person's avatar in their colour, the ten presence colours orbiting it (each a button picking it, the one
+// worn ringed and growing to it), and their time. Part of the welcome's stage (../art.tsx).
 
 import { PRESENCE_COLOURS } from '@liveworkspace/settings/presence';
 import { CheckIcon } from '../icons';
 import { At, Cursor, Halo, Orbit, tint } from '../stage-parts';
-import { type ArtState, W, H, CX, CY, PW, PH, PCX, Frame } from './frame';
+import { type ArtItems, type ArtState, W, H, CX, CY, PW, PH, PCX, ArtButton, Frame } from './frame';
+import { OrbitField, Orbiter, type Hub, type Ring } from './orbit';
+
+/** A lap in 90 seconds, the other way to Connect's. */
+export const YOU_LAP_S = 90;
 
 function Orbs({
   me,
-  cx,
-  cy,
-  rx,
-  ry,
+  ring,
+  hub,
   big,
   small,
+  items,
 }: {
   me: ArtState;
-  cx: number;
-  cy: number;
-  rx: number;
-  ry: number;
+  ring: Ring;
+  hub: Hub;
   big: number;
   small: number;
+  items: ArtItems;
 }) {
   return (
     <>
       {PRESENCE_COLOURS.map((c, k) => {
-        const angle = ((-24 + k * 36) * Math.PI) / 180;
-        const depth = (Math.sin(angle) + 1) / 2;
         const picked = c.value === me.colour.value;
-        const size = picked ? big : Math.round(small + small * 0.8 * depth);
-        const x = cx + rx * Math.cos(angle);
-        const y = cy + ry * Math.sin(angle);
+        const size = picked ? big : small;
+        const box = Math.max(big, 44);
         return (
-          <At
-            key={c.name}
-            x={x - size / 2}
-            y={y - size / 2}
-            className="wl-ease"
-            style={{
-              zIndex: Math.sin(angle) > 0 ? 3 : 1,
-              opacity: picked ? 1 : 0.55 + 0.45 * depth,
-            }}
-          >
-            <span
-              className="wl-orb flex items-center justify-center rounded-full"
-              data-picked={picked || undefined}
-              style={
-                {
-                  width: size,
-                  height: size,
-                  '--wl-l': c.deep,
-                  '--wl-d': c.value,
-                  '--wl-glow': tint(c.value, picked ? 0.7 : 0.45),
-                } as React.CSSProperties
-              }
-            >
-              {picked ? (
-                <CheckIcon size={Math.round(size * 0.46)} strokeWidth={3} className="text-white" />
-              ) : null}
-            </span>
-          </At>
+          <Orbiter key={c.name} ring={ring} angle={-24 + k * 36} hub={hub}>
+            <At x={-box / 2} y={-box / 2}>
+              <ArtButton item={items[c.value]} size={box}>
+                <span
+                  className="wl-orb flex items-center justify-center rounded-full"
+                  data-picked={picked || undefined}
+                  style={
+                    {
+                      width: size,
+                      height: size,
+                      '--wl-l': c.deep,
+                      '--wl-d': c.value,
+                      '--wl-glow': tint(c.value, picked ? 0.7 : 0.45),
+                    } as React.CSSProperties
+                  }
+                >
+                  {picked ? (
+                    <CheckIcon
+                      size={Math.round(size * 0.46)}
+                      strokeWidth={3}
+                      className="wl-pop text-white"
+                    />
+                  ) : null}
+                </span>
+              </ArtButton>
+            </At>
+          </Orbiter>
         );
       })}
     </>
   );
 }
 
-export function YouArt({ me, phone }: { me: ArtState; phone: boolean }) {
+export function YouArt({
+  me,
+  phone,
+  items = {},
+}: {
+  me: ArtState;
+  phone: boolean;
+  items?: ArtItems;
+}) {
   const w = phone ? PW : W;
   const h = phone ? PH : H;
   const cx = phone ? PCX : CX;
   const cy = phone ? 104 : CY + 10;
   const orb = phone ? 120 : 172;
+  const ring: Ring = {
+    cx,
+    cy,
+    rx: phone ? 150 : 300,
+    ry: phone ? 58 : 92,
+    tilt: -6,
+    lap: YOU_LAP_S,
+    dir: -1,
+  };
+  const hub: Hub = { x: cx, y: cy, half: orb / 2 };
+  const interactive = PRESENCE_COLOURS.some((c) => items[c.value]);
   return (
-    <Frame width={w} height={h}>
-      <Halo
-        x={cx}
-        y={cy}
-        r={phone ? 140 : 220}
-        color={me.colour.value}
-        alpha={0.25}
-        darkAlpha={0.4}
-      />
-      <Orbit
-        cx={cx}
-        cy={cy}
-        rx={phone ? 150 : 300}
-        ry={phone ? 58 : 92}
-        rotate={-6}
-        width={w}
-        height={h}
-      />
-      <Orbs
-        me={me}
-        cx={cx}
-        cy={cy}
-        rx={phone ? 150 : 300}
-        ry={phone ? 58 : 92}
-        big={phone ? 34 : 48}
-        small={phone ? 13 : 22}
-      />
-      <At x={cx - orb / 2} y={cy - orb / 2} style={{ zIndex: 2 }}>
-        <span
-          className="wl-avatar flex items-center justify-center rounded-full font-bold tracking-[-0.03em] text-white wl-ease"
-          style={
-            {
-              width: orb,
-              height: orb,
-              fontSize: Math.round(orb * 0.35),
-              '--wl-c': me.colour.value,
-              '--wl-deep': me.colour.deep,
-            } as React.CSSProperties
-          }
-        >
-          <span className="text-optical-centre">{me.initials}</span>
-        </span>
-      </At>
-      <At x={cx + (phone ? 40 : 70)} y={cy + (phone ? 40 : 50)} style={{ zIndex: 4 }}>
-        <Cursor fill={me.colour.deep} name={me.displayName} size={phone ? 24 : 30} />
-      </At>
-      {me.timeLabel && !phone ? (
-        <At x={cx - 250} y={cy + 150} className="flex w-[500px] justify-center">
-          <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-white px-3 text-xs font-semibold text-slate-950 ring-1 ring-slate-900/10 dark:bg-white/[0.07] dark:text-slate-200 dark:ring-white/10">
-            <span className="text-optical-centre">{me.timeLabel}</span>
+    <OrbitField phone={phone}>
+      <Frame width={w} height={h} label={interactive ? 'Your colour, in the picture' : undefined}>
+        <Halo
+          x={cx}
+          y={cy}
+          r={phone ? 140 : 220}
+          color={me.colour.value}
+          alpha={0.25}
+          darkAlpha={0.4}
+        />
+        <Orbit
+          cx={cx}
+          cy={cy}
+          rx={phone ? 150 : 300}
+          ry={phone ? 58 : 92}
+          rotate={-6}
+          width={w}
+          height={h}
+        />
+        <Orbs
+          me={me}
+          ring={ring}
+          hub={hub}
+          big={phone ? 34 : 48}
+          small={phone ? 18 : 28}
+          items={items}
+        />
+        <At aria-hidden x={cx - orb / 2} y={cy - orb / 2} style={{ zIndex: 2 }}>
+          <span
+            className="wl-avatar flex items-center justify-center rounded-full font-bold tracking-[-0.03em] text-white wl-ease"
+            style={
+              {
+                width: orb,
+                height: orb,
+                fontSize: Math.round(orb * 0.35),
+                '--wl-c': me.colour.value,
+                '--wl-deep': me.colour.deep,
+              } as React.CSSProperties
+            }
+          >
+            <span className="text-optical-centre">{me.initials}</span>
           </span>
         </At>
-      ) : null}
-    </Frame>
+        <At aria-hidden x={cx + (phone ? 40 : 70)} y={cy + (phone ? 40 : 50)} style={{ zIndex: 4 }}>
+          <Cursor fill={me.colour.deep} name={me.displayName} size={phone ? 24 : 30} />
+        </At>
+        {me.timeLabel && !phone ? (
+          <At aria-hidden x={cx - 250} y={cy + 150} className="flex w-[500px] justify-center">
+            <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-white px-3 text-xs font-semibold text-slate-950 ring-1 ring-slate-900/10 dark:bg-white/[0.07] dark:text-slate-200 dark:ring-white/10">
+              <span className="text-optical-centre">{me.timeLabel}</span>
+            </span>
+          </At>
+        ) : null}
+      </Frame>
+    </OrbitField>
   );
 }
