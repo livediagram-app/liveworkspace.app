@@ -170,9 +170,12 @@ const isTexty = (el: SlotElement): el is SlotElement & { label: string } =>
   typeof el.label === 'string' &&
   el.label.trim() !== '';
 
-// Words, not a figure: a text with a letter in it, unless it is a number with a unit or two ("73%", "3.2M", "Q3").
+// Words, not a figure: a text with a letter in it, unless it is a number with a unit or two ("73%", "3.2M", "Q3"), or
+// a move in points ("−1.4 pts", a rate's change: Work Tracker 1733).
 const FIGURE_LETTERS_MAX = 2;
+const POINTS_MOVE = /^[+\-−–]?\d[\d.,]*\s?pts$/u;
 function isWords(label: string): boolean {
+  if (POINTS_MOVE.test(label.trim())) return false;
   const letters = label.match(/\p{L}/gu)?.length ?? 0;
   return letters > FIGURE_LETTERS_MAX || (letters > 0 && !/\d/.test(label));
 }

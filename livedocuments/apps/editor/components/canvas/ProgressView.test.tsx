@@ -114,3 +114,38 @@ describe('ProgressView label size', () => {
     expect(size(bar({ width: 600, height: 200 }))).toBe('14px');
   });
 });
+
+// docs/specs/009-elements/progress.md "Hide the percentage" (Work Tracker 1733): a bar or ring whose figure is written
+// beside it draws no percentage of its own.
+describe('ProgressView hidden percentage', () => {
+  it('draws no percentage on a bar or a ring set to hide it, and keeps the fill', () => {
+    const hiddenBar = render(
+      <ProgressView
+        element={bar({ progressHidePercent: true })}
+        accent="#1d4ed8"
+        track="#141b26"
+        textColor="#ffffff"
+      />,
+    );
+    expect(hiddenBar.container.textContent).not.toContain('%');
+    expect(hiddenBar.container.querySelectorAll('[data-marker-shape]')).toHaveLength(2);
+    const ring = render(
+      <ProgressView
+        element={bar({
+          shape: 'progress-ring',
+          width: 120,
+          height: 120,
+          progressHidePercent: true,
+        })}
+        accent="#1d4ed8"
+        track="#141b26"
+        textColor="#ffffff"
+      />,
+    );
+    expect(ring.container.textContent).not.toContain('%');
+    const shown = render(
+      <ProgressView element={bar()} accent="#1d4ed8" track="#141b26" textColor="#ffffff" />,
+    );
+    expect(shown.container.textContent).toContain('73%');
+  });
+});

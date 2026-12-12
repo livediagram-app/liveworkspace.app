@@ -14,6 +14,7 @@ import {
   type TablePatch,
   withTablePatch,
   growTextToLabel,
+  shrinkTextToColumn,
 } from '@livedocuments/document';
 import { hugCommittedText, hugsText } from '@/lib/text-hug';
 import { measureDrawnText } from '@/components/canvas/text-hug-measure';
@@ -188,8 +189,12 @@ export function useSelectionEditing(opts: {
         if (isBoxed(el)) {
           const { richText: _prev, ...base } = el as typeof el & { richText?: TextRun[] };
           const next = keepRich ? { ...base, label, richText } : { ...base, label };
-          // A fixed text sized to its one line of words widens to hold longer ones (canvas "Text sized to its words").
-          if (!hugsText(next)) return [growTextToLabel(el, next)];
+          // A fixed text sized to its one line of words widens to hold longer ones (canvas "Text sized to its words");
+          // one in a column (a layout's) keeps its box and shrinks its type to hold them ("Text in a column").
+          if (!hugsText(next)) {
+            const grown = growTextToLabel(el, next);
+            return [grown === next && next.type === 'text' ? shrinkTextToColumn(next) : grown];
+          }
           // An edit that changed nothing leaves the box as it was, so an existing box keeps its
           // size until it is edited.
           const unchanged =

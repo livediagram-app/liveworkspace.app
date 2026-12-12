@@ -28,7 +28,7 @@ export function ChartValues({
           x={l.x}
           y={l.y}
           textAnchor={l.anchor}
-          fontWeight={l.category ? undefined : 600}
+          fontWeight={l.category && !l.strong ? undefined : 600}
           fill={l.onMark !== undefined ? labelOn(fillOf(l.onMark)) : textColor}
         >
           {l.text}

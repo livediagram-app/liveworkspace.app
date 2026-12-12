@@ -102,6 +102,15 @@ describe('layoutSlots', () => {
     ]);
   });
 
+  // Work Tracker 1733: a rate's move in points is a figure, though its unit has three letters.
+  it('reads a move in points as a figure, and a date as words', () => {
+    const slots = layoutSlots(
+      ['−1.4 pts', '+2 pts', '9 Nov'].map((l, i) => text(`e${i}`, l, 30 - i, i * 50)),
+      sizeOf,
+    );
+    expect(slots.map((s) => s.slot)).toEqual(['figures[0]', 'figures[1]', 'title']);
+  });
+
   it('reads words from texts, shapes and stickies, never an icon, an empty label or another type', () => {
     const els: El[] = [
       { ...text('shape', 'A quote on a card', 39, 0), type: 'shape', shape: 'square' },

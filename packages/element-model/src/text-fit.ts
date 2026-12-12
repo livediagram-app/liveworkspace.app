@@ -101,12 +101,18 @@ export function fitTextWidths<E extends { type: string }>(elements: readonly E[]
   return elements.map((el) => (el.type === 'text' ? (fitTextWidth(el as E & FitText) as E) : el));
 }
 
-/** A text whose old words sat on one line, widened to hold its new ones on one line too (up to TEXT_GROW_MAX), kept
- *  where its words sit; it never narrows. Anything else, and a text whose words already wrapped, as it is. */
+// How much wider than its words a text may run and still read as sized to them (growTextToLabel): past it the box is
+// a column (a layout's, or one dragged wider by hand) whose new words wrap inside it.
+const TEXT_HUG_SLACK = 1.15;
+
+/** A text sized to its one line of words, widened to hold its new ones on one line too (up to TEXT_GROW_MAX), kept
+ *  where its words sit; it never narrows. Anything else as it is: a text whose words already wrapped, and a text in a
+ *  box well wider than its words (a layout's column), whose new words wrap within it (Work Tracker 1733). */
 export function growTextToLabel<E extends FitText>(before: { type: string }, el: E): E {
   if (!fittable(el) || before.type !== 'text') return el;
   const was = before as FitText;
-  if (textWordsWidth(was) > was.width) return el;
+  const wasWords = textWordsWidth(was);
+  if (wasWords > was.width || was.width > wasWords * TEXT_HUG_SLACK) return el;
   const need = Math.min(TEXT_GROW_MAX, textWordsWidth(el));
   return need > el.width ? atWidth(el, need) : el;
 }
@@ -155,4 +161,20 @@ export function shrinkTextToBox<E extends FitText & { height: number }>(el: E): 
   while (scale > start * TEXT_SHRINK_FLOOR + 1e-6 && !fits(scale))
     scale = Math.max(start * TEXT_SHRINK_FLOOR, scale * 0.92);
   return { ...el, textScale: Math.round(scale * 100) / 100 };
+}
+
+/**
+ * A text in a column given words that no longer fit it (a layout's figure, label or note typed over, Work Tracker
+ * 1733): its type scaled down until its widest word fits the box's width, so a long figure (`1,284,000`) is never cut
+ * between its characters, then until its wrapped words fit the box's height (shrinkTextToBox). The width step stops at
+ * TEXT_SHRINK_FLOOR of its size. A text whose words fit, and anything the estimate can't size, as it is.
+ */
+export function shrinkTextToColumn<E extends FitText & { height: number }>(el: E): E {
+  if (!fittable(el)) return el;
+  const start = el.textScale ?? 1;
+  const words = (el.label ?? '').split(/\s+/).filter(Boolean);
+  const widest = Math.max(0, ...words.map((w) => textWordsWidth({ ...el, label: w })));
+  const across = widest > el.width ? Math.max(TEXT_SHRINK_FLOOR, el.width / widest) : 1;
+  const narrowed = across < 1 ? { ...el, textScale: Math.floor(start * across * 100) / 100 } : el;
+  return shrinkTextToBox(narrowed);
 }

@@ -96,18 +96,21 @@ export function ProgressView({
             style={{ width: `${pct}%`, backgroundColor: accent, ...animStyle }}
           />
         </div>
-        <BarLabel
-          pct={pct}
-          inks={progressLabelInks(textColor, accent, track)}
-          grows={anim === 'fill'}
-          animStyle={animStyle}
-          layer={labelLayer}
-        />
+        {/* Hidden when the figure is written beside the bar (progress.md "Hide the percentage"). */}
+        {element.progressHidePercent ? null : (
+          <BarLabel
+            pct={pct}
+            inks={progressLabelInks(textColor, accent, track)}
+            grows={anim === 'fill'}
+            animStyle={animStyle}
+            layer={labelLayer}
+          />
+        )}
       </>
     );
   }
 
-  const label = labelLayer(textColor);
+  const label = element.progressHidePercent ? null : labelLayer(textColor);
 
   return (
     <ProgressRing

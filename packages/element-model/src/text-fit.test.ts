@@ -5,6 +5,7 @@ import {
   fitTextWidths,
   growTextToLabel,
   shrinkTextToBox,
+  shrinkTextToColumn,
   TEXT_GROW_MAX,
   TEXT_SHRINK_FLOOR,
   textLinesAt,
@@ -123,6 +124,17 @@ describe('growTextToLabel', () => {
     expect(growTextToLabel(fitted, shorter)).toBe(shorter);
   });
 
+  // Work Tracker 1733: a layout's column, a box far wider than its sample, keeps its width and wraps longer words.
+  it('leaves a text in a box well wider than its words, so new words wrap in its column', () => {
+    const column = { ...fitted, width: Math.round(fitted.width * 1.6) };
+    const next = { ...column, label: 'paying teams across every region we serve, and more' };
+    expect(growTextToLabel(column, next)).toBe(next);
+    const snug = { ...fitted, width: fitted.width + 2 };
+    expect(
+      growTextToLabel(snug, { ...snug, label: 'Sprint 14 retro, the team in Lisbon' }).width,
+    ).toBeGreaterThan(snug.width);
+  });
+
   it('stops at TEXT_GROW_MAX, past which the words wrap', () => {
     const long = { ...fitted, label: 'word '.repeat(200) };
     expect(growTextToLabel(fitted, long).width).toBe(TEXT_GROW_MAX);
@@ -173,5 +185,34 @@ describe('shrinkTextToBox', () => {
     const long = heading('word '.repeat(2000));
     const ms = cpuMsOf(() => shrinkTextToBox(long));
     expect(ms).toBeLessThan(cpuBudgetMs(50));
+  });
+});
+
+// Work Tracker 1733: a layout's column typed over keeps its box; a long figure shrinks to fit across it, longer words
+// to fit down it.
+describe('shrinkTextToColumn', () => {
+  const figure = (label: string) => ({
+    ...text({ width: 300, textSize: 'lg', textScale: 2, textBold: true, label }),
+    height: 120,
+  });
+
+  it('shrinks a figure wider than its column until it fits across, and leaves one that fits', () => {
+    const fits = figure('48k');
+    expect(shrinkTextToColumn(fits)).toBe(fits);
+    const long = shrinkTextToColumn(figure('1,284,000'));
+    expect(long.textScale).toBeLessThan(2);
+    expect(textWordsWidth(long)).toBeLessThanOrEqual(300 + 12);
+  });
+
+  it('shrinks words that wrap past the box’s height, as shrinkTextToBox does', () => {
+    const note = {
+      ...text({
+        width: 300,
+        textSize: 'md',
+        label: 'the lowest monthly figure since we launched in 2023, by a long way',
+      }),
+      height: 24,
+    };
+    expect(shrinkTextToColumn(note).textScale).toBeLessThan(1);
   });
 });

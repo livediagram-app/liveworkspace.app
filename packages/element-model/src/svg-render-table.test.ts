@@ -88,4 +88,36 @@ describe('svgTableShape', () => {
       }
     });
   });
+
+  // livedocuments' docs/specs/008-canvas/canvas-and-palette.md "Table rules" (Work Tracker 1733): a table of figures
+  // on a slide draws a hairline between rows only, its highlighted column a quiet wash with no frame.
+  it('draws only the rules between rows, and no frame or accent header, when its rules are rows', () => {
+    const table = {
+      ...createTable(0, 0, 3, 3),
+      width: 300,
+      height: 120,
+      headerRow: true,
+      headerFill: 'transparent',
+      highlightColumn: 1,
+      cells: [
+        ['Region', 'Q1', 'Q2'],
+        ['Leeds', '1', '2'],
+        ['York', '3', '4'],
+      ],
+    };
+    const grid = svgTableShape(table, 'light', { comparison: true });
+    const rows = svgTableShape({ ...table, tableRules: 'rows' as const }, 'light', {
+      comparison: true,
+    });
+    const vertical = (svg: string) =>
+      (svg.match(/<line [^>]*>/g) ?? []).filter((l) => /x1="([\d.]+)"[^>]*x2="\1"/.test(l));
+    expect(vertical(grid)).toHaveLength(2);
+    expect(vertical(rows)).toHaveLength(0);
+    expect(rows.match(/<line [^>]*>/g)).toHaveLength(2);
+    expect(rows).not.toContain('data-marker-body-frame');
+    expect(rows).not.toContain('stroke-width="2"/>');
+    // The wash runs down the whole column, the header cell included.
+    const wash = (svg: string) => (svg.match(/<rect x="100"[^>]*>/g) ?? []).length;
+    expect(wash(rows)).toBe(3);
+  });
 });

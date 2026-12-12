@@ -57,6 +57,10 @@ export const DARK_INK = {
   // A Timeline's accent with no stroke of its own (docs/specs/009-elements/concept-graphics.md "A Timeline on a dark
   // page"): it draws its spine and whens straight onto the page, where slate-500 sat near 2:1 on a mid-dark page.
   timeline: '#e2e8f0',
+  // A progress bar's or ring's fill with no stroke of its own (livedocuments' progress.md "On a dark page"): the fill
+  // is the figure itself, so it keeps the brand accent it wears on a light page; the slate the other shapes' edges
+  // take read as a disabled bar on the dark track (Work Tracker 1733).
+  progress: '#0ea5e9',
 } as const;
 
 // The Behaviour elements that look like controls store no colour
@@ -259,6 +263,11 @@ export function defaultStrokeColor(
   if (element.type === 'freehand' && element.pen !== 'highlighter') return PEN_INK[surface];
   if (surface === 'dark') {
     if (element.type === 'shape' && element.shape === 'timeline-rail') return DARK_INK.timeline;
+    if (
+      element.type === 'shape' &&
+      (element.shape === 'progress-bar' || element.shape === 'progress-ring')
+    )
+      return DARK_INK.progress;
     switch (element.type) {
       case 'shape':
       case 'freehand':

@@ -87,7 +87,10 @@ export function svgProgressBar(
     (fillW > 0
       ? `<rect x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(fillW)}" height="${r2(el.height)}" rx="${r2(r)}" fill="${xmlEscape(accent)}" data-marker-shape=""/>`
       : '') +
-    progressBarLabel(el, pct, fillW, accent, track, textColor, fontFamily)
+    // Hidden when the figure is written beside the bar (progress.md "Hide the percentage").
+    (el.progressHidePercent
+      ? ''
+      : progressBarLabel(el, pct, fillW, accent, track, textColor, fontFamily))
   );
 }
 
@@ -114,6 +117,7 @@ export function svgProgressRing(
       : '') +
     `</svg>`;
   const px = progressRingLabelPx(el.width, el.height);
+  if (el.progressHidePercent) return ring;
   return ring + progressLabel(el, pct, textColor, fontFamily, 0, 0, px);
 }
 
