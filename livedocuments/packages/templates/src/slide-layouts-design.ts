@@ -5,7 +5,12 @@
 // 4:3 one (133) both fit; display type steps down on the narrower slide. Every word is text an agent fills, every link is
 // the canvas's own line pinned to the shapes it joins, and the accent marks the one part the diagram is about. The
 // sample words follow Fieldwork, the inspection app.
-import type { Element, ShapeElement, TextElement } from '@livedocuments/document';
+import {
+  createArrow,
+  type Element,
+  type ShapeElement,
+  type TextElement,
+} from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import {
   accentShape,
@@ -92,7 +97,7 @@ export function priorityMatrixSlide(k: Kit): Element[] {
   const { u } = k;
   const narrow = narrowSlide(k);
   const colW = W * (narrow ? 0.34 : 0.31);
-  const axisW = u * (narrow ? 15.5 : 19);
+  const axisW = u * (narrow ? 15.5 : 21);
   const gx = colW + u * (narrow ? 4 : 6) + axisW;
   const gw = W - gx;
   const top = u * 7;
@@ -283,7 +288,7 @@ export function hubSpokesSlide(k: Kit): Element[] {
     strokeWidth: 'none',
   });
   const els: Element[] = [
-    ...head(k, 'ONE RECORD · FIVE TEAMS', 'One inspection record, read by everyone who needs it'),
+    ...head(k, 'ONE RECORD · FIVE TEAMS', 'One record, read by everyone who needs it'),
     hub,
     muted(
       k.text(0, cy + D / 2 + u * 3, D + u * 4, u * 12, 'One per visit: photos, notes, signature', {
@@ -446,32 +451,24 @@ export function pillarsSlide(k: Kit): Element[] {
   ];
 }
 
-/** A plus (an icon) or an equals (two bars) centred in the gap `x`, `y`, `w`, `h`, in the hairline's slate. */
+/** A plus or an equals centred in the gap `x`, `y`, `w`, `h`: strokes of one weight in the hairline's slate, a plus two
+ *  crossed and an equals two level. Lines, not bars or an icon: an icon's line is a hairline at any size, so beside
+ *  bars it read lighter, and a short label-less bar is the stray accent rule no layout draws ("No stray bars"). */
 function operator(k: Kit, x: number, y: number, w: number, h: number, plus: boolean): Element[] {
   const { u } = k;
+  const { x: ox, y: oy } = k.box;
   const d = Math.min(w * 0.7, u * 7);
-  const cx = x + w / 2;
-  const cy = y + h / 2;
-  if (plus) {
-    return [
-      k.shape('icon', cx - d / 2, cy - d / 2, d, d, {
-        iconId: 'plus',
-        strokeColor: HAIRLINE_FILL,
-        iconWeight: 'bold',
-      }),
-    ];
-  }
-  const bar = u * 0.9;
-  const bw = d * 0.72;
-  return [-1, 1].map((side) =>
-    k.shape('square', cx - bw / 2, cy + side * u * 1.3 - bar / 2, bw, bar, {
-      label: '',
-      fillColor: HAIRLINE_FILL,
-      strokeColor: 'transparent',
-      strokeWidth: 'none',
-      borderRadius: 'full',
-    }),
-  );
+  const cx = ox + x + w / 2;
+  const cy = oy + y + h / 2;
+  const r = (d * 0.72) / 2;
+  const stroke = (x1: number, y1: number, x2: number, y2: number): Element => ({
+    ...createArrow(Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)),
+    arrowEnds: 'none',
+    strokeColor: HAIRLINE_FILL,
+    strokeWidth: Math.max(2, Math.round(u * 0.9)),
+  });
+  if (plus) return [stroke(cx - r, cy, cx + r, cy), stroke(cx, cy - r, cx, cy + r)];
+  return [-1, 1].map((side) => stroke(cx - r, cy + side * u * 1.3, cx + r, cy + side * u * 1.3));
 }
 
 const TERMS = [
@@ -517,8 +514,8 @@ export function formulaSlide(k: Kit): Element[] {
       ),
       result ? lineText : muted(lineText),
     );
-    // The operators are drawn, not typed, so the slide's text slots are its words alone: a plus icon, and an equals of
-    // two bars, in the hairline's slate at full strength.
+    // The operators are drawn, not typed, so the slide's text slots are its words alone: strokes of one weight in the
+    // hairline's slate at full strength.
     if (i < TERMS.length) els.push(...operator(k, x + tw, ty, g, th, i < TERMS.length - 1));
   });
   return els;

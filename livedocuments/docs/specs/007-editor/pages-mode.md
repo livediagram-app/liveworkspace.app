@@ -2272,7 +2272,8 @@ three directions each ([design canvas](https://claude.ai/artifact/A4rgnP7UBzxGDy
 - **Formula** (`slide-formula`). _Purpose_: parts that add up to a result: this plus this plus this equals that.
   _Leads the eye_: the result, a tile in the solid accent. _Parts_: an eyebrow and the headline; three terms on cards,
   each its word in display type held to the card's foot, a plus between them and an equals before the result tile (drawn
-  in the hairline's slate, a plus icon and two bars, so they are never a text slot), its word near white; under each tile a line on it (quieter; the result's in bold). _When_: a recipe for an
+  in the hairline's slate as strokes of one weight, a plus of two crossed and an equals of two level, so they are never a
+  text slot nor a stray accent bar), its word near white; under each tile a line on it (quieter; the result's in bold). _When_: a recipe for an
   outcome, a product's ingredients, a value equation; parts done one after another are Four Steps (Steps).
 - **Structure** (`slide-structure`). _Purpose_: who or what sits under whom: one lead over three groups and their parts.
   _Leads the eye_: the lead, on a card in the solid accent at the top. _Parts_: an eyebrow and the headline; the lead's

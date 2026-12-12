@@ -77,6 +77,9 @@ describe('each Design slide', () => {
         const ids = new Set(els.map((el) => el.id));
         for (const a of arrows(els)) {
           expect(a.arrowEnds).toBe('none');
+          // Formula's operators are strokes drawn loose (both ends free); every other line is a link, pinned at both ends.
+          if (layout.id === 'slide-formula' && a.from.kind === 'free' && a.to.kind === 'free')
+            continue;
           for (const end of [a.from, a.to]) {
             expect(end.kind).toBe('pinned');
             if (end.kind === 'pinned') expect(ids.has(end.elementId)).toBe(true);
@@ -174,8 +177,16 @@ describe('each Design slide', () => {
   it('adds three terms up to a result in the accent, its word in near white', () => {
     for (const box of [WIDE, CLASSIC]) {
       const els = build('slide-formula', box);
-      // The operators are drawn (two plus icons and an equals of two bars), never text a slot would offer.
-      expect(shapes(els).filter((s) => s.iconId === 'plus')).toHaveLength(2);
+      // The operators are drawn (two plus signs of two crossed strokes, an equals of two level), never text a slot would
+      // offer, and all of one weight.
+      const strokes = arrows(els).filter((a) => a.from.kind === 'free');
+      expect(strokes).toHaveLength(6);
+      expect(new Set(strokes.map((a) => a.strokeWidth)).size).toBe(1);
+      expect(
+        strokes.filter(
+          (a) => a.from.kind === 'free' && a.to.kind === 'free' && a.from.x === a.to.x,
+        ),
+      ).toHaveLength(2);
       expect(texts(els).some((t) => /^[+=]$/.test(t.label ?? ''))).toBe(false);
       const result = solid(els)[0]!;
       const on = texts(els).filter((t) => t.textColor === ON_ACCENT);
