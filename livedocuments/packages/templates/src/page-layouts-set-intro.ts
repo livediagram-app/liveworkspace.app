@@ -225,7 +225,16 @@ const INSIDE = [
 ] as const;
 
 /** One of what is inside: a numbered accent disc, a name in bold and a line under it, under a hairline. */
-function insideRow(k: Kit, x: number, y: number, w: number, h: number, i: number): Element[] {
+function insideRow(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  i: number,
+  nameUnits = 3.2,
+  lineUnits = 2.7,
+): Element[] {
   const { u } = k;
   const [name, line] = INSIDE[i]!;
   const d = u * 7;
@@ -237,9 +246,18 @@ function insideRow(k: Kit, x: number, y: number, w: number, h: number, i: number
       textBold: true,
       textSize: labelPx(k, 3.2),
     }),
-    k.text(tx, y + u * 2, w - d - u * 4, u * 5, name, bold(k, 3.2)),
+    k.text(tx, y + u * 2, w - d - u * 4, u * (nameUnits + 1.8), name, bold(k, nameUnits)),
     // The line keeps room for its descenders on a square page's shorter rows.
-    muted(k.text(tx, y + u * 6.5, w - d - u * 4, h - u * 7, line, type(k, 2.7))),
+    muted(
+      k.text(
+        tx,
+        y + u * (nameUnits + 3.3),
+        w - d - u * 4,
+        h - u * (nameUnits + 3.8),
+        line,
+        type(k, lineUnits),
+      ),
+    ),
   ];
 }
 
@@ -251,15 +269,17 @@ function questionCover(k: Kit): Element[] {
   const source = (w: number) =>
     muted(k.text(0, H - u * 4, w, u * 4, QUESTION.source, type(k, 2.4)));
   if (shape === 'wide') {
-    const qW = W * 0.54;
-    const lx = qW + u * 10;
-    const rowH = (H - u * 20) / INSIDE.length;
+    // The question large down the left; the parts held together beside it, their tops level with the question's,
+    // with the room to set each line on one or two lines.
+    const qW = W * 0.5;
+    const lx = qW + u * 8;
+    const rowH = u * 19;
     return [
       kicker(k, 0, 0, qW, QUESTION.eyebrow),
-      display(k, 0, u * 9, qW, u * 70, QUESTION.question, 9),
+      display(k, 0, u * 9, qW, u * 76, QUESTION.question, 11),
       source(qW),
-      kicker(k, lx, u * 6, W - lx, 'Inside'),
-      ...INSIDE.flatMap((_, i) => insideRow(k, lx, u * 14 + i * rowH, W - lx, rowH, i)),
+      kicker(k, lx, u * 9, W - lx, 'Inside'),
+      ...INSIDE.flatMap((_, i) => insideRow(k, lx, u * 17 + i * rowH, W - lx, rowH, i, 3.8, 3.1)),
     ];
   }
   const tall = shape === 'tall';
@@ -337,7 +357,40 @@ const PROGRAMME = {
     ['Programme', '32 sessions'],
   ] as const,
   keynote: ['Opening keynote · 09:30', 'Maya Okafor', 'The next ten years of onboarding'] as const,
+  days: [
+    ['Day 1 · 14 January', 'Talks on product, research and design'],
+    ['Day 2 · 15 January', 'Hands-on workshops and a closing panel'],
+    ['Evening · 14 January', 'Dinner and live music in the city'],
+  ] as const,
 };
+
+/** What is on, under a quiet "What's on": each part of the event under a hairline, its day in bold and a line on
+ *  it. Stacked, the line sits under the day; otherwise beside it. */
+function whatsOn(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  rowH: number,
+  stacked: boolean,
+  units: number,
+): Element[] {
+  const { u } = k;
+  const dayW = stacked ? w : w * 0.36;
+  return [
+    kicker(k, x, y, w, "What's on"),
+    ...PROGRAMME.days.flatMap(([day, line], i) => {
+      const ry = y + u * 7 + i * rowH;
+      const lx = stacked ? x : x + dayW + u * 3;
+      const ly = stacked ? ry + u * (units + 4) : ry + u * 2;
+      return [
+        hairline(k, x, ry, w),
+        k.text(x, ry + u * 2, dayW, u * (units + 1.8), day, bold(k, units)),
+        muted(k.text(lx, ly, x + w - lx, rowH - (ly - ry) - u, line, type(k, units * 0.92))),
+      ];
+    }),
+  ];
+}
 
 /** A title set on the foot of its box, so a short one sits on the lead under it and a long one grows upwards. */
 const onLead = (el: Element): Element => ({ ...el, textAlignY: 'bottom' }) as Element;
@@ -377,27 +430,47 @@ function programmeCover(k: Kit): Element[] {
   const shape = shapeOf(k);
   const factsY = H - u * 10;
   if (shape === 'wide') {
-    // The theme and lead across the left, the keynote under them, the facts across the foot.
-    const colW = W * 0.62;
+    // The theme, lead and keynote down the left, what is on down the right, the facts across the foot.
+    const colW = W * 0.54;
+    const rx = colW + u * 8;
     return [
       eventPill(k, PROGRAMME.event),
       onLead(display(k, 0, u * 10, colW, u * 28, PROGRAMME.title, 12)),
       lead(k, 0, u * 40, colW, u * 12, PROGRAMME.lead, 3.2),
-      ...keynote(k, 0, u * 57, colW),
+      hairline(k, 0, u * 56, colW),
+      ...keynote(k, 0, u * 61, colW),
+      ...whatsOn(k, rx, u * 10, W - rx, u * 22, true, 3.6),
       ...facts(k, 0, factsY, W, PROGRAMME.facts, 3),
     ];
   }
   const tall = shape === 'tall';
-  const keyY = factsY - u * (tall ? 29 : 23);
+  if (!tall) {
+    // Square: the theme and lead, what is on across the page, the keynote under it and the facts at the foot.
+    return [
+      eventPill(k, PROGRAMME.event),
+      onLead(display(k, 0, u * 10, W, u * 20, PROGRAMME.title, 11)),
+      lead(k, 0, u * 31, W * 0.84, u * 10, PROGRAMME.lead, 3.4),
+      ...whatsOn(k, 0, u * 43, W, u * 6, false, 2.9),
+      hairline(k, 0, u * 67.5, W),
+      ...keynote(k, 0, u * 71, W),
+      ...facts(k, 0, factsY, W, PROGRAMME.facts, 2.9),
+    ];
+  }
+  // Tall, laid from the foot up: the facts, the keynote over a hairline, what is on, then the lead and the theme,
+  // set as large as the room above allows (smaller on a US Letter page or a 4:5 post).
+  const keyY = factsY - u * 26;
+  const rowH = H / u < 140 ? u * 7 : u * 8;
+  const onY = keyY - u * 14 - rowH * PROGRAMME.days.length;
+  const titleUnits = Math.min(16.5, (onY / u - 29) / 2.45);
+  const titleH = u * titleUnits * 2.45;
   return [
     eventPill(k, PROGRAMME.event),
-    tall
-      ? display(k, 0, u * 13, W, u * 42, PROGRAMME.title, 17)
-      : onLead(display(k, 0, u * 12, W, u * 30, PROGRAMME.title, 11)),
-    lead(k, 0, u * (tall ? 57 : 44), W * 0.84, u * 14, PROGRAMME.lead, tall ? 4 : 3.4),
+    display(k, 0, u * 13, W, titleH, PROGRAMME.title, titleUnits),
+    lead(k, 0, u * 15 + titleH, W * 0.84, u * 12, PROGRAMME.lead, 4),
+    ...whatsOn(k, 0, onY, W, rowH, false, 3.1),
     hairline(k, 0, keyY - u * 5, W),
     ...keynote(k, 0, keyY, W),
-    ...facts(k, 0, factsY, W, PROGRAMME.facts, tall ? 3.1 : 2.9),
+    ...facts(k, 0, factsY, W, PROGRAMME.facts, 3.1),
   ];
 }
 

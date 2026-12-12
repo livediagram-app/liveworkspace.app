@@ -119,7 +119,7 @@ rewrites it; prettier then lines up its columns).
 | `certificate`            | Certificate           | title, subtitle, body ×7                    |
 | `question-cover`         | Big Question          | title, body ×9, figures ×3                  |
 | `foreword`               | Foreword              | title, subtitle, body ×3                    |
-| `programme-cover`        | Programme Cover       | title, subtitle, body ×10                   |
+| `programme-cover`        | Programme Cover       | title, subtitle, body ×17                   |
 | `gig-poster`             | Gig Poster            | title, body ×8, figures ×2                  |
 | `research-poster`        | Research Poster       | title, body ×17                             |
 | `coming-soon`            | Coming Soon           | title, body ×5, figures ×1                  |

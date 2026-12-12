@@ -1427,13 +1427,16 @@ A4 landscape).
   the line and signature down the left and the letter beside them. _When_: the opening note of a report or guide; not a
   quote alone (Quote).
 - **Programme Cover** (`programme-cover`). _Purpose_: the front of a conference or event programme. _Leads the eye_:
-  the event's theme, set huge. _Parts_: the event's name in an accent pill; the theme; a lead; a hairline over the
-  opening keynote (a round photo, the time in tracked capitals, the speaker in bold and the talk); a hairline over When,
-  Where and Programme as labelled facts. A landscape page keeps the theme, lead and keynote down the left, the facts
-  across the foot. _When_: a programme or event guide; not an invitation (Event).
+  the event's theme, set huge (as large as the room above the rest allows, so smaller on a US Letter page or a 4:5
+  post). _Parts_: the event's name in an accent pill; the theme; a lead; "What's on" over its parts (each its day in
+  bold and a line on it, hairlines between); a hairline over the opening keynote (a round photo, the time in tracked
+  capitals, the speaker in bold and the talk); a hairline over When, Where and Programme as labelled facts. A
+  landscape page keeps the theme, lead and keynote down the left and what is on down the right, the facts across the
+  foot. _When_: a programme or event guide; not an invitation (Event).
 - **Report Cover**, **Magazine Cover** and **Proposal Cover** (listed above) and **Carousel Cover** (`carousel-cover`)
-  stay, re-rated at 8: the report cover's lead now has room for three lines above its picture (two a size down on a
-  square, where the year is set smaller), and the magazine's cover lines keep two on a square.
+  stay, re-rated at 8: the report cover's lead now has room for three lines above its picture, and the magazine's
+  cover lines keep two on a square. A square page is the largest in pixels for its units, so there the report cover's
+  lead, captions and footer and the magazine's cover lines are set in units, as large as an A4 page shows them.
 
 They replace Book Cover, Case Study and Newsletter (`book-cover`, `case-study-cover`, `newsletter-front`), which scored
 6 to 7 (small type, and a square page lost the book's artwork and the newsletter's list), and the old Title Page (5)

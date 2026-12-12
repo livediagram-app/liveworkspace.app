@@ -119,6 +119,13 @@ const REAL: Record<string, Text> = {
     subtitle: 'A day of talks and workshops for teachers on AI, wellbeing and the new curriculum.',
     body: [
       'North East Teaching Conference 2027',
+      "What's on",
+      'Morning · Main hall',
+      'Keynote and talks on AI in class',
+      'Afternoon · Studios',
+      'Workshops on wellbeing and planning',
+      'Evening · Foyer',
+      'Drinks with the speakers',
       'Keynote · 09:15',
       'Professor Aisha Rahman',
       'What great teaching looks like now',

@@ -5,6 +5,7 @@
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import { iconDisc } from './page-layout-parts';
+import { slideType } from './slide-layout-kit';
 import {
   doubleFrame,
   fitted,
@@ -29,7 +30,19 @@ const COVER_LINE_H = 15;
 // The magazine's cover lines down a column: a bold kicker over its line, room for the kicker to take two lines.
 function coverLines(k: Kit, x: number, y: number, w: number, h: number): Element[] {
   const { u } = k;
-  // As many as get a row of COVER_LINE_H units each: three on most pages, two on a square.
+  // A square page is the largest in pixels for its units: its two lines are set in units, a bold line over a
+  // quieter one, each pair the same height so the gaps between them match.
+  if (k.box.height < k.box.width * 1.15 && !k.wide) {
+    const rowH = h / 2;
+    return COVER_LINES.slice(0, 2).flatMap(([lead, line], i) => {
+      const ry = y + i * rowH;
+      return [
+        k.text(x, ry, w, u * 6, lead, { ...slideType(k, 4.2), textBold: true }),
+        k.text(x, ry + u * 6.5, w, rowH - u * 8, line, slideType(k, 3.2)),
+      ];
+    });
+  }
+  // As many as get a row of COVER_LINE_H units each: three on most pages.
   const n = Math.max(1, Math.min(COVER_LINES.length, Math.floor(h / (u * COVER_LINE_H))));
   const rowH = h / n;
   return COVER_LINES.slice(0, n).flatMap(([lead, line], i) => {

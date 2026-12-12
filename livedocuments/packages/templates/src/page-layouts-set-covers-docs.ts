@@ -4,6 +4,7 @@
 // wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
+import { slideType } from './slide-layout-kit';
 import {
   field,
   figure,
@@ -26,6 +27,7 @@ function figures(
   y: number,
   w: number,
   rows: readonly (readonly [string, string])[],
+  captionStyle: Parameters<Kit['text']>[5] = {},
 ): Element[] {
   const { u } = k;
   const gap = u * 4;
@@ -34,7 +36,7 @@ function figures(
     const cx = x + i * (colW + gap);
     return [
       ...(i > 0 ? [vline(k, cx - gap / 2, y, u * (FIGURE_H - 4))] : []),
-      ...figure(k, cx, y, colW, value, caption),
+      ...figure(k, cx, y, colW, value, caption, captionStyle),
     ];
   });
 }
@@ -82,8 +84,10 @@ function reportCover(k: Kit): Element[] {
   const titleH = u * 20;
   const leadY = titleY + titleH + u * 2;
   // The lead takes three lines of large type where the page is tall; a square one sets it a size down in two.
+  // A square page is the largest in pixels for its units, so its lead, captions and footer are set in units (as
+  // large as the A4 page shows them) rather than a size step that would read about two units under the title.
   const square = H < W * 1.15;
-  const leadH = square ? u * 10 : u * 16;
+  const leadH = square ? u * 12 : u * 16;
   const bottom = figsY - u * 5;
   const els: Element[] = [
     ...top,
@@ -92,11 +96,17 @@ function reportCover(k: Kit): Element[] {
   ];
   const hasLead = leadY + leadH <= bottom;
   if (hasLead) {
-    els.push(k.text(0, leadY, W * 0.88, leadH, lead, { textSize: square ? 'md' : 'lg' }));
+    els.push(
+      k.text(0, leadY, W * 0.88, leadH, lead, square ? slideType(k, 3.6) : { textSize: 'lg' }),
+    );
   }
   const imgY = (hasLead ? leadY + leadH : titleY + titleH) + u * 4;
   if (bottom - imgY > u * 18) els.push(k.image(0, imgY, W, bottom - imgY));
-  els.push(hairline(k, 0, figsY - u * 4, W), ...figures(k, 0, figsY, W, REPORT_FIGURES), footer);
+  els.push(
+    hairline(k, 0, figsY - u * 4, W),
+    ...figures(k, 0, figsY, W, REPORT_FIGURES, square ? slideType(k, 3) : {}),
+    square ? { ...footer, ...slideType(k, 2.6) } : footer,
+  );
   return els;
 }
 
