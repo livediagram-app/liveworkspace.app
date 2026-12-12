@@ -12,7 +12,6 @@ const POSTER_IDS = [
   'travel-poster',
   'hiring',
   'big-sale',
-  'notice',
   'motivational',
 ] as const;
 
@@ -37,7 +36,6 @@ describe('posters layouts', () => {
       ['travel-poster', 'media'],
       ['hiring', 'media'],
       ['big-sale', 'media'],
-      ['notice', 'content'],
       ['motivational', 'highlights'],
     ]);
     for (const l of PAGE_LAYOUTS.filter((p) => (POSTER_IDS as readonly string[]).includes(p.id))) {
@@ -86,7 +84,6 @@ describe('posters layouts', () => {
           .filter((e) => e.type === 'text' && words.includes(e.label ?? ''))
           .map((e) => (e.type === 'text' ? e.textScale : 0)),
       );
-    expect(scales('notice', ['Hard hats must be worn', 'beyond this point']).size).toBe(1);
     expect(scales('research-poster', ['Street trees cool', 'summer streets by 4°C']).size).toBe(1);
   });
 

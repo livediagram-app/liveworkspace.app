@@ -8,15 +8,15 @@
   },
   "model": "authored",
   "replies": {
-    "outline": "{\"title\": \"What We Stand For\", \"summary\": \"Our values, and how we chose them\", \"style\": \"celebration\", \"rows\": [{\"title\": \"Our values\", \"points\": [\"Six values\"]}, {\"title\": \"Ideas from the workshop\", \"points\": [\"Top ideas and votes\"]}]}",
+    "outline": "{\"title\": \"What We Stand For\", \"summary\": \"Our values, and how we chose them\", \"style\": \"celebration\", \"rows\": [{\"title\": \"Our values\", \"points\": [\"Five values\"]}, {\"title\": \"Ideas from the workshop\", \"points\": [\"Top three ideas\"]}]}",
     "pages": [
       [
         "{\"layout\": \"values\"}",
-        "{\"title\": \"What we stand for\", \"subtitle\": \"Six promises we make to each other.\", \"body\": [\"Be kind\", \"We assume good intent, every time.\", \"Be clear\", \"Plain words in code and in conversation.\", \"Be curious\", \"Ask why before we decide how.\", \"Be brave\", \"Say the hard thing, gently.\", \"Be quick\", \"Small steps, shipped often.\", \"Be together\", \"We win and learn as one team.\"]}"
+        "{\"title\": \"What we stand for\", \"subtitle\": \"Five promises we make to each other, and what each never looks like.\", \"body\": [\"Our company · Our values\", \"Agreed in our values workshop\", \"We do\", \"We never\", \"Be kind\", \"Assume good intent, every time\", \"Talk about people behind their backs\", \"Be clear\", \"Use plain words in code and conversation\", \"Hide a hard message in jargon\", \"Be curious\", \"Ask why before we decide how\", \"Dismiss an idea we do not understand\", \"Be brave\", \"Say the hard thing, gently\", \"Stay quiet about a problem\", \"Be together\", \"Win and learn as one team\", \"Keep credit for ourselves\"], \"figures\": [\"01\", \"02\", \"03\", \"04\", \"05\"]}"
       ],
       [
-        "{\"layout\": \"idea-board\"}",
-        "{\"title\": \"How might we live our values?\", \"subtitle\": \"Values workshop, 6 November: 52 votes.\", \"body\": [\"Shout-outs in every team meeting\", \"A kindness budget for each team\", \"Plain-words review on docs\", \"Monthly ask-me-anything\", \"Pair new starters for a month\", \"Celebrate one failure a quarter\", \"Try the top two in December, then vote again.\"], \"figures\": [\"14\", \"11\", \"9\", \"8\", \"6\", \"4\"]}"
+        "{\"layout\": \"key-ideas\"}",
+        "{\"title\": \"Three ideas from our values workshop\", \"subtitle\": \"The ideas with the most votes, from 52 people on 6 November.\", \"body\": [\"Values workshop · 6 November\", \"Shout-outs in every team meeting\", \"Name one person who lived a value this week, and say how.\", \"Pair new starters for a month\", \"Every new starter gets a buddy for their first four weeks.\", \"Celebrate one failure a quarter\", \"Share what went wrong and what we learnt from it.\", \"In one line\", \"Notice it, share it and learn from it together.\"], \"figures\": [\"1\", \"2\", \"3\"]}"
       ]
     ]
   }

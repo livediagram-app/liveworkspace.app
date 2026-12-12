@@ -16,8 +16,6 @@ const IDS = [
   'testimonials',
   'meet-the-speakers',
   'employee-spotlight',
-  'values',
-  'idea-board',
   'persona',
   'shout-outs',
 ];
@@ -30,8 +28,6 @@ describe('People and Ideas layouts', () => {
       ['testimonials', 'highlights'],
       ['meet-the-speakers', 'closing'],
       ['employee-spotlight', 'highlights'],
-      ['values', 'content'],
-      ['idea-board', 'content'],
       ['persona', 'detail'],
       ['shout-outs', 'highlights'],
     ]);
@@ -83,21 +79,6 @@ describe('People and Ideas layouts', () => {
       expect(els.filter((e) => e.type === 'image')).toHaveLength(1);
       expect(labels(els).filter((l) => l.endsWith('?'))).toHaveLength(3);
     }
-  });
-
-  it('values: six icons in discs', () => {
-    const els = build('values');
-    expect(shapes(els, 'icon')).toHaveLength(6);
-    expect(shapes(els, 'circle')).toHaveLength(6);
-  });
-
-  it('idea board: six turned sticky notes, each with its votes, and a next step', () => {
-    const els = build('idea-board', WIDE);
-    const notes = els.filter((e) => e.type === 'sticky');
-    expect(notes).toHaveLength(6);
-    expect(notes.every((n) => n.rotation !== 0)).toBe(true);
-    expect(shapes(els, 'circle')).toHaveLength(6);
-    expect(shapes(els, 'card')).toHaveLength(1);
   });
 
   it('persona: a quote, goals and frustrations, and two traits', () => {

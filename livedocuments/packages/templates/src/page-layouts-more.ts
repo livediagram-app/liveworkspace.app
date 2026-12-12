@@ -1,5 +1,5 @@
 // Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a poster, survey results,
-// a progress report, a roadmap, questions and answers, and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
+// a progress report, a roadmap and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
 // tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -142,30 +142,6 @@ function roadmap(k: Kit): Element[] {
   ];
 }
 
-const FAQ = [
-  ['Who is it for?', 'Anyone who needs to explain something on one page.'],
-  ['How long does it take?', 'Most pages come together in under ten minutes.'],
-  ['Can I share it?', 'Export a PDF or an image, or present it as slides.'],
-  ['Does it cost anything?', 'No. Every feature is free for everyone.'],
-] as const;
-
-function questions(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Questions and answers');
-  const rowH = (H - head.top) / FAQ.length;
-  return [
-    ...head.els,
-    ...FAQ.flatMap(([q, a], i) => {
-      const y = head.top + i * rowH;
-      return [
-        k.text(0, y, W, u * 8, q, { textSize: 'lg', textBold: true }),
-        k.text(0, y + u * 9, W, Math.max(u * 8, rowH - u * 12), a, { textSize: 'lg' }),
-      ];
-    }),
-  ];
-}
-
 function profile(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -203,5 +179,4 @@ export const buildPoster = (b: LayoutBox) => poster(kit(b));
 export const buildSurveyResults = (b: LayoutBox) => surveyResults(kit(b));
 export const buildProgressReport = (b: LayoutBox) => progressReport(kit(b));
 export const buildRoadmap = (b: LayoutBox) => roadmap(kit(b));
-export const buildQuestions = (b: LayoutBox) => questions(kit(b));
 export const buildProfile = (b: LayoutBox) => profile(kit(b));
