@@ -332,7 +332,7 @@ function itemRows(k: Kit, x: number, y: number, w: number, rowH: number, units: 
   const whoW = u * 17;
   const whoX = pillX - whoW - u * 2;
   const itemW = whoX - x - numW - u * 2;
-  const disc = u * 6;
+  const disc = u * 7;
   const head = (hx: number, hw: number, label: string, right = false) =>
     kicker(k, hx, y, hw, label, right);
   const top = y + u * 6;
@@ -352,7 +352,7 @@ function itemRows(k: Kit, x: number, y: number, w: number, rowH: number, units: 
           colorPreset: 'soft',
           strokeColor: undefined,
           textBold: true,
-          textSize: labelPx(k, 2.3),
+          textSize: labelPx(k, 2),
         }),
         rowText(k, whoX + disc + u * 2, ry, whoW - disc - u * 2, rowH, who, units * 0.9),
         tagPill(k, toneOf(need), pillX, ry + (rowH - u * 6) / 2, pillW, u * 6, need),

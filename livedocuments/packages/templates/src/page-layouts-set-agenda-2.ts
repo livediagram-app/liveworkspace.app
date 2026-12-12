@@ -37,7 +37,7 @@ export const OBJECTIVES = {
     ['Pitch one bet to your leaders', 'One page, one number and one ask, ready for Monday.'],
   ] as const,
   facts: [
-    ['For', 'Product and growth teams'],
+    ['For', 'Product teams'],
     ['Bring', 'Your sign-up numbers'],
     ['Length', '90 minutes'],
   ] as const,
@@ -81,12 +81,12 @@ export function objectivesPage(k: Kit): Element[] {
     const colW = W * 0.42;
     const rx = W * 0.48;
     return [
-      kicker(k, 0, 0, colW, OBJECTIVES.eyebrow),
+      kicker(k, 0, 0, W, OBJECTIVES.eyebrow),
       display(k, 0, u * 8, colW, u * 50, OBJECTIVES.leadIn, 6.4),
       ...OBJECTIVES.facts.flatMap(([label, value], i) =>
         labelledFact(k, 0, H - u * 37 + i * u * 12.5, colW, label, value),
       ),
-      ...outcomeRows(k, rx, u * 8, W - rx, (H - u * 8) / n, 3.2),
+      ...outcomeRows(k, rx, u * 9, W - rx, (H - u * 9) / n, 3.6),
     ];
   }
   const tall = shape === 'tall';
@@ -98,10 +98,10 @@ export function objectivesPage(k: Kit): Element[] {
       k,
       0,
       u * 8,
-      W * (tall ? 0.94 : 0.8),
+      W * (tall ? 0.94 : 0.9),
       u * (tall ? 38 : 24),
       OBJECTIVES.leadIn,
-      tall ? 9.5 : 6.4,
+      tall ? 9.5 : 6,
     ),
     ...outcomeRows(k, 0, rowsTop, W, rowH, tall ? 4.4 : 3.6),
     ...facts(k, 0, H - u * 10, W, OBJECTIVES.facts, tall ? 3.1 : 2.9),
