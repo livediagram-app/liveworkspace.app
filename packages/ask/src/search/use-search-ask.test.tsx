@@ -2,6 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import type { KeyboardEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { ASK_NOT_SET_UP } from '../wire';
 import type { SearchAskDoor, SearchAskFound, SearchAskOutcome } from './find';
 import { SEARCH_ASK_ANNOUNCE, SEARCH_ASK_PLACEHOLDER, useSearchAsk } from './use-search-ask';
@@ -54,6 +55,27 @@ const base = {
 };
 
 const flush = () => act(async () => {});
+
+describe('Ask from Search with No AI on', () => {
+  it('has no mode, takes no key, and an open one goes back to search; AI back, it returns', () => {
+    const { door, calls } = doorOf();
+    const { result } = renderHook(() => useSearchAsk(door, 'plan', 2));
+    act(() => void result.current.keyDown(key('Tab'), true));
+    expect(result.current.mode).toBe('ask');
+    act(() => setAiOff(true));
+    expect(result.current).toMatchObject({ on: false, mode: 'search', rowShown: false });
+    const tab = key('Tab');
+    expect(result.current.keyDown(tab, true)).toBe(false);
+    expect(tab.preventDefault).not.toHaveBeenCalled();
+    expect(result.current.field(base)).toMatchObject({
+      'aria-label': 'Search',
+      enterKeyHint: 'search',
+    });
+    act(() => setAiOff(false));
+    expect(result.current).toMatchObject({ on: true, rowShown: false, mode: 'ask' });
+    expect(calls).toHaveLength(1);
+  });
+});
 
 describe('Ask from Search without a door', () => {
   it('never shows and takes no key', () => {

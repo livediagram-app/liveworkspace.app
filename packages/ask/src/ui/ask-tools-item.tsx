@@ -9,6 +9,7 @@ import { SparkleIcon } from '@liveworkspace/ui';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { APP_ITEMS } from '@liveworkspace/sites';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import type { AskHost } from './host';
 
 export type { AskHost } from './host';
@@ -17,10 +18,12 @@ export const ASK_TOOL_ID = 'ask-ai';
 
 const AskTool = lazy(() => import('./AskTool').then((m) => ({ default: m.AskTool })));
 
-/** The row, for an open item; null with none open (`host` null). */
+/** The row, for an open item; null with none open (`host` null), or while the person has No AI on (ai-keys.md "No
+ *  AI"), so it leaves Tools and comes back with AI. */
 export function useAskToolsItem(host: AskHost | null): ChromeToolsItem | null {
+  const aiEnabled = useAiEnabled();
   return useMemo<ChromeToolsItem | null>(() => {
-    if (!host) return null;
+    if (!host || !aiEnabled) return null;
     return {
       id: ASK_TOOL_ID,
       group: 'find',
@@ -37,5 +40,5 @@ export function useAskToolsItem(host: AskHost | null): ChromeToolsItem | null {
         </Suspense>
       ),
     };
-  }, [host]);
+  }, [host, aiEnabled]);
 }

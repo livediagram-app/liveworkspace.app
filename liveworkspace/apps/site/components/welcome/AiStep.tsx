@@ -1,7 +1,7 @@
 'use client';
 
-// Step 4, Your AI (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"; ai-keys.md): built-in AI, or the
-// person's own key. The key goes out once, in the AI keys flow's own PUT, checked with the provider and sealed there;
+// Step 4, Your AI (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"; ai-keys.md): built-in AI, the
+// person's own key, or No AI (ai-keys.md "No AI"), saved as the step is left. The key goes out once, in the AI keys flow's own PUT, checked with the provider and sealed there;
 // the field is masked text the browser never fills in or offers to keep, and is cleared once sent. Nothing here keeps
 // the key: not the page, the onboarding state, telemetry nor an address.
 import { useEffect, useId, useRef, useState } from 'react';
@@ -11,13 +11,14 @@ import {
   KeyHelpLinks,
   PROVIDER_NAMES,
 } from '@liveworkspace/settings-ui/ai-source';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { accountErrorMessage } from '@liveworkspace/settings-ui/welcome';
 import type { SettingsRequest } from '@liveworkspace/settings-ui/request';
 import { useArtItems, useContinue, useStep } from './flow-context';
-import { AlertIcon, KeyIcon, LockIcon, SparkIcon } from './icons';
+import { AlertIcon, KeyIcon, LockIcon, NoAiIcon, SparkIcon } from './icons';
 import { FAINT, INK, MUTED, Pill } from './ui';
 
-type Choice = 'built-in' | 'own';
+type Choice = 'built-in' | 'own' | 'off';
 
 /** What a refused key says: the provider named, and that nothing was kept. */
 export function keyRefusal(error: string, provider: string): string {
@@ -93,10 +94,9 @@ export function AiStep({ request }: { request: SettingsRequest }) {
       if (!live) return;
       if (!result.ok) return setFailed(true);
       setAnswer(result.data);
-      if (result.data.key) {
-        setChoice('own');
-        setProvider(result.data.key.provider);
-      }
+      if (result.data.key) setProvider(result.data.key.provider);
+      if (result.data.off) setChoice('off');
+      else if (result.data.key) setChoice('own');
     });
     return () => {
       live = false;
@@ -105,7 +105,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
 
   const saved = answer?.key ?? null;
   useEffect(() => {
-    setArt({ ai: { own: choice === 'own', saved: saved !== null } });
+    setArt({ ai: { own: choice === 'own', saved: saved !== null, off: choice === 'off' } });
   }, [setArt, choice, saved]);
 
   const providers = answer?.providers ?? [];
@@ -133,27 +133,50 @@ export function AiStep({ request }: { request: SettingsRequest }) {
     return true;
   };
 
+  // No AI is saved as the step is left, and leaving it for another source turns AI back on, so the account matches
+  // what is picked. Nothing is sent when it already does, or when the settings could not be read.
+  const saveOff = async (off: boolean): Promise<boolean> => {
+    if (!answer || (answer.off === true) === off) return true;
+    const result = await request<AiKeysAnswer>('/ai-off', 'PUT', { off });
+    if (!result.ok) {
+      const words = `${accountErrorMessage(result.error)} Try again, or change it later in Settings › AI.`;
+      setError(words);
+      announce(words);
+      return false;
+    }
+    setAnswer(result.data);
+    setAiOff(off);
+    announceAiKeyChanged();
+    return true;
+  };
+
   // Continue with a key typed saves it first; with Built-in, or a key already kept, it just moves on.
   useContinue(async () => {
+    if (!(await saveOff(choice === 'off'))) return false;
     if (choice !== 'own' || saved || !key.trim()) return true;
     return send();
   });
 
   const unavailable = answer !== null && !answer.available;
 
-  // The picture's two satellites pick, as the options do.
+  const pick = (next: Choice) => {
+    setError(null);
+    setChoice(next);
+  };
+  // The picture's three satellites pick, as the options do.
   useArtItems({
     'built-in': {
       label: 'Choose Built-in AI',
       pressed: choice === 'built-in',
-      run: () => setChoice('built-in'),
+      run: () => pick('built-in'),
     },
-    own: { label: 'Choose Your own key', pressed: choice === 'own', run: () => setChoice('own') },
+    own: { label: 'Choose Your own key', pressed: choice === 'own', run: () => pick('own') },
+    off: { label: 'Choose No AI', pressed: choice === 'off', run: () => pick('off') },
   });
   // Which of the right-hand column's states shows: a change cross-fades it while the dock's height eases.
   const column =
-    choice === 'built-in'
-      ? 'built-in'
+    choice === 'built-in' || choice === 'off'
+      ? choice
       : failed
         ? 'failed'
         : unavailable
@@ -162,31 +185,63 @@ export function AiStep({ request }: { request: SettingsRequest }) {
             ? 'saved'
             : 'form';
 
+  // A refusal to save the choice, under the Built-in and No AI columns (the key form says its own).
+  const refusalLine = error ? (
+    <p
+      ref={refusal}
+      role="alert"
+      className="flex scroll-mb-40 items-start gap-2 text-sm font-medium text-red-700 dark:text-red-300"
+    >
+      <AlertIcon size={16} className="mt-0.5 shrink-0" />
+      {error}
+    </p>
+  ) : null;
+
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-6">
       <div role="radiogroup" aria-label="Which AI" className="flex flex-col gap-2.5">
         <Option
           picked={choice === 'built-in'}
-          onPick={() => setChoice('built-in')}
+          onPick={() => pick('built-in')}
           icon={<SparkIcon size={16} className="text-lime-700 dark:text-lime-300" />}
           title="Built-in AI"
           body="Included with your account. A daily allowance, no key, no bill."
         />
         <Option
           picked={choice === 'own'}
-          onPick={() => setChoice('own')}
+          onPick={() => pick('own')}
           icon={<KeyIcon size={16} className="text-amber-700 dark:text-amber-300" />}
           title="Your own key"
           body="Anthropic or OpenAI bills you directly. No daily limit. Only you use it."
         />
+        <Option
+          picked={choice === 'off'}
+          onPick={() => pick('off')}
+          icon={<NoAiIcon size={16} className="text-slate-600 dark:text-slate-300" />}
+          title="No AI"
+          body="No AI features in any app, and nothing runs AI for you."
+        />
       </div>
       <div key={column} className="flex min-w-0 animate-fade-in flex-col gap-3">
         {choice === 'built-in' ? (
-          <p className={`text-sm leading-relaxed ${MUTED}`}>
-            Built-in AI costs you nothing and keeps no key: each app has its own daily limits. With
-            your own key the provider bills you and there are no daily limits; the key is checked
-            with them, kept encrypted and never shown again. Switch any time in Settings › AI.
-          </p>
+          <>
+            <p className={`text-sm leading-relaxed ${MUTED}`}>
+              Built-in AI costs you nothing and keeps no key: each app has its own daily limits.
+              With your own key the provider bills you and there are no daily limits; the key is
+              checked with them, kept encrypted and never shown again. Switch any time in Settings ›
+              AI.
+            </p>
+            {refusalLine}
+          </>
+        ) : choice === 'off' ? (
+          <>
+            <p className={`text-sm leading-relaxed ${MUTED}`}>
+              Ask AI, Describe and every other AI feature stay out of sight in every app, and
+              nothing runs AI for you, through the apps, the API or your assistant. Other people’s
+              AI in a shared item is theirs. Turn AI back on any time in Settings › AI.
+            </p>
+            {refusalLine}
+          </>
         ) : failed ? (
           <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">
             Couldn’t reach your AI settings. Built-in AI still works; add a key later in Settings ›

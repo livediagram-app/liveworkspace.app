@@ -4,6 +4,7 @@
 // on a page"): once, beside Describe to Set Up's, and only while it is open. Its code is one chunk fetched on the
 // first open, inside an error area of its own, so none of it is in the editor's first bundle and a crash in it leaves
 // the editor standing. It closes when its page is no longer the one open, or may no longer be edited.
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
@@ -28,7 +29,9 @@ export function DescribeStructureWhenOpen() {
 function DescribeStructureOpen({ tabId }: { tabId: string }) {
   const here = useEditorChrome((s) => s.pageTab.id);
   const mayEdit = useEditorChrome((s) => s.pageEditing.mayEdit);
-  const away = tabId !== here || !mayEdit;
+  // No AI turned on while it is open (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): it closes.
+  const aiEnabled = useAiEnabled();
+  const away = tabId !== here || !mayEdit || !aiEnabled;
   useEffect(() => {
     if (away) closeDescribeStructure();
   }, [away]);

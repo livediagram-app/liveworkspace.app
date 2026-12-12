@@ -49,6 +49,7 @@ import {
   describeTileOf,
   describeTilesFor,
 } from './describe-card';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { setStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import { startClosedKey } from './start-closed-key';
 import { templateStartFor, type StartPageType } from './start-template-items';
@@ -119,8 +120,11 @@ export function StartFromTemplates({
   const withCommunity = pageType === 'all';
   const start = templateStartFor(pageType);
   const copy = COPY;
-  // Describe It, straight after Blank Pages, when it can open and the page type has a tile.
-  const describeTiles = onDescribe ? describeTilesFor(pageType) : [];
+  // Describe It, straight after Blank Pages, when it can open and the page type has a tile. No AI (describe-a-page.md
+  // "No AI"): no Describe It group, search find or tile while the person has AI turned off.
+  const aiEnabled = useAiEnabled();
+  const describeOpen = aiEnabled ? onDescribe : undefined;
+  const describeTiles = describeOpen ? describeTilesFor(pageType) : [];
   const describeShown = describeTiles.length > 0;
   const groups = useMemo(() => {
     if (!describeShown) return start.groups;
@@ -191,7 +195,7 @@ export function StartFromTemplates({
           : (start.groups.find((g) => g.id === id)?.kinds.length ?? 0)
       }
       search={(query) => {
-        const found = onDescribe ? describeMatches(pageType, query) : [];
+        const found = describeOpen ? describeMatches(pageType, query) : [];
         const own = [
           ...(found.length > 0
             ? [{ category: DESCRIBE_IT_GROUP.id, cards: found.map((t) => describeCard(t, guest)) }]
@@ -204,8 +208,8 @@ export function StartFromTemplates({
       }}
       onChoose={(kind) => {
         const tile = describeTileOf(kind);
-        if (tile && onDescribe) {
-          onDescribe(tile.kind, tile.blank);
+        if (tile && describeOpen) {
+          describeOpen(tile.kind, tile.blank);
           return;
         }
         const post = findCommunityStartPost(community, kind);

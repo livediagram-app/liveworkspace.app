@@ -5,11 +5,13 @@
 // Connect. The way between them is the footer's tabs (components/chrome/KnowledgeViewTabs.tsx). Each view's code is fetched when it is first shown, never with the editor.
 import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { takeArrival } from '@/lib/knowledge-home/arrival-handoff';
 import { goToBlock } from '@/lib/knowledge/go-to-block';
 import { useAiSettingsOpen } from '@/lib/knowledge-ask/ai-settings-open';
 import { useKnowledgeView } from '@/lib/knowledge-ask/useKnowledgeView';
+import { showKnowledgeView } from '@/lib/knowledge-ask/knowledge-view';
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { KNOWLEDGE_VIEW_ANCHOR, KnowledgeViewFrame } from './KnowledgeViewFrame';
 import { useKnowledgeViewsOffered } from './useKnowledgeViewsOffered';
@@ -34,7 +36,9 @@ const AiSettingsDialogHost = dynamic(
   { ssr: false },
 );
 function AiSettingsWhenOpen() {
-  return useAiSettingsOpen() ? <AiSettingsDialogHost /> : null;
+  const open = useAiSettingsOpen();
+  const aiEnabled = useAiEnabled();
+  return open && aiEnabled ? <AiSettingsDialogHost /> : null;
 }
 
 /** The mark the views start under, in the editor's column. */
@@ -75,7 +79,13 @@ export function KnowledgeViewHost() {
   const offered = useKnowledgeViewsOffered();
   useImportArrival(offered);
   usePassageArrival();
-  if (!offered || view === 'pages') return null;
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): Ask is no view; open, it goes back to Pages.
+  const aiEnabled = useAiEnabled();
+  const askOff = view === 'ask' && !aiEnabled;
+  useEffect(() => {
+    if (askOff) showKnowledgeView('pages', { replace: true });
+  }, [askOff]);
+  if (!offered || view === 'pages' || askOff) return null;
   return (
     <>
       <KnowledgeViewFrame key={view} label={VIEW_LABEL[view]}>

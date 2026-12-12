@@ -3,10 +3,11 @@
 // Describe a Plan on Start Planning's rail (docs/specs/026-plan/describe-a-plan.md "Where it starts"): an Editor's
 // entry in the foot group above Connect File and Import, with the sparkle, opening its dialog and placing nothing; a
 // Participant or Viewer sees none. A search finds its card under its own heading.
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetCommunityEnabledForTests } from '@liveworkspace/community-ui';
 import { resetCommunityStartForTests } from '@liveworkspace/community-ui/start';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { StartPlanning } from './StartPlanning';
 
 vi.mock('@/components/plan/PlanContext', () => ({ usePlan: () => null }));
@@ -28,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  setAiOff(false);
 });
 
 // EditorStartPanels gives `onDescribe` to an Editor only, as it gives `onImport`.
@@ -115,5 +117,21 @@ describe('Start Planning: Describe a Plan on the rail', () => {
     const best = screen.getByRole('region', { name: 'Best Match' });
     const first = best.querySelector<HTMLElement>('[data-start-card]');
     expect(first?.dataset.startCard).toBe('describe');
+  });
+});
+
+describe('Start Planning with No AI', () => {
+  it('has no Describe a Plan on the rail or in a search while AI is off, and has it back with AI', async () => {
+    mount(ROLES.editor);
+    expect(railIds()).toContain('describe');
+    act(() => setAiOff(true));
+    expect(railIds()).not.toContain('describe');
+    expect(within(rail()).queryByRole('button', { name: 'Describe a Plan' })).toBeNull();
+    search('describe');
+    expect(document.querySelector('[data-start-card="describe"]')).toBeNull();
+    act(() => setAiOff(false));
+    await screen.findByRole('region', { name: 'Best Match' });
+    expect(document.querySelector('[data-start-card="describe"]')).not.toBeNull();
+    expect(railIds()).toContain('describe');
   });
 });

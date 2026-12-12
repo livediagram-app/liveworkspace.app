@@ -1,6 +1,7 @@
 'use client';
 
 import { WorkbenchAiSource } from '@liveworkspace/workbench/components/ai/WorkbenchAiSource';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import dynamic from 'next/dynamic';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -119,6 +120,8 @@ export function PhotoReviewOverlay({
   // A modal: the editor's shortcut and paste listeners go quiet behind it, so Delete removes a box here and
   // never a note on the board too.
   useModalGuard(true);
+  // No AI (liveworkspace ai-keys.md "No AI"): this device reads, so no line says which AI does.
+  const aiEnabled = useAiEnabled();
   // And for the keyboard: focus moves onto the review as it opens, Tab stays inside it rather than walking the
   // editor hidden behind, and focus goes back to what opened it (the toolbar's photo button) as it closes.
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -447,7 +450,7 @@ export function PhotoReviewOverlay({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3">
         {/* Which AI reads the notes (note-reader.md "On your own key"), and a way to add a key of your own. With Pro
             on, built-in AI spends the diagram owner's AI credits ("AI credits (Pro)"). */}
-        {detection ? (
+        {detection && aiEnabled ? (
           <div data-photo-ai-source="" className="pointer-events-auto w-full max-w-md">
             <WorkbenchAiSource
               failure={review.keyFailure ?? null}

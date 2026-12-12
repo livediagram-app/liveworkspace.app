@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { setAiOff } from '../../ai-enabled';
 import { announceAiKeyChanged } from '../../ai-source/ai-source-model';
 import { ErrorNote, Panel } from '../account-ui';
 import { accountErrorMessage } from '../errors';
@@ -18,6 +19,8 @@ export function AiKeyPanel() {
   // Each change is said to every AI feature's source line on the page, so it reads again with no reload.
   const setChanged = useCallback((next: AiKeysAnswer) => {
     setAnswer(next);
+    // No AI follows at once on this page; the event has every other reader here read again.
+    if (typeof next.off === 'boolean') setAiOff(next.off);
     announceAiKeyChanged();
   }, []);
   const data = changed ?? (load.state === 'ready' ? load.data : null);
@@ -41,7 +44,8 @@ export function AiKeyPanel() {
     <div className="space-y-6">
       <p className="text-sm text-slate-600 dark:text-slate-400">
         Every app’s AI features use built-in AI, or a key of your own. A team’s key comes before
-        yours in that team’s work, and a knowledgebase’s own key before both.
+        yours in that team’s work, and a knowledgebase’s own key before both. Or pick No AI, and no
+        app shows you an AI feature.
       </p>
       {!data.available && <ErrorNote>{accountErrorMessage('ai_keys_unavailable')}</ErrorNote>}
       <Panel>
@@ -52,6 +56,7 @@ export function AiKeyPanel() {
             state={data.key}
             providers={data.providers}
             owner="you"
+            off={data.off === true}
             onChanged={setChanged}
           />
         </div>

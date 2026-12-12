@@ -6,6 +6,7 @@
 // (SearchAskAnswer.tsx, loaded on the first switch) in its results' place. Nothing is sent as the words change: only
 // Tab, the row, the toggle, or Enter in Ask AI asks.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { ASK_NOT_SET_UP } from '../wire';
 import type { SearchAskDoor, SearchAskFound } from './find';
 
@@ -92,12 +93,15 @@ export const SEARCH_ASK_ANNOUNCE = {
 export const SEARCH_ASK_PLACEHOLDER = 'Ask AI to find…';
 
 /**
- * The Ask AI mode for a panel. `door` null: the panel has none (the mode never shows). `query` is the field's words;
- * `count` how many results the panel shows now.
+ * The Ask AI mode for a panel. `door` null, or the person has No AI on (ai-keys.md "No AI"): the panel has none (the
+ * mode never shows, and one open goes back to search). `query` is the field's words; `count` how many results the
+ * panel shows now.
  */
 export function useSearchAsk(door: SearchAskDoor | null, query: string, count: number): SearchAsk {
   const words = query.trim();
-  const [mode, setMode] = useState<SearchAskMode>('search');
+  const aiEnabled = useAiEnabled();
+  const [chosenMode, setMode] = useState<SearchAskMode>('search');
+  const mode: SearchAskMode = door !== null && aiEnabled ? chosenMode : 'search';
   const [rowActive, setRowActive] = useState(false);
   const [turn, setTurn] = useState<SearchAskTurn | null>(null);
   const [active, setActive] = useState(0);
@@ -118,7 +122,7 @@ export function useSearchAsk(door: SearchAskDoor | null, query: string, count: n
     setRowActive(false);
   }
 
-  const on = door !== null;
+  const on = door !== null && aiEnabled;
   const unavailable = door ? (door.unavailable ?? refused) : null;
   const can = on && unavailable === null;
   const rowShown = on && mode === 'search' && words !== '';

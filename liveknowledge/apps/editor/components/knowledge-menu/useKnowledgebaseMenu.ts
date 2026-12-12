@@ -11,6 +11,7 @@
 // elsewhere already decides (the style's offer, the setup's offer, the Ask rights), so the menu never disagrees with
 // the feature.
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useAskSession } from '@/components/ask/useAskSession';
 import { useStyleOffered } from '@/components/knowledge-style/useStyleOffered';
 import { useDescribeToAddPages } from '@/components/setup/SetupHost';
@@ -41,7 +42,10 @@ export function useKnowledgebaseMenu(onRename: (() => void) | undefined): Knowle
   );
   const describe = useDescribeToAddPages();
   const ask = useAskSession();
-  const manageAi = ask?.rights.manageAi === true;
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): no AI Settings row (Describe to Add Pages goes
+  // with the setup's offer).
+  const aiEnabled = useAiEnabled();
+  const manageAi = ask?.rights.manageAi === true && aiEnabled;
   // Publishing needs the server and an account: signed in, not kept Offline (ask-rights.ts askOff).
   const publishes = ask?.rights.askOff === null;
   const plain = useEditorChrome((s) => !s.embedMode);

@@ -16,7 +16,8 @@ export function RulesEmpty({
 }: {
   onNew: () => void;
   onTemplate: (id: string) => void;
-  onDescribe: () => void;
+  // Absent while the person has No AI on.
+  onDescribe?: (() => void) | undefined;
 }) {
   const kit = useAutomationsKit();
   return (
@@ -31,10 +32,12 @@ export function RulesEmpty({
             <PlusIcon size={14} />
             New Rule
           </Button>
-          <Button variant="secondary" size="sm" onClick={onDescribe}>
-            <SparkleIcon size={14} />
-            Describe a Rule
-          </Button>
+          {onDescribe ? (
+            <Button variant="secondary" size="sm" onClick={onDescribe}>
+              <SparkleIcon size={14} />
+              Describe a Rule
+            </Button>
+          ) : null}
           {kit.helpButton}
         </div>
       </EmptyState>

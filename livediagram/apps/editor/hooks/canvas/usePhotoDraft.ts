@@ -1,5 +1,6 @@
 'use client';
 
+import { aiEnabledNow } from '@liveworkspace/settings-ui/ai-enabled';
 import { hasOwnAiKey } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { ReadKeyFailed } from '@/lib/api/ai';
 import { useCallback, useRef, useState } from 'react';
@@ -179,7 +180,8 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
       try {
         // A deployment with no model still reads on the person's own key: asked here, when a photo is read, never on load.
         const { aiEnabled, signedIn } = live.current;
-        keyedRef.current = !aiEnabled && signedIn ? await hasOwnAiKey() : false;
+        // With No AI on nothing asks for a key: this device reads (selectReader).
+        keyedRef.current = !aiEnabled && signedIn && aiEnabledNow() ? await hasOwnAiKey() : false;
         if (!current()) return;
         const { read } = selectReader({
           aiEnabled,

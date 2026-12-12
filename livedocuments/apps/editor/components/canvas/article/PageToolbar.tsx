@@ -73,6 +73,7 @@ import {
   type TableCommandName,
 } from '@/lib/article/article-table-commands';
 import { Button, Divider, LinkField, ToolbarPopover } from './page-toolbar-menus';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { AiTextButtonFace } from '@/components/ai-text/AiTextButtonFace';
 import { AiTextPanel } from '@/components/ai-text/AiTextPanel';
 import { articleAiSurface } from '@/components/ai-text/article-ai-surface';
@@ -145,6 +146,8 @@ export function PageToolbar({
   // Which article it is for, worked on, hovered or kept docked (page-toolbar-presence.ts).
   const { active, dock, shown, letGo } = useShownArticle(articlePages);
   const [open, setOpen] = useState<Open>(null);
+  // No AI (describe-a-page.md "No AI"): the AI menu and its button leave the toolbar.
+  const aiEnabled = useAiEnabled();
   const linkRequest = useArticleLinkRequest();
   // ⌘K in the writing opens the link field.
   const [seenLink, setSeenLink] = useState(linkRequest);
@@ -344,21 +347,25 @@ export function PageToolbar({
         <LinkIcon />
       </Button>
       <Divider />
-      <Button
-        label={AI_TEXT_WORDS.button}
-        anchor="ai"
-        menu
-        expanded={open === 'ai'}
-        disabled={!selection.hasText}
-        why={ARTICLE_AI_WORDS.nothing}
-        onPress={() => {
-          if (open !== 'ai') track('UI', 'Opened', 'AiTextMenu');
-          toggleOpen('ai');
-        }}
-      >
-        <AiTextButtonFace />
-      </Button>
-      <Divider />
+      {aiEnabled ? (
+        <>
+          <Button
+            label={AI_TEXT_WORDS.button}
+            anchor="ai"
+            menu
+            expanded={open === 'ai'}
+            disabled={!selection.hasText}
+            why={ARTICLE_AI_WORDS.nothing}
+            onPress={() => {
+              if (open !== 'ai') track('UI', 'Opened', 'AiTextMenu');
+              toggleOpen('ai');
+            }}
+          >
+            <AiTextButtonFace />
+          </Button>
+          <Divider />
+        </>
+      ) : null}
       <Button
         label="Lists"
         anchor="list"
@@ -449,7 +456,7 @@ export function PageToolbar({
   return (
     <>
       {dock ? createPortal(controls, dock) : <Portal>{controls}</Portal>}
-      {open === 'ai' ? (
+      {open === 'ai' && aiEnabled ? (
         <ToolbarPopover anchor="ai" onClose={close} label="AI">
           <AiTextPanel
             surface={articleAiSurface(handle)}

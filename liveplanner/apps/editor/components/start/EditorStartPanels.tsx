@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
 import type { SessionKindId } from '@liveplanner/items';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import {
   isDefaultTabName,
   newSessionTab,
@@ -84,6 +85,12 @@ export function EditorStartPanels() {
   const [describing, setDescribing] = useState(false);
   // Describe a Form open over Start Planning; it stays while the form it made takes the tab, until it closes.
   const [describingForm, setDescribingForm] = useState(false);
+  // No AI (ai-keys.md "No AI"): an open Describe a Plan or Describe a Form closes; StartPlanning offers neither.
+  const aiEnabled = useAiEnabled();
+  if (!aiEnabled && (describing || describingForm)) {
+    setDescribing(false);
+    setDescribingForm(false);
+  }
   // A session kind's set-up open over Start Planning (session-tabs.md "Making one"), or none.
   const [settingUpSession, setSettingUpSession] = useState<SessionKindId | null>(null);
   const isOffline = useIsOfflineProject(ctx.projectId);
@@ -257,8 +264,10 @@ export function EditorStartPanels() {
           onClose={() => setSettingUpSession(null)}
         />
       ) : null}
-      {describing ? <DescribePlanHost onClose={() => setDescribing(false)} /> : null}
-      {describingForm ? <DescribeFormHost onClose={() => setDescribingForm(false)} /> : null}
+      {describing && aiEnabled ? <DescribePlanHost onClose={() => setDescribing(false)} /> : null}
+      {describingForm && aiEnabled ? (
+        <DescribeFormHost onClose={() => setDescribingForm(false)} />
+      ) : null}
     </>
   );
 }

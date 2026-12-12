@@ -8,6 +8,7 @@ import { accountErrorMessage, formatAccountDate } from '../errors';
 import { useAccountPanelsHost } from '../host';
 import { KeyHelpLinks } from '../../ai-source/KeyHelpLinks';
 import {
+  AI_OFF_ROUTE,
   aiKeyPath,
   modelLabel,
   providerLabel,
@@ -17,29 +18,38 @@ import {
   type AiProviderId,
 } from './ai-keys';
 
-type Source = 'built-in' | 'key';
+type Source = 'built-in' | 'key' | 'off';
 
-const SOURCE_OPTIONS = [
-  {
-    value: 'built-in',
-    label: 'Built-In AI',
-    description: 'Included with every app, with daily limits. No key needed.',
-  },
-  {
-    value: 'key',
-    label: 'Your Own Key',
-    description: 'Your own key, billed by the provider, with no daily limits.',
-  },
-] as const;
+const BUILT_IN_OPTION = {
+  value: 'built-in',
+  label: 'Built-In AI',
+  description: 'Included with every app, with daily limits. No key needed.',
+} as const;
+const KEY_OPTION = {
+  value: 'key',
+  label: 'Your Own Key',
+  description: 'Your own key, billed by the provider, with no daily limits.',
+} as const;
+// A person's own choice only: a team has no No AI, since one person's choice never hides AI from the others.
+const OFF_OPTION = {
+  value: 'off',
+  label: 'No AI',
+  description: 'No AI features in any app, and nothing runs AI for you. Turn it back on any time.',
+} as const;
+
+const TEAM_OPTIONS = [BUILT_IN_OPTION, KEY_OPTION] as const;
+const PERSONAL_OPTIONS = [BUILT_IN_OPTION, KEY_OPTION, OFF_OPTION] as const;
 
 // One owner's key in Settings › AI (ai-keys.md "Settings"): the person's own, or a team's for its admins. Built-In AI
-// or Your Own Key; a key set shows its provider, model and last four characters, never more, and can be replaced,
-// moved to another model or removed. The key field is write-only: what is typed goes out once and is cleared.
+// or Your Own Key, and for the person's own No AI too; a key set shows its provider, model and last four characters,
+// never more, and can be replaced, moved to another model or removed. The key field is write-only: what is typed goes
+// out once and is cleared. No AI is saved as it is picked, and picking either other source turns AI back on at once.
 export function AiKeyEditor({
   teamId,
   state,
   providers,
   owner,
+  off = false,
   onChanged,
 }: {
   teamId: string | null;
@@ -47,18 +57,25 @@ export function AiKeyEditor({
   providers: readonly AiProviderChoice[];
   // Whose key it is, in the provider's bill line: "you" or the team's name.
   owner: string;
+  // The person's No AI (their own key's editor only).
+  off?: boolean;
   onChanged: (answer: AiKeysAnswer) => void;
 }) {
   const { request } = useAccountPanelsHost();
   const [picked, setPicked] = useState<Source | null>(null);
   const [replacing, setReplacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const source: Source = picked ?? (state ? 'key' : 'built-in');
+  const personal = teamId === null;
+  const source: Source = personal && off ? 'off' : (picked ?? (state ? 'key' : 'built-in'));
   const path = aiKeyPath(teamId);
 
-  const send = async (method: 'PUT' | 'PATCH' | 'DELETE', body?: unknown) => {
+  const send = async (
+    method: 'PUT' | 'PATCH' | 'DELETE',
+    body?: unknown,
+    to: string = path,
+  ): Promise<boolean> => {
     setError(null);
-    const result = await request<AiKeysAnswer>(path, method, body);
+    const result = await request<AiKeysAnswer>(to, method, body);
     if (!result.ok) {
       setError(result.error);
       return false;
@@ -67,9 +84,45 @@ export function AiKeyEditor({
     return true;
   };
 
-  if (state && !replacing) {
+  // A pick on the switch: No AI is saved at once; leaving it turns AI back on before the picked source shows.
+  const pick = async (next: Source) => {
+    setError(null);
+    if (next === 'off') {
+      if (await send('PUT', { off: true }, AI_OFF_ROUTE)) setPicked(null);
+      return;
+    }
+    if (source === 'off' && !(await send('PUT', { off: false }, AI_OFF_ROUTE))) return;
+    setPicked(next);
+  };
+
+  const sourceSwitch = (
+    <SegmentedToggle
+      label="Which AI"
+      className="w-fit max-w-full"
+      value={source}
+      options={personal ? PERSONAL_OPTIONS : TEAM_OPTIONS}
+      onChange={(next) => void pick(next)}
+    />
+  );
+
+  if (source === 'off') {
     return (
       <div className="space-y-4">
+        {sourceSwitch}
+        <p className="text-sm text-slate-600 dark:text-slate-400" data-ai-off="">
+          AI is off for you. No app shows Ask AI, Describe or any other AI feature, and nothing runs
+          AI for you, through the apps, the API or an assistant. A key you keep stays saved, unused.
+          Pick Built-In AI or Your Own Key to bring every AI feature back.
+        </p>
+        {error && <ErrorNote>{accountErrorMessage(error)}</ErrorNote>}
+      </div>
+    );
+  }
+
+  if (state && !replacing && source === 'key') {
+    return (
+      <div className="space-y-4">
+        {personal && sourceSwitch}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="font-semibold text-slate-900 dark:text-white" data-ai-key-provider="">
@@ -106,19 +159,22 @@ export function AiKeyEditor({
 
   return (
     <div className="space-y-4">
-      {!replacing && (
-        <SegmentedToggle
-          label="Which AI"
-          className="w-fit max-w-full"
-          value={source}
-          options={SOURCE_OPTIONS}
-          onChange={(next) => {
-            setError(null);
-            setPicked(next);
-          }}
-        />
-      )}
-      {source === 'built-in' && !replacing ? (
+      {!replacing && sourceSwitch}
+      {source === 'built-in' && !replacing && state ? (
+        // Built-In AI picked with a key kept: the key wins until it is removed.
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Your key is used while it’s saved. Remove it to run on built-in AI.
+          </p>
+          <ConfirmAction
+            label="Remove Key"
+            confirmLabel="Remove now"
+            onConfirm={async () => {
+              if (await send('DELETE')) setPicked(null);
+            }}
+          />
+        </div>
+      ) : source === 'built-in' && !replacing ? (
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {teamId === null
             ? 'Every app’s AI features run on built-in AI for you, with its daily limits.'

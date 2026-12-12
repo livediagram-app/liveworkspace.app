@@ -6,6 +6,7 @@ import { AiRefusal } from '@liveworkspace/ask/ai-turns';
 import { MODEL_AI_ERRORS, MODEL_AI_WORDS, type ModelAiResponse } from '@livedesign/api-schema';
 import type { Part } from '@livedesign/model-engine';
 import { modelView } from '../model-view-test-utils';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { resetModelAiThreads } from './model-ai-thread';
 
 // Model AI's button and panel (docs/specs/032-model/model-ai.md "The button", "The panel", "Share roles"): the button
@@ -95,6 +96,7 @@ import { ModelAiButton } from './ModelAiButton';
 
 afterEach(() => {
   cleanup();
+  setAiOff(false);
   resetModelAiThreads();
   asked.fn.mockReset();
   tracked.length = 0;
@@ -124,6 +126,18 @@ function open(level: string | null) {
   fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }));
   return { ...made, onUndo };
 }
+
+describe('the button with No AI', () => {
+  it('is not drawn while the person has No AI on, an open panel closing, and comes back with AI', async () => {
+    open('edit');
+    expect(screen.getByRole('dialog', { name: 'Ask AI' })).toBeTruthy();
+    act(() => setAiOff(true));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Ask AI' })).toBeNull());
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => setAiOff(false));
+    expect(await screen.findByRole('button', { name: 'Ask AI' })).toBeTruthy();
+  });
+});
 
 describe('the button', () => {
   it('opens the panel above it, pressed while it is open, and counts the opening', () => {
