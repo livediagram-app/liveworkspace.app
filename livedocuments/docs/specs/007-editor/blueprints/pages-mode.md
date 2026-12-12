@@ -694,18 +694,23 @@ pageHasOrientation(page)`); `PagePanelTab` is `'page'` alone, kept for `requestP
   `data-add-page-like`, named `addAnotherLabel(last)`), calling `onAddLike(last.id)`
   (`edit.addPageLike`): another page of the last page's kind, which is the tab's (spec "One kind a
   tab"). There is no chooser of kinds.
-- **A new slide's layout** (spec "A new slide's layout", Work Tracker 1653): `pageEdits`' `addPageLike(pageId, after,
-{ blank })` and `insertPageLike(pageId, where)` make their page through one `make(t, slide)` (`pageAddedLike` /
-  `pageInsertedLike`, `edited`, `themed`, then `withNewSlideLayout` when `slide`). `addSlideWithLayout(beside, blank,
-make, then)` returns false (the caller commits `make(t, null)` at once, as before) unless `beside` is a slide and
-  not `blank`; else it awaits `newSlideLayoutFor(beside.layout)` (`apps/editor/hooks/editor/new-slide-layout.ts`:
-  `layoutBuilder()` from `page-layout-place.ts` and `nextSlideLayout` from `@livedocuments/templates/page-layout-build`,
-  the one lazy chunk), then, while `takesEdits()`, commits `make(t, slide)` as one edit and calls `onLayoutPlaced()`
-  and `onGoTo(id)`. A failed load logs `[page] new slide layout failed to load` and commits `make(t, null)`. `beside`
-  is `page(after) ?? source` for Add Slide, the row's own page for Insert.
-- `nextSlideLayout(previous)` (`packages/templates/src/next-slide-layout.ts`): `TITLE_AND_CONTENT_LAYOUT`
-  (`'slide-bullets'`) when `previous` is absent, in `TITLE_SLIDE_LAYOUTS` (every `INTRO_SLIDE_LAYOUTS` and `AGENDA_SLIDE_LAYOUTS` id) or not a
-  `SLIDE_LAYOUTS` id (a removed one, such as `slide-title`, included); else `previous`.
+- **A new slide's layout** (spec "A new slide's layout", Work Tracker 1653, 1751): `pageEdits`' `addPageLike(pageId,
+after, { blank })` and `insertPageLike(pageId, where)` make their page through one `make(t, slide)` (`pageAddedLike`
+  / `pageInsertedLike`, `edited`, `themed`, then `withNewSlideLayout` when `slide`). `addSlideWithLayout(beside, at,
+blank, make, then)` returns false (the caller commits `make(t, null)` at once, as before) unless `beside` is a slide
+  and not `blank`; else it awaits `newSlideLayoutFor(slidesAround(current, at))` (`apps/editor/hooks/editor/new-slide-layout.ts`:
+  `slidesAround(pages, at)` = `{ before: pages[0..at).layout, after: pages[at]?.layout }`; `layoutBuilder()` from
+  `page-layout-place.ts` and `nextSlideLayout` from `@livedocuments/templates/page-layout-build`, the one lazy chunk),
+  then, while `takesEdits()`, commits `make(t, slide)` as one edit and calls `onLayoutPlaced()` and `onGoTo(id)`. A
+  failed load logs `[page] new slide layout failed to load` and commits `make(t, null)`. `beside` is `page(after) ??
+source` and `at` one past it for Add Slide; the row's own page for Insert, `at` its index (Above) or one past (Below).
+- `nextSlideLayout(before, after)` (`packages/templates/src/next-slide-layout.ts`): over `NEW_SLIDE_ROTATION`
+  (`slide-key-points` (`TITLE_AND_CONTENT_LAYOUT`), `slide-three-ideas`, `slide-key-takeaway`, `slide-tips`,
+  `slide-statement-support`, `slide-questions-answers`, `slide-key-idea`, `slide-change`, less any not in
+  `SLIDE_LAYOUTS`), only its `CONTENT_SLIDE_LAYOUTS` ids when `before`'s last is in `TITLE_SLIDE_LAYOUTS` (every
+  `INTRO_SLIDE_LAYOUTS` and `AGENDA_SLIDE_LAYOUTS` id): the entry other than `after` whose last index in `before` is
+  lowest (never used: -1; ties to the rotation's order); `TITLE_AND_CONTENT_LAYOUT` when none is left. One pass over
+  `before` and the rotation, no randomness.
 - `withNewSlideLayout(tab, id, { layout, build })` = `layoutPlacedTab(tab, id, layout, build)` (no content to carry:
   the page is new) then `withLayoutMarked`. `withLayoutMarked(tab, pageId, layout)` (`page-layout-place.ts`) =
   `pagesWithLayout(pagesOf(tab), pageId, layout)` (`packages/document/src/page-noun.ts`; the same tab when nothing
