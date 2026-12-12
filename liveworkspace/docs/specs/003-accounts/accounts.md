@@ -10,8 +10,14 @@ MCP, works on every app. Teams are made and run in the Explorer, wherever it sho
 
 ## Teams
 
-A team has a name, admins and members, and belongs to exactly one [organisation](organisations.md) (owner, 2026-12-11:
-the free-text organisation line it had until then became the name of an organisation of its own). Anyone signed in
+A team has a name, admins and members, and belongs to one [organisation](organisations.md) (owner, 2026-12-11:
+the free-text organisation line it had until then became the name of an organisation of its own), or stands on its
+own while it waits to join one. Organisation names are unique, compared ignoring case, accents and extra spaces
+(owner, 2026-12-12): a name that is already taken never makes a second organisation. Typing one offers **Ask to
+Join** instead, which makes the team at once, on its own, and sends a request to that organisation's admins, who
+approve it (the team moves in) or decline it (the team stays on its own and its creator is told, and can name another).
+A team's admins move it later with **Change Organisation**: a new organisation, or a request to an existing one found
+by name ([organisations.md](organisations.md#organisation-names-are-unique)). Anyone signed in
 can make one (up to 50 per account) and becomes its admin, in an organisation they run or in a new one made with it,
 of which they become the admin ([organisations.md](organisations.md#what-an-organisation-is)): from the
 Explorer (`POST /api/account/teams`, by the session on liveworkspace.app or by the app's access token on an app's
@@ -1809,8 +1815,9 @@ sessions and connects Google, a trade-off accepted on purpose
 | Route                                                                | Does                                                                                                                 |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/account/teams`                                             | their teams (counts and first four members each, one query) and the invitations waiting                              |
-| `POST /api/account/teams` `{ name, organisation?, organisationId? }` | makes a team, with them as admin, in `organisationId` or a new organisation ([organisations.md](organisations.md))   |
-| `/api/account/organisations/…`                                       | organisations: read, rename, admins, teams, requests, merge ([organisations.md](organisations.md#the-api))           |
+| `POST /api/account/teams` `{ name, organisation?, organisationId?, joinOrganisationId? }` | makes a team, with them as admin, in `organisationId` or a new organisation, or on its own asking to join `joinOrganisationId`; `409 organisation_name_taken` for a taken name ([organisations.md](organisations.md)) |
+| `POST /api/account/teams/:id/organisation` `{ name }` or `{ organisationId }` | Change Organisation: a new one, or a request to an existing one (team admins; [organisations.md](organisations.md#changing-a-teams-organisation)) |
+| `/api/account/organisations/…`                                       | organisations: search by name, read, rename, admins, teams, requests, merge, notices ([organisations.md](organisations.md#the-api)) |
 | `PATCH` / `DELETE /api/account/teams/:id`                            | `{ name? }` / deletes (admins, and its organisation's admins)                                                        |
 | `GET /api/account/teams/:id/members`                                 | the team, their role, members and invitations (each with `invitedByName`, `sentAt`), and `inviteLink` (admins)       |
 | `POST` / `DELETE /api/account/teams/:id/invite-link`                 | makes the join link anew / turns it off (admins)                                                                     |

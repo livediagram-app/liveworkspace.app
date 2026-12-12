@@ -14,7 +14,21 @@ The engineering of [../organisations.md](../organisations.md).
   `removeOrganisationAdmin` with the last-admin guard in the statement), adding a team directly, requests and their
   answers, an admin joining a team they entered, merging, deleting one left with no team (`deleteOrganisation`, the
   emptiness checked in the deleting statement), and closing an account's admin rows.
-- `src/organisations/routes.ts`: `/api/account/organisations/…` on both doors (`organisationRoutes`).
+- `migrations/0030_unique_organisation_names.sql`: `organisation.nameKey` and its unique index over live organisations
+  (`organisation_name_key_uq`), `organisation_notice`, and the existing duplicates: the first of each plain-ASCII name
+  keyed, each later one renamed "<name> (n)" (when that is free and fits 80 characters), its admins told and its audit
+  log written; anything left unkeyed is for the Worker.
+- `src/organisations/names.ts`: the name's key (`organisationNameKey`: NFKD, marks dropped, lower case, spaces
+  collapsed), the exact lookup and the search (`findOrganisationByName`, `searchOrganisations`), and the keying pass
+  (`keyOrganisationNames`: unkeyed live organisations, oldest first, keyed or renamed to the first free "(n)"), run by
+  the frequent cron and before every name check.
+- `src/organisations/notices.ts`: `organisation_notice` rows (statements queued in the batch that makes their change),
+  the person's Inbox read (`readOrganisationInbox`: requests waiting on organisations they run, and their notices),
+  dismissing, and the daily sweep of notices over 90 days old.
+- `src/organisations/moves.ts`: Change Organisation (`moveTeamToNewOrganisation`, `askToAddTeam`) and a team's request
+  waiting (`pendingMoveOf`, read with the team's members).
+- `src/organisations/routes.ts`: `/api/account/organisations/…` on both doors (`organisationRoutes`), with `search`
+  (limited by `ORGANISATION_SEARCH_LIMITER`, 30 a minute per person) and `notices/:id/dismiss`.
 - `src/teams/reads.ts`: `getTeamAuthority` (a team's admin by membership, or by being its organisation's admin),
   used by every admin-only team write and the team's members read; `teamsClaim(db, userId, { entered: true })` adds
   the teams entered as an organisation's admin, `via: 'organisation'`, for the index's and the apps' "now" answers,
@@ -33,7 +47,14 @@ so an entering admin never "leaves" a team they are not in.
 
 ## Invariants
 
-- Every team has an `organisationId` (the migration fills the old ones; `createTeam` always sets it).
+- A team has an `organisationId`, or none while it stands on its own (made asking to join, or declined).
+- No two live organisations share a `nameKey` (`organisation_name_key_uq`); a write that would answers
+  `409 organisation_name_taken`. The key is computed in the Worker only (`organisationNameKey`), so SQL never
+  compares names; the migration's plain-ASCII key (`lower`, spaces collapsed, trimmed) is the same function's answer
+  for those names.
+- A team has at most one open `add_team` request: asking again refuses the others (`answeredBy` null) in the same batch.
+- A request's asker learns nothing of the organisation: the request stores only ids, and the organisation's page stays
+  `404` for anyone outside it.
 - An organisation keeps an admin: `removeOrganisationAdmin` deletes only `WHERE (SELECT COUNT(*) …) > 1`, so two
   admins removing each other at once can't both pass.
 - An organisation holds at most `MAX_TEAMS_PER_ORGANISATION` (200) live teams, checked again inside the insert or
@@ -43,4 +64,7 @@ so an entering admin never "leaves" a team they are not in.
 ## Tests
 
 `src/organisations/organisations.test.ts` (data), `src/organisations/routes.test.ts` (the four roles, each allowed and
-refused, over the session door), `src/organisations-migration.test.ts` (the move of existing teams, nothing lost).
+refused, over the session door), `src/organisations-migration.test.ts` (the move of existing teams, nothing lost),
+`src/organisations/names.test.ts` (keys, lookup, search, the keying pass), `src/organisations/moves.test.ts` (asking,
+approving, declining, Change Organisation, the roles), `src/unique-names-migration.test.ts` (duplicates kept, renamed,
+told, never merged).

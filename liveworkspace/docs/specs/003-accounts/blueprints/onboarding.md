@@ -80,7 +80,7 @@ left, the welcome reached against the setup finished, and both a day.
 | Step    | Read                                                                                | Write                                                                                             |
 | ------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | You     | `GET /api/account/profile?timeZone=` (`requestProfileHost`)                         | `PATCH /api/account/profile` (name on Continue, colour and picture at once)                       |
-| Team    | `teamsHost.myTeams()` (its `organisations`, the admin ones offered)                 | `answer`, `create` (`newTeamInput`, as New Team), `invite`, `resetInviteLink`                     |
+| Team    | `teamsHost.myTeams()` (its `organisations`, the admin ones offered); `searchOrganisations` as the organisation's name is typed (`useOrganisationNameCheck`, as New Team) | `answer`, `create` (`newTeamInput`, as New Team, with `joinOrganisationId` for a taken name), `invite`, `resetInviteLink` |
 | Connect | Drive `config()`/`status()`, `accountSecurity.signInMethods()`, `GET /push/devices` | Drive's `/drive/connect`, `connectGoogle()`, `registerThisBrowser`                                |
 | Your AI | `GET /api/account/ai-key`                                                           | `PUT /api/account/ai-key` (the key once; the field cleared)                                       |
 | Tools   | `GET /api/account/tokens` every 3 s while open and visible                          | none                                                                                              |
