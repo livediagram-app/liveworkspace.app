@@ -237,8 +237,9 @@ function insideRow(k: Kit, x: number, y: number, w: number, h: number, i: number
       textBold: true,
       textSize: labelPx(k, 3.2),
     }),
-    k.text(tx, y + u * 2.5, w - d - u * 4, u * 5, name, bold(k, 3.2)),
-    muted(k.text(tx, y + u * 7.5, w - d - u * 4, h - u * 8, line, type(k, 2.7))),
+    k.text(tx, y + u * 2, w - d - u * 4, u * 5, name, bold(k, 3.2)),
+    // The line keeps room for its descenders on a square page's shorter rows.
+    muted(k.text(tx, y + u * 6.5, w - d - u * 4, h - u * 7, line, type(k, 2.7))),
   ];
 }
 
@@ -333,7 +334,7 @@ const PROGRAMME = {
   facts: [
     ['When', '14 and 15 January'],
     ['Where', 'Leeds Playhouse'],
-    ['Programme', '24 talks, 8 workshops'],
+    ['Programme', '32 sessions'],
   ] as const,
   keynote: ['Opening keynote · 09:30', 'Maya Okafor', 'The next ten years of onboarding'] as const,
 };
