@@ -663,6 +663,8 @@ edge. Text that wraps keeps its width, which is no wider than the content it hea
   hold them (`shrinkTextToColumn`, livedocuments' `useSelectionEditing`): first until its widest word fits across the
   box, so a long figure (`1,284,000`) is never cut between its characters, never below 60% of its size; then until its
   wrapped words fit the box's height (`shrinkTextToBox`). A typed-over figure, label or note stays in its column.
+  So does a text that re-hugged as far as 1,200 px and still can't hold its widest word (a Big Number typed over with
+  `£14,250,000`): its type shrinks the same way rather than wrapping the figure out of sight.
 - A test holds every template to it (`template-text-widths.test.ts`): every text box is already fitted, and a
   wrapping one is no wider than the rest of the template.
 
