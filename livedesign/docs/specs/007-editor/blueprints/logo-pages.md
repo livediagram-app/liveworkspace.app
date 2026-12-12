@@ -128,8 +128,8 @@ Exclude), **Wordmark**, **Logo Kit**.
 - `addPage('logo')` appends `newLogoPage(id)`.
 - `setSize` refuses any size on a logo page and `'logo'` on any other; `setOrientation` refuses;
   `setBackground` refuses a pattern on a logo page.
-- `removePage` (every kind, user request): before the commit, `onGoTo` the page before the deleted
-  one (its unit's last page), or the next unit's first page when the first goes; `usePagesMode`
+- `removePage` (every kind, user request): before the commit, `onGoTo` the page after the deleted
+  one (the next unit's first page), or the unit before's last page when the last goes; `usePagesMode`
   frames it with a glide once it is in the row (`frame(page, false, true)`).
 - No quick-connect pluses: `LayerSelectionChrome` skips `QuickConnectPluses` while
   `onLogoPage(pages, selectionBounds)` (the selection's centre on a logo page, `logoPageAt`).
