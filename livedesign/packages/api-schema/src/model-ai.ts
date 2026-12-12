@@ -79,6 +79,8 @@ export const MODEL_AI_ERRORS = [
   'model_ai_failed',
   'model_ai_unreadable',
   'ai_key_failed',
+  // The person has No AI on (403): nothing ran.
+  'ai_off',
   'ai_credits_used',
   'ask_by_others_limit',
 ] as const;

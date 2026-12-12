@@ -18,6 +18,7 @@ import {
   sealApiKey,
 } from '@liveknowledge/knowledge';
 import {
+  AI_OFF_WORDS,
   MODEL_PROVIDERS,
   isModelProviderId,
   isProviderModel,
@@ -26,7 +27,7 @@ import {
   type KeyAnswer,
   type KeyProviderId,
 } from '@liveworkspace/ai';
-import { aiKeyFor, type AiKeyAnswer } from '@liveworkspace/auth-client/ai-key';
+import { aiKeyFor, aiOffFor, type AiKeyAnswer } from '@liveworkspace/auth-client/ai-key';
 import type { KnowledgeAiSettings } from '@liveknowledge/api-schema';
 import { accountCredentials } from '../auth/accounts';
 import type { RouteContext } from '../routes/context';
@@ -138,6 +139,8 @@ export function askerOf(
 
 /** The shared key's door (tests hand in a stand-in). */
 type SharedKeyDoor = typeof aiKeyFor;
+/** No AI's door for an account served without its own access token (tests hand in a stand-in). */
+type AiOffDoor = typeof aiOffFor;
 
 type AiSource = 'knowledgebase' | 'team' | 'personal';
 type AppliedAi = OpenedAi & { source: AiSource };
@@ -147,7 +150,9 @@ type AiUnavailable =
   | 'unreadable'
   | 'team-unreadable'
   | 'personal-unreadable'
-  | 'shared-unavailable';
+  | 'shared-unavailable'
+  // The person has No AI on (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): nothing runs, on any key.
+  | 'ai-off';
 
 async function sharedKey(
   env: DocumentEnv,
@@ -172,9 +177,14 @@ export async function applyingAi(
   door: SharedKeyDoor = aiKeyFor,
 ): Promise<AppliedAi | AiUnavailable> {
   const own = await openAi(env, documentId);
-  if (typeof own !== 'string') return { ...own, source: 'knowledgebase' };
+  if (typeof own !== 'string') {
+    // No AI holds on the knowledgebase's own key too: the asker's choice is read (which key aside, never the key).
+    if (asker && (await sharedKey(env, asker, 'which', door)).status === 'off') return 'ai-off';
+    return { ...own, source: 'knowledgebase' };
+  }
   if (own === 'unreadable') return own;
   const shared = await sharedKey(env, asker, 'key', door);
+  if (shared.status === 'off') return 'ai-off';
   if (shared.status === 'unreadable') return `${sharedSource(shared.source)}-unreadable`;
   // Accounts could not say (down, slow, rate limited): the person or their team may have chosen their own key, so
   // their words never go to built-in AI on a guess.
@@ -188,14 +198,63 @@ export async function applyingAi(
   };
 }
 
-/** The answers refused in words rather than passed to built-in AI: a key that is kept but does not open, and accounts
- *  that could not say whose key applies. */
+/** The answers refused in words rather than passed to built-in AI: a key that is kept but does not open, accounts
+ *  that could not say whose key applies, and No AI (which each route answers first, as 403 `ai_off`). */
 type AiRefusal = Exclude<AiUnavailable, 'no-secret' | 'no-key'>;
 export const isAiRefusal = (ai: AppliedAi | AiUnavailable | 'chosen'): ai is AiRefusal =>
   ai === 'unreadable' ||
   ai === 'team-unreadable' ||
   ai === 'personal-unreadable' ||
-  ai === 'shared-unavailable';
+  ai === 'shared-unavailable' ||
+  ai === 'ai-off';
+
+/** The account an AI request is for when it comes without the person's own access token: an API token's (its MCP,
+ *  its CLI), a workbench session's, or a person's account named with no bearer. Null for a guest or a link visitor. */
+function accountWithoutBearer(
+  ctx: Pick<
+    RouteContext,
+    'accountUserId' | 'verifiedUserId' | 'token' | 'workbench' | 'resolveOwner'
+  >,
+): string | null {
+  const id = ctx.token
+    ? ctx.verifiedUserId
+    : ctx.workbench
+      ? ctx.resolveOwner()
+      : (ctx.accountUserId ?? null);
+  return id && id.startsWith('user_') ? id : null;
+}
+
+/** Which AI a person's request runs on, No AI first (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"):
+ *  `chosen` when they picked built-in AI (Answer With), else the key order (`applyingAi`). A person with No AI on is
+ *  `ai-off` whichever would answer, the knowledgebase's own key and built-in AI included: a person in person is read
+ *  from the key door, anyone else with an account (an API token, a workbench session) by their account's id, and
+ *  accounts that could not say for them is `shared-unavailable`, refused in words rather than run on a guess. */
+export async function personAi(
+  env: DocumentEnv,
+  ctx: Pick<
+    RouteContext,
+    'accountUserId' | 'verifiedUserId' | 'token' | 'workbench' | 'bearer' | 'resolveOwner'
+  >,
+  documentId: string,
+  teamId: string | null | undefined,
+  chosen: boolean,
+  door: SharedKeyDoor = aiKeyFor,
+  offDoor: AiOffDoor = aiOffFor,
+): Promise<AppliedAi | AiUnavailable | 'chosen'> {
+  const asker = askerOf(ctx, teamId);
+  if (asker) {
+    if (!chosen) return applyingAi(env, documentId, asker, door);
+    return (await sharedKey(env, asker, 'which', door)).status === 'off' ? 'ai-off' : 'chosen';
+  }
+  const account = accountWithoutBearer(ctx);
+  const credentials = account ? accountCredentials(env) : null;
+  if (account && credentials) {
+    const off = await offDoor(credentials, account);
+    if (off === 'off') return 'ai-off';
+    if (off === 'unavailable') return 'shared-unavailable';
+  }
+  return chosen ? 'chosen' : applyingAi(env, documentId, null, door);
+}
 
 const sharedSource = (source: 'team' | 'account'): 'team' | 'personal' =>
   source === 'team' ? 'team' : 'personal';
@@ -241,12 +300,13 @@ export const ASK_UNAVAILABLE_WORDS = {
     "Your team's AI key could not be read. An admin can replace it in Settings, under AI.",
   'personal-unreadable': 'Your AI key could not be read. Replace it in Settings, under AI.',
   'shared-unavailable': "Your AI key settings couldn't be reached just now. Try again in a moment.",
+  'ai-off': AI_OFF_WORDS,
 } as const;
 
 /** The key that answers, as the shared engine reads one (Describe a Rule; ai-keys.md "Every AI feature honours the
  *  choice"): the knowledgebase's own key is the item's, a key that does not open is refused, and accounts that could
  *  not say are unavailable. No key and no secret: none, so built-in AI. */
-export function keyAnswerOf(ai: AppliedAi | AiUnavailable): KeyAnswer {
+export function keyAnswerOf(ai: AppliedAi | AiUnavailable | 'chosen'): KeyAnswer {
   if (typeof ai !== 'string') {
     const source =
       ai.source === 'knowledgebase' ? 'item' : ai.source === 'team' ? 'team' : 'account';
@@ -261,6 +321,8 @@ export function keyAnswerOf(ai: AppliedAi | AiUnavailable): KeyAnswer {
       return { status: 'unreadable', source: 'account' };
     case 'shared-unavailable':
       return { status: 'unavailable' };
+    case 'ai-off':
+      return { status: 'off' };
     default:
       return { status: 'none' };
   }

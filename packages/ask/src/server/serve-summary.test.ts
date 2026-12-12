@@ -220,7 +220,15 @@ describe('the body’s choices', () => {
       doorOf({ aiKey, request: post({ selection, ai: 'built-in' }) }),
     );
     expect(res.status).toBe(200);
-    expect(aiKey).not.toHaveBeenCalled();
+    // Built-in AI picked still asks accounts, so No AI refuses it.
+    expect(aiKey).toHaveBeenCalledTimes(1);
+    const off = await serveSelectionSummary(
+      doorOf({
+        aiKey: async () => ({ status: 'off' }),
+        request: post({ selection, ai: 'built-in' }),
+      }),
+    );
+    expect([off.status, (await read(off)).error]).toEqual([403, 'ai_off']);
     const bad = await serveSelectionSummary(doorOf({ request: post([selection]) }));
     expect([bad.status, (await read(bad)).error]).toEqual([400, 'summary_invalid']);
   });

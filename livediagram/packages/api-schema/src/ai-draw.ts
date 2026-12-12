@@ -102,6 +102,8 @@ export const AI_DRAW_ERRORS = [
   'ai_draw_conflict',
   'ai_draw_held',
   'ai_key_failed',
+  // The person has No AI on (liveworkspace ai-keys.md "No AI"): 403, and nothing ran.
+  'ai_off',
   'ai_credits_used',
   'ask_by_others_limit',
 ] as const;

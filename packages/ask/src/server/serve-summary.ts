@@ -34,6 +34,8 @@ export type SummaryRefusalCode =
   | 'summary_built_in_limit'
   | 'summary_failed'
   | 'ai_key_failed'
+  // The person has No AI on (403).
+  | 'ai_off'
   | 'ai_credits_used'
   | 'ask_by_others_limit';
 

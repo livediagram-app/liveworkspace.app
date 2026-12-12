@@ -33,6 +33,8 @@ export const FORM_DRAFT_ERRORS = [
   // On the person's own key: the provider refused it (revoked, out of credit, a model it can't use) or it will not
   // open (422), with `aiKey` (ai-keys.md "Every AI feature honours the choice"). Never sent to built-in AI instead.
   'ai_key_failed',
+  // The person has No AI on (403, liveworkspace ai-keys.md "No AI"): nothing ran.
+  'ai_off',
   // The person's AI credits for the month used (Pro on only): 429, with `limit`, `used` and `max`.
   'form_draft_credits_used',
 ] as const;

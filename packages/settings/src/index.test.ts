@@ -6,6 +6,8 @@ import {
   isAllSettingRow,
   isCommonSetting,
   joinSettings,
+  NO_AI_KEY,
+  RESERVED_ALL_KEYS,
   RESET_KEEPS,
   resetSettingsBlob,
   RETIRED_ALL_SETTING_KEYS,
@@ -147,21 +149,30 @@ describe('settingKeyOfRow', () => {
 });
 
 describe('resetting every setting', () => {
-  it('keeps only the usage-events choice, a consent', () => {
-    expect(RESET_KEEPS).toEqual(['telemetryEnabled']);
-    for (const key of RESET_KEEPS) expect(isAllSetting(key)).toBe(true);
+  it('keeps only the usage-events choice and No AI, choices rather than preferences', () => {
+    expect(RESET_KEEPS).toEqual(['telemetryEnabled', NO_AI_KEY]);
+    expect(isAllSetting('telemetryEnabled')).toBe(true);
     expect(
       resetSettingsBlob({
         telemetryEnabled: false,
         tourSeen: true,
         uiScale: 1.2,
         customSwatches: ['#fff'],
+        [NO_AI_KEY]: true,
       }),
-    ).toEqual({ telemetryEnabled: false });
+    ).toEqual({ telemetryEnabled: false, [NO_AI_KEY]: true });
   });
 
   it('leaves nothing when the choice was never made, which is its default', () => {
     expect(resetSettingsBlob({ tourSeen: true })).toEqual({});
     expect(resetSettingsBlob({})).toEqual({});
+  });
+});
+
+describe('No AI', () => {
+  it('is reserved to its own route, and no editor holds it in its preferences', () => {
+    expect(RESERVED_ALL_KEYS).toEqual([NO_AI_KEY]);
+    expect(isAllSetting(NO_AI_KEY)).toBe(false);
+    expect(joinSettings({ [NO_AI_KEY]: true, uiScale: 1 }, {})).toEqual({ uiScale: 1 });
   });
 });

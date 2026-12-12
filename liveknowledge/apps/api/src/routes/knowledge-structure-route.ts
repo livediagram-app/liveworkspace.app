@@ -40,9 +40,15 @@ import {
   creditCallerOf,
   spendBuiltInCredit,
 } from '../knowledge/ai-credits';
-import { ASK_UNAVAILABLE_WORDS, applyingAi, askerOf, isAiRefusal } from '../knowledge/ai-settings';
+import { ASK_UNAVAILABLE_WORDS, isAiRefusal, personAi } from '../knowledge/ai-settings';
 import { rowsOf, runAll } from '../knowledge/knowledge-db';
-import { ModelCallError, callModel, modelFailureWords } from '@liveworkspace/ai';
+import {
+  AI_OFF,
+  AI_OFF_WORDS,
+  ModelCallError,
+  callModel,
+  modelFailureWords,
+} from '@liveworkspace/ai';
 import { modelDoorFor } from '../knowledge/model-door';
 import { askBuiltInOnce, builtInAi, type BuiltInAi } from '../knowledge/setup-built-in-ai';
 import { spendSetupDraft } from '../knowledge/setup-draft-count';
@@ -158,11 +164,10 @@ export async function handleDescribeStructure(
   // Built-in AI when the person chose it, whatever key is kept (search-and-ask.md "Choosing which AI answers").
   // Otherwise the knowledgebase's key, its team's, the person's own, or built-in AI (search-and-ask.md "Which key
   // answers").
-  const ai =
-    body?.ai === 'built-in'
-      ? 'chosen'
-      : await applyingAi(env, document.id, askerOf(ctx, document.teamId));
+  const ai = await personAi(env, ctx, document.id, document.teamId, body?.ai === 'built-in');
   // A key that does not open, or accounts that could not answer, is refused as Ask refuses it (isAiRefusal).
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): nothing runs, on any key or built-in AI.
+  if (ai === 'ai-off') return refused(403, AI_OFF, AI_OFF_WORDS);
   if (isAiRefusal(ai))
     return refused(409, 'ask_unavailable', ASK_UNAVAILABLE_WORDS[ai], { reason: ai });
   const log = { documentId: document.id };

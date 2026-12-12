@@ -24,5 +24,8 @@ describe('keyAnswerOf', () => {
     expect(keyAnswerOf('shared-unavailable')).toEqual({ status: 'unavailable' });
     expect(keyAnswerOf('no-key')).toEqual({ status: 'none' });
     expect(keyAnswerOf('no-secret')).toEqual({ status: 'none' });
+    // No AI: Describe a Rule is refused, whichever key would answer.
+    expect(keyAnswerOf('ai-off')).toEqual({ status: 'off' });
+    expect(keyAnswerOf('chosen')).toEqual({ status: 'none' });
   });
 });

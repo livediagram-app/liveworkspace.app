@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerEvents, errorResponse, fakeFetch, streamResponse } from '@liveworkspace/ai/testing';
-import type { KeyAnswer } from '@liveworkspace/ai';
+import { AI_OFF_WORDS, type KeyAnswer } from '@liveworkspace/ai';
 import { BUILT_IN_CEILING_PER_PERSON_PER_DAY, type SpendResult } from '@liveworkspace/subscription';
 import { readEvents } from '../events';
 import { ASK_MAX_BODY_CHARS, ASK_MAX_QUESTION_CHARS } from '../limits';
@@ -229,17 +229,42 @@ describe('POST /api/ask on built-in AI', () => {
     );
   });
 
-  it('is what answers when the person chose it, the key never asked for', async () => {
-    const aiKey = vi.fn(async (): Promise<KeyAnswer> => ({ status: 'unavailable' }));
-    const res = await serveAsk(
-      doorOf({
-        aiKey,
-        request: post({ question: 'Q?', passages, ai: 'built-in', teamId: 'team_1' }),
-      }),
-    );
-    expect(res.status).toBe(200);
-    expect((await eventsOf(res)).at(-1)!.type).toBe('done');
-    expect(aiKey).not.toHaveBeenCalled();
+  it('is what answers when the person chose it, whatever key applies or accounts says', async () => {
+    for (const answer of [
+      { status: 'unavailable' },
+      { status: 'unreadable', source: 'account' },
+      { status: 'key', source: 'account', provider: 'anthropic', model: 'm', key: 'k' },
+    ] as KeyAnswer[]) {
+      const aiKey = vi.fn(async (): Promise<KeyAnswer> => answer);
+      const res = await serveAsk(
+        doorOf({
+          aiKey,
+          request: post({ question: 'Q?', passages, ai: 'built-in', teamId: 'team_1' }),
+        }),
+      );
+      expect(res.status).toBe(200);
+      expect((await eventsOf(res)).at(-1)).toMatchObject({ type: 'done', provider: 'built-in' });
+      // Asked only so No AI can refuse.
+      expect(aiKey).toHaveBeenCalledWith('team_1');
+    }
+  });
+
+  it('is refused for a person with No AI on, built-in AI picked or not, with nothing spent', async () => {
+    for (const ai of [undefined, 'built-in']) {
+      const spend = vi.fn(async () => true as const);
+      const res = await serveAsk(
+        doorOf({
+          spend,
+          aiKey: async () => ({ status: 'off' }),
+          request: post({ question: 'Q?', passages, ...(ai ? { ai } : {}) }),
+        }),
+      );
+      expect([res.status, await res.json()]).toEqual([
+        403,
+        { error: 'ai_off', message: AI_OFF_WORDS },
+      ]);
+      expect(spend).not.toHaveBeenCalled();
+    }
   });
 
   it('is what answers for a caller accounts has no person for', async () => {

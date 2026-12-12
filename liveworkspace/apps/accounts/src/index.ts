@@ -133,6 +133,7 @@ const routeLabel = createApiRouteLabel(
     'download',
     'ready',
     'ai-key',
+    'ai-off',
     'error',
   ]),
 );

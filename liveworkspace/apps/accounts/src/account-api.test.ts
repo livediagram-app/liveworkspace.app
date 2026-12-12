@@ -439,6 +439,31 @@ describe('the account API, for the apps', () => {
     ).toBe(401);
   });
 
+  it("says whether an account has No AI on, and refuses a guest's id or a stranger's write of it", async () => {
+    const owner = 'user_noai';
+    addUser(sql, { id: owner, email: 'noai@example.com', name: 'No AI' });
+    expect(await (await internal('/ai-off', { owner })).json()).toEqual({ off: false });
+    const refused = await internal('/settings/write', {
+      owner,
+      app: 'liveplanner.app',
+      patch: { all: { noAi: true } },
+    });
+    expect([refused.status, await refused.json()]).toEqual([
+      400,
+      { error: 'reserved_setting_key' },
+    ]);
+    sql
+      .prepare(
+        `INSERT INTO settings (owner_id, scope, prefs, updated_at) VALUES (?, 'all', '{"noAi":true}', 1)`,
+      )
+      .run(owner);
+    expect(await (await internal('/ai-off', { owner })).json()).toEqual({ off: true });
+    expect(
+      (await internal('/ai-off', { owner: 'guest_0b0e8c9a-6d7e-4f3b-9a51-2c1d0e9f8a7b' })).status,
+    ).toBe(400);
+    expect((await internal('/ai-off', { owner }, `Basic ${btoa('x:y')}`)).status).toBe(401);
+  });
+
   it("keeps each app to its own settings scope, beside 'all'", async () => {
     const owner = 'guest_0b0e8c9a-6d7e-4f3b-9a51-2c1d0e9f8a7b';
     // liveplanner's client can't read or write livediagram's scope, even to touch only 'all'.

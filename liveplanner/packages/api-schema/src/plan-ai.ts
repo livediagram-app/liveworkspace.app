@@ -44,6 +44,8 @@ export const PLAN_AI_ERRORS = [
   'plan_ai_unavailable',
   // On a key: the provider refused it or it will not open (422), with `aiKey`.
   'ai_key_failed',
+  // The person has No AI on (403): nothing ran.
+  'ai_off',
   // With Pro on: the month's AI credits used (429), or the plan's day of questions by others spent.
   'ai_credits_used',
   'ask_by_others_limit',

@@ -357,6 +357,63 @@ describe('a person’s own key', () => {
   });
 });
 
+describe('No AI', () => {
+  it('is off until chosen, set and cleared by its own route, and said in the AI state', async () => {
+    expect(await (await call('/ai-off')).json()).toEqual({ off: false });
+    expect(await (await call('/ai-key')).json()).toMatchObject({ off: false });
+    const on = await call('/ai-off', { method: 'PUT', body: { off: true } });
+    expect(on.status).toBe(200);
+    expect(await on.json()).toMatchObject({ off: true, key: null, available: true });
+    expect(await (await call('/ai-off')).json()).toEqual({ off: true });
+    const off = await call('/ai-off', { method: 'PUT', body: { off: false } });
+    expect(await off.json()).toMatchObject({ off: false });
+    // Off takes the key out, so the row is as it was before it was chosen.
+    expect(sql.prepare(`SELECT prefs FROM settings WHERE owner_id = 'user_ada'`).get()).toEqual({
+      prefs: '{}',
+    });
+  });
+
+  it('refuses what is no choice, any other method, and anyone signed out or cross-origin', async () => {
+    expect((await call('/ai-off', { method: 'PUT', body: { off: 'yes' } })).status).toBe(400);
+    expect((await call('/ai-off', { method: 'DELETE' })).status).toBe(405);
+    expect(
+      (
+        await call('/ai-off', {
+          method: 'PUT',
+          body: { off: true },
+          headers: { origin: 'https://evil.example' },
+        })
+      ).status,
+    ).toBe(403);
+    signedIn = null;
+    expect((await call('/ai-off')).status).toBe(401);
+    expect((await call('/ai-off', { method: 'PUT', body: { off: true } })).status).toBe(401);
+  });
+
+  it('is never set by a settings write, only by its route', async () => {
+    const patched = await call('/settings', { method: 'PATCH', body: { all: { noAi: false } } });
+    expect([patched.status, await patched.json()]).toEqual([
+      400,
+      { error: 'reserved_setting_key' },
+    ]);
+  });
+
+  it('makes the internal door refuse every model call, key or built-in, even with no secret', async () => {
+    await putKey('/ai-key', { provider: 'anthropic', key: KEY });
+    await call('/ai-off', { method: 'PUT', body: { off: true } });
+    for (const want of ['key', 'which']) {
+      const refused = await door({ token: 'jwt-ada', want });
+      expect([refused.status, await refused.json()]).toEqual([403, { error: 'ai_off' }]);
+    }
+    // Bea chose nothing: one person's No AI is theirs alone.
+    expect(await (await door({ token: 'jwt-bea', want: 'key' })).json()).toEqual({ source: null });
+    env = { ...env, AI_KEY_SECRET: undefined } as unknown as Env;
+    expect((await door({ token: 'jwt-ada', want: 'key' })).status).toBe(403);
+    expect((await door({ token: 'jwt-bea', want: 'key' })).status).toBe(503);
+    expect(JSON.stringify(logged)).not.toContain(KEY);
+  });
+});
+
 describe('through an app, by bearer', () => {
   // An access token as the provider mints it: `sid`, the session it was minted under. The verifier stand-in reads the
   // payload unsigned; the session is checked in D1 as the Worker checks it.

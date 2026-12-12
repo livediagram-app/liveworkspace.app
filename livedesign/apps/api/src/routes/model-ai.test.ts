@@ -294,6 +294,16 @@ describe('POST /api/model-ai', () => {
     expect(stores.get(askCountName('user_a'))!.get('ask-ai')).toMatchObject({ count: 1 });
   });
 
+  it('refuses a person with No AI on, built-in AI chosen too, asking nothing', async () => {
+    keyFor.mockResolvedValue({ status: 'off' });
+    for (const ai of [undefined, 'built-in']) {
+      const res = await call(ai ? { ai } : {});
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: 'ai_off' });
+    }
+    expect(asked).toEqual([]);
+  });
+
   it("refuses past Ask's day, and where built-in AI is not set up", async () => {
     const none = await call({}, { extra: { AI: undefined } });
     expect(none.status).toBe(503);

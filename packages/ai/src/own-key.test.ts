@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   AI_KEY_FAILED,
+  AI_OFF,
+  AI_OFF_WORDS,
   AI_KEY_UNREACHABLE_WORDS,
   aiKeyFailureWords,
   isKeyFailureKind,
@@ -59,6 +61,16 @@ describe('which AI a person’s call runs on', () => {
       words: "Your team's AI key could not be read. An admin can replace it in Settings, under AI.",
     });
     expect(JSON.stringify(own)).not.toContain(KEY);
+  });
+
+  it('refuses everything for a person with No AI on, built-in AI too', () => {
+    expect(ownKeyOf({ status: 'off' })).toEqual({
+      status: 'refused',
+      reason: 'off',
+      words: AI_OFF_WORDS,
+    });
+    expect(AI_OFF).toBe('ai_off');
+    expect(AI_OFF_WORDS).toContain('Settings › AI');
   });
 });
 

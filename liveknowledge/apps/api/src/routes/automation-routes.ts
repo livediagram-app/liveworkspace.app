@@ -18,7 +18,7 @@ import {
   serveItemAutomations,
 } from '@liveworkspace/automations/room';
 import { getDocument } from '../db';
-import { applyingAi, askerOf, keyAnswerOf } from '../knowledge/ai-settings';
+import { keyAnswerOf, personAi } from '../knowledge/ai-settings';
 import { authorOf } from './changesets';
 import { grantOn, missingDocument, type DocumentRouteContext } from './context';
 
@@ -56,8 +56,8 @@ export async function handleAutomationRoutes(ctx: DocumentRouteContext): Promise
         person: () => authorOf(ctx, owner!),
         reader: grantOn(ctx, id) !== null,
         // Describe a Rule on the knowledgebase's own key, its team's or the caller's (search-and-ask.md "Which key
-        // answers").
-        aiKey: async () => keyAnswerOf(await applyingAi(env, id, askerOf(ctx, existing.teamId))),
+        // answers"); never for a caller with No AI on, whichever key would answer.
+        aiKey: async () => keyAnswerOf(await personAi(env, ctx, id, existing.teamId, false)),
       });
     },
   });

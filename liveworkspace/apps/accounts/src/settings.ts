@@ -2,7 +2,7 @@
 // app reads the same ones. A row is one owner's settings in one scope: 'all', shown by every app, or
 // one app's site id, shown only there. Writes patch keys one by one, so two apps writing different
 // keys never undo each other.
-import { resetSettingsBlob } from '@liveworkspace/settings';
+import { RESERVED_ALL_KEYS, resetSettingsBlob } from '@liveworkspace/settings';
 import { ONBOARDING_KEY, ONBOARDING_SEED } from '@liveworkspace/settings/onboarding';
 import { REGISTERED_APP_SITES, type SiteId } from '@liveworkspace/sites';
 import { GUEST_ID, USER_ID } from './ids.ts';
@@ -55,13 +55,18 @@ function isPlainObject(value: unknown): value is Prefs {
 
 // A patch, checked: a plain object of named keys, small enough that it could fit in a row. A null
 // value deletes that key. Null when there is no patch for this scope.
+// A reserved key (RESERVED_ALL_KEYS: No AI) is refused unless its own route writes it (`reserved`).
 function checkPatch(
   value: unknown,
+  reserved = false,
 ): { ok: true; patch: Prefs | null } | { ok: false; error: string } {
   if (value === undefined) return { ok: true, patch: null };
   if (!isPlainObject(value)) return { ok: false, error: 'settings_not_object' };
   if (!Object.keys(value).every((key) => KEY.test(key))) {
     return { ok: false, error: 'invalid_setting_key' };
+  }
+  if (!reserved && RESERVED_ALL_KEYS.some((key) => Object.hasOwn(value, key))) {
+    return { ok: false, error: 'reserved_setting_key' };
   }
   if (byteLength(JSON.stringify(value)) > SETTINGS_MAX_BYTES) {
     return { ok: false, error: 'settings_too_large' };
@@ -134,15 +139,16 @@ const tooLarge = (error: unknown) =>
 
 // Applies the patches for 'all' and for the app, then answers both rows as they now are. One
 // batch, so one round trip and one transaction: a patch that would take a row past the limit fails
-// the whole write and changes nothing.
+// the whole write and changes nothing. `reserved`: the AI routes writing No AI, which no other write may name.
 export async function writeSettings(
   db: D1Database,
   owner: string,
   app: SettingsApp | null,
   patches: { all?: unknown; app?: unknown },
   now = Date.now(),
+  reserved = false,
 ): Promise<SettingsResult<Settings>> {
-  const all = checkPatch(patches.all);
+  const all = checkPatch(patches.all, reserved);
   if (!all.ok) return fail(400, all.error);
   const own = checkPatch(patches.app);
   if (!own.ok) return fail(400, own.error);
