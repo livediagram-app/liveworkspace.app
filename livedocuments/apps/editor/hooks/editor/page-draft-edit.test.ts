@@ -194,7 +194,7 @@ describe('pageEdits().addDraftedDocument', () => {
     outline,
     pages: [
       { draft: slide, notes: 'Welcome everyone.' },
-      { draft: { ...slide, layout: 'title-only', label: 'Title Only' }, notes: 'Next.' },
+      { draft: { ...slide, layout: 'key-idea', label: 'Key Idea' }, notes: 'Next.' },
     ],
   };
   const fit = { fitDraftedTexts: (tab: Tab) => ({ tab, findings: [] }) };

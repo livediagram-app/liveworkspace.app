@@ -34,10 +34,10 @@ const DECK = [
     text: { title: 'Acme in 2027', subtitle: 'Where we go next', body: ['Ada Lovelace, CEO'] },
   },
   {
-    layout: 'slide-bullets',
+    layout: 'slide-key-points',
     text: { title: 'Why now', bullets: ['Costs fell 40%', 'Demand doubled', 'Rivals left'] },
   },
-  { layout: 'slide-two-columns', text: { title: 'Before and after' } },
+  { layout: 'slide-three-ideas', text: { title: 'Before and after' } },
   {
     layout: 'big-number',
     text: { title: 'Three markets', body: ['opened this year', 'and two more by spring'] },

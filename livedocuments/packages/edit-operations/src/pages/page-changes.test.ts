@@ -189,9 +189,9 @@ describe('adding', () => {
     // A near miss names the closest (pages-for-agents.md "A layout by its plain name").
     expect(
       refusal(tabOf({ pages: [page('p1', { kind: 'slide' })] }), [
-        { op: 'layout', page: 1, layout: 'bulets' },
+        { op: 'layout', page: 1, layout: 'key-pionts' },
       ]).message,
-    ).toContain('No slide layout "bulets". Closest: slide-bullets.');
+    ).toContain('No slide layout "key-pionts". Closest: slide-key-points.');
     const withArticle = tabOf({
       pages: [page('a', { kind: 'article', flow: 'f' })],
       articles: { f: { blocks: [] } },
@@ -533,9 +533,9 @@ describe('picture frames a change leaves empty', () => {
       ),
     );
     const plain = run(tabOf({ pages: [page('p1', { kind: 'slide' })] }), [
-      { op: 'layout', page: 1, layout: 'slide-bullets' },
+      { op: 'layout', page: 1, layout: 'slide-key-points' },
     ]);
-    expect(plain.lines).toEqual(['Laid out page 1 as Title and Bullets.']);
+    expect(plain.lines).toEqual(['Laid out page 1 as Key Points.']);
     // A frame that was already on the tab is not said again.
     const again = run(framed.tab, [{ op: 'set', page: 1, name: 'Photos' }]);
     expect(again.lines.join(' ')).not.toMatch(/picture frame/);
@@ -547,11 +547,11 @@ describe('a layout by its plain name', () => {
   it('reads a name without its page kind’s prefix, in any case, as the one layout it can mean', () => {
     const out = run(tabOf({ pages: [page('p1', { kind: 'slide' })] }), [
       { op: 'layout', page: 1, layout: 'cover' },
-      { op: 'add', kind: 'slide', layout: 'Three Points' },
+      { op: 'add', kind: 'slide', layout: 'Three Ideas' },
     ]);
     expect(out.lines).toEqual([
       'Laid out page 1 as Cover.',
-      expect.stringContaining('from layout Three Points'),
+      expect.stringContaining('from layout Three Ideas'),
     ]);
   });
 });
@@ -561,7 +561,7 @@ describe('a layout by its plain name', () => {
 describe('a layout on a themed tab', () => {
   it('takes the tab’s theme', () => {
     const out = run(tabOf({ pages: [page('p1', { kind: 'slide' })], theme: 'mocha' }), [
-      { op: 'layout', page: 1, layout: 'slide-three-points' },
+      { op: 'layout', page: 1, layout: 'slide-objectives' },
     ]);
     const circle = out.tab.elements.find((el) => el.type === 'shape' && el.shape === 'circle');
     expect(circle?.strokeColor).toBe(getBuiltInTheme('mocha').elementStroke);

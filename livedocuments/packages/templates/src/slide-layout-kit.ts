@@ -213,3 +213,54 @@ export function accentShape(
     ...extra,
   });
 }
+
+// ---------- Display type and the explaining parts (Work Tracker 1728, 1730): shared by the Intro and Content slides.
+
+// A slide narrower than this many units (a 4:3 one) sets its display type a step smaller.
+const NARROW_UNITS = 150;
+
+/** Display type `wide` units tall on a 16:9 slide, `narrow` on a 4:3 one, bold. */
+export function display(k: Kit, wide: number, narrow: number) {
+  return { ...slideType(k, k.box.width / k.u < NARROW_UNITS ? narrow : wide), textBold: true };
+}
+
+/** A title set over lines at display size, held to the top of its box, so longer words wrap and then shrink to fit
+ *  rather than spilling (a headline fitted to one line would shrink a two-line title to a whisper). */
+export function displayTitle(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  label: string,
+  wide: number,
+  narrow: number,
+): Element {
+  return k.text(x, y, w, h, label, { ...display(k, wide, narrow), textAlignY: 'top' });
+}
+
+/** The lead under a title: the quieter ink, a size a room reads. */
+export function lead(k: Kit, x: number, y: number, w: number, h: number, label: string): Element {
+  return muted(k.text(x, y, w, h, label, slideType(k, 4.2)));
+}
+
+/** A small label in bold capitals and the quieter ink, naming what the words under it are (The evidence). */
+export function smallLabel(k: Kit, x: number, y: number, w: number, label: string): Element {
+  return muted(k.text(x, y, w, k.u * 5, label, { ...slideType(k, 2.9), textBold: true }));
+}
+
+/** An accent dot: a small solid disc in the theme's accent, set level with the line after it (`lineY`, `lineH`), so
+ *  that line reads as a point and fills as one of the layout's bullets. */
+export function accentDot(k: Kit, x: number, lineY: number, lineH: number): Element {
+  const d = k.u * 2.2;
+  return accentShape(k, 'circle', x, lineY + (lineH - d) / 2, d, d, { strokeWidth: 'none' });
+}
+
+/** A numbered disc in the accent: a solid circle with its number in the preset's own ink, a marker or a step. */
+export function accentNumber(k: Kit, x: number, y: number, d: number, n: string): Element {
+  return accentShape(k, 'circle', x, y, d, d, {
+    label: n,
+    textBold: true,
+    textSize: labelPx(k, d / k.u / 2.2),
+  });
+}

@@ -122,7 +122,7 @@ export function SlidePagesScene() {
         <TextBar x={34} y={sy + 106} w={46} h={5} tone="faint" />
         <TextBar x={180} y={sy + 106} w={40} h={5} tone="faint" />
       </Slide>
-      {/* Page 2: a Title and Bullets layout */}
+      {/* Page 2: a slide of points under its title */}
       <TitleBar x={252} y={y} label="Slide (16:9)" inDeck />
       <Slide x={252} y={sy}>
         <TextBar x={270} y={sy + 16} w={96} h={9} tone="accent" />

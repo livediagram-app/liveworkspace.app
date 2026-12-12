@@ -11,11 +11,14 @@ import {
   accentShape,
   card,
   columns,
+  display,
+  displayTitle,
   eyebrow,
   hairline,
   headerLine,
   labelledFact,
   labelPx,
+  lead,
   muted,
   slideType,
 } from './slide-layout-kit';
@@ -30,39 +33,12 @@ export type IntroSlideLayoutId =
   | 'slide-section-opener'
   | 'slide-meeting-purpose';
 
-// A slide narrower than this many units (a 4:3 one) sets its display type a step smaller.
-const NARROW_UNITS = 150;
 // A caption set over a picture: its own colours on a scrim of its own, so it reads on any picture in any theme.
 const SCRIM = '#0b1220';
 const SCRIM_OPACITY = 0.72;
 // Near white, not white: a view re-inks a colour equal to one its theme painted (a theme's white paper) into the dark
 // half, which would sink the caption into its own scrim on a dark page.
 const ON_SCRIM = '#fbfcfd';
-
-/** Display type `wide` units tall on a 16:9 slide, `narrow` on a 4:3 one. */
-function display(k: Kit, wide: number, narrow: number) {
-  return { ...slideType(k, k.box.width / k.u < NARROW_UNITS ? narrow : wide), textBold: true };
-}
-
-/** A title set over lines at display size, held to the top of its box, so longer words wrap and then shrink to fit
- *  rather than spilling (a headline fitted to one line would shrink a two-line title to a whisper). */
-function displayTitle(
-  k: Kit,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  label: string,
-  wide: number,
-  narrow: number,
-): Element {
-  return k.text(x, y, w, h, label, { ...display(k, wide, narrow), textAlignY: 'top' });
-}
-
-/** The lead under a title: the quieter ink, a size a room reads. */
-function lead(k: Kit, x: number, y: number, w: number, h: number, label: string): Element {
-  return muted(k.text(x, y, w, h, label, slideType(k, 4.2)));
-}
 
 /** Cover: a header line and hairline, the title set huge, a muted lead, and three labelled facts over a hairline. */
 export function coverSlide(k: Kit): Element[] {

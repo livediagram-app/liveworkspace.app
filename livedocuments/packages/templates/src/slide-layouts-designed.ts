@@ -1,12 +1,11 @@
 // More designed slides (docs/specs/007-editor/pages-mode.md "Slide layouts"): the arrangements a
-// slide app offers that the other category files lack, filed across Openers, Content, Data and
-// Closers. Several set a picture or a panel to the slide's own edges (a full bleed). Pure builders
+// slide app offers that the other category files lack, filed across Agenda, Data, Detail and
+// Closing. Several set a picture or a panel to the slide's own edges (a full bleed). Pure builders
 // on the slide kit, in units of the slide's height, so a 16:9 and a 4:3 slide both fit.
 import type { Element } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import {
   bleedImage,
-  bleedPanel,
   bullets,
   card,
   columns,
@@ -41,35 +40,6 @@ export function agendaImageSlide(k: Kit): Element[] {
         }),
       ];
     }),
-  ];
-}
-
-/** A panel down the left edge of the slide holding the title, five points to its right. */
-export function sidebarTitleSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u, bleed: b } = k;
-  const panelW = W * 0.36;
-  const inner = panelW - u * 6;
-  const x = panelW + u * 10;
-  // Five rows at their full height (bullets' 14 units each), centred down the slide, and the
-  // title centred with them.
-  const listH = Math.min(H, u * 70);
-  const top = (H - u * 33) / 2;
-  return [
-    bleedPanel(k, -b, -b, panelW + b, H + 2 * b),
-    eyebrow(k, 0, top, inner, 'PART ONE'),
-    k.text(0, top + u * 7, inner, u * 26, 'What we heard', {
-      ...slideType(k, 7.6),
-      textBold: true,
-      textAlignY: 'top',
-    }),
-    ...bullets(k, x, (H - listH) / 2, W - x, listH, [
-      'People want fewer tools, not more',
-      'Setup takes longer than the work',
-      'Sharing is where things break',
-      'Mobile matters more each month',
-      'Price is rarely the blocker',
-    ]),
   ];
 }
 
@@ -116,18 +86,6 @@ export function compareCardsSlide(k: Kit): Element[] {
     }),
     k.shape('circle', (W - d) / 2, head.top + (cardH - d) / 2, d, d, { label: '' }),
     over(k, (W - d) / 2, head.top + (cardH - d) / 2, d, d, 'vs', 3.6),
-  ];
-}
-
-/** A title and a lead line at the top, the rest of the slide left for what you put there. */
-export function titleOnlySlide(k: Kit): Element[] {
-  const { width: W } = k.box;
-  const { u } = k;
-  return [
-    k.title(0, 0, W * 0.86, u * 11, 'Slide title'),
-    k.text(0, u * 12.5, W * 0.86, u * 8, 'Add a diagram, a chart or a picture below.', {
-      ...slideType(k, 4),
-    }),
   ];
 }
 

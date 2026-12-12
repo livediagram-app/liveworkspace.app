@@ -10,25 +10,38 @@ import { SLIDE_LAYOUTS } from './slide-layouts';
 // docs/specs/007-editor/pages-mode.md "A new slide's layout" (Work Tracker 1653).
 describe('the layout a new slide takes', () => {
   it('is title and content after an Intro slide', () => {
-    expect(TITLE_AND_CONTENT_LAYOUT).toBe('slide-bullets');
-    for (const id of TITLE_SLIDE_LAYOUTS) expect(nextSlideLayout(id)).toBe('slide-bullets');
+    expect(TITLE_AND_CONTENT_LAYOUT).toBe('slide-key-points');
+    for (const id of TITLE_SLIDE_LAYOUTS) expect(nextSlideLayout(id)).toBe('slide-key-points');
   });
 
   it("repeats a content slide's layout", () => {
-    expect(nextSlideLayout('slide-two-columns')).toBe('slide-two-columns');
-    expect(nextSlideLayout('slide-bullets')).toBe('slide-bullets');
+    expect(nextSlideLayout('slide-three-ideas')).toBe('slide-three-ideas');
+    expect(nextSlideLayout('slide-key-points')).toBe('slide-key-points');
     expect(nextSlideLayout('slide-agenda')).toBe('slide-agenda');
   });
 
   it('is title and content after a slide whose layout is not known', () => {
-    expect(nextSlideLayout(undefined)).toBe('slide-bullets');
-    expect(nextSlideLayout('no-such-layout')).toBe('slide-bullets');
-    // A slide placed before its layout left the catalogue (Work Tracker 1728) still adds a slide.
-    for (const gone of ['slide-title', 'slide-keynote', 'slide-question', 'slide-speaker']) {
-      expect(nextSlideLayout(gone)).toBe('slide-bullets');
+    expect(nextSlideLayout(undefined)).toBe('slide-key-points');
+    expect(nextSlideLayout('no-such-layout')).toBe('slide-key-points');
+    // A slide placed before its layout left the catalogue (Work Tracker 1728, 1730) still adds a slide.
+    for (const gone of [
+      'slide-title',
+      'slide-keynote',
+      'slide-question',
+      'slide-speaker',
+      // The Content slides that left it (Work Tracker 1730).
+      'slide-bullets',
+      'slide-two-columns',
+      'slide-image-text',
+      'slide-three-points',
+      'slide-four-ideas',
+      'slide-title-only',
+      'slide-sidebar-title',
+    ]) {
+      expect(nextSlideLayout(gone)).toBe('slide-key-points');
     }
     // An infographic layout never lands on a slide: the two catalogues share no layout.
-    expect(nextSlideLayout(PAGE_LAYOUTS[0]!.id)).toBe('slide-bullets');
+    expect(nextSlideLayout(PAGE_LAYOUTS[0]!.id)).toBe('slide-key-points');
   });
 
   it('names only real slide layouts as title slides', () => {

@@ -121,7 +121,7 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
   no id, and the `layout` parameter of `change_pages` lists every id of each with its **whenToUse** line (when to use
   it, when not to and what to fill in, Work Tracker 1728), so an agent picks a layout for the job its words do. **A layout by its plain name**: ids carry
   their page kind as a prefix (`slide-`), which a caller does not know before a first refusal, so a name is also read
-  without it, in any case and with spaces for hyphens, when exactly one of the kind's layouts has it (a slide asked for `cover` is `slide-cover`, `Three Points` is `slide-three-points`;
+  without it, in any case and with spaces for hyphens, when exactly one of the kind's layouts has it (a slide asked for `cover` is `slide-cover`, `Three Ideas` is `slide-three-ideas`;
   `layoutNamed`, `../packages/edit-operations/src/layout-named.ts`). Any other is refused (`layout_unknown`)
   naming what was asked, the closest ids when some are near, and the kind's layouts. Laid out in the page's content
   box, in the tab's theme.
@@ -137,7 +137,7 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
   (`page_limit`).
 - **Text slots** ([Layout text slots](layout-slots.md) lists every layout's): an `add` with a `layout`, and a
   `layout` change, take `text`, the words for the layout's sample text by slot, so a deck is laid out and written in
-  one call: `{"op": "add", "kind": "slide", "layout": "slide-bullets", "text": {"title": "Why now", "bullets": ["...",
+  one call: `{"op": "add", "kind": "slide", "layout": "slide-key-points", "text": {"title": "Why now", "bullets": ["...",
 "..."]}}`. A six-slide deck was four calls and about 40 texts replaced by ref (create, lay out, read the refs, write
   them); it is now two. The slots are **read from the layout as built**, never marked by hand, so every layout has
   them and a new one needs nothing (`layoutSlots`, `@liveworkspace/edit-operations/layout-slots`, shared with

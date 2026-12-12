@@ -20,7 +20,7 @@
         "{\"title\": \"Most breaches start with one email.\", \"subtitle\": \"And one person who clicked.\", \"notes\": \"Attackers rarely break in through clever code. They ask someone to open the door for them.\"}"
       ],
       [
-        "{\"layout\": \"slide-four-ideas\"}",
+        "{\"layout\": \"slide-tips\"}",
         "{\"title\": \"Four habits that protect you\", \"body\": [\"Check the sender\", \"Look at the address, not the name.\", \"Use long passwords\", \"Four random words beat symbols.\", \"Turn on two-factor\", \"A code on your phone stops thieves.\", \"Report it\", \"Forward anything odd to security.\"], \"notes\": \"Four habits cover most of the risk. None of them takes more than a minute.\"}"
       ],
       [
