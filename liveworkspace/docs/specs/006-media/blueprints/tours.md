@@ -6,9 +6,9 @@ the repository root.
 | File                                                                                 | Role                                                                                                                                                                                               |
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `liveworkspace/apps/media/src/tours.ts`                                              | `handleTour`: `GET`/`HEAD /api/media/tours/<file>`, `TOUR_FILE`, `tourKey`                                                                                                                         |
-| `liveworkspace/apps/media/scripts/upload-tours.sh`                                   | Puts every file `TOURS` names into the bucket (`--staging` for staging's)                                                                                                                          |
-| `packages/marketing-site/src/lib/tours.ts`                                           | `TOURS`, `TourSite`, `tourLength`, `tourLabel`, `chapterAt`: plain data, no imports (the button loads it)                                                                                          |
-| `packages/marketing-site/src/lib/tour-url.ts`                                        | `tourVideoUrl`: the address, apart so only the lazy player loads the sites list                                                                                                                    |
+| `liveworkspace/apps/media/scripts/upload-tours.sh`                                   | Puts every file `TOURS` names, and each app's `-720p-muted.mp4`, into the bucket (`--staging` for staging's)                                                                                       |
+| `packages/marketing-site/src/lib/tours.ts`                                           | `TOURS`, `TourSite`, `tourLength`, `tourLabel`, `chapterAt`, `tourPreviewFile`: plain data, no imports (the button loads it)                                                                       |
+| `packages/marketing-site/src/lib/tour-url.ts`                                        | `tourVideoUrl`, `tourPreviewUrl`: the addresses, apart so only the lazy player and preview load the sites list                                                                                     |
 | `packages/marketing-site/src/components/tour/TourTrigger.tsx`                        | Names the button where the page renders (no client code), then `TourButton`                                                                                                                        |
 | `packages/marketing-site/src/components/tour/TourButton.tsx`                         | The client button that holds the dialog, loading `TourDialog` with `import()` on the first press                                                                                                   |
 | `packages/marketing-site/src/components/tour/TourDialog.tsx`                         | `VideoDialog` with the Tour art, the chapters row, the loading and error states, the resume point                                                                                                  |
@@ -22,6 +22,9 @@ the repository root.
 | `packages/ui/src/VideoDialog.tsx`                                                    | Takes `poster`, `videoRef`, `over` (drawn over the video) and `below` (under it); gives the video its file and starts it once on the page, and lets it go on close                                 |
 | `packages/ui/src/dialog/hero/art/tour.tsx`                                           | `tourHeroArt`                                                                                                                                                                                      |
 | `<product>/apps/marketing/public/tour-poster.webp`                                   | Each site's poster (`liveworkspace/apps/site/public/tour-poster.webp` for the platform's)                                                                                                          |
+| `liveworkspace/apps/site/public/tour-posters/<app>.webp`                             | Copies of each app's poster for the front door's apps section (`apps-tours.test.tsx` holds them equal)                                                                                             |
+| `liveworkspace/apps/site/components/landing/AppTour.tsx`                             | An app's tour in its section: the figure, the `TourTrigger` pill over it, the caption, `TourTranscript` with its placement                                                                         |
+| `liveworkspace/apps/site/components/landing/TourPreview.tsx`                         | The client preview: the IntersectionObserver, reduced motion, the lazy `tourPreviewUrl`, the Pause button, the hold while the player is open                                                       |
 | `<product>/apps/marketing/public/_headers`, `liveworkspace/apps/site`                | `Permissions-Policy` with `fullscreen=(self)`                                                                                                                                                      |
 
 ## Route
@@ -34,6 +37,24 @@ the repository root.
 - Headers: `Content-Type: video/mp4`, `Accept-Ranges: bytes`, `ETag` (the object's `httpEtag`), `X-Content-Type-Options:
 nosniff`, `Cache-Control: public, max-age=31536000, immutable`, `Content-Length`, and `Content-Range` on a `206`.
 - The route label word is `tours` (`Get.Media.Tours`), never the file name.
+
+## Placement
+
+- `tourVideoJsonLd(site, pageUrl, placement?)` and `TourTranscript`'s `placement`: `{ poster, anchor }`, the poster's
+  path on the page's origin and the id each Clip's `url` points at; unset, `/tour-poster.webp` and `tour`.
+- `TourTrigger`'s `poster` passes through `TourButton` to `TourDialog` (the video's `poster`); `TourPoster`'s `src`
+  does the same for a card; unset, `/tour-poster.webp`.
+
+## Preview
+
+- The `<video muted playsinline loop preload="none">` is in the static HTML with no `src` and no `poster` (a browser
+  fetches a poster at once); both are set once the address is known (on the first intersection at 0.35, never under
+  `prefers-reduced-motion: reduce`), its `src` ending `#t=<first chapter>`; it fades in on `playing` over the lazy
+  poster image, in a box with `aspect-video`.
+- It plays when on screen, not paused by the visitor and not held; `held` is set by a click captured on the box's own
+  `button[data-tour]` and cleared when that button takes focus back.
+- It reports nothing: the apps section is outside `IntroTelemetry`, so neither its previews nor its players send an
+  `Intro` event.
 
 ## Player
 
@@ -57,3 +78,5 @@ nosniff`, `Cache-Control: public, max-age=31536000, immutable`, `Content-Length`
 - `packages/marketing-site/src/components/tour/TourTrigger.test.tsx`: the button's name and `aria-haspopup`, the dialog
   opening on press with its title, the chapters jumping the video, the error state and Try Again, focus returning.
 - Each hero's own test asserts its tour card is there, a button with the tour's name.
+- `liveworkspace/apps/site/components/landing/apps-tours.test.tsx`: each app's section holds its tour's button, a
+  muted inline looping video's poster, the caption, the transcript and a VideoObject with the app's poster and anchor.

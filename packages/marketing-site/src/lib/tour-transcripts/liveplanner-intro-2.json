@@ -1,0 +1,324 @@
+{
+  "file": "liveplanner-intro-2.mp4",
+  "seconds": 362,
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.4,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.7,
+      "end": 2.5,
+      "kind": "intro",
+      "text": "Plan it."
+    },
+    {
+      "start": 2.8,
+      "end": 3.7,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 4.1,
+      "end": 6.8,
+      "kind": "intro",
+      "text": "liveplanner"
+    },
+    {
+      "start": 7.5,
+      "end": 34.4,
+      "kind": "title",
+      "text": "Describe a plan."
+    },
+    {
+      "start": 9.1,
+      "end": 24.9,
+      "kind": "caption",
+      "text": "Say what you need. AI drafts it."
+    },
+    {
+      "start": 25.3,
+      "end": 34.4,
+      "kind": "caption",
+      "text": "Check the card types and rules, then make it."
+    },
+    {
+      "start": 35.1,
+      "end": 54,
+      "kind": "title",
+      "text": "Cards that keep up."
+    },
+    {
+      "start": 36.7,
+      "end": 44.8,
+      "kind": "caption",
+      "text": "Add a card. Drag it along."
+    },
+    {
+      "start": 45.1,
+      "end": 54,
+      "kind": "caption",
+      "text": "Tick a checklist, mention a teammate."
+    },
+    {
+      "start": 54.6,
+      "end": 75.8,
+      "kind": "title",
+      "text": "Your fields, your way."
+    },
+    {
+      "start": 56.2,
+      "end": 72.9,
+      "kind": "caption",
+      "text": "Add a Progress field to a card type."
+    },
+    {
+      "start": 73.2,
+      "end": 75.8,
+      "kind": "caption",
+      "text": "It shows right on the board."
+    },
+    {
+      "start": 76.4,
+      "end": 97.6,
+      "kind": "title",
+      "text": "Run the stand-up."
+    },
+    {
+      "start": 78,
+      "end": 86.4,
+      "kind": "caption",
+      "text": "Walk the board one card at a time."
+    },
+    {
+      "start": 86.7,
+      "end": 97.6,
+      "kind": "caption",
+      "text": "Flag a blocker. Move a card on."
+    },
+    {
+      "start": 98.2,
+      "end": 109.1,
+      "kind": "title",
+      "text": "See the timeline."
+    },
+    {
+      "start": 99.9,
+      "end": 102.7,
+      "kind": "caption",
+      "text": "Arrows show what waits on what."
+    },
+    {
+      "start": 103,
+      "end": 109.1,
+      "kind": "caption",
+      "text": "Running late? Move what follows in one click."
+    },
+    {
+      "start": 109.7,
+      "end": 136.7,
+      "kind": "title",
+      "text": "Sheets with formulas."
+    },
+    {
+      "start": 111.3,
+      "end": 119.9,
+      "kind": "caption",
+      "text": "Budgets with real formulas."
+    },
+    {
+      "start": 120.2,
+      "end": 130.7,
+      "kind": "caption",
+      "text": "Colour rules flag what matters."
+    },
+    {
+      "start": 131,
+      "end": 136.7,
+      "kind": "caption",
+      "text": "Chart it straight from the cells."
+    },
+    {
+      "start": 137.3,
+      "end": 161.9,
+      "kind": "title",
+      "text": "Forms that make cards."
+    },
+    {
+      "start": 138.9,
+      "end": 148.9,
+      "kind": "caption",
+      "text": "Share a form. Anyone can fill it in."
+    },
+    {
+      "start": 149.2,
+      "end": 157.1,
+      "kind": "caption",
+      "text": "Each answer lands as a card."
+    },
+    {
+      "start": 157.4,
+      "end": 161.9,
+      "kind": "caption",
+      "text": "The Summary adds them up."
+    },
+    {
+      "start": 162.5,
+      "end": 175.1,
+      "kind": "title",
+      "text": "Dashboards, built in."
+    },
+    {
+      "start": 164.2,
+      "end": 175.1,
+      "kind": "caption",
+      "text": "Pick a dashboard. It reads your plan."
+    },
+    {
+      "start": 175.8,
+      "end": 201.3,
+      "kind": "title",
+      "text": "Work together, live."
+    },
+    {
+      "start": 177.4,
+      "end": 181.1,
+      "kind": "caption",
+      "text": "Share a link. Anyone you choose can join."
+    },
+    {
+      "start": 181.4,
+      "end": 201.3,
+      "kind": "caption",
+      "text": "Plan together, live."
+    },
+    {
+      "start": 202,
+      "end": 217.3,
+      "kind": "title",
+      "text": "On any device."
+    },
+    {
+      "start": 203.6,
+      "end": 217.3,
+      "kind": "caption",
+      "text": "Desk, tablet or phone. Always in sync."
+    },
+    {
+      "start": 218,
+      "end": 258.7,
+      "kind": "title",
+      "text": "Automate the busywork."
+    },
+    {
+      "start": 219.6,
+      "end": 234.3,
+      "kind": "caption",
+      "text": "When a card reaches Review…"
+    },
+    {
+      "start": 234.6,
+      "end": 244.6,
+      "kind": "caption",
+      "text": "Assign Priya, then post to Slack."
+    },
+    {
+      "start": 244.9,
+      "end": 258.7,
+      "kind": "caption",
+      "text": "Test it on a card, then switch it on."
+    },
+    {
+      "start": 259.3,
+      "end": 280.7,
+      "kind": "title",
+      "text": "Build it with AI."
+    },
+    {
+      "start": 260.9,
+      "end": 280.7,
+      "kind": "caption",
+      "text": "Your AI plans it, live on your board."
+    },
+    {
+      "start": 281.3,
+      "end": 307.1,
+      "kind": "title",
+      "text": "Ask your plan."
+    },
+    {
+      "start": 282.9,
+      "end": 295.1,
+      "kind": "caption",
+      "text": "Ask about your plan."
+    },
+    {
+      "start": 295.4,
+      "end": 307.1,
+      "kind": "caption",
+      "text": "Or tell it what to do. Undo in one click."
+    },
+    {
+      "start": 307.7,
+      "end": 322.6,
+      "kind": "title",
+      "text": "Bring your boards."
+    },
+    {
+      "start": 309.3,
+      "end": 322.6,
+      "kind": "caption",
+      "text": "Import from Trello, Asana, Jira and Linear."
+    },
+    {
+      "start": 323.2,
+      "end": 346.7,
+      "kind": "title",
+      "text": "Built for teams."
+    },
+    {
+      "start": 324.8,
+      "end": 335.4,
+      "kind": "caption",
+      "text": "Make a team. Invite your people."
+    },
+    {
+      "start": 335.8,
+      "end": 346.7,
+      "kind": "caption",
+      "text": "Move the plan in. Now the team has it."
+    },
+    {
+      "start": 347.2,
+      "end": 352.1,
+      "kind": "outro",
+      "text": "Even more in liveplanner…"
+    },
+    {
+      "start": 352.8,
+      "end": 356.9,
+      "kind": "intro",
+      "text": "liveplanner"
+    },
+    {
+      "start": 354.1,
+      "end": 356.9,
+      "kind": "outro",
+      "text": "Plan together instantly for free."
+    },
+    {
+      "start": 354.6,
+      "end": 356.9,
+      "kind": "outro",
+      "text": "liveplanner.app"
+    },
+    {
+      "start": 359.2,
+      "end": 362.1,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

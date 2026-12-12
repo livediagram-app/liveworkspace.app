@@ -1,8 +1,9 @@
 # Tours
 
-Each app has a short intro video, its **tour**: about two minutes of the product at work (the platform's, about five), a title card between its
-steps, with music. Every landing page offers its own tour in its hero, and liveworkspace.app offers the platform's.
-This spec covers where the files live, the route that serves them, the shared player and what each hero does with it.
+Each app has an intro video, its **tour**: about five or six minutes of the product at work, a title card between its
+steps, with music. Every landing page offers its own tour in its hero, and liveworkspace.app offers the platform's in
+its tour band and each app's in its apps section, where the app's tour plays as a muted preview.
+This spec covers where the files live, the route that serves them, the shared player and where each site shows it.
 The videos themselves are made outside the repository (their recipes are kept with the source footage).
 
 ## The tours
@@ -13,12 +14,12 @@ chapters). The list is `TOURS` in `@liveworkspace/marketing-site/lib/tours`.
 
 | Site              | File                        | Length | Chapters                                                                                                                                                                                                 |
 | ----------------- | --------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| livediagram.app   | `livediagram-intro-5.mp4`   | 2:35   | Templates, Shapes, Shape Pen, Share, Any device, Theming, Import and export, Build with AI, Automations, Teams                                                                                           |
-| liveplanner.app   | `liveplanner-intro-1.mp4`   | 2:16   | Templates, Cards, Custom fields, Automations, Inbox, Forms, Sheets, Dashboards, Any device                                                                                                               |
-| livedocuments.app | `livedocuments-intro-2.mp4` | 2:10   | Templates, Editing, Built-in AI, Tab Style, Live together, Infographics, Present, Export, Any device                                                                                                     |
-| livedesign.app    | `livedesign-intro-1.mp4`    | 1:31   | Templates, 3D printing, Photos, Wireframes, Export, Any device                                                                                                                                           |
-| livehuddle.app    | `livehuddle-intro-2.mp4`    | 2:12   | Spaces, Walk, Proximity audio, Screens, Play together, Your character, Say and react, Build, Any place, Any device                                                                                       |
-| liveknowledge.app | `liveknowledge-intro-1.mp4` | 1:45   | Templates, Writing, Page health, Ask, Describe to set up, Insights, Any device                                                                                                                           |
+| livediagram.app   | `livediagram-intro-6.mp4`   | 4:53   | Templates, Shapes, Shape Pen, Ready-made diagrams, Theming, Present, Walkthroughs, Work together, Any device, Teams, Import and export, Build with AI, Ask, Automations                                  |
+| liveplanner.app   | `liveplanner-intro-2.mp4`   | 6:02   | Describe a plan, Cards, Custom fields, Stand-ups, Timeline, Sheets, Forms, Dashboards, Work together, Any device, Automations, Build with AI, Ask, Import, Teams                                         |
+| livedocuments.app | `livedocuments-intro-3.mp4` | 5:59   | Templates, Describe a slide, Styles, Builds and animations, Work together, Word import, Tidy, Present, Walkthroughs, Ask, Build with AI, Export, Automations, Any device, Teams                          |
+| livedesign.app    | `livedesign-intro-2.mp4`    | 5:21   | Templates, Logos, Wireframes, Inspect, Photos, 3D models, Finishes, AI in 3D, 3D printing, Work together, Build with AI, Walkthroughs, Any device, Teams                                                 |
+| livehuddle.app    | `livehuddle-intro-3.mp4`    | 5:35   | Spaces, A living world, Your character, Walk and sit, Proximity audio, Plans on the wall, Take the stage, Knock first, Play together, Celebrate, Build, Wrap up, Automations, Any device, Teams          |
+| liveknowledge.app | `liveknowledge-intro-2.mp4` | 4:58   | Describe to set up, Import from Notion, Writing, Live embeds, Page health, Required reading, Ask, Ask across apps, Build with AI, Insights, Publish, Automations, Any device, Teams                      |
 | liveworkspace.app | `liveworkspace-intro-2.mp4` | 4:53   | livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, Work flows between them, Work together, live, One account, Build with AI, Build with CLI, Private by design, Open source |
 
 A file's name carries its version (`-intro-<n>`), so a new cut is a new file and a new row, never a changed file
@@ -28,15 +29,19 @@ under an old name: that is what lets the route cache them for a year.
 
 **The videos** are in the media service's bucket (`liveworkspace-media`, staging's `liveworkspace-media-staging`)
 under `tours/<file>`: the 1080p cut with music, which starts playing before it has all arrived (its index is at
-the front), and is fetched a range at a time as it plays. They are not in the repository: seven videos would add
-over 400 MB to its history for good, and the largest is over the 25 MiB a static asset may be. They are put there
-once per new cut, by hand, with `liveworkspace/apps/media/scripts/upload-tours.sh <folder> [--staging]` from a folder
-that holds only the final cut of each tour, flat (`<name>.mp4`, never older versions); it puts every file the list
-names and skips none.
+the front), and is fetched a range at a time as it plays. Beside each app's cut is its **muted copy**,
+`tours/<name>-720p-muted.mp4` (720p, no sound track, its index at the front too), which liveworkspace.app's apps
+section plays as the app's preview ("On liveworkspace.app's apps" below); the platform's own tour has none, as nothing
+previews it. They are not in the repository: the videos would add well over a gigabyte to its history for good, and
+each is over the 25 MiB a static asset may be. They are put there once per new cut, by hand, with
+`liveworkspace/apps/media/scripts/upload-tours.sh <folder> [--staging]` from a folder that holds only the final cut
+of each tour and each app's muted copy, flat (`<name>.mp4` and `<name>-720p-muted.mp4`, never older versions); it
+puts every file the list names and skips none, and refuses to start if any is missing.
 
 **The posters** are in each site's own `public/tour-poster.webp`: a 960 x 540 still from the tour's best step (never
-its end card, which every tour shares), about 20 to 35 KB, so the hero's card paints with the page and never waits on
-another origin. liveworkspace.app's tour band, which follows the theme, also has `public/tour-poster-light.webp` for
+its title or end cards, which every tour shares, and never a moment with a menu open), about 20 to 35 KB, so the
+hero's card paints with the page and never waits on another origin. liveworkspace.app keeps a copy of each app's in
+`public/tour-posters/<app>.webp` for its apps section, byte for byte the app's own (a test holds them equal). liveworkspace.app's tour band, which follows the theme, also has `public/tour-poster-light.webp` for
 the light theme: the tour's own light app window, cut from the same frame, so the band never shows a dark block on a
 light page (Work Tracker 1688).
 
@@ -44,7 +49,7 @@ light page (Work Tracker 1688).
 
 `GET /api/media/tours/<file>` (and `HEAD`) on the media service, with no key: the one public read besides a shared
 walkthrough. `<file>` is a lowercase name ending `.mp4` (letters, digits and hyphens); anything else, or a file the
-bucket does not hold, is `404`. The answer is the file, or the byte range a video element asks for (`Range:
+bucket does not hold, is `404`. A muted copy's name (`<name>-720p-muted.mp4`) is such a name, served the same way. The answer is the file, or the byte range a video element asks for (`Range:
 bytes=a-b` or `bytes=a-`, as a shared walkthrough's: `206` with `Content-Range`, a range starting past the end `416`),
 with `Content-Type: video/mp4`, `Accept-Ranges: bytes`, its ETag, and `Cache-Control: public, max-age=31536000,
 immutable`. With `MEDIA_ENABLED` off it is `404`, and without a bucket `503`, as every media route.
@@ -55,7 +60,8 @@ staging's sites play staging's copies.
 ## The player
 
 A tour plays in the shared `VideoDialog` (`@liveworkspace/ui`), centred over the page under its illustrated header,
-the **Tour** art (`@liveworkspace/ui/dialog-hero-art/tour`): the title "<app> tour", the line under it its length and
+the **Tour** art (`@liveworkspace/ui/dialog-hero-art/tour`), with the tour's poster (the site's own, or on
+liveworkspace.app's apps section the app's copy) until its first frame: the title "<app> tour", the line under it its length and
 "Sound on", Full Screen and Close. Under the video, its **chapters** as a row of buttons that wraps (never a scrollbar; 44px tall on a phone), each its start and name; pressing one jumps there and plays, and the one playing carries the accent edge
 as the video moves. The video starts as the dialog opens, with sound, since the visitor pressed play; it shows the
 poster until its first frame. Nothing about the video loads before that press: the page holds only the poster.
@@ -97,6 +103,30 @@ screen at every width (on liveworkspace.app its link is, and the band follows th
 | liveknowledge.app | A third card in the drawing, in its look (dark outline, lime shadow), at the platform's lower right                                                                                        | Just under the drawing, the same card     |
 | liveworkspace.app | A "See it in five minutes" link on the promises' row, down to a tour band right after the hero, in the page's theme: the poster large, the chapters beside it, each opening the tour there | The same, the band stacked                |
 
+## On liveworkspace.app's apps
+
+On liveworkspace.app's front door, each app's section in **The apps** ([site](../010-site/site.md) "The front door"
+item 2) shows that app's tour (`components/landing/AppTour.tsx`), so a visitor sees each app really working before they
+choose one:
+
+- **The preview** is the app's muted copy playing inline, in the tour's own 16:9 box (reserved, so nothing shifts as
+  it paints), rounded and ringed like the tour band's poster, on the app's poster (`/tour-posters/<app>.webp`, a lazy
+  image under the video). It is a `<video muted playsinline loop preload="none">` given its file (built as the
+  player's address is, from the page's host, so staging plays staging's) only when its section first comes on screen,
+  starting at the tour's first chapter; it plays while on screen and pauses off it. With reduced motion, or with Save-Data on
+  (the preview streams about 1.5 Mbit/s while on screen), it never loads or plays: the poster stays. A small Pause button at its upper right stops and starts the preview (a moving picture longer
+  than five seconds can be paused), and a preview the visitor paused stays paused. The preview is a `<figure>`: the video is
+  named "<app> tour preview" and described by the figure's caption, the app's line on what the tour shows (the
+  `label` in `Apps.tsx`), kept for screen readers and the page's Markdown rather than shown.
+- **Watch with sound:** a pill at the preview's upper left (clear of the captions the cut shows along its foot), "Watch the tour" with a play disc and the length (below `sm` the disc and the length alone, the Pause button a size smaller), is the
+  shared `TourTrigger` laid over the whole preview, so a press anywhere on it (but the Pause button) opens the shared
+  player with sound and chapters, named "Watch the <app> tour, <length>". The preview pauses while the player is open
+  and carries on when it closes.
+- **In words:** under the preview, the tour's transcript disclosure (the shared `TourTranscript`, its summary "Read the
+  tour: what the <length> video shows") and the tour's `VideoObject`, with the app's poster as its thumbnail and each
+  chapter's address the app's section (`#<app>`). So the page's HTML, and its Markdown for agents, name each tour,
+  its length, its chapters and its words.
+
 ## Transcripts and captions
 
 The tours have music and no voice-over, so what a tour says is the words it shows on screen: the opening words, each
@@ -113,7 +143,7 @@ cut (Work Tracker 1690), never typed by hand, so a re-render cannot leave them b
 - **On the page.** Under each tour, in the page's HTML (so its Markdown for agents and any tool that reads the page
   has it): a closed disclosure, "Read the tour: what the <length> video shows" (the shared `TourTranscript`), holding
   the music and the words, chapter by chapter, from Opening to Closing. On liveworkspace.app it is the tour band's
-  last row; on each product's landing page it is a slim row right under the hero that holds the tour's card.
+  last row, and under each app's preview in its apps section; on each product's landing page it is a slim row right under the hero that holds the tour's card.
   Its colours follow the theme.
 - **Captions.** The player gives the video an English captions track (WebVTT, made in the browser from the same
   transcript when the player opens, its own small chunk), off until the viewer turns it on in the video's own
@@ -127,7 +157,9 @@ Each site reports its tour in its own name, as the `Intro` category: each produc
 (`telemetry-schema.ts`), liveworkspace.app among its own events (`PLATFORM_OWN_TELEMETRY_EVENTS`). The shared player
 says when (`TourTelemetry` in `@liveworkspace/marketing-site/components/tour/tour-telemetry`); each site binds the
 events with them written out (a product's `@<app>/ui` `INTRO_TELEMETRY`, the site's `lib/explorer/telemetry.ts`), and
-each marketing app's layout hands them to the player (`components/IntroTelemetry.tsx`). Unbound, nothing is sent; a
+each marketing app's layout hands them to the player (`components/IntroTelemetry.tsx`). On liveworkspace.app only the
+tour band is bound, so the front door's events count its own tour alone: the apps section's tours send nothing, and
+its muted previews never count as a play (only the player's start is `Intro·Played`). Unbound, nothing is sent; a
 person's opt-out and the build gate hold as for every event.
 
 | Event                    | When                                                                               |

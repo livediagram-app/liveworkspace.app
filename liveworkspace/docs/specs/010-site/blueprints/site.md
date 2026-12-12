@@ -277,6 +277,14 @@ Next's own runtime (its React and router chunks and Turbopack's runtime) and 0.7
 shared chunk of 20.7 KiB in two. Neither is site code to make lazy, so the budgets move by the same few KiB of room
 they had: 216 and 388 KiB.
 
+**The apps' tours raise `/` to 217 KiB (2026-12-12, site.md "The front door" item 2).** Each app's section plays its
+tour as a muted preview (`components/landing/TourPreview.tsx`), a client component: its observer, reduced-motion
+check, Pause button and the hold while the player is open are in the first load, while the address (the tour list
+and the sites list) is a further chunk fetched when a section first comes on screen, and the player stays the chunk
+it was. Measured from production builds: main at #2619 220,658 bytes (215.5 KiB, 13 scripts), then 221,661 bytes
+(216.5 KiB, 13 scripts), 1,003 bytes for six previews over a budget main had kept 526 bytes under. The budget is
+217 KiB; the next addition to the front door's first load needs its own saving.
+
 **The Explorer's header menus raise `/explorer` to 390 KiB (2026-12-08, Work Tracker 1631).** In no app the
 Explorer's header carries the site header's Product and Support menus (`components/HeaderMenus.tsx`, the same
 component). Imported statically, the two buttons took `/explorer` from 396,914 bytes (387.6 KiB, 23 scripts) on main

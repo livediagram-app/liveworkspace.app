@@ -1,0 +1,312 @@
+{
+  "file": "livedesign-intro-2.mp4",
+  "seconds": 321.3,
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.4,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.7,
+      "end": 2.5,
+      "kind": "intro",
+      "text": "Design it."
+    },
+    {
+      "start": 2.8,
+      "end": 3.7,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 4.1,
+      "end": 6.8,
+      "kind": "intro",
+      "text": "livedesign"
+    },
+    {
+      "start": 7.5,
+      "end": 22.7,
+      "kind": "title",
+      "text": "Start from a template."
+    },
+    {
+      "start": 9.1,
+      "end": 13.8,
+      "kind": "caption",
+      "text": "Pick a template. Make it yours."
+    },
+    {
+      "start": 14.2,
+      "end": 22.7,
+      "kind": "caption",
+      "text": "Type your name into the lockup."
+    },
+    {
+      "start": 23.3,
+      "end": 62.3,
+      "kind": "title",
+      "text": "Logos, made simply."
+    },
+    {
+      "start": 25,
+      "end": 38.9,
+      "kind": "caption",
+      "text": "Draw once. Mirror it six ways."
+    },
+    {
+      "start": 39.2,
+      "end": 51.3,
+      "kind": "caption",
+      "text": "Set your wordmark on an arc."
+    },
+    {
+      "start": 51.7,
+      "end": 62.3,
+      "kind": "caption",
+      "text": "A Logo Kit: SVG, PNGs and a favicon."
+    },
+    {
+      "start": 62.9,
+      "end": 88,
+      "kind": "title",
+      "text": "Wireframes you can click."
+    },
+    {
+      "start": 64.5,
+      "end": 74.2,
+      "kind": "caption",
+      "text": "Link a button to the next screen."
+    },
+    {
+      "start": 74.5,
+      "end": 78.9,
+      "kind": "caption",
+      "text": "See every link in Flow view."
+    },
+    {
+      "start": 79.2,
+      "end": 88,
+      "kind": "caption",
+      "text": "Then click through it, like the real app."
+    },
+    {
+      "start": 88.6,
+      "end": 101.8,
+      "kind": "title",
+      "text": "Hand off with Inspect."
+    },
+    {
+      "start": 90.2,
+      "end": 99.6,
+      "kind": "caption",
+      "text": "Click anything to see how it’s built."
+    },
+    {
+      "start": 99.9,
+      "end": 101.8,
+      "kind": "caption",
+      "text": "Copy it as CSS."
+    },
+    {
+      "start": 102.5,
+      "end": 125.6,
+      "kind": "title",
+      "text": "Photos, every size."
+    },
+    {
+      "start": 104.1,
+      "end": 114.3,
+      "kind": "caption",
+      "text": "Filters, previewed as you change them."
+    },
+    {
+      "start": 114.6,
+      "end": 125.6,
+      "kind": "caption",
+      "text": "Make Sizes: one photo, every format."
+    },
+    {
+      "start": 126.2,
+      "end": 138.4,
+      "kind": "title",
+      "text": "Design in 3D."
+    },
+    {
+      "start": 127.8,
+      "end": 132.8,
+      "kind": "caption",
+      "text": "Type a name. The model follows."
+    },
+    {
+      "start": 133.1,
+      "end": 138.4,
+      "kind": "caption",
+      "text": "Ready to print and hang."
+    },
+    {
+      "start": 139.1,
+      "end": 157.2,
+      "kind": "title",
+      "text": "Finishes you can feel."
+    },
+    {
+      "start": 140.7,
+      "end": 146.7,
+      "kind": "caption",
+      "text": "Add a finish to any part."
+    },
+    {
+      "start": 147.1,
+      "end": 157.2,
+      "kind": "caption",
+      "text": "Ribbed, Knurled, Waffle and more."
+    },
+    {
+      "start": 157.9,
+      "end": 174,
+      "kind": "title",
+      "text": "Ask AI to build it."
+    },
+    {
+      "start": 159.5,
+      "end": 166.8,
+      "kind": "caption",
+      "text": "Ask for a change in plain words."
+    },
+    {
+      "start": 167.1,
+      "end": 174,
+      "kind": "caption",
+      "text": "The hook appears. Undo is one click."
+    },
+    {
+      "start": 174.7,
+      "end": 188.9,
+      "kind": "title",
+      "text": "Ready to print."
+    },
+    {
+      "start": 176.3,
+      "end": 181.6,
+      "kind": "caption",
+      "text": "Time, filament and cost, before you print."
+    },
+    {
+      "start": 181.9,
+      "end": 188.9,
+      "kind": "caption",
+      "text": "Export a 3MF for your slicer."
+    },
+    {
+      "start": 189.5,
+      "end": 206,
+      "kind": "title",
+      "text": "Work together, live."
+    },
+    {
+      "start": 191.1,
+      "end": 194.6,
+      "kind": "caption",
+      "text": "Share a link. Anyone you choose can join."
+    },
+    {
+      "start": 194.9,
+      "end": 206,
+      "kind": "caption",
+      "text": "Design together, live."
+    },
+    {
+      "start": 206.6,
+      "end": 236,
+      "kind": "title",
+      "text": "Build it with AI."
+    },
+    {
+      "start": 208.2,
+      "end": 236,
+      "kind": "caption",
+      "text": "Your AI designs it, live in livedesign."
+    },
+    {
+      "start": 236.6,
+      "end": 259.7,
+      "kind": "title",
+      "text": "Record a walkthrough."
+    },
+    {
+      "start": 238.2,
+      "end": 257.4,
+      "kind": "caption",
+      "text": "Talk it through as you show it."
+    },
+    {
+      "start": 257.7,
+      "end": 259.7,
+      "kind": "caption",
+      "text": "Anyone can watch it back."
+    },
+    {
+      "start": 260.4,
+      "end": 278.2,
+      "kind": "title",
+      "text": "On any device."
+    },
+    {
+      "start": 262,
+      "end": 278.2,
+      "kind": "caption",
+      "text": "Change it anywhere. Every screen follows."
+    },
+    {
+      "start": 278.9,
+      "end": 305.9,
+      "kind": "title",
+      "text": "Built for teams."
+    },
+    {
+      "start": 280.5,
+      "end": 294.2,
+      "kind": "caption",
+      "text": "Make a team. Invite your people."
+    },
+    {
+      "start": 294.5,
+      "end": 305.9,
+      "kind": "caption",
+      "text": "Save to the team library. Everyone can use it."
+    },
+    {
+      "start": 306.4,
+      "end": 311.3,
+      "kind": "outro",
+      "text": "Even more in livedesign…"
+    },
+    {
+      "start": 312,
+      "end": 316.1,
+      "kind": "intro",
+      "text": "livedesign"
+    },
+    {
+      "start": 313.3,
+      "end": 316.1,
+      "kind": "outro",
+      "text": "Design together instantly for free."
+    },
+    {
+      "start": 313.8,
+      "end": 316.1,
+      "kind": "outro",
+      "text": "livedesign.app"
+    },
+    {
+      "start": 318.4,
+      "end": 321.3,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { JsonLd } from '@liveworkspace/ui';
 import {
   musicLine,
+  type TourPlacement,
   transcriptFor,
   transcriptSections,
   tourVideoJsonLd,
@@ -16,11 +17,14 @@ import { TOURS, tourLength, type TourSite } from '../../lib/tours';
 export function TourTranscript({
   site,
   pageUrl,
+  placement,
   className = '',
 }: {
   site: TourSite;
   /** The page's canonical address, for the structured data. */
   pageUrl: string;
+  /** Where a page shows another site's tour (its poster and its part of the page), for the structured data. */
+  placement?: TourPlacement;
   className?: string;
 }) {
   const tour = TOURS[site];
@@ -68,7 +72,7 @@ export function TourTranscript({
           </dl>
         </div>
       </details>
-      <JsonLd data={tourVideoJsonLd(site, pageUrl)} />
+      <JsonLd data={tourVideoJsonLd(site, pageUrl, placement)} />
     </div>
   );
 }

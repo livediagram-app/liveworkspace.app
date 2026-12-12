@@ -22,6 +22,7 @@ export function TourPoster({
   discClassName = 'size-12 text-[20px]',
   showLength = true,
   light,
+  src = '/tour-poster.webp',
 }: {
   site: TourSite;
   className?: string;
@@ -33,6 +34,8 @@ export function TourPoster({
   showLength?: boolean;
   /** A light poster for the light theme (`/tour-poster-light.webp`), the usual one kept for dark. */
   light?: string;
+  /** The poster's path; unset, the site's own `/tour-poster.webp`. */
+  src?: string;
 }) {
   const img = 'absolute inset-0 h-full w-full object-cover';
   return (
@@ -52,7 +55,7 @@ export function TourPoster({
         />
       ) : null}
       <img
-        src="/tour-poster.webp"
+        src={src}
         alt=""
         width={960}
         height={540}

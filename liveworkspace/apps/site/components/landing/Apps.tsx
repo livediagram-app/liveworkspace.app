@@ -1,106 +1,29 @@
 import { lucideGlyph } from '@livediagram/ui';
-import type { BrandApp } from '@liveworkspace/brand';
 import { lucideCheck } from '@liveworkspace/icons/lucide';
-import { workAddress } from '@liveworkspace/marketing-site/components/BrowserWindow';
-import type { ReactNode } from 'react';
-import { type AppArt, listedApps } from '@/lib/apps';
+import { listedApps } from '@/lib/apps';
 import { AppLogo } from './AppLogo';
-import { AppWindow, type Person } from './AppWindow';
-import { BoardScene } from './BoardScene';
-import { DesignScene } from './DesignScene';
-import { DiagramScene } from './DiagramScene';
-import { DocumentScene } from './DocumentScene';
-import { HuddleScene } from './HuddleScene';
-import { KnowledgebaseScene } from './KnowledgebaseScene';
+import { AppTour, type AppTourSite } from './AppTour';
 
 const CheckIcon = lucideGlyph(lucideCheck, 16);
 
-// Each app's window: the address it opens at, the work's name and state in the app's bar, who else is there, and
-// the drawing of the work.
-const ADA: Person = { initials: 'AL', colour: '#0369a1' };
-const SAM: Person = { initials: 'SK', colour: '#7c3aed' };
-const LENA: Person = { initials: 'LP', colour: '#b45309' };
-const KAI: Person = { initials: 'KJ', colour: '#be123c' };
-const PRIYA: Person = { initials: 'PN', colour: '#db2777' };
-const JO: Person = { initials: 'JB', colour: '#c2410c' };
-
-const SCENES: Record<
-  AppArt,
-  {
-    brand: BrandApp;
-    title: string;
-    // What the window shows, in a line: its text alternative (Work Tracker 1689).
-    label: string;
-    status: string;
-    people: Person[];
-    scene: ReactNode;
-    route: string;
-  }
-> = {
-  diagram: {
-    brand: 'livediagram',
-    route: 'document',
-    title: 'Beta launch',
-    label:
-      "A Beta launch flowchart in livediagram, with Ada drawing a new arrow and Sam's selection live",
-    status: 'Shared · 3 here',
-    people: [ADA, SAM, LENA],
-    scene: <DiagramScene />,
-  },
-  board: {
-    brand: 'liveplanner',
-    route: 'project',
-    title: 'Launch plan',
-    label:
-      "A Launch plan board in liveplanner, its cards in four status columns and one moving to Review in Sam's hands",
-    status: 'Shared · 4 here',
-    people: [SAM, ADA, LENA, KAI],
-    scene: <BoardScene />,
-  },
-  document: {
-    brand: 'livedocuments',
-    route: 'document',
-    title: 'Quarterly review',
-    label:
-      "A Quarterly review article in livedocuments, with a chart, Lena's selection and Kai's comment in the margin",
-    status: 'Shared · 2 here',
-    people: [LENA, KAI],
-    scene: <DocumentScene />,
-  },
-  design: {
-    brand: 'livedesign',
-    route: 'design',
-    title: 'Northwind brand',
-    label:
-      'A Northwind brand in livedesign: the logo selected, a home page in the brand, the palette and a photo being cropped',
-    status: 'Shared · 2 here',
-    people: [KAI, ADA],
-    scene: <DesignScene />,
-  },
-  huddle: {
-    brand: 'livehuddle',
-    route: 'document',
-    title: 'Team Pod',
-    label:
-      'The Team Pod Space in livehuddle, the team gathered round the meeting table for a stand-up',
-    status: 'Live · 4 here',
-    people: [PRIYA, SAM, JO],
-    scene: <HuddleScene />,
-  },
-  knowledgebase: {
-    brand: 'liveknowledge',
-    route: 'document',
-    title: 'Team Handbook',
-    label:
-      "A Team Handbook knowledgebase in liveknowledge, Jo editing a page while an AI tool's question is answered from its pages",
-    status: 'Shared · 2 here',
-    people: [ADA, JO],
-    scene: <KnowledgebaseScene />,
-  },
+// What each app's tour shows, in a line: its preview's description, for screen readers and the page's Markdown.
+const LABELS: Record<AppTourSite, string> = {
+  livediagram:
+    'The livediagram tour: a system diagram from a template, shapes drawn with a click and with the Shape Pen, ready-made org charts, twelve looks, slides and walkthroughs from the canvas, and a team editing together, live',
+  liveplanner:
+    'The liveplanner tour: a plan described into being, cards with checklists and custom fields, a stand-up, a timeline, sheets, forms and dashboards, and rules that move the work',
+  livedocuments:
+    'The livedocuments tour: a slide deck from a template and from a description, a new look in one click, builds, Word files brought in, presenting with notes beside you, and export',
+  livedesign:
+    'The livedesign tour: a logo from a template, wireframes you click through, Inspect, photos in every size, and 3D models with finishes, ready to print',
+  livehuddle:
+    'The livehuddle tour: picking a Space, a living town, making your character, walking up to talk, a plan on the wall, the stage, games at the table, building your own Space and the call summed up by AI',
+  liveknowledge:
+    'The liveknowledge tour: a team handbook set up in a sentence and brought in from Notion, pages written together, page health, required reading, and answers from the pages for people and AI tools',
 };
 
 // The apps (liveworkspace/docs/specs/010-site/site.md "The front door"): one section each, in the shared order,
-// with its own logo, what it is for, three things it does, a window onto its work, and the way in.
+// with its own logo, what it is for, three things it does, its tour, and the way in.
 // Each says it signs in with the liveworkspace account: the thread between them.
 export function Apps() {
   return (
@@ -119,7 +42,7 @@ export function Apps() {
 
         <div className="mt-14 flex flex-col gap-8 sm:gap-10">
           {listedApps().map((app, i) => {
-            const scene = SCENES[app.art];
+            const site = app.name as AppTourSite;
             return (
               <article
                 key={app.id}
@@ -133,8 +56,10 @@ export function Apps() {
                     background: `radial-gradient(60% 80% at ${i % 2 ? '0% 100%' : '100% 0%'}, ${app.accent}26, transparent 70%)`,
                   }}
                 />
-                <div className="relative flex flex-col p-6 sm:p-10 lg:grid lg:grid-cols-[5fr_6fr] lg:items-center lg:gap-14 lg:p-14">
-                  {/* Below lg the column dissolves so the window can sit between the summary and the highlights. */}
+                <div
+                  className={`relative flex flex-col p-6 sm:p-10 lg:grid lg:items-center lg:gap-14 lg:p-14 ${i % 2 ? 'lg:grid-cols-[6fr_5fr]' : 'lg:grid-cols-[5fr_6fr]'}`}
+                >
+                  {/* Below lg the column dissolves so the tour can sit between the summary and the highlights. */}
                   <div className={`contents lg:block ${i % 2 ? 'lg:order-2' : ''}`}>
                     <div className="order-1">
                       <AppLogo app={app} />
@@ -175,17 +100,7 @@ export function Apps() {
                     </div>
                   </div>
                   <div className={`order-2 mt-8 lg:mt-0 ${i % 2 ? 'lg:order-1' : 'lg:order-none'}`}>
-                    <AppWindow
-                      address={workAddress(app.id, scene.route, scene.title)}
-                      app={scene.brand}
-                      title={scene.title}
-                      label={scene.label}
-                      status={scene.status}
-                      people={scene.people}
-                      accent={app.deep}
-                    >
-                      {scene.scene}
-                    </AppWindow>
+                    <AppTour site={site} label={LABELS[site]} accent={app.deep} />
                   </div>
                 </div>
               </article>

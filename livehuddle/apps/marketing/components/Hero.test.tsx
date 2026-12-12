@@ -31,7 +31,7 @@ describe('the hero', () => {
   it('shares the tour on a screen beside the calls to action', () => {
     // liveworkspace/docs/specs/006-media/tours.md "In each hero".
     expect(html).toMatch(
-      /Browse Templates<\/a><button[^>]*aria-haspopup="dialog"[^>]*aria-label="Watch the livehuddle tour, 2:13"/,
+      /Browse Templates<\/a><button[^>]*aria-haspopup="dialog"[^>]*aria-label="Watch the livehuddle tour, 5:35"/,
     );
     expect(html).toContain('Watch the tour');
   });

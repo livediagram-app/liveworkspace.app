@@ -22,10 +22,13 @@ const LOAD_CHECK_MS = 500;
 export default function TourDialog({
   site,
   startAt,
+  poster = '/tour-poster.webp',
   onClose,
 }: {
   site: TourSite;
   startAt?: number;
+  /** The poster until the first frame: the site's own, or the app's copy on liveworkspace.app's apps section. */
+  poster?: string;
   onClose: () => void;
 }) {
   const tour = TOURS[site];
@@ -105,7 +108,7 @@ export default function TourDialog({
       title={`${site} tour`}
       meta={`${tourLength(tour.seconds)} · Sound on`}
       src={src}
-      poster="/tour-poster.webp"
+      poster={poster}
       onClose={close}
       videoRef={video}
       videoProps={{
@@ -187,12 +190,12 @@ export default function TourDialog({
 
 /** This tour's transcript's own chunk, loaded with the player: only the one tour's words. */
 const TRANSCRIPTS: Record<TourSite, () => Promise<{ default: unknown }>> = {
-  livediagram: () => import('../../lib/tour-transcripts/livediagram-intro-5.json'),
-  liveplanner: () => import('../../lib/tour-transcripts/liveplanner-intro-1.json'),
-  livedocuments: () => import('../../lib/tour-transcripts/livedocuments-intro-2.json'),
-  livedesign: () => import('../../lib/tour-transcripts/livedesign-intro-1.json'),
-  livehuddle: () => import('../../lib/tour-transcripts/livehuddle-intro-2.json'),
-  liveknowledge: () => import('../../lib/tour-transcripts/liveknowledge-intro-1.json'),
+  livediagram: () => import('../../lib/tour-transcripts/livediagram-intro-6.json'),
+  liveplanner: () => import('../../lib/tour-transcripts/liveplanner-intro-2.json'),
+  livedocuments: () => import('../../lib/tour-transcripts/livedocuments-intro-3.json'),
+  livedesign: () => import('../../lib/tour-transcripts/livedesign-intro-2.json'),
+  livehuddle: () => import('../../lib/tour-transcripts/livehuddle-intro-3.json'),
+  liveknowledge: () => import('../../lib/tour-transcripts/liveknowledge-intro-2.json'),
   liveworkspace: () => import('../../lib/tour-transcripts/liveworkspace-intro-2.json'),
 };
 
