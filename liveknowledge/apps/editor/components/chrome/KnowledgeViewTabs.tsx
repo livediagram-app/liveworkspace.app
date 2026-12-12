@@ -9,6 +9,7 @@
 // ConnectTabClose).
 import type { MouseEvent, ReactNode } from 'react';
 import { HoverCard } from '@liveknowledge/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import {
   TAB_LIST_CLASS,
   TAB_NAME_BUTTON_CLASS,
@@ -118,6 +119,8 @@ export function KnowledgeViewTabs() {
   const showConnect = useEditorChrome((s) => connectTabShown(s.userPreferences));
   // The X is an account's choice: a guest has no account for it to follow (mcp-connect.md "Closing the tab").
   const signedIn = useEditorChrome((s) => !!s.accountUserId);
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): the Ask tab goes, and is back with AI.
+  const aiEnabled = useAiEnabled();
   if (!offered) return null;
   return (
     <>
@@ -128,7 +131,7 @@ export function KnowledgeViewTabs() {
         // The bar's full height, the tabs standing on its foot; a phone's four tabs share the row.
         className={`${TAB_LIST_CLASS} self-stretch phone:min-w-0 phone:flex-1 phone:shrink`}
       >
-        {knowledgeViewsShown(showConnect, current).map(
+        {knowledgeViewsShown(showConnect, current, aiEnabled).map(
           ({ view, label, short, hoverTitle, about }) => {
             const open = view === current;
             const off = offlineOff(view, offline);

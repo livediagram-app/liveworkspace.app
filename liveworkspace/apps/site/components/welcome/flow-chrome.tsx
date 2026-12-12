@@ -14,7 +14,7 @@ export const LEDES: Record<Exclude<Screen, 'welcome' | 'invited' | 'finish'>, st
   you: 'Your name and colour travel with your cursor, comments and avatar into every app.',
   team: 'A team shares everything it makes. Name it, invite who you work with, or skip and work solo.',
   connect: 'Each one is optional. Connect them now, or any time from Settings.',
-  ai: 'Ask, summarise and draft in every app. Use ours, or bring a key from your own provider.',
+  ai: 'Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off.',
   tools:
     'One MCP connection for Claude or any assistant, one CLI for your shell. Same account, every app.',
   start: 'Pick a starting point, it opens the moment you finish.',

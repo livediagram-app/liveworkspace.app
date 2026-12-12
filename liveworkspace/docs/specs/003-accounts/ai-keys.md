@@ -19,6 +19,7 @@ engineering detail are in [the blueprint](blueprints/ai-keys.md).
   for "Key Ending 4f2a"; a value under 12 characters has no hint), **who set it** and **when**.
 - Built-in AI is never a key. A person or team with no key saved uses whatever the app itself offers (liveknowledge's
   built-in AI), or nothing where the app offers none.
+- **No AI** is the third AI source, a person's own choice: no AI at all ([No AI](#no-ai)).
 
 ## Which key wins
 
@@ -44,9 +45,13 @@ built-in AI. This is deliberate: storing a person's credential to use it later w
 host's door, as API Tokens are, for a signed-in account only (a guest, a workbench and a self-hosted editor show
 none).
 
-- **Your Key** opens with **Which AI**, a two-way switch: **Built-In AI** ("Included with every app, with daily
-  limits. No key needed.") and **Your Own Key** ("Your own key, billed by the provider, with no daily
-  limits."). With no key saved it starts on Built-In AI.
+- **Your Key** opens with **Which AI**, a three-way switch: **Built-In AI** ("Included with every app, with daily
+  limits. No key needed."), **Your Own Key** ("Your own key, billed by the provider, with no daily
+  limits.") and **No AI** ("No AI features in any app, and nothing runs AI for you. Turn it back on any time.").
+  With no key saved it starts on Built-In AI; with one saved, on Your Own Key; with No AI on, on No AI. Picking No AI
+  saves it at once and says "AI is off for you…" in its place; picking either other source while No AI is on turns
+  AI back on first. Built-In AI picked with a key still saved says the key is used while it is saved, with **Remove
+  Key** (asking in place). A team's key has the two-way switch only: No AI is never a team's.
 - **Your Own Key** shows the **Provider** (the same switch: Anthropic (Claude) or OpenAI, the name as text, no
   company logo), a masked text field for the key (its placeholder the provider's prefix, `sk-ant-…`), in no form and never a
   password field, so no browser offers to save it, **Save Key**, and the **Model** (the provider's list, its most capable first chosen). Saving
@@ -55,7 +60,7 @@ none).
   Under it, "Don't have a key?" links to the help centre's How to get an Anthropic key and How to get an OpenAI key
   sections ("Your AI Keys") and to the picked provider's console, each in a new tab (`KeyHelpLinks`, shared with the
   welcome's Your AI step).
-- **Once saved** the switch gives way to the key: the provider, "Key ending 4f2a · Added 3 Nov 2026", the **Model**
+- **Once saved** the switch stays above the key: the provider, "Key ending 4f2a · Added 3 Nov 2026", the **Model**
   (a select, changed in place), **Replace Key** (the same form, with Cancel) and **Remove**, which asks in place
   (**Remove now** or **Keep**). Removed, it is back on Built-In AI.
 - **Your Teams' Keys** lists each team the person has joined. A team's admins get the same controls, for the team
@@ -79,9 +84,11 @@ no tool, script or agent can read the state or change a key.
 | `PUT /api/account/ai-key` `{ provider, model?, key }`    | checks, seals and saves it, replacing any; answers the `GET`                                                              |
 | `PATCH /api/account/ai-key` `{ model }`                  | changes the model of the saved key; answers the `GET`                                                                     |
 | `DELETE /api/account/ai-key`                             | removes it; answers the `GET`                                                                                             |
+| `GET /api/account/ai-off`                                | `{ off }`: whether the person has No AI on, for every app's page as it loads                                              |
+| `PUT /api/account/ai-off` `{ off }`                      | turns No AI on (`true`) or off (`false`); answers the `GET /api/account/ai-key` state; `400 invalid_off` for no boolean   |
 | `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key` | the same, for the team's key: its admins only (`403 admin_only`; not a joined member: `404 not_found`); answers the `GET` |
 
-`teams` is each team the person has joined, `{ id, name, canManage, key }`, `canManage` for its admins, and `key`
+The `GET /api/account/ai-key` answer also carries `off`, the person's No AI. `teams` is each team the person has joined, `{ id, name, canManage, key }`, `canManage` for its admins, and `key`
 the team's without `hint` for a member who is not one.
 
 `available` is false, and every write answers `503 ai_keys_unavailable`, while this deployment has no `AI_KEY_SECRET`:
@@ -142,6 +149,8 @@ provider }`, in the same batch as the change.
   `AI_KEY_READERS` (every product: livediagram, liveplanner, livedocuments, livedesign, livehuddle and
   liveknowledge, since [Every AI feature honours the choice](#every-ai-feature-honours-the-choice); an app that
   adopts the key is added in the same change), else `403 not_a_key_reader`. Every registered app may ask `which`.
+- **No AI first.** A person with No AI on is answered `403 ai_off` for either `want`, before the master secret is
+  checked, so it holds on a deployment that keeps no keys too; `aiKeyFor` reads it as `off`.
 - **`want`**: `key` answers `{ source: 'team' | 'account', provider, model, key }`; `which` answers the same without
   `key` (for a settings view saying which applies); none applies: `{ source: null }`. A key that will not open
   answers `409 ai_key_unreadable` `{ source }`, so the app says so rather than quietly using another.
@@ -156,6 +165,47 @@ deployment that keeps no keys has none to apply, and Settings already says "Buil
 slow, rate limited) for a signed-in person refuses the call in words ("Your AI key settings couldn't be reached just
 now"), never sending the person's words to built-in AI on a guess; an app with no accounts to ask (self-hosted) has
 no shared keys.
+
+## No AI
+
+Owner, 2026-12-12: "I want a work item that allows a user to not use any AI. We should offer this on the Choose your
+AI welcome screen under your own key. When a user sets this setting on their account, they never see the AI features
+like Describe, Ask AI etc in any App. They can then turn the setting off again to get it back". No AI is the third AI
+source beside built-in AI and a key: the person's choice to have no AI at all.
+
+- **Where it is set.** Settings › AI's Which AI switch ([Settings](#settings)), and the welcome's Your AI step, where
+  it is the third option, under Your own key, with its own item in the picture ([onboarding.md](onboarding.md)).
+- **Where it is kept.** On the account, as `noAi: true` in its `all` settings row (`NO_AI_KEY`,
+  `@liveworkspace/settings`), the store every app already reads, so it needs no table or column of its own. Turning
+  it off takes the key out. Only `PUT /api/account/ai-off` writes it: any other settings write that names it is
+  refused (`400 reserved_setting_key`, `RESERVED_ALL_KEYS`), and no editor holds it among its preferences, so no tool,
+  agent or stale page turns AI back on. Reset All Settings keeps it, as it keeps the usage events choice
+  (`RESET_KEEPS`). Closing the account deletes it with its settings.
+- **Every app hides every AI feature.** One flag in the page, `useAiEnabled()` (`@liveworkspace/settings-ui/ai-enabled`),
+  drives every AI entry point in every app: Ask AI in the footer's Tools and in Search, Describe a Plan, Describe a
+  Form, Describe a Rule and the Automations AI actions, Describe a Page, the AI text tools, Draw with AI, the photo
+  reader, the model AI, liveknowledge's Ask, Draft a Page, Describe to Set Up and Describe the Structure, and their
+  menu items, buttons, shortcuts and AI-only empty states. Each app's spec names its own. An editor starts the flag
+  for a signed-in person as it opens (`useAiSourceScope`), and liveworkspace.app's Explorer Search does for its Ask AI
+  mode.
+- **Turning it off brings everything back at once.** The flag reads `GET /api/account/ai-off` as the page starts,
+  again each time Settings › AI or the welcome changes something on the page (`liveworkspace:ai-key-changed`), and
+  again when the page comes back into view (a focus or a return to the tab, at most once in two seconds), so a change
+  made in one app applies in every other open app as soon as it is looked at, with no reload. The last answer is kept
+  in the browser (`liveworkspace:ai-off`, a boolean), so a reload with No AI on never flashes the AI features. A
+  guest, a signed-out page and a self-hosted editor have no account choice: AI is on.
+- **Refused, not just hidden.** No model runs for a person with No AI on, on a key or on built-in AI, whichever way
+  they ask. A request in person: the internal door answers `403 ai_off` ([How an app's server gets the
+  key](#how-an-apps-server-gets-the-key)). An API token, a workbench session, an assistant over MCP or the CLI: the
+  app's server asks `POST /api/account/internal/ai-off { owner }` (`aiOffFor`) with its client credentials for the
+  account it has verified; accounts that cannot answer refuse in words, as for a key. Picking built-in AI in Ask's
+  Answer With still asks (`builtInUnlessOff`), and a knowledgebase's own key does not skip it. Every AI route
+  answers `403 { error: 'ai_off', message }`, "AI is turned off for your account. Turn it back on in Settings ›
+  AI.", with nothing run or spent.
+- **Theirs alone.** One person's No AI hides AI only for them, never for the people they share an item with or for
+  their team; their teammates' AI answers and drafts in a shared item stay. Work no person's request is behind (an
+  Automation's AI steps, liveknowledge's conflict check) is the item's, and runs as before; a No AI person is not
+  offered AI actions when building a rule.
 
 ## Sealing
 

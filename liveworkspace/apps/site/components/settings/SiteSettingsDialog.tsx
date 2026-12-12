@@ -285,8 +285,8 @@ export default function SiteSettingsDialog({
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <p className="min-w-0 flex-1 basis-56 text-[10px] text-slate-500 dark:text-slate-400">
-                  Saved to your account as you change them. Each app uses them the next time it
-                  opens.
+                  Saved to your account as you change them. Your AI choice applies in every app at
+                  once; the rest, the next time each app opens.
                 </p>
               </div>
             )

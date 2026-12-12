@@ -34,7 +34,7 @@ import {
   type ItemPick,
   type ItemRuleBody,
 } from '../../item';
-import { AI_KEY_FAILED, keyedRunner, ownKeyOf, type AiKeyFailure } from '@liveworkspace/ai';
+import { AI_KEY_FAILED, AI_OFF, keyedRunner, ownKeyOf, type AiKeyFailure } from '@liveworkspace/ai';
 import { automationAiPerDay } from '../ai-caps';
 import {
   AUTOMATION_KEYED_TIMEOUT_MS,
@@ -78,7 +78,9 @@ export async function draftRule(g: Gated): Promise<Response> {
   if (own.status === 'refused')
     return own.reason === 'unreadable'
       ? keyFailed(own.failure, own.words)
-      : say(503, 'automation_ai_unavailable', own.words);
+      : own.reason === 'off'
+        ? say(403, AI_OFF, own.words)
+        : say(503, 'automation_ai_unavailable', own.words);
   const keyed = own.status === 'key' ? own : null;
   const client = keyed ? keyedRunner(keyed.caller) : kit.ai.client;
   if (!client) return say(503, 'automation_ai_unavailable', AI_NOT_SET_UP);

@@ -8,6 +8,7 @@
 // badged Community; choosing one opens the person's own copy of it.
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { DASHBOARD_PRESETS } from '@liveplanner/project';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { lucideGlyph, SparkleIcon } from '@liveplanner/ui';
 import {
   lucideChartPie,
@@ -195,8 +196,8 @@ export function StartPlanning({
   onVisualisation,
   onForm,
   onImport,
-  onDescribe,
-  onDescribeForm,
+  onDescribe: describeOffered,
+  onDescribeForm: describeFormOffered,
   onSession,
   leave = (href) => window.location.assign(href),
 }: {
@@ -229,6 +230,10 @@ export function StartPlanning({
   // Leaving for a Community tile's copy (a full navigation; tests watch it instead).
   leave?: (href: string) => void;
 }) {
+  // No AI (ai-keys.md "No AI"): Describe a Plan and Describe a Form leave the rail, the search and Forms.
+  const aiEnabled = useAiEnabled();
+  const onDescribe = aiEnabled ? describeOffered : undefined;
+  const onDescribeForm = aiEnabled ? describeFormOffered : undefined;
   // The tab's own colours (start-palette.ts).
   const palette = useStartPalette();
   // Connect File at the rail's foot, where connecting can work (useConnectStart).

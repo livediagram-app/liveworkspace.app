@@ -13,6 +13,7 @@ import {
   AUTOMATION_WAITS_MAX,
 } from '@liveworkspace/automations';
 import { CROSS_APP_STEPS_MAX, isCrossAppKind } from '@liveworkspace/automations/cross-app';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { Button, HoverCard, PlusIcon } from '@liveworkspace/ui';
 import { addActionHeroArt } from './AddActionHeroArt';
 import { StepTile } from './glyphs';
@@ -57,18 +58,20 @@ function fullWords(body: RuleBody, key: string): string | null {
 
 /** The groups for where the action goes: the rule's top level, or an If / Else list or a branch. A kind of the top
  *  level alone (and one nothing may follow) shows only there; a branch leaves out what it can't hold; a group left
- *  with no kind goes. No body (changing a step's kind): nothing is full. `only`: the kinds a step may become. */
+ *  with no kind goes. No body (changing a step's kind): nothing is full. `only`: the kinds a step may become. `ai`
+ *  false: the person has No AI on (ai-keys.md "No AI"), so no AI action (`ai_…`) is offered. */
 export function pickerGroups(
   kit: AnyAutomationsKit,
   body: RuleBody | null,
   where: PickerWhere,
   only?: (key: string) => boolean,
+  ai = true,
 ): PickerGroup[] {
   const out: PickerGroup[] = [];
   for (const g of kit.kinds.actionGroups) {
     const kinds = g.kinds.filter((k) => {
       const kind = kit.kinds.actions[k];
-      if (!kind || (only && !only(k))) return false;
+      if (!kind || (only && !only(k)) || (!ai && k.startsWith('ai_'))) return false;
       if (where !== 'top' && (kind.top || kind.last)) return false;
       return where !== 'branch' || !kind.notInBranch;
     });
@@ -192,9 +195,11 @@ export function AddActionDialog({
   // The item's tier, with Pro on: AI says what is left of the month's credits to someone who may know.
   const tier = useAutomationsTier();
   const credits = useMemo(() => (tier?.item.on ? tierUsage(tier.item, 'aiCredits') : null), [tier]);
+  // No AI (ai-keys.md "No AI"): the AI actions are not offered; a rule's existing AI steps stay as they are.
+  const aiEnabled = useAiEnabled();
   const sections = useMemo(
     () =>
-      pickerGroups(kit, body, where, only).map((g) => {
+      pickerGroups(kit, body, where, only, aiEnabled).map((g) => {
         const ai = credits !== null && g.kinds.some((k) => k.startsWith('ai_'));
         const note = ai
           ? [g.note, creditsLeftLine(credits.used, credits.limit)].filter(Boolean).join(' · ')
@@ -219,7 +224,7 @@ export function AddActionDialog({
           }),
         };
       }),
-    [kit, body, where, only, credits],
+    [kit, body, where, only, credits, aiEnabled],
   );
   return (
     <TilePicker

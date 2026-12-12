@@ -7,6 +7,7 @@ import { maySuggestTo } from '@liveworkspace/workbench/components/suggest/sugges
 import { BringInSuggestion } from '@/components/insights/BringInSuggestion';
 
 import { useAiSourceScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { usePublishDocumentVisibility } from '@/hooks/editor/document-visibility-store';
 import dynamic from 'next/dynamic';
 import { CommentBadgesContext } from '@liveworkspace/workbench/components/canvas/CommentBadgesContext';
@@ -183,8 +184,10 @@ export function EditorView() {
   const isOffline = useIsOfflineDocument(ctx.documentId);
   // Send to Diagram's draft (013-workspace/send-to-diagram.md), as the person on this session's access.
   const diagramSelf = ctx.selfParticipant?.id ?? null;
+  // It drafts with AI: not offered while the person has No AI on (liveworkspace/docs/specs/003-accounts/ai-keys.md).
+  const aiEnabled = useAiEnabled();
   const sendDiagram =
-    diagramSelf && ctx.documentId
+    diagramSelf && ctx.documentId && aiEnabled
       ? diagramDrafter({ ownerId: diagramSelf, shareCode: ctx.sessionShareCode }, ctx.documentId)
       : null;
   // Snapshots (docs/specs/013-workspace/snapshots.md): the footer's button and dialog, for an Editor of the whole item.

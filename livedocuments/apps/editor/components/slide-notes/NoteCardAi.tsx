@@ -11,6 +11,7 @@ import { TEXT_ACTION_MAX_CHARS } from '@livedocuments/api-schema';
 import { track } from '@/lib/telemetry';
 import type { KeptBlock } from '@/lib/ai-text/ai-text-keep';
 import { ARTICLE_AI_WORDS } from '@/lib/article/article-ai-words';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { AiTextButtonFace } from '@/components/ai-text/AiTextButtonFace';
 import { AiTextPanel } from '@/components/ai-text/AiTextPanel';
 import type { AiTextSurface } from '@/components/ai-text/ai-text-surface';
@@ -69,6 +70,8 @@ export function noteCardAiSurface(
 
 /** The AI button for the open card's header. */
 export function NoteCardAiButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  // No AI (describe-a-page.md "No AI"): no AI button on the card.
+  if (!useAiEnabled()) return null;
   return (
     <button
       type="button"
@@ -105,6 +108,7 @@ export function NoteCardAiPanel({
   onClose: () => void;
 }) {
   const surface = useMemo(() => noteCardAiSurface(box, text, onText), [box, text, onText]);
+  if (!useAiEnabled()) return null;
   return (
     <div className="border-t border-slate-200 px-1.5 py-1.5 dark:border-slate-700">
       <AiTextPanel surface={surface} onClose={onClose} fluid />

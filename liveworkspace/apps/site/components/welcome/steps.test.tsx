@@ -149,6 +149,47 @@ describe('Your AI', () => {
     expect(keyRefusal('rate_limited', 'OpenAI')).toMatch(/Nothing was saved\.$/);
   });
 
+  it('offers No AI under Your own key, saved as the step is left, in the picture too', async () => {
+    let off = false;
+    const request = requestOf((path, method, body) => {
+      if (path === '/ai-off' && method === 'PUT') off = (body as { off: boolean }).off;
+      return { ok: true, data: { available: true, key: null, providers, off } };
+    });
+    inStep(<AiStep request={request} />);
+    const radios = await screen.findAllByRole('radio');
+    expect(
+      radios.map((r) => r.textContent?.match(/^(Built-in AI|Your own key|No AI)/)?.[1]),
+    ).toEqual(['Built-in AI', 'Your own key', 'No AI']);
+    expect(ctx.items?.off).toMatchObject({ label: 'Choose No AI', pressed: false });
+    await act(async () => ctx.items!.off!.run());
+    expect(radios[2]!.getAttribute('aria-checked')).toBe('true');
+    expect(await screen.findByText(/stay out of sight in every app/)).toBeTruthy();
+    expect(ctx.art.at(-1)).toEqual({ ai: { own: false, saved: false, off: true } });
+    expect(await press()).toBe(true);
+    expect(request).toHaveBeenLastCalledWith('/ai-off', 'PUT', { off: true });
+    // Back on the step with No AI kept: it starts there, and Built-in AI turns AI back on.
+    cleanup();
+    inStep(<AiStep request={request} />);
+    const again = await screen.findByRole('radio', { name: /No AI/ });
+    await vi.waitFor(() => expect(again.getAttribute('aria-checked')).toBe('true'));
+    fireEvent.click(screen.getByRole('radio', { name: /Built-in AI/ }));
+    expect(await press()).toBe(true);
+    expect(request).toHaveBeenLastCalledWith('/ai-off', 'PUT', { off: false });
+    expect(off).toBe(false);
+  });
+
+  it('keeps the person on the step when No AI could not be saved', async () => {
+    const request = requestOf((path, method) =>
+      path === '/ai-off' && method === 'PUT'
+        ? { ok: false, status: 500, error: 'server_error' }
+        : answer(),
+    );
+    inStep(<AiStep request={request} />);
+    fireEvent.click(await screen.findByRole('radio', { name: /No AI/ }));
+    expect(await press()).toBe(false);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Settings › AI\.$/);
+  });
+
   it('shows a kept key, an unreachable read and a deployment without keys', async () => {
     inStep(<AiStep request={requestOf(() => answer({ provider: 'openai', hint: null }))} />);
     expect(await screen.findByText('OpenAI key')).toBeTruthy();
@@ -686,7 +727,7 @@ describe('The stage', () => {
     invitees: ['maya@example.com'],
     invitation: { teamName: 'Product Design', inviter: 'Maya Chen', memberCount: 6, joined: false },
     connect: { drive: true, google: false, push: true },
-    ai: { own: true, saved: true },
+    ai: { own: true, saved: true, off: false },
     tools: { mcp: true, cli: false },
     start: { app: 'livediagram', label: 'Flowchart' },
   };
@@ -740,6 +781,28 @@ describe('The stage', () => {
     render(<StageArt screen="ai" me={me} phone={false} />);
     expect(screen.queryByRole('button')).toBeNull();
     void container;
+  });
+
+  it('draws No AI as a third item under the prism, lit when picked, a button at least 44 px on a phone', () => {
+    const run = vi.fn();
+    const items: ArtItems = {
+      'built-in': { label: 'Choose Built-in AI', pressed: false, run: () => {} },
+      own: { label: 'Choose Your own key', pressed: false, run: () => {} },
+      off: { label: 'Choose No AI', pressed: true, run },
+    };
+    const offMe = { ...me, ai: { own: false, saved: false, off: true } };
+    for (const phone of [false, true]) {
+      render(<StageArt screen="ai" me={offMe} phone={phone} items={items} />);
+      const off = screen.getByRole('button', { name: 'Choose No AI' });
+      expect(off.getAttribute('aria-pressed')).toBe('true');
+      expect(Number.parseFloat(off.style.width)).toBeGreaterThanOrEqual(44);
+      fireEvent.click(off);
+      cleanup();
+    }
+    expect(run).toHaveBeenCalledTimes(2);
+    render(<StageArt screen="ai" me={offMe} phone={false} />);
+    expect(screen.getByText('No AI')).toBeTruthy();
+    expect(screen.getByText('Hidden in every app')).toBeTruthy();
   });
 
   it('offers Connect’s items as they orbit, disabled once done, each at least 44 px on a phone', () => {

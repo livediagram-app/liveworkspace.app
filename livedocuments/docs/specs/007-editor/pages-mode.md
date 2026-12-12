@@ -2142,13 +2142,88 @@ title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an 
 is refused (`layout_unknown`) naming the closest. The template decks that used Process Flow use Four Steps (Launch
 Keynote's Launch Plan, Workshop Kickoff's How It Runs) and Cycle (Class Lesson's water cycle).
 
+### Time
+
+The slides that show when things happen (Work Tracker 1735): a roadmap across quarters, a history of milestones, a
+plan in horizons, a dated project plan, a countdown, key dates and a project's phases. Each does one of those jobs, led
+by one thing, its headline saying what the dates mean (never only "Roadmap"), in the Intro slides' parts: the theme's
+ink and its quieter ink, hairlines doing a job, the accent carried by a shape and display type that steps down on a 4:3
+slide. Every date, span and figure is something an author edits: dates and times are text, a span is a bar they drag or
+stretch, how far a workstream has got is a real progress bar's figure (`progressHidePercent`, the status beside it
+says how it stands), and no shape is sized to a sample count. Two markers belong to these slides (slide kit,
+`slide-layout-kit.ts`): **today** (or **we are here**), an upright line and a pill in the neutral slate preset, which
+reads on a light page and a dark one alike, and a **milestone**, a diamond: solid in the accent for the big date,
+slate for a gate passed, outlined for one to come. The sample words follow Fieldwork, the inspection app, through 2027. Picked from three directions each ([design canvas](https://claude.ai/artifact/S4VqTQnQvsBD84qs1E5gku)); each
+scored 8/10 or more in the real renderer, light and dark, 16:9 and 4:3. A Time slide is never a title slide for Add
+Slide.
+
+- **Roadmap** (`slide-roadmap-lanes`). _Purpose_: what a team will deliver over the coming quarters, in parallel
+  lanes, with today and the big date marked. _Leads the eye_: the solid accent bars of committed work, then the launch
+  diamond. _Parts_: an eyebrow and the headline on the left, a key on the right (Committed, a solid accent swatch;
+  Exploring, the dashed Outline preset; Shipped, a hairline outline); the quarters across (each its name in bold over
+  its months, quieter) with an upright hairline at each quarter's start; three lanes between full-width hairlines, each
+  named on the left (in bold over what it covers, quieter); in each lane its pieces of work as bars spanning their
+  months, labelled, drawn by their state; today's marker through the lanes, its pill at their foot; the launch as an
+  accent diamond under the lanes on an upright hairline, its name in bold and its date (quieter) set to its left.
+  _When_: work in lanes over quarters or months; a plan with no dates is Now, Next, Later, one project's weekly
+  schedule a Project Plan.
+- **Milestones** (`slide-milestone-story`). _Purpose_: what has happened, a history in five dated milestones ending
+  where we are now. _Leads the eye_: the headline, then the latest milestone's accent disc. _Parts_: down the left an
+  eyebrow, the headline and, over a hairline at the foot, a figure that sums the story up in display type and what it
+  counts (quieter); down the right the five milestones on an upright rail of hairline segments between outlined
+  rings, each its year in bold (quieter), its name in bold and a line on it (quieter); the latest's year in full ink
+  and its ring a solid accent disc. _When_: a history, an origin story or a track record; what is still to come is a
+  Roadmap or Phases, photos in time order a Photo Story (Media).
+- **Now, Next, Later** (`slide-horizons`). _Purpose_: a plan in horizons with no fixed dates. _Leads the eye_: the Now
+  column on its soft card, its pill solid in the accent. _Parts_: an eyebrow and the headline (the order of the plan
+  in words); three columns, each a pill naming the horizon (Now solid, Next tinted, Later outlined) over when it
+  means (quieter), and three items in bold over hairlines; Now on a soft card, Later's items in the quieter ink, so
+  certainty fades left to right. _When_: a roadmap whose later parts are not yet dated; dated work is a Roadmap.
+- **Project Plan** (`slide-gantt-plan`). _Purpose_: a dated schedule of workstreams over weeks: how far each has got,
+  today, the launch and what is late. _Leads the eye_: the late workstream's solid accent pill, then today's line.
+  _Parts_: an eyebrow and the headline (where the plan stands); the weeks across, each its date (bold, quieter) over
+  an upright hairline; five workstreams over hairlines, each its name in bold over its owner (quieter), a progress bar
+  spanning its weeks filled to how far it has got, and its status at the right (quieter, or a solid accent pill when
+  late); a launch row with an accent diamond on its date; today's marker through the rows, its pill at their foot.
+  _When_: one project's weeks, with owners and progress; quarters across teams are a Roadmap, a project's few big
+  stages Phases.
+- **Countdown** (`slide-countdown`). _Purpose_: how long is left until one date, and what must happen first. _Leads
+  the eye_: the number of days, set enormous. _Parts_: down the left an eyebrow, the days in display type, what they
+  count down to as the headline, and over a hairline the date in bold and a line on it (quieter); down the right three
+  gates over hairlines, each its date in a pill (the next one solid in the accent, the rest tinted), its name in bold and a line on it (quieter; the next one's can say how soon it is). _When_: a launch, an event or a deadline days or
+  weeks away; several dates of equal weight are Key Dates.
+- **Key Dates** (`slide-key-dates`). _Purpose_: a handful of dates the audience must remember, the next one first in
+  the eye. _Leads the eye_: the next date's tile, solid in the accent. _Parts_: an eyebrow and the headline (what the
+  next date means for them); four date tiles in a row, each the day in display type over its month in bold capitals,
+  on a soft card or, for the next one, the accent (its words in near white, `ON_ACCENT`); under each the event in bold
+  and a line on it (quieter). _When_: dates for a diary, deadlines or an event's key days; the timetable of one day is
+  a Schedule (Agenda), one date to count down to a Countdown.
+- **Phases** (`slide-phase-band`). _Purpose_: a project in four phases, their dates, the gates between them and the
+  phase we are in. _Leads the eye_: the current phase, solid in the accent with its We Are Here marker. _Parts_: an
+  eyebrow and the headline (where the project is); one band of four phases across the slide, each named on it, the
+  ones done soft, the current one solid in the accent and the ones to come outlined; a gate diamond at each phase's
+  end (slate when passed, outlined when to come); the We Are Here marker over the current phase; under each phase its
+  dates in bold (quieter unless current) and what it delivers (quieter); a quiet line at the foot on what a gate is.
+  _When_: a project's few big stages with dates; its weekly detail is a Project Plan, a process with no calendar Four
+  Steps.
+
+Every text of a Time slide sits in a box more than 15% wider than its sample's words, so longer words typed in it wrap
+or shrink inside its column instead of widening across a neighbour, and each sample fits its box at the layout's size
+on a 16:9 and a 4:3 slide.
+
+They replace the Time slides that scored 3 to 5 out of 10 in the real renderer (Timeline, Milestones, Roadmap, Now,
+Next, Later and Project Plan, ids `slide-timeline`, `slide-milestones`, `slide-roadmap`, `slide-now-next-later`,
+`slide-project-plan`): type far too small to read across a room, headings that named a topic ("Roadmap", "How we got
+here"), a roadmap of equal grey boxes and a plan whose bars carried their percentages in print a room cannot read. A
+slide placed from one keeps its elements as they are; its stored layout names a layout no longer in the catalogue, so
+Add Slide after it starts on the title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an agent
+or a draft asking for one by id is refused (`layout_unknown`) naming the closest. The template decks that used them use
+Now, Next, Later (Quarterly Review's Next Quarter) and Milestones (Team Welcome's Our Story).
+
 ### The other categories
 
 Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
 
-- **Time**: **Timeline** (`slide-timeline`), **Milestones** (five years along a rail, a dot on it for each, what
-  happened under it), **Roadmap** (`slide-roadmap`), **Now, Next, Later** (three cards of bullet points) and
-  **Project Plan** (`slide-project-plan`).
 - **Detail**: **Comparison** (`slide-comparison`), **Compare Two** (two cards side by side, each a name, a line and
   three points, a "vs" disc between them) and **Pricing Table** (a title and a lead over one table: features down the
   side, three plans across in ticks, crosses and prices, the middle plan's column highlighted; see
@@ -2161,7 +2236,7 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   and a contact line), **Thank You and Image** (a thank you beside a full-height picture) and **Resources** (four
   links, each an icon in a disc, a title and where to find it).
 
-Sixty-seven in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
+Sixty-nine in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
 and no two of its text boxes overlap on either shape.
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs

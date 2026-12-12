@@ -43,6 +43,7 @@ import type { AutomationListedRule } from '@liveplanner/api-schema';
 import { SparkleIcon } from '@liveplanner/ui';
 import { NOTIFY_GLYPHS, WaitGlyph } from '@liveworkspace/automations-ui/glyphs';
 import { crossAppGroup } from '@liveworkspace/automations-ui/cross-app/cross-app-group';
+import { runsAi } from '@liveworkspace/automations-ui/runs-ai';
 import { snapshotGroup, snapshotKitActions } from '@liveworkspace/automations-ui/item/snapshot-kit';
 import { crossAppKitActions } from '@liveworkspace/automations-ui/cross-app/cross-app-kit';
 import {
@@ -360,7 +361,11 @@ export const PLAN_AUTOMATIONS_KIT = defineAutomationsKit<
   },
   valuesLine: 'Put a value of the card, like its title or due date, at the caret.',
   templates: {
-    list: AUTOMATION_TEMPLATES,
+    // Built once over an empty plan, only to read whether its steps run AI (hidden with No AI on).
+    list: AUTOMATION_TEMPLATES.map((t) => ({
+      ...t,
+      ai: runsAi(t.build({ statuses: [], phases: new Map(), types: [], timeZone: 'UTC' }).body),
+    })),
     categories: AUTOMATION_TEMPLATE_CATEGORIES.map((id) => ({
       id,
       name: AUTOMATION_TEMPLATE_CATEGORY_NAMES[id],

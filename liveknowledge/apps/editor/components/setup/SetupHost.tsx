@@ -5,6 +5,7 @@
 // one chunk fetched on the first open, inside an error area of its own, so none of it is in the editor's first
 // bundle and a crash in it leaves the editor standing.
 import dynamic from 'next/dynamic';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useEffect } from 'react';
 import { AreaErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { useAiSettingsOpen } from '@/lib/knowledge-ask/ai-settings-open';
@@ -48,7 +49,9 @@ export function SetupWhenOpen() {
   // the menu's AI Settings did nothing there (sweep 2026-11-21).
   const aiSettingsOpen = useAiSettingsOpen();
   const overPages = useKnowledgeView() === 'pages';
-  const settingsOpen = aiSettingsOpen && overPages;
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): AI Settings is an AI feature too.
+  const aiEnabled = useAiEnabled();
+  const settingsOpen = aiSettingsOpen && overPages && aiEnabled;
   const setup = mode && offered;
   if (!setup && !settingsOpen) return null;
   return (

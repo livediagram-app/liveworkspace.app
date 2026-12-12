@@ -61,11 +61,13 @@ rewrites it; prettier then lines up its columns).
 | `slide-decision-flow`     | Decision Flow         | title, body ×13, figures ×2                       |
 | `slide-checklist`         | Checklist             | title, body ×16, figures ×1                       |
 | `slide-who-does-what`     | Who Does What         | title, body ×17, figures ×4                       |
-| `slide-timeline`          | Timeline              | title, subtitle, body ×8, figures ×8              |
-| `slide-milestones`        | Milestones            | title, body ×5, figures ×5                        |
-| `slide-roadmap`           | Roadmap               | title, subtitle, body ×12                         |
-| `slide-now-next-later`    | Now, Next, Later      | title, bullets ×9, body ×3                        |
-| `slide-project-plan`      | Project Plan          | title, body ×22, figures ×9                       |
+| `slide-roadmap-lanes`     | Roadmap               | title, body ×25, figures ×4                       |
+| `slide-milestone-story`   | Milestones            | title, body ×12, figures ×6                       |
+| `slide-horizons`          | Now, Next, Later      | title, body ×16                                   |
+| `slide-gantt-plan`        | Project Plan          | title, body ×25                                   |
+| `slide-countdown`         | Countdown             | title, body ×12, figures ×1                       |
+| `slide-key-dates`         | Key Dates             | title, body ×13, figures ×4                       |
+| `slide-phase-band`        | Phases                | title, body ×15                                   |
 | `slide-comparison`        | Comparison            | title, subtitle, body ×9                          |
 | `slide-compare-cards`     | Compare Two           | title, bullets ×6, body ×5                        |
 | `slide-pricing-table`     | Pricing Table         | title, subtitle, table                            |

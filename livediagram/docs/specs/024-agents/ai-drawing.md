@@ -272,6 +272,23 @@ its choice are Ask's own.
   gate refused and a stopped turn cost nothing. Try Again is a new turn. With Pro off nothing is counted but the day.
 - On a key nothing is counted, and a key that fails says so (Fix Key), never falling back to built-in AI.
 
+## No AI
+
+A person who picks No AI in Settings › AI ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai))
+sees no AI feature in livediagram, and none comes back until they turn AI on again, when every one returns at once:
+
+- **Draw with AI**: its Tools row, the empty tab's start entry (the foot leads with Import) and Edit with AI on the
+  selection's bars.
+- **Ask AI**: its Tools row and Search's Ask AI mode (the empty Search says "Start typing to search.").
+- **The photo reader**: a photographed wall is still read, on this device only. Nothing goes to the server's model
+  or a key, nothing is charged, and the review shows no line saying which AI reads.
+- **Automations**: Describe a Rule and the AI actions are not offered.
+- **Send to Knowledge Base's summary**: refused by the server (`403 ai_off`); the page is still sent without one.
+
+The server refuses each AI route for the person (`403 ai_off`, nothing run), whether the call comes from the editor,
+an API token or the MCP. One person's No AI hides AI for them alone: collaborators on the same canvas keep theirs, and
+an AI Change already on the canvas stays in its history.
+
 ## What the AI is sent and what it may answer
 
 - The fixed instructions: the edit operations' vocabulary and placements, the graph's fields and styles, the shapes,

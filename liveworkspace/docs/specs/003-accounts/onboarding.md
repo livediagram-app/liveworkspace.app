@@ -44,11 +44,15 @@ owner, 2026-12-11).
    its action inside it on the right): three side by side on a desktop, stacked full width on a phone, and the note
    under them ("Drive and Google sign-in open Google…") sits apart from the tiles. In the picture the three orbit the
    prism, and pressing one there does what its tile's action does (Connect, or turning notifications on).
-3. **Your AI.** Built-in AI (included, a daily allowance, no key) or your own key (Anthropic or OpenAI, billed by the
-   provider, no daily limit). A key goes through the existing AI keys flow and nothing else
+3. **Your AI.** Its line: "Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off."
+   Built-in AI (included, a daily allowance, no key), your own key (Anthropic or OpenAI, billed by the
+   provider, no daily limit), or, under Your own key, **No AI** ("No AI features in any app, and nothing runs AI for
+   you"; [ai-keys.md "No AI"](ai-keys.md#no-ai)), saved as the step is left (`PUT /api/account/ai-off`), and turned
+   back off when the step is left on another choice. A step opened with No AI on starts on it. A key goes through the existing AI keys flow and nothing else
    ([ai-keys.md](ai-keys.md)): checked with the provider, sealed, its last four shown, never kept in the page, the
    onboarding state, telemetry or an address. A refused key says what the provider said and that nothing was saved.
-   Pressing Built-in AI or Your own key in the picture picks it, as its option below does. Under the key field, "Don't
+   Pressing Built-in AI, Your own key or No AI in the picture picks it, as its option below does: No AI is the
+   third item, under the prism between the other two, smaller, its ring lit and both beams grey when picked. Under the key field, "Don't
    have a key?" links to the help centre's step-by-step sections (How to get an Anthropic key, How to get an OpenAI
    key, in "Your AI Keys") and to the picked provider's console, each in a new tab; Settings › AI's key editor shows
    the same links, one shared piece (`KeyHelpLinks`).

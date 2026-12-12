@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withAccountHost } from '../../test/account-host';
 import { AI_KEY_CHANGED_EVENT } from '../../ai-source/ai-source-model';
+import { aiEnabledNow, setAiOff } from '../../ai-enabled';
 import { AiKeyPanel } from './AiKeyPanel';
 import { aiKeyPath, modelLabel, type AiKeysAnswer, type AiKeyState } from './ai-keys';
 
@@ -63,6 +64,10 @@ beforeEach(() => {
       sent.push({ url, method, body });
       if (method === 'GET') return json(200, state);
       if (refusal) return json(refusal.status, { error: refusal.error });
+      if (url.endsWith('/ai-off')) {
+        state = { ...state, off: (body as unknown as { off: boolean }).off };
+        return json(200, state);
+      }
       const team = /teams\/([^/]+)\/ai-key/.exec(url)?.[1];
       const apply = (key: AiKeyState | null) => {
         if (team)
@@ -235,6 +240,68 @@ describe('Settings › AI, your own key', () => {
     expect(container.querySelector('[role=alert]')?.textContent).toContain('Something went wrong');
     await press('Try Again');
     expect(container.textContent).toContain('Your Key');
+  });
+});
+
+describe('Settings › AI, No AI', () => {
+  afterEach(() => setAiOff(false));
+
+  it('is the third source: picked, it is saved at once and every AI feature on the page hides', async () => {
+    await render();
+    expect(buttons('No AI')).toHaveLength(1);
+    const heard = vi.fn();
+    window.addEventListener(AI_KEY_CHANGED_EVENT, heard);
+    await press('No AI');
+    window.removeEventListener(AI_KEY_CHANGED_EVENT, heard);
+    expect(writes()).toEqual([{ url: '/api/account/ai-off', method: 'PUT', body: { off: true } }]);
+    expect(buttons('No AI')[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('[data-ai-off]')?.textContent).toContain('AI is off for you.');
+    expect(aiEnabledNow()).toBe(false);
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it('turns AI back on when Built-In AI or Your Own Key is picked, the key form showing for a key', async () => {
+    state = { ...state, off: true };
+    await render();
+    expect(buttons('No AI')[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(field()).toBeNull();
+    await press('Your Own Key');
+    expect(writes()).toEqual([{ url: '/api/account/ai-off', method: 'PUT', body: { off: false } }]);
+    expect(aiEnabledNow()).toBe(true);
+    expect(field()).not.toBeNull();
+    await press('No AI');
+    await press('Built-In AI');
+    expect(writes().map((w) => w.body)).toEqual([{ off: false }, { off: true }, { off: false }]);
+    expect(container.textContent).toContain('Every app’s AI features run on built-in AI for you');
+  });
+
+  it('keeps a saved key while AI is off, and offers to remove it when Built-In AI is picked', async () => {
+    state = { ...state, key: SET };
+    await render();
+    expect(buttons('Your Own Key')[0]!.getAttribute('aria-pressed')).toBe('true');
+    await press('No AI');
+    expect(container.querySelector('[data-ai-key-state]')).toBeNull();
+    await press('Built-In AI');
+    expect(container.textContent).toContain('Your key is used while it’s saved.');
+    await press('Remove Key');
+    await press('Remove now');
+    expect(writes().at(-1)).toMatchObject({ method: 'DELETE', url: '/api/account/ai-key' });
+  });
+
+  it('stays where it was and says why when No AI could not be saved', async () => {
+    await render();
+    refusal = { status: 500, error: 'server_error' };
+    await press('No AI');
+    expect(container.querySelector('[role=alert]')).not.toBeNull();
+    expect(buttons('Built-In AI')[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(aiEnabledNow()).toBe(true);
+  });
+
+  it('is never offered for a team: one person’s No AI is theirs alone', async () => {
+    state = { ...state, teams: [{ id: 'team_1', name: 'Design', canManage: true, key: null }] };
+    await render();
+    expect(buttons('No AI')).toHaveLength(1);
+    expect(buttons('Built-In AI')).toHaveLength(2);
   });
 });
 

@@ -1,8 +1,34 @@
 // @vitest-environment jsdom
 // docs/specs/007-editor/ai-text-actions.md "Where it shows" (a speaker note card): plain text a line a block, the
 // selection changed (or the whole card), written only when the card still reads as it did.
-import { describe, expect, it, vi } from 'vitest';
-import { noteBlocksToText, noteCardAiSurface, noteTextToBlocks } from './NoteCardAi';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
+import { AI_TEXT_WORDS } from '@/components/ai-text/ai-text-words';
+import {
+  NoteCardAiButton,
+  noteBlocksToText,
+  noteCardAiSurface,
+  noteTextToBlocks,
+} from './NoteCardAi';
+
+vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+
+afterEach(() => {
+  cleanup();
+  setAiOff(false);
+});
+
+describe('note card AI with and without No AI', () => {
+  it('hides its button while the person has No AI on, and shows it again with AI', async () => {
+    render(<NoteCardAiButton open={false} onToggle={() => {}} />);
+    expect(await screen.findByRole('button', { name: AI_TEXT_WORDS.button })).toBeTruthy();
+    act(() => setAiOff(true));
+    expect(screen.queryByRole('button', { name: AI_TEXT_WORDS.button })).toBeNull();
+    act(() => setAiOff(false));
+    expect(await screen.findByRole('button', { name: AI_TEXT_WORDS.button })).toBeTruthy();
+  });
+});
 
 const boxWith = (value: string, start: number, end: number) => {
   const el = document.createElement('textarea');

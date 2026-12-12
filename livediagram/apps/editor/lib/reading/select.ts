@@ -1,3 +1,4 @@
+import { aiEnabledNow } from '@liveworkspace/settings-ui/ai-enabled';
 import type { NoteCrop } from '@livediagram/api-schema';
 import { apiAiReadNotes } from '@/lib/api/ai';
 import { readCropsInBrowser } from './browser-reader';
@@ -97,13 +98,15 @@ function withBudgetFailover(server: CropReader, device: CropReader): CropReader 
 // `keyed`: the person's own key applies (note-reader.md "On your own key"), so the server reads on it even where the
 // deployment has no model. `onDevice`: the person chose to read on this device, or a charged read's re-read with no
 // live pass ("What the editor shows"), so nothing is sent and nothing spent.
+// No AI (liveworkspace ai-keys.md "No AI"): nothing goes to the server's AI reader or a key; this device reads, as a
+// deployment with no model does.
 export function selectReader(deps: {
   aiEnabled: boolean;
   ownerId: string;
   keyed?: boolean;
   onDevice?: boolean;
 }): SelectedReader {
-  if (!deps.onDevice && (deps.aiEnabled || deps.keyed === true)) {
+  if (!deps.onDevice && aiEnabledNow() && (deps.aiEnabled || deps.keyed === true)) {
     return { kind: 'server', read: withBudgetFailover(serverReader(deps.ownerId), readInBrowser) };
   }
   return { kind: 'browser', read: readInBrowser };

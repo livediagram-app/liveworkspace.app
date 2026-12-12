@@ -8,6 +8,7 @@ import {
   type EditorContextValue,
 } from '@/app/document/[id]/EditorContext';
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { KnowledgebaseMenu } from './KnowledgebaseMenu';
 
 // docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The knowledgebase's menu".
@@ -37,6 +38,7 @@ vi.mock('@/lib/knowledge-settings/ai-editing-open', () => ({
 }));
 
 afterEach(() => {
+  setAiOff(false);
   cleanup();
   vi.clearAllMocks();
   Object.assign(offered, { describe: true, ai: true, publish: true });
@@ -108,6 +110,21 @@ describe('the knowledgebase’s menu', () => {
     fireEvent.focus(button());
     expect(screen.queryByRole('tooltip')).toBeNull();
     expect(screen.queryByText('Rename, style, import, export and more.')).toBeNull();
+  });
+
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): AI Settings goes, and is back with AI.
+  it('has no AI Settings row while the person has No AI on, and has it again when AI is on', async () => {
+    setAiOff(true);
+    open();
+    fireEvent.click(button());
+    expect((await screen.findByRole('menu')).textContent).toContain('Import');
+    expect(rows()).not.toContain('AI Settings');
+    fireEvent.click(button());
+    cleanup();
+    setAiOff(false);
+    open();
+    fireEvent.click(button());
+    expect(await screen.findByRole('menuitem', { name: 'AI Settings' })).toBeTruthy();
   });
 
   it('holds an Editor’s rows in order, Delete last under a separator', () => {

@@ -23,8 +23,8 @@
         "{\"title\": \"A 4 km trip\", \"subtitle\": \"By car, and by Wheelhouse.\", \"body\": [\"Car\", \"£6 with parking\", \"18 minutes door to door\", \"Ten minutes to park\", \"Wheelhouse\", \"£1.20 a ride\", \"14 minutes door to door\", \"Dock at the door\", \"Cheaper, quicker and no parking.\"], \"notes\": \"For a short trip the bike wins on all three things people care about.\"}"
       ],
       [
-        "{\"layout\": \"slide-milestones\"}",
-        "{\"title\": \"How we got here\", \"cards\": [{\"figure\": \"2023\", \"caption\": \"Founded in Leeds\"}, {\"figure\": \"2024\", \"caption\": \"First city live\"}, {\"figure\": \"2025\", \"caption\": \"Three cities\"}, {\"figure\": \"2026\", \"caption\": \"First profit\"}], \"notes\": \"Four years, three cities, and this year we turned a profit in our first one.\"}"
+        "{\"layout\": \"slide-milestone-story\"}",
+        "{\"title\": \"From one bike shed to three cities\", \"figures\": [\"180k\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"], \"body\": [\"OUR STORY\", \"rides taken since our first city went live\", \"An idea in a shed\", \"Two founders and ten second-hand bikes.\", \"Founded in Leeds\", \"A grant from the city council.\", \"First city live\", \"Two hundred bikes across Leeds.\", \"Three cities\", \"Sheffield and York join.\", \"First profit\", \"Our first city pays its way.\"], \"notes\": \"Four years, three cities, and this year we turned a profit in our first one.\"}"
       ],
       [
         "{\"layout\": \"slide-funnel-stages\"}",

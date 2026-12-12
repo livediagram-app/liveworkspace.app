@@ -47,6 +47,8 @@ const EXPECTED = new Set([
   'tab_busy',
   'forbidden',
   'ask_unavailable',
+  // No AI on: the page's own flag hides every AI feature, so this only answers a request already on its way.
+  'ai_off',
   'invalid_key',
   'invalid_model',
   'no_question',

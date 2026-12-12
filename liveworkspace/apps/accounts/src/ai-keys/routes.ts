@@ -17,6 +17,7 @@ import { error, json, readBody, type WaitUntil } from '../account-api/http.ts';
 import type { Env } from '../env.ts';
 import { rangeOf } from '../rate-limit.ts';
 import { getTeamAuthority } from '../teams.ts';
+import { readAiOff, writeAiOff } from './ai-off.ts';
 import { sendAiKeyChanged, teamAiKeyEvent, type AiKeyChange } from './notify.ts';
 import { aiKeyHint, aiKeySecrets, isAiKeyShaped, sealAiKey, type AiKeyOwner } from './seal.ts';
 import {
@@ -55,21 +56,24 @@ const CHECK_REFUSAL: Partial<Record<ModelFailureKind, [number, string]>> = {
 // refused before it is read.
 const MAX_AI_KEY_BODY_BYTES = 4096;
 
-/** Whether `parts` is an AI key route (`['ai-key']`, `['teams', id, 'ai-key']`). */
+/** Whether `parts` is an AI route (`['ai-key']`, `['ai-off']`, `['teams', id, 'ai-key']`). */
 export const isAiKeyPath = (parts: string[]): boolean =>
-  (parts.length === 1 && parts[0] === 'ai-key') ||
+  (parts.length === 1 && (parts[0] === 'ai-key' || parts[0] === 'ai-off')) ||
   (parts.length === 3 && parts[0] === 'teams' && parts[2] === 'ai-key');
 
 type Owner = { kind: AiKeyOwnerKind; id: string; teamName?: string };
 
 async function readState(env: Env, userId: string) {
   const db = env.AUTH_DB;
-  const [own, teams] = await Promise.all([
+  const [own, teams, off] = await Promise.all([
     readAiKey(db, 'account', userId),
     readTeamAiKeys(db, userId),
+    readAiOff(db, userId),
   ]);
   return {
     available: aiKeySecrets(env) !== null,
+    // No AI: every app hides its AI features for this person, and every AI call for them is refused.
+    off,
     key: own ? stateOf(own) : null,
     teams: teams.map((team) => {
       const canManage = team.role === 'admin';
@@ -96,6 +100,19 @@ export async function aiKeyRoutes(
   deps: AiKeyDeps = {},
 ): Promise<Response | null> {
   if (!isAiKeyPath(parts)) return null;
+  // No AI (ai-keys.md "No AI"): read by every app's page as it loads, so its own small answer; set by Settings › AI
+  // and the welcome's Your AI step, answering the whole state. No key is needed, so no secret and no write limit.
+  if (parts[0] === 'ai-off') {
+    if (request.method === 'GET') return json({ off: await readAiOff(env.AUTH_DB, actor.id) });
+    if (request.method !== 'PUT') return error(405, 'method_not_allowed');
+    const { off } = await readBody(request);
+    if (typeof off !== 'boolean') return error(400, 'invalid_off');
+    if (!(await writeAiOff(env.AUTH_DB, actor.id, off, (deps.now ?? Date.now)()))) {
+      return error(404, 'unknown_owner');
+    }
+    console.info('[ai-keys] no-ai', { off });
+    return json(await readState(env, actor.id));
+  }
   const personal = parts.length === 1;
   const team = !personal;
   const { method } = request;

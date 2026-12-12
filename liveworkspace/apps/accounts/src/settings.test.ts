@@ -117,6 +117,22 @@ describe('settings', () => {
     });
   });
 
+  it('refuses No AI from any write but its own route, which sets and clears it', async () => {
+    expect(await writeSettings(db, ADA, null, { all: { noAi: false } })).toMatchObject({
+      ok: false,
+      status: 400,
+      error: 'reserved_setting_key',
+    });
+    expect(await writeSettings(db, ADA, null, { all: { noAi: true } }, 1_000, true)).toMatchObject({
+      ok: true,
+      value: { all: { noAi: true } },
+    });
+    expect(await writeSettings(db, ADA, null, { all: { noAi: null } }, 2_000, true)).toMatchObject({
+      ok: true,
+      value: { all: {} },
+    });
+  });
+
   it('bounds a row, and a write past it changes nothing', async () => {
     const half = 'x'.repeat(SETTINGS_MAX_BYTES / 2);
     expect(

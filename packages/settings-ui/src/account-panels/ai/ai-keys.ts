@@ -17,10 +17,15 @@ export type AiTeamKey = { id: string; name: string; canManage: boolean; key: AiK
 
 export type AiKeysAnswer = {
   available: boolean;
+  // No AI (ai-keys.md "No AI"): every app hides its AI features for this person. Absent from an older server: on.
+  off?: boolean;
   key: AiKeyState | null;
   teams: AiTeamKey[];
   providers: AiProviderChoice[];
 };
+
+/** Where No AI is read and set on the account API (`PUT { off }` answers the whole state). */
+export const AI_OFF_ROUTE = '/ai-off';
 
 /** Where one owner's key lives on the account API. */
 export const aiKeyPath = (teamId: string | null): string =>

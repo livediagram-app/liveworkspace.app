@@ -157,10 +157,21 @@ export function joinSettings(all: SettingsBlob, app: SettingsBlob): SettingsBlob
   return joined;
 }
 
+// No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): `true` in the `all` row when the person has turned
+// every AI feature off, absent otherwise. Kept beside the settings every app reads, but no editor holds it in its
+// preferences (it is no ALL_SETTING_KEYS key, so joinSettings leaves it out) and no settings write may set it: only
+// the AI routes do (`PUT /api/account/ai-off`), for a signed-in person, so no tool, agent or stale editor turns AI
+// back on for someone who turned it off.
+export const NO_AI_KEY = 'noAi';
+
+/** The `all` keys only their own route writes: a settings patch that names one is refused. */
+export const RESERVED_ALL_KEYS: readonly string[] = [NO_AI_KEY];
+
 // Reset All Settings (liveworkspace/docs/specs/003-accounts/accounts.md "Resetting every setting"): the keys a reset
 // keeps. Sending anonymous usage events is a consent, not a preference, so a reset never turns them back on for
-// someone who turned them off. Each is an `all` key, so the accounts Worker keeps it in that row alone.
-export const RESET_KEEPS = ['telemetryEnabled'] as const satisfies readonly AllSettingKey[];
+// someone who turned them off; No AI is the same kind of choice, so a reset never turns AI back on. Each is an `all`
+// key, so the accounts Worker keeps it in that row alone.
+export const RESET_KEEPS: readonly string[] = ['telemetryEnabled', NO_AI_KEY];
 
 /** What a reset leaves of a blob: only the RESET_KEEPS keys it holds. Every other key goes, which is its default. */
 export function resetSettingsBlob(blob: SettingsBlob): SettingsBlob {

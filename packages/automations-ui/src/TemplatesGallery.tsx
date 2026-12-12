@@ -7,6 +7,7 @@
 
 import { useId, useState, type ReactElement } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useAutomationsKit, useAutomationsOffer } from './kit-context';
 
 /** A tile's tooltip where there is something to say, else the tile alone. */
@@ -41,15 +42,18 @@ export function TemplatesGallery({
   const hidden = useAutomationsOffer().hiddenTemplateCategories;
   const offered = (category: string) => !hidden?.has(category);
   const names = new Map(templates.categories.map((c) => [c.id, c.name]));
-  const shown = templates.list.filter(
-    (t) => offered(t.category) && (filter === 'all' || t.category === filter),
-  );
+  // No AI (ai-keys.md "No AI"): a template whose steps run AI is left out, and a category left with none goes too.
+  const aiEnabled = useAiEnabled();
+  const listed = templates.list.filter((t) => offered(t.category) && (aiEnabled || !t.ai));
   const chips: readonly { value: string; label: string }[] = [
     { value: 'all', label: 'All' },
     ...templates.categories
-      .filter((c) => offered(c.id))
+      .filter((c) => offered(c.id) && (aiEnabled || listed.some((t) => t.category === c.id)))
       .map((c) => ({ value: c.id, label: c.name })),
   ];
+  // A chip that went with No AI falls back to All.
+  const current = chips.some((c) => c.value === filter) ? filter : 'all';
+  const shown = listed.filter((t) => current === 'all' || t.category === current);
   return (
     <section aria-labelledby={headingId} data-templates="" className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center gap-2">
@@ -64,9 +68,9 @@ export function TemplatesGallery({
             <button
               key={c.value}
               type="button"
-              aria-pressed={filter === c.value}
+              aria-pressed={current === c.value}
               onClick={() => setFilter(c.value)}
-              className={`${CHIP_BASE} ${filter === c.value ? CHIP_ON : CHIP_OFF}`}
+              className={`${CHIP_BASE} ${current === c.value ? CHIP_ON : CHIP_OFF}`}
             >
               {c.label}
             </button>

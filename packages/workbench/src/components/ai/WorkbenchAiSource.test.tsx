@@ -6,6 +6,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { announceAiKeyChanged } from '@liveworkspace/settings-ui/ai-source';
+import { aiEnabledNow, setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 
 const hoisted = vi.hoisted(() => ({
   track: vi.fn(),
@@ -44,10 +45,16 @@ const PROVIDERS = [
   },
 ];
 let held: Record<string, unknown>;
-const fetchSpy = vi.fn(async (_url: string, _init?: RequestInit) => Response.json(held));
+let off = false;
+const fetchSpy = vi.fn(async (url: string, _init?: RequestInit) =>
+  Response.json(url.endsWith('/ai-off') ? { off } : held),
+);
+// The calls the source line made, apart from the page's No AI read.
+const keyCalls = () => fetchSpy.mock.calls.filter(([url]) => !url.endsWith('/ai-off'));
 
 beforeEach(() => {
   held = { available: true, key: null, teams: [], providers: PROVIDERS };
+  off = false;
   vi.stubGlobal('fetch', fetchSpy);
 });
 afterEach(() => {
@@ -77,8 +84,8 @@ describe('WorkbenchAiSource', () => {
       </Editor>,
     );
     await settle();
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchSpy.mock.calls[0]!;
+    expect(keyCalls()).toHaveLength(1);
+    const [url, init] = keyCalls()[0]!;
     expect(url).toBe('/api/workspace/account/ai-key');
     expect((init!.headers as Record<string, string>)['authorization']).toBe('Bearer bearer-1');
     expect(screen.getByText('Built-in AI')).toBeTruthy();
@@ -156,5 +163,34 @@ describe('hasOwnAiKey', () => {
     expect(await hasOwnAiKey()).toBe(true);
     hoisted.bearer.mockResolvedValueOnce(null);
     expect(await hasOwnAiKey()).toBe(false);
+  });
+});
+
+describe('No AI in an editor', () => {
+  it('reads the account’s choice for a signed-in person only, and follows it as Settings changes it', async () => {
+    off = true;
+    const { unmount } = render(
+      <Editor teamId={null} signedIn>
+        <p>{String(aiEnabledNow())}</p>
+      </Editor>,
+    );
+    await settle();
+    expect(fetchSpy.mock.calls.map(([url]) => url)).toContain('/api/workspace/account/ai-off');
+    expect(aiEnabledNow()).toBe(false);
+    off = false;
+    await act(async () => announceAiKeyChanged());
+    expect(aiEnabledNow()).toBe(true);
+    unmount();
+    // A guest's editor has no account choice: AI is on, and nothing is read.
+    fetchSpy.mockClear();
+    setAiOff(true);
+    render(
+      <Editor teamId={null} signedIn={false}>
+        x
+      </Editor>,
+    );
+    await settle();
+    expect(aiEnabledNow()).toBe(true);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

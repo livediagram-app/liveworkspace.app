@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { IndexError, type KnowledgeSend } from '@liveworkspace/index-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { comeBackToPage, leaveReturnClock } from '@liveworkspace/explorer/return-to-tab-testing';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), info: vi.fn(), warning: vi.fn() }));
 vi.mock('../../hooks/ui/useToast', () => ({ useToast: () => toast }));
@@ -92,6 +93,7 @@ const open = (
 
 afterEach(() => {
   cleanup();
+  setAiOff(false);
   localStorage.clear();
   vi.clearAllMocks();
 });
@@ -249,6 +251,20 @@ describe('SendToKnowledgeDialog', () => {
 });
 
 // Add as a connected tab (connected-tabs.md "Linked from a Send to").
+describe('SendToKnowledgeDialog with No AI', () => {
+  it('offers no Write With AI and no Focus while AI is off, and both come back with AI', async () => {
+    setAiOff(true);
+    open(client());
+    await pickKbAndPage();
+    expect(await screen.findByRole('button', { name: 'Add Without Summary' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Write With AI/ })).toBeNull();
+    expect(screen.queryByLabelText(/Focus/)).toBeNull();
+    act(() => setAiOff(false));
+    expect(await screen.findByRole('button', { name: /Write With AI/ })).toBeTruthy();
+    expect(await screen.findByLabelText(/Focus/)).toBeTruthy();
+  });
+});
+
 describe('connect as tabs', () => {
   it('links the source and the knowledgebase once the section is inserted', async () => {
     const c = client();

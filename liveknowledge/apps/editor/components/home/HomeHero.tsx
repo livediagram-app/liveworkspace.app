@@ -4,6 +4,7 @@
 // that searches every knowledgebase as you type and asks the one in its scope chip, up to three of the person's own
 // recent questions, and the illustration. Two columns that stack on a phone.
 import { isComposingKey } from '@liveworkspace/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button, CompactEmptyState, NoMatches, Select } from '@liveknowledge/ui';
 import { SEARCH_MAX_QUERY_CHARS } from '@liveknowledge/knowledge';
@@ -142,7 +143,10 @@ export function HomeHero({
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const none = ready && knowledgebases.length === 0;
-  const canAsk = scope !== null && words.trim() !== '';
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): the field searches only; no Ask, no scope chip
+  // and no Ask Again.
+  const ai = useAiEnabled();
+  const canAsk = ai && scope !== null && words.trim() !== '';
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -177,8 +181,9 @@ export function HomeHero({
           What do you need to know{firstName ? `, ${firstName}` : ''}?
         </h1>
         <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
-          Search every page your team has written, or ask a question and get an answer that says
-          which pages it came from and who verified them.
+          {ai
+            ? 'Search every page your team has written, or ask a question and get an answer that says which pages it came from and who verified them.'
+            : 'Search every page your team has written.'}
         </p>
 
         <form onSubmit={submit} className="mt-7 max-w-xl" role="search">
@@ -195,7 +200,7 @@ export function HomeHero({
                 <SearchIcon />
               </span>
               <label htmlFor={fieldId} className="sr-only">
-                Search or ask
+                {ai ? 'Search or ask' : 'Search'}
               </label>
               <input
                 id={fieldId}
@@ -207,7 +212,11 @@ export function HomeHero({
                 maxLength={SEARCH_MAX_QUERY_CHARS}
                 disabled={none}
                 placeholder={
-                  none ? 'Make a knowledgebase to search it' : 'Search, or ask a question'
+                  none
+                    ? 'Make a knowledgebase to search it'
+                    : ai
+                      ? 'Search, or ask a question'
+                      : 'Search every knowledgebase'
                 }
                 onChange={(event) => {
                   onWords(event.target.value);
@@ -216,22 +225,24 @@ export function HomeHero({
                 onKeyDown={onKeyDown}
                 className="min-w-0 flex-1 bg-transparent py-1.5 text-base text-slate-900 outline-none placeholder:text-slate-500 disabled:cursor-not-allowed dark:text-white dark:placeholder:text-slate-400"
               />
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                disabled={!canAsk}
-                className="shrink-0"
-              >
-                <AskIcon />
-                Ask
-              </Button>
+              {ai ? (
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={!canAsk}
+                  className="shrink-0"
+                >
+                  <AskIcon />
+                  Ask
+                </Button>
+              ) : null}
             </div>
             {open ? <Results search={search} onClear={() => onWords('')} /> : null}
           </div>
           {/* The scope chip's row keeps its height whether the list is in or not, so nothing below it moves. */}
           <div className="mt-2.5 flex min-h-8 flex-wrap items-center gap-2 text-[13px] text-slate-600 dark:text-slate-400">
-            {scope !== null && knowledgebases.length > 0 ? (
+            {ai && scope !== null && knowledgebases.length > 0 ? (
               <>
                 <span id={`${fieldId}-scope`}>Ask goes to</span>
                 <Select
@@ -254,7 +265,7 @@ export function HomeHero({
           </div>
         </form>
 
-        {examples.length > 0 ? (
+        {ai && examples.length > 0 ? (
           <div className="mt-4 max-w-xl" data-home-examples="">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Ask Again

@@ -1,5 +1,6 @@
 'use client';
 
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
@@ -185,7 +186,14 @@ export function useCanvasChromePanels({
   // loses edit rights with it open sees it close with its button (item-types.md "The Card Types panel").
   const cardTypesOpen = activeDockPanel === 'card-types' && !readOnly;
   const trashOpen = activeDockPanel === 'plan-trash';
-  const planAiOpen = activeDockPanel === 'plan-ai';
+  // No AI (ai-keys.md "No AI"): an open Plan AI panel closes with its button.
+  const aiEnabled = useAiEnabled();
+  const planAiOpen = activeDockPanel === 'plan-ai' && aiEnabled;
+  // Its button gone, the panel is closed rather than left to come back over nothing when AI does.
+  const planAiStranded = activeDockPanel === 'plan-ai' && !aiEnabled;
+  useEffect(() => {
+    if (planAiStranded) closeDockPanel();
+  }, [planAiStranded, closeDockPanel]);
 
   // Mounted from its first opening on, never before (its code loads then), and kept mounted after so
   // the folders someone expanded stay expanded.

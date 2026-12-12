@@ -56,6 +56,7 @@ import { useStartPalette } from '@/components/start/useStartPalette';
 import { useConnectStart } from '@/components/connect/useConnectStart';
 import { useStartImport } from './useStartImport';
 import { AiDrawIcon, openAiDraw } from '@/components/ai-draw/useAiDrawTool';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 
 // A Community post's live card image: this app's api's, since the document is this app's.
 const communityImage = (shareCode: string) => `${API_BASE}${communityImagePath(shareCode)}`;
@@ -133,6 +134,8 @@ export function StartFromTemplates({
   const connect = useConnectStart();
   // Import above it, into this tab, for an editor who may change it (useStartImport).
   const imports = useStartImport();
+  // No AI (liveworkspace ai-keys.md "No AI"): the foot leads with Import, no Draw with AI.
+  const aiEnabled = useAiEnabled();
   // How the Community's tiles draw here: this app's card image, the credit in the panel's muted ink.
   const tiles: CommunityStartTileOptions = {
     imageUrl: communityImage,
@@ -241,7 +244,7 @@ export function StartFromTemplates({
             ? [
                 // Draw with AI leads the foot (docs/specs/024-agents/ai-drawing.md "The tool"), on a diagram's start
                 // for whoever may import: it closes the start and opens the tool.
-                ...(mode === 'diagram'
+                ...(mode === 'diagram' && aiEnabled
                   ? [
                       {
                         id: 'ai-draw',

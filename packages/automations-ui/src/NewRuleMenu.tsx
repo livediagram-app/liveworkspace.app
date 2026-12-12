@@ -37,7 +37,8 @@ export function NewRuleMenu({
   offReason?: string | undefined;
   onBlank: () => void;
   onTemplates: () => void;
-  onDescribe: () => void;
+  // Absent while the person has No AI on: the menu has no Describe a Rule.
+  onDescribe?: (() => void) | undefined;
   // Inside Tools: the tools' full-width footer button, its menu opening upward (owner, 2026-11-17).
   footer?: boolean;
 }) {
@@ -87,12 +88,14 @@ export function NewRuleMenu({
             icon={<TemplateIcon />}
             onClick={pick(onTemplates)}
           />
-          <MenuActionRow
-            plain
-            label="Describe a Rule"
-            icon={<SparkleIcon size={16} />}
-            onClick={pick(onDescribe)}
-          />
+          {onDescribe ? (
+            <MenuActionRow
+              plain
+              label="Describe a Rule"
+              icon={<SparkleIcon size={16} />}
+              onClick={pick(onDescribe)}
+            />
+          ) : null}
         </PortalMenu>
       ) : null}
     </>

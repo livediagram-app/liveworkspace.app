@@ -31,9 +31,15 @@ import {
   type SetupSuggestion,
   type SqlStatement,
 } from '@liveknowledge/knowledge';
-import { ModelCallError, callModel, modelFailureWords } from '@liveworkspace/ai';
+import {
+  AI_OFF,
+  AI_OFF_WORDS,
+  ModelCallError,
+  callModel,
+  modelFailureWords,
+} from '@liveworkspace/ai';
 import type { KnowledgeSetupProvider, KnowledgeSetupSuggestion } from '@liveknowledge/api-schema';
-import { ASK_UNAVAILABLE_WORDS, applyingAi, askerOf, isAiRefusal } from '../knowledge/ai-settings';
+import { ASK_UNAVAILABLE_WORDS, isAiRefusal, personAi } from '../knowledge/ai-settings';
 import { rowsOf, runAll } from '../knowledge/knowledge-db';
 import { modelDoorFor } from '../knowledge/model-door';
 import { builtInAi, suggestOnBuiltIn } from '../knowledge/setup-built-in-ai';
@@ -135,8 +141,10 @@ export async function handleSetupSuggest({
   });
   if (refusal) return refused(REFUSAL[refusal].status, refusal, REFUSAL[refusal].message);
   // The knowledgebase's key, its team's, the person's own, or built-in AI (search-and-ask.md "Which key answers").
-  const ai = await applyingAi(env, document.id, askerOf(ctx, document.teamId));
+  const ai = await personAi(env, ctx, document.id, document.teamId, false);
   // A key that does not open, or accounts that could not answer, is refused as Ask refuses it (isAiRefusal).
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): nothing runs, on any key or built-in AI.
+  if (ai === 'ai-off') return refused(403, AI_OFF, AI_OFF_WORDS);
   if (isAiRefusal(ai))
     return refused(409, 'ask_unavailable', ASK_UNAVAILABLE_WORDS[ai], { reason: ai });
   const existing = existingOf(body?.existing);

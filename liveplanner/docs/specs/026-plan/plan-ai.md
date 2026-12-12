@@ -211,6 +211,13 @@ Each in fixed words:
 - a reply that would not read twice: "The AI's answer couldn't be read. Try saying it another way.";
 - the request not answered at all: "That didn't work. Check your connection and try again."
 
+## No AI
+
+With No AI on ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) the AI
+button leaves the cluster and the folded Plan strip's menu, an open panel closes, and `POST /api/plan-ai` answers
+`403 ai_off`, Built-In AI picked or not. Every liveplanner AI feature it hides is listed in
+[describe-a-plan.md "No AI"](describe-a-plan.md#no-ai).
+
 ## Limits and cost
 
 - An ask has **20 seconds** on built-in AI (a key's thinking model the keyed wait) and answers at most **3,000

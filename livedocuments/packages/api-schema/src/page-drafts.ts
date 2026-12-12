@@ -43,6 +43,8 @@ export const PAGE_DRAFT_ERRORS = [
   'page_draft_built_in_limit',
   'page_draft_failed',
   'ai_key_failed',
+  // The person has No AI on (403): nothing ran.
+  'ai_off',
   'ai_credits_used',
   'ask_by_others_limit',
 ] as const;

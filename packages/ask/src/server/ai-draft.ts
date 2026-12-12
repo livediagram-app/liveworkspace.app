@@ -11,6 +11,8 @@ import {
   callModel,
   isKeyFailureKind,
   modelFailureWords,
+  AI_OFF,
+  builtInUnlessOff,
   ownKeyOf,
   type AiKeyFailure,
   type ModelCaller,
@@ -26,7 +28,8 @@ export type ItemAiDoor = Omit<AskDoor, 'itemWord'> & { itemId: string };
 export type AiDraftCodes<C extends string = string> = { unavailable: C; limit: C; failed: C };
 
 /** The refusals every operation shares, whoever's they are. */
-export type AiDraftSharedCode = typeof AI_KEY_FAILED | 'ai_credits_used' | 'ask_by_others_limit';
+export type AiDraftSharedCode =
+  typeof AI_KEY_FAILED | typeof AI_OFF | 'ai_credits_used' | 'ask_by_others_limit';
 
 /** The operation's own words for the refusals it says in them. */
 export type AiDraftWords = {
@@ -81,15 +84,17 @@ export async function openAiDraft<C extends string>(
 ): Promise<AiDraft | { refused: Response }> {
   const { accountId, codes, words, refuse } = opts;
   const clock = door.now ?? Date.now;
-  const own = opts.builtInChosen
-    ? ({ status: 'built-in' } as const)
-    : ownKeyOf(await door.aiKey(opts.teamId), door.through);
+  // Accounts is asked even when built-in AI is picked: No AI refuses either way.
+  const asked = ownKeyOf(await door.aiKey(opts.teamId), door.through);
+  const own = opts.builtInChosen ? builtInUnlessOff(asked) : asked;
   if (own.status === 'refused')
     return {
       refused:
         own.reason === 'unreadable'
           ? refuse(422, AI_KEY_FAILED, own.words, { aiKey: own.failure })
-          : refuse(503, codes.unavailable, own.words),
+          : own.reason === 'off'
+            ? refuse(403, AI_OFF, own.words)
+            : refuse(503, codes.unavailable, own.words),
     };
   let caller: ModelCaller;
   let keyed: Pick<AiKeyFailure, 'source' | 'provider'> | null = null;

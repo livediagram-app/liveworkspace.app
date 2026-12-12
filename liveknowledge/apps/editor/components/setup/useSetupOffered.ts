@@ -6,6 +6,7 @@
 // button); after that it is `add` (Describe to Add Pages). The answer is one short string read from the
 // store, so a keystroke renders nothing here until it changes.
 import { useContext, useSyncExternalStore } from 'react';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { EditorChromeContext, type EditorContextValue } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { knowledgebaseIsEmpty } from '@/lib/knowledge-setup/setup-empty';
@@ -35,5 +36,7 @@ export function useSetupOffered(): SetupMode | null {
     () => null,
   );
   const offline = useIsOfflineDocument(documentId);
-  return offline ? null : offered;
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): offered nowhere, and back with AI.
+  const aiEnabled = useAiEnabled();
+  return offline || !aiEnabled ? null : offered;
 }

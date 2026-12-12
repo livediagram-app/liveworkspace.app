@@ -5,7 +5,13 @@
 // picked, else built-in AI on Ask's daily count and, with Pro on, an AI credit from whoever pays for the plan. Nothing
 // is made here: the editor makes the changes as the person's own edits. Every refusal's message is fixed words; the
 // instruction, the tab and the reply are never logged.
-import { keyedRunner, ownKeyOf, type AiKeySource } from '@liveworkspace/ai';
+import {
+  AI_OFF,
+  builtInUnlessOff,
+  keyedRunner,
+  ownKeyOf,
+  type AiKeySource,
+} from '@liveworkspace/ai';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
 import {
   ASK_WORDS,
@@ -128,14 +134,15 @@ async function askPlanAi(ctx: RouteContext): Promise<Response> {
   // that could not say, is refused in words, never swapped for built-in AI on a guess.
   const env = ctx.env;
   const teamId = idOf(body['teamId']);
-  const own =
-    body['ai'] === 'built-in'
-      ? ({ status: 'built-in' } as const)
-      : ownKeyOf(await personAiKey(accountCredentials(env), ctx, teamId));
+  // Accounts is asked even when built-in AI is picked: No AI refuses either way.
+  const applies = ownKeyOf(await personAiKey(accountCredentials(env), ctx, teamId));
+  const own = body['ai'] === 'built-in' ? builtInUnlessOff(applies) : applies;
   if (own.status === 'refused')
     return own.reason === 'unreadable'
       ? keyFailedResponse(own.failure, own.words)
-      : refuse(503, 'plan_ai_unavailable', own.words);
+      : own.reason === 'off'
+        ? refuse(403, AI_OFF, own.words)
+        : refuse(503, 'plan_ai_unavailable', own.words);
   let client: AutomationsAi;
   let keyed: { source: AiKeySource; provider: string } | null = null;
   const started = Date.now();

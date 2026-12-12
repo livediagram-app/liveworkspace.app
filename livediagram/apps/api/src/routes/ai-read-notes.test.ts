@@ -494,6 +494,14 @@ describe('on the person’s own key', () => {
     expect((await away.json<Record<string, unknown>>())['error']).toBe('ai_error');
   });
 
+  it('refuses a person with No AI on before anything is read', async () => {
+    keyFor.mockResolvedValue({ status: 'off' });
+    const off = await handleAiReadNotes(signedIn());
+    expect(off.status).toBe(403);
+    expect((await off.json<Record<string, unknown>>())['error']).toBe('ai_off');
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
   it('never asks for a key for a guest, or for anything but a read', async () => {
     await handleAiReadNotes(makeCtx());
     await handleAiReadNotes(makeCtx({ accountUserId: 'user_a', method: 'GET' }));

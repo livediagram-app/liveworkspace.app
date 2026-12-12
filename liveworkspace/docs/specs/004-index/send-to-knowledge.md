@@ -114,7 +114,9 @@ on a page in liveknowledge. They stay as they are here.", and liveknowledge's ar
    the section is written, the source gets a connected tab that opens the knowledgebase, and with Both ways the
    knowledgebase one back ([Add as a connected tab](connected-tabs.md#linked-from-a-send-to)).
 7. **Write With AI** (with "Uses 1 AI credit" beside it when Pro is on) asks for the summary; **Add Without Summary**
-   skips the AI: the section is the items' labels as a list, the picture and the link.
+   skips the AI: the section is the items' labels as a list, the picture and the link. With
+   [No AI](../003-accounts/ai-keys.md#no-ai) on there is no Write With AI, no Focus and no credit line: Add Without
+   Summary is the one way on, as the primary button, and the summary route answers `403 ai_off`.
 
 **The preview** replaces the form's lower half: the heading, the summary rendered as it will read, the picture and the
 Sent From line, with **Insert**, **Edit** and **Cancel**. Edit turns the summary into a text area (Markdown), and Done

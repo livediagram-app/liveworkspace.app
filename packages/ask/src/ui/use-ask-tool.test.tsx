@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 
@@ -38,9 +39,21 @@ const hostOf = (item: ChromeToolsItem): AskHost => {
 beforeEach(() => {
   door.published = [];
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setAiOff(false);
+});
 
 describe('Ask AI in an editor', () => {
+  it('leaves Tools while the person has No AI on, and comes back with AI', () => {
+    renderHook(() => useAskTool(input()));
+    expect(last().items).toHaveLength(1);
+    act(() => setAiOff(true));
+    expect(last().items).toEqual([]);
+    act(() => setAiOff(false));
+    expect(row()).toMatchObject({ id: 'ask-ai' });
+  });
+
   it('publishes its row for the open item, under Find, staying open beside the canvas', () => {
     renderHook(() => useAskTool(input()));
     expect(last().key).toBe('ask-ai');

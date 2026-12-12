@@ -11,6 +11,8 @@ import {
   callModel,
   isKeyFailureKind,
   modelFailureWords,
+  AI_OFF,
+  builtInUnlessOff,
   ownKeyOf,
   type AiKeyFailure,
   type BuiltInAiBinding,
@@ -153,14 +155,15 @@ export async function serveAsk(door: AskDoor): Promise<Response> {
   let caller: ModelCaller;
   // On a key: whose it is and whose API, for a failure the person fixes in Settings.
   let keyed: Pick<AiKeyFailure, 'source' | 'provider'> | null = null;
-  const own =
-    body.ai === 'built-in'
-      ? ({ status: 'built-in' } as const)
-      : ownKeyOf(await door.aiKey(teamId), door.through);
+  // Accounts is asked even when built-in AI is picked: No AI refuses either way.
+  const asked = ownKeyOf(await door.aiKey(teamId), door.through);
+  const own = body.ai === 'built-in' ? builtInUnlessOff(asked) : asked;
   if (own.status === 'refused')
     return own.reason === 'unreadable'
       ? refuse(422, AI_KEY_FAILED, own.words, { aiKey: own.failure })
-      : refuse(503, 'ask_unavailable', own.words);
+      : own.reason === 'off'
+        ? refuse(403, AI_OFF, own.words)
+        : refuse(503, 'ask_unavailable', own.words);
   if (own.status === 'key') {
     caller = own.caller;
     keyed = { source: own.source, provider: own.provider };
