@@ -165,35 +165,20 @@ moves between them, and the one account that joins them.
    broke there. A gradient paints the same in every layer. The legal pages' title glows follow the same rule, and
    `hero-paint-guard.test.ts` holds both.
 2. **The apps** (`#apps`): one section per app in `@liveworkspace/sites`, in that order, each with
-   its own logo, a tagline, its summary, three things it does, a window onto its work with someone in
-   it, and a button in its deep accent naming the work: **Start Diagramming**, **Start Planning**, **Start Writing**,
-   **Start Designing**, **Start Huddling**, **Start a Knowledgebase**. Below `lg` the window sits between the summary and the three things it does. The window reads as a
-   screenshot of the app at its best: the shared **browser window** every app illustration is shown in
-   (`BrowserWindow` in `@liveworkspace/marketing-site`: window controls, back and forward, the address with its
-   padlock, share and new tab, on a layered shadow), the address the work really opens at (the app's site, its route
-   and an id), the app's own bar (its prism, the work's name and state, who is in it, **Share** in its deep accent),
-   then the work, full of real words, never placeholder bars. To assistive tech and AI tools each window is one
-   picture (`role="img"`) named by a line on what it shows ("A Beta launch flowchart in livediagram, with Ada
-   drawing a new arrow…", the `label` in `Apps.tsx`), everything inside it hidden, and its bar's words (the
-   address, the work's name and state, the initials, Share, a cursor's name) drawn by CSS from an attribute (the
-   shared `MockText`), so even a tool that reads every word of the page never runs them into the copy (Work
-   Tracker 1689). The screen is drawn on a 640-wide grid in `em` (its font
-   size a 64th of the window's width), so it scales as one picture from a phone to a wide desktop instead of
-   reflowing. The work: livediagram, a **Beta launch** flowchart with an icon on every step, a decision looping back
-   on No, a sticky, a comment pin, Sam's selection and Ada drawing a new arrow, beside the tool rail and the zoom;
-   liveplanner, a **Launch plan** board (Board, Sheet, Dashboard and Form views, four status columns of typed cards
-   with due dates, checklists, comments and assignees, one card on its way to Review in Sam's hands over the gap it
-   will land in); livedocuments, a **Quarterly review** article (its pages rail with an article, a slide and an
-   infographic, the page with heading, byline, copy and a chart, Lena's selection under the format bar, Kai's
-   comment in the margin); livedesign, a **Northwind brand** (layers with the mark selected, the logo with its
-   selection and size, a home page in the brand, the palette, a photo Kai is cropping, and the inspector); livehuddle,
-   the Space's **Team Pod** as the app draws it, a **real capture of the 3D Space** rather than a drawing (the team
-   round the meeting table, one with a coffee asking "Morning all! Stand-up?", one focusing at a desk, the
-   Receptionist by the Avatar Pad, with no cursor; `public/captures/huddle-light.webp` and `-dark.webp`, taken by
-   livehuddle's capture scripts, `livehuddle/apps/marketing/scripts/space-captures/`, from a local stack, each a lazy
-   image with its size set, the page fetching only its appearance's); liveknowledge, a **Team Handbook** (the knowledgebase's pages as a tree, the
-   page "How we ship" with its trail, a line Jo is editing, a link to another page and a decision called out, and in
-   the margin an AI tool's question answered with the pages it read).
+   its own logo, a tagline, its summary, three things it does, **the app's tour**, and a button in its deep accent
+   naming the work: **Start Diagramming**, **Start Planning**, **Start Writing**, **Start Designing**, **Start
+   Huddling**, **Start a Knowledgebase**. The tour shows every app
+   really working (Thomas: "I want the illustrations in the Our Apps bit on liveworkspace to show the videos
+   instead of the illustrations"). It is the app's own tour ([tours](../006-media/tours.md) "On liveworkspace.app's
+   apps", `components/landing/AppTour.tsx`): a muted preview of the cut that plays inline while its section is on
+   screen and pauses off it (never with reduced motion, which keeps the poster), in a 16:9 box rounded and ringed as
+   the tour band's poster, on the app's poster; a "Watch the tour" pill with a play disc and the length, laid over it
+   as the shared `TourTrigger`, opens the shared player with sound and chapters; a small Pause button stops the
+   preview. Under it the tour in words (the shared `TourTranscript`, closed) and its `VideoObject`, so each app's
+   section names its tour, its length, its chapters and its words in the page's HTML and in its Markdown for agents.
+   To assistive tech and AI tools the preview is a figure whose caption is a line on what the tour shows (the
+   `label` in `Apps.tsx`). From `lg` the tour takes the wider column, alternating sides from app to app; below `lg`
+   it sits between the summary and the three things it does, its box reserved so nothing shifts.
    Every logo is the app's own UI package `Brand`, with its hover
    shimmer, "live" in the app's deep shade on light and its own 400 on dark, which reads at AA on a dark card where its 500
    accent does not (`components/landing/AppLogo.tsx`). The three things are each app's headline features as it stands (livediagram's workshops, liveplanner's
