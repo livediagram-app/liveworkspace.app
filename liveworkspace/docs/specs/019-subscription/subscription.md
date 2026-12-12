@@ -488,6 +488,14 @@ answer 404, and the organisation's page shows no Billing tab and no Pro switches
   has them **at that moment**, subscribe, change which teams get Pro, open the billing portal or merge billing.
 - **Which teams get Pro.** **All teams** (every team in it now and every team made or moved in later) or **Chosen
   teams** (a switch on each row of its Teams table). Kept here (`organisation_billing`, `organisation_teams`).
+- **Before it subscribes, nothing is Pro** (Work Tracker 1754). The choice can be made before subscribing, and
+  applies once the organisation does: until then, and again once its subscription has ended, `GET /organisation`
+  reports every team `covered: false`, with `chosen` saying whether the choice includes it. A team is `covered` only
+  while the organisation's own subscription is live (`active`, `past_due` or `cancelling`), which is also when its
+  team rows exist, so the billing read never says Pro where the limits don't give it. The Teams tab shows each
+  team "Free" (or "Pays itself", for one on its own subscription) with no switch, no "Pro for", and the line "No
+  subscription yet. Choose Billing to cover your teams."; the Billing tab shows "Pro for, once you subscribe" and,
+  under Chosen teams, every team with a switch to include it, so the checkout is for the teams chosen.
 - **Seats are people, counted once.** The organisation's seats are the joined people of the teams it covers, each
   person once however many of those teams they are in, never fewer than 3. Accounts counts them
   (`POST /api/account/internal/organisations/read`). The Billing tab shows, per team, its members and the seats it
@@ -516,7 +524,7 @@ answer 404, and the organisation's page shows no Billing tab and no Pro switches
 
 | Route (browser, the account's token)                               | Does                                                                                                        |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `GET /organisation?id=`                                            | the organisation's billing: state, coverage, seats and cost per team and in total (admins)                  |
+| `GET /organisation?id=`                                            | the organisation's billing: state, coverage (chosen, and covered while subscribed), seats and cost (admins) |
 | `POST /organisation/coverage` `{ organisation, all?, team?, on? }` | All teams or Chosen teams, or one team's switch (admins)                                                    |
 | `POST /organisation/merge` `{ from, into }`                        | checks (`check: true`) or moves the absorbed one's billing (an admin of `into`, after accounts merged them) |
 | `POST /checkout`, `/portal` `{ owner: 'o:<id>' }`                  | as for a team, for the organisation's admins                                                                |
