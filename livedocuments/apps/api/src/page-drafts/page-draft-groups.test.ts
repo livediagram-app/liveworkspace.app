@@ -60,7 +60,7 @@ describe('finding the groups', () => {
   it('never a card of words, nor one holding a list of numbered items', () => {
     expect(groupsOf('slide', 'slide-agenda')).toEqual([]);
     expect(groupsOf('slide', 'slide-key-idea')).toEqual([]);
-    expect(groupsOf('infographic', 'newsletter-front')).toEqual([]);
+    expect(groupsOf('infographic', 'contents')).toEqual([]);
   });
 
   it('reads a text by its place: a lone figure’s card, a label above, three lines at most', () => {

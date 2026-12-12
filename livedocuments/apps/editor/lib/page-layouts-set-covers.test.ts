@@ -6,10 +6,7 @@ import { PAGE_LAYOUTS } from '@livedocuments/templates';
 const IDS = [
   'report-cover',
   'magazine-cover',
-  'book-cover',
   'proposal-cover',
-  'case-study-cover',
-  'newsletter-front',
   'contents',
   'certificate',
 ] as const;
@@ -28,15 +25,12 @@ const xs = (els: Element[], label: string) =>
   els.find((e) => 'label' in e && e.label === label) as unknown as Box;
 
 describe('the Covers set', () => {
-  it('files the eight covers under the category of their job', () => {
+  it('files the five covers under the category of their job', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
       ['report-cover', 'intro'],
       ['magazine-cover', 'intro'],
-      ['book-cover', 'intro'],
       ['proposal-cover', 'intro'],
-      ['case-study-cover', 'intro'],
-      ['newsletter-front', 'intro'],
       ['contents', 'agenda'],
       ['certificate', 'design'],
     ]);
@@ -87,13 +81,11 @@ describe('the Covers set', () => {
     expect(kinds(els)).toContain('image');
   });
 
-  it('frames the book and the certificate in a double rule', () => {
-    for (const id of ['book-cover', 'certificate']) {
-      const frames = layout(id)
-        .build(TALL)
-        .filter((e) => e.type === 'shape' && e.fillColor === 'transparent' && e.width > 300);
-      expect(frames.length).toBeGreaterThanOrEqual(2);
-    }
+  it('frames the certificate in a double rule', () => {
+    const frames = layout('certificate')
+      .build(TALL)
+      .filter((e) => e.type === 'shape' && e.fillColor === 'transparent' && e.width > 300);
+    expect(frames.length).toBeGreaterThanOrEqual(2);
     const cert = layout('certificate').build(WIDE);
     expect(labels(cert)).toEqual(expect.arrayContaining(['Amara Okafor', 'Sam Patel', 'Date']));
     expect(cert.some((e) => e.type === 'shape' && e.shape === 'icon' && e.iconId === 'award')).toBe(
@@ -109,24 +101,11 @@ describe('the Covers set', () => {
     expect(square).not.toContain('Reference');
   });
 
-  it('ends the case study in three results and a source line', () => {
-    const els = layout('case-study-cover').build(TALL);
-    expect(labels(els)).toEqual(expect.arrayContaining(['89%', '3.4x', '£1.2m']));
-    expect(labels(els).some((l) => l.startsWith('Results measured'))).toBe(true);
-  });
-
   it('lists six chapters with their pages, dropping notes where rows are short (a square)', () => {
     const tall = labels(layout('contents').build(TALL));
     for (const n of ['01', '02', '03', '04', '05', '06', '03', '30']) expect(tall).toContain(n);
     expect(tall).toContain('A letter from our chair');
     const short = labels(layout('contents').build(SQUARE));
     expect(short).not.toContain('A letter from our chair');
-  });
-
-  it('runs the newsletter In this issue as a column on a wide page, two by two on a tall one', () => {
-    const tall = layout('newsletter-front').build(TALL);
-    const wide = layout('newsletter-front').build(WIDE);
-    expect(xs(tall, '02').y).toBe(xs(tall, '03').y);
-    expect(xs(wide, '02').x).toBe(xs(wide, '03').x);
   });
 });

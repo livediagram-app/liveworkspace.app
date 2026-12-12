@@ -48,7 +48,7 @@ describe('carryPageContent', () => {
   it('keeps the new layout ids, so its pinned arrows hold', () => {
     const placed = build('process');
     const out = carryPageContent(
-      relabel(build('title'), 'Your big headline', 'Q3 Results'),
+      relabel(build('title'), 'Your first ninety days as a manager', 'Q3 Results'),
       placed,
     );
     expect(out.map((el) => el.id)).toEqual(placed.map((el) => el.id));
@@ -58,10 +58,10 @@ describe('carryPageContent', () => {
   });
 
   it('carries a title page into a poster: title, lead and picture', () => {
-    let page = relabel(build('title'), 'Your big headline', 'Q3 Results');
+    let page = relabel(build('title'), 'Your first ninety days as a manager', 'Q3 Results');
     page = relabel(
       page,
-      'One line on what this page shows, and why it matters.',
+      'What to do in your first week, month and quarter, and who to ask when you are stuck.',
       'Revenue grew in every region.',
     );
     page = page.map((el) => (el.type === 'image' ? { ...el, imageId: 'photo-1' } : el));
@@ -202,7 +202,7 @@ describe('carryPageContent', () => {
   });
 
   it('carries into slide layouts too', () => {
-    const page = relabel(build('title'), 'Your big headline', 'Q3 Results');
+    const page = relabel(build('title'), 'Your first ninety days as a manager', 'Q3 Results');
     const slide = carryPageContent(page, pageLayoutById('slide-cover').build(TALL));
     expect(labels(slide)).toContain('Q3 Results');
   });

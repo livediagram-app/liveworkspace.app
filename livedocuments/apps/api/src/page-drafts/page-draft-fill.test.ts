@@ -133,21 +133,27 @@ describe('the sample copied back', () => {
 });
 
 describe('a part’s number slot', () => {
+  // The Section Divider (rebuilt in Work Tracker 1739) reads its number, title and line as one card.
   it('never takes a figure longer than it holds, left for the page to drop', () => {
     const divider = entry('infographic', 'section-divider');
-    expect(divider.samples.find((s) => s.slot === 'figures[0]')!.text).toBe('01');
+    expect(divider.samples.find((s) => s.slot === 'figures[0]')!.text).toBe('02');
+    expect(divider.groups[0]).toMatchObject({ figure: 'figure', figureMax: 3 });
     const long = readLayoutFill(
       divider,
-      JSON.stringify({ title: 'Results', 'figures[0]': '1.4M' }),
+      JSON.stringify({
+        'body[0]': 'Annual review',
+        cards: [{ figure: '1.4M', caption: 'Results' }],
+      }),
       'p',
     )!;
-    expect(long.text.figures).toEqual(['']);
+    expect(long.text.figures![0]).toBe('');
     const fits = readLayoutFill(
       divider,
-      JSON.stringify({ title: 'Results', 'figures[0]': '02' }),
+      JSON.stringify({ 'body[0]': 'Annual review', cards: [{ figure: '03', caption: 'Results' }] }),
       'p',
     )!;
-    expect(fits.text.figures).toEqual(['02']);
+    expect(fits.text.figures![0]).toBe('03');
+    expect(fits.text.title).toBe('Results');
   });
 });
 
