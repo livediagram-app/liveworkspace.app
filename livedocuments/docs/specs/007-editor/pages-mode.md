@@ -951,7 +951,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   something by its own colour, icon, picture, opacity or border (a recommended option's heavy border, a frame's
   none) is left as it is. The preset is the element's own, so the person can restyle it like any other.
 
-- **Ninety-two layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
+- **Ninety-five layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
   colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
   tab's built-in theme (`themedForTab`), keeping the colours it sets itself (a shape bound to a colour preset takes
   that preset's colours for the theme); on a dark page (a dark fill), from the theme's dark half, so its words are
@@ -990,8 +990,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   17. **Progress Report**: four goals, each a name, its percentage and a progress bar, and an
       "Updated" line.
   18. **Roadmap**: Now, Next and Later columns, three item cards each.
-  19. **Agenda**: six timed items, each a title and a note (two columns of three on a page not
-      clearly taller than wide).
+  19. **Agenda**: rebuilt for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
   20. **Questions and Answers**: four questions in bold, each with its answer.
   21. **Profile**: a round photo, a name, a role, a short bio and a stat row of three facts.
   22. **Pros and Cons**: a heading, then Pros (ticks, green) and Cons (crosses, rose) side by side,
@@ -1031,10 +1030,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       stacked in a tinted panel on the right.
   36. **Foreword**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
   37. **Programme Cover**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
-  38. **Contents**: "Inside this report", a "Contents" title and an intro line, then
-      six chapters, each a hairline, a big number, a bold name, a note and its page number on the
-      right. Notes drop where rows are short. Tall: the chapters run down the page. Wide: the title
-      block and a picture on the left, the chapters on the right.
+  38. **Contents**: rebuilt for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
   39. **Certificate**: inside a double rule, the heading, "This is proudly presented to", the name
       set large, the reason, and two signature lines (name, then Date) around an
       award seal. Pages up to 1.3 times taller than wide (including square) set one line of tracked
@@ -1061,10 +1057,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       from" fare stamp over its corner, three facts (an icon beside a figure and a caption) and a
       foot of where and by when to book. Tall: stacked. Square or wide: the name across the top, the
       photo down the left, the facts stacked down the right.
-  45. **Workshop**: an eyebrow, a two-line title, a lead, a photo beside three ticked points and a
-      when / how many / how much stat row. Along the foot is a tear-off strip of dashed tabs, each
-      with the class and a phone number running up it. Square or wide: the words and stat row on the
-      left, the photo and points on the right, the strip across the foot.
+  45. **Meeting Agenda**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
   46. **We're Hiring**: the company line, "We're hiring." set huge beside an icon disc, a lead,
       three open-role cards (role, team and terms, an arrow), three perks with icons and an "Apply
       by" banner. Tall: stacked. Square or wide: the pitch, perks and banner on the left, an "Open
@@ -1221,10 +1214,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   82. **Welcome Aboard**: a "Please welcome" pill, a large round photo, the name, the role, three
       facts across (an icon over a line each) and the handle row with "Say hi below"; a wide page
       sets the photo on the left and the name, role and facts (as icon rows) on the right.
-  83. **Webinar**: a "Free live webinar" pill, the talk's title over two lines, when, how long and
-      where (an icon row each), the host on a card (round photo, "Your host", name and role; a
-      square page drops the "Your host" line) and a full-width "Save your seat" button; a wide page
-      sets the talk on the left and the host's portrait, name and role on the right.
+  83. **Objectives**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
   84. **How It Works**: an image with four numbered hotspots on it, a key giving each step's name
       and note, and the one figure that sells it ("3x") over its source line. Wide, square and 4:5
       pages set the image over the figure on the left and the key down the right; a taller page puts
@@ -1258,6 +1248,9 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       result over time. Wide, square and 4:5 pages set the four meanings in a row, each linked to
       its term, with the example beside the chart below; a taller page sets the meanings two by two
       with no lines, then the chart, then the example at the foot.
+  93. **Course Outline**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+  94. **In This Issue**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+  95. **Conference Schedule**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
 - **Categories** (Work Tracker 1728): both catalogues, the infographic layouts here and the slide layouts
   ([Slide layouts](#slide-layouts)), file their layouts under the same eleven categories, each named for the job its
   layouts do, in this order: **Intro** (open a document or a part of it: covers, title pages, dividers), **Agenda**
@@ -1267,7 +1260,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   another), **Time** (when things happen: timelines, roadmaps and plans), **Design** (how ideas relate: frameworks
   and diagrams such as a Venn or a matrix), **Detail** (detail to read up close: comparisons, tables and decisions)
   and **Closing** (end well: thanks, next steps, who to contact). The infographic layouts are filed:
-  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `workshop`, `webinar`); **Content** (`top-tips`, `questions`, `notice`, `values`, `idea-board`, `tip-of-the-day`, `explain-key-concepts`, `explain-cheat-sheet`, `explain-glossary`, `explain-myths-facts`, `explain-fact-file`, `explain-lesson-summary`); **Highlights** (`quote`, `announcement`, `did-you-know`, `save-the-date`, `motivational`, `testimonials`, `employee-spotlight`, `shout-outs`, `milestone`, `countdown`, `product-spotlight`, `welcome`); **Media** (`event`, `poster`, `gig-poster`, `coming-soon`, `exhibition`, `travel-poster`, `hiring`, `big-sale`, `behind-the-scenes`, `giveaway`); **Data** (`big-number`, `key-stats`, `chart-story`, `facts-grid`, `survey-results`, `progress-report`, `pictogram`, `ranking`, `kpi-dashboard`, `trend-story`, `market-share`, `stat-mosaic`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
+  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `notice`, `values`, `idea-board`, `tip-of-the-day`, `explain-key-concepts`, `explain-cheat-sheet`, `explain-glossary`, `explain-myths-facts`, `explain-fact-file`, `explain-lesson-summary`); **Highlights** (`quote`, `announcement`, `did-you-know`, `save-the-date`, `motivational`, `testimonials`, `employee-spotlight`, `shout-outs`, `milestone`, `countdown`, `product-spotlight`, `welcome`); **Media** (`event`, `poster`, `gig-poster`, `coming-soon`, `exhibition`, `travel-poster`, `hiring`, `big-sale`, `behind-the-scenes`, `giveaway`); **Data** (`big-number`, `key-stats`, `chart-story`, `facts-grid`, `survey-results`, `progress-report`, `pictogram`, `ranking`, `kpi-dashboard`, `trend-story`, `market-share`, `stat-mosaic`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
   fill in, which the MCP pages schema lists against each id and the AI page draft reads when it picks a layout
   ([Pages for agents](../024-agents/pages-for-agents.md) "Layouts"). A category with no layouts is not offered. Every
   picker browses them in the **layout gallery** (below).
@@ -1453,6 +1446,77 @@ They replace Book Cover, Case Study and Newsletter (`book-cover`, `case-study-co
 and Section Divider (4), rebuilt under their ids. An infographic page stores no layout, so a page placed from a removed
 one keeps its elements as they are; an agent or a draft asking for one by id is refused (`layout_unknown`) naming the
 closest.
+
+### Agenda infographics
+
+The pages that say what is coming (Work Tracker 1740): a day's running order, a report's contents, a meeting's items,
+what a session leaves people able to do, a course week by week, a newsletter's issue and a conference's rooms. Each is
+built for a tall page (A4, US Letter, A3, a 4:5 post, a story) and given its own arrangement on a square and on a page
+turned landscape, in the Intro set's parts (`page-layout-tall-kit.ts`): words in the theme's ink, a quieter second ink,
+hairlines doing a job (between rows, over a row of facts), a vertical hairline as the spine a list of times or weeks
+hangs on, the accent carried by a shape in the theme's Bold colour and tints by the Soft one. Each marks one thing in the
+accent: the keynote, the chapter to start with, the decision, the course's last week. Every tall page holds the same
+texts, so words written for an A4 page fit a 4:5 post; a shorter page (US Letter, a 4:5 post) sets the title a step
+smaller and its rows closer. The layouts were picked from three designs each
+([design options](https://claude.ai/artifact/QxybhuCEKXDtqPJbZGt22m)); each scored 8/10 or more in the real renderer,
+light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape (checked on a 4:5 post, a story and
+US Letter).
+
+- **Agenda** (`agenda`). _Purpose_: one day's timed running order: a conference day, a training day, an away day.
+  _Leads the eye_: the title, then the time rail, its keynote on a soft panel. _Parts_: a header line (event and day,
+  the date) over a hairline; the title set large over two lines; a quiet lead; eight slots down a rail, each its time in
+  bold and the session in bold with who and where under it, a dot on the rail for each session (the keynote's larger, in
+  the accent, its row on a soft panel), a break one quiet line with no dot; a hairline over three labelled facts (Wifi,
+  Help desk, Your ticket). A square drops the facts; a landscape page sets the title, lead and facts down the left and
+  the rail down the right. _When_: one track of timed sessions; not rooms side by side (Conference Schedule) or a
+  working meeting (Meeting Agenda).
+- **Contents** (`contents`). _Purpose_: a report's or guide's chapters, so a reader finds their way and knows where to
+  start. _Leads the eye_: the word Contents, set huge. _Parts_: a header line (organisation and report, how many
+  chapters and pages); the word; a quiet lead; six chapters, each under a hairline: its number large in the quieter
+  ink, its name in bold, a quiet line and its page on the right, the chapter to start with numbered in an accent disc.
+  A square sets the lead beside the word; a landscape page sets the word, lead and a picture down the left and the
+  chapters down the right. _When_: a report, handbook or guide; not a newsletter (In This Issue).
+- **Meeting Agenda** (`meeting-agenda`). _Purpose_: a working meeting's agenda, sent ahead or printed for the room.
+  _Leads the eye_: the meeting's purpose, set large as its title. _Parts_: a header line (team, date); the purpose; a
+  hairline over When, Where and Chair as labelled facts; "Where the 45 minutes go": one bar of blocks as wide as each
+  item's minutes, numbered as the items are, the decision's block solid in the accent and the rest tinted; the items
+  under quiet column names (Item, Lead, Needs, Min), each a hairline, its number, the item in bold, the lead's initials
+  in a tinted disc and name, what it needs as a pill (Decide solid in the accent, Discuss tinted, the rest outlined) and
+  its minutes; "Before you come" over what to read or bring. A square drops the pre-read; a landscape page sets the
+  purpose and facts down the left and the bar, items and pre-read down the right. The bar's blocks are drawn for the
+  sample's minutes (5, 5, 20, 10 and 5): resize them for another split. _When_: a meeting with owners and an outcome;
+  not an event (Agenda).
+- **Objectives** (`objectives`). _Purpose_: what a class, workshop or course will leave people able to do. _Leads the
+  eye_: the lead-in ("By the end of this workshop you will be able to"), set large. _Parts_: an eyebrow (what and its
+  name); the lead-in; three outcomes, hairlines between, each a tick in an accent disc, the outcome in bold (a verb
+  first) and a quiet line on it; a hairline over For, Bring and Length as labelled facts. A landscape page sets the
+  lead-in and facts down the left and the outcomes down the right. _When_: the opening of training; not its timings
+  (Agenda).
+- **Course Outline** (`course-outline`). _Purpose_: a course or programme week by week. _Leads the eye_: the course's
+  title, then the weeks on their rail. _Parts_: a header line (who runs it and what kind, when it starts); the title;
+  a quiet lead; six weeks down a rail, each a numbered disc (tinted, the last week's in the accent: where the course
+  lands), the week's theme in bold and what you make that week, quieter; a hairline over Length, Format and Cost. A
+  landscape page sets the title, lead and facts down the left and the rail down the right. _When_: a course,
+  onboarding or programme over weeks; not one day (Agenda) or dated milestones (Timeline).
+- **In This Issue** (`in-this-issue`). _Purpose_: a newsletter's or magazine's contents, led by its cover story.
+  _Leads the eye_: the cover story's picture and headline. _Parts_: a header line (the title and what it is, the issue
+  and date); the cover story's picture; its kicker (Cover story and its page), headline set large and a quiet
+  standfirst; "Also in this issue" over four stories, each a hairline, its page set large, its section in tracked
+  capitals and its headline in bold. A tall page is laid out from the foot up, the picture filling what is left above;
+  a square, a 4:5 post or a landscape page sets the cover story down the left and the stories down the right. _When_:
+  a newsletter, staff magazine or zine; not a report (Contents).
+- **Conference Schedule** (`event-schedule`). _Purpose_: a day of parallel sessions, room by room. _Leads the eye_:
+  the title, then the grid of sessions. _Parts_: a header line (event and day, the date); the title; a quiet lead; the
+  sessions as a real table an author edits (times down the left in bold, a room to each column under a quiet header
+  row, a hairline between rows and no frame, `tableRules: 'rows'`), the main room's column picked out in a soft wash
+  (`highlightColumn`); a hairline over three labelled facts (Lunch, Workshops, Wifi). A square or landscape page sets the
+  lead beside the title. _When_: sessions running at once in several rooms; not one track (Agenda).
+
+They replace the old Agenda (6: six timed items in plain type) and Contents (7: small notes and no place to start),
+rebuilt under their ids, and the Workshop flyer (6.5: its tear-off strip unreadable) and Webinar invitation (7: an
+invitation, not what is coming), whose ids are gone (`workshop`, `webinar`). An infographic page stores no layout, so a
+page placed from a removed one keeps its elements as they are; an agent or a draft asking for one by id is refused
+(`layout_unknown`) with the layouts that remain.
 
 ## Contents
 
