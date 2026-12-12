@@ -3,6 +3,7 @@
 // the ~1000-line budget. Pure types; re-exported through index.ts so the
 // public `@livedocuments/document` surface is unchanged. ElementLink + the enums
 // stay in index.ts and are imported here (type-only, so no runtime cycle).
+import type { TextBackdrop } from './text-backdrop';
 import type { MapPin, MapRegion } from './map-model';
 import type { Finish } from '@liveworkspace/element-model/finish';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
@@ -537,6 +538,9 @@ export type TextElement = {
   textArc?: number;
   // A soft shadow behind the letters (docs/specs/008-canvas/element-shadows.md); see shadow.ts.
   shadow?: ElementShadow;
+  // The plate under its words (docs/specs/011-theme/page-designs.md "Backdrop per text box"): 'on' always, 'off'
+  // never; absent is Auto, the contrast guard's call. See text-backdrop.ts.
+  backdrop?: TextBackdrop;
 };
 
 // --- Tables ----------------------------------------------------------------

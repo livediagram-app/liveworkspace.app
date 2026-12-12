@@ -209,7 +209,7 @@ describe('designGuard (spec "Readability")', () => {
     const warn = designGuard({ ...g, tuning: { ...g.tuning, guard: 'warn' } }, rect, [
       text('t', 100, 100, { textColor: '#93c5fd' }),
     ]);
-    expect(warn).toEqual({ failing: ['t'], scrims: [] });
+    expect(warn).toEqual({ failing: ['t'], scrims: [], plated: [], waived: [] });
   });
 
   it('passes readable, filled, empty and off-page texts', () => {

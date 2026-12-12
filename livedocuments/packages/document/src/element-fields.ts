@@ -161,6 +161,7 @@ export const ELEMENT_FIELD_NAMES = {
     'richText',
     ...TEXT_TYPE_FIELDS,
     'shadow',
+    'backdrop',
   ]),
   sticky: fieldsOf<StickyElement>()([
     'id',

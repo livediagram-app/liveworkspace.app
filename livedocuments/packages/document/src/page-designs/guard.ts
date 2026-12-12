@@ -1,6 +1,8 @@
 // The contrast guard (docs/specs/011-theme/page-designs.md "Readability"): for each text on a page, an estimate of the
 // design under it; where the text would not read, a scrim (a soft plate in the page's tone) or, with the guard set to
-// warn, a warning only. Pure; read once per settled change, never on a drag frame.
+// warn, a warning only. A text's Backdrop ("Backdrop per text box") overrules it: pinned On it always has its plate,
+// pinned Off never, and neither is counted as hard to read. Pure; read once per settled change, never on a drag
+// frame.
 import { colourIsOpaque, contrastRatio } from '@liveworkspace/element-model/colour-math';
 import {
   isLargeText,
@@ -13,16 +15,21 @@ import { mixHex } from '@liveworkspace/model-core/color-wash';
 import type { Element } from '../index';
 import type { PageRect } from '../page';
 import { PAGE_DESIGN_BY_ID } from './catalogue';
+import { backdropOf } from '../text-backdrop';
+import { plateUnder, textOnPage } from './backdrop';
 import type { DesignScrim, PaintedDesign } from './render';
 import { calmStops } from './render';
 
-export const SCRIM_PAD = 14;
-export const SCRIM_OPACITY = 0.82;
+export { SCRIM_OPACITY, SCRIM_PAD } from './backdrop';
 
 export type DesignGuardResult = {
   scrims: DesignScrim[];
-  // The ids of the texts that do not read on the design (with a scrim, before it).
+  // The ids of the texts following the guard that do not read on the design (with a scrim, before it).
   failing: string[];
+  // The ids of the texts with a plate under them: the guard's scrims and the texts pinned On.
+  plated: string[];
+  // The ids of the texts pinned Off that the guard would flag: left bare, and not counted as failing.
+  waived: string[];
 };
 
 /** The calm's share of the design at a point of the page (fractions), as the mask draws it. */
@@ -59,14 +66,21 @@ export function designGuard(
   const busy = PAGE_DESIGN_BY_ID[d.id].busy;
   const p = d.palette;
   const plates = d.layers?.flatMap((l) => l.plates ?? []) ?? [];
-  const out: DesignGuardResult = { scrims: [], failing: [] };
+  const out: DesignGuardResult = { scrims: [], failing: [], plated: [], waived: [] };
   for (const el of elements) {
     if (el.type !== 'text') continue;
     const t = el as unknown as TextLike;
-    if (!t.label?.trim() || (t.fillColor && colourIsOpaque(t.fillColor))) continue;
+    if (!textOnPage(t, rect)) continue;
+    const pin = backdropOf(el);
+    // Pinned On: the person's plate, whatever the design or the guard's setting.
+    if (pin === 'on') {
+      out.scrims.push(plateUnder(t, rect, p.base));
+      out.plated.push(t.id);
+      continue;
+    }
+    if (t.fillColor && colourIsOpaque(t.fillColor)) continue;
     const cx = t.x + t.width / 2 - rect.x;
     const cy = t.y + t.height / 2 - rect.y;
-    if (cx < 0 || cy < 0 || cx > rect.width || cy > rect.height) continue;
     const share = busy * d.intensity * calmShareAt(d.calm, cx / rect.width, cy / rect.height);
     const ink = t.textColor && /^#[0-9a-f]{6}$/i.test(t.textColor) ? t.textColor : p.ink;
     const under = [p.a, p.b, p.c, p.ink].map((c) => mixHex(c, p.base, share));
@@ -90,16 +104,15 @@ export function designGuard(
       ? LARGE_TEXT_CONTRAST
       : TEXT_CONTRAST;
     if (worst >= need) continue;
+    // Pinned Off: left bare by choice, so not a warning the person must fix.
+    if (pin === 'off') {
+      out.waived.push(t.id);
+      continue;
+    }
     out.failing.push(t.id);
     if (d.tuning.guard === 'warn') continue;
-    out.scrims.push({
-      x: t.x - rect.x - SCRIM_PAD,
-      y: t.y - rect.y - SCRIM_PAD,
-      width: t.width + SCRIM_PAD * 2,
-      height: t.height + SCRIM_PAD * 2,
-      fill: p.base,
-      opacity: SCRIM_OPACITY,
-    });
+    out.scrims.push(plateUnder(t, rect, p.base));
+    out.plated.push(t.id);
   }
   return out;
 }

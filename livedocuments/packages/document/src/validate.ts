@@ -20,6 +20,7 @@ import type { Element, ShapeKind, Tab } from './index';
 // Value imports come from the data-shapes LEAF module (types only from
 // './index'), keeping this module out of the index ⇄ factories cycle.
 import { ALL_ANCHORS } from './arrow-types';
+import { isTextBackdrop, TEXT_BACKDROPS } from './text-backdrop';
 import { isPenColourName } from '@liveworkspace/element-model/pen-colours';
 import { PAGE_HEADING_MAX } from '@liveworkspace/element-model/data-shapes';
 import { isQuickSwatchSlot } from '@liveworkspace/element-model/quick-swatches';
@@ -354,6 +355,8 @@ const TEXT_FIELD_CHECKS: readonly FieldCheck[] = [
     valid: (v) => isNum(v) && Math.abs(v) <= TEXT_ARC_MAX,
     rule: `a number from -${TEXT_ARC_MAX} to ${TEXT_ARC_MAX}`,
   },
+  // Its Backdrop (docs/specs/011-theme/page-designs.md "Backdrop per text box"); absent is Auto.
+  { field: 'backdrop', valid: isTextBackdrop, rule: oneOfRule([...TEXT_BACKDROPS]) },
 ];
 
 function boxedIssue(el: Record<string, unknown>): ElementValidationIssue | null {
