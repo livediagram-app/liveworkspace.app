@@ -504,7 +504,7 @@ What a space's Dashboard tab reads from the index (one-explorer.md "[A space's
 Dashboard](one-explorer.md#a-spaces-dashboard)"). The shapes and limits are `@liveworkspace/index-client`'s
 `space-dash.ts`.
 
-- **`GET /space-dash?team=<id>`** (no `team`: the person's own space) → `{items, added, changed, today, recent, activity,
+- **`GET /space-dash?team=<id>`** (no `team`: the person's own space; `all=1`: every space the person is in at once, their own and each team's, each list a bounded union over them, for Home's widgets) → `{items, added, changed, today, recent, activity,
 trash, links}`.
   A team the person is not in now (the token's claim, then accounts asked once, as `inTeamNow`) is 404 `not_found`,
   the same answer as a team that doesn't exist; a `team` that is no id is 400 `invalid_team`. A guest has a space of

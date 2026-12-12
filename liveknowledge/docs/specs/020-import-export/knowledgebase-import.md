@@ -42,6 +42,11 @@ single-file imports the fork already has ([Markdown import](markdown-import.md),
 
 ## The dialog
 
+**Opened on one source by a link.** `/new?blank=1&import=notion|confluence|markdown-folder` (the liveworkspace
+welcome's Or Bring Work In) makes a blank knowledgebase and opens Import on that source's steps, not the list: the
+source rides the Home arrival (`lib/knowledge-home/arrival-handoff.ts`) and the dialog starts on it. An unknown value
+is ignored and the knowledgebase opens as `/new?blank=1` does.
+
 The three sources are choices in the one Import dialog, under **A Whole Knowledgebase**, beside the single-file
 formats under **Into This Page** (whose warning that the page is replaced sits with them). Each says what it takes;
 Notion and Confluence are named in plain words under a generic glyph, never a logo.

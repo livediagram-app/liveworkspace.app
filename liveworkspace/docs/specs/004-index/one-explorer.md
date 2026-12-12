@@ -518,8 +518,9 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
 
 ##### Widgets you add
 
-Three more widgets wait in **Add Widget**, offered only while the layout is edited: Home never shows them until the
-person adds one. Each takes the same panel, the wide and narrow looks and the column heights as the four above, moves
+More widgets wait in **Add Widget**, offered only while the layout is edited: Home never shows them until the
+person adds one. Besides the three below, a space Dashboard's Recently Changed, Shared by Link, Trash and Activity,
+across every space ([One set of widgets](#one-set-of-widgets)), one of each. Each takes the same panel, the wide and narrow looks and the column heights as the four above, moves
 the same way, and has **Remove** beside its moves. They stand apart from "Each item shows once": each shows what it is
 set to show, whatever the sections above already hold, and takes nothing from them.
 
@@ -558,8 +559,10 @@ set to show, whatever the sections above already hold, and takes nothing from th
     liveknowledge's). A knowledgebase gone or out of reach says so, with **Change Knowledgebase** and **Remove**.
   - Offered signed in, wherever the page reaches liveknowledge's API that way (so not on livehuddle).
 
-**Add Widget** sits in the bar over the widgets while editing, beside Reset. It opens a centred dialog with its own
-header art: a card per widget (its picture, name, one line of what it shows, and **Add**). A widget already added is
+**Add Widget** sits in the bar over the widgets while editing, beside Reset. It opens a wide centred dialog with its own
+header art: a gallery of widgets, three across on a wide screen (two, then one, as it narrows), each a tile with its
+picture on top, its name, one line of what it shows, and **Add** at its foot (owner, 2026-12-12: the set will grow).
+Past eight widgets a **Search widgets** field filters the gallery by name and line. A widget already added is
 marked **Added** (Folder and Ask Knowledge stay addable for another folder or knowledgebase). Adding one that needs a
 choice goes straight to its picker; the widget then lands at the top of the side column (the main column when the
 side column is hidden), slides in, and is announced. Done saves it with the rest; Cancel and Escape drop it.
@@ -743,6 +746,10 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
 - **Overview**: Home, Inbox and Shared With Me.
 - **Spaces**: My Work and its folders, **Offline** and its folders (while this
   browser holds anything, [below](#offline-a-space)), and Invites while one waits.
+- **Row menus.** A folder, My Work and each team carry a ⋯ menu (also a right-click, Shift+F10 or the Menu key on the
+  row). A team's (owner, 2026-12-12): Open, New Folder at its root, People, then for its admins Edit Team, Invite Link
+  and Change Organisation, then Leave Team (when the person may leave) and, for its admins, Delete Team. Its role is
+  read as the menu opens; each team action opens the team's page with that dialog open, so it behaves as there.
 - **Each organisation** (owner, 2026-12-11, Work Tracker 1540): a group of its own after Spaces, headed by the
   organisation's name, listing the teams in it the person has joined and their folders, never a team they only
   entered as its admin ([organisations.md](../003-accounts/organisations.md#entering-a-team-you-are-not-in)). At the
@@ -857,17 +864,19 @@ between them, the same on every space and in every app's Explorer:
   folder of tabs in the row** (owner, 2026-12-11, Work Tracker 1717: "it should work like tab folders in the footer of
   the editor"): on any other tab the row shows **Assets** alone, folded, as a folder chip (the editors' stacked folder
   glyph, `FolderStackGlyph`, and its name on the folder's tinted shelf, the same shared parts as the editors' footer
-  tab folders, `@liveworkspace/ui/tab-folder`). Clicking it opens **Images** and unfolds the folder in place: its
+  tab folders, `@liveworkspace/ui/tab-folder`). Clicking it unfolds the folder in place and opens nothing (owner,
+  2026-12-12): the page stays where it is until a kind is chosen, and clicking the chip again folds it. Its
   kinds slide out beside the chip, in the same row, each a tab of the same `tablist`, the open one selected, as an
   open tab folder's tabs do: **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and
   **Walkthroughs** (`/explorer/walkthroughs`), a team's adding `?team=<id>`: the Library pages' old addresses, so
   every old link lands on the same page, with the folder open at that kind. **A team's Brand is the folder's last
   kind** (owner, 2026-12-11, Work Tracker 1720: "Also move Brand under Assets"), after Images, Shapes and
-  Walkthroughs, at `/explorer/team?id=<id>&tab=assets&kind=brand`; there is no Brand tab of its own. A space's page addressed with the Assets
+  Walkthroughs, at `/explorer/team?id=<id>&tab=assets&kind=brand`; there is no Brand tab of its own. **My Work's Brand** (owner, 2026-12-12) is likewise its Assets folder's last kind, at `/explorer/brand`: the person's own kit, theirs to change, which was Settings › Brand Kit. A space's page addressed with the Assets
   tab and a kind lands there too (Work Tracker 1717): `/explorer/team?id=<id>&tab=assets&kind=images|shapes|walkthroughs|brand`
   a team's, and My Work's `/explorer/dashboard?tab=assets&kind=…` (or `/explorer/all?…`), read as that kind's own
   address; no kind, or one it doesn't know, is Images. Choosing another kind there moves the
-  page; leaving for any other tab folds the folder again. A space with only some kinds shows only those (a team
+  page; leaving for any other tab folds the folder again. On an Assets page the chip folds the folder too, the
+  page staying on its kind, and the folded chip then reads as the selected tab. A space with only some kinds shows only those (a team
   whose host keeps only its brand kit has an Assets folder of Brand alone); one with none has no Assets tab. There is no other switch above the Assets pages. The chip is named "Assets" (its description says how many kinds it holds) and
   says whether it is open (`aria-expanded`); the arrow keys move across the chip and the open folder's kinds as
   across every tab. On a phone the row scrolls as before, and opening the folder scrolls it so the chip and the open
@@ -923,14 +932,16 @@ between them, the same on every space and in every app's Explorer:
   folders, a team's an item of that team, Offline's an item kept in this browser; a drop does what it did (an item
   through its Delete with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
 - **The header**: a team's is the team's ([A team's page](#a-teams-page)). My Work's is its sky disc, **My Work**
-  with the Pro badge while the person has Pro, and one line, "Only you, unless you share it". Offline's is its teal
+  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
   disc, **Offline** and "Kept in this browser only". Inside a folder the page is the folder's, with no tabs, as a
   team's folder always was.
 - **The toolbar**: under the tabs, one row: the lens's chips (Made by AI, Edited, People, ...) on the left and the
   layout switch, Help and Create on the right (Work Tracker 1607), as every list's toolbar is
   ([explorer-filters.md](../../../liveplanner/docs/specs/013-workspace/explorer-filters.md#the-chip-row)); a view
-  that draws no chips (Assets, the Trash) keeps its controls on the right of the row. Below `sm` the chips take a
-  line of their own under the controls. The row keeps its height while the chips' code loads.
+  that draws no chips (Assets, the Trash) keeps its controls on the right of the row. From `lg`, under a space's tabs, the controls move up into the tab bar's right end, beside the tabs
+  (owner, 2026-12-12), leaving the chips (if any) a row of their own; narrower, they stay on the toolbar row. Below `sm` the chips take a
+  line of their own under the controls. The row keeps its height while the chips' code loads. A place with no files and no filter set shows no chips (owner, 2026-12-12): there is nothing to
+  filter; a filter that leaves nothing keeps them, so it can be cleared.
 - **The sidebar** keeps the space's row lit on every tab, and while the space is folded too. A space's row has a
   chevron only while it has folders.
 - **The phone**: the tabs scroll sideways under the header, the Assets folder unfolding inside the row.
@@ -944,6 +955,34 @@ between them, the same on every space and in every app's Explorer:
 - **Loaded when opened.** Nothing about a space's assets is read until its Assets tab or its Dashboard is open, and
   My Work's Usage list loads from its own chunk when its tab opens ("The sections most visits never open load when
   shown", below).
+
+#### One set of widgets
+
+Home's widgets and a space's Dashboard cards are one set (owner, 2026-12-12). A widget draws its data from where it
+is shown: on **Home** across every space the person is in (My Work and each of their teams), on **My Work's**
+Dashboard from My Work, on a **team's** from that team.
+
+- **Where each is offered.** Recently Changed, Shared by Link, Trash and Activity are offered everywhere; on Home they
+  read every space at once (`GET /space-dash?all=1`, one bounded union, contracts "[A space's
+  dashboard](one-explorer-contracts.md#a-spaces-dashboard)"), their headings leading to Recent and the Trash. Folder
+  and Ask Knowledge are offered everywhere too. **People** is a team's only; the **Inbox**, **Live Now** and **My
+  Cards** are Home's only, as they belong to a person, not a space. Most Used Images and Image Storage stay a
+  space's, as no read spans every space's gallery.
+- **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)): from two columns, a bar over the
+  widgets with Edit Layout; editing gives each widget a bar naming its column with Move Up, Move Down, Move Left,
+  Move Right and Remove, all real buttons, each announced; A Free space's **Upgrade to Pro** card is one of the widgets: on by default at the top of the last column, removable like the rest, and offered again by Add Widget (owner, 2026-12-12); on Pro, or with Pro off, it is neither shown nor offered. **Add Widget** lists the space's own cards it left out,
+  then Folder and Ask Knowledge, landing at the top of the right column; **Reset** puts the default back; **Done**
+  saves; **Cancel** or Escape drops the changes. Upgrade to Pro moves and goes like any other widget. Each widget's bar has a grip to drag it by, as on Home: it follows the pointer, the columns make room, and the move is announced. The grip is the only move control on Home and the space dashboards alike (owner, 2026-12-12: no arrow buttons); focused, its arrow keys move the widget (Up and Down in its column, Left and Right across), and Remove stays beside it.
+- **The default** is the Dashboard as it always was: My Work's Recently Changed and Shared by Link, Most Used Images
+  and Image Storage, Trash and Activity; a team's the same with People over its Trash and Activity under Image
+  Storage (under the Trash where the space keeps no images). While a space is on its default the phone stack keeps
+  its order (Recently Changed, Trash, Shared by Link first, Activity last); an arranged one stacks in reading order.
+- **Each person's own.** Every person arranges their own view of My Work and of each team (owner, 2026-12-12). Kept
+  in the account's shared settings as `spaceLayouts` (`@liveworkspace/settings/space-layouts`): a map from the space
+  (`personal`, or the team's id) to its three columns, bounded to 60 spaces and 16 widgets a column, the least
+  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. A guest's stay
+  in this browser. A card the space can no longer show (People once it isn't a team, the images with no gallery) is
+  skipped, never a gap.
 
 #### A space's Dashboard
 
@@ -1012,21 +1051,34 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     Roadmap**", and when (the clock time today, "Yesterday", the weekday this week, else the date, in the reader's
     locale). The item's name opens it. **Audit Log ›** for a team's admins; nothing for anyone else, whose way to more
     is each item's History.
-- **The layout.** From `lg` (64rem of pane): the stats four across (My Work's three), then three columns (Recently
+- **No stats on a team's Dashboard** (owner, 2026-12-12: its cards say the same, better); My Work keeps its row.
+- **Lit cards** (owner, 2026-12-12: illustrated, modern, on brand, never tacky): no pictures of things. Each card is
+  lit in one app's colour as the Living Prism is: a hairline of it along the top edge, a soft glow from the top right
+  corner, and the prism's isometric lattice faintly over the glow, only where the light reaches
+  (`space-dash/dash-art.tsx`). Each card carries a different app's light, so the page reads as one family. Home's
+  widgets are lit the same way (owner, 2026-12-12); a folder or knowledgebase widget takes an app from its id
+  (liveknowledge for a knowledgebase), so it keeps its light.
+- **The layout.** From `lg` (64rem of pane): My Work's stats three across, then three columns (Recently
   Changed over Shared by Link; Most Used Images over Image Storage; a team's People over Trash, My Work's Trash over
-  Activity), then a team's Activity the full width. From 42rem: two columns. From 28rem (a tablet beside the
+  Activity; a team's Activity under Image Storage, or under its Trash when there are no images, so no gap opens
+  above it). From 42rem: two columns. From 28rem (a tablet beside the
   sidebar): the stats two by two. Narrower, on a phone: the stats one row that scrolls sideways (snapping card by
   card, the next card cut by the edge), then the widgets stacked: Recently Changed, Trash, Shared by Link, Most Used
   Images, Image Storage, People, Activity. 16px between everything; every card's heading sits on the same line as its
   neighbours'.
 - **Upgrade to Pro** (owner, 2026-12-12, Work Tracker 1757: "Dashboard should have an upgrade to Pro if the space
-  (team or my work) is on the free plan"): a slim card the width of the widgets, between the stats and them, on a
-  space whose plan is Free, so Pro is met before a limit is (`explorer/space-dash/ProCard.tsx`, its rules in
-  `pro-offer.ts`). It reads the space's true plan, the tier the limits use (`/me`: the person's own for My Work, the
-  team's row for a team, which is Pro for Teams while it pays itself or its organisation covers it), never an
-  organisation's choice of teams. The outline Pro badge, "Free Plan", one line on what Pro adds, then the three limits
-  that matter on this page, Free's figure beside the paid tier's from the same table Pricing compares (Image Storage,
-  Trash, AI Credits: "500 MB → 25 GB"; a team's as Pro for Teams gives them, "25 GB a member"). Its action:
+  (team or my work) is on the free plan"): a card like the other widgets, at the top of the last column (owner,
+  2026-12-12: never the full width), on a space whose plan is Free, so Pro is met before a limit is
+  (`explorer/space-dash/ProCard.tsx`, its rules in `pro-offer.ts`). It reads the space's true plan, the tier the
+  limits use (`/me`: the person's own for My Work, the team's row for a team, which is Pro for Teams while it pays
+  itself or its organisation covers it), never an organisation's choice of teams. The one card in the brand colour:
+  a deep brand gradient with soft glows, a "Pro" (or "Pro for Teams") chip and "You're on the Free Plan", a heading
+  ("Do more with Pro", or "Take this team further" for a team), one line on what Pro adds, then the four biggest steps
+  up, each with an icon (owner, 2026-12-12), its figures from the tiers' own table: **Unlimited Version History**
+  (from 7 days), **10× the AI** (500 credits a month, a member for a team, up from 50), **25 GB of Storage** ("Each"
+  for a team, up from 500 MB) and **Publish to the Web** (public roadmaps and knowledgebases). The organisation's
+  Teams tab's Pro advert names the same four.
+  Its action, a white button on the brand:
   - **My Work on Free:** "Pro raises your limits in every app." and **Upgrade to Pro**, the upgrade dialog on Just Me,
     whose button is the checkout (as the account menu's Upgrade to Pro).
   - **A Free team, for its admins:** "Pro for Teams raises the team's limits in every app." and **Upgrade Team**, the upgrade
@@ -1035,14 +1087,15 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     among those it covers), the line is "<Organisation> pays for Pro for Teams. Include this team from its Teams tab."
     and **Open Teams** goes to the organisation's Teams tab, where its Pro switch is once it subscribes. Nothing shows while that read is
     out; if it fails, Upgrade Team.
-  - **A Free team, for its members:** the same line and figures and **Ask an Admin**, the shared Ask an Admin dialog.
-  - **Not Now**, a quiet text button, hides it on this space in this browser for 14 days (kept per space in
-    localStorage, `liveworkspace:explorer-dash-pro-hidden:<team id or personal>`); it comes back after.
+  - **A Free team, for its members:** no card (owner, 2026-12-12): only its admins see it, and a member can't add it
+    back from Add Widget.
+    Who is an admin is the team page's own live read when it says so: `/me` takes the role from the sign-in's token,
+    which can be older than the role (a team made, or an admin made, since), and never shows an admin Ask an Admin.
+  - **No Not Now** (owner, 2026-12-12): it stays while the space is on Free.
   - **Never shown** while the space is on Pro, Pro for Teams or covered by its organisation, while the plan is loading
     or couldn't be read, for a team `/me` doesn't list, with Pro off in the build (a self-hosted deployment), or
     without a subscription provider. It goes at once when an upgrade lands (the page's subscription is read again).
-  - On a phone it stacks: badge and words, the figures one under another, then the two buttons. Calm, never a
-    banner or a warning colour: the white card of the widgets, the brand only on its one button.
+  - On a phone it is the first widget in the stack. Never a banner or a warning colour.
 - **Loading** draws each card's skeleton in its own shape (rows, tiles, a bar), never a spinner; the stats draw
   placeholder numbers. A space opened again draws its last answer at once and reads again quietly.
 - **Empty** widgets use the shared compact empty state (`CompactEmptyState`): Recently Changed "Nothing here yet"
@@ -1062,7 +1115,7 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   are those of the space's own items, which whoever may manage the item sees in its Share (the owner of a personal
   item, every member for a team's): nothing anyone sees here they couldn't see there.
 - **The read** (contracts "[A space's dashboard](one-explorer-contracts.md#a-spaces-dashboard)"): one bounded index
-  request, `GET /space-dash?team=<id>` (none for My Work), whose statements ride one batch; the team's members from
+  request, `GET /space-dash?team=<id>` (none for My Work; `all=1` for Home's, every space the person is in), whose statements ride one batch; the team's members from
   the team page's own read (no second request); the subscription the page already holds; the editors' names from
   the people store; and the gallery's list and usage, the same two reads the Assets tab makes, through one cache kept
   for a minute (`library/gallery-cache.ts`), so Assets opened from the dashboard reads nothing again. The dashboard's
@@ -1080,6 +1133,12 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
 - **Telemetry**: `Home·Selected` with `Dashboard.Recent`, `Dashboard.Images`, `Dashboard.People`,
   `Dashboard.Activity`, `Dashboard.Trash`, `Dashboard.Links`, `Dashboard.Stat` or `Dashboard.Heading`, sent through the host's Home reports (`onHome`), on
   every app's Home picks chart; never an id or a name.
+- **Telemetry, the newer controls** (owner, 2026-12-12): liveworkspace.app's own `Workspace·Selected`, through the
+  host's `onWorkspace`, by control only: `Apps.One`, `Apps.Several`, `Apps.All` (Which Apps); `Dashboard.Edited`,
+  `Widget.Added`, `Widget.Removed` (a space dashboard); `Pro.Upgrade` (the Pro card); `Invitation.Joined`,
+  `Invitation.Declined` (the Inbox's Team Invitations); `Organisation.Restricted`, `Organisation.Unrestricted`,
+  `Organisation.TeamRemoved`, `Organisation.UpgradeTeam`. Never a team, a domain or a person. The All Apps
+  dashboard's **Explorer Controls** tab counts each, against the span before.
 
 #### Offline, a Space
 
@@ -1289,7 +1348,40 @@ History. What replaced them is what was always beside them: Home's Most Used and
   harmless. Take Offline and Sync carry no star either way.
 - **Agents.** The MCP and CLI never had a favourite verb; the archive verbs no longer mention favourites.
 
-#### The Explorer on each app's address
+#### One Explorer, on liveworkspace.app
+
+The Explorer lives on liveworkspace.app alone (owner, 2026-12-12: "consolidate and have the explorer only on
+liveworkspace.app and all traffic to explorer goes there"). An app's `/explorer/…` answers a `302` to the same page on
+liveworkspace.app (`explorerRedirect` in `@liveworkspace/sites/workspace-proxy`): path and query kept, `?from=<app>`
+added so the page wears that app's colours and New makes its kind; the browser keeps the hash. Two things stay on the
+app's address and are still forwarded as below:
+
+- **Offline** (`/explorer/offline…`): what it lists is kept in the app's own browser storage, which liveworkspace.app
+  can't read. On liveworkspace.app, Offline is a link into each app.
+- **A page's payloads** (`….txt`), asked for only by a page already open on the app's address (Offline's).
+
+The header is liveworkspace's alone (owner, 2026-12-12): the liveworkspace logo with no second app logo beside it,
+and the site header's Product and Support menus, whichever app the person came from; which apps are shown is the Which
+apps picker's to say. Offline's page, still on an app's address, keeps that app's logo. The page's colours follow the picker too: one app
+chosen wears that app's colours, several or All wear liveworkspace's (owner, 2026-12-12).
+
+Signing in is unchanged: an app's sign-in still ends with the one-time hop to liveworkspace.app (accounts.md "Signing in
+on the app's own address"), so the session the Explorer needs is already there. A brand-new account whose welcome is
+due is sent from that hop to liveworkspace.app's `/welcome?next=<the app's own address>` first (not its callback, whose one-time code would expire meanwhile) (onboarding.md "Who sees
+it"), and a sign-in on liveworkspace.app's own page for an app does the same.
+
+**Which apps, several at once.** The header's two-sided switch is now one button showing the chosen apps' logos
+(liveworkspace's for All Apps), opening a list to tick: **All Apps**, then each app. Any number can be ticked; none or
+every one is All Apps. The choice rides in the address (`?apps=livediagram,liveplanner`), so a reload, a link and Back
+keep it, and it shows on liveworkspace.app reached from no app too. One app chosen narrows the lists at the index, as
+before; several are read as every app's and narrowed in the page. Counts and Home's widgets narrow for one app and
+show every app's for several. **Home's hero** follows it: one app chosen shows that app's hero (its backdrop, words and
+kinds); several or All show liveworkspace's (owner, 2026-12-12).
+
+#### The Explorer on each app's address (before 2026-12-12)
+
+What follows is how the router forwards the routes it still serves: Offline's pages and payloads, the account reads,
+signing in and the site's assets.
 
 Each app's router answers `/explorer/*` by fetching the same page from liveworkspace.app, so the address bar
 keeps the app's name (`liveplanner.app/explorer/recent`): path, query and hash unchanged, no redirect. The
@@ -1677,7 +1769,8 @@ The journeys, one way each:
    ([accounts.md](../003-accounts/accounts.md#when-the-accounts-site-doesnt-answer)).
 2. **Run a team.** Choose the team (sidebar or panel rail). Its page opens (see [A team's page](#a-teams-page)
    below): a header, then the tabs **Files** (where it opens), **Assets**, **Trash**, **People**, **Usage** (with
-   Pro on) and, for its admins, **Audit Log**. People
+   Pro on) and, for its admins, **Audit Log**. A quiet vertical rule sets People, Usage and Audit Log (running the
+   space) apart from its work (owner, 2026-12-12), in a team and in My Work alike. People
    is where the team is run; by role:
    - **Invite by Email** (admins): one or many addresses, typed or pasted (commas, semicolons, spaces or new lines; a
      pasted `Name <address>` keeps the address), each a chip, a role for them all, and **Send Invite** ("Send 3
@@ -1706,7 +1799,10 @@ The journeys, one way each:
      no tabs, filters, layout toggle or Create, since nothing can be made or found in a team the person is not in.
      In the editor's panel the team's pane has a **Members** button that opens the members card in a dialog;
      leaving or deleting there closes it, goes Home and puts the keyboard on the rail's Home.
-3. **Answer an invitation.** Sidebar › Spaces › **Invites** (shown while any wait, with their count): a card per
+3. **Answer an invitation.** In the **Inbox** (owner, 2026-12-12: folded in beside what organisations ask), a
+   **Team Invitations** group above its rows, counted in the Inbox's badge, each with **Join** and **Decline**;
+   `/explorer/invites` (an invitation email's link) goes to the Inbox once signed in, and signed out still asks to sign
+   in. An app with no Inbox keeps Sidebar › Spaces › **Invites** (shown while any wait, with their count): a card per
    invitation with **Accept** and **Decline**. Accepting opens the team; declining takes the card away. Each says
    so in a toast. With none waiting it says where the teams are (Spaces) and offers **New Team**. When the teams
    couldn't be read (offline, refused) it says so, with **Try again**, rather than waiting for ever.
@@ -1736,30 +1832,39 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
 - **Header**: the organisation's initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an
   address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation**,
-  **Add a Team**, **Merge Into This Organisation** (another organisation they run) and, once it has no team left,
+  **Add a Team**, **Merge Organisations** (another organisation they run) and, once it has no team left,
   **Delete Organisation** (after a confirm; refused while it still pays, until its subscription is cancelled on
   Billing). A member who runs a team elsewhere has **Add a
   Team** there instead, which asks the organisation's admins.
 - **Tabs**, for admins: **Teams**, **People**, **Billing** (with Pro on), **Join Requests** (with the count waiting)
   and **Audit Log**. A member sees **Teams** alone, as the directory, and a team's admin also **Join Requests** while
   someone asks to join their team.
-- **Teams**: **Find a team**; with Pro on and the organisation subscribed, "Pro for" **All teams** / **Chosen
-  teams**; then a table: Team, Members, Admins, You (Admin, Member or "Not in it"), Pro (with Pro on: a switch, on
-  for each covered team, "Pays itself" for a team on its own subscription), and **Open** (a team you are in) or
-  **Enter** (one you are not), with a ⋯ menu for Rename and Delete (the team's own Delete Team). Under it, while
+- **Teams**: **Find a team**, then one card of rows (owner, 2026-12-12: no tables on the organisation's page),
+  headed with the count ("8 teams · 3 on Pro"). Each row: a coloured tile, the name (which opens or enters the team)
+  over "N members · Run by A, B +N", the reader's role (Admin, Member, or "Not in it"), its Pro Tier with Pro on, and
+  **Open** (a team you are in), **Enter** (one you are not) or for a member **Ask to Join** ("Requested"), with a ⋯
+  menu for Members, Rename and Delete, and for a Free team **Upgrade Team**, which opens Billing (owner,
+  2026-12-12). Pro Tier is read only here (owner, 2026-12-12): the one Pro badge used everywhere, or a Free or Pays
+  itself pill; which teams are Pro, and "Pro for" All teams or Chosen teams, are Billing's alone; a change there reads the person's subscription again, so every Free and Pro mark updates
+  without a reload. Under it, while
   subscribed, "N Pro seats across M teams. Someone in several Pro teams counts once." and a link to Billing. Before
-  the organisation subscribes, or once its subscription has ended, no team reads as Pro (Work Tracker 1754): the Pro
-  cell is a quiet "Free" pill (or "Pays itself"), with no switch and no "Pro for", and the line under the table is
-  "No subscription yet. Choose Billing to cover your teams.", Billing its link. A member's row offers **Ask to Join** (or "Requested") for a team they are not
-  in. **Add a Team** lists the teams the person runs in other organisations: added at once by an admin of both, else
-  asked for.
-- **People**: everyone in it (its admins and the joined people of its teams), each with their teams and their role,
+  the organisation subscribes, or once its subscription has ended, no team reads as Pro (Work Tracker 1754), and
+  under the list an advert for Pro: "Give Your Teams Pro" with the Pro badge, a line on one subscription covering the
+  teams chosen, the four things Pro adds most, and **See Plans**, which opens Billing. While any team is on Free, the
+  organisation's ⋯ menu offers **Upgrade Team to Pro** ("Teams" for more than one), to Billing. **Add a Team** lists
+  the teams the person runs in other organisations: added at once by an admin of both, else asked for.
+- **People**: one card of rows like Teams, headed "N people · N admins": everyone in it (its admins and the joined
+  people of its teams), each a round coloured tile, name over email, with their teams (the first two as chips, the rest behind **+N**, which lists
+  every team with the person's role in it, so 10+ teams never break the row) and their role,
   and **Make Admin** / **Remove Admin** (never the last).
 - **Billing**: the organisation's subscription ([subscription.md](../019-subscription/subscription.md#organisations)):
   its state, **Subscribe** or **Manage Billing** (the portal: payment method, invoices, cancelling), "Pro for" (read
   "Pro for, once you subscribe" before it subscribes), and the seats and cost of each covered team and in total.
-  Before it subscribes, the table is the teams it would cover; under Chosen teams it lists every team with a switch
-  to include it, so the checkout is for the teams chosen.
+  A plan hero first (the brand gradient once subscribed): the plan, the monthly total large, the seats line and the
+  action. Then one card of rows, a tile and "N members · N seats" each with its monthly cost, and a Total foot.
+  Before it subscribes, the rows are the teams it would cover. Under Chosen teams, before and after subscribing, it
+  lists every team with a switch to include it: this is the only place a team's Pro is turned on or off (owner,
+  2026-12-12).
 - **Join Requests**: each open request (who, which team, asking to join it or to move it in) with **Accept** and
   **Refuse**; the person who asked sees theirs as Waiting. A team's admin sees the requests to join their team.
 - **Audit Log**: the organisation's log ([team-audit-log.md](./team-audit-log.md)).

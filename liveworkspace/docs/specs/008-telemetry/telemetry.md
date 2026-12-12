@@ -225,7 +225,9 @@ its tabs, catalogues and explanations. Picking an app on the page updates the li
   failed, with each window's totals, and opened against started and ended against closed early a day), **Onboarding**
   (liveworkspace.app's own `Onboarding` events, [../003-accounts/onboarding.md](../003-accounts/onboarding.md#behaviour):
   the welcome reached and the setup finished, with each window's totals, each step reached, completed, skipped and
-  left, and reached against finished a day), **Connections** (liveworkspace.app's
+  left, what people chose inside the steps (`Onboarding·Selected`), and reached against finished a day), **Explorer
+  Controls** (liveworkspace.app's own `Workspace·Selected`, the one Explorer's newer controls, each counted against the
+  span before), **Connections** (liveworkspace.app's
   own token events, [021-mcp](../021-mcp/mcp.md) "The app MCPs fold in": AI Tools Connected, `Token·Created·MCP` from
   the one MCP's consent page, and CLI Sign-ins, `Token·Created·Cli` from there or `/oauth/device`, each window's totals
   and both a day; the rows the apps sent in their own names before the fold add in, so the lines carry on, while each
