@@ -3,7 +3,16 @@
 // setup's Team step (liveworkspace/docs/specs/003-accounts/onboarding.md) takes the teams client from here too.
 export { TeamFormDialog } from './TeamFormDialog';
 export { recheckMadeTeam } from './RefreshTeamsButton';
-export { newTeamInput, ORGANISATION_HINT, ORGANISATION_MAX, TEAM_NAME_MAX } from './rules';
+export {
+  newTeamInput,
+  ORGANISATION_HINT,
+  ORGANISATION_MAX,
+  ORGANISATION_TAKEN_HINT,
+  organisationRunsHint,
+  TEAM_NAME_MAX,
+  type OrganisationMatch,
+} from './rules';
+export { useOrganisationNameCheck } from './organisation-name';
 export {
   createTeamsHost,
   teamErrorMessage,

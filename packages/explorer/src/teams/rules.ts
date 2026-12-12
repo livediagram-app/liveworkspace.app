@@ -118,14 +118,41 @@ export const ORGANISATION_MAX = 80;
 export const ORGANISATION_HINT =
   'The team starts a new organisation, named this or after the team, and you run it.';
 
-/** New Team's create call: in the organisation it is made from (its admins), else in a new one, named by the
+/** What New Team's Organisation field says when its name is already an organisation's (organisations.md "Organisation
+ *  names are unique"): shared with the welcome's Team step and Change Organisation. */
+export const ORGANISATION_TAKEN_HINT =
+  'An organisation with this name already exists. Ask its admins to add this team.';
+
+/** What it says when the name is an organisation the person runs: the team is made in it. */
+export const organisationRunsHint = (name: string) => `You run ${name}, so the team is made in it.`;
+
+/** What a typed organisation name turned out to be: nothing typed (or not yet checked), being checked, free, another's
+ *  (Ask to Join is the only way on), or one the person runs (made in it). */
+export type OrganisationMatch =
+  | { state: 'idle' }
+  | { state: 'checking' }
+  | { state: 'free' }
+  | { state: 'taken'; organisation: { id: string; name: string } }
+  | { state: 'runs'; organisation: { id: string; name: string } };
+
+/** New Team's create call: in the organisation it is made from (its admins), else by what the typed name turned out to
+ *  be: in one the person runs, on its own asking a taken one's admins (Ask to Join), or in a new one, named by the
  *  Organisation field or, left empty, by the server after the team. The dialog and the welcome's Team step both send
  *  this, so a team is made the same way from either. */
 export function newTeamInput(
   input: { name: string; organisation: string | null },
   inOrganisation: { id: string } | null,
-): { name: string; organisation?: string | null; organisationId?: string } {
-  return inOrganisation
-    ? { name: input.name, organisationId: inOrganisation.id }
-    : { name: input.name, organisation: input.organisation };
+  match: OrganisationMatch = { state: 'idle' },
+): {
+  name: string;
+  organisation?: string | null;
+  organisationId?: string;
+  joinOrganisationId?: string;
+} {
+  if (inOrganisation) return { name: input.name, organisationId: inOrganisation.id };
+  if (input.organisation && match.state === 'runs')
+    return { name: input.name, organisationId: match.organisation.id };
+  if (input.organisation && match.state === 'taken')
+    return { name: input.name, joinOrganisationId: match.organisation.id };
+  return { name: input.name, organisation: input.organisation };
 }

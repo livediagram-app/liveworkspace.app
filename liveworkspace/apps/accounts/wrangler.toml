@@ -166,6 +166,13 @@ name = "AI_KEY_WRITE_LIMITER"
 namespace_id = "1112"
 simple = { limit = 10, period = 60 }
 
+# Organisation search by name (liveworkspace/docs/specs/003-accounts/organisations.md "Changing a team's organisation"),
+# per account: Change Organisation's search and the name checks as a name is typed.
+[[ratelimits]]
+name = "ORGANISATION_SEARCH_LIMITER"
+namespace_id = "1113"
+simple = { limit = 30, period = 60 }
+
 # Workbench pairings, tickets and sessions, one SQLite-backed store per person
 # (liveworkspace/docs/specs/011-workbench/workbench.md). Its alarm runs only while something will lapse.
 [[durable_objects.bindings]]
@@ -270,6 +277,11 @@ simple = { limit = 120, period = 60 }
 name = "AI_KEY_WRITE_LIMITER"
 namespace_id = "2112"
 simple = { limit = 10, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "ORGANISATION_SEARCH_LIMITER"
+namespace_id = "2113"
+simple = { limit = 30, period = 60 }
 
 [[env.staging.durable_objects.bindings]]
 name = "WORKBENCH"

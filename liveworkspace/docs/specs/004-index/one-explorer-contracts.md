@@ -1376,6 +1376,12 @@ and `tabName`, so opening it goes to that app; a thread says why it is there (`m
 me (`mentionedBy`: `{id, name, color?}`, null when the app did not say). One read is three indexed queries in one batch: about 18 ms with 2,000 of my items among 22,000,
 each with a form, a thread and an action (measured when a fourth, the old Timeline count, rode along).
 
+On the Explorer page, above the list, **Organisations** shows what waits on the person from accounts' organisations:
+requests to approve or decline for organisations they run, and their notices (a request declined or approved, a team
+moved out, a name changed because it was taken), read with their teams (`GET /api/account/teams`,
+`organisationInbox`), never from the index ([../003-accounts/organisations.md](../003-accounts/organisations.md#telling-people)).
+The sidebar's Inbox count adds them; the editor's panel leaves them out (it never reads accounts' list).
+
 The Explorer shows it as a list and a reading pane (`packages/explorer/src/explorer/InboxPane.tsx`), the same
 component on the page and in every editor's panel:
 

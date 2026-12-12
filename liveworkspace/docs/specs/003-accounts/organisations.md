@@ -7,13 +7,17 @@ organisation in every app, kept by the accounts Worker beside its teams (`migrat
 
 ## What an organisation is
 
-- **Every team belongs to exactly one organisation.** A team's organisation is no longer a free-text line: it is the
-  organisation the team is in, and the team's page names it where the line was.
+- **A team belongs to one organisation, or stands on its own.** A team's organisation is no longer a free-text line:
+  it is the organisation the team is in, and the team's page names it where the line was. A team waiting for an
+  organisation's admins to take it in, or one whose request was declined, stands on its own (no organisation) until
+  it is in one; it works as any team does meanwhile.
 - **Making a team with no organisation makes one.** New Team from the sidebar's Spaces heading makes the team and a
   new organisation for it, named by the dialog's Organisation field, or by the team's name when it is left empty;
   its creator is that organisation's admin. New Team from an organisation's heading or page makes the team inside
   that organisation (its admins only). The welcome's Team step offers the same two: a new organisation, named or
-  not, or one the person runs, made with the dialog's own call (onboarding.md "Team").
+  not, or one the person runs, made with the dialog's own call (onboarding.md "Team"). A name that is already an
+  organisation's never makes a second one ("Organisation names are unique", below).
+- **Organisation names are unique.** See below: the first to claim a name holds it.
 - **Two roles: Admin and Member.** An organisation's admins are rows of their own (`organisation_admin`). Its members
   are everyone who has joined one of its teams; nobody is a member without a team. An admin need not be in any
   team.
@@ -31,13 +35,17 @@ organisation in every app, kept by the accounts Worker beside its teams (`migrat
 | Create a team in it                                         | ✓         |            |                            |             |
 | Rename, delete or enter any team in it, run its people      | ✓         |            | their own team             |             |
 | Ask to join one of its teams                                |           | ✓          | ✓                          | ✓           |
-| Accept or refuse a request to join a team                   | ✓         |            | their own team             |             |
+| Approve or decline a request to join a team                 | ✓         |            | their own team             |             |
 | Add their team to another organisation directly             | ✓ of both |            |                            |             |
-| Ask for their team to move into another organisation        |           |            | ✓                          |             |
-| Accept or refuse a team moving in                           | ✓         |            |                            |             |
+| Ask for their team to move into another organisation        | ✓         |            | ✓                          |             |
+| Search organisations by name (names only)                   | ✓         | ✓          | ✓                          | ✓           |
+| Approve or decline a team moving in                         | ✓         |            |                            |             |
 | Choose which teams get Pro, subscribe, manage billing       | ✓         |            |                            |             |
 
-Admin and Member above mean as the organisation has them now: every write asks the database, never a token.
+Admin and Member above mean as the organisation has them now: every write asks the database, never a token. "Ask for
+their team to move" is a team's admin's (its own, or its organisation's): the person need not be in the organisation
+they ask, and asking gives them nothing of it. A team waiting on a request is not the organisation's: its admins have
+no rights over it, and its people none in the organisation, until an admin approves.
 
 ## Entering a team you are not in
 
@@ -57,12 +65,76 @@ organisations they run, as `role: 'admin'` with `via: 'organisation'`. So enteri
 the moment the person stops being that organisation's admin (the answer is remembered for 30 seconds at most). A
 list of "your teams" (the Library's teams) leaves the `via: 'organisation'` teams out.
 
+## Organisation names are unique
+
+No two live organisations share a name (owner, 2026-12-12: "Nobody should be able to create an org that already
+exists with that name you see, they probably want to join the existing one"). Names are compared ignoring case,
+accents and extra spaces: "Just Eat Takeaway", "just eat takeaway " and "Just Éat Takeaway" are one name. The
+database holds the rule (a unique index on the name's key, `organisation.nameKey`, over live organisations), and every
+write that makes or renames one checks it, so a duplicate is refused even when the Explorer is bypassed
+(`409 organisation_name_taken`). The first to claim a name holds it; a deleted or merged organisation's name is free
+again.
+
+**Typing a name that is taken.** In New Team's Organisation field, the welcome's Team step and Change Organisation's
+Create New Organisation, the name is checked as it is typed. When it matches an organisation's, the field says
+"An organisation with this name already exists. Ask its admins to add this team." and the only way on is **Ask to
+Join** (New Team's button reads **Create and Ask to Join**): there is no way to make a second one. When the person
+already runs the organisation that name belongs to, the field says so and the team is made in it directly.
+Saying a name is taken tells only that the organisation exists and its name as written: never its members, its
+teams or its admins.
+
+**Asking to join from New Team.** The team is made at once, on its own (no organisation is made for it), with its
+creator its admin, and a request (`add_team`) waits for the organisation's admins. The team's page says "Waiting for
+<organisation> to approve" meanwhile. Nothing of the organisation reaches the team or its people until an admin
+approves: the team is not in its directory, its admins don't enter the team, and the team's people don't see the
+organisation.
+
+**When New Team's Organisation field is left empty** and the team's own name is already an organisation's, the team
+is made on its own, with no organisation: its name is never borrowed. Change Organisation gives it one later.
+
+**Existing duplicates** (`0030_unique_organisation_names.sql`). Organisations made before this rule may share a name.
+The migration keeps every one of them, merges none, and renames each later one (by when it was made, then id): the
+first keeps the name, the next is "<name> (2)", then "(3)". Each renamed organisation's admins are told ("Telling
+people", below), and its audit log records the rename (`renamed`, `reason: 'duplicate_name'`). A name the migration
+can't key in SQL (one with letters beyond plain ASCII, whose accents only the Worker folds) is keyed by the accounts
+Worker right after (its frequent cron, and before any name check), renamed the same way when it clashes.
+
+## Changing a team's organisation
+
+A team's admins (its own, or its organisation's) find **Change Organisation** in the team page's ⋯ menu and in Edit
+Team. It opens a dialog with the team's organisation now (or "On its own"), any request waiting, and two ways on:
+
+- **Create New Organisation**: a name, checked as it is typed. A free name makes the organisation, with the person its
+  admin, and moves the team into it at once. A taken one offers only Ask to Join, as above.
+- **Join an Existing One**: search by name (at least 3 characters; names only, never members or teams; up to 8
+  matches; limited to 30 searches a minute per person). Each match offers **Ask to Join**; one the person runs offers
+  **Move Here**, which moves the team at once.
+
+Asking sends a request to that organisation's admins. Until one approves, the team stays where it is (in its
+organisation, or on its own) and its page shows the request waiting. A team has one such request at a time: asking
+another organisation replaces it. **Approve** moves the team in; **Decline** leaves it where it was and tells the
+person who asked, who can ask another or make a new one. Moving out of an organisation (approved elsewhere, or into a
+new one) tells the admins of the one it left; an organisation left with no team stays, empty, and is never deleted for
+it.
+
+## Telling people
+
+What an organisation's admins answer, and what happens to someone's request, reaches them in the Explorer's **Inbox**
+(above its list, as **Organisations**) and the sidebar's Inbox count, read with the person's teams
+(`GET /api/account/teams`, `organisationInbox`):
+
+- **Requests waiting** on an organisation they run: a team asking to join it, or someone asking to join one of its
+  teams, with **Approve** and **Decline** in place and a link to the organisation's Join Requests.
+- **Notices** (`organisation_notice`): their request was declined (with **Change Organisation**, which opens the
+  team), or approved; a team moved out of an organisation they run; an organisation they run was renamed because its
+  name was taken. Each has **Dismiss**. A notice is kept 90 days, or until dismissed.
+
 ## The directory and asking to join
 
 Every member of an organisation sees its **Teams** tab as a directory: each team's name, members and admins, and,
 for a team they are not in, **Ask to Join**. The request waits in the organisation's **Join Requests**, for its
-admins and the team's own admins, who **Accept** (the person joins the team as a member, as if they had accepted
-an invitation) or **Refuse**. One open request per person and team; asking again while one waits changes nothing.
+admins and the team's own admins, who **Approve** (the person joins the team as a member, as if they had accepted
+an invitation) or **Decline**. One open request per person and team; asking again while one waits changes nothing.
 
 ## A team joining an organisation
 
@@ -71,7 +143,7 @@ A team moves from its organisation into another one of two ways:
 - **Added directly** by someone who is an admin of the team (by their own membership) and an admin of the
   organisation it moves into: **Add a Team** on that organisation's Teams tab lists the teams they run elsewhere.
 - **Asked for** by an admin of the team: **Add a Team** on an organisation they are a member of, where they are not
-  its admin, sends a request (`add_team`) that the organisation's admins accept or refuse in Join Requests.
+  its admin, sends a request (`add_team`) that the organisation's admins approve or decline in Join Requests (or from their Inbox).
 
 Moving keeps everything of the team (its people, documents, links and billing); its old organisation keeps its
 admins even when it is left with no team.
@@ -104,7 +176,8 @@ admin of the organisation now read it.
 Every team made before organisations moved into an organisation of its own (`0029_organisations.sql`): its name is
 the team's organisation line, or the team's name when it had none, and the team's joined admins became its admins.
 Nothing else changed. Teams of one company end up in separate organisations until an admin of both merges them, or
-moves the teams across.
+moves the teams across. Where that left two with one name, the later ones were renamed ("Organisation names are
+unique").
 
 ## Limits
 
@@ -116,21 +189,25 @@ team's are.
 
 On both doors, as the team routes are ([accounts.md](accounts.md#the-api)):
 
-| Route                                                                | Does                                                                                       |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `GET /api/account/teams`                                             | as before, each team with `organisationId`, and `organisations`: theirs, with their role   |
-| `POST /api/account/teams` `{ name, organisation?, organisationId? }` | in `organisationId` (its admins), or a new organisation named `organisation` or `name`     |
-| `GET /api/account/organisations/:id`                                 | the organisation, its teams, and for admins its people and open requests (members: theirs) |
-| `PATCH /api/account/organisations/:id` `{ name }`                    | renames it (admins)                                                                        |
-| `DELETE /api/account/organisations/:id`                              | deletes it once no team is left in it (admins; `409 organisation_not_empty` otherwise)     |
-| `POST /api/account/organisations/:id/admins` `{ userId }`            | makes a member an admin (admins)                                                           |
-| `DELETE /api/account/organisations/:id/admins/:userId`               | removes an admin, never the last (admins)                                                  |
-| `POST /api/account/organisations/:id/teams` `{ teamId }`             | adds a team directly (an admin of both)                                                    |
-| `POST /api/account/organisations/:id/teams/:teamId/join`             | an admin joins a team they entered, as a member                                            |
-| `POST /api/account/organisations/:id/requests` `{ kind, teamId }`    | asks to join a team (`join_team`) or for a team to move in (`add_team`)                    |
-| `POST /api/account/organisations/:id/requests/:req/accept`           | accepts (admins; a team's own admins for `join_team`)                                      |
-| `POST /api/account/organisations/:id/requests/:req/refuse`           | refuses (the same people)                                                                  |
-| `POST /api/account/organisations/:id/merge` `{ from }`               | absorbs `from` (an admin of both)                                                          |
+| Route                                                                                     | Does                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/account/teams`                                                                  | as before, each team with `organisationId`, and `organisations`: theirs, with their role                                                                                                                                                                                                       |
+| `POST /api/account/teams` `{ name, organisation?, organisationId?, joinOrganisationId? }` | in `organisationId` (its admins), or a new organisation named `organisation` or `name`; a taken name answers `409 organisation_name_taken` with `organisation: { id, name }`; `joinOrganisationId` makes it on its own and asks that organisation to add it (or makes it there, for its admin) |
+| `GET /api/account/organisations/search?q=`                                                | `{ exact, matches }`: the live organisation named `q` (any length), and up to 8 whose name starts with it, or one of its words (3 characters or more); names and ids only; `429 rate_limited` past 30 a minute                                                                                 |
+| `POST /api/account/teams/:id/organisation` `{ name }`                                     | a team's admins: a new organisation named `name`, the team moved into it (`409 organisation_name_taken` with `organisation`)                                                                                                                                                                   |
+| `POST /api/account/teams/:id/organisation` `{ organisationId }`                           | a team's admins: asks that organisation's admins to take the team in (`{ requestId }`), replacing any other waiting; moves it at once for an admin of it (`{ moved: true }`)                                                                                                                   |
+| `POST /api/account/organisations/notices/:id/dismiss`                                     | dismisses one of the person's notices                                                                                                                                                                                                                                                          |
+| `GET /api/account/organisations/:id`                                                      | the organisation, its teams, and for admins its people and open requests (members: theirs)                                                                                                                                                                                                     |
+| `PATCH /api/account/organisations/:id` `{ name }`                                         | renames it (admins)                                                                                                                                                                                                                                                                            |
+| `DELETE /api/account/organisations/:id`                                                   | deletes it once no team is left in it (admins; `409 organisation_not_empty` otherwise)                                                                                                                                                                                                         |
+| `POST /api/account/organisations/:id/admins` `{ userId }`                                 | makes a member an admin (admins)                                                                                                                                                                                                                                                               |
+| `DELETE /api/account/organisations/:id/admins/:userId`                                    | removes an admin, never the last (admins)                                                                                                                                                                                                                                                      |
+| `POST /api/account/organisations/:id/teams` `{ teamId }`                                  | adds a team directly (an admin of both)                                                                                                                                                                                                                                                        |
+| `POST /api/account/organisations/:id/teams/:teamId/join`                                  | an admin joins a team they entered, as a member                                                                                                                                                                                                                                                |
+| `POST /api/account/organisations/:id/requests` `{ kind, teamId }`                         | asks to join a team (`join_team`) or for a team to move in (`add_team`)                                                                                                                                                                                                                        |
+| `POST /api/account/organisations/:id/requests/:req/accept`                                | approves (admins; a team's own admins for `join_team`)                                                                                                                                                                                                                                         |
+| `POST /api/account/organisations/:id/requests/:req/refuse`                                | declines (the same people), telling the person who asked                                                                                                                                                                                                                                       |
+| `POST /api/account/organisations/:id/merge` `{ from }`                                    | absorbs `from` (an admin of both)                                                                                                                                                                                                                                                              |
 
 For the subscription service, by its OAuth client credentials:
 
@@ -140,5 +217,6 @@ For the subscription service, by its OAuth client credentials:
 | `POST /api/account/internal/organisations/event` `{ organisationId, actorId, change }` | writes a billing change to its audit log                                                                   |
 
 A refusal is the team routes' words: `404 not_found` for someone outside the organisation (they learn nothing of
-it), `403 admin_only`, `409 last_admin`, `409 already_requested`, `409 organisation_team_limit`. The Explorer asks
+it), `403 admin_only`, `409 last_admin`, `409 already_requested`, `409 organisation_team_limit`,
+`409 organisation_name_taken`. The Explorer asks
 the subscription service before a merge (with Pro on), which answers `409 both_subscribed` while both pay.

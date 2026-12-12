@@ -1,16 +1,33 @@
 'use client';
 
 // New Team and Edit Team (livediagram's TeamFormModal): a name and an optional organisation. Made, the team opens;
-// edited, the card reads it again. A refusal is said under the fields and the dialog stays.
+// edited, the card reads it again. A refusal is said under the fields and the dialog stays. The Organisation field's
+// name is checked as it is typed (organisations.md "Organisation names are unique"): another organisation's name
+// turns Create Team into Create and Ask to Join, one the person runs makes the team in it. Edit Team names the team's
+// organisation (and any request waiting) with Change Organisation beside it.
 
 import { useId, useState, type FormEvent } from 'react';
-import { TEAM_CREATE_UNCONFIRMED, teamErrorMessage, type TeamResult } from '../data/teams';
+import {
+  TEAM_CREATE_UNCONFIRMED,
+  teamErrorMessage,
+  type TeamResult,
+  type TeamsHost,
+} from '../data/teams';
 import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { teamHeroArt } from '@liveworkspace/ui/dialog-hero-art/team';
 import { Dialog, DialogFooter } from '../ui/Dialog';
 import { RefreshTeamsButton } from './RefreshTeamsButton';
-import { ORGANISATION_HINT, ORGANISATION_MAX, TEAM_NAME_MAX } from './rules';
+import { useTeams } from './context';
+import { useOrganisationNameCheck } from './organisation-name';
+import {
+  ORGANISATION_HINT,
+  ORGANISATION_MAX,
+  ORGANISATION_TAKEN_HINT,
+  organisationRunsHint,
+  TEAM_NAME_MAX,
+  type OrganisationMatch,
+} from './rules';
 
 export const TEAM_FIELD =
   'w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
@@ -22,13 +39,28 @@ export function TeamFormDialog({
   onRefresh,
   onClose,
   inOrganisation = null,
+  organisationRow = null,
+  search,
 }: {
   mode: 'create' | 'edit';
   initial?: { name: string; organisation: string | null };
+  /** The name check's search, outside the Explorer's teams (the pricing page); inside, the Explorer's own. */
+  search?: TeamsHost['searchOrganisations'];
+  /** Edit Team: the team's organisation now (null on its own), any request waiting, and Change Organisation. */
+  organisationRow?: {
+    name: string | null;
+    pending: string | null;
+    onChange: () => void;
+  } | null;
   /** The organisation it is made in, named in the subtitle; without one (a new team in a new organisation), the
    *  Organisation field names the new one. Editing never shows it: an organisation is renamed on its own page. */
   inOrganisation?: string | null;
-  onSubmit: (input: { name: string; organisation: string | null }) => Promise<TeamResult<unknown>>;
+  onSubmit: (input: {
+    name: string;
+    organisation: string | null;
+    /** What the typed organisation name turned out to be (New Team). */
+    match: OrganisationMatch;
+  }) => Promise<TeamResult<unknown>>;
   /** Refresh beside "The team may have been made": checks for a team of `name`, its answer said like a submit's. */
   onRefresh?: (name: string) => Promise<TeamResult<unknown>>;
   onClose: () => void;
@@ -39,6 +71,13 @@ export function TeamFormDialog({
   // The account API's error code; teamErrorMessage words it.
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  const { host, organisations } = useTeams();
+  const checksName = mode === 'create' && !inOrganisation;
+  const [match, takenBy] = useOrganisationNameCheck(
+    checksName ? (host?.searchOrganisations ?? search) : undefined,
+    organisation,
+    organisations.filter((o) => o.role === 'admin'),
+  );
   const nameId = useId();
   const orgId = useId();
   const titleId = useId();
@@ -56,9 +95,12 @@ export function TeamFormDialog({
     const result = await onSubmit({
       name: name.trim(),
       organisation: organisation.trim() || null,
+      match,
     });
     if (!result.ok) {
-      setError(result.error);
+      // A name taken since it was checked: the field says so, and the button asks to join it.
+      if (result.organisation) takenBy(result.organisation);
+      else setError(result.error);
       setBusy(false);
     }
   }
@@ -124,9 +166,31 @@ export function TeamFormDialog({
                 placeholder="Northwind Ltd"
                 value={organisation}
                 onChange={(e) => setOrganisation(e.target.value)}
+                aria-describedby={`${orgId}-hint`}
+                aria-invalid={match.state === 'taken' || undefined}
                 className={`${TEAM_FIELD} mt-1.5`}
               />
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{ORGANISATION_HINT}</p>
+              <OrganisationNameHint id={`${orgId}-hint`} match={match} />
+            </div>
+          ) : null}
+          {mode === 'edit' && organisationRow ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <div className="min-w-0">
+                <p className="m-0 text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Organisation
+                </p>
+                <p className="m-0 mt-0.5 truncate text-sm text-slate-900 dark:text-slate-100">
+                  <bdi>{organisationRow.name ?? 'On its own'}</bdi>
+                </p>
+                {organisationRow.pending ? (
+                  <p className="m-0 mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    Waiting for <bdi>{organisationRow.pending}</bdi> to approve
+                  </p>
+                ) : null}
+              </div>
+              <Button variant="secondary" size="sm" onClick={organisationRow.onChange}>
+                Change Organisation
+              </Button>
             </div>
           ) : null}
           {error ? (
@@ -146,10 +210,44 @@ export function TeamFormDialog({
             Cancel
           </Button>
           <Button type="submit" size="sm" disabled={!name.trim() || unchanged} busy={busy}>
-            {mode === 'create' ? (busy ? 'Creating…' : 'Create Team') : busy ? 'Saving…' : 'Save'}
+            {mode === 'create'
+              ? busy
+                ? 'Creating…'
+                : checksName && match.state === 'taken'
+                  ? 'Create and Ask to Join'
+                  : 'Create Team'
+              : busy
+                ? 'Saving…'
+                : 'Save'}
           </Button>
         </DialogFooter>
       </form>
     </Dialog>
+  );
+}
+
+/** Under an organisation name: what a new one does, or, for a name already an organisation's, that it exists and the
+ *  team asks to join it; for one the person runs, that the team is made in it. Announced politely as it changes. */
+export function OrganisationNameHint({ id, match }: { id: string; match: OrganisationMatch }) {
+  const words =
+    match.state === 'taken'
+      ? ORGANISATION_TAKEN_HINT
+      : match.state === 'runs'
+        ? organisationRunsHint(match.organisation.name)
+        : ORGANISATION_HINT;
+  return (
+    <p
+      id={id}
+      aria-live="polite"
+      data-organisation-match={match.state}
+      className={`mt-1 text-xs ${
+        match.state === 'taken'
+          ? 'font-medium text-amber-800 dark:text-amber-300'
+          : 'text-slate-500 dark:text-slate-400'
+      }`}
+    >
+      {words}
+      {match.state === 'taken' ? ' Until one approves, the team works on its own.' : null}
+    </p>
   );
 }

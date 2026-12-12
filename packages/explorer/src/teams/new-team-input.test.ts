@@ -17,4 +17,27 @@ describe('newTeamInput', () => {
       organisation: null,
     });
   });
+
+  it('makes it in one the person runs, or on its own asking a taken name’s organisation', () => {
+    const org = { id: 'o2', name: 'Acme' };
+    expect(
+      newTeamInput({ name: 'Ops', organisation: 'acme' }, null, {
+        state: 'runs',
+        organisation: org,
+      }),
+    ).toEqual({ name: 'Ops', organisationId: 'o2' });
+    expect(
+      newTeamInput({ name: 'Ops', organisation: 'acme' }, null, {
+        state: 'taken',
+        organisation: org,
+      }),
+    ).toEqual({ name: 'Ops', joinOrganisationId: 'o2' });
+    // A match for a field left empty is nothing: the server names the new organisation.
+    expect(
+      newTeamInput({ name: 'Ops', organisation: null }, null, {
+        state: 'taken',
+        organisation: org,
+      }),
+    ).toEqual({ name: 'Ops', organisation: null });
+  });
 });

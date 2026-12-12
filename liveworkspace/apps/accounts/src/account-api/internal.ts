@@ -200,7 +200,15 @@ export async function handleInternal(
       email: user.emailVerified ? user.email.toLowerCase() : null,
     };
     return answer(
-      await createTeam(db, actor, body.name, Date.now(), body.organisation, body.organisationId),
+      await createTeam(
+        db,
+        actor,
+        body.name,
+        Date.now(),
+        body.organisation,
+        body.organisationId,
+        body.joinOrganisationId,
+      ),
       201,
     );
   }

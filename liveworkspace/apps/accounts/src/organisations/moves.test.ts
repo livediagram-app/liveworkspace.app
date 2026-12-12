@@ -1,0 +1,466 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { handleAccountApi } from '../account-api.ts';
+import type { Auth } from '../auth.ts';
+import type { Env } from '../env.ts';
+import { addUser, testD1 } from '../test-d1.ts';
+import { teamsClaim } from '../teams.ts';
+import { sweepNotices, NOTICE_KEEP_MS } from './notices.ts';
+
+// Unique organisation names, asking to join and Change Organisation (liveworkspace/docs/specs/003-accounts/
+// organisations.md "Organisation names are unique", "Changing a team's organisation", "Telling people"), over the
+// session's door, by role: Ada runs Just Eat Takeaway (its admin), Bea is a member of it (in Kitchen), Cy runs a team
+// of his own elsewhere, Eve is in none of it.
+
+const BASE = 'https://liveworkspace.app';
+const PEOPLE = {
+  ada: { id: 'user_ada', name: 'Ada', email: 'ada@example.com' },
+  bea: { id: 'user_bea', name: 'Bea', email: 'bea@example.com' },
+  cy: { id: 'user_cy', name: 'Cy', email: 'cy@example.com' },
+  eve: { id: 'user_eve', name: 'Eve', email: 'eve@example.com' },
+} as const;
+type Who = keyof typeof PEOPLE;
+
+let db: D1Database;
+let env: Env;
+let signedIn: Who = 'ada';
+const auth = {
+  api: {
+    getSession: async () => ({ user: { ...PEOPLE[signedIn], emailVerified: true }, session: {} }),
+  },
+} as unknown as Auth;
+
+async function as(who: Who, path: string, method = 'GET', body?: unknown) {
+  signedIn = who;
+  const res = await handleAccountApi(
+    new Request(`${BASE}/api/account${path}`, {
+      method,
+      headers: {
+        'content-type': 'application/json',
+        ...(method === 'GET' ? {} : { origin: BASE }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    }),
+    env,
+    auth,
+  );
+  return { status: res.status, body: (await res.json().catch(() => null)) as Record<string, any> };
+}
+
+let jet: string;
+let kitchen: string;
+
+beforeEach(async () => {
+  const d1 = testD1();
+  db = d1.db;
+  for (const p of Object.values(PEOPLE)) addUser(d1.sql, p);
+  env = {
+    BASE_URL: BASE,
+    EMAIL_FROM: 'sign-in@liveworkspace.app',
+    AUTH_DB: db,
+    ENVIRONMENT: 'production',
+    BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret',
+  } as unknown as Env;
+  const made = await as('ada', '/teams', 'POST', {
+    name: 'Kitchen',
+    organisation: 'Just Eat Takeaway',
+  });
+  expect(made.status).toBe(201);
+  kitchen = made.body.id;
+  jet = made.body.organisationId;
+  const invited = await as('ada', `/teams/${kitchen}/members`, 'POST', {
+    email: PEOPLE.bea.email,
+    role: 'member',
+  });
+  await as('bea', `/invitations/${invited.body.id}/accept`, 'POST');
+});
+
+const inbox = async (who: Who) => (await as(who, '/teams')).body.organisationInbox;
+
+describe('organisation names are unique', () => {
+  it('refuses a second organisation of the same name, whatever its case, accents or spaces', async () => {
+    for (const organisation of ['Just Eat Takeaway', 'just  eat TAKEAWAY ', 'Júst Eat Takeaway']) {
+      const made = await as('cy', '/teams', 'POST', { name: 'Riders', organisation });
+      expect(made.status).toBe(409);
+      // Only that it exists, and its name and id to ask it: never its teams or people.
+      expect(made.body).toEqual({
+        error: 'organisation_name_taken',
+        organisation: { id: jet, name: 'Just Eat Takeaway' },
+      });
+    }
+    expect((await as('cy', '/teams')).body.teams).toEqual([]);
+  });
+
+  it('makes a team on its own when, left empty, its own name is an organisation’s', async () => {
+    const made = await as('cy', '/teams', 'POST', { name: 'just eat takeaway' });
+    expect(made.status).toBe(201);
+    expect(made.body).toMatchObject({ organisationId: null, organisation: null });
+    expect((await as('cy', '/teams')).body.organisations).toEqual([]);
+  });
+
+  it('refuses renaming one to another’s name, and lets one change its own letters', async () => {
+    const other = (await as('cy', '/teams', 'POST', { name: 'Riders', organisation: 'Deliveroo' }))
+      .body;
+    expect(
+      (
+        await as('cy', `/organisations/${other.organisationId}`, 'PATCH', {
+          name: 'JUST EAT takeaway',
+        })
+      ).body,
+    ).toEqual({
+      error: 'organisation_name_taken',
+      organisation: { id: jet, name: 'Just Eat Takeaway' },
+    });
+    expect(
+      (await as('ada', `/organisations/${jet}`, 'PATCH', { name: 'Just Eat TAKEAWAY' })).status,
+    ).toBe(200);
+  });
+
+  it('holds in the database, whatever the API checks', async () => {
+    await expect(
+      db
+        .prepare(
+          `INSERT INTO organisation (id, name, nameKey, createdAt, updatedAt)
+           VALUES ('org_copy', 'Copy', 'just eat takeaway', 1, 1)`,
+        )
+        .run(),
+    ).rejects.toThrow(/UNIQUE/);
+  });
+
+  it('frees a deleted organisation’s name', async () => {
+    const side = (await as('cy', '/teams', 'POST', { name: 'Side', organisation: 'Acme' })).body;
+    expect((await as('eve', '/teams', 'POST', { name: 'Ops', organisation: 'acme' })).status).toBe(
+      409,
+    );
+    // The team goes, its admin deletes the organisation left empty, and Acme is free.
+    await as('cy', `/teams/${side.id}`, 'DELETE');
+    expect((await as('cy', `/organisations/${side.organisationId}`, 'DELETE')).status).toBe(200);
+    expect((await as('eve', '/teams', 'POST', { name: 'Ops', organisation: 'ACME' })).status).toBe(
+      201,
+    );
+  });
+});
+
+describe('search by name', () => {
+  it('answers names and ids only, an exact match at any length, and others from 3 characters', async () => {
+    await as('cy', '/teams', 'POST', { name: 'Riders', organisation: 'Takeaway Express' });
+    const found = await as('eve', '/organisations/search?q=take');
+    expect(found.status).toBe(200);
+    expect(found.body.exact).toBeNull();
+    expect(found.body.matches.map((m: { name: string }) => m.name)).toEqual([
+      'Takeaway Express',
+      'Just Eat Takeaway',
+    ]);
+    expect(Object.keys(found.body.matches[0]).sort()).toEqual(['id', 'name']);
+    expect((await as('eve', '/organisations/search?q=ta')).body.matches).toEqual([]);
+    expect((await as('eve', '/organisations/search?q=just%20eat%20takeaway')).body.exact).toEqual({
+      id: jet,
+      name: 'Just Eat Takeaway',
+    });
+    expect((await as('eve', '/organisations/search?q=')).body).toEqual({
+      exact: null,
+      matches: [],
+    });
+    // A typed % or _ is a letter, not a wildcard.
+    expect((await as('eve', '/organisations/search?q=%25%25%25')).body.matches).toEqual([]);
+  });
+
+  it('is limited per person', async () => {
+    let calls = 0;
+    env = {
+      ...env,
+      ORGANISATION_SEARCH_LIMITER: {
+        limit: async ({ key }: { key: string }) => {
+          expect(key).toBe(`search:${PEOPLE.eve.id}`);
+          calls += 1;
+          return { success: calls <= 1 };
+        },
+      },
+    } as unknown as Env;
+    expect((await as('eve', '/organisations/search?q=just')).status).toBe(200);
+    expect((await as('eve', '/organisations/search?q=just')).body).toEqual({
+      error: 'rate_limited',
+    });
+  });
+});
+
+describe('asking to join from New Team', () => {
+  async function askFromNewTeam() {
+    const made = await as('cy', '/teams', 'POST', { name: 'Riders', joinOrganisationId: jet });
+    expect(made.status).toBe(201);
+    return made.body;
+  }
+
+  it('makes the team at once, on its own, waiting for the organisation’s admins', async () => {
+    const riders = await askFromNewTeam();
+    expect(riders).toMatchObject({
+      organisationId: null,
+      pendingOrganisation: { organisationId: jet, name: 'Just Eat Takeaway' },
+    });
+    // A normal team meanwhile: Cy runs it, and its page shows the request waiting.
+    const page = await as('cy', `/teams/${riders.id}/members`);
+    expect(page.body.team).toMatchObject({
+      myRole: 'admin',
+      organisationId: null,
+      pendingOrganisation: { organisationId: jet, name: 'Just Eat Takeaway' },
+    });
+    expect((await teamsClaim(db, PEOPLE.cy.id)).map((t) => t.id)).toEqual([riders.id]);
+  });
+
+  it('gives a waiting team nothing of the organisation, and the organisation nothing of it', async () => {
+    const riders = await askFromNewTeam();
+    // Cy can't read the organisation, and isn't in its directory.
+    expect((await as('cy', `/organisations/${jet}`)).status).toBe(404);
+    expect((await as('cy', '/teams')).body.organisations).toEqual([]);
+    const page = (await as('ada', `/organisations/${jet}`)).body;
+    expect(page.teams.map((t: { id: string }) => t.id)).toEqual([kitchen]);
+    expect(page.people.map((p: { userId: string }) => p.userId)).not.toContain(PEOPLE.cy.id);
+    // Ada, its admin, can't enter the waiting team.
+    expect((await as('ada', `/teams/${riders.id}/members`)).status).toBe(404);
+    expect((await as('ada', `/teams/${riders.id}`, 'PATCH', { name: 'Mine' })).status).toBe(404);
+  });
+
+  it('shows in the admins’ Inbox and on the organisation’s page, never its members’', async () => {
+    const riders = await askFromNewTeam();
+    const waiting = await inbox('ada');
+    expect(waiting.requests).toEqual([
+      expect.objectContaining({
+        organisationId: jet,
+        organisationName: 'Just Eat Takeaway',
+        kind: 'add_team',
+        teamId: riders.id,
+        teamName: 'Riders',
+        userId: PEOPLE.cy.id,
+        name: 'Cy',
+      }),
+    ]);
+    expect((await inbox('bea')).requests).toEqual([]);
+    expect((await as('ada', `/organisations/${jet}`)).body.requests).toHaveLength(1);
+    expect((await as('bea', `/organisations/${jet}`)).body.requests).toHaveLength(0);
+  });
+
+  it('lets only the organisation’s admins approve or decline', async () => {
+    await askFromNewTeam();
+    const [request] = (await inbox('ada')).requests;
+    for (const who of ['bea', 'cy', 'eve'] as const) {
+      const tried = await as(who, `/organisations/${jet}/requests/${request.id}/accept`, 'POST');
+      expect([403, 404]).toContain(tried.status);
+      const refused = await as(who, `/organisations/${jet}/requests/${request.id}/refuse`, 'POST');
+      expect([403, 404]).toContain(refused.status);
+    }
+  });
+
+  it('approving puts the team in, and tells its creator', async () => {
+    const riders = await askFromNewTeam();
+    const [request] = (await inbox('ada')).requests;
+    expect(
+      (await as('ada', `/organisations/${jet}/requests/${request.id}/accept`, 'POST')).status,
+    ).toBe(200);
+    expect((await as('cy', `/teams/${riders.id}/members`)).body.team).toMatchObject({
+      organisationId: jet,
+      organisation: 'Just Eat Takeaway',
+      pendingOrganisation: null,
+    });
+    expect((await as('ada', `/organisations/${jet}`)).body.teams).toHaveLength(2);
+    expect((await inbox('cy')).notices).toEqual([
+      expect.objectContaining({
+        kind: 'request_approved',
+        organisationName: 'Just Eat Takeaway',
+        teamId: riders.id,
+        teamName: 'Riders',
+      }),
+    ]);
+    expect((await inbox('ada')).requests).toEqual([]);
+  });
+
+  it('declining leaves the team on its own and tells its creator, who can name another', async () => {
+    const riders = await askFromNewTeam();
+    const [request] = (await inbox('ada')).requests;
+    expect(
+      (await as('ada', `/organisations/${jet}/requests/${request.id}/refuse`, 'POST')).status,
+    ).toBe(200);
+    expect((await as('cy', `/teams/${riders.id}/members`)).body.team).toMatchObject({
+      organisationId: null,
+      pendingOrganisation: null,
+    });
+    const { notices } = await inbox('cy');
+    expect(notices).toEqual([
+      expect.objectContaining({ kind: 'request_declined', teamId: riders.id, teamName: 'Riders' }),
+    ]);
+    // Dismissed, it goes; someone else's can't be dismissed.
+    expect(
+      (await as('eve', `/organisations/notices/${notices[0].id}/dismiss`, 'POST')).status,
+    ).toBe(404);
+    expect((await as('cy', `/organisations/notices/${notices[0].id}/dismiss`, 'POST')).status).toBe(
+      200,
+    );
+    expect((await inbox('cy')).notices).toEqual([]);
+    // A different organisation, named anew.
+    const named = await as('cy', `/teams/${riders.id}/organisation`, 'POST', { name: 'Riders Co' });
+    expect(named.status).toBe(201);
+    expect((await as('cy', '/teams')).body.organisations).toEqual([
+      { id: named.body.organisationId, name: 'Riders Co', role: 'admin' },
+    ]);
+  });
+
+  it('makes the team in it for one of its admins', async () => {
+    const made = await as('ada', '/teams', 'POST', { name: 'Ops', joinOrganisationId: jet });
+    expect(made.body).toMatchObject({ organisationId: jet });
+    expect(made.body.pendingOrganisation).toBeUndefined();
+  });
+
+  it('refuses an organisation that is not there', async () => {
+    expect(
+      (await as('cy', '/teams', 'POST', { name: 'Riders', joinOrganisationId: 'org_nope' })).status,
+    ).toBe(404);
+    expect(
+      (await as('cy', '/teams', 'POST', { name: 'Riders', joinOrganisationId: 'bad id!' })).status,
+    ).toBe(400);
+  });
+});
+
+describe('Change Organisation', () => {
+  let riders: { id: string; organisationId: string };
+  beforeEach(async () => {
+    riders = (await as('cy', '/teams', 'POST', { name: 'Riders', organisation: 'Deliveroo' }))
+      .body as {
+      id: string;
+      organisationId: string;
+    };
+  });
+
+  it('is a team admin’s alone', async () => {
+    for (const who of ['bea', 'eve'] as const) {
+      expect(
+        (await as(who, `/teams/${riders.id}/organisation`, 'POST', { organisationId: jet })).status,
+      ).toBe(404);
+      expect(
+        (await as(who, `/teams/${riders.id}/organisation`, 'POST', { name: 'Mine' })).status,
+      ).toBe(404);
+    }
+    expect((await as('ada', `/teams/${kitchen}/members`)).body.team.myRole).toBe('admin');
+    // Bea is in Kitchen, but only as a member.
+    expect(
+      (await as('bea', `/teams/${kitchen}/organisation`, 'POST', { name: 'Mine' })).status,
+    ).toBe(403);
+  });
+
+  it('asks an existing one, keeping the team where it is until approved', async () => {
+    const asked = await as('cy', `/teams/${riders.id}/organisation`, 'POST', {
+      organisationId: jet,
+    });
+    expect(asked.body).toEqual({ requestId: expect.any(String), moved: false });
+    expect((await as('cy', `/teams/${riders.id}/members`)).body.team).toMatchObject({
+      organisationId: riders.organisationId,
+      organisation: 'Deliveroo',
+      pendingOrganisation: { requestId: asked.body.requestId, name: 'Just Eat Takeaway' },
+    });
+    // Asking another replaces it: one request at a time.
+    const acme = (await as('eve', '/teams', 'POST', { name: 'Ops', organisation: 'Acme' })).body;
+    const again = await as('cy', `/teams/${riders.id}/organisation`, 'POST', {
+      organisationId: acme.organisationId,
+    });
+    expect(again.status).toBe(200);
+    expect((await inbox('ada')).requests).toEqual([]);
+    expect((await inbox('eve')).requests).toHaveLength(1);
+    expect(
+      (
+        await as('cy', `/teams/${riders.id}/organisation`, 'POST', {
+          organisationId: riders.organisationId,
+        })
+      ).body,
+    ).toEqual({ error: 'already_in_organisation' });
+  });
+
+  it('declined, leaves the team where it was', async () => {
+    await as('cy', `/teams/${riders.id}/organisation`, 'POST', { organisationId: jet });
+    const [request] = (await inbox('ada')).requests;
+    await as('ada', `/organisations/${jet}/requests/${request.id}/refuse`, 'POST');
+    expect((await as('cy', `/teams/${riders.id}/members`)).body.team.organisationId).toBe(
+      riders.organisationId,
+    );
+  });
+
+  it('moved out, tells the admins of the one it left, which stays, empty', async () => {
+    // Eve runs Deliveroo with Cy.
+    await db
+      .prepare(
+        'INSERT INTO organisation_admin (organisationId, userId, createdAt) VALUES (?, ?, 1)',
+      )
+      .bind(riders.organisationId, PEOPLE.eve.id)
+      .run();
+    await as('cy', `/teams/${riders.id}/organisation`, 'POST', { organisationId: jet });
+    const [request] = (await inbox('ada')).requests;
+    await as('ada', `/organisations/${jet}/requests/${request.id}/accept`, 'POST');
+    for (const who of ['eve', 'cy'] as const) {
+      expect((await inbox(who)).notices).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            kind: 'team_moved_out',
+            organisationId: riders.organisationId,
+            organisationName: 'Deliveroo',
+            teamName: 'Riders',
+          }),
+        ]),
+      );
+    }
+    const left = await as('eve', `/organisations/${riders.organisationId}`);
+    expect(left.status).toBe(200);
+    expect(left.body.teams).toEqual([]);
+  });
+
+  it('makes a new organisation with a free name, and offers only asking for a taken one', async () => {
+    expect(
+      (await as('cy', `/teams/${riders.id}/organisation`, 'POST', { name: ' just eat  takeaway' }))
+        .body,
+    ).toEqual({
+      error: 'organisation_name_taken',
+      organisation: { id: jet, name: 'Just Eat Takeaway' },
+    });
+    expect((await as('cy', `/teams/${riders.id}/organisation`, 'POST', { name: '' })).body).toEqual(
+      { error: 'name_required' },
+    );
+    const made = await as('cy', `/teams/${riders.id}/organisation`, 'POST', { name: 'Riders Co' });
+    expect(made.status).toBe(201);
+    expect((await as('cy', `/teams/${riders.id}/members`)).body.team).toMatchObject({
+      organisationId: made.body.organisationId,
+      organisation: 'Riders Co',
+    });
+    // Deliveroo stays, empty, its admin still Cy.
+    expect((await as('cy', `/organisations/${riders.organisationId}`)).body.teams).toEqual([]);
+  });
+
+  it('moves at once into one the person runs', async () => {
+    await db
+      .prepare(
+        'INSERT INTO organisation_admin (organisationId, userId, createdAt) VALUES (?, ?, 1)',
+      )
+      .bind(jet, PEOPLE.cy.id)
+      .run();
+    expect(
+      (await as('cy', `/teams/${riders.id}/organisation`, 'POST', { organisationId: jet })).body,
+    ).toEqual({ requestId: null, moved: true });
+    expect((await as('ada', `/organisations/${jet}`)).body.teams).toHaveLength(2);
+  });
+
+  it('asks through the organisation’s own route as well', async () => {
+    const asked = await as('cy', `/organisations/${jet}/requests`, 'POST', {
+      kind: 'add_team',
+      teamId: riders.id,
+    });
+    expect(asked.status).toBe(201);
+    expect(asked.body).toEqual({ id: expect.any(String), added: false });
+  });
+});
+
+describe('notices', () => {
+  it('go after 90 days', async () => {
+    const riders = (await as('cy', '/teams', 'POST', { name: 'Riders', joinOrganisationId: jet }))
+      .body;
+    const [request] = (await inbox('ada')).requests;
+    await as('ada', `/organisations/${jet}/requests/${request.id}/refuse`, 'POST');
+    expect(riders.id).toBeTruthy();
+    expect(await sweepNotices(db, Date.now() + NOTICE_KEEP_MS - 60_000)).toBe(0);
+    expect(await sweepNotices(db, Date.now() + NOTICE_KEEP_MS + 60_000)).toBe(1);
+    expect((await inbox('cy')).notices).toEqual([]);
+  });
+});

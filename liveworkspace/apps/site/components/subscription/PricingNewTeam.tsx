@@ -7,6 +7,7 @@
 
 import {
   createTeamsHost,
+  newTeamInput,
   recheckMadeTeam,
   TeamFormDialog,
   type TeamRef,
@@ -32,8 +33,10 @@ export default function PricingNewTeam({
     <TeamFormDialog
       mode="create"
       onClose={onClose}
+      search={teams.searchOrganisations}
       onSubmit={async (input) => {
-        const result = await teams.create(input);
+        // A taken organisation name asks to join it, as New Team does (organisations.md).
+        const result = await teams.create(newTeamInput(input, null, input.match));
         if (result.ok) await made(result.value);
         return result;
       }}

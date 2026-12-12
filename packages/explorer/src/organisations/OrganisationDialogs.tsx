@@ -26,7 +26,8 @@ import { useToast } from '../ui/Toasts';
 
 const LABEL = 'text-xs font-medium text-slate-700 dark:text-slate-300';
 
-function FormDialog({
+/** A small dialog with the hero header, its fields, a refusal under them, and Cancel beside its one action. */
+export function FormDialog({
   art,
   title,
   subtitle,
@@ -201,6 +202,9 @@ export function RenameOrganisationDialog({
     setError(null);
     const result = await host.renameOrganisation(organisation.id, name.trim());
     setBusy(false);
+    // Names are unique (organisations.md): another's is refused here, with nothing to join.
+    if (!result.ok && result.error === 'organisation_name_taken')
+      return setError('Another organisation has that name. Choose a different one.');
     if (!result.ok) return setError(teamErrorMessage(result.error));
     onDone();
     onClose();

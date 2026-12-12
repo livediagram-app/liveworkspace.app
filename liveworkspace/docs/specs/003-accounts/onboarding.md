@@ -77,7 +77,10 @@ owner, 2026-12-11).
    teams client call: an optional **Organisation** field naming a new organisation the person runs ("Left empty, it is
    named after the team"); and when the person already runs one or more organisations, an **Organisation** choice of
    **A new organisation** (the default, its name field shown only then) or one of those, so the team is made inside
-   the one picked. Each is a field of its own on a phone.
+   the one picked. Each is a field of its own on a phone. The new organisation's name is checked as it is typed, as
+   New Team's is: one already taken says "An organisation with this name already exists. Ask its admins to add this
+   team." and Continue asks to join it instead (the team is made on its own, waiting for that organisation's admins);
+   one the person runs is made in directly ([organisations.md](organisations.md#organisation-names-are-unique)).
 6. **Start.** Each app shown with its own picture and a template to start from; the chosen one opens when the flow
    finishes, as a new item already made from that template: Flowchart (livediagram), Kanban Board (liveplanner), Slide
    Deck (livedocuments), Logo Design (livedesign), Virtual Office (livehuddle) and the Company Wiki structure

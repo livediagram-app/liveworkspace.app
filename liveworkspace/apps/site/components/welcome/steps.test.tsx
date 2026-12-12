@@ -464,6 +464,48 @@ describe('Team', () => {
     expect(inside.create).toHaveBeenLastCalledWith({ name: 'Ops', organisationId: 'o1' });
   });
 
+  it('asks to join an organisation whose name is taken, as New Team does', async () => {
+    const teams = host({
+      searchOrganisations: vi.fn(async (q: string) => ({
+        exact:
+          q.toLowerCase() === 'just eat takeaway' ? { id: 'o9', name: 'Just Eat Takeaway' } : null,
+        matches: [],
+      })),
+    });
+    inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
+    await yes();
+    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Riders' } });
+    fireEvent.change(screen.getByLabelText('Organisation (optional)'), {
+      target: { value: 'just eat takeaway' },
+    });
+    expect(
+      await screen.findByText(
+        'An organisation with this name already exists. Ask its admins to add this team. Continue asks to join it.',
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('switch', { name: 'Make a join link' }));
+    expect(await press()).toBe(true);
+    expect(teams.create).toHaveBeenLastCalledWith({ name: 'Riders', joinOrganisationId: 'o9' });
+  });
+
+  it('takes a refusal naming a taken organisation, and stays to say so', async () => {
+    const teams = host({
+      create: vi.fn().mockResolvedValueOnce({
+        ok: false,
+        error: 'organisation_name_taken',
+        organisation: { id: 'o9', name: 'Just Eat Takeaway' },
+      }),
+    });
+    inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
+    await yes();
+    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Riders' } });
+    fireEvent.change(screen.getByLabelText('Organisation (optional)'), {
+      target: { value: 'JET' },
+    });
+    expect(await press()).toBe(false);
+    expect(await screen.findByText(/An organisation with this name already exists\./)).toBeTruthy();
+  });
+
   it('shows a team made here again on coming back, rather than asking', async () => {
     inStep(
       <TeamStep

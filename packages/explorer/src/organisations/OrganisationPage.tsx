@@ -420,7 +420,7 @@ function OrganisationView({
               );
               if (!result) return;
               if (!result.ok) return fail(result.error);
-              toast.show(accept ? 'Accepted.' : 'Refused.', { tone: 'success' });
+              toast.show(accept ? 'Approved.' : 'Declined.', { tone: 'success' });
               changed();
             }}
           />

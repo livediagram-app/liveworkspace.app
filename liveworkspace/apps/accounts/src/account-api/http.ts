@@ -7,7 +7,11 @@ export const json = (body: unknown, status = 200) =>
 export const error = (status: number, code: string) => json({ error: code }, status);
 
 export function answer<T>(result: Result<T>, status = 200): Response {
-  return result.ok ? json(result.value, status) : error(result.status, result.error);
+  if (result.ok) return json(result.value, status);
+  // A refusal may say more (a taken name's organisation): beside its code, never in place of it.
+  return result.extra
+    ? json({ ...result.extra, error: result.error }, result.status)
+    : error(result.status, result.error);
 }
 
 export async function readBody(request: Request): Promise<Record<string, unknown>> {

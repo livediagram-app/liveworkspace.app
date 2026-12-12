@@ -4,6 +4,9 @@
 import type { Env } from '../env.ts';
 import type { Actor } from '../teams.ts';
 import { answer, error, json, readBody } from '../account-api/http.ts';
+import { askToAddTeam } from './moves.ts';
+import { searchOrganisations } from './names.ts';
+import { dismissNotice } from './notices.ts';
 import { readOrganisation } from './reads.ts';
 import { isOrganisationId } from './shared.ts';
 import {
@@ -27,6 +30,20 @@ export async function organisationRoutes(
   const { method } = request;
   const db = env.AUTH_DB;
   const [, id, sub, subId, action] = parts;
+  // Search by name (organisations.md "Changing a team's organisation"): names and ids only, per person limited.
+  if (id === 'search' && !sub && method === 'GET') {
+    if (env.ORGANISATION_SEARCH_LIMITER) {
+      const { success } = await env.ORGANISATION_SEARCH_LIMITER.limit({
+        key: `search:${actor.id}`,
+      });
+      if (!success) return error(429, 'rate_limited');
+    }
+    return json(await searchOrganisations(db, new URL(request.url).searchParams.get('q') ?? ''));
+  }
+  // The person's own notices (organisations.md "Telling people").
+  if (id === 'notices' && sub && subId === 'dismiss' && !action && method === 'POST') {
+    return (await dismissNotice(db, actor.id, sub)) ? json({ ok: true }) : error(404, 'not_found');
+  }
   if (!isOrganisationId(id)) return error(404, 'not_found');
 
   if (!sub) {
@@ -61,6 +78,16 @@ export async function organisationRoutes(
   if (sub === 'requests') {
     if (!subId && method === 'POST') {
       const body = await readBody(request);
+      // A team asking in: its admins need not be in the organisation (Change Organisation's request).
+      if (body.kind === 'add_team') {
+        const asked = await askToAddTeam(db, actor, id, body.teamId);
+        return answer(
+          asked.ok
+            ? { ok: true, value: { id: asked.value.requestId, added: asked.value.moved } }
+            : asked,
+          201,
+        );
+      }
       return answer(await requestForOrganisation(db, actor, id, body.kind, body.teamId), 201);
     }
     if (subId && (action === 'accept' || action === 'refuse') && method === 'POST') {

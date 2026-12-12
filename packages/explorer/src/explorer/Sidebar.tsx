@@ -39,6 +39,7 @@ import {
   OrganisationIcon,
 } from '../ui/icons';
 import { inboxBadge } from './inbox/inbox-count';
+import { organisationInboxCount } from '../organisations/inbox-count';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { explorerPath, sameView, SIDEBAR_LABELS, withLens, type ExplorerView } from '../views';
 import { useExplorer } from './context';
@@ -326,7 +327,10 @@ export function Sidebar() {
             selected={view.kind === 'inbox'}
             onActivate={() => navigate({ kind: 'inbox' })}
             depth={0}
-            badge={inboxBadge(inbox.data, viewerId)}
+            badge={
+              // With what waits from organisations (organisations.md "Telling people"), listed above the Inbox's rows.
+              (inboxBadge(inbox.data, viewerId) ?? 0) + organisationInboxCount(myTeams) || undefined
+            }
           />
         ) : null}
         <SidebarRow

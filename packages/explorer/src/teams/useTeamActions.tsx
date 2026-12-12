@@ -6,7 +6,7 @@
 // hook, so the team's page (teams/page/) and the panel's Members card (TeamCard.tsx) act and word every question the
 // same way.
 
-import { useRef, useState, type ReactNode, type RefObject } from 'react';
+import { lazy, Suspense, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import {
   teamErrorMessage,
@@ -20,12 +20,21 @@ import { useTeams } from './context';
 import { InviteLinkDialog } from './InviteLinkDialog';
 import { deleteCopy, lastAdmin, memberName, removalCopy, removalOf } from './rules';
 import { TeamFormDialog } from './TeamFormDialog';
+import { changeOrganisationAsked, clearChangeOrganisationAsk } from './change-organisation-ask';
+
+// Change Organisation's dialog, loaded only when it opens (organisations.md "Changing a team's organisation").
+const ChangeOrganisationDialog = lazy(() =>
+  import('../organisations/ChangeOrganisationDialog').then((m) => ({
+    default: m.ChangeOrganisationDialog,
+  })),
+);
 
 type Asking =
   | { kind: 'remove'; member: TeamMember; self: boolean }
   | { kind: 'delete' }
   | { kind: 'edit' }
   | { kind: 'link' }
+  | { kind: 'organisation' }
   | null;
 
 export type TeamActions = {
@@ -41,6 +50,8 @@ export type TeamActions = {
   askDelete: () => void;
   askEdit: () => void;
   askLink: () => void;
+  /** Change Organisation (the team's admins): a new organisation, or a request to an existing one. */
+  askOrganisation: () => void;
   resend: (member: TeamMember) => Promise<void>;
   inviteAgain: (member: TeamMember) => Promise<void>;
   /** The join link turned on (a new one when `fresh`), or off. */
@@ -65,12 +76,19 @@ export function useTeamActions({
   const { team } = details;
   const admin = team.myRole === 'admin';
   const rule = lastAdmin(details.members, team.myMemberId);
-  const [asking, setAsking] = useState<Asking>(null);
+  // Opened from the Inbox's "Change Organisation" on a declined request: the dialog opens with the team's page.
+  const [asking, setAsking] = useState<Asking>(() =>
+    admin && changeOrganisationAsked(team.id) ? { kind: 'organisation' } : null,
+  );
   const homeRef = useRef<HTMLButtonElement | null>(null);
   const isSelf = (m: TeamMember) =>
     (team.myMemberId !== null && m.id === team.myMemberId) ||
     (m.userId !== null && m.userId === viewerId);
   const me = details.members.find((m) => m.id === team.myMemberId);
+  const organisationName =
+    teams.organisations.find((o) => o.id === team.organisationId)?.name ??
+    team.organisation ??
+    null;
 
   // Named by its team, so the refusal still says where it happened in the notification list.
   const fail = (error: string) => toast.error(`${team.name}: ${teamErrorMessage(error)}`);
@@ -187,6 +205,15 @@ export function useTeamActions({
         <TeamFormDialog
           mode="edit"
           initial={{ name: team.name, organisation: null }}
+          organisationRow={
+            teams.host?.changeOrganisation
+              ? {
+                  name: organisationName,
+                  pending: team.pendingOrganisation?.name ?? null,
+                  onChange: () => setAsking({ kind: 'organisation' }),
+                }
+              : null
+          }
           onClose={() => setAsking(null)}
           onSubmit={async (input) => {
             // The organisation is renamed on its own page: the team's name alone.
@@ -198,6 +225,26 @@ export function useTeamActions({
             return result;
           }}
         />
+      ) : null}
+      {asking?.kind === 'organisation' ? (
+        <Suspense fallback={null}>
+          <ChangeOrganisationDialog
+            team={{
+              id: team.id,
+              name: team.name,
+              organisationId: team.organisationId ?? null,
+              organisation: organisationName,
+              pending: team.pendingOrganisation ?? null,
+            }}
+            onClose={() => {
+              // The Inbox's ask is taken once the dialog closes, not as the page mounts: the team's page can mount
+              // twice as it opens, and the second mount must still open the dialog.
+              clearChangeOrganisationAsk(team.id);
+              setAsking(null);
+            }}
+            onDone={reload}
+          />
+        </Suspense>
       ) : null}
       {asking?.kind === 'link' && teams.host ? (
         <InviteLinkDialog
@@ -225,6 +272,7 @@ export function useTeamActions({
     askDelete: () => setAsking({ kind: 'delete' }),
     askEdit: () => setAsking({ kind: 'edit' }),
     askLink: () => setAsking({ kind: 'link' }),
+    askOrganisation: () => setAsking({ kind: 'organisation' }),
     resend,
     inviteAgain,
     setLink,

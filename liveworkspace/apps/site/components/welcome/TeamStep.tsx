@@ -5,7 +5,8 @@
 // moves on as Skip does, Yes slides into the team's fields (a name, its organisation as New Team names it, people
 // invited by address and a join link). Through the Explorer's own teams client (the account API) and New Team's own
 // create call, so a team made here is the team Settings and the Explorer show, in the organisation the dialog would put
-// it in.
+// it in. The new organisation's name is checked as it is typed, as New Team's is (organisations.md "Organisation names
+// are unique"): a taken one makes the team on its own and asks that organisation's admins to add it.
 import {
   useEffect,
   useId,
@@ -19,8 +20,11 @@ import {
   newTeamInput,
   ORGANISATION_HINT,
   ORGANISATION_MAX,
+  ORGANISATION_TAKEN_HINT,
+  organisationRunsHint,
   teamErrorMessage,
   TEAM_NAME_MAX,
+  useOrganisationNameCheck,
   type OrganisationRef,
   type PendingInvitation,
   type TeamsHost,
@@ -111,7 +115,14 @@ export type TeamProps = {
   now?: number;
 };
 
-export type MadeTeam = { id: string; name: string; invited: string[]; link: string | null };
+export type MadeTeam = {
+  id: string;
+  name: string;
+  invited: string[];
+  link: string | null;
+  /** The organisation asked to add it (a taken name), whose admins haven't answered. */
+  asked?: string | null;
+};
 
 /** The organisation choice's value for a new organisation (else an organisation's id). */
 const NEW_ORGANISATION = 'new';
@@ -221,6 +232,11 @@ export function TeamStep({
   const runs = useMemo(() => organisations.filter((o) => o.role === 'admin'), [organisations]);
   const [orgChoice, setOrgChoice] = useState<string>(NEW_ORGANISATION);
   const [orgName, setOrgName] = useState('');
+  const [match, takenBy] = useOrganisationNameCheck(
+    orgChoice === NEW_ORGANISATION ? teams.searchOrganisations : undefined,
+    orgName,
+    runs,
+  );
   // With an invitation waiting the step is the invitations and the fields, as it was; else it asks first.
   const [view, setView] = useState<'ask' | 'fields'>(invitations.length ? 'fields' : 'ask');
   const yesRef = useRef<HTMLButtonElement>(null);
@@ -268,13 +284,21 @@ export function TeamStep({
       return false;
     }
     setError(null);
+    const typedOrg = orgChoice === NEW_ORGANISATION ? orgName.trim() || null : null;
     const created = await teams.create(
       newTeamInput(
-        { name: name.trim(), organisation: orgName.trim() || null },
+        { name: name.trim(), organisation: typedOrg },
         orgChoice === NEW_ORGANISATION ? null : { id: orgChoice },
+        match,
       ),
     );
     if (!created.ok) {
+      // Taken since it was checked: the field says so, and Continue now asks to join it.
+      if (created.organisation) {
+        takenBy(created.organisation);
+        announce(ORGANISATION_TAKEN_HINT);
+        return false;
+      }
       const words = teamErrorMessage(created.error);
       setError(words);
       announce(words);
@@ -292,10 +316,13 @@ export function TeamStep({
       name: created.value.name,
       invited,
       link: joinLink?.ok ? joinLink.value.url : null,
+      asked: typedOrg && match.state === 'taken' ? match.organisation.name : null,
     };
     setMade(next);
     onMade?.(next);
-    const said = `${next.name} is ready${invited.length ? `, ${invited.length} invited` : ''}.`;
+    const said = `${next.name} is ready${invited.length ? `, ${invited.length} invited` : ''}${
+      next.asked ? `, waiting for ${next.asked} to approve` : ''
+    }.`;
     announce(said);
     if (refused.length) {
       setError(`Couldn’t invite ${refused.join(', ')}. Invite them from the team later.`);
@@ -317,6 +344,11 @@ export function TeamStep({
             </span>
           ) : null}
         </p>
+        {made.asked ? (
+          <p data-team-asked="" className={`-mt-2 text-sm ${MUTED}`}>
+            Waiting for {made.asked} to approve. It works on its own until then.
+          </p>
+        ) : null}
         {made.link ? <CopyField text={made.link} label="Copy the join link" /> : null}
         {error ? (
           <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">
@@ -421,7 +453,23 @@ export function TeamStep({
               onChange={setOrgName}
               placeholder={name.trim() || 'Northwind Ltd'}
               maxLength={ORGANISATION_MAX}
-              hint={ORGANISATION_HINT}
+              hint={
+                <span
+                  data-organisation-match={match.state}
+                  aria-live="polite"
+                  className={
+                    match.state === 'taken'
+                      ? 'font-medium text-amber-800 dark:text-amber-300'
+                      : undefined
+                  }
+                >
+                  {match.state === 'taken'
+                    ? `${ORGANISATION_TAKEN_HINT} Continue asks to join it.`
+                    : match.state === 'runs'
+                      ? organisationRunsHint(match.organisation.name)
+                      : ORGANISATION_HINT}
+                </span>
+              }
             />
           ) : null}
         </div>

@@ -26,6 +26,8 @@ export interface MyTeam {
   // The organisation's name (organisations.md: every team is in one).
   organisation: string | null;
   organisationId: string | null;
+  // Made on its own asking to join this organisation (Ask to Join), whose admins haven't answered yet.
+  pendingOrganisation?: { organisationId: string; name: string };
   role: TeamRole;
   memberCount: number;
   // Invitations still waiting.

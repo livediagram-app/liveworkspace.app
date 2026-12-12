@@ -50,10 +50,55 @@ export type TeamDetails = {
     /** Null for an organisation's admin who entered the team without joining it (`via: 'organisation'`). */
     myMemberId: string | null;
     via?: 'team' | 'organisation';
+    /** The team's request to join an organisation, while its admins haven't answered (organisations.md "Changing a
+     *  team's organisation"): the team stays where it is meanwhile. */
+    pendingOrganisation?: PendingOrganisation | null;
   };
   members: TeamMember[];
   // Only an admin is told it; null when it is off (or for a member).
   inviteLink?: InviteLink | null;
+};
+
+/** A team's request to join an organisation, waiting. */
+export type PendingOrganisation = {
+  requestId: string;
+  organisationId: string;
+  name: string;
+  createdAt: number;
+};
+
+/** An organisation by name, as a search or a taken name answers it: never its members or teams. */
+export type NamedOrganisation = { id: string; name: string };
+
+/** A request waiting on an organisation the person runs, in their Inbox (organisations.md "Telling people"). */
+export type OrganisationInboxRequest = {
+  id: string;
+  organisationId: string;
+  organisationName: string;
+  kind: 'join_team' | 'add_team';
+  teamId: string;
+  teamName: string;
+  userId: string;
+  name: string | null;
+  createdAt: number;
+};
+
+/** Something an organisation told the person: their request declined or approved, a team moved out of one they
+ *  run, or one they run renamed because its name was taken. */
+export type OrganisationNotice = {
+  id: string;
+  kind: 'request_declined' | 'request_approved' | 'team_moved_out' | 'renamed_duplicate';
+  organisationId: string | null;
+  organisationName: string;
+  teamId: string | null;
+  teamName: string | null;
+  previousName: string | null;
+  createdAt: number;
+};
+
+export type OrganisationInbox = {
+  requests: OrganisationInboxRequest[];
+  notices: OrganisationNotice[];
 };
 
 /** An invitation waiting for the person, answered in the Explorer's Invites. */
@@ -83,6 +128,8 @@ export type MyTeams = {
   invitations: PendingInvitation[];
   /** The organisations the person is in (a team of theirs is in it, or they run it), with their role in each. */
   organisations?: OrganisationRef[];
+  /** What waits on them from organisations: requests to answer and notices (none from an older accounts). */
+  organisationInbox?: OrganisationInbox;
 };
 
 export type OrganisationRole = 'admin' | 'member';
@@ -129,8 +176,10 @@ export type OrganisationPage = {
   requests: OrganisationRequest[];
 };
 
-/** A change's answer: what it made, or the account API's error code (teamErrorMessage words it). */
-export type TeamResult<T> = { ok: true; value: T } | { ok: false; error: string };
+/** A change's answer: what it made, or the account API's error code (teamErrorMessage words it). A taken organisation
+ *  name names the organisation that holds it (`organisation_name_taken`), to ask it instead. */
+export type TeamResult<T> =
+  { ok: true; value: T } | { ok: false; error: string; organisation?: NamedOrganisation };
 
 export type RemovedMember = { teamDeleted: boolean; removed: 'self' | 'invite' | 'member' };
 
@@ -140,17 +189,23 @@ export type AnsweredInvitation = {
   status: 'joined' | 'declined';
 };
 
+/** New Team's create call: in `organisationId` (its admins), on its own asking `joinOrganisationId` (a taken name's
+ *  organisation), or in a new organisation named `organisation` (or after the team). */
+export type NewTeamInput = {
+  name: string;
+  organisation?: string | null;
+  /** Made in this organisation (its admins); without it, in a new one the maker runs. */
+  organisationId?: string | null;
+  /** Ask to Join: made on its own, with a request to this organisation's admins. */
+  joinOrganisationId?: string | null;
+};
+
 export type TeamsHost = {
   /** The person's teams with their member counts, and the invitations waiting for them. */
   myTeams: (signal?: AbortSignal) => Promise<MyTeams>;
   /** A team's members (and, for an admin, its join link), or null when the person is not in it. */
   team: (teamId: string, signal?: AbortSignal) => Promise<TeamDetails | null>;
-  create: (input: {
-    name: string;
-    organisation?: string | null;
-    /** Made in this organisation (its admins); without it, in a new one the maker runs. */
-    organisationId?: string | null;
-  }) => Promise<TeamResult<TeamRef>>;
+  create: (input: NewTeamInput) => Promise<TeamResult<TeamRef>>;
   update: (
     teamId: string,
     patch: { name?: string; organisation?: string | null },
@@ -197,6 +252,20 @@ export type TeamsHost = {
     requestId: string,
     accept: boolean,
   ) => Promise<TeamResult<null>>;
+  /** The organisation named `query` exactly, and up to 8 whose name (or one of its words) starts with it, from 3
+   *  characters: names only (organisations.md "Changing a team's organisation"). */
+  searchOrganisations?: (
+    query: string,
+    signal?: AbortSignal,
+  ) => Promise<{ exact: NamedOrganisation | null; matches: NamedOrganisation[] }>;
+  /** Change Organisation: a new organisation named `name` with the team in it, or a request to `organisationId`'s
+   *  admins (`moved` at once for one of them). */
+  changeOrganisation?: (
+    teamId: string,
+    to: { name: string } | { organisationId: string },
+  ) => Promise<TeamResult<{ moved: boolean; requestId: string | null }>>;
+  /** Dismisses one of the person's organisation notices. */
+  dismissOrganisationNotice?: (noticeId: string) => Promise<TeamResult<null>>;
   /** Deletes an organisation left with no team, for its admins. */
   deleteOrganisation?: (organisationId: string) => Promise<TeamResult<null>>;
   /** Absorbs `from` into `into`: its teams, admins and open requests move. */
@@ -233,6 +302,9 @@ const MESSAGES: Record<string, string> = {
   already_in_organisation: 'That team is already in this organisation.',
   already_member: 'You’re already in that team.',
   both_subscribed: 'Both organisations pay for Pro. Cancel one first, so nobody pays twice.',
+  organisation_name_taken:
+    'An organisation with this name already exists. Ask its admins to add this team.',
+  organisation_invalid: 'That organisation can’t be found. Search for it again.',
 };
 
 /** The error New Team answers when the outcome is unknown, the one that offers Refresh. */
@@ -323,7 +395,11 @@ export function createTeamsHost({
               ? timedOut
               : // Named by its status, so it reads as its class (error-words.md).
                 errorCodeForStatus(res.status);
-      return { ok: false, error };
+      const named = (raw as { organisation?: unknown } | null)?.organisation as
+        { id?: unknown; name?: unknown } | undefined;
+      return typeof named?.id === 'string' && typeof named.name === 'string'
+        ? { ok: false, error, organisation: { id: named.id, name: named.name } }
+        : { ok: false, error };
     }
     return { ok: true, value: shape(raw) };
   }
@@ -344,6 +420,10 @@ export function createTeamsHost({
         })),
         invitations: res.invitations,
         organisations: res.organisations ?? [],
+        organisationInbox: {
+          requests: res.organisationInbox?.requests ?? [],
+          notices: res.organisationInbox?.notices ?? [],
+        },
       };
     },
     organisation: async (organisationId, signal) => {
@@ -385,6 +465,23 @@ export function createTeamsHost({
         undefined,
         none,
       ),
+    searchOrganisations: async (query, signal) => {
+      const found = await read<{ exact?: NamedOrganisation | null; matches?: NamedOrganisation[] }>(
+        `/organisations/search?q=${id(query)}`,
+        signal,
+      );
+      return { exact: found.exact ?? null, matches: found.matches ?? [] };
+    },
+    changeOrganisation: (teamId, to) =>
+      change(`/teams/${id(teamId)}/organisation`, 'POST', to, (raw) => {
+        const r = raw as { moved?: unknown; requestId?: unknown } | null;
+        return {
+          moved: r?.moved === true || 'name' in to,
+          requestId: typeof r?.requestId === 'string' ? r.requestId : null,
+        };
+      }),
+    dismissOrganisationNotice: (noticeId) =>
+      change(`/organisations/notices/${id(noticeId)}/dismiss`, 'POST', undefined, none),
     deleteOrganisation: (organisationId) =>
       change(`/organisations/${id(organisationId)}`, 'DELETE', undefined, none),
     mergeOrganisations: (into, from) =>
@@ -397,7 +494,7 @@ export function createTeamsHost({
         throw e;
       }
     },
-    create: ({ name, organisation, organisationId }) =>
+    create: ({ name, organisation, organisationId, joinOrganisationId }) =>
       change(
         '/teams',
         'POST',
@@ -405,6 +502,7 @@ export function createTeamsHost({
           name,
           organisation: organisation ?? null,
           ...(organisationId ? { organisationId } : {}),
+          ...(joinOrganisationId ? { joinOrganisationId } : {}),
         },
         (raw) => {
           const t = raw as { id: string; name: string };
