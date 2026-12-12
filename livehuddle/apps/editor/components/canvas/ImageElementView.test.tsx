@@ -189,6 +189,46 @@ describe('image placeholder ink', () => {
     const { container } = draw(image({ width: 40, height: 40 }), { canPick: false });
     expect(box(container).getAttribute('aria-label')).toBe('No image yet');
   });
+
+  // images.md "Placeholder rendering": a layout that lays words over part of a frame (a slide's scrim panel, a
+  // caption strip) names the part left clear, and the face sits there, so the words never hide its button.
+  it('sits the face in the part a layout left clear, sized to that part, its button still pressable', () => {
+    const open = vi.fn();
+    const area = { x: 0.6, y: 0.1, width: 0.4, height: 0.5 };
+    const { container } = draw(image({ width: 1000, height: 500, emptyFaceArea: area }), {
+      onOpenPicker: open,
+    });
+    const part = container.querySelector<HTMLElement>('[data-image-empty-area]')!;
+    expect([part.style.left, part.style.top, part.style.width, part.style.height]).toEqual([
+      '60%',
+      '10%',
+      '40%',
+      '50%',
+    ]);
+    // The body and the dashed outline still fill the whole box.
+    expect(box(container).dataset.imageEmpty).toBe('face');
+    const inPart = parseFloat(
+      part.querySelector<HTMLElement>('span.font-semibold')!.style.fontSize,
+    );
+    cleanup();
+    const whole = draw(image({ width: 1000, height: 500 }));
+    const all = whole.container.querySelector<HTMLElement>('[data-image-empty-area]')!;
+    expect([all.style.left, all.style.top, all.style.width, all.style.height]).toEqual([
+      '0%',
+      '0%',
+      '100%',
+      '100%',
+    ]);
+    expect(inPart).toBeLessThan(
+      parseFloat(all.querySelector<HTMLElement>('span.font-semibold')!.style.fontSize),
+    );
+    cleanup();
+    const again = draw(image({ width: 1000, height: 500, emptyFaceArea: area }), {
+      onOpenPicker: open,
+    });
+    fireEvent.click(again.getByRole('button', { name: 'Select Image' }));
+    expect(open).toHaveBeenCalledWith('img');
+  });
 });
 
 describe('imageEmptyLayout', () => {

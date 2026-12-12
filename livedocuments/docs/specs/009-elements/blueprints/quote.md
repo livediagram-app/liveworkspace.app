@@ -22,7 +22,7 @@ Scope, by file:
 | `apps/editor/components/palette/QuoteMenuSection.tsx`                                                                        | The Quote section: Look and Portrait                                                               |
 | `apps/editor/hooks/canvas/useEditorImages.ts`                                                                                | The picker's apply / remove land on a quote's photo                                                |
 | Image collectors (`export-tab-images.ts`, `thumb-images.ts`, `offline-images.ts`, `packages/api-schema/src/embed-images.ts`) | Read `elementImageId`                                                                              |
-| `packages/templates/src/slide-layouts-pictures.ts`, `slide-layouts-proof.ts`                                                 | Quote and Picture on the element; the Testimonials slide                                           |
+| `packages/templates/src/slide-layouts-proof.ts`                                                                              | The Testimonials slide                                                                             |
 
 ## Domain and naming
 

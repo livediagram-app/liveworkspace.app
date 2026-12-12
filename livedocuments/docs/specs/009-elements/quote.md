@@ -99,8 +99,6 @@ document.
 
 ## Templates
 
-- The **Quote and Picture** slide layout (Pictures), which built its quote from five loose pieces, places a Plain
-  quote beside its picture.
 - The **Testimonials** slide layout (Content) is new: a heading over two Card quotes side by side, each with an
   initial portrait, ready for a photo.
 - The page layouts that build quotes from loose pieces (the Quote page and Testimonials, whose cards carry star

@@ -57,9 +57,7 @@ describe('slide layout tiles', () => {
   } as unknown as Tab;
 
   it('draw a sample picture where the layout leaves one, and none where it leaves none', () => {
-    expect(layoutRenderSvg(deck, slide!, 'slide-split-image-right')).toContain(
-      'data:image/svg+xml',
-    );
+    expect(layoutRenderSvg(deck, slide!, 'slide-photo-words')).toContain('data:image/svg+xml');
     expect(layoutRenderSvg(deck, slide!, 'slide-key-points')).not.toContain('data:image/svg+xml');
   });
 
@@ -70,7 +68,7 @@ describe('slide layout tiles', () => {
     expect(dark).toContain(PAGE_PAPER_DARK);
   });
 
-  it('render all sixty-eight quickly enough for the whole gallery', () => {
+  it('render all sixty-five quickly enough for the whole gallery', () => {
     const t = cpuNowMs();
     for (const l of SLIDE_LAYOUTS) layoutRenderSvg(deck, slide!, l.id);
     expect(cpuNowMs() - t).toBeLessThan(cpuBudgetMs(1000));

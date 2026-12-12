@@ -21,8 +21,8 @@ import { isIconId } from '@liveworkspace/icons/search';
 // layout fitting a 16:9 and a 4:3 slide inside its margins, save a full-bleed picture or panel,
 // which runs to the slide's own edges and no further.
 describe('slide layouts', () => {
-  it('are the sixty-eight of the spec, each unique, filed under the eleven categories', () => {
-    expect(SLIDE_LAYOUTS).toHaveLength(68);
+  it('are the sixty-five of the spec, each unique, filed under the eleven categories', () => {
+    expect(SLIDE_LAYOUTS).toHaveLength(65);
     expect(new Set(SLIDE_LAYOUTS.map((l) => l.id)).size).toBe(SLIDE_LAYOUTS.length);
     expect(SLIDE_LAYOUT_CATEGORIES.map((c) => c.label)).toEqual([
       'Intro',
@@ -134,24 +134,10 @@ describe('slide layouts', () => {
   }
 });
 
-// docs/specs/009-elements/quote.md and comparison-tables.md "Templates": the slides built on the quote and the table.
-describe('the quote and pricing slides', () => {
+// docs/specs/009-elements/comparison-tables.md "Templates": the slide built on the table.
+describe('the pricing slide', () => {
   const [page] = layOutPages([newSlidePage('s', SLIDE_PAGE_SIZE_IDS[0])]);
   const build = (id: string) => buildPageLayout(id as never, page!);
-  const quotes = (els: Element[]) =>
-    els.filter((e) => e.type === 'shape' && e.shape === 'quote') as Extract<
-      Element,
-      { type: 'shape' }
-    >[];
-
-  it('Quote and Picture places one Plain quote with its name and role', () => {
-    const [q, ...rest] = quotes(build('slide-quote-image'));
-    expect(rest).toEqual([]);
-    expect(q!.quoteLook).toBe('plain');
-    expect(q!.pageTitle).toBe('Sam Rivera');
-    expect(q!.pageSubtitle).toBeTruthy();
-  });
-
   it('Pricing Table is one table of ticks and crosses, its middle plan highlighted', () => {
     const tables = build('slide-pricing-table').filter((e) => e.type === 'table');
     expect(tables).toHaveLength(1);

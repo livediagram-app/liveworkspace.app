@@ -463,7 +463,8 @@ read a 503 as `null` and `{}`.
 - **Placeholder** (`ImageEmptyFace`): the empty state on the canvas: dashed outline, badge with
   the image glyph and two rings, "No image yet", "Upload one, or pick from your gallery.", a
   "Select Image" button (opens the picker; stops pointer-down and double-click propagation),
-  scaled and trimmed by `imageEmptyLayout`; a lone badge is the button. View role: badge and
+  scaled and trimmed by `imageEmptyLayout` to the part of the box `emptyFaceArea` leaves clear
+  (`imageFaceRect`, `@liveworkspace/element-model/image-frame`; the whole box without one); a lone badge is the button. View role: badge and
   "No image yet", no button, no hover tint. `[QB10]`
 - **Loading**: pulsing slate box with the element's radius. **Broken**: rose box, broken glyph,
   "Image unavailable". **Ready**: bitmap on white in every theme (D47), the white inset

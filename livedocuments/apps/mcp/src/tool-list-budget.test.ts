@@ -6,9 +6,11 @@
 // (2026-12-12): change_pages lists each of the 157 layout ids with when to use it, when not and what to fill in, about
 // 13,000 characters, so an agent picks a layout for the job its words do rather than by its name. 124,000 since Work
 // Tracker 1729 and 1730 (2026-12-12): seven Agenda slides where there were four, and the seven Content slides' fuller
-// when-to-use lines, about 2,000 characters together (123,018 measured).
+// when-to-use lines, about 2,000 characters together (123,018 measured). Held at 124,000 by Work Tracker 1732
+// (2026-12-12): seven Media slides in place of ten, each saying when to use it, when not and what to fill in, 123,743
+// measured.
 // 125,500 since Work Tracker 1731 (2026-12-12): the seven new Highlights slides say when to use each, when not and
-// what to fill in, where the layouts they replace said a line (124,784 measured).
+// what to fill in, where the layouts they replace said a line (MEASURED measured).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({

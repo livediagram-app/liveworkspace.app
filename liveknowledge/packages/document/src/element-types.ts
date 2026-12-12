@@ -14,7 +14,7 @@ import type {
   BorderRadius,
 } from '@liveworkspace/model-core/border-style';
 import type { ElementShadow } from './shadow';
-import type { ImageCrop, ImageMask } from '@liveworkspace/element-model/image-frame';
+import type { ImageCrop, ImageFaceArea, ImageMask } from '@liveworkspace/element-model/image-frame';
 import type { ShapeMarker } from '@liveworkspace/model-core/shape-marker';
 import type { AccentEdge } from '@liveworkspace/element-model/accent-edge';
 import type { ElementBuild } from './build-types';
@@ -799,6 +799,10 @@ export type ImageElement = {
   // box (cropping) — used by the hero + avatar (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/web-components-and-no-groups.md) so a
   // photo fills the area / circle rather than letterboxing.
   objectFit?: 'cover' | 'contain';
+  // Where the empty frame's face (No image yet and its Select Image button) sits, as fractions of the box: set by a
+  // layout that lays words or a panel over part of the frame (docs/specs/009-elements/images.md "Placeholder
+  // rendering"). Absent = the whole box.
+  emptyFaceArea?: ImageFaceArea;
   // Hero caption card (docs/specs/009-elements/web-components-and-no-groups.md): a themed card inset near the bottom of the
   // image carrying a title + a supporting line, in `fillColor` with
   // `textColor` (white by default). Present = shown; the palette's Hero is an

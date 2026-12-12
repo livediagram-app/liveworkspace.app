@@ -146,6 +146,7 @@ function ImageElementViewImpl({
         surface={surface}
         radius={radius}
         fontFamily={fontFamily}
+        area={element.emptyFaceArea}
         onOpenPicker={onOpenPicker}
       />
     );

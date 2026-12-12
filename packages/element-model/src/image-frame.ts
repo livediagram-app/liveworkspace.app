@@ -55,6 +55,47 @@ export function isImageCrop(v: unknown): v is ImageCrop {
   );
 }
 
+// Where an empty frame draws its face (images.md "Placeholder rendering" in each product): the part of the box a
+// layout leaves clear of the words, captions or panels it lays over the frame, as fractions of the box from its
+// top-left corner. The face is sized, trimmed and centred in that part, so no overlay hides its Select Image button;
+// the body and dashed outline still fill the whole box. Absent, the face fills the box. It plays no part once the
+// frame holds a picture.
+export type ImageFaceArea = { x: number; y: number; width: number; height: number };
+
+// The narrowest share of the box a face area may be: smaller, and a face would be nothing but its badge.
+export const IMAGE_FACE_AREA_MIN = 0.1;
+
+/** Whether a stored value is a face area every editor may honour. */
+export function isImageFaceArea(v: unknown): v is ImageFaceArea {
+  if (!v || typeof v !== 'object') return false;
+  const a = v as Record<string, unknown>;
+  if (!fin(a.x) || !fin(a.y) || !fin(a.width) || !fin(a.height)) return false;
+  return (
+    a.x >= 0 &&
+    a.y >= 0 &&
+    a.width >= IMAGE_FACE_AREA_MIN - EPS &&
+    a.height >= IMAGE_FACE_AREA_MIN - EPS &&
+    a.x + a.width <= 1 + EPS &&
+    a.y + a.height <= 1 + EPS
+  );
+}
+
+/** The part of a `width` x `height` box an empty frame's face sits in, in the box's px from its top-left corner: the
+ *  face area where it is a valid one, else the whole box. */
+export function imageFaceRect(
+  area: unknown,
+  width: number,
+  height: number,
+): { x: number; y: number; width: number; height: number } {
+  if (!isImageFaceArea(area)) return { x: 0, y: 0, width, height };
+  return {
+    x: area.x * width,
+    y: area.y * height,
+    width: area.width * width,
+    height: area.height * height,
+  };
+}
+
 export function isImageMask(v: unknown): v is ImageMask {
   return typeof v === 'string' && (IMAGE_MASKS as readonly string[]).includes(v);
 }

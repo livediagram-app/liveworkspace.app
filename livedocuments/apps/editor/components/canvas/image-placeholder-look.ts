@@ -308,3 +308,16 @@ export function imageEmptyLayout(
     ),
   };
 }
+
+/** The px the empty face takes up in a `width` x `height` part of a box (its badge, words and button at their
+ *  scale, or the lone badge): what must stay clear of anything a layout lays on top of the frame. */
+export function imageEmptyFaceSize(
+  width: number,
+  height: number,
+  opts: { canPick: boolean; round: boolean },
+): { width: number; height: number } {
+  const layout = imageEmptyLayout(width, height, opts);
+  if (layout.kind === 'badge') return { width: layout.badgePx, height: layout.badgePx };
+  const t = tierSize(layout.parts);
+  return { width: t.w * layout.scale, height: t.h * layout.scale };
+}

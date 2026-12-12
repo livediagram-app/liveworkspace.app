@@ -27,18 +27,7 @@ import {
 } from './slide-layouts-carried-steps';
 import { slideProjectPlan, slideRoadmap, slideTeam } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
-import { fullImageSlide } from './slide-layouts-content';
-import {
-  heroImageSlide,
-  imageBandSlide,
-  imageMosaicSlide,
-  imageSideCardSlide,
-  quoteImageSlide,
-  splitImageLeftSlide,
-  splitImageRightSlide,
-  threeImagesSlide,
-  twoImagesSlide,
-} from './slide-layouts-pictures';
+import { MEDIA_SLIDE_LAYOUTS, type MediaSlideLayoutId } from './slide-layouts-media';
 import { compareCardsSlide, teamThreeSlide } from './slide-layouts-designed';
 import { milestonesSlide, nowNextLaterSlide, processFlowSlide } from './slide-layouts-steps';
 import {
@@ -58,10 +47,10 @@ import { PAGE_LAYOUT_CATEGORIES, type PageLayout, type PageLayoutId } from './pa
 export type SlideLayoutId =
   | IntroSlideLayoutId
   | AgendaSlideLayoutId
+  | MediaSlideLayoutId
   | ContentSlideLayoutId
   | HighlightsSlideLayoutId
   | 'slide-closing'
-  | 'slide-full-image'
   | 'slide-three-stats'
   | 'slide-big-chart'
   | 'slide-chart-insights'
@@ -76,15 +65,6 @@ export type SlideLayoutId =
   | 'slide-questions'
   | 'slide-thanks-image'
   | 'slide-resources'
-  | 'slide-split-image-right'
-  | 'slide-split-image-left'
-  | 'slide-image-band'
-  | 'slide-hero-image'
-  | 'slide-image-side-card'
-  | 'slide-three-images'
-  | 'slide-two-images'
-  | 'slide-image-mosaic'
-  | 'slide-quote-image'
   | 'slide-compare-cards'
   | 'slide-team-three'
   | 'slide-pricing-table'
@@ -151,93 +131,15 @@ const copied = (
 ): SlideLayout => ({ id, category, label, description, whenToUse, build });
 
 // Every slide layout, in category order: the Intro ones first (slide-layouts-intro.ts), the Agenda ones
-// (slide-layouts-agenda.ts), the Content ones (slide-layouts-explain.ts), then the rest.
+// (slide-layouts-agenda.ts), the Content ones (slide-layouts-explain.ts), the Media ones in their place
+// (slide-layouts-media.ts), then the rest.
 export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...INTRO_SLIDE_LAYOUTS,
   ...AGENDA_SLIDE_LAYOUTS,
   ...CONTENT_SLIDE_LAYOUTS,
-  // The Highlights ones (slide-layouts-highlights.ts).
+  // The Highlights ones (slide-layouts-highlights.ts), then the Media ones (slide-layouts-media.ts).
   ...HIGHLIGHTS_SLIDE_LAYOUTS,
-  own(
-    'slide-split-image-right',
-    'media',
-    'Text and Picture',
-    'Words on the left, a picture filling the right half to the edges',
-    'Use when a strong photo carries half the message beside a title and three points.',
-    splitImageRightSlide,
-  ),
-  own(
-    'slide-split-image-left',
-    'media',
-    'Picture and Text',
-    'A picture filling the left to the edges, words on the right',
-    'Use when a strong photo leads, with a title and three points beside it.',
-    splitImageLeftSlide,
-  ),
-  own(
-    'slide-hero-image',
-    'media',
-    'Hero Picture',
-    'A picture filling the slide, darkened, a large title over it',
-    'Use for a dramatic photo with a short title over it; keep the words few.',
-    heroImageSlide,
-  ),
-  own(
-    'slide-full-image',
-    'media',
-    'Full Image',
-    'A picture filling the slide under a caption card',
-    'Use to let one photo fill the slide with a short caption.',
-    fullImageSlide,
-  ),
-  own(
-    'slide-image-band',
-    'media',
-    'Picture Band',
-    'A picture across the top edge, a title and a paragraph under it',
-    'Use for a wide photo above a title and a short paragraph.',
-    imageBandSlide,
-  ),
-  own(
-    'slide-image-side-card',
-    'media',
-    'Picture and Card',
-    'A picture filling the slide, a card of points on its right',
-    'Use for a photo that fills the slide with three points on a card.',
-    imageSideCardSlide,
-  ),
-  own(
-    'slide-quote-image',
-    'media',
-    'Quote and Picture',
-    'A quote and who said it, a picture filling the right',
-    'Use for a quote with a photo of the person or place.',
-    quoteImageSlide,
-  ),
-  own(
-    'slide-two-images',
-    'media',
-    'Two Pictures',
-    'Two pictures side by side, a caption under each',
-    'Use to set two photos side by side, each with a caption.',
-    twoImagesSlide,
-  ),
-  own(
-    'slide-three-images',
-    'media',
-    'Three Pictures',
-    'Three pictures side by side, a caption under each',
-    'Use for three photos side by side, each with a caption.',
-    threeImagesSlide,
-  ),
-  own(
-    'slide-image-mosaic',
-    'media',
-    'Picture Mosaic',
-    'A title beside one large picture and two small ones',
-    'Use for a set of three photos with a title and a line.',
-    imageMosaicSlide,
-  ),
+  ...MEDIA_SLIDE_LAYOUTS,
   own(
     'slide-three-stats',
     'data',

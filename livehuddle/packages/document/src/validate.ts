@@ -23,6 +23,7 @@ import { isPenColourName } from '@liveworkspace/element-model/pen-colours';
 import { ADDER_KEY_LENGTH } from '@liveworkspace/model-core/adder';
 import { isQuickSwatchSlot } from './quick-swatches';
 import { isImageCredit } from '@liveworkspace/model-core/image-credit';
+import { isImageFaceArea } from '@liveworkspace/element-model/image-frame';
 import {
   ELEMENT_KEY_FIELDS,
   ELEMENT_KEY_MAX,
@@ -155,6 +156,12 @@ function boxIssue(o: Record<string, unknown>): ElementValidationIssue | null {
 const IMAGE_FIELD_CHECKS: readonly FieldCheck[] = [
   // Image search credit (docs/specs/009-elements/image-search.md).
   { field: 'credit', valid: isImageCredit, rule: 'an image credit' },
+  // Where an empty frame's face sits (docs/specs/009-elements/images.md "Placeholder rendering").
+  {
+    field: 'emptyFaceArea',
+    valid: isImageFaceArea,
+    rule: 'fractions { x, y, width, height } of the box, each side at least 0.1, inside 0..1',
+  },
   // The picture a cut-out was made from (liveworkspace/docs/specs/011-workbench/remove-background.md).
   {
     field: 'originalImageId',
