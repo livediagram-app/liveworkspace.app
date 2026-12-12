@@ -117,23 +117,23 @@ function ProCardBody({
   const tier = dashProTier(offer);
   const gains = dashProGains(tier);
   const target = { owner: offer.owner };
-  const billingView: ExplorerView | null = organisation
-    ? { kind: 'organisation', id: organisation.organisationId, tab: 'billing' }
+  const teamsView: ExplorerView | null = organisation
+    ? { kind: 'organisation', id: organisation.organisationId }
     : null;
   const line = organisation
-    ? `${organisation.name} pays for Pro for Teams. Include this team from its Billing.`
+    ? `${organisation.name} pays for Pro for Teams. Include this team from its Teams tab.`
     : dashProLine(offer);
-  const action = billingView ? (
+  const action = teamsView ? (
     <a
-      href={viewHref(billingView)}
+      href={viewHref(teamsView)}
       onClick={(e: MouseEvent<HTMLAnchorElement>) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
-        navigate(billingView);
+        navigate(teamsView);
       }}
       className={buttonClassName({ size: 'sm', className: 'shrink-0' })}
     >
-      Open Billing
+      Open Teams
     </a>
   ) : offer.kind === 'member' ? (
     <Button
@@ -153,7 +153,7 @@ function ProCardBody({
     <section
       aria-label={offer.kind === 'me' ? 'Upgrade to Pro' : 'Upgrade to Pro for Teams'}
       data-space-dash-pro={organisation ? 'organisation' : offer.kind}
-      className={`${DASH_CARD} grid gap-3 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center @2xl:gap-x-6 @5xl:grid-cols-[auto_minmax(0,1fr)_auto]`}
+      className={`${DASH_CARD} grid gap-3 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center @2xl:gap-x-6 @7xl:grid-cols-[minmax(0,1fr)_auto_auto]`}
     >
       <div className="flex min-w-0 items-start gap-3 @2xl:row-start-1 @2xl:items-center">
         <span className="mt-0.5 flex shrink-0 @2xl:mt-0">
@@ -171,13 +171,13 @@ function ProCardBody({
       {/* Free's figure beside the paid tier's: a list on a phone, a row of three from 42rem of pane. */}
       <dl
         data-space-dash-pro-gains=""
-        className="m-0 flex flex-col divide-y divide-slate-100 rounded-xl bg-slate-50 px-3 @2xl:col-span-2 @2xl:row-start-2 @2xl:flex-row @2xl:divide-y-0 @2xl:bg-transparent @2xl:px-0 @5xl:col-span-1 @5xl:col-start-2 @5xl:row-start-1 @5xl:justify-center dark:divide-slate-700/60 dark:bg-slate-900/40 @2xl:dark:bg-transparent"
+        className="m-0 flex flex-col divide-y divide-slate-100 rounded-xl bg-slate-50 px-3 @2xl:col-span-2 @2xl:row-start-2 @2xl:flex-row @2xl:gap-x-4 @2xl:divide-y-0 @2xl:bg-transparent @2xl:px-0 @7xl:col-span-1 @7xl:col-start-2 @7xl:row-start-1 @7xl:justify-center dark:divide-slate-700/60 dark:bg-slate-900/40 @2xl:dark:bg-transparent"
       >
         {gains.map((gain) => (
           <div
             key={gain.key}
             data-space-dash-pro-gain={gain.key}
-            className="flex min-w-0 items-baseline justify-between gap-3 py-2 @2xl:flex-1 @2xl:flex-col @2xl:items-start @2xl:justify-start @2xl:gap-0.5 @2xl:border-l @2xl:border-slate-200 @2xl:py-0 @2xl:pl-4 @2xl:first:border-l-0 @2xl:first:pl-0 @5xl:flex-none @5xl:first:border-l @5xl:first:pl-4 @2xl:dark:border-slate-700"
+            className="flex min-w-0 items-baseline justify-between gap-3 py-2 @2xl:flex-1 @2xl:flex-col @2xl:items-start @2xl:justify-start @2xl:gap-0.5 @2xl:border-l @2xl:border-slate-200 @2xl:py-0 @2xl:pl-4 @2xl:first:border-l-0 @2xl:first:pl-0 @7xl:flex-none @7xl:first:border-l @7xl:first:pl-4 @2xl:dark:border-slate-700"
           >
             <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{gain.label}</dt>
             <dd className="m-0 flex items-baseline gap-1.5 whitespace-nowrap text-[13px] tabular-nums">
@@ -196,7 +196,7 @@ function ProCardBody({
           </div>
         ))}
       </dl>
-      <div className="flex items-center justify-end gap-1.5 @2xl:col-start-2 @2xl:row-start-1 @5xl:col-start-3 @max-2xl:[&>*]:flex-1">
+      <div className="flex items-center justify-end gap-1.5 @2xl:col-start-2 @2xl:row-start-1 @7xl:col-start-3 @max-2xl:[&>*]:flex-1">
         <Button
           variant="ghost"
           size="sm"

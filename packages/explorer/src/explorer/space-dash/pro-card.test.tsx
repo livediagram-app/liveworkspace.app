@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Upgrade to Pro on a Free space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard",
 // Work Tracker 1757): My Work on Free offers Upgrade to Pro, a Free team's admin Upgrade Team (or its organisation's
-// Billing, when the organisation already pays), its member Ask an Admin; nothing on a paid space, with Pro off or
+// Teams tab, when the organisation already pays), its member Ask an Admin; nothing on a paid space, with Pro off or
 // while the plan loads; Not Now hides it on that space for 14 days.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -185,12 +185,12 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     expect(section.getAttribute('data-space-dash-pro')).toBe('organisation');
     expect(
       within(section).getByText(
-        'Northwind pays for Pro for Teams. Include this team from its Billing.',
+        'Northwind pays for Pro for Teams. Include this team from its Teams tab.',
       ),
     ).toBeTruthy();
-    fireEvent.click(within(section).getByRole('link', { name: 'Open Billing' }));
+    fireEvent.click(within(section).getByRole('link', { name: 'Open Teams' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'organisation', id: ORG, tab: 'billing' },
+      { kind: 'organisation', id: ORG },
       expect.any(String),
     );
   });

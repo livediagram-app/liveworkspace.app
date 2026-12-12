@@ -16,7 +16,7 @@ import type { SubscriptionLoad } from '@liveworkspace/subscription-ui';
 export type DashProOffer =
   /** My Work on Free: Upgrade to Pro. */
   | { kind: 'me'; owner: OwnerScope }
-  /** A Free team's admin: Upgrade Team (or the organisation's Billing, ProCard decides). */
+  /** A Free team's admin: Upgrade Team (or the organisation's Teams tab, ProCard decides). */
   | { kind: 'admin'; owner: OwnerScope }
   /** A Free team's member: Ask an Admin. */
   | { kind: 'member'; owner: OwnerScope };

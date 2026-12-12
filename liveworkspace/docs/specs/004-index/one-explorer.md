@@ -1004,11 +1004,11 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
   Trash, AI Credits: "500 MB → 25 GB"; a team's as Pro for Teams gives them, "25 GB a member"). Its action:
   - **My Work on Free:** "Pro raises your limits in every app." and **Upgrade to Pro**, the upgrade dialog on Just Me,
     whose button is the checkout (as the account menu's Upgrade to Pro).
-  - **A Free team, for its admins:** "Pro for Teams raises the team's limits." and **Upgrade Team**, the upgrade
+  - **A Free team, for its admins:** "Pro for Teams raises the team's limits in every app." and **Upgrade Team**, the upgrade
     dialog on A Team with this team chosen, its button the team's checkout. When the reader also runs the team's
     organisation and the organisation already pays for Pro for Teams (its Billing read says so; this team is not
-    among those it covers), the line is "<Organisation> pays for Pro for Teams. Include this team from its Billing."
-    and **Open Billing** goes to the organisation's Billing tab, where its switch is. Nothing shows while that read is
+    among those it covers), the line is "<Organisation> pays for Pro for Teams. Include this team from its Teams tab."
+    and **Open Teams** goes to the organisation's Teams tab, where its Pro switch is once it subscribes. Nothing shows while that read is
     out; if it fails, Upgrade Team.
   - **A Free team, for its members:** the same line and figures and **Ask an Admin**, the shared Ask an Admin dialog.
   - **Not Now**, a quiet text button, hides it on this space in this browser for 14 days (kept per space in

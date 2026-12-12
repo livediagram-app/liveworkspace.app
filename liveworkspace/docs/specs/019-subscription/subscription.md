@@ -580,8 +580,8 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   Joining or making a team reads the subscription again with the renewed token, so the badge shows at once.
 - **A space's Dashboard** (Work Tracker 1757): a Free space's Dashboard, My Work's or a team's, carries a slim
   Upgrade to Pro card under its stats, with the three limits Pro raises there (Image Storage, Trash, AI Credits) in
-  the comparison's own figures: Upgrade to Pro for the person, Upgrade Team for a team's admin (Open Billing, to the
-  organisation's Billing tab, when the reader runs an organisation that already pays and doesn't cover this team),
+  the comparison's own figures: Upgrade to Pro for the person, Upgrade Team for a team's admin (Open Teams, to the
+  organisation's Teams tab and its Pro switches, when the reader runs an organisation that already pays and doesn't cover this team),
   Ask an Admin for a team's member. Not Now hides it on that space for 14 days. It reads the tier the limits use, so
   a team its organisation covers is Pro and shows none; it is absent with Pro off and while the plan loads
   ([one-explorer.md](../004-index/one-explorer.md#a-spaces-dashboard)).
