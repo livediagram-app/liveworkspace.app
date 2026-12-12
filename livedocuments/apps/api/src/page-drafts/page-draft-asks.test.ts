@@ -63,7 +63,9 @@ describe('ask 1: the layout', () => {
       // About 4,300 tokens at most: well inside built-in AI's window. 21,000 since Work Tracker 1734 (2026-12-12): seven
       // Steps slides in place of four, each with its when to use, its strings cut to a line (20,842 measured). 21,500
       // since Work Tracker 1735 (2026-12-12): seven Time slides in place of five, each a short line (21,248 measured).
-      expect(text.length).toBeLessThan(21_500);
+      // 22,500 since Work Tracker 1737 (2026-12-12): seven Detail slides in place of three, each a short line (21,995
+      // measured).
+      expect(text.length).toBeLessThan(22_500);
     }
   });
 

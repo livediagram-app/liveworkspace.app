@@ -609,6 +609,36 @@ describe('a removed Time layout', () => {
   });
 });
 
+// docs/specs/007-editor/pages-mode.md "Slide layouts", Detail (Work Tracker 1737): a slide placed from a Detail layout
+// since removed keeps its elements as they are, and asking for one by id is refused naming the closest.
+describe('a removed Detail layout', () => {
+  const removed = ['slide-comparison', 'slide-compare-cards', 'slide-pricing-table'];
+
+  it('is refused by id, naming the closest layout in the catalogue', () => {
+    for (const id of removed) {
+      const r = refusal(tabOf({ pages: [page('p1', { kind: 'slide' })] }), [
+        { op: 'add', kind: 'slide', layout: id },
+      ]);
+      expect(r.code, id).toBe('layout_unknown');
+      expect(r.message, id).toContain(`No slide layout "${id}".`);
+    }
+  });
+
+  it('leaves a slide placed from one as it was when the deck is changed', () => {
+    const pages = removed.map((layout, i) =>
+      page(`d${i}`, { kind: 'slide', orientation: 'landscape', size: 'slide', layout }),
+    );
+    const elements = pages.map((p, i) => onPage(pages, i, `el-${p.id}`));
+    const out = run(tabOf({ pages, elements }), [{ op: 'add', kind: 'slide' }]);
+    for (const el of elements) expect(out.tab.elements).toContainEqual(el);
+    expect(
+      pagesOf(out.tab)
+        .slice(0, removed.length)
+        .map((p) => p.layout),
+    ).toEqual(removed);
+  });
+});
+
 // docs/specs/024-agents/pages-for-agents.md "change_pages": apply_background_to_all, the
 // Background tab's Apply to All.
 describe('giving every page of a kind one background', () => {

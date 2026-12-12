@@ -21,8 +21,8 @@ import { isIconId } from '@liveworkspace/icons/search';
 // layout fitting a 16:9 and a 4:3 slide inside its margins, save a full-bleed picture or panel,
 // which runs to the slide's own edges and no further.
 describe('slide layouts', () => {
-  it('are the sixty-nine of the spec, each unique, filed under the eleven categories', () => {
-    expect(SLIDE_LAYOUTS).toHaveLength(69);
+  it('are the seventy-three of the spec, each unique, filed under the eleven categories', () => {
+    expect(SLIDE_LAYOUTS).toHaveLength(73);
     expect(new Set(SLIDE_LAYOUTS.map((l) => l.id)).size).toBe(SLIDE_LAYOUTS.length);
     expect(SLIDE_LAYOUT_CATEGORIES.map((c) => c.label)).toEqual([
       'Intro',
@@ -45,6 +45,8 @@ describe('slide layouts', () => {
     expect(SLIDE_LAYOUTS.filter((l) => l.category === 'steps').length).toBeGreaterThanOrEqual(6);
     // Work Tracker 1735 rebuilt the Time slides: seven in place of five.
     expect(SLIDE_LAYOUTS.filter((l) => l.category === 'time').length).toBeGreaterThanOrEqual(6);
+    // Work Tracker 1737 rebuilt the Detail slides: seven in place of three.
+    expect(SLIDE_LAYOUTS.filter((l) => l.category === 'detail').length).toBeGreaterThanOrEqual(6);
   });
 
   it('share no layout and no build with the infographics', () => {
@@ -141,11 +143,11 @@ describe('slide layouts', () => {
 });
 
 // docs/specs/009-elements/comparison-tables.md "Templates": the slide built on the table.
-describe('the pricing slide', () => {
+describe('the feature matrix slide', () => {
   const [page] = layOutPages([newSlidePage('s', SLIDE_PAGE_SIZE_IDS[0])]);
   const build = (id: string) => buildPageLayout(id as never, page!);
-  it('Pricing Table is one table of ticks and crosses, its middle plan highlighted', () => {
-    const tables = build('slide-pricing-table').filter((e) => e.type === 'table');
+  it('Feature Matrix is one table of ticks and crosses, its middle plan highlighted', () => {
+    const tables = build('slide-feature-matrix').filter((e) => e.type === 'table');
     expect(tables).toHaveLength(1);
     const t = tables[0] as Extract<Element, { type: 'table' }>;
     expect(t.highlightColumn).toBe(2);

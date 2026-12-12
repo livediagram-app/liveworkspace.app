@@ -1,55 +1,9 @@
 // More designed slides (docs/specs/007-editor/pages-mode.md "Slide layouts"): the arrangements a
-// slide app offers that the other category files lack, filed across Data, Detail and Closing. Several set a picture or a panel to the slide's own edges (a full bleed). Pure builders
+// slide app offers that the other category files lack, filed in Closing. Several set a picture or a panel to the slide's own edges (a full bleed). Pure builders
 // on the slide kit, in units of the slide's height, so a 16:9 and a 4:3 slide both fit.
 import type { Element } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
-import { bullets, card, columns, over, slideHeading, slideType } from './slide-layout-kit';
-
-/** Two options on cards side by side, each a name, a line and three points, a "vs" between. */
-export function compareCardsSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = slideHeading(k, 'Two ways forward');
-  const gap = u * 12;
-  const cols = columns(W, 2, gap);
-  const pad = u * 6;
-  const cardH = H - head.top;
-  const d = u * 10;
-  const options = [
-    ['Build', 'Our own team, our own pace', ['Full control', 'Slower start', 'Costs up front']],
-    [
-      'Partner',
-      'Their platform, our brand',
-      ['Live in a month', 'Less control', 'Costs as we grow'],
-    ],
-  ] as const;
-  return [
-    ...head.els,
-    ...options.flatMap(([name, line, points], i) => {
-      const { at, size } = cols[i]!;
-      const inner = size - 2 * pad;
-      return [
-        card(k, at, head.top, size, cardH),
-        k.text(at + pad, head.top + pad, inner, u * 10, name, {
-          ...slideType(k, 6),
-          textBold: true,
-        }),
-        k.text(at + pad, head.top + pad + u * 11, inner, u * 7, line, slideType(k, 3.6)),
-        ...bullets(
-          k,
-          at + pad,
-          head.top + pad + u * 21,
-          inner,
-          cardH - 2 * pad - u * 21,
-          points,
-          3.8,
-        ),
-      ];
-    }),
-    k.shape('circle', (W - d) / 2, head.top + (cardH - d) / 2, d, d, { label: '' }),
-    over(k, (W - d) / 2, head.top + (cardH - d) / 2, d, d, 'vs', 3.6),
-  ];
-}
+import { columns, slideHeading, slideType } from './slide-layout-kit';
 
 /** Three people side by side: a round photo, a name, a role and a line on each. */
 export function teamThreeSlide(k: Kit): Element[] {

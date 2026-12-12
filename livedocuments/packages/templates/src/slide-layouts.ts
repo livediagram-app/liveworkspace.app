@@ -2,7 +2,7 @@
 // under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
 // also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
 // (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts,
-// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts, slide-layouts-detail.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
 // 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -12,13 +12,13 @@ import { INTRO_SLIDE_LAYOUTS, type IntroSlideLayoutId } from './slide-layouts-in
 import { AGENDA_SLIDE_LAYOUTS, type AgendaSlideLayoutId } from './slide-layouts-agenda';
 import { CONTENT_SLIDE_LAYOUTS, type ContentSlideLayoutId } from './slide-layouts-explain';
 import { HIGHLIGHTS_SLIDE_LAYOUTS, type HighlightsSlideLayoutId } from './slide-layouts-highlights';
-import { slideComparison } from './slide-layouts-carried-compare';
 import { STEPS_SLIDE_LAYOUTS, type StepsSlideLayoutId } from './slide-layouts-steps';
 import { TIME_SLIDE_LAYOUTS, type TimeSlideLayoutId } from './slide-layouts-time';
+import { DETAIL_SLIDE_LAYOUTS, type DetailSlideLayoutId } from './slide-layouts-detail';
 import { slideTeam } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
 import { MEDIA_SLIDE_LAYOUTS, type MediaSlideLayoutId } from './slide-layouts-media';
-import { compareCardsSlide, teamThreeSlide } from './slide-layouts-designed';
+import { teamThreeSlide } from './slide-layouts-designed';
 import {
   callToActionSlide,
   contactSlide,
@@ -30,7 +30,6 @@ import {
 } from './slide-layouts-closers';
 
 export { slideType } from './slide-layout-kit';
-import { pricingTableSlide } from './slide-layouts-proof';
 import { PAGE_LAYOUT_CATEGORIES, type PageLayout, type PageLayoutId } from './page-layouts';
 
 export type SlideLayoutId =
@@ -42,6 +41,7 @@ export type SlideLayoutId =
   | DataSlideLayoutId
   | StepsSlideLayoutId
   | TimeSlideLayoutId
+  | DetailSlideLayoutId
   | 'slide-closing'
   | 'slide-summary'
   | 'slide-cta'
@@ -50,11 +50,8 @@ export type SlideLayoutId =
   | 'slide-questions'
   | 'slide-thanks-image'
   | 'slide-resources'
-  | 'slide-compare-cards'
   | 'slide-team-three'
-  | 'slide-pricing-table'
   // The slide-owned copies of what were infographic layouts (slide-layouts-carried-*.ts).
-  | 'slide-comparison'
   | 'slide-team';
 
 // The slide catalogue's categories: the eleven both catalogues share, in order.
@@ -120,30 +117,8 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...STEPS_SLIDE_LAYOUTS,
   // The Time ones (slide-layouts-time.ts).
   ...TIME_SLIDE_LAYOUTS,
-  copied(
-    'slide-comparison',
-    'detail',
-    'Comparison',
-    'Two columns of three points, side by side',
-    'Use to compare two things point by point, with a verdict.',
-    slideComparison,
-  ),
-  own(
-    'slide-compare-cards',
-    'detail',
-    'Compare Two',
-    'Two options on cards side by side, a "vs" between',
-    'Use to set two options against each other.',
-    compareCardsSlide,
-  ),
-  own(
-    'slide-pricing-table',
-    'detail',
-    'Pricing Table',
-    'Plans compared feature by feature in ticks and crosses, the recommended one highlighted',
-    'Use to compare plans or options feature by feature in a table.',
-    pricingTableSlide,
-  ),
+  // The Detail ones (slide-layouts-detail.ts).
+  ...DETAIL_SLIDE_LAYOUTS,
   own(
     'slide-summary',
     'closing',
