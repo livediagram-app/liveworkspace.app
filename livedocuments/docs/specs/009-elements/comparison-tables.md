@@ -56,10 +56,11 @@ A cell is a **mark** when its whole text, trimmed, is one of:
 
 ## Templates and palette
 
-- **Pricing Table** slide layout (Data): a title and a lead over one table, five features down the side and three plans
-  across, a price row first, then ticks and crosses, the middle plan's column highlighted.
+- **Feature Matrix** slide layout (Detail, pages-mode.md "Detail"): a headline column beside one table, four features
+  down the side and three plans across in ticks and crosses, the price row last, read as rows, the middle plan's column
+  highlighted.
 - No new page layout: the Compare category already holds its twelve (pages-mode.md "Layouts", at most twelve to a
-  category), and its Pricing Tiers keeps its cards. A page gets a comparison by placing the Pricing Table slide's table,
+  category), and its Pricing Tiers keeps its cards. A page gets a comparison by placing the Feature Matrix slide's table,
   or any table with ticks typed in.
 - The Tools palette's **Table** stays one tile; the layouts are the way in to a ready comparison.
 

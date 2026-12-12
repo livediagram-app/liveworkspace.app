@@ -68,9 +68,13 @@ rewrites it; prettier then lines up its columns).
 | `slide-countdown`         | Countdown             | title, body ×12, figures ×1                       |
 | `slide-key-dates`         | Key Dates             | title, body ×13, figures ×4                       |
 | `slide-phase-band`        | Phases                | title, body ×15                                   |
-| `slide-comparison`        | Comparison            | title, subtitle, body ×9                          |
-| `slide-compare-cards`     | Compare Two           | title, bullets ×6, body ×5                        |
-| `slide-pricing-table`     | Pricing Table         | title, subtitle, table                            |
+| `slide-options-compared`  | Options Compared      | title, body ×18, figures ×3                       |
+| `slide-head-to-head`      | Head to Head          | title, body ×18, figures ×2                       |
+| `slide-feature-matrix`    | Feature Matrix        | title, subtitle, body ×2, table                   |
+| `slide-pricing-plans`     | Pricing Plans         | title, body ×17, figures ×3                       |
+| `slide-swot`              | SWOT                  | title, body ×22                                   |
+| `slide-persona`           | Persona               | title, subtitle, body ×9                          |
+| `slide-spec-sheet`        | Spec Sheet            | title, subtitle, body ×18, figures ×1             |
 | `slide-summary`           | Summary               | title, body ×6, figures ×3                        |
 | `slide-cta`               | Call to Action        | title, body ×3                                    |
 | `slide-next-steps`        | Next Steps            | title, subtitle, body ×11                         |
