@@ -16,8 +16,8 @@
         "{\"title\": \"Would you click this link?\", \"subtitle\": \"Keep your answer in mind for the next ten minutes.\", \"body[0]\": \"BEFORE WE START\", \"notes\": \"Picture an email from your bank asking you to confirm a payment. Would you click? Most of us have.\"}"
       ],
       [
-        "{\"layout\": \"slide-statement\"}",
-        "{\"title\": \"Most breaches start with one email.\", \"subtitle\": \"And one person who clicked.\", \"notes\": \"Attackers rarely break in through clever code. They ask someone to open the door for them.\"}"
+        "{\"layout\": \"slide-hero-number\"}",
+        "{\"title\": \"Attackers rarely break in through code; they ask someone to open the door.\", \"figures\": [\"9 in 10\"], \"subtitle\": \"And one person who clicked is all it takes.\", \"body\": [\"BREACHES THAT START WITH ONE EMAIL\", \"PHISHING · TOP CAUSE\", \"the most common way in\", \"WHY IT WORKS\", \"Source: company security team, 2026.\", \"Security basics\"], \"notes\": \"Attackers rarely break in through clever code. They ask someone to open the door for them.\"}"
       ],
       [
         "{\"layout\": \"slide-tips\"}",
@@ -28,8 +28,8 @@
         "{\"title\": \"Real email or phishing?\", \"subtitle\": \"What to look for before you click.\", \"body\": [\"Real\", \"Uses your name\", \"Links to our own site\", \"No rush to act\", \"Phishing\", \"Dear customer\", \"Links that look slightly off\", \"Act now or lose access\", \"When it pushes you to hurry, slow down.\"], \"notes\": \"Here are the signs side by side. Urgency and odd links are the biggest tells.\"}"
       ],
       [
-        "{\"layout\": \"slide-takeaway\"}",
-        "{\"title\": \"If in doubt, report it.\", \"body\": [\"REMEMBER\", \"Why it matters\"], \"bullets\": [\"We block it for everyone\", \"You will never be blamed\", \"It takes ten seconds\"], \"notes\": \"Reporting is never a nuisance. One report can protect the whole company within minutes.\"}"
+        "{\"layout\": \"slide-key-takeaway\"}",
+        "{\"title\": \"If in doubt, report it.\", \"body\": [\"REMEMBER\", \"Why\", \"We block it for everyone, you are never blamed, and it takes ten seconds.\", \"Security basics\"], \"notes\": \"Reporting is never a nuisance. One report can protect the whole company within minutes.\"}"
       ],
       [
         "{\"layout\": \"slide-questions\"}",

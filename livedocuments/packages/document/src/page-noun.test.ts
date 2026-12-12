@@ -84,11 +84,11 @@ describe("a slide's remembered layout", () => {
       { id: 's', orientation: 'landscape', size: 'slide', kind: 'slide' },
       { id: 'i', orientation: 'portrait', kind: 'infographic' },
     ];
-    const set = pagesWithLayout(pages, 's', 'slide-statement');
-    expect(set[0]!.layout).toBe('slide-statement');
-    expect(pagesWithLayout(set, 's', 'slide-statement')).toBe(set);
-    expect(pagesWithLayout(pages, 'i', 'slide-statement')).toBe(pages);
-    expect(pagesWithLayout(pages, 'missing', 'slide-statement')).toBe(pages);
+    const set = pagesWithLayout(pages, 's', 'slide-key-takeaway');
+    expect(set[0]!.layout).toBe('slide-key-takeaway');
+    expect(pagesWithLayout(set, 's', 'slide-key-takeaway')).toBe(set);
+    expect(pagesWithLayout(pages, 'i', 'slide-key-takeaway')).toBe(pages);
+    expect(pagesWithLayout(pages, 'missing', 'slide-key-takeaway')).toBe(pages);
     expect(pagesWithLayout(pages, 's', 'Not A Ref')).toBe(pages);
   });
 
@@ -96,10 +96,16 @@ describe("a slide's remembered layout", () => {
     const tab = {
       elements: [],
       pages: [
-        { id: 's', orientation: 'landscape', size: 'slide', kind: 'slide', layout: 'slide-quote' },
+        {
+          id: 's',
+          orientation: 'landscape',
+          size: 'slide',
+          kind: 'slide',
+          layout: 'slide-pull-quote',
+        },
       ],
     } as never;
     const out = pageDuplicated(tab, 's', 'copy', 'f');
-    expect('tab' in out && pagesOf(out.tab)[1]!.layout).toBe('slide-quote');
+    expect('tab' in out && pagesOf(out.tab)[1]!.layout).toBe('slide-pull-quote');
   });
 });

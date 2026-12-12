@@ -6,7 +6,8 @@
 // (2026-12-12): change_pages lists each of the 157 layout ids with when to use it, when not and what to fill in, about
 // 13,000 characters, so an agent picks a layout for the job its words do rather than by its name. 122,000 since Work
 // Tracker 1730 (2026-12-12): the seven new Content slides say when to use each, when not and what to fill in, where the
-// layouts they replace said a line, about 800 characters.
+// layouts they replace said a line, about 800 characters. 124,000 since Work Tracker 1731 (2026-12-12): the seven new
+// Highlights slides do the same, about 1,000 characters.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -17,7 +18,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 122_000;
+export const TOOL_LIST_BUDGET_BYTES = 124_000;
 const SCHEMA_RESOURCE = 'livedocuments://schema/elements';
 
 type Listed = {

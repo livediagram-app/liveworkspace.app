@@ -15,8 +15,8 @@
         "{\"title\": \"Wheelhouse\", \"subtitle\": \"Bike sharing for mid-size cities\", \"body[0]\": \"Seed round · 2026\", \"notes\": \"Thank you for your time. Wheelhouse brings bike sharing to the cities the big operators skip.\"}"
       ],
       [
-        "{\"layout\": \"big-number\"}",
-        "{\"title\": \"of trips in mid-size cities are under 5 km\", \"figures\": [\"64%\"], \"body\": [\"Short trips are where bikes beat cars on cost and time.\", \"Source: national travel survey, 2025.\"], \"notes\": \"Most journeys in these cities are short. That is the gap a bike fills better than a car.\"}"
+        "{\"layout\": \"slide-hero-number\"}",
+        "{\"title\": \"Short trips are where bikes beat cars on cost and time.\", \"figures\": [\"64%\"], \"subtitle\": \"The trips the big operators skip.\", \"body\": [\"TRIPS IN MID-SIZE CITIES UNDER 5 KM\", \"THE GAP WE FILL\", \"in cities of 100k to 500k people\", \"WHY IT MATTERS\", \"Source: national travel survey, 2025.\", \"Wheelhouse · Seed round\"], \"notes\": \"Most journeys in these cities are short. That is the gap a bike fills better than a car.\"}"
       ],
       [
         "{\"layout\": \"comparison\"}",

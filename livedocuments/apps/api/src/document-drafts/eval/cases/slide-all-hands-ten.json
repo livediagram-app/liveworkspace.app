@@ -15,8 +15,8 @@
         "{\"title\": \"Quarter in Review\", \"subtitle\": \"Where we landed and where we go next\", \"body[0]\": \"All-hands · Q3 2026\", \"notes\": \"Welcome everyone. This is our review of the quarter, and it is short: ten slides, then questions. Hold your thoughts until the end.\"}"
       ],
       [
-        "{\"layout\": \"slide-statement\"}",
-        "{\"title\": \"We grew faster than planned, and kept customers happier.\", \"subtitle\": \"Both at once, for the first time.\", \"notes\": \"If you remember one thing today, remember this. The rest of the deck is the evidence behind it.\"}"
+        "{\"layout\": \"slide-key-takeaway\"}",
+        "{\"title\": \"We grew faster than planned, and kept customers happier.\", \"body\": [\"THE ONE THING\", \"So what\", \"Both at once, for the first time.\", \"All-hands · Q3 2026\"], \"notes\": \"If you remember one thing today, remember this. The rest of the deck is the evidence behind it.\"}"
       ],
       [
         "{\"layout\": \"key-stats\"}",

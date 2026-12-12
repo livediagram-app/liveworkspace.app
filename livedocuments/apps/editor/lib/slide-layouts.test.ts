@@ -64,7 +64,7 @@ describe('slide layouts', () => {
 
   it('are found by id, a slide-only one too', () => {
     expect(pageLayoutById('slide-key-points').label).toBe('Key Points');
-    expect(pageLayoutById('slide-quote').label).toBe('Quote');
+    expect(pageLayoutById('slide-pull-quote').label).toBe('Quote');
     expect(pageLayoutById('quote').label).toBe('Quote');
   });
 
@@ -150,16 +150,6 @@ describe('the quote and pricing slides', () => {
     expect(q!.quoteLook).toBe('plain');
     expect(q!.pageTitle).toBe('Sam Rivera');
     expect(q!.pageSubtitle).toBeTruthy();
-  });
-
-  it('Testimonials places two Card quotes, each with an initial portrait', () => {
-    const qs = quotes(build('slide-testimonial'));
-    expect(qs).toHaveLength(2);
-    for (const q of qs) {
-      expect(q.quoteLook).toBeUndefined();
-      expect(q.cardMedia).toBe('initial');
-      expect(q.pageTitle && q.pageSubtitle).toBeTruthy();
-    }
   });
 
   it('Pricing Table is one table of ticks and crosses, its middle plan highlighted', () => {
