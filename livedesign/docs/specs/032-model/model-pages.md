@@ -136,8 +136,7 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   wider than they look, so an arrow's root takes its arrow). Shift with a press on a part under the Move or Turn
   handles adds that part to the selection rather than grabbing a handle. Released, the part and its handles stay where they were let go until
   the edit's rebuild draws them there, never springing back for a frame.
-- **Views**: **Home** (from the front right, above, fitting the plate on any screen, a phone's tall one too; the
-  first view is fitted again as the viewport takes its size, until someone moves it), **Top**, **Front**, **Right** and **Frame
+- **Views**: **Home** (from the front right, above, fitting the plate on any screen, a phone's tall one too), **Top**, **Front**, **Right** and **Frame
   Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
   The four views are tiles two by two, each a small cube with the side that view faces lit in the brand colour (all
   three for Home) and an arrow where the camera looks from, its name and a line under it; Frame Selection is a wide
@@ -158,7 +157,13 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
 - **Escape** closes an open palette tray first; with none open, it clears the selection.
 - The camera, the selection, the gizmo mode and the snap are each person's own and never synced. Each model page keeps
   where its camera was while the design is open: leaving a page and coming back (or a dialog over it) finds the view
-  as it was; a page opened for the first time starts at Home.
+  as it was.
+- **The first view.** A page opened for the first time starts from Home's side, framed on what its plate holds: the
+  parts, as Fit frames them, and a small part (a keyring, a plant label) grown into at least a quarter of the plate's
+  half-diagonal round it (`OPENING_PLATE_SHARE`, 0.27), so it opens large enough to read with the plate still round
+  it. A page with an empty plate opens at Home. Which it is is decided once, by the page's first model: a part added
+  later never moves a camera nobody has touched. The first view is fitted again as the viewport takes its size, until
+  someone moves it.
 
 ## The 3D tools
 

@@ -27,3 +27,20 @@ export function badgeCornerInset(
   const drawn = Math.max(0, Math.min(r, Math.min(width, height) / 2));
   return { x: drawn * ARC_45, y: drawn * ARC_45 };
 }
+
+// The gap between a bare text's last letter and its pip.
+export const BARE_TEXT_PIP_GAP_PX = 4;
+
+/**
+ * Where the pip box sits, as CSS offsets within the element's box. On an outline, centred on the inset point (the
+ * chip touches the shape's top-right). On bare text, words with no fill or border, it sits just past the right edge
+ * level with the first line: the box is sized to the words, so a pip centred on its corner would cover the last letter
+ * (docs/specs/008-canvas/element-indicators.md "The pip").
+ */
+export function pipPosition(
+  inset: BadgeInset,
+  bareText: boolean,
+): { right?: number; left?: string; top: number; transform: string } {
+  if (bareText) return { left: '100%', top: 0, transform: `translateX(${BARE_TEXT_PIP_GAP_PX}px)` };
+  return { right: inset.x, top: inset.y, transform: 'translate(50%, -50%)' };
+}

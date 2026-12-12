@@ -181,10 +181,16 @@ Each category is also a template, a **logo exploration** (`LOGO_EXPLORATIONS` in
 layout of the family, named for its layout, so a designer compares the whole family side by side, keeps the one
 that fits and deletes the rest. **Lockup Explorations** (the seven lockups), **Wordmark Explorations** (the six
 wordmarks), **Emblems and Badges** (the six emblems) and **Marks and App Icons** (the six marks). They show one
-made-up studio, **Lumen** (initials **LM**, second word **Studio**, tagline **Light for small spaces**), in place of
-the layouts' placeholder, and each page sets its name in a different [display face](#display-faces)
-(`LOGO_EXPLORATION_FACES`), so the family reads as real starts in real type: a geometric sans on one, a high-contrast
-serif or a stencil on another. The tagline keeps the label face, as it would in print.
+made-up studio, **Lumen** (initials **LM**, second word **Studio**, tagline **Light, made small**, short enough to
+sit on one line in every lockup), in place of the layouts' placeholder, and each page sets its name in a different
+[display face](#display-faces) (`LOGO_EXPLORATION_FACES`), so the family reads as real starts in real type: a
+geometric sans on one, a high-contrast serif or a stencil on another. The tagline keeps the label face, as it would in
+print. They are drawn in Lumen's own colours (`LUMEN`), not the theme's pale fill and thin line, which read as guides
+on an artboard: outlines, words and the glyph in a deep ink (`#1f2a44`), a filled shape in warm brass (`#e0a526`), or
+in the ink where it lies over a filled shape already painted (the star's heart, the nearer peak), so a mark made of
+two parts still shows both; the tagline a quieter slate (`#4d566b`); the glyph Lumen's **lightbulb**. Fills are locked
+against a theme, and each artboard is white paper in either appearance. Initial Accent's tail reads "umen", the
+studio's name after its ringed initial.
 
 ### Branding templates
 

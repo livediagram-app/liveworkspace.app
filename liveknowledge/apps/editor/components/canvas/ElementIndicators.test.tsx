@@ -258,6 +258,36 @@ describe('ElementIndicators', () => {
     expect(placeCluster(shape('square', 200, 116), 12, items(), 'top', content).form).toBe('pip');
   });
 
+  it('puts the pip of bare words just past their last letter, not over it', () => {
+    const text = {
+      id: 't',
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 40,
+      height: 20,
+      label: 'Inbox',
+    } as BoxedElement;
+    const placed = {
+      form: 'pip',
+      box: null,
+      pip: { x: 2, y: 2 },
+      inset: { top: 0, bottom: 0 },
+    } as const;
+    const { container } = render(
+      <ElementIndicators
+        element={text}
+        items={items()}
+        placed={placed}
+        cornerPx={0}
+        selected={false}
+      />,
+    );
+    const pip = container.querySelector<HTMLElement>('[data-indicators="pip"]')!;
+    expect(pip.style.left).toBe('100%');
+    expect(pip.style.right).toBe('');
+  });
+
   it('draws the pip on an element that is not a shape', () => {
     const text = {
       id: 't',
