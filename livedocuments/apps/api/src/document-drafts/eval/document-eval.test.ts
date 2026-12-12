@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EVAL_CASES, type EvalCase } from './cases';
-import { casePasses, scoreCase, scoreLine } from './score';
+import { casePasses, draftCase, scoreCase, scoreLine } from './score';
+import { draftCatalogue } from '../../page-drafts/page-draft-asks';
 
 // docs/specs/007-editor/describe-a-document.md "Quality: the eval set": every case's recorded replies run through the
 // outline, page, build and fit code, scored without a model. A change to any of them that leaves a page over its box,
@@ -29,6 +30,23 @@ describe('the Describe a Document eval set', () => {
     },
   );
 
+  // Work Tracker 1767: a laid-out page's replies start with its category, and the layout it lands on is that category's.
+  it.each(EVAL_CASES.filter((c) => c.kind !== 'article').map((c) => [c.id, c] as const))(
+    '%s picks a category, then lands on a layout of it',
+    async (_id, c) => {
+      const drafted = await draftCase(c);
+      if ('failure' in drafted) throw new Error(drafted.failure);
+      const catalogue = draftCatalogue(c.kind as 'slide' | 'infographic');
+      drafted.pages.forEach((p, i) => {
+        const asked = JSON.parse(c.replies.pages[i]![0]!) as { category?: string };
+        const layout = p.draft.kind === 'layout' ? p.draft.layout : null;
+        expect(catalogue.find((l) => l.id === layout)?.categoryId, `row ${i + 1}`).toBe(
+          asked.category,
+        );
+      });
+    },
+  );
+
   // The scorer itself: a case broken the ways a regression would break it is failed, each for its reason.
   const deck = EVAL_CASES.find((c) => c.id === 'slide-book-club')!;
   const broken = (replies: Partial<EvalCase['replies']>): EvalCase => ({
@@ -54,9 +72,9 @@ describe('the Describe a Document eval set', () => {
   });
 
   it('fails slides without speaker notes', async () => {
-    const pages = deck.replies.pages.map(([layout, fill]) => {
+    const pages = deck.replies.pages.map(([category, layout, fill]) => {
       const { notes: _notes, ...rest } = JSON.parse(fill!) as Record<string, unknown>;
-      return [layout!, JSON.stringify(rest)];
+      return [category!, layout!, JSON.stringify(rest)];
     });
     const score = await scoreCase(broken({ pages }));
     expect(score.missingNotes).toBe(deck.replies.pages.length);
@@ -66,7 +84,9 @@ describe('the Describe a Document eval set', () => {
   it('cuts words too long for their box rather than letting them run over', async () => {
     const long = Array.from({ length: 120 }, (_, i) => `word${i}`).join(' ');
     const pages = deck.replies.pages.map((p, i) =>
-      i === 2 ? [p[0]!, JSON.stringify({ title: long, subtitle: long, notes: 'Say it.' })] : p,
+      i === 2
+        ? [p[0]!, p[1]!, JSON.stringify({ title: long, subtitle: long, notes: 'Say it.' })]
+        : p,
     );
     const score = await scoreCase(broken({ pages }));
     expect(score.findings).toEqual([]);

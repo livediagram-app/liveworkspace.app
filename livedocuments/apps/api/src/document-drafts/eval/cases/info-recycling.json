@@ -11,14 +11,17 @@
     "outline": "{\"title\": \"Recycling at Home\", \"summary\": \"Small habits, big difference\", \"style\": \"nature\", \"rows\": [{\"title\": \"Did you know?\", \"points\": [\"One surprising fact\"]}, {\"title\": \"By the numbers\", \"points\": [\"Six facts\"]}, {\"title\": \"Tips to recycle better\", \"points\": [\"Rinse\", \"Flatten\", \"Check labels\", \"No bags\"]}]}",
     "pages": [
       [
+        "{\"category\":\"highlights\"}",
         "{\"layout\": \"did-you-know\"}",
         "{\"title\": \"Did you know?\", \"subtitle\": \"One recycled can saves enough energy to run a TV for three hours.\", \"body[0]\": \"Source: local council recycling guide, 2026.\"}"
       ],
       [
+        "{\"category\":\"data\"}",
         "{\"layout\": \"facts-grid\"}",
         "{\"body\": [\"By the numbers\", \"Six facts about what we throw away.\"], \"cards\": [{\"figure\": \"45%\", \"caption\": \"Waste recycled\"}, {\"figure\": \"7\", \"caption\": \"Bins a week\"}, {\"figure\": \"60 days\", \"caption\": \"Can back on shelf\"}, {\"figure\": \"1 in 4\", \"caption\": \"Items in wrong bin\"}, {\"figure\": \"90%\", \"caption\": \"Glass reusable\"}, {\"figure\": \"300kg\", \"caption\": \"Waste a person\"}]}"
       ],
       [
+        "{\"category\":\"content\"}",
         "{\"layout\": \"top-tips\"}",
         "{\"title\": \"Six tips to recycle better\", \"subtitle\": \"The habits that help the most, from our recycling team.\", \"body\": [\"Council · Recycling guide\", \"Six tips\", \"Flatten boxes\", \"More fits in the bin, and in the lorry.\", \"Check the label\", \"Look for the mark when you are unsure.\", \"Keep it loose\", \"Never put recycling in bags.\", \"Lids on bottles\", \"Loose lids get lost in the sorting.\", \"Skip crisp packets\", \"Shiny packets go in the black bin.\", \"Collection\", \"Tuesdays\", \"Bigger bin\", \"Ask online\", \"Questions\", \"Call us\"], \"figures\": [\"2\", \"3\", \"4\", \"5\", \"6\"], \"cards\": [{\"figure\": \"1\", \"caption\": \"If you do one thing\", \"detail\": \"Rinse pots and tins\", \"detail2\": \"A quick rinse keeps a whole lorry load clean.\"}]}"
       ]

@@ -44,7 +44,7 @@ export type EvalCase = {
     outline: string;
     // Regenerate's replies for some rows, by row.
     rows?: string[];
-    // Each row's page step: its replies in the order asked (a layout, then its words; or a section).
+    // Each row's page step: its replies in the order asked (a category, a layout of it, then its words; or a section).
     pages: string[][];
   };
 };

@@ -11,14 +11,17 @@
     "outline": "{\"title\": \"Staff Survey 2026\", \"summary\": \"What 87% of us told us\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"78% would recommend us\", \"points\": [\"Up from 71%\"]}, {\"title\": \"The results\", \"points\": [\"Six measures\"]}, {\"title\": \"Liked and want changed\", \"points\": [\"Four each\"]}]}",
     "pages": [
       [
+        "{\"category\":\"data\"}",
         "{\"layout\": \"big-number\"}",
         "{\"figures\": [\"78%\"], \"title\": \"would recommend us as a place to work\", \"body\": [\"Up from 71% last year, with 87% of staff answering.\", \"Source: staff survey, October 2026.\"]}"
       ],
       [
+        "{\"category\":\"data\"}",
         "{\"layout\": \"facts-grid\"}",
         "{\"body\": [\"The results\", \"Six measures from this year’s survey.\"], \"cards\": [{\"figure\": \"87%\", \"caption\": \"Answered\"}, {\"figure\": \"91%\", \"caption\": \"Work matters\"}, {\"figure\": \"84%\", \"caption\": \"Happy with hours\"}, {\"figure\": \"66%\", \"caption\": \"Know our goals\"}, {\"figure\": \"72%\", \"caption\": \"Have the tools\"}, {\"figure\": \"58%\", \"caption\": \"Get feedback\"}]}"
       ],
       [
+        "{\"category\":\"detail\"}",
         "{\"layout\": \"pros-cons\"}",
         "{\"title\": \"What you told us\", \"subtitle\": \"What to keep, and what to change.\", \"body\": [\"Liked\", \"Flexible hours\", \"Kind colleagues\", \"Interesting work\", \"Learning budget\", \"Change\", \"Clearer goals\", \"More feedback\", \"Better laptops\", \"Fewer meetings\", \"We start with goals and feedback in the new year.\"]}"
       ]

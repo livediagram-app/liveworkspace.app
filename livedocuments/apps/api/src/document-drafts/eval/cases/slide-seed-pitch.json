@@ -11,30 +11,37 @@
     "outline": "{\"title\": \"Wheelhouse\", \"summary\": \"Bike sharing for mid-size cities\", \"style\": \"product-pitch\", \"rows\": [{\"title\": \"Wheelhouse\", \"points\": [\"Bike sharing for mid-size cities\"]}, {\"title\": \"The market\", \"points\": [\"64% of trips are under 5 km\"]}, {\"title\": \"Cars against bikes\", \"points\": [\"Cost\", \"Time\", \"Parking\"]}, {\"title\": \"How we got here\", \"points\": [\"2023 founded\", \"2024 first city\", \"2025 three cities\", \"2026 profitable\"]}, {\"title\": \"From rider to member\", \"points\": [\"Downloads\", \"First ride\", \"Weekly rider\", \"Member\"]}, {\"title\": \"Traction\", \"points\": [\"180k rides\", \"3 cities\", \"92% uptime\"]}, {\"title\": \"The ask\", \"points\": [\"Raising £2M\"]}]}",
     "pages": [
       [
+        "{\"category\":\"intro\"}",
         "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Wheelhouse\", \"subtitle\": \"Bike sharing for mid-size cities\", \"body[0]\": \"Seed round · 2026\", \"notes\": \"Thank you for your time. Wheelhouse brings bike sharing to the cities the big operators skip.\"}"
       ],
       [
+        "{\"category\":\"highlights\"}",
         "{\"layout\": \"slide-hero-number\"}",
         "{\"title\": \"Short trips are where bikes beat cars on cost and time.\", \"figures\": [\"64%\"], \"subtitle\": \"The trips the big operators skip.\", \"body\": [\"TRIPS IN MID-SIZE CITIES UNDER 5 KM\", \"THE GAP WE FILL\", \"in cities of 100k to 500k people\", \"WHY IT MATTERS\", \"Source: national travel survey, 2025.\", \"Wheelhouse · Seed round\"], \"notes\": \"Most journeys in these cities are short. That is the gap a bike fills better than a car.\"}"
       ],
       [
+        "{\"category\":\"detail\"}",
         "{\"layout\": \"slide-head-to-head\"}",
         "{\"title\": \"Wheelhouse wins four of five on a 4 km trip, for £1.20\", \"body\": [\"A 4 KM TRIP · CAR VS WHEELHOUSE\", \"Car\", \"Wheelhouse\", \"1 win\", \"4 wins\", \"£6 with parking\", \"Cost\", \"£1.20 a ride\", \"Door to door\", \"Stays dry\", \"In the rain\", \"Bring a coat\", \"Ten minutes\", \"Time to park\", \"Dock at the door\", \"1 kg of CO2\", \"Carbon a trip\", \"None\"], \"figures\": [\"18 min\", \"14 min\"], \"notes\": \"For a short trip the bike wins on all three things people care about.\"}"
       ],
       [
+        "{\"category\":\"time\"}",
         "{\"layout\": \"slide-milestone-story\"}",
         "{\"title\": \"From one bike shed to three cities\", \"figures\": [\"180k\", \"2022\", \"2023\", \"2024\", \"2025\", \"2026\"], \"body\": [\"OUR STORY\", \"rides taken since our first city went live\", \"An idea in a shed\", \"Two founders and ten second-hand bikes.\", \"Founded in Leeds\", \"A grant from the city council.\", \"First city live\", \"Two hundred bikes across Leeds.\", \"Three cities\", \"Sheffield and York join.\", \"First profit\", \"Our first city pays its way.\"], \"notes\": \"Four years, three cities, and this year we turned a profit in our first one.\"}"
       ],
       [
+        "{\"category\":\"steps\"}",
         "{\"layout\": \"slide-funnel-stages\"}",
         "{\"title\": \"A third of first riders ride every week\", \"subtitle\": \"Last quarter, our first city.\", \"body\": [\"Downloaded\", \"50% go on\", \"First ride\", \"▼ 35% GO ON\", \"Weekly rider\", \"40% go on\", \"Member\", \"DOWNLOAD TO MEMBER · Q3 2026\", \"of downloads became members\", \"Source: Wheelhouse data, July to September 2026.\"], \"figures\": [\"40,000\", \"20,000\", \"7,000\", \"2,800\", \"7%\"], \"notes\": \"This is last quarter in our first city. A third of first riders become weekly riders.\"}"
       ],
       [
+        "{\"category\":\"data\"}",
         "{\"layout\": \"three-numbers\"}",
         "{\"title\": \"Traction\", \"body[0]\": \"TWO YEARS · THREE CITIES\", \"cards\": [{\"figure\": \"180k\", \"caption\": \"rides taken\", \"detail\": \"GROWING MONTHLY\"}, {\"figure\": \"2,800\", \"caption\": \"members\", \"detail\": \"IN THREE CITIES\"}, {\"figure\": \"92%\", \"caption\": \"bike uptime\", \"detail\": \"ACROSS THE FLEET\"}], \"body[3]\": \"every city has grown each month since launch\", \"body[6]\": \"£1.20 a ride on average\", \"body[9]\": \"an average ride takes 11 minutes\", \"body[10]\": \"Source: ride and fleet records, since launch.\", \"notes\": \"Traction so far, across all three cities.\"}"
       ],
       [
+        "{\"category\":\"closing\"}",
         "{\"layout\": \"slide-cta\"}",
         "{\"title\": \"Raising £2M to reach ten cities by 2028.\", \"body[0]\": \"THE ASK\", \"body[1]\": \"Talk to us\", \"body[2]\": \"invest@example.com\", \"notes\": \"We are raising two million pounds to reach ten cities. We would love you to join us.\"}"
       ]

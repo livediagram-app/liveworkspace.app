@@ -77,6 +77,7 @@ describe('the steps', () => {
     const asks: string[] = [];
     let n = 0;
     const replies = [
+      '{"category":"highlights"}',
       '{"layout":"slide-key-takeaway"}',
       '{"title":"Hi","subtitle":"There","notes":"Say hello."}',
     ];
@@ -92,14 +93,19 @@ describe('the steps', () => {
       { audience: 'Everyone', tone: 'bold' },
     );
     expect(step).toMatchObject({ draft: { layout: 'slide-key-takeaway' }, notes: 'Say hello.' });
-    expect(asks[0]).toContain('For: Everyone');
-    expect(asks[0]).toContain('Write boldly and with confidence.');
+    // Both the category's ask and the layout's carry the audience and tone.
+    for (const ask of asks.slice(0, 2)) {
+      expect(ask).toContain('For: Everyone');
+      expect(ask).toContain('Write boldly and with confidence.');
+    }
+    expect(asks).toHaveLength(3);
   });
 
   it('makes an infographic page without notes', async () => {
     const step = await draftDocumentPage(
       replay(
         [
+          '{"category":"highlights"}',
           '{"layout":"did-you-know"}',
           '{"title":"Did you know?","subtitle":"Honey keeps.","notes":"x"}',
         ],
