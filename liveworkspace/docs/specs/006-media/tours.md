@@ -62,7 +62,7 @@ staging's sites play staging's copies.
 A tour plays in the shared `VideoDialog` (`@liveworkspace/ui`), centred over the page under its illustrated header,
 the **Tour** art (`@liveworkspace/ui/dialog-hero-art/tour`), with the tour's poster (the site's own, or on
 liveworkspace.app's apps section the app's copy) until its first frame: the title "<app> tour", the line under it its length and
-"Sound on", Full Screen and Close. Under the video, its **chapters** as a row of buttons that wraps (never a scrollbar; 44px tall on a phone), each its start and name; pressing one jumps there and plays, and the one playing carries the accent edge
+"Sound on", Full Screen and Close. Under the video, its **chapters** as a row of buttons that wraps (never a scrollbar; 44px tall on a phone), each its start and name (on a short screen the video shrinks, letterboxed, so it never covers them); pressing one jumps there and plays, and the one playing carries the accent edge
 as the video moves. The video starts as the dialog opens, with sound, since the visitor pressed play; it shows the
 poster until its first frame. Nothing about the video loads before that press: the page holds only the poster.
 
