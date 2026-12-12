@@ -8022,6 +8022,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "id": {
         "type": "string"
       },
+      "lines": {
+        "description": "A starter line under each heading, in order; only a structure picked on the start carries them, on its first page (describe-to-set-up.md \"Picking a structure\").",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
       "parent": {
         "type": [
           "string",
