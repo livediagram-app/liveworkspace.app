@@ -2,7 +2,7 @@
 // the seller, and Manage Billing opens Stripe's billing portal. What happens there comes back by webhook
 // (./webhook.ts), never by these calls.
 
-import { isOwnerScope } from '@liveworkspace/subscription';
+import { isPayerScope } from '@liveworkspace/subscription';
 import { STRIPE_CHECKOUT_TTL_MS } from '../../config';
 import type { BillingProvider, CheckoutStart } from '../provider';
 import {
@@ -130,7 +130,7 @@ export async function setStripeSeats(
   const path = `/subscriptions/${encodeURIComponent(subscriptionId)}`;
   const sub = await call<StripeSubscription>('GET', path);
   const item = sub.items?.data?.[0];
-  if (!item || !isOwnerScope(sub.metadata?.owner)) return false;
+  if (!item || !isPayerScope(sub.metadata?.owner)) return false;
   if (item.quantity !== seats) {
     await call('POST', path, {
       items: [{ id: item.id, quantity: seats }],

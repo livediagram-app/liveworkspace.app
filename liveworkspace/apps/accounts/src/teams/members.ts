@@ -23,6 +23,7 @@ import {
 } from './shared.ts';
 import {
   getMembership,
+  getTeamAuthority,
   JOINED_TEAMS,
   joinedTeamCount,
   type Member,
@@ -34,6 +35,7 @@ import { deleteTeamRows } from './manage.ts';
 import type { KeyProviderId } from '@liveworkspace/ai';
 import { teamAiKeyEvent } from '../ai-keys/notify.ts';
 import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
+import { closeAccountOrganisationStatements } from '../organisations/writes.ts';
 
 export async function inviteMember(
   db: D1Database,
@@ -46,7 +48,7 @@ export async function inviteMember(
   const email = cleanEmail(rawEmail);
   if (!email) return fail(400, 'email_invalid');
   const role: TeamRole = rawRole === 'admin' ? 'admin' : 'member';
-  const me = await getMembership(db, teamId, actor.id);
+  const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   if (me.role !== 'admin') return fail(403, 'admin_only');
   const counts = await db
@@ -146,7 +148,7 @@ export async function resendInvitation(
   memberId: string,
   now = Date.now(),
 ): Promise<Result<{ member: Member; teamName: string; declineToken: string; email: string }>> {
-  const me = await getMembership(db, teamId, actor.id);
+  const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   if (me.role !== 'admin') return fail(403, 'admin_only');
   const row = await db
@@ -280,7 +282,7 @@ export async function setMemberRole(
   now = Date.now(),
 ): Promise<Result<{ id: string; role: TeamRole }>> {
   if (rawRole !== 'admin' && rawRole !== 'member') return fail(400, 'role_invalid');
-  const me = await getMembership(db, teamId, actor.id);
+  const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   if (me.role !== 'admin') return fail(403, 'admin_only');
   const target = await openMember(db, teamId, memberId);
@@ -333,7 +335,7 @@ export async function removeMember(
   memberId: string,
   now = Date.now(),
 ): Promise<Result<{ id: string; teamDeleted: boolean; removed: 'self' | 'invite' | 'member' }>> {
-  const me = await getMembership(db, teamId, actor.id);
+  const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   const self = me.memberId === memberId;
   if (!self && me.role !== 'admin') return fail(403, 'admin_only');
@@ -551,6 +553,8 @@ export async function leaveAllTeams(
   // Every team AI key the account set goes with it, as its own key does (ai-keys.md "Deletion and export").
   const statements: D1PreparedStatement[] = [
     db.prepare(`DELETE FROM ai_key WHERE owner_kind = 'team' AND set_by = ?`).bind(userId),
+    // An organisation it was the only admin of passes to someone in it first (organisations.md).
+    ...closeAccountOrganisationStatements(db, userId, now),
   ];
   const closed: string[] = [];
   for (const row of results) {

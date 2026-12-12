@@ -101,14 +101,20 @@ export function c4Link(
   };
 }
 
-// The key: a swatch per kind of element with its name, as scaffold (a sample is no node left out).
+// The key: a swatch per kind of element with its name, as scaffold (a sample is no node left out). In a row by
+// default; `stacked` sets it one kind a line, so it fits a free corner beside the diagram rather than a row under it.
+export const C4_KEY_STACKED_W = 200;
+export const C4_KEY_STACKED_H = 34 + 3 * 32;
 export function c4Key(
   x: number,
   y: number,
   kinds: readonly [keyof typeof C4, string][],
+  stacked = false,
 ): Element[] {
   const sw = 40;
   const pitch = 196;
+  const at = (i: number) => (stacked ? { x, y: y + i * 32 } : { x: x + i * pitch, y });
+  const textW = stacked ? C4_KEY_STACKED_W - sw - 10 : pitch - sw - 20;
   return [
     {
       ...createText(x, y),
@@ -122,7 +128,7 @@ export function c4Key(
     },
     ...kinds.flatMap(([kind, name], i): Element[] => [
       {
-        ...createShape('square', x + i * pitch, y + 34),
+        ...createShape('square', at(i).x, at(i).y + 34),
         width: sw,
         height: 24,
         fillColor: C4[kind].fill,
@@ -130,8 +136,8 @@ export function c4Key(
         themeLockFill: true,
       },
       {
-        ...createText(x + i * pitch + sw + 10, y + 32),
-        width: pitch - sw - 20,
+        ...createText(at(i).x + sw + 10, at(i).y + 32),
+        width: textW,
         height: 28,
         label: name,
         textSize: 'sm',
@@ -151,24 +157,28 @@ export const c4Layered = (scaffold: Element[], content: Element[]): Element[] =>
 const C4_ONE_LINE_LABEL = 160;
 
 // Level 1: who uses the platform and what it depends on. Three people above the platform's top anchors and three
-// systems below its bottom ones, so every arrow drops straight; the fourth person and the fourth system sit level
-// with it on either side.
+// systems below its bottom ones, so every arrow drops straight. The fourth person stands at the top row's left end,
+// past the platform's corner, and steps down into its side; the fourth system mirrors it at the bottom right. Neither
+// widens the diagram past the rows, so it opens large on a desktop.
 export function buildC4Context(cx: number, cy: number): Element[] {
-  const cardW = 264;
-  const cardH = 132;
-  const sysW = 1220;
+  // Wide enough for "Payments provider" beside its badge.
+  const cardW = 256;
+  const cardH = 140;
+  // A card's slot along the platform: the three cards over its quarter anchors with a clear gap between them.
+  const pitch = 310;
+  const sysW = 4 * pitch;
   const sysH = 156;
-  // Room for a one-line label on the sideways arrows ("Prints tickets · webhook", 135px measured).
-  const sideGap = 200;
-  const rowGap = 150;
-  const headGap = 36;
-  const keyGap = 56;
-  const totalW = cardW + sideGap + sysW + sideGap + cardW;
-  const totalH = TECH_HEADER_H + headGap + cardH + rowGap + sysH + rowGap + cardH + keyGap + 60;
+  // How far the side person and system stand past the platform's corners: their line steps down (or up) just
+  // outside it.
+  const sideStep = 40;
+  const rowGap = 140;
+  const headGap = 32;
+  const totalW = sysW + 2 * (sideStep + cardW / 2);
+  const totalH = TECH_HEADER_H + headGap + cardH + rowGap + sysH + rowGap + cardH;
   const left = cx - totalW / 2;
   const top = cy - totalH / 2;
   const peopleY = top + TECH_HEADER_H + headGap;
-  const sysX = left + cardW + sideGap;
+  const sysX = left + sideStep + cardW / 2;
   const sysY = peopleY + cardH + rowGap;
   const extY = sysY + sysH + rowGap;
   // The platform's top and bottom anchors sit at a quarter, a half and three quarters of its width.
@@ -218,7 +228,7 @@ export function buildC4Context(cx: number, cy: number): Element[] {
   const support = c4Card(
     'person',
     left,
-    sysY + (sysH - cardH) / 2,
+    peopleY,
     cardW,
     cardH,
     'Support agent',
@@ -260,8 +270,8 @@ export function buildC4Context(cx: number, cy: number): Element[] {
   );
   const pos = c4Card(
     'external',
-    sysX + sysW + sideGap,
-    sysY + (sysH - cardH) / 2,
+    left + totalW - cardW,
+    extY,
     cardW,
     cardH,
     'Restaurant POS',
@@ -273,15 +283,21 @@ export function buildC4Context(cx: number, cy: number): Element[] {
   // A short label stays on one line: an up-and-down arrow's label wraps at 120px by default, which left "REST" or
   // "HTTPS" alone on a second line.
   const oneLine = { labelMaxWidth: C4_ONE_LINE_LABEL };
+  // The side lines' labels ride their long upright run, clear of the platform's corner.
+  const sideLabel = (t: number) => ({
+    ...oneLine,
+    arrowStyle: 'angled' as const,
+    labelOffset: { t, offset: 0 },
+  });
   const links: Element[] = [
     c4Link(customer, 's', platform, 'nnw', 'Places orders, tracks them · HTTPS'),
     c4Link(courier, 's', platform, 'n', 'Takes jobs, shares location · HTTPS'),
     c4Link(staff, 's', platform, 'nne', 'Accepts orders · HTTPS', oneLine),
-    c4Link(support, 'e', platform, 'w', 'Refunds orders · HTTPS'),
+    c4Link(support, 's', platform, 'w', 'Refunds orders · HTTPS', sideLabel(0.4)),
     c4Link(platform, 'ssw', payments, 'n', 'Charges cards · REST', oneLine),
     c4Link(platform, 's', maps, 'n', 'Gets routes, ETAs · REST', oneLine),
     c4Link(platform, 'sse', messages, 'n', 'Sends updates · REST', oneLine),
-    c4Link(platform, 'e', pos, 'w', 'Prints tickets · webhook'),
+    c4Link(platform, 'e', pos, 'n', 'Prints tickets · webhook', sideLabel(0.6)),
   ];
 
   const scaffold: Element[] = [
@@ -292,11 +308,17 @@ export function buildC4Context(cx: number, cy: number): Element[] {
       'Plateful · system context',
       'Level 1 of the C4 model. People at the top, the system in the middle, what it depends on below. Every arrow says what flows and how.',
     ),
-    ...c4Key(left, extY + cardH + keyGap, [
-      ['person', 'Person'],
-      ['system', 'Software system'],
-      ['external', 'External system'],
-    ]),
+    // The key stands in the bottom row's free left corner, under the support agent's line.
+    ...c4Key(
+      left,
+      extY + (cardH - C4_KEY_STACKED_H) / 2,
+      [
+        ['person', 'Person'],
+        ['system', 'Software system'],
+        ['external', 'External system'],
+      ],
+      true,
+    ),
   ];
   return c4Layered(scaffold, [
     platform,
@@ -313,28 +335,35 @@ export function buildC4Context(cx: number, cy: number): Element[] {
 }
 
 // Level 2: the platform opened up. A system boundary holds the apps, the gateway, the services and the stores in
-// three columns; the Customer and the Courier stand above it, the two external systems either side of the services.
-// The order's path (mobile app, gateway, order service, events, dispatch) flows.
+// three columns; the Courier and the Customer stand above it over their apps, the two external systems either side of
+// the services. The stores sit under the middle and right columns, so the boundary's name takes the free bottom-left
+// corner rather than a row of its own. The order's path (mobile app, gateway, order service, events, dispatch) flows.
 export function buildC4Container(cx: number, cy: number): Element[] {
-  const cardW = 280;
-  const cardH = 124;
-  const pitch = 380;
-  const rowPitch = 236;
-  const sideGap = 150;
-  const pad = 56;
-  const band = 64;
-  const headGap = 36;
-  const keyGap = 48;
+  // Inside, wide enough for "Dispatch service" beside its badge; outside, for "Payments provider".
+  const cardW = 232;
+  const sideW = 240;
+  const cardH = 112;
+  const pitch = 304;
+  const rowPitch = 180;
+  // Room outside the boundary for a side line's one-line label ("Charges · REST").
+  const sideGap = 110;
+  const pad = 34;
+  const band = 44;
+  const headGap = 20;
+  const peopleGap = 76;
+  // Under the stores, before the boundary's foot.
+  const footPad = 28;
   const innerW = 2 * pitch + cardW;
   const boundW = innerW + 2 * pad;
-  const totalW = cardW + sideGap + boundW + sideGap + cardW;
-  const boundH = band + 4 * rowPitch - (rowPitch - cardH) + C4_BOUNDARY_FOOT;
-  const totalH = TECH_HEADER_H + headGap + cardH + 120 + boundH + keyGap + 60;
+  const totalW = sideW + sideGap + boundW + sideGap + sideW;
+  const boundH = band + 3 * rowPitch + cardH + 8 + footPad;
+  const totalH = TECH_HEADER_H + headGap + cardH + peopleGap + boundH;
   const left = cx - totalW / 2;
   const top = cy - totalH / 2;
   const peopleY = top + TECH_HEADER_H + headGap;
-  const boundX = left + cardW + sideGap;
-  const boundY = peopleY + cardH + 120;
+  const boundX = left + sideW + sideGap;
+  const boundY = peopleY + cardH + peopleGap;
+  const rightX = boundX + boundW + sideGap;
   const colX = (col: number) => boundX + pad + col * pitch;
   const rowY = (row: number) => boundY + band + row * rowPitch;
 
@@ -350,19 +379,9 @@ export function buildC4Container(cx: number, cy: number): Element[] {
   const store = (col: number, row: number, name: string, tech: string): Node =>
     c4Store(colX(col), rowY(row) - 8, cardW, cardH + 16, name, tech);
 
-  const customer = c4Card(
-    'person',
-    colX(0.5),
-    peopleY,
-    cardW,
-    cardH,
-    'Customer',
-    'Person',
-    'Orders food and tracks it.',
-  );
   const courier = c4Card(
     'person',
-    colX(2),
+    colX(0),
     peopleY,
     cardW,
     cardH,
@@ -370,7 +389,24 @@ export function buildC4Container(cx: number, cy: number): Element[] {
     'Person',
     'Delivers orders.',
   );
-  const web = container(0, 0, 'Web app', 'Next.js', 'Menus and checkout.', 'monitor');
+  const customer = c4Card(
+    'person',
+    colX(1),
+    peopleY,
+    cardW,
+    cardH,
+    'Customer',
+    'Person',
+    'Orders food and tracks it.',
+  );
+  const courierApp = container(
+    0,
+    0,
+    'Courier app',
+    'React Native',
+    'Jobs and directions.',
+    'map-pin',
+  );
   const mobile = container(
     1,
     0,
@@ -379,14 +415,7 @@ export function buildC4Container(cx: number, cy: number): Element[] {
     'Orders and live tracking.',
     'smartphone',
   );
-  const courierApp = container(
-    2,
-    0,
-    'Courier app',
-    'React Native',
-    'Jobs and directions.',
-    'map-pin',
-  );
+  const web = container(2, 0, 'Web app', 'Next.js', 'Menus and checkout.', 'monitor');
   const gateway = container(
     1,
     1,
@@ -395,71 +424,70 @@ export function buildC4Container(cx: number, cy: number): Element[] {
     'Signs requests in, routes them.',
     'shield',
   );
-  const orders = container(
-    0,
-    2,
-    'Order service',
-    'Go',
-    'Prices, charges, records orders.',
-    'shopping-bag',
-  );
   const dispatch = container(
-    2,
+    0,
     2,
     'Dispatch service',
     'Go',
     'Matches orders to couriers.',
     'truck',
   );
-  const db = store(0, 3, 'Orders database', 'PostgreSQL');
+  const orders = container(
+    2,
+    2,
+    'Order service',
+    'Go',
+    'Prices, charges, records orders.',
+    'shopping-bag',
+  );
   const events = store(1, 3, 'Order events', 'Kafka topic');
-  const payments = c4Card(
+  const db = store(2, 3, 'Orders database', 'PostgreSQL');
+  const maps = c4Card(
     'external',
     left,
     rowY(2),
-    cardW,
-    cardH,
-    'Payments provider',
-    'External system',
-    'Card payments.',
-    'credit-card',
-  );
-  const maps = c4Card(
-    'external',
-    boundX + boundW + sideGap,
-    rowY(2),
-    cardW,
+    sideW,
     cardH,
     'Routing API',
     'External system',
     'Routes and ETAs.',
     'map',
   );
+  const payments = c4Card(
+    'external',
+    rightX,
+    rowY(2),
+    sideW,
+    cardH,
+    'Payments provider',
+    'External system',
+    'Card payments.',
+    'credit-card',
+  );
 
   const flowing = { flow: 'dots' } as const;
   const angled = { arrowStyle: 'angled' } as const;
+  // Labels above the boundary sit clear of its edge; a side line's label sits outside it, clear of its dashed edge.
+  const aboveBoundary = { labelOffset: { t: 0.3, offset: 0 } };
+  const outside = { labelOffset: { t: 0.62, offset: 0 } };
   const links: Element[] = [
-    // Labels sit above the boundary, clear of its name.
-    c4Link(customer, 'ssw', web, 'n', 'Uses · HTTPS', {
-      ...angled,
-      labelOffset: { t: 0.3, offset: 0 },
-    }),
-    c4Link(customer, 'sse', mobile, 'n', 'Uses', { ...angled, labelOffset: { t: 0.3, offset: 0 } }),
-    c4Link(courier, 's', courierApp, 'n', 'Uses', { labelOffset: { t: 0.3, offset: 0 } }),
-    c4Link(web, 's', gateway, 'w', 'JSON · HTTPS', angled),
+    c4Link(courier, 's', courierApp, 'n', 'Uses', aboveBoundary),
+    c4Link(customer, 's', mobile, 'n', 'Uses', aboveBoundary),
+    c4Link(customer, 'e', web, 'n', 'Uses · HTTPS', { ...angled, ...aboveBoundary }),
+    c4Link(courierApp, 's', gateway, 'w', 'JSON · HTTPS', angled),
     c4Link(mobile, 's', gateway, 'n', 'JSON · HTTPS', flowing),
-    c4Link(courierApp, 's', gateway, 'e', 'JSON · HTTPS', angled),
-    c4Link(gateway, 'sw', orders, 'n', 'Place order · gRPC', { ...angled, ...flowing }),
-    c4Link(gateway, 'se', dispatch, 'n', 'Job updates · gRPC', angled),
+    c4Link(web, 's', gateway, 'e', 'JSON · HTTPS', angled),
+    c4Link(gateway, 'se', orders, 'n', 'Place order · gRPC', { ...angled, ...flowing }),
+    c4Link(gateway, 'sw', dispatch, 'n', 'Job updates · gRPC', angled),
     c4Link(orders, 's', db, 'n', 'Reads, writes · SQL'),
-    c4Link(orders, 'e', events, 'n', 'OrderPlaced', { ...angled, ...flowing }),
-    c4Link(events, 'e', dispatch, 's', 'Consumes', { ...angled, ...flowing }),
-    c4Link(orders, 'w', payments, 'e', 'Charges · REST'),
-    c4Link(dispatch, 'e', maps, 'w', 'Routes · REST'),
+    c4Link(orders, 'w', events, 'n', 'OrderPlaced', { ...angled, ...flowing }),
+    c4Link(events, 'w', dispatch, 's', 'Consumes', { ...angled, ...flowing }),
+    c4Link(orders, 'e', payments, 'w', 'Charges · REST', outside),
+    c4Link(dispatch, 'w', maps, 'e', 'Routes · REST', outside),
   ];
 
-  // The C4 boundary: the platform's name in its bottom-left corner, under the stores. The Order service card links to
-  // the C4 Component Diagram's boundary of the same name when both are in one document (c4-levels.ts).
+  // The C4 boundary: the platform's name in its bottom-left corner, under the dispatch service. The Order service card
+  // links to the C4 Component Diagram's boundary of the same name when both are in one document (c4-levels.ts).
   const boundary = c4Boundary(
     boundX,
     boundY,
@@ -477,11 +505,17 @@ export function buildC4Container(cx: number, cy: number): Element[] {
       'Level 2 of the C4 model: the apps, services and stores inside the platform, each with its technology. The order’s path flows.',
     ),
     boundary,
-    ...c4Key(left, boundY + boundH + keyGap, [
-      ['person', 'Person'],
-      ['container', 'Container'],
-      ['external', 'External system'],
-    ]),
+    // The key takes the free corner over the Payments provider, level with the people.
+    ...c4Key(
+      rightX,
+      peopleY + (cardH - C4_KEY_STACKED_H) / 2,
+      [
+        ['person', 'Person'],
+        ['container', 'Container'],
+        ['external', 'External system'],
+      ],
+      true,
+    ),
   ];
   return c4Layered(scaffold, [
     customer,

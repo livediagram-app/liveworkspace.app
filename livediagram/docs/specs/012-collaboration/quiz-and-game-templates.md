@@ -35,8 +35,10 @@ answer marked correct is correct.
 "The Friday Pub Quiz" with a trophy sticker; how-to: "Three rounds of three. The quizmaster starts each question,
 everyone picks before the clock runs out, then Reveal shows who got it."
 
-- **Rounds**, the right of the board: three rows, each a section label over three Quiz cards (320 square, 30
-  seconds each):
+- **Rounds**, the right of the board: three rows, each a section label over three Quiz cards (30 seconds each).
+  Each card is its closed disc, 140 square ([Quiz](quiz.md) "The footprint"), centred in a slot as big as its fan
+  of four answers (`quizFanReach`), the slots 12 apart: a closed board keeps only the room the fans need, and a
+  card's answers, out from Start until Run again, never cover a neighbour's disc or answers, nor its round's label:
   - **Round 1 · General knowledge**: How many sides does a hexagon have? (5, **6**, 7, 8); Which is the largest
     ocean on Earth? (Atlantic, Indian, **Pacific**, Arctic); What colour do you get by mixing blue and yellow?
     (**Green**, Purple, Orange, Brown).
@@ -78,8 +80,10 @@ one of them false. The room votes on the lie, then the player owns up."
 
 - **Three player rows**: an initials disc with the player's name, three numbered statement stickies (1, 2, 3, one
   colour per player), and a poll button ("Which one is the lie?", choice: 1, 2, 3) beside them.
-- The first row is a worked example, Maya: "I have climbed Ben Nevis.", "I once sang on live radio.", "I have never
-  eaten pizza."; the other two rows (Dev, Priya) hold "A truth, or the lie" stickies for the next players to write.
+- Every row is written, as a round in play has it: Maya ("I have climbed Ben Nevis.", "I once sang on live radio.",
+  "I have never eaten pizza."), Dev ("I was an extra in a Bollywood film.", "I can solve a Rubik’s cube in a
+  minute.", "I have never learned to swim.") and Priya ("I grew up on a narrowboat.", "I have run the London Marathon
+  twice.", "I passed my driving test at 30.").
 - **Kit**, the right column: a Picker over the room labelled "Who goes next?", a Confetti reaction pad, "Got
   me!", and a note on how it runs.
 

@@ -24,6 +24,7 @@ import { useReturnToTab } from '../data/useReturnToTab';
 import type {
   AnsweredInvitation,
   MyTeams,
+  OrganisationRef,
   PendingInvitation,
   RemovedMember,
   TeamResult,
@@ -42,7 +43,17 @@ type TeamsContext = {
   retryMyTeams: () => void;
   /** The teams to show. */
   teams: TeamRef[];
-  create: (input: { name: string; organisation?: string | null }) => Promise<TeamResult<TeamRef>>;
+  /** The organisations the person is in, by name, from accounts' list (none until it is read). */
+  organisations: OrganisationRef[];
+  /** Each listed team's organisation, by team id. */
+  organisationOf: ReadonlyMap<string, string>;
+  /** After a change made elsewhere on an organisation's page: the token renewed and the list read again. */
+  teamsChanged: () => void;
+  create: (input: {
+    name: string;
+    organisation?: string | null;
+    organisationId?: string | null;
+  }) => Promise<TeamResult<TeamRef>>;
   /** After New Team's unconfirmed answer (Refresh): reads accounts' list and answers a team named `name` that
    *  wasn't shown before, taken in as if just made, or null when there is none. Throws when the read fails. */
   findMadeTeam: (name: string) => Promise<TeamRef | null>;
@@ -59,6 +70,8 @@ type TeamsContext = {
 };
 
 const NO_TEAMS: TeamRef[] = [];
+const NO_ORGANISATIONS: OrganisationRef[] = [];
+const NO_ORGANISATION_OF: ReadonlyMap<string, string> = new Map();
 const NO_HOST = { ok: false as const, error: 'signed_out' };
 
 const QUIET: TeamsContext = {
@@ -68,6 +81,9 @@ const QUIET: TeamsContext = {
   myTeamsFailed: false,
   retryMyTeams: () => {},
   teams: NO_TEAMS,
+  organisations: NO_ORGANISATIONS,
+  organisationOf: NO_ORGANISATION_OF,
+  teamsChanged: () => {},
   create: async () => NO_HOST,
   findMadeTeam: async () => null,
   update: async () => NO_HOST,
@@ -148,6 +164,16 @@ export function TeamsProvider({
     [myTeams, tokenTeams],
   );
   const teams = useMemo(() => applyTeamChanges(known, changes), [known, changes]);
+  const organisations = myTeams?.organisations ?? NO_ORGANISATIONS;
+  const organisationOf = useMemo<ReadonlyMap<string, string>>(
+    () =>
+      new Map(
+        (myTeams?.teams ?? []).flatMap((t) =>
+          t.organisationId ? [[t.id, t.organisationId] as const] : [],
+        ),
+      ),
+    [myTeams],
+  );
 
   // After a change to the person's teams: the host renews its token, and the page reads the list again.
   const changed = useCallback(() => {
@@ -160,7 +186,7 @@ export function TeamsProvider({
   }, [live, eager, refresh, refreshSubscription]);
 
   const value = useMemo<TeamsContext>(() => {
-    if (!live) return { ...QUIET, teams, myTeams };
+    if (!live) return { ...QUIET, teams, myTeams, organisations, organisationOf };
     return {
       host: live,
       canRun: true,
@@ -168,6 +194,9 @@ export function TeamsProvider({
       myTeamsFailed,
       retryMyTeams: refresh,
       teams,
+      organisations,
+      organisationOf,
+      teamsChanged: changed,
       create: async (input) => {
         const result = await live.create(input);
         if (result.ok) {
@@ -227,7 +256,17 @@ export function TeamsProvider({
         return result;
       },
     };
-  }, [live, teams, myTeams, myTeamsFailed, refresh, changed, setMyTeams]);
+  }, [
+    live,
+    teams,
+    myTeams,
+    myTeamsFailed,
+    refresh,
+    changed,
+    setMyTeams,
+    organisations,
+    organisationOf,
+  ]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

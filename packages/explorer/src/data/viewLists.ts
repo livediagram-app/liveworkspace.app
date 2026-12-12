@@ -95,6 +95,7 @@ export function viewList(
     case 'home':
     case 'inbox':
     case 'invites':
+    case 'organisation':
     case 'gallery':
     case 'shape-libraries':
     case 'walkthroughs':

@@ -1,6 +1,6 @@
 // Pro in the Explorer on every host (liveworkspace/docs/specs/019-subscription/subscription.md "A team's page in the
 // Explorer", "The subscription Worker"): the Explorer each app serves at its own /explorer is the one liveworkspace.app
-// shows, so the spaces' Pro badges show the same whichever app hosts it, asked of liveworkspace.app's service with the
+// shows, so a space's plan shows the same whichever app hosts it, asked of liveworkspace.app's service with the
 // app's own token, and with Pro off nothing Pro shows and nothing is asked (Work Tracker 1474).
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -70,15 +70,28 @@ const space = (name: string) => within(nav()).findByRole('treeitem', { name });
 const badgeIn = (row: HTMLElement) => within(row).queryByRole('img', { name: 'Pro' });
 
 describe('the Explorer’s Pro badges on every app’s address', () => {
-  it.each(APP_NAMES)('shows My Work’s and the team’s Pro badge hosted by %s', async (app) => {
-    const { calls, urls } = hostedBy(app);
-    await waitFor(async () => expect(badgeIn(await space('My Work'))).toBeTruthy());
-    expect(badgeIn(await space('Garden'))).toBeTruthy();
-    // One read of the person's subscription, of liveworkspace.app's service, as the app's signed-in person.
-    expect(calls.filter((c) => c.path === '/me')).toHaveLength(1);
-    expect(calls[0]?.auth).toBe(`Bearer ${app}-token`);
-    expect(urls.every((u) => u.startsWith(`${SERVICE}/api/subscription/`))).toBe(true);
-  });
+  // No space wears a Pro badge in the sidebar, My Work included (Thomas, Work Tracker 1540): My Work's own page still
+  // says its plan, after its heading.
+  it.each(APP_NAMES)(
+    'shows the plan on My Work’s page and no Pro badge in the sidebar, hosted by %s',
+    async (app) => {
+      const { calls, urls } = hostedBy(app);
+      await waitFor(() =>
+        expect(
+          screen
+            .getByRole('heading', { level: 1, name: 'My Work' })
+            .parentElement!.querySelector('[data-pro-badge]'),
+        ).toBeTruthy(),
+      );
+      expect(badgeIn(await space('My Work'))).toBeNull();
+      expect(badgeIn(await space('Garden'))).toBeNull();
+      expect(nav().querySelector('[data-pro-badge]')).toBeNull();
+      // One read of the person's subscription, of liveworkspace.app's service, as the app's signed-in person.
+      expect(calls.filter((c) => c.path === '/me')).toHaveLength(1);
+      expect(calls[0]?.auth).toBe(`Bearer ${app}-token`);
+      expect(urls.every((u) => u.startsWith(`${SERVICE}/api/subscription/`))).toBe(true);
+    },
+  );
 
   it.each(APP_NAMES)(
     'shows nothing Pro and asks nothing with Pro off, hosted by %s',

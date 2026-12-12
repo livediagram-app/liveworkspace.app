@@ -6,10 +6,12 @@
 
 import {
   MAX_MEMBER_COUNT_TEAMS,
+  readAccountTeams,
   readProfiles,
   readTeamMemberCounts,
   readTeamPeople,
 } from '@liveworkspace/auth-client';
+import type { TeamClaim } from '@liveworkspace/auth-client';
 import { accountCredentials } from '@liveworkspace/auth-client/api-tokens';
 import { MEMBERS_CACHE_MAX, MEMBERS_FRESH_MS, SERVICE_CALL_TIMEOUT_MS } from './config';
 import { accountsUrl, type Env } from './env';
@@ -120,9 +122,34 @@ export async function teamMemberNow(
     const joined = people.members.filter((person) => person.status === 'joined');
     remember(`${accountsUrl(env)} ${teamId}`, joined.length, now);
     const found = joined.find((person) => person.userId === userId);
-    return found ? { role: found.role, name: found.name?.trim() || null } : 'not_member';
+    if (found) return { role: found.role, name: found.name?.trim() || null };
+    // Not in it, but its organisation's admin: a team admin there, as accounts' own check has it (organisations.md).
+    const entered = await enteredTeamNow(env, teamId, userId, fetcher);
+    if (entered === 'unknown') return 'unknown';
+    return entered ? { role: 'admin', name: null } : 'not_member';
   } catch (error) {
     console.warn('[subscription] team member check failed', { error: String(error) });
+    return 'unknown';
+  }
+}
+
+/**
+ * The team as `userId` reaches it NOW by running its organisation (accounts' `teams/of`, `via: 'organisation'`), null
+ * when they don't, `unknown` when accounts can't say. A team they are in is not "entered". Never throws.
+ */
+export async function enteredTeamNow(
+  env: Env,
+  teamId: string,
+  userId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<TeamClaim | null | 'unknown'> {
+  const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
+  if (!credentials) return 'unknown';
+  try {
+    const teams = await readAccountTeams(credentials, userId, withTimeout(fetcher));
+    return teams.find((team) => team.id === teamId && team.via === 'organisation') ?? null;
+  } catch (error) {
+    console.warn('[subscription] entered team check failed', { error: String(error) });
     return 'unknown';
   }
 }

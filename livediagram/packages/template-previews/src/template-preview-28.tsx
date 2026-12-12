@@ -1,9 +1,11 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livediagram/templates';
+import { pv } from '@liveworkspace/template-previews/motion';
 import { Pop, PopDot } from '@liveworkspace/template-previews/story-parts';
 
 // Group 28: the template gaps batch (docs/specs/008-canvas/canvas-and-palette.md "Templates"): the Lean Canvas,
-// Porter's Five Forces and the Use Case Diagram, each drawn small as it opens, with a hover story of what it is for.
+// Porter's Five Forces and the Use Case Diagram, plus the Prioritization Matrix (moved here from group 3 to keep that
+// file under budget), each drawn small as it opens, with a hover story of what it is for.
 // Static SVG preview tiles, one branch per TemplateKind; TemplatePreview chains the groups with ??. Pure drawing: no
 // builder or data import.
 
@@ -51,6 +53,217 @@ function Block({
 
 export function templatePreviewGroup28(kind: TemplateKind): ReactElement | null {
   switch (kind) {
+    case 'prioritization-matrix':
+      return (
+        <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
+          {/* Four named quadrants (Quick wins green top-left, Big bets blue,
+              Fill-ins amber, Money pits rose) inside an impact / effort
+              L-frame arrowed toward "more", matching the builder, and the
+              session rail on the right: the timer, the vote, the effort
+              sizing and the quick wins to commit to, in their run order. */}
+          {[
+            {
+              x: 9,
+              y: 3,
+              fill: 'rgb(220 252 231)',
+              stroke: 'rgb(134 239 172)',
+              ink: 'rgb(21 128 61)',
+            },
+            {
+              x: 31.5,
+              y: 3,
+              fill: 'rgb(219 234 254)',
+              stroke: 'rgb(147 197 253)',
+              ink: 'rgb(29 78 216)',
+            },
+            {
+              x: 9,
+              y: 23.5,
+              fill: 'rgb(254 243 199)',
+              stroke: 'rgb(252 211 77)',
+              ink: 'rgb(180 83 9)',
+            },
+            {
+              x: 31.5,
+              y: 23.5,
+              fill: 'rgb(255 228 230)',
+              stroke: 'rgb(253 164 175)',
+              ink: 'rgb(190 18 60)',
+            },
+          ].map((q) => (
+            <g key={`${q.x}-${q.y}`}>
+              <rect
+                x={q.x}
+                y={q.y}
+                width="21.5"
+                height="19.5"
+                rx="1.5"
+                fill={q.fill}
+                stroke={q.stroke}
+                strokeWidth="0.75"
+              />
+              <rect x={q.x + 2} y={q.y + 2} width="8" height="1.8" rx="0.9" fill={q.ink} />
+            </g>
+          ))}
+          <path
+            d="M5 45 L5 4 M3 7 L5 4 L7 7"
+            stroke="rgb(71 85 105)"
+            strokeWidth="1.1"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M5 46.5 L53 46.5 M50 44.5 L53 46.5 L50 48.5"
+            stroke="rgb(71 85 105)"
+            strokeWidth="1.1"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Placed ideas: yellow notes. Hover story: the undecided idea on
+              the dividers is dragged into the Quick wins, and its dot-vote
+              tally pops on its corner. */}
+          {[
+            [10.5, 8],
+            [33, 8.5],
+            [42, 15],
+            [10.5, 30],
+            [19.5, 36],
+            [42, 30],
+            [33, 36],
+          ].map(([x, y]) => (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="9"
+              height="5"
+              rx="0.6"
+              fill="rgb(253 230 138)"
+            />
+          ))}
+          <rect
+            x="26.5"
+            y="20.5"
+            width="9"
+            height="5"
+            rx="0.6"
+            fill="rgb(253 230 138)"
+            stroke="rgb(180 83 9)"
+            strokeWidth="0.6"
+            className="pv-shift"
+            style={pv({
+              '--pv-dx': '-7px',
+              '--pv-dy': '-5.5px',
+              '--pv-at': '900ms',
+              '--pv-dur': '800ms',
+            })}
+          />
+          <circle
+            className="pv-new"
+            opacity="0"
+            cx="28.3"
+            cy="15.2"
+            r="1.6"
+            fill="rgb(15 23 42)"
+            style={pv({ '--pv-at': '1900ms' })}
+          />
+          {/* The rail: each step's label over its session card. */}
+          {[3, 13, 23, 37].map((y) => (
+            <rect key={y} x="56" y={y} width="12" height="1.4" rx="0.7" fill="rgb(15 23 42)" />
+          ))}
+          {[5.5, 15.5].map((y, i) => (
+            <g key={y}>
+              <rect
+                x="56"
+                y={y}
+                width="11"
+                height="5"
+                rx="1"
+                fill="white"
+                stroke="rgb(148 163 184)"
+                strokeWidth="0.6"
+              />
+              {i === 0 ? (
+                <line
+                  x1="58"
+                  y1={y + 2.5}
+                  x2="65"
+                  y2={y + 2.5}
+                  stroke="rgb(100 116 139)"
+                  strokeWidth="0.6"
+                />
+              ) : (
+                <circle
+                  cx="61.5"
+                  cy={y + 2.5}
+                  r="1.3"
+                  fill="none"
+                  stroke="rgb(100 116 139)"
+                  strokeWidth="0.5"
+                />
+              )}
+            </g>
+          ))}
+          <rect
+            x="56"
+            y="25.5"
+            width="22"
+            height="9.5"
+            rx="1.2"
+            fill="rgb(240 249 255)"
+            stroke="rgb(56 189 248)"
+            strokeWidth="0.6"
+          />
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <rect
+              key={i}
+              x={57.5 + i * 3.25}
+              y="27.5"
+              width="2.6"
+              height="1.8"
+              rx="0.4"
+              fill="white"
+              stroke="rgb(125 211 252)"
+              strokeWidth="0.35"
+            />
+          ))}
+          <rect x="62" y="31.5" width="10" height="1" rx="0.5" fill="rgb(186 230 253)" />
+          <rect
+            x="56"
+            y="39.5"
+            width="22"
+            height="7"
+            rx="1"
+            fill="rgb(240 249 255)"
+            stroke="rgb(125 211 252)"
+            strokeWidth="0.6"
+          />
+          {[41.5, 44].map((y) => (
+            <g key={y}>
+              <rect
+                x="57.5"
+                y={y - 0.6}
+                width="1.4"
+                height="1.4"
+                rx="0.3"
+                fill="white"
+                stroke="rgb(14 165 233)"
+                strokeWidth="0.4"
+              />
+              <line
+                x1="60.2"
+                y1={y + 0.1}
+                x2="72"
+                y2={y + 0.1}
+                stroke="rgb(148 163 184)"
+                strokeWidth="0.6"
+              />
+            </g>
+          ))}
+        </svg>
+      );
     case 'lean-canvas': {
       // Maurya's nine blocks in the Business Model Canvas's grammar: Product blue on the left, the promise amber
       // (thick-bordered) in the middle, Market green on the right, the three tall blocks ending in their companion
@@ -114,13 +327,13 @@ export function templatePreviewGroup28(kind: TemplateKind): ReactElement | null 
     }
     case 'five-forces': {
       // Rivalry at the centre (rose, thick), the four outside forces around it in a plus with arrows pressing in,
-      // the rating key top left and the market card top right, the moves strip beneath. Hover story: each force
+      // the title top left, the moves strip beneath. Hover story: each force
       // gets its rating chip, the strongest first, then the moves are written.
       const forces: { x: number; y: number; hue: Hue; centre?: boolean }[] = [
         { x: 29, y: 15.5, hue: ROSE, centre: true },
         { x: 29, y: 2.5, hue: VIOLET },
-        { x: 6, y: 15.5, hue: BLUE },
-        { x: 52, y: 15.5, hue: GREEN },
+        { x: 3, y: 15.5, hue: BLUE },
+        { x: 55, y: 15.5, hue: GREEN },
         { x: 29, y: 28.5, hue: AMBER },
       ];
       return (
@@ -142,29 +355,18 @@ export function templatePreviewGroup28(kind: TemplateKind): ReactElement | null 
             </g>
           ))}
           <path
-            d="M40 13 L40 15.3 M40 41.2 L40 39.2 M28 20.75 L28.8 20.75 M52 20.75 L51.2 20.75"
+            d="M40 13 L40 15.3 M40 28.5 L40 26.2 M25 20.75 L28.8 20.75 M55 20.75 L51.2 20.75"
             fill="none"
             stroke={LINE}
             strokeWidth="1"
           />
           <polygon points="38.6,13.6 41.4,13.6 40,15.4" fill={LINE} />
-          <polygon points="38.6,40.4 41.4,40.4 40,38.6" fill={LINE} />
-          {/* The key's three chips and the market card. */}
-          {[RATING.high, RATING.medium, RATING.low].map((fill, i) => (
-            <rect key={fill} x="6" y={3 + i * 3.2} width="6" height="2.2" rx="1.1" fill={fill} />
-          ))}
-          <rect
-            x="52"
-            y="3"
-            width="22"
-            height="9"
-            rx="0.8"
-            fill="white"
-            stroke="rgb(203 213 225)"
-            strokeWidth="0.5"
-          />
-          <rect x="54" y="5" width="12" height="1.6" rx="0.4" fill={INK} />
-          <rect x="54" y="8" width="17" height="1" rx="0.4" fill="rgb(148 163 184)" />
+          <polygon points="38.6,27.6 41.4,27.6 40,25.8" fill={LINE} />
+          <polygon points="27.2,19.35 27.2,22.15 29,20.75" fill={LINE} />
+          <polygon points="52.8,19.35 52.8,22.15 51,20.75" fill={LINE} />
+          {/* The title. */}
+          <rect x="6" y="3" width="18" height="2.6" rx="0.6" fill={INK} />
+          <rect x="6" y="7" width="14" height="1" rx="0.4" fill="rgb(148 163 184)" />
           <rect
             x="6"
             y="43"
@@ -177,10 +379,10 @@ export function templatePreviewGroup28(kind: TemplateKind): ReactElement | null 
           />
           {[
             [44.5, 16.6, RATING.high, 900],
-            [67.5, 16.6, RATING.high, 1150],
+            [70.5, 16.6, RATING.high, 1150],
             [44.5, 3.6, RATING.medium, 1400],
             [44.5, 29.6, RATING.medium, 1650],
-            [21.5, 16.6, RATING.low, 1900],
+            [18.5, 16.6, RATING.low, 1900],
           ].map(([x, y, fill, at]) => (
             <Pop
               key={at as number}

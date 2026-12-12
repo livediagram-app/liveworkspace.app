@@ -37,6 +37,9 @@ export interface TeamClaim {
   id: string;
   name: string;
   role: TeamRole;
+  // A team reached only as its organisation's admin, never joined (liveworkspace/docs/specs/003-accounts/
+  // organisations.md "Entering a team you are not in"): in accounts' "now" answers, never in a minted token.
+  via?: 'organisation';
 }
 
 export interface TokenAccount {
@@ -456,6 +459,56 @@ export async function readTeamMemberCounts(
     if (typeof count === 'number' && Number.isInteger(count) && count >= 0) out[id] = count;
   }
   return out;
+}
+
+// --- Organisations (liveworkspace/docs/specs/003-accounts/organisations.md) ---
+
+/** An organisation's teams and people as its billing counts them: each team's joined members, the seats it adds (its
+ *  people not counted under a covered team before it by name), and the people counted once across the covered ones. */
+export type OrganisationBillingRead = {
+  organisation: { id: string; name: string };
+  /** Its admins' account ids, now. */
+  admins: string[];
+  teams: { id: string; name: string; members: number; seats: number }[];
+  seats: number;
+};
+
+// An organisation's teams, admins and seats, counting the people of `covered` ('all', or the team ids chosen); null
+// when it has no such organisation (or it was merged away). Throws when accounts can't answer.
+export async function readOrganisationBilling(
+  credentials: ClientCredentials,
+  organisationId: string,
+  covered: 'all' | readonly string[],
+  fetcher: typeof fetch = fetch,
+): Promise<OrganisationBillingRead | null> {
+  const response = await call(
+    credentials,
+    '/organisations/read',
+    { method: 'POST', body: { organisationId, covered: covered === 'all' ? 'all' : [...covered] } },
+    fetcher,
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`organisation read failed: ${response.status}`);
+  return (await response.json()) as OrganisationBillingRead;
+}
+
+// A billing change for the organisation's audit log (`organisation_changed`, `billing_changed`). Throws when accounts
+// can't take it.
+export async function tellOrganisationBilling(
+  credentials: ClientCredentials,
+  organisationId: string,
+  actorId: string | null,
+  change: string,
+  fetcher: typeof fetch = fetch,
+): Promise<void> {
+  const response = await call(
+    credentials,
+    '/organisations/event',
+    { method: 'POST', body: { organisationId, actorId, change } },
+    fetcher,
+  );
+  if (!response.ok && response.status !== 404)
+    throw new Error(`organisation event failed: ${response.status}`);
 }
 
 // --- Returning guests of the old livediagram.app (docs/migration.md step 6) ---

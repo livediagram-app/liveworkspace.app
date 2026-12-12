@@ -198,7 +198,7 @@ export function buildPaperPrototype(cx: number, cy: number): Element[] {
       310,
       { colour: 'red', width: 3 },
     ),
-    letter(x0 + 2 * PHONE_W + PHONE_GAP + 10, y0 + TOP + 470, 130, 30, 'tap Remind me', {
+    letter(x0 + 2 * PHONE_W + PHONE_GAP + 10, y0 + TOP + 470, 130, 60, 'tap Remind me', {
       colour: 'red',
       textAlignX: 'center',
     }),

@@ -2,7 +2,7 @@
 // and to its billing portal. What happens there comes back its own way: the mock's pages write the row
 // (`subscribed`, `applyChange`, src/subscriptions), and Stripe's webhooks have it read from Stripe (./stripe/sync.ts).
 
-import type { Currency, OwnerScope, PaidTier } from '@liveworkspace/subscription';
+import type { Currency, PayerScope, PaidTier } from '@liveworkspace/subscription';
 import { environmentOf, type Env } from '../env';
 import { mockProvider } from './mock';
 import { stripeApi } from './stripe/api';
@@ -10,7 +10,7 @@ import { STRIPE, stripeConfig } from './stripe/config';
 import { stripeProvider } from './stripe/provider';
 
 export type CheckoutStart = {
-  owner: OwnerScope;
+  owner: PayerScope;
   /** The person's or the team's name, as the checkout shows it. */
   ownerName: string;
   tier: PaidTier;
@@ -25,7 +25,7 @@ export type CheckoutStart = {
   email: string | null;
 };
 
-export type PortalOpen = { owner: OwnerScope; ownerName: string; returnTo: string; by: string };
+export type PortalOpen = { owner: PayerScope; ownerName: string; returnTo: string; by: string };
 
 export type BillingProvider = {
   name: string;

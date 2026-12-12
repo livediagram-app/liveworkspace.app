@@ -192,6 +192,8 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       quizOptions: ['Venus', 'Mercury', 'Mars', 'Earth'],
       quizCorrect: 1,
       quizSeconds: QUIZ_DEFAULT_SECONDS,
+      // The box is the disc; the answers fan out past it while a round runs.
+      quizFootprint: 'disc',
       aspectLocked: true,
     };
   }

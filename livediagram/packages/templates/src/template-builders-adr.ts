@@ -1,11 +1,12 @@
 // The Architecture Decision Record (docs/specs/008-canvas/canvas-and-palette.md "Templates"): one decision on one
 // page, in Michael Nygard's order, for Plateful (the food-delivery app every technical starter describes). The header
-// carries the number, the title and a status chip; then Context and Decision drivers side by side, the options scored
-// in a table with the chosen row tinted, the Decision as the one filled card beside a before and after sketch of what
-// changes, and Consequences (what gets better, what it costs) beside the Follow-ups checklist.
+// carries the number, the title and a status chip; then Context, Decision drivers and the Decision (the one filled
+// card) side by side, the options scored in a table with the chosen row tinted, and a before and after sketch of what
+// changes beside the Consequences (what gets better, what it costs). Three rows, laid to the screen's shape, so the
+// record opens readable on a desktop.
 //
-// The panels, their headings and the sketch's stage labels are the "Record" scaffold; the writing, table, stickies,
-// sketch and checklist the "Decision" content. Every fill is a pale tint with dark ink set on it, so it reads the same
+// The panels, their headings and the sketch's stage labels are the "Record" scaffold; the writing, table, stickies
+// and sketch the "Decision" content. Every fill is a pale tint with dark ink set on it, so it reads the same
 // under a dark theme. Pure: takes a centre (cx, cy), returns a fresh Element[].
 
 import {
@@ -18,7 +19,7 @@ import {
   type TableCellStyle,
 } from '@livediagram/document';
 import { TEMPLATE_CONTENT_LAYER_ID, TEMPLATE_SCAFFOLD_LAYER_ID } from './template-layers';
-import { TECH_HEADER_H, TECH_MUTED, techHeader } from './template-builders-technical-kit';
+import { TECH_HEADER_H, techHeader } from './template-builders-technical-kit';
 
 const INK = '#0f172a';
 const PAPER = { fill: '#f8fafc', stroke: '#cbd5e1' };
@@ -38,24 +39,23 @@ const HEAD: TableCellStyle = { bg: '#e2e8f0', textColor: INK, bold: true };
 type Node = Extract<Element, { type: 'shape' }>;
 
 export function buildArchitectureDecisionRecord(cx: number, cy: number): Element[] {
-  const W = 1400;
+  const W = 1600;
   const gap = 32;
   const pad = 24;
   const headH = 40;
-  const halfW = (W - gap) / 2;
+  // The first row's three panels: Context, Decision drivers and the Decision.
+  const thirdW = (W - 2 * gap) / 3;
   const row1H = 236;
   const tableRowH = 46;
   const tableH = OPTIONS.length * tableRowH;
   const row3H = 300;
-  const row4H = 300;
   const headGap = 28;
-  const totalH = TECH_HEADER_H + headGap + row1H + gap + headH + tableH + gap + row3H + gap + row4H;
+  const totalH = TECH_HEADER_H + headGap + row1H + gap + headH + tableH + gap + row3H;
   const left = cx - W / 2;
   const top = cy - totalH / 2;
   const row1Y = top + TECH_HEADER_H + headGap;
   const tableY = row1Y + row1H + gap;
   const row3Y = tableY + headH + tableH + gap;
-  const row4Y = row3Y + row3H + gap;
 
   const scaffold: Element[] = [];
   const content: Element[] = [];
@@ -117,23 +117,23 @@ export function buildArchitectureDecisionRecord(cx: number, cy: number): Element
     themeLockFill: true,
   });
 
-  // Context and Decision drivers.
-  panel(left, row1Y, halfW, row1H, 'Context');
+  // Context, Decision drivers and the Decision.
+  panel(left, row1Y, thirdW, row1H, 'Context');
   content.push(
     body(
       left + pad,
       row1Y + pad + headH,
-      halfW - pad * 2,
+      thirdW - pad * 2,
       row1H - pad * 2 - headH,
       'The order service calls the kitchen and dispatch services directly and waits for both. On Friday 14 February the kitchen service went down for 22 minutes, and every order placed in that time failed: 1,180 customers saw an error at checkout. Adding a third consumer (loyalty points) means changing the order service again.',
     ),
   );
-  panel(left + halfW + gap, row1Y, halfW, row1H, 'Decision drivers');
+  panel(left + thirdW + gap, row1Y, thirdW, row1H, 'Decision drivers');
   content.push(
     body(
-      left + halfW + gap + pad,
+      left + thirdW + gap + pad,
       row1Y + pad + headH,
-      halfW - pad * 2,
+      thirdW - pad * 2,
       row1H - pad * 2 - headH,
       '1. An order is never lost because another service is down.\n2. A new consumer joins without a change to the order service.\n3. The kitchen sees a new order within 2 seconds.\n4. The team can run it: we already operate Kafka for analytics.',
     ),
@@ -158,12 +158,10 @@ export function buildArchitectureDecisionRecord(cx: number, cy: number): Element
     colWidths: [360, null, null, null, null],
   });
 
-  // The decision, and the sketch of what changes.
-  const decisionW = 460;
   content.push({
-    ...createShape('card', left, row3Y),
-    width: decisionW,
-    height: row3H,
+    ...createShape('card', left + 2 * (thirdW + gap), row1Y),
+    width: thirdW,
+    height: row1H,
     cardHeader: true,
     headerFill: '#1d4ed8',
     pageTitle: 'Decision',
@@ -178,8 +176,9 @@ export function buildArchitectureDecisionRecord(cx: number, cy: number): Element
     strokeWidth: 'thick',
     themeLockFill: true,
   });
-  const sketchX = left + decisionW + gap;
-  const sketchW = W - decisionW - gap;
+  // The sketch of what changes, and the consequences beside it.
+  const sketchX = left;
+  const sketchW = 900;
   panel(sketchX, row3Y, sketchW, row3H, 'What changes');
   const nodeW = 170;
   const nodeH = 52;
@@ -244,14 +243,15 @@ export function buildArchitectureDecisionRecord(cx: number, cy: number): Element
     { ...createPinnedArrow(aTopic.id, 'e', aDispatch.id, 'w'), flow: 'dots' },
   );
 
-  // Consequences, and what to do next.
-  const consW = W - 460 - gap;
-  panel(left, row4Y, consW, row4H, 'Consequences');
+  // Consequences: what gets better, what it costs.
+  const consX = left + sketchW + gap;
+  const consW = W - sketchW - gap;
+  panel(consX, row3Y, consW, row3H, 'Consequences');
   const colW = (consW - pad * 3) / 2;
   const noteH = 92;
-  const notesY = row4Y + pad + headH + 36;
+  const notesY = row3Y + pad + headH + 36;
   const sub = (x: number, label: string, ink: string): Element => ({
-    ...createText(x, row4Y + pad + headH),
+    ...createText(x, row3Y + pad + headH),
     width: colW,
     height: 28,
     label,
@@ -261,8 +261,8 @@ export function buildArchitectureDecisionRecord(cx: number, cy: number): Element
     textAlignX: 'left',
   });
   scaffold.push(
-    sub(left + pad, 'Gets better', '#15803d'),
-    sub(left + pad * 2 + colW, 'Costs us', '#b45309'),
+    sub(consX + pad, 'Gets better', '#15803d'),
+    sub(consX + pad * 2 + colW, 'Costs us', '#b45309'),
   );
   const sticky = (x: number, y: number, label: string, hue: { fill: string; text: string }) => ({
     ...createSticky(x, y),
@@ -274,50 +274,26 @@ export function buildArchitectureDecisionRecord(cx: number, cy: number): Element
     textColor: hue.text,
   });
   content.push(
-    sticky(left + pad, notesY, 'Checkout keeps working when the kitchen service is down', GOOD),
+    sticky(consX + pad, notesY, 'Checkout keeps working when the kitchen service is down', GOOD),
     sticky(
-      left + pad,
+      consX + pad,
       notesY + noteH + 14,
       'Loyalty points can subscribe without touching orders',
       GOOD,
     ),
     sticky(
-      left + pad * 2 + colW,
+      consX + pad * 2 + colW,
       notesY,
       'Eventual consistency: a new order reaches the kitchen in about a second, not at once',
       COST,
     ),
     sticky(
-      left + pad * 2 + colW,
+      consX + pad * 2 + colW,
       notesY + noteH + 14,
       'One more thing to run on call: topic lag needs an alert',
       COST,
     ),
   );
-  const followX = left + consW + gap;
-  panel(followX, row4Y, 460, row4H, 'Follow-ups');
-  content.push({
-    ...createShape('checklist', followX + pad, row4Y + pad + headH),
-    width: 460 - pad * 2,
-    height: 4 * 40 + 24,
-    checklistItems: [
-      { text: 'Create the order-events topic · Priya · 10 Mar', done: true },
-      { text: 'Publish OrderPlaced from checkout · Tom · 17 Mar', done: false },
-      { text: 'Move the kitchen to the topic · Ana · 24 Mar', done: false },
-      { text: 'Alert on topic lag over 30 s · Priya · 24 Mar', done: false },
-    ],
-  });
-  // A muted line under the follow-ups saying where the record goes next.
-  content.push({
-    ...body(
-      followX + pad,
-      row4Y + pad + headH + 4 * 40 + 36,
-      460 - pad * 2,
-      44,
-      'Review in June, once loyalty points has joined.',
-    ),
-    textColor: TECH_MUTED,
-  });
 
   return [
     ...scaffold.map((el) => ({ ...el, layerId: TEMPLATE_SCAFFOLD_LAYER_ID })),

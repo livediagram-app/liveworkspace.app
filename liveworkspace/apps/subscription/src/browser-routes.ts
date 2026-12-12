@@ -5,6 +5,8 @@
 import {
   isLimitKey,
   isOwnerScope,
+  isPayerScope,
+  organisationIdOf,
   paidTierOf,
   parseOwnerScope,
   personScope,
@@ -17,6 +19,7 @@ import {
   type MeResponse,
   type OwnerScope,
   type OwnerView,
+  type PayerScope,
   type PricesResponse,
   type SubscriptionSummary,
   type TeamRequestResponse,
@@ -33,12 +36,14 @@ import { mediaUsage, withMediaUsage } from './media-usage';
 import { readOwners } from './meters/usage';
 import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
-import { accountName, teamMemberNow, teamMembers, teamsMembers } from './seats';
+import { accountName, enteredTeamNow, teamMemberNow, teamMembers, teamsMembers } from './seats';
 import { teamBillingRefusal } from './team-billing';
 import { recordTeamRequest, teamRequestsFrom, teamRequestStatements } from './team-requests';
 import { entitlementAt, summaryAt, tierAt } from './subscriptions/entitlement';
 import { isLive, type SubscriptionRow } from './subscriptions/state';
 import { dismissEnded, readSubscription } from './subscriptions/store';
+import { organisationCoverage, organisationMerge, organisationView } from './organisation-routes';
+import { ORGANISATION_PROVIDER, organisationNow, readCoverage } from './organisations';
 
 function prices(request: Request, env: Env, url: URL): Response {
   const body: PricesResponse = { prices: priceList(currencyOf(request, env, url)) };
@@ -124,6 +129,12 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
       // themself asked today.
       const asked = shown.tier === 'free' ? requests.byTeam.get(owner) : undefined;
       const mine = shown.tier === 'free' ? requests.mine.get(owner) : undefined;
+      // A team its organisation pays for says so: its page shows "Pro, paid by <organisation>".
+      const row = read.subscriptions.get(owner);
+      const paidBy =
+        row && row.provider === ORGANISATION_PROVIDER && isLive(row, now)
+          ? organisationIdOf(row.provider_ref)
+          : null;
       return {
         ...(team.role === 'admin' ? shown : forMember(shown)),
         teamId: team.id,
@@ -132,6 +143,7 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
         members: count,
         ...(asked ? { requests: asked } : {}),
         ...(mine === undefined ? {} : { askedAt: mine }),
+        ...(paidBy ? { paidBy } : {}),
       };
     }),
     // A subscriber is shown the currency their subscription was taken in, wherever they are.
@@ -139,6 +151,27 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
     provider: providerName(env),
   };
   return json(body, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+/**
+ * One team's plan as `/me` shows a team's (subscription.md "A team an organisation's admin enters"): for a team in the
+ * caller's token as `/me` has it, else for a team they reach by running its organisation, asked of accounts now, as
+ * its admin. Anyone else is told it isn't found, and no row is read for them.
+ */
+async function teamView(request: Request, env: Env, url: URL, caller: Caller): Promise<Response> {
+  const teamId = url.searchParams.get('id') ?? '';
+  if (!isOwnerScope(teamScope(teamId))) return badRequest();
+  let claim: TeamClaim | undefined = caller.teams.find((team) => team.id === teamId);
+  if (!claim) {
+    const entered = await enteredTeamNow(env, teamId, caller.userId);
+    if (entered === 'unknown') return refusal('accounts_unavailable', { 'Retry-After': '5' });
+    if (!entered) return notFound();
+    claim = { id: entered.id, name: entered.name, role: 'admin' };
+  }
+  const answer = await me(request, env, url, { ...caller, teams: [claim] });
+  const read = (await answer.json()) as MeResponse;
+  const team = read.teams[0];
+  return team ? json({ team }, { headers: { 'Cache-Control': 'no-store' } }) : notFound();
 }
 
 /** What a caller is to an owner: the person themself or a team's admin runs its billing, a team's other members
@@ -181,14 +214,19 @@ async function ownerView(env: Env, url: URL, caller: Caller): Promise<Response> 
 
 /** The name a checkout or the portal shows for an owner: the team's, or the person's own name as accounts shows
  *  it, falling back to their email when they have set none or accounts cannot say. */
-async function ownerNameOf(env: Env, caller: Caller, owner: OwnerScope): Promise<string> {
+async function ownerNameOf(env: Env, caller: Caller, owner: PayerScope): Promise<string> {
+  const organisation = organisationIdOf(owner);
+  if (organisation) {
+    const read = await organisationNow(env, organisation, []);
+    return typeof read === 'string' ? 'Organisation' : read.organisation.name;
+  }
   const parsed = parseOwnerScope(owner);
   if (parsed?.kind === 'team')
     return caller.teams.find((team) => team.id === parsed.id)?.name ?? 'Team';
   return (await accountName(env, caller.userId)) ?? caller.email ?? 'Your account';
 }
 
-type Billing = { owner: OwnerScope; returnTo: string; row: SubscriptionRow | null; now: number };
+type Billing = { owner: PayerScope; returnTo: string; row: SubscriptionRow | null; now: number };
 
 /** What checkout and the portal both check first, or the refusal: a well-formed owner the caller runs the billing
  *  of (by their token, and for a team by accounts' word this moment), somewhere safe to come back to, and a budget
@@ -200,15 +238,26 @@ async function billingRequest(
 ): Promise<Billing | Response> {
   const body = await readObject(request);
   const owner = body?.owner;
-  if (!isOwnerScope(owner)) return badRequest();
-  if (standingOf(caller, owner) !== 'billing') return refusal('not_team_admin');
+  if (!isPayerScope(owner)) return badRequest();
+  // An organisation's admins are accounts' to say, below; a person's and a team's start from the token. A team the
+  // token doesn't name may be one its organisation's admin entered: accounts says so below, or refuses it.
+  if (isOwnerScope(owner)) {
+    const standing = standingOf(caller, owner);
+    const unnamedTeam = standing === 'other' && parseOwnerScope(owner)?.kind === 'team';
+    if (standing !== 'billing' && !unnamedTeam) return refusal('not_team_admin');
+  }
   const returnTo = safeReturnTo(env, body?.returnTo);
   if (!returnTo) return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
   const now = Date.now();
+  const row = await readSubscription(env.SUBSCRIPTION_DB, owner);
+  // A team its organisation pays for has no billing of its own (subscription.md "Organisations"): said before
+  // accounts is asked, as nothing would be done whatever it answered.
+  if (row && row.provider === ORGANISATION_PROVIDER && isLive(row, now))
+    return refusal('paid_by_organisation');
   const unconfirmed = await teamBillingRefusal(env, owner, caller.userId, now);
   if (unconfirmed) return unconfirmed;
-  return { owner, returnTo, row: await readSubscription(env.SUBSCRIPTION_DB, owner), now };
+  return { owner, returnTo, row, now };
 }
 
 async function checkout(request: Request, env: Env, url: URL, caller: Caller): Promise<Response> {
@@ -221,7 +270,13 @@ async function checkout(request: Request, env: Env, url: URL, caller: Caller): P
   const tier = paidTierOf(owner);
   const currency = currencyOf(request, env, url);
   const team = tier === 'team' ? parseOwnerScope(owner) : null;
-  const seats = team ? seatsFor((await teamMembers(env, team.id, now)) ?? 0) : 1;
+  const organisation = organisationIdOf(owner);
+  const seats = organisation
+    ? await organisationSeats(env, organisation)
+    : team
+      ? seatsFor((await teamMembers(env, team.id, now)) ?? 0)
+      : 1;
+  if (seats === null) return refusal('accounts_unavailable', { 'Retry-After': '5' });
   const ownerName = await ownerNameOf(env, caller, owner);
   const unitAmount = PRICES[currency][tier];
   const start = {
@@ -237,6 +292,13 @@ async function checkout(request: Request, env: Env, url: URL, caller: Caller): P
   };
   const started = await provided(() => provider.startCheckout(start, now));
   return typeof started === 'string' ? refusal(started) : json(started);
+}
+
+/** An organisation's seats as its checkout charges them: its people counted once across the teams it covers. */
+async function organisationSeats(env: Env, organisationId: string): Promise<number | null> {
+  const coverage = await readCoverage(env.SUBSCRIPTION_DB, `o:${organisationId}`);
+  const read = await organisationNow(env, organisationId, coverage.all ? 'all' : coverage.chosen);
+  return typeof read === 'string' ? null : seatsFor(read.seats);
 }
 
 /** A provider's call, with a failure it can't recover from (Stripe out of reach or refusing) said as billing being
@@ -322,11 +384,19 @@ type SignedIn = (request: Request, env: Env, url: URL, caller: Caller) => Promis
 
 const SIGNED_IN: Record<string, { method: 'GET' | 'POST'; run: SignedIn }> = {
   '/me': { method: 'GET', run: me },
+  '/team': { method: 'GET', run: teamView },
   '/owner': { method: 'GET', run: (_request, env, url, caller) => ownerView(env, url, caller) },
   '/checkout': { method: 'POST', run: checkout },
   '/portal': { method: 'POST', run: portal },
   '/team-request': { method: 'POST', run: teamRequest },
   '/ended/dismiss': { method: 'POST', run: endedDismiss },
+  // An organisation's billing (subscription.md "Organisations").
+  '/organisation': {
+    method: 'GET',
+    run: (request, env, url, caller) => organisationView(request, env, url, caller),
+  },
+  '/organisation/coverage': { method: 'POST', run: organisationCoverage },
+  '/organisation/merge': { method: 'POST', run: organisationMerge },
 };
 
 export async function handleBrowser(

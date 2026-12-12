@@ -93,11 +93,7 @@ const BMC_BLOCKS: Block[] = [
     step: 8,
     col: 0,
     part: 'full',
-    notes: [
-      'Six family farms within 50 miles',
-      'Courier network with 2-hour delivery slots',
-      'Recipe creators on a revenue share',
-    ],
+    notes: ['Six family farms within 50 miles', 'Courier network with 2-hour delivery slots'],
   },
   {
     title: 'Key Activities',
@@ -127,7 +123,6 @@ const BMC_BLOCKS: Block[] = [
     notes: [
       'Dinner on the table in 20 minutes: no planning, no shopping',
       'Portioned to the gram, so nothing is wasted',
-      'Farm-fresh, traceable ingredients',
     ],
   },
   {
@@ -155,11 +150,7 @@ const BMC_BLOCKS: Block[] = [
     step: 1,
     col: 4,
     part: 'full',
-    notes: [
-      'Busy professionals cooking for two',
-      'Young families who dread the weekly shop',
-      'Fitness fans who meal-prep',
-    ],
+    notes: ['Busy professionals cooking for two', 'Young families who dread the weekly shop'],
   },
   {
     title: 'Cost Structure',
@@ -168,7 +159,7 @@ const BMC_BLOCKS: Block[] = [
     step: 9,
     col: 0,
     part: 'base',
-    notes: ['Ingredients · 38% of revenue', 'Packaging + cold chain · 14%', 'Delivery · 12%'],
+    notes: ['Ingredients · 38% of revenue', 'Packaging, cold chain and delivery · 26%'],
   },
   {
     title: 'Revenue Streams',
@@ -177,46 +168,68 @@ const BMC_BLOCKS: Block[] = [
     step: 5,
     col: 1,
     part: 'base',
-    notes: [
-      'Weekly plan · £39 for 3 dinners',
-      'Gift boxes · £55 one-off',
-      'Add-ons: desserts, wine',
-    ],
+    notes: ['Weekly plan · £39 for 3 dinners', 'Gift boxes · £55 one-off'],
   },
 ];
 
+// The columns, left to right: each as wide as its widest header (glyph included) needs, so the canvas is no wider
+// than its words. Customer Relationships (column 3) is the longest header on one line; the hero column has room for
+// its headline note.
+const BMC_COLUMNS = [268, 268, 304, 356, 290];
+
+// The canvas's metrics, shared with the Lean Canvas so the two keep one grammar.
+export const CANVAS = {
+  gap: 12,
+  pad: 12,
+  headerH: 34,
+  iconSize: 24,
+  noteGap: 10,
+  halfNoteH: 60,
+  baseNoteH: 60,
+  chipSize: 28,
+  titleH: 44,
+  captionH: 26,
+  headGap: 22,
+  keyW: 140,
+  keyGap: 10,
+  keyH: 30,
+} as const;
+
+/** The left edge of each column from the canvas's left (x0), and the canvas's whole width. */
+export function canvasColumns(widths: readonly number[]): { left: number[]; total: number } {
+  const left: number[] = [];
+  let x = 0;
+  for (const w of widths) {
+    left.push(x);
+    x += w + CANVAS.gap;
+  }
+  return { left, total: x - CANVAS.gap };
+}
+
 export function buildBusinessModelCanvas(cx: number, cy: number): Element[] {
-  const colW = 380;
-  const gap = 16;
-  const pad = 18;
-  const headerH = 40;
-  const iconSize = 32;
-  const noteGap = 12;
-  const halfNoteH = 64;
+  const { gap, pad, headerH, iconSize, noteGap, halfNoteH, baseNoteH, chipSize } = CANVAS;
+  const { titleH, captionH, headGap, keyW, keyGap, keyH } = CANVAS;
   const fullNoteH = 96;
   const heroNoteH = 132;
-  const baseNoteH = 72;
-  const chipSize = 32;
-  const titleH = 48;
-  const captionH = 28;
-  const headGap = 36;
   const notesTop = pad + headerH + noteGap;
   const halfH = notesTop + 2 * halfNoteH + noteGap + pad;
   const topH = halfH * 2 + gap;
   const baseH = notesTop + baseNoteH + pad;
-  const totalW = 5 * colW + 4 * gap;
+  const cols = canvasColumns(BMC_COLUMNS);
+  const totalW = cols.total;
   const baseW = (totalW - gap) / 2;
   const totalH = titleH + captionH + headGap + topH + gap + baseH;
   const x0 = cx - totalW / 2;
   const y0 = cy - totalH / 2;
   const gridTop = y0 + titleH + captionH + headGap;
+  const keyRowW = AREA_KEY.length * (keyW + keyGap);
 
   const scaffold = { layerId: TEMPLATE_SCAFFOLD_LAYER_ID };
   const content = { layerId: TEMPLATE_CONTENT_LAYER_ID };
   const elements: Element[] = [
     {
       ...createText(x0, y0),
-      width: totalW / 2,
+      width: totalW - keyRowW - 16,
       height: titleH,
       label: 'FreshBox meal kits · Business Model Canvas',
       textSize: 'lg',
@@ -238,9 +251,6 @@ export function buildBusinessModelCanvas(cx: number, cy: number): Element[] {
   ];
 
   // The area key, right-aligned on the title row.
-  const keyW = 150;
-  const keyGap = 10;
-  const keyH = 32;
   AREA_KEY.forEach((k, i) => {
     const area = AREAS[k.area];
     elements.push({
@@ -266,11 +276,11 @@ export function buildBusinessModelCanvas(cx: number, cy: number): Element[] {
     if (b.part === 'base') {
       return { x: x0 + b.col * (baseW + gap), y: gridTop + topH + gap, w: baseW, h: baseH };
     }
-    const x = x0 + b.col * (colW + gap);
-    if (b.part === 'full') return { x, y: gridTop, w: colW, h: topH };
-    return { x, y: gridTop + (b.part === 'lower' ? halfH + gap : 0), w: colW, h: halfH };
+    const x = x0 + cols.left[b.col]!;
+    const w = BMC_COLUMNS[b.col]!;
+    if (b.part === 'full') return { x, y: gridTop, w, h: topH };
+    return { x, y: gridTop + (b.part === 'lower' ? halfH + gap : 0), w, h: halfH };
   };
-
   for (const b of BMC_BLOCKS) {
     const area = AREAS[b.area];
     const hero = b.area === 'offer';
@@ -287,7 +297,7 @@ export function buildBusinessModelCanvas(cx: number, cy: number): Element[] {
     elements.push(
       {
         ...createText(x + pad, y + pad),
-        width: w - pad * 2 - iconSize - 8,
+        width: w - pad * 2 - iconSize - 6,
         height: headerH,
         label: b.title,
         textSize: 'md',
@@ -307,7 +317,7 @@ export function buildBusinessModelCanvas(cx: number, cy: number): Element[] {
       // The fill-order chip rides the block's top-left corner, clear of the
       // header text, so the sequence reads across the whole canvas.
       {
-        ...createShape('circle', x - chipSize / 2 + 2, y - chipSize / 2 + 2),
+        ...createShape('circle', x - chipSize / 2 - 2, y - chipSize / 2 - 2),
         width: chipSize,
         height: chipSize,
         label: String(b.step),
@@ -345,7 +355,7 @@ export function buildBusinessModelCanvas(cx: number, cy: number): Element[] {
         note(n, x + pad, ny, innerW, nh, i === 0);
         ny += nh + noteGap;
       });
-      const stickerSize = 64;
+      const stickerSize = 56;
       elements.push({
         ...createShape('sticker', x + w - pad - stickerSize, y + h - pad - stickerSize),
         width: stickerSize,

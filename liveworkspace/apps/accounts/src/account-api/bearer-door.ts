@@ -92,7 +92,7 @@ export async function handleBearer(
   // Their brand kit and their teams' (brand-kit.ts).
   const brand = await brandKitRoutes(request, db, actor.id, parts);
   if (brand) return brand;
-  if (section === 'teams' || section === 'invitations') {
+  if (section === 'teams' || section === 'invitations' || section === 'organisations') {
     const teams = await teamRoutes(
       request,
       env,

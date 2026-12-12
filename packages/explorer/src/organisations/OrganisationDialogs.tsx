@@ -1,0 +1,405 @@
+'use client';
+
+// An organisation's page's dialogs (one-explorer.md "An organisation's page"): Invite People (to one of its teams),
+// Rename Organisation, Add a Team (a team you run elsewhere moves in) and Merge Into This Organisation (an organisation
+// you also run is absorbed: its teams, admins and billing). Each says a refusal under its fields and stays open.
+
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { billingErrorMessage, proOn, useBilling } from '@liveworkspace/subscription-ui';
+import { Button } from '@liveworkspace/ui';
+import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
+import { settingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/settings';
+import { teamHeroArt } from '@liveworkspace/ui/dialog-hero-art/team';
+import { teamInviteHeroArt } from '@liveworkspace/ui/dialog-hero-art/team-invite';
+import { moveToFolderHeroArt } from '@liveworkspace/ui/dialog-hero-art/move-to-folder';
+import {
+  teamErrorMessage,
+  type MyTeams,
+  type OrganisationPage,
+  type TeamRole,
+} from '../data/teams';
+import { useTeams } from '../teams/context';
+import { TEAM_FIELD } from '../teams/TeamFormDialog';
+import { ORGANISATION_MAX } from '../teams/rules';
+import { Dialog, DialogFooter } from '../ui/Dialog';
+import { useToast } from '../ui/Toasts';
+
+const LABEL = 'text-xs font-medium text-slate-700 dark:text-slate-300';
+
+function FormDialog({
+  art,
+  title,
+  subtitle,
+  submit,
+  busy,
+  disabled,
+  error,
+  onClose,
+  onSubmit,
+  children,
+}: {
+  /** The hero header's drawing (dialog-hero-header.md). */
+  art: HeroArt;
+  title: string;
+  subtitle: string;
+  submit: string;
+  busy: boolean;
+  disabled?: boolean;
+  error: string | null;
+  onClose: () => void;
+  onSubmit: () => void;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <Dialog onClose={onClose} ariaLabel={title} titleId={titleId} size="sm">
+      <form
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          if (!busy && !disabled) onSubmit();
+        }}
+      >
+        <HeroDialogHeader
+          art={art}
+          titleId={titleId}
+          title={title}
+          subtitle={subtitle}
+          onClose={onClose}
+        />
+        <div className="flex flex-col gap-4 px-6 py-4">
+          {children}
+          {error ? (
+            <p role="alert" className="m-0 text-xs text-rose-600 dark:text-rose-400">
+              {error}
+            </p>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <Button variant="secondary" size="sm" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" size="sm" disabled={disabled} busy={busy}>
+            {submit}
+          </Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
+  );
+}
+
+/** Invite People from the organisation's header: someone to one of its teams, with a role. */
+export function InvitePeopleDialog({
+  page,
+  onClose,
+  onSent,
+}: {
+  page: OrganisationPage;
+  onClose: () => void;
+  onSent: () => void;
+}) {
+  const { host } = useTeams();
+  const toast = useToast();
+  const [teamId, setTeamId] = useState(page.teams[0]?.id ?? '');
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<TeamRole>('member');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const teamField = useId();
+  const emailField = useId();
+  const roleField = useId();
+  const send = async () => {
+    if (!host) return;
+    setBusy(true);
+    setError(null);
+    const result = await host.invite(teamId, { email: email.trim(), role });
+    setBusy(false);
+    if (!result.ok) return setError(teamErrorMessage(result.error));
+    const team = page.teams.find((t) => t.id === teamId)?.name ?? 'the team';
+    toast.show(`Invited ${email.trim()} to ${team}.`, { tone: 'success' });
+    onSent();
+    onClose();
+  };
+  return (
+    <FormDialog
+      art={teamInviteHeroArt}
+      title="Invite People"
+      subtitle={`To a team in ${page.organisation.name}.`}
+      submit={busy ? 'Inviting…' : 'Invite'}
+      busy={busy}
+      disabled={!teamId || !email.trim()}
+      error={error}
+      onClose={onClose}
+      onSubmit={() => void send()}
+    >
+      <div>
+        <label htmlFor={teamField} className={LABEL}>
+          Team
+        </label>
+        <select
+          id={teamField}
+          value={teamId}
+          onChange={(e) => setTeamId(e.target.value)}
+          className={`${TEAM_FIELD} mt-1.5`}
+        >
+          {page.teams.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor={emailField} className={LABEL}>
+          Email
+        </label>
+        <input
+          id={emailField}
+          type="email"
+          autoFocus
+          required
+          placeholder="name@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={`${TEAM_FIELD} mt-1.5`}
+        />
+      </div>
+      <div>
+        <label htmlFor={roleField} className={LABEL}>
+          Role
+        </label>
+        <select
+          id={roleField}
+          value={role}
+          onChange={(e) => setRole(e.target.value as TeamRole)}
+          className={`${TEAM_FIELD} mt-1.5`}
+        >
+          <option value="member">Member</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </FormDialog>
+  );
+}
+
+export function RenameOrganisationDialog({
+  organisation,
+  onClose,
+  onDone,
+}: {
+  organisation: { id: string; name: string };
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { host } = useTeams();
+  const [name, setName] = useState(organisation.name);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const field = useId();
+  const save = async () => {
+    if (!host?.renameOrganisation) return;
+    setBusy(true);
+    setError(null);
+    const result = await host.renameOrganisation(organisation.id, name.trim());
+    setBusy(false);
+    if (!result.ok) return setError(teamErrorMessage(result.error));
+    onDone();
+    onClose();
+  };
+  return (
+    <FormDialog
+      art={settingsHeroArt}
+      title="Rename Organisation"
+      subtitle="Every team in it shows the new name, in every app."
+      submit={busy ? 'Saving…' : 'Save'}
+      busy={busy}
+      disabled={!name.trim() || name.trim() === organisation.name}
+      error={error}
+      onClose={onClose}
+      onSubmit={() => void save()}
+    >
+      <div>
+        <label htmlFor={field} className={LABEL}>
+          Organisation name
+        </label>
+        <input
+          id={field}
+          autoFocus
+          required
+          maxLength={ORGANISATION_MAX}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={`${TEAM_FIELD} mt-1.5`}
+        />
+      </div>
+    </FormDialog>
+  );
+}
+
+/** The teams the person runs (by their own membership) outside this organisation: the ones Add a Team can move. */
+export function teamsToBringIn(
+  myTeams: MyTeams | null,
+  organisationId: string,
+  page: OrganisationPage,
+): { id: string; name: string }[] {
+  const inIt = new Set(page.teams.map((t) => t.id));
+  return (myTeams?.teams ?? []).filter(
+    (t) => t.role === 'admin' && !inIt.has(t.id) && t.organisationId !== organisationId,
+  );
+}
+
+/** A team you run in another organisation moves in: at once when you run both, else its admins' request waits. */
+export function AddTeamDialog({
+  organisation,
+  page,
+  onClose,
+  onDone,
+}: {
+  organisation: { id: string; name: string };
+  page: OrganisationPage;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { host, myTeams } = useTeams();
+  const toast = useToast();
+  const choices = teamsToBringIn(myTeams, organisation.id, page);
+  const [teamId, setTeamId] = useState(choices[0]?.id ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const field = useId();
+  const add = async () => {
+    if (!host?.requestForOrganisation) return;
+    setBusy(true);
+    setError(null);
+    // An admin of both moves it at once; a team's admin who doesn't run the organisation asks its admins.
+    const result = await host.requestForOrganisation(organisation.id, 'add_team', teamId);
+    setBusy(false);
+    if (!result.ok) return setError(teamErrorMessage(result.error));
+    const name = choices.find((t) => t.id === teamId)?.name ?? 'The team';
+    toast.show(
+      result.value.added
+        ? `${name} is in ${organisation.name} now.`
+        : `Asked for ${name} to join ${organisation.name}. Its admins will answer.`,
+      { tone: 'success' },
+    );
+    onDone();
+    onClose();
+  };
+  return (
+    <FormDialog
+      art={moveToFolderHeroArt}
+      title="Add a Team"
+      subtitle="A team you run moves in, people and work included. Admins here approve it."
+      submit={busy ? 'Adding…' : 'Add Team'}
+      busy={busy}
+      disabled={!teamId}
+      error={error}
+      onClose={onClose}
+      onSubmit={() => void add()}
+    >
+      {choices.length === 0 ? (
+        <p className="m-0 text-[13px] text-slate-500 dark:text-slate-400">
+          You’re in no team outside this organisation.
+        </p>
+      ) : (
+        <div>
+          <label htmlFor={field} className={LABEL}>
+            Team
+          </label>
+          <select
+            id={field}
+            value={teamId}
+            onChange={(e) => setTeamId(e.target.value)}
+            className={`${TEAM_FIELD} mt-1.5`}
+          >
+            {choices.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+    </FormDialog>
+  );
+}
+
+/** Another organisation you run is absorbed into this one: its teams, admins, requests and billing move. Refused
+ *  while both pay, so nobody pays twice. */
+export function MergeDialog({
+  organisation,
+  onClose,
+  onDone,
+}: {
+  organisation: { id: string; name: string };
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { host, organisations } = useTeams();
+  const billing = useBilling();
+  const toast = useToast();
+  const choices = organisations.filter((o) => o.role === 'admin' && o.id !== organisation.id);
+  const [from, setFrom] = useState(choices[0]?.id ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const field = useId();
+  const merge = async () => {
+    if (!host?.mergeOrganisations) return;
+    setBusy(true);
+    setError(null);
+    // Billing first, where Pro is on: checked, then moved, so the teams never move without what pays for them.
+    const pays = proOn() ? billing?.organisations : undefined;
+    if (pays) {
+      try {
+        await pays.organisationMerge(from, organisation.id, true);
+        await pays.organisationMerge(from, organisation.id);
+      } catch (failure) {
+        setBusy(false);
+        return setError(billingErrorMessage(failure));
+      }
+    }
+    const result = await host.mergeOrganisations(organisation.id, from);
+    setBusy(false);
+    if (!result.ok) return setError(teamErrorMessage(result.error));
+    const name = choices.find((o) => o.id === from)?.name ?? 'The organisation';
+    toast.show(`${name} is part of ${organisation.name} now.`, { tone: 'success' });
+    onDone();
+    onClose();
+  };
+  return (
+    <FormDialog
+      art={teamHeroArt}
+      title="Merge Into This Organisation"
+      subtitle={`Its teams, admins and billing move into ${organisation.name}, and it closes.`}
+      submit={busy ? 'Merging…' : 'Merge'}
+      busy={busy}
+      disabled={!from}
+      error={error}
+      onClose={onClose}
+      onSubmit={() => void merge()}
+    >
+      {choices.length === 0 ? (
+        <p className="m-0 text-[13px] text-slate-500 dark:text-slate-400">
+          You run no other organisation.
+        </p>
+      ) : (
+        <div>
+          <label htmlFor={field} className={LABEL}>
+            Organisation
+          </label>
+          <select
+            id={field}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            className={`${TEAM_FIELD} mt-1.5`}
+          >
+            {choices.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+    </FormDialog>
+  );
+}

@@ -37,22 +37,24 @@ import {
   type BlueprintRowId,
 } from './template-service-blueprint-data';
 
+// Sized to the screen's shape: the rail wide enough for its row names on one line, the stage columns for two lines
+// of card text, so the blueprint opens readable on a desktop.
 const RAIL_W = 260;
-const COL_W = 300;
-const COL_GAP = 24;
-const STAGE_H = 52;
-const ROW_GAP = 30;
+const COL_W = 250;
+const COL_GAP = 16;
+const STAGE_H = 48;
+const ROW_GAP = 26;
 const MARK = 30;
 const FACE = 40;
 const ROW_H: Record<BlueprintRowId, number> = {
-  evidence: 104,
-  customer: 136,
+  evidence: 88,
+  customer: 120,
   frontstage: 136,
   backstage: 136,
-  support: 104,
+  support: 88,
 };
 const CARD_PAD = 16;
-const LEGEND_H = 120;
+const LEGEND_H = 110;
 
 const FAIL = { fill: '#dc2626', ink: '#ffffff' };
 const WAIT = { fill: '#f59e0b', ink: '#451a03' };
@@ -62,11 +64,11 @@ export function buildServiceBlueprint(cx: number, cy: number): Element[] {
   const width = RAIL_W + COL_GAP + BLUEPRINT_STAGES.length * (COL_W + COL_GAP) - COL_GAP;
   const rowsH =
     BLUEPRINT_ROWS.reduce((h, r) => h + ROW_H[r.id], 0) + ROW_GAP * (BLUEPRINT_ROWS.length - 1);
-  const height = TECH_HEADER_H + 24 + STAGE_H + 12 + rowsH + 40 + LEGEND_H;
+  const height = TECH_HEADER_H + 20 + STAGE_H + 12 + rowsH + 40 + LEGEND_H;
   const x0 = cx - width / 2;
   const y0 = cy - height / 2;
   const colX = (i: number) => x0 + RAIL_W + COL_GAP + i * (COL_W + COL_GAP);
-  const stagesY = y0 + TECH_HEADER_H + 24;
+  const stagesY = y0 + TECH_HEADER_H + 20;
   let y = stagesY + STAGE_H + 12;
 
   const out: Element[] = [

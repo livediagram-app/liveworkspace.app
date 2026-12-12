@@ -258,6 +258,7 @@ export const ORDER: readonly string[] = [
   'canvas/links/live-status',
   'canvas/links/data-links',
   'collaboration/teams/audit-log',
+  'collaboration/teams/organisations',
   'collaboration/teams/roles-and-invites',
   'collaboration/teams/team-shared-documents',
   'collaboration/sharing/finding-community-documents',

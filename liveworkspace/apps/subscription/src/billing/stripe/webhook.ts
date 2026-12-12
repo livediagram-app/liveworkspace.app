@@ -3,6 +3,7 @@
 // written from it (./sync.ts). Answered 200 once written or when there is nothing to write, and 500 when Stripe could
 // not be read or the write failed, so Stripe sends it again. Server to server: no CORS, no account.
 
+import { afterPayerChanged } from '../../organisations';
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { STRIPE_WEBHOOK_MAX_BYTES } from '../../config';
 import type { Env } from '../../env';
@@ -76,6 +77,8 @@ export async function handleStripeWebhook(
       subscription,
       now,
     );
+    // An organisation's teams follow its subscription at once (organisations.ts).
+    if (typeof synced !== 'string') await afterPayerChanged(env, synced.owner, now, fetcher);
     return json({ received: true, synced: typeof synced === 'string' ? synced : 'written' });
   } catch (error) {
     console.error('[subscription] a Stripe webhook could not be written', {

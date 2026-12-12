@@ -4,7 +4,13 @@
 //
 // Pure: takes a centre (cx, cy), returns a fresh Element[].
 
-import { createShape, createSticky, createText, type Element } from '@livediagram/document';
+import {
+  createShape,
+  createSticky,
+  createText,
+  type Element,
+  type ShapeElement,
+} from '@livediagram/document';
 import { TEMPLATE_CONTENT_LAYER_ID, TEMPLATE_SCAFFOLD_LAYER_ID } from './template-layers';
 import { matrixAxes } from './template-discovery-parts';
 import { CANVAS_TONES } from '@liveworkspace/template-previews/template-inks';
@@ -133,7 +139,7 @@ export function buildPrioritizationMatrix(cx: number, cy: number): Element[] {
       width: totalW,
       height: subtitleH,
       label:
-        'Dot-vote impact, size effort together, then drag each idea into its quadrant. Start top-left.',
+        'Drag each idea into its quadrant, dot-vote impact, size the effort together, then commit to the quick wins.',
       textSize: 'sm',
       textColor: muted,
       textAlignX: 'left',
@@ -227,7 +233,8 @@ export function buildPrioritizationMatrix(cx: number, cy: number): Element[] {
     }),
   );
 
-  // The rail runs the session in order: vote, size, commit.
+  // The rail runs the session in order, as the run sheet does: place, vote, size, commit. Each tool sits under its
+  // step, so the session kit has nothing left to add under the board.
   const railX = plotX + plotW + railGap;
   const step = (y: number, label: string): Element => ({
     ...createText(railX, y),
@@ -239,28 +246,39 @@ export function buildPrioritizationMatrix(cx: number, cy: number): Element[] {
     textAlignX: 'left',
     ...scaffold,
   });
-  const voteY = plotY;
-  elements.push(step(voteY, '1. Dot-vote the impact'), {
-    ...createShape('session-button', railX, voteY + 40),
-    width: 152,
-    height: 96,
-    session: { tool: 'vote', dots: 3 },
-    ...content,
-  });
-  elements.push({
-    ...createText(railX + 168, voteY + 40),
-    width: railW - 168,
-    height: 96,
-    label: 'Three dots each. The tally goes on the note.',
-    textSize: 'sm',
-    textColor: muted,
-    textAlignX: 'left',
-    textAlignY: 'middle',
-    ...scaffold,
-  });
+  const tool = (y: number, session: ShapeElement['session'], line: string): Element[] => [
+    {
+      ...createShape('session-button', railX, y),
+      width: 152,
+      height: 96,
+      session,
+      ...content,
+    },
+    {
+      ...createText(railX + 168, y),
+      width: railW - 168,
+      height: 96,
+      label: line,
+      textSize: 'sm',
+      textColor: muted,
+      textAlignX: 'left',
+      textAlignY: 'middle',
+      ...scaffold,
+    },
+  ];
+  const placeY = plotY;
+  elements.push(
+    step(placeY, '1. Place every item'),
+    ...tool(placeY + 40, { tool: 'timer', minutes: 10 }, 'Discuss only the ones you disagree on.'),
+  );
+  const voteY = placeY + 40 + 96 + 24;
+  elements.push(
+    step(voteY, '2. Dot-vote the impact'),
+    ...tool(voteY + 40, { tool: 'vote', dots: 3 }, 'Three dots each. The tally goes on the note.'),
+  );
   const sizeY = voteY + 40 + 96 + 24;
   const estimateH = 220;
-  elements.push(step(sizeY, '2. Size the effort together'), {
+  elements.push(step(sizeY, '3. Size the effort together'), {
     ...createShape('estimate', railX, sizeY + 40),
     width: railW,
     height: estimateH,
@@ -269,7 +287,7 @@ export function buildPrioritizationMatrix(cx: number, cy: number): Element[] {
     ...content,
   });
   const commitY = sizeY + 40 + estimateH + 24;
-  elements.push(step(commitY, '3. Commit to the quick wins'), {
+  elements.push(step(commitY, '4. Commit to the quick wins'), {
     ...createShape('checklist', railX, commitY + 40),
     width: railW,
     height: COMMITMENTS.length * 40 + 24,

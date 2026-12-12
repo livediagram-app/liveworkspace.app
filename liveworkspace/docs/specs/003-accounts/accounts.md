@@ -10,12 +10,14 @@ MCP, works on every app. Teams are made and run in the Explorer, wherever it sho
 
 ## Teams
 
-A team has a name, an optional organisation line (a company or department, up to 80 characters),
-admins and members. Anyone signed in can make one (up to 50 per account) and becomes its admin: from the
+A team has a name, admins and members, and belongs to exactly one [organisation](organisations.md) (owner, 2026-12-11:
+the free-text organisation line it had until then became the name of an organisation of its own). Anyone signed in
+can make one (up to 50 per account) and becomes its admin, in an organisation they run or in a new one made with it,
+of which they become the admin ([organisations.md](organisations.md#what-an-organisation-is)): from the
 Explorer (`POST /api/account/teams`, by the session on liveworkspace.app or by the app's access token on an app's
 address and in its editor), or from an app's own API (`POST /api/account/internal/teams`, the app vouching for
 them with their access token, as it does for a token; `createTeamFor` in `@liveworkspace/auth-client`).
-Admins rename it, change its organisation, invite people by email, resend an invitation, turn its join link on and off,
+Admins (the team's, and its organisation's: [organisations.md](organisations.md#entering-a-team-you-are-not-in)) rename it, invite people by email, resend an invitation, turn its join link on and off,
 change roles (making someone else admin is how a team changes hands), remove people, clear
 answered invitations and delete it; anyone can leave. A team always keeps an admin: the last one
 can't step down or leave while others remain, and the last member leaving deletes the team.
@@ -49,7 +51,7 @@ a team only for its member.
 | See the team, its members and invitations                          | ✓                                          | ✓      |
 | Invite by email, resend an invitation, turn the join link on / off | ✓                                          |        |
 | Change a role, remove someone, withdraw or clear an invitation     | ✓                                          |        |
-| Rename it, change its organisation, delete it                      | ✓                                          |        |
+| Rename it, delete it                                               | ✓                                          |        |
 | Leave                                                              | ✓ (not the last admin while others remain) | ✓      |
 
 **The team audit log.** A team's admins can look back on who joined, left or changed role, who shared a team document or
@@ -296,15 +298,16 @@ Teams are run here, but their audit log is the index's, beside its event log for
 ([one-explorer-contracts.md "The event log"](../004-index/one-explorer-contracts.md#the-event-log)). So this Worker
 tells the index what happened to a team, marked as liveworkspace's:
 
-| Event                 | When                                                                                                  |
-| --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `team_invite_sent`    | An admin invites an address, or resends an invitation (`detail.resent` `'1'`)                         |
-| `team_joined`         | An invitation is accepted, or someone joins by the link                                               |
-| `team_declined`       | An invitation is turned down, on the site or from email                                               |
-| `team_role_changed`   | An admin makes a member an admin, or an admin a member                                                |
-| `team_member_removed` | An admin removes a member, or a member leaves                                                         |
-| `team_renamed`        | The team's name changes                                                                               |
-| `team_ai_key_changed` | An admin sets, replaces or removes the team's AI key, or changes its model ([ai-keys.md](ai-keys.md)) |
+| Event                  | When                                                                                                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `team_invite_sent`     | An admin invites an address, or resends an invitation (`detail.resent` `'1'`)                                                                                    |
+| `team_joined`          | An invitation is accepted, or someone joins by the link                                                                                                          |
+| `team_declined`        | An invitation is turned down, on the site or from email                                                                                                          |
+| `team_role_changed`    | An admin makes a member an admin, or an admin a member                                                                                                           |
+| `team_member_removed`  | An admin removes a member, or a member leaves                                                                                                                    |
+| `team_renamed`         | The team's name changes                                                                                                                                          |
+| `team_ai_key_changed`  | An admin sets, replaces or removes the team's AI key, or changes its model ([ai-keys.md](ai-keys.md))                                                            |
+| `organisation_changed` | An organisation's teams, admins, requests, name or billing change ([organisations.md](organisations.md#the-audit-log)); `detail.teamId` is the organisation's id |
 
 A team deleted, a withdrawn invitation, a cleared refusal, an account closing and anything about an API token
 send nothing: none of them is in a team's audit log.
@@ -1787,42 +1790,43 @@ the same token (`PUT /api/participants/:id`). It also runs API tokens and Downlo
 sessions and connects Google, a trade-off accepted on purpose
 ([Every account setting in every app](#every-account-setting-in-every-app)). Joining by link stays the session's.
 
-| Route                                                          | Does                                                                                                                 |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/account/teams`                                       | their teams (counts and first four members each, one query) and the invitations waiting                              |
-| `POST /api/account/teams` `{ name, organisation? }`            | makes a team, with them as admin                                                                                     |
-| `PATCH` / `DELETE /api/account/teams/:id`                      | `{ name?, organisation? }` / deletes (admins)                                                                        |
-| `GET /api/account/teams/:id/members`                           | the team, their role, members and invitations (each with `invitedByName`, `sentAt`), and `inviteLink` (admins)       |
-| `POST` / `DELETE /api/account/teams/:id/invite-link`           | makes the join link anew / turns it off (admins)                                                                     |
-| `GET /api/account/join/:token`                                 | no session needed: the team a join link names                                                                        |
-| `POST /api/account/join/:token`                                | joins through the link, as a member                                                                                  |
-| `GET` / `POST /api/account/invitations/decline/:token`         | no session needed: reads / declines the invitation an email's Decline link names                                     |
-| `POST /api/account/teams/:id/members` `{ email, role }`        | invites an address and emails it (admins)                                                                            |
-| `POST /api/account/teams/:id/members/:member/resend`           | emails an open invitation again and restarts its 28 days (admins; at most once in 10 minutes)                        |
-| `PATCH /api/account/teams/:id/members/:member`                 | changes a role (admins)                                                                                              |
-| `DELETE /api/account/teams/:id/members/:member`                | removes someone (admins), or leaves (oneself)                                                                        |
-| `POST /api/account/invitations/:member/accept`                 | joins (the invited, verified address only)                                                                           |
-| `POST /api/account/invitations/:member/decline`                | declines                                                                                                             |
-| `GET` / `POST /api/account/tokens`                             | lists / makes a token (the secret once); bearer too                                                                  |
-| `DELETE /api/account/tokens/:id`                               | revokes one; bearer too                                                                                              |
-| `GET` / `POST /api/account/data-export`                        | their export and their teams' / starts one ([data-export.md](data-export.md)); bearer too                            |
-| `GET /api/account/sessions`                                    | bearer only: `{ sessions: [{ id, current, userAgent, createdAt, updatedAt }] }`, never a session's token             |
-| `DELETE /api/account/sessions/:id`                             | bearer only: ends one of their sessions and its apps' tokens: `{ id }`                                               |
-| `POST /api/account/sessions/revoke-others`                     | bearer only: ends every session but the token's own: `{ ended }`                                                     |
-| `GET /api/account/sign-in-methods`                             | bearer only: `{ google: 'connected' \| 'available' \| 'off' }`                                                       |
-| `POST /api/account/sign-in-methods/google` `{ callbackURL }`   | bearer only: `{ url }`, the hop that starts connecting Google                                                        |
-| `GET /api/account/profile?timeZone=`                           | their profile: `{ profile }`, noting the browser's zone when no zone was picked                                      |
-| `GET /api/account/people?ids=a,b`                              | names (up to 100): `{ people: [{ id, name, picture }] }`, found ids only; a guest may ask too, and gets no `picture` |
-| `PATCH /api/account/profile` `{ name?, color?, …, timeZone? }` | sets their name or colour (null clears), the picture switch or the zone (null: Automatic); answers `{ profile }`     |
-| `GET /api/account/settings`                                    | their `all` settings: `{ all, updatedAt }`                                                                           |
-| `PATCH /api/account/settings` `{ all }`                        | patches `all`; answers `{ all, updatedAt }`                                                                          |
-| `GET /api/account/settings/:app`                               | `all` and that app's own scope: `{ all, app, updatedAt }`                                                            |
-| `PATCH /api/account/settings/:app` `{ app }`                   | patches the app's own scope; answers `{ all, app, updatedAt }`                                                       |
-| `DELETE /api/account/settings`                                 | resets every setting, every scope, keeping `RESET_KEEPS`; answers `{ all, updatedAt }`; bearer too                   |
-| `GET` / `POST /api/account/push/devices`                       | their phone devices and the VAPID public key / registers this browser ([push.md](push.md)); bearer too               |
-| `DELETE /api/account/push/devices/:id`                         | removes one of their devices; bearer too                                                                             |
-| `GET` / `PUT` / `PATCH` / `DELETE /api/account/ai-key`         | their AI key and their teams' state / saves, re-models, removes theirs ([ai-keys.md](ai-keys.md)); bearer too        |
-| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key`       | the team's AI key (admins; [ai-keys.md](ai-keys.md)); bearer too                                                     |
+| Route                                                                | Does                                                                                                                 |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/account/teams`                                             | their teams (counts and first four members each, one query) and the invitations waiting                              |
+| `POST /api/account/teams` `{ name, organisation?, organisationId? }` | makes a team, with them as admin, in `organisationId` or a new organisation ([organisations.md](organisations.md))   |
+| `/api/account/organisations/…`                                       | organisations: read, rename, admins, teams, requests, merge ([organisations.md](organisations.md#the-api))           |
+| `PATCH` / `DELETE /api/account/teams/:id`                            | `{ name? }` / deletes (admins, and its organisation's admins)                                                        |
+| `GET /api/account/teams/:id/members`                                 | the team, their role, members and invitations (each with `invitedByName`, `sentAt`), and `inviteLink` (admins)       |
+| `POST` / `DELETE /api/account/teams/:id/invite-link`                 | makes the join link anew / turns it off (admins)                                                                     |
+| `GET /api/account/join/:token`                                       | no session needed: the team a join link names                                                                        |
+| `POST /api/account/join/:token`                                      | joins through the link, as a member                                                                                  |
+| `GET` / `POST /api/account/invitations/decline/:token`               | no session needed: reads / declines the invitation an email's Decline link names                                     |
+| `POST /api/account/teams/:id/members` `{ email, role }`              | invites an address and emails it (admins)                                                                            |
+| `POST /api/account/teams/:id/members/:member/resend`                 | emails an open invitation again and restarts its 28 days (admins; at most once in 10 minutes)                        |
+| `PATCH /api/account/teams/:id/members/:member`                       | changes a role (admins)                                                                                              |
+| `DELETE /api/account/teams/:id/members/:member`                      | removes someone (admins), or leaves (oneself)                                                                        |
+| `POST /api/account/invitations/:member/accept`                       | joins (the invited, verified address only)                                                                           |
+| `POST /api/account/invitations/:member/decline`                      | declines                                                                                                             |
+| `GET` / `POST /api/account/tokens`                                   | lists / makes a token (the secret once); bearer too                                                                  |
+| `DELETE /api/account/tokens/:id`                                     | revokes one; bearer too                                                                                              |
+| `GET` / `POST /api/account/data-export`                              | their export and their teams' / starts one ([data-export.md](data-export.md)); bearer too                            |
+| `GET /api/account/sessions`                                          | bearer only: `{ sessions: [{ id, current, userAgent, createdAt, updatedAt }] }`, never a session's token             |
+| `DELETE /api/account/sessions/:id`                                   | bearer only: ends one of their sessions and its apps' tokens: `{ id }`                                               |
+| `POST /api/account/sessions/revoke-others`                           | bearer only: ends every session but the token's own: `{ ended }`                                                     |
+| `GET /api/account/sign-in-methods`                                   | bearer only: `{ google: 'connected' \| 'available' \| 'off' }`                                                       |
+| `POST /api/account/sign-in-methods/google` `{ callbackURL }`         | bearer only: `{ url }`, the hop that starts connecting Google                                                        |
+| `GET /api/account/profile?timeZone=`                                 | their profile: `{ profile }`, noting the browser's zone when no zone was picked                                      |
+| `GET /api/account/people?ids=a,b`                                    | names (up to 100): `{ people: [{ id, name, picture }] }`, found ids only; a guest may ask too, and gets no `picture` |
+| `PATCH /api/account/profile` `{ name?, color?, …, timeZone? }`       | sets their name or colour (null clears), the picture switch or the zone (null: Automatic); answers `{ profile }`     |
+| `GET /api/account/settings`                                          | their `all` settings: `{ all, updatedAt }`                                                                           |
+| `PATCH /api/account/settings` `{ all }`                              | patches `all`; answers `{ all, updatedAt }`                                                                          |
+| `GET /api/account/settings/:app`                                     | `all` and that app's own scope: `{ all, app, updatedAt }`                                                            |
+| `PATCH /api/account/settings/:app` `{ app }`                         | patches the app's own scope; answers `{ all, app, updatedAt }`                                                       |
+| `DELETE /api/account/settings`                                       | resets every setting, every scope, keeping `RESET_KEEPS`; answers `{ all, updatedAt }`; bearer too                   |
+| `GET` / `POST /api/account/push/devices`                             | their phone devices and the VAPID public key / registers this browser ([push.md](push.md)); bearer too               |
+| `DELETE /api/account/push/devices/:id`                               | removes one of their devices; bearer too                                                                             |
+| `GET` / `PUT` / `PATCH` / `DELETE /api/account/ai-key`               | their AI key and their teams' state / saves, re-models, removes theirs ([ai-keys.md](ai-keys.md)); bearer too        |
+| `PUT` / `PATCH` / `DELETE /api/account/teams/:id/ai-key`             | the team's AI key (admins; [ai-keys.md](ai-keys.md)); bearer too                                                     |
 
 For an app's server, by its OAuth client credentials (`Authorization: Basic`, checked by the OAuth
 provider's own introspection and remembered per isolate for five minutes):

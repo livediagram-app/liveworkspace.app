@@ -75,7 +75,9 @@ categories](../008-canvas/canvas-and-palette.md#template-categories).
 - **Pre-Mortem**: "It's a year from now and the project failed": a drawn wreck in the
   middle, the reasons on stickies round it by theme, and what to do now with tick boxes.
 - **Idea Garden**: ideas grown as a drawn tree: the question at the roots, themes as
-  branches, ideas as leaves, the best ones as fruit, and a legend.
+  branches, ideas as leaves, the best ones as fruit, and a legend. Each fruit's label is two short lines (the idea,
+  then its dot count) under it; a fruit near a branch's tip hangs on a shorter stem, clear of the next branch out; the ground line and
+  the question end before the legend, so nothing touches.
 
 ## Workshop templates
 

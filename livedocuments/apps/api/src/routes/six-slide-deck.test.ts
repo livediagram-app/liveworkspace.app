@@ -39,12 +39,12 @@ const DECK = [
   },
   { layout: 'slide-three-ideas', text: { title: 'Before and after' } },
   {
-    layout: 'big-number',
+    layout: 'slide-hero-number',
     text: { title: 'Three markets', body: ['opened this year', 'and two more by spring'] },
   },
   {
-    layout: 'slide-statement',
-    text: { title: 'Small teams win', subtitle: 'Each owns one customer' },
+    layout: 'slide-key-takeaway',
+    text: { title: 'Small teams win', body: ['KEY TAKEAWAY', 'So what', 'Each owns one customer'] },
   },
   { layout: 'slide-thanks-image', text: { title: 'Thank you', subtitle: 'ada@acme.example' } },
 ];

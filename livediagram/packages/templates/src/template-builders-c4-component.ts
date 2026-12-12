@@ -2,9 +2,10 @@
 // container of Plateful's ordering platform, the Order service, opened up into the components it is built from.
 // A C4 container boundary holds six components in three rows: the Order API that takes the call, Checkout that runs
 // the order with Pricing and the Payment client beside it, and the Order repository and Event publisher under it, the
-// repository in the corner column clear of the boundary's name, which the last row leaves room for. The
-// container that calls in (the API gateway) stands above the boundary, the stores it writes to (the Orders database and
-// the Order events topic) below, and the payments provider outside to the right. The order's path flows.
+// repository in the corner column clear of the boundary's name, which the last row leaves room for. What it talks to
+// stands in one column at its right, a row each: the container that calls in (the API gateway), the payments provider
+// and the Order events topic, each line crossing the boundary through an empty cell; the Orders database hangs under
+// the repository, beside the key. The order's path flows.
 //
 // Built from the Context and Container levels' parts (template-builders-c4.ts), so the three levels read as one set.
 // Pure: takes a centre (cx, cy), returns a fresh Element[].
@@ -22,27 +23,27 @@ import {
 } from './template-builders-c4';
 
 export function buildC4Component(cx: number, cy: number): Element[] {
-  const cardW = 280;
+  const cardW = 260;
   const cardH = 124;
-  const pitch = 400;
-  const rowPitch = 236;
-  const sideGap = 150;
-  const pad = 56;
-  const band = 56;
-  const headGap = 36;
-  const storeGap = 150;
-  const keyGap = 48;
+  const pitch = 360;
+  const rowPitch = 204;
+  // Room outside the boundary for a side line's one-line label ("Charges · REST").
+  const sideGap = 130;
+  const pad = 40;
+  const band = 44;
+  const headGap = 20;
+  const storeGap = 80;
   const innerW = 2 * pitch + cardW;
   const boundW = innerW + 2 * pad;
   const boundH = band + 2 * rowPitch + cardH + C4_BOUNDARY_FOOT;
   const storeH = cardH + 16;
   const totalW = boundW + sideGap + cardW;
-  const totalH = TECH_HEADER_H + headGap + cardH + 120 + boundH + storeGap + storeH + keyGap + 60;
+  const totalH = TECH_HEADER_H + headGap + boundH + storeGap + storeH;
   const left = cx - totalW / 2;
   const top = cy - totalH / 2;
-  const callerY = top + TECH_HEADER_H + headGap;
   const boundX = left;
-  const boundY = callerY + cardH + 120;
+  const boundY = top + TECH_HEADER_H + headGap;
+  const rightX = boundX + boundW + sideGap;
   const storeY = boundY + boundH + storeGap;
   const colX = (col: number) => boundX + pad + col * pitch;
   const rowY = (row: number) => boundY + band + row * rowPitch;
@@ -58,8 +59,8 @@ export function buildC4Component(cx: number, cy: number): Element[] {
 
   const gateway = c4Card(
     'container',
-    colX(1),
-    callerY,
+    rightX,
+    rowY(0),
     cardW,
     cardH,
     'API gateway',
@@ -117,7 +118,7 @@ export function buildC4Component(cx: number, cy: number): Element[] {
   );
   const payments = c4Card(
     'external',
-    boundX + boundW + sideGap,
+    rightX,
     rowY(1),
     cardW,
     cardH,
@@ -127,15 +128,16 @@ export function buildC4Component(cx: number, cy: number): Element[] {
     'credit-card',
   );
   const db = c4Store(colX(0), storeY, cardW, storeH, 'Orders database', 'PostgreSQL');
-  const events = c4Store(colX(1), storeY, cardW, storeH, 'Order events', 'Kafka topic');
+  const events = c4Store(rightX, rowY(2) - 8, cardW, storeH, 'Order events', 'Kafka topic');
 
   const flowing = { flow: 'dots' } as const;
   const links: Element[] = [
-    c4Link(gateway, 's', api, 'n', 'PlaceOrder · gRPC', flowing),
+    // The gateway's call and the publisher's events cross the boundary through the empty right-hand cells.
+    c4Link(gateway, 'w', api, 'e', 'PlaceOrder · gRPC', flowing),
     c4Link(api, 's', checkout, 'n', 'Places order', flowing),
     c4Link(checkout, 'w', pricing, 'e', 'Prices basket'),
     c4Link(checkout, 'e', paymentClient, 'w', 'Charges card'),
-    // Labels below the boundary or right of it sit clear of its dashed edge.
+    // A label outside the boundary or under it sits clear of its dashed edge.
     c4Link(paymentClient, 'e', payments, 'w', 'Charges · REST', {
       labelOffset: { t: 0.62, offset: 0 },
     }),
@@ -143,12 +145,9 @@ export function buildC4Component(cx: number, cy: number): Element[] {
     c4Link(checkout, 's', publisher, 'n', 'OrderPlaced', flowing),
     c4Link(checkout, 'sw', repository, 'ne', 'Saves order'),
     c4Link(repository, 's', db, 'n', 'Reads, writes · SQL', {
-      labelOffset: { t: 0.68, offset: 0 },
+      labelOffset: { t: 0.75, offset: 0 },
     }),
-    c4Link(publisher, 's', events, 'n', 'Publishes · Kafka', {
-      ...flowing,
-      labelOffset: { t: 0.68, offset: 0 },
-    }),
+    c4Link(publisher, 'e', events, 'w', 'Publishes · Kafka', flowing),
   ];
 
   // The container boundary: the Order service's name in its bottom-left corner, under the repository and left of its
@@ -164,7 +163,8 @@ export function buildC4Component(cx: number, cy: number): Element[] {
       'Level 3 of the C4 model: the Order service opened up, each component with what it does and what it is built with. The order’s path flows.',
     ),
     boundary,
-    ...c4Key(left, storeY + storeH + keyGap, [
+    // The key stands in the bottom row beside the database.
+    ...c4Key(colX(1), storeY + (storeH - 58) / 2, [
       ['container', 'Container'],
       ['component', 'Component'],
       ['external', 'External system'],

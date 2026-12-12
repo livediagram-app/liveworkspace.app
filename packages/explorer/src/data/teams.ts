@@ -44,8 +44,12 @@ export type TeamDetails = {
     id: string;
     name: string;
     organisation: string | null;
+    /** The organisation the team is in (liveworkspace/docs/specs/003-accounts/organisations.md). */
+    organisationId?: string | null;
     myRole: TeamRole;
-    myMemberId: string;
+    /** Null for an organisation's admin who entered the team without joining it (`via: 'organisation'`). */
+    myMemberId: string | null;
+    via?: 'team' | 'organisation';
   };
   members: TeamMember[];
   // Only an admin is told it; null when it is off (or for a member).
@@ -66,8 +70,63 @@ export type PendingInvitation = {
 };
 
 export type MyTeams = {
-  teams: { id: string; name: string; memberCount: number }[];
+  teams: {
+    id: string;
+    name: string;
+    memberCount: number;
+    /** Its organisation: the sidebar lists each team under it. */
+    organisationId?: string | null;
+    organisation?: string | null;
+    /** The person's role in it: Add a Team offers only the teams they run. */
+    role?: TeamRole;
+  }[];
   invitations: PendingInvitation[];
+  /** The organisations the person is in (a team of theirs is in it, or they run it), with their role in each. */
+  organisations?: OrganisationRef[];
+};
+
+export type OrganisationRole = 'admin' | 'member';
+export type OrganisationRef = { id: string; name: string; role: OrganisationRole };
+
+/** One team of an organisation, as its page lists it (organisations.md "The organisation's page"). */
+export type OrganisationTeam = {
+  id: string;
+  name: string;
+  memberCount: number;
+  /** Its admins' names. */
+  admins: string[];
+  /** The reader's role in it; null when they are not in it. */
+  myRole: TeamRole | null;
+  /** The reader asked to join it and it is waiting. */
+  requested: boolean;
+};
+
+/** Someone in the organisation, for its admins: their teams and whether they run the organisation. */
+export type OrganisationPerson = {
+  userId: string;
+  name: string | null;
+  email: string | null;
+  picture?: string | null;
+  role: OrganisationRole;
+  teams: { id: string; name: string; role: TeamRole }[];
+};
+
+export type OrganisationRequest = {
+  id: string;
+  kind: 'join_team' | 'add_team';
+  teamId: string;
+  teamName: string;
+  userId: string;
+  name: string | null;
+  email?: string | null;
+  createdAt: number;
+};
+
+export type OrganisationPage = {
+  organisation: { id: string; name: string; myRole: OrganisationRole; people: number };
+  teams: OrganisationTeam[];
+  people: OrganisationPerson[];
+  requests: OrganisationRequest[];
 };
 
 /** A change's answer: what it made, or the account API's error code (teamErrorMessage words it). */
@@ -86,7 +145,12 @@ export type TeamsHost = {
   myTeams: (signal?: AbortSignal) => Promise<MyTeams>;
   /** A team's members (and, for an admin, its join link), or null when the person is not in it. */
   team: (teamId: string, signal?: AbortSignal) => Promise<TeamDetails | null>;
-  create: (input: { name: string; organisation?: string | null }) => Promise<TeamResult<TeamRef>>;
+  create: (input: {
+    name: string;
+    organisation?: string | null;
+    /** Made in this organisation (its admins); without it, in a new one the maker runs. */
+    organisationId?: string | null;
+  }) => Promise<TeamResult<TeamRef>>;
   update: (
     teamId: string,
     patch: { name?: string; organisation?: string | null },
@@ -110,6 +174,33 @@ export type TeamsHost = {
   brandKit?: (teamId: string) => Promise<TeamResult<BrandKitAnswer>>;
   /** Saves the team's kit (admins), or removes it with null. */
   saveBrandKit?: (teamId: string, kit: BrandKit | null) => Promise<TeamResult<BrandKitAnswer>>;
+  /** An organisation's page, or null when the reader is not in it (organisations.md "The API"). */
+  organisation?: (organisationId: string, signal?: AbortSignal) => Promise<OrganisationPage | null>;
+  renameOrganisation?: (organisationId: string, name: string) => Promise<TeamResult<null>>;
+  setOrganisationAdmin?: (
+    organisationId: string,
+    userId: string,
+    admin: boolean,
+  ) => Promise<TeamResult<null>>;
+  /** Moves a team the reader runs into the organisation they run. */
+  addTeamToOrganisation?: (organisationId: string, teamId: string) => Promise<TeamResult<null>>;
+  /** An organisation's admin joins a team they entered. */
+  joinEnteredTeam?: (organisationId: string, teamId: string) => Promise<TeamResult<null>>;
+  /** Asks to join a team in it, or (a team's admin) asks for the team to be added; `added` when it was at once. */
+  requestForOrganisation?: (
+    organisationId: string,
+    kind: 'join_team' | 'add_team',
+    teamId: string,
+  ) => Promise<TeamResult<{ added: boolean }>>;
+  answerOrganisationRequest?: (
+    organisationId: string,
+    requestId: string,
+    accept: boolean,
+  ) => Promise<TeamResult<null>>;
+  /** Deletes an organisation left with no team, for its admins. */
+  deleteOrganisation?: (organisationId: string) => Promise<TeamResult<null>>;
+  /** Absorbs `from` into `into`: its teams, admins and open requests move. */
+  mergeOrganisations?: (into: string, from: string) => Promise<TeamResult<null>>;
   /** A team was made, joined, renamed, left or deleted: the host renews its token, so it names the teams anew. */
   onTeamsChanged?: () => void | Promise<void>;
 };
@@ -134,6 +225,14 @@ const MESSAGES: Record<string, string> = {
   // "try again", which could make a second one. RefreshTeamsButton sits beside it.
   team_create_unconfirmed: 'The team may have been made. Refresh to check.',
   team_not_made: 'No team was made. You can create it now.',
+  not_member: 'Only someone in the organisation can be one of its admins.',
+  organisation_team_limit: 'An organisation can have up to 200 teams.',
+  organisation_not_empty:
+    'An organisation with a team in it can’t be deleted. Move or delete its teams first.',
+  already_requested: 'That’s already been asked. An admin will answer it.',
+  already_in_organisation: 'That team is already in this organisation.',
+  already_member: 'You’re already in that team.',
+  both_subscribed: 'Both organisations pay for Pro. Cancel one first, so nobody pays twice.',
 };
 
 /** The error New Team answers when the outcome is unknown, the one that offers Refresh. */
@@ -235,10 +334,61 @@ export function createTeamsHost({
     myTeams: async (signal) => {
       const res = await read<MyTeams>('/teams', signal);
       return {
-        teams: res.teams.map((t) => ({ id: t.id, name: t.name, memberCount: t.memberCount })),
+        teams: res.teams.map((t) => ({
+          id: t.id,
+          name: t.name,
+          memberCount: t.memberCount,
+          organisationId: t.organisationId ?? null,
+          organisation: t.organisation ?? null,
+          ...(t.role === 'admin' || t.role === 'member' ? { role: t.role } : {}),
+        })),
         invitations: res.invitations,
+        organisations: res.organisations ?? [],
       };
     },
+    organisation: async (organisationId, signal) => {
+      try {
+        return await read<OrganisationPage>(`/organisations/${id(organisationId)}`, signal);
+      } catch (e) {
+        if (e instanceof TeamsError && (e.status === 404 || e.status === 403)) return null;
+        throw e;
+      }
+    },
+    renameOrganisation: (organisationId, name) =>
+      change(`/organisations/${id(organisationId)}`, 'PATCH', { name }, none),
+    setOrganisationAdmin: (organisationId, userId, admin) =>
+      admin
+        ? change(`/organisations/${id(organisationId)}/admins`, 'POST', { userId }, none)
+        : change(
+            `/organisations/${id(organisationId)}/admins/${id(userId)}`,
+            'DELETE',
+            undefined,
+            none,
+          ),
+    addTeamToOrganisation: (organisationId, teamId) =>
+      change(`/organisations/${id(organisationId)}/teams`, 'POST', { teamId }, none),
+    joinEnteredTeam: (organisationId, teamId) =>
+      change(
+        `/organisations/${id(organisationId)}/teams/${id(teamId)}/join`,
+        'POST',
+        undefined,
+        none,
+      ),
+    requestForOrganisation: (organisationId, kind, teamId) =>
+      change(`/organisations/${id(organisationId)}/requests`, 'POST', { kind, teamId }, (raw) => ({
+        added: (raw as { added?: unknown } | null)?.added === true,
+      })),
+    answerOrganisationRequest: (organisationId, requestId, accept) =>
+      change(
+        `/organisations/${id(organisationId)}/requests/${id(requestId)}/${accept ? 'accept' : 'refuse'}`,
+        'POST',
+        undefined,
+        none,
+      ),
+    deleteOrganisation: (organisationId) =>
+      change(`/organisations/${id(organisationId)}`, 'DELETE', undefined, none),
+    mergeOrganisations: (into, from) =>
+      change(`/organisations/${id(into)}/merge`, 'POST', { from }, none),
     team: async (teamId, signal) => {
       try {
         return await read<TeamDetails>(`/teams/${id(teamId)}/members`, signal);
@@ -247,11 +397,15 @@ export function createTeamsHost({
         throw e;
       }
     },
-    create: ({ name, organisation }) =>
+    create: ({ name, organisation, organisationId }) =>
       change(
         '/teams',
         'POST',
-        { name, organisation: organisation ?? null },
+        {
+          name,
+          organisation: organisation ?? null,
+          ...(organisationId ? { organisationId } : {}),
+        },
         (raw) => {
           const t = raw as { id: string; name: string };
           return { id: t.id, name: t.name };

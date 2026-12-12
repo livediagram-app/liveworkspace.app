@@ -30,6 +30,12 @@ the room. One question per element: a second question is a second element.
 - **`quizLockedAt?: number`**: epoch ms somebody pressed Lock now before the
   time ran out. Absent = the round locks at `quizStartedAt + quizSeconds`.
 - **`quizRevealed?: boolean`**: the right answer is showing, for everyone.
+- **`quizFootprint?: 'disc'`**: what the box holds. `'disc'` (every quiz made
+  since the closed footprint, by the palette, a template or the factory): the
+  box is the disc alone, and the answers fan out past it while a round runs
+  (see "The footprint" below). Absent (a quiz saved before it): the box is the
+  whole fan, the disc in its middle, and it draws exactly as it always did. No
+  stored quiz is resized on load.
 - **`responses`**: each person's pick, on the per-participant primitive
   ([Per-participant responses](participant-responses.md)), the value being the
   option's index as a string. One pick per person; picking again replaces it.
@@ -56,6 +62,27 @@ The element is **a circle with its answers fanned around it**. The box is a
 square (aspect-locked on creation) and the face scales uniformly with it, the
 same rule as every Collaborate card
 ([Per-participant responses](participant-responses.md), "The card scales to its box").
+
+### The footprint
+
+**Closed, the quiz is only its disc.** The disc (with the countdown ring just
+outside it) fills the box, so a quiz waiting to run takes the room of a disc and
+a board of them packs as tightly as discs (`QUIZ_DISC_BOX` design units square).
+The answers' room is reserved only while a round is in play: from Start until
+Run again (open, locked and revealed) the answers **fan out over the canvas**
+around the disc, on the same ring and at the same size as before, as an
+overlay past the box's edge. While fanned the quiz draws above its neighbours,
+so its answers are never hidden under a card drawn later; it never moves or
+resizes anything, and its box (what selects, snaps, aligns and lays out) stays
+the disc.
+
+`quizFanFrame` is the one function that says where the fan's square sits on the
+canvas: the box itself for a quiz saved before (`quizFootprint` absent), else the
+square `QUIZ_DESIGN_SIZE / QUIZ_DISC_BOX` times the box, on the box's centre.
+The canvas face, the export and the export's bounds all read it, and
+`quizFanReach` gives how far a fan of N answers reaches past the disc's centre
+across and down, so a template can space its quizzes so that one card's fan
+never covers a neighbour's disc.
 
 - **Setup / ready**: a closed disc showing a large `?`, the number of answers
   and the time limit. The question and the answers are hidden until the start,
@@ -84,8 +111,8 @@ affected.
 
 **Only the disc is the element's body.** Pressing or dragging the disc
 selects and moves the quiz like any element. The rest of its square box (the
-empty corners, the gaps between the answers) takes no presses and behaves as
-bare canvas. Pressing an answer is a pick and nothing else: it never selects
+empty corners, and on a quiz saved before, the gaps between the answers) takes
+no presses and behaves as bare canvas. Pressing an answer is a pick and nothing else: it never selects
 the quiz (which would lock it to the picker for everyone else) and never
 drags it, in any phase.
 
@@ -110,7 +137,9 @@ it: an answer above the disc grows up, one below grows down, and one level
 with it grows both ways. Who picked it sits on the pill's outer edge. The
 export draws the same: every answer wrapped whole, its pill grown the same
 way, and the revealed question over two lines (as the revealed canvas shows
-it), ending in an ellipsis only when it runs on.
+it), ending in an ellipsis only when it runs on. A revealed quiz's picture is
+sized to its fan (`contentBounds`), so its answers are never cut off at the
+page edge; an unrevealed one exports as its closed disc.
 
 Reduced motion keeps every state and drops only the motion: the answers are
 simply in place, the right answer is simply green.

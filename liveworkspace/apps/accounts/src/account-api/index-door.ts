@@ -5,6 +5,7 @@ import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
 import { MAX_PROFILE_IDS, readProfiles } from '../profiles.ts';
 import { teamsClaim } from '../teams.ts';
+import { listMyOrganisations } from '../organisations/reads.ts';
 import { error, json, readBody } from './http.ts';
 
 // --- The index, with the key it shares with accounts (INDEX_MERGE_KEY) ---
@@ -16,7 +17,13 @@ export async function handleIndexTeams(request: Request, env: Env): Promise<Resp
   if (refused) return refused;
   const { userId } = await readBody(request);
   if (typeof userId !== 'string' || !USER_ID.test(userId)) return error(400, 'invalid_user');
-  return json({ teams: await teamsClaim(env.AUTH_DB, userId) });
+  // With the teams they entered as an organisation's admin (organisations.md), and the organisations they run, so
+  // the index lets them read an organisation's audit log.
+  const [teams, organisations] = await Promise.all([
+    teamsClaim(env.AUTH_DB, userId, { entered: true }),
+    listMyOrganisations(env.AUTH_DB, userId),
+  ]);
+  return json({ teams, organisations });
 }
 
 // POST /api/account/index/people {ids}: accounts' display names now, for the team audit log's read

@@ -354,3 +354,44 @@ describe('SubscriptionProvider', () => {
     vi.restoreAllMocks();
   });
 });
+
+describe('a team its organisation’s admin entered (Work Tracker 1540)', () => {
+  function Teams({ enter }: { enter: string }) {
+    const load = useSubscription();
+    const billing = useBilling();
+    return (
+      <>
+        <button type="button" onClick={() => billing?.enterTeam?.(enter)}>
+          Enter
+        </button>
+        <p data-testid="teams">
+          {load.status === 'ready'
+            ? load.me.teams.map((t) => `${t.name}:${t.tier}`).join(',')
+            : load.status}
+        </p>
+      </>
+    );
+  }
+
+  it('reads its plan once and lists it among the person’s teams', async () => {
+    const support = team('t:team_support', 'Support', 'admin', 'team');
+    const { fetcher, calls } = serviceFetch({ entered: { team_support: support } });
+    render(withProvider(<Teams enter="team_support" />, fetcher));
+    await waitFor(() => expect(screen.getByTestId('teams').textContent).toBe(''));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
+    expect(await screen.findByText('Support:team')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
+    await waitFor(() =>
+      expect(calls.filter((c) => c.path === '/team?id=team_support')).toHaveLength(1),
+    );
+  });
+
+  it('lists nothing for a team the service refuses', async () => {
+    const { fetcher, calls } = serviceFetch();
+    render(withProvider(<Teams enter="team_other" />, fetcher));
+    await waitFor(() => expect(screen.getByTestId('teams').textContent).toBe(''));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
+    await waitFor(() => expect(calls.some((c) => c.path === '/team?id=team_other')).toBe(true));
+    expect(screen.getByTestId('teams').textContent).toBe('');
+  });
+});

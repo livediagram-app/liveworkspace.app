@@ -31,6 +31,7 @@ import type { QuickSwatchSlot } from '@liveworkspace/element-model/quick-swatche
 import type { CodeThemeId } from '@liveworkspace/model-core/code-themes';
 import type { MindFlow, MindSpacing } from '@liveworkspace/element-model/mind-flow';
 import type { FlowchartDirection } from './flowchart';
+import type { QuizFootprint } from './quiz';
 import type { ChartPaletteId } from '@liveworkspace/element-model/chart-palettes';
 import type { ChartVariant } from '@liveworkspace/element-model/chart-types';
 import type { ChartSheetSource } from '@liveworkspace/element-model/chart-sheet-source';
@@ -355,6 +356,9 @@ export type ShapeElement = {
   quizStartedAt?: number;
   quizLockedAt?: number;
   quizRevealed?: boolean;
+  // What the box holds: 'disc', the disc alone (answers fanned past it while a round runs); absent, a quiz saved
+  // before, whose box is the whole fan (docs/specs/012-collaboration/quiz.md "The footprint").
+  quizFootprint?: QuizFootprint;
   // A timeline rail saved before the Timeline (docs/specs/009-elements/concept-graphics.md "Timeline"): its point count
   // and labels, read once to make its milestones (element-normalise railToTimeline) and never written again.
   railCount?: number;

@@ -49,28 +49,33 @@ import {
 // Every row sits on a wash of its level's hue and every card is edged in
 // it; connectors are the shared square rake without arrowheads, since a
 // tree shows what serves what, not a flow. The washes, rail and how-to are
-// the "Levels" scaffold; title, cards, chips and lines ride "Tree".
+// the "Levels" scaffold; title, cards, chips and lines ride "Tree". The
+// session's two tools stand either side of the sub-opportunities: the timer
+// for adding opportunities, the vote that picks the target.
 
 const INK = '#0f172a';
 const WHITE = '#ffffff';
 const LINE = { arrowEnds: 'none', arrowStyle: 'angled' } as const;
 
 // Geometry, in canvas px.
-const RAIL_W = 250;
-const RAIL_GAP = 32;
-const BAND_PAD = 28;
-const BAND_GAP = 16;
-const OUTCOME_W = 620;
-const OUTCOME_H = 120;
-const RING_D = 84;
+const RAIL_W = 210;
+const RAIL_GAP = 24;
+const BAND_PAD = 22;
+const BAND_GAP = 12;
+const OUTCOME_W = 600;
+const OUTCOME_H = 104;
+const RING_D = 80;
 const OPP_W = 300;
 const OPP_H = 136;
-const OPP_ROW_GAP = 72;
-const GROUP_W = 460;
-const GROUP_GAP = 40;
-const SOL_H = 96;
-const TEST_W = 214;
-const TEST_H = 150;
+const OPP_ROW_GAP = 56;
+const SUB_GAP = 32;
+const GROUP_W = 420;
+const GROUP_GAP = 32;
+const SOL_H = 88;
+const TEST_W = 196;
+const TEST_H = 144;
+const TOOL_W = 156;
+const TOOL_H = 64;
 const CHIP_H = 28;
 const TREE_W = GROUP_W * 3 + GROUP_GAP * 2;
 
@@ -105,7 +110,7 @@ function card(
 }
 
 export function buildOpportunitySolutionTree(cx: number, cy: number): Element[] {
-  const headGap = 28;
+  const headGap = 20;
   const outcomeBandH = BAND_PAD * 2 + OUTCOME_H;
   const oppBandH = BAND_PAD * 2 + OPP_H * 2 + OPP_ROW_GAP;
   const solBandH = BAND_PAD * 2 + SOL_H;
@@ -172,16 +177,16 @@ export function buildOpportunitySolutionTree(cx: number, cy: number): Element[] 
         ...SCAFFOLD,
       },
       {
-        ...createShape('icon', x0 + 20, top + 22),
-        width: 32,
-        height: 32,
+        ...createShape('icon', x0 + 16, top + 16),
+        width: 28,
+        height: 28,
         iconId: level.icon,
         strokeColor: hue.edge,
         ...SCAFFOLD,
       },
       {
-        ...createText(x0 + 62, top + 20),
-        width: RAIL_W - 76,
+        ...createText(x0 + 16, top + 48),
+        width: RAIL_W - 24,
         height: 36,
         label: level.name,
         textSize: 'md',
@@ -191,9 +196,9 @@ export function buildOpportunitySolutionTree(cx: number, cy: number): Element[] 
         ...SCAFFOLD,
       },
       {
-        ...createText(x0 + 20, top + 64),
-        width: RAIL_W - 40,
-        height: 44,
+        ...createText(x0 + 16, top + 86),
+        width: RAIL_W - 24,
+        height: 40,
         label: level.rule,
         textSize: 'sm',
         textColor: MUTED,
@@ -294,15 +299,15 @@ export function buildOpportunitySolutionTree(cx: number, cy: number): Element[] 
   fan(outcome, opps);
 
   const subY = oppY + OPP_H + OPP_ROW_GAP;
-  const subPitch = OPP_W + 40;
+  const subPitch = OPP_W + SUB_GAP;
   const subs = SUB_OPPORTUNITIES.map((o, i) =>
     opportunity(mid - OPP_W / 2 + (i - 1) * subPitch, subY, o, i === TARGET_INDEX),
   );
   fan(opps[PARENT_INDEX]!, subs);
   // The rail explains the second row of the band: why a need gets broken down.
   elements.push({
-    ...createText(x0 + 20, subY),
-    width: RAIL_W - 40,
+    ...createText(x0 + 16, subY),
+    width: RAIL_W - 24,
     height: OPP_H,
     label:
       'Break a big need into smaller ones until one is small enough to solve. That is the target.',
@@ -330,6 +335,34 @@ export function buildOpportunitySolutionTree(cx: number, cy: number): Element[] 
     themeLockFill: true,
     ...CONTENT,
   });
+
+  // The session's tools either side of the sub-opportunities: the timer under
+  // the first need, the vote under the last, each under the words for it.
+  const toolY = subY + (OPP_H - TOOL_H - 30) / 2;
+  const tool = (x: number, label: string, session: ShapeElement['session']): Element[] => [
+    {
+      ...createText(x, toolY),
+      width: TOOL_W,
+      height: 26,
+      label,
+      textSize: 'sm',
+      textBold: true,
+      textColor: oppLevel.hue.ink,
+      textAlignX: 'left',
+      ...SCAFFOLD,
+    },
+    {
+      ...createShape('session-button', x, toolY + 30),
+      width: TOOL_W,
+      height: TOOL_H,
+      session,
+      ...CONTENT,
+    },
+  ];
+  elements.push(
+    ...tool(treeX, 'Add what you heard', { tool: 'timer', minutes: 15 }),
+    ...tool(treeX + TREE_W - TOOL_W, 'Pick the target', { tool: 'vote', dots: 3 }),
+  );
 
   // Solutions: three ways to serve the target, each over its two tests.
   const solLevel = LEVELS.solutions;

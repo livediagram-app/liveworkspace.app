@@ -22,11 +22,11 @@ export { buildUserStoryMap } from './template-builders-story-map';
 // with the participant who said them (P3); a blue note heads each group with
 // the insight in the user's voice ("I don't know where to start"); a pink
 // note names the theme two groups share. Each theme is a dashed frame drawn
-// round its groups. The blue headers carry the dot-vote tally from the vote
-// button up by the title, so the board shows which insight won. Two notes
+// round its groups. The blue headers carry the dot-vote tally from the Vote
+// button in the session kit under the board, so the board shows which insight won. Two notes
 // still lean in an Unsorted pile at the side: the part of the wall nobody has
-// placed yet. Frames and labels are the "Board" scaffold; every note, disc
-// and the vote button ride "Stickies".
+// placed yet. Frames and labels are the "Board" scaffold; every note and disc
+// rides "Stickies".
 type Group = { insight: string; votes: number; notes: string[] };
 type Theme = { title: string; groups: [Group, Group] };
 
@@ -98,11 +98,10 @@ export function buildAffinityMap(cx: number, cy: number): Element[] {
 
   const scaffold = { layerId: TEMPLATE_SCAFFOLD_LAYER_ID };
   const content = { layerId: TEMPLATE_CONTENT_LAYER_ID };
-  const voteW = 152;
   const elements: Element[] = [
     {
       ...createText(x0, y0),
-      width: totalW - voteW - 260,
+      width: totalW,
       height: titleH,
       label: 'Affinity map · Why do trial users leave before day 7?',
       textSize: 'lg',
@@ -112,7 +111,7 @@ export function buildAffinityMap(cx: number, cy: number): Element[] {
     },
     {
       ...createText(x0, y0 + titleH),
-      width: totalW - voteW - 260,
+      width: totalW,
       height: subtitleH,
       label:
         '31 notes from 12 interviews. Cluster in silence, name each group in the user’s words, then vote.',
@@ -120,24 +119,6 @@ export function buildAffinityMap(cx: number, cy: number): Element[] {
       textColor: MUTED,
       textAlignX: 'left',
       ...scaffold,
-    },
-    {
-      ...createText(x0 + totalW - voteW - 244, y0),
-      width: 228,
-      height: 96,
-      label: 'Three dots each on the insights we should act on first.',
-      textSize: 'sm',
-      textColor: MUTED,
-      textAlignX: 'right',
-      textAlignY: 'middle',
-      ...scaffold,
-    },
-    {
-      ...createShape('session-button', x0 + totalW - voteW, y0),
-      width: voteW,
-      height: 96,
-      session: { tool: 'vote', dots: 3 },
-      ...content,
     },
   ];
 

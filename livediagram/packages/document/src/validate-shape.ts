@@ -215,6 +215,7 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
   finite('quizStartedAt'),
   finite('quizLockedAt'),
   flag('quizRevealed'),
+  { field: 'quizFootprint', valid: (v) => v === 'disc', rule: oneOfRule(['disc']) },
   CHECKLIST_CHECK,
   LEGEND_CHECK,
   ...SANKEY_CHECKS,

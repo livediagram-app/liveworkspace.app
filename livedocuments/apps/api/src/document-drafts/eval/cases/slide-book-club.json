@@ -19,8 +19,8 @@
         "{\"title\": \"Three themes\", \"body\": [\"Solitude\", \"A life measured by the light.\", \"Duty\", \"Keeping the lamp lit, whatever happens.\", \"The sea\", \"Both the danger and the company.\"], \"notes\": \"Three themes came up in almost every message this month. Let us take them in turn.\"}"
       ],
       [
-        "{\"layout\": \"slide-statement\"}",
-        "{\"title\": \"The light was never for him, and he knew it.\", \"subtitle\": \"The line most of us underlined.\", \"notes\": \"Several of you quoted this line. Why do you think it stayed with us?\"}"
+        "{\"layout\": \"slide-pull-quote\"}",
+        "{\"title\": \"The light was never for him, and he knew it.\", \"body\": [\"The narrator\", \"Chapter twelve\", \"The line most of us underlined\"], \"notes\": \"Several of you quoted this line. Why do you think it stayed with us?\"}"
       ],
       [
         "{\"layout\": \"slide-questions\"}",

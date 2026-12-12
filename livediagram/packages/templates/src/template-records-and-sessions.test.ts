@@ -123,11 +123,12 @@ describe('the C4 diagrams', () => {
 describe('the Architecture Decision Record', () => {
   const els = buildTemplate('architecture-decision-record', 0, 0);
 
-  it('states its status, weighs its options in a table and lists what follows', () => {
+  it('states its status, weighs its options in a table and weighs what follows', () => {
     expect(text(els)).toContain('Accepted');
     const table = els.find((e) => e.type === 'table') as { cells: string[][] } | undefined;
     expect(table!.cells.length).toBeGreaterThanOrEqual(3);
-    expect(shapes(els, 'checklist')).toHaveLength(1);
+    expect(text(els)).toMatch(/Gets better/);
+    expect(text(els)).toMatch(/Costs us/);
     expect(stickies(els).length).toBeGreaterThanOrEqual(3);
   });
 

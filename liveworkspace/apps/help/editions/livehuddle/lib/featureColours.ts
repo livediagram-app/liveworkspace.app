@@ -82,6 +82,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   timer: '#f43f5e',
   'tab-attendance': '#0d9488',
   'audit-log': '#10b981',
+  organisations: '#0ea5e9',
   'roles-and-invites': '#a855f7',
   'team-shared-documents': '#0ea5e9',
   // Collaboration → Sharing guides

@@ -65,6 +65,8 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
         action: AI_KEY_CHANGE_WORDS[detail.change ?? ''] ?? 'changed the team’s AI key',
         target: null,
       };
+    case 'organisation_changed':
+      return organisationSentence(who, detail, about, title);
     case 'shared':
       return {
         who,
@@ -126,6 +128,48 @@ const WEBHOOK_KIND_WORDS: Readonly<Record<WebhookKind, string>> = {
   teams: 'Microsoft Teams',
 };
 
+// An organisation's change (organisations.md "The audit log"): what `detail.change` says was done.
+function organisationSentence(
+  who: string,
+  detail: Record<string, string | null | undefined>,
+  about: string,
+  title: string,
+): AuditSentence {
+  const team = detail.targetTeamName?.trim() || 'a team';
+  switch (detail.change) {
+    case 'team_created':
+      return { who, action: 'created the team', target: team };
+    case 'team_renamed':
+      return { who, action: 'renamed a team to', target: team };
+    case 'team_deleted':
+      return { who, action: 'deleted the team', target: team };
+    case 'team_added':
+      return { who, action: 'added the team', target: team };
+    case 'team_moved_out':
+      return { who, action: 'moved the team', target: team, after: 'to another organisation' };
+    case 'admin_added':
+      return { who, action: 'made', target: about, after: 'an organisation admin' };
+    case 'admin_removed':
+      return { who, action: 'removed', target: about, after: 'as an organisation admin' };
+    case 'request_accepted':
+      return detail.kind === 'add_team'
+        ? { who, action: 'accepted the request to add', target: team }
+        : { who, action: 'let', target: about, after: `join ${team}` };
+    case 'request_refused':
+      return detail.kind === 'add_team'
+        ? { who, action: 'refused the request to add', target: team }
+        : { who, action: 'refused', target: about, after: `joining ${team}` };
+    case 'renamed':
+      return { who, action: 'renamed the organisation to', target: title };
+    case 'merged':
+      return { who, action: 'merged in', target: detail.from?.trim() || 'an organisation' };
+    case 'billing_changed':
+      return { who, action: 'changed the organisation’s billing', target: null };
+    default:
+      return { who, action: 'changed the organisation', target: null };
+  }
+}
+
 /** The detail that matters beside the kind's label, or null when the line says it all. */
 export function auditDetail(event: TeamAuditEvent): string | null {
   const detail = event.detail ?? {};
@@ -135,6 +179,11 @@ export function auditDetail(event: TeamAuditEvent): string | null {
       return SHARE_LEVEL_WORDS[detail.level ?? ''] ?? null;
     case 'team_renamed':
       return detail.from ? `Was ${quoted(detail.from)}` : null;
+    case 'organisation_changed':
+      if (detail.change === 'billing_changed') return BILLING_WORDS[detail.billing ?? ''] ?? null;
+      return (detail.change === 'renamed' || detail.change === 'team_renamed') && detail.from
+        ? `Was ${quoted(detail.from)}`
+        : null;
     case 'team_ai_key_changed':
       return AI_PROVIDER_WORDS[detail.provider ?? ''] ?? null;
     case 'deleted':
@@ -157,6 +206,17 @@ export function auditDetail(event: TeamAuditEvent): string | null {
   }
 }
 
+// What a billing change was, as the subscription service tells it (subscription.md "Organisations").
+const BILLING_WORDS: Record<string, string> = {
+  subscribed: 'Subscribed',
+  cancelled: 'Cancelled',
+  all_teams: 'Pro for all teams',
+  chosen_teams: 'Pro for chosen teams',
+  team_on: 'Pro turned on for a team',
+  team_off: 'Pro turned off for a team',
+  merged: 'Billing moved in',
+};
+
 type AuditGroup = { label: string; kinds: readonly TeamAuditEventType[] };
 
 // What happened to the team's items: every kind but an account's and a connection's (stored as `webhook_*`).
@@ -168,10 +228,19 @@ const ITEM_KINDS: readonly TeamAuditEventType[] = TEAM_AUDIT_EVENT_TYPES.filter(
  *  its items (`useExplorer().kind.many`: "Designs" on livedesign, "Plans" on liveplanner). */
 /** The pill on an Audit Log row: what part of the team the event touched. */
 type AuditPill =
-  'Members' | 'Sharing' | 'Files' | 'Approvals' | 'Connections' | 'AI Key' | 'Settings';
+  | 'Members'
+  | 'Sharing'
+  | 'Files'
+  | 'Approvals'
+  | 'Connections'
+  | 'AI Key'
+  | 'Settings'
+  | 'Organisation';
 
 export function auditPill(type: TeamAuditEventType): AuditPill {
   switch (type) {
+    case 'organisation_changed':
+      return 'Organisation';
     case 'team_ai_key_changed':
       return 'AI Key';
     case 'setting_changed':

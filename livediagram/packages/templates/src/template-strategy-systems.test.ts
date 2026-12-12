@@ -151,7 +151,7 @@ describe('the Value Proposition Canvas', () => {
     const cx = circle.x + r;
     const cy = circle.y + r;
     const inside = notes.filter((n) => n.x >= circle.x && n.x <= circle.x + circle.width);
-    expect(inside.length).toBe(12);
+    expect(inside.length).toBe(6);
     for (const n of inside)
       for (const [x, y] of [
         [n.x, n.y],
@@ -165,7 +165,7 @@ describe('the Value Proposition Canvas', () => {
   it('joins each fit line from a note in the Value Map to a note in the profile', () => {
     const noteIds = new Set(notes.map((n) => n.id));
     const fits = arrows(els).filter((a) => a.arrowEnds === 'both');
-    expect(fits).toHaveLength(4);
+    expect(fits).toHaveLength(2);
     for (const f of fits) for (const id of pinnedIds(f)) expect(noteIds.has(id!)).toBe(true);
   });
 });

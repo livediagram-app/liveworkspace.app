@@ -16,6 +16,7 @@ import {
   useUpgrade,
 } from '@liveworkspace/subscription-ui';
 import { Button, Spinner } from '@liveworkspace/ui';
+import { useTeams } from './context';
 
 /** The team's tier, for its page's header pill ("Free Plan", "Pro"): null with Pro off or until the service answers. */
 export function useTeamTier(teamId: string): string | null {
@@ -53,6 +54,7 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
   const load = useSubscription();
   const upgrade = useUpgrade();
   const billing = useBilling();
+  const { organisations } = useTeams();
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!proOn() || load.status !== 'ready') return null;
@@ -61,6 +63,11 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
   const owner = `t:${teamId}` as OwnerScope;
   const free = team.tier === 'free';
   const admin = team.role === 'admin';
+  // Paid by its organisation (subscription.md "Organisations"): no checkout or portal of its own.
+  const paidBy = team.paidBy
+    ? (organisations.find((o) => o.id === team.paidBy)?.name ?? 'its organisation')
+    : null;
+  const paidLine = paidBy ? `Pro, paid by ${paidBy}.` : null;
   const portal = () => {
     if (!billing) return;
     setOpening(true);
@@ -70,7 +77,7 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
       setError(billingErrorMessage(failure));
     });
   };
-  const action = free ? (
+  const action = paidBy ? null : free ? (
     admin ? (
       <Button size="sm" onClick={() => upgrade.openUpgrade({ owner })}>
         Upgrade Team
@@ -116,6 +123,14 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
             Pro for Teams raises the team’s limits.
           </p>
         ) : null}
+        {paidLine ? (
+          <p
+            data-team-paid-by=""
+            className="m-0 text-[13px] leading-normal text-slate-600 dark:text-slate-300"
+          >
+            <bdi>{paidLine}</bdi>
+          </p>
+        ) : null}
         {error ? (
           <p role="alert" className="m-0 text-xs text-red-600 dark:text-red-400">
             {error}
@@ -141,6 +156,11 @@ export function TeamPlan({ teamId, look = 'row' }: { teamId: string; look?: 'row
         {free ? (
           <p className="text-xs leading-normal text-slate-500 dark:text-slate-400">
             Pro for Teams raises the team’s limits.
+          </p>
+        ) : null}
+        {paidLine ? (
+          <p className="text-xs leading-normal text-slate-500 dark:text-slate-400">
+            <bdi>{paidLine}</bdi>
           </p>
         ) : null}
         {error ? (

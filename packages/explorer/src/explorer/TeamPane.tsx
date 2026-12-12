@@ -3,9 +3,10 @@
 // A team's page, at its root (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page"): its header and
 // tabs (teams/page/TeamView.tsx), the Dashboard it opens on and its Files, Assets and Trash (each drawn by the caller), the
 // People tab where the team is run, and for an admin the Audit Log tab (audit/AuditLog.tsx). A team the person is not in (gone, left,
-// never joined) is a not-found card instead.
+// never joined) is a not-found card instead, unless they run its organisation and entered it.
 
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { proOn, useBilling } from '@liveworkspace/subscription-ui';
 import { LIST_CARD, SKELETON } from '../ui/classes';
 import { initialsOf, useTeamDetails } from '../teams/team-details';
 import { SpaceShell } from './space-tabs/SpaceShell';
@@ -59,7 +60,17 @@ export function TeamPage({
   useEffect(() => {
     if (removed) retryMyTeams();
   }, [removed, retryMyTeams]);
-  if (!member || load.state === 'gone') return <TeamNotFound />;
+  // An organisation's admin enters any team in it without joining (organisations.md): accounts answers its details
+  // with `via: 'organisation'`, and the page is drawn though the team is not in their sidebar.
+  const entered = !member && load.state === 'found' && load.details.team.via === 'organisation';
+  // Its plan isn't in the person's own subscription read (the team isn't in their token): asked for once, so the
+  // page's plan, Trash and usage read it as any team's.
+  const enterTeam = useBilling()?.enterTeam;
+  useEffect(() => {
+    if (entered && proOn()) enterTeam?.(teamId);
+  }, [entered, enterTeam, teamId]);
+  if (load.state === 'gone' || (!member && !entered && load.state !== 'loading'))
+    return <TeamNotFound />;
   // Accounts couldn't be asked: the team's name over its own Dashboard, Files, Assets and Trash, with no People to run.
   if (load.state === 'unknown') {
     const name = teams.find((t) => t.id === teamId)?.name ?? 'Team';

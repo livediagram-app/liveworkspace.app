@@ -112,6 +112,42 @@ describe('a page', () => {
     expect(seen[0]!.init.headers).toMatchObject({ Authorization: 'Bearer token-1' });
   });
 
+  it("reads a team's plan and an organisation's billing, and changes its coverage and merges, as the signed-in person", async () => {
+    const { client, seen } = setup(() =>
+      Response.json({ team: { id: 't1' }, ok: true, moves: false }),
+    );
+    expect(await client.team('t/1')).toEqual({ id: 't1' });
+    await client.organisation('o/1');
+    await client.organisationCoverage('o1', { all: true });
+    await client.organisationCoverage('o1', { team: 't1', on: false });
+    await client.organisationMerge('o1', 'o2');
+    await client.organisationMerge('o1', 'o2', true);
+    expect(seen.map((call) => [call.url, call.init.method, call.init.body])).toEqual([
+      ['/api/subscription/team?id=t%2F1', 'GET', undefined],
+      ['/api/subscription/organisation?id=o%2F1', 'GET', undefined],
+      ['/api/subscription/organisation/coverage', 'POST', '{"organisation":"o1","all":true}'],
+      [
+        '/api/subscription/organisation/coverage',
+        'POST',
+        '{"organisation":"o1","team":"t1","on":false}',
+      ],
+      ['/api/subscription/organisation/merge', 'POST', '{"from":"o1","into":"o2","check":false}'],
+      ['/api/subscription/organisation/merge', 'POST', '{"from":"o1","into":"o2","check":true}'],
+    ]);
+    expect(seen[0]!.init.headers).toEqual({ Authorization: 'Bearer token-1' });
+  });
+
+  it('asks nothing for a team or an organisation when nobody is signed in, and refuses their writes', async () => {
+    const { client, seen } = setup(() => Response.json({}), { token: null });
+    expect(await client.team('t1')).toBeNull();
+    expect(await client.organisation('o1')).toBeNull();
+    await expect(client.organisationCoverage('o1', { all: false })).rejects.toMatchObject({
+      status: 401,
+    });
+    await expect(client.organisationMerge('o1', 'o2')).rejects.toMatchObject({ status: 401 });
+    expect(seen).toEqual([]);
+  });
+
   it("reads and acts on the mock provider's pages by their id, with no token", async () => {
     const { client, seen } = setup(() => Response.json({ id: 'a/b' }), { token: null });
     await client.mockCheckout('a/b');

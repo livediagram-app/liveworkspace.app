@@ -92,6 +92,12 @@ describe('fitTextWidth', () => {
     expect(fitTextWidth(text({ font: 'caveat' })).width).toBeLessThan(1200);
   });
 
+  it('measures the hand face wider than Inter, so a hand-lettered line is not cut short', () => {
+    const sans = textWordsWidth(text());
+    const hand = textWordsWidth(text({ font: 'caveat' }));
+    expect(hand).toBeGreaterThan(sans * 1.1);
+  });
+
   it('fits every text in a list and passes everything else through', () => {
     const shape = { type: 'shape', x: 0, width: 50 };
     const [a, b] = fitTextWidths([shape, text()]);

@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { isOwnerScope, paidTierOf, parseOwnerScope, personScope, teamScope } from './owner';
+import {
+  isOwnerScope,
+  isPayerScope,
+  organisationIdOf,
+  organisationScope,
+  paidTierOf,
+  parseOwnerScope,
+  parsePayerScope,
+  personScope,
+  teamScope,
+} from './owner';
 
 describe('an owner', () => {
   it('is written as the index writes a scope', () => {
@@ -43,5 +53,21 @@ describe('an owner', () => {
     expect(paidTierOf({ kind: 'person', id: 'user_ada' })).toBe('pro');
     for (const value of ['', 't:', 'team_1', null, undefined])
       expect(paidTierOf(value)).toBe('pro');
+  });
+});
+
+describe('an organisation, which pays for its teams (Work Tracker 1540)', () => {
+  it('is a payer, never an owner of anything', () => {
+    expect(organisationScope('org_1')).toBe('o:org_1');
+    expect(organisationIdOf('o:org_1')).toBe('org_1');
+    expect(isPayerScope('o:org_1')).toBe(true);
+    expect(isOwnerScope('o:org_1')).toBe(false);
+    expect(parsePayerScope('o:org_1')).toEqual({ kind: 'organisation', id: 'org_1' });
+    expect(parsePayerScope('t:team_1')).toEqual({ kind: 'team', id: 'team_1' });
+    for (const value of ['o:', 'o:a b', 'org_1', null]) expect(isPayerScope(value)).toBe(false);
+  });
+
+  it('pays Pro for Teams', () => {
+    expect(paidTierOf('o:org_1')).toBe('team');
   });
 });

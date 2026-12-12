@@ -655,10 +655,8 @@ describe('a team’s view', () => {
     fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Product' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Save' }));
     await waitFor(() =>
-      expect(host.update).toHaveBeenCalledWith('t1', {
-        name: 'Product',
-        organisation: 'Northwind',
-      }),
+      // The organisation is renamed on its own page (Work Tracker 1540): Edit Team sends the name alone.
+      expect(host.update).toHaveBeenCalledWith('t1', { name: 'Product' }),
     );
     expect(await screen.findByRole('treeitem', { name: /Product/ })).toBeTruthy();
     expect(host.onTeamsChanged).toHaveBeenCalled();

@@ -168,7 +168,7 @@ export const SKETCHES: Sketch[] = [
 export const PANEL_HINTS = [
   'No screen at all?',
   'Steal from another app',
-  'What if it took zero taps?',
+  'One tap, or none?',
   'The silly one',
   'Your wildcard',
 ];

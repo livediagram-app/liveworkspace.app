@@ -46,7 +46,9 @@ import {
 // dashed ghost card show where the team wants its most powerful sceptic by
 // launch, and the engagement plan beside the grid turns the picture into
 // commitments: what each key person needs, the channel and cadence, and an
-// owner, the name cell tinted by stance. The stance key sits under the plan.
+// owner, the name cell tinted by stance. The next step and the stance key
+// sit under the plan, and the timer the placing runs against ends the title's
+// line.
 // Quadrants, axes, headings and key are the "Grid" scaffold; title, cards,
 // the move and the plan ride "Stakeholders".
 
@@ -65,10 +67,12 @@ const CARD_W = 176;
 const CARD_H = 60;
 const AXIS_GUTTER = 64;
 const AXIS_BAND = 56;
-const PLAN_GAP = 56;
-const PLAN_W = 700;
-const PLAN_ROW_H = 52;
+const PLAN_GAP = 48;
+const PLAN_W = 600;
+const PLAN_ROW_H = 56;
 const KEY_W = 280;
+const TIMER_W = 180;
+const TIMER_H = 60;
 const KEY_CARD_W = 104;
 const KEY_CARD_H = 30;
 const KEY_PITCH = 38;
@@ -237,7 +241,7 @@ export function buildStakeholderMap(cx: number, cy: number): Element[] {
       return s ? { bg: s.tint, textColor: s.ink, bold: true, alignX: 'left' } : LEFT;
     }),
   );
-  const tableTop = plotY + 76;
+  const tableTop = plotY + 72;
   const tableH = (PLAN_ROWS.length + 1) * PLAN_ROW_H;
   elements.push(
     {
@@ -254,8 +258,7 @@ export function buildStakeholderMap(cx: number, cy: number): Element[] {
       ...createText(planX, plotY + 36),
       width: PLAN_W,
       height: 28,
-      label:
-        'Everyone we manage closely or keep satisfied, plus the loudest voice we keep informed.',
+      label: 'Everyone we manage closely or keep satisfied.',
       textSize: 'sm',
       textColor: MUTED,
       textAlignX: 'left',
@@ -268,7 +271,8 @@ export function buildStakeholderMap(cx: number, cy: number): Element[] {
       cells: [PLAN_HEAD, ...PLAN_ROWS].map((row) => [...row]),
       cellStyles,
       headerRow: true,
-      colWidths: [150, 250, 220, null],
+      textSize: 'lg',
+      colWidths: [132, 224, 180, null],
       ...CONTENT,
     },
   );
@@ -276,16 +280,28 @@ export function buildStakeholderMap(cx: number, cy: number): Element[] {
   // The foot of the plan: the next step with the sceptic on a pinned
   // sticky, and the stance key beside it, a mini card per stance with what
   // it means, then what the dashed arrow means.
-  const footY = tableTop + tableH + 32;
+  const footY = tableTop + tableH + 28;
   const keyX = planX + PLAN_W - KEY_W;
   const noteW = PLAN_W - KEY_W - 40;
+  // The timer the placing runs against, at the end of the title's line.
+  elements.push({
+    ...createShape(
+      'session-button',
+      planX + PLAN_W - TIMER_W,
+      y0 + (TITLE_H + SUBTITLE_H - TIMER_H) / 2,
+    ),
+    width: TIMER_W,
+    height: TIMER_H,
+    session: { tool: 'timer', minutes: 10 },
+    ...CONTENT,
+  });
   elements.push(
     {
       ...createSticky(planX, footY + 8),
       width: noteW,
       height: plotY + plotH - footY - 8,
       label: NEXT_STEP,
-      textSize: 'lg',
+      textSize: 'md',
       fillColor: '#fde68a',
       textColor: '#451a03',
       rotation: -1.5,

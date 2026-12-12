@@ -58,6 +58,9 @@ export type FlowchartConnectorRoute = {
   // Absent: the connector keeps its own (a curved one is the author's to shape).
   arrowStyle?: 'straight' | 'angled';
   curvePoints?: { dx: number; dy: number }[];
+  // A join: this connector shares its step's face with others coming in, so it ends exactly on the anchor and they
+  // meet at one point, rather than fanning apart along the face away from the bends planned for the anchor.
+  exactEnd?: true;
 };
 
 export type FlowchartLayout = {
@@ -185,11 +188,29 @@ export function layoutFlowchart(
     });
     if (side) sideExits.add(c.id);
   }
+  // Joins: two or more routed connectors into one face of one step meet exactly at its anchor. Known before any
+  // bends are planned, so the bends are planned for the point the ends are drawn at.
+  const entryOf = (c: ArrowElement, f: ArrowElement) =>
+    placed.drops?.has(c.id) && !sideOf.get(c.id)
+      ? dir === 'down'
+        ? 'n'
+        : 'w'
+      : (f.to as { anchor: Anchor }).anchor;
+  const intoFace = new Map<string, ElementId[]>();
+  for (const c of connectors) {
+    const f = faced.get(c.id);
+    if (!f || loopRoutes.has(c.id) || c.arrowStyle === 'curved' || f.to.kind !== 'pinned') continue;
+    const key = `${f.to.elementId}|${entryOf(c, f)}`;
+    intoFace.set(key, [...(intoFace.get(key) ?? []), c.id]);
+  }
+  const joins = new Set([...intoFace.values()].filter((ids) => ids.length > 1).flat());
+  for (const id of joins) faced.set(id, { ...faced.get(id)!, exactEnd: true });
   const laid = (elements as Element[]).map((el) => {
     const p = out.steps.get(el.id);
     if (p && el.type === 'shape') return { ...el, ...p };
     return faced.get(el.id) ?? el;
   });
+  const routes = new Map<ElementId, FlowchartConnectorRoute>();
   for (const c of connectors) {
     const f = faced.get(c.id);
     if (!f || f.from.kind !== 'pinned' || f.to.kind !== 'pinned') continue;
@@ -202,6 +223,14 @@ export function layoutFlowchart(
       route.to = loop.face;
       route.arrowStyle = 'angled';
       route.curvePoints = loop.curvePoints;
+    } else if (placed.drops?.has(c.id) && !side && c.arrowStyle !== 'curved') {
+      const flow: Anchor = dir === 'down' ? 's' : 'e';
+      const entry: Anchor = dir === 'down' ? 'n' : 'w';
+      route.from = flow;
+      route.to = entry;
+      const bends = dropBends(f, flow, entry, all, out.steps, dir);
+      route.arrowStyle = bends.length > 0 ? 'angled' : 'straight';
+      if (bends.length > 0) route.curvePoints = bends;
     } else if (channel !== undefined && c.arrowStyle !== 'curved') {
       route.from = side ?? route.from;
       route.arrowStyle = 'angled';
@@ -210,13 +239,29 @@ export function layoutFlowchart(
       // Out of the Decision's side corner, across, and into the step: one bend, an L.
       route.from = side;
       route.arrowStyle = 'angled';
+    } else if (
+      joins.has(c.id) &&
+      c.arrowStyle !== 'curved' &&
+      route.from === (dir === 'down' ? 's' : 'e') &&
+      route.to === (dir === 'down' ? 'n' : 'w')
+    ) {
+      // A join: every line into the face turns at one height just short of it, so they merge into one trunk
+      // rather than each jogging at its own midpoint.
+      const bends = dropBends(f, route.from, route.to, all, out.steps, dir);
+      route.arrowStyle = bends.length > 0 ? 'angled' : 'straight';
+      if (bends.length > 0) route.curvePoints = bends;
     } else if (c.arrowStyle !== 'curved') {
       const bends = orthogonalBends(f, laid, axis);
       route.arrowStyle = bends ? 'angled' : 'straight';
       if (bends)
         route.curvePoints = bends.map((b) => ({ dx: Math.round(b.dx), dy: Math.round(b.dy) }));
     }
-    if (!sameRoute(c, route)) out.connectors.set(c.id, route);
+    if (joins.has(c.id)) route.exactEnd = true;
+    routes.set(c.id, route);
+  }
+  for (const c of connectors) {
+    const route = routes.get(c.id);
+    if (route && !sameRoute(c, route)) out.connectors.set(c.id, route);
   }
   return out;
 }
@@ -296,12 +341,16 @@ function loopRoute(
   const hi = down
     ? Math.max(a.y + a.height, b.y + b.height)
     : Math.max(a.x + a.width, b.x + b.width);
+  // A loop inside one lane runs past that lane's steps only, half its padding out, so it stays in the lane rather
+  // than on its border.
+  const lane = from.flowLaneId && from.flowLaneId === to.flowLaneId ? from.flowLaneId : undefined;
+  const gap = lane ? FLOWCHART_LANE_PAD / 2 : FLOWCHART_LOOP_GAP;
   const past = steps
+    .filter((s) => !lane || s.flowLaneId === lane)
     .map(at)
     .filter((s) => (down ? s.y < hi && s.y + s.height > lo : s.x < hi && s.x + s.width > lo));
-  const far =
-    Math.max(...past.map((s) => (down ? s.x + s.width : s.y + s.height))) + FLOWCHART_LOOP_GAP;
-  const near = Math.min(...past.map((s) => (down ? s.x : s.y))) - FLOWCHART_LOOP_GAP;
+  const far = Math.max(...past.map((s) => (down ? s.x + s.width : s.y + s.height))) + gap;
+  const near = Math.min(...past.map((s) => (down ? s.x : s.y))) - gap;
   const sides = down
     ? ([
         ['e', far],
@@ -319,7 +368,20 @@ function loopRoute(
       : Math.abs(edge - p.y) + Math.abs(edge - q.y);
     return { face, edge, p, q, trip };
   });
-  const best = options[1]!.trip < options[0]!.trip ? options[1]! : options[0]!;
+  // The shorter trip; on a tie, the side facing away from the rest of the chart, where no other connector runs.
+  const all = steps.map(at);
+  const middle =
+    all.reduce((sum, s) => sum + (down ? s.x + s.width / 2 : s.y + s.height / 2), 0) / all.length;
+  const outward = (o: (typeof options)[number]) => Math.abs(o.edge - middle);
+  const [o0, o1] = [options[0]!, options[1]!];
+  const best =
+    Math.abs(o0.trip - o1.trip) < 1
+      ? outward(o1) > outward(o0)
+        ? o1
+        : o0
+      : o1.trip < o0.trip
+        ? o1
+        : o0;
   const { p, q, edge } = best;
   const mx = (p.x + q.x) / 2;
   const my = (p.y + q.y) / 2;
@@ -384,6 +446,43 @@ function channelBends(
     ? // Off a side corner the first leg runs straight across the flow onto the strip.
       [pt(down ? p.y : p.x, channel), pt(into, channel), pt(into, toCross)]
     : [pt(out, fromCross), pt(out, channel), pt(into, channel), pt(into, toCross)];
+  const mx = (p.x + q.x) / 2;
+  const my = (p.y + q.y) / 2;
+  return corners.map((k) => ({ dx: Math.round(k.x - mx), dy: Math.round(k.y - my) }));
+}
+
+/**
+ * A rank-skipping connector along its source's clear row: out of the step's flow face, along the row to halfway into
+ * the gap before the target's rank, across to the target's row, and in. Ends that line up run straight (no bends).
+ */
+function dropBends(
+  c: ArrowElement,
+  fromFace: Anchor,
+  toFace: Anchor,
+  steps: readonly ShapeElement[],
+  moved: ReadonlyMap<ElementId, Pt>,
+  dir: FlowchartDirection,
+): { dx: number; dy: number }[] {
+  const at = (id: ElementId) => {
+    const s = steps.find((x) => x.id === id)!;
+    return { ...s, ...(moved.get(s.id) ?? {}) };
+  };
+  const a = at((c.from as { elementId: ElementId }).elementId);
+  const b = at((c.to as { elementId: ElementId }).elementId);
+  const down = dir === 'down';
+  const p = facePoint(a, fromFace);
+  const q = facePoint(b, toFace);
+  if (down ? Math.abs(p.x - q.x) < 1 : Math.abs(p.y - q.y) < 1) return [];
+  const into = (down ? b.y : b.x) - LAYER_GAP / 2;
+  const corners = down
+    ? [
+        { x: p.x, y: into },
+        { x: q.x, y: into },
+      ]
+    : [
+        { x: into, y: p.y },
+        { x: into, y: q.y },
+      ];
   const mx = (p.x + q.x) / 2;
   const my = (p.y + q.y) / 2;
   return corners.map((k) => ({ dx: Math.round(k.x - mx), dy: Math.round(k.y - my) }));
@@ -457,6 +556,7 @@ const sameBends = (a: ArrowElement['curvePoints'], b: FlowchartConnectorRoute['c
 function sameRoute(c: ArrowElement, r: FlowchartConnectorRoute): boolean {
   if (c.from.kind !== 'pinned' || c.to.kind !== 'pinned') return false;
   if (c.from.anchor !== r.from || c.to.anchor !== r.to) return false;
+  if (r.exactEnd && c.exactEnd !== true) return false;
   if (r.arrowStyle === undefined) return true;
   return (c.arrowStyle ?? 'straight') === r.arrowStyle && sameBends(c.curvePoints, r.curvePoints);
 }
@@ -467,6 +567,9 @@ type Placed = {
   // A laned chart's connectors that skip a rank, and the cross-axis line each runs along: the free
   // strip inside the top (or left) of its target's lane, where no step ever sits.
   channels?: Map<ElementId, number>;
+  // A laned chart's rank-skipping connectors whose source row is clear across the skipped ranks: they run along it
+  // and drop into the target just before its rank.
+  drops?: Set<ElementId>;
 };
 
 // The layered layout of the connected steps, sizes fixed, translated so the reference keeps its
@@ -623,12 +726,24 @@ function layoutLaned(
   const shift = <T extends Pt>(p: T): T => ({ ...p, x: p.x + dx, y: p.y + dy });
   const byId = new Map(steps.map((s) => [s.id, s]));
   const channels = new Map<ElementId, number>();
+  const drops = new Set<ElementId>();
   for (const c of connectors) {
     if (c.from.kind !== 'pinned' || c.to.kind !== 'pinned') continue;
     const r1 = rank.get(c.from.elementId);
     const r2 = rank.get(c.to.elementId);
+    const source = byId.get(c.from.elementId);
     const target = byId.get(c.to.elementId);
-    if (r1 === undefined || r2 === undefined || !target || r2 - r1 < 2) continue;
+    if (r1 === undefined || r2 === undefined || !source || !target || r2 - r1 < 2) continue;
+    // The source's own row clear across the ranks it skips: it runs along that row and drops just before the
+    // target, rather than out to the target lane's strip and back.
+    const rowClear = !steps.some((s) => {
+      const r = rank.get(s.id);
+      return r !== undefined && r > r1 && r < r2 && laneOf(s) === laneOf(source);
+    });
+    if (rowClear) {
+      drops.add(c.id);
+      continue;
+    }
     const lane = laneRects.get(laneOf(target))!;
     const strip = (down ? lane.x + dx : lane.y + dy) + FLOWCHART_LANE_PAD / 2;
     channels.set(c.id, strip);
@@ -637,6 +752,7 @@ function layoutLaned(
     steps: new Map([...local].map(([k, p]) => [k, shift(p)])),
     lanes: new Map([...laneRects].map(([k, r]) => [k, shift(r)])),
     channels,
+    drops,
   };
 }
 
@@ -663,6 +779,7 @@ export function applyFlowchartLayout<E extends Element>(
         from: { ...el.from, anchor: route.from },
         to: { ...el.to, anchor: route.to },
       };
+      if (route.exactEnd) next.exactEnd = true;
       if (route.arrowStyle === undefined) return next;
       next.arrowStyle = route.arrowStyle;
       if (route.curvePoints) next.curvePoints = route.curvePoints;

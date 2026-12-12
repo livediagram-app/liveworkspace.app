@@ -30,7 +30,9 @@ export type TeamEventType =
   | 'team_role_changed'
   | 'team_member_removed'
   | 'team_renamed'
-  | 'team_ai_key_changed';
+  | 'team_ai_key_changed'
+  // An organisation's change (organisations.md "The audit log"), logged under the organisation's id.
+  | 'organisation_changed';
 
 export type TeamEvent = {
   id: string;

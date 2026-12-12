@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { arrowLabelPass, type Element as CanvasElement } from '@livediagram/document';
-import { drawnBox, tabFitView } from './tab-fit-view';
+import {
+  arrowLabelPass,
+  markTemplateExamples,
+  type Element as CanvasElement,
+} from '@livediagram/document';
+import { drawnBox, EXAMPLE_TRAY_ALLOWANCE_PX, exampleTrayInsets, tabFitView } from './tab-fit-view';
 import { publishLabelPlate } from '@liveworkspace/workbench/lib/label-plates';
 import { computeFitToScreen } from '@liveworkspace/workbench/lib/viewport';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
@@ -130,5 +134,43 @@ describe('drawnBox', () => {
     // Each run over a new array, so nothing is cached for it.
     const least = Math.min(...Array.from({ length: 5 }, () => cpuMsOf(() => drawnBox([...els]))));
     expect(least).toBeLessThan(cpuBudgetMs(16));
+  });
+});
+
+// docs/specs/008-canvas/minimap.md "The opening fit leaves the example tray clear".
+describe('exampleTrayInsets', () => {
+  const sticky = { ...shape('s', 0, 0), type: 'sticky', label: 'An example idea' } as CanvasElement;
+  const examples = () => markTemplateExamples([sticky]);
+  const at = (el: HTMLElement, top: number, bottom: number) => {
+    el.getBoundingClientRect = () =>
+      ({ left: 0, top, right: 400, bottom, width: 400, height: bottom - top }) as DOMRect;
+    if (!el.isConnected) document.body.append(el);
+    return el;
+  };
+
+  it('reserves nothing when the tab holds no untouched examples', () => {
+    expect(exampleTrayInsets({ top: 0 }, [sticky], 60).top).toBe(0);
+  });
+
+  it('keeps the fit below the tray when it is on screen', () => {
+    const tray = document.createElement('div');
+    tray.setAttribute('data-palette-tray', '');
+    at(tray, 70, 110);
+    const top = exampleTrayInsets({ top: 0 }, examples(), 60).top;
+    // The tray's bottom plus the fit's gap, less the margin the fit keeps anyway.
+    expect(top).toBeGreaterThanOrEqual(110 - 60);
+    expect(top % 2).toBe(0);
+  });
+
+  it('allows for the tray under the palette strip before it has drawn', () => {
+    const bar = document.createElement('div');
+    bar.setAttribute('data-toolbar-palette', '');
+    const strip = document.createElement('div');
+    strip.setAttribute('data-tour-id', 'palette');
+    bar.append(strip);
+    document.body.append(bar);
+    at(strip, 10, 60);
+    const top = exampleTrayInsets({ top: 0 }, examples(), 60).top;
+    expect(top).toBe(Math.ceil((60 + EXAMPLE_TRAY_ALLOWANCE_PX - 60) / 2) * 2);
   });
 });

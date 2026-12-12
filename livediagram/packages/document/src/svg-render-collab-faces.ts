@@ -12,6 +12,7 @@ import {
   QUIZ_CORRECT_GREEN,
   QUIZ_DEFAULT_SECONDS,
   QUIZ_DESIGN_SIZE,
+  quizFanFrame,
   QUIZ_DISC_RADIUS,
   QUIZ_OPTION_HEIGHT,
   QUIZ_OPTION_WIDTH,
@@ -188,9 +189,8 @@ export function svgCollabFace(
       // cannot run a countdown, so an unrevealed card exports as the closed
       // disc (the question stays hidden, as it is on the canvas) and a revealed
       // one exports the question with the right answer in green.
-      const scale = Math.min(el.width, el.height) / QUIZ_DESIGN_SIZE;
-      const ox = el.x + (el.width - QUIZ_DESIGN_SIZE * scale) / 2;
-      const oy = el.y + (el.height - QUIZ_DESIGN_SIZE * scale) / 2;
+      // The fan's square (quiz.md "The footprint"): the box on a quiz saved before, else the fan round its disc.
+      const { x: ox, y: oy, scale } = quizFanFrame(el);
       const c = QUIZ_DESIGN_SIZE / 2;
       const revealed = el.quizRevealed === true;
       const options = el.quizOptions ?? [];

@@ -118,6 +118,11 @@ export function anchorOutline(el: BoxedElement): AnchorOutline | null {
     return { kind: 'ellipse', cx: x + w / 2, cy: y + h / 2, rx: w / 2, ry: h / 2 };
   }
   if (el.shape === 'stadium') return { kind: 'polygon', points: stadiumOutline(x, y, w, h) };
+  // A round mind node (a bubble map's bubble, Full corners) draws as a circle on a square and a pill otherwise, so its
+  // anchors sit on that outline: a spoke joining it at a corner meets the circle, not the empty box corner.
+  if (el.shape === 'mind-node' && el.borderRadius === 'full') {
+    return { kind: 'polygon', points: stadiumOutline(x, y, w, h) };
+  }
   if (el.shape === 'actor') return { kind: 'polygon', points: actorOutline(el, x, y) };
   if (el.shape === 'cylinder') return { kind: 'polygon', points: cylinderOutline(x, y, w, h) };
   const poly = POLYGONS[el.shape];

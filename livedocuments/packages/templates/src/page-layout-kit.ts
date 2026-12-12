@@ -69,6 +69,22 @@ export function headlineTextScale(w: number, h: number, label: string): number {
   return Math.round((fontPx / LABEL_FONT_PX.lg) * 100) / 100;
 }
 
+// A figure's type (Work Tracker 1731): a bold figure's glyphs (digits, £, %, m, k) are wider than a headline's mean,
+// and the canvas keeps a little room inside the box, so a figure fitted by GLYPH_WIDTH lost its last character on a
+// 4:3 slide ("£4.2m" drew as "£4.2"). FIGURE_GLYPH_WIDTH is a bold figure's widest mean advance, FIGURE_PAD_PX the
+// room kept either side.
+const FIGURE_GLYPH_WIDTH = 0.72;
+const FIGURE_PAD_PX = 8;
+
+/** A figure's largest textScale (lg type) at which one line of `label` fits a box `w` wide: a figure is one word, so
+ *  the canvas would break it between its characters rather than wrap it. Layouts cap a figure by it, and change_pages
+ *  refits a figure written in by it. */
+export function figureTextScale(w: number, label: string): number {
+  const room = Math.max(1, w - 2 * FIGURE_PAD_PX);
+  const fontPx = room / (Math.max(1, [...label].length) * FIGURE_GLYPH_WIDTH);
+  return Math.floor((fontPx / LABEL_FONT_PX.lg) * 100) / 100;
+}
+
 export function kit(box: LayoutBox): Kit {
   const r = (n: number) => Math.round(n);
   return {

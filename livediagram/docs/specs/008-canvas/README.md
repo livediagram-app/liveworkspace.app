@@ -3,6 +3,7 @@
 Follow the references below only as needed; never upfront.
 
 - ./canvas-and-palette.md - when working on Canvas and palette: The canvas and its palette strip: canvas tools, every element kind, drawing, rich-text labels
+- ./template-quality.md - when working on a template's look: the 8.5 of 10 bar every template is held to, how one is looked at, what the opening view leaves clear (tray, Map), where the session kit stands, text and mind map rules, and the tests that hold them
 - ./element-menu-quick-bar.md - when working on the element menu's quick bar: Assign Action, Comment, Link and Note, and Clear Styles, above every category
 - ./arrow-anchors.md - when working on Arrow anchors and auto-rebind: The sixteen anchor ids, the anchors each shape offers and where they sit, outline projection, the creation anchor, the converging fan, and the auto-rebind that moves an end to the facing side (same position class) only when its drawn path runs through a shape, plus same-side crossing swaps
 - ./blueprints/README.md - when implementing a canvas spec that has a blueprint (arrow anchors, labels, bending, quick style panel)

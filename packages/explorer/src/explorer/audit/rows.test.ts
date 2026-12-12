@@ -19,6 +19,7 @@ import {
   type AuditSentence,
 } from './rows';
 import { kindWords } from '../../words';
+import { quoted } from '../../quoted';
 
 const ev = (type: TeamAuditEventType, over: Partial<TeamAuditEvent> = {}): TeamAuditEvent => ({
   id: 'e1',
@@ -38,6 +39,41 @@ const says = (type: TeamAuditEventType, over: Partial<TeamAuditEvent> = {}) =>
   line(auditSentence(ev(type, over), 't1'));
 
 describe('auditSentence', () => {
+  it("words an organisation's every change", () => {
+    const org = (change: string, more: Record<string, string> = {}) =>
+      says('organisation_changed', { detail: { change, targetTeamName: 'Engineering', ...more } });
+    expect(org('team_created')).toBe('Ann Lee created the team Engineering');
+    expect(org('team_renamed')).toBe('Ann Lee renamed a team to Engineering');
+    expect(org('team_deleted')).toBe('Ann Lee deleted the team Engineering');
+    expect(org('team_added')).toBe('Ann Lee added the team Engineering');
+    expect(org('team_moved_out')).toBe(
+      'Ann Lee moved the team Engineering to another organisation',
+    );
+    expect(org('admin_added')).toBe('Ann Lee made Bo Chen an organisation admin');
+    expect(org('admin_removed')).toBe('Ann Lee removed Bo Chen as an organisation admin');
+    expect(org('request_accepted', { kind: 'join_team' })).toBe(
+      'Ann Lee let Bo Chen join Engineering',
+    );
+    expect(org('request_accepted', { kind: 'add_team' })).toBe(
+      'Ann Lee accepted the request to add Engineering',
+    );
+    expect(org('request_refused', { kind: 'join_team' })).toBe(
+      'Ann Lee refused Bo Chen joining Engineering',
+    );
+    expect(org('renamed')).toBe('Ann Lee renamed the organisation to Roadmap');
+    expect(org('merged', { from: 'Acme' })).toBe('Ann Lee merged in Acme');
+    expect(org('billing_changed')).toBe('Ann Lee changed the organisation’s billing');
+    expect(org('something_new')).toBe('Ann Lee changed the organisation');
+    expect(
+      auditDetail(
+        ev('organisation_changed', { detail: { change: 'billing_changed', billing: 'all_teams' } }),
+      ),
+    ).toBe('Pro for all teams');
+    expect(
+      auditDetail(ev('organisation_changed', { detail: { change: 'renamed', from: 'Northwind' } })),
+    ).toBe(`Was ${quoted('Northwind')}`);
+  });
+
   it('words every kind', () => {
     expect(says('team_invite_sent', { detail: { role: 'admin' } })).toBe(
       'Ann Lee invited Bo Chen as an Admin',
@@ -196,9 +232,19 @@ describe('auditPill', () => {
   it('puts every kind under one of the seven pills', () => {
     const pills = new Set(TEAM_AUDIT_EVENT_TYPES.map(auditPill));
     expect([...pills].sort()).toEqual(
-      ['AI Key', 'Approvals', 'Connections', 'Files', 'Members', 'Settings', 'Sharing'].sort(),
+      [
+        'AI Key',
+        'Approvals',
+        'Connections',
+        'Files',
+        'Members',
+        'Organisation',
+        'Settings',
+        'Sharing',
+      ].sort(),
     );
     expect(auditPill('setting_changed')).toBe('Settings');
+    expect(auditPill('organisation_changed')).toBe('Organisation');
     expect(auditPill('team_joined')).toBe('Members');
     expect(auditPill('unshared')).toBe('Sharing');
     expect(auditPill('deleted')).toBe('Files');

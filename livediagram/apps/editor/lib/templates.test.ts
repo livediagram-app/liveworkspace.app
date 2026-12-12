@@ -318,13 +318,15 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // sticker.
     retrospective: { names: ['Board', 'Stickies'], scaffold: 21, content: 33 },
     // Axes: how-to, four quadrants of tile, glyph, name and rule, two axis
-    // arrows and their six labels, three rail steps and the vote hint.
-    // Items: title, eight ideas with their tally discs, and the vote button,
-    // estimate card and commit checklist.
-    'prioritization-matrix': { names: ['Axes', 'Items'], scaffold: 29, content: 23 },
-    // Board: how-to, vote hint, two theme frames and the Unsorted label.
-    // Stickies: title, vote button, 2 themes, 4 insights + tally discs, 12 notes.
-    'affinity-map': { names: ['Board', 'Stickies'], scaffold: 5, content: 27 },
+    // arrows and their six labels, four rail steps and the timer and vote lines.
+    // Items: title, eight ideas with their tally discs, and the timer and vote
+    // buttons, estimate card and commit checklist (the rail holds the session's
+    // tools, so the kit adds none).
+    'prioritization-matrix': { names: ['Axes', 'Items'], scaffold: 31, content: 21 },
+    // Board: how-to, two theme frames and the Unsorted label.
+    // Stickies: title, 2 themes, 4 insights + tally discs, 12 notes, and the session kit's Timer and Vote with
+    // their lines.
+    'affinity-map': { names: ['Board', 'Stickies'], scaffold: 4, content: 28 },
     // Backbone: how-to, journey arrow, three release lanes, three activities
     // and six tasks. Stories: title, the persona and its sticker, 20 stories.
     'user-story-map': { names: ['Backbone', 'Stories'], scaffold: 14, content: 28 },
@@ -343,9 +345,9 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // hint. Notes: title, 12 stickies and four moves of card, chip and text.
     swot: { names: ['Quadrants', 'Notes'], scaffold: 25, content: 30 },
     // Canvas: nine blocks of container, header, glyph and fill-order chip,
-    // plus the how-to and the four area-key chips. Notes: the title, 23
-    // stickies and the value-proposition sticker.
-    'business-model-canvas': { names: ['Canvas', 'Notes'], scaffold: 41, content: 30 },
+    // plus the how-to and the four area-key chips. Notes: the title, 18
+    // stickies, the value-proposition sticker and the session kit's five.
+    'business-model-canvas': { names: ['Canvas', 'Notes'], scaffold: 41, content: 25 },
     // Six blocks (4 quadrants + Pains / Gains) of container, header and
     // glyph, plus the persona card; notes are the 12 stickies plus the
     // persona's sticker, name and goal.
@@ -388,43 +390,44 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     'mad-sad-glad': { names: ['Board', 'Stickies'], scaffold: 19, content: 26 },
     // 4Ls: how-to, rail note, numbers heading, 4 quadrants + strip, glyphs,
     // names, prompts, strip header + hint. Stickies: title, rocket, mood
-    // check, timer + vote, stat row, 24 notes (6 per quadrant), 2 checklists.
-    'four-ls': { names: ['Board', 'Stickies'], scaffold: 23, content: 32 },
-    // Sailboat: how-to, rail note, the drawn scene (sky, sea + wake, setting
-    // sun, gulls, boat, rocks, island), 3 gust arrows, 4 zones of panel, name,
-    // prompt and glyph, the anchor rope + drawn anchor, actions panel, header,
-    // hint + glyph, island + Shout-outs headings. Stickies: title, mood check,
-    // agenda, timer + vote, 32 zone notes (8 per zone), 3 shout-outs,
-    // checklist, progress bar, clap sticker.
-    sailboat: { names: ['Board', 'Stickies'], scaffold: 61, content: 43 },
+    // check, timer + vote, stat row, 12 notes (3 per quadrant), 2 checklists.
+    'four-ls': { names: ['Board', 'Stickies'], scaffold: 23, content: 20 },
+    // Sailboat: how-to, the drawn scene (sky, sea + wake, setting sun, gulls,
+    // boat, rocks, island), 3 gust arrows, 4 zones of panel, name, prompt and
+    // glyph, the anchor rope + drawn anchor, actions panel, header, hint +
+    // glyph. Stickies: title, mood check, timer + vote, 14 zone notes (4 in
+    // each sky zone, 3 in each sea zone), the checklist.
+    sailboat: { names: ['Board', 'Stickies'], scaffold: 57, content: 19 },
     // Board: the subtitle, the question's paper and heading, the rail note, 4 column panels with their
     // header, glyph and hint. Stickies: the title, the question, the timer and vote, and 16 ideas.
     brainstorm: { names: ['Board', 'Stickies'], scaffold: 20, content: 20 },
     // Board: the subtitle, the icebreaker's paper and heading, 3 column panels with their header, glyph
     // and hint, the Out of scope and Parking lot headings and the note under the agenda. Stickies: the
-    // title, the mood check, the icebreaker and its timer, the goals, 2 out-of-scope notes, the agenda,
-    // the vote, 4 rules and a parked note.
-    'workshop-board': { names: ['Board', 'Stickies'], scaffold: 18, content: 14 },
-    // Report: caption, 4 section headings, 5 phase headers, the summary card,
+    // title, the mood check, the icebreaker with its example and timer, the goals, 2 out-of-scope notes,
+    // the agenda, the vote, 4 rules and a parked note.
+    'workshop-board': { names: ['Board', 'Stickies'], scaffold: 18, content: 15 },
+    // Report: caption, 5 section headings, 5 phase headers, the summary card,
     // the Blameless callout and 3 findings columns. Findings: title, 3 chips,
-    // summary, stat row, 10 timeline cards, the impact spans, 5 whys, the
-    // root cause, chain arrows, 9 stickies, the clover and the actions table.
-    'incident-postmortem': { names: ['Report', 'Findings'], scaffold: 44, content: 89 },
+    // summary, stat row, 5 timeline cards, the impact spans, 5 whys, the
+    // root cause, chain arrows, 3 stickies, the clover, the actions table,
+    // the timer and the vote.
+    'incident-postmortem': { names: ['Report', 'Findings'], scaffold: 41, content: 65 },
     // Matrix: caption, 2 section headings, 25 score cells, 20 axis step
-    // lines, 2 axis titles, 4 band chips, checklist + vote labels. Risks:
+    // lines, 2 axis titles, 4 band chips, timer + vote labels. Risks:
     // title, 2 chips, 7 markers (R1 to R6 + R1's residual), the residual
-    // arrow, the register, the review sticky + sticker, checklist and vote.
-    'risk-matrix': { names: ['Matrix', 'Risks'], scaffold: 60, content: 19 },
+    // arrow, the register, the review sticky + sticker, timer and vote.
+    'risk-matrix': { names: ['Matrix', 'Risks'], scaffold: 60, content: 16 },
     // Levels: how-to, four level bands with rail tile, glyph, name and rule,
-    // and the sub-opportunity rail note. Tree: title, outcome card + ring,
-    // six opportunities with evidence chips, the target ribbon, three
-    // solutions, six tests with verdict chips, and 15 rake lines.
-    'opportunity-solution-tree': { names: ['Levels', 'Tree'], scaffold: 22, content: 52 },
+    // the sub-opportunity rail note and the two tools' labels. Tree: title,
+    // outcome card + ring, six opportunities with evidence chips, the target
+    // ribbon, three solutions, six tests with verdict chips, 15 rake lines,
+    // the timer and the vote.
+    'opportunity-solution-tree': { names: ['Levels', 'Tree'], scaffold: 24, content: 49 },
     // Grid: how-to, four quadrants of tile, glyph, name and rule, two axis
     // arrows and six labels, the plan heading + note, the stance key. People:
     // title, nine people and the ghost, the move arrow, the plan table, the
-    // next-step sticky and its pushpin.
-    'stakeholder-map': { names: ['Grid', 'Stakeholders'], scaffold: 36, content: 18 },
+    // next-step sticky and its pushpin, the timer.
+    'stakeholder-map': { names: ['Grid', 'Stakeholders'], scaffold: 36, content: 16 },
     // Sheet: how-to, prompt card, the four steps, the sheet frame, 8 panel
     // frames + number chips, the invite line. Sketches: title + meta, prompt,
     // 2 stickers, timer + vote, done check, sheet name + status, the three
@@ -440,20 +443,20 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // outcomes checklist, 5 attendees, the agenda, 4 parked stickies, 2
     // decision records, actions checklist, rating gauge, next-sync callout.
     'meeting-agenda': { names: ['Board', 'Notes'], scaffold: 37, content: 37 },
-    // Planner: how-to, 3 phase bands, 3 column heads, why labels, the formula
-    // guide + rewrite + SMART check, 3 card frames with section labels, the
-    // check-in strip. Objectives: title + sticker, focus, 6 stickies, 2 corner
-    // people, 3 objectives (chip, sticker, sentence, KRs + bars, steps,
-    // support, rating) and the Today chip.
-    'objectives-planner': { names: ['Planner', 'Objectives'], scaffold: 65, content: 47 },
+    // Planner: how-to, 3 numbered column heads, why labels, the formula
+    // guide + rewrite + SMART check, 2 card frames with section labels.
+    // Objectives: title + sticker, focus, 4 stickies, 2 corner people, 2
+    // objectives (chip, sticker, sentence, KRs + bars, steps, support,
+    // rating) and the session kit's timer.
+    'objectives-planner': { names: ['Planner', 'Objectives'], scaffold: 38, content: 34 },
     // The strategy and systems batch (canvas-and-palette.md "Templates").
-    // Map: caption, 4 stage bands with name, trait and 3 rules, 2 axes and 4 axis words, 3 panel headings (3 each),
+    // Map: caption, 4 stage bands with name, trait and 3 rules, 2 axes and 4 axis words, 2 panel headings (3 each),
     // the legend's 5 labels and 5 samples. Components: title, the user, their line and name, 12 chips, 11 needs,
-    // 2 ghosts and movements, the inertia bar and caption, 3 play markers, 3 play cards (4 each), the questions.
-    'wardley-map': { names: ['Map', 'Components'], scaffold: 41, content: 52 },
-    // Model: caption, 3 trust boundaries, 9 DFD nodes, 9 flows, the STRIDE heading and six rows (3 each), the other
-    // two headings. Threats: title, 2 chips, 10 badges, 3 top-threat cards (4 each), the checklist.
-    'threat-model': { names: ['Model', 'Threats'], scaffold: 49, content: 26 },
+    // 2 ghosts and movements, the inertia bar and caption, 3 play markers, 3 play cards (4 each).
+    'wardley-map': { names: ['Map', 'Components'], scaffold: 38, content: 51 },
+    // Model: caption, 3 trust boundaries, 9 DFD nodes, 9 flows, the STRIDE heading and six rows (3 each), the Top
+    // threats heading. Threats: title, 2 chips, 10 badges, 3 top-threat cards (4 each).
+    'threat-model': { names: ['Model', 'Threats'], scaffold: 46, content: 25 },
     // Blueprint: caption, 5 stage headers, 5 bands (3 each), 3 lines and their names, the legend's 3 samples and 3
     // labels. Service: title, 25 cards, 4 left-to-right and 15 downward arrows, 5 evidence links, 5 faces, 4 marks
     // and their notes, the star, the Fix first card (3).
@@ -461,14 +464,13 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // Levels: caption, 4 level bands with name and meaning. Tree: title, goal chip, 12 cards and their trend badges,
     // 7 input / carried tags, the ring, 11 connectors, 6 operators, the levers card.
     'metric-tree': { names: ['Levels', 'Tree'], scaffold: 13, content: 52 },
-    // Canvas: caption, 2 titles, 3 sections, 3 headings (3 each), the circle, 2 chords, 3 headings (3 each), 3 rail
-    // labels. Notes: title, 4 + 3 + 3 map notes, 12 profile notes and their ranks, 4 fit lines, the rail card,
-    // timer, vote and rating.
-    'value-proposition-canvas': { names: ['Canvas', 'Notes'], scaffold: 30, content: 43 },
-    // Generations: caption, 3 bands with name, the key heading, 4 line rows (2 each), the has-died sample and label,
-    // Family stories heading. People: title, 14 cards, 5 unions (dot, 2 lines, caption), 7 child lines, the how-to,
-    // 3 stories and their pins.
-    'family-tree': { names: ['Generations', 'People'], scaffold: 19, content: 51 },
+    // Canvas: caption, 2 titles, 3 sections, 3 headings (3 each), the circle, 2 chords, 3 headings (3 each), 3 tool
+    // labels. Notes: title, 3 + 2 + 2 map notes, 6 profile notes and their ranks, 2 fit lines, timer, vote and
+    // rating.
+    'value-proposition-canvas': { names: ['Canvas', 'Notes'], scaffold: 30, content: 25 },
+    // Generations: caption, 3 bands with name, the key's 5 samples and labels. People: title, 14 cards, 5 unions
+    // (dot, 2 lines, caption), 7 child lines, 2 stories and their pins.
+    'family-tree': { names: ['Generations', 'People'], scaffold: 17, content: 47 },
     // Map: caption, 6 process headers, 5 push arrows, 2 information cards and 3 flows, 23 ladder rungs, the key's 4
     // samples and labels. Stream: title, 2 chips, 6 data boxes, 6 triangles and waits, 2 bursts and fixes, 12 rung
     // figures, the totals and the future state.
@@ -478,9 +480,9 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // the content the title, the notes, the rail's question and two tools, and the closing checklists.
     // Matrix: how-to, 4 axis words, 4 panels (4 each), the closing (4). Tasks: title, 16 notes, the checklist.
     'eisenhower-matrix': { names: ['Matrix', 'Tasks'], scaffold: 25, content: 18 },
-    // Lenses: how-to, the rail's heading and steps, 6 lenses (4 each), the closing (4). Notes: title, the question,
-    // timer and vote, 18 notes, the checklist.
-    'pestle-analysis': { names: ['Lenses', 'Notes'], scaffold: 31, content: 23 },
+    // Lenses: how-to, 6 lenses (4 each), the closing (4). Notes: title, the question, timer and vote, 12 notes, the
+    // checklist.
+    'pestle-analysis': { names: ['Lenses', 'Notes'], scaffold: 29, content: 17 },
     // Chart: how-to, the rail's heading and steps, 3 columns (4 each). Notes: title, the question, timer and vote,
     // 12 notes.
     'kwl-chart': { names: ['Chart', 'Notes'], scaffold: 15, content: 16 },
@@ -496,8 +498,8 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     'c4-container': { names: ['Boundary', 'Containers'], scaffold: 10, content: 25 },
     'c4-component': { names: ['Boundary', 'Components'], scaffold: 10, content: 19 },
     // Record: header, the panels and their headings. Decision: status chip, the copy, the options table, the
-    // decision card, the before and after sketch, the consequences and the follow-ups.
-    'architecture-decision-record': { names: ['Record', 'Decision'], scaffold: 17, content: 23 },
+    // decision card, the before and after sketch and the consequences.
+    'architecture-decision-record': { names: ['Record', 'Decision'], scaffold: 15, content: 21 },
     // Board: the column containers and headers, the rail's panels. Stories: the goal, the capacity row, the mood
     // check, the timer and vote, and the stories, risks and done list.
     'sprint-planning': { names: ['Board', 'Stories'], scaffold: 21, content: 21 },
@@ -505,12 +507,12 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // quotes, three insights and three questions, and the timer and vote.
     'interview-synthesis': { names: ['Board', 'Notes'], scaffold: 16, content: 31 },
     // Canvas: how-to, the three key chips, nine blocks of container, header, glyph, prompt and fill-order chip, and
-    // the three companion boxes' rule and heading. Notes: the title, 25 stickies, the sticker and the session kit's five.
-    'lean-canvas': { names: ['Canvas', 'Notes'], scaffold: 55, content: 32 },
-    // Forces: how-to, five panels of panel, glyph, name and questions, the four arrows, the rating key (two lines,
-    // three chips and their meanings) and the strip's frame, glyph, heading and hint. Findings: the title, five
-    // rating chips, 15 stickies, the market card (card, glyph, heading, text), three moves and the session kit's five.
-    'five-forces': { names: ['Forces', 'Findings'], scaffold: 37, content: 39 },
+    // the three companion boxes' rule and heading. Notes: the title, 21 stickies, the sticker and the session kit's five.
+    'lean-canvas': { names: ['Canvas', 'Notes'], scaffold: 55, content: 28 },
+    // Forces: how-to, five panels of panel, glyph, name and question, the four arrows, and the strip's frame, heading
+    // and hint. Findings: the title, five rating chips, 10 stickies, three moves (card, chip, text) and the session
+    // kit's five.
+    'five-forces': { names: ['Forces', 'Findings'], scaffold: 28, content: 30 },
   };
 
   it('pins each layered template’s names and scaffold / content split', () => {

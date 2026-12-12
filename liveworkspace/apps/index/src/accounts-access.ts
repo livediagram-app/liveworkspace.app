@@ -20,8 +20,11 @@ export type PersonTeams = AdminTeams;
 // Reads on a page's path (the audit log, a webhook's check), each with an answer when accounts can't say: 3 s.
 export const TIMEOUT_MS = 3_000;
 
-// The person's teams as accounts answers now; none for an id it refuses, null when it can't say.
-async function teamsNow(env: Env, personId: string): Promise<TeamClaim[] | null> {
+type TeamsNow = { teams: TeamClaim[]; runs: string[] };
+
+// The person's teams as accounts answers now (with those they entered as an organisation's admin), and the
+// organisations they run; none for an id it refuses, null when it can't say.
+async function teamsNow(env: Env, personId: string): Promise<TeamsNow | null> {
   const key = env.MERGE_KEY?.trim();
   if (!key) return null;
   try {
@@ -33,9 +36,16 @@ async function teamsNow(env: Env, personId: string): Promise<TeamClaim[] | null>
       signal: deadlineSignal(TIMEOUT_MS),
     });
     // An id accounts refuses (a closed account's `deleted`) is in nothing and runs nothing.
-    if (res.status === 400) return [];
+    if (res.status === 400) return { teams: [], runs: [] };
     if (!res.ok) return null;
-    return readTeamsClaim(((await res.json()) as { teams?: unknown }).teams) ?? [];
+    const body = (await res.json()) as { teams?: unknown; organisations?: unknown };
+    const organisations = Array.isArray(body.organisations) ? body.organisations : [];
+    return {
+      teams: readTeamsClaim(body.teams) ?? [],
+      runs: organisations.flatMap((o: { id?: unknown; role?: unknown }) =>
+        typeof o?.id === 'string' && o.role === 'admin' ? [o.id] : [],
+      ),
+    };
   } catch {
     return null;
   }
@@ -43,8 +53,11 @@ async function teamsNow(env: Env, personId: string): Promise<TeamClaim[] | null>
 
 export function accountsAdminTeams(env: Env): AdminTeams {
   return async (personId) => {
-    const teams = await teamsNow(env, personId);
-    return teams && new Set(teams.filter((t) => t.role === 'admin').map((t) => t.id));
+    const now = await teamsNow(env, personId);
+    // The teams they run, and the organisations: an organisation's log is under its id (team-audit-log.md).
+    return (
+      now && new Set([...now.teams.filter((t) => t.role === 'admin').map((t) => t.id), ...now.runs])
+    );
   };
 }
 
@@ -102,7 +115,7 @@ export function accountsPeopleNames(env: Env): PeopleNames {
 
 export function accountsPersonTeams(env: Env): PersonTeams {
   return async (personId) => {
-    const teams = await teamsNow(env, personId);
-    return teams && new Set(teams.map((t) => t.id));
+    const now = await teamsNow(env, personId);
+    return now && new Set(now.teams.map((t) => t.id));
   };
 }

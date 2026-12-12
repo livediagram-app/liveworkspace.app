@@ -406,6 +406,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M9 10h6M9 13h6M9 16h3.5" />
     </Glyph>
   ),
+  // A building with its floors: the organisation every team sits in.
+  organisations: (
+    <Glyph>
+      <path d="M6 21V4.5a1.5 1.5 0 011.5-1.5h6A1.5 1.5 0 0115 4.5V21" />
+      <path d="M15 9h3.5A1.5 1.5 0 0120 10.5V21" />
+      <path d="M3.5 21h17M9 7h3M9 11h3M9 15h3" />
+    </Glyph>
+  ),
   // An envelope with the invitee on it, which is how a role reaches someone.
   'roles-and-invites': (
     <Glyph>

@@ -15,7 +15,8 @@ import { TEMPLATE_CONTENT_LAYER_ID, TEMPLATE_SCAFFOLD_LAYER_ID } from './templat
 import { PAPER_INK } from '@liveworkspace/template-previews/template-inks';
 
 // Empathy map: a persona card over Says / Thinks / Does / Feels quadrants,
-// with the Pains / Gains strip the modern canvas adds beneath. Same bones as
+// with the Pains / Gains strip the modern canvas adds beneath, every block
+// a header over two notes side by side. Same bones as
 // the SWOT (tinted containers, a header in a deeper hue, a role glyph
 // top-right) but the starters are sticky notes in the quadrant's own hue,
 // because empathy-map input is verbatim research capture rather than
@@ -94,20 +95,20 @@ const EMPATHY_STRIP: EmpathyBlock[] = [
 ];
 
 export function buildEmpathyMap(cx: number, cy: number): Element[] {
-  const cellW = 560;
-  const gap = 28;
-  const pad = 20;
-  const headerH = 56;
-  const iconSize = 48;
-  const stickyH = 110;
-  const stickyGap = 16;
+  const cellW = 520;
+  const gap = 20;
+  const pad = 16;
+  const headerH = 44;
+  const iconSize = 36;
+  const stickyH = 76;
+  const stickyGap = 12;
   const totalW = cellW * 2 + gap;
-  const personaH = 132;
-  // Quadrant: header, then two stacked notes. Strip block: header, then two
-  // notes side by side, so the strip reads as a lighter band under the grid.
-  const quadH = pad + headerH + stickyGap + stickyH * 2 + stickyGap + pad;
-  const stripH = pad + headerH + stickyGap + stickyH + pad;
-  const totalH = personaH + gap + quadH * 2 + gap + gap * 2 + stripH;
+  const personaH = 96;
+  // Every block: its header, then its two notes side by side, so the six blocks read as one even grid.
+  const blockH = pad + headerH + stickyGap + stickyH + pad;
+  // A wider gap sets the Pains / Gains strip apart from the quadrants: it is the synthesis of what they observed.
+  const stripGap = gap * 2;
+  const totalH = personaH + gap + blockH * 2 + gap + stripGap + blockH;
   const left = cx - totalW / 2;
   const top = cy - totalH / 2;
 
@@ -124,18 +125,18 @@ export function buildEmpathyMap(cx: number, cy: number): Element[] {
     strokeColor: '#cbd5e1',
     layerId: TEMPLATE_SCAFFOLD_LAYER_ID,
   });
-  const stickerSize = 92;
+  const stickerSize = 64;
   elements.push({
-    ...createShape('sticker', left + pad + 4, top + (personaH - stickerSize) / 2),
+    ...createShape('sticker', left + pad, top + (personaH - stickerSize) / 2),
     width: stickerSize,
     height: stickerSize,
     stickerId: 'emoji-person',
     layerId: TEMPLATE_CONTENT_LAYER_ID,
   });
-  const textX = left + pad + stickerSize + 28;
+  const textX = left + pad + stickerSize + 20;
   const textW = totalW - (textX - left) - pad;
   elements.push({
-    ...createText(textX, top + 22),
+    ...createText(textX, top + 10),
     width: textW,
     height: 44,
     label: 'Priya · Team lead at a 40-person startup',
@@ -150,9 +151,9 @@ export function buildEmpathyMap(cx: number, cy: number): Element[] {
     { text: 'get six people planning from one shared picture, without another tool to babysit.' },
   ];
   elements.push({
-    ...createText(textX, top + 70),
+    ...createText(textX, top + 56),
     width: textW,
-    height: 40,
+    height: 28,
     label: runsPlainText(goalRuns),
     richText: goalRuns,
     textSize: 'sm',
@@ -161,11 +162,11 @@ export function buildEmpathyMap(cx: number, cy: number): Element[] {
     layerId: TEMPLATE_CONTENT_LAYER_ID,
   });
 
-  const block = (b: EmpathyBlock, x: number, y: number, h: number, sideBySide: boolean) => {
+  const block = (b: EmpathyBlock, x: number, y: number) => {
     elements.push({
       ...createShape('square', x, y),
       width: cellW,
-      height: h,
+      height: blockH,
       fillColor: b.fill,
       strokeColor: b.stroke,
       layerId: TEMPLATE_SCAFFOLD_LAYER_ID,
@@ -189,13 +190,10 @@ export function buildEmpathyMap(cx: number, cy: number): Element[] {
       layerId: TEMPLATE_SCAFFOLD_LAYER_ID,
     });
     const noteTop = y + pad + headerH + stickyGap;
-    const noteW = sideBySide ? (cellW - pad * 2 - stickyGap) / 2 : cellW - pad * 2;
+    const noteW = (cellW - pad * 2 - stickyGap) / 2;
     b.notes.forEach((note, i) => {
       elements.push({
-        ...createSticky(
-          x + pad + (sideBySide ? i * (noteW + stickyGap) : 0),
-          noteTop + (sideBySide ? 0 : i * (stickyH + stickyGap)),
-        ),
+        ...createSticky(x + pad + i * (noteW + stickyGap), noteTop),
         width: noteW,
         height: stickyH,
         label: note,
@@ -211,12 +209,10 @@ export function buildEmpathyMap(cx: number, cy: number): Element[] {
   EMPATHY_QUADRANTS.forEach((q, i) => {
     const col = i % 2;
     const row = Math.floor(i / 2);
-    block(q, left + col * (cellW + gap), gridTop + row * (quadH + gap), quadH, false);
+    block(q, left + col * (cellW + gap), gridTop + row * (blockH + gap));
   });
-  // A double gap sets the strip apart from the quadrants: it is the
-  // synthesis of what the four blocks above observed.
-  const stripTop = gridTop + quadH * 2 + gap + gap * 2;
-  EMPATHY_STRIP.forEach((b, i) => block(b, left + i * (cellW + gap), stripTop, stripH, true));
+  const stripTop = gridTop + blockH * 2 + gap + stripGap;
+  EMPATHY_STRIP.forEach((b, i) => block(b, left + i * (cellW + gap), stripTop));
 
   return elements;
 }

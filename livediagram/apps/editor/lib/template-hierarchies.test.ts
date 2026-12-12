@@ -342,16 +342,16 @@ describe('sitemap template', () => {
   const home = byLabel(els, 'Home');
   const nodes = shapes(els, 'mind-node');
 
-  it('is a live mind map: every card a mind node, Home its downward root', () => {
+  it('is a live mind map: every card a mind node, Home its root in the tree flow', () => {
     expect(shapes(els).every((s) => s.shape === 'mind-node')).toBe(true);
     expect(home.mindParentId).toBeUndefined();
-    expect(home.mindFlow).toBe('downward');
+    expect(home.mindFlow).toBe('tree');
     expect(nodes.filter((n) => !n.mindParentId)).toHaveLength(1);
     // Every node but Home hangs off a parent through one connector.
     expect(lines).toHaveLength(nodes.length - 1);
   });
 
-  it('puts a bold Home over three hued nav sections, each with a glyph', () => {
+  it('puts a bold Home beside three hued nav sections, each with a glyph', () => {
     expect(home.colorPreset).toBe('bold');
     expect(home.iconId).toBe('home');
     const sections = ['Product', 'Pricing', 'Resources'].map((l) => byLabel(els, l));
@@ -374,12 +374,14 @@ describe('sitemap template', () => {
     }
   });
 
-  it('hangs the footer pages far left and the utility pages far right, on dashed lines', () => {
-    const footer = byLabel(els, 'Footer');
-    const utility = byLabel(els, 'Utility');
-    const xs = nodes.filter((n) => n.mindParentId === home.id).map((n) => n.x);
-    expect(footer.x).toBe(Math.min(...xs));
-    expect(utility.x).toBe(Math.max(...xs));
+  it('lists the nav sections first, then the utility and footer pages on dashed lines', () => {
+    const order = nodes
+      .filter((n) => n.mindParentId === home.id)
+      .sort((a, b) => a.y - b.y)
+      .map((n) => n.label);
+    expect(order).toEqual(['Product', 'Pricing', 'Resources', 'Utility', 'Footer']);
+    // The map flows right: every section stands right of Home.
+    expect(nodes.filter((n) => n.mindParentId === home.id).every((n) => n.x > home.x)).toBe(true);
     const dashed = lines.filter((a) => a.strokeStyle === 'dashed');
     expect(dashed).toHaveLength(6);
   });
@@ -391,7 +393,7 @@ describe('sitemap template', () => {
   });
 
   it('is exactly the tidy layout, so it grows tidily', () => {
-    const layout = layoutMindTree(nodes, home.id, 'downward');
+    const layout = layoutMindTree(nodes, home.id, 'tree');
     const dx = home.x - layout.get(home.id)!.x;
     const dy = home.y - layout.get(home.id)!.y;
     for (const n of nodes) {

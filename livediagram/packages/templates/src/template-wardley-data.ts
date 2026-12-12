@@ -42,25 +42,25 @@ type WardleyComponent = {
 };
 
 export const WARDLEY_COMPONENTS: readonly WardleyComponent[] = [
-  { id: 'need', label: 'Lunch for the team, on time', evolution: 0.55, visibility: 0.88 },
+  { id: 'need', label: 'Lunch for the team, on time', evolution: 0.55, visibility: 0.85 },
   { id: 'group', label: 'Group ordering', evolution: 0.33, visibility: 0.74 },
   { id: 'menu', label: 'Menu and dietary filters', evolution: 0.62, visibility: 0.7 },
   { id: 'split', label: 'Split payment', evolution: 0.55, visibility: 0.6 },
-  { id: 'restaurants', label: 'Restaurant network', evolution: 0.68, visibility: 0.47 },
+  { id: 'restaurants', label: 'Restaurant network', evolution: 0.68, visibility: 0.42 },
   {
     id: 'scheduling',
     label: 'Delivery scheduling',
     evolution: 0.28,
     visibility: 0.47,
-    heading: { evolution: 0.5, caption: 'Buy, don’t build', at: 0.67 },
+    heading: { evolution: 0.6, caption: 'Buy, don’t build', at: 0.62 },
   },
-  { id: 'payments', label: 'Payments', evolution: 0.84, visibility: 0.42 },
+  { id: 'payments', label: 'Payments', evolution: 0.84, visibility: 0.47 },
   { id: 'forecasting', label: 'Demand forecasting', evolution: 0.1, visibility: 0.33, play: 1 },
   {
     id: 'routing',
     label: 'Route optimisation',
-    evolution: 0.42,
-    visibility: 0.27,
+    evolution: 0.39,
+    visibility: 0.25,
     heading: { evolution: 0.78, caption: 'Use a routing API' },
     play: 2,
   },
@@ -68,11 +68,11 @@ export const WARDLEY_COMPONENTS: readonly WardleyComponent[] = [
     id: 'couriers',
     label: 'Courier fleet',
     evolution: 0.64,
-    visibility: 0.19,
+    visibility: 0.14,
     inertia: 'Owned van contracts',
     play: 3,
   },
-  { id: 'maps', label: 'Maps API', evolution: 0.86, visibility: 0.16 },
+  { id: 'maps', label: 'Maps API', evolution: 0.82, visibility: 0.16 },
   { id: 'cloud', label: 'Cloud compute', evolution: 0.93, visibility: 0.06 },
 ];
 
@@ -105,11 +105,4 @@ export const WARDLEY_PLAYS: readonly { verb: string; text: string }[] = [
     text: 'Routing is a commodity now: rent it, and move the team to forecasting.',
   },
   { verb: 'Watch', text: 'Couriers are moving to gig platforms: our van contracts hold us back.' },
-];
-
-export const WARDLEY_QUESTIONS: readonly { text: string; done?: boolean }[] = [
-  { text: 'Where are we building what we could buy?', done: true },
-  { text: 'What will evolve in the next 18 months?' },
-  { text: 'Where is our inertia?' },
-  { text: 'What can competitors see that we cannot?' },
 ];
