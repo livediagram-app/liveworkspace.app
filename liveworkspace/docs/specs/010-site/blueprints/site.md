@@ -123,13 +123,33 @@ PerformanceObserver in Chromium: production scored 0.22 at 1316x860 (the jump li
 1316x2000 (the history growing the cards too); held, 0.001 or less at 1316x860, 1316x2000, 1440x1600, 450 px and
 390x844, whichever of the round and the history lands first.
 
-### Settings' Delete Account on liveworkspace.app (`components/settings/SiteSettingsDialog.tsx`)
+### Settings' Delete Account on liveworkspace.app (`components/settings/SiteSettingsDialog.tsx`; Work Tracker 1758)
 
-The site's `AccountHost` on liveworkspace.app carries `closeAccountHelp`: the help article "Deleting your account" of
-the app the panel was opened for, else livediagram's (`${site.url}/help/account-and-data/deleting-your-data/#deleting-your-account`).
-`profileRows` (`@liveworkspace/settings-ui`) adds the `closeAccount` row under Sign Out with it, a `SettingsRowShell`
-whose `link` opens the article in a new tab. An editor and an app's address hand none, so no second row appears
-beside an editor's own Delete Account.
+The site's `AccountHost` on liveworkspace.app carries `deleteAccount`, as on an app's address: it opens
+`components/settings/SiteDeleteAccountDialog.tsx` (loaded with `next/dynamic` the first time it is asked for). That
+dialog is `DeleteAccountDialog` from `@liveworkspace/workbench`, with no `appName` and no `localItems` (the copy then
+names no app and has no Offline line), `sendCode` a `POST /api/account/deletion-code` and `deleteAccount(code)` a
+`POST /api/account/close { code }` through `accountApi` (this origin, the session cookie), each read as the apps'
+answers are (`deletionCodeSentOf`, `accountDeletionOf` over a `Response` made from the `ApiResult`'s status and
+error). Its `DeferredAuthContext` names the session's account (`user.email` the session's address); `deleteAccount`
+(ending the session) is the site's `signOut()`, whose failure is let go (the close already ended the session, so a
+cookie left behind reads as signed out); `onDeleted` replaces the page with `/goodbye`. `profileRows`
+(`@liveworkspace/settings-ui`) draws the `deleteAccount` row under its own **Danger Zone** section from
+`AccountSection.deleteAccount`; the old `closeAccountHelp` pointer row is gone. An editor hands no `deleteAccount` (its
+own catalogue draws the row), so no second row appears beside an editor's own Delete Account.
+
+### Sorry to See You Go (`app/goodbye/page.tsx`; Work Tracker 1759)
+
+A server component with no client code: `AccountPage alone` and a narrow `AccountCard`, the six app marks
+(`AppMark`, `listedApps()`) in a row over the heading, two paragraphs, then the actions as anchors drawn with
+`buttonClassName`: **Sign Up** (`/sign-up`, primary) and **Tell Us Why** (`CONTACT_DELETED_ACCOUNT_URL`, new tab,
+`rel="noopener"`), and **Go to the Home Page** as a text link. `metadata`: its own title (`Sorry to see you go ·
+liveworkspace`), `robots: { index: false, follow: false }`, no Open Graph. Not in `sitemap.ts`.
+`CONTACT_DELETED_ACCOUNT_URL` (`lib/legal.ts`) is `CONTACT_URL` with `?q.<Subject question id>=I deleted my account`,
+the liveplanner form's pre-filled answer (liveplanner/docs/specs/030-forms/blueprints/forms.md "Pre-filled answers").
+Every delete flow reaches it through `goodbyeUrlFor(location.host)` (`@liveworkspace/sites`): each editor's
+`SettingsDeleteAccountRow` passes it as `signOut`'s `redirectUrl` (the close already dropped the refresh cookie, so
+the sign-out has no hop and the page goes straight there), and the Explorer's `AppDeleteAccountDialog` assigns it.
 
 ### Settings' Sign Out and Delete Account on an app's address (Work Tracker 1228)
 
@@ -148,10 +168,9 @@ through the workbench's `deletionCodeSentOf` and `accountDeletionOf`; no token i
 a `DeferredAuthContext` the site provides: `user.email` the app account's address, `deleteAccount` (ending the session
 once the data is gone) `appSignOut` with no navigation and `noteHereOnly: false` (no app is left signed in, so no
 notice), throwing when the app refuses so the dialog says "Sign out to
-finish". `onDeleted` goes to `/`, the app's landing page; `onDataDeleted` counts `Session Deleted Account` in the app's
-name (`trackAppEvent`). `profileRows` (`@liveworkspace/settings-ui`) draws the `deleteAccount` row under Sign Out from
-`AccountSection.deleteAccount`: a `SettingsRowShell` with the editors' description and a secondary **Delete Account**
-button; the `closeAccount` pointer row is liveworkspace.app's alone, so a host hands one or the other. A guest's
+finish". `onDeleted` goes to `goodbyeUrlFor(location.host)`, liveworkspace.app's `/goodbye`; `onDataDeleted` counts `Session Deleted Account` in the app's
+name (`trackAppEvent`). `profileRows` (`@liveworkspace/settings-ui`) draws the `deleteAccount` row in its Danger Zone from
+`AccountSection.deleteAccount`: a `SettingsRowShell` with the editors' description and a **Delete Account** button. A guest's
 `AccountHost` is `{ guest }`, which has neither.
 
 ## Interfaces and contracts

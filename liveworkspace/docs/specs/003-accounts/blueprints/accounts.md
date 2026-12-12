@@ -131,6 +131,14 @@ still holds what this check wrote, else `invalid_code` (two closes can't share o
    s; `404` is done; nothing retried).
 8. `200 { deleted: true }`.
 
+The same steps, from liveworkspace.app's Settings (Work Tracker 1758), on the signed-in door (`account-api/signed-in.ts`,
+after its same-origin check and `sessionActor`): `POST /api/account/deletion-code` is `sendDeletionCodeTo(db, userId,
+noApp)` (`deletion-code.ts`, the route's own send without the introspection: no client, so the liveworkspace brand) and
+`POST /api/account/close { code }` is `closeAccount(db, userId, code, deleteAccountConfig(env, waitUntil))`
+(`delete-account.ts`: steps 2 to 8 behind the same limit and spending check). Both configs are built once in
+`closing-config.ts` for both doors. A `200` then sends `accountClosedEmail` to the address read before the close
+(`email.ts`, in `waitUntil`; best effort). The bearer door has neither route.
+
 ### Telemetry (`telemetry.ts`)
 
 `reportServerEvent(env, category, action, type, app)` holds up to 1,000 events per isolate (none without
@@ -151,7 +159,7 @@ Shared(Link)|Removed(Link|Self|Invite|Member)|Added(Member)|Changed(Role)|Joined
 | `/api/auth/oauth2/*`, `/api/auth/jwks`, `/.well-known/*`, `POST /api/auth/internal/clients`, an app's `/oauth/device*`                                                                                                                                                         | [oauth.md](oauth.md)                                         |
 | `/api/account/settings…`, `/api/account/profile`, `/api/account/internal/{settings/read,settings/write,profiles/read,profiles/write}`                                                                                                                                          | [settings-and-profiles.md](settings-and-profiles.md)         |
 | `/api/account/internal/{sightings,milestones/claim,activity,emails,settings/notify}`                                                                                                                                                                                           | [email.md](email.md)                                         |
-| `POST /api/auth/delete-account`, `POST /api/auth/delete-account/code`, `POST /api/auth/delete-account/check`                                                                                                                                                                   | this file                                                    |
+| `POST /api/auth/delete-account`, `POST /api/auth/delete-account/code`, `POST /api/auth/delete-account/check`, `POST /api/account/deletion-code`, `POST /api/account/close`                                                                                                                                                                   | this file                                                    |
 | `/api/account/workbench/*`, `/api/account/internal/workbench/*`, `/api/account/internal/allowance`                                                                                                                                                                             | [011-workbench](../../011-workbench/blueprints/workbench.md) |
 
 ## Errors and edge cases
@@ -271,6 +279,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/own-sessions.ts`             | Where You're Signed In over an app's bearer (liveworkspace/docs/specs/003-accounts/accounts.md "Every account setting in every app"): the account's sessions, never their tokens                                   |
 | `liveworkspace/apps/accounts/src/bench-accounts.ts`           | Throwaway accounts for the apps' local evaluation benches (each app's apps/mcp/eval/bench): an account and one API token each, so every bench run gets its own empty libra…                                        |
 | `liveworkspace/apps/accounts/src/clients.ts`                  | Registering an app (a confidential OAuth client) with this Worker                                                                                                                                                  |
+| `liveworkspace/apps/accounts/src/closing-config.ts`           | The deletion code's and the close's configs, built once for the apps' door (`index.ts`) and liveworkspace.app's (`account-api/signed-in.ts`)                                                                       |
 | `liveworkspace/apps/accounts/src/delete-account.ts`           | Closing a liveworkspace account, asked for by an app's own server with the code emailed to the person                                                                                                              |
 | `liveworkspace/apps/accounts/src/deletion-code.ts`            | The code that confirms closing an account: made, stored hashed in `verification`, emailed, checked and spent                                                                                                       |
 | `liveworkspace/apps/accounts/src/drive-disconnect.ts`         | Closing an account disconnects its Google Drive mirror too (liveworkspace/docs/specs/005-drive/drive.md "Disconnecting and account deletion"): the Drive service revokes the grant and for…                        |

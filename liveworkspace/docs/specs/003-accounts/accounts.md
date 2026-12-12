@@ -1688,16 +1688,32 @@ the zip. Closing an account deletes its personal export.
 ## Closing an account
 
 A person closes their account from any app's Settings (Profile, **Delete Account** under Danger Zone, each
-product's docs/specs/014-identity/auth-and-guest-access.md "Deleting an account"). liveworkspace.app's own Settings
-says so where they would look for it: its Profile's **Your Account** has a Delete Account row that points to an app
-and links to that app's help article ([site.md](../010-site/site.md#settings), "Your Account"), since the site holds
-no app client to ask with. On an app's own address the Explorer's Settings is that app's, so its Delete Account opens
-the app's own dialog over the app's token, and Sign Out signs out of the app (Work Tracker 1228).
+product's docs/specs/014-identity/auth-and-guest-access.md "Deleting an account") or from liveworkspace.app's own
+Settings (Profile, **Delete Account** under Danger Zone, [site.md](../010-site/site.md#settings), "Danger Zone"; Work
+Tracker 1758), with the same dialog (`DeleteAccountDialog` in `@liveworkspace/workbench`) and the same emailed code. On
+an app's own address the Explorer's Settings is that app's, so its Delete Account opens the app's own dialog over the
+app's token, and Sign Out signs out of the app (Work Tracker 1228). Whichever door closed it, the page then goes to
+liveworkspace.app's Sorry to See You Go page (`/goodbye`, [site.md](../010-site/site.md#sorry-to-see-you-go-goodbye);
+Work Tracker 1759).
 
 An app's server asks (`POST /api/auth/delete-account`, with its client credentials, the person's access token and the
 code emailed to them, `src/delete-account.ts`), and the account closes for every app at once. Without the right code
 nothing happens: the code is sent and checked first, by the same app's server
-([sign-in.md](sign-in.md#closing-an-account), `src/deletion-code.ts`). Then:
+([sign-in.md](sign-in.md#closing-an-account), `src/deletion-code.ts`).
+
+liveworkspace.app holds no app client, so its Settings asks over the person's own session on the account API's
+signed-in door instead (`src/account-api/signed-in.ts`, writes from the site's own origin only, as every write
+there): `POST /api/account/deletion-code` emails the code (the same send, its limit and the liveworkspace brand, since
+no app asked) and `POST /api/account/close { code }` closes the account with it (the same check, which spends it, and
+the same steps below, `closeAccount` in `src/delete-account.ts`). Nothing is deleted first: no app asked, and every
+app's own data beside its items (images, its person store, Community copies) goes when the index tells each app the
+account closed (step 5, each app's `POST /api/internal/people/:id/purge`), as it does for every app but the one that
+asked when an app closes it. The answers are the apps' (`{ sent: true }`, `{ deleted: true }`, `403 invalid_code` or
+`too_many_attempts`, `429 rate_limited`), so the dialog reads them the same way. Once closed, a short confirmation is
+emailed to the address it had ([blueprints/email.md](blueprints/email.md), "Account closed"), as each app's api sends its own after its
+close. The bearer door (an app's token) has neither route: an app closes an account through its own server.
+
+Then:
 
 1. It leaves every team: a team it ran alone is deleted, and one where it was the only admin passes to
    the longest-standing member. Then every `team_member` row it had (its own by `userId`, and those addressed to it that
