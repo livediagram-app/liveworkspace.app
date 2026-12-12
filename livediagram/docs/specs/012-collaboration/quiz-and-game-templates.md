@@ -35,8 +35,10 @@ answer marked correct is correct.
 "The Friday Pub Quiz" with a trophy sticker; how-to: "Three rounds of three. The quizmaster starts each question,
 everyone picks before the clock runs out, then Reveal shows who got it."
 
-- **Rounds**, the right of the board: three rows, each a section label over three Quiz cards (280 square, edge to edge: a card's answers fan out to its box edge only while it is open, so no gap is needed between them; 30
-  seconds each):
+- **Rounds**, the right of the board: three rows, each a section label over three Quiz cards (30 seconds each).
+  Each card is its closed disc, 140 square ([Quiz](quiz.md) "The footprint"), centred in a slot as big as its fan
+  of four answers (`quizFanReach`), the slots 12 apart: a closed board keeps only the room the fans need, and a
+  card's answers, out from Start until Run again, never cover a neighbour's disc or answers, nor its round's label:
   - **Round 1 · General knowledge**: How many sides does a hexagon have? (5, **6**, 7, 8); Which is the largest
     ocean on Earth? (Atlantic, Indian, **Pacific**, Arctic); What colour do you get by mixing blue and yellow?
     (**Green**, Purple, Orange, Brown).
