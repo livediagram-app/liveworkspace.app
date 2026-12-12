@@ -563,11 +563,11 @@ export function whoDoesWhatSlide(k: Kit): Element[] {
       accentNumber(k, x + u * 2.5, y + (ch - d) / 2, d, String(i + 1)),
       // The step over up to two lines, held to the foot of its box so a short one sits just over when it happens.
       k.text(tx, y + u * 0.8, tw, u * 7.6, name, {
-        ...sized(k, 3.2, 2.8),
+        ...sized(k, 3.6, 2.9),
         textBold: true,
         textAlignY: 'bottom',
       }),
-      muted(k.text(tx, y + u * 8.6, tw, ch - u * 9, when, sized(k, 2.7, 2.5))),
+      muted(k.text(tx, y + u * 8.6, tw, ch - u * 9, when, sized(k, 3, 2.6))),
     );
   });
   return [
@@ -611,50 +611,50 @@ export const STEPS_SLIDE_LAYOUTS: readonly StepsLayout[] = [
   steps(
     'slide-four-steps',
     'Four Steps',
-    'Four numbered steps on a rail, a time each',
-    'A process in four stages. Not for steps to follow. Fill title, eyebrow, total; each name, note, time.',
+    'Four steps on a rail, a time each',
+    'A process in stages. Not steps to do. Fill title, total; each step, note, time.',
     fourStepsSlide,
   ),
   steps(
     'slide-how-to',
     'How-To',
-    'Five steps to follow and what you need',
-    'Steps people do themselves. Not an overview. Fill title, lead, 3 needs; each step and hint.',
+    'Five steps to follow, what you need',
+    'Steps people do. Not an overview. Fill title, lead, needs; each step, hint.',
     howToSlide,
   ),
   steps(
     'slide-funnel-stages',
     'Funnel',
-    'Four narrowing stages, the worst drop marked',
-    'Four stages that narrow. Not a ranking. Fill title, lead, rate; each stage, count, share going on.',
+    'Narrowing stages, the worst drop marked',
+    'Stages that narrow. Not a ranking. Fill title, lead, rate; stages, counts, shares.',
     funnelStagesSlide,
   ),
   steps(
     'slide-cycle-ring',
     'Cycle',
-    'Four stages round a ring, the rhythm inside',
-    'Four stages that repeat. Not one that ends. Fill title, rhythm; each stage and note.',
+    'Four stages round a ring',
+    'Stages that repeat. Not one that ends. Fill title, rhythm; each stage, note.',
     cycleRingSlide,
   ),
   steps(
     'slide-decision-flow',
     'Decision Flow',
     'Two yes or no questions, three outcomes',
-    'A choice by 2 yes/no questions. Not options side by side. Fill title, questions, outcomes.',
+    'A choice by yes/no questions. Not options compared. Fill title, questions, outcomes.',
     decisionFlowSlide,
   ),
   steps(
     'slide-checklist',
     'Checklist',
-    'Seven checks, done and still due',
-    'Readiness before a date. Not actions after a meeting. Fill title, count; each check and date.',
+    'Checks done and still due',
+    'Readiness by a date. Not meeting actions. Fill title, count; each check, date.',
     checklistSlide,
   ),
   steps(
     'slide-who-does-what',
     'Who Does What',
-    'Four steps in the lanes of who does them',
-    'A handover between roles. Not one person. Fill title; each role, place, step, when.',
+    'Steps in the lanes of who does them',
+    'A handover between roles. Not one person. Fill title; roles, steps, when.',
     whoDoesWhatSlide,
   ),
 ];

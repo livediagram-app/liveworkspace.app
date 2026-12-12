@@ -21,8 +21,8 @@ import { isIconId } from '@liveworkspace/icons/search';
 // layout fitting a 16:9 and a 4:3 slide inside its margins, save a full-bleed picture or panel,
 // which runs to the slide's own edges and no further.
 describe('slide layouts', () => {
-  it('are the sixty-four of the spec, each unique, filed under the eleven categories', () => {
-    expect(SLIDE_LAYOUTS).toHaveLength(64);
+  it('are the sixty-seven of the spec, each unique, filed under the eleven categories', () => {
+    expect(SLIDE_LAYOUTS).toHaveLength(67);
     expect(new Set(SLIDE_LAYOUTS.map((l) => l.id)).size).toBe(SLIDE_LAYOUTS.length);
     expect(SLIDE_LAYOUT_CATEGORIES.map((c) => c.label)).toEqual([
       'Intro',
@@ -41,6 +41,8 @@ describe('slide layouts', () => {
     expect(SLIDE_LAYOUTS.filter((l) => l.category === 'intro').length).toBeGreaterThanOrEqual(6);
     // Work Tracker 1733 rebuilt the Data slides: seven, each a different job, beside Highlights' figures.
     expect(SLIDE_LAYOUTS.filter((l) => l.category === 'data').length).toBeGreaterThanOrEqual(6);
+    // Work Tracker 1734 rebuilt the Steps slides: seven in place of four.
+    expect(SLIDE_LAYOUTS.filter((l) => l.category === 'steps').length).toBeGreaterThanOrEqual(6);
   });
 
   it('share no layout and no build with the infographics', () => {
