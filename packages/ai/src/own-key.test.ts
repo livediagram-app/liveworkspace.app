@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  builtInUnlessOff,
   AI_KEY_FAILED,
   AI_OFF,
   AI_OFF_WORDS,
@@ -71,6 +72,11 @@ describe('which AI a person’s call runs on', () => {
     });
     expect(AI_OFF).toBe('ai_off');
     expect(AI_OFF_WORDS).toContain('Settings › AI');
+    // Built-in AI picked: still refused for No AI; any other answer runs on built-in AI.
+    const off = ownKeyOf({ status: 'off' });
+    expect(builtInUnlessOff(off)).toBe(off);
+    expect(builtInUnlessOff(ownKeyOf({ status: 'unavailable' }))).toEqual({ status: 'built-in' });
+    expect(builtInUnlessOff({ status: 'built-in' })).toEqual({ status: 'built-in' });
   });
 });
 
