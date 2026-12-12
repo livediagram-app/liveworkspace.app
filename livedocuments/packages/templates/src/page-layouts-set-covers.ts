@@ -5,27 +5,14 @@
 // fronts), on the parts in page-layouts-set-covers-parts.ts.
 import type { PageLayout } from './page-layouts';
 import {
-  buildCaseStudyCover,
   buildContents,
   buildProposalCover,
   buildReportCover,
 } from './page-layouts-set-covers-docs';
-import {
-  buildBookCover,
-  buildCertificate,
-  buildMagazineCover,
-  buildNewsletterFront,
-} from './page-layouts-set-covers-print';
+import { buildCertificate, buildMagazineCover } from './page-layouts-set-covers-print';
 
 export type CoversSetLayoutId =
-  | 'report-cover'
-  | 'magazine-cover'
-  | 'book-cover'
-  | 'proposal-cover'
-  | 'case-study-cover'
-  | 'newsletter-front'
-  | 'contents'
-  | 'certificate';
+  'report-cover' | 'magazine-cover' | 'proposal-cover' | 'contents' | 'certificate';
 
 export const COVERS_SET_LAYOUTS: readonly PageLayout[] = [
   {
@@ -47,15 +34,6 @@ export const COVERS_SET_LAYOUTS: readonly PageLayout[] = [
     build: buildMagazineCover,
   },
   {
-    id: 'book-cover',
-    category: 'intro',
-    label: 'Book Cover',
-    description: 'A framed jacket: author, title, ornament, round artwork, a blurb and the press',
-    whenToUse:
-      'The jacket of a book, guide or long read: title, author and a line of praise; not for business reports.',
-    build: buildBookCover,
-  },
-  {
     id: 'proposal-cover',
     category: 'intro',
     label: 'Proposal Cover',
@@ -63,24 +41,6 @@ export const COVERS_SET_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'The first page of a proposal, quote or bid: who it is for, from whom, when and its reference number.',
     build: buildProposalCover,
-  },
-  {
-    id: 'case-study-cover',
-    category: 'intro',
-    label: 'Case Study',
-    description: 'An outcome headline, a picture, a client quote and three results',
-    whenToUse:
-      'The front of a customer case study: the outcome as the headline, the client in their words and three results.',
-    build: buildCaseStudyCover,
-  },
-  {
-    id: 'newsletter-front',
-    category: 'intro',
-    label: 'Newsletter',
-    description: 'A masthead and dateline, the lead story with its picture and In this issue',
-    whenToUse:
-      'The front page of a team or customer newsletter: the lead story and what else is in this issue.',
-    build: buildNewsletterFront,
   },
   {
     id: 'contents',

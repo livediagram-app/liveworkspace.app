@@ -1,5 +1,5 @@
 // The Covers set's document fronts (docs/specs/007-editor/pages-mode.md "Layouts"): a report
-// cover, a proposal cover, a case study cover and a contents page. Same contract as
+// cover, a proposal cover and a contents page. Same contract as
 // page-layouts.ts: the page's content box in, uncoloured elements out, a tall page stacking and a
 // wide one setting side by side.
 import type { Element } from '@livedocuments/document';
@@ -77,11 +77,13 @@ function reportCover(k: Kit): Element[] {
   }
   // Tall: the year set huge under the rule, the title and lead, a picture where there is room, then
   // the figures and the footer.
-  const yearH = Math.min(W * 0.5, H * 0.26);
+  const yearH = Math.min(W * 0.5, H * (H < W * 1.15 ? 0.2 : 0.21));
   const titleY = u * 10 + yearH;
   const titleH = u * 20;
   const leadY = titleY + titleH + u * 2;
-  const leadH = u * 12;
+  // The lead takes three lines of large type where the page is tall; a square one sets it a size down in two.
+  const square = H < W * 1.15;
+  const leadH = square ? u * 10 : u * 16;
   const bottom = figsY - u * 5;
   const els: Element[] = [
     ...top,
@@ -89,7 +91,9 @@ function reportCover(k: Kit): Element[] {
     headline(k, 0, titleY, W * 0.92, titleH, title, 2),
   ];
   const hasLead = leadY + leadH <= bottom;
-  if (hasLead) els.push(k.text(0, leadY, W * 0.88, leadH, lead, { textSize: 'lg' }));
+  if (hasLead) {
+    els.push(k.text(0, leadY, W * 0.88, leadH, lead, { textSize: square ? 'md' : 'lg' }));
+  }
   const imgY = (hasLead ? leadY + leadH : titleY + titleH) + u * 4;
   if (bottom - imgY > u * 18) els.push(k.image(0, imgY, W, bottom - imgY));
   els.push(hairline(k, 0, figsY - u * 4, W), ...figures(k, 0, figsY, W, REPORT_FIGURES), footer);
@@ -180,58 +184,6 @@ function proposalCover(k: Kit): Element[] {
   ];
 }
 
-const CASE_FIGURES = [
-  ['89%', 'faster onboarding'],
-  ['3.4x', 'more accounts opened'],
-  ['£1.2m', 'saved a year'],
-] as const;
-
-function caseStudyCover(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const title = 'How Lumen Bank cut onboarding from nine days to one';
-  const quote = '“We stopped losing customers at the very first hurdle.”';
-  const who = 'Priya Shah, COO, Lumen Bank';
-  const source = 'Results measured over the six months after launch.';
-  const badge = (x: number, y: number) =>
-    k.shape('stadium', x, y, u * 30, u * 8, { label: 'Case study', textBold: true });
-  const meta = (x: number, w: number) =>
-    kicker(k, x, u * 1.5, w, 'Banking · 2026', { textAlignX: 'right' });
-  const quoteBlock = (x: number, y: number, w: number, h = u * 14): Element[] => [
-    k.text(x, y, w, h, quote, { textSize: 'lg', textItalic: true }),
-    k.text(x, y + h + u * 1, w, u * 6, who),
-  ];
-  const footer = k.text(0, H - u * 5, W, u * 5, source, { textAlignY: 'bottom' });
-  if (k.wide) {
-    const colW = W * 0.42;
-    const rightX = W * 0.48;
-    const rightW = W - rightX;
-    const figsY = H - u * 10 - u * FIGURE_H;
-    return [
-      badge(0, 0),
-      headline(k, 0, u * 14, colW, u * 32, title, 4),
-      ...quoteBlock(0, u * 52, colW, u * 20),
-      meta(rightX, rightW),
-      k.image(rightX, u * 12, rightW, figsY - u * 18),
-      ...figures(k, rightX, figsY, rightW, CASE_FIGURES),
-      footer,
-    ];
-  }
-  const titleH = u * 30;
-  const figsY = H - u * 10 - u * FIGURE_H;
-  const quoteY = figsY - u * 6 - u * 21;
-  const imgY = u * 12 + titleH + u * 4;
-  const els: Element[] = [badge(0, 0), meta(W * 0.4, W * 0.6)];
-  els.push(headline(k, 0, u * 12, W, titleH, title, 3));
-  // The quote where the page has room for it as well as a picture; else just the picture.
-  const withQuote = quoteY - imgY > u * 30;
-  const imgBottom = (withQuote ? quoteY : figsY) - u * 5;
-  if (imgBottom - imgY > u * 14) els.push(k.image(0, imgY, W, imgBottom - imgY));
-  if (withQuote) els.push(...quoteBlock(0, quoteY, W));
-  els.push(hairline(k, 0, figsY - u * 3, W), ...figures(k, 0, figsY, W, CASE_FIGURES), footer);
-  return els;
-}
-
 const CONTENTS = [
   ['Foreword', 'A letter from our chair', '03'],
   ['The year at a glance', 'Twelve months in numbers', '06'],
@@ -300,5 +252,4 @@ function contents(k: Kit): Element[] {
 
 export const buildReportCover = (b: LayoutBox) => reportCover(kit(b));
 export const buildProposalCover = (b: LayoutBox) => proposalCover(kit(b));
-export const buildCaseStudyCover = (b: LayoutBox) => caseStudyCover(kit(b));
 export const buildContents = (b: LayoutBox) => contents(kit(b));
