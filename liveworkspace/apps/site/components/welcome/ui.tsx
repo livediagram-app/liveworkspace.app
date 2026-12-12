@@ -183,12 +183,13 @@ export function Toggle({
   );
 }
 
-/** A status pill: waiting (a dashed ring) or done (a green dot). Announced as it changes. */
+/** A status pill: waiting (a dashed ring) or done (a green dot). Announced as it changes, and cross-faded. */
 export function StatusPill({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
     <span
+      key={ok ? 'done' : 'waiting'}
       role="status"
-      className={`inline-flex h-[30px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold ${
+      className={`inline-flex animate-fade-in h-[30px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold ${
         ok
           ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800'
           : 'text-slate-600 border border-dashed border-slate-400 dark:text-slate-300 dark:border-white/25'

@@ -11,12 +11,12 @@ import {
 } from '@liveworkspace/settings/onboarding';
 import type { OnboardingTelemetryAction, OnboardingTelemetryStep } from '@liveworkspace/telemetry';
 import type { BrandApp } from '@liveworkspace/brand';
-import { STEP_TELEMETRY } from '@/lib/onboarding';
+import { joinWords, STEP_LABELS, STEP_TELEMETRY } from '@/lib/onboarding';
 
 /** A screen of the flow: the welcome, a step, the invitation (in the Team step's place) or the finish. */
 export type Screen = 'welcome' | OnboardingStep | 'invited' | 'finish';
 
-/** A step's position, 0 to 5, for the step bar; -1 for the screens off it (the welcome, the invitation, the finish). */
+/** A step's position, 0 to 5, for "n of 6"; -1 for the screens off it (the welcome, the invitation, the finish). */
 export function stepIndex(screen: Screen): number {
   return (ONBOARDING_STEPS as readonly string[]).indexOf(screen);
 }
@@ -115,7 +115,7 @@ export function primaryLabel(
   return 'Continue';
 }
 
-/** The app each screen lights: its background's glow and the step bar's prism. */
+/** The app each screen lights: its background's glow. */
 export const SCREEN_APP: Record<Screen, BrandApp | null> = {
   welcome: null,
   you: 'liveplanner',
@@ -128,10 +128,22 @@ export const SCREEN_APP: Record<Screen, BrandApp | null> = {
   finish: null,
 };
 
-/** The step bar's prisms, in step order. */
-export const STEP_APPS: readonly (BrandApp | null)[] = ONBOARDING_STEPS.map(
-  (step) => SCREEN_APP[step],
-);
+/** Each step as the finish names it when skipped ("You skipped Your profile and Team."). */
+// Mid-sentence, the two steps named "Your …" read in lower case: "You skipped your profile and Team."
+const SKIPPED_NAMES: Record<OnboardingStep, string> = {
+  ...STEP_LABELS,
+  you: 'your profile',
+  ai: 'your AI',
+};
+
+/** The finish's line for the steps skipped, in step order, and where to finish them: "You skipped Team. Pick it up any
+ *  time from Finish setting up on Home." (Home's card, SetupCard). Null when none was skipped. */
+export function skippedLine(skipped: readonly OnboardingStep[]): string | null {
+  const steps = ONBOARDING_STEPS.filter((step) => skipped.includes(step));
+  if (!steps.length) return null;
+  const names = joinWords(steps.map((step) => SKIPPED_NAMES[step]));
+  return `You skipped ${names}. Pick ${steps.length === 1 ? 'it' : 'them'} up any time from Finish setting up on Home.`;
+}
 
 /** Up to two letters for an avatar, from a display name. */
 export function initialsOf(name: string): string {

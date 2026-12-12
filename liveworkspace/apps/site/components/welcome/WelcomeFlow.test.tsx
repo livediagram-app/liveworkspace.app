@@ -32,6 +32,7 @@ vi.mock('@/lib/account-security', () => ({
 }));
 
 const { WelcomeFlow } = await import('./WelcomeFlow');
+const { WELCOME_MEMORY_KEY, WELCOME_MEMORY_MS } = await import('./welcome-memory');
 
 type Answer = { status?: number; body: unknown };
 let routes: Record<string, (body: unknown) => Answer>;
@@ -66,6 +67,7 @@ function setup(onboarding: unknown, extra: Record<string, (body: unknown) => Ans
 beforeEach(() => {
   events.length = 0;
   patches = [];
+  window.localStorage.clear();
   session.value = { state: 'in', name: 'Sam', fullName: 'Sam Rivera', colour: null, picture: null };
   window.history.replaceState(null, '', '/welcome');
   vi.stubGlobal(
@@ -300,5 +302,211 @@ describe('an invitation', () => {
       press('Set up my profile first');
     });
     expect(await heading('First, how people see you.')).toBeTruthy();
+  });
+});
+
+const remember = (memory: Record<string, unknown>) =>
+  window.localStorage.setItem(
+    WELCOME_MEMORY_KEY,
+    JSON.stringify({
+      account: 'u1',
+      screen: 'ai',
+      startApp: 'livedocuments',
+      state: { status: 'open', step: 'ai', skipped: [], done: ['you'] },
+      at: Date.now(),
+      ...memory,
+    }),
+  );
+const aiRoute = {
+  'GET /ai-key': () => ({
+    body: {
+      available: true,
+      key: null,
+      providers: [{ id: 'anthropic', label: 'Anthropic', defaultModel: 'm', keyPrefix: 'sk-ant-' }],
+    },
+  }),
+};
+
+describe('the top of the page', () => {
+  it('shows no step trail, only the logo, n of 6 and Finish later', async () => {
+    setup({ status: 'later', step: 'connect', skipped: [], done: ['you'] });
+    render(<WelcomeFlow />);
+    await heading('Connect what you already use.');
+    expect(screen.queryByRole('list', { name: 'Setup steps' })).toBeNull();
+    expect(screen.getAllByText('2 of 6').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Saved as you go · 2 of 6/)).toBeTruthy();
+  });
+});
+
+describe('moving between screens', () => {
+  it('slides the old screen away as a hidden, unpressable copy, then lets it go', async () => {
+    setup({ status: 'due' });
+    const { container } = render(<WelcomeFlow />);
+    await heading('Welcome in, Sam.');
+    press('Begin');
+    await heading('First, how people see you.');
+    const gone = container.querySelectorAll('[data-leaving]');
+    expect(gone.length).toBeGreaterThan(0);
+    for (const layer of gone) {
+      expect(layer.getAttribute('aria-hidden')).toBe('true');
+      expect(layer.hasAttribute('inert')).toBe(true);
+    }
+    // Only the arriving heading is read.
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    await waitFor(() => expect(container.querySelector('[data-leaving]')).toBeNull());
+    expect(
+      (container.querySelector('.wl-flow') as HTMLElement).style.getPropertyValue('--wl-dir'),
+    ).toBe('1');
+    press('Skip');
+    await heading('Connect what you already use.');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await heading('First, how people see you.');
+    expect(
+      (container.querySelector('.wl-flow') as HTMLElement).style.getPropertyValue('--wl-dir'),
+    ).toBe('-1');
+  });
+
+  it('under reduced motion leaves no old copy behind: the new screen only fades in', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: query.includes('reduce'),
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as never,
+    );
+    setup({ status: 'due' });
+    const { container } = render(<WelcomeFlow />);
+    await heading('Welcome in, Sam.');
+    press('Begin');
+    await heading('First, how people see you.');
+    expect(container.querySelector('[data-leaving]')).toBeNull();
+    expect(container.querySelector('[data-reduce-motion]')).toBeTruthy();
+    expect(container.querySelector('.wl-step-in')).toBeNull();
+  });
+
+  it('gives each step its own address, so the browser’s Back returns to the step before', async () => {
+    setup({ status: 'due' });
+    render(<WelcomeFlow />);
+    await heading('Welcome in, Sam.');
+    expect(window.location.search).toBe('');
+    press('Begin');
+    await heading('First, how people see you.');
+    expect(window.location.search).toBe('?step=you');
+    press('Skip');
+    await heading('Connect what you already use.');
+    expect(window.location.search).toBe('?step=connect');
+    act(() => window.history.back());
+    expect(await heading('First, how people see you.')).toBeTruthy();
+    expect(window.location.search).toBe('?step=you');
+    act(() => window.history.forward());
+    expect(await heading('Connect what you already use.')).toBeTruthy();
+  });
+
+  it('keeps next and again beside the step in the address', async () => {
+    window.history.replaceState(null, '', '/welcome?again=1&next=%2Ftelemetry');
+    setup({ status: 'done' });
+    render(<WelcomeFlow />);
+    await heading('Welcome in, Sam.');
+    press('Begin');
+    await heading('First, how people see you.');
+    const params = new URLSearchParams(window.location.search);
+    expect([params.get('again'), params.get('next'), params.get('step')]).toEqual([
+      '1',
+      '/telemetry',
+      'you',
+    ]);
+  });
+});
+
+describe('back where you were', () => {
+  it('reopens the step left within 10 minutes, with its Start pick and no Welcome back line', async () => {
+    remember({ at: Date.now() - WELCOME_MEMORY_MS + 60_000, screen: 'start' });
+    setup({ status: 'due' });
+    render(<WelcomeFlow />);
+    expect(await heading('Make your first thing.')).toBeTruthy();
+    expect(screen.queryByText(/Welcome back/)).toBeNull();
+    expect(screen.getByRole('button', { name: /Open Slide Deck/ })).toBeTruthy();
+    expect(window.location.search).toBe('?step=start');
+  });
+
+  it('starts as usual after 10 minutes, for another account, and once finished', async () => {
+    remember({ at: Date.now() - WELCOME_MEMORY_MS - 1 });
+    setup({ status: 'due' });
+    render(<WelcomeFlow />);
+    expect(await heading('Welcome in, Sam.')).toBeTruthy();
+    // The old memory is gone; the welcome it opened on is the new one.
+    await waitFor(() =>
+      expect(
+        (JSON.parse(window.localStorage.getItem(WELCOME_MEMORY_KEY)!) as { screen: string }).screen,
+      ).toBe('welcome'),
+    );
+    cleanup();
+    remember({ account: 'someone-else' });
+    setup({ status: 'due' });
+    render(<WelcomeFlow />);
+    expect(await heading('Welcome in, Sam.')).toBeTruthy();
+    cleanup();
+    remember({ screen: 'start' });
+    setup({ status: 'due' });
+    render(<WelcomeFlow />);
+    await heading('Make your first thing.');
+    press('Skip');
+    expect(await heading('You are all set, Sam.')).toBeTruthy();
+    await waitFor(() => expect(window.localStorage.getItem(WELCOME_MEMORY_KEY)).toBeNull());
+  });
+
+  it('remembers each move, and forgets it on Finish later', async () => {
+    setup({ status: 'due' });
+    render(<WelcomeFlow />);
+    await heading('Welcome in, Sam.');
+    press('Begin');
+    await heading('First, how people see you.');
+    await waitFor(() =>
+      expect(JSON.parse(window.localStorage.getItem(WELCOME_MEMORY_KEY)!)).toMatchObject({
+        account: 'u1',
+        screen: 'you',
+      }),
+    );
+    press('Finish later');
+    expect(window.localStorage.getItem(WELCOME_MEMORY_KEY)).toBeNull();
+  });
+
+  it('picks a choice from the picture: the AI step’s badge moves the option below', async () => {
+    remember({});
+    setup({ status: 'due' }, aiRoute);
+    render(<WelcomeFlow />);
+    await heading('Choose your AI.');
+    const own = await screen.findByRole('radio', { name: /Your own key/ });
+    expect(own.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Choose Your own key' }))[0]!);
+    await waitFor(() => expect(own.getAttribute('aria-checked')).toBe('true'));
+  });
+});
+
+describe('the finish', () => {
+  it('names the steps skipped in plain words, and where to finish them', async () => {
+    setup({ status: 'later', step: 'start', skipped: ['team', 'connect'], done: ['you'] });
+    render(<WelcomeFlow />);
+    await heading('Make your first thing.');
+    press('Skip');
+    await heading('You are all set, Sam.');
+    expect(
+      screen.getByText(
+        'You skipped Connect, Team and Start. Pick them up any time from Finish setting up on Home.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('says nothing about skipping when nothing was skipped', async () => {
+    remember({ screen: 'start', state: { status: 'open', step: 'start', skipped: [], done: [] } });
+    setup({ status: 'open', step: 'start', skipped: [], done: [] });
+    const { container } = render(<WelcomeFlow />);
+    await heading('Make your first thing.');
+    press('Open Slide Deck');
+    await heading('You are all set, Sam.');
+    expect(container.querySelector('[data-skipped-line]')).toBeNull();
+    expect(screen.queryByText(/You skipped/)).toBeNull();
   });
 });

@@ -12,13 +12,19 @@ import { ConnectStep } from './ConnectStep';
 import { StartStep, startQuery } from './StartStep';
 import { TeamStep } from './TeamStep';
 import { YouStep, zoneChip } from './YouStep';
-import { StageArt, type ArtState } from './art';
+import { StageArt, type ArtItems, type ArtState } from './art';
+import { ReduceMotionCtx } from './art/orbit';
 import { CLI_INSTALL, ToolsStep, toolsLive } from './ToolsStep';
 
 // The welcome's steps (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"), each on its own: what it reads,
 // what its Continue does, and every state it shows (loading, refused, connected, empty).
 
-let ctx: StepContext & { said: string[]; run: (() => Promise<boolean>) | null; art: unknown[] };
+let ctx: StepContext & {
+  said: string[];
+  run: (() => Promise<boolean>) | null;
+  art: unknown[];
+  items: ArtItems | null;
+};
 beforeEach(() => {
   const said: string[] = [];
   const art: unknown[] = [];
@@ -26,17 +32,22 @@ beforeEach(() => {
     said,
     art,
     run: null,
+    items: null,
     setContinue: (run) => {
       ctx.run = run;
     },
     setArt: (patch) => art.push(patch),
     announce: (text) => said.push(text),
+    setArtItems: (items) => {
+      ctx.items = items;
+    },
   };
 });
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const inStep = (node: ReactNode) => render(<StepCtx.Provider value={ctx}>{node}</StepCtx.Provider>);
@@ -102,6 +113,36 @@ describe('Your AI', () => {
       'Anthropic refused that key. Check you copied all of it. Nothing was saved.',
     );
     expect(field.value).toBe('');
+  });
+
+  it('offers its two choices in the picture, each picking as its option does', async () => {
+    inStep(<AiStep request={requestOf(() => answer())} />);
+    const own = await screen.findByRole('radio', { name: /Your own key/ });
+    expect(ctx.items?.['built-in']).toMatchObject({ label: 'Choose Built-in AI', pressed: true });
+    await act(async () => ctx.items!.own!.run());
+    expect(own.getAttribute('aria-checked')).toBe('true');
+    expect(ctx.items?.own?.pressed).toBe(true);
+  });
+
+  it('links Your own key to how to get each provider’s key, and the picked console, in new tabs', async () => {
+    inStep(<AiStep request={requestOf(() => answer())} />);
+    expect(screen.queryByText('Don’t have a key?')).toBeNull();
+    fireEvent.click(await screen.findByRole('radio', { name: /Your own key/ }));
+    expect(await screen.findByText('Don’t have a key?')).toBeTruthy();
+    const anthropic = screen.getByRole('link', { name: /How to get an Anthropic key/ });
+    expect(anthropic.getAttribute('href')).toBe(
+      '/help/account-and-data/ai-keys/#get-an-anthropic-key',
+    );
+    expect(
+      screen.getByRole('link', { name: /How to get an OpenAI key/ }).getAttribute('href'),
+    ).toBe('/help/account-and-data/ai-keys/#get-an-openai-key');
+    const console = screen.getByRole('link', { name: /Open the Anthropic Console/ });
+    for (const link of [anthropic, console]) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+    fireEvent.change(screen.getByLabelText('Provider'), { target: { value: 'openai' } });
+    expect(await screen.findByRole('link', { name: /Open the OpenAI dashboard/ })).toBeTruthy();
   });
 
   it('words other refusals as the account API does', () => {
@@ -177,6 +218,16 @@ describe('Assistant and CLI', () => {
   });
 });
 
+describe('Assistant and CLI’s links', () => {
+  it('opens Other assistants in a new tab, so the step stays', async () => {
+    const request = requestOf(() => ({ ok: true, data: { tokens: [] } }));
+    inStep(<ToolsStep request={request} onLive={() => {}} />);
+    const link = await screen.findByRole('link', { name: /Other assistants/ });
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+});
+
 describe('Start', () => {
   it('picks an app, shows its starting point and offers each import', async () => {
     const onPick = vi.fn();
@@ -192,11 +243,32 @@ describe('Start', () => {
     expect(radios[0]!.getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('radio', { name: /in liveknowledge/ }));
     expect(onPick).toHaveBeenCalledWith('liveknowledge');
-    expect(screen.getByRole('link', { name: 'Notion' }).getAttribute('href')).toBe(
-      '/import/notion',
-    );
-    expect(screen.queryByRole('link', { name: 'Confluence' })).toBeNull();
-    expect(startQuery('liveknowledge')).toBe('category=team');
+    const notion = screen.getByRole('link', { name: /Notion/ });
+    expect(notion.getAttribute('href')).toBe('/import/notion');
+    expect(notion.getAttribute('target')).toBe('_blank');
+    expect(notion.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(screen.queryByRole('link', { name: /Confluence/ })).toBeNull();
+  });
+
+  it('opens every app making the named template at once, as each app’s /new reads it', () => {
+    expect(startQuery('livediagram')).toBe('template=flowchart');
+    expect(startQuery('liveplanner')).toBe('template=kanban');
+    expect(startQuery('livedocuments')).toBe('template=slide-deck');
+    expect(startQuery('livedesign')).toBe('template=logo-design');
+    expect(startQuery('livehuddle')).toBe('template=virtual-office');
+    expect(startQuery('liveknowledge')).toBe('structure=company-knowledgebase');
+  });
+
+  it('offers each app in the picture, picking it as its tile does', async () => {
+    const onPick = vi.fn();
+    inStep(<StartStep app="livediagram" onPick={onPick} importHref={() => null} />);
+    await screen.findAllByRole('radio');
+    expect(ctx.items?.livediagram).toMatchObject({
+      label: 'Choose Flowchart in livediagram',
+      pressed: true,
+    });
+    ctx.items!.livedocuments!.run();
+    expect(onPick).toHaveBeenCalledWith('livedocuments');
   });
 });
 
@@ -225,17 +297,53 @@ describe('Team', () => {
       ...over,
     }) as unknown as TeamsHost;
 
-  it('moves straight on with nothing typed', async () => {
+  const yes = async () =>
+    fireEvent.click(await screen.findByRole('button', { name: /Yes, make a team/ }));
+
+  it('asks first, and moves straight on from the question or with nothing typed', async () => {
     const teams = host();
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={2} onJoined={() => {}} />);
-    expect(await screen.findByText(/already in 2 teams/)).toBeTruthy();
+    expect(
+      await screen.findByRole('group', { name: 'Do you want to create a team?' }),
+    ).toBeTruthy();
+    expect(screen.getByText(/already in 2 teams/)).toBeTruthy();
+    expect(screen.queryByLabelText('Team name')).toBeNull();
+    expect(await press()).toBe(true);
+    await yes();
+    expect(await screen.findByLabelText('Team name')).toBeTruthy();
     expect(await press()).toBe(true);
     expect(teams.create).not.toHaveBeenCalled();
+  });
+
+  it('No skips the step, Yes opens the fields and Not now asks again; arrows move between the two', async () => {
+    const onNo = vi.fn();
+    inStep(
+      <TeamStep teams={host()} invitations={[]} memberOf={0} onJoined={() => {}} onNo={onNo} />,
+    );
+    const yesTile = await screen.findByRole('button', { name: /Yes, make a team/ });
+    const noTile = screen.getByRole('button', { name: /No, just me/ });
+    yesTile.focus();
+    fireEvent.keyDown(yesTile, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(noTile);
+    fireEvent.keyDown(noTile, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(yesTile);
+    fireEvent.keyDown(yesTile, { key: 'a' });
+    expect(document.activeElement).toBe(yesTile);
+    fireEvent.click(noTile);
+    expect(onNo).toHaveBeenCalledTimes(1);
+    fireEvent.click(yesTile);
+    const field = await screen.findByLabelText('Team name');
+    expect(document.activeElement).toBe(field);
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(await screen.findByRole('button', { name: /Yes, make a team/ })).toBe(
+      document.activeElement,
+    );
   });
 
   it('refuses an address that is not one, before making anything', async () => {
     const teams = host();
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
+    await yes();
     fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
     fireEvent.change(screen.getByLabelText('Invite by email'), { target: { value: 'maya' } });
     expect(await press()).toBe(false);
@@ -243,24 +351,97 @@ describe('Team', () => {
     expect(teams.create).not.toHaveBeenCalled();
   });
 
-  it('makes the team, invites each address and stays to show the join link', async () => {
+  it('makes the team in a new organisation named after it, invites each address and stays to show the join link', async () => {
     const teams = host();
-    inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
+    const onMade = vi.fn();
+    inStep(
+      <TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} onMade={onMade} />,
+    );
+    await yes();
     fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: ' Ops ' } });
+    expect(screen.getByLabelText('Organisation (optional)')).toBeTruthy();
+    expect(
+      screen.getByText(/starts a new organisation, named this or after the team/),
+    ).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Invite by email'), {
       target: { value: 'maya@example.com, no@example.com' },
     });
     expect(await press()).toBe(false);
-    expect(teams.create).toHaveBeenCalledWith({ name: 'Ops' });
+    expect(teams.create).toHaveBeenCalledWith({ name: 'Ops', organisation: null });
     expect(await screen.findByText(/1 invite sent/)).toBeTruthy();
     expect(screen.getByText('https://x/join/abc')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toMatch(/Couldn’t invite no@example.com/);
+    expect(onMade).toHaveBeenCalledWith(expect.objectContaining({ id: 'n1', name: 'Ops' }));
+    expect(await press()).toBe(true);
+  });
+
+  it('names the new organisation, or makes the team in one the person runs', async () => {
+    const teams = host();
+    const organisations = [
+      { id: 'o1', name: 'Harbour Lane', role: 'admin' as const },
+      { id: 'o2', name: 'Elsewhere', role: 'member' as const },
+    ];
+    inStep(
+      <TeamStep
+        teams={teams}
+        invitations={[]}
+        memberOf={1}
+        organisations={organisations}
+        onJoined={() => {}}
+      />,
+    );
+    await yes();
+    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
+    const choice = screen.getByLabelText<HTMLSelectElement>('Organisation');
+    expect([...choice.options].map((o) => o.textContent)).toEqual([
+      'A new organisation',
+      'Harbour Lane',
+    ]);
+    fireEvent.change(screen.getByLabelText('New organisation’s name (optional)'), {
+      target: { value: ' Northwind ' },
+    });
+    fireEvent.click(screen.getByRole('switch', { name: 'Make a join link' }));
+    expect(await press()).toBe(true);
+    expect(teams.create).toHaveBeenLastCalledWith({ name: 'Ops', organisation: 'Northwind' });
+    cleanup();
+    const inside = host();
+    inStep(
+      <TeamStep
+        teams={inside}
+        invitations={[]}
+        memberOf={1}
+        organisations={organisations}
+        onJoined={() => {}}
+      />,
+    );
+    await yes();
+    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
+    fireEvent.change(screen.getByLabelText('Organisation'), { target: { value: 'o1' } });
+    expect(screen.queryByLabelText('New organisation’s name (optional)')).toBeNull();
+    fireEvent.click(screen.getByRole('switch', { name: 'Make a join link' }));
+    expect(await press()).toBe(true);
+    expect(inside.create).toHaveBeenLastCalledWith({ name: 'Ops', organisationId: 'o1' });
+  });
+
+  it('shows a team made here again on coming back, rather than asking', async () => {
+    inStep(
+      <TeamStep
+        teams={host()}
+        invitations={[]}
+        memberOf={0}
+        onJoined={() => {}}
+        made={{ id: 'n1', name: 'Ops', invited: [], link: 'https://x/join/abc' }}
+      />,
+    );
+    expect(await screen.findByText(/Ops is ready/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Yes, make a team/ })).toBeNull();
     expect(await press()).toBe(true);
   });
 
   it('moves on at once without a link, and says why a team could not be made', async () => {
     const teams = host();
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
+    await yes();
     fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
     fireEvent.click(screen.getByRole('switch', { name: 'Make a join link' }));
     expect(await press()).toBe(true);
@@ -270,6 +451,7 @@ describe('Team', () => {
       create: vi.fn(async () => ({ ok: false as const, error: 'rate_limited' })),
     });
     inStep(<TeamStep teams={refused} invitations={[]} memberOf={0} onJoined={() => {}} />);
+    await yes();
     fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
     expect(await press()).toBe(false);
     expect(await screen.findByRole('alert')).toBeTruthy();
@@ -288,6 +470,8 @@ describe('Team', () => {
       />,
     );
     expect(await screen.findByLabelText('Or make your own team')).toBeTruthy();
+    // Invitations keep today's path: no question first.
+    expect(screen.queryByRole('button', { name: /Yes, make a team/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Join Product Design' }));
     await act(async () => {});
     expect(teams.answer).toHaveBeenCalledWith('i1', true);
@@ -328,6 +512,47 @@ describe('Connect', () => {
     ).toBeTruthy();
   });
 
+  it('gives each its own tile, the note apart, and offers each in the picture as its tile’s action', async () => {
+    const connectGoogle = vi.fn(async () => true);
+    const assign = vi.fn();
+    const real = window.location;
+    const live = { assign } as unknown as Location;
+    for (const key of [
+      'href',
+      'origin',
+      'host',
+      'hostname',
+      'pathname',
+      'search',
+      'protocol',
+    ] as const)
+      Object.defineProperty(live, key, { get: () => real[key] });
+    vi.spyOn(window, 'location', 'get').mockReturnValue(live);
+    const { container } = inStep(
+      <ConnectStep
+        drive={drive(false)}
+        signInMethods={async () => ({ google: 'available' }) as never}
+        connectGoogle={connectGoogle}
+        phone={phone()}
+        support="ready"
+        here={() => 'https://www.liveworkspace.app/welcome'}
+      />,
+    );
+    await screen.findByRole('switch', { name: 'Notifications in this browser' });
+    await screen.findAllByRole('link', { name: 'Connect' });
+    const tiles = container.querySelectorAll('[data-connect-tile]');
+    expect(tiles).toHaveLength(3);
+    const note = screen.getByText(/open Google, then bring you back/);
+    expect(note.closest('[data-connect-tile]')).toBeNull();
+    expect(ctx.items?.drive?.label).toBe('Connect Google Drive');
+    expect(ctx.items?.google?.label).toBe('Connect Google sign-in');
+    expect(ctx.items?.push?.label).toBe('Turn on notifications');
+    await act(async () => ctx.items!.google!.run());
+    expect(connectGoogle).toHaveBeenCalledTimes(1);
+    ctx.items!.drive!.run();
+    expect(assign).toHaveBeenCalledWith(expect.stringContaining('/drive/connect'));
+  });
+
   it('shows what is connected, and nothing to connect when nothing is offered', async () => {
     inStep(
       <ConnectStep
@@ -340,6 +565,8 @@ describe('Connect', () => {
     );
     expect(await screen.findByText('Syncing')).toBeTruthy();
     expect(await screen.findByText('Connected')).toBeTruthy();
+    expect(ctx.items?.drive).toMatchObject({ label: 'Google Drive is syncing', disabled: true });
+    expect(ctx.items?.google).toMatchObject({ label: 'Google sign-in connected', disabled: true });
     cleanup();
     inStep(
       <ConnectStep
@@ -376,7 +603,9 @@ describe('Connect', () => {
         support="needs-install"
       />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Add to Home Screen' }));
+    await screen.findByRole('button', { name: 'Add to Home Screen' });
+    expect(ctx.items?.push?.label).toBe('Add to Home Screen for notifications');
+    act(() => ctx.items!.push!.run());
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 });
@@ -421,6 +650,18 @@ describe('You', () => {
     expect(host.save).toHaveBeenLastCalledWith({ name: 'Sam R' });
     expect(zoneChip('Asia/Tokyo', new Date(Date.UTC(2026, 0, 1, 0, 5)))).toBe('Tokyo · 09:05');
     expect(zoneChip(null)).toBeNull();
+  });
+
+  it('picks a colour from the picture as its swatch does', async () => {
+    const host = profileHost();
+    inStep(<YouStep host={host as never} profile={null} accountName="Sam" picture={null} />);
+    await screen.findByRole('radio', { name: /^Automatic/ });
+    const [value, item] = Object.entries(ctx.items ?? {})[3]!;
+    expect(item.label).toMatch(/^Choose /);
+    expect(item.pressed).toBe(false);
+    await act(async () => item.run());
+    expect(host.save).toHaveBeenLastCalledWith({ color: value });
+    expect(ctx.items?.[value]?.pressed).toBe(true);
   });
 
   it('puts the colour back and keeps the person on the step when a save fails', async () => {
@@ -475,4 +716,71 @@ describe('The stage', () => {
       expect(container.textContent).not.toMatch(/undefined|NaN/);
     },
   );
+
+  it('makes an offered item a named button doing its row’s work, and leaves the rest a picture', () => {
+    const run = vi.fn();
+    const items: ArtItems = {
+      'built-in': { label: 'Choose Built-in AI', pressed: false, run },
+      own: { label: 'Choose Your own key', pressed: true, run: () => {} },
+    };
+    const { container } = render(<StageArt screen="ai" me={me} phone={false} items={items} />);
+    const group = screen.getByRole('group', { name: 'Your AI, in the picture' });
+    const button = screen.getByRole('button', { name: 'Choose Built-in AI' });
+    expect(group.contains(button)).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(
+      screen.getByRole('button', { name: 'Choose Your own key' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(Number.parseFloat(button.style.width)).toBeGreaterThanOrEqual(44);
+    cleanup();
+    render(<StageArt screen="ai" me={me} phone={false} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    void container;
+  });
+
+  it('offers Connect’s items as they orbit, disabled once done, each at least 44 px on a phone', () => {
+    const run = vi.fn();
+    render(
+      <StageArt
+        screen="connect"
+        me={me}
+        phone
+        items={{
+          drive: { label: 'Google Drive is syncing', run: () => {}, disabled: true },
+          google: { label: 'Connect Google sign-in', run },
+        }}
+      />,
+    );
+    const google = screen.getByRole('button', { name: 'Connect Google sign-in' });
+    fireEvent.click(google);
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Google Drive is syncing' }).disabled,
+    ).toBe(true);
+    expect(Number.parseFloat(google.style.width)).toBeGreaterThanOrEqual(44);
+    expect(google.closest('[data-orbiter]')).toBeTruthy();
+  });
+
+  it('holds the orbits still where they start under reduced motion', () => {
+    const draw = () =>
+      [...document.querySelectorAll<HTMLElement>('[data-orbiter]')].map((el) => el.style.transform);
+    render(
+      <ReduceMotionCtx.Provider value>
+        <StageArt screen="connect" me={me} phone={false} />
+      </ReduceMotionCtx.Provider>,
+    );
+    const still = draw();
+    expect(still).toHaveLength(3);
+    cleanup();
+    render(
+      <ReduceMotionCtx.Provider value>
+        <StageArt screen="connect" me={me} phone={false} />
+      </ReduceMotionCtx.Provider>,
+    );
+    expect(draw()).toEqual(still);
+  });
 });
