@@ -2,7 +2,7 @@
 
 // A space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", Work Tracker 1673,
 // design A "Bento overview"): the first tab of My Work and of every team, and the one the space opens on. The stats
-// row, then the widgets as cards: Recently Changed over Shared by Link, Most Used Images over Image Storage, a team's
+// row, a Free space's Upgrade to Pro (ProCard, Work Tracker 1757), then the widgets as cards: Recently Changed over Shared by Link, Most Used Images over Image Storage, a team's
 // People over the Trash (My Work's Trash over Activity), and a team's Activity (Work Tracker 1687, design option 2).
 // Every part leads to the tab that holds its detail. One bounded index read (useSpaceDash), the Gallery's read shared
 // with the Assets tab, the team's members from its page's own read (DashTeamContext), and the subscription the page
@@ -33,6 +33,7 @@ import {
 import { ImagesCard, StorageCard } from './ImagesCard';
 import { LinksCard } from './LinksCard';
 import { PeopleCard } from './PeopleCard';
+import { ProCard } from './ProCard';
 import { StatsRow, type Stat } from './StatsRow';
 import { TrashCard } from './TrashCard';
 import { useDashTeam } from './team-context';
@@ -204,6 +205,13 @@ export function SpaceDashboard({ team }: { team: string | null }) {
           </Callout>
         ) : null}
         <StatsRow stats={failed ? stats.filter((s) => s.value !== null) : stats} />
+        {/* A Free space's Upgrade to Pro, the widgets' width (Work Tracker 1757): nothing on Pro, with Pro off, or
+            while the plan loads. */}
+        <ProCard
+          team={team}
+          organisationId={dashTeam?.details.team.organisationId ?? null}
+          now={now}
+        />
         <div className={WIDGETS_GRID}>
           <div className={WIDGET_COLUMN}>
             <ChangedCard
