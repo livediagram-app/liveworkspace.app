@@ -1,0 +1,367 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { MyTeams, TeamDetails, TeamsHost } from '../data/teams';
+import { teamChanges } from '../data/teamChanges';
+import { createFakeIndex, makeItem } from '../test/fakeClient';
+import type { ExplorerView } from '../views';
+import { Explorer } from '../explorer/Explorer';
+import { matchOf } from './organisation-name';
+
+// Unique organisation names in the Explorer (liveworkspace/docs/specs/003-accounts/organisations.md "Organisation
+// names are unique", "Changing a team's organisation", "Telling people"): New Team's Organisation field, a team's
+// Change Organisation, its request waiting, and the Inbox's Organisations.
+
+const JET = { id: 'org_jet', name: 'Just Eat Takeaway' };
+const MINE = { id: 'org_mine', name: 'Northwind' };
+
+const details = (over: Partial<TeamDetails['team']> = {}): TeamDetails => ({
+  team: {
+    id: 't1',
+    name: 'Design',
+    organisation: 'Northwind',
+    organisationId: MINE.id,
+    myRole: 'admin',
+    myMemberId: 'm1',
+    ...over,
+  },
+  members: [
+    {
+      id: 'm1',
+      userId: 'user_me',
+      email: 'me@x.test',
+      name: 'Sam Doe',
+      role: 'admin',
+      status: 'joined',
+    },
+  ],
+  inviteLink: null,
+});
+
+const search = vi.fn<NonNullable<TeamsHost['searchOrganisations']>>(async (q) => {
+  const key = q.trim().toLowerCase();
+  const all = [JET, MINE, { id: 'org_te', name: 'Takeaway Express' }];
+  return {
+    exact: all.find((o) => o.name.toLowerCase() === key) ?? null,
+    matches:
+      key.length >= 3
+        ? all.filter((o) =>
+            o.name
+              .toLowerCase()
+              .split(' ')
+              .some((w) => w.startsWith(key)),
+          )
+        : [],
+  };
+});
+
+function fakeHost(team: TeamDetails | null = details(), over: Partial<TeamsHost> = {}) {
+  const mine: MyTeams = {
+    teams: team
+      ? [
+          {
+            id: team.team.id,
+            name: team.team.name,
+            memberCount: 1,
+            organisationId: team.team.organisationId,
+            role: 'admin',
+          },
+        ]
+      : [],
+    invitations: [],
+    organisations: [{ ...MINE, role: 'admin' }],
+    organisationInbox: { requests: [], notices: [] },
+  };
+  const host: TeamsHost = {
+    myTeams: vi.fn(async () => mine),
+    team: vi.fn(async () => team),
+    create: vi.fn(async ({ name }) => ({ ok: true as const, value: { id: 't-new', name } })),
+    update: vi.fn(),
+    remove: vi.fn(),
+    invite: vi.fn(),
+    resendInvite: vi.fn(),
+    setRole: vi.fn(),
+    removeMember: vi.fn(),
+    resetInviteLink: vi.fn(),
+    clearInviteLink: vi.fn(),
+    answer: vi.fn(),
+    searchOrganisations: search,
+    changeOrganisation: vi.fn(async (_team, to) => ({
+      ok: true as const,
+      value: { moved: 'name' in to, requestId: 'name' in to ? null : 'r1' },
+    })),
+    answerOrganisationRequest: vi.fn(async () => ({ ok: true as const, value: null })),
+    dismissOrganisationNotice: vi.fn(async () => ({ ok: true as const, value: null })),
+    onTeamsChanged: vi.fn(),
+    ...over,
+  };
+  return host;
+}
+
+function page(view: ExplorerView, host: TeamsHost | null) {
+  const onNavigate = vi.fn();
+  render(
+    <Explorer
+      app="liveplanner"
+      client={createFakeIndex({ items: [makeItem(1, { teamId: 't1' })] }).client}
+      view={view}
+      onNavigate={onNavigate}
+      itemHref={(i) => `/p/${i.id}`}
+      onCreate={vi.fn()}
+      viewerId="user_me"
+      heroHidden
+      teams={[{ id: 't1', name: 'Design' }]}
+      teamsHost={host}
+    />,
+  );
+  return onNavigate;
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  search.mockClear();
+});
+afterEach(() => teamChanges.reset());
+
+describe('matchOf', () => {
+  it('tells a free name, another’s and one the person runs apart', () => {
+    expect(matchOf(null, [])).toEqual({ state: 'free' });
+    expect(matchOf(JET, [MINE])).toEqual({ state: 'taken', organisation: JET });
+    expect(matchOf(MINE, [MINE])).toEqual({ state: 'runs', organisation: MINE });
+  });
+});
+
+describe('New Team’s Organisation field', () => {
+  async function openNewTeam(host: TeamsHost) {
+    page({ kind: 'all' }, host);
+    fireEvent.click(await screen.findByRole('button', { name: 'New Team' }));
+    const form = await screen.findByRole('dialog', { name: 'New Team' });
+    fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Riders' } });
+    return form;
+  }
+
+  it('offers only Ask to Join for a name that is taken, and makes the team asking to join', async () => {
+    const host = fakeHost();
+    const form = await openNewTeam(host);
+    fireEvent.change(within(form).getByLabelText(/Organisation/), {
+      target: { value: '  just eat takeaway ' },
+    });
+    expect(
+      await within(form).findByText(
+        /An organisation with this name already exists\. Ask its admins to add this team\./,
+      ),
+    ).toBeTruthy();
+    expect(within(form).queryByRole('button', { name: 'Create Team' })).toBeNull();
+    fireEvent.click(within(form).getByRole('button', { name: 'Create and Ask to Join' }));
+    await waitFor(() =>
+      expect(host.create).toHaveBeenCalledWith({ name: 'Riders', joinOrganisationId: JET.id }),
+    );
+    expect(
+      await screen.findByText(/It joins Just Eat Takeaway once one of its admins approves\./),
+    ).toBeTruthy();
+  });
+
+  it('makes the team in an organisation the person runs', async () => {
+    const host = fakeHost();
+    const form = await openNewTeam(host);
+    fireEvent.change(within(form).getByLabelText(/Organisation/), {
+      target: { value: 'northwind' },
+    });
+    expect(
+      await within(form).findByText('You run Northwind, so the team is made in it.'),
+    ).toBeTruthy();
+    fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
+    await waitFor(() =>
+      expect(host.create).toHaveBeenCalledWith({ name: 'Riders', organisationId: MINE.id }),
+    );
+  });
+
+  it('takes a refusal naming a taken organisation, and asks to join it next', async () => {
+    const host = fakeHost(details(), {
+      searchOrganisations: vi.fn(async () => ({ exact: null, matches: [] })),
+      create: vi
+        .fn<TeamsHost['create']>()
+        .mockResolvedValueOnce({
+          ok: false,
+          error: 'organisation_name_taken',
+          organisation: JET,
+        })
+        .mockResolvedValue({ ok: true, value: { id: 't-new', name: 'Riders' } }),
+    });
+    const form = await openNewTeam(host);
+    fireEvent.change(within(form).getByLabelText(/Organisation/), { target: { value: 'JET' } });
+    await waitFor(() => expect(host.searchOrganisations).toHaveBeenCalled());
+    fireEvent.click(await within(form).findByRole('button', { name: 'Create Team' }));
+    fireEvent.click(await within(form).findByRole('button', { name: 'Create and Ask to Join' }));
+    await waitFor(() =>
+      expect(host.create).toHaveBeenLastCalledWith({ name: 'Riders', joinOrganisationId: JET.id }),
+    );
+  });
+});
+
+describe('a team’s organisation', () => {
+  it('shows a request waiting on the team’s page', async () => {
+    page(
+      { kind: 'team', id: 't1' },
+      fakeHost(
+        details({
+          organisation: null,
+          organisationId: null,
+          pendingOrganisation: {
+            requestId: 'r1',
+            organisationId: JET.id,
+            name: JET.name,
+            createdAt: 1,
+          },
+        }),
+      ),
+    );
+    expect(await screen.findByText('Just Eat Takeaway')).toBeTruthy();
+    expect(document.querySelector('[data-team-pending-organisation]')?.textContent).toBe(
+      'Waiting for Just Eat Takeaway to approve',
+    );
+  });
+
+  async function openChange(host: TeamsHost) {
+    page({ kind: 'team', id: 't1' }, host);
+    fireEvent.click(await screen.findByRole('button', { name: 'Design options' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Change Organisation' }));
+    return screen.findByRole('dialog', { name: 'Change Organisation' });
+  }
+
+  it('makes a new organisation with a free name', async () => {
+    const host = fakeHost();
+    const dialog = await openChange(host);
+    expect(within(dialog).getByText('Design is in Northwind.')).toBeTruthy();
+    fireEvent.change(await within(dialog).findByLabelText('Organisation name'), {
+      target: { value: 'Riders Co' },
+    });
+    expect(
+      await within(dialog).findByText('A new organisation, run by you. Design moves into it now.'),
+    ).toBeTruthy();
+    // Checked first: the button waits for the answer.
+    const create = within(dialog).getByRole('button', { name: 'Create Organisation' });
+    await waitFor(() => expect(create).toHaveProperty('disabled', false));
+    fireEvent.click(create);
+    await waitFor(() =>
+      expect(host.changeOrganisation).toHaveBeenCalledWith('t1', { name: 'Riders Co' }),
+    );
+    expect(await screen.findByText('Design is in Riders Co now.')).toBeTruthy();
+  });
+
+  it('offers only Ask to Join for a taken name', async () => {
+    const host = fakeHost();
+    const dialog = await openChange(host);
+    fireEvent.change(await within(dialog).findByLabelText('Organisation name'), {
+      target: { value: 'Just Eat Takeaway' },
+    });
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Ask to Join' }));
+    await waitFor(() =>
+      expect(host.changeOrganisation).toHaveBeenCalledWith('t1', { organisationId: JET.id }),
+    );
+    expect(
+      await screen.findByText(
+        'Asked Just Eat Takeaway’s admins to add Design. It stays where it is until one approves.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('finds an existing one by name, from 3 letters, names only', async () => {
+    const host = fakeHost();
+    const dialog = await openChange(host);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Join an Existing One' }));
+    const field = await within(dialog).findByLabelText('Find an organisation');
+    fireEvent.change(field, { target: { value: 'ta' } });
+    expect(within(dialog).getByText('Type at least 3 letters. Only names are shown.')).toBeTruthy();
+    fireEvent.change(field, { target: { value: 'take' } });
+    const results = await within(dialog).findByRole('radiogroup', { name: 'Organisations' });
+    expect(
+      within(results)
+        .getAllByRole('radio')
+        .map((r) => r.textContent),
+    ).toEqual(['Just Eat Takeaway', 'Takeaway Express']);
+    expect(within(dialog).getByRole('button', { name: 'Ask to Join' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    fireEvent.click(within(results).getByRole('radio', { name: 'Just Eat Takeaway' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ask to Join' }));
+    await waitFor(() =>
+      expect(host.changeOrganisation).toHaveBeenCalledWith('t1', { organisationId: JET.id }),
+    );
+  });
+
+  it('is not offered to a team’s member', async () => {
+    page({ kind: 'team', id: 't1' }, fakeHost(details({ myRole: 'member' })));
+    const options = await screen.findByRole('button', { name: 'Design options' });
+    fireEvent.click(options);
+    await screen.findByRole('menu');
+    expect(screen.queryByRole('menuitem', { name: 'Change Organisation' })).toBeNull();
+  });
+});
+
+describe('the Inbox’s Organisations', () => {
+  function withInbox(): TeamsHost {
+    const host = fakeHost();
+    host.myTeams = vi.fn(async () => ({
+      teams: [{ id: 't1', name: 'Design', memberCount: 1, organisationId: MINE.id, role: 'admin' }],
+      invitations: [],
+      organisations: [{ ...MINE, role: 'admin' }],
+      organisationInbox: {
+        requests: [
+          {
+            id: 'req1',
+            organisationId: MINE.id,
+            organisationName: MINE.name,
+            kind: 'add_team',
+            teamId: 't9',
+            teamName: 'Riders',
+            userId: 'user_cy',
+            name: 'Cy',
+            createdAt: Date.now() - 60_000,
+          },
+        ],
+        notices: [
+          {
+            id: 'n1',
+            kind: 'request_declined',
+            organisationId: JET.id,
+            organisationName: JET.name,
+            teamId: 't1',
+            teamName: 'Design',
+            previousName: null,
+            createdAt: Date.now() - 60_000,
+          },
+        ],
+      },
+    }));
+    return host;
+  }
+
+  it('lets an admin approve or decline a team asking in', async () => {
+    const host = withInbox();
+    page({ kind: 'inbox' }, host);
+    const section = await screen.findByRole('region', { name: 'Organisations' });
+    expect(section.textContent).toContain('Cy asks to add Riders to Northwind');
+    // The sidebar's Inbox count adds them.
+    await waitFor(() =>
+      expect(screen.getByRole('treeitem', { name: /^Inbox/ }).textContent).toContain('2'),
+    );
+    fireEvent.click(within(section).getByRole('button', { name: 'Approve' }));
+    await waitFor(() =>
+      expect(host.answerOrganisationRequest).toHaveBeenCalledWith(MINE.id, 'req1', true),
+    );
+    expect(await screen.findByText('Riders is in Northwind now.')).toBeTruthy();
+  });
+
+  it('tells its creator of a decline, with Change Organisation and Dismiss', async () => {
+    const host = withInbox();
+    const onNavigate = page({ kind: 'inbox' }, host);
+    const section = await screen.findByRole('region', { name: 'Organisations' });
+    expect(section.textContent).toContain('Just Eat Takeaway declined Design’s request to join.');
+    fireEvent.click(within(section).getByRole('button', { name: 'Change Organisation' }));
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't1' }, expect.any(String)),
+    );
+    expect(host.dismissOrganisationNotice).toHaveBeenCalledWith('n1');
+  });
+});

@@ -423,7 +423,7 @@ describe("an organisation's page", () => {
     });
     page({ kind: 'organisation', id: ORG, tab: 'requests' }, host);
     expect(await screen.findByText('Cy Lu asks to join Design')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve' }));
     await waitFor(() =>
       expect(host.answerOrganisationRequest).toHaveBeenCalledWith(ORG, 'r1', true),
     );

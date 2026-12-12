@@ -23,12 +23,16 @@ export function NewTeamDialog({
 }) {
   const { create, findMadeTeam } = useTeams();
   const toast = useToast();
-  const opened = (team: TeamRef) => {
+  const opened = (team: TeamRef, asked: string | null = null) => {
     onClose();
-    // The team's view opens next, with Invite People beside its name: the toast names that button.
-    toast.show(`${quoted(team.name)} is ready. Bring people in with Invite People.`, {
-      tone: 'success',
-    });
+    // The team's view opens next, with Invite People beside its name: the toast names that button. Asked to join a
+    // taken name's organisation, it says the team waits for its admins.
+    toast.show(
+      asked
+        ? `${quoted(team.name)} is ready. It joins ${asked} once one of its admins approves.`
+        : `${quoted(team.name)} is ready. Bring people in with Invite People.`,
+      { tone: 'success' },
+    );
     onMade(team);
   };
   return (
@@ -37,8 +41,14 @@ export function NewTeamDialog({
       inOrganisation={organisation?.name ?? null}
       onClose={onClose}
       onSubmit={async (input) => {
-        const result = await create(newTeamInput(input, organisation));
-        if (result.ok) opened(result.value);
+        const result = await create(newTeamInput(input, organisation, input.match));
+        if (result.ok)
+          opened(
+            result.value,
+            !organisation && input.organisation && input.match.state === 'taken'
+              ? input.match.organisation.name
+              : null,
+          );
         return result;
       }}
       onRefresh={async (name) => {

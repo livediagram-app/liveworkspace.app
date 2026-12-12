@@ -33,7 +33,14 @@ import type { TeamDetails, TeamMember } from '../../data/teams';
 import { DEFAULT_TEAM_TAB, teamFilesView, viewLens, withLens } from '../../views';
 
 import { FOCUS_RING, MUTED, READABLE } from '../../ui/classes';
-import { HelpMarkIcon, LinkIcon, PencilIcon, PlusIcon, TrashIcon } from '../../ui/icons';
+import {
+  HelpMarkIcon,
+  LinkIcon,
+  OrganisationIcon,
+  PencilIcon,
+  PlusIcon,
+  TrashIcon,
+} from '../../ui/icons';
 import { useIsPhone } from '../../explorer/useViewMode';
 import { FindField } from '../../ui/FindField';
 import { useToast } from '../../ui/Toasts';
@@ -276,6 +283,9 @@ function TeamHeader({
   const toast = useToast();
   const link = details.inviteLink ?? null;
   const joined = details.members.filter((m) => m.status === 'joined');
+  // Its organisation, or a request waiting for one (organisations.md "Changing a team's organisation").
+  const { host: teamsHost } = useTeams();
+  const pending = team.pendingOrganisation ?? null;
   const line = [team.organisation, ...teamFacts(details)].filter(Boolean);
   const copyLink = () => {
     if (!link) {
@@ -295,6 +305,15 @@ function TeamHeader({
       ? [
           { label: 'Edit Team', icon: <PencilIcon />, run: actions.askEdit },
           { label: 'Invite Link', icon: <LinkIcon />, run: actions.askLink },
+          ...(teamsHost?.changeOrganisation
+            ? [
+                {
+                  label: 'Change Organisation',
+                  icon: <OrganisationIcon />,
+                  run: actions.askOrganisation,
+                },
+              ]
+            : []),
         ]
       : []),
     ...(phone && helpHref
@@ -344,6 +363,17 @@ function TeamHeader({
             )}
           </div>
           <p className={`m-0 truncate text-[13px] ${MUTED}`}>
+            {pending ? (
+              <span
+                data-team-pending-organisation=""
+                title={`Waiting for ${pending.name}'s admins to add the team`}
+                className="mr-1.5 inline-flex max-w-full items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200 align-[1px] dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30"
+              >
+                <span className="truncate text-optical-line">
+                  Waiting for <bdi>{pending.name}</bdi> to approve
+                </span>
+              </span>
+            ) : null}
             {line.map((part, i) => (
               <span key={i}>
                 {i > 0 ? ' · ' : null}

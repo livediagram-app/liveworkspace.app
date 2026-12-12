@@ -59,6 +59,7 @@ import { CheckAllIcon } from '../ui/icons';
 import { readOf } from './inbox/inbox-keys';
 import type { InboxReadState } from '@liveworkspace/index-client';
 import { useClock } from '../time';
+import { OrganisationInbox } from '../organisations/OrganisationInbox';
 import { useChanged } from '../ui/useChanged';
 
 export const INBOX_FILTER_KEY = 'liveworkspace:explorer-inbox-filter';
@@ -510,6 +511,8 @@ export function InboxPane({
           }
         />
       )}
+      {/* What waits from organisations (organisations.md "Telling people"): above the list, on the page alone. */}
+      {compact || paneStands ? null : <OrganisationInbox />}
       {body}
       <p className="sr-only" aria-live="polite" data-inbox-live="">
         {message}

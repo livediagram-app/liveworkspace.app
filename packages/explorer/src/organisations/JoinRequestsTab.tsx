@@ -1,6 +1,6 @@
 'use client';
 
-// An organisation's Join Requests tab: each open request, to join a team or to bring one in, with Accept and Refuse;
+// An organisation's Join Requests tab: each open request, to join a team or to bring one in, with Approve and Decline;
 // the person who asked sees theirs as Waiting.
 
 import { useMemo } from 'react';
@@ -50,14 +50,14 @@ export function JoinRequestsTab({
                   className={SECONDARY_BUTTON}
                   onClick={() => void onAnswer(request, false)}
                 >
-                  Refuse
+                  Decline
                 </button>
                 <button
                   type="button"
                   className={PRIMARY_BUTTON}
                   onClick={() => void onAnswer(request, true)}
                 >
-                  Accept
+                  Approve
                 </button>
               </span>
             )}

@@ -24,6 +24,7 @@ import { useReturnToTab } from '../data/useReturnToTab';
 import type {
   AnsweredInvitation,
   MyTeams,
+  NewTeamInput,
   OrganisationRef,
   PendingInvitation,
   RemovedMember,
@@ -49,11 +50,7 @@ type TeamsContext = {
   organisationOf: ReadonlyMap<string, string>;
   /** After a change made elsewhere on an organisation's page: the token renewed and the list read again. */
   teamsChanged: () => void;
-  create: (input: {
-    name: string;
-    organisation?: string | null;
-    organisationId?: string | null;
-  }) => Promise<TeamResult<TeamRef>>;
+  create: (input: NewTeamInput) => Promise<TeamResult<TeamRef>>;
   /** After New Team's unconfirmed answer (Refresh): reads accounts' list and answers a team named `name` that
    *  wasn't shown before, taken in as if just made, or null when there is none. Throws when the read fails. */
   findMadeTeam: (name: string) => Promise<TeamRef | null>;
