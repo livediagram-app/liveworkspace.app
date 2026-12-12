@@ -118,8 +118,8 @@ describe('the slide deck templates built from layouts', () => {
       });
     }
     // Builds go column by column, so a slide of rows (Objectives, Work Tracker 1729; the Goal Scorecard, Work Tracker
-    // 1733) shows its points at once.
-    expect(built).toBeGreaterThanOrEqual(5);
+    // 1733) shows its points at once, and so does a loop (Class Lesson's water cycle on a Cycle, Work Tracker 1734).
+    expect(built).toBeGreaterThanOrEqual(4);
   });
 
   // Work Tracker 1733: the Data slides' words fit their boxes as the deck writes them (Quarterly Review's chart figure

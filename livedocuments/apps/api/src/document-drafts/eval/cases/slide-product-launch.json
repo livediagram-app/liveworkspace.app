@@ -27,8 +27,8 @@
         "{\"title\": \"Eight weeks of beta\", \"cards\": [{\"figure\": \"12k\", \"caption\": \"beta users\", \"detail\": \"IN EIGHT WEEKS\"}, {\"figure\": \"4.8\", \"caption\": \"average rating\", \"detail\": \"OUT OF 5\"}, {\"figure\": \"3.2\", \"caption\": \"notes a day\", \"detail\": \"EVERY DAY\"}], \"notes\": \"The beta ran for eight weeks. These numbers are why we are confident to launch today.\", \"body[10]\": \"Source: Jot beta, September to October 2026.\", \"body[3]\": \"from 40 countries\", \"body[6]\": \"from 900 reviews\", \"body[9]\": \"for each active user\"}"
       ],
       [
-        "{\"layout\": \"slide-process-flow\"}",
-        "{\"title\": \"How it works\", \"subtitle\": \"From a thought to a shared page in four steps.\", \"body\": [\"Capture\", \"Type, speak or snap a photo.\", \"Tag\", \"Jot tags it as you write.\", \"Find\", \"Search by word or by date.\", \"Share\", \"Send a link to one note.\"], \"notes\": \"Here is a note from start to finish. Nothing in this flow needs a folder.\"}"
+        "{\"layout\": \"slide-four-steps\"}",
+        "{\"title\": \"From a thought to a shared page in four steps\", \"body\": [\"HOW JOT WORKS\", \"START TO SHARE\", \"Under a minute\", \"Capture\", \"Type, speak or snap a photo.\", \"2 SECONDS\", \"Tag\", \"Jot tags it as you write.\", \"AUTOMATIC\", \"Find\", \"Search by word or by date.\", \"1 SECOND\", \"Share\", \"Send a link to one note.\", \"ONE TAP\"], \"notes\": \"Here is a note from start to finish. Nothing in this flow needs a folder.\"}"
       ],
       [
         "{\"layout\": \"slide-cta\"}",

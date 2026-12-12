@@ -166,6 +166,49 @@ describe('a new slide’s layout', () => {
     expect(onNew(h.tab(), 's1')).toEqual(start.elements);
   });
 
+  // Work Tracker 1734: a slide placed from a Steps layout since removed (Process Flow) keeps its pills, arrows and words
+  // as they are, and Add Slide after it starts on title and content.
+  it('keeps a slide placed from a removed Steps layout as it was, and adds title and content after it', async () => {
+    const [laid] = layOutPages([
+      { id: 's1', orientation: 'landscape', size: 'slide', kind: 'slide' },
+    ] as never);
+    const { x, y } = laid!.rect;
+    const pill = (id: string, at: number) => ({
+      id,
+      type: 'shape',
+      shape: 'stadium',
+      x: x + at,
+      y,
+      width: 200,
+      height: 80,
+      label: '',
+    });
+    const start = {
+      ...deck(['slide-process-flow']),
+      elements: [
+        pill('a', 0),
+        pill('b', 300),
+        {
+          id: 'join',
+          type: 'arrow',
+          from: { kind: 'pinned', elementId: 'a', anchor: 'e' },
+          to: { kind: 'pinned', elementId: 'b', anchor: 'w' },
+        },
+        { id: 'words', type: 'text', x, y: y + 100, width: 200, height: 60, label: 'Discover' },
+      ],
+    } as unknown as Tab;
+    const h = harness(start);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const made = added(start, h.tab());
+    expect(made.layout).toBe(nextSlideLayout(undefined));
+    expect(pagesOf(h.tab()).find((p) => p.id === 's1')).toMatchObject({
+      layout: 'slide-process-flow',
+    });
+    // Every element it had is still there, unchanged, its arrow still pinned to the two pills.
+    for (const el of start.elements) expect(h.tab().elements).toContainEqual(el);
+  });
+
   // Work Tracker 1730: a deck made from the old Content slides keeps them, and the next slide is Key Points.
   it('adds Key Points after a slide from a Content layout that has left the catalogue', async () => {
     const start = deck(['slide-bullets', 'slide-four-ideas']);
