@@ -173,11 +173,10 @@ export function buildCafe(cx: number, cy: number): Element[] {
         against('fridge', 'n', 695, CAFE),
         // The menu: three small landscape Posters on the back wall over the tables.
         ...postersOn('n', [860, 980, 1100], CAFE, 'small-landscape'),
-        // Two tables on the right, a Table Lamp on each, a pair of chairs facing each other in the middle.
+        // Two tables on the right, a Table Lamp on each. The middle is the open floor the Avatar Pad stands on (Work
+        // Tracker 1725: a pair of chairs stood there with no table between them, reading as two chairs left behind).
         ...TABLES.map((y) => ({ kind: 'meeting-table' as const, x: TABLE_X, y })),
         ...TABLES.map((y) => standAt('table-lamp', TABLE_X + 116, y + 84)),
-        standAt('chair', 465, 380, 'w'),
-        standAt('chair', 545, 380, 'e'),
         // The community Notice Board on the side wall between the tables.
         against('notice-board', 'e', 384, CAFE, { notes: CAFE_NOTES }),
         // A Chess Table for two by the window.

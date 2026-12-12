@@ -16,7 +16,6 @@ import type { OfficePiece } from './template-office-parts';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
 import { against, outside, standAt } from './template-3d-place';
 import { hangSized } from './template-place-parts';
-import { withExtraDoors } from './template-new-parts';
 
 export { buildHotelSuites } from './template-builders-hotel-suites';
 
@@ -46,8 +45,23 @@ const LOBBY_H = LOBBY_FLOOR_H + PORCH.h;
 const BALLROOM = { x: 700, y: 60, w: 860, h: 860 };
 const DY = 260;
 const BAR = { x: 60, y: 60, w: 650, h: 860 };
-const BUSINESS = { x: 1550, y: 60, w: 690, h: 480 };
-const LIBRARY = { x: 1640, y: 640 + DY, w: 600, h: 440 };
+// The Business Centre runs the band's full depth, level with the Bar and the Ballroom, so the rooms make one band
+// along the back and the lobby below is a room of its own (Work Tracker 1725).
+const BUSINESS = { x: 1550, y: 60, w: 690, h: 860 };
+const BAR_BOTTOM = BAR.y + BAR.h;
+// The Library Lounge in the band's front right corner, under the Business Centre and beside the lobby, sharing their
+// walls, so the hotel's outline is one rectangle (Work Tracker 1725; it stood apart down the lobby's right side).
+const LIB_W = 540;
+const LIBRARY = {
+  x: LOBBY_W - 60 - LIB_W,
+  y: BAR_BOTTOM - 36,
+  w: LIB_W,
+  h: LOBBY_FLOOR_H + 36 - (BAR_BOTTOM - 36),
+};
+// The lobby is a room of its own (docs/specs/008-canvas/template-quality.md "Layout", Work Tracker 1725): the open
+// floor had no walls, so the lobby's pieces stood on the bare ground between the rooms. Its back wall is the band of
+// rooms' front wall, its front wall the Front Entrance's back one, its right wall the Library Lounge's.
+const LOBBY = { x: 60, y: LIBRARY.y, w: LIBRARY.x + 10 - 60, h: LIBRARY.h };
 
 // A Meeting Table as a lounge table, its seats its own, with a Table Lamp on it.
 const loungeTable = (x: number, y: number): OfficePiece[] => [
@@ -122,7 +136,8 @@ const LOBBY_ROOMS: IndoorRoom[] = [
     name: 'Business Centre',
     ...BUSINESS,
     indoor: true,
-    door: { side: 's', at: 560, sign: 1 },
+    // Its Door at the left end of its front wall, onto the lobby beside the Library Lounge.
+    door: { side: 's', at: 90, sign: 1 },
     windows: [
       { side: 'n', at: 400 },
       { side: 'e', at: 400 },
@@ -140,25 +155,45 @@ const LOBBY_ROOMS: IndoorRoom[] = [
       { kind: 'meeting-table', x: 420, y: 150 },
       hangSized('screen', 'n', 580, BUSINESS, 'small'),
       { kind: 'plant', x: 610, y: 380 },
+      // A second row of desks in the room's front half, an aisle behind the first.
+      { kind: 'desk', x: 120, y: 540, facing: 'n' },
+      { kind: 'desk', x: 256, y: 540, facing: 'n' },
+      standAt('desk-lamp', 210, 580),
+      standAt('desk-lamp', 346, 580),
     ],
   },
   {
     name: 'Library Lounge',
     ...LIBRARY,
     indoor: true,
-    door: { side: 'w', at: 180, sign: 1 },
-    windows: [{ side: 'e', at: 120 }],
-    pieces: [
-      ...[110, 240, 370].map((x) => ({ kind: 'bookshelf' as const, x, y: 40 })),
-      // A sofa on its rug facing the fire on the right wall, a Floor Lamp at its end.
-      { kind: 'rug', x: 190, y: 150 },
-      { kind: 'sofa', x: 240, y: 150, facing: 'w' },
-      { kind: 'fireplace', x: 450, y: 160 },
-      standAt('floor-lamp', 200, 130),
-      // A Reading Nook in the corner and a Chess Table between it and the door.
-      against('reading-nook', 's', 120, LIBRARY),
-      standAt('chess-table', 520, 370),
+    door: { side: 'w', at: 360, sign: 1 },
+    windows: [
+      { side: 'e', at: 160 },
+      { side: 'e', at: 460 },
     ],
+    pieces: [
+      ...[60, 190, 320].map((x) => ({ kind: 'bookshelf' as const, x, y: 40 })),
+      // A sofa on its rug facing the fire on the right wall, a Floor Lamp at its end.
+      { kind: 'rug', x: 150, y: 190 },
+      { kind: 'sofa', x: 200, y: 190, facing: 'w' },
+      { kind: 'fireplace', x: 390, y: 200 },
+      standAt('floor-lamp', 240, 410),
+      // A Reading Nook in the front corner and a Chess Table across from it.
+      against('reading-nook', 's', 120, LIBRARY),
+      standAt('chess-table', 430, 560),
+    ],
+  },
+  {
+    name: 'Lobby',
+    ...LOBBY,
+    indoor: true,
+    // Its Door is the Front Entrance's inner one, on the wall the two share.
+    door: { side: 's', at: LOBBY_W / 2 - LOBBY.x, sign: 1 },
+    windows: [
+      { side: 'w', at: 200 },
+      { side: 'e', at: 200 },
+    ],
+    pieces: [],
   },
 ];
 
@@ -190,11 +225,11 @@ const LOBBY_FLOOR: OfficePiece[] = [
   // The Stairs beside the lift (docs/specs/009-elements/stairs.md "In the templates"), open floor below them to step
   // off onto.
   { kind: 'stairs', x: 210, y: 1000 + DY },
-  { kind: 'plant', x: 2160, y: 1140 + DY },
+  { kind: 'plant', x: LIBRARY.x - 80, y: 1140 + DY },
 ];
 
 export function buildHotelLobby(cx: number, cy: number): Element[] {
-  const plan = campusPlan(cx, cy, {
+  return campusPlan(cx, cy, {
     width: LOBBY_W,
     height: LOBBY_H,
     rooms: LOBBY_ROOMS,
@@ -205,7 +240,6 @@ export function buildHotelLobby(cx: number, cy: number): Element[] {
       dy: 476 + DY / 2 - PORCH.h / 2,
     },
   });
-  return withExtraDoors(plan, [{ room: 'Front Entrance', side: 'n', at: PORCH.w / 2 }]);
 }
 
 // --- Rooftop -----------------------------------------------------------------------------

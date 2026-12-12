@@ -39,8 +39,10 @@ that room themselves. Its Plan Board is the live link into the team's liveplanne
 
 **Rooms**
 
-- **Team Floor**, the open middle and a room of its own: eight desks in two islands with a **Focus Light** each, two
-  **Standing Desks**, a Bookshelf and a **Pet Bed** for the team's dog.
+- **Team Floor**, the open middle and a room of its own: twelve desks in three islands with a **Focus Light** each,
+  two **Standing Desks**, a Bookshelf and a **Pet Bed** for the team's dog. It is 700 deep, the third island on the
+  right past the Stand-up Corner (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md): at 800 deep
+  with two islands its right half and front strip stood bare).
 - **Stand-up Corner**, on the Team Floor by the islands: a **Round Rug** to stand on, a **Plan Board** on the wall
   showing the sprint board, a **Timer** for the fifteen minutes and a **Clock** of the team's time zones.
 - **Retro Room**: a **Small Diagram Board** on the back wall, a Meeting Table, a **Suggestion Box** for the things

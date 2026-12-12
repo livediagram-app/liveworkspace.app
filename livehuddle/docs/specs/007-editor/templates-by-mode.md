@@ -82,7 +82,10 @@ floating in the middle of a room". Every Space's plan, each floor of a building 
 then opened out by one rule (`roomier`, `packages/templates/src/template-roomy.ts`), so no builder carries spacing of its
 own:
 
-- **Rooms grow** by a quarter (`TEMPLATE_ROOMY`, 1.25) about the template's centre: rooms, corridors, lawns and car
+- **Rooms grow** by a quarter (`TEMPLATE_ROOMY`, 1.25), or by a template's own smaller share (`ROOMY_BY_KIND`: the
+  Team Pod not at all, the All-Hands Hall by 5%, the Focus Library and the Virtual Office by 10%; Work Tracker 1725,
+  [Template quality](../008-canvas/template-quality.md) "Economy": at a quarter their rooms stood round bare floor),
+  about the template's centre: rooms, corridors, lawns and car
   parks both ways, a Garden Path or a fence along its length only. Rooms that shared a wall still share it: a room
   with no outline grows by its wall lines (5 px in at its sides and front, 31 px in at its back), not its box, so two
   rooms on one wall line still stand on one after.
