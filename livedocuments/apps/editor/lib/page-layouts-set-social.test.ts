@@ -21,7 +21,6 @@ const IDS = [
   'product-spotlight',
   'giveaway',
   'welcome',
-  'webinar',
 ] as const;
 
 const layout = (id: string) => {
@@ -49,7 +48,6 @@ describe('Social set layouts', () => {
       ['product-spotlight', 'highlights'],
       ['giveaway', 'media'],
       ['welcome', 'highlights'],
-      ['webinar', 'agenda'],
     ]);
   });
 
@@ -150,19 +148,6 @@ describe('Social set layouts', () => {
       expect(['From Leeds', 'Loves bouldering', 'Kerning nerd'].every((l) => has(els, l))).toBe(
         true,
       );
-    }
-  });
-
-  it('Webinar: when and where, the host, and Save your seat', () => {
-    for (const box of ALL) {
-      const els = layout('webinar').build(box);
-      expect(has(els, 'Dr Lena Fischer')).toBe(true);
-      expect(has(els, 'Save your seat')).toBe(true);
-      expect(
-        ['calendar', 'clock', 'monitor'].every((id) =>
-          shapes(els, 'icon').some((i) => i.iconId === id),
-        ),
-      ).toBe(true);
     }
   });
 });

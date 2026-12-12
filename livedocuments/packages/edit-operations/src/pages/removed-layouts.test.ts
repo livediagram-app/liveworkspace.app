@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createText, type Element, type Tab } from '@livedocuments/document';
 import { applyPageChanges } from './page-changes';
 
-// docs/specs/007-editor/pages-mode.md "Layouts", Intro (Work Tracker 1739): the Book Cover, Case Study and Newsletter
-// infographics left the catalogue. A layout only places elements, so a page placed from one keeps them as they are,
-// and an agent asking for one by id is refused, told the closest that remains.
+// docs/specs/007-editor/pages-mode.md "Layouts", Intro and Agenda (Work Tracker 1739, 1740): the Book Cover, Case Study
+// and Newsletter infographics, then the Workshop and Webinar ones, left the catalogue. A layout only places elements, so
+// a page placed from one keeps them as they are, and an agent asking for one by id is refused, told the layouts that
+// remain.
 const counter = (prefix: string) => {
   let n = 0;
   return () => `${prefix}-${++n}`;
@@ -50,6 +51,35 @@ describe('a page placed from a removed Intro layout', () => {
       );
       expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
       if ('refusal' in out) expect(out.refusal.message).toContain('report-cover');
+    }
+  });
+});
+
+describe('a page placed from a removed Agenda layout', () => {
+  it('keeps its elements as they are when the document changes around it', () => {
+    const out = applyPageChanges(
+      tab(),
+      [{ op: 'add', kind: 'infographic', layout: 'agenda' }],
+      ids(),
+    );
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    const kept = out.tab.elements.filter((el) => el.id === 'author' || el.id === 'title');
+    expect(kept).toEqual(bookCover());
+  });
+
+  it('is refused by id, naming the Agenda layouts that remain', () => {
+    for (const gone of ['workshop', 'webinar']) {
+      const out = applyPageChanges(
+        tab(),
+        [{ op: 'add', kind: 'infographic', layout: gone }],
+        ids(),
+      );
+      expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
+      if ('refusal' in out) {
+        for (const id of ['agenda', 'course-outline', 'event-schedule']) {
+          expect(out.refusal.message, gone).toContain(id);
+        }
+      }
     }
   });
 });
