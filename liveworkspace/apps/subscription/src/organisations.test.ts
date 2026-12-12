@@ -188,12 +188,53 @@ describe("an organisation's billing", () => {
   it('counts each person once across the teams it covers, per team and in all', async () => {
     const { body } = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
     expect(body).toMatchObject({ name: 'Northwind', allTeams: true, tier: 'free', seats: 5 });
-    expect(body.teams.map((t) => [t.name, t.members, t.seats, t.covered])).toEqual([
+    expect(body.teams.map((t) => [t.name, t.members, t.seats, t.chosen])).toEqual([
       ['Design', 3, 3, true],
       ['Engineering', 3, 1, true],
       ['Support', 1, 1, true],
     ]);
     expect(body.amount).toBe(body.seats * body.unitAmount);
+  });
+
+  it('reports no team covered before it subscribes, every one once it does, and none once that ends', async () => {
+    // Work Tracker 1754: All teams is the choice from the start, but it is not Pro until the organisation pays.
+    const before = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
+    expect(before.body.tier).toBe('free');
+    expect(before.body.teams.map((t) => [t.chosen, t.covered])).toEqual([
+      [true, false],
+      [true, false],
+      [true, false],
+    ]);
+    await subscribeOrganisation();
+    const during = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
+    expect(during.body.tier).toBe('team');
+    expect(during.body.teams.every((t) => t.chosen && t.covered)).toBe(true);
+    // Its subscription over (cancelled, its period passed), every team is Free again, and reads so.
+    db.sql
+      .prepare(
+        `UPDATE subscriptions SET state = 'cancelling', cancel_at_period_end = 1 WHERE owner = ?`,
+      )
+      .run(`o:${ORG}`);
+    vi.setSystemTime(NOW + 60 * DAY);
+    const after = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
+    expect(after.body.tier).toBe('free');
+    expect(after.body.state).toBe('ended');
+    expect(after.body.teams.map((t) => [t.chosen, t.covered])).toEqual([
+      [true, false],
+      [true, false],
+      [true, false],
+    ]);
+  });
+
+  it('keeps a team that pays itself "Pays itself" whether or not the organisation subscribes', async () => {
+    await subscribe(db.env, 't:team_support', NOW - DAY, { period_end: NOW + 20 * DAY });
+    const before = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
+    expect(before.body.teams.find((t) => t.teamId === 'team_support')).toMatchObject({
+      paysItself: true,
+      covered: false,
+    });
+    // The team's own row still gives its limits: the organisation's choice never touched it.
+    expect(await row('t:team_support')).toMatchObject({ provider: 'mock', state: 'active' });
   });
 
   it('subscribes once, and every team it covers is Pro for Teams, paid by it', async () => {
@@ -238,7 +279,14 @@ describe("an organisation's billing", () => {
       on: false,
     });
     expect(off.body.allTeams).toBe(false);
-    expect(off.body.teams.find((t) => t.teamId === 'team_support')?.covered).toBe(false);
+    expect(off.body.teams.find((t) => t.teamId === 'team_support')).toMatchObject({
+      chosen: false,
+      covered: false,
+    });
+    expect(off.body.teams.find((t) => t.teamId === 'team_design')).toMatchObject({
+      chosen: true,
+      covered: true,
+    });
     expect(await row('t:team_support')).toMatchObject({ state: 'ended' });
     expect(await row('t:team_design')).toMatchObject({ state: 'active' });
     expect((await row(`o:${ORG}`))?.seats).toBe(4);

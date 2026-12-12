@@ -211,7 +211,11 @@ describe('the Virtual Office layout', () => {
     const rooms = of('room');
     const top = Math.min(...rooms.map((r) => r.y));
     const right = (row: typeof rooms) => Math.max(...row.map((r) => r.x + r.width));
-    expect(right(rooms.filter((r) => r.y !== top))).toBe(right(rooms.filter((r) => r.y === top)));
+    // To a hair: opening the plan out by a fraction scales both edges in floating point.
+    expect(right(rooms.filter((r) => r.y !== top))).toBeCloseTo(
+      right(rooms.filter((r) => r.y === top)),
+      6,
+    );
   });
 });
 

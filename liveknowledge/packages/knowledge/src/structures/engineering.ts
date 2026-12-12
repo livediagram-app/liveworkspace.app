@@ -1,6 +1,6 @@
 // The Engineering structures (setup-structures.ts, docs/specs/030-knowledgebase/describe-to-set-up.md "The start
 // screen"): how the systems are built, shipped and kept running.
-import { p, type SetupStructure } from './shape';
+import { p, way, type SetupStructure } from './shape';
 
 export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
   {
@@ -9,9 +9,12 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
     line: 'How the systems fit together, how code is written and reviewed, and how it ships.',
     group: 'engineering',
     pages: [
-      p('Overview', 'What engineering builds, and how this knowledgebase is arranged.', [
-        'Our Systems',
-        'Where to Start',
+      way('Overview', 'What engineering builds, and how this knowledgebase is arranged.', [
+        ['Our Systems', 'The main systems, in a sentence each, and which team owns them.'],
+        [
+          'Your First Change',
+          'How to make your first change, from cloning the code to seeing it live.',
+        ],
       ]),
       p(
         'Architecture',
@@ -63,6 +66,16 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
     line: 'What to do when something breaks: the rota, the incident process and a runbook per system.',
     group: 'engineering',
     pages: [
+      way('Start Here', 'What to do first when something breaks, and where each runbook is.', [
+        [
+          'If Something Is Broken Now',
+          'Declare an incident first, then open the runbook for the system that is down.',
+        ],
+        [
+          'Severity at a Glance',
+          'What makes an incident Sev 1, 2 or 3, and who is woken for each.',
+        ],
+      ]),
       p('On-Call', 'How on-call works, and what is expected of whoever holds it.', [
         'The Rota',
         'Handing Over',
@@ -110,9 +123,12 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
     line: 'The foundations, components and patterns the product is built from, and how to change them.',
     group: 'engineering',
     pages: [
-      p('Overview', 'What the design system covers, who it is for and how to start using it.', [
-        'What It Covers',
-        'Getting Started',
+      way('Overview', 'What the design system covers, who it is for and how to start using it.', [
+        [
+          'What It Covers',
+          'Which products use the system, and what it gives them: foundations, components and patterns.',
+        ],
+        ['Getting Started', 'Where to find the library, and how to use your first component.'],
       ]),
       p(
         'Foundations',
@@ -164,9 +180,9 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
     line: 'Everything a developer needs to use the API: getting started, every endpoint and what changed.',
     group: 'engineering',
     pages: [
-      p('Introduction', 'What the API does, and what a developer needs to begin.', [
-        'What You Can Build',
-        'Before You Start',
+      way('Introduction', 'What the API does, and what a developer needs to begin.', [
+        ['What You Can Build', 'What developers build with the API, with two or three examples.'],
+        ['Before You Start', 'What you need first: an account, an API key and the base URL.'],
       ]),
       p(
         'Getting Started',
@@ -185,7 +201,10 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
         'Every endpoint, its parameters and its responses.',
         ['Conventions'],
         [
-          p('Endpoints', 'Each endpoint, grouped by what it works on.', ['Endpoints']),
+          p('Endpoints', 'Each endpoint, grouped by what it works on.', [
+            'By Resource',
+            'Pagination',
+          ]),
           p('Errors', 'Every error code, and what to do about it.', ['Error Codes']),
           p('Rate Limits', 'How many requests are allowed, and what happens past that.', [
             'Limits',
@@ -197,7 +216,10 @@ export const ENGINEERING_STRUCTURES: readonly SetupStructure[] = [
           ]),
         ],
       ),
-      p('Libraries', 'The client libraries, by language.', ['Libraries']),
+      p('Libraries', 'The client libraries, by language.', [
+        'Official Libraries',
+        'Community Libraries',
+      ]),
       p('Changelog', 'What changed in each version of the API.', ['Latest Changes']),
     ],
   },

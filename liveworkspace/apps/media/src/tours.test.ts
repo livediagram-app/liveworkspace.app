@@ -27,6 +27,13 @@ describe('a tour', () => {
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(BYTES);
   });
 
+  it('serves an app’s muted copy, the front door’s preview, by the same rule', async () => {
+    await db.env.MEDIA!.put('tours/livediagram-intro-5-720p-muted.mp4', BYTES);
+    const res = await tour('livediagram-intro-5-720p-muted.mp4');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('video/mp4');
+  });
+
   it('answers the range a video element asks for', async () => {
     const part = await tour(FILE, { headers: { Range: 'bytes=2-5' } });
     expect(part.status).toBe(206);

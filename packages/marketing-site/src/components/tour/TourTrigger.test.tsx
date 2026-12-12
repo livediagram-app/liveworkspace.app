@@ -20,7 +20,7 @@ async function openTour() {
       Watch the tour
     </TourTrigger>,
   );
-  const button = screen.getByRole('button', { name: 'Watch the livediagram tour, 2:35' });
+  const button = screen.getByRole('button', { name: 'Watch the livediagram tour, 4:53' });
   await act(async () => fireEvent.click(button));
   await screen.findByRole('dialog');
   return button;
@@ -33,29 +33,44 @@ describe('TourTrigger', () => {
         <TourPoster site="livedesign" />
       </TourTrigger>,
     );
-    const button = screen.getByRole('button', { name: 'Watch the livedesign tour, 1:31' });
+    const button = screen.getByRole('button', { name: 'Watch the livedesign tour, 5:21' });
     expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     expect(container.querySelector('video')).toBeNull();
     expect(container.querySelector('img')?.getAttribute('loading')).toBe('lazy');
-    expect(container.textContent).toContain('1:31');
+    expect(container.textContent).toContain('5:21');
   });
 
   it('opens the player with the tour, its length and its chapters', async () => {
     await openTour();
     expect(screen.getByRole('heading', { name: 'livediagram tour' })).toBeTruthy();
-    expect(screen.getByText('2:35 · Sound on')).toBeTruthy();
+    expect(screen.getByText('4:53 · Sound on')).toBeTruthy();
     const video = document.querySelector('video')!;
-    expect(video.getAttribute('src')).toMatch(/\/api\/media\/tours\/livediagram-intro-5\.mp4$/);
+    expect(video.getAttribute('src')).toMatch(/\/api\/media\/tours\/livediagram-intro-6\.mp4$/);
     expect(video.getAttribute('poster')).toBe('/tour-poster.webp');
     const chapters = screen.getByRole('navigation', { name: 'Chapters' });
-    expect(chapters.querySelectorAll('button')).toHaveLength(10);
+    expect(chapters.querySelectorAll('button')).toHaveLength(14);
+  });
+
+  it('shows the poster it is given, as liveworkspace.app’s apps section gives each app’s', async () => {
+    render(
+      <TourTrigger site="livediagram" poster="/tour-posters/livediagram.webp">
+        Watch the tour
+      </TourTrigger>,
+    );
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Watch the livediagram tour, 4:53' })),
+    );
+    await screen.findByRole('dialog');
+    expect(document.querySelector('video')!.getAttribute('poster')).toBe(
+      '/tour-posters/livediagram.webp',
+    );
   });
 
   it('jumps to a chapter and marks the one playing', async () => {
     await openTour();
     const video = document.querySelector('video')!;
     fireEvent.click(screen.getByRole('button', { name: /Shape Pen/ }));
-    expect(video.currentTime).toBe(28.9);
+    expect(video.currentTime).toBe(49);
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
     fireEvent.timeUpdate(video);
     expect(screen.getByRole('button', { name: /Shape Pen/ }).getAttribute('aria-current')).toBe(
@@ -80,7 +95,7 @@ describe('TourTrigger', () => {
       </TourTrigger>,
     );
     const button = screen.getByRole('button', {
-      name: 'Watch the livediagram tour, 2:35, from 0:44',
+      name: 'Watch the livediagram tour, 4:53, from 0:44',
     });
     await act(async () => fireEvent.click(button));
     await screen.findByRole('dialog');
@@ -114,7 +129,7 @@ describe('TourTrigger', () => {
     expect(track.hasAttribute('default')).toBe(false);
     const vtt = await made[0]!.text();
     expect(vtt.startsWith('WEBVTT')).toBe(true);
-    expect(vtt).toContain('Templates');
+    expect(vtt).toContain('Start from a template.');
   });
 
   it('closes, pausing the video, and gives focus back to the card', async () => {

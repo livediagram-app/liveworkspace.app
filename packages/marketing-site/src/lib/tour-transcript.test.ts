@@ -12,7 +12,7 @@ import {
   TRANSCRIPT_FILES,
 } from './tour-transcript';
 import { TOURS, type TourSite } from './tours';
-import { toWebVtt, vttTime } from './tour-vtt';
+import { musicLine, toWebVtt, vttTime } from './tour-vtt';
 
 // liveworkspace/docs/specs/006-media/tours.md "Transcripts and captions" (Work Tracker 1690).
 const SITES = Object.keys(TOURS) as TourSite[];
@@ -100,7 +100,8 @@ describe('the captions', () => {
       const transcript = transcriptFor(site);
       const vtt = toWebVtt(transcript);
       expect(vtt.startsWith('WEBVTT\n\n1\n00:00:00.000 --> ')).toBe(true);
-      expect(vtt).toContain(`[Music: ${transcript.music}]`);
+      // A cut whose music has no title (one made for it) says `[Music]`.
+      expect(vtt).toContain(musicLine(transcript));
       for (const cue of transcript.cues)
         expect(vtt).toContain(`${vttTime(cue.start)} --> ${vttTime(cue.end)}`);
       expect(vtt.match(/ --> /g)).toHaveLength(transcript.cues.length + 1);

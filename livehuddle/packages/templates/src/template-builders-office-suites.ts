@@ -17,7 +17,8 @@ import type { OfficePiece } from './template-office-parts';
 // --- Interview Suite ---------------------------------------------------------------
 
 const SUITE_W = 1920;
-const SUITE_H = 1000;
+// 900 deep: at 1000 the waiting area's front half stood bare (Work Tracker 1725, template-quality.md "Economy").
+const SUITE_H = 900;
 const SUITE_ROOM_H = 400;
 // Three rooms side by side, each a wall's width over the last so they share one wall (office.md "Rooms line up"); the
 // Debrief Room 20% wider than the interview rooms, as it was at the fill limit
@@ -142,17 +143,37 @@ const SUITE_FLOOR: OfficePiece[] = [
   { kind: 'coffee-machine', x: DEBRIEF.x + 460, y: 470 },
   { kind: 'water-cooler', x: DEBRIEF.x + 550, y: 470 },
   // The front desk by the entrance: whoever walks in is welcomed, and its bell calls the interviewer.
-  { kind: 'reception-desk', x: 560, y: 860 },
-  { kind: 'directory', x: SUITE_W / 2 + 80, y: 860 },
-  { kind: 'plant', x: 40, y: 900 },
-  { kind: 'plant', x: SUITE_W - 100, y: 900 },
+  { kind: 'reception-desk', x: 1080, y: 660 },
+  { kind: 'directory', x: SUITE_W / 2 - 160, y: 760 },
+  { kind: 'plant', x: 90, y: 790 },
+  { kind: 'plant', x: SUITE_W - 120, y: 790 },
 ];
+
+// The waiting area is a room of its own (docs/specs/008-canvas/template-quality.md "Layout", Work Tracker 1725): its
+// back wall the three rooms' front one, its Door the suite's front door. Before, it was bare ground with no walls and
+// its pieces stood about on it.
+const WAITING_Y = 60 + SUITE_ROOM_H - 36;
+const WAITING: IndoorRoom = {
+  name: 'Waiting Area',
+  x: 60,
+  y: WAITING_Y,
+  w: DEBRIEF_X + DEBRIEF_W - 60,
+  h: SUITE_H - WAITING_Y,
+  indoor: true,
+  door: { side: 's', at: SUITE_W / 2 - 60, sign: 1 },
+  windows: [
+    { side: 'w', at: 260 },
+    { side: 'e', at: 260 },
+  ],
+  pieces: [],
+};
 
 export function buildInterviewSuite(cx: number, cy: number): Element[] {
   return campusPlan(cx, cy, {
     width: SUITE_W,
     height: SUITE_H,
-    rooms: SUITE_ROOMS,
+    // First, so its own Door is the first on its walls, before the rooms' doors in the wall it shares with them.
+    rooms: [WAITING, ...SUITE_ROOMS],
     open: SUITE_FLOOR,
     // In the waiting area, the interview rooms' doors and signs ahead.
     arrival: {
@@ -165,9 +186,13 @@ export function buildInterviewSuite(cx: number, cy: number): Element[] {
 // --- Client Lounge -----------------------------------------------------------------
 
 const LOUNGE_W = 1960;
-const LOUNGE_H = 1160;
+// 1040 deep: at 1160 the lounge's front strip stood bare (Work Tracker 1725).
+const LOUNGE_H = 1040;
 
 const BOARDROOM = { w: 760, h: 480 };
+// The Pitch Room and the Quiet Room as deep as the Boardroom, so the lounge under all three is one room with one back
+// wall (Work Tracker 1725).
+const LOUNGE_ROOM_H = BOARDROOM.h;
 
 const LOUNGE_ROOMS: IndoorRoom[] = [
   {
@@ -205,7 +230,7 @@ const LOUNGE_ROOMS: IndoorRoom[] = [
     x: 810,
     y: 60,
     w: 560,
-    h: 400,
+    h: LOUNGE_ROOM_H,
     indoor: true,
     glass: true,
     door: { side: 's', at: 280, sign: 1, variant: 'sliding' },
@@ -226,7 +251,7 @@ const LOUNGE_ROOMS: IndoorRoom[] = [
     x: 1360,
     y: 60,
     w: 540,
-    h: 400,
+    h: LOUNGE_ROOM_H,
     indoor: true,
     door: { side: 's', at: 240, sign: 1 },
     windows: [{ side: 'e', at: 200 }],
@@ -258,27 +283,46 @@ const LOUNGE_FLOOR: OfficePiece[] = [
   { kind: 'fish-tank', x: 292, y: 620 },
   // The portfolio: a Team Photo Wall on the Pitch Room's front wall left of its door, and two large Posters, one
   // right of it and one on the Boardroom's front wall (poster.md).
-  { kind: 'photo-wall', x: 860, y: 470 },
-  { kind: 'poster', x: 1170, y: 470, variant: 'large-landscape' },
+  { kind: 'photo-wall', x: 860, y: 550 },
+  { kind: 'poster', x: 1170, y: 550, variant: 'large-landscape' },
   { kind: 'poster', x: 580, y: 550, variant: 'large-landscape' },
   // The coffee bar: a bar with stools, and behind it a coffee machine and a drinks fridge against the Quiet Room's
   // front wall, right of its door.
   { kind: 'bar', x: 1500, y: 700 },
   ...stools([1520, 1580, 1640, 1700], 830),
-  { kind: 'coffee-machine', x: 1720, y: 470 },
-  { kind: 'drinks-fridge', x: 1810, y: 470 },
+  { kind: 'coffee-machine', x: 1720, y: 550 },
+  { kind: 'drinks-fridge', x: 1810, y: 550 },
   // The front desk by the entrance, its Welcome and its bell for a client arriving.
-  { kind: 'reception-desk', x: 800, y: 1000 },
-  { kind: 'directory', x: LOUNGE_W / 2 + 80, y: 1020 },
-  { kind: 'plant', x: 40, y: 1040 },
-  { kind: 'plant', x: 1880, y: 1040 },
+  { kind: 'reception-desk', x: 640, y: 820 },
+  { kind: 'directory', x: LOUNGE_W / 2 + 80, y: 900 },
+  { kind: 'plant', x: 90, y: 930 },
+  { kind: 'plant', x: 1800, y: 930 },
 ];
+
+// The lounge is a room of its own (docs/specs/008-canvas/template-quality.md "Layout", Work Tracker 1725): its back
+// wall the three rooms' front one, its Door the front door. Before, it was bare ground with no walls.
+const LOUNGE_Y = 60 + LOUNGE_ROOM_H - 36;
+const LOUNGE: IndoorRoom = {
+  name: 'Lounge',
+  x: 60,
+  y: LOUNGE_Y,
+  w: 1900 - 60,
+  h: LOUNGE_H - LOUNGE_Y,
+  indoor: true,
+  door: { side: 's', at: LOUNGE_W / 2 - 60, sign: 1 },
+  windows: [
+    { side: 'w', at: 300 },
+    { side: 'e', at: 400 },
+  ],
+  pieces: [],
+};
 
 export function buildClientLounge(cx: number, cy: number): Element[] {
   return campusPlan(cx, cy, {
     width: LOUNGE_W,
     height: LOUNGE_H,
-    rooms: LOUNGE_ROOMS,
+    // First, so its own Door is the first on its walls, before the rooms' doors in the wall it shares with them.
+    rooms: [LOUNGE, ...LOUNGE_ROOMS],
     open: LOUNGE_FLOOR,
     // In the lounge, the front desk behind and every room's door ahead.
     arrival: {

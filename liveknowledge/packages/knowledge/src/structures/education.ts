@@ -1,6 +1,6 @@
 // The Education structures (setup-structures.ts, docs/specs/030-knowledgebase/describe-to-set-up.md "The start
 // screen"): courses, classes and training, for whoever teaches and whoever learns.
-import { p, type SetupStructure } from './shape';
+import { p, way, type SetupStructure } from './shape';
 
 export const EDUCATION_STRUCTURES: readonly SetupStructure[] = [
   {
@@ -9,9 +9,9 @@ export const EDUCATION_STRUCTURES: readonly SetupStructure[] = [
     line: 'For a teacher running a course: the syllabus, each week’s lessons, the assignments and what students ask.',
     group: 'education',
     pages: [
-      p('Welcome', 'What the course is about, and how it runs.', [
-        'About This Course',
-        'How to Use This Handbook',
+      way('Welcome', 'What the course is about, and how it runs.', [
+        ['About This Course', 'What the course covers, how long it runs and how it is assessed.'],
+        ['Who Teaches It', 'Who teaches the course, and how to reach them.'],
       ]),
       p('Syllabus', 'What the course covers, and what students can do by the end of it.', [
         'Learning Outcomes',
@@ -86,10 +86,10 @@ export const EDUCATION_STRUCTURES: readonly SetupStructure[] = [
     line: 'For a student: notes for every subject, the reading, revision plans and the deadlines that matter.',
     group: 'education',
     pages: [
-      p('Overview', 'This term at a glance: subjects, timetable and deadlines.', [
-        'Subjects',
-        'Timetable',
-        'Deadlines',
+      way('Overview', 'This term at a glance: subjects, timetable and deadlines.', [
+        ['Subjects', 'The subjects taken this term, each linked to its notes.'],
+        ['Timetable', 'When each class is, and where.'],
+        ['Deadlines', 'What is due, and when, nearest first.'],
       ]),
       p(
         'Subjects',
@@ -142,9 +142,12 @@ export const EDUCATION_STRUCTURES: readonly SetupStructure[] = [
     line: 'For whoever runs learning at work: the courses on offer, the paths through them and how training is booked.',
     group: 'education',
     pages: [
-      p('Welcome', 'What the academy offers, and how to start learning.', [
-        'What We Offer',
-        'Where to Start',
+      way('Welcome', 'What the academy offers, and how to start learning.', [
+        [
+          'What We Offer',
+          'The kinds of training on offer, from short courses to longer programmes.',
+        ],
+        ['Who to Ask', 'Who runs the academy, and who to ask about a course or a budget.'],
       ]),
       p(
         'Learning Paths',
@@ -219,9 +222,9 @@ export const EDUCATION_STRUCTURES: readonly SetupStructure[] = [
     line: 'For an academic lab or research group: its people, projects and methods, and how a paper reaches print.',
     group: 'education',
     pages: [
-      p('Welcome', 'What the lab studies, and how a new member finds their feet.', [
-        'Our Research',
-        'New Members',
+      way('Welcome', 'What the lab studies, and how a new member finds their feet.', [
+        ['Our Research', 'What the lab studies, and the questions it is working on now.'],
+        ['New Members', 'What to do in your first week: access, safety training and who to meet.'],
       ]),
       p('People', 'Who is in the lab, what each person works on and who to ask.', [
         'Members',

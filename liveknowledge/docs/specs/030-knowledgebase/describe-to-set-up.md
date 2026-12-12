@@ -72,13 +72,24 @@ and picks that structure on its start, so it is created exactly as a pick here i
 - **Picking a structure** closes the start and creates its whole tree of pages in the knowledgebase, by the same
   path a Describe to Set Up suggestion is created by (step 3 of "The flow"): Start Here becomes the structure's
   first page, every page gets its title, its one italic line on what belongs on it and its headings with room to
-  write under each, and the knowledgebase opens on its first page. The knowledgebase takes the structure's name
+  write under each, and the knowledgebase opens on its first page. That first page is always a way in (Welcome,
+  Overview, Start Here and the like, never a working page such as an Inbox or a rota), and it opens with a **map of
+  the knowledgebase** under its line: a heading, **In This Knowledgebase**, and every other top-level page as a link
+  with its one line, so the page a person lands on says what is here and takes them to it. Its own headings are never
+  left bare: each has one short starter line under it, in the structure's voice, saying what goes there ("One person to
+  ask for each kind of question: pay, equipment, access and anything else.") (Work Tracker 1726,
+  [Template quality](template-quality.md)). Only a structure picked here gets the map; a Describe to Set Up
+  suggestion is the person's own and is written as it was reviewed. The knowledgebase takes the structure's name
   ("Team Handbook") while it is still "Untitled Knowledgebase". A structure is at most 30 pages, 3 levels deep, its
   titles unique under each parent: the bounds a suggestion keeps. It is one undo step.
 - **Icons and covers.** Owner, 2026-11-21: "Templates should use icons for pages when it makes sense, and covers too
   if it makes sense, like for parent pages." So a structure's pages are not bare in the tree. Each **section**
   (a page with subpages) has an **icon**, and so does any leaf whose title plainly names a thing (Glossary, Contacts,
-  Budget, Timeline); the rest keep none, so the tree reads calm, not dressed. Each **top-level parent page** and
+  Budget, Timeline); the rest keep none, so the tree reads calm, not dressed. Every **top-level** page has an icon
+  (a plain page one when no rule names its title), none two alike where a second icon fits, so the tree's first
+  column reads as one aligned list. A section's **subpages** have icons only when every one of them has its own,
+  unlike each other and unlike the section's; otherwise all of them stay bare, so a list never mixes dressed and bare
+  rows or repeats one glyph down a column (Work Tracker 1726). Each **top-level parent page** and
   the structure's **first page** have a **cover**: one theme gradient, the same on every page of that structure
   (one calm light gradient to a group, so the structure reads as one), never a picture, never an animation, never a
   link to an outside image. An icon is a line-art icon of the page icon picker's Icons tab

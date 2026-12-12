@@ -1,0 +1,318 @@
+{
+  "file": "livedocuments-intro-3.mp4",
+  "seconds": 358.7,
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.4,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.7,
+      "end": 2.5,
+      "kind": "intro",
+      "text": "Write it."
+    },
+    {
+      "start": 2.8,
+      "end": 3.7,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 4.1,
+      "end": 6.8,
+      "kind": "intro",
+      "text": "livedocuments"
+    },
+    {
+      "start": 7.5,
+      "end": 38.9,
+      "kind": "title",
+      "text": "Start from a template."
+    },
+    {
+      "start": 9.1,
+      "end": 18.5,
+      "kind": "caption",
+      "text": "Pick a template. Make it yours."
+    },
+    {
+      "start": 18.8,
+      "end": 26.9,
+      "kind": "caption",
+      "text": "Add a photo from your gallery."
+    },
+    {
+      "start": 27.3,
+      "end": 38.9,
+      "kind": "caption",
+      "text": "Add a slide. Preview a layout, then pick it."
+    },
+    {
+      "start": 39.5,
+      "end": 55.9,
+      "kind": "title",
+      "text": "Describe a slide."
+    },
+    {
+      "start": 41.1,
+      "end": 48.3,
+      "kind": "caption",
+      "text": "Say what the slide is for."
+    },
+    {
+      "start": 48.6,
+      "end": 55.9,
+      "kind": "caption",
+      "text": "AI builds it in the deck’s own style."
+    },
+    {
+      "start": 56.5,
+      "end": 77.2,
+      "kind": "title",
+      "text": "A new look in one click."
+    },
+    {
+      "start": 58.2,
+      "end": 77.2,
+      "kind": "caption",
+      "text": "Pick a look. Every slide follows."
+    },
+    {
+      "start": 77.9,
+      "end": 107.1,
+      "kind": "title",
+      "text": "Builds and animations."
+    },
+    {
+      "start": 79.5,
+      "end": 102.9,
+      "kind": "caption",
+      "text": "Bring points in one at a time."
+    },
+    {
+      "start": 103.2,
+      "end": 107.1,
+      "kind": "caption",
+      "text": "Present, and they step in on cue."
+    },
+    {
+      "start": 107.7,
+      "end": 125.9,
+      "kind": "title",
+      "text": "Work together, live."
+    },
+    {
+      "start": 109.3,
+      "end": 113.2,
+      "kind": "caption",
+      "text": "Share a link. Anyone you choose can join."
+    },
+    {
+      "start": 113.5,
+      "end": 125.9,
+      "kind": "caption",
+      "text": "Write together, live."
+    },
+    {
+      "start": 126.5,
+      "end": 144,
+      "kind": "title",
+      "text": "Bring in Word files."
+    },
+    {
+      "start": 128.2,
+      "end": 139.4,
+      "kind": "caption",
+      "text": "Import a Word file into a new tab."
+    },
+    {
+      "start": 139.7,
+      "end": 144,
+      "kind": "caption",
+      "text": "Headings, tables and pictures, all intact."
+    },
+    {
+      "start": 144.7,
+      "end": 154.2,
+      "kind": "title",
+      "text": "Tidy in one press."
+    },
+    {
+      "start": 146.3,
+      "end": 154.2,
+      "kind": "caption",
+      "text": "Infographics that line themselves up."
+    },
+    {
+      "start": 154.8,
+      "end": 176.6,
+      "kind": "title",
+      "text": "Present with confidence."
+    },
+    {
+      "start": 156.4,
+      "end": 171.4,
+      "kind": "caption",
+      "text": "Present, with your notes beside you."
+    },
+    {
+      "start": 171.8,
+      "end": 176.6,
+      "kind": "caption",
+      "text": "Jump to any slide."
+    },
+    {
+      "start": 177.2,
+      "end": 202.1,
+      "kind": "title",
+      "text": "Record a walkthrough."
+    },
+    {
+      "start": 178.8,
+      "end": 199.5,
+      "kind": "caption",
+      "text": "Talk it through as you show it."
+    },
+    {
+      "start": 199.8,
+      "end": 202.1,
+      "kind": "caption",
+      "text": "Anyone can watch it back."
+    },
+    {
+      "start": 202.8,
+      "end": 221.3,
+      "kind": "title",
+      "text": "Ask your document."
+    },
+    {
+      "start": 204.4,
+      "end": 215.4,
+      "kind": "caption",
+      "text": "Ask about your deck."
+    },
+    {
+      "start": 215.8,
+      "end": 221.3,
+      "kind": "caption",
+      "text": "Every answer shows its sources."
+    },
+    {
+      "start": 222,
+      "end": 247.3,
+      "kind": "title",
+      "text": "Build it with AI."
+    },
+    {
+      "start": 223.6,
+      "end": 247.3,
+      "kind": "caption",
+      "text": "Your AI writes it, live in your document."
+    },
+    {
+      "start": 248,
+      "end": 270.8,
+      "kind": "title",
+      "text": "Export anywhere."
+    },
+    {
+      "start": 249.6,
+      "end": 257.3,
+      "kind": "caption",
+      "text": "PowerPoint, ready to edit."
+    },
+    {
+      "start": 257.6,
+      "end": 270.8,
+      "kind": "caption",
+      "text": "Or a GIF that plays the whole deck."
+    },
+    {
+      "start": 271.4,
+      "end": 307,
+      "kind": "title",
+      "text": "Automate the busywork."
+    },
+    {
+      "start": 273,
+      "end": 293.1,
+      "kind": "caption",
+      "text": "Every Friday at 9…"
+    },
+    {
+      "start": 293.4,
+      "end": 302.4,
+      "kind": "caption",
+      "text": "Name a version, then email me."
+    },
+    {
+      "start": 302.7,
+      "end": 307,
+      "kind": "caption",
+      "text": "Switch it on. Done."
+    },
+    {
+      "start": 307.7,
+      "end": 321,
+      "kind": "title",
+      "text": "On any device."
+    },
+    {
+      "start": 309.3,
+      "end": 321,
+      "kind": "caption",
+      "text": "Restyle it on your phone. Every screen follows."
+    },
+    {
+      "start": 321.7,
+      "end": 343.4,
+      "kind": "title",
+      "text": "Built for teams."
+    },
+    {
+      "start": 323.3,
+      "end": 333,
+      "kind": "caption",
+      "text": "Make a team. Invite your people."
+    },
+    {
+      "start": 333.3,
+      "end": 343.4,
+      "kind": "caption",
+      "text": "Save to the team library. Everyone can use it."
+    },
+    {
+      "start": 343.9,
+      "end": 348.8,
+      "kind": "outro",
+      "text": "Even more in livedocuments…"
+    },
+    {
+      "start": 349.5,
+      "end": 353.6,
+      "kind": "intro",
+      "text": "livedocuments"
+    },
+    {
+      "start": 350.8,
+      "end": 353.6,
+      "kind": "outro",
+      "text": "Write together instantly for free."
+    },
+    {
+      "start": 351.3,
+      "end": 353.6,
+      "kind": "outro",
+      "text": "livedocuments.app"
+    },
+    {
+      "start": 355.9,
+      "end": 358.8,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

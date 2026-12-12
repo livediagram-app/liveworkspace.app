@@ -7,12 +7,12 @@ import type { Cue, TranscriptFile } from './tour-cues';
 import { musicLine } from './tour-vtt';
 import { tourVideoUrl } from './tour-url';
 import { TOURS, tourLength, type TourChapter, type TourSite } from './tours';
-import livedesign from './tour-transcripts/livedesign-intro-1.json';
-import livediagram from './tour-transcripts/livediagram-intro-5.json';
-import livedocuments from './tour-transcripts/livedocuments-intro-2.json';
-import livehuddle from './tour-transcripts/livehuddle-intro-2.json';
-import liveknowledge from './tour-transcripts/liveknowledge-intro-1.json';
-import liveplanner from './tour-transcripts/liveplanner-intro-1.json';
+import livedesign from './tour-transcripts/livedesign-intro-2.json';
+import livediagram from './tour-transcripts/livediagram-intro-6.json';
+import livedocuments from './tour-transcripts/livedocuments-intro-3.json';
+import livehuddle from './tour-transcripts/livehuddle-intro-3.json';
+import liveknowledge from './tour-transcripts/liveknowledge-intro-2.json';
+import liveplanner from './tour-transcripts/liveplanner-intro-2.json';
 import liveworkspace from './tour-transcripts/liveworkspace-intro-2.json';
 
 /** Every transcript there is, by the cut it was read from. */
@@ -99,19 +99,28 @@ export function tourDescription(site: TourSite): string {
   return `A ${tourLength(TOURS[site].seconds)} tour of ${site}: ${list}.`;
 }
 
+/** Where a page shows a tour other than its own site's: liveworkspace.app's apps section, each app's in its section. */
+export type TourPlacement = {
+  /** The poster's path on the page's origin (`/tour-posters/livediagram.webp`); unset, the site's `/tour-poster.webp`. */
+  poster?: string;
+  /** The id of the part of the page that holds the tour, which each chapter's address points at; unset, `tour`. */
+  anchor?: string;
+};
+
 /**
  * The tour's schema.org VideoObject for a page at `pageUrl` (its canonical address): its name, line, length, poster,
  * file, chapters (as Clips) and transcript.
  */
-export function tourVideoJsonLd(site: TourSite, pageUrl: string) {
+export function tourVideoJsonLd(site: TourSite, pageUrl: string, placement: TourPlacement = {}) {
   const tour = TOURS[site];
   const origin = new URL(pageUrl).origin;
+  const { poster = '/tour-poster.webp', anchor = 'tour' } = placement;
   return {
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
     name: `${site} tour`,
     description: tourDescription(site),
-    thumbnailUrl: [`${origin}/tour-poster.webp`],
+    thumbnailUrl: [`${origin}${poster}`],
     uploadDate: tour.published,
     duration: isoDuration(tour.seconds),
     contentUrl: tourVideoUrl(site, new URL(pageUrl).host),
@@ -122,7 +131,7 @@ export function tourVideoJsonLd(site: TourSite, pageUrl: string) {
       name: c.name,
       startOffset: Math.floor(c.at),
       endOffset: Math.floor(tour.chapters[i + 1]?.at ?? tour.seconds),
-      url: `${pageUrl}#tour`,
+      url: `${pageUrl}#${anchor}`,
     })),
   };
 }

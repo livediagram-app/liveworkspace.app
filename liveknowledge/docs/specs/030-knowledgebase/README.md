@@ -21,6 +21,7 @@ brought from livedocuments ([Article pages](../007-editor/article-pages.md)) and
 - [Publish to the Web](publishing.md): the knowledgebase, or one section, as a public, read-only site.
 - [Tiers](tiers.md): with Pro on, the page bound, built-in AI on AI credits, AI Knowledge History and Public Knowledgebases.
 - [Describe to set up](describe-to-set-up.md): no start screen, and a page structure proposed from a description.
+- [Template quality](template-quality.md): how the thirty-two knowledgebase structures are scored out of 10, and the bar of 8.5 each meets.
 - [Welcome wizard](welcome-wizard.md): after a new knowledgebase's start, its creator picks a theme, AI Editing and a Review Period in three quick steps.
 
 Blueprints: [index](blueprints/README.md).

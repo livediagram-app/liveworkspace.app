@@ -1,7 +1,7 @@
 # Template quality
 
-Status: shipped (livediagram, Work Tracker 1721; livedesign, Work Tracker 1724); the other apps follow (Work Tracker 1722,
-1723, 1725 and 1726)
+Status: shipped (livediagram, Work Tracker 1721; livedesign, Work Tracker 1724; livehuddle, Work Tracker 1725); the
+other apps follow (Work Tracker 1722, 1723 and 1726)
 
 A template is most people's first look at an app, so every template in every app is held to one bar: **at least 8.5
 out of 10** on the guide below, scored from a real screenshot of the template as the editor opens it (owner,
@@ -93,3 +93,51 @@ livedesign's templates are designs of pages (Work Tracker 1724,
   canvas; then lock what a theme could redraw into a clash (an ink band under white words).
 - **A test can pin most of it.** Inside the page, no empty text, chips sized alike for their words, no placeholder, no
   theme fill on a brand: each fault the screenshots caught became a test (`template-quality.test.ts`).
+
+## Lessons (from livehuddle's pass)
+
+livehuddle's templates are Spaces to walk round in 3D (Work Tracker 1725,
+[livehuddle template quality](../../../../livehuddle/docs/specs/008-canvas/template-quality.md)). Its round 0 found
+faults of a different kind from livediagram's, and they carry to any app whose templates are places or layouts rather
+than text.
+
+- **Score the view people actually get, twice.** A Space opens walking, close in on the arrival, and an Editor sees the
+  whole of it from Edit. Each view hides the other's faults: the arrival hid a bare half of a room, the plan hid a
+  welcome bubble over the character. Shoot both, light and dark.
+- **Open floor needs walls.** The worst scores (6/10) were all one fault: a lobby, waiting area or lounge drawn as bare
+  ground between closed rooms, so its sofas and desks floated. Making that floor a room of its own, its back wall the
+  rooms' front wall and its Door the building's front door, lifted each to 8.5 or more. Look for pieces that stand on
+  nothing.
+- **A blanket scale-up hides per-template waste.** One shared "make every room a quarter bigger" pass gave some
+  templates the space they needed and left others as halls of bare floor. A per-template factor, as small as the
+  aisles allow, fixed four templates without touching their layouts; turning the shared pass off broke 60 tests. Shared
+  sizing rules want a per-template override from the start.
+- **Size a room to what happens in it.** Training rooms, halls and front corridors had grown past their furniture.
+  Shrinking the room, then moving the front pieces with it, was cheaper and better than adding filler.
+- **Line rooms up.** Rooms of different depths side by side leave a ragged outline that reads as unfinished, and glass
+  rooms make it worse because both outlines show. Make neighbours the same depth.
+- **The tests are the safety net for layout work.** Every move was checked against the layout rules in code (walkable
+  aisles, clear doorways, nothing on anything); about half the first attempts broke one, and the failure named the fix.
+
+## Lessons (from liveknowledge's pass)
+
+liveknowledge's templates are whole knowledgebase structures: a tree of pages, each with a line and headings, never
+sample writing (Work Tracker 1726,
+[liveknowledge template quality](../../../../liveknowledge/docs/specs/030-knowledgebase/template-quality.md)). Its round
+0 had all 32 under the bar, at a mean of 7.6. The faults were shared, so most fixes were in the one piece of code every
+structure goes through:
+
+- **A template that opens on a page must open on a way in.** Every structure opened on an empty skeleton of two
+  headings, and some on a working page (an Inbox, an on-call rota). The first page is now always a welcome or an
+  overview, and it opens with a map of the template (every other top page, linked, with its line), built from the
+  template itself, so it is never stale and costs no hand-written copy.
+- **Count what opens, not what is stored.** A tree that opens every section shows each page as a row; past the rows the
+  sidebar holds (17 on a 900 px screen) the last pages fall below the fold. Judge size by the opened view.
+- **Icons are read as a column.** One icon repeated down a section (five briefcases, four alert triangles) and a list
+  that mixes dressed and bare rows both read as noise. Give every top row its own icon, and give a section's rows icons
+  only when each can have a distinct one; otherwise none.
+- **Placeholders hide in plain sight.** "Feature One" and "Feature Two" passed every structural test. A test that
+  names the shapes of placeholder words, sections of one child and headings that repeat their page's title catches what
+  a reviewer skims past.
+- **A light surface needs a decision in dark.** A pale cover band glared on every dark page. Veil light decorations in
+  the dark appearance, and check each template in dark from a real screenshot.

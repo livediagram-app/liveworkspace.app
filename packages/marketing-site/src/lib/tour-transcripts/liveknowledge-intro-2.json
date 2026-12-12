@@ -1,0 +1,300 @@
+{
+  "file": "liveknowledge-intro-2.mp4",
+  "seconds": 298.2,
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 1.4,
+      "kind": "intro",
+      "text": "Think it."
+    },
+    {
+      "start": 1.7,
+      "end": 2.5,
+      "kind": "intro",
+      "text": "Write it down."
+    },
+    {
+      "start": 2.8,
+      "end": 3.7,
+      "kind": "intro",
+      "text": "Share it."
+    },
+    {
+      "start": 4.1,
+      "end": 6.8,
+      "kind": "intro",
+      "text": "liveknowledge"
+    },
+    {
+      "start": 7.5,
+      "end": 32.7,
+      "kind": "title",
+      "text": "Set up in a sentence."
+    },
+    {
+      "start": 9.1,
+      "end": 22.6,
+      "kind": "caption",
+      "text": "Describe your team. Get a knowledgebase."
+    },
+    {
+      "start": 22.9,
+      "end": 32.7,
+      "kind": "caption",
+      "text": "Sections and pages, ready to fill."
+    },
+    {
+      "start": 33.3,
+      "end": 52.2,
+      "kind": "title",
+      "text": "Bring it from Notion."
+    },
+    {
+      "start": 34.9,
+      "end": 45.6,
+      "kind": "caption",
+      "text": "Import from Notion in a few clicks."
+    },
+    {
+      "start": 45.9,
+      "end": 52.2,
+      "kind": "caption",
+      "text": "Every page comes across."
+    },
+    {
+      "start": 52.9,
+      "end": 71.2,
+      "kind": "title",
+      "text": "Write together, live."
+    },
+    {
+      "start": 54.5,
+      "end": 71.2,
+      "kind": "caption",
+      "text": "Maya and Priya edit the same page."
+    },
+    {
+      "start": 71.8,
+      "end": 100.5,
+      "kind": "title",
+      "text": "Live embeds."
+    },
+    {
+      "start": 73.4,
+      "end": 88,
+      "kind": "caption",
+      "text": "Embed live work from your other apps."
+    },
+    {
+      "start": 88.3,
+      "end": 100.5,
+      "kind": "caption",
+      "text": "Change it there. It changes here."
+    },
+    {
+      "start": 101.1,
+      "end": 113.4,
+      "kind": "title",
+      "text": "Know what to trust."
+    },
+    {
+      "start": 102.7,
+      "end": 108.5,
+      "kind": "caption",
+      "text": "Verify a page. Everyone sees it’s current."
+    },
+    {
+      "start": 108.8,
+      "end": 113.4,
+      "kind": "caption",
+      "text": "Reviews come due, so nothing goes stale."
+    },
+    {
+      "start": 114,
+      "end": 143.9,
+      "kind": "title",
+      "text": "Required reading."
+    },
+    {
+      "start": 115.6,
+      "end": 126.5,
+      "kind": "caption",
+      "text": "Ask the team to read it."
+    },
+    {
+      "start": 126.8,
+      "end": 134.6,
+      "kind": "caption",
+      "text": "See who has read it, as they do."
+    },
+    {
+      "start": 134.9,
+      "end": 143.9,
+      "kind": "caption",
+      "text": "Remind the rest in one click."
+    },
+    {
+      "start": 144.5,
+      "end": 158.9,
+      "kind": "title",
+      "text": "Ask your knowledge."
+    },
+    {
+      "start": 146.2,
+      "end": 158.9,
+      "kind": "caption",
+      "text": "Ask in plain words. Get the answer and its sources."
+    },
+    {
+      "start": 159.5,
+      "end": 173.8,
+      "kind": "title",
+      "text": "Ask across your apps."
+    },
+    {
+      "start": 161.1,
+      "end": 172.4,
+      "kind": "caption",
+      "text": "One question, answered from your other apps."
+    },
+    {
+      "start": 172.7,
+      "end": 173.8,
+      "kind": "caption",
+      "text": "Straight to the diagram it came from."
+    },
+    {
+      "start": 174.4,
+      "end": 189.8,
+      "kind": "title",
+      "text": "Build it with AI."
+    },
+    {
+      "start": 176.1,
+      "end": 180.5,
+      "kind": "caption",
+      "text": "Connect Claude in a click."
+    },
+    {
+      "start": 180.9,
+      "end": 189.8,
+      "kind": "caption",
+      "text": "It suggests a change. You accept it."
+    },
+    {
+      "start": 190.4,
+      "end": 204.2,
+      "kind": "title",
+      "text": "See what’s missing."
+    },
+    {
+      "start": 192,
+      "end": 201.5,
+      "kind": "caption",
+      "text": "Health, readers and questions with no answer."
+    },
+    {
+      "start": 201.8,
+      "end": 204.2,
+      "kind": "caption",
+      "text": "Turn a gap into a page."
+    },
+    {
+      "start": 204.8,
+      "end": 222.8,
+      "kind": "title",
+      "text": "Publish to the web."
+    },
+    {
+      "start": 206.5,
+      "end": 217.8,
+      "kind": "caption",
+      "text": "Publish a section as its own site."
+    },
+    {
+      "start": 218.1,
+      "end": 222.8,
+      "kind": "caption",
+      "text": "Live, at its own address."
+    },
+    {
+      "start": 223.4,
+      "end": 259.9,
+      "kind": "title",
+      "text": "Automations."
+    },
+    {
+      "start": 225,
+      "end": 247.1,
+      "kind": "caption",
+      "text": "When a review comes due, email the owner."
+    },
+    {
+      "start": 247.4,
+      "end": 255.1,
+      "kind": "caption",
+      "text": "Test it first. Nothing changes."
+    },
+    {
+      "start": 255.4,
+      "end": 259.9,
+      "kind": "caption",
+      "text": "Turn it on. It runs by itself."
+    },
+    {
+      "start": 260.5,
+      "end": 273.1,
+      "kind": "title",
+      "text": "On any device."
+    },
+    {
+      "start": 262.1,
+      "end": 273.1,
+      "kind": "caption",
+      "text": "Edit at your desk. Every screen follows."
+    },
+    {
+      "start": 273.7,
+      "end": 282.9,
+      "kind": "title",
+      "text": "Built for teams."
+    },
+    {
+      "start": 275.3,
+      "end": 282.9,
+      "kind": "caption",
+      "text": "Your team’s knowledge, in one shared space."
+    },
+    {
+      "start": 283.4,
+      "end": 288.3,
+      "kind": "outro",
+      "text": "Even more in liveknowledge…"
+    },
+    {
+      "start": 288.9,
+      "end": 293,
+      "kind": "intro",
+      "text": "liveknowledge"
+    },
+    {
+      "start": 290.3,
+      "end": 293,
+      "kind": "outro",
+      "text": "Learn together instantly for free."
+    },
+    {
+      "start": 290.8,
+      "end": 293,
+      "kind": "outro",
+      "text": "liveknowledge.app"
+    },
+    {
+      "start": 295.4,
+      "end": 298.3,
+      "kind": "outro",
+      "text": "liveworkspace.app"
+    }
+  ]
+}

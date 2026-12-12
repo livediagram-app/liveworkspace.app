@@ -37,6 +37,8 @@ export async function createStructure(args: CreateStructureArgs): Promise<Import
   if (args.replaceId) chrome.get().pageEditing.release(args.replaceId);
   const made = await runSetup({
     pages: args.pages,
+    // A structure picked on the start opens on a first page that maps the rest; a suggestion is the person's own.
+    map: args.from === 'FromStructure',
     host: {
       documentId: args.documentId,
       getTabs: () => chrome.get().tabs,

@@ -8,10 +8,10 @@ import {
   lucideKey,
   lucideLock,
 } from '@liveworkspace/icons/lucide';
+import { MockText } from '@liveworkspace/marketing-site/components/MockText';
 import type { CSSProperties, ReactNode } from 'react';
 import { type ListedApp, listedApps } from '@/lib/apps';
 import { AppMark } from './AppLogo';
-import { HeldBy } from './AppWindow';
 import { Character } from './Character';
 import { Cursor } from './Cursor';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
@@ -601,5 +601,15 @@ export function PhoneArt() {
         </div>
       </div>
     </ArtFrame>
+  );
+}
+
+// Whose hands a liveplanner card is in: their first name on a tab in their colour, over the card's ring. A board
+// draws no cursors (only a Dashboard tab does), so this is how a board shows who is there.
+function HeldBy({ name }: { name: string }) {
+  return (
+    <span className="absolute -top-2.5 right-2 rounded-md bg-violet-600 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-white shadow-sm dark:bg-violet-400 dark:text-slate-950">
+      <MockText text={name} />
+    </span>
   );
 }

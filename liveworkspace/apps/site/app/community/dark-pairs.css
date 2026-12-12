@@ -8,7 +8,6 @@
 @source inline("dark:bg-amber-400/10");
 @source inline("dark:bg-amber-400/15");
 @source inline("dark:bg-amber-400/25");
-@source inline("dark:bg-amber-400/50");
 @source inline("dark:bg-amber-500");
 @source inline("dark:bg-amber-500/20");
 @source inline("dark:bg-amber-950/40");
@@ -23,7 +22,6 @@
 @source inline("dark:bg-emerald-950/40");
 @source inline("dark:bg-emerald-950/50");
 @source inline("dark:bg-emerald-950/70");
-@source inline("dark:bg-lime-400/20");
 @source inline("dark:bg-orange-400");
 @source inline("dark:bg-orange-500");
 @source inline("dark:bg-pink-400");
@@ -64,7 +62,6 @@
 @source inline("dark:border-brand-500");
 @source inline("dark:border-brand-500/30");
 @source inline("dark:border-brand-700/70");
-@source inline("dark:border-lime-300");
 @source inline("dark:border-rose-500/50");
 @source inline("dark:border-rose-500/70");
 @source inline("dark:border-slate-300");
@@ -85,11 +82,9 @@
 @source inline("dark:fill-brand-900/40");
 @source inline("dark:fill-brand-900/50");
 @source inline("dark:fill-emerald-300/60");
-@source inline("dark:fill-emerald-500/20");
 @source inline("dark:fill-rose-300/60");
 @source inline("dark:fill-sky-300/60");
 @source inline("dark:fill-slate-400");
-@source inline("dark:fill-slate-950");
 @source inline("dark:focus-visible:outline-slate-400");
 @source inline("dark:focus-visible:ring-brand-400");
 @source inline("dark:from-brand-500/20");
@@ -137,18 +132,15 @@
 @source inline("dark:stroke-brand-800");
 @source inline("dark:stroke-brand-800/80");
 @source inline("dark:stroke-slate-800");
-@source inline("dark:stroke-slate-950");
 @source inline("dark:text-blue-950");
 @source inline("dark:text-brand-300/80");
 @source inline("dark:text-emerald-950");
 @source inline("dark:text-indigo-200");
-@source inline("dark:text-lime-200");
 @source inline("dark:text-lime-300");
 @source inline("dark:text-orange-300");
 @source inline("dark:text-pink-300");
 @source inline("dark:text-pink-950");
 @source inline("dark:text-red-400");
-@source inline("dark:text-sky-200");
 @source inline("dark:text-slate-950");
 @source inline("dark:text-violet-950");
 @source inline("dark:to-cyan-500/5");

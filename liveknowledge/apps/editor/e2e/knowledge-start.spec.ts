@@ -72,7 +72,7 @@ test('a structure from the start makes its whole page tree, and Import opens the
       '2 On-Call',
     ]);
   await expect(titleOf(page)).toHaveText('Overview');
-  await expect(page.locator('.article-flow')).toContainText('Where to Start');
+  await expect(page.locator('.article-flow')).toContainText('What engineering builds');
   await expect(page.locator('[data-knowledgebase-name]:visible').first()).toHaveText(
     'Engineering Handbook',
   );

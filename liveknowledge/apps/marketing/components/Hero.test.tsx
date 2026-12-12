@@ -20,7 +20,7 @@ describe('the hero', () => {
   it('offers the tour as a card in the drawing from sm, and under it on a phone', () => {
     // liveworkspace/docs/specs/006-media/tours.md "In each hero".
     const tours = [
-      ...html.matchAll(/<button[^>]*aria-label="Watch the liveknowledge tour, 1:46"[^>]*>/g),
+      ...html.matchAll(/<button[^>]*aria-label="Watch the liveknowledge tour, 4:58"[^>]*>/g),
     ];
     expect(tours).toHaveLength(2);
     expect(tours.map((m) => m[0]).join(' ')).toMatch(/absolute[^"]*max-sm:hidden/);

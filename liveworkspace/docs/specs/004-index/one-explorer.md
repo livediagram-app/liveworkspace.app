@@ -1692,18 +1692,23 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
 - **Tabs**, for admins: **Teams**, **People**, **Billing** (with Pro on), **Join Requests** (with the count waiting)
   and **Audit Log**. A member sees **Teams** alone, as the directory, and a team's admin also **Join Requests** while
   someone asks to join their team.
-- **Teams**: **Find a team**; with Pro on, "Pro for" **All teams** / **Chosen teams**; then a table: Team, Members,
-  Admins, You (Admin, Member or "Not in it"), Pro (a switch while Chosen teams, "Pays itself" for a team on its own
-  subscription), and **Open** (a team you are in) or **Enter** (one you are not), with a ⋯ menu for Rename and Delete
-  (the team's own Delete Team). Under it, with Pro on, "N Pro seats across M teams. Someone in several Pro teams
-  counts once." and a link to Billing. A member's row offers **Ask to Join** (or "Requested") for a team they are not
+- **Teams**: **Find a team**; with Pro on and the organisation subscribed, "Pro for" **All teams** / **Chosen
+  teams**; then a table: Team, Members, Admins, You (Admin, Member or "Not in it"), Pro (with Pro on: a switch, on
+  for each covered team, "Pays itself" for a team on its own subscription), and **Open** (a team you are in) or
+  **Enter** (one you are not), with a ⋯ menu for Rename and Delete (the team's own Delete Team). Under it, while
+  subscribed, "N Pro seats across M teams. Someone in several Pro teams counts once." and a link to Billing. Before
+  the organisation subscribes, or once its subscription has ended, no team reads as Pro (Work Tracker 1754): the Pro
+  cell is a quiet "Free" pill (or "Pays itself"), with no switch and no "Pro for", and the line under the table is
+  "No subscription yet. Choose Billing to cover your teams.", Billing its link. A member's row offers **Ask to Join** (or "Requested") for a team they are not
   in. **Add a Team** lists the teams the person runs in other organisations: added at once by an admin of both, else
   asked for.
 - **People**: everyone in it (its admins and the joined people of its teams), each with their teams and their role,
   and **Make Admin** / **Remove Admin** (never the last).
 - **Billing**: the organisation's subscription ([subscription.md](../019-subscription/subscription.md#organisations)):
-  its state, **Subscribe** or **Manage Billing** (the portal: payment method, invoices, cancelling), and the seats and
-  cost of each covered team and in total.
+  its state, **Subscribe** or **Manage Billing** (the portal: payment method, invoices, cancelling), "Pro for" (read
+  "Pro for, once you subscribe" before it subscribes), and the seats and cost of each covered team and in total.
+  Before it subscribes, the table is the teams it would cover; under Chosen teams it lists every team with a switch
+  to include it, so the checkout is for the teams chosen.
 - **Join Requests**: each open request (who, which team, asking to join it or to move it in) with **Accept** and
   **Refuse**; the person who asked sees theirs as Waiting. A team's admin sees the requests to join their team.
 - **Audit Log**: the organisation's log ([team-audit-log.md](./team-audit-log.md)).

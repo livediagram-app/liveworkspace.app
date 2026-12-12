@@ -9,8 +9,9 @@ import { gzipSync } from 'node:zlib';
 /** Each watched page's export file and its budget in gzipped KiB (measured, plus a few KiB of room). */
 export const FIRST_LOAD_BUDGETS: Readonly<Record<string, number>> = {
   // The front door: 208.7 KiB measured (2026-11-12, Work Item 341); 214.3 KiB on Next 16.5 (2026-12-06, site.md
-  // "Next 16.5 raises / to 216 KiB").
-  'index.html': 216,
+  // "Next 16.5 raises / to 216 KiB"); 216.5 KiB with the apps' tour previews (2026-12-12, site.md "The apps' tours raise
+  // / to 217 KiB").
+  'index.html': 217,
   // The Explorer, where most people land once signed in: 371.1 KiB measured (2026-11-12, Work Item 341); 382.3 KiB
   // with Home's Add Widget (2026-12-02, site.md "Add Widget raises /explorer to 384 KiB"); 384.4 KiB on Next 16.5;
   // 388.2 KiB with the header's lazy Product and Support menus (2026-12-08, site.md "The Explorer's header menus").

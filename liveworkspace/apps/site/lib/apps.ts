@@ -4,16 +4,11 @@
 
 import { APP_SITES, type Site, type SiteId } from '@liveworkspace/sites';
 
-// The drawing of each app's work on the home page (components/landing/AppWindow.tsx).
-export type AppArt = 'diagram' | 'board' | 'document' | 'design' | 'huddle' | 'knowledgebase';
-
 export type AppCopy = {
   // One sentence for the card, longer than the pitch.
   summary: string;
   // Three things the app does, each a few words.
   highlights: [string, string, string];
-  // Which drawing the card shows.
-  art: AppArt;
   // The accent's deep shade (its brand-700), for filled buttons and text: white on it, and it on
   // white, pass WCAG AA, which the brand-500 accent does not.
   deep: string;
@@ -32,7 +27,6 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
       'Whiteboards you draw on',
       'Workshops with timers and votes',
     ],
-    art: 'diagram',
     deep: '#0369a1',
     tagline: 'Think it through, together.',
     action: 'Start Diagramming',
@@ -45,7 +39,6 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
       'Forms that fill the plan',
       'Automations that move the work',
     ],
-    art: 'board',
     deep: '#6d28d9',
     tagline: 'Turn it into a plan.',
     action: 'Start Planning',
@@ -54,7 +47,6 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
     summary:
       'Articles, slides and infographics that lay themselves out on real pages, written together and presented from the same link.',
     highlights: ['Articles and reports', 'Slides you can present', 'Infographics and Markdown'],
-    art: 'document',
     deep: '#b45309',
     tagline: 'Write it up, beautifully.',
     action: 'Start Writing',
@@ -67,7 +59,6 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
       'Wireframes you can click through',
       'Photo editing in layers',
     ],
-    art: 'design',
     deep: '#be123c',
     tagline: 'Make it look right.',
     action: 'Start Designing',
@@ -80,7 +71,6 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
       'Voice, cameras and screens nearby',
       'Offices, towns, venues and campuses',
     ],
-    art: 'huddle',
     deep: '#047857',
     tagline: 'Get everyone in the room.',
     action: 'Start Huddling',
@@ -93,7 +83,6 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
       'Written and reviewed together',
       'Answers your AI tools read',
     ],
-    art: 'knowledgebase',
     deep: '#3f6212',
     tagline: 'Keep what the team knows.',
     action: 'Start a Knowledgebase',

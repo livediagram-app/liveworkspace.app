@@ -1,7 +1,7 @@
 // What crop.mjs cuts from each scene's capture: the scene, the rectangle in the 1440 by 900 screen (CSS pixels;
 // the PNGs are twice that), and the width it is written at. Every name here is one in components/captures.ts, at
 // the size listed there. A card's crop keeps the card frame's proportion (3.2 to 1); a beat's is the whole screen.
-// SITE_CROPS are the liveworkspace site's (liveworkspace/apps/site/public/captures/, its apps section and hub).
+// SITE_CROPS are the liveworkspace site's (liveworkspace/apps/site/public/captures/, its hub and promises).
 const SCREEN = [0, 0, 1440, 900];
 const card = (from, rect) => ({ from, rect, width: 640 });
 const screen = (from) => ({ from, rect: SCREEN, width: 1200 });
@@ -35,8 +35,6 @@ export const CROPS = {
 };
 
 export const SITE_CROPS = {
-  // The Team Pod under the app window's own bar: the canvas between the editor's toolbar and its call bar (16:10).
-  huddle: { from: 'hero', rect: [184, 70, 1072, 670], width: 1280 },
   // Ana, cheering, head and shoulders, for the hub and the Live by default card (square, under her name chip).
   character: { from: 'looks', rect: [276, 405, 110, 110], width: 160 },
 };
