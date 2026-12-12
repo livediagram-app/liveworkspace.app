@@ -144,7 +144,7 @@ describe('a new slide’s layout', () => {
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     expect(pagesOf(h.tab())[0]!.layout).toBe('slide-statement');
     expect(onNew(h.tab(), 's1')).toEqual(onNew(start, 's1'));
-    expect(added(start, h.tab()).layout).toBe('slide-bullets');
+    expect(added(start, h.tab()).layout).toBe('slide-key-points');
   });
 
   it('adds a blank slide at once for Add Blank Slide', () => {

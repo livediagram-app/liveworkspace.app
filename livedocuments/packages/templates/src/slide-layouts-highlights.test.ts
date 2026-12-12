@@ -5,6 +5,7 @@ import {
   shrinkTextToBox,
   textLinesAt,
   type Element,
+  type TextElement,
 } from '@livedocuments/document';
 import { headlineTextScale } from './page-layout-kit';
 import { HIGHLIGHTS_SLIDE_LAYOUTS } from './slide-layouts-highlights';
@@ -64,13 +65,12 @@ describe('the Highlights slides', () => {
         }
       });
 
-      it('shrinks a longer figure written in to one line', () => {
-        for (const el of texts(classic)) {
+      it('shrinks a figure of two words written in to one line: its box holds one', () => {
+        for (const el of texts(classic) as (Texted & TextElement)[]) {
           if (hasLetter(el.label) || !/\d/.test(el.label)) continue;
-          const longer = { ...el, label: `${el.label}00` };
-          expect(textLinesAt(shrinkTextToBox(longer), shrinkTextToBox(longer).textScale ?? 1)).toBe(
-            1,
-          );
+          const longer = shrinkTextToBox({ ...el, label: `${el.label} 2` });
+          expect(longer.textScale!, el.label).toBeLessThan(el.textScale!);
+          expect(textLinesAt(longer, longer.textScale!), el.label).toBe(1);
         }
       });
 

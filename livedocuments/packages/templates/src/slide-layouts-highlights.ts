@@ -75,7 +75,7 @@ function figure(
   n: number,
 ) {
   const el = big(k, x, y, w, h, label, wide, n);
-  const textScale = Math.min(el.textScale ?? 1, headlineTextScale(el.width, el.height, label));
+  const textScale = Math.min(el.textScale as number, headlineTextScale(el.width, el.height, label));
   return { ...el, textScale, height: Math.ceil(LABEL_FONT_PX.lg * textScale * LABEL_LINE_HEIGHT) };
 }
 
