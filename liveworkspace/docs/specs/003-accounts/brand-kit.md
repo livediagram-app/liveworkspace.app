@@ -58,13 +58,13 @@ the `brand-kit` scopes alone.
 On both doors (the session on liveworkspace.app, an account's bearer through an app's router as
 `/api/workspace/account/…`):
 
-| Route                                  | Who        | Answer                                                                                                   |
-| -------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| `GET /api/account/brand-kit`           | the person | `{ kit: BrandKit \| null, canEdit: true }`                                                               |
-| `PUT /api/account/brand-kit { kit }`   | the person | the saved kit as read back; `400 brand_kit_invalid` for a body that is no kit; `413 brand_kit_too_large` |
-| `DELETE /api/account/brand-kit`        | the person | `{ kit: null }`                                                                                          |
-| `GET /api/account/teams/:id/brand-kit` | a member   | `{ kit, canEdit }`, `canEdit` for an admin; `404 not_found` for anyone else                              |
-| `PUT` and `DELETE` the same            | an admin   | as the person's; `403 admin_only` for a member                                                           |
+| Route                                   | Who        | Answer                                                                                                     |
+| --------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| `GET /api/account/brand-kit`            | the person | `{ kit: BrandKit \| null, canEdit: true }`                                                                 |
+| `PUT /api/account/brand-kit { kit }`    | the person | the saved kit as read back; `400 brand_kit_invalid` for a body that is no kit; `413 brand_kit_too_large`   |
+| `DELETE /api/account/brand-kit`         | the person | `{ kit: null }`                                                                                            |
+| `GET /api/account/teams/:id/brand-kit`  | a member   | `{ kit, canEdit }`, `canEdit` for an admin; `404 not_found` for anyone else                                |
+| `PUT` and `DELETE` the same             | an admin   | as the person's; `403 admin_only` for a member                                                             |
 | `GET /api/account/brand-kit/team-logos` | the person | `{ logos: { [teamId]: { light, dark } } }`: every team they have joined whose kit has a logo, nothing else |
 
 A body over 48 KB is refused before it is read (`413 brand_kit_too_large`). A kit with nothing in it (no logo, no

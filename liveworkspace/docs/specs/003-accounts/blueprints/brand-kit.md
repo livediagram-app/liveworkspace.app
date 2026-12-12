@@ -14,7 +14,7 @@ Scope, by file:
 | `liveworkspace/apps/accounts/src/account-api/bearer-door.ts`, `signed-in.ts` | the routes on both doors                                                                           |
 | `packages/settings-ui/src/brand-kit/`                                        | `BrandKitEditor`, `useBrandKitDraft`, `fitLogo`, `BrandKitPanel` (Settings › Brand Kit)            |
 | `packages/explorer/src/teams/page/TeamBrandTab.tsx`                          | The team page's Brand, a kind of its Assets folder                                                 |
-| `packages/explorer/src/teams/team-logos.ts`, `TeamLogo.tsx`                  | The kept team logos (`teamLogoStore`) and the team icon that wears one (`TeamLogo`)                 |
+| `packages/explorer/src/teams/team-logos.ts`, `TeamLogo.tsx`                  | The kept team logos (`teamLogoStore`) and the team icon that wears one (`TeamLogo`)                |
 
 ## Domain and naming
 
