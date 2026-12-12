@@ -450,7 +450,9 @@ describe('Wrap Up', () => {
     await flush();
     const value = screen.getByLabelText<HTMLTextAreaElement>('Summary').value;
     // The answer sits under the call's facts.
-    expect(value).toMatch(/^A call about \[Retro board\]\(https:\/\/ld\/document\/D1\).*\n\n## Summary\n\nDone\.$/s);
+    expect(value).toMatch(
+      /^A call about \[Retro board\]\(https:\/\/ld\/document\/D1\).*\n\n## Summary\n\nDone\.$/s,
+    );
     // The AI reads every note in full, a board at a time, never just the draft's first lines.
     const { passages } = ask.mock.calls[0]![0] as { passages: { kind: string; text: string }[] };
     expect(passages.map((p) => [p.kind, p.text])).toEqual([

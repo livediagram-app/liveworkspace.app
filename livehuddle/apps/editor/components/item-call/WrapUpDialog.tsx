@@ -104,7 +104,7 @@ export function WrapUpDialog({
     // Its citation markers are taken out: the page carries no passages to cite.
     const under = (answer: string) => `${facts}\n\n${answerWithoutMarkers(answer).trim()}`;
     try {
-      const passages = wrapUpPassages(tabs as unknown as readonly NoteTab[]);
+      const passages = wrapUpPassages(tabs);
       const outcome = await askSender(accountId)(
         { question: SUMMARY_QUESTION, passages },
         {

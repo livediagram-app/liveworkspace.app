@@ -19,7 +19,9 @@ function outlineOf(tab: TabDTO, tabIds: readonly string[]): string {
   });
   const outline = rendered.ok ? rendered.text : '';
   const notes = noticeNotesText(tab);
-  return notes ? `What the meeting wrote on the Notice Board:\n${notes}\n\nThe room:\n${outline}` : outline;
+  return notes
+    ? `What the meeting wrote on the Notice Board:\n${notes}\n\nThe room:\n${outline}`
+    : outline;
 }
 
 /** The tab's Notice Board notes, a line each, boards top to bottom: what a meeting wrote down. The outline view
@@ -29,7 +31,9 @@ export function noticeNotesText(tab: TabDTO): string {
   const elements = (tab.elements ?? []) as Array<Record<string, unknown>>;
   return elements
     .filter((e) => e.type === 'shape' && e.shape === 'notice-board' && Array.isArray(e.noticeNotes))
-    .sort((a, b) => (Number(a.y) || 0) - (Number(b.y) || 0) || (Number(a.x) || 0) - (Number(b.x) || 0))
+    .sort(
+      (a, b) => (Number(a.y) || 0) - (Number(b.y) || 0) || (Number(a.x) || 0) - (Number(b.x) || 0),
+    )
     .flatMap((board) => board.noticeNotes as unknown[])
     .map((note) => {
       if (!note || typeof note !== 'object') return '';
