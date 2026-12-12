@@ -13,17 +13,13 @@ import { AGENDA_SLIDE_LAYOUTS, type AgendaSlideLayoutId } from './slide-layouts-
 import { CONTENT_SLIDE_LAYOUTS, type ContentSlideLayoutId } from './slide-layouts-explain';
 import { HIGHLIGHTS_SLIDE_LAYOUTS, type HighlightsSlideLayoutId } from './slide-layouts-highlights';
 import { slideComparison } from './slide-layouts-carried-compare';
-import {
-  slideCycle,
-  slideFunnel,
-  slideProcess,
-  slideTimeline,
-} from './slide-layouts-carried-steps';
+import { slideTimeline } from './slide-layouts-carried-steps';
+import { STEPS_SLIDE_LAYOUTS, type StepsSlideLayoutId } from './slide-layouts-steps';
 import { slideProjectPlan, slideRoadmap, slideTeam } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
 import { MEDIA_SLIDE_LAYOUTS, type MediaSlideLayoutId } from './slide-layouts-media';
 import { compareCardsSlide, teamThreeSlide } from './slide-layouts-designed';
-import { milestonesSlide, nowNextLaterSlide, processFlowSlide } from './slide-layouts-steps';
+import { milestonesSlide, nowNextLaterSlide } from './slide-layouts-time';
 import {
   callToActionSlide,
   contactSlide,
@@ -45,8 +41,8 @@ export type SlideLayoutId =
   | ContentSlideLayoutId
   | HighlightsSlideLayoutId
   | DataSlideLayoutId
+  | StepsSlideLayoutId
   | 'slide-closing'
-  | 'slide-process-flow'
   | 'slide-milestones'
   | 'slide-now-next-later'
   | 'slide-summary'
@@ -61,11 +57,8 @@ export type SlideLayoutId =
   | 'slide-pricing-table'
   // The slide-owned copies of what were infographic layouts (slide-layouts-carried-*.ts).
   | 'slide-comparison'
-  | 'slide-process'
   | 'slide-timeline'
   | 'slide-roadmap'
-  | 'slide-funnel'
-  | 'slide-cycle'
   | 'slide-project-plan'
   | 'slide-team';
 
@@ -128,38 +121,8 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...HIGHLIGHTS_SLIDE_LAYOUTS,
   ...MEDIA_SLIDE_LAYOUTS,
   ...DATA_SLIDE_LAYOUTS,
-  copied(
-    'slide-process',
-    'steps',
-    'Process',
-    'Four numbered steps, each with a note',
-    'Use for four steps from start to finish.',
-    slideProcess,
-  ),
-  own(
-    'slide-process-flow',
-    'steps',
-    'Process Flow',
-    'Four steps as pills joined by arrows, a note under each',
-    'Use for four steps in a flow, each with a note.',
-    processFlowSlide,
-  ),
-  copied(
-    'slide-funnel',
-    'steps',
-    'Funnel',
-    'Four narrowing stages and the conversion between them',
-    'Use for a funnel: stages that narrow and the conversion between them.',
-    slideFunnel,
-  ),
-  copied(
-    'slide-cycle',
-    'steps',
-    'Cycle',
-    'Four stages round a loop, each with an icon and a note',
-    'Use for four stages that repeat in a loop.',
-    slideCycle,
-  ),
+  // The Steps ones (slide-layouts-steps.ts).
+  ...STEPS_SLIDE_LAYOUTS,
   copied(
     'slide-timeline',
     'time',
