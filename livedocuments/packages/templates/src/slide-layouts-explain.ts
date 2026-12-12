@@ -16,6 +16,7 @@ import {
   display,
   displayTitle,
   eyebrow,
+  faceClear,
   hairline,
   muted,
   slideType,
@@ -319,7 +320,15 @@ export function walkthroughSlide(k: Kit): Element[] {
   return [
     muted(eyebrow(k, 0, 0, picW, 'YOUR FIRST SCREEN')),
     displayTitle(k, 0, u * 8, W * 0.9, u * 19, 'Find your way around the home screen', 8.5, 6.6),
-    k.image(0, picY, picW, picH),
+    // The face sits below the top markers and left of the lower one.
+    faceClear(
+      k,
+      k.image(0, picY, picW, picH),
+      0,
+      picY + MARKERS[0][1] * (picH - m) + m + u,
+      MARKERS[2][0] * (picW - m) - u,
+      picH - (MARKERS[0][1] * (picH - m) + m + u),
+    ),
     ...MARKERS.map(([fx, fy], i) =>
       accentNumber(k, fx * (picW - m), picY + fy * (picH - m), m, String(i + 1)),
     ),

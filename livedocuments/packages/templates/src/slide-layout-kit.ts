@@ -120,6 +120,30 @@ export function bleedImage(k: Kit, x: number, y: number, w: number, h: number): 
   return { ...k.image(x, y, w, h), borderRadius: 'none' };
 }
 
+/** A frame whose empty face (No image yet and its Select Image button) sits in the part `x`, `y`, `w`, `h` of it, laid
+ *  out like the frame itself: the part the layout leaves clear of the words, captions or markers it lays over the frame
+ *  (docs/specs/009-elements/images.md "Placeholder rendering"), so nothing on top hides the button. */
+export function faceClear(
+  k: Kit,
+  frame: Element,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): Element {
+  if (frame.type !== 'image') return frame;
+  const share = (n: number, of: number) =>
+    Math.round(Math.min(1, Math.max(0, n / of)) * 10000) / 10000;
+  const left = share(x + k.box.x - frame.x, frame.width);
+  const top = share(y + k.box.y - frame.y, frame.height);
+  const right = share(x + w + k.box.x - frame.x, frame.width);
+  const bottom = share(y + h + k.box.y - frame.y, frame.height);
+  return {
+    ...frame,
+    emptyFaceArea: { x: left, y: top, width: right - left, height: bottom - top },
+  };
+}
+
 /** A filled panel set to the page's edges: the theme's fill, square-cornered, no outline (an edge
  *  drawn down the slide would read as a stray line), nothing on it. */
 export function bleedPanel(k: Kit, x: number, y: number, w: number, h: number): Element {

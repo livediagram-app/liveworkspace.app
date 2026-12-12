@@ -78,6 +78,20 @@ describe('carryPageContent', () => {
     expect(picture.objectFit).toBe('cover');
   });
 
+  // Work Tracker 1732: a photo carried into Product Shot shows whole, as a fresh upload there does, never cropped.
+  it("gives a carried picture its new frame's fit: whole in a Product Shot, filling a full bleed photo", () => {
+    const SLIDE = { x: 0, y: 0, width: 1600, height: 900 };
+    const before = pageLayoutById('slide-photo-words')
+      .build(SLIDE)
+      .map((el) => (el.type === 'image' ? { ...el, imageId: 'photo-1' } : el));
+    const pictureOf = (els: Element[]) =>
+      els.find((el): el is ImageElement => el.type === 'image' && el.imageId === 'photo-1')!;
+    const product = carryPageContent(before, pageLayoutById('slide-product-shot').build(SLIDE));
+    expect(pictureOf(product).objectFit).toBe('contain');
+    const bleed = carryPageContent(before, pageLayoutById('slide-full-bleed-photo').build(SLIDE));
+    expect(pictureOf(bleed).objectFit).toBe('cover');
+  });
+
   it('matches words by role, each role in reading order', () => {
     const prev = [
       text(0, 'Old title', { textSize: 'lg', textScale: 2 }),

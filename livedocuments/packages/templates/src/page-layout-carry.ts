@@ -126,9 +126,11 @@ export function carryPageContent(
     previous.filter((el): el is ImageElement => el.type === 'image' && !!el.imageId),
   );
   const frames = bySize(placed.filter((el): el is ImageElement => el.type === 'image'));
+  // Each takes its new frame's fit: a frame that shows its picture whole (a Product Shot's) shows it whole, the rest
+  // fill theirs, cropped.
   pictures.forEach((el, i) => {
     const frame = frames[i];
-    if (frame) put({ ...frame, ...pick(el, IMAGE_CONTENT), objectFit: 'cover' });
+    if (frame) put({ ...frame, ...pick(el, IMAGE_CONTENT), objectFit: frame.objectFit ?? 'cover' });
   });
 
   // A shape's data, into the next shape of its kind.

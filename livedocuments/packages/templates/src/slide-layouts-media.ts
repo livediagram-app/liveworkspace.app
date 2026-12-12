@@ -14,6 +14,7 @@ import {
   columns,
   display,
   eyebrow,
+  faceClear,
   hairline,
   labelledFact,
   labelPx,
@@ -88,6 +89,10 @@ function scrimChip(k: Kit, x: number, y: number, w: number, h: number, label: st
   ];
 }
 
+// A caption strip's inset from its picture's edges and its height, in units.
+const CAPTION_INSET = 2.2;
+const CAPTION_STRIP = 7;
+
 /** A caption along a picture's foot (the picture at `x`, `y`, `w`, `h`): a scrim strip inset from its edges, the
  *  caption in the scrim's ink. */
 function captionStrip(
@@ -99,8 +104,8 @@ function captionStrip(
   label: string,
 ): Element[] {
   const { u } = k;
-  const inset = u * 2.2;
-  const stripH = u * 7;
+  const inset = u * CAPTION_INSET;
+  const stripH = u * CAPTION_STRIP;
   const top = y + h - inset - stripH;
   return [
     scrim(k, x + inset, top, w - 2 * inset, stripH, 'md'),
@@ -133,8 +138,14 @@ export function fullBleedPhotoSlide(k: Kit): Element[] {
   const w = panelW - u * 8;
   const onScrim = { textColor: ON_SCRIM } as const;
   const chipW = narrowSlide(k) ? u * 40 : u * 46;
+  const chipH = u * 6.5;
+  // The empty frame's face sits clear of the panel and the credit: beside the panel on a wide slide, above it on a
+  // narrow one, where the panel takes most of the width.
+  const face = narrowSlide(k)
+    ? ([0, chipH + u * 2, W, panelTop - chipH - u * 4] as const)
+    : ([panelW + u * 2, chipH + u * 2, W - panelW - u * 2, H - chipH - u * 4] as const);
   return [
-    bleedImage(k, -b, -b, W + 2 * b, H + 2 * b),
+    faceClear(k, bleedImage(k, -b, -b, W + 2 * b, H + 2 * b), ...face),
     scrim(k, -b, panelTop, panelW + b, H - panelTop + b, 'none'),
     muted({ ...eyebrow(k, 0, panelTop + u * 4, w, 'HARROGATE · 9 MARCH 2027'), ...onScrim }),
     displayText(
@@ -160,7 +171,7 @@ export function fullBleedPhotoSlide(k: Kit): Element[] {
         },
       ),
     ),
-    ...scrimChip(k, W - chipW, 0, chipW, u * 6.5, 'Photo: Amara Nwosu'),
+    ...scrimChip(k, W - chipW, 0, chipW, chipH, 'Photo: Amara Nwosu'),
   ];
 }
 
@@ -221,7 +232,10 @@ export function photoGallerySlide(k: Kit): Element[] {
   ] as const;
   return [
     ...head(k, 'FIELD WEEK · THREE SITES', 'What a week on site looks like'),
-    ...frames.map(([x, y, w, h]) => k.image(x, y, w, h)),
+    // Each empty frame's face sits above its caption strip.
+    ...frames.map(([x, y, w, h]) =>
+      faceClear(k, k.image(x, y, w, h), x, y, w, h - u * (CAPTION_INSET + CAPTION_STRIP + 1)),
+    ),
     ...frames.flatMap(([x, y, w, h], i) => captionStrip(k, x, y, w, h, GALLERY[i]!)),
   ];
 }
@@ -335,7 +349,9 @@ export function beforeAfterSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const top = u * 27;
-  const footTop = H - u * 15;
+  // A narrow (4:3) slide's results take two lines, so its foot starts higher.
+  const captionH = narrowSlide(k) ? u * 8 : u * 6;
+  const footTop = H - u * 9 - captionH;
   const picH = footTop - u * 6 - top;
   const pill = { w: u * 19, h: u * 6.5, inset: u * 2.5 };
   const [before, after] = columns(W, 2, u * 2.5);
@@ -356,7 +372,7 @@ export function beforeAfterSlide(k: Kit): Element[] {
       const [figure, caption] = RESULTS[i]!;
       return [
         k.text(at, footTop, size, u * 8, figure, { ...display(k, 6.4, 5.2), textAlignY: 'top' }),
-        muted(k.text(at, footTop + u * 9, size, u * 6, caption, slideType(k, 2.9))),
+        muted(k.text(at, footTop + u * 9, size, captionH, caption, slideType(k, 2.9))),
       ];
     }),
   ];
