@@ -1,6 +1,7 @@
 # Template quality
 
-Status: shipped (livediagram, Work Tracker 1721); the other apps follow (Work Tracker 1722 to 1726)
+Status: shipped (livediagram, Work Tracker 1721; livedesign, Work Tracker 1724); the other apps follow (Work Tracker 1722,
+1723, 1725 and 1726)
 
 A template is most people's first look at an app, so every template in every app is held to one bar: **at least 8.5
 out of 10** on the guide below, scored from a real screenshot of the template as the editor opens it (owner,
@@ -69,3 +70,26 @@ each app's pass by checking its templates for them; most were one fix in shared 
   and dates) is what makes a template feel real.
 - **Dark mode is checked, not assumed.** Fills must keep their ink readable on a dark canvas, and a deliberately white
   sheet (a Venn's, a canvas's circle) reads as a card there: decide it on purpose.
+
+## Lessons (from livedesign's pass)
+
+livedesign's templates are designs of pages (Work Tracker 1724,
+[livedesign template quality](../../../../livedesign/docs/specs/008-canvas/template-quality.md)). Its round 0 had 35 of
+37 under the bar; these lifted them, and each applies wherever an app opens on something it frames:
+
+- **Frame the thing, not its stage.** A 3D model opened on the whole build plate, so a keyring was a chip on a sheet of
+  brown. The first view frames what the page holds, with a floor so a small thing still shows its context.
+- **A layout family needs a brand to be judged.** Layouts drawn in the theme's pale fill and thin line read as guides
+  and placeholders; the same layouts in one made-up brand's own colours read as real work. Check every placeholder is
+  replaced, including a slice of one (a name's tail beside its initial).
+- **Empty words show a hint.** An empty text the editor draws as "Text" on screen; never place one.
+- **Rewritten words need their boxes sized again.** A template that rewrites a layout's words (a flow's own copy) must
+  re-measure what was sized for the old words: a chip sized for "Shirts" wraps "Following".
+- **A landing that follows late chrome must re-read what it frames.** Content set after the first frame (a sample photo
+  arriving) can resize the page; a follow-up that frames the page as it was undoes the right frame, and only some of
+  the time, so shoot each template more than once before calling a framing fault a flake.
+- **Indicators must not cover words.** A pip centred on a bare label's corner hides its last letter; put it beside.
+- **A sheet drawn for white stays white in dark.** A design meant for paper or a light app keeps white pages on the dark
+  canvas; then lock what a theme could redraw into a clash (an ink band under white words).
+- **A test can pin most of it.** Inside the page, no empty text, chips sized alike for their words, no placeholder, no
+  theme fill on a brand: each fault the screenshots caught became a test (`template-quality.test.ts`).
