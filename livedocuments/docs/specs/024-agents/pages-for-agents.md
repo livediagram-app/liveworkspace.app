@@ -118,8 +118,14 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
   the design it holds (a page's without `rhythm` and `flow`); an id the caller can't see is refused
   (`design_unknown`) listing the saved designs they can.
 - **Layouts**: a layout id the page's kind offers (`layoutCatalogueFor`). The slide and infographic catalogues share
-  no id, and the `layout` parameter of `change_pages` lists every id of each with its **whenToUse** line (when to use
-  it, when not to and what to fill in, Work Tracker 1728), so an agent picks a layout for the job its words do. **A layout by its plain name**: ids carry
+  no id. **A category first, then its layouts** (Work Tracker 1767): the `layout` parameter of `change_pages` names
+  the eleven layout categories, each with its job line (`LAYOUT_CATEGORIES`), and no layout; `list_layouts`
+  `{ kind, category }` answers that one category's layouts for the kind, each id with its label and its **whenToUse**
+  line (when to use it, when not to and what to fill in, Work Tracker 1728), so an agent picks a category for the
+  job its words do, then a layout within it. Every session used to pay for all 157 layouts' lines in the tool list,
+  and each rebuilt category raised the cost; now the list holds eleven short lines however many layouts there are,
+  and the extra call reads the bundled catalogue (no api call). An agent that already knows a layout id names it
+  straight away, as before: `change_pages` takes any id the kind offers, listed or not. **A layout by its plain name**: ids carry
   their page kind as a prefix (`slide-`), which a caller does not know before a first refusal, so a name is also read
   without it, in any case and with spaces for hyphens, when exactly one of the kind's layouts has it (a slide asked for `cover` is `slide-cover`, `Three Ideas` is `slide-three-ideas`;
   `layoutNamed`, `../packages/edit-operations/src/layout-named.ts`). Any other is refused (`layout_unknown`)

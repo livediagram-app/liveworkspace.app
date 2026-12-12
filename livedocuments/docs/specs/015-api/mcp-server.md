@@ -105,7 +105,8 @@ answered as before. It costs nothing extra: the api's own answers are watched, n
 
 Seventeen tools: fifteen for documents and their gallery and two for pages and articles ([§4.9d](#49d-the-pages-tools)), besides the deprecated names ([§4.18](#418-deprecated-tool-names)). The search/view capability is two tools (find, then read); create,
 add_tab, and update are separate because their inputs and intent differ;
-list_templates exposes the template catalogue ([§4.5](#45-list_templates)), search_icons the icon catalogue
+list_templates exposes the template catalogue ([§4.5](#45-list_templates)), list_layouts one category of the page
+layout catalogue ([§4.5e](#45e-list_layouts)), search_icons the icon catalogue
 ([§4.5a](#45a-search_icons)), list_images the user's image gallery ([§4.5b](#45b-list_images)), and
 upload_image and delete_image add pictures to it and remove them ([§4.5c](#45c-upload_image),
 [§4.5d](#45d-delete_image));
@@ -400,6 +401,19 @@ code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/remove.t
 - Behaviour **destructive**, with `idempotentHint: true`: the same call again removes nothing more (each id answers
   `not_found`).
 
+### 4.5e `list_layouts`
+
+One category of the page layouts a slide or an infographic page is laid out from (Work Tracker 1767): `{ kind,
+category }`, `kind` `slide` or `infographic`, `category` one of the eleven layout category ids (`intro`, `agenda`,
+`content`, `highlights`, `media`, `data`, `steps`, `time`, `design`, `detail`, `closing`; `LAYOUT_CATEGORIES`,
+`packages/templates/src/layout-categories.ts`), answers `{ kind, category, label, job, layouts: [{ id, label,
+whenToUse }] }`: that category's layouts for the kind, in the catalogue's order, each with when to use it, when not
+to and what to fill in. A category the kind files nothing under answers no layouts. The `layout` parameter of
+`change_pages` names the categories and their jobs and no layout, so the tool list stays the same size however many
+layouts the catalogues hold; an agent picks a category for what its page says, lists it, then names a layout. The
+catalogue is bundled with the worker (`layoutsInCategory`, `@livedocuments/templates`), so it makes no api call.
+Read-only. An agent that knows an id passes it to `change_pages` without listing.
+
 ### 4.6 Schema resource (not a tool)
 
 The resource is where the **whole** element format lives; each tool's element argument carries a compact,
@@ -617,6 +631,8 @@ Pages are named by id, place (`2`) or name; articles by flow id or title. Both t
   takes its background) and `tab_design` `{ design }` (the tab's page design; `add` and `set` take a page's own
   `design` too, [Page Designs](../011-theme/page-designs.md)), written as one edit; a refusal writes nothing and names the
   change. The answer lists each page with its rectangle on the canvas, where `update_document` puts elements.
+  A `layout` is an id the page's kind offers; the parameter names the layout categories and their jobs, and
+  `list_layouts` ([§4.5e](#45e-list_layouts)) gives one category's ids with when to use each.
   An `add` with a `layout`, or a `layout` change, takes `text` by slot (`title`, `subtitle`, `bullets`, `body`), and
   each page the call laid out answers its `texts` (`{ ref, slot, text }`), so a six-slide deck with real text is
   made in two calls (`create_document`, then `change_pages`) and touched up by ref in a third if need be
@@ -765,7 +781,7 @@ Three behaviours cover the nineteen tools, and each is a preset in
 
 | Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                      |
 | --------------- | -------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **read**        | `true`         | (not applicable)  | `find_documents`, `read_document`, `list_templates`, `search_icons`, `list_trash`, `list_images`                                           |
+| **read**        | `true`         | (not applicable)  | `find_documents`, `read_document`, `list_templates`, `list_layouts`, `search_icons`, `list_trash`, `list_images`                           |
 | **write**       | `false`        | `false`           | `create_document`, `add_tab`, `change_tabs`, `rename_document`, `restore_document`, `unarchive_document`, `upload_image`, `style_document` |
 | **destructive** | `false`        | `true`            | `update_document`, `delete_document`, `archive_document`, `change_pages`, `write_article`, `delete_image`, `share_document`                |
 
@@ -876,6 +892,7 @@ says why by its status (no such tab, view only, the last tab).
 | `find_documents`     | `count`, `documents[]` of `{ id, name, updatedAt, library, url, archived? }`                                  |
 | `read_document`      | `id`, `name`, `tab { id, name, rev, ... }`, `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`  |
 | `list_templates`     | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`     |
+| `list_layouts`       | `kind`, `category`, `label`, `job`, `layouts[]` of `{ id, label, whenToUse }`                                 |
 | `create_document`    | `id` and `documentId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`    |
 | `add_tab`            | `documentId`, `tabId`, `name`, `folder` when given, `url`, `note` when a template has more tabs than it added |
 | `change_tabs`        | `applied[]` (one line per change), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`           |
@@ -963,7 +980,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (128,000 since the Detail slides came in, seven where there were three, at 127,650 bytes, Work Tracker 1737; 127,500 since the Design slides came in, seven in a category that had none, at 127,223 bytes, Work Tracker 1736; 127,000 since the Agenda infographics came in, seven where there were four, at 126,567 bytes after their whenToUse lines were cut to about 90 characters each, Work Tracker 1740; 126,500 since the Time slides came in, seven where there were five, Work Tracker 1735; 126,000 since the Steps slides came in, seven where there were four, Work Tracker 1734; 125,500 since the Highlights slides say when to use each, when not and what to fill in, Work Tracker 1731; 124,000 since the Agenda slides came in, seven where there were four, Work Tracker 1729, and the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (108,000 since `change_pages` names the eleven layout categories and `list_layouts` answers one category's layouts, in place of every layout's whenToUse line, so a new layout or category no longer grows it, at 107,090 bytes where it was 127,147, Work Tracker 1767; 128,000 since the Detail slides came in, seven where there were three, at 127,650 bytes, Work Tracker 1737; 127,500 since the Design slides came in, seven in a category that had none, at 127,223 bytes, Work Tracker 1736; 127,000 since the Agenda infographics came in, seven where there were four, at 126,567 bytes after their whenToUse lines were cut to about 90 characters each, Work Tracker 1740; 126,500 since the Time slides came in, seven where there were five, Work Tracker 1735; 126,000 since the Steps slides came in, seven where there were four, Work Tracker 1734; 125,500 since the Highlights slides say when to use each, when not and what to fill in, Work Tracker 1731; 124,000 since the Agenda slides came in, seven where there were four, Work Tracker 1729, and the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 136,821 before
   the element format moved and output schemas went shallow (2026-11-21), 96,528 after.
 - **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document` and the tools that load a tab the same

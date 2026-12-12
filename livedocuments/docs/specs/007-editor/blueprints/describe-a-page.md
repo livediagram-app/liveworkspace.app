@@ -15,7 +15,16 @@ agents use, and the same apply path as the MCP `change_pages` `layout` op and `w
   Ask's day (`spendAsk`, 30 a person a day), spent once for the whole draft. With Pro on, built-in AI spends
   `AI_CREDIT_COSTS.pageDraft` (1) after the answer, through `ai.charge`.
 - **The asks** (`apps/api/src/page-drafts/page-draft-asks.ts`):
-  - A slide or an infographic page takes two. `chooseLayoutRequest` lists the kind's catalogue (`draftCatalogue`, each
+  - A slide or an infographic page takes three: its category, its layout, its words (Work Tracker 1767).
+    `chooseCategoryRequest(kind, prompt, offer)` lists `offeredCategories`: each of `LAYOUT_CATEGORIES` (in order) that
+    holds at least one layout of `offeredCatalogue(kind, prompt, offer)`, as `- <id>: <label>. <job>.` (the message
+    about 1,100 characters, held under 1,500 by a test), and asks for `{"category": "<id>"}`, `{"category": null}` when the request describes no page.
+    `readCategoryChoice` reads the id or the label (any case, spaces for hyphens) among those listed; null is off topic,
+    anything else unreadable. Then `chooseLayoutRequest(kind, prompt, category, offer)` lists only the offered layouts
+    filed under that category (`offeredInCategory`), so the ask holds one category's lines: at most 3,709 characters
+    (slide Agenda), held under 4,500 by a test over every category of both kinds with a trend in the request, where
+    the whole catalogue was 23,357 (24,320 with a trend). The layouts come from the kind's catalogue
+    (`draftCatalogue`, each
     layout's name, slots and sample words, built once per isolate from `layoutCatalogueFor` and `buildPageLayout` on a
     reference page, with each slot's role from `page-draft-slots.ts`: the page's heading, a card's texts, a
     stat's parts, by place; its cards from `page-draft-groups.ts`; `trend` when it holds a chart shape or a card
@@ -26,8 +35,8 @@ agents use, and the same apply path as the MCP `change_pages` `layout` op and `w
     aside); and
     without `hasTrendData(prompt)` (`page-draft-trend.ts`, word by word: a trend word, "last"/"previous"
     and a period, a signed figure, or two quarters, months or years) the `trend` layouts are left out.
-    `readLayoutChoice(kind, text, prompt)` reads the reply through `layoutNamed` over the same offered list,
-    `{"layout":null}` as off topic.
+    `readLayoutChoice(kind, text, prompt, category, offer)` reads the reply through `layoutNamed` over the same
+    offered list in that category, `{"layout":null}` as off topic.
   - The words (`page-draft-fill.ts`): `fillLayoutRequest` lists the loose slots (those no card holds) one by one with
     role and sample, keyed by slot name (`"body[0]": "..."`), and the cards apart, "up to N", each as its sample
     object; `readLayoutFill` reads each loose slot by its name (a reply in lists, `"body": [...]`, by its place among
