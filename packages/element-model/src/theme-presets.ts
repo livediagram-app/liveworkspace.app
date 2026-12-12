@@ -421,7 +421,9 @@ export function rederiveColorPresetForTheme<E extends ThemedElement>(
     fillColor: preset.fill,
     strokeColor: preset.stroke,
     textColor: preset.text,
-    strokeWidth: preset.borderStroke,
+    // A shape drawn with no border (a layout's filled bar) keeps none: the preset gives its colours, not a border.
+    strokeWidth:
+      (el as { strokeWidth?: string }).strokeWidth === 'none' ? 'none' : preset.borderStroke,
     strokeStyle: preset.borderStyle,
   };
 }

@@ -293,7 +293,11 @@ export function sectionOpenerSlide(k: Kit): Element[] {
       });
       return [
         here
-          ? accentShape(k, 'square', at, footY - u * 2.9, size, u * 0.8, { borderRadius: 'full' })
+          ? accentShape(k, 'square', at, footY - u * 3, size, u * 1, {
+              borderRadius: 'full',
+              // A filled bar, no border: a border's width is drawn inside so thin a box, leaving no fill.
+              strokeWidth: 'none',
+            })
           : hairline(k, at, footY - u * 2.5, size),
         here ? label : muted(label),
       ];

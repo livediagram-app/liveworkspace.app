@@ -921,7 +921,11 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   the text floor), with no colours written by the layout itself. Placing it fills those colours from the tab's
   theme and the page's half (`themedForTab` takes a preset-bound shape's colours from its preset), and a theme
   picked later re-derives them as for any preset-bound shape. On the Default scheme the box keeps the plain look,
-  which is already a pale tint, on the thin border. **The panel is part see-through** (owner, Work Tracker 1501,
+  which is already a pale tint, on the thin border: Soft differs by half there, so its colours are left for the
+  viewer's chrome to draw. A shape bound to a preset the Default scheme draws the same in both halves (Bold, Solid,
+  Slate, Inked: a layout's accent pill, letter disc or marked part) does take that preset's colours on a Default tab,
+  so the accent is solid there too (Work Tracker 1728). A preset applied to a shape drawn with no border (a filled
+  bar) keeps it borderless. **The panel is part see-through** (owner, Work Tracker 1501,
   overturning the solid panel of 1481): a box with no words of its own is drawn at `SOFT_BOX_OPACITY` (0.6, the top
   of the asked-for 50 to 60%), so on a designed page it takes on the design rather than standing out as a solid
   block; a page design's bands now show through it, which is the point. The words a layout sets on it are their own
@@ -1593,7 +1597,9 @@ each category's card rebuilds its copies for a slide. They are filed under the e
 The slides that open a deck or a part of it. Each does one opening job, led by one thing, with words in the theme's
 ink, a second quieter ink (the theme's own at about two-thirds strength, so it follows every theme and both halves),
 hairlines doing a job (under a header line, over a row of facts) and the accent carried by a shape in the theme's Bold
-colour, never by a word-less bar. Display type steps down a size on a 4:3 slide so a title keeps its lines, and a
+colour (solid on the Default scheme too), never by a word-less bar. A template deck that puts a person on a Speaker
+Intro (Team Welcome) draws its frame as a sample portrait in its own colours, a head and shoulders on a sky backdrop,
+since a template carries no picture bytes. Display type steps down a size on a 4:3 slide so a title keeps its lines, and a
 title given longer words wraps and then shrinks to its box. Picked from three to five designs each
 ([design canvas](https://claude.ai/artifact/V42kfRXegf2mhnak1iCZGM)); each scored 8/10 or more in the real renderer,
 light and dark, 16:9 and 4:3.

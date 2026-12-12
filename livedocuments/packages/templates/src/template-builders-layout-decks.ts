@@ -19,6 +19,7 @@ import {
   type ThemeGradientName,
 } from '@livedocuments/document';
 import { buildPageLayout } from './page-layout-build';
+import { kit } from './page-layout-kit';
 import type { PageLayoutId } from './page-layouts';
 import { themeGradientBackground, themeMotionBackground } from './template-backgrounds';
 import { templateSlidePage } from './template-page-kit';
@@ -52,6 +53,9 @@ export type DeckSlide = {
   chart?: DeckChart;
   // Each progress ring's fill, in the order the layout draws them, so a ring shows the figure written on it.
   progress?: readonly number[];
+  // Its picture frame drawn as a sample portrait (samplePortrait), so a slide about a person ships with one: a
+  // template carries no picture bytes of its own.
+  portrait?: true;
 };
 
 export type LayoutDeck = {
@@ -303,6 +307,7 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
       {
         name: 'Your Manager',
         layout: 'slide-speaker-intro',
+        portrait: true,
         labels: [
           'MEET YOUR MANAGER',
           'Sam Okafor',
@@ -592,6 +597,39 @@ export function layoutDeckPages(kind: LayoutDeckKind): Page[] {
 
 const CHART_SHAPES: ReadonlySet<string> = new Set(['bar-chart', 'line-chart', 'pie-chart']);
 
+// The sample portrait's own colours, as a picture's are (the layout gallery's sample sky): a sky-blue backdrop and
+// the head and shoulders of a person in near white, the familiar avatar, the same on any theme and page.
+const PORTRAIT_BACKDROP = '#7cb9f2';
+const PORTRAIT_FIGURE = '#f1f7fe';
+
+/** A picture frame drawn as a portrait from shapes: its box as a rounded backdrop, a head, and shoulders at its foot,
+ *  the figure centred and kept inside the frame whatever its shape. */
+export function samplePortrait(frame: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}): Element[] {
+  const k = kit({ x: frame.x, y: frame.y, width: frame.width, height: frame.height });
+  const { width: w, height: h } = frame;
+  const head = Math.min(w * 0.36, h * 0.24);
+  const shouldersW = Math.min(w * 0.74, head * 2.2);
+  const shouldersH = Math.min(h * 0.24, head * 0.95);
+  const plain = { label: '', strokeColor: 'transparent', strokeWidth: 'none' as const };
+  return [
+    k.shape('square', 0, 0, w, h, { ...plain, fillColor: PORTRAIT_BACKDROP, borderRadius: 'lg' }),
+    k.shape('circle', (w - head) / 2, h - shouldersH - head * 1.1, head, head, {
+      ...plain,
+      fillColor: PORTRAIT_FIGURE,
+    }),
+    k.shape('square', (w - shouldersW) / 2, h - shouldersH, shouldersW, shouldersH, {
+      ...plain,
+      fillColor: PORTRAIT_FIGURE,
+      borderRadius: 'full',
+    }),
+  ];
+}
+
 // An element in the slide's build band takes its column's step, left to right, rising in; an arrow follows its ends
 // and anything above or below the band is there from the start (template-content.md "Builds").
 function withColumnBuild(el: Element, page: LaidOutPage, columns: number): Element {
@@ -609,12 +647,16 @@ export function buildLayoutDeck(kind: LayoutDeckKind): Element[] {
   const deck = LAYOUT_DECKS[kind];
   const declared = layoutDeckPages(kind);
   const pages = layOutPages(declared);
+  // Picture frames drawn as sample portraits once the pages are inked: the portrait's own colours are a picture's,
+  // never re-inked for the page.
+  const portraits = new Set<string>();
   const built = pages.flatMap((page, i) => {
     const slide = deck.slides[i]!;
     let at = 0;
     let charted = false;
     let ring = 0;
-    return buildPageLayout(slide.layout, page).map((el) => {
+    return buildPageLayout(slide.layout, page).flatMap((el): Element[] => {
+      if (slide.portrait && el.type === 'image') portraits.add(el.id);
       const own = el;
       let out: Element = { ...el };
       if (typeof own.label === 'string' && own.label.length > 0) {
@@ -629,12 +671,14 @@ export function buildLayoutDeck(kind: LayoutDeckKind): Element[] {
         const progress = slide.progress[ring++];
         if (progress !== undefined) out = { ...out, progress };
       }
-      return slide.build ? withColumnBuild(out, page, slide.build) : out;
+      return [slide.build ? withColumnBuild(out, page, slide.build) : out];
     });
   });
   // Each page's content inked for its background, as a fill picked in the editor is (re-inking):
   // icons and text with no colour of their own read on the deck's dark and pale colours alike.
   let tab = { elements: built, pages: declared };
   for (const page of declared) tab = pageInkFor(tab, page.id, page.background).tab;
-  return tab.elements;
+  return tab.elements.flatMap((el) =>
+    el.type === 'image' && portraits.has(el.id) ? samplePortrait(el) : [el],
+  );
 }
