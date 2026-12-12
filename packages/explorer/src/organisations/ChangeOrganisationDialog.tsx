@@ -7,7 +7,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { SegmentedToggle } from '@liveworkspace/ui';
-import { moveToFolderHeroArt } from '@liveworkspace/ui/dialog-hero-art/move-to-folder';
+import { organisationHeroArt } from '@liveworkspace/ui/dialog-hero-art/organisation';
 import { teamErrorMessage, type NamedOrganisation } from '../data/teams';
 import { useTeams } from '../teams/context';
 import { useOrganisationNameCheck } from '../teams/organisation-name';
@@ -121,7 +121,7 @@ export function ChangeOrganisationDialog({
 
   return (
     <FormDialog
-      art={moveToFolderHeroArt}
+      art={organisationHeroArt}
       title="Change Organisation"
       subtitle={
         team.organisation

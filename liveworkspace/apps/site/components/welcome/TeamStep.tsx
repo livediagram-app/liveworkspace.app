@@ -454,7 +454,15 @@ export function TeamStep({
               placeholder={name.trim() || 'Northwind Ltd'}
               maxLength={ORGANISATION_MAX}
               hint={
-                <span data-organisation-match={match.state} aria-live="polite">
+                <span
+                  data-organisation-match={match.state}
+                  aria-live="polite"
+                  className={
+                    match.state === 'taken'
+                      ? 'font-medium text-amber-800 dark:text-amber-300'
+                      : undefined
+                  }
+                >
                   {match.state === 'taken'
                     ? `${ORGANISATION_TAKEN_HINT} Continue asks to join it.`
                     : match.state === 'runs'
