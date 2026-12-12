@@ -127,11 +127,11 @@ const ROOMS: RoomSpec[] = [
       ...deskWithLight(20, 96, 'n'),
       ...deskWithLight(140, 96, 'n'),
       ...deskWithLight(260, 96, 'n'),
-      // The near row leaves the doorway's column clear, so walking in never lands at a desk: two desks on the left,
-      // and one on the right an aisle away.
+      ...deskWithLight(380, 96, 'n'),
+      // The near row leaves the doorway's column clear, so walking in never lands at a desk: two desks on the left.
+      // The sixth desk ends the far row, so the six are one bench (Work Tracker 1725: it stood alone on the right).
       ...deskWithLight(20, 208, 's'),
       ...deskWithLight(140, 208, 's'),
-      ...deskWithLight(540, 200, 's'),
       // The team's work on the back wall, over the walk behind the far row, a small Poster either side of it
       // (docs/specs/009-elements/team-pieces.md "Plan Board", poster.md).
       { kind: 'poster', x: 404, y: 4, variant: 'small-portrait' },
