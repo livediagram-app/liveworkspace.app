@@ -52,6 +52,7 @@ import {
 import type { RowOptions } from './rows';
 import { Callout } from '@liveworkspace/ui/callout';
 import { noteTrashCount } from '../data/trash-count';
+import { noteSpaceFilled, rootSaysFilled } from '../data/space-filled';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
@@ -199,6 +200,21 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
   const libraryTabCount = libraryCounts ? libraryCounts.total + libraryCounts.folders : null;
+  // A space's root tells whether it holds files (data/space-filled.ts, Work Tracker 1756): any item there says yes, at
+  // once, so a first file shows the Dashboard tab with no reload; read whole, with no item and no folder, it says no.
+  // Only unfiltered: one app's items alone (Which apps) say nothing of the rest.
+  const filledKey = spaceRoot ? (view.kind === 'team' ? view.id : '') : null;
+  const rootRead = filledKey !== null && !lensOn && !state.loading && !state.error;
+  const rootFilled = !rootRead
+    ? null
+    : state.items.length > 0
+      ? true
+      : only || state.hasMore || folders.loading
+        ? null
+        : rootSaysFilled(0, folderRows.length);
+  useEffect(() => {
+    if (filledKey !== null && rootFilled !== null) noteSpaceFilled(client, filledKey, rootFilled);
+  }, [client, filledKey, rootFilled]);
   const sharedProps = {
     folders: folderRows,
     items: libraryItems,

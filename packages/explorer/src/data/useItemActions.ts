@@ -16,6 +16,7 @@ import { daysUntilPurge, trashDaysWords } from '@liveworkspace/api-schema/trash'
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { moveTrashCount, noteTrashCount, trashKeyOfItem } from './trash-count';
 import { moveFilesCount } from '../explorer/space-tabs/space';
+import { noteSpaceFilled } from './space-filled';
 
 /** The move-to-Trash toast: how long it waits there with Pro on (its space's tier, Work Tracker 1582), the plain line
  *  with Pro off or from an index that gave no date. */
@@ -92,7 +93,17 @@ export function createItemActions({
   ): Promise<boolean> {
     const unmove = trash ? moveTrashCount(client, trashKeyOfItem(item), trash) : null;
     // And its Files count the other way (space.ts `moveFilesCount`), so the Files tab's number never goes stale.
-    const unfile = moveFilesCount(item, files);
+    const unfile = moveFilesCount(client, item, files);
+    // Restored, moved or brought out of Archived into a space: it holds a file now, so its Dashboard tab shows at once
+    // (data/space-filled.ts, Work Tracker 1756); a refusal is put right by the space's next read. What was archived and
+    // then deleted goes back to Archived, never a space.
+    const into =
+      files > 0 && !item.archivedAt
+        ? trashKeyOfItem(item)
+        : 'teamId' in patch && !patch.archivedAt
+          ? (patch.teamId ?? '')
+          : null;
+    if (into !== null) noteSpaceFilled(client, into, true);
     const undo = overlay.patch(item.id, patch);
     try {
       await call();
@@ -140,6 +151,10 @@ export function createItemActions({
           ? { folderId: to.folderId }
           : { folderId: to.folderId, teamId: to.teamId };
       const from = { folderId: item.folderId, teamId: item.teamId };
+      // The Files counts kept for both places move with it (space.ts `moveFilesCount`): out of the root it leaves, into
+      // the root it joins, so a team's first file moved in never reads "Files 0" beside its new Dashboard tab.
+      const unfrom = moveFilesCount(client, item, -1);
+      const unto = moveFilesCount(client, { ...to, archivedAt: null }, 1);
       const ok = await optimistic(
         item,
         item.archivedAt
@@ -148,6 +163,10 @@ export function createItemActions({
         () => client.updateItem(item.id, input),
         `Couldn’t move ${named(item)}. Try again.`,
       );
+      if (!ok) {
+        unfrom();
+        unto();
+      }
       // Into a team, within or between teams, or out of one to My Work.
       if (ok && (item.teamId || to.teamId)) {
         onOrganise?.(
@@ -195,7 +214,7 @@ export function createItemActions({
       const hosted = hostTrash?.(item);
       if (hosted) {
         const unmove = moveTrashCount(client, trashKeyOfItem(item), 1);
-        const unfile = moveFilesCount(item, -1);
+        const unfile = moveFilesCount(client, item, -1);
         const done = await hosted;
         if (!done) {
           unmove();

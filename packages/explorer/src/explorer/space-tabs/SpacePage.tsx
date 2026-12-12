@@ -11,6 +11,7 @@ import { SpaceProBadge } from '../../teams/TeamPlan';
 import { SIDEBAR_LABELS } from '../../views';
 import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
+import { useExplorer } from '../context';
 import { filesCountOf, type SpaceTab } from './space';
 import { SpaceShell } from './SpaceShell';
 
@@ -27,7 +28,8 @@ export function SpacePage({
   /** The open tab's content. */
   children: ReactNode;
 }) {
-  const count = filesCountOf(space, filesCount);
+  const { client } = useExplorer();
+  const count = filesCountOf(client, space, filesCount);
   if ('team' in space && space.team)
     return (
       <TeamPage teamId={space.team} tab={tab} filesCount={count}>

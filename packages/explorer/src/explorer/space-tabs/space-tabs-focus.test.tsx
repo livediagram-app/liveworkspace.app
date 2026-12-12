@@ -13,6 +13,7 @@ vi.mock('../../drag/drag', async (load) => ({
 vi.mock('./hooks', async (load) => ({
   ...(await load<typeof import('./hooks')>()),
   useTrashTabCount: () => 2,
+  useDashboardTab: () => true,
   useAssetKinds: () => ['gallery', 'shape-libraries'],
 }));
 vi.mock('../context', () => ({

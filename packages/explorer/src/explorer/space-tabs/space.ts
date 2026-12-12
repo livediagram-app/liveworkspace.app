@@ -141,12 +141,27 @@ export function spaceTabIdOf(tab: SpaceTab, view: ExplorerView): string {
 }
 
 // How many a space's Files tab counts, kept for the page's life so the count stays while another tab is open (only
-// the Files list reads it). Bounded by the spaces a person is in.
-const filesCounts = new Map<string, number>();
+// the Files list reads it). One map per index client, as data/trash-count.ts keeps its counts, so two clients (an
+// account's and another's, or two tests') never share a count. Bounded by the spaces a person is in.
+const filesCountStores = new WeakMap<object, Map<string, number>>();
 
-/** The space's Files count: the one just read, else the last one read on this page. */
-export function filesCountOf(space: TrashSpace, fresh: number | null | undefined): number | null {
+function filesCountsOf(client: object): Map<string, number> {
+  let counts = filesCountStores.get(client);
+  if (!counts) {
+    counts = new Map();
+    filesCountStores.set(client, counts);
+  }
+  return counts;
+}
+
+/** The space's Files count: the one just read, else the last one read on this page by this client. */
+export function filesCountOf(
+  client: object,
+  space: TrashSpace,
+  fresh: number | null | undefined,
+): number | null {
   const key = spaceKeyOf(space);
+  const filesCounts = filesCountsOf(client);
   if (typeof fresh === 'number') {
     filesCounts.set(key, fresh);
     return fresh;
@@ -158,9 +173,11 @@ export function filesCountOf(space: TrashSpace, fresh: number | null | undefined
  *  Files tab moves with it, so a tab drawn before Files is read again never shows the old number. Only an item at the
  *  root counts (the tab counts what the root lists), and only once a count is kept. */
 export function moveFilesCount(
+  client: object,
   item: { teamId: string | null; folderId: string | null; archivedAt?: number | null },
   by: number,
 ): () => void {
+  const filesCounts = filesCountsOf(client);
   // What was archived and then deleted goes back to Archived, never Files.
   if (!by || item.folderId !== null || item.archivedAt) return () => {};
   const key = spaceKeyOf({ team: item.teamId });

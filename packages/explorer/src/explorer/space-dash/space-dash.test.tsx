@@ -127,6 +127,8 @@ function renderDash(
 }
 
 const region = (name: string) => screen.findByRole('region', { name });
+// A space with one file: a space with none opens on Files instead (Work Tracker 1756).
+const filled = () => createFakeIndex({ items: [makeItem(1, { title: 'Live', updatedAt: NOW })] });
 
 beforeEach(() => {
   localStorage.clear();
@@ -190,9 +192,17 @@ describe('My Work’s Dashboard', () => {
     // My Work has no Audit Log to lead to.
     expect(within(activity).queryByRole('link', { name: /Audit Log/ })).toBeNull();
 
-    // One read of the index for all of it, and no Files count read on the Dashboard.
+    // One read of the index for all of it; the Files count's one read of the root comes after it, so the tab shows
+    // a count rather than an empty room (Work Tracker 1756).
     expect(index.count('spaceDash')).toBe(1);
-    expect(index.count('listItems')).toBe(0);
+    await waitFor(() => expect(index.count('listItems')).toBe(1));
+    expect(index.calls.findIndex((c) => c.method === 'spaceDash')).toBeLessThan(
+      index.calls.findIndex((c) => c.method === 'listItems'),
+    );
+    expect(await screen.findByRole('tab', { name: /^Files/ })).toHaveProperty(
+      'textContent',
+      'Files2',
+    );
   });
 
   it('opens Files from its heading, and reports each pick as Home telemetry', async () => {
@@ -233,10 +243,22 @@ describe('My Work’s Dashboard', () => {
     expect(screen.queryByText('Couldn’t load this dashboard.')).toBeNull();
   });
 
-  it('uses the shared empty states when the space holds nothing yet', async () => {
+  it('uses the shared empty states where a card has nothing yet', async () => {
     const onCreate = vi.fn();
-    const { onNavigate: _n } = renderDash({ kind: 'dashboard' }, createFakeIndex({}), { onCreate });
+    // Its one file was trashed here a moment ago: the index still counts it, the card lays the Trash over it.
+    const index = createFakeIndex({
+      items: [makeItem(1, { title: 'Plan', updatedAt: NOW - DAY })],
+    });
+    renderDash({ kind: 'dashboard' }, index, { onCreate });
     const recent = await region('Recently Changed');
+    expect(await within(recent).findByText('Plan')).toBeTruthy();
+    const activity = await region('Activity');
+    expect(within(activity).getByText('No activity yet')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^Files: 1, None new this week/ })).toBeTruthy();
+    index.hold.add('spaceDash');
+    fireEvent.click(within(recent).getByRole('button', { name: 'Menu for Plan' }));
+    const menu = await screen.findByRole('menu', { name: 'Actions for Plan' });
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /^Delete/ }));
     expect(await within(recent).findByText('Nothing here yet')).toBeTruthy();
     expect(recent.querySelector('[data-empty-state]')).toBeTruthy();
     // It stands in the six rows' unseen room, the skeleton's own box, so the cards under it never move as it lands
@@ -246,9 +268,6 @@ describe('My Work’s Dashboard', () => {
     expect(room?.children).toHaveLength(6);
     fireEvent.click(within(recent).getByRole('button', { name: /^New / }));
     expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: null });
-    const activity = await region('Activity');
-    expect(within(activity).getByText('No activity yet')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /^Files: 0, None new this week/ })).toBeTruthy();
   });
 });
 
@@ -263,7 +282,7 @@ describe('Most Used Images and Image Storage', () => {
       { 'img-1': ['a'], 'img-2': ['a', 'b', 'c'] },
     );
     const spaces = (team: string | null): SpaceLibraryHosts => (team ? {} : { gallery: host });
-    const { onNavigate } = renderDash({ kind: 'dashboard' }, createFakeIndex({}), { spaces });
+    const { onNavigate } = renderDash({ kind: 'dashboard' }, filled(), { spaces });
     const images = await region('Most Used Images');
     const tiles = await within(images).findAllByRole('link', { name: /used in/ });
     // Placed by the most first; a picture nothing places is left out.
@@ -294,7 +313,7 @@ describe('Most Used Images and Image Storage', () => {
 
   it('says so when no picture is in use, and leaves both out where the host keeps no gallery', async () => {
     const host = galleryHost([image(1)], {});
-    renderDash({ kind: 'dashboard' }, createFakeIndex({}), { spaces: () => ({ gallery: host }) });
+    renderDash({ kind: 'dashboard' }, filled(), { spaces: () => ({ gallery: host }) });
     const images = await region('Most Used Images');
     expect(await within(images).findByText('No pictures in use yet')).toBeTruthy();
     // It stands in the tiles' unseen room, the skeleton's own box, so the cards under it never move as it lands.
@@ -302,7 +321,7 @@ describe('Most Used Images and Image Storage', () => {
     expect(room?.className).toContain('grid-cols-3');
     expect(room?.children).toHaveLength(6);
     cleanup();
-    renderDash({ kind: 'dashboard' }, createFakeIndex({}), { spaces: () => ({}) });
+    renderDash({ kind: 'dashboard' }, filled(), { spaces: () => ({}) });
     await region('Recently Changed');
     expect(screen.queryByRole('region', { name: 'Most Used Images' })).toBeNull();
     expect(screen.queryByRole('link', { name: /^Image Storage/ })).toBeNull();
@@ -311,7 +330,7 @@ describe('Most Used Images and Image Storage', () => {
   it('gives Assets the list the Dashboard read a moment ago, and the picture it was opened at', async () => {
     const host = galleryHost([image(1), image(2)], { 'img-2': ['a'] });
     const spaces = () => ({ gallery: host });
-    const index = createFakeIndex({});
+    const index = filled();
     const { rerender } = renderDash({ kind: 'dashboard' }, index, { spaces });
     await within(await region('Most Used Images')).findAllByRole('link', { name: /used in/ });
     rerender(
@@ -443,6 +462,7 @@ describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
       items: [
         makeItem(1, { title: 'Old Brief', trashedAt: NOW - DAY, purgeAt: NOW + 29 * DAY }),
         makeItem(2, { title: 'Old Map', trashedAt: NOW - 2 * DAY, purgeAt: NOW + 28 * DAY }),
+        makeItem(3, { title: 'Live', updatedAt: NOW }),
       ],
     });
     renderDash({ kind: 'dashboard' }, index, { onHome });
@@ -458,7 +478,7 @@ describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
   });
 
   it('says how long an empty Trash keeps things, and a failed read says so', async () => {
-    renderDash({ kind: 'dashboard' }, createFakeIndex({}));
+    renderDash({ kind: 'dashboard' }, filled());
     const card = await region('Trash');
     expect(await within(card).findByText('Trash is empty')).toBeTruthy();
     expect(
@@ -471,7 +491,7 @@ describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
     expect(screen.queryByRole('link', { name: /^Trash: / })).toBeNull();
     expect(within(card).queryByRole('link', { name: /Trash/ })).toBeNull();
     cleanup();
-    const index = createFakeIndex({});
+    const index = filled();
     index.fail.set('spaceDash', new Error('down') as never);
     renderDash({ kind: 'dashboard' }, index);
     expect(await screen.findByText('Couldn’t load this dashboard.')).toBeTruthy();
