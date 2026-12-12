@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SETUP_STRUCTURES, structureSuggestion, type StructurePage } from './setup-structures';
+import { PAGE_ICON, SECTION_ICON, styleStructure } from './structures/looks';
+import { p } from './structures/shape';
 
 // docs/specs/030-knowledgebase/template-quality.md "Keeping it there": what the screenshots of every structure caught
 // (Work Tracker 1726), held so a later change to a structure cannot bring it back.
@@ -85,5 +87,40 @@ describe('the structures’ first pages', () => {
       expect(structureSuggestion(structure).pages[0]!.lines, structure.id).toEqual(
         structure.pages[0]!.lines,
       );
+  });
+});
+
+describe('styling an outline with titles no rule knows', () => {
+  it('falls back to a page or folder icon, takes alternates while they last, and leaves bare subpages bare', () => {
+    const styled = styleStructure({
+      id: 'unknown',
+      name: 'Unknown',
+      line: 'Titles no icon rule matches.',
+      group: 'personal',
+      pages: [
+        p('Zqx One', 'A page.'),
+        p('Zqx Two', 'A page.'),
+        p('Zqx Three', 'A page.'),
+        p('Zqx Four', 'A page.'),
+        p(
+          'Zqx Five',
+          'A section.',
+          [],
+          [p('Zqx Inner', 'A section.', [], [p('Zqx Leaf', 'A page.')]), p('Zqx Side', 'A page.')],
+        ),
+        p('Zqx Six', 'A section.', [], [p('Zqx Lone', 'A page.'), p('Zqx Pair', 'A page.')]),
+      ],
+    });
+    // Four bare pages: the page icon, its two alternates, then the page icon again once none is free.
+    expect(styled.pages.map((page) => page.icon)).toEqual([
+      PAGE_ICON,
+      'file',
+      'file-plus',
+      PAGE_ICON,
+      SECTION_ICON,
+      SECTION_ICON,
+    ]);
+    // Subpages no rule dresses stay bare, except a section, which keeps the folder.
+    expect(styled.pages[4]!.pages.map((page) => page.icon)).toEqual([SECTION_ICON, undefined]);
   });
 });
