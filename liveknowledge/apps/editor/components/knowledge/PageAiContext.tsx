@@ -7,6 +7,7 @@
 // border.
 import { useId } from 'react';
 import { Switch } from '@liveknowledge/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { track } from '@/lib/telemetry';
@@ -88,7 +89,9 @@ export function PageAiContext({ inContext, tokens, onSetContext }: PageAiContext
 export function PageRailAiContext({ page }: { page: PageKnowledgeView }) {
   const documentId = useEditorChrome((s) => s.documentId);
   const offline = useIsOfflineDocument(documentId);
-  if (offline || !documentId) return null;
+  // No AI (search-and-ask.md "No AI"): the section only tells AI what to read, so it goes while AI is off.
+  const aiEnabled = useAiEnabled();
+  if (offline || !documentId || !aiEnabled) return null;
   const { health, rights, pageId } = page;
   return (
     <PageAiContext

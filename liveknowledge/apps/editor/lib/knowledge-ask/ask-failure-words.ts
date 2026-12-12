@@ -191,6 +191,13 @@ export function askFailureWords(
         text: 'Your AI key could not be read. Replace it in Settings, under AI.',
         step: 'none',
       };
+    // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): a page opened before AI was turned off.
+    case 'ai_off':
+      return {
+        title: 'AI Is Turned Off',
+        text: 'AI is turned off for your account. Turn it back on in Settings › AI.',
+        step: 'none',
+      };
     case 'key-settings-unreachable':
       return {
         title: 'Ask Is Not Available Right Now',

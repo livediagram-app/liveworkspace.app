@@ -377,4 +377,13 @@ describe('on the person’s own key', () => {
     expect(calls).toEqual([]);
     expect(stores.size).toBe(0);
   });
+
+  it('refuses a person with No AI on, before any model is asked or any draft counted', async () => {
+    keyFor.mockResolvedValue({ status: 'off' });
+    const refused = await draft();
+    expect(refused.status).toBe(403);
+    expect((await error(refused)).error).toBe('ai_off');
+    expect(calls).toEqual([]);
+    expect(stores.size).toBe(0);
+  });
 });

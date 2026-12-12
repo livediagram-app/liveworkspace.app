@@ -21,6 +21,7 @@ import {
 import { noFocusSteal, ToolbarDropdown } from '@/components/rich-text/ToolbarDropdown';
 import type { ActiveFormat } from '@liveworkspace/workbench/components/label-editor/rich-text-format';
 import type { LabelSuggestion } from '@liveworkspace/workbench/components/label-editor/useLabelSuggestion';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { AiTextLabelControl } from '@/components/ai-text/AiTextLabelControl';
 import type {
   BoxedElement,
@@ -83,6 +84,8 @@ export function RichTextToolbar({
   suggest?: LabelSuggestion;
 }) {
   const toggles = runToggles('bold', 'italic', 'underline', 'strikethrough');
+  // No AI (describe-a-page.md "No AI"): no AI control on the selected words.
+  const aiEnabled = useAiEnabled();
   const appearance = useCanvasSurface();
   const yours = useDocumentColours();
   // Judged only while the colour picker is open, on the element as stored: the one handed to the editor is
@@ -175,7 +178,7 @@ export function RichTextToolbar({
           onApply={onEffect}
         />
       ) : null}
-      {suggest ? (
+      {suggest && aiEnabled ? (
         <>
           {TOOLBAR_DIVIDER}
           <AiTextLabelControl suggest={suggest} />

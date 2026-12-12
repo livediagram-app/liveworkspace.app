@@ -9,6 +9,7 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { pageKindOf, pageLimitWords, type PageKind } from '@livedocuments/document';
 import { SIGN_IN_BADGE_WORDS, SignInBadge, SparkleIcon, Tooltip } from '@livedocuments/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useEditorAiScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { PageContents } from '@/hooks/ui/usePageContents';
@@ -49,7 +50,9 @@ export function DescribePageButton({
   const [open, setOpen] = useState<PageKind | null>(null);
   const { lastPage, full } = contents;
   const guest = !signedIn && authLoaded;
-  if ((!signedIn && !guest) || !lastPage || !contents.canAdd) return null;
+  // No AI (describe-a-page.md "No AI"): no button while the person has AI turned off.
+  const aiEnabled = useAiEnabled();
+  if (!aiEnabled || (!signedIn && !guest) || !lastPage || !contents.canAdd) return null;
   const kind = pageKindOf(lastPage);
   const words = DESCRIBE_PAGE_WORDS[kind];
   const label = full

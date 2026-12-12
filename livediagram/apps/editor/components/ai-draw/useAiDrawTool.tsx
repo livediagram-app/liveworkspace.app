@@ -3,10 +3,12 @@
 // Draw with AI's row in the footer's Tools (docs/specs/024-agents/ai-drawing.md "The tool", "Share roles"): for an
 // Editor of the canvas, and for someone not signed in (the row wears Sign In and the tool asks them to); never for a
 // Participant, a Viewer, an embed, the Community or a one-tab link's frame. Its view is loaded when first opened. The
-// other ways in (the empty tab's start, the selection's bars) open Tools at it with `openAiDraw`.
+// other ways in (the empty tab's start, the selection's bars) open Tools at it with `openAiDraw`. None of them is
+// offered while the person has No AI on (liveworkspace ai-keys.md "No AI"); all come back with AI.
 import { lazy, Suspense, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { lucideWandSparkles } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { ToolSkeleton } from '@liveworkspace/ui/tool-explainer';
 import type { ChromeToolsItem } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import {
@@ -58,7 +60,9 @@ export type AiDrawToolInput = {
   sync: (() => Promise<void>) | null;
 };
 
-export function useAiDrawTool({ offered, signedIn, sync }: AiDrawToolInput): void {
+export function useAiDrawTool({ offered: canOffer, signedIn, sync }: AiDrawToolInput): void {
+  const aiEnabled = useAiEnabled();
+  const offered = canOffer && aiEnabled;
   const items = useMemo<readonly ChromeToolsItem[]>(
     () =>
       offered

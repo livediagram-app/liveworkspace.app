@@ -19,6 +19,7 @@ import {
   useDialogInline,
   useMediaQuery,
 } from '@liveworkspace/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
@@ -341,10 +342,13 @@ export function AutomationsDialog({
   };
   const signInHref = kit.connections.useSignInHref();
   const zone = localZone();
-  const describe = fromList(() => {
+  // No AI (ai-keys.md "No AI"): Describe a Rule is offered nowhere, and an open one closes.
+  const aiEnabled = useAiEnabled();
+  const openDescribe = fromList(() => {
     track('describe_opened');
     setDescribing(true);
   });
+  const describe = aiEnabled ? openDescribe : undefined;
   const openDraft = (d: { rule: RuleBody; picks: RuleStart['picks'] }) => {
     track('draft_created');
     setDescribing(false);
@@ -743,7 +747,7 @@ export function AutomationsDialog({
           {builder}
         </RuleDrawer>
       ) : null}
-      {describing ? (
+      {describing && aiEnabled ? (
         <DescribeRuleDialog
           draft={(prompt) => client.draft(scope, prompt, zone)}
           onDrafted={openDraft}

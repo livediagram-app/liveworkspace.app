@@ -10,6 +10,7 @@ import { error, json, readBody } from '../account-api/http.ts';
 import type { Auth } from '../auth.ts';
 import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
+import { readAiOff } from './ai-off.ts';
 import { aiKeySecrets, AiKeySealError, openAiKey } from './seal.ts';
 import { ownerOf, readApplyingKeys, type AiKeyRow } from './store.ts';
 
@@ -49,8 +50,6 @@ export async function handleAiKeyInternal(
   auth: Auth,
 ): Promise<Response> {
   if (request.method !== 'POST' || !fromBinding(request)) return notFound();
-  const secrets = aiKeySecrets(env);
-  if (!secrets) return error(503, 'ai_keys_unavailable');
   const client = await verifiedClient(request, auth, env.AUTH_DB);
   if (!client) return error(401, 'invalid_client');
   const body = await readBody(request);
@@ -75,11 +74,15 @@ export async function handleAiKeyInternal(
       return error(400, 'invalid_team');
     }
   }
-  const keys = await readApplyingKeys(
-    env.AUTH_DB,
-    person,
-    typeof teamId === 'string' ? teamId : null,
-  );
+  const [off, keys] = await Promise.all([
+    readAiOff(env.AUTH_DB, person),
+    readApplyingKeys(env.AUTH_DB, person, typeof teamId === 'string' ? teamId : null),
+  ]);
+  // No AI (ai-keys.md "No AI"): the person turned every AI feature off, so no app runs a model for them, on a key or
+  // on built-in AI. Said before the secret's check, so it holds on a deployment that keeps no keys too.
+  if (off) return noStore({ error: 'ai_off' }, 403);
+  const secrets = aiKeySecrets(env);
+  if (!secrets) return error(503, 'ai_keys_unavailable');
   const row: AiKeyRow | null = keys.team ?? keys.account;
   if (!row) return noStore({ source: null });
   const answer: Answer = { source: row.ownerKind, provider: row.provider, model: row.model };

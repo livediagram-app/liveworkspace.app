@@ -65,6 +65,8 @@ export type AskRefusalCode =
   | 'ask_unavailable'
   | 'ask_built_in_limit'
   | 'ai_key_failed'
+  // The asker has No AI on (ai-keys.md "No AI"): 403, and nothing ran.
+  | 'ai_off'
   // With Pro on: the payer's month of AI credits is used, or the item's questions charged to its owner by others.
   | 'ai_credits_used'
   | 'ask_by_others_limit';

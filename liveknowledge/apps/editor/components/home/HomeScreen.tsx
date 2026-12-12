@@ -6,6 +6,8 @@
 import { HomeAwaitingApproval, awaitingApprovalAcross } from './HomeAwaitingApproval';
 import { useEffect, useMemo, useState } from 'react';
 import { Callout } from '@liveworkspace/ui/callout';
+import { watchAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
+import { accountDoor } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { EditorHeader } from '@/components/chrome/EditorHeader';
 import { OpeningScreen } from '@/components/chrome/OpeningScreen';
 import { useAccountBootstrap } from '@/hooks/persistence/useAccountBootstrap';
@@ -77,6 +79,9 @@ export function HomeScreen() {
 }
 
 function SignedInHome({ ownerId, name }: { ownerId: string; name: string | null }) {
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): Home's Ask follows the account's choice, read
+  // here as an editor reads it, since Home opens no editor.
+  useEffect(() => watchAiEnabled(accountDoor()), []);
   const data = useHomeData(ownerId);
   const now = useRelativeNow();
   const [words, setWords] = useState('');

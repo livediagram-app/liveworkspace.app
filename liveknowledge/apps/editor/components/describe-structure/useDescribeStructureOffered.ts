@@ -6,6 +6,7 @@
 // One short string read from the store, so a keystroke renders nothing here until it changes; the emptiness check is
 // bounded and remembered per page object (setup-empty.ts).
 import { useContext, useSyncExternalStore } from 'react';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { EditorChromeContext, type EditorContextValue } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { pageIsUntouched } from '@/lib/knowledge-setup/setup-empty';
@@ -40,5 +41,7 @@ export function useDescribeStructureOffered(): DescribeStructurePlace | null {
     () => null,
   );
   const offline = useIsOfflineDocument(documentId);
-  return offline ? null : offered;
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): offered nowhere, and back with AI.
+  const aiEnabled = useAiEnabled();
+  return offline || !aiEnabled ? null : offered;
 }

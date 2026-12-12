@@ -836,6 +836,13 @@ describe('Describe a Rule', () => {
       expect(asked).toHaveLength(0);
     });
 
+    it('refuses a person with No AI on, before any ask', async () => {
+      const { w, asked } = drafting(drafted);
+      const off = await call(w, 'POST', '/draft', ask, keyed({ status: 'off' }));
+      expect(error(off)).toEqual([403, 'ai_off']);
+      expect(asked).toHaveLength(0);
+    });
+
     it('drafts on built-in AI with no key, counting as before', async () => {
       const { w, asked } = drafting(drafted, drafted);
       expect((await call(w, 'POST', '/draft', ask, keyed({ status: 'none' }))).status).toBe(200);

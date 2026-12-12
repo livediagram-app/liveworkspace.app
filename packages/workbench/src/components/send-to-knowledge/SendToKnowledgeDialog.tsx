@@ -8,6 +8,7 @@
 // its upgrade. An Ask AI answer's words come as written (`words`): no picture, no Focus and no AI, Preview straight to
 // the preview, and never into the knowledgebase they came from. Loaded on its first open (SendToPlanHost).
 import { useEffect, useId, useMemo, useState } from 'react';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import {
   IndexError,
   knowledgeSendFallback,
@@ -96,6 +97,8 @@ export function SendToKnowledgeDialog({
   const titleId = useId();
   const headingId = useId();
   const focusId = useId();
+  // No AI (ai-keys.md "No AI"): no Write With AI and no Focus; the selection goes in as it is, Add Without Summary.
+  const aiEnabled = useAiEnabled();
   const remembered = useMemo(() => recallKnowledgeSend(source.itemId), [source.itemId]);
 
   const [query, setQuery] = useState('');
@@ -394,7 +397,7 @@ export function SendToKnowledgeDialog({
                     placeholder="No heading"
                   />
                 </div>
-                {capture ? (
+                {capture && aiEnabled ? (
                   <div className="flex min-w-0 flex-col gap-1.5">
                     <label htmlFor={focusId} className={LABEL}>
                       Focus{' '}
@@ -504,26 +507,30 @@ export function SendToKnowledgeDialog({
               </Button>
               <Button
                 type="button"
-                variant="secondary"
+                variant={aiEnabled ? 'secondary' : 'primary'}
                 onClick={withoutSummary}
                 disabled={!placeReady || step.at === 'writing'}
                 className="shrink-0 whitespace-nowrap"
               >
                 Add Without Summary
               </Button>
-              <Button
-                type="button"
-                onClick={() => void writeWithAi()}
-                disabled={!placeReady || step.at === 'writing'}
-                className="shrink-0 whitespace-nowrap"
-                aria-describedby={proOn() ? `${titleId}-cost` : undefined}
-              >
-                <SparkGlyph aria-hidden />
-                {step.at === 'writing' ? 'Writing…' : 'Write With AI'}
-              </Button>
+              {aiEnabled ? (
+                <Button
+                  type="button"
+                  onClick={() => void writeWithAi()}
+                  disabled={!placeReady || step.at === 'writing'}
+                  className="shrink-0 whitespace-nowrap"
+                  aria-describedby={proOn() ? `${titleId}-cost` : undefined}
+                >
+                  <SparkGlyph aria-hidden />
+                  {step.at === 'writing' ? 'Writing…' : 'Write With AI'}
+                </Button>
+              ) : null}
               <div className="flex basis-full items-baseline justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400">
                 <p>Nothing is written until you insert it.</p>
-                {proOn() ? <span id={`${titleId}-cost`}>{usesAiCredits(credit)}</span> : null}
+                {proOn() && aiEnabled ? (
+                  <span id={`${titleId}-cost`}>{usesAiCredits(credit)}</span>
+                ) : null}
               </div>
             </div>
           )}

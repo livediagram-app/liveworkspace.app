@@ -4,6 +4,7 @@
 // apart from the change event's two lines. Nothing here ever holds a key: the answer has none.
 import { aiKeyFailureWords, type AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import { modelLabel, type AiKeysAnswer, type AiProviderId } from '../account-panels/ai/ai-keys';
+import { AI_KEY_CHANGED_EVENT } from './ai-key-changed';
 
 /** Whose key a line names. */
 export type AiSourceOwner = 'you' | 'team' | 'item';
@@ -30,8 +31,7 @@ export type AiSourceLine =
       canChange: boolean;
     };
 
-/** The window event Settings › AI raises after each change it makes, so every mounted line reads again. No payload. */
-export const AI_KEY_CHANGED_EVENT = 'liveworkspace:ai-key-changed';
+export { AI_KEY_CHANGED_EVENT };
 
 /** Says a key, a model or a team's key changed. */
 export function announceAiKeyChanged(): void {

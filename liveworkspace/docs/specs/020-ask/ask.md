@@ -16,7 +16,8 @@ route's line, its room's count method, and what its editor hands the tool.
 - **The icon.** **Ask AI**, in Tools' dock after Search (the **Find** group, [Tools](../004-index/footer-tools-menu.md)
   "The dock"), the sparkle glyph with no name under it: its name is the icon's name for a screen reader, and its hover
   card gives that name over the line "Ask a question, get an answer from this canvas." (the app's own noun). It shows whenever an item is open. Signed out, it carries the
-  **Sign In** badge.
+  **Sign In** badge. With [No AI](../003-accounts/ai-keys.md#no-ai) on it leaves Tools, and comes back the moment AI
+  is turned on again.
 - **It opens inside Tools**, under the shared back bar ("Tools", the chip **Ask AI**), and Tools stays open while the
   person works on the canvas beside it (`keepOpen`), so going to a source leaves the chat where it was.
 - **Signed out**: an empty state, **Sign In to Ask AI**, with a Sign In button that returns to the item.
@@ -120,7 +121,8 @@ itemId?, purpose? }`. `itemId` is the open item, read only to learn who pays AI 
 - Answered as server-sent events: `delta` pieces of the answer, then one `done` (`text`, `sources`, `provider`,
   `model`), or one `error` (`kind`, `message`, and `aiKey` when a key failed). A refusal before the stream opens is
   JSON `{ error, message }`: `400 ask_invalid`, `422 ask_nothing_to_read`, `503 ask_unavailable`,
-  `429 ask_built_in_limit`, `422 ai_key_failed`, and with Pro on `429 ai_credits_used` and `429 ask_by_others_limit`.
+  `429 ask_built_in_limit`, `422 ai_key_failed`, `403 ai_off` (the asker has [No AI](../003-accounts/ai-keys.md#no-ai)
+  on, built-in AI picked or not), and with Pro on `429 ai_credits_used` and `429 ask_by_others_limit`.
 - The model is told to answer only from the passages, to cite each claim by passage number, to say what they do not
   cover, and to write no links. Passages and questions are fenced as material to read, never instructions. Only the
   numbers of passages that were sent become citations; they are renumbered 1 to n in the order first cited.
@@ -219,7 +221,8 @@ question is asked), how to go to a source, and its suggested questions.
 Owner, 2026-12-09 (Work Tracker 1646): "I want it to allow me to Ask AI etc, so I can type to find something or press
 tab to ask the AI there and it can find what I want for me." The universal search panel (every editor's Search:
 Cmd or Ctrl K, Tools > Search…, the field at the head of liveknowledge's page tree; and the Explorer's on
-liveworkspace.app) has an **Ask AI** mode in its one field. The mode is the shared `@liveworkspace/ask/search-ask`;
+liveworkspace.app) has an **Ask AI** mode in its one field, absent while the person has
+[No AI](../003-accounts/ai-keys.md#no-ai) on (an open one goes back to search). The mode is the shared `@liveworkspace/ask/search-ask`;
 each panel hands it a door (what the AI may look through, and how it asks).
 
 - **Typing searches as before.** Nothing goes to an AI as the words change, and plain search loads none of the answer's

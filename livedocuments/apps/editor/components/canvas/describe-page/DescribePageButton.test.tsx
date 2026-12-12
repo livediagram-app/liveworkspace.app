@@ -2,7 +2,8 @@
 // docs/specs/007-editor/describe-a-page.md "The button", "A guest" and "The dialog": an Editor's, named for the
 // tab's kind, disabled at the page limit, a guest's badged Sign In and opening the gate; the host sending the open document's words and making the page through the
 // view's newest page edits, marking it in Contents and saying what was made.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAiSourceScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
@@ -110,9 +111,25 @@ beforeEach(() => {
   drafted.mockReset();
   made.result = null;
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setAiOff(false);
+});
 
 describe('DescribePageButton', () => {
+  it('leaves Contents while the person has No AI on, and comes back with AI', async () => {
+    render(
+      <SignedIn on>
+        <DescribePageButton view={view()} contents={contents()} />
+      </SignedIn>,
+    );
+    expect(await screen.findByRole('button', { name: 'Describe a Slide with AI' })).toBeTruthy();
+    act(() => setAiOff(true));
+    expect(screen.queryByRole('button', { name: 'Describe a Slide with AI' })).toBeNull();
+    act(() => setAiOff(false));
+    expect(await screen.findByRole('button', { name: 'Describe a Slide with AI' })).toBeTruthy();
+  });
+
   it('is named for the kind, counts its open, and opens the dialog for that kind', () => {
     render(
       <SignedIn on>

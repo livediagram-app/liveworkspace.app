@@ -292,7 +292,14 @@ export interface AutomationsAudit<Run> {
 // ---- Templates, Test, messages, Incoming Webhook --------------------------------------------------------------------
 
 export interface AutomationsTemplates<Outline, Body extends RuleBody> {
-  list: readonly { id: string; name: string; description: string; category: string }[];
+  /** `ai`: the template's steps run AI, so the gallery leaves it out while the person has No AI on. */
+  list: readonly {
+    id: string;
+    name: string;
+    description: string;
+    category: string;
+    ai?: boolean;
+  }[];
   categories: readonly { id: string; name: string }[];
   /** The template's rule over this item, and what it left to pick; null for an id it lacks. */
   build: (id: string, outline: Outline, timeZone: string) => RuleStart<Body> | null;

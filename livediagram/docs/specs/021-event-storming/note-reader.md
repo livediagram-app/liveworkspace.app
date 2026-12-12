@@ -68,6 +68,12 @@ device.
   model or this device, both included with livediagram) or **Your Key** with the provider and model, and **Use Your
   Own Key** or **Change**, which opens Settings on its AI category over the review.
 
+## No AI
+
+With the account's No AI on ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)),
+the editor reads every photo on this device: it asks no key, offers no charged read, shows no AI source line, and the
+route answers `403 ai_off` if called.
+
 ## The route
 
 - **Admission** (`routes/ai-gate.ts`), in this order: a provider resolves → origin allow-list

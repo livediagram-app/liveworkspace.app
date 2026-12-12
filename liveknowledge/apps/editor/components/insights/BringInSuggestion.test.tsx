@@ -23,6 +23,7 @@ vi.mock('@liveworkspace/workbench/lib/index-client', () => ({
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => mocks.toast }));
 
 import { chromeValue, page, renderInEditor, type Role } from '../ask/test-chrome';
+import { __resetAiEnabled, setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { BringInSuggestion, resetBringInForTests } from './BringInSuggestion';
 
 const session = { readOnly: false, signedIn: true };
@@ -74,6 +75,28 @@ afterEach(() => {
 });
 
 describe('BringInSuggestion', () => {
+  it('leaves Ask out of its words while the person has No AI on', async () => {
+    setAiOff(true);
+    try {
+      draw('edit');
+      await settle();
+      expect(
+        screen.getByText(
+          'Connect your 3 most recent diagrams and documents to this knowledgebase.',
+        ),
+      ).toBeTruthy();
+      expect(screen.queryByText(/Ask answers/)).toBeNull();
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Connect Them' }));
+        for (let i = 0; i < 6; i++) await Promise.resolve();
+      });
+      expect(mocks.toast.success).toHaveBeenCalledWith('Connected 3 items.');
+    } finally {
+      setAiOff(false);
+      __resetAiEnabled();
+    }
+  });
+
   it('offers an Editor of a new knowledgebase their recent items, and connects each at View', async () => {
     draw('edit');
     await settle();

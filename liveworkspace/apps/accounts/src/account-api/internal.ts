@@ -52,6 +52,7 @@ import {
   MAX_LIVE_TOKEN_IDS,
   liveApiTokenIds,
 } from '../tokens.ts';
+import { readAiOff } from '../ai-keys/ai-off.ts';
 import { pushInternal } from '../push/routes.ts';
 import { handleWorkbenchInternal } from '../workbench/internal.ts';
 import { tokenBySecret, endTokenWorkbench } from '../workbench/revoke.ts';
@@ -227,6 +228,15 @@ export async function handleInternal(
     }
     if (ids.length > MAX_LIVE_TOKEN_IDS) return error(400, 'too_many_ids');
     return json({ live: await liveApiTokenIds(db, ids as string[]) });
+  }
+
+  // Whether an account has No AI on (ai-keys.md "No AI"), for an app serving it through an API token, a workbench
+  // session or its MCP, where there is no access token for the AI key door to read it from. The app vouches for the
+  // account, as for its settings below: an id it has already verified. A boolean only, so any app may ask.
+  if (route === 'POST ai-off') {
+    const { owner } = await readBody(request);
+    if (typeof owner !== 'string' || !USER_ID.test(owner)) return error(400, 'invalid_owner');
+    return json({ off: await readAiOff(db, owner) });
   }
 
   // Someone's settings for one app. The app vouches for the owner, as it does for the teams it

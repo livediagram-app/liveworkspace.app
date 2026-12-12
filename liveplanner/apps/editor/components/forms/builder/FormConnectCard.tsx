@@ -8,6 +8,7 @@
 import { lucideGlyph } from '@liveplanner/ui';
 import { lucideSquareKanban, lucideTable } from '@liveworkspace/icons/lucide';
 import { DESTINATION_PROBLEM_TEXT, questionsOf, type DestinationProblem } from '@liveplanner/forms';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { DescribeFormButton } from '../describe-form/DescribeFormButton';
 import { track } from '@/lib/telemetry';
 import { useFormBuilder } from './form-builder-context';
@@ -31,6 +32,8 @@ export function FormConnectCard({
 }) {
   const b = useFormBuilder();
   const nowhere = !b.form.destination && !b.form.sheet;
+  // No AI (ai-keys.md "No AI"): no Describe a Form line.
+  const aiEnabled = useAiEnabled();
   if (!b.canEdit || (!nowhere && !problem)) return null;
   return (
     <section
@@ -104,7 +107,7 @@ export function FormConnectCard({
           Use Existing
         </button>
       ) : null}
-      {nowhere && questionsOf(b.form).length === 0 ? (
+      {aiEnabled && nowhere && questionsOf(b.form).length === 0 ? (
         <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-slate-100 pt-3 text-[13px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
           <DescribeFormButton className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-brand-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded dark:text-brand-300" />
           <span>Or say what it should ask and AI drafts the questions and where responses go.</span>

@@ -4,7 +4,7 @@
 // (@liveworkspace/explorer/search-panel) with this site's own entries, help and settings (lib/explorer/search.ts).
 // ExplorerShell loads this module only when the panel first opens.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   SearchPanel,
   type SearchPanelAskHook,
@@ -12,6 +12,8 @@ import {
 } from '@liveworkspace/explorer/search-panel';
 import { useFindDoor, useSearchAskView } from '@liveworkspace/ask/search-ask';
 import type { AppName } from '@liveworkspace/sites';
+import { watchAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
+import { accountApi } from '@/lib/account-api';
 import { searchEntries } from '@/lib/explorer/search';
 import { loadExplorerAskSend } from '@/lib/explorer/search-ask';
 
@@ -34,6 +36,8 @@ export default function ExplorerSearch({
   ...props
 }: Omit<SearchPanelProps, 'entries'> & { helpApp: AppName | null; signedIn: boolean }) {
   const entries = useMemo(() => searchEntries(helpApp, signedIn), [helpApp, signedIn]);
+  // No AI (ai-keys.md "No AI"): the Ask AI mode is the site's one AI feature, so the panel reads the account's choice.
+  useEffect(() => watchAiEnabled(signedIn ? accountApi : null), [signedIn]);
   return (
     <SearchPanel {...props} entries={entries} useAsk={signedIn ? SIGNED_IN_ASK : SIGNED_OUT_ASK} />
   );

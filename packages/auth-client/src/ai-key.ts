@@ -5,7 +5,7 @@
 // - it gives up at a short deadline and never throws: any failure is `unavailable`, and the caller falls back;
 // - nothing here logs, caches or keeps the answer; the caller uses the key for its one request and lets it go.
 import { basicAuthorization, type ClientCredentials } from './oauth';
-import { deadlineSignal } from './account-call';
+import { call, deadlineSignal } from './account-call';
 
 export const AI_KEY_PATH = '/internal/ai-key';
 // A model call waits on this before it starts, so it is short: accounts answers in a few ms over the binding.
@@ -23,7 +23,9 @@ export type AiKeyAnswer =
   // silently to built-in AI as if no key were set.
   | { status: 'unreadable'; source: AiKeySource }
   // Accounts could not answer (no binding, a refusal, a limit, a timeout): the caller treats it as no key.
-  | { status: 'unavailable' };
+  | { status: 'unavailable' }
+  // The person has No AI on (ai-keys.md "No AI"): no model runs for them, on a key or on built-in AI.
+  | { status: 'off' };
 
 const isProvider = (value: unknown): value is AiKeyProvider =>
   value === 'anthropic' || value === 'openai';
@@ -58,6 +60,7 @@ export async function aiKeyFor(
   }
   const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return { status: 'unavailable' };
+  if (response.status === 403 && body.error === 'ai_off') return { status: 'off' };
   if (response.status === 409 && body.error === 'ai_key_unreadable' && isSource(body.source)) {
     return { status: 'unreadable', source: body.source };
   }
@@ -89,17 +92,47 @@ export type AiKeyCaller = {
   bearer?: string | null;
 };
 
+/** Whether an account has No AI on (ai-keys.md "No AI"), asked with the app's client credentials for an account it
+ *  has already verified (an API token's, a workbench session's), where there is no access token for the key door.
+ *  Never throws: any failure is `unavailable`, which the caller refuses in words rather than run AI on a guess. */
+export async function aiOffFor(
+  credentials: ClientCredentials,
+  userId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<'off' | 'on' | 'unavailable'> {
+  try {
+    const response = await call(
+      credentials,
+      '/ai-off',
+      { method: 'POST', body: { owner: userId }, timeoutMs: AI_KEY_TIMEOUT_MS },
+      fetcher,
+    );
+    if (!response.ok) return 'unavailable';
+    const body = (await response.json().catch(() => null)) as { off?: unknown } | null;
+    if (typeof body?.off !== 'boolean') return 'unavailable';
+    return body.off ? 'off' : 'on';
+  } catch {
+    return 'unavailable';
+  }
+}
+
 /** The key that applies to the person a request is from, in `teamId`'s work (liveworkspace/docs/specs/003-accounts/
  *  ai-keys.md "Every AI feature honours the choice"): asked only for a signed-in person in person, their own bearer
- *  in hand. Null for anyone else (an API token, a workbench session, a guest, a link visitor) and on a server with no
- *  accounts to ask (self-hosted): built-in AI answers them. Never throws. */
+ *  in hand. An account served through an API token or a workbench session (its MCP, its CLI) has no key to use, so
+ *  built-in AI answers it (null), unless it has No AI on (`off`), asked by its id. Null for a guest, a link visitor
+ *  and on a server with no accounts to ask (self-hosted). Never throws. */
 export async function personAiKey(
   credentials: ClientCredentials | null,
   caller: AiKeyCaller,
   teamId: string | null | undefined,
   door: typeof aiKeyFor = aiKeyFor,
+  offDoor: typeof aiOffFor = aiOffFor,
 ): Promise<AiKeyAnswer | null> {
-  if (!credentials || !caller.accountUserId || caller.token || caller.workbench || !caller.bearer)
-    return null;
+  if (!credentials || !caller.accountUserId) return null;
+  if (caller.token || caller.workbench || !caller.bearer) {
+    const off = await offDoor(credentials, caller.accountUserId);
+    if (off === 'off') return { status: 'off' };
+    return off === 'unavailable' ? { status: 'unavailable' } : null;
+  }
   return door(credentials, { accessToken: caller.bearer, teamId: teamId ?? null, want: 'key' });
 }

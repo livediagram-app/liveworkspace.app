@@ -51,8 +51,11 @@ export const KNOWLEDGE_VIEWS: readonly {
 export function knowledgeViewsShown(
   showConnect: boolean,
   current: KnowledgeView,
+  // False while the person has No AI on (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): no Ask tab.
+  ai = true,
 ): typeof KNOWLEDGE_VIEWS {
-  return showConnect || current === 'connect' ? KNOWLEDGE_VIEWS : WITHOUT_CONNECT;
+  const shown = showConnect || current === 'connect' ? KNOWLEDGE_VIEWS : WITHOUT_CONNECT;
+  return ai ? shown : shown.filter(({ view }) => view !== 'ask');
 }
 
 const WITHOUT_CONNECT = KNOWLEDGE_VIEWS.filter(({ view }) => view !== 'connect');

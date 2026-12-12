@@ -6,6 +6,7 @@
 // (WorkbenchAiSource.tsx, loaded with the dialog that shows it).
 
 import { useEffect, useSyncExternalStore } from 'react';
+import { watchAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { bearerSettingsRequest, type SettingsRequest } from '@liveworkspace/settings-ui/request';
 import { workbench } from '../../bindings';
 
@@ -31,12 +32,15 @@ const setScope = (next: AiSourceScope) => {
   for (const listener of listeners) listener();
 };
 
-/** Says, once for an editor, which team its item is in and whether the person is signed in; cleared as it goes. */
+/** Says, once for an editor, which team its item is in and whether the person is signed in; cleared as it goes. Also
+ *  starts the page's No AI flag (`@liveworkspace/settings-ui/ai-enabled`) for a signed-in person, so every AI entry
+ *  point in the editor follows the account's choice. */
 export function useAiSourceScope(teamId: string | null, signedIn: boolean): void {
   useEffect(() => {
     setScope({ teamId, signedIn });
     return () => setScope(NONE);
   }, [teamId, signedIn]);
+  useEffect(() => watchAiEnabled(signedIn ? accountDoor() : null), [signedIn]);
 }
 
 /** The scope the open editor said. */

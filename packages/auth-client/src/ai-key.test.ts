@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AI_KEY_TIMEOUT_MS, aiKeyFor, personAiKey } from './ai-key';
+import { AI_KEY_TIMEOUT_MS, aiKeyFor, aiOffFor, personAiKey } from './ai-key';
 import type { ClientCredentials } from './oauth';
 
 const KEY = 'sk-ant-api03-planted-secret-key-4f2a';
@@ -68,6 +68,9 @@ describe("asking accounts for the person's AI key", () => {
   it('says none, unreadable or unavailable, and never throws', async () => {
     const cases: [() => Response | Promise<Response>, string][] = [
       [() => Response.json({ source: null }), 'none'],
+      // No AI: the person turned every AI feature off.
+      [() => Response.json({ error: 'ai_off' }, { status: 403 }), 'off'],
+      [() => Response.json({ error: 'forbidden' }, { status: 403 }), 'unavailable'],
       [
         () => Response.json({ error: 'ai_key_unreadable', source: 'account' }, { status: 409 }),
         'unreadable',
@@ -151,22 +154,83 @@ describe('asking for the key of the person a request is from', () => {
     });
   });
 
-  it('asks nothing for anyone else, or with no accounts to ask', async () => {
+  it('asks nothing for a guest, or with no accounts to ask', async () => {
     const door = vi.fn(async () => answer);
+    const offDoor = vi.fn(async () => 'on' as const);
     const { creds } = credentials(() => Response.json({ source: null }));
     const person = { accountUserId: 'user_ada', bearer: 'jwt-ada' };
     for (const [c, caller] of [
       [null, person],
       [creds, { ...person, accountUserId: null }],
-      [creds, { ...person, token: { id: 'tok' } }],
-      [creds, { ...person, workbench: { sessionId: 's' } }],
-      [creds, { ...person, bearer: null }],
     ] as const)
-      expect(await personAiKey(c, caller, 'team_1', door)).toBeNull();
+      expect(await personAiKey(c, caller, 'team_1', door, offDoor)).toBeNull();
     expect(door).not.toHaveBeenCalled();
+    expect(offDoor).not.toHaveBeenCalled();
     // The real door, with no binding: unavailable, never a throw.
     expect(await personAiKey({ ...creds, accounts: undefined }, person, null)).toEqual({
       status: 'unavailable',
     });
+  });
+});
+
+describe('No AI for an account served without its own token', () => {
+  const person = { accountUserId: 'user_ada', bearer: 'jwt-ada' };
+  const callers = [
+    { ...person, token: { id: 'tok' } },
+    { ...person, workbench: { sessionId: 's' } },
+    { ...person, bearer: null },
+  ];
+
+  it('runs on built-in AI unless the account has No AI on, and refuses when accounts cannot say', async () => {
+    const door = vi.fn(async () => ({ status: 'none' }) as const);
+    const { creds } = credentials(() => Response.json({ source: null }));
+    for (const caller of callers) {
+      expect(await personAiKey(creds, caller, null, door, async () => 'on')).toBeNull();
+      expect(await personAiKey(creds, caller, null, door, async () => 'off')).toEqual({
+        status: 'off',
+      });
+      expect(await personAiKey(creds, caller, null, door, async () => 'unavailable')).toEqual({
+        status: 'unavailable',
+      });
+    }
+    // Never the key door: such a caller has no key to use.
+    expect(door).not.toHaveBeenCalled();
+  });
+
+  it('asks accounts by the verified id, with the client credentials, and never throws', async () => {
+    const sent: { url: string; init?: RequestInit }[] = [];
+    const creds: ClientCredentials = {
+      accountsUrl: 'https://www.liveworkspace.app',
+      clientId: 'liveknowledge',
+      clientSecret: 'client-secret',
+    };
+    const answering = (response: () => Response | Promise<Response>) =>
+      (async (input: RequestInfo | URL, init?: RequestInit) => {
+        sent.push({ url: String(input), init });
+        return response();
+      }) as typeof fetch;
+    expect(
+      await aiOffFor(
+        creds,
+        'user_ada',
+        answering(() => Response.json({ off: true })),
+      ),
+    ).toBe('off');
+    expect(sent[0]!.url).toBe('https://www.liveworkspace.app/api/account/internal/ai-off');
+    expect(JSON.parse(sent[0]!.init!.body as string)).toEqual({ owner: 'user_ada' });
+    expect(
+      await aiOffFor(
+        creds,
+        'user_ada',
+        answering(() => Response.json({ off: false })),
+      ),
+    ).toBe('on');
+    for (const response of [
+      () => Response.json({ off: 'yes' }),
+      () => Response.json({ error: 'invalid_owner' }, { status: 400 }),
+      () => new Response('not json'),
+      () => Promise.reject(new Error('down')),
+    ])
+      expect(await aiOffFor(creds, 'user_ada', answering(response))).toBe('unavailable');
   });
 });

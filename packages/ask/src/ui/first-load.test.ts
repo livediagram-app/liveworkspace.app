@@ -47,12 +47,25 @@ describe("an editor's first load and Ask AI", () => {
       'ui/use-ask-tool.ts',
     ]);
     expect(packages).toEqual([
+      '@liveworkspace/settings-ui/ai-enabled',
       '@liveworkspace/sites',
       '@liveworkspace/ui',
       '@liveworkspace/ui/tool-explainer',
       '@liveworkspace/workbench/components/chrome/tools-door',
       'react',
     ]);
+  });
+
+  // The No AI flag decides whether the row shows at all, so it loads with the row: a store, a hook and the one event
+  // name, nothing of Settings.
+  it('takes the No AI flag with nothing behind it but react and its event name', () => {
+    const flag = join(REPO, 'packages', 'settings-ui', 'src', 'ai-enabled', 'index.ts');
+    const { files, packages } = reached(flag);
+    expect(files.map((file) => file.split('settings-ui/src/')[1])).toEqual([
+      'ai-enabled/index.ts',
+      'ai-source/ai-key-changed.ts',
+    ]);
+    expect(packages).toEqual(['react']);
   });
 
   it('reaches the tool only through a dynamic import', () => {

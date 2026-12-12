@@ -4,6 +4,7 @@
 // request's own checks and before any allowance is spent. The key reaches only the runner it builds.
 import {
   AI_KEY_FAILED,
+  AI_OFF,
   aiKeyFailureWords,
   keyedRunner,
   ownKeyOf,
@@ -42,7 +43,9 @@ export async function draftAi(
       refused:
         own.reason === 'unreadable'
           ? keyFailedResponse(own.failure, own.words)
-          : unavailable(own.words),
+          : own.reason === 'off'
+            ? json({ error: AI_OFF, message: own.words }, { status: 403 })
+            : unavailable(own.words),
     };
   if (own.status === 'key')
     return {

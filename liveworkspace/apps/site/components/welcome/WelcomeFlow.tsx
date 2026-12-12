@@ -284,7 +284,7 @@ export function Flow({
         }
       : null,
     connect: { drive: false, google: false, push: false },
-    ai: { own: false, saved: false },
+    ai: { own: false, saved: false, off: false },
     tools: { mcp: false, cli: false },
     start: { app: startApp, label: START_KINDS[startApp].label },
   }));

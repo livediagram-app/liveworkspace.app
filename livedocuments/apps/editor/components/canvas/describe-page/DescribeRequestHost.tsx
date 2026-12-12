@@ -8,6 +8,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { pageKindOf, type PageKind } from '@livedocuments/document';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useEditorAiScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import { useAuthLoaded } from './use-auth-loaded';
@@ -32,6 +33,8 @@ export function DescribeRequestHost({ view }: { view: PagesModeView }) {
   const { signedIn } = useEditorAiScope();
   const authLoaded = useAuthLoaded();
   const ask = useDescribeRequest();
+  // No AI: an ask is taken and dropped, and an open Describe closes.
+  const aiEnabled = useAiEnabled();
   const [opened, setOpened] = useState<Opened | null>(null);
   useEffect(adoptDescribeAskFromAddress, []);
 
@@ -44,12 +47,12 @@ export function DescribeRequestHost({ view }: { view: PagesModeView }) {
     // A start tile's ask waits for its kind's blank page to land.
     if (ask.kind && ask.kind !== kind) return;
     takeDescribeRequest();
-    if (!canAdd) return;
+    if (!canAdd || !aiEnabled) return;
     // oxlint-disable-next-line react/set-state-in-effect -- an ask from outside, taken once
     setOpened({ ask, kind, guest: !signedIn });
-  }, [ask, opened, authLoaded, kind, canAdd, signedIn]);
+  }, [ask, opened, authLoaded, kind, canAdd, signedIn, aiEnabled]);
 
-  if (!opened) return null;
+  if (!opened || !aiEnabled) return null;
   const close = () => setOpened(null);
   if (opened.guest) {
     return <DescribeSignInGate kind={opened.kind} ask={opened.ask} onClose={close} />;

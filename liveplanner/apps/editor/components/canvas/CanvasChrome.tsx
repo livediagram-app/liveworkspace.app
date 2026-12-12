@@ -1,4 +1,5 @@
 import { ViewZoomControls } from '@/components/canvas/view-readers';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import type { MarqueeState } from '@liveworkspace/workbench/components/canvas/MarqueeRect';
 import type { ReadableStore } from '@liveworkspace/workbench/lib/state-store';
 import { votesSpentBy } from '@liveplanner/project';
@@ -259,7 +260,10 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const tabShowsCards = useTabShowsCards(elements);
   // Beside the Session strip on a phone the AI button joins the folded Plan strip's menu, so a voting board's cluster
   // stays one row (docs/specs/026-plan/plan-ai.md "The button"). Only an editor has that menu (Card Types).
-  const aiFolds = planStripFolded && tabShowsCards && !readOnly && !!tabPlanKind && !onSessionTab;
+  // No AI (ai-keys.md "No AI"): the AI button leaves the cluster and the folded menu.
+  const aiEnabled = useAiEnabled();
+  const aiFolds =
+    aiEnabled && planStripFolded && tabShowsCards && !readOnly && !!tabPlanKind && !onSessionTab;
   // The card types the tab's boards take, so the palette greys out a card tile none would take (plan-mode.md).
   usePublishCardTypesTaken(elements);
   // Panel elements + their wiring live in useCanvasChromePanels.
@@ -473,7 +477,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
             ) : null}
             {/* The AI button (docs/specs/026-plan/plan-ai.md "The button"): left of the Plan strip, on a Board,
               Sheet, Form or Dashboard tab. */}
-            {!zenMode && tabPlanKind && !aiFolds && !onSessionTab ? (
+            {aiEnabled && !zenMode && tabPlanKind && !aiFolds && !onSessionTab ? (
               <PlanAiButton
                 open={activeDockPanel === 'plan-ai'}
                 onToggle={(button) => handleDockButtonClick('plan-ai', button, true)}

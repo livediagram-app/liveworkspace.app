@@ -176,6 +176,25 @@ The platform's rule ([ai-keys.md "In the apps"](../../../../liveworkspace/docs/s
   can't use) is said on the line with **Fix Key** and in the refusal under the box, in fixed words; the draft never
   goes to built-in AI instead.
 
+## No AI
+
+A person with No AI on ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) sees
+no AI feature in liveplanner, and gets every one back at once when they turn it off in Settings › AI:
+
+- **Describe a Plan**: no entry on Start Planning's rail and no card in its search; an open dialog closes.
+- **Describe a Form**: no card in Forms, no button on an empty Form tab and no line under Connect Responses
+  ([describe-a-form.md](../030-forms/describe-a-form.md)); an open dialog closes.
+- **Plan AI**: no AI button in the bottom-right cluster or in the folded Plan strip's menu; an open panel closes
+  ([plan-ai.md](plan-ai.md)).
+- **Ask AI**: no row in the footer's Tools and no Ask AI mode in Search ([ask-ai.md](ask-ai.md)).
+- **Automations**: no Describe a Rule, and no AI actions (Summarise, Card Type, Triage) in the action picker; a rule's
+  existing AI steps stay and run as the rule's.
+
+The api refuses each for them too (`403 ai_off`, nothing run or counted): Describe a Plan (`/api/plan-drafts`),
+Describe a Form (`/api/form-drafts`), Describe a Rule, Plan AI (`/api/plan-ai`, even with built-in AI picked) and Ask,
+whether they come in person, through an API token, the CLI or an assistant. One person's No AI hides AI from them
+alone, never from others in the same plan.
+
 ## Limits and cost
 
 - On built-in AI, a person describes at most **10 plans a day** (UTC) whatever their asks, counted per account wherever they ask, so

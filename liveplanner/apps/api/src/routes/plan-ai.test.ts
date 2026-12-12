@@ -377,7 +377,19 @@ describe('on a key', () => {
     keyFor.mockResolvedValue(MINE);
     const res = await ask({ ...BODY, ai: 'built-in' });
     expect(await res.json<PlanAiResponse>()).toMatchObject({ provider: 'built-in' });
-    expect(keyFor).not.toHaveBeenCalled();
+    // Asked all the same, for No AI; the key it answers is passed over.
+    expect(keyFor).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a person with No AI on, built-in AI picked or not, asking no model', async () => {
+    keyFor.mockResolvedValue({ status: 'off' });
+    for (const body of [BODY, { ...BODY, ai: 'built-in' }]) {
+      const res = await ask(body);
+      expect(res.status).toBe(403);
+      expect((await error(res)).error).toBe('ai_off');
+    }
+    expect(calls).toEqual([]);
+    expect(stores.size).toBe(0);
   });
 
   it('says a key the provider refuses as a key failure, never on built-in AI', async () => {

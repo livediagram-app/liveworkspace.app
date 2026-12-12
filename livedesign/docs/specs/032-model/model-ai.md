@@ -119,6 +119,21 @@ is Ask's, and the choice is the same one: picking built-in AI in either picks it
   allowance"). On a key nothing is counted.
 - A key the provider refuses is said in the pill with **Fix Key** and in the turn, never sent to built-in AI instead.
 
+## No AI
+
+A person who picks No AI in Settings › AI
+([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) sees no AI feature in
+livedesign, and every one comes back at once when they turn it off again. Hidden for them:
+
+- Model AI's **Ask AI** button in a model tab's bottom-right cluster (an open panel closes with it);
+- **Ask AI** in the footer's Tools, and Search's Ask AI mode (the platform's, [ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md));
+- **Describe a Rule** in Automations' New Rule menu and empty list, and the AI actions in the action picker
+  (an existing rule's AI steps stay as they are).
+
+The api refuses them too: `POST /api/model-ai` and `POST /api/ask` answer `403 ai_off` ("AI is turned off for your
+account. Turn it back on in Settings › AI."), built-in AI picked in the pill included, and nothing is counted or
+charged. Another person's AI in a shared design is theirs: No AI hides AI only from the person who chose it.
+
 ## What the AI is sent and what it may answer
 
 - The fixed instructions (the system message): what a model is (millimetres, Z up, the plate's top at z = 0, `at` a
@@ -152,6 +167,7 @@ Each in fixed words:
   key.";
 - the month's AI credits used (Pro on): Ask's credits words;
 - no AI here: "AI isn't set up here.";
+- the person has No AI on (`403 ai_off`): "AI is turned off for your account. Turn it back on in Settings › AI.";
 - the AI failed or was slow: the model failure's own fixed words ("The AI couldn't answer just now. Try again in a
   moment.");
 - a reply that would not read twice: "The AI's answer couldn't be read. Try saying it another way.";

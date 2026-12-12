@@ -19,7 +19,7 @@ export type ArtState = {
   invitees: readonly string[];
   invitation: { teamName: string; inviter: string; memberCount: number; joined: boolean } | null;
   connect: { drive: boolean; google: boolean; push: boolean };
-  ai: { own: boolean; saved: boolean };
+  ai: { own: boolean; saved: boolean; off: boolean };
   tools: { mcp: boolean; cli: boolean };
   start: { app: BrandApp; label: string };
 };

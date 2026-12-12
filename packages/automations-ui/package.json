@@ -46,6 +46,7 @@
     "./refusal-words": "./src/refusal-words.ts",
     "./rule-context": "./src/rule-context.tsx",
     "./rule-draft": "./src/rule-draft.ts",
+    "./runs-ai": "./src/runs-ai.ts",
     "./RuleBuilder": "./src/RuleBuilder.tsx",
     "./RuleDetails": "./src/RuleDetails.tsx",
     "./RuleDrawer": "./src/RuleDrawer.tsx",

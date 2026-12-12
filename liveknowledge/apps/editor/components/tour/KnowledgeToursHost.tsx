@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { lucideGlyph } from '@liveworkspace/ui';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import {
   lucideFilePlus,
   lucideListTree,
@@ -125,7 +126,12 @@ export function KnowledgeToursHost() {
     () => ({ write: ctx.write, share: ctx.share, signedIn: ctx.signedIn, online, phone }),
     [ctx.write, ctx.share, ctx.signedIn, online, phone],
   );
-  const offered = useMemo(() => (usable ? offeredTours(who) : []), [usable, who]);
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): the Ask tour walks Ask, so it is not offered.
+  const aiEnabled = useAiEnabled();
+  const offered = useMemo(
+    () => (usable ? offeredTours(who).filter((id) => aiEnabled || id !== 'ask') : []),
+    [usable, who, aiEnabled],
+  );
   const prefs = ctx.userPreferences;
 
   const [subject, setSubject] = useState<KnowledgeTourId>('first-page');

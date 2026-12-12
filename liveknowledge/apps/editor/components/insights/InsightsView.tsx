@@ -27,6 +27,7 @@ import {
 import { PagePickerDialog } from '@/components/ask/PagePickerDialog';
 import { useAskSession, type AskSession } from '@/components/ask/useAskSession';
 import { useDraftPage } from '@/components/ask/useDraftPage';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useToast } from '@/hooks/ui/useToast';
 import {
   apiDismissKnowledgeConflict,
@@ -83,7 +84,10 @@ function Insights({ session }: { session: AskSession }) {
     !offline,
   );
   const overview = state.status === 'ready' ? state.overview : null;
-  const { drafting, draft } = useDraftPage(session, overview?.hasAi ?? false);
+  // No AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "No AI"): Draft a Page makes the page with no AI call,
+  // the question as its first heading, as where no AI answers.
+  const aiEnabled = useAiEnabled();
+  const { drafting, draft } = useDraftPage(session, (overview?.hasAi ?? false) && aiEnabled);
   const [adding, setAdding] = useState(false);
   // A topic's page names itself in the header, its way back to the dashboard before it (insights.md "A topic's page",
   // Work Tracker 1543); the dashboard keeps Insights and the way out of the view.
@@ -155,7 +159,7 @@ function Insights({ session }: { session: AskSession }) {
             <span className="phone:sr-only">Connect an Agent</span>
           </Button>
         )}
-        {offline ? null : <AiSettingsButton />}
+        {offline || !aiEnabled ? null : <AiSettingsButton />}
       </KnowledgeViewHeader>
       <div className="min-h-0 flex-1 overflow-y-auto" data-insights="">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6">

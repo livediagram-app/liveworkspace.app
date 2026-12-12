@@ -11,6 +11,7 @@ import {
   ModelCallError,
   callModel,
   isKeyFailureKind,
+  AI_OFF,
   ownKeyOf,
   type KeyCaller,
   type ModelPart,
@@ -48,7 +49,9 @@ export async function handleAiReadNotes(ctx: RouteContext): Promise<Response> {
   if (own.status === 'refused')
     return own.reason === 'unreadable'
       ? json({ error: AI_KEY_FAILED, message: own.words, aiKey: own.failure }, { status: 422 })
-      : json({ error: 'ai_error', message: own.words }, { status: 503 });
+      : own.reason === 'off'
+        ? json({ error: AI_OFF, message: own.words }, { status: 403 })
+        : json({ error: 'ai_error', message: own.words }, { status: 503 });
 
   const refused = await aiGate(ctx, own.status === 'key');
   if (refused) return refused;

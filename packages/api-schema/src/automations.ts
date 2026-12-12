@@ -160,6 +160,8 @@ export const AUTOMATION_ERRORS = [
   // Describe a Rule on the person's key, or their team's: the provider refused it (revoked, out of credit, a model
   // it can't use) or it will not open (422), with `aiKey`; never sent to built-in AI instead.
   'ai_key_failed',
+  // Describe a Rule for a person with No AI on (ai-keys.md "No AI"): 403, and nothing ran.
+  'ai_off',
   // With Pro on, Describe a Rule when the owner's AI credits for the month are used: 429, with the tier's numbers.
   'automation_ai_credits_used',
   // An API token saving a rule only a person may save (Revert to Snapshot): 403.
