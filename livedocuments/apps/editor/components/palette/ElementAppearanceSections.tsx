@@ -373,7 +373,7 @@ export function ElementAppearanceSections({
                   </div>
                 </MenuAccordionSection>
               ) : null}
-              {/* Backdrop — a text's plate (docs/specs/011-theme/page-designs.md "Backdrop per text box"). */}
+              {/* Backdrop: a text's plate (docs/specs/011-theme/page-designs.md "Backdrop per text box"). */}
               {target.type === 'text' ? (
                 <BackdropMenuSection
                   texts={[target]}

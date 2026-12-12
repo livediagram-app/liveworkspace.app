@@ -334,7 +334,7 @@ export function MultiSelectionContextMenu({
                     </div>
                   </MenuAccordionSection>
                 ) : null}
-                {/* Backdrop — the selection's texts' plates (docs/specs/011-theme/page-designs.md). */}
+                {/* Backdrop: the selection's texts' plates (docs/specs/011-theme/page-designs.md). */}
                 {backdropTexts.length > 0 ? (
                   <BackdropMenuSection
                     texts={backdropTexts}
