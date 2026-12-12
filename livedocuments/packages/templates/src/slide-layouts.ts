@@ -2,7 +2,7 @@
 // under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
 // also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
 // (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts,
-// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts, slide-layouts-design.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
 // 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -15,6 +15,7 @@ import { HIGHLIGHTS_SLIDE_LAYOUTS, type HighlightsSlideLayoutId } from './slide-
 import { slideComparison } from './slide-layouts-carried-compare';
 import { STEPS_SLIDE_LAYOUTS, type StepsSlideLayoutId } from './slide-layouts-steps';
 import { TIME_SLIDE_LAYOUTS, type TimeSlideLayoutId } from './slide-layouts-time';
+import { DESIGN_SLIDE_LAYOUTS, type DesignSlideLayoutId } from './slide-layouts-design';
 import { slideTeam } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
 import { MEDIA_SLIDE_LAYOUTS, type MediaSlideLayoutId } from './slide-layouts-media';
@@ -42,6 +43,7 @@ export type SlideLayoutId =
   | DataSlideLayoutId
   | StepsSlideLayoutId
   | TimeSlideLayoutId
+  | DesignSlideLayoutId
   | 'slide-closing'
   | 'slide-summary'
   | 'slide-cta'
@@ -120,6 +122,8 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...STEPS_SLIDE_LAYOUTS,
   // The Time ones (slide-layouts-time.ts).
   ...TIME_SLIDE_LAYOUTS,
+  // The Design ones (slide-layouts-design.ts).
+  ...DESIGN_SLIDE_LAYOUTS,
   copied(
     'slide-comparison',
     'detail',
