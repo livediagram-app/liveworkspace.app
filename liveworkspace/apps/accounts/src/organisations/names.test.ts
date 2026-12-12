@@ -20,8 +20,8 @@ describe('organisationNameKey', () => {
       'Just Eat Takeaway',
       '  just   EAT takeaway ',
       'Júst Éat Takeaway',
-      'Just Eat\tTakeaway',
-      'Just Eat Take​away',
+      'Just\u00a0Eat\tTakeaway',
+      'Just Eat Take\u200baway',
     ]) {
       expect(organisationNameKey(name)).toBe(key);
     }
@@ -44,7 +44,7 @@ describe('organisationNameKey', () => {
   });
 
   it('stays linear on a long run of spaces and marks', () => {
-    const long = `a${' '.repeat(50_000)}b${'́'.repeat(50_000)}`;
+    const long = `a${' '.repeat(50_000)}b${'\u0301'.repeat(50_000)}`;
     expect(cpuMsOf(() => organisationNameKey(long))).toBeLessThan(500);
     expect(organisationNameKey(long)).toBe('a b');
   });

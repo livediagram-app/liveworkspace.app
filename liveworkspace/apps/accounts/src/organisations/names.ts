@@ -16,7 +16,7 @@ const KEY_BATCH = 50;
 const SUFFIX_TRIES = 50;
 
 const MARKS = /\p{M}/gu;
-// Invisible formatting characters (zero-width spaces and joiners, soft hyphens): "Ac​me" is "Acme".
+// Invisible formatting characters (zero-width spaces and joiners, soft hyphens): "Ac\u200Bme" is "Acme".
 const INVISIBLE = /\p{Cf}/gu;
 
 /** The name's key: NFKD with its marks dropped (é is e), invisible characters dropped, lower case, every run of
