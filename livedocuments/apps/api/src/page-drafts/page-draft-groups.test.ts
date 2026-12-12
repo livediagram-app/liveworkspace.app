@@ -31,14 +31,14 @@ describe('finding the groups', () => {
   });
 
   it('a KPI card: its label above, its value, and the change under it', () => {
-    const [first] = groupsOf('slide', 'kpi-dashboard');
+    const [first] = groupsOf('slide', 'slide-kpi-dashboard');
     expect(shape(first!)).toBe('label=body[0] value=figures[0] delta=figures[1]');
     expect(first!.required).toEqual(['value', 'label']);
     expect(first!.figure).toBe('value');
   });
 
   it('a stat row’s stats, each on its row; a free figure and the lines in its column', () => {
-    const stats = groupsOf('slide', 'key-stats');
+    const stats = groupsOf('slide', 'slide-key-stats');
     expect(stats).toHaveLength(6);
     expect(new Set(stats.map((g) => g.row)).size).toBe(2);
     expect(shape(stats[0]!)).toBe('figure=figures[0] caption=body[0]');
@@ -50,7 +50,7 @@ describe('finding the groups', () => {
   });
 
   it('never a card of words, nor one holding a list of numbered items', () => {
-    expect(groupsOf('slide', 'agenda')).toEqual([]);
+    expect(groupsOf('slide', 'slide-agenda')).toEqual([]);
     expect(groupsOf('slide', 'slide-four-ideas')).toEqual([]);
     expect(groupsOf('infographic', 'newsletter-front')).toEqual([]);
   });
@@ -166,7 +166,7 @@ describe('reading the groups', () => {
   it('never puts a number longer than a part’s number slot holds into it', () => {
     const [part] = groupsOf('slide', 'slide-agenda-grid');
     expect(part!.figureMax).toBe(3);
-    expect(groupsOf('slide', 'key-stats')[0]!.figureMax).toBeNull();
+    expect(groupsOf('slide', 'slide-key-stats')[0]!.figureMax).toBeNull();
     // A facts grid's "7" is a figure like its other cards'.
     expect(groupsOf('infographic', 'facts-grid').every((g) => g.figureMax === null)).toBe(true);
     const read = readGroups(

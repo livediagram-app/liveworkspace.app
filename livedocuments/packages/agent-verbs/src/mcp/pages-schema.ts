@@ -23,10 +23,12 @@ import {
 } from '@livedocuments/document';
 import { layoutCatalogueFor } from '@livedocuments/templates';
 
+// Each layout the kind offers, one to a line, with when to use it (pages-for-agents.md "Layouts", Work Tracker 1728):
+// an agent picks a layout for the job its words do, not by its name.
 const layoutIds = (kind: Exclude<PageKind, 'article'>) =>
   layoutCatalogueFor(kind)
-    .layouts.map((l) => l.id)
-    .join(', ');
+    .layouts.map((l) => `\n- ${l.id}: ${l.whenToUse}`)
+    .join('');
 
 const url = z.string().describe('Link that opens the document in the livedocuments editor.');
 const documentId = z.string().describe('The document (from find_documents).');
@@ -70,8 +72,8 @@ const background = z
 const layout = z
   .string()
   .describe(
-    `A ready-made arrangement put onto the page in place of what is on it. Infographic: ${layoutIds('infographic')}. ` +
-      `Slide: ${layoutIds('slide')}. Article pages take none.`,
+    'A ready-made arrangement put onto the page in place of what is on it, by its id and when to use it. Article ' +
+      `pages take none.\nInfographic:${layoutIds('infographic')}\nSlide:${layoutIds('slide')}`,
   );
 // A layout's words by slot (docs/specs/024-agents/pages-for-agents.md "Text slots").
 const slotText = z.string().max(LAYOUT_TEXT_MAX);

@@ -1,6 +1,6 @@
 // What Describe a Page asks the model, and how its replies are read (docs/specs/007-editor/describe-a-page.md "Every
 // kind"; blueprint "The asks"). A slide or an infographic page takes two asks: the layout, chosen from the kind's whole
-// catalogue (each layout's name, description and slots; a chart's or a change's only for a request with a trend), then
+// catalogue (each layout's name, description, when to use it and slots; a chart's or a change's only for a request with a trend), then
 // the words for that one layout's slots (page-draft-fill.ts). An article or a card takes one: its writing as Markdown. Every reply is read as data: a layout
 // must be the catalogue's, words go only into the slots the layout has, cut to size, with no link the person's words
 // lacked. Pure: no model is called here.
@@ -53,6 +53,8 @@ type CatalogueEntry = {
   id: string;
   label: string;
   description: string;
+  // When to reach for it, when not to and what to fill in (the catalogue's whenToUse, Work Tracker 1728).
+  whenToUse: string;
   category: string;
   // Each slot of the layout as built, with its sample words.
   slots: LayoutTextSlot[];
@@ -109,6 +111,7 @@ export function draftCatalogue(kind: LaidKind): readonly CatalogueEntry[] {
       id: layout.id,
       label: layout.label,
       description: layout.description,
+      whenToUse: layout.whenToUse,
       category: categories.find((c) => c.id === layout.category)?.label ?? layout.category,
       slots,
       samples: (read?.texts ?? []).flatMap((t) => (t.slot ? [{ slot: t.slot, text: t.text }] : [])),
@@ -165,7 +168,7 @@ const catalogueLines = (kind: LaidKind, prompt: string, offer?: LayoutOffer) =>
   offeredCatalogue(kind, prompt, offer)
     .map(
       (l) =>
-        `- ${l.id}: ${l.label} (${l.category}). ${l.description}.${l.numbered ? ' Numbered parts, not for figures.' : ''} Slots: ${slotsInWords(l.slots) || 'none'}.`,
+        `- ${l.id}: ${l.label} (${l.category}). ${l.description}. When: ${l.whenToUse}${l.numbered ? ' Numbered parts, not for figures.' : ''} Slots: ${slotsInWords(l.slots) || 'none'}.`,
     )
     .join('\n');
 
@@ -176,7 +179,8 @@ export const requestPart = (prompt: string) => `<request>\n${fenced(prompt)}\n</
 const chooseSystem = (kind: LaidKind) =>
   [
     `You choose the one layout a new ${NOUN[kind]} is built on, from the layouts listed. Read what the person wants`,
-    'on it, then pick the layout whose purpose and slots suit it best: an opening or title layout for a start, a',
+    'on it, then pick the layout whose purpose and slots suit it best, reading each one\'s "When" (when to use it and',
+    'when not): an opening or title layout for a start, a',
     'comparison for options side by side, a figures layout (key stats, big numbers, a facts grid) for numbers, never',
     'a layout of numbered parts (an agenda, steps) for figures, a process or timeline for steps, a table for rows of',
     'data, a list layout for a set of points, a quote layout for a quotation. Count the items the request gives or',
