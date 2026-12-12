@@ -2,10 +2,15 @@
 // Home's hero pictures livedesign's kinds (docs/specs/013-workspace/explorer-home.md): each tile opens the start on the
 // category that holds its template, before anything is made (`/new?category=`, Work Tracker 1617), so every category
 // it names must be one the start shows, and one `/new` reads as start first.
-import { WORK_KINDS, defaultStartHref, workKindQuery } from '@liveworkspace/explorer';
+import {
+  WORK_KINDS,
+  defaultStartHref,
+  workKindMakeQuery,
+  workKindQuery,
+} from '@liveworkspace/explorer';
 import { TEMPLATE_STARTS } from '@/components/start/start-template-items';
 import { describe, expect, it } from 'vitest';
-import { newDesignStartFirst } from './new-design-params';
+import { newDesignKind, newDesignStartFirst } from './new-design-params';
 
 // The template each tile pictures, found in its category.
 const PICTURED = ['blank-logo', 'blank-wireframe-phone', 'blank-wireframe-browser', 'photo-edit'];
@@ -29,4 +34,22 @@ describe("livedesign's kinds on Home's hero", () => {
     expect(newDesignStartFirst('?start=blank&category=blank-pages')).toBeNull();
     expect(newDesignStartFirst('')).toBeNull();
   });
+});
+
+// The welcome's Start step links straight to the item a kind makes (liveworkspace/docs/specs/003-accounts/onboarding.md
+// "Start"): this app's own /new must read that link as the template it names, one its catalogue has, and make it at once.
+describe('the kind the welcome opens, made at once', () => {
+  const kinds = WORK_KINDS.livedesign.filter((k) => k.makes);
+  it('has one', () => expect(kinds.length).toBeGreaterThan(0));
+  it.each(kinds.map((k) => [k.label, k] as const))(
+    '%s makes its template through /new',
+    (_label, kind) => {
+      const href = defaultStartHref('livedesign')('livedesign', workKindMakeQuery(kind)!)!;
+      const url = new URL(href, 'https://www.example.app');
+      expect(url.pathname).toBe('/new');
+      const made = kind.makes!;
+      expect(newDesignKind(url.search)).toBe('template' in made ? made.template : null);
+      expect(newDesignStartFirst(url.search)).toBeNull();
+    },
+  );
 });

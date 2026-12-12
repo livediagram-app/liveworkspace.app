@@ -82,6 +82,10 @@ describe('the layout a new slide takes', () => {
     ]) {
       expect(nextSlideLayout(gone)).toBe(TITLE_AND_CONTENT_LAYOUT);
     }
+    // Nor one placed from a Steps layout since removed (Work Tracker 1734).
+    for (const gone of ['slide-process', 'slide-process-flow', 'slide-funnel', 'slide-cycle']) {
+      expect(nextSlideLayout(gone)).toBe(TITLE_AND_CONTENT_LAYOUT);
+    }
     // An infographic layout never lands on a slide: the two catalogues share no layout.
     expect(nextSlideLayout(PAGE_LAYOUTS[0]!.id)).toBe('slide-key-points');
   });

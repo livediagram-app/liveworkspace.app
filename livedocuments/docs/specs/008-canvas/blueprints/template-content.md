@@ -20,7 +20,9 @@ Everything here is pure data or a pure builder in `packages/templates/src`, run 
   slide's build band (below `BUILD_TOP` and above `BUILD_FOOT` of the slide's height) and that is not an arrow takes
   `build: { order: c + 1, effect: 'rise' }`, `c` the column (of `n` equal columns across the slide's width) its anchor
   falls in. Elements outside the band keep no build, so the heading and the source line are on the slide from the
-  start. An arrow never takes one (an arrow follows its ends).
+  start. An arrow never takes one (an arrow follows its ends), nor does an element wider than a column and a half (a
+  rail or track the steps sit on, such as Four Steps' hairline): it is there from the start, so it never arrives with
+  whichever step its middle happens to fall in.
 - **Deck chart data**: a slide with `chart` merges those fields over the first chart element (`bar-chart`,
   `line-chart`, `pie-chart`) its layout makes, after the labels are written; a slide with `progress` sets each
   `progress-ring`'s `progress`, in the order the layout makes them.

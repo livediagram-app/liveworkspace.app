@@ -163,7 +163,7 @@ export const MUTED_INK = 0.66;
 // A hairline: a filled sliver of a neutral slate this strong, this many units thick. A mid grey part see-through reads
 // as a faint line on a light page and on a dark one alike, in every theme, where the theme's own ink or fill would
 // vanish on one half (the Default scheme binds no preset, so an inked one draws as the pale plain fill).
-const HAIRLINE_FILL = '#94a3b8';
+export const HAIRLINE_FILL = '#94a3b8';
 const HAIRLINE_OPACITY = 0.55;
 const HAIRLINE_UNITS = 0.18;
 // The exact label sizes a shape stores (model-core's TEXT_PX_MIN and TEXT_PX_MAX).
@@ -327,11 +327,44 @@ export function tagPill(
       ...extra,
     });
   }
-  return k.shape('square', x, y, w, h, {
-    ...words,
+  return outlined(k, 'square', x, y, w, h, { ...words, ...extra });
+}
+
+/** A shape drawn as an outline only: no fill, a thin border in the hairline's slate, so it reads on a light page and a
+ *  dark one alike (an open check's circle, a decision's outcome card, a cycle's ring). */
+export function outlined(
+  k: Kit,
+  kind: 'square' | 'circle',
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  extra: Partial<ShapeElement> = {},
+): ShapeElement {
+  return k.shape(kind, x, y, w, h, {
+    label: '',
     fillColor: 'transparent',
     strokeColor: HAIRLINE_FILL,
     strokeWidth: 'thin',
     ...extra,
   });
+}
+
+// ---------- The Steps layouts' parts (Work Tracker 1734).
+
+/** Near white: a line icon's ink over the solid accent, which a theme keeps dark enough for it on both halves. */
+export const ON_ACCENT = '#fbfcfd';
+
+/** A tick in an accent disc: a solid circle and a bold check in near white (ON_ACCENT) over it, `size` of the disc. */
+export function accentTick(k: Kit, x: number, y: number, d: number, size = 0.6): Element[] {
+  const tick = d * size;
+  return [
+    accentShape(k, 'circle', x, y, d, d),
+    // A line icon is drawn in its stroke colour.
+    k.shape('icon', x + (d - tick) / 2, y + (d - tick) / 2, tick, tick, {
+      iconId: 'check',
+      strokeColor: ON_ACCENT,
+      iconWeight: 'bold',
+    }),
+  ];
 }

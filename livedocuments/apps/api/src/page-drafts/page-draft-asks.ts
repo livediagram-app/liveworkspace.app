@@ -143,32 +143,40 @@ function isNumbered(
   return samples.length > 1 && samples.every(isOrdinal);
 }
 
-/** The layouts offered for a request: a chart's or a change's only when it gives a trend, and numbered parts only
- *  when it gives no figures. */
+/** The layouts offered for a request: a chart's or a change's only when it gives a trend. A layout of numbered parts
+ *  is offered whatever numbers the request carries ("Sprint 42", "slide 3 of 5"): its "01", "02" are step markers, labels
+ *  that count its parts, never figures; when the request gives figures, it is listed after the layouts that hold them. */
 export const offeredCatalogue = (
   kind: LaidKind,
   prompt: string,
   offer: LayoutOffer = {},
 ): readonly CatalogueEntry[] => {
   const trend = hasTrendData(prompt);
-  const figures = givesFigures(prompt);
   const fitting = draftCatalogue(kind).filter(
     (l) =>
       (trend || !l.trend) &&
-      !(figures && l.numbered) &&
       !(offer.pictures === false && l.pictures) &&
       !(offer.lists === false && l.list),
   );
   // Never a layout the document already holds; with every fitting one used, any but the page before's.
   const fresh = offer.exclude ? fitting.filter((l) => !offer.exclude!.has(l.id)) : fitting;
-  return fresh.length > 0 ? fresh : fitting.filter((l) => l.id !== offer.last);
+  const offered = fresh.length > 0 ? fresh : fitting.filter((l) => l.id !== offer.last);
+  return givesFigures(prompt)
+    ? [...offered.filter((l) => !l.numbered), ...offered.filter((l) => l.numbered)]
+    : offered;
+};
+
+// A layout of numbered parts lists its number slots as step markers, so they read as labels that count its parts.
+const slotsLine = (l: CatalogueEntry) => {
+  const words = slotsInWords(l.slots) || 'none';
+  return l.numbered ? words.replace(/\bfigures ×/, 'step markers ×') : words;
 };
 
 const catalogueLines = (kind: LaidKind, prompt: string, offer?: LayoutOffer) =>
   offeredCatalogue(kind, prompt, offer)
     .map(
       (l) =>
-        `- ${l.id}: ${l.label} (${l.category}). ${l.description}. When: ${l.whenToUse}${l.numbered ? ' Numbered parts, not for figures.' : ''} Slots: ${slotsInWords(l.slots) || 'none'}.`,
+        `- ${l.id}: ${l.label} (${l.category}). ${l.description}. When: ${l.whenToUse}${l.numbered ? ' Step markers, not figures.' : ''} Slots: ${slotsLine(l)}.`,
     )
     .join('\n');
 

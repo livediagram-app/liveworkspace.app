@@ -1,15 +1,18 @@
 'use client';
 
+import { useTourPlayerOpen } from '@liveworkspace/marketing-site/lib/tour-player';
 import type { TourSite } from '@liveworkspace/marketing-site/lib/tours';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 // An app's tour playing as a muted preview in its section of the front door (liveworkspace/docs/specs/006-media/tours.md
 // "On liveworkspace.app's apps"). Nothing of the video loads until the section first comes on screen: then the
 // address is worked out (its code too, the tour list and the sites list, so the page's first load pays for neither)
-// and the muted copy plays from the tour's first chapter, pausing whenever the section leaves the screen. With reduced
-// motion it never loads: the poster under it stays. The visitor can pause it (a moving picture over five seconds
-// long), and a preview they paused stays paused. While the tour's player is open (its button, `children`, laid over
-// the preview) the preview waits, and carries on when the player hands focus back to the button.
+// and the muted copy plays from the tour's first chapter. With reduced motion it never loads: the poster under it
+// stays. The visitor can pause it (a moving picture over five seconds long), and a preview they paused stays paused.
+// Off screen, and while any tour's player is open (its own button, `children`, laid over the preview, or another),
+// it lets its file go, and carries on from where it stopped when it is back: a paused video still holding its file
+// keeps its share of the page's one connection to liveworkspace.app, and a few of them left the player's own video
+// waiting for good (Work Tracker 1761).
 
 /** How much of the preview must be on screen for it to play. */
 const ON_SCREEN = 0.35;
@@ -53,9 +56,10 @@ export function TourPreview({
   const [still, setStill] = useState(true);
   // The visitor's own pause, which nothing but their own press undoes.
   const [paused, setPaused] = useState(false);
-  // The player is open over it.
-  const [held, setHeld] = useState(false);
+  const playerOpen = useTourPlayerOpen();
   const [showing, setShowing] = useState(false);
+  // Where it carries on from when it is given its file again.
+  const resumeAt = useRef(startAt);
 
   // Reduced motion keeps the poster, and turning it on stops a preview already playing. So does Save-Data: the preview
   // streams about 1.5 Mbit/s while on screen, which a visitor saving data never asked for.
@@ -93,28 +97,31 @@ export function TourPreview({
     };
   }, [onScreen, still, src, site]);
 
-  const playing = Boolean(src) && onScreen && !still && !paused && !held;
+  // Holding its file: on screen, with motion, and no player open. Its file is set here, never as a prop, so letting it
+  // go can end its request (removing the file and loading nothing), which a paused video never does.
+  const live = Boolean(src) && onScreen && !still && !playerOpen;
   useEffect(() => {
     const v = video.current;
-    if (!v || !src) return;
-    if (playing) void v.play().catch(() => undefined);
-    else v.pause();
-  }, [playing, src]);
+    if (!v || !src || !live) return;
+    v.src = `${src}#t=${resumeAt.current}`;
+    return () => {
+      if (v.currentTime > 0) resumeAt.current = Math.round(v.currentTime * 10) / 10;
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+      setShowing(false);
+    };
+  }, [live, src]);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !live) return;
+    if (paused) v.pause();
+    else void v.play().catch(() => undefined);
+  }, [live, paused]);
 
   return (
-    <div
-      ref={box}
-      className="relative aspect-video"
-      onClickCapture={(e) => {
-        // The tour's button pressed (not a press inside the player, drawn elsewhere on the page): wait for it.
-        const target = e.target as Element;
-        if (e.currentTarget.contains(target) && target.closest('button[data-tour]')) setHeld(true);
-      }}
-      onFocus={(e) => {
-        // The player hands focus back to its button as it closes: carry on.
-        if (held && (e.target as Element).matches('button[data-tour]')) setHeld(false);
-      }}
-    >
+    <div ref={box} className="relative aspect-video">
       <div className="absolute inset-0 overflow-hidden rounded-2xl bg-slate-200 shadow-[0_1px_2px_rgb(15_23_42/0.06),0_24px_48px_-16px_rgb(15_23_42/0.25)] dark:bg-slate-900 dark:shadow-2xl">
         <img
           src={poster}
@@ -125,11 +132,10 @@ export function TourPreview({
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        {/* In the page from the start, given its file (and its poster, which a browser would fetch at once) only
-            when it first comes on screen. */}
+        {/* In the page from the start, given its poster (which a browser would fetch at once) only when it first
+            comes on screen, and its file (above) only while it is live. */}
         <video
           ref={video}
-          src={src ? `${src}#t=${startAt}` : undefined}
           poster={src ? poster : undefined}
           muted
           playsInline

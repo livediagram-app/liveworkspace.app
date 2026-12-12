@@ -4,6 +4,7 @@ import { VideoDialog } from '@liveworkspace/ui';
 import { tourHeroArt } from '@liveworkspace/ui/dialog-hero-art/tour';
 import { useEffect, useRef, useState } from 'react';
 import type { TranscriptFile } from '../../lib/tour-cues';
+import { holdTourPlayer } from '../../lib/tour-player';
 import { tourVideoUrl } from '../../lib/tour-url';
 import { useTourTelemetry } from './tour-telemetry';
 import { chapterAt, TOURS, tourLength, type TourSite } from '../../lib/tours';
@@ -18,6 +19,9 @@ const resumeAt = new Map<TourSite, number>();
 const SPINNER_AFTER_MS = 400;
 // How often a loading tour's video is looked at for a failure no event reported.
 const LOAD_CHECK_MS = 500;
+// How long the first frame may take before the wait offers Try Again: a request that never got going (Work Tracker
+// 1761: one left waiting behind the page's other videos) reports nothing, so only time can tell.
+export const STALLED_AFTER_MS = 12_000;
 
 export default function TourDialog({
   site,
@@ -38,14 +42,21 @@ export default function TourDialog({
   const reported = useRef({ played: false, ended: false, refused: false });
   const [loading, setLoading] = useState(true);
   const [slow, setSlow] = useState(false);
+  const [stalled, setStalled] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Each Try Again starts the wait over, even one pressed while it was still loading.
+  const [attempt, setAttempt] = useState(0);
   const [playing, setPlaying] = useState(-1);
   const [src] = useState(() => tourVideoUrl(site, window.location.host));
   const captions = useCaptions(site);
 
+  // While it is open it is the page's one video with a file: the previews let theirs go.
+  useEffect(() => holdTourPlayer(), []);
+
   useEffect(() => {
     if (!loading) return;
     const t = window.setTimeout(() => setSlow(true), SPINNER_AFTER_MS);
+    const s = window.setTimeout(() => setStalled(true), STALLED_AFTER_MS);
     // A source that cannot play (an error page where the video should be) can leave the video with an error and no
     // `error` event, in Chrome: so while it loads, look at the video's own state too, until it plays or fails.
     const check = window.setInterval(() => {
@@ -57,9 +68,10 @@ export default function TourDialog({
     }, LOAD_CHECK_MS);
     return () => {
       window.clearTimeout(t);
+      window.clearTimeout(s);
       window.clearInterval(check);
     };
-  }, [loading]);
+  }, [loading, attempt]);
 
   function fail() {
     setFailed(true);
@@ -78,7 +90,9 @@ export default function TourDialog({
     if (reported.current.played && !reported.current.ended) telemetry.closed();
     const v = video.current;
     if (v) {
-      resumeAt.set(site, v.currentTime);
+      // A tour watched to its end opens again from the start, not at its last frame.
+      if (v.ended) resumeAt.delete(site);
+      else resumeAt.set(site, v.currentTime);
       v.pause();
     }
     onClose();
@@ -95,8 +109,10 @@ export default function TourDialog({
   const retry = () => {
     const v = video.current;
     setFailed(false);
+    setStalled(false);
     setLoading(true);
     setSlow(false);
+    setAttempt((n) => n + 1);
     if (!v) return;
     v.load();
     void v.play().catch(() => undefined);
@@ -123,6 +139,7 @@ export default function TourDialog({
         onLoadedData: () => {
           setLoading(false);
           setSlow(false);
+          setStalled(false);
         },
         onError: fail,
         onPlaying: () => {
@@ -139,20 +156,19 @@ export default function TourDialog({
       }}
       over={
         failed ? (
-          <div
+          <TourNotice
             role="alert"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/85 p-6 text-center text-white"
-          >
-            <p className="text-lg font-semibold">This tour won&rsquo;t play right now</p>
-            <p className="max-w-sm text-sm text-slate-300">Check your connection and try again.</p>
-            <button
-              type="button"
-              onClick={retry}
-              className="mt-1 cursor-pointer rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              Try Again
-            </button>
-          </div>
+            title="This tour won’t play right now"
+            line="Check your connection and try again."
+            onRetry={retry}
+          />
+        ) : loading && stalled ? (
+          <TourNotice
+            role="status"
+            title="This tour is taking a while to start"
+            line="Try again, or give it a moment longer."
+            onRetry={retry}
+          />
         ) : loading && slow ? (
           <div
             role="status"
@@ -185,6 +201,36 @@ export default function TourDialog({
         </nav>
       }
     />
+  );
+}
+
+/** Over the video when it cannot play, or has not started for a while: what happened and Try Again. */
+function TourNotice({
+  role,
+  title,
+  line,
+  onRetry,
+}: {
+  role: 'alert' | 'status';
+  title: string;
+  line: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div
+      role={role}
+      className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/85 p-6 text-center text-white"
+    >
+      <p className="text-lg font-semibold">{title}</p>
+      <p className="max-w-sm text-sm text-slate-300">{line}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-1 cursor-pointer rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        Try Again
+      </button>
+    </div>
   );
 }
 

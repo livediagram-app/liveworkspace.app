@@ -6,6 +6,7 @@ import { BUTTON, ErrorNote, INPUT } from '../account-ui';
 import { ConfirmAction } from '../ConfirmAction';
 import { accountErrorMessage, formatAccountDate } from '../errors';
 import { useAccountPanelsHost } from '../host';
+import { KeyHelpLinks } from '../../ai-source/KeyHelpLinks';
 import {
   aiKeyPath,
   modelLabel,
@@ -283,6 +284,7 @@ function KeyForm({
           Nobody can see it again, you included. {provider?.label ?? 'The provider'} bills {owner}{' '}
           for what it answers.
         </p>
+        <KeyHelpLinks provider={providerId} />
       </div>
       <ModelPicker provider={provider} value={model} label={model} onChoose={setModel} />
     </div>

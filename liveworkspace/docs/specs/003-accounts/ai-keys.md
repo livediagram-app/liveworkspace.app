@@ -52,6 +52,9 @@ none).
   password field, so no browser offers to save it, **Save Key**, and the **Model** (the provider's list, its most capable first chosen). Saving
   checks the key first ([Saving checks the key](#saving-checks-the-key)); a refusal is said in words and the field is
   cleared. A sentence says it is checked, kept encrypted and never shown again, and who the provider bills.
+  Under it, "Don't have a key?" links to the help centre's How to get an Anthropic key and How to get an OpenAI key
+  sections ("Your AI Keys") and to the picked provider's console, each in a new tab (`KeyHelpLinks`, shared with the
+  welcome's Your AI step).
 - **Once saved** the switch gives way to the key: the provider, "Key ending 4f2a · Added 3 Nov 2026", the **Model**
   (a select, changed in place), **Replace Key** (the same form, with Cancel) and **Remove**, which asks in place
   (**Remove now** or **Keep**). Removed, it is back on Built-In AI.
