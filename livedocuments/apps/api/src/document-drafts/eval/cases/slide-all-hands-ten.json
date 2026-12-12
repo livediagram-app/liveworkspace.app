@@ -23,8 +23,8 @@
         "{\"title\": \"The quarter in numbers\", \"body[0]\": \"Q3 · AGAINST Q2\", \"cards\": [{\"figure\": \"+18%\", \"caption\": \"revenue growth\", \"detail\": \"UP ON Q2\"}, {\"figure\": \"2.1%\", \"caption\": \"monthly churn\", \"detail\": \"DOWN 0.4 PTS\"}, {\"figure\": \"9k\", \"caption\": \"new teams\", \"detail\": \"BEST QUARTER YET\"}], \"body[3]\": \"most of it from teams that stayed\", \"body[6]\": \"the lowest since launch\", \"body[9]\": \"two new markets opened\", \"body[10]\": \"Source: finance and product analytics, Q3.\", \"notes\": \"Three numbers tell the story. Revenue and retention both moved the right way, and we opened two new markets.\"}"
       ],
       [
-        "{\"layout\": \"comparison\"}",
-        "{\"title\": \"Before and after onboarding\", \"subtitle\": \"What changed for a new customer.\", \"body\": [\"Before\", \"Setup took three days\", \"Five emails to get started\", \"Half needed support\", \"After\", \"Setup takes ten minutes\", \"One guided screen\", \"A quarter need support\", \"New customers reach value on their first day.\"], \"notes\": \"The new onboarding was the biggest single change this quarter. Here is what it did for new customers.\"}"
+        "{\"layout\": \"slide-head-to-head\"}",
+        "{\"title\": \"The new onboarding wins four of five, for six weeks of work\", \"body\": [\"ONBOARDING · BEFORE AND AFTER\", \"Before\", \"After\", \"1 win\", \"4 wins\", \"Three days\", \"Setup time\", \"Ten minutes\", \"Needed support\", \"Nothing\", \"Cost to build\", \"Six weeks of work\", \"Week two\", \"First value\", \"Day one\", \"Five emails\", \"Getting started\", \"One guided screen\"], \"figures\": [\"50%\", \"25%\"], \"notes\": \"The new onboarding was the biggest single change this quarter. Here is what it did for new customers.\"}"
       ],
       [
         "{\"layout\": \"slide-cycle-ring\"}",

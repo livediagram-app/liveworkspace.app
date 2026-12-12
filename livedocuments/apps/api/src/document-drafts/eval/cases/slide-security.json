@@ -24,8 +24,8 @@
         "{\"title\": \"Four habits that protect you\", \"body\": [\"Check the sender\", \"Look at the address, not the name.\", \"Use long passwords\", \"Four random words beat symbols.\", \"Turn on two-factor\", \"A code on your phone stops thieves.\", \"Report it\", \"Forward anything odd to security.\"], \"notes\": \"Four habits cover most of the risk. None of them takes more than a minute.\"}"
       ],
       [
-        "{\"layout\": \"comparison\"}",
-        "{\"title\": \"Real email or phishing?\", \"subtitle\": \"What to look for before you click.\", \"body\": [\"Real\", \"Uses your name\", \"Links to our own site\", \"No rush to act\", \"Phishing\", \"Dear customer\", \"Links that look slightly off\", \"Act now or lose access\", \"When it pushes you to hurry, slow down.\"], \"notes\": \"Here are the signs side by side. Urgency and odd links are the biggest tells.\"}"
+        "{\"layout\": \"slide-head-to-head\"}",
+        "{\"title\": \"A phish can look the part, but it fails four checks\", \"body\": [\"PHISHING VS A REAL EMAIL\", \"Phishing\", \"Real email\", \"Looks the part\", \"Passes 4 checks\", \"Dear customer\", \"Greeting\", \"Uses your name\", \"Links to check\", \"Polished\", \"Design\", \"Plain\", \"Act now or lose access\", \"Tone\", \"No rush to act\", \"A look-alike address\", \"Sender\", \"Our own domain\"], \"figures\": [\"2\", \"0\"], \"notes\": \"Here are the signs side by side. Urgency and odd links are the biggest tells.\"}"
       ],
       [
         "{\"layout\": \"slide-key-takeaway\"}",

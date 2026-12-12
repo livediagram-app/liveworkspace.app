@@ -19,8 +19,8 @@
         "{\"title\": \"Short trips are where bikes beat cars on cost and time.\", \"figures\": [\"64%\"], \"subtitle\": \"The trips the big operators skip.\", \"body\": [\"TRIPS IN MID-SIZE CITIES UNDER 5 KM\", \"THE GAP WE FILL\", \"in cities of 100k to 500k people\", \"WHY IT MATTERS\", \"Source: national travel survey, 2025.\", \"Wheelhouse · Seed round\"], \"notes\": \"Most journeys in these cities are short. That is the gap a bike fills better than a car.\"}"
       ],
       [
-        "{\"layout\": \"comparison\"}",
-        "{\"title\": \"A 4 km trip\", \"subtitle\": \"By car, and by Wheelhouse.\", \"body\": [\"Car\", \"£6 with parking\", \"18 minutes door to door\", \"Ten minutes to park\", \"Wheelhouse\", \"£1.20 a ride\", \"14 minutes door to door\", \"Dock at the door\", \"Cheaper, quicker and no parking.\"], \"notes\": \"For a short trip the bike wins on all three things people care about.\"}"
+        "{\"layout\": \"slide-head-to-head\"}",
+        "{\"title\": \"Wheelhouse wins four of five on a 4 km trip, for £1.20\", \"body\": [\"A 4 KM TRIP · CAR VS WHEELHOUSE\", \"Car\", \"Wheelhouse\", \"1 win\", \"4 wins\", \"£6 with parking\", \"Cost\", \"£1.20 a ride\", \"Door to door\", \"Stays dry\", \"In the rain\", \"Bring a coat\", \"Ten minutes\", \"Time to park\", \"Dock at the door\", \"1 kg of CO2\", \"Carbon a trip\", \"None\"], \"figures\": [\"18 min\", \"14 min\"], \"notes\": \"For a short trip the bike wins on all three things people care about.\"}"
       ],
       [
         "{\"layout\": \"slide-milestone-story\"}",
