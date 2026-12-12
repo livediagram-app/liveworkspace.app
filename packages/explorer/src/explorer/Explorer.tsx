@@ -573,7 +573,7 @@ function useAppsInAddress(): [readonly App[] | null, (apps: readonly App[] | nul
     const url = new URL(window.location.href);
     if (value) url.searchParams.set(APPS_PARAM, value.join(','));
     else url.searchParams.delete(APPS_PARAM);
-    window.history.replaceState(window.history.state, '', url.toString());
+    window.history.replaceState(null, '', url.toString());
   }, []);
   return [apps, set];
 }
