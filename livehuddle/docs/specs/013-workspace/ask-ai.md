@@ -40,6 +40,19 @@ With Pro on, a built-in question spends **1 AI credit** ([Ask AI](../../../../li
 "AI credits"): an Editor's and a Participant's from the Space's owner (its team's for a team's Space), a Viewer's
 from their own month. A question on a key spends none, and with Pro off nothing is counted or asked.
 
+## No AI
+
+A person with **No AI** on ([AI keys](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) sees no AI
+feature in a Space, and turning it off brings them all back at once. livehuddle has no AI of its own beyond the
+platform's, so with No AI on these are hidden, for that person alone (everyone else in the Space keeps theirs):
+
+- **Ask AI** in the footer's Tools, and the **Ask AI** mode of the Search panel (its row and its Tab key).
+- **Describe a Rule** in Automations' New Rule menu and its empty state, and the **Summarise with AI** step in the
+  action picker ([Automations](automations.md)). A rule's Summarise step another Editor added stays and runs.
+
+`POST /api/ask` and Describe a Rule refuse such a person (`403 ai_off`), through the API and the MCP as in the
+editor, so nothing runs AI for them.
+
 ## Where it lives
 
 - `apps/api/src/routes/ask.ts`: `POST /api/ask`, handing the platform's `serveAsk` who is calling, the key lookup,

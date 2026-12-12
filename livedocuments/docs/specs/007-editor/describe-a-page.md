@@ -151,6 +151,24 @@ costs **1 AI credit** (`AI_CREDIT_COSTS.pageDraft`), spent only once the page's 
 refusal or a cancel costs nothing ([subscription.md](../../../../liveworkspace/docs/specs/019-subscription/subscription.md)
 "What an AI operation costs"). A key spends neither.
 
+## No AI
+
+A person who picks No AI in Settings › AI or the welcome's Your AI step
+([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) sees no AI feature in
+livedocuments, and each comes back the moment AI is turned on again, with no reload. Hidden while it is on:
+
+- Describe a Page's button in Contents' foot, and Describe a Document asked from outside Contents (a start tile's ask
+  or a guest's sign-in coming back is taken and dropped; an open Describe closes).
+- Describe It on the start screen: its group, its tiles and its search finds.
+- AI on text ([ai-text-actions.md](ai-text-actions.md)): the AI button and menu in an article's page toolbar, the AI
+  control in a label's text toolbar, and the AI button and panel on a speaker note card.
+- Ask AI in the footer's Tools and Search's Ask AI mode ([ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md)),
+  and Automations' Describe a Rule and AI actions, through the shared packages.
+
+The server refuses too: a draft, a text action or a question from a No AI account, through the editor, the API or an
+assistant, answers `403 ai_off` and runs nothing. One person's No AI is theirs alone: collaborators on the same
+document keep their AI.
+
 ## Privacy
 
 Only the person's words and the catalogue's own names, descriptions and samples go to the model: nothing of the

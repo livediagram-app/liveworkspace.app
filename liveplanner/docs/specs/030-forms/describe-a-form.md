@@ -125,6 +125,13 @@ The model's own words are never shown.
   "Couldn’t draft a form from that". The most a reply can do is put a preview in front of the person who asked: the
   route writes nothing but its count.
 
+## No AI
+
+With No AI on ([ai-keys.md "No AI"](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)) Describe a
+Form shows nowhere (its Forms card, its button on an empty Form tab, its line under Connect Responses) and an open
+dialog closes; `/api/form-drafts` answers `403 ai_off`. The list of every liveplanner AI feature it hides is in
+[describe-a-plan.md "No AI"](../026-plan/describe-a-plan.md#no-ai).
+
 ## Limits and cost
 
 - **One AI budget per account, on built-in AI.** On a key a draft counts toward nothing. On built-in AI, Describe a Form shares Describe a Plan's count: **10 drafts a day** (UTC), plans and

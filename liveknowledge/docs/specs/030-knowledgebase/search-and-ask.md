@@ -211,6 +211,27 @@ Workers AI sends (`{ response }` pieces and chat-completion `choices[0].delta.co
 - **Under the e2e stack** the stand-in's `POST /workers-ai/run` answers built-in calls, streamed when asked, so no
   test reaches Cloudflare.
 
+## No AI
+
+A person can turn every AI feature off for their account, in Settings › AI
+([No AI](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai)). In liveknowledge, while it is on:
+
+- **Hidden:** the Ask tab (an open Ask view goes back to Pages), Ask from Search's Ask AI mode, the Knowledgebase
+  Home's Ask button, its "Ask goes to" scope and Ask Again, Describe to Set Up (the sidebar's button, the start
+  screen's card and foot entry) and Describe to Add Pages (the knowledgebase menu and the command palette), Describe
+  the Structure on a page, AI Settings (the knowledgebase menu's row, the Insights view's button, and the dialog, which
+  closes if open), Send to Diagram's AI draft, and the Ask tour in Get Started.
+- **Draft a Page** still makes the page from an unanswered question in Insights, with no AI call: the question is its
+  first heading, as where no AI answers.
+- **Back as it was** the moment AI is on again, in every open tab, with no reload.
+- **The server refuses too.** Ask, Draft a Page, Describe to Set Up, Describe the Structure, the knowledge diagram and
+  Describe a Rule refuse a No AI person with `403 ai_off` and "AI is turned off for your account. Turn it back on in
+  Settings › AI.", whichever AI would answer: the knowledgebase's own key, the team's, the person's, or built-in AI
+  chosen outright. An API token or a workbench pane is the account it acts for, so an agent cannot ask either. When
+  accounts cannot say whether a token's account has AI off, the request is refused in the words of a key that cannot
+  be read just now.
+- **Not changed:** the background conflict check, which no person starts, runs as before.
+
 ## Providers
 
 Owner, 2026-11-20: a team may bring an **OpenAI** key instead of a Claude one. **Built** (the package, the api

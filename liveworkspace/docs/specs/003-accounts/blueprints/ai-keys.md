@@ -71,7 +71,7 @@ No foreign key: an account's row is deleted explicitly with its settings (`delet
 
 ### The routes (`routes.ts`)
 
-`aiKeyRoutes(request, env, actor, parts, waitUntil)` answers `['ai-key']` and `['teams', id, 'ai-key']` on both doors
+`aiKeyRoutes(request, env, actor, parts, waitUntil)` answers `['ai-key']`, `['ai-off']` and `['teams', id, 'ai-key']` on both doors
 (`handleSignedIn`, `handleBearer`, after their account checks; the session's writes already passed the same-origin
 check). Null for any other path.
 
@@ -83,6 +83,13 @@ check). Null for any other path.
 - `PATCH { model }`: `isProviderModel(stored provider, model)` else `400 invalid_model`; no provider call; a team's
   audit event `model`.
 - `DELETE`: the row goes (`404 no_key` with none), the audit event and the email.
+- `GET ai-off`: `readAiOff` (`ai-off.ts`), one read of the `all` settings row by its primary key
+  (`json_extract(prefs, '$.noAi')`). `PUT ai-off { off }`: `writeAiOff`, `writeSettings(…, reserved = true)` with
+  `{ noAi: true }` or `{ noAi: null }`; no secret and no write limiter (no provider is called); answers the `GET
+ai-key` state, which carries `off` (a third read, in the same `Promise.all`). `isAiKeyPath` names it, so the bearer
+  door's live-session check covers its write. `[ai-keys] no-ai { off }` is logged.
+- No other settings write may name `noAi`: `checkPatch` refuses `RESERVED_ALL_KEYS` with `400 reserved_setting_key`
+  unless `writeSettings` is called with `reserved`.
 
 A provider's failure kinds map to: `bad-key` `422 key_rejected`; `no-credit` `422 key_no_credit`;
 `model-unavailable` `422 key_model_unavailable`; every other kind (rate-limited, overloaded, other, a timeout)
@@ -103,10 +110,21 @@ invalid_client`.
 5. `AI_KEY_LIMITER` on `use:<user id>`, else `429`.
 6. `teamId`, when sent, must be a string of 1 to 100 characters, else `400 invalid_team`; `want` `key` or `which`,
    else `400 invalid_want`.
-7. One read (`readApplyingKeys`): the person's row and, with a team, the team's row if the person is a joined member
+7. `readAiOff` and `readApplyingKeys` together: No AI on answers `403 { error: 'ai_off' }`. Only then
+   `aiKeySecrets(env)`, else `503 ai_keys_unavailable`, so No AI holds where no keys are kept.
+8. The read (`readApplyingKeys`): the person's row and, with a team, the team's row if the person is a joined member
    of that undeleted team (a `JOIN` on `team_member` and `team`). The team's wins.
-8. `want: 'key'`: open it; `AiKeySealError` answers `409 ai_key_unreadable` `{ source }`, logged as
+9. `want: 'key'`: open it; `AiKeySealError` answers `409 ai_key_unreadable` `{ source }`, logged as
    `[ai-keys] unreadable { source, version }`.
+
+### No AI for a caller with no access token (`account-api/internal.ts`)
+
+`POST /api/account/internal/ai-off { owner }`, with the app's client credentials like every internal call: `owner` an
+account id (`USER_ID`, else `400 invalid_owner`), answered `{ off }` from `readAiOff`. For an API token, a workbench
+session or an assistant, whose app has verified the account but holds no access token for the door above.
+`@liveworkspace/auth-client`'s `aiOffFor` calls it (5 s, never throws: `off`, `on` or `unavailable`), and
+`personAiKey` asks it for such a caller, answering `{ status: 'off' }`, `{ status: 'unavailable' }` (refused in words)
+or null (built-in AI, as before).
 
 ### The reseal sweep (`store.ts` `resealAiKeys`)
 
@@ -181,6 +199,10 @@ body. `[ai-keys] saved|removed|model { kind, provider }`, `[ai-keys] check faile
   secret; no secret; the key in no error.
 - `store.test.ts`, `routes.test.ts`: set, replace, model, remove; team admin and member; guests and API tokens
   refused; fail closed; the audit event and the email (no key, no hint in either); account close and team delete.
+- `routes.test.ts` "No AI": read, set and cleared; refusals; no settings write sets it; the door refuses `key` and
+  `which` for the person alone, with and without the secret. `account-api.test.ts`: the internal `ai-off` read.
+  `settings-ui` `ai-enabled.test.tsx`: hide and return on the page, on focus, the kept answer, a guest. Each app has a
+  test that its AI entry points hide and return.
 - `internal.test.ts`: every refusal in order; team precedence; a non-member; a removed key stops at once; the
   planted key in no log line; the costs.
 - `@liveworkspace/ai`: 100% coverage.
@@ -207,6 +229,17 @@ Spec: [ai-keys.md "In the apps"](../ai-keys.md#in-the-apps).
 - **Images.** `ModelMessage.content` may be a list of parts (`text`, `image` with a media type and base64 data), for
   livediagram's photo reader; Claude gets `image` blocks with a base64 source, OpenAI `input_image` with a data URL,
   built-in AI the text parts only.
+- **No AI.** `ownKeyOf({ status: 'off' })` is `{ status: 'refused', reason: 'off', words: AI_OFF_WORDS }`; each
+  route answers it `403 AI_OFF` (`ai_off`). A route that lets the person pick built-in AI asks accounts anyway and
+  reads the answer through `builtInUnlessOff`, which keeps only the off refusal. One accounts call per AI request, as
+  for a key; never on a page load.
+- **No AI in the page** (`@liveworkspace/settings-ui/ai-enabled`). A module value with its listeners, read through
+  `useSyncExternalStore` (`useAiEnabled`, `aiEnabledNow`, `<AiOnly>`); `watchAiEnabled(request)` reads `GET ai-off`
+  as it starts, on `liveworkspace:ai-key-changed`, and on `focus` or `visibilitychange` to visible (at most once in
+  `REREAD_GAP_MS`, 2 s); a `401` turns AI on, any other failure keeps what is known. `setAiOff` keeps the answer in
+  `localStorage` (`liveworkspace:ai-off`, `'1'` or absent) and notifies. `useAiSourceScope` starts it per editor,
+  with `accountDoor()` for a signed-in person and null otherwise; `AiKeyPanel` and the welcome's Your AI step call
+  `setAiOff` with each answer that carries `off`.
 - **The page.** `useAiSource` reads `GET /api/account/ai-key` once per mount (no poll), and again on each
   `liveworkspace:ai-key-changed` window event, which `AiKeyPanel` dispatches after every change it makes, with no
   payload. `aiSourceOf(answer, teamId)` is pure: the team's key for a team the person has joined, else their own, else
