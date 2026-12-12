@@ -109,7 +109,11 @@ describe('the slide deck templates built from layouts', () => {
         for (const e of on) {
           const y = (centre(e).y - page.rect.y) / page.rect.height;
           const inBand = y >= BUILD_TOP && y <= BUILD_FOOT;
-          expect(buildOf(e) !== undefined, `${kind} ${slide.name} ${e.label}`).toBe(inBand);
+          // A rail across the steps (wider than a column and a half) is there from the start (Work Tracker 1734).
+          const spans = 'width' in e && e.width > (page.rect.width / slide.build) * 1.5;
+          expect(buildOf(e) !== undefined, `${kind} ${slide.name} ${e.label}`).toBe(
+            inBand && !spans,
+          );
           if (buildOf(e)) expect(buildOf(e)!.effect).toBe('rise');
         }
         // The slide's heading is never built.
@@ -118,8 +122,8 @@ describe('the slide deck templates built from layouts', () => {
       });
     }
     // Builds go column by column, so a slide of rows (Objectives, Work Tracker 1729; the Goal Scorecard, Work Tracker
-    // 1733) shows its points at once.
-    expect(built).toBeGreaterThanOrEqual(5);
+    // 1733) shows its points at once, and so does a loop (Class Lesson's water cycle on a Cycle, Work Tracker 1734).
+    expect(built).toBeGreaterThanOrEqual(4);
   });
 
   // Work Tracker 1733: the Data slides' words fit their boxes as the deck writes them (Quarterly Review's chart figure

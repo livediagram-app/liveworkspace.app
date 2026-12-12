@@ -11,6 +11,8 @@
 // measured.
 // 125,500 since Work Tracker 1731 (2026-12-12): the seven new Highlights slides say when to use each, when not and
 // what to fill in, where the layouts they replace said a line (125,263 measured, with the Media slides).
+// 126,000 since Work Tracker 1734 (2026-12-12): seven Steps slides in place of four, each saying when to use it, when
+// not and what to fill in, the strings already cut to a line each (125,856 measured).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -21,7 +23,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 125_500;
+export const TOOL_LIST_BUDGET_BYTES = 126_000;
 const SCHEMA_RESOURCE = 'livedocuments://schema/elements';
 
 type Listed = {

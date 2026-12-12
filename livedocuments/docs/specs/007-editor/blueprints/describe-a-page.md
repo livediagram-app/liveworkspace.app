@@ -20,9 +20,10 @@ agents use, and the same apply path as the MCP `change_pages` `layout` op and `w
     reference page, with each slot's role from `page-draft-slots.ts`: the page's heading, a card's texts, a
     stat's parts, by place; its cards from `page-draft-groups.ts`; `trend` when it holds a chart shape or a card
     with a `delta`) and asks for one name, a list's length fitting the content. Only `offeredCatalogue(kind, prompt)`
-    is listed, without the `numbered` layouts (two or more `figures` slots, each sample an `isOrdinal`: one digit, or
-    two with a leading zero) when `givesFigures(prompt)` (two or more numbers, one over 20 or with a unit, times and
-    years aside), and the `numbered` ones listed with "Numbered parts, not for figures."; and
+    is listed: the `numbered` layouts (two or more `figures` slots, each sample an `isOrdinal`: one digit, or two
+    with a leading zero) always, listed with "Step markers, not figures." and their figures named step markers, and
+    after the others when `givesFigures(prompt)` (two or more numbers, one over 20 or with a unit, times and years
+    aside); and
     without `hasTrendData(prompt)` (`page-draft-trend.ts`, word by word: a trend word, "last"/"previous"
     and a period, a signed figure, or two quarters, months or years) the `trend` layouts are left out.
     `readLayoutChoice(kind, text, prompt)` reads the reply through `layoutNamed` over the same offered list,

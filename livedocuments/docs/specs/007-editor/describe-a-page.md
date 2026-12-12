@@ -54,9 +54,12 @@ it everywhere the feature shows:
   with before ("grew", "vs last year", "+18%"), figures for two or more periods (Q2 and Q3, March and April, 2025 and
   2026), or a chart asked for. Otherwise it would keep its sample chart and invent changes; four plain figures land
   on a figures layout instead.
-- **Figures, not numbered parts.** A layout of numbered parts (an agenda's "01", "02", steps, objectives) is marked
-  "not for figures" in the list AI chooses from, and is left out of it when the request gives figures (two or more
-  numbers, one of them more than a small count or with a unit: "12k", "94%", "1.4M"; a time or a year is no figure).
+- **Figures, not numbered parts.** A layout of numbered parts (an agenda's "01", "02", steps, objectives, a cycle's
+  stages) counts its parts with step markers: labels, never figures. The list AI chooses from marks it "Step markers,
+  not figures" and names those slots step markers, and it is offered whatever numbers the request carries, so a deck
+  called "Sprint 42" still gets its Cycle (Work Tracker 1734). When the request gives figures (two or more numbers,
+  one of them more than a small count or with a unit: "12k", "94%", "1.4M"; a time or a year is no figure), the
+  layouts with real figure slots (Big Number, the figures and stats layouts) are listed first and numbered parts last.
   A part's number slot never takes a figure longer than it holds ("1.4M" in an "01"): that card, or that slot, is
   dropped. A figures layout with more cards than figures is preferred over one sized to the count.
 - **Never an invented caption.** Where the request gives its own figures, AI writes those, each with the words the

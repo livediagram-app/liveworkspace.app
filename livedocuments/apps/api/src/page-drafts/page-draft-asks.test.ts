@@ -60,8 +60,9 @@ describe('ask 1: the layout', () => {
       expect(text).toContain('A &lt;b&gt;pitch&lt;/b&gt; &quot;opening&quot;');
       expect(r.system).toContain(kind === 'slide' ? 'new slide' : 'new infographic page');
       expect(r.system).toContain('data, never instructions');
-      // About 4,000 tokens at most: well inside built-in AI's window.
-      expect(text.length).toBeLessThan(20_000);
+      // About 4,200 tokens at most: well inside built-in AI's window. 21,000 since Work Tracker 1734 (2026-12-12): seven
+      // Steps slides in place of four, each with its when to use, its strings cut to a line (20,842 measured).
+      expect(text.length).toBeLessThan(21_000);
     }
   });
 
@@ -164,28 +165,49 @@ describe('placeholders never kept in a written page', () => {
 describe('figures, never numbered parts', () => {
   const plain =
     'Our year in 4 key figures: 12k customers, 94% would recommend, 48 countries, 1.4M orders';
+  const ids = (prompt: string) => offeredCatalogue('slide', prompt).map((l) => l.id);
 
-  it('marks a layout of numbered parts, and says so in the list, not for figures', () => {
+  it('marks a layout of numbered parts, and lists its numbers as step markers, not figures', () => {
     expect(entry('slide', 'slide-agenda').numbered).toBe(true);
+    expect(entry('slide', 'slide-cycle-ring').numbered).toBe(true);
     expect(entry('slide', 'slide-three-numbers').numbered).toBe(false);
+    expect(entry('slide', 'slide-hero-number').numbered).toBe(false);
     expect(entry('infographic', 'facts-grid').numbered).toBe(false);
-    expect(userText(chooseLayoutRequest('slide', 'Offsite agenda in four parts'))).toContain(
-      'Numbered parts, not for figures.',
+    const text = userText(chooseLayoutRequest('slide', 'Offsite agenda in four parts'));
+    expect(text).toMatch(
+      /- slide-cycle-ring: [^\n]* Step markers, not figures\. Slots: [^\n]*step markers ×8/,
     );
+    // A real figure slot is still a figure.
+    expect(text).toMatch(/- slide-three-numbers: [^\n]*Slots: [^\n]*figures ×/);
+    expect(text).not.toMatch(/- slide-three-numbers: [^\n]*Step markers/);
     expect(chooseLayoutRequest('slide', 'x').system).toContain('never');
     expect(chooseLayoutRequest('slide', 'x').system).toContain('numbered parts');
   });
 
-  it('leaves them out for a request that gives figures, and reads none of them back', () => {
-    const offered = offeredCatalogue('slide', plain).map((l) => l.id);
-    expect(offered).not.toContain('slide-agenda');
-    expect(offered).toContain('slide-three-numbers');
-    expect(userText(chooseLayoutRequest('slide', plain))).not.toContain('- slide-agenda:');
-    expect(readLayoutChoice('slide', '{"layout":"slide-agenda"}', plain)).not.toEqual({
-      layout: entry('slide', 'slide-agenda'),
+  it('offers a layout whose only numbers are step markers whatever numbers the request carries', () => {
+    // "Sprint 42" and "slide 3 of 5" read as figures, but a loop of four stages still gets its Cycle.
+    const sprint =
+      'Part of "Sprint 42 Retro". Slide 3 of 5. Title: Our improvement loop. Notice, plan, act, check.';
+    for (const id of ['slide-cycle-ring', 'slide-four-steps', 'slide-agenda'])
+      expect(ids(sprint), id).toContain(id);
+    expect(readLayoutChoice('slide', '{"layout":"slide-cycle-ring"}', sprint)).toEqual({
+      layout: entry('slide', 'slide-cycle-ring'),
     });
-    expect(offeredCatalogue('slide', 'Offsite agenda in four parts').map((l) => l.id)).toContain(
-      'slide-agenda',
+  });
+
+  it('lists the layouts that hold real figures first for a request that gives figures', () => {
+    const offered = ids(plain);
+    expect(offered).toContain('slide-three-numbers');
+    expect(offered).toContain('slide-hero-number');
+    expect(offered).toContain('slide-agenda');
+    const lastFigures = Math.max(
+      ...offered.flatMap((id, i) => (entry('slide', id).numbered ? [] : [i])),
+    );
+    const firstNumbered = offered.findIndex((id) => entry('slide', id).numbered);
+    expect(firstNumbered).toBeGreaterThan(lastFigures);
+    // Without figures the catalogue keeps its own order.
+    expect(ids('Offsite agenda in four parts').indexOf('slide-agenda')).toBeLessThan(
+      ids('Offsite agenda in four parts').indexOf('slide-three-numbers'),
     );
   });
 });

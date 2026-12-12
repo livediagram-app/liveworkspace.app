@@ -27,8 +27,8 @@
         "{\"title\": \"Before and after onboarding\", \"subtitle\": \"What changed for a new customer.\", \"body\": [\"Before\", \"Setup took three days\", \"Five emails to get started\", \"Half needed support\", \"After\", \"Setup takes ten minutes\", \"One guided screen\", \"A quarter need support\", \"New customers reach value on their first day.\"], \"notes\": \"The new onboarding was the biggest single change this quarter. Here is what it did for new customers.\"}"
       ],
       [
-        "{\"layout\": \"process\"}",
-        "{\"title\": \"How we ship now\", \"subtitle\": \"One loop, every week.\", \"body\": [\"Plan\", \"Build\", \"Launch\", \"Learn\", \"Agree the goal and the customer.\", \"Make the smallest useful thing.\", \"Release it to real people.\", \"Measure, then plan again.\", \"A release every week, and a lesson with each one.\"], \"notes\": \"This is how every team ships now. The loop is short on purpose: we learn something every week.\"}"
+        "{\"layout\": \"slide-cycle-ring\"}",
+        "{\"title\": \"Every team ships on the same weekly loop\", \"body\": [\"Every week\", \"one release, one lesson\", \"HOW WE SHIP NOW\", \"Plan\", \"Agree the goal and the customer.\", \"Build\", \"Make the smallest useful thing.\", \"Launch\", \"Release it to real people.\", \"Learn\", \"Measure, then plan again.\"], \"notes\": \"This is how every team ships now. The loop is short on purpose: we learn something every week.\"}"
       ],
       [
         "{\"layout\": \"slide-key-points\"}",
