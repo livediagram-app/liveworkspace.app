@@ -53,6 +53,8 @@ applied with its other tab settings (`templateCanvasOverrides`), so the picker, 
 - The theme stays the document's: a design draws in the theme's colours and follows a theme change.
 - Decks take the design with rhythm (bold on title and section slides, quieter between); a slide on a moving
   background wears no design over it (one design to a page).
+- A frame design sits clear of a slide's words: Quarterly Review's corner brackets are drawn at 0.7 of their scale, so
+  the top-left one never touches the cover's eyebrow (Work Tracker 1735).
 - Written documents wear quiet designs (paper grain, linen, side rail, corner accents, edge bands, soft shadows, noise,
   grid) and formal ones the Professional finish.
 - The designed deliverables (poster, year in review, résumé, recipe card, group card, storyboard, floor plan, social

@@ -77,14 +77,18 @@ function workBar(
   };
   if (state === 'committed')
     return accentShape(k, 'square', x, y, w, h, { ...words, strokeWidth: 'none' });
+  // Exploring: the Outline preset's dashed accent edge over no fill of its own, so the page shows through (its paper
+  // fill, and the Soft preset's shade, are near black on a dark page).
   if (state === 'exploring') {
     return k.shape('square', x, y, w, h, {
       ...words,
       colorPreset: 'outline',
       strokeColor: undefined,
+      fillColor: 'transparent',
     });
   }
-  return muted(outlined(k, 'square', x, y, w, h, words));
+  // Shipped: a grey outline at full strength, so its swatch in the key reads on a dark page too.
+  return outlined(k, 'square', x, y, w, h, { ...words, strokeWidth: 'medium' });
 }
 
 // ---------- The layouts
@@ -396,16 +400,16 @@ export function ganttPlanSlide(k: Kit): Element[] {
     );
     return y;
   };
+  // Today's line before the bars, so it runs under their fills (as Roadmap's does); its pill at the rows' foot.
+  const tx = at(PLAN_TODAY);
+  els.push(markerLine(k, tx, wTop + u * 5.2, bottom - wTop - u * 5.2));
   STREAMS.forEach(([name, owner, from, to, done, status], i) => {
     const y = row(i, name, owner);
     const mid = y + rh / 2;
     els.push(
-      // The span a hairline capsule, so the weeks still to do read on a light page and a dark one alike (the theme's
-      // own track sinks into a dark page); over it the theme's bar, filled in the accent to how far it has got, with no
-      // track and no percentage of its own: the status says how it stands.
-      outlined(k, 'square', at(from) + u * 0.6, mid - barH / 2, (to - from) * ww - u * 1.2, barH, {
-        borderRadius: 'full',
-      }),
+      // The span one progress bar, so it moves as one and a full fill reaches its end: its track in the Tinted preset
+      // (a tint of the accent on a light page, a shade of it on a dark one, where the plain track sinks), filled in
+      // the accent to how far it has got, with no percentage of its own: the status says how it stands.
       k.shape(
         'progress-bar',
         at(from) + u * 0.6,
@@ -415,7 +419,8 @@ export function ganttPlanSlide(k: Kit): Element[] {
         {
           progress: done,
           progressHidePercent: true,
-          fillColor: 'transparent',
+          colorPreset: 'tinted',
+          strokeWidth: 'none',
         },
       ),
       i === LATE
@@ -434,11 +439,7 @@ export function ganttPlanSlide(k: Kit): Element[] {
     hairline(k, 0, bottom, W),
     milestoneDiamond(k, at(PLAN_LAUNCH), ly + rh / 2, u * 5, 'accent'),
   );
-  const tx = at(PLAN_TODAY);
-  els.push(
-    markerLine(k, tx, wTop + u * 5.2, bottom - wTop - u * 5.2),
-    markerPill(k, tx, u * 94.6, u * 14, u * 5, 'TODAY'),
-  );
+  els.push(markerPill(k, tx, u * 94.6, u * 14, u * 5, 'TODAY'));
   return els;
 }
 
@@ -509,9 +510,11 @@ export function keyDatesSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const narrow = narrowSlide(k);
-  const tileTop = u * 35;
-  const tile = u * (narrow ? 24 : 26);
-  const nameTop = tileTop + tile + u * 5;
+  // On 16:9 each tile takes its column's full width and the row sits a little higher, so the dates fill the slide and
+  // its foot is not left empty; on 4:3 the tiles are square.
+  const tileTop = u * (narrow ? 35 : 33);
+  const th = u * (narrow ? 24 : 30);
+  const nameTop = tileTop + th + u * (narrow ? 5 : 6);
   return [
     ...head(
       k,
@@ -522,37 +525,31 @@ export function keyDatesSlide(k: Kit): Element[] {
       const [day, month, name, note] = DATES[i]!;
       const next = i === NEXT_DATE;
       const ink = next ? { textColor: ON_ACCENT } : {};
+      const tw = narrow ? th : size;
       return [
         next
-          ? accentShape(k, 'square', at, tileTop, tile, tile, {
+          ? accentShape(k, 'square', at, tileTop, tw, th, {
               borderRadius: 'lg',
               strokeWidth: 'none',
             })
-          : card(k, at, tileTop, tile, tile),
-        k.text(at, tileTop + u * 3, tile, u * 13, day, {
-          ...display(k, 10, 9),
+          : card(k, at, tileTop, tw, th),
+        k.text(at, tileTop + th * 0.04, tw, th * 0.6, day, {
+          ...display(k, 12.5, 9),
           textAlignX: 'center',
           textAlignY: 'bottom',
           ...ink,
         }),
         (next ? (el: Element) => el : muted)(
-          k.text(at, tileTop + u * 16.6, tile, u * 5, month, {
-            ...slideType(k, 2.8),
+          k.text(at, tileTop + th * 0.68, tw, u * 5, month, {
+            ...slideType(k, narrow ? 2.8 : 3.4),
             textBold: true,
             textAlignX: 'center',
             ...ink,
           }),
         ),
-        k.text(at, nameTop, size, u * 6.4, name, { ...sized(k, 3.8, 3), textBold: true }),
+        k.text(at, nameTop, size, u * 6.8, name, { ...sized(k, 4.2, 3), textBold: true }),
         muted(
-          k.text(
-            at,
-            nameTop + u * 7.4,
-            size - u * 2,
-            H - nameTop - u * 7.4,
-            note,
-            sized(k, 2.9, 2.6),
-          ),
+          k.text(at, nameTop + u * 8, size - u * 2, H - nameTop - u * 8, note, sized(k, 3.2, 2.6)),
         ),
       ];
     }),

@@ -19,7 +19,12 @@ const STYLES: Partial<Record<TemplateKind, TemplateStyle>> = {
   // Decks
   'slide-deck': { design: deck('soft-mesh'), font: 'poppins', finish: 'flexible' },
   'launch-keynote': { design: deck('aurora'), font: 'space-grotesk', finish: 'flexible' },
-  'quarterly-review': { design: deck('corner-accents'), font: 'inter', finish: 'professional' },
+  // Its brackets at 0.7 of their scale, clear of the eyebrow in the top-left corner (Work Tracker 1735).
+  'quarterly-review': {
+    design: { ...deck('corner-accents'), scale: 0.7 },
+    font: 'inter',
+    finish: 'professional',
+  },
   'board-update': { design: deck('side-rail'), font: 'inter', finish: 'professional' },
   'team-welcome': { design: deck('blobs'), font: 'poppins', finish: 'flexible' },
   'workshop-kickoff': { design: deck('dots'), font: 'nunito', finish: 'sketch' },
