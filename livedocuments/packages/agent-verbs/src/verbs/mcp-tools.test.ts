@@ -11,6 +11,7 @@ describe('the MCP tool verbs', () => {
       'change_pages',
       'write_article',
       'style_document',
+      'list_layouts',
       'list_images',
       'upload_image',
       'delete_image',
@@ -58,6 +59,7 @@ describe('the MCP tool verbs', () => {
   it('read only where a read-only token could call them', () => {
     const reads = MCP_TOOL_VERBS.filter((v) => v.behaviour === 'read').map((v) => v.mcp.tool);
     expect(reads).toEqual([
+      'list_layouts',
       'list_images',
       'find_documents',
       'read_document',

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({ imageResult: () => ({ content: [] }) }));
 
 import { ARTICLE_MARKDOWN_MAX } from '@livedocuments/document';
+import { LAYOUT_CATEGORIES, layoutsInCategory } from '@livedocuments/templates';
 import { connectTestClient } from './mcp-test-client';
 
 // The Pages tools end to end through a real SDK client (docs/specs/024-agents/pages-for-agents.md): a
@@ -218,5 +219,44 @@ describe('style_document', () => {
     const out = await call(handler, 'style_document', { theme: 'forest' });
     expect(out.isError).toBe(true);
     expect(out.content[0]!.text).toContain('("Slides" restyled first)');
+  });
+
+  // docs/specs/015-api/mcp-server.md §4.5e (Work Tracker 1767): a category's layouts on request, with no api call, and
+  // a layout id named straight away still lays the page out as before.
+  it('list one category’s layouts of a kind, each with when to use it', async () => {
+    const { handler, sent } = api(() => done());
+    for (const kind of ['slide', 'infographic'] as const) {
+      for (const c of LAYOUT_CATEGORIES) {
+        const out = await call(handler, 'list_layouts', { kind, category: c.id });
+        expect(out.isError, `${kind} ${c.id}`).toBeFalsy();
+        expect(out.structuredContent).toEqual({
+          kind,
+          category: c.id,
+          label: c.label,
+          job: c.job,
+          layouts: layoutsInCategory(kind, c.id)!.layouts.map((l) => ({
+            id: l.id,
+            label: l.label,
+            whenToUse: l.whenToUse,
+          })),
+        });
+      }
+    }
+    expect(sent).toEqual([]);
+  });
+
+  it('refuse a category that is not one of the eleven', async () => {
+    const { handler } = api(() => done());
+    const out = await call(handler, 'list_layouts', { kind: 'slide', category: 'Intro' });
+    expect(out.isError).toBe(true);
+  });
+
+  it('take a layout id named straight away, as agents that never list do', async () => {
+    const { handler, sent } = api(() => done());
+    const id = layoutsInCategory('slide', 'data')!.layouts[0]!.id;
+    const change = { op: 'add', kind: 'slide', layout: id, text: { title: 'Q3' } };
+    const out = await call(handler, 'change_pages', { changes: [change] });
+    expect(out.isError).toBeFalsy();
+    expect(sent).toEqual([{ pages: [change] }]);
   });
 });

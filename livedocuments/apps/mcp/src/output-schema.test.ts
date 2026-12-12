@@ -237,6 +237,11 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
     args: { documentId: 'd1', format: 'json' },
   },
   { tool: 'list_templates', output: 'listTemplatesOutput', args: {} },
+  {
+    tool: 'list_layouts',
+    output: 'listLayoutsOutput',
+    args: { kind: 'infographic', category: 'data' },
+  },
   { tool: 'search_icons', output: 'searchIconsOutput', args: { query: 'database' } },
   {
     tool: 'create_document',

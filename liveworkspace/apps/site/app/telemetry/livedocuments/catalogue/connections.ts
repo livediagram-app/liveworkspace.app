@@ -47,6 +47,11 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
   mcpTool('FindDocuments', 'Find Documents', 'Searching the user’s documents by name.'),
   mcpTool('ReadDocument', 'Read Document', 'Reading one document’s tabs and elements.'),
   mcpTool('ListTemplates', 'List Templates', 'Listing the templates a document can start from.'),
+  mcpTool(
+    'ListLayouts',
+    'List Layouts',
+    'Listing one category of page layouts, with when to use each.',
+  ),
   mcpTool('SearchIcons', 'Search Icons', 'Finding icons by name for diagram boxes.'),
   mcpTool(
     'ListImages',

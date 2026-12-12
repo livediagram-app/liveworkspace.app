@@ -630,6 +630,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone turned on My Shares, to see the documents they shared to the Community and how they are doing.',
   'Mcp|Used|AddTab': 'An AI tool connected over MCP added a new tab to a document.',
   'Mcp|Used|CreateDocument': 'An AI tool connected over MCP created a new document.',
+  'Mcp|Used|ListLayouts':
+    'An AI tool connected over MCP listed one category of page layouts, to pick a layout for a page.',
   'Mcp|Used|FindDocuments':
     "An AI tool connected over MCP searched for one of the user's documents.",
   'Mcp|Used|ReadDocument': "An AI tool connected over MCP read a document's contents.",
@@ -2071,6 +2073,7 @@ export const API_OPERATIONS: Readonly<Record<string, string>> = {
   ListCustomThemes: "listing an account's saved custom themes",
   ListFolders: "listing an account's folders",
   ListImages: 'listing the images saved to an account',
+  ListLayouts: 'listing one category of page layouts, from an AI tool connected over MCP',
   ListShareLinks: "listing a document's share links",
   ListShared: 'listing documents shared with a visitor',
   ListTeamInvites: "listing an account's pending team invites",
