@@ -143,10 +143,12 @@ export function agendaDay(k: Kit): Element[] {
     const railTop = u * 12;
     return [
       ...top,
-      display(k, 0, u * 12, colW, u * 32, DAY.title, 7.5),
-      lead(k, 0, u * 44, colW, u * 18, DAY.lead, 3.1),
+      // Stacked close: the title's box holds two lines (a longer title shrinks to it), the lead under it, the facts
+      // under the lead, so no band opens down the column.
+      display(k, 0, u * 12, colW, u * 20, DAY.title, 7.5),
+      lead(k, 0, u * 34, colW, u * 16, DAY.lead, 3.1),
       ...DAY.facts.flatMap(([label, value], i) =>
-        labelledFact(k, 0, H - u * 37 + i * u * 12.5, colW, label, value),
+        labelledFact(k, 0, u * 54 + i * u * 12, colW, label, value),
       ),
       ...timeRail(k, rx, railTop, W - rx, (H - railTop) / n, 3.3),
     ];
@@ -290,9 +292,9 @@ export const MEETING = {
   before: 'Read the onboarding bets one-pager and bring one question for Maya.',
 };
 const TOTAL_MINUTES = MEETING.items.reduce((sum, item) => sum + item[4], 0);
-// How each need is drawn: the decision solid in the accent, a discussion tinted, the rest outlined.
-const toneOf = (need: string): TagTone =>
-  need === 'Decide' ? 'accent' : need === 'Discuss' ? 'tint' : 'outline';
+// How each need is drawn: the decision solid in the accent, the rest outlined, so only the decision stands out (a
+// tinted pill reads as solid on a dark page).
+const toneOf = (need: string): TagTone => (need === 'Decide' ? 'accent' : 'outline');
 
 /** Where the time goes: one bar of blocks as wide as each item's minutes, numbered as the items are, the decision's in
  *  the accent and the rest tinted, under a quiet "Where the 45 minutes go". */
