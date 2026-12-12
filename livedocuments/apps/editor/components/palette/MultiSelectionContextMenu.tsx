@@ -66,6 +66,7 @@ import {
   TextSizeControl,
 } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { TypographySections } from './TypographySections';
+import { BackdropMenuSection } from './BackdropMenuSection';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { ArrowPresetsSection, ShapePresetsSection, shapeSupportsPresets } from './PresetSections';
 import { MultiPlacementSections } from './MultiPlacementSections';
@@ -194,6 +195,8 @@ export function MultiSelectionContextMenu({
         // Alignment + Markers, mirroring the single-element menu; arrow
         // and table text formats via the content Text section instead.
         const showTextFlyout = !!markerSrc || !!alignSrc;
+        // The unlocked texts the Backdrop section sets (docs/specs/011-theme/page-designs.md "Backdrop per text box").
+        const backdropTexts = boxedSel.filter((el) => el.type === 'text' && el.locked !== true);
         return (
           <>
             {/* Placement group (Layer / Shape / Rotation) — see
@@ -330,6 +333,14 @@ export function MultiSelectionContextMenu({
                       />
                     </div>
                   </MenuAccordionSection>
+                ) : null}
+                {/* Backdrop: the selection's texts' plates (docs/specs/011-theme/page-designs.md). */}
+                {backdropTexts.length > 0 ? (
+                  <BackdropMenuSection
+                    texts={backdropTexts}
+                    ops={props.elementStyle}
+                    accordion={sectionProps('m-backdrop')}
+                  />
                 ) : null}
                 {/* Markers (docs/specs/009-elements/shape-markers.md) — for every marker-capable shape in the
                       selection. */}

@@ -71,9 +71,26 @@ describe('the Page Design panel’s choices', () => {
     });
     expect(warn.scrimmed).toBe(0);
     expect(warn.failing).toBe(scrim.failing);
+    const off = designTileSvg({
+      design: { id: 'diagonal-stripes', intensity: 1, calm: 0, guard: 'warn' },
+      theme,
+      paperDark: false,
+      elements: [{ ...(el as object), backdrop: 'off' } as never],
+      idPrefix: 'x-',
+    });
+    expect(off.failing).toBe(0);
+    expect(off.waived).toBe(scrim.failing);
     expect(guardLine(true, 2, 0)).toBe('2 texts on this page are hard to read on this design.');
     expect(guardLine(false, 1, 1)).toBe('A scrim keeps 1 text on this page readable.');
     expect(guardLine(false, 0, 0)).toBe('Every text on this page reads clearly.');
+    // Texts pinned Off are named apart and never counted (docs/specs/011-theme/page-designs.md "Backdrop per text box").
+    expect(guardLine(true, 0, 0, 1)).toBe('1 text with Backdrop Off is not counted.');
+    expect(guardLine(true, 2, 0, 3)).toBe(
+      '2 texts on this page are hard to read on this design. 3 texts with Backdrop Off are not counted.',
+    );
+    expect(guardLine(false, 1, 1, 1)).toBe(
+      'A scrim keeps 1 text on this page readable. 1 text with Backdrop Off is not counted.',
+    );
   });
 
   it('names the tab design on the home row', () => {

@@ -11,7 +11,7 @@ import {
 } from '@livedocuments/document';
 import { useQuickStyle } from './useQuickStyle';
 
-function setup(tab: Tab, selection: string[]) {
+function setup(tab: Tab, selection: string[], editsBlocked = false) {
   let elements: Element[] = tab.elements;
   const commit = vi.fn((map: (els: Element[]) => Element[]) => {
     elements = map(elements);
@@ -22,7 +22,7 @@ function setup(tab: Tab, selection: string[]) {
       activeTab: tab,
       theme: defaultScheme('light'),
       selectionIds: new Set(selection),
-      editsBlocked: false,
+      editsBlocked,
       liveElements: () => elements,
       commit,
       memory,
@@ -64,5 +64,35 @@ describe('useQuickStyle swatches on a themed canvas', () => {
     } as unknown as Tab;
     const { result } = setup(tab, ['q1']);
     expect(result.current.view!.sections.stroke!.ink).toBe(PEN_INK.dark);
+  });
+});
+
+// docs/specs/011-theme/page-designs.md "Backdrop per text box": the bar pins or frees a text's plate in one commit, and a
+// Participant or Viewer (edits blocked) gets no bar and changes nothing.
+describe('useQuickStyle Backdrop', () => {
+  const text = {
+    id: 'x1',
+    type: 'text',
+    x: 0,
+    y: 0,
+    width: 200,
+    height: 40,
+    label: 'Hi',
+  } as Element;
+  const tab = { id: 't', name: 'Doc', elements: [text] } as unknown as Tab;
+
+  it('offers Backdrop on a text, pins it On, and Auto drops the field again', () => {
+    const { result, commit, elements } = setup(tab, ['x1']);
+    expect(result.current.view!.sections.backdrop).toEqual({ value: 'auto', ids: ['x1'] });
+    act(() => result.current.setBackdrop('on'));
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect((elements()[0] as { backdrop?: string }).backdrop).toBe('on');
+  });
+
+  it('is offered to no one whose edits are blocked, and their pick changes nothing', () => {
+    const { result, commit } = setup(tab, ['x1'], true);
+    expect(result.current.view).toBeNull();
+    act(() => result.current.setBackdrop('off'));
+    expect(commit).not.toHaveBeenCalled();
   });
 });

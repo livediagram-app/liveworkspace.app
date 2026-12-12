@@ -279,3 +279,44 @@ export function IconAlignGlyph({ align }: { align: 'left' | 'above' | 'right' })
     </svg>
   );
 }
+
+// The Backdrop row's glyph (docs/specs/011-theme/page-designs.md "Backdrop per text box"): a text's two lines over its plate: filled when drawn, a dashed outline when not, struck through for Off; a small
+// four-point spark at the top right for Auto. 18 px, the 16-grid house style.
+export function BackdropGlyph({
+  plate,
+  spark = false,
+}: {
+  plate: 'drawn' | 'empty' | 'struck';
+  spark?: boolean;
+}) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+      {plate === 'drawn' ? (
+        <rect x="1.5" y="3.5" width="13.5" height="11" rx="3" fill="currentColor" opacity="0.28" />
+      ) : (
+        <rect
+          x="2"
+          y="4"
+          width="12.5"
+          height="10"
+          rx="2.6"
+          stroke="currentColor"
+          strokeWidth="1"
+          strokeDasharray="2 1.6"
+          opacity="0.6"
+        />
+      )}
+      <rect x="4.5" y="7.2" width="7.5" height="1.6" rx="0.8" fill="currentColor" />
+      <rect x="4.5" y="10.2" width="5" height="1.6" rx="0.8" fill="currentColor" />
+      {plate === 'struck' ? (
+        <path d="M2.5 15.5 15 2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      ) : null}
+      {spark ? (
+        <path
+          d="M15 0.8 15.7 2.6 17.4 3.3 15.7 4 15 5.8 14.3 4 12.6 3.3 14.3 2.6Z"
+          fill="currentColor"
+        />
+      ) : null}
+    </svg>
+  );
+}

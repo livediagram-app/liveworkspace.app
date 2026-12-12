@@ -23,6 +23,8 @@ readability.
 - **Family**: a group of designs in the catalogue (Gradients, Geometric and the rest).
 - **Tuning**: a design's settings beyond its id (colours, intensity, scale and the rest, "Fine tuning").
 - **Scrim**: a soft plate in the page's own colour laid under a text the contrast guard finds hard to read.
+- **Backdrop**: a text box's own say over its scrim (`TextElement.backdrop`): **Auto** (absent) follows the contrast
+  guard, **On** always lays the plate, **Off** never does.
 
 ## The catalogue
 
@@ -179,6 +181,23 @@ Designs keep words readable in three ways.
   no plate at all. The guard is a
   setting of the design: **Add a scrim** (the default) or **Warn only**, which draws no scrim and says in the panel how
   many texts are hard to read.
+- **Backdrop per text box.** Each text box's **Backdrop** (owner, 2026-12-12: "configurable in the text options that
+  appear when I click the textbox, on or off, regardless of theme") is **Auto**, **On** or **Off**:
+  - **Auto** (the default, nothing stored) follows the guard as above, so a document made before Backdrop existed
+    draws exactly as it did.
+  - **On** lays the same plate (the page's own colour at the scrim's strength, the same reach and corners) under the
+    box whatever the theme or design: on a page with no design, on a page that opts out of the tab design, and with
+    the guard on Warn only. An On box with no words draws no plate, as the guard's never does.
+  - **Off** never lays one, even where the guard would.
+  - A box pinned On or Off is the person's choice, not the guard's: it is never counted as hard to read. Warn only's
+    line says how many texts the guard would flag but Backdrop Off leaves bare ("1 text with Backdrop Off is not
+    counted."), and Add a scrim's count is the guard's own plates.
+  - The choice is stored on the box, so it survives a theme or design change, a restyle, copy and paste, undo and
+    redo, and draws the same on screen and in every export (each one draws the page's plates with its design, or
+    alone where the page wears none; PPTX gives such a page a picture background, as it does a designed page).
+  - Where it is set: the **Backdrop** button of the [Quick Style bar](../008-canvas/quick-style-panel.md) that shows
+    when a text box is selected (on a phone, its row in Appearance), and the element menu's **Text** flyout. Both
+    work on a multi-selection, and Auto is the way back to following the guard.
 
 ## Rhythm and continuity
 
@@ -206,6 +225,8 @@ speed?, rhythm?, flow?, guard? }`; every tuning field is absent at its default, 
   none); a field out of range or of the wrong type is dropped (its default stands). An older editor, which knows no
   designs, ignores the fields and draws the page without one.
 - **Apply to All Tabs** copies the tab design with the rest of the style.
+- `TextElement.backdrop?: 'on' | 'off'`: absent is Auto, so an older document reads as it always did, and an older
+  editor, which knows no Backdrop, ignores the field and draws the guard's plates.
 
 ## Agents
 
@@ -216,6 +237,9 @@ speed?, rhythm?, flow?, guard? }`; every tuning field is absent at its default, 
 - An agent's page preview draws a page an article's estimate adds past the tab's own ("added as the writing is laid
   out") in the tab design, resolved as the next page of the row, since the page the editor adds wears it.
 - The command line (`livedocuments page set`) takes the same, as `--design` and `--tab-design`.
+- A text's Backdrop is an element field like its other styles: `set` takes `backdrop` (`on`, `off`, or `null` for
+  Auto), a whole element may carry it, a value off the list is refused naming the two, and the views print
+  `backdrop=on` or `backdrop=off` on a pinned text (nothing on an Auto one).
 - **Saved designs.** `list_templates` lists the designs saved to the caller's My Work and teams (`savedDesigns`: id,
   title, whose), and `livedocuments page designs` prints them. Either one's id, as `saved:<id>`, is a design anywhere a
   design id is taken (`design`, `tab_design`, `--design`, `--tab-design`); the tool or command reads the saved design
@@ -227,6 +251,9 @@ speed?, rhythm?, flow?, guard? }`; every tuning field is absent at its default, 
 - **Editor**: picks and tunes the tab design and page overrides.
 - **Participant** and **Viewer**: see every design (animated ones animate), and change none: the Tab Style dialog is
   only offered on an editable tab, and the setters refuse a blocked session.
+- A text box's **Backdrop** is the Editor's, like every style of the box: a Participant and a Viewer see the plate and
+  are offered no Backdrop control (the Quick Style bar stands down for them, and their element menu has no Text
+  flyout).
 
 ## Performance
 
@@ -248,6 +275,8 @@ speed?, rhythm?, flow?, guard? }`; every tuning field is absent at its default, 
 tuning change), `PageDesignAnimated` (Animate turned on). A saved design is `Tab · Changed · PageDesignSaved` when saved and
 `PageDesignSavedApplied` when applied, with nothing else (never its name, its team or its tuning); the Library's own
 `Library · Created` counts the save as for any item.
+A text's Backdrop set from the Quick Style bar is `Element · Changed · QuickBackdrop`, from the element menu
+`Element · Changed · Backdrop`, with nothing else.
 
 ## Non-goals
 

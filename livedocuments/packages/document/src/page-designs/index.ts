@@ -6,6 +6,7 @@ export * from './palette';
 export * from './render';
 export * from './resolve';
 export * from './guard';
+export { anyBackdropOn, pinnedPlates, plateUnder } from './backdrop';
 export * from './pick';
 export * from './edits';
 export * from './export';

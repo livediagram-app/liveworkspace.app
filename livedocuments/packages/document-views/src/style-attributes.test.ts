@@ -63,3 +63,14 @@ describe('a scaled text size', () => {
     expect(style({ ...createText(0, 0), textSize: 30 })).toBe('text=30');
   });
 });
+
+// docs/specs/011-theme/page-designs.md "Backdrop per text box": a pinned text says so; Auto prints nothing.
+describe('a text backdrop in the views', () => {
+  it('prints backdrop=on or backdrop=off on a pinned text, nothing on an Auto one', () => {
+    expect(style({ ...createText(0, 0), backdrop: 'on' })).toBe('backdrop=on');
+    expect(style({ ...createText(0, 0), font: 'serif', backdrop: 'off' })).toBe(
+      'font=serif backdrop=off',
+    );
+    expect(style(createText(0, 0))).toBe('');
+  });
+});

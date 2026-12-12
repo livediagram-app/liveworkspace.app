@@ -3,6 +3,7 @@
 // hook (useQuickStyle) commits these; nothing here touches state.
 import {
   ARROW_THICKNESS_PX,
+  backdropOf,
   DEFAULT_ANIMATION_SPEED,
   positionsInlineIcon,
   arrowThicknessOf,
@@ -22,6 +23,7 @@ import {
   type QuickSwatchSlot,
   type ShapeElement,
   type TextAlignX,
+  type TextBackdropChoice,
   type TextElement,
   type ThemeDefinition,
 } from '@livedocuments/document';
@@ -33,7 +35,14 @@ import {
 
 type QuickStyleTarget = ShapeElement | ArrowElement | TextElement;
 type QuickSectionId =
-  'stroke' | 'background' | 'textColour' | 'width' | 'style' | 'textAlign' | 'iconAlign';
+  | 'stroke'
+  | 'background'
+  | 'textColour'
+  | 'backdrop'
+  | 'width'
+  | 'style'
+  | 'textAlign'
+  | 'iconAlign';
 export type QuickSwatchValue = 0 | QuickSwatchSlot;
 // Ink, the eighth choice of the Stroke and Text colour rows (docs/specs/008-canvas/quick-style-panel.md
 // "Colours"): stored by name, drawn in its version for the canvas.
@@ -50,6 +59,8 @@ export type QuickIconAlign = 'left' | 'above' | 'right';
 export const QUICK_WIDTHS: readonly QuickWidth[] = ['thin', 'medium', 'thick'];
 export const QUICK_TEXT_ALIGNS: readonly TextAlignX[] = ['left', 'center', 'right'];
 export const QUICK_ICON_ALIGNS: readonly QuickIconAlign[] = ['left', 'above', 'right'];
+// The Backdrop row (docs/specs/011-theme/page-designs.md "Backdrop per text box"): Auto follows the contrast guard.
+export const QUICK_BACKDROPS: readonly TextBackdropChoice[] = ['auto', 'on', 'off'];
 const SHAPE_STYLES: readonly QuickStrokeStyle[] = ['solid', 'dashed', 'dotted'];
 const ARROW_STYLES: readonly QuickStrokeStyle[] = ['solid', 'dashed', 'flowing'];
 
@@ -73,6 +84,8 @@ export type QuickStyleView = {
       ink: string;
       paint: string | null;
     };
+    // `ids`: the texts it sets, whose plate the button shows.
+    backdrop?: { value: TextBackdropChoice | null; ids: string[] };
     width?: { value: QuickWidth | null };
     style?: { value: QuickStrokeStyle | null; options: readonly QuickStrokeStyle[] };
     textAlign?: { value: TextAlignX | null };
@@ -97,6 +110,7 @@ function supportsQuickSection(el: QuickStyleTarget, section: QuickSectionId): bo
     case 'background':
       return el.type === 'shape' && supportsFillColor(el) && !takesChartPalette(el.shape);
     case 'textColour':
+    case 'backdrop':
       return el.type === 'text';
     case 'width':
     case 'style':
@@ -200,6 +214,10 @@ function styleOf(el: ShapeElement | ArrowElement): QuickStrokeStyle | null {
   return style === 'solid' || style === 'dashed' || style === 'dotted' ? style : null;
 }
 
+function backdropChoiceOf(el: QuickStyleTarget): TextBackdropChoice {
+  return backdropOf(el) ?? 'auto';
+}
+
 function iconAlignOf(el: QuickStyleTarget): QuickIconAlign | null {
   if (el.type !== 'shape') return null;
   const pos = el.iconPosition ?? 'left';
@@ -261,6 +279,13 @@ export function quickStyleView(
       ink,
       value: shared(textColour.map((el) => swatchValue(el, theme, 'text', swatches))),
       paint: shared(textColour.map((el) => paintOf(el, 'text', swatches, ink))),
+    };
+  }
+  const backdrop = supporting('backdrop');
+  if (backdrop.length > 0) {
+    sections.backdrop = {
+      value: shared(backdrop.map(backdropChoiceOf)),
+      ids: backdrop.map((el) => el.id),
     };
   }
   const width = lined('width');
@@ -392,4 +417,11 @@ export function applyQuickIconAlign(el: Element, align: QuickIconAlign): Element
   if (el.type !== 'shape' || !isQuickStyleTarget(el) || !supportsQuickSection(el, 'iconAlign'))
     return el;
   return { ...el, iconPosition: align };
+}
+
+// Auto drops the field, so the text follows the contrast guard again; On or Off pins it.
+export function applyQuickBackdrop(el: Element, backdrop: TextBackdropChoice): Element {
+  if (el.type !== 'text' || !isQuickStyleTarget(el)) return el;
+  const { backdrop: _was, ...rest } = el;
+  return backdrop === 'auto' ? rest : { ...rest, backdrop };
 }

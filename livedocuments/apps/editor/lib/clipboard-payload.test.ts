@@ -262,3 +262,28 @@ describe('articlePasteIsCanvas', () => {
     expect(articlePasteIsCanvas(data({ html: '<p>x</p>', text: copied }))).toBe(true);
   });
 });
+
+// docs/specs/011-theme/page-designs.md "Backdrop per text box": a copied text keeps its pinned plate.
+describe('a text backdrop through copy and paste', () => {
+  it('round-trips backdrop on and off, and a bad value drops that text alone', () => {
+    const text = (id: string, backdrop?: string) =>
+      ({
+        id,
+        type: 'text',
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 30,
+        label: 'Hi',
+        ...(backdrop ? { backdrop } : {}),
+      }) as unknown as Element;
+    const pasted = parseElementsPayload(
+      serialiseElements([text('a', 'on'), text('b', 'off'), text('c'), text('d', 'loud')]),
+    )!;
+    expect(pasted.map((el) => [el.id, (el as { backdrop?: string }).backdrop])).toEqual([
+      ['a', 'on'],
+      ['b', 'off'],
+      ['c', undefined],
+    ]);
+  });
+});

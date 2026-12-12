@@ -3,10 +3,11 @@
 // Each drawn page's design view (lib/page-design-views.ts), worked out once per change of what it reads: the tab's
 // design, the pages, the settled elements (never a drag frame), the theme, the chrome's light or dark and a hovered
 // background. While a Fine Tune control moves, only the pages on screen redraw. A page whose view is unchanged keeps its object (pageDesignViews' reuse), so its sheet skips the render.
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useAppearance } from '@livedocuments/ui';
 import type { Element } from '@livedocuments/document';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
+import { publishPlated } from '@/lib/backdrop-plated';
 import { pageDesignViews, type PageDesignView } from '@/lib/page-design-views';
 import { previewedBackground, usePageBackgroundPreview } from '@/lib/page-background-preview';
 import { useDesignTuning } from '@/lib/page-design-tuning';
@@ -39,7 +40,7 @@ export function usePageDesignViews(
   // A Fine Tune gesture redraws only the pages on screen, read once as it starts; the rest catch up as it settles.
   const tuning = useDesignTuning();
   const redraw = useMemo(() => (tuning ? pagesOnScreen() : undefined), [tuning]);
-  return useMemo(
+  const views = useMemo(
     () =>
       pageDesignViews({
         tabDesign: pageDesign,
@@ -54,4 +55,7 @@ export function usePageDesignViews(
       }),
     [pageDesign, pages, rowPages, settled, theme, appearance, tabFont, preview, redraw],
   );
+  // Which texts wear a plate now, for the Quick Style bar's Backdrop (docs/specs/011-theme/page-designs.md).
+  useEffect(() => publishPlated(views.values()), [views]);
+  return views;
 }

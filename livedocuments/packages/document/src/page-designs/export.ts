@@ -5,9 +5,11 @@ import { getBuiltInTheme } from '@liveworkspace/element-model/themes';
 import { resolveFontStack } from '@liveworkspace/model-core/fonts';
 import type { Tab } from '../index';
 import { layOutPages, pagesOf, type LaidOutPage } from '../page';
+import { anyBackdropOn, pinnedPlates } from './backdrop';
+import { n } from './draw-kit';
 import { designGuard } from './guard';
 import { designPalette, type DesignTheme } from './palette';
-import { paintPageDesign, pageDesignSvg } from './render';
+import { paintPageDesign, pageDesignSvg, scrimsSvg, type DesignScrim } from './render';
 import { resolvePageDesigns } from './resolve';
 import { tabPageDesignOf } from './tuning';
 
@@ -28,13 +30,32 @@ export function pageWearsDesign(
   return !!tabPageDesignOf(tab);
 }
 
+/** The plates the texts pinned On ask for on a page that wears no design ("Backdrop per text box"), in page px, read
+ *  where the tab's row lays the page; none when no text is pinned On. */
+export function pagePinnedPlates(
+  tab: DesignTab,
+  page: LaidOutPage,
+  { theme, paperDark = false }: { theme?: DesignTheme; paperDark?: boolean } = {},
+): DesignScrim[] {
+  if (!anyBackdropOn(tab.elements)) return [];
+  const laid = layOutPages(pagesOf(tab)).find((p) => p.id === page.id) ?? page;
+  const { base } = designPalette(theme ?? getBuiltInTheme(tab.theme), page, paperDark);
+  return pinnedPlates(laid.rect, tab.elements, base).scrims;
+}
+
+/** Whether the page draws a design layer in an export: its design, or a plate a text pinned On asks for. */
+export function pageDrawsDesignLayer(tab: DesignTab, page: LaidOutPage): boolean {
+  return pageWearsDesign(tab, page) || pagePinnedPlates(tab, page).length > 0;
+}
+
 /** Whether any page of the tab wears a design. */
 export function tabHasPageDesign(tab: DesignTab): boolean {
   return !!tabPageDesignOf(tab) || pagesOf(tab).some((p) => p.design && p.design.id !== 'none');
 }
 
-/** The design `page` wears as still SVG markup in canvas coordinates, or '' when it wears none. `paperDark` draws a
- *  page without a fill as dark (only where the screen is copied; an export prints on white). */
+/** The design `page` wears as still SVG markup in canvas coordinates, with its plates; on a page that wears none, the
+ *  plates the texts pinned On ask for alone, or '' when there are none. `paperDark` draws a page without a fill as
+ *  dark (only where the screen is copied; an export prints on white). */
 export function pageDesignExportSvg(
   tab: DesignTab,
   page: LaidOutPage,
@@ -45,13 +66,19 @@ export function pageDesignExportSvg(
   }: { theme?: DesignTheme; paperDark?: boolean; idPrefix?: string } = {},
 ): string {
   const tabDesign = tabPageDesignOf(tab);
-  if (!tabDesign && !page.design) return '';
+  const platesAlone = () => {
+    const plates = pagePinnedPlates(tab, page, { ...(theme ? { theme } : {}), paperDark });
+    return plates.length
+      ? `<g transform="translate(${n(page.rect.x)} ${n(page.rect.y)})" aria-hidden="true">${scrimsSvg(plates)}</g>`
+      : '';
+  };
+  if (!tabDesign && !page.design) return platesAlone();
   const own = layOutPages(pagesOf(tab));
   // A page an article's estimate adds past the tab's own (the preview's "added as the writing is laid out") wears the
   // tab's design as the page the editor adds will: it is resolved as the next page of the row.
   const row = own.some((p) => p.id === page.id) ? own : [...own, page];
   const r = resolvePageDesigns(tabDesign, row, tab.elements).get(page.id);
-  if (!r) return '';
+  if (!r) return platesAlone();
   const laid = row.find((p) => p.id === page.id);
   const palette = designPalette(
     theme ?? getBuiltInTheme(tab.theme),

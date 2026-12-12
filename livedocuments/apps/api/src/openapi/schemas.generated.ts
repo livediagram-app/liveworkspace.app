@@ -9773,6 +9773,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "TextBackdrop": {
+    "enum": [
+      "on",
+      "off"
+    ],
+    "type": "string"
+  },
   "TextElement": {
     "additionalProperties": false,
     "properties": {
@@ -9790,6 +9797,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "aspectLocked": {
         "type": "boolean"
+      },
+      "backdrop": {
+        "$ref": "#/components/schemas/TextBackdrop"
       },
       "build": {
         "$ref": "#/components/schemas/ElementBuild"

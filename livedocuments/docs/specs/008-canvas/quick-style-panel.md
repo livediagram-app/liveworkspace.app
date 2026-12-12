@@ -3,7 +3,8 @@
 While one or more shapes, arrows and / or text elements are selected, a small toolbar beside the
 page's title bar offers the handful of style choices people reach for most: stroke colour, fill,
 text colour (for text elements), stroke width, stroke style, text alignment and icon alignment. Each
-is one button that opens a popover with its choices. What you choose there (or in the context menu)
+is one button that opens a popover with its choices. A text element also gets its **Backdrop** (the plate under its
+words, [Page designs](../011-theme/page-designs.md) "Backdrop per text box"). What you choose there (or in the context menu)
 is remembered for the next shape of the same kind you draw.
 
 (It was a floating panel on the canvas's right edge, the Quick style panel. The file keeps its name
@@ -51,8 +52,8 @@ one row of page chrome: what the selection looks like, then what the page looks 
 - **On the selection's page.** It sits on the page under the centre of most of the styled elements;
   a selection off every page puts it on the nearest page. Only one page shows it at a time.
 - **One button per row**, in the row order below, each shown only while its row applies to the
-  selection (a text element alone shows Text and nothing else). Short names: **Stroke**, **Fill**,
-  **Text**, **Width**, **Line**, **Align** and **Icon**.
+  selection (a text element alone shows Text and Backdrop). Short names: **Stroke**, **Fill**,
+  **Text**, **Backdrop**, **Width**, **Line**, **Align** and **Icon**.
 - **Each button shows its value**: a colour button draws the colour in force as a small chip (the
   no-colour chip for a transparent fill, a split chip when the selection disagrees); the others draw
   the glyph of the option in force (the line weight, the dash, the alignment), or their first option's
@@ -99,6 +100,7 @@ each a section, the bar a button):
 | Stroke (Stroke)        | Shapes + arrows                                       | 7 colours, then Ink                |
 | Background (Fill)      | Shapes                                                | 7 colours, then Transparent        |
 | Text colour (Text)     | Text elements                                         | 7 colours, then Ink                |
+| Backdrop (Backdrop)    | Text elements                                         | Auto / On / Off                    |
 | Stroke width (Width)   | Shapes + arrows                                       | Thin / Medium / Thick              |
 | Stroke style (Line)    | Shapes                                                | Solid / Dashed / Dotted            |
 |                        | Arrows                                                | Solid / Dashed / Flowing           |
@@ -132,6 +134,15 @@ opens nothing.
   it a text element was the one kind the bar could not dress. The row is for text elements only:
   a shape's label colour travels with its background (see Style memory) and stays in the context
   menu, and offering both would put two rows of colour on every shape.
+- **Backdrop** is the text's plate ([Page designs](../011-theme/page-designs.md) "Backdrop per text box"). Its
+  button shows whether the plate is drawn now: a text with a plate behind its line, or the line alone, and a small
+  dot in the corner while the choice is Auto (the guard decides), so the button always says what is on the page. Its
+  popover is the row of three, **Auto** (follow the page design's contrast guard), **On** and **Off**, over one line
+  saying what is drawn now ("Auto: a plate is drawn now, as the design makes these words hard to read."; "Auto: no
+  plate is needed here."; "On, whatever the theme or design."; "Off, whatever the theme or design."). Auto is the
+  way back to following the guard. A mixed selection marks no option and its button draws the muted mixed glyph; a
+  pick pins (or frees) every selected text, one undo step. It is offered on every text, a page design or not: On draws
+  the plate on any page.
 - A section shows when at least one selected element supports it (a background for a shape that has
   one, a border for a shape that draws one, a label slot for alignment, text colour for a text
   element). Sticky notes, tables, images and the other non-shape elements are not styled by the
@@ -355,7 +366,7 @@ WCAG 2.2 AA.
 Per [Telemetry + public transparency dashboard](../017-telemetry/telemetry.md), each bar choice emits
 `Element·Changed` with its own token, distinct from the context menu's, so bar use can be read
 against menu use: `QuickStroke`,
-`QuickBackground`, `QuickTextColour`, `QuickStrokeWidth`, `QuickStrokeStyle`, `QuickTextAlign`, and `QuickIconAlign` (`QuickCorners` and `QuickClearStyles` are retired with their controls). Opening a button's popover, or its row in a phone's Appearance sheet, emits
+`QuickBackground`, `QuickTextColour`, `QuickBackdrop`, `QuickStrokeWidth`, `QuickStrokeStyle`, `QuickTextAlign`, and `QuickIconAlign` (`QuickCorners` and `QuickClearStyles` are retired with their controls). Opening a button's popover, or its row in a phone's Appearance sheet, emits
 `UI·Opened·QuickStyle<Button>` (`QuickStyleStroke`, `QuickStyleFill`, ...), so the buttons people
 reach for can be read too. Editing the palette is a setting, not a style change: `UI·Changed·QuickSwatchCustom`
 when a swatch is overridden, `UI·Changed·QuickSwatchReset` when an override is cleared, both
