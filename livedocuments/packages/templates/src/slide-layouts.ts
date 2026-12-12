@@ -2,7 +2,7 @@
 // under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
 // also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
 // (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts,
-// slide-layouts-agenda.ts, slide-layouts-explain.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
 // 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -13,13 +13,12 @@ import { AGENDA_SLIDE_LAYOUTS, type AgendaSlideLayoutId } from './slide-layouts-
 import { CONTENT_SLIDE_LAYOUTS, type ContentSlideLayoutId } from './slide-layouts-explain';
 import { HIGHLIGHTS_SLIDE_LAYOUTS, type HighlightsSlideLayoutId } from './slide-layouts-highlights';
 import { slideComparison } from './slide-layouts-carried-compare';
-import { slideTimeline } from './slide-layouts-carried-steps';
 import { STEPS_SLIDE_LAYOUTS, type StepsSlideLayoutId } from './slide-layouts-steps';
-import { slideProjectPlan, slideRoadmap, slideTeam } from './slide-layouts-carried-plans';
+import { TIME_SLIDE_LAYOUTS, type TimeSlideLayoutId } from './slide-layouts-time';
+import { slideTeam } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
 import { MEDIA_SLIDE_LAYOUTS, type MediaSlideLayoutId } from './slide-layouts-media';
 import { compareCardsSlide, teamThreeSlide } from './slide-layouts-designed';
-import { milestonesSlide, nowNextLaterSlide } from './slide-layouts-time';
 import {
   callToActionSlide,
   contactSlide,
@@ -42,9 +41,8 @@ export type SlideLayoutId =
   | HighlightsSlideLayoutId
   | DataSlideLayoutId
   | StepsSlideLayoutId
+  | TimeSlideLayoutId
   | 'slide-closing'
-  | 'slide-milestones'
-  | 'slide-now-next-later'
   | 'slide-summary'
   | 'slide-cta'
   | 'slide-next-steps'
@@ -57,9 +55,6 @@ export type SlideLayoutId =
   | 'slide-pricing-table'
   // The slide-owned copies of what were infographic layouts (slide-layouts-carried-*.ts).
   | 'slide-comparison'
-  | 'slide-timeline'
-  | 'slide-roadmap'
-  | 'slide-project-plan'
   | 'slide-team';
 
 // The slide catalogue's categories: the eleven both catalogues share, in order.
@@ -123,46 +118,8 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...DATA_SLIDE_LAYOUTS,
   // The Steps ones (slide-layouts-steps.ts).
   ...STEPS_SLIDE_LAYOUTS,
-  copied(
-    'slide-timeline',
-    'time',
-    'Timeline',
-    'Five dated milestones, each with a note',
-    'Use for five dated milestones: history or what happened when.',
-    slideTimeline,
-  ),
-  own(
-    'slide-milestones',
-    'time',
-    'Milestones',
-    'Five years along a rail, what happened under each',
-    'Use for five years or dates along a rail.',
-    milestonesSlide,
-  ),
-  copied(
-    'slide-roadmap',
-    'time',
-    'Roadmap',
-    'Now, Next and Later, three items each',
-    'Use for a plan in three horizons without fixed dates.',
-    slideRoadmap,
-  ),
-  own(
-    'slide-now-next-later',
-    'time',
-    'Now, Next, Later',
-    'A roadmap in three columns of cards',
-    'Use for now, next and later as three columns of points.',
-    nowNextLaterSlide,
-  ),
-  copied(
-    'slide-project-plan',
-    'time',
-    'Project Plan',
-    'Workstreams as bars across six weeks, a launch milestone and today',
-    'Use for a dated schedule of workstreams.',
-    slideProjectPlan,
-  ),
+  // The Time ones (slide-layouts-time.ts).
+  ...TIME_SLIDE_LAYOUTS,
   copied(
     'slide-comparison',
     'detail',

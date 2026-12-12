@@ -334,7 +334,7 @@ export function tagPill(
  *  dark one alike (an open check's circle, a decision's outcome card, a cycle's ring). */
 export function outlined(
   k: Kit,
-  kind: 'square' | 'circle',
+  kind: 'square' | 'circle' | 'diamond',
   x: number,
   y: number,
   w: number,
@@ -367,4 +367,75 @@ export function accentTick(k: Kit, x: number, y: number, d: number, size = 0.6):
       iconWeight: 'bold',
     }),
   ];
+}
+
+// ---------- The Time layouts' parts (Work Tracker 1735): an upright hairline, today's marker and a milestone diamond.
+
+/** An upright hairline doing a job (a quarter's or a week's start, a rail): the hairline's slate, `h` tall. */
+export function uprightHairline(k: Kit, x: number, y: number, h: number): Element {
+  return k.shape('square', x, y, Math.max(1, k.u * HAIRLINE_UNITS), h, {
+    label: '',
+    fillColor: HAIRLINE_FILL,
+    strokeColor: 'transparent',
+    strokeWidth: 'none',
+    opacity: HAIRLINE_OPACITY,
+  });
+}
+
+// Today's marker (and We Are Here) is drawn in the neutral Slate preset: a mid grey that reads on a light page and a
+// dark one alike in every theme, with white words on it, so it never competes with the accent the plan's work carries.
+const MARKER_PRESET = 'slate';
+const MARKER_UNITS = 0.5;
+
+/** Today's line: an upright sliver in the slate marker preset, centred on `x`. */
+export function markerLine(k: Kit, x: number, y: number, h: number): ShapeElement {
+  const w = Math.max(2, k.u * MARKER_UNITS);
+  return k.shape('square', x - w / 2, y, w, h, {
+    label: '',
+    colorPreset: MARKER_PRESET,
+    strokeColor: undefined,
+    strokeWidth: 'none',
+  });
+}
+
+/** Today's pill (Today, We Are Here): the slate marker preset, its words bold at a label size, centred on `cx`. */
+export function markerPill(
+  k: Kit,
+  cx: number,
+  y: number,
+  w: number,
+  h: number,
+  label: string,
+): ShapeElement {
+  return k.shape('square', cx - w / 2, y, w, h, {
+    label,
+    colorPreset: MARKER_PRESET,
+    strokeColor: undefined,
+    strokeWidth: 'none',
+    borderRadius: 'full',
+    textBold: true,
+    textSize: labelPx(k, 2.4),
+  });
+}
+
+/** How a milestone diamond is drawn: solid in the accent (the big date), slate (a gate passed) or outlined (to come). */
+export type MilestoneTone = 'accent' | 'slate' | 'outline';
+
+/** A milestone: a diamond `d` across centred on `cx`, `cy`, in the accent, the slate or a hairline outline. */
+export function milestoneDiamond(
+  k: Kit,
+  cx: number,
+  cy: number,
+  d: number,
+  tone: MilestoneTone,
+): ShapeElement {
+  const x = cx - d / 2;
+  const y = cy - d / 2;
+  if (tone === 'outline') return outlined(k, 'diamond', x, y, d, d, { strokeWidth: 'medium' });
+  return k.shape('diamond', x, y, d, d, {
+    label: '',
+    colorPreset: tone === 'accent' ? 'bold' : MARKER_PRESET,
+    strokeColor: undefined,
+    strokeWidth: 'none',
+  });
 }
