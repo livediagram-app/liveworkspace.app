@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactElement } from 'react';
 import { HintSurface } from './hint/HintSurface';
+import type { HintPlacement } from './hint/place-hint';
 import { accessibleNameOf, nameSaysLabel, showsOwnName } from './hint/trigger-text';
 import { useHint } from './hint/useHint';
 
@@ -12,7 +13,12 @@ export type TooltipProps = {
   // The control this tooltip names holds keyboard focus outside it (a row whose cut-off title it wraps): it opens as
   // focus on the control itself would. Absent, only focus inside the wrapper opens it.
   focused?: boolean | undefined;
+  // Below the control first, then above, right, left: for a control right under its own heading, which a tooltip
+  // above would cover (Home's What You Can Make tiles).
+  below?: boolean | undefined;
 };
+
+const BELOW_FIRST: readonly HintPlacement[] = ['bottom', 'top', 'right', 'left'];
 
 // A tooltip: the control's name, after an 800 ms hover or at once on keyboard
 // focus, never on touch, and never on a control that already shows its name uncut (docs/specs/004-interface-design/tooltips-hover-cards-popovers.md). Never the only carrier of
@@ -20,7 +26,7 @@ export type TooltipProps = {
 //
 // The wrapper is `display: contents`, so the control keeps its place in any
 // grid or flex layout and callers need no layout props.
-export function Tooltip({ label, children, focused }: TooltipProps) {
+export function Tooltip({ label, children, focused, below }: TooltipProps) {
   const { open, attach, anchor, triggerProps, surfaceProps } = useHint('tooltip', {
     quiet: (el) => showsOwnName(el, label),
     focusHeld: focused,
@@ -43,7 +49,12 @@ export function Tooltip({ label, children, focused }: TooltipProps) {
         {children}
       </span>
       {open ? (
-        <HintSurface kind="tooltip" anchor={anchor} surfaceProps={surfaceProps}>
+        <HintSurface
+          kind="tooltip"
+          anchor={anchor}
+          surfaceProps={surfaceProps}
+          order={below ? BELOW_FIRST : undefined}
+        >
           {label}
         </HintSurface>
       ) : null}

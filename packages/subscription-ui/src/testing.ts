@@ -4,6 +4,7 @@ import {
   limitsFor,
   priceList,
   type MeResponse,
+  type OrganisationBilling,
   type OwnerScope,
   type OwnerView,
   type SubscriptionSummary,
@@ -83,6 +84,8 @@ export type Service = {
   teamRequest?: { sent: boolean; askedAt: number };
   /** `/team?id=`: the teams an organisation's admin may read though their token doesn't name them. */
   entered?: Record<string, TeamSubscription>;
+  /** `/organisation?id=`: each organisation's billing, as its admins read it; any other is not found. */
+  organisations?: Record<string, OrganisationBilling>;
 };
 
 /** When the tests' requests for Pro for Teams are made: 21 November 2026. */
@@ -110,6 +113,10 @@ export function serviceFetch(service: Service = {}) {
     if (path.startsWith('/team?')) {
       const found = service.entered?.[url.searchParams.get('id') ?? ''];
       return found ? json({ team: found }) : json({ error: 'not_found' }, 404);
+    }
+    if (path.startsWith('/organisation?')) {
+      const found = service.organisations?.[url.searchParams.get('id') ?? ''];
+      return found ? json(found) : json({ error: 'not_found' }, 404);
     }
     if (path.startsWith('/owner')) {
       const scope = url.searchParams.get('scope') ?? '';
