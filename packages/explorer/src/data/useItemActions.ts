@@ -151,6 +151,10 @@ export function createItemActions({
           ? { folderId: to.folderId }
           : { folderId: to.folderId, teamId: to.teamId };
       const from = { folderId: item.folderId, teamId: item.teamId };
+      // The Files counts kept for both places move with it (space.ts `moveFilesCount`): out of the root it leaves, into
+      // the root it joins, so a team's first file moved in never reads "Files 0" beside its new Dashboard tab.
+      const unfrom = moveFilesCount(client, item, -1);
+      const unto = moveFilesCount(client, { ...to, archivedAt: null }, 1);
       const ok = await optimistic(
         item,
         item.archivedAt
@@ -159,6 +163,10 @@ export function createItemActions({
         () => client.updateItem(item.id, input),
         `Couldn’t move ${named(item)}. Try again.`,
       );
+      if (!ok) {
+        unfrom();
+        unto();
+      }
       // Into a team, within or between teams, or out of one to My Work.
       if (ok && (item.teamId || to.teamId)) {
         onOrganise?.(

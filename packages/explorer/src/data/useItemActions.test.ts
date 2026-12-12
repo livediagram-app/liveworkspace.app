@@ -6,6 +6,7 @@ import { createItemOverlay } from './overlay';
 import type { ToastApi } from '../ui/Toasts';
 import { createItemActions, trashedToast } from './useItemActions';
 import { noteSpaceFilled, spaceFilledOf } from './space-filled';
+import { filesCountOf } from '../explorer/space-tabs/space';
 
 function setup() {
   const item = makeItem(1);
@@ -115,6 +116,22 @@ describe('item actions: optimistic, with rollback', () => {
     // Moved to Archived: out of every space.
     await actions.archive({ ...item, teamId: null });
     expect(spaceFilledOf(index.client, '')).toBe(false);
+  });
+
+  it('moves the Files counts kept for both places with a move, and back when it is refused', async () => {
+    const { item, index, actions } = setup();
+    filesCountOf(index.client, { team: null }, 3);
+    filesCountOf(index.client, { team: 'team-1' }, 0);
+    await actions.move(item, { folderId: null, teamId: 'team-1' });
+    expect(filesCountOf(index.client, { team: null }, null)).toBe(2);
+    expect(filesCountOf(index.client, { team: 'team-1' }, null)).toBe(1);
+    // Into a folder: it leaves the root, and the root's count with it.
+    await actions.move({ ...item, teamId: 'team-1' }, { folderId: 'f1', teamId: 'team-1' });
+    expect(filesCountOf(index.client, { team: 'team-1' }, null)).toBe(0);
+    index.fail.set('updateItem', new IndexError(409, 'not_team_member'));
+    await actions.move({ ...item, teamId: null }, { folderId: null, teamId: 'team-1' });
+    expect(filesCountOf(index.client, { team: null }, null)).toBe(2);
+    expect(filesCountOf(index.client, { team: 'team-1' }, null)).toBe(0);
   });
 
   it('takes a refused move back to the old folder and team', async () => {
