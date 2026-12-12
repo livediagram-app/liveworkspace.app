@@ -274,21 +274,18 @@ export function featureMatrixSlide(k: Kit): Element[] {
   const narrow = narrowSlide(k);
   const colW = W * (narrow ? 0.36 : 0.32);
   const tx = colW + u * (narrow ? 6 : 10);
-  const footTop = u * 80;
+  // On the table's last rule, so the note on the prices sits in the price row's band, level with it.
+  const footTop = (H * (FEATURES.length - 1)) / FEATURES.length;
   return [
     muted(eyebrow(k, 0, 0, colW, 'PLANS COMPARED')),
     displayTitle(k, 0, u * 7.5, colW, u * 34, 'Team has all a council office needs', 6.4, 5.2),
     lead(k, 0, u * 44, colW, u * 24, 'Branded reports and a client portal for every inspector.'),
     hairline(k, 0, footTop, colW),
     muted(
-      k.text(
-        0,
-        footTop + u * 3,
-        colW,
-        H - footTop - u * 3,
-        'Per inspector a month, billed yearly.',
-        sized(k, 2.8, 2.5),
-      ),
+      k.text(0, footTop, colW, H - footTop, 'Per inspector a month, billed yearly.', {
+        ...sized(k, 2.8, 2.5),
+        textAlignY: 'middle',
+      }),
     ),
     featureTable(k, tx, 0, W - tx, H, FEATURES, FEATURED),
   ];
