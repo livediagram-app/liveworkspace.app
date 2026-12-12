@@ -12,6 +12,9 @@ from the code. Paths are relative to the repository root.
 | `liveworkspace/apps/site/lib/onboarding.ts`                                 | The site's reads and writes, the detour after sign-up, the safe `next`, telemetry      |
 | `liveworkspace/apps/site/app/welcome/page.tsx`                              | The page (static, `noindex`)                                                           |
 | `liveworkspace/apps/site/components/welcome/`                               | The flow: `WelcomeFlow`, the stage art, the dock and each step                         |
+| `liveworkspace/apps/site/components/welcome/step-swap.tsx`                  | A step change: the leaving layer, the arriving one, the eased height                   |
+| `liveworkspace/apps/site/components/welcome/art/orbit.tsx`                  | The orbits' clock, ring maths and the items riding them                                |
+| `liveworkspace/apps/site/components/welcome/welcome-memory.ts`              | The 10-minute memory of where the flow was, and the `?step=` address                   |
 | `liveworkspace/apps/site/components/explorer/SetupCard.tsx`                 | Home's Finish setting up card                                                          |
 | `liveworkspace/apps/site/app/welcome/welcome-motion.css`                    | The stage's look and motion (a content stylesheet, so its long motion is allowed)      |
 | `liveworkspace/apps/site/app/telemetry/_all/Onboarding.tsx`                 | All Apps' Onboarding tab, its figures in `onboarding-figures.ts`                       |
@@ -72,14 +75,14 @@ left, the welcome reached against the setup finished, and both a day.
 
 ### The steps' doors
 
-| Step    | Read                                                                                | Write                                                                       |
-| ------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| You     | `GET /api/account/profile?timeZone=` (`requestProfileHost`)                         | `PATCH /api/account/profile` (name on Continue, colour and picture at once) |
-| Team    | `teamsHost.myTeams()`                                                               | `answer`, `create`, `invite`, `resetInviteLink`                             |
-| Connect | Drive `config()`/`status()`, `accountSecurity.signInMethods()`, `GET /push/devices` | Drive's `/drive/connect`, `connectGoogle()`, `registerThisBrowser`          |
-| Your AI | `GET /api/account/ai-key`                                                           | `PUT /api/account/ai-key` (the key once; the field cleared)                 |
-| Tools   | `GET /api/account/tokens` every 3 s while open and visible                          | none                                                                        |
-| Start   | `WORK_KINDS` (the Explorer's hero)                                                  | none: Finish opens `startHref(app, category=…)`                             |
+| Step    | Read                                                                                | Write                                                                                             |
+| ------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| You     | `GET /api/account/profile?timeZone=` (`requestProfileHost`)                         | `PATCH /api/account/profile` (name on Continue, colour and picture at once)                       |
+| Team    | `teamsHost.myTeams()` (its `organisations`, the admin ones offered)                 | `answer`, `create` (`newTeamInput`, as New Team), `invite`, `resetInviteLink`                     |
+| Connect | Drive `config()`/`status()`, `accountSecurity.signInMethods()`, `GET /push/devices` | Drive's `/drive/connect`, `connectGoogle()`, `registerThisBrowser`                                |
+| Your AI | `GET /api/account/ai-key`                                                           | `PUT /api/account/ai-key` (the key once; the field cleared)                                       |
+| Tools   | `GET /api/account/tokens` every 3 s while open and visible                          | none                                                                                              |
+| Start   | `WORK_KINDS` (the Explorer's hero, for the pictures), each start kind's `makes`     | none: Finish opens `/new?` + `startQuery(app)` (`workKindMakeQuery`: `template=…`, `structure=…`) |
 
 ### Token sources
 
@@ -96,6 +99,25 @@ tool) writes `mcp`. `GET /tokens` answers it. Rows made before the column read `
   drawing, 240 px tall at most), the heading, the lede, the step's controls, and the actions in a bar fixed to the
   bottom with `env(safe-area-inset-bottom)` padding. Targets are 44 px. A focused field scrolls into view above the
   bar (`scroll-margin-bottom`).
-- **Motion.** The step's stage keys on the step, so it fades in (`wl-art-in`, 500 ms); the beams sweep in turn
-  (`wl-beam`, 80 ms apart); reduced motion (the system's, or Settings' `data-reduce-motion`) swaps every move for a
-  150 ms fade. The heading takes focus on each step (`preventScroll`), and the page scrolls to the top.
+- **Motion.** `StepSwap` (step-swap.tsx) holds the picture and the heading: on a new screen it keeps the old one as
+  an absolutely placed, `inert`, `aria-hidden` layer running `wl-step-out` (150 ms, `micro`) and keys the new one with
+  `wl-step-in` (250 ms, `long`, `cubic-bezier(0.16, 1, 0.3, 1)`, fill `backwards` so no transform is left behind);
+  `--wl-dir` (1 forward, -1 back, set on `.wl-flow`) picks the side. The heading's layer starts 40 ms after the
+  picture's (`--wl-stagger`). The old layer leaves on `animationend`, or after `long` + 50 ms when no animation runs
+  (reduced motion, tests). The layer's own height eases (`short`, ease-out) from a measured inner box. The dock's
+  `<section>` is keyed only on being a step, and its body is the shared `AnimatedHeightBox`
+  (`@liveworkspace/workbench`, `enter` `forward` or `back`), which also eases every in-step height change. The
+  desktop stage's scale is worked out again only once the heights have settled (`long` after the last change), and
+  eases there. The backdrop's colours and the picture's colours are registered custom properties (`@property`, `<color>`), so they
+  ease over `long`. The beams sweep in turn (`wl-beam`, 80 ms apart). Reduced motion (the system's, or Settings'
+  `data-reduce-motion`) leaves no old layer, makes `wl-step-in` a 150 ms fade, and stops the orbit clock. The heading
+  takes focus on each step (`preventScroll`), and the page scrolls to the top.
+- **Orbits** (art/orbit.tsx). One `requestAnimationFrame` loop for the page, running while an orbit is mounted and
+  shown (the desktop's or the phone's, by the `lg` query), advancing a shared orbit time by at most 100 ms a frame (so
+  a hidden tab, where frames stop, picks up where it was). Each `Orbiter` writes its own `transform`, `z-index` and
+  opacity; beams and links that follow an item rewrite their SVG points. At time 0 the items stand where the still
+  picture draws them, which is what reduced motion shows.
+- **Memory** (welcome-memory.ts). `localStorage['lw-welcome-memory']` holds `{ account, screen, startApp, state, at }`,
+  written on every move; read at boot, it opens on `screen` when `account` is the signed-in one and `at` is under
+  `WELCOME_MEMORY_MS` (10 minutes) old. It is removed on the finish, Finish later and a join. Each move pushes
+  `?step=` (`replaceState` for the opening screen); `popstate` moves to the screen the address names.

@@ -25,8 +25,8 @@ The engineering detail is in [blueprints/onboarding.md](blueprints/onboarding.md
 
 One stage, dark first, with a daybreak light mode that follows the page's appearance. The liveworkspace prism is
 the light source; each step lights one app's colour in it, and the step's controls sit in one glass dock under the
-moment that never moves. A step bar at the top shows the six steps as the apps' prisms (the current one named), and
-**Finish later** at the top right. The order puts what you connect, your AI, and your assistant and terminal before your team (the
+moment that never moves. The top holds only the logo and **Finish later** at the top right (a phone adds `n of 6`);
+there is no step trail, and progress is the dock's "Saved as you go · n of 6" line (the owner, 2026-12-12). The order puts what you connect, your AI, and your assistant and terminal before your team (the
 owner, 2026-12-11).
 
 0. **Welcome.** "Welcome in, <first name>." Six beams leave the prism, one to each app. **Begin**, or **Skip to my
@@ -34,35 +34,58 @@ owner, 2026-12-11).
 1. **You.** Display name, the ten presence colours (the swatch row, the colour named), Show My Google Picture (only
    when the account has a Google picture), and the time zone the emails keep to, confirmed from the browser
    (Change… opens the picker). A live avatar: the initials in the colour, the cursor label with the name.
-   Saved through the profile API, the same as Settings › Profile.
+   Saved through the profile API, the same as Settings › Profile. The ten colours orbit the avatar in the picture, and
+   pressing one there picks it, as its swatch does.
 2. **Connect.** Google Drive (keep a copy of everything in your Drive,
    [005-drive](../005-drive/drive.md)), Google sign-in for an account made with an email code, and notifications in
    this browser ([push.md](push.md)). On an iPhone or iPad that has not added the site to its Home Screen the
    notifications row offers **Add to Home Screen** with the same steps as Settings. Each one is optional and says
-   so; Drive and Google leave for Google and come back to this step.
+   so; Drive and Google leave for Google and come back to this step. Each sits in a tile of its own (a bordered card,
+   its action inside it on the right): three side by side on a desktop, stacked full width on a phone, and the note
+   under them ("Drive and Google sign-in open Google…") sits apart from the tiles. In the picture the three orbit the
+   prism, and pressing one there does what its tile's action does (Connect, or turning notifications on).
 3. **Your AI.** Built-in AI (included, a daily allowance, no key) or your own key (Anthropic or OpenAI, billed by the
    provider, no daily limit). A key goes through the existing AI keys flow and nothing else
    ([ai-keys.md](ai-keys.md)): checked with the provider, sealed, its last four shown, never kept in the page, the
    onboarding state, telemetry or an address. A refused key says what the provider said and that nothing was saved.
+   Pressing Built-in AI or Your own key in the picture picks it, as its option below does. Under the key field, "Don't
+   have a key?" links to the help centre's step-by-step sections (How to get an Anthropic key, How to get an OpenAI
+   key, in "Your AI Keys") and to the picked provider's console, each in a new tab; Settings › AI's key editor shows
+   the same links, one shared piece (`KeyHelpLinks`).
 4. **Assistant and CLI.** The headline step: the one MCP connection and the one CLI side by side, one account and
    every app. The MCP address and the two CLI commands (`npm i -g liveworkspace`, `liveworkspace auth login`) each
    copy in one press, with where to paste them and an example of each (a chat asking for a flowchart; a terminal
    signing in). While the step is open the page reads the account's API tokens every few seconds and shows
    **Connected · <tool>** when a token made by the MCP connection exists and **Signed in** when one made by the CLI's
    sign-in does (each token records how it was made, [accounts.md "API tokens"](accounts.md#api-tokens)). It stops
-   reading when the step closes or the tab is hidden.
+   reading when the step closes or the tab is hidden. **Other assistants** opens the AI page in a new tab, so the
+   step stays where it was.
 5. **Team.** Invitations waiting for the person's verified address come first, each with its team, who invited
    them, the member count and when it ends (28 days from sending), and one-click **Join**. Joining needs a verified
-   address; the refusal says to sign in with the invited address. Otherwise: a team name, emails to invite (comma or
-   space separated, up to 20), and a join-link switch (made when the team is made). Or skip and work solo.
+   address; the refusal says to sign in with the invited address. With no invitation waiting the step opens on one
+   question, **Do you want to create a team?**, as two large tiles, each with its own small picture: **Yes** ("Work
+   together on shared files") and **No** ("Just me for now"). They are a radio pair (arrow keys move, Enter or Space
+   presses); on a phone they stack full width. **No** moves on exactly as Skip does (the step is skipped). **Yes**
+   slides into the team's fields (the same motion as a step change), with **Not now** to go back to the question.
+   Coming back to the step asks again, unless a team was made here, which it then shows. The fields: a team name, its organisation, emails to
+   invite (comma or space separated, up to 20), and a join-link switch (made when the team is made). Or skip and work
+   solo. The organisation is the New Team dialog's own choice ([organisations.md](organisations.md)), through the same
+   teams client call: an optional **Organisation** field naming a new organisation the person runs ("Left empty, it is
+   named after the team"); and when the person already runs one or more organisations, an **Organisation** choice of
+   **A new organisation** (the default, its name field shown only then) or one of those, so the team is made inside
+   the one picked. Each is a field of its own on a phone.
 6. **Start.** Each app shown with its own picture and a template to start from; the chosen one opens when the flow
-   finishes. Under it, as a secondary row, **Or bring work in**: Notion, Confluence and a Markdown folder (a new
+   finishes, as a new item already made from that template: Flowchart (livediagram), Kanban Board (liveplanner), Slide
+   Deck (livedocuments), Logo Design (livedesign), Virtual Office (livehuddle) and the Company Wiki structure
+   (liveknowledge). Each app's own `/new` link opens it (`?template=<kind>`, liveknowledge's `?structure=<id>`), never
+   the start's picker. Pressing an app's prism in the picture picks it. Under it, as a secondary row, **Or bring work in**: Notion, Confluence and a Markdown folder (a new
    knowledgebase in liveknowledge, whose start offers Import from each) and draw.io (livediagram's own import page).
 
 **Finish.** "You are all set, <first name>." Every beam turns inward. After Start's **Open <template>** the chosen
 start opens by itself two seconds later (the lede says so), with **Open <template>** to go at once and **Go to Home**
-for the Explorer; after Start's Skip nothing opens by itself. Steps that were skipped are named ("Connect and Your AI
-stay dim up top; Home shows one card for them").
+for the Explorer; after Start's Skip nothing opens by itself. Steps that were skipped are named in one plain line,
+with where to finish them: "You skipped Team." / "You skipped Team and Start." / "You skipped Connect, Team and
+Start.", then "Pick them up any time from Finish setting up on Home." ("it" for one). Nothing skipped, no line.
 
 ### Invited
 
@@ -70,20 +93,29 @@ When an invitation is waiting, **Begin** opens it before the steps: "<team> is w
 person, the team's members and when it ends. **Join <team>** joins and goes straight to the team's space in the
 Explorer; the Team step counts as done, the setup is left for later, and Home shows the Finish setting up card.
 **Set up my profile first** carries on to You, and the Team step still lists the invitation first. The invitation
-sits off the step bar, like Welcome.
+is not one of the six steps, like Welcome.
 
 ### Back, Skip and Continue
 
 The dock's actions: **Back** (a text button, hidden on the first step), **Skip**, and the step's main action
 (**Continue**, **Continue without** on Assistant and CLI until something is connected, **Open <template>** on Start).
-Skip moves on without saving that step's choices and marks the step skipped. A skipped step stays dim in the step
-bar.
+Skip moves on without saving that step's choices and marks the step skipped; the finish names it.
 
 ### Saved as you go
 
 Progress is the `onboarding` setting: where the person is, and which steps were skipped or done. Each move writes it.
 Coming back to `/welcome` part way through says "Welcome back, <first name>. Picking up at <step>." with **Start
 over**. **Finish later** writes it as `later` and goes to the destination; Home then shows the card.
+
+**Back where you were.** Each screen has its own address (`?step=<step>`, kept beside `next` and `again`), so the
+browser's Back and Forward move between the steps with the same motion as the dock's Back and Continue, rather than
+leaving the flow. Each move also remembers, in this browser, the screen, the Start pick and the progress, with the
+time and the account it belongs to. Leaving `/welcome` part way (a link, a reload, Back out of it) and coming back
+within 10 minutes opens on that screen, with no "Welcome back" line, whether or not the setting was written (a flow
+opened again from Help is quiet, so this is its only memory). After 10 minutes, or once the flow is finished
+(Continue on Start, Finish later, Skip to my work, joining a team), the memory is gone and the flow opens as above.
+Another account in the same browser never picks it up. Links that leave for something to read (Other assistants,
+Or bring work in) open in a new tab; Drive and Google sign-in leave in the same tab and come back.
 
 ### Finish setting up, on Home
 
@@ -103,12 +135,39 @@ Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile
   and the dock's actions sit in the thumb zone, clear of the notch and the home bar, every target at least 44 px.
   The page scrolls the field being typed in into view above the keyboard.
 - **Light and dark.** Every step in both.
-- **Motion.** The welcome's beams sweep out in turn, a step change cross-fades the background to the next app's
-  colour while the picture dissolves through the prism, a connection sends a pulse along its beam, and the finish
-  turns every beam inward. With reduced motion (the system's, or Settings' Reduce Motion) every move is a 150 ms
-  cross-fade and nothing travels.
-- **Keyboard and screen readers.** The step bar is a list with the current step marked; each step's heading takes
-  focus when it opens; statuses (saved, connected, a refused key) are announced; Escape does nothing (Finish later
+- **Motion.** Smooth and calm, never slow (the owner, 2026-12-12: "make it feel smooth and fluid"). It uses the
+  shared motion tokens (`micro` 150 ms, `short` 200 ms, `long` 250 ms) and the shared ease-out
+  `cubic-bezier(0.16, 1, 0.3, 1)` ([004-interface-design/motion.md](../../../livediagram/docs/specs/004-interface-design/motion.md)),
+  and moves only transform and opacity, except the heights that ease.
+  - **Between steps** (Continue, Skip, Back, the browser's Back and Forward, Start over): the screen travels in the
+    direction of the move, forward to the left and back to the right. The leaving picture and heading slide 32 px
+    away and fade over `micro` (an ease-in); the arriving ones slide in from 32 px the other side and fade in over
+    `long` (the ease-out), the two cross-fading in place. The picture leads and the heading follows 40 ms behind; the
+    step's controls slide in over `short` (24 px, the shared `view-forward` and `view-back`). The background's glow
+    eases to the next app's colour over `long`.
+  - **The dock stays.** The glass dock and its actions never leave or re-enter between steps: only what changes in
+    them cross-fades (the main action's words, Back arriving on the second step, "n of 6"). The dock's height and the
+    heading's ease to the new step's over `short` (ease-out), so nothing below them jumps, and the picture's scale on
+    a short window eases after them.
+  - **Inside a step**, a choice that changes the picture or the rows animates instead of jumping: the picture's
+    pieces move, grow and change colour over `long` (the ease-out); a beam fades to its new brightness; a mark that
+    appears (a saved key's lock, an invitee) pops in from 80 % and transparent over `long`; rows, status lines and
+    messages that appear fade in over `micro` while the dock's height eases to fit over `short`.
+  - **Orbits.** Where the picture is an orbit (You, Connect, Team, the invitation) its items travel slowly round
+    their ring: one lap in 60 to 90 seconds, each ring at its own pace and direction, the labels upright under their
+    item. An item passing behind the prism tucks behind it, smaller and dimmer, and its label fades out until it
+    comes round. Driven by the animation frame (paused while the tab is hidden), transform only.
+  - **Pictures you can press.** Each item in a picture that has a row below is a real button doing what its row
+    does: a colour, an AI choice and a Start app are picked; Drive and Google sign-in start their Connect; Notifications
+    turns on. Named for screen readers ("Choose Built-in AI", "Connect Google Drive"), reached by Tab with the focus
+    ring, lifted a little on hover, at least 44 px on a phone, and pressable while it orbits. Team, the invitation and
+    Assistant and CLI draw people and previews, not choices, so they stay pictures.
+  - **Reduced motion** (the system's, or Settings' Reduce Motion): nothing travels or orbits. A step change is a
+    150 ms fade of the arriving screen alone, heights change at once, and the orbits stand still where they start.
+  - The welcome's beams sweep out in turn, a connection sends a pulse along its beam, and the finish turns every beam
+    inward.
+- **Keyboard and screen readers.** Each step's heading takes focus when it opens; the leaving screen is hidden from
+  screen readers and can't be pressed while it fades; statuses (saved, connected, a refused key) are announced; Escape does nothing (Finish later
   is the way out).
 - **Telemetry.** liveworkspace.app's own `Onboarding` events ([008-telemetry](../008-telemetry/telemetry.md)):
   `Reached`, `Skipped` and `Completed` with the step (`Welcome`, `You`, `Connect`, `Ai`, `Tools`, `Team`, `Start`),
