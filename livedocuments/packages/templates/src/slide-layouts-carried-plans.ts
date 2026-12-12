@@ -1,5 +1,5 @@
 // Slide copies of infographic layouts (docs/specs/007-editor/pages-mode.md "Slide layouts", Work Tracker 1728): the
-// slide catalogue's own builders for its Agenda, Highlights, Time and Closing layouts, copied from the infographic ones they began as so each
+// slide catalogue's own builders for its Highlights, Time and Closing layouts, copied from the infographic ones they began as so each
 // mode owns its layouts and a change to one never moves the other. Each stays until its category's card rebuilds it.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -37,40 +37,6 @@ function roadmap(k: Kit): Element[] {
             borderRadius: 'md',
           }),
         ),
-      ];
-    }),
-  ];
-}
-
-const AGENDA = [
-  ['09:00', 'Welcome', 'Coffee and introductions.'],
-  ['09:30', 'Where we are', 'The year so far, in numbers.'],
-  ['10:30', 'Break', 'Fifteen minutes.'],
-  ['10:45', 'Workshops', 'Three rooms, pick one.'],
-  ['12:30', 'Lunch', 'In the garden, weather allowing.'],
-  ['13:30', 'What is next', 'Plans and questions.'],
-] as const;
-
-function agenda(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Agenda', 'Saturday 14 November');
-  // A page not clearly taller than wide runs the day in two columns of three.
-  const cols = W >= H * 0.9 ? 2 : 1;
-  const gap = u * 6;
-  const colW = (W - gap * (cols - 1)) / cols;
-  const perCol = Math.ceil(AGENDA.length / cols);
-  const rowH = (H - head.top) / perCol;
-  const timeW = colW * (cols > 1 ? 0.3 : 0.22);
-  return [
-    ...head.els,
-    ...AGENDA.flatMap(([time, item, note], i) => {
-      const x = Math.floor(i / perCol) * (colW + gap);
-      const y = head.top + (i % perCol) * rowH;
-      return [
-        k.text(x, y, timeW, u * 8, time, { textSize: 'lg', textBold: true }),
-        k.text(x + timeW, y, colW - timeW, u * 8, item, { textSize: 'lg' }),
-        k.text(x + timeW, y + u * 9, colW - timeW, Math.max(u * 5, rowH - u * 11), note),
       ];
     }),
   ];
@@ -262,6 +228,5 @@ function projectPlan(k: Kit): Element[] {
 }
 
 export const slideRoadmap = (b: LayoutBox): Element[] => roadmap(kit(b));
-export const slideAgenda = (b: LayoutBox): Element[] => agenda(kit(b));
 export const slideTeam = (b: LayoutBox): Element[] => teamPage(kit(b));
 export const slideProjectPlan = (b: LayoutBox): Element[] => projectPlan(kit(b));

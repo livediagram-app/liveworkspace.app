@@ -1,46 +1,9 @@
 // More designed slides (docs/specs/007-editor/pages-mode.md "Slide layouts"): the arrangements a
-// slide app offers that the other category files lack, filed across Agenda, Data, Detail and
-// Closing. Several set a picture or a panel to the slide's own edges (a full bleed). Pure builders
+// slide app offers that the other category files lack, filed across Data, Detail and Closing. Several set a picture or a panel to the slide's own edges (a full bleed). Pure builders
 // on the slide kit, in units of the slide's height, so a 16:9 and a 4:3 slide both fit.
 import type { Element } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
-import {
-  bleedImage,
-  bullets,
-  card,
-  columns,
-  numberDisc,
-  over,
-  slideHeading,
-  slideType,
-} from './slide-layout-kit';
-
-/** A picture filling the left of the slide; the agenda's four numbered parts to its right. */
-export function agendaImageSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u, bleed: b } = k;
-  const imageW = W * 0.36;
-  const x = imageW + u * 10;
-  const w = W - x;
-  const items = ['Where we are', 'What we learned', 'What we propose', 'Questions'];
-  const top = u * 22;
-  const rowH = (H - top) / items.length;
-  const d = Math.min(u * 11, rowH * 0.7);
-  return [
-    bleedImage(k, -b, -b, imageW + b, H + 2 * b),
-    k.title(x, 0, w, u * 13, 'Agenda'),
-    ...items.flatMap((name, i) => {
-      const y = top + i * rowH + (rowH - d) / 2;
-      return [
-        ...numberDisc(k, x, y, d, String(i + 1)),
-        k.text(x + d + u * 5, y, w - d - u * 5, d, name, {
-          ...slideType(k, 4.6),
-          textAlignY: 'middle',
-        }),
-      ];
-    }),
-  ];
-}
+import { bullets, card, columns, over, slideHeading, slideType } from './slide-layout-kit';
 
 /** Two options on cards side by side, each a name, a line and three points, a "vs" between. */
 export function compareCardsSlide(k: Kit): Element[] {

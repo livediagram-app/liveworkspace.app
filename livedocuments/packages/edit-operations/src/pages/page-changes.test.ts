@@ -561,7 +561,7 @@ describe('a layout by its plain name', () => {
 describe('a layout on a themed tab', () => {
   it('takes the tab’s theme', () => {
     const out = run(tabOf({ pages: [page('p1', { kind: 'slide' })], theme: 'mocha' }), [
-      { op: 'layout', page: 1, layout: 'slide-objectives' },
+      { op: 'layout', page: 1, layout: 'slide-milestones' },
     ]);
     const circle = out.tab.elements.find((el) => el.type === 'shape' && el.shape === 'circle');
     expect(circle?.strokeColor).toBe(getBuiltInTheme('mocha').elementStroke);

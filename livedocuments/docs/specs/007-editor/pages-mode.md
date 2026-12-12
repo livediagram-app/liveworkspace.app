@@ -186,8 +186,10 @@ There is no way to choose another kind: the tab has one ("One kind a tab").
 slide the new one is made beside (the page here for Add Slide, the row's own slide for Insert), as a slide app does:
 
 - after a **title or section slide** (one whose layout is in the Intro category: Cover, Photo Cover, Keynote Opener,
-  Speaker Intro, Opening Question, Section Opener or Why We're Here), the new slide is **Key Points**, the
-  title-and-content layout (Work Tracker 1730; it was Title and Bullets);
+  Speaker Intro, Opening Question, Section Opener or Why We're Here), or after an **agenda slide** (one in the Agenda
+  category: Agenda, Schedule, Meeting Agenda, Objectives, Contents, Time Plan or Programme; a deck has one, and what
+  follows it is content), the new slide is **Key Points**, the title-and-content layout (Work Tracker 1730; it was
+  Title and Bullets);
 - after a **content slide** (any other slide layout), the new slide **repeats that layout**, freshly built, so its
   places hold the layout's own placeholder words and sample pictures, never the slide's content;
 - after a slide whose layout is not known (a blank slide, one from before this rule, a template's or an agent's
@@ -494,7 +496,9 @@ fill twice changes nothing the second time.
   colours the gradient runs through across the element's span along its angle), because every
   glyph must read where it sits, and, for a card's fill, at its mean under the element, because an
   area is seen as a whole. An element over a picture, a video or a widget that paints its own
-  surface has no known ground and is left as it is.
+  surface has no known ground and is left as it is. So is a box filled by one of the theme's presets (Bold, Solid or
+  Soft) with no fill of its own, and what sits on it (an accent disc's tick, a pill's words): the theme draws its
+  colours for each half, so its tone is not known when re-inking (Work Tracker 1729).
 - **Floors and targets** (contrast ratios, WCAG 2.2):
 
   | What                                                                                                                                                                                                                             | Measured against                        | Floor  | Target |
@@ -1591,10 +1595,10 @@ built for a landscape slide's content box (16:9 or 4:3), in the tab's theme, wit
 be read across a room:
 
 The slide catalogue is its own (Work Tracker 1728): **no layout is in both catalogues**. The slide layouts that once
-reused an infographic layout (Agenda, Key Stats, Chart Story, Comparison, KPI Dashboard, Market Share, Process,
-Timeline, Roadmap, Funnel, Cycle, Project Plan, Team) are copies the slides own, under ids of their own
-(`slide-agenda`, `slide-key-stats` and so on), so rebuilding an infographic never moves a slide, and
-each category's card rebuilds its copies for a slide. They are filed under the eleven categories of
+reused an infographic layout (Key Stats, Chart Story, Comparison, KPI Dashboard, Market Share, Process, Timeline,
+Roadmap, Funnel, Cycle, Project Plan, Team; and Agenda, Quote and Big Number until Work Tracker 1729 and 1731 rebuilt
+them) are copies the slides own, under ids of their own (`slide-key-stats`, `slide-chart-story` and so on), so
+rebuilding an infographic never moves a slide, and each category's card rebuilds its copies for a slide. They are filed under the eleven categories of
 [Layouts](#layouts), in the same order; a category with none (Design, for now) is not offered.
 
 ### Intro
@@ -1648,6 +1652,65 @@ Title, Opening Question and About the Speaker, ids `slide-title`, `slide-section
 stored layout (`Page.layout`) names a layout no longer in the catalogue, so Add Slide after it starts on Title and
 Bullets ([A new slide's layout](#a-new-slides-layout)), and an agent or a draft asking for one by id is refused
 (`layout_unknown`) naming the closest. The Intro slides all count as title slides for Add Slide.
+
+### Agenda
+
+The slides that say what is coming (Work Tracker 1729): the running order, a day's timetable, a meeting's items, what
+the room will be able to do, a long deck's chapters, how a session's time is split and a programme over weeks. Each
+does one of those jobs, led by one thing, in the Intro slides' language: the theme's ink and its quieter ink,
+hairlines over each row or part, the accent carried by a shape in the theme's Bold colour (a pill, a disc, the
+longest block), tinted shapes in its Soft colour, display type a step smaller on 4:3. Sample words carry on the Intro
+story (Fieldwork's 2027 product summit and Maya Okafor's talk "Onboarding that sells itself"). Picked from three or
+four designs each ([design canvas](https://claude.ai/artifact/Tab5BDy8W2xKZA2uKkiWRt)); each scored 8/10 or more in
+the real renderer, light and dark, 16:9 and 4:3. An Agenda slide counts as a title slide for Add Slide (the next
+slide is Key Points).
+
+- **Agenda** (`slide-agenda`). _Purpose_: the running order of a talk or meeting, four parts, what each covers and
+  how long it takes. _Leads the eye_: the list of parts. _Parts_: down the left third an eyebrow, a short title set
+  large and the total time at the foot in the quieter ink; down the right four parts, each over a hairline: its
+  number in bold display type in the quieter ink, its name in bold, a quiet line on what it covers and its minutes
+  set right. _When_: a talk or meeting of four parts; a timed day is a Schedule, a meeting's items with owners a
+  Meeting Agenda, a long deck's chapters Contents.
+- **Schedule** (`slide-schedule`). _Purpose_: the timetable of a day or an event. _Leads the eye_: the times, then
+  the sessions. _Parts_: a header line (the event, the day) over a hairline; a short title; two columns headed
+  Morning and Afternoon in the quieter ink, each four slots over hairlines: the time in bold, the session in bold and
+  who leads it and where in the quieter ink; a break (the first slot of each column and the last of the afternoon in
+  the sample) is one quiet line. _When_: clock times in one day; days or weeks are a Programme.
+- **Meeting Agenda** (`slide-meeting-agenda`). _Purpose_: the items of a working meeting: what each is, who leads
+  it, what it needs from the room and how long it has. _Leads the eye_: the items, the decision's solid pill first.
+  _Parts_: a header line (the meeting and its date, its length) over a hairline; a title; a quiet header row (Item,
+  Lead, Needs, Time); four rows over hairlines, each a quiet number, the item in bold, the lead's initials in a
+  tinted disc and their name, what the item needs as a pill (the first solid in the accent, Decide; the second and
+  fourth tinted, Discuss and Agree; the third outlined, Update) and its minutes. _When_: a meeting with owners and a
+  decision; a talk's running order is an Agenda, the meeting's goal alone is Why We're Here (Intro).
+- **Objectives** (`slide-objectives`). _Purpose_: what the audience will be able to do by the end. _Leads the eye_:
+  the lead-in sentence set large, read straight into each outcome. _Parts_: an eyebrow; the lead-in ("By the end of
+  this session you will be able to") in display type down the left; down the right three outcomes, each a tick in an
+  accent disc, the outcome in bold starting with a verb and a quiet line on what it means, hairlines between. _When_:
+  a course, workshop or training; not the running order (Agenda).
+- **Contents** (`slide-contents`). _Purpose_: the chapters of a long deck or report, so a reader can find their way.
+  _Leads the eye_: the word Contents, then the chapter numbers. _Parts_: the title set large at the top left and a
+  quiet line naming the deck at the foot of the left column; six chapters in two columns of three to the right,
+  each over a hairline: its number in bold display type, its name in bold and a quiet line on what it covers. On a
+  4:3 slide the title and the line sit across the top and the chapters take the full width under them. _When_: a
+  deck or report of five or six chapters, read rather than presented; a talk's timed parts are an Agenda.
+- **Time Plan** (`slide-time-plan`). _Purpose_: how a session's time is spent, in proportion. _Leads the eye_: one
+  bar across the slide, its longest block solid in the accent. _Parts_: a header line (the session and where, its
+  length) over a hairline; a title; a bar of four blocks, each as wide as its minutes (drawn 15, 40, 20 and 15 of
+  90), its minutes set in it, the longest solid and the rest tinted; under each block its name in bold and a quiet
+  line. _When_: a workshop or session whose split of time matters; the blocks are drawn for the sample's minutes, so
+  a different split resizes them by hand. A list of timed parts is an Agenda.
+- **Programme** (`slide-programme`). _Purpose_: a programme over several days or weeks: each one's theme and
+  sessions. _Leads the eye_: the three week pills, read across in order. _Parts_: an eyebrow and a title; three
+  columns, each its week in an accent pill, its dates in the quieter ink, its theme in bold display type and three
+  sessions over hairlines. _When_: a course, an onboarding or a launch plan over days or weeks; one day's hours are a
+  Schedule, dated milestones a Timeline (Time).
+
+They replace the Agenda slides that scored 3 to 5 out of 10 (Agenda Grid and Agenda and Image, ids
+`slide-agenda-grid` and `slide-agenda-image`, and the old builds of Agenda and Objectives: six small timed items, and
+three numbered cards). Agenda and Objectives keep their ids, since their jobs are the same; a slide placed from any
+of the old ones keeps its elements as they are, and one placed from a removed id adds a Key Points slide after
+it and is refused by id (`layout_unknown`) naming the closest, as the old Intro ones are.
 
 ### Content
 
@@ -1705,8 +1768,9 @@ The slides that make one thing land (Work Tracker 1731): a figure, a quote, a cu
 who backs you, and a change from before to after. Each is led by one thing set as large as the slide takes, in the
 Intro slides' parts: the theme's ink, the quieter ink, hairlines doing a job, the accent carried by a shape (a pill, a
 disc), never by coloured words, which a theme cannot re-ink, and display type that steps down on a 4:3
-slide. A figure is set as large as one line of it fits its box, so a longer one is set smaller rather than broken
-across lines. No layout draws sample data as shapes a text fill cannot change (bars, rings): every figure is words. The
+slide. A figure is set as large as one line of it fits its box (`figureTextScale`: a bold figure's widest mean advance,
+0.72 of its size, and the room the canvas keeps inside the box), so a longer one is set smaller rather than broken
+across lines; at a headline's 0.6, Big Number's £4.2m lost its m on a 4:3 slide. No layout draws sample data as shapes a text fill cannot change (bars, rings): every figure is words. The
 sample words tell one story, Fieldwork's 2026 year and its customers. Picked from three directions each
 ([design canvas](https://claude.ai/artifact/JwRYr2xqgEWadBEKQ433o4)); each scored 8/10 or more in the real
 renderer, light and dark, 16:9 and 4:3, on the Default scheme and Ocean.
@@ -1717,7 +1781,7 @@ renderer, light and dark, 16:9 and 4:3, on the Default scheme and Ocean.
   moved), the reason in bold and a line in the quieter ink; a hairline over the source at the foot. _When_: one
   headline figure; not several of equal weight (Data).
 - **Quote** (`slide-pull-quote`). _Purpose_: someone else's words make the point. _Leads the eye_: the quote, set
-  large in regular weight over up to four lines. _Parts_: a large quote mark in the quieter ink; the quote; a hairline over
+  large in regular weight over up to four lines. _Parts_: a quote mark in an accent disc; the quote; a hairline over
   who said it (the name in bold over the role, quieter) and where it was said, set right (quieter).
   _When_: one person's words; a customer's words with results are a Customer Story, a quote beside a photo is Quote
   and Picture (Media).
@@ -1729,8 +1793,8 @@ renderer, light and dark, 16:9 and 4:3, on the Default scheme and Ocean.
   drafted deck, and the words are what these slides are for.
 - **Key Takeaway** (`slide-key-takeaway`). _Purpose_: the one thing to remember from a section, a statement, and
   what follows from it. _Leads the eye_: the takeaway, one sentence set very large across most of the slide.
-  _Parts_: an accent pill naming it (Key takeaway); the takeaway; a hairline over "So what" in bold, the consequence,
-  and where in the deck, set right (quieter). _When_: closing a part or making one sentence land; a statement with
+  _Parts_: an accent pill naming it (Key takeaway); the takeaway; a hairline over one line of "So what" in bold, the
+  consequence, and where in the deck set right (quieter), all three sharing its top. _When_: closing a part or making one sentence land; a statement with
   three reasons is Statement and Support (Content).
 - **Announcement** (`slide-announcement`). _Purpose_: news (a launch, a change, a date), said once and loud. _Leads
   the eye_: the news, set huge and centred. _Parts_: an accent pill (New) centred at the top; the news; one centred
@@ -1738,14 +1802,16 @@ renderer, light and dark, 16:9 and 4:3, on the Default scheme and Ocean.
   label over its value in bold. _When_: telling the room something new; not opening the deck (Cover).
 - **Trusted By** (`slide-trusted-by`). _Purpose_: social proof: how many use it, how they rate it, and who. _Leads
   the eye_: the count, set huge on the left. _Parts_: an eyebrow (Trusted by); the count; what they do, in bold; the
-  rating in an accent pill and how many rated it (quieter) at the column's foot; on the right six customer names as
-  quiet bold wordmarks in two columns, each over a hairline. _When_: who backs you, by name; names are words, so an
+  rating in an accent pill and how many rated it (quieter) just under it; on the right six customer names as quiet
+  bold wordmarks in two columns, each set just under its hairline. _When_: who backs you, by name; names are words, so an
   agent writes them, and a picture can replace any.
-- **Before and After** (`slide-before-after`). _Purpose_: one change that lands, where it was and where it is now.
-  _Leads the eye_: the after figure on its card. _Parts_: an eyebrow and the change as a headline; then before (a
-  small label naming the unit, the figure as a bare number in display type in the quieter ink, a line of how) on the
-  left, an accent arrow disc, and after (the same, in full ink) on a soft card on the right. _When_: one measure that
-  moved; several are Data.
+- **The Change** (`slide-change`). _Purpose_: one change that lands, where it was and where it is now. _Leads the
+  eye_: the after figure on its card. _Parts_: an eyebrow and the change as a headline over two lines; then before (a
+  small label naming when, the figure in display type with its unit set beside it on its baseline, both in the
+  quieter ink, and a line of how) in the left third, an accent arrow disc close beside it, and after (the same, in
+  full ink) on a soft card filling the rest. The figure's box is as wide as its words need (`figureBoxWidth`), so the
+  unit sits just after it and a longer figure written in shrinks rather than running into it. _When_: one measure
+  that moved; several are Data, two photos of before and after are Media's Before and After.
 
 They replace the Highlights slides that scored 4 to 6 out of 10 (Statement, Key Takeaway, Quote, Testimonials, Logo
 Strip, Big Number and Number and Picture, ids `slide-statement`, `slide-takeaway`, `slide-quote`, `slide-testimonial`,
@@ -1758,9 +1824,6 @@ a draft asking for one by id is refused (`layout_unknown`) naming the closest. T
 
 Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
 
-- **Agenda**: **Objectives** (three numbered cards, each a name and a note), **Agenda Grid** (four cards, two by two,
-  each a large number, the part and its time), **Agenda and Image** (a picture down the left edge, full bleed, four
-  numbered parts beside it) and **Agenda** (`slide-agenda`, six timed items, each with a note).
 - **Media**: slides led by a picture, as a slide app lays them out. **Text and Picture** (an eyebrow, a two-line
   title, a lead and three points on the left half, a picture filling the right half to the slide's edges), **Picture
   and Text** (the same words on the right, a picture filling the left two-fifths), **Hero Picture** (a picture filling
@@ -1796,7 +1859,7 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   and a contact line), **Thank You and Image** (a thank you beside a full-height picture) and **Resources** (four
   links, each an icon in a disc, a title and where to find it).
 
-Sixty-five in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
+Sixty-eight in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
 and no two of its text boxes overlap on either shape.
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs

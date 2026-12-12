@@ -53,6 +53,15 @@ const hasPen = (el: Element, key: 'penColour' | 'penTextColour') =>
 // A surface under later elements: its box and tone, or null for a surface of unknown tone.
 type Cover = { box: Rect; tone: string | null };
 
+// The colour presets that fill a box with a colour of the theme's own (the accent solid, or its tint).
+const SURFACE_PRESETS: ReadonlySet<string> = new Set(['bold', 'solid', 'soft']);
+
+/** A box filled by one of the theme's presets and no fill of its own: a surface whose tone the theme decides. */
+function presetSurface(el: BoxedElement): boolean {
+  const preset = (el as { colorPreset?: string }).colorPreset;
+  return preset !== undefined && SURFACE_PRESETS.has(preset) && !isOpaqueHex(el.fillColor);
+}
+
 function boxOf(el: Element, elements: ElementIndex): Rect {
   if (isBoxed(el)) return { x: el.x, y: el.y, width: el.width, height: el.height };
   const a = endpointPosition(el.from, elements);
@@ -319,6 +328,12 @@ function inkPass(
     index: number,
     patch: Patch,
   ) => {
+    if (presetSurface(el)) {
+      // Filled by a theme preset (Work Tracker 1729): its colours are the theme's, resolved for each half when drawn,
+      // so its tone is not known here. Left as it is, and what is on it too (an accent disc's tick, a pill's words).
+      covers.push({ box, tone: null });
+      return;
+    }
     const fill = boxFill(el, surface);
     if (!fill) {
       // Unfilled: an outline and a label straight on the ground.
