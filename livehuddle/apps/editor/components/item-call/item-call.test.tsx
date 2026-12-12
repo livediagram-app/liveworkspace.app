@@ -442,13 +442,23 @@ describe('Wrap Up', () => {
     ask.mockImplementationOnce(
       async (_body: unknown, { onDelta }: { onDelta: (t: string) => void }) => {
         onDelta('## Summary');
-        return { type: 'done', text: '## Summary\n\nDone.' };
+        return { type: 'done', text: '## Summary\n\nDone [1].' };
       },
     );
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Write With AI' }));
     await flush();
-    expect(screen.getByLabelText<HTMLTextAreaElement>('Summary').value).toBe('## Summary\n\nDone.');
+    const value = screen.getByLabelText<HTMLTextAreaElement>('Summary').value;
+    // The answer sits under the call's facts.
+    expect(value).toMatch(
+      /^A call about \[Retro board\]\(https:\/\/ld\/document\/D1\).*\n\n## Summary\n\nDone\.$/s,
+    );
+    // The AI reads every note in full, a board at a time, never just the draft's first lines.
+    const { passages } = ask.mock.calls[0]![0] as { passages: { kind: string; text: string }[] };
+    expect(passages.map((p) => [p.kind, p.text])).toEqual([
+      ['Notice Board', '- Agenda: the rest'],
+      ['Notice Board', '- Ship the login\nmore'],
+    ]);
     expect(track).toHaveBeenCalledWith('UI', 'Used', 'CallSummaryAi');
     ask.mockResolvedValueOnce({ type: 'error', kind: 'limit', message: 'Out of AI today.' });
     fireEvent.click(screen.getByRole('button', { name: 'Write With AI' }));
