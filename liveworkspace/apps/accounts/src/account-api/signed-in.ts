@@ -209,8 +209,8 @@ export async function handleSignedIn(
   return error(404, 'not_found');
 }
 
-// `POST /api/account/close { code }`: the account closed with its code, then, once it is, the confirmation sent to the
-// address it had (read first: the close deletes it), after the answer and best effort.
+// `POST /api/account/close { code }`: the account closed with its code, then, once it is, the deletion counted and the
+// confirmation sent to the address it had (both read first: the close deletes them), after the answer and best effort.
 async function closeOwnAccount(
   request: Request,
   env: Env,
@@ -225,7 +225,11 @@ async function closeOwnAccount(
     .prepare('SELECT email FROM "user" WHERE id = ?')
     .bind(userId)
     .first<string>('email');
+  // The app they signed up through, read before the close deletes it: the Account Activity chart counts the deletion
+  // there, as each editor counts its own (`Session·Deleted·Account`), and as this door's team and token events are.
+  const app = await signupAppOf(db, userId);
   const closed = await closeAccount(db, userId, code, deleteAccountConfig(env, waitUntil, auth));
+  if (closed.ok && app) reportServerEvent(env, 'Session', 'Deleted', 'Account', app);
   if (closed.ok && email) {
     waitUntil(
       sendAccountClosedEmail(env, email).catch((err: unknown) =>

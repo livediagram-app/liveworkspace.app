@@ -10,7 +10,8 @@
 //   It also counts what is done to teams and API tokens on liveworkspace.app (Team·Created, ·Changed,
 //   ·Deleted, ·Added·Member, ·Shared·Link, ·Removed, ·Joined, ·Declined; Token·Created·Manual,
 //   Token·Removed), under the app the person acting signed up through, so each app keeps its Team
-//   Activity and API Token charts.
+//   Activity and API Token charts. An account closed from liveworkspace.app's own Settings counts as
+//   Session·Deleted·Account the same way, in that app's Account Activity chart (Work Tracker 1758).
 // - The Explorer on liveworkspace.app (apps/site/lib/explorer/telemetry.ts) reports in the name of the
 //   app it is filtered to, or of the item's app for what is done to an item: the Timeline, Home (and its
 //   Retry), the lens, the Inbox, the view toggle, the Share dialog (levels, lifetimes and settings),
