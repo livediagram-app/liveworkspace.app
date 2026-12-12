@@ -1481,7 +1481,7 @@ US Letter).
   hairline over When, Where and Chair as labelled facts; "Where the 45 minutes go": one bar of blocks as wide as each
   item's minutes, numbered as the items are, the decision's block solid in the accent and the rest tinted; the items
   under quiet column names (Item, Lead, Needs, Min), each a hairline, its number, the item in bold, the lead's initials
-  in a tinted disc and name, what it needs as a pill (Decide solid in the accent, Discuss tinted, the rest outlined) and
+  in a tinted disc and name, what it needs as a pill (Decide solid in the accent, the rest outlined, so only the decision stands out) and
   its minutes; "Before you come" over what to read or bring. A square drops the pre-read; a landscape page sets the
   purpose and facts down the left and the bar, items and pre-read down the right. The bar's blocks are drawn for the
   sample's minutes (5, 5, 20, 10 and 5): resize them for another split. _When_: a meeting with owners and an outcome;
@@ -1508,8 +1508,7 @@ US Letter).
 - **Conference Schedule** (`event-schedule`). _Purpose_: a day of parallel sessions, room by room. _Leads the eye_:
   the title, then the grid of sessions. _Parts_: a header line (event and day, the date); the title; a quiet lead; the
   sessions as a real table an author edits (times down the left in bold, a room to each column under a quiet header
-  row, a hairline between rows and no frame, `tableRules: 'rows'`), the main room's column picked out in a soft wash
-  (`highlightColumn`); a hairline over three labelled facts (Lunch, Workshops, Wifi). A square or landscape page sets the
+  row, a hairline between rows and no frame, `tableRules: 'rows'`), the main room's column picked out (`highlightColumn`) over a soft panel, as the Agenda's keynote row is, so it reads on a dark page too; a hairline over three labelled facts (Lunch, Workshops, Wifi). A square or landscape page sets the
   lead beside the title. _When_: sessions running at once in several rooms; not one track (Agenda).
 
 They replace the old Agenda (6: six timed items in plain type) and Contents (7: small notes and no place to start),

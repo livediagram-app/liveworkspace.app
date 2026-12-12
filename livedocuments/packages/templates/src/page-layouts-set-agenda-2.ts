@@ -82,9 +82,10 @@ export function objectivesPage(k: Kit): Element[] {
     const rx = W * 0.48;
     return [
       kicker(k, 0, 0, W, OBJECTIVES.eyebrow),
-      display(k, 0, u * 8, colW, u * 50, OBJECTIVES.leadIn, 7.6),
+      // The facts close under the lead-in (its box four lines), not at the foot.
+      display(k, 0, u * 8, colW, u * 38, OBJECTIVES.leadIn, 7.6),
       ...OBJECTIVES.facts.flatMap(([label, value], i) =>
-        labelledFact(k, 0, H - u * 37 + i * u * 12.5, colW, label, value),
+        labelledFact(k, 0, u * 50 + i * u * 12, colW, label, value),
       ),
       ...outcomeRows(k, rx, u * 9, W - rx, (H - u * 9) / n, 3.6),
     ];
@@ -174,10 +175,11 @@ export function courseOutline(k: Kit): Element[] {
     const railTop = u * 12;
     return [
       ...top,
-      display(k, 0, u * 12, colW, u * 26, COURSE.title, 6.6),
-      lead(k, 0, u * 39, colW, u * 18, COURSE.lead, 3.1),
+      // Stacked close, as the Agenda's: a two-line title, the lead, then the facts.
+      display(k, 0, u * 12, colW, u * 18, COURSE.title, 6.6),
+      lead(k, 0, u * 32, colW, u * 16, COURSE.lead, 3.1),
       ...COURSE.facts.flatMap(([label, value], i) =>
-        labelledFact(k, 0, H - u * 37 + i * u * 12.5, colW, label, value),
+        labelledFact(k, 0, u * 52 + i * u * 12, colW, label, value),
       ),
       ...weekRail(k, rx, railTop, W - rx, (H - railTop) / n, 3.3),
     ];
@@ -284,15 +286,17 @@ export function inThisIssue(k: Kit): Element[] {
     const wide = shape === 'wide';
     const colW = W * (wide ? 0.5 : 0.52);
     const rx = colW + u * (wide ? 8 : 5);
-    const picH = wide ? u * 44 : H - u * 64;
+    // The picture takes what the cover story's words leave, so they end at the foot with the list.
+    const picH = wide ? u * 44 : H - u * 53;
     const listTop = u * 11;
     return [
       ...top,
       k.image(0, u * 11, colW, picH),
       ...(wide
         ? coverStory(k, 0, u * 14 + picH, colW, 5.6, u * 12, 2, 3)
-        : coverStory(k, 0, u * 14 + picH, colW, 4.6, u * 13, 3, 2.8)),
-      ...storyRows(k, rx, listTop, W - rx, (H - listTop - u * 6) / n, wide ? 3.3 : 3.2),
+        : coverStory(k, 0, u * 14 + picH, colW, 4.4, u * 12, 2, 2.8)),
+      // Headlines a step smaller on a square, so each takes two lines and the rows read even.
+      ...storyRows(k, rx, listTop, W - rx, (H - listTop - u * 6) / n, wide ? 3.3 : 2.9),
     ];
   }
   // Tall, laid from the foot up: the stories, then the cover story, the picture filling what is left above.
@@ -364,6 +368,19 @@ function scheduleTable(k: Kit, y: number, h: number, units: number): TableElemen
   };
 }
 
+/** The schedule's table over a soft panel down the main room's column: the table's own wash is a tenth of its rule
+ *  colour, too faint to read on a dark page, and the panel is the soft box the keynote's row sits on. */
+function scheduleWithMainRoom(k: Kit, y: number, h: number, units: number): Element[] {
+  const table = scheduleTable(k, y, h, units);
+  const timeW = table.colWidths?.[0] ?? 0;
+  const colW = (table.width - timeW) / (SCHEDULE.rows[0].length - 1);
+  // A plain box, softened at build like the keynote's panel (softenLayoutBoxes).
+  const panel = k.shape('square', timeW + colW * (MAIN_ROOM - 1), y, colW, table.height, {
+    label: '',
+  });
+  return [panel, table];
+}
+
 /** Conference Schedule: a header line, the title and a lead, the day's sessions as a table of rooms and times, and
  *  lunch, workshops and wifi as labelled facts at the foot. */
 export function eventSchedule(k: Kit): Element[] {
@@ -380,7 +397,7 @@ export function eventSchedule(k: Kit): Element[] {
       ...top,
       display(k, 0, u * 11, W * 0.5, u * 12, SCHEDULE.title, wide ? 6.4 : 5.6),
       lead(k, W * 0.54, u * 12, W * 0.46, u * 12, SCHEDULE.lead, 2.9),
-      scheduleTable(k, tableTop, H - u * 17 - tableTop, wide ? 2.6 : 2.7),
+      ...scheduleWithMainRoom(k, tableTop, H - u * 17 - tableTop, wide ? 2.6 : 2.7),
       ...foot,
     ];
   }
@@ -390,7 +407,7 @@ export function eventSchedule(k: Kit): Element[] {
     ...top,
     display(k, 0, u * 11, W, u * 12, SCHEDULE.title, roomy ? 9 : 7.6),
     lead(k, 0, u * (roomy ? 25 : 23), W * 0.86, u * 10, SCHEDULE.lead, 3.3),
-    scheduleTable(k, tableTop, Math.min(u * 100, H - u * 18 - tableTop), 2.8),
+    ...scheduleWithMainRoom(k, tableTop, Math.min(u * 100, H - u * 18 - tableTop), 2.8),
     ...foot,
   ];
 }
