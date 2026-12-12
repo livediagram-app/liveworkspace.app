@@ -93,6 +93,11 @@ in from the box's top-right corner meets the outline; on a round or pointed shap
 the outline down its middle (a circle's top, a diamond's or triangle's apex), never in the empty
 box corner beside it. Footer tries its compact row before falling back.
 
+Bare words (a text with no fill or border, its box sized to its words, as a tab bar's labels are) have no outline to
+sit on: centred on their box's corner the pip would cover the last letter. Their pip sits just past the right edge
+instead, 4px clear of the last letter and level with the first line (`pipPosition` in the workbench's
+`packages/workbench/src/lib/badge-anchor.ts`, shared by every product).
+
 ## While selected
 
 Selecting an element puts its own chrome on the same edges: the selection box, its handles, the

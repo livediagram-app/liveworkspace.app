@@ -12,11 +12,16 @@ import {
 } from '@livedesign/design';
 import { kit, type Kit } from './page-layout-kit';
 
-/** A template's logo page (docs/specs/007-editor/logo-pages.md): the 1024 artboard, named. */
+// A template's artboards are white paper in either appearance (docs/specs/008-canvas/template-quality.md "Light and
+// dark"): its brand colours are drawn for white, as the printed sheet or the app it stands for is, so the dark
+// editor's slate paper would sink an ink swatch or an outline.
+export const TEMPLATE_PAPER: PageBackground = { fill: { kind: 'solid', color: '#ffffff' } };
+
+/** A template's logo page (docs/specs/007-editor/logo-pages.md): the 1024 artboard, named, on white unless it says. */
 export function templateLogoPage(n: number, name: string, background?: PageBackground): Page {
   return {
     ...newLogoPage(`page-${n}`),
-    ...(background?.fill ? { background: { fill: background.fill } } : {}),
+    background: { fill: background?.fill ?? TEMPLATE_PAPER.fill },
     name,
   };
 }

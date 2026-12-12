@@ -362,6 +362,41 @@ describe('usePagesMode', () => {
     act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
   });
 
+  it('follows the chrome on the landing page as it is now, not as it was when the landing began', () => {
+    let lane = 0;
+    const kit: typeof KIT = {
+      ...KIT,
+      measure: () => ({ ...measured, inset: 40 + lane }),
+      landingKey: (m) => String(m.inset),
+    };
+    const { rerender, unmount } = mount({ tab: { id: 't', pages: pages3, fits: true }, kit });
+    frame();
+    // Content set after the landing (a template's sample) lays the landing page out again: here, second in the row.
+    rerender({ tab: { id: 't', pages: [{ id: 'z' }, ...pages3], fits: true }, kit });
+    offset.mockClear();
+    lane = 10;
+    act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
+    expect(offset).toHaveBeenLastCalledWith({ x: -200, y: 50 });
+    unmount();
+  });
+
+  it('keeps the landing page it began with when that page is gone, or when there was none', () => {
+    for (const first of [pages3, []]) {
+      let lane = 0;
+      const kit: typeof KIT = {
+        ...KIT,
+        measure: () => ({ ...measured, inset: 40 + lane }),
+        landingKey: (m) => String(m.inset),
+      };
+      const { rerender, unmount } = mount({ tab: { id: 't', pages: first, fits: true }, kit });
+      frame();
+      rerender({ tab: { id: 't', pages: [{ id: 'y' }], fits: true }, kit });
+      lane = 10;
+      act(() => void vi.advanceTimersByTime(LANDING_CHECK_MS));
+      unmount();
+    }
+  });
+
   it('keeps following the chrome when the landing page is framed again as Contents docks', () => {
     let lane = 0;
     const kit: typeof KIT = {

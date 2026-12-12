@@ -242,7 +242,7 @@ function boardPage(k: Kit, b: Board, i: number): Element[] {
 function palettePage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
-  const head = heading(k, 'Palette', `${BRAND} Roasters, four colours and what each is for.`);
+  const head = heading(k, 'Palette', `${BRAND} Roasters: four colours, each with a job.`);
   const gap = u * 6;
   const cellW = (W - gap) / 2;
   const cellH = (H - head.top - gap) / 2;

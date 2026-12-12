@@ -21,7 +21,7 @@ import {
   identityVars,
 } from '@livediagram/ui';
 import type { BoxedElement } from '@livediagram/document';
-import { badgeCornerInset } from '@liveworkspace/workbench/lib/badge-anchor';
+import { badgeCornerInset, pipPosition } from '@liveworkspace/workbench/lib/badge-anchor';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { ADORNMENT_MIN_ZOOM } from '@/components/canvas/element-badges';
 import type { IndicatorLayout } from '@/components/canvas/useIndicatorLayout';
@@ -100,7 +100,8 @@ export function ElementIndicators({
   if (placed.form === 'pip' || !placed.box) {
     const inset = placed.pip ?? badgeCornerInset(shape, element.width, element.height, cornerPx);
     const round = shape === 'circle' || shape === 'stadium' || cornerPx >= ROUND_PIP_FROM_PX;
-    position = { right: inset.x, top: inset.y, transform: 'translate(50%, -50%)' };
+    // Bare words get theirs beside the last letter, not over it.
+    position = pipPosition(inset, element.type === 'text' && !fill);
     shapeClass = `h-[22px] px-0.5 ring-1 ring-current/15 ${round ? 'rounded-full' : 'rounded-md'} ${
       fill ? '' : 'bg-white dark:bg-slate-800'
     }`;

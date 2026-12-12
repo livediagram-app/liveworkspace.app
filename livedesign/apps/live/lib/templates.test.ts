@@ -254,10 +254,12 @@ describe('buildTemplatedTab', () => {
     // The website wireframe's first preset-free shape pins the recolouring contract: a single-colour theme writes the same
     // fill / stroke / text triple onto it. (Shapes carrying a `colorPreset` (docs/specs/010-palette/style-presets.md)
     // have their colours re-derived from the theme instead, so we skip those here and assert the plain-recolour path
-    // on a bare shape.)
+    // on a bare shape. An ink block's fill is locked, under its white words, so it is skipped too.)
     const tab = buildTemplatedTab('wireframe-website', 'slate', 'tab-1', 'name');
     const slate = getTheme('slate');
-    const shape = tab.elements.find((el) => el.type === 'shape' && !el.colorPreset);
+    const shape = tab.elements.find(
+      (el) => el.type === 'shape' && !el.colorPreset && el.themeLockFill !== true,
+    );
     expect(shape).toBeDefined();
     if (shape && shape.type === 'shape') {
       expect(shape.fillColor).toBe(slate.elementFill);

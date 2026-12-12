@@ -15,6 +15,9 @@ export const WF = {
   line: '#cbd5e1',
   soft: '#f1f5f9',
   place: '#e2e8f0',
+  // Quiet words on an ink block (a flight number, an event's time): a grey no theme uses, so a theme that holds the
+  // placeholder grey never redraws them dark on the ink.
+  onInk: '#d3dae4',
   white: '#ffffff',
 } as const;
 
@@ -96,6 +99,9 @@ export type Ui = {
 // A label's width at a size, generous so a button's or chip's word never wraps.
 const advance = (label: string, size: number) => Math.ceil(label.length * size * 0.58);
 
+/** A chip's width for its words, before any scaling (the chip below). */
+export const chipWidth = (label: string) => advance(label, 14) + 32;
+
 export function ui(box: LayoutBox): Ui {
   const k = kit(box);
   const els: Element[] = [];
@@ -103,8 +109,10 @@ export function ui(box: LayoutBox): Ui {
     els.push(el);
     return el;
   };
+  // A text with no words is made but never placed: an empty text shows the editor's "Text" hint on the screen
+  // (docs/specs/008-canvas/template-quality.md "Keeping it there"), so a bar with no title draws none.
   const text: Ui['text'] = (x, y, w, h, label, o = {}) =>
-    add(
+    (label.trim() ? add : <E extends Element>(el: E): E => el)(
       k.text(x, y, w, h, label, {
         textSize: o.size ?? 15,
         textColor: o.color ?? WF.body,
@@ -114,6 +122,8 @@ export function ui(box: LayoutBox): Ui {
         ...(o.bold ? { textBold: true } : {}),
       }),
     );
+  // An ink block (a boarding pass, a booking card, a video) carries white words placed over it as their own texts: its
+  // fill is locked, so a theme whose colours include the ink never redraws it pale under those words.
   const block: Ui['block'] = (x, y, w, h, extra = {}) =>
     add(
       k.shape('square', x, y, w, h, {
@@ -122,6 +132,7 @@ export function ui(box: LayoutBox): Ui {
         strokeWidth: 'none',
         borderRadius: 'md',
         ...extra,
+        ...(extra.fillColor === WF.ink ? { themeLockFill: true } : {}),
       }),
     );
   const icon: Ui['icon'] = (x, y, d, iconId, color = WF.body) =>
@@ -187,7 +198,7 @@ export function ui(box: LayoutBox): Ui {
     },
     icon,
     chip: (x, y, label, chosen = false, h = 34) => {
-      const w = advance(label, 14) + 32;
+      const w = chipWidth(label);
       add(
         k.shape('square', x, y, w, h, {
           label,

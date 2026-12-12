@@ -128,7 +128,7 @@ export const calendar = responsive(
         bold: true,
         color: now ? WF.white : WF.ink,
       });
-      u.text(x + 80, ey + 26, w - 100, 18, time, { size: 12, color: now ? WF.place : WF.muted });
+      u.text(x + 80, ey + 26, w - 100, 18, time, { size: 12, color: now ? WF.onInk : WF.muted });
     };
     slot(0, 1, 1);
     slot(1, 3.5, 1);

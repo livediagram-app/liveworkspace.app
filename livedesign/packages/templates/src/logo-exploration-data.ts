@@ -54,8 +54,18 @@ export const LOGO_EXPLORATION_BRAND: Readonly<
   name: 'Lumen',
   second: 'Studio',
   initials: 'LM',
-  tagline: 'Light for small spaces',
+  tagline: 'Light, made small',
 };
+
+// The studio's colours and glyph (docs/specs/007-editor/logo-pages.md "Logo layouts"): a deep ink for outlines, words
+// and the glyph, a warm brass for the filled mark, a quieter slate for the tagline, and a lightbulb for a lighting
+// studio. Brass under ink reads at 7.4:1, the tagline on white at 6:1.
+export const LUMEN = {
+  ink: '#1f2a44',
+  brass: '#e0a526',
+  tagline: '#4d566b',
+  icon: 'lightbulb',
+} as const;
 
 // The display face each exploration page sets its name in (fonts.md "The display library"): a different character
 // on each page, so the family reads as real starts in real type. The tagline keeps the label face.
