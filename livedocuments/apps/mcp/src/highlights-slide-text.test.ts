@@ -94,16 +94,18 @@ const REAL: Record<HighlightsSlideLayoutId, Text> = {
     ],
     figures: ['12,500'],
   },
-  'slide-before-after': {
-    title: 'A new hip now means three nights in hospital, not eight',
+  'slide-change': {
+    title: 'A new hip now means one night in hospital, not eight',
     body: [
       'ORTHOPAEDICS · ROYAL INFIRMARY',
-      'BEFORE · NIGHTS IN HOSPITAL',
-      '2024: bed rest first, and physiotherapy from the third day',
-      'AFTER · NIGHTS IN HOSPITAL',
-      '2027: walking the same evening, home with a physio plan',
+      'BEFORE · 2024',
+      'nights',
+      'Bed rest first, physiotherapy later',
+      'AFTER · 2027',
+      'night',
+      'Walking the same evening',
     ],
-    figures: ['8', '→', '3'],
+    figures: ['8', '→', '1'],
   },
 };
 

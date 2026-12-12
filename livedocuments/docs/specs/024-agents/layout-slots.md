@@ -39,7 +39,7 @@ rewrites it; prettier then lines up its columns).
 | `slide-key-takeaway`      | Key Takeaway          | title, body ×4                              |
 | `slide-announcement`      | Announcement          | title, subtitle, body ×7                    |
 | `slide-trusted-by`        | Trusted By            | title, body ×9, figures ×1                  |
-| `slide-before-after`      | Before and After      | title, body ×5, figures ×3                  |
+| `slide-change`            | The Change            | title, body ×7, figures ×3                  |
 | `slide-split-image-right` | Text and Picture      | title, subtitle, bullets ×3, body ×1        |
 | `slide-split-image-left`  | Picture and Text      | title, subtitle, bullets ×3, body ×1        |
 | `slide-hero-image`        | Hero Picture          | title, subtitle, body ×1                    |

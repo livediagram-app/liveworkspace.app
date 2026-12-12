@@ -12,7 +12,7 @@ import {
   type PageKind,
   type Tab,
 } from '@livedocuments/document';
-import { headlineTextScale, layoutCatalogueFor } from '@livedocuments/templates';
+import { figureTextScale, layoutCatalogueFor } from '@livedocuments/templates';
 import { applyPageChanges } from './page-changes';
 import { layoutTextOf } from './layout-text';
 import { pageSummaries, pagesTextsLeftOut } from './summary';
@@ -188,9 +188,7 @@ describe('a layout written by slot', () => {
     const own = figure();
     const longer = figure(['£12.4m']);
     expect(longer.textScale).toBeLessThan(own.textScale);
-    expect(longer.textScale).toBeLessThanOrEqual(
-      headlineTextScale(longer.width, Infinity, '£12.4m'),
-    );
+    expect(longer.textScale).toBeLessThanOrEqual(figureTextScale(longer.width, '£12.4m'));
     expect(figure(['£9m']).textScale).toBe(own.textScale);
     // Words of more than one wrap by line count as any text does: the figure's box is one line tall, so they shrink.
     const words = figure(['1 in 4']);

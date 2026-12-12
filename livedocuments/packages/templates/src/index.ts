@@ -22,7 +22,7 @@ export * from './layout-categories';
 export * from './layout-catalogue';
 export { buildPageLayout, buildPageLayoutOver } from './page-layout-build';
 export { SOFT_BOX_OPACITY, SOFT_BOX_PRESET } from './layout-soft-boxes';
-export { headlineTextScale } from './page-layout-kit';
+export { figureTextScale, headlineTextScale } from './page-layout-kit';
 export { carryPageContent, warmLayoutPlaceholders } from './page-layout-carry';
 export * from './template-tab';
 export { templateCatalogue } from './template-catalogue';

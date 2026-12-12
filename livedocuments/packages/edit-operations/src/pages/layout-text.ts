@@ -10,7 +10,7 @@ import {
   type SlotElement,
 } from '@liveworkspace/edit-operations/layout-slots';
 import { labelFontPx, shrinkTextToBox, type Element, type TextSize } from '@livedocuments/document';
-import { headlineTextScale } from '@livedocuments/templates';
+import { figureTextScale, headlineTextScale } from '@livedocuments/templates';
 
 /** The px a text's words draw at: its size, scaled. */
 export function textPxOf(el: SlotElement): number {
@@ -30,15 +30,15 @@ function relabel(el: Element, label: string, slot: string): Element {
     typeof fields.textScale === 'number' &&
     fields.textAlignY === 'middle';
   // A figure of one word (`£12.4m`) never wraps by the line count shrinkTextToBox reads, but the canvas breaks it
-  // between its characters: its type shrinks until the word fits the box's width, as a headline's does.
+  // between its characters: its type shrinks until the word fits the box's width (`figureTextScale`, a bold
+  // figure's glyphs and the room the canvas keeps inside the box).
   const word =
     slot.startsWith('figures') &&
     el.type === 'text' &&
     typeof fields.textScale === 'number' &&
     !/\s/.test(label.trim());
   if (word) {
-    const across =
-      (headlineTextScale(el.width, Infinity, label) * labelFontPx('lg')) / textPxOf(el);
+    const across = (figureTextScale(el.width, label) * labelFontPx('lg')) / textPxOf(el);
     const fitted = Math.floor(Math.min(1, across) * (fields.textScale as number) * 100) / 100;
     return shrinkTextToBox({ ...el, label, textScale: fitted });
   }

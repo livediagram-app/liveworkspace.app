@@ -481,7 +481,7 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
         layout: 'slide-key-takeaway',
         labels: [
           'THE ONE RULE',
-          'Quantity first. Judge later.',
+          'Quantity first, judging later: every idea counts until the last ten minutes.',
           'So today',
           'Every idea goes on a sticky, laptops stay closed, and we build with "yes, and".',
           'Workshop · Ground rules',

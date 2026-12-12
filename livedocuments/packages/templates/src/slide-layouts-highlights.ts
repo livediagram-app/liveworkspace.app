@@ -8,7 +8,7 @@
 // Fieldwork's 2026 year and its customers.
 import type { Element } from '@livedocuments/document';
 import { LABEL_FONT_PX, LABEL_LINE_HEIGHT } from '@livedocuments/document';
-import { headlineTextScale, kit, type Kit, type LayoutBox } from './page-layout-kit';
+import { figureBoxWidth, figureTextScale, kit, type Kit, type LayoutBox } from './page-layout-kit';
 import {
   accentShape,
   card,
@@ -29,7 +29,7 @@ export type HighlightsSlideLayoutId =
   | 'slide-key-takeaway'
   | 'slide-announcement'
   | 'slide-trusted-by'
-  | 'slide-before-after';
+  | 'slide-change';
 
 // A slide narrower than this many units (a 4:3 one) sets its big type a step smaller.
 const NARROW_UNITS = 150;
@@ -75,7 +75,7 @@ function figure(
   n: number,
 ) {
   const el = big(k, x, y, w, h, label, wide, n);
-  const textScale = Math.min(el.textScale as number, headlineTextScale(el.width, el.height, label));
+  const textScale = Math.min(el.textScale as number, figureTextScale(el.width, label));
   return { ...el, textScale, height: Math.ceil(LABEL_FONT_PX.lg * textScale * LABEL_LINE_HEIGHT) };
 }
 
@@ -134,6 +134,9 @@ function footNote(k: Kit, x: number, w: number, h: number, label: string, right 
   );
 }
 
+const REASON = 'Two enterprise plans, and fewer teams leaving in their first year.';
+const REASON_UNITS = [5.6, 4.6] as const;
+
 /** Big Number: the figure set enormous, how it moved in an accent pill over where it came from, why it moved in a
  *  column on the right, and the source under a hairline. */
 export function heroNumberSlide(k: Kit): Element[] {
@@ -142,28 +145,27 @@ export function heroNumberSlide(k: Kit): Element[] {
   const leftW = W * 0.62;
   const rightX = W * 0.66;
   const rightW = W - rightX;
+  // The reason's four lines, tall enough and no taller, so the line under it sits close.
+  const reasonH = u * (narrow(k) ? REASON_UNITS[1] : REASON_UNITS[0]) * LABEL_LINE_HEIGHT * 4;
   return [
     muted(eyebrow(k, 0, 0, leftW, 'ANNUAL RECURRING REVENUE · FY2026')),
     figure(k, 0, u * 9, leftW, u * 44, '£4.2m', 40, 30),
     pill(k, 0, u * 58, '▲ 62% YEAR ON YEAR'),
     muted(k.text(0, u * 68, leftW, u * 9, 'from £2.6m in FY2025', sized(k, 4.2, 3.8))),
     smallLabel(k, rightX, u * 12, rightW, 'WHY IT MOVED'),
-    k.text(
-      rightX,
-      u * 19,
-      rightW,
-      u * 28,
-      'Two enterprise plans, and fewer teams leaving in their first year.',
-      { ...sized(k, 5.6, 4.6), textBold: true },
-    ),
+    k.text(rightX, u * 19, rightW, reasonH, REASON, {
+      ...sized(k, REASON_UNITS[0], REASON_UNITS[1]),
+      textBold: true,
+      textAlignY: 'top',
+    }),
     muted(
       k.text(
         rightX,
-        u * 50,
+        u * 19 + reasonH + u * 3,
         rightW,
-        u * 22,
+        u * 18,
         'Enterprise is now a third of revenue, up from a tenth a year ago.',
-        sized(k, 4.2, 3.6),
+        { ...sized(k, 4.2, 3.6), textAlignY: 'top' },
       ),
     ),
     hairline(k, 0, H - u * 9, W),
@@ -172,20 +174,21 @@ export function heroNumberSlide(k: Kit): Element[] {
   ];
 }
 
-/** Quote: a large quote mark in the quieter ink, the words set large and light, and who said it over a hairline. */
+/** Quote: a quote mark in an accent disc, the words set large and light, and who said it over a hairline. */
 export function pullQuoteSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const who = u * 12;
   return [
-    muted(big(k, 0, 0, u * 20, u * 21, '“', 17, 17)),
+    // The disc small and its mark as large as a label is stored (48 px), so the mark fills it and reads as a quote.
+    { ...markDisc(k, 0, 0, u * 6.5, '“'), textSize: labelPx(k, 6) },
     k.text(
       0,
-      u * 22,
+      u * 13,
       W * 0.9,
-      H - u * 22 - who - u * 9,
+      H - u * 13 - who - u * 9,
       'We stopped chasing spreadsheets. Month-end went from a week of late nights to two calm days.',
-      { ...sized(k, 10.4, 8.2), textAlignY: 'top' },
+      { ...sized(k, 11.5, 9), textAlignY: 'top' },
     ),
     hairline(k, 0, H - who - u * 5, W),
     ...person(k, 0, H - who, W * 0.55, who, 'Amara Okafor', 'Finance Director, Halden Foods'),
@@ -232,7 +235,7 @@ export function customerStorySlide(k: Kit): Element[] {
         ...(i > 0 ? [hairline(k, cardX + pad, y, cardW - pad * 2)] : []),
         figure(k, cardX + pad, y + u * 11, cardW - pad * 2, u * 20, value, 17, 12.5),
         muted(
-          k.text(cardX + pad, y + u * 32, cardW - pad * 2, u * 12, caption, sized(k, 3.8, 3.4)),
+          k.text(cardX + pad, y + u * 34, cardW - pad * 2, u * 12, caption, sized(k, 3.8, 3.4)),
         ),
       ];
     }),
@@ -259,19 +262,25 @@ export function keyTakeawaySlide(k: Kit): Element[] {
       10.5,
     ),
     hairline(k, 0, rowY - u * 5, W),
-    k.text(0, rowY, W * 0.14, rowH, 'So what', { ...sized(k, 4.2, 3.8), textBold: true }),
+    // One line: So what, the consequence and where in the deck share its top.
+    k.text(0, rowY, W * 0.14, rowH, 'So what', {
+      ...sized(k, 4.2, 3.8),
+      textBold: true,
+      textAlignY: 'top',
+    }),
     k.text(
       W * 0.16,
       rowY,
-      W * 0.56,
+      W * 0.52,
       rowH,
       'Every new project now asks for one colleague before anything else.',
-      sized(k, 4.2, 3.8),
+      { ...sized(k, 4.2, 3.8), textAlignY: 'top' },
     ),
     muted(
-      k.text(W * 0.74, rowY, W * 0.26, rowH, 'Part 2 · Onboarding', {
-        ...slideType(k, 3),
+      k.text(W * 0.7, rowY, W * 0.3, rowH, 'Part 2 · Onboarding', {
+        ...sized(k, 4.2, 3.8),
         textAlignX: 'right',
+        textAlignY: 'top',
       }),
     ),
   ];
@@ -324,8 +333,8 @@ const CUSTOMERS = [
   'Juniper & Co',
 ] as const;
 
-/** Trusted By: how many set huge, what they do, the rating in an accent pill, and six customers' names as quiet
- *  wordmarks in a ruled grid on the right. */
+/** Trusted By: how many set huge, what they do, the rating in an accent pill under it, and six customers' names as
+ *  quiet wordmarks on the right, each just under its rule. */
 export function trustedBySlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -335,18 +344,21 @@ export function trustedBySlide(k: Kit): Element[] {
   const top = u * 10;
   const rows = CUSTOMERS.length / 2;
   const rowH = (H - top) / rows;
+  const nameUnits = narrow(k) ? 4.6 : 5.8;
   return [
     muted(eyebrow(k, 0, 0, leftW, 'TRUSTED BY')),
     figure(k, 0, u * 9, leftW, u * 34, '4,800', 31, 23),
-    k.text(0, u * 44, leftW, u * 18, 'teams run their projects on Fieldwork', {
+    // Narrow enough on 16:9 to break after "projects", so "on Fieldwork" holds together.
+    k.text(0, u * 44, Math.min(leftW, u * 66), u * 16, 'teams run their projects on Fieldwork', {
       ...sized(k, 6, 5),
       textBold: true,
+      textAlignY: 'top',
     }),
-    pill(k, 0, H - u * 16.5, '4.8 OUT OF 5'),
+    pill(k, 0, u * 63, '4.8 OUT OF 5'),
     muted(
-      k.text(0, H - u * 7, leftW, u * 7, 'from 1,200 reviews', {
+      k.text(0, u * 73, leftW, u * 6, 'from 1,200 reviews', {
         ...slideType(k, 3.2),
-        textAlignY: 'bottom',
+        textAlignY: 'top',
       }),
     ),
     ...columns(gridW, 2, u * 6).flatMap(({ at, size }, col) =>
@@ -355,10 +367,10 @@ export function trustedBySlide(k: Kit): Element[] {
         return [
           hairline(k, gridX + at, y, size),
           muted(
-            k.text(gridX + at, y, size, rowH, CUSTOMERS[row * 2 + col]!, {
-              ...sized(k, 5.8, 4.6),
+            k.text(gridX + at, y + u * 3, size, u * nameUnits * 2.6, CUSTOMERS[row * 2 + col]!, {
+              ...slideType(k, nameUnits),
               textBold: true,
-              textAlignY: 'middle',
+              textAlignY: 'top',
             }),
           ),
         ];
@@ -367,51 +379,79 @@ export function trustedBySlide(k: Kit): Element[] {
   ];
 }
 
-/** Before and After: the change as a headline, before in the quieter ink, an accent arrow disc, and after on a soft
- *  card, each a small label, the figure in display type and a line of how. */
-export function beforeAfterSlide(k: Kit): Element[] {
+// Where a line's baseline sits above the foot of its box, as a share of its type: half the line spacing and a
+// descender.
+const BASELINE_LIFT = 0.33;
+
+/** The Change: the change as a headline, before in the quieter ink, an accent arrow disc, and after on a soft card,
+ *  each a small label, the figure in display type with its unit set beside it, and a line of how. */
+export function changeSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
+  const tight = narrow(k);
   const bandY = u * 38;
   const d = u * 11;
-  const gap = u * 5;
-  const colW = W / 2 - d / 2 - gap;
-  const cardX = W - colW;
+  const colW = W * 0.36;
+  const arrowX = colW + u * 4;
+  const cardX = arrowX + d + u * 4;
   const pad = u * 5;
+  const figPx = u * (tight ? 20 : 26);
+  const unitPx = u * (tight ? 5.5 : 7);
   const side = (
     x: number,
     w: number,
     label: string,
     value: string,
+    unit: string,
     note: string,
     quiet: boolean,
   ) => {
-    const fig = figure(k, x, bandY + u * 10, w, u * 34, value, 34, 26);
+    const y = bandY + u * 11;
+    // The figure's box is as wide as its own words need (and figureTextScale keeps it there when other words are
+    // written in), so its unit sits beside it, on its baseline.
+    const figW = figureBoxWidth(figPx, value);
+    const fig = figure(k, x, y, figW, figPx * LABEL_LINE_HEIGHT, value, 26, 20);
+    const unitBottom = y + fig.height - BASELINE_LIFT * (figPx - unitPx);
+    const unitText = k.text(x + figW, unitBottom - unitPx * 1.6, w - figW, unitPx * 1.6, unit, {
+      ...slideType(k, unitPx / u),
+      textBold: true,
+      textAlignY: 'bottom',
+    });
     return [
       smallLabel(k, x, bandY + u * 5, w, label),
       quiet ? muted(fig) : fig,
-      muted(k.text(x, bandY + u * 46, w, H - bandY - u * 46 - pad, note, sized(k, 4, 3.5))),
+      quiet ? muted(unitText) : unitText,
+      muted(
+        k.text(x, y + fig.height + u * 3, w, u * 14, note, {
+          ...sized(k, 4, 3.5),
+          textAlignY: 'top',
+        }),
+      ),
     ];
   };
   return [
     muted(eyebrow(k, 0, 0, W * 0.7, 'MONTH-END CLOSE · HALDEN FOODS')),
-    big(k, 0, u * 8, W * 0.86, u * 28, 'Closing the books takes two days, not eleven', 9, 7.4),
-    ...side(
+    // Narrow enough to break after "takes", so "two days, not nine" holds together.
+    big(
+      k,
       0,
-      colW,
-      'BEFORE · DAYS TO CLOSE',
-      '11',
-      '2025: spreadsheets emailed between four people',
-      true,
+      u * 8,
+      tight ? u * 82 : u * 100,
+      u * 28,
+      'Closing the books takes two days, not nine',
+      9,
+      7.4,
     ),
-    markDisc(k, (W - d) / 2, bandY + (H - bandY - d) / 2, d, '→'),
-    card(k, cardX, bandY, colW, H - bandY),
+    ...side(0, colW, 'BEFORE · 2025', '9', 'days', 'Spreadsheets by email', true),
+    markDisc(k, arrowX, bandY + u * 11 + (figPx * LABEL_LINE_HEIGHT - d) / 2, d, '→'),
+    card(k, cardX, bandY, W - cardX, H - bandY),
     ...side(
       cardX + pad,
-      colW - pad * 2,
-      'AFTER · DAYS TO CLOSE',
+      W - cardX - pad * 2,
+      'AFTER · 2026',
       '2',
-      '2026: one shared ledger, checked as it fills',
+      'days',
+      'One shared ledger',
       false,
     ),
   ];
@@ -486,10 +526,10 @@ export const HIGHLIGHTS_SLIDE_LAYOUTS: readonly HighlightsLayout[] = [
     trustedBySlide,
   ),
   highlight(
-    'slide-before-after',
-    'Before and After',
-    'The change as a headline, then before and after set large, an arrow between',
-    'One measure that moved, from where it was to where it is now. Not for several measures (Data) or two options to choose between (Detail). Fill title with the change (under 10 words), figures with before, the arrow and after as bare numbers (11, →, 2), and body with the eyebrow, then each side’s label naming the unit (BEFORE · DAYS TO CLOSE) and its line of how.',
-    beforeAfterSlide,
+    'slide-change',
+    'The Change',
+    'The change as a headline, then before and after set large with their unit, an arrow between',
+    'One measure that moved, from where it was to where it is now. Not for several measures (Data), two options to choose between (Detail) or two photos (Media). Fill title with the change (under 10 words), figures with before, the arrow and after as bare numbers (9, →, 2), and body with the eyebrow, then each side’s label (BEFORE · 2025), its unit (days) and its line of how.',
+    changeSlide,
   ),
 ];
