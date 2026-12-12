@@ -118,7 +118,7 @@ choose one:
   than five seconds can be paused), and a preview the visitor paused stays paused. The preview is a `<figure>`: the video is
   named "<app> tour preview" and described by the figure's caption, the app's line on what the tour shows (the
   `label` in `Apps.tsx`), kept for screen readers and the page's Markdown rather than shown.
-- **Watch with sound:** a pill at the preview's upper left (clear of the captions the cut shows along its foot), "Watch the tour" with a play disc and the length, is the
+- **Watch with sound:** a pill at the preview's upper left (clear of the captions the cut shows along its foot), "Watch the tour" with a play disc and the length (below `sm` the disc and the length alone, the Pause button a size smaller), is the
   shared `TourTrigger` laid over the whole preview, so a press anywhere on it (but the Pause button) opens the shared
   player with sound and chapters, named "Watch the <app> tour, <length>". The preview pauses while the player is open
   and carries on when it closes.
