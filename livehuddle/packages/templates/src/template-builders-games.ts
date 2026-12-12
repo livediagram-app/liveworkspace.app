@@ -189,7 +189,9 @@ const DEN = { x: 75, y: 75, w: 1100, h: 700 };
 const GAMES = { x: besideX(DEN), y: 75, w: 700, h: 700 };
 const KITCHEN = { x: besideX(GAMES), y: 75, w: 560, h: 700 };
 // The hall along the front, sharing the three rooms' front wall, the front door in its own.
-const HALL = { x: 75, y: belowY(DEN), w: KITCHEN.x + KITCHEN.w - 75, h: 520 };
+// 400 deep: at 520 the hall was the biggest room in the house and the emptiest (Work Tracker 1725,
+// docs/specs/008-canvas/template-quality.md "Economy").
+const HALL = { x: 75, y: belowY(DEN), w: KITCHEN.x + KITCHEN.w - 75, h: 400 };
 const DEN_W = HALL.x + HALL.w + 75;
 const DEN_H = HALL.y + HALL.h + 75;
 
@@ -284,14 +286,14 @@ const DEN_ROOMS = (): IndoorRoom[] => [
     pieces: [
       // A Reading Nook by the left wall looking over a rug, and by the front door a coat rack, an umbrella stand and
       // the mat.
-      against('reading-nook', 'w', 280, HALL),
-      { kind: 'rug', x: 190, y: 220 },
-      standAt('coat-rack', 860, 440),
-      standAt('umbrella-stand', 920, 450),
-      { kind: 'rug', x: 940, y: 400, variant: 'doormat' },
-      standAt('directory', 1250, 300),
+      against('reading-nook', 'w', 220, HALL),
+      { kind: 'rug', x: 190, y: 170 },
+      standAt('coat-rack', 860, 330),
+      standAt('umbrella-stand', 920, 340),
+      { kind: 'rug', x: 940, y: 290, variant: 'doormat' },
+      standAt('directory', 1250, 230),
       against('plant', 'n', 60, HALL),
-      against('plant', 'e', 420, HALL),
+      against('plant', 'e', 320, HALL),
       // Dressed as a hallway: the Team Photo Wall and four Posters on the back wall between the doors, two Benches
       // on the front wall with a Floor Lamp at each one's end.
       against('photo-wall', 'n', 1180, HALL),
@@ -312,8 +314,8 @@ export function buildGamesNightDen(cx: number, cy: number): Element[] {
     // Each room's sign hangs inside it by its Door, as its Door opens onto the floor's own room.
     signs: false,
     open: [],
-    // In the hall, in front of the Den's door.
-    arrival: padAt(DEN_W, DEN_H, DEN.x + 900, HALL.y + 260),
+    // In the hall, between the reading corner and the front door, the Den's door ahead.
+    arrival: padAt(DEN_W, DEN_H, HALL.x + 640, HALL.y + 240),
   });
 }
 

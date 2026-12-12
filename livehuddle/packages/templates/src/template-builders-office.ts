@@ -186,7 +186,7 @@ const ROOMS: RoomSpec[] = [
       { kind: 'kettle', x: 166, y: counterTopY('kettle', KITCHEN_UNIT_Y) },
       // The sink's run right of the door is its own (a hair off the counter's line), so opening the plan out never
       // slides it into the doorway; both stand on the back wall in the end (template-flush.ts).
-      { kind: 'kitchen-sink', x: 340, y: KITCHEN_UNIT_Y + 2 },
+      { kind: 'kitchen-sink', x: 352, y: KITCHEN_UNIT_Y + 2 },
       { kind: 'coffee-machine', x: 466, y: 78 },
       { kind: 'water-cooler', x: 470, y: 190, facing: 'e' },
       // The team's events on the left wall, under the fridge's corner (team-pieces.md "Calendar Wall").

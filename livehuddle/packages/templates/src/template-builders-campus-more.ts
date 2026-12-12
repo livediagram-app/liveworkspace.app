@@ -335,10 +335,11 @@ const island = (x: number, y: number): OfficePiece[] => [
   ...lit(x + 136, y + 112, 's'),
 ];
 
-// The street past the gate (docs/specs/009-elements/road.md), a short service road along the site's front.
+// The street past the gate (docs/specs/009-elements/road.md), along the site's whole front: a road starting halfway
+// along left the plan's front edge ragged (docs/specs/008-canvas/template-quality.md "Layout", Work Tracker 1725).
 const HQ_STREET_GAP = 16;
 const HQ_STREET_H = 136;
-const HQ_STREET_X = 700;
+const HQ_STREET_X = 0;
 
 const HQ_ROOMS: CampusRoom[] = [
   {

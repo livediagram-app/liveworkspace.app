@@ -51,13 +51,27 @@ export const DRAWN_TO_SIZE: Set<string> = new Set<string>([
 ]);
 
 /**
+ * The templates opened out by less than TEMPLATE_ROOMY (docs/specs/008-canvas/template-quality.md "Economy", Work
+ * Tracker 1725): at a quarter, their rooms stood round a stretch of bare floor (the Team Pod's middle, the space behind
+ * the All-Hands Hall's last row, the Focus Library's centre, the Virtual Office's rooms). Each is as roomy as its aisles
+ * and doorways need and no roomier; the Team Pod not at all.
+ */
+export const ROOMY_BY_KIND: Readonly<Record<string, number>> = {
+  'team-pod': 1,
+  'all-hands-hall': 1.05,
+  'focus-library': 1.1,
+  'virtual-office': 1.1,
+};
+
+/**
  * A template's tab opened out (`roomier`), or as drawn when the template is drawn to size; then every standing wall
  * piece flush on its wall in 3D (template-flush.ts).
  */
 export function roomierFor(kind: string, elements: Element[], cx: number, cy: number): Element[] {
   // Last, every Room Sign hangs inside its room on a wall Edit keeps up (template-room-signs.ts).
+  const k = ROOMY_BY_KIND[kind] ?? TEMPLATE_ROOMY;
   return hangSignsInside(
-    flushToWalls(DRAWN_TO_SIZE.has(kind) ? elements : roomier(elements, cx, cy)),
+    flushToWalls(DRAWN_TO_SIZE.has(kind) ? elements : roomier(elements, cx, cy, k)),
   );
 }
 /** How close two pieces stand to move together, in canvas px. */

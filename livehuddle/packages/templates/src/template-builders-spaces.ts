@@ -105,6 +105,9 @@ export function buildCoworkingSpace(cx: number, cy: number): Element[] {
         // Two Standing Desks for a change of posture, beside the hot desks.
         { kind: 'standing-desk', x: 780, y: 110 },
         { kind: 'standing-desk', x: 780, y: 300 },
+        // A shared table in the middle of the floor, for a pair working together or a quick stand-up, where the floor
+        // between the desks and the booths stood bare (Work Tracker 1725, template-quality.md "Economy").
+        { kind: 'meeting-table', x: 966, y: 300 },
         // Four Posters along the back wall, empty frames for the members' pictures (poster.md).
         ...[140, 470, 800, 900].map((x) => ({ kind: 'poster' as const, x: x - 28, y: 4 })),
         // The Members' Kitchen in the floor's top right corner (office-amenities.md "Kitchenette"): a counter with the
@@ -172,19 +175,20 @@ export function buildCoworkingSpace(cx: number, cy: number): Element[] {
       x: MEETING_X,
       y: 40,
       w: 360,
-      h: 360,
+      // As deep as the two booths beside it, so the three glass rooms end on one line (Work Tracker 1725).
+      h: 440,
       door: 's',
       glass: true,
       pieces: [
         { kind: 'screen', x: 120, y: 4, w: 120 },
         { kind: 'meeting-table', x: 64, y: 96 },
         // A Small Diagram Board on the right wall beside the table (docs/specs/009-elements/app-boards.md).
-        hangSized('diagram-board', 'e', 240, { w: 360, h: 360 }, 'small'),
+        hangSized('diagram-board', 'e', 260, { w: 360, h: 440 }, 'small'),
         // The plant in the far corner, clear of the table, the front wall right of the door kept for the sign.
         { kind: 'plant', x: 296, y: 52 },
         // The Meeting Room's sign, right of its door on the face of its front wall: inside the room's box, so it
         // reads the Meeting Room and not the Coworking floor around it (meetingPieceRoom takes the innermost room).
-        { kind: 'room-sign', x: 228 + 18, y: 360 - 50, w: 88 },
+        { kind: 'room-sign', x: 228 + 18, y: 440 - 50, w: 88 },
       ],
     },
   ];
