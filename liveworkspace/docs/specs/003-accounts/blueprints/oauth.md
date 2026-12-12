@@ -113,7 +113,7 @@ client (`401 invalid_token` otherwise; `400 access_token_required` without one).
 - `askFirstSession(ask, { onUnreachable })` (`@liveworkspace/workbench/lib/api/first-session-ask`): every editor
   bridge's first ask. It runs `askTokenUntilKnown`, warns `[auth] token answer unknown (<reason>), asking again`
   and calls `onUnreachable` for each unknown answer, and reports once per page through `workbench.track('Error',
-  'Warning', ACCOUNT_WAIT_TYPES[...])`: when the known answer comes, if any ask was unknown, the answer is signed
+'Warning', ACCOUNT_WAIT_TYPES[...])`: when the known answer comes, if any ask was unknown, the answer is signed
   out, or it took over `ACCOUNT_STALL_MS`; or at the first `visibilitychange` to hidden before that, if any ask was
   unknown or the wait has passed `ACCOUNT_STALL_MS`. Reason `Timeout` / `Network` / `Server` (the last unknown ask),
   `SignedOut`, or `Slow` (no unknown ask); asks `One`, `Few` (2 to 4), `Many` (5 or more).
