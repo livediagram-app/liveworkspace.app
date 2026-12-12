@@ -8,13 +8,23 @@
 // livediagram's Explorer does: the host's header (with the search field in its middle), then the sidebar and the
 // pane, Home's hero heading the pane beside the sidebar.
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
 import { useItemCount } from '../data/useItemCount';
+import { useSpaceFilled } from '../data/space-filled';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
-import { explorerPath, sameView, type ExplorerView } from '../views';
+import { explorerPath, sameView, teamFilesView, type ExplorerView, type ItemsView } from '../views';
 import { appHasInbox } from '../inbox-apps';
 import {
   ExplorerProvider,
@@ -409,6 +419,14 @@ function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: (
 const OFFLINE = { offline: true } as const;
 const MY_WORK = { team: null } as const;
 
+/** The space whose Dashboard a view is (its team, or null for My Work's), or undefined for any other view. */
+function dashboardTeamOf(view: ExplorerView): string | null | undefined {
+  if (view.kind !== 'dashboard' && view.kind !== 'team') return undefined;
+  const at = spaceTabOfView(view);
+  if (at?.tab !== 'dashboard') return undefined;
+  return view.kind === 'team' ? view.id : null;
+}
+
 /** My Work's Usage tab (one-explorer.md "A space's tabs", Work Tracker 1633): its page while usage can be shown or the
  *  service has yet to answer; else its address gives way to My Work's Files, as a team's Usage link lands on its Files. */
 function OwnUsagePane() {
@@ -436,6 +454,24 @@ function Pane({
 }) {
   // The other sections' code, fetched once the page is idle so a move to one draws at once (lazy-panes.ts).
   useEffect(() => preloadExplorerPanesWhenIdle(), []);
+  // A space with no files has no Dashboard (one-explorer.md "A space's tabs", Work Tracker 1756): its Dashboard's
+  // address, however it was reached, draws its Files at once and takes Files' address in its place. Files is drawn
+  // here as its own address draws it, so the list carries on when the address changes.
+  const { client, navigate } = useExplorerContext();
+  const dashTeam = dashboardTeamOf(view);
+  const filled = useSpaceFilled(client, dashTeam === undefined ? null : (dashTeam ?? ''));
+  const filesInstead: ItemsView | null =
+    dashTeam !== undefined && filled === false
+      ? dashTeam
+        ? (teamFilesView(dashTeam) as ItemsView)
+        : { kind: 'all' }
+      : null;
+  const filesKey = filesInstead ? explorerPath(filesInstead) : null;
+  useLayoutEffect(() => {
+    if (filesInstead) navigate(filesInstead, { replace: true });
+    // oxlint-disable-next-line react/exhaustive-deps -- `filesInstead` is read through `filesKey`
+  }, [filesKey, navigate]);
+  if (filesInstead) return <ItemsPane view={filesInstead} />;
   switch (view.kind) {
     case 'home':
       return <HomePane hero={hero} card={homeCard} />;

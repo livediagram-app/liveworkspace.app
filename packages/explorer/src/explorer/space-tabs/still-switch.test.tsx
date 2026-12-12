@@ -44,9 +44,16 @@ const gallery = (): GalleryHost => ({
 
 function page(
   view: ExplorerView,
-  extra: { teamsHost?: TeamsHost; spaces?: (team: string | null) => SpaceLibraryHosts } = {},
+  {
+    index = createFakeIndex({ items: [makeItem(1, { teamId: 't1' }), makeItem(2)] }),
+    ...extra
+  }: {
+    teamsHost?: TeamsHost;
+    spaces?: (team: string | null) => SpaceLibraryHosts;
+    index?: ReturnType<typeof createFakeIndex>;
+  } = {},
 ) {
-  const client = createFakeIndex({ items: [makeItem(1, { teamId: 't1' }), makeItem(2)] }).client;
+  const client = index.client;
   const props = {
     app: 'livedocuments' as const,
     client,
@@ -86,7 +93,10 @@ describe('a switch between a space’s tabs', () => {
   });
 
   it('keeps the Files count’s room, unseen, while the count is unknown', async () => {
-    page({ kind: 'dashboard' });
+    const index = createFakeIndex({ items: [makeItem(1, { teamId: 't1' }), makeItem(2)] });
+    // The Files count's read of the root, after the Dashboard's answer, still out.
+    index.hold.add('listItems');
+    page({ kind: 'dashboard' }, { index });
     const files = await screen.findByRole('tab', { name: /Files/ });
     const room = files.querySelector('[data-count-room]');
     expect(room?.getAttribute('aria-hidden')).toBe('true');

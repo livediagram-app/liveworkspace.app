@@ -17,6 +17,10 @@
 // Trash"), fills while the drag is over it and takes the drop. A Trash page whose Trash turns out empty lands on the
 // space's first tab. Its own chunk (lazy-panes.ts SpaceTabs): a placeholder of its height stands in while it lands, so
 // the open tab's content never moves.
+//
+// The Dashboard tab shows only while the space holds files (Work Tracker 1756, useDashboardTab): a new team or an empty
+// My Work opens on Files. Until a read has said, the row keeps its place but draws no tabs, then draws them once (a
+// short fade), so it never shows a Dashboard tab and takes it away, nor shifts the tabs to make room for one.
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
@@ -36,7 +40,7 @@ import {
 } from '../../drag/drag';
 import { TrashIcon } from '../../ui/icons';
 import { useExplorer } from '../context';
-import { dashboardViewOf, useAssetKinds, useTrashTabCount } from './hooks';
+import { dashboardViewOf, useAssetKinds, useDashboardTab, useTrashTabCount } from './hooks';
 import {
   ASSET_LABELS,
   assetKindOfView,
@@ -102,7 +106,14 @@ export function SpaceTabs({
   // the row, `hidden`, so a drag that wakes it changes nothing else in the row.
   const showTrash =
     current === 'trash' || trash.state !== 'rest' || (trashCount !== null && trashCount > 0);
-  const shown = (t: SpaceTab) => t !== 'trash' || showTrash;
+  // Null while no read has said whether the space holds files: the row is laid out as it would be with the Dashboard
+  // tab, but drawn with none of its tabs (`pending`), and drawn once it is known.
+  const dashboardTab = useDashboardTab(space, current);
+  const pending = dashboardTab === null && tabs.includes('dashboard');
+  const [waited, setWaited] = useState(false);
+  if (pending && !waited) setWaited(true);
+  const shown = (t: SpaceTab) =>
+    t === 'trash' ? showTrash : t === 'dashboard' ? dashboardTab !== false : true;
   const hostKinds = useAssetKinds(space);
   const kinds = given ?? hostKinds;
   const kind = current === 'assets' ? assetKindOfView(view) : null;
@@ -113,12 +124,16 @@ export function SpaceTabs({
   const emptyTrash = current === 'trash' && trashCount === 0;
   const team = teamOfSpace(space);
   const offline = 'offline' in space;
+  const noDashboard = dashboardTab === false;
   useEffect(() => {
     if (!emptyTrash) return;
-    navigate(offline ? filesViewOf({ offline: true }) : dashboardViewOf({ team })!, {
-      replace: true,
-    });
-  }, [emptyTrash, navigate, offline, team]);
+    navigate(
+      offline || noDashboard
+        ? filesViewOf(offline ? { offline: true } : { team })
+        : dashboardViewOf({ team })!,
+      { replace: true },
+    );
+  }, [emptyTrash, navigate, offline, noDashboard, team]);
 
   // The keys the arrows walk: the tabs, with the open folder's kinds after its chip.
   const keys: Key[] = tabs
@@ -226,9 +241,13 @@ export function SpaceTabs({
       aria-label={label}
       data-space-tabs=""
       data-more={more ? '' : undefined}
+      data-tabs-pending={pending ? '' : undefined}
+      aria-busy={pending || undefined}
       ref={list}
       onScroll={measure}
-      className="relative isolate -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] max-sm:data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
+      // Drawn once it is known whether the Dashboard tab shows; a row that waited fades in rather than popping.
+      // The row's line stays; only its tabs wait.
+      className={`${pending ? '[&>*]:invisible' : waited ? 'motion-safe:[&>*]:animate-fade-in' : ''} relative isolate -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] max-sm:data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700`}
     >
       {tabs.map((t) => {
         if (t === 'assets') {

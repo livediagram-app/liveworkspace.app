@@ -9,7 +9,7 @@ import {
   type TeamAuditEventType,
 } from '@liveworkspace/index-client';
 import type { TeamDetails, TeamsHost } from '../../data/teams';
-import { createFakeIndex } from '../../test/fakeClient';
+import { createFakeIndex, makeItem } from '../../test/fakeClient';
 import { Explorer } from '../Explorer';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { AUDIT_EXPORT_FILES_MAX, exportAuditCsv, streamAuditCsv } from './useAuditLog';
@@ -126,13 +126,14 @@ function renderTeam(
   team: TeamDetails = details(),
   helpHref?: (view: { kind: string }) => string | undefined,
   tab?: 'audit',
+  onNavigate = vi.fn(),
 ) {
   return render(
     <Explorer
       app="liveplanner"
       client={index.client}
       view={tab ? { kind: 'team', id: 't1', tab } : { kind: 'team', id: 't1' }}
-      onNavigate={vi.fn()}
+      onNavigate={onNavigate}
       itemHref={(i) => `/p/${i.id}`}
       onCreate={vi.fn()}
       viewerId="user_me"
@@ -156,13 +157,30 @@ async function open(index: ReturnType<typeof createFakeIndex>, team?: TeamDetail
 
 describe('the Audit Log', () => {
   it('is an admin’s alone: a member sees no tab, lands on the Dashboard from its address, and reads nothing', async () => {
-    const index = createFakeIndex({ audit: [row(1, 'shared')] });
+    const index = createFakeIndex({
+      audit: [row(1, 'shared')],
+      items: [makeItem(1, { teamId: 't1' })],
+    });
     renderTeam(index, details('member'), undefined, 'audit');
     // The page has loaded (its headline says the reader's not an admin), and still no tab.
     await screen.findByText(/2 members/);
     expect(screen.queryByRole('tab', { name: /Audit Log/ })).toBeNull();
-    expect(screen.getByRole('tab', { name: /Dashboard/ }).getAttribute('aria-selected')).toBe(
-      'true',
+    expect(
+      (await screen.findByRole('tab', { name: /Dashboard/ })).getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(reads(index)).toEqual([]);
+  });
+
+  it('lands a member’s Audit Log link on Files in a team with no files, which has no Dashboard (Work Tracker 1756)', async () => {
+    const index = createFakeIndex({ audit: [row(1, 'shared')] });
+    const onNavigate = vi.fn();
+    renderTeam(index, details('member'), undefined, 'audit', onNavigate);
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith(
+        { kind: 'team', id: 't1', tab: 'files' },
+        '/explorer/team?id=t1&tab=files',
+        { replace: true },
+      ),
     );
     expect(reads(index)).toEqual([]);
   });
