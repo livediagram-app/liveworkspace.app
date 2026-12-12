@@ -10,7 +10,6 @@ import {
   type Page,
   type Tab,
 } from '@livedocuments/document';
-import { getBuiltInTheme } from '@livedocuments/document';
 import { layoutCatalogueFor } from '@livedocuments/templates';
 import { applyPageChanges, backgroundPatch } from './page-changes';
 import { pageSummaries } from './summary';
@@ -560,11 +559,53 @@ describe('a layout by its plain name', () => {
 // colour, as any element made on the tab does.
 describe('a layout on a themed tab', () => {
   it('takes the tab’s theme', () => {
-    const out = run(tabOf({ pages: [page('p1', { kind: 'slide' })], theme: 'mocha' }), [
-      { op: 'layout', page: 1, layout: 'slide-milestones' },
-    ]);
-    const circle = out.tab.elements.find((el) => el.type === 'shape' && el.shape === 'circle');
-    expect(circle?.strokeColor).toBe(getBuiltInTheme('mocha').elementStroke);
+    // Now's card: a plain shape, which sets no colour of its own, drawn in the theme's colours (softened as a layout's
+    // boxes are), not the default ones.
+    const cardOn = (theme?: string) =>
+      run(tabOf({ pages: [page('p1', { kind: 'slide' })], ...(theme ? { theme } : {}) }), [
+        { op: 'layout', page: 1, layout: 'slide-horizons' },
+      ]).tab.elements.find(
+        (el) => el.type === 'shape' && el.shape === 'square' && el.borderRadius === 'lg',
+      );
+    const mocha = cardOn('mocha');
+    expect(mocha?.strokeColor).toBeDefined();
+    expect(mocha?.strokeColor).not.toBe(cardOn()?.strokeColor);
+  });
+});
+
+// docs/specs/007-editor/pages-mode.md "Slide layouts", Time (Work Tracker 1735): a slide placed from a Time layout since
+// removed keeps its elements as they are, and asking for one by id is refused naming the closest.
+describe('a removed Time layout', () => {
+  const removed = [
+    'slide-timeline',
+    'slide-milestones',
+    'slide-roadmap',
+    'slide-now-next-later',
+    'slide-project-plan',
+  ];
+
+  it('is refused by id, naming the closest layout in the catalogue', () => {
+    for (const id of removed) {
+      const r = refusal(tabOf({ pages: [page('p1', { kind: 'slide' })] }), [
+        { op: 'add', kind: 'slide', layout: id },
+      ]);
+      expect(r.code, id).toBe('layout_unknown');
+      expect(r.message, id).toContain(`No slide layout "${id}".`);
+    }
+  });
+
+  it('leaves a slide placed from one as it was when the deck is changed', () => {
+    const pages = removed.map((layout, i) =>
+      page(`s${i}`, { kind: 'slide', orientation: 'landscape', size: 'slide', layout }),
+    );
+    const elements = pages.map((p, i) => onPage(pages, i, `el-${p.id}`));
+    const out = run(tabOf({ pages, elements }), [{ op: 'add', kind: 'slide' }]);
+    for (const el of elements) expect(out.tab.elements).toContainEqual(el);
+    expect(
+      pagesOf(out.tab)
+        .slice(0, removed.length)
+        .map((p) => p.layout),
+    ).toEqual(removed);
   });
 });
 
