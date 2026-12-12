@@ -11,7 +11,7 @@
 // AI features before the read lands. A guest, a signed-out page or a self-hosted editor has no account choice: AI is
 // on.
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'react';
-import { AI_KEY_CHANGED_EVENT } from '../ai-source/ai-source-model';
+import { AI_KEY_CHANGED_EVENT } from '../ai-source/ai-key-changed';
 import type { SettingsRequest } from '../request';
 
 /** Where the choice is read and set, under the account routes (`/api/account/ai-off`). */
