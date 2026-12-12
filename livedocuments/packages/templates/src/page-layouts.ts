@@ -37,6 +37,7 @@ import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-p
 import { SOCIAL_SET_LAYOUTS, type SocialSetLayoutId } from './page-layouts-set-social';
 import { EXPLAINERS_SET_LAYOUTS, type ExplainersSetLayoutId } from './page-layouts-set-explainers';
 import type { SlideLayoutId } from './slide-layouts';
+import { LAYOUT_CATEGORIES, type LayoutCategory, type LayoutCategoryId } from './layout-categories';
 
 export type { LayoutBox } from './page-layout-kit';
 
@@ -83,20 +84,11 @@ export type PageLayoutId =
   | 'cycle'
   | 'funnel';
 
-// The layout picker's categories (docs/specs/007-editor/pages-mode.md "Layouts"), in order.
-export type PageLayoutCategoryId =
-  'covers' | 'posters' | 'data' | 'steps' | 'compare' | 'people' | 'social' | 'explainers';
+// The layout picker's categories (docs/specs/007-editor/pages-mode.md "Layouts"), in order: the eleven both
+// catalogues share (layout-categories.ts).
+export type PageLayoutCategoryId = LayoutCategoryId;
 
-export const PAGE_LAYOUT_CATEGORIES: readonly { id: PageLayoutCategoryId; label: string }[] = [
-  { id: 'covers', label: 'Covers' },
-  { id: 'posters', label: 'Posters' },
-  { id: 'data', label: 'Data' },
-  { id: 'steps', label: 'Steps and Time' },
-  { id: 'compare', label: 'Compare' },
-  { id: 'people', label: 'People and Ideas' },
-  { id: 'social', label: 'Social' },
-  { id: 'explainers', label: 'Explainers' },
-];
+export const PAGE_LAYOUT_CATEGORIES: readonly LayoutCategory[] = LAYOUT_CATEGORIES;
 
 function titlePage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -422,15 +414,20 @@ export type PageLayout = {
   category: PageLayoutCategoryId;
   // One line for the picker's tooltip.
   description: string;
+  // When this layout is the right one, and when it is not (docs/specs/024-agents/pages-for-agents.md "Layouts"): what
+  // an assistant reads, through the MCP and Describe a Page, to pick it.
+  whenToUse: string;
   build: (box: LayoutBox) => Element[];
 };
 
 const CORE_LAYOUTS: readonly PageLayout[] = [
   {
     id: 'title',
-    category: 'covers',
+    category: 'intro',
     label: 'Title Page',
     description: 'A big title, a subtitle, an image and a footer line',
+    whenToUse:
+      'The front of a one-page report or handout: a title, what it is about and who made it, with room for one picture.',
     build: (b) => titlePage(kit(b)),
   },
   {
@@ -438,6 +435,8 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Big Number',
     description: 'One huge figure, its caption and a short paragraph',
+    whenToUse:
+      'One figure that matters, set huge, with what it means; use for a single headline number.',
     build: (b) => bigNumber(kit(b)),
   },
   {
@@ -445,6 +444,7 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Key Stats',
     description: 'Two rows of three figures and a takeaway',
+    whenToUse: 'Six figures in two rows and a takeaway; use for a summary of results.',
     build: (b) => keyStats(kit(b)),
   },
   {
@@ -452,20 +452,24 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'steps',
     label: 'Process',
     description: 'Four numbered steps, each with a note',
+    whenToUse: 'Four steps from start to finish, each with a note; use for a simple how it works.',
     build: (b) => process(kit(b)),
   },
   {
     id: 'timeline',
-    category: 'steps',
+    category: 'time',
     label: 'Timeline',
     description: 'Five dated milestones, each with a note',
+    whenToUse: 'Five dated milestones along a line; use for history or what happened when.',
     build: (b) => timeline(kit(b)),
   },
   {
     id: 'comparison',
-    category: 'compare',
+    category: 'detail',
     label: 'Comparison',
     description: 'Two columns of three points, side by side',
+    whenToUse:
+      'Two sides compared point by point with a verdict; use for before and after or this or that.',
     build: (b) => comparison(kit(b)),
   },
   {
@@ -473,27 +477,34 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Chart Story',
     description: 'A bar chart, a progress ring and three takeaways',
+    whenToUse:
+      'A bar chart with its headline percentage and three takeaways; use when a trend tells the story.',
     build: (b) => chartStory(kit(b)),
   },
   {
     id: 'top-tips',
-    category: 'people',
+    category: 'content',
     label: 'Top Tips',
     description: 'Five tips, each an icon beside a line',
+    whenToUse:
+      'Five practical tips on one topic, each one line; use for advice people act on, not for data.',
     build: (b) => topTips(kit(b)),
   },
   {
     id: 'quote',
-    category: 'covers',
+    category: 'highlights',
     label: 'Quote',
     description: 'A big quote and who said it',
+    whenToUse:
+      'One quotation that carries the message, and who said it; use when the words are the point.',
     build: buildQuote,
   },
   {
     id: 'team',
-    category: 'people',
+    category: 'closing',
     label: 'Team',
     description: 'Six people, a photo, name and role each',
+    whenToUse: 'The people behind the work: six faces, names and roles.',
     build: buildTeam,
   },
   {
@@ -501,6 +512,8 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Facts Grid',
     description: 'Six cards, each an icon, a figure and a caption',
+    whenToUse:
+      'Six figures on cards, each with an icon and a caption; use for a broad set of numbers.',
     build: buildFactsGrid,
   },
   {
@@ -508,27 +521,32 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'steps',
     label: 'Checklist',
     description: 'A checklist and how much of it is done',
+    whenToUse: 'A checklist with how much is done; use for a to-do list or readiness check.',
     build: buildChecklist,
   },
   {
     id: 'event',
-    category: 'covers',
+    category: 'media',
     label: 'Event',
     description: 'An invitation: title, image, when and where, and a call to action',
+    whenToUse: 'An invitation to an event: a picture, when and where, and how to come.',
     build: buildEvent,
   },
   {
     id: 'section-divider',
-    category: 'covers',
+    category: 'intro',
     label: 'Section Divider',
     description: 'A big section number, a title and a line on what follows',
+    whenToUse:
+      'Opens a new part of a longer document: its number, its name and one line on what follows.',
     build: buildSectionDivider,
   },
   {
     id: 'poster',
-    category: 'posters',
+    category: 'media',
     label: 'Poster',
     description: 'A large image, a bold headline and a footer',
+    whenToUse: 'A picture-led poster: a large image, a bold headline and one line of detail.',
     build: buildPoster,
   },
   {
@@ -536,6 +554,7 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Survey Results',
     description: 'A pie chart of the answers and three headline figures',
+    whenToUse: 'Survey answers as a pie chart with three headline figures.',
     build: buildSurveyResults,
   },
   {
@@ -543,76 +562,89 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Progress Report',
     description: 'Four goals, each with a progress bar',
+    whenToUse: 'Progress against four goals as bars; use for a status update.',
     build: buildProgressReport,
   },
   {
     id: 'roadmap',
-    category: 'steps',
+    category: 'time',
     label: 'Roadmap',
     description: 'Now, Next and Later, three items each',
+    whenToUse: 'What comes now, next and later; use for a plan without fixed dates.',
     build: buildRoadmap,
   },
   {
     id: 'agenda',
-    category: 'steps',
+    category: 'agenda',
     label: 'Agenda',
     description: 'Six timed items, each with a note',
+    whenToUse:
+      'A meeting or event running order: six timed items with a note each; use when times matter.',
     build: buildAgenda,
   },
   {
     id: 'questions',
-    category: 'people',
+    category: 'content',
     label: 'Questions and Answers',
     description: 'Four questions and their answers',
+    whenToUse: 'Four common questions answered plainly; use for an FAQ or to clear up confusion.',
     build: buildQuestions,
   },
   {
     id: 'profile',
-    category: 'people',
+    category: 'detail',
     label: 'Profile',
     description: 'A photo, a name, a short bio and three facts',
+    whenToUse: 'One person or thing in detail: a photo, a bio and three facts.',
     build: buildProfile,
   },
   {
     id: 'pros-cons',
-    category: 'compare',
+    category: 'detail',
     label: 'Pros and Cons',
     description: 'Four pros and four cons side by side, and a verdict',
+    whenToUse: 'Four pros and four cons and a verdict; use to weigh one decision.',
     build: buildProsCons,
   },
   {
     id: 'before-after',
-    category: 'compare',
+    category: 'detail',
     label: 'Before and After',
     description: 'Two panels, an image and three points each, and the change in one figure',
+    whenToUse: 'Two panels showing what changed, with the change in one figure.',
     build: buildBeforeAfter,
   },
   {
     id: 'feature-matrix',
-    category: 'compare',
+    category: 'detail',
     label: 'Feature Matrix',
     description: 'Three options against five features, ticks and dashes, one recommended',
+    whenToUse: 'Three options against five features, ticks and crosses, one recommended.',
     build: buildFeatureMatrix,
   },
   {
     id: 'announcement',
-    category: 'social',
+    category: 'highlights',
     label: 'Announcement',
     description: 'A New badge, a big headline, an image and a call to action',
+    whenToUse:
+      'News to share: a launch, a change or an opening, with a picture and what to do next.',
     build: buildAnnouncement,
   },
   {
     id: 'did-you-know',
-    category: 'social',
+    category: 'highlights',
     label: 'Did You Know?',
     description: 'One surprising fact, set large under an icon, with its source',
+    whenToUse: 'One surprising fact with its source; use to make people stop and think.',
     build: buildDidYouKnow,
   },
   {
     id: 'save-the-date',
-    category: 'social',
+    category: 'highlights',
     label: 'Save the Date',
     description: 'The date in a calendar tile, the event and where',
+    whenToUse: 'Announces a date to keep free, ahead of the full invitation.',
     build: buildSaveTheDate,
   },
   {
@@ -620,6 +652,7 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Pictogram',
     description: 'A figure like 7 in 10, shown as ten people, seven filled',
+    whenToUse: 'A ratio such as 7 in 10 shown as people; use to make one share feel human.',
     build: buildPictogram,
   },
   {
@@ -627,6 +660,7 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Ranking',
     description: 'Five ranked rows, each with a bar sized to its value',
+    whenToUse: 'Five things ranked with bars sized to their values; use for a top five.',
     build: buildRanking,
   },
   {
@@ -634,6 +668,7 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'steps',
     label: 'Cycle',
     description: 'Four stages round a loop, each with an icon and a note',
+    whenToUse: 'Four stages that repeat in a loop; use when the end feeds back into the start.',
     build: buildCycle,
   },
   {
@@ -641,6 +676,8 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     category: 'steps',
     label: 'Funnel',
     description: 'Four narrowing stages and the conversion between them',
+    whenToUse:
+      'Four narrowing stages and the conversion between them; use for a sales or sign-up funnel.',
     build: buildFunnel,
   },
 ];

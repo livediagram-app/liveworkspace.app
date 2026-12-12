@@ -15,12 +15,10 @@ const boxes = (els: Element[]) =>
     el.type === 'arrow' ? [] : [{ x: el.x, y: el.y, r: el.x + el.width, b: el.y + el.height }],
   );
 
-// The ninety-two of the spec, by category in the picker's order.
+// The ninety-two of the spec, by category in the picker's order (the eleven categories, Work Tracker 1728).
 const BY_CATEGORY: Record<string, string[]> = {
-  covers: [
+  intro: [
     'title',
-    'quote',
-    'event',
     'section-divider',
     'report-cover',
     'magazine-cover',
@@ -28,21 +26,48 @@ const BY_CATEGORY: Record<string, string[]> = {
     'proposal-cover',
     'case-study-cover',
     'newsletter-front',
-    'contents',
-    'certificate',
+    'carousel-cover',
   ],
-  posters: [
+  agenda: ['agenda', 'contents', 'workshop', 'webinar'],
+  content: [
+    'top-tips',
+    'questions',
+    'notice',
+    'values',
+    'idea-board',
+    'tip-of-the-day',
+    'explain-key-concepts',
+    'explain-cheat-sheet',
+    'explain-glossary',
+    'explain-myths-facts',
+    'explain-fact-file',
+    'explain-lesson-summary',
+  ],
+  highlights: [
+    'quote',
+    'announcement',
+    'did-you-know',
+    'save-the-date',
+    'motivational',
+    'testimonials',
+    'employee-spotlight',
+    'shout-outs',
+    'milestone',
+    'countdown',
+    'product-spotlight',
+    'welcome',
+  ],
+  media: [
+    'event',
     'poster',
     'gig-poster',
-    'research-poster',
     'coming-soon',
     'exhibition',
     'travel-poster',
-    'workshop',
     'hiring',
     'big-sale',
-    'notice',
-    'motivational',
+    'behind-the-scenes',
+    'giveaway',
   ],
   data: [
     'big-number',
@@ -60,75 +85,44 @@ const BY_CATEGORY: Record<string, string[]> = {
   ],
   steps: [
     'process',
-    'timeline',
     'checklist',
-    'roadmap',
-    'agenda',
     'cycle',
     'funnel',
     'staircase',
     'customer-journey',
-    'project-plan',
     'decision-flow',
     'how-to',
+    'explain-how-it-works',
   ],
-  compare: [
+  time: ['timeline', 'roadmap', 'project-plan'],
+  design: [
+    'certificate',
+    'effort-impact',
+    'spectrum',
+    'venn',
+    'org-chart',
+    'explain-anatomy',
+    'explain-formula',
+  ],
+  detail: [
     'comparison',
+    'profile',
     'pros-cons',
     'before-after',
     'feature-matrix',
+    'research-poster',
     'versus',
     'pricing-tiers',
     'swot',
-    'effort-impact',
     'scorecard',
-    'spectrum',
-    'venn',
     'three-options',
-  ],
-  people: [
-    'top-tips',
-    'team',
-    'questions',
-    'profile',
-    'org-chart',
-    'testimonials',
-    'meet-the-speakers',
-    'employee-spotlight',
-    'values',
-    'idea-board',
     'persona',
-    'shout-outs',
   ],
-  social: [
-    'announcement',
-    'did-you-know',
-    'save-the-date',
-    'carousel-cover',
-    'tip-of-the-day',
-    'milestone',
-    'behind-the-scenes',
-    'countdown',
-    'product-spotlight',
-    'giveaway',
-    'welcome',
-    'webinar',
-  ],
-  explainers: [
-    'explain-how-it-works',
-    'explain-anatomy',
-    'explain-key-concepts',
-    'explain-cheat-sheet',
-    'explain-glossary',
-    'explain-myths-facts',
-    'explain-fact-file',
-    'explain-lesson-summary',
-    'explain-formula',
-  ],
+  closing: ['team', 'meet-the-speakers'],
 };
 
 describe('page layouts', () => {
-  it('are the ninety-two of the spec, by category, each unique, at most twelve to a category', () => {
+  it('are the ninety-two of the spec, by category, each unique', () => {
     for (const c of PAGE_LAYOUT_CATEGORIES) {
       expect(
         PAGE_LAYOUTS.filter((l) => l.category === c.id).map((l) => l.id),
@@ -138,9 +132,6 @@ describe('page layouts', () => {
     const ids = PAGE_LAYOUTS.map((l) => l.id);
     expect(ids).toHaveLength(92);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const c of PAGE_LAYOUT_CATEGORIES) {
-      expect(PAGE_LAYOUTS.filter((l) => l.category === c.id).length).toBeLessThanOrEqual(12);
-    }
   });
 
   it('each sit in one of the picker categories, every category used', () => {

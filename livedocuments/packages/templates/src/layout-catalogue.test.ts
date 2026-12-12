@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { LAYOUT_CATEGORIES } from './layout-categories';
+import { layoutCatalogueFor, pageLayoutById } from './layout-catalogue';
+import { PAGE_LAYOUTS } from './page-layouts';
+import { SLIDE_LAYOUTS } from './slide-layouts';
+import { INTRO_SLIDE_LAYOUTS } from './slide-layouts-intro';
+
+// docs/specs/007-editor/pages-mode.md "Layouts" and "Slide layouts" (Work Tracker 1728): both catalogues file their
+// layouts under the same eleven categories, in one order; no layout is in both; every layout says when to use it.
+describe('the layout catalogues', () => {
+  it('use the eleven categories in order', () => {
+    expect(LAYOUT_CATEGORIES.map((c) => c.label)).toEqual([
+      'Intro',
+      'Agenda',
+      'Content',
+      'Highlights',
+      'Media',
+      'Data',
+      'Steps',
+      'Time',
+      'Design',
+      'Detail',
+      'Closing',
+    ]);
+    for (const kind of ['slide', 'infographic'] as const) {
+      const { categories, layouts } = layoutCatalogueFor(kind);
+      expect(categories).toBe(LAYOUT_CATEGORIES);
+      const ids = new Set<string>(categories.map((c) => c.id));
+      for (const l of layouts) expect(ids.has(l.category), `${l.id}: ${l.category}`).toBe(true);
+    }
+  });
+
+  it('share no layout between slides and infographics', () => {
+    const slideIds = new Set(SLIDE_LAYOUTS.map((l) => l.id as string));
+    expect(PAGE_LAYOUTS.filter((l) => slideIds.has(l.id)).map((l) => l.id)).toEqual([]);
+    // And no builder either: a slide layout is a slide's own, so rebuilding an infographic never moves a slide.
+    const slideBuilds = new Set(SLIDE_LAYOUTS.map((l) => l.build));
+    expect(PAGE_LAYOUTS.filter((l) => slideBuilds.has(l.build)).map((l) => l.id)).toEqual([]);
+  });
+
+  it('say when to use every layout, and name each id once', () => {
+    for (const l of [...PAGE_LAYOUTS, ...SLIDE_LAYOUTS]) {
+      expect(l.whenToUse.length, l.id).toBeGreaterThanOrEqual(30);
+      expect(l.whenToUse, l.id).not.toMatch(/\u2014/);
+      expect(pageLayoutById(l.id)).toBe(l);
+    }
+    const ids = [...PAGE_LAYOUTS, ...SLIDE_LAYOUTS].map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('open a deck with at least six Intro slides, each a different job', () => {
+    const intro = SLIDE_LAYOUTS.filter((l) => l.category === 'intro');
+    expect(intro.length).toBeGreaterThanOrEqual(6);
+    expect(intro.map((l) => l.id)).toEqual(INTRO_SLIDE_LAYOUTS.map((l) => l.id));
+    // Each says when not to use it, naming the layout to use instead.
+    for (const l of intro) expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
+    // The Intro slides they replace are gone (documents that placed them keep their slides as they are).
+    for (const gone of [
+      'slide-title',
+      'slide-section',
+      'slide-keynote',
+      'slide-title-image',
+      'slide-speaker',
+      'slide-question',
+    ]) {
+      expect(pageLayoutById(gone as never)).toBeUndefined();
+    }
+  });
+});

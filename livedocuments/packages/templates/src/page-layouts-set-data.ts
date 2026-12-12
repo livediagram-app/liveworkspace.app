@@ -1,4 +1,4 @@
-// More Data layouts (docs/specs/007-editor/pages-mode.md "Layouts"), category 'data':
+// More Data layouts (docs/specs/007-editor/pages-mode.md "Layouts"), each filed by its job:
 // pure builders on the shared kit (page-layout-kit.ts), laid out in proportions of the page's
 // content box so each fits every size and orientation, in the tab's theme. A KPI dashboard and a
 // trend story here; a market share breakdown and a stat mosaic in page-layouts-set-data-2.ts.
@@ -177,6 +177,8 @@ export const DATA_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'KPI Dashboard',
     description: 'Four metric cards, each a figure, its change and a sparkline',
+    whenToUse:
+      'Four metrics with their change and a sparkline each; use for a regular performance check.',
     build: (b) => kpiDashboard(kit(b)),
   },
   {
@@ -184,6 +186,7 @@ export const DATA_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Trend Story',
     description: 'A year on a line chart against last year, and three moments that moved it',
+    whenToUse: 'A year on a line against last year, and three moments that moved it.',
     build: (b) => trendStory(kit(b)),
   },
   {
@@ -191,6 +194,7 @@ export const DATA_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Market Share',
     description: 'A doughnut of who holds what, a table of shares and how they moved',
+    whenToUse: 'Who holds what share of a market and how it moved, as a doughnut and a table.',
     build: buildMarketShare,
   },
   {
@@ -198,6 +202,8 @@ export const DATA_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'data',
     label: 'Stat Mosaic',
     description: 'A playful grid of tiles in mixed sizes: figures, a ring, stars and a chart',
+    whenToUse:
+      'A playful mix of figures, a ring, stars and a chart; use for a light, social summary.',
     build: buildStatMosaic,
   },
 ];

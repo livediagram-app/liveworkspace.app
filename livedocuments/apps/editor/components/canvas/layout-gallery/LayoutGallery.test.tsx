@@ -20,15 +20,13 @@ describe('LayoutGallery', () => {
     render(<LayoutGallery page={slide!} onApply={vi.fn()} onPreview={vi.fn()} />);
     expect(tiles()).toHaveLength(SLIDE_LAYOUTS.length);
     expect(chip(/^All/).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('region', { name: 'Pictures' })).not.toBeNull();
+    expect(screen.getByRole('region', { name: 'Media' })).not.toBeNull();
   });
 
   it('narrows to one category by its chip, and searches across them', () => {
     render(<LayoutGallery page={slide!} onApply={vi.fn()} onPreview={vi.fn()} />);
-    fireEvent.click(chip(/^Pictures/));
-    expect(tiles()).toHaveLength(
-      SLIDE_LAYOUTS.filter((l) => l.category === 'slide-pictures').length,
-    );
+    fireEvent.click(chip(/^Media/));
+    expect(tiles()).toHaveLength(SLIDE_LAYOUTS.filter((l) => l.category === 'media').length);
     fireEvent.click(chip(/^All/));
     fireEvent.change(screen.getByRole('textbox', { name: 'Search layouts' }), {
       target: { value: 'hero' },
@@ -67,11 +65,11 @@ describe('LayoutGallery', () => {
     render(
       <LayoutGallery page={slide!} onApply={onApply} onSurprise={onSurprise} onPreview={vi.fn()} />,
     );
-    fireEvent.click(chip(/^Pictures/));
+    fireEvent.click(chip(/^Media/));
     fireEvent.click(screen.getByRole('button', { name: /Surprise Me/ }));
     expect(onApply).not.toHaveBeenCalled();
     const picked = onSurprise.mock.calls[0]![0];
-    expect(SLIDE_LAYOUTS.find((l) => l.id === picked)!.category).toBe('slide-pictures');
+    expect(SLIDE_LAYOUTS.find((l) => l.id === picked)!.category).toBe('media');
   });
 
   it('marks the layout it last placed as Placed, and moves the mark with the next one', () => {

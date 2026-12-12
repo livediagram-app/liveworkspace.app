@@ -27,10 +27,22 @@ const labels = (els: Element[]) =>
   els.flatMap((e) => ('label' in e && typeof e.label === 'string' ? [e.label] : []));
 
 describe('posters layouts', () => {
-  it('are the eleven Posters layouts, in the picker order', () => {
-    const ids = PAGE_LAYOUTS.filter((l) => l.category === 'posters').map((l) => l.id);
-    expect([...ids].sort()).toEqual([...POSTER_IDS].sort());
-    for (const l of PAGE_LAYOUTS.filter((p) => p.category === 'posters')) {
+  it('are filed under the category of their job', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(POSTER_IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
+      ['poster', 'media'],
+      ['gig-poster', 'media'],
+      ['research-poster', 'detail'],
+      ['coming-soon', 'media'],
+      ['exhibition', 'media'],
+      ['travel-poster', 'media'],
+      ['workshop', 'agenda'],
+      ['hiring', 'media'],
+      ['big-sale', 'media'],
+      ['notice', 'content'],
+      ['motivational', 'highlights'],
+    ]);
+    for (const l of PAGE_LAYOUTS.filter((p) => (POSTER_IDS as readonly string[]).includes(p.id))) {
       expect(l.label).toMatch(/^[A-Z]/);
       expect(l.description.includes(String.fromCharCode(0x2014))).toBe(false);
     }

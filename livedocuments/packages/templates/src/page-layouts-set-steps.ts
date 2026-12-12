@@ -1,5 +1,5 @@
-// More Steps and Time layouts (docs/specs/007-editor/pages-mode.md "Layouts"), category
-// 'steps': pure builders on the shared kit (page-layout-kit.ts), laid out in proportions of the
+// More Steps and Time layouts (docs/specs/007-editor/pages-mode.md "Layouts"), each
+// filed by its job: pure builders on the shared kit (page-layout-kit.ts), laid out in proportions of the
 // page's content box so each fits every size and orientation, in the tab's theme. The how-to is
 // here; the staircase and customer journey are in part 2, the project plan and decision flow in
 // part 3.
@@ -80,6 +80,7 @@ export const STEPS_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'steps',
     label: 'Staircase',
     description: 'Five rising levels, each a number, a name and a note',
+    whenToUse: 'Five rising levels; use for a maturity model or a path of growing skill.',
     build: (b) => staircase(kit(b)),
   },
   {
@@ -87,13 +88,16 @@ export const STEPS_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'steps',
     label: 'Customer Journey',
     description: 'Five stages: what happens, where, how it feels and what to fix',
+    whenToUse: 'Five stages a customer goes through: what happens, how it feels and what to fix.',
     build: (b) => customerJourney(kit(b)),
   },
   {
     id: 'project-plan',
-    category: 'steps',
+    category: 'time',
     label: 'Project Plan',
     description: 'Workstreams as bars across six weeks, a launch milestone and today',
+    whenToUse:
+      'Workstreams as bars across six weeks with a launch milestone; use for a dated schedule.',
     build: (b) => projectPlan(kit(b)),
   },
   {
@@ -101,6 +105,7 @@ export const STEPS_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'steps',
     label: 'Decision Flow',
     description: 'Three yes or no questions, each No ending in its own outcome',
+    whenToUse: 'Three yes or no questions leading to outcomes; use to help someone choose.',
     build: (b) => decisionFlow(kit(b)),
   },
   {
@@ -108,6 +113,7 @@ export const STEPS_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'steps',
     label: 'How-To',
     description: 'What it takes, then six numbered photo steps',
+    whenToUse: 'What it takes, then six numbered photo steps; use for instructions people follow.',
     build: (b) => howTo(kit(b)),
   },
 ];

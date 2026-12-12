@@ -30,10 +30,20 @@ const labelled = (els: Element[], label: string) =>
   els.find((e) => 'label' in e && e.label === label);
 
 describe('explainer layouts', () => {
-  it('are all in the Explainers category, in order, with Title Case labels', () => {
-    const set = PAGE_LAYOUTS.filter((l) => l.category === 'explainers');
-    expect(set.map((l) => l.id)).toEqual([...IDS]);
-    for (const l of set) {
+  it('are filed under the category of their job, with Title Case labels', () => {
+    // Work Tracker 1728: the eleven categories file each by its job.
+    expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
+      ['explain-how-it-works', 'steps'],
+      ['explain-anatomy', 'design'],
+      ['explain-key-concepts', 'content'],
+      ['explain-cheat-sheet', 'content'],
+      ['explain-glossary', 'content'],
+      ['explain-myths-facts', 'content'],
+      ['explain-fact-file', 'content'],
+      ['explain-lesson-summary', 'content'],
+      ['explain-formula', 'design'],
+    ]);
+    for (const l of PAGE_LAYOUTS.filter((p) => (IDS as readonly string[]).includes(p.id))) {
       expect(l.label).toMatch(/^[A-Z][a-z]*( (and|[A-Z][a-z]*))*$/);
       expect(l.description).not.toMatch(/\u2014/);
     }

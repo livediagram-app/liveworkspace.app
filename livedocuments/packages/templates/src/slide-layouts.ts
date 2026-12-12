@@ -1,10 +1,9 @@
-// Slide layouts (docs/specs/007-editor/pages-mode.md "Slide layouts"): the layouts a slide
-// page starts from, at least nine to a category. Seven built for a slide here, more in the
-// category files (slide-layouts-openers.ts and its siblings, slide-layouts-pictures.ts and
-// slide-layouts-designed.ts), the rest the infographic layouts
-// that already set things side by side on a landscape page, filed under the slide categories. Pure builders like
-// the page layouts: the slide's content box in, ordinary themed elements out, in proportions of
-// the box so a 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
+// Slide layouts (docs/specs/007-editor/pages-mode.md "Slide layouts"): the layouts a slide page starts from, filed
+// under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
+// also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
+// (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts and its
+// siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
 import { bullets, slideType } from './slide-layout-kit';
@@ -14,14 +13,29 @@ import {
   goalsProgressSlide,
   threeStatsSlide,
 } from './slide-layouts-data';
+import { agendaGridSlide, objectivesSlide } from './slide-layouts-openers';
+import { INTRO_SLIDE_LAYOUTS, type IntroSlideLayoutId } from './slide-layouts-intro';
 import {
-  agendaGridSlide,
-  keynoteSlide,
-  objectivesSlide,
-  openingQuestionSlide,
-  speakerSlide,
-  titleImageSlide,
-} from './slide-layouts-openers';
+  slideChartStory,
+  slideBigNumber,
+  slideKeyStats,
+  slideKpiDashboard,
+} from './slide-layouts-carried-figures';
+import { slideComparison, slideMarketShare } from './slide-layouts-carried-compare';
+import {
+  slideCycle,
+  slideFunnel,
+  slideProcess,
+  slideTimeline,
+} from './slide-layouts-carried-steps';
+import {
+  slideAgenda,
+  slideProjectPlan,
+  slideQuote,
+  slideRoadmap,
+  slideTeam,
+} from './slide-layouts-carried-plans';
+import type { LayoutCategoryId } from './layout-categories';
 import {
   fourIdeasSlide,
   fullImageSlide,
@@ -62,20 +76,15 @@ import { logoStripSlide } from './slide-layouts-logos';
 
 export { slideType } from './slide-layout-kit';
 import { pricingTableSlide, testimonialSlide } from './slide-layouts-proof';
-import { PAGE_LAYOUTS, type PageLayout, type PageLayoutId } from './page-layouts';
+import { PAGE_LAYOUT_CATEGORIES, type PageLayout, type PageLayoutId } from './page-layouts';
 
 export type SlideLayoutId =
-  | 'slide-title'
-  | 'slide-section'
+  | IntroSlideLayoutId
   | 'slide-bullets'
   | 'slide-two-columns'
   | 'slide-image-text'
   | 'slide-statement'
   | 'slide-closing'
-  | 'slide-title-image'
-  | 'slide-keynote'
-  | 'slide-question'
-  | 'slide-speaker'
   | 'slide-objectives'
   | 'slide-agenda-grid'
   | 'slide-three-points'
@@ -113,56 +122,26 @@ export type SlideLayoutId =
   | 'slide-stat-image'
   | 'slide-team-three'
   | 'slide-testimonial'
-  | 'slide-pricing-table';
+  | 'slide-pricing-table'
+  // The slide-owned copies of what were infographic layouts (slide-layouts-carried-*.ts).
+  | 'slide-agenda'
+  | 'slide-quote'
+  | 'slide-big-number'
+  | 'slide-key-stats'
+  | 'slide-chart-story'
+  | 'slide-comparison'
+  | 'slide-kpi-dashboard'
+  | 'slide-market-share'
+  | 'slide-process'
+  | 'slide-timeline'
+  | 'slide-roadmap'
+  | 'slide-funnel'
+  | 'slide-cycle'
+  | 'slide-project-plan'
+  | 'slide-team';
 
-type SlideLayoutCategoryId =
-  | 'slide-openers'
-  | 'slide-content'
-  | 'slide-pictures'
-  | 'slide-data'
-  | 'slide-steps'
-  | 'slide-closers';
-
-export const SLIDE_LAYOUT_CATEGORIES: readonly { id: SlideLayoutCategoryId; label: string }[] = [
-  { id: 'slide-openers', label: 'Openers' },
-  { id: 'slide-content', label: 'Content' },
-  { id: 'slide-pictures', label: 'Pictures' },
-  { id: 'slide-data', label: 'Data' },
-  { id: 'slide-steps', label: 'Steps and Time' },
-  { id: 'slide-closers', label: 'Closers' },
-];
-
-function titleSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const top = H * 0.26;
-  return [
-    k.title(0, top, W * 0.85, u * 18, 'Your presentation title'),
-    k.text(
-      0,
-      top + u * 25,
-      W * 0.75,
-      u * 12,
-      'A subtitle that sets up the story',
-      slideType(k, 5.4),
-    ),
-    k.text(0, H - u * 7, W * 0.6, u * 7, 'Presenter name · October 2026', {
-      ...slideType(k, 3.2),
-      textAlignY: 'bottom',
-    }),
-  ];
-}
-
-function sectionSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const top = H * 0.2;
-  return [
-    k.title(0, top, W * 0.3, u * 26, '01'),
-    k.title(0, top + u * 33, W * 0.8, u * 13, 'Section title'),
-    k.text(0, top + u * 49, W * 0.7, u * 10, 'One line on what this section covers.', slideType(k)),
-  ];
-}
+// The slide catalogue's categories: the eleven both catalogues share, in order.
+export const SLIDE_LAYOUT_CATEGORIES = PAGE_LAYOUT_CATEGORIES;
 
 function bulletsSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -256,380 +235,500 @@ function closingSlide(k: Kit): Element[] {
 
 type SlideLayout = Omit<PageLayout, 'id' | 'category'> & {
   id: PageLayoutId;
-  category: SlideLayoutCategoryId;
+  category: LayoutCategoryId;
 };
 
 const own = (
   id: SlideLayoutId,
-  category: SlideLayoutCategoryId,
+  category: LayoutCategoryId,
   label: string,
   description: string,
+  whenToUse: string,
   build: (k: Kit) => Element[],
-): SlideLayout => ({ id, category, label, description, build: (b: LayoutBox) => build(kit(b)) });
-
-// An infographic layout filed under a slide category: the same layout, the same build.
-const reused = (id: PageLayoutId, category: SlideLayoutCategoryId): SlideLayout => ({
-  ...PAGE_LAYOUTS.find((l) => l.id === id)!,
+): SlideLayout => ({
+  id,
   category,
+  label,
+  description,
+  whenToUse,
+  build: (b: LayoutBox) => build(kit(b)),
 });
 
+// A slide-owned copy of what began as an infographic layout: its builder already takes the box.
+const copied = (
+  id: SlideLayoutId,
+  category: LayoutCategoryId,
+  label: string,
+  description: string,
+  whenToUse: string,
+  build: (b: LayoutBox) => Element[],
+): SlideLayout => ({ id, category, label, description, whenToUse, build });
+
+// Every slide layout, in category order: the Intro ones first (slide-layouts-intro.ts), then the rest.
 export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
-  own(
-    'slide-title',
-    'slide-openers',
-    'Title Slide',
-    'A large title, a subtitle and the presenter',
-    titleSlide,
-  ),
-  own(
-    'slide-section',
-    'slide-openers',
-    'Section Header',
-    'A section number, its title and a line',
-    sectionSlide,
-  ),
-  reused('agenda', 'slide-openers'),
-  own(
-    'slide-title-image',
-    'slide-openers',
-    'Title and Image',
-    'A title and subtitle beside a full-height picture',
-    titleImageSlide,
-  ),
-  own(
-    'slide-keynote',
-    'slide-openers',
-    'Keynote Title',
-    'A large title, centred, over the event',
-    keynoteSlide,
-  ),
-  own(
-    'slide-question',
-    'slide-openers',
-    'Opening Question',
-    'One question set large to open the talk',
-    openingQuestionSlide,
-  ),
-  own(
-    'slide-speaker',
-    'slide-openers',
-    'About the Speaker',
-    'A round photo, name, role and three facts',
-    speakerSlide,
-  ),
+  ...INTRO_SLIDE_LAYOUTS,
   own(
     'slide-objectives',
-    'slide-openers',
+    'agenda',
     'Objectives',
     'Three numbered cards: what the room will leave with',
+    'Use near the start to say what the audience will be able to do by the end; three outcomes.',
     objectivesSlide,
   ),
   own(
     'slide-agenda-grid',
-    'slide-openers',
+    'agenda',
     'Agenda Grid',
     'Four numbered parts on cards, each with its time',
+    'Use for a short running order of four parts with their times.',
     agendaGridSlide,
   ),
   own(
     'slide-agenda-image',
-    'slide-openers',
+    'agenda',
     'Agenda and Image',
     'A picture down the left edge, four numbered parts beside it',
+    'Use for a four-part running order when you have a photo that sets the scene.',
     agendaImageSlide,
+  ),
+  copied(
+    'slide-agenda',
+    'agenda',
+    'Agenda',
+    'Six timed items, each with a note',
+    'Use for a longer running order where each part has a time and a note.',
+    slideAgenda,
   ),
   own(
     'slide-bullets',
-    'slide-content',
+    'content',
     'Title and Bullets',
     'A title over five bullet points',
+    'Use for up to five short points under one heading; prefer a more visual layout when the points are figures, steps or a comparison.',
     bulletsSlide,
   ),
   own(
     'slide-two-columns',
-    'slide-content',
+    'content',
     'Two Columns',
     'A title over two columns of bullet points',
+    'Use to set two groups of points side by side, such as today and tomorrow.',
     twoColumnsSlide,
   ),
   own(
     'slide-image-text',
-    'slide-content',
+    'content',
     'Image and Text',
     'An image on the left, a title and points on the right',
+    'Use when one picture supports three points.',
     imageTextSlide,
   ),
   own(
-    'slide-statement',
-    'slide-content',
-    'Statement',
-    'One sentence set very large, and a line under it',
-    statementSlide,
-  ),
-  own(
-    'slide-testimonial',
-    'slide-content',
-    'Testimonials',
-    'Two customers in their own words, each with a portrait, name and role',
-    testimonialSlide,
-  ),
-  reused('quote', 'slide-content'),
-  own(
     'slide-three-points',
-    'slide-content',
+    'content',
     'Three Points',
     'Three icons, each with a heading and a line',
+    'Use for three ideas of equal weight, each a heading and one line.',
     threePointsSlide,
   ),
   own(
-    'slide-full-image',
-    'slide-content',
-    'Full Image',
-    'A picture filling the slide under a caption card',
-    fullImageSlide,
-  ),
-  own(
-    'slide-takeaway',
-    'slide-content',
-    'Key Takeaway',
-    'The one thing to remember on a card, and why',
-    takeawaySlide,
-  ),
-  own(
-    'slide-logos',
-    'slide-content',
-    'Logo Strip',
-    'Who trusts you: six logos in grey, evenly spaced',
-    logoStripSlide,
-  ),
-  own(
     'slide-four-ideas',
-    'slide-content',
+    'content',
     'Four Ideas',
     'Four cards, two by two, each an icon and a line',
+    'Use for four ideas of equal weight, each a short line.',
     fourIdeasSlide,
   ),
   own(
     'slide-title-only',
-    'slide-content',
+    'content',
     'Title Only',
     'A title and a lead line, the rest of the slide yours',
+    'Use when you will add your own content (a screenshot, a diagram) under a title.',
     titleOnlySlide,
   ),
   own(
     'slide-sidebar-title',
-    'slide-content',
+    'content',
     'Sidebar Title',
     'A panel down the left edge holding the title, five points beside it',
+    'Use for five points under a title that should stand apart.',
     sidebarTitleSlide,
   ),
   own(
-    'slide-compare-cards',
-    'slide-content',
-    'Compare Two',
-    'Two options on cards side by side, a "vs" between',
-    compareCardsSlide,
+    'slide-statement',
+    'highlights',
+    'Statement',
+    'One sentence set very large, and a line under it',
+    'Use for the one sentence the room must remember; one idea only.',
+    statementSlide,
+  ),
+  own(
+    'slide-takeaway',
+    'highlights',
+    'Key Takeaway',
+    'The one thing to remember on a card, and why',
+    'Use to land the main point of a section with three reasons behind it.',
+    takeawaySlide,
+  ),
+  copied(
+    'slide-quote',
+    'highlights',
+    'Quote',
+    'A big quote and who said it',
+    'Use when the words of someone else make the point; one quote with a name and role.',
+    slideQuote,
+  ),
+  own(
+    'slide-testimonial',
+    'highlights',
+    'Testimonials',
+    'Two customers in their own words, each with a portrait, name and role',
+    'Use for proof from two customers in their own words.',
+    testimonialSlide,
+  ),
+  own(
+    'slide-logos',
+    'highlights',
+    'Logo Strip',
+    'Who trusts you: six logos in grey, evenly spaced',
+    'Use to show the customers or partners who back you, by their logos.',
+    logoStripSlide,
   ),
   own(
     'slide-split-image-right',
-    'slide-pictures',
+    'media',
     'Text and Picture',
     'Words on the left, a picture filling the right half to the edges',
+    'Use when a strong photo carries half the message beside a title and three points.',
     splitImageRightSlide,
   ),
   own(
     'slide-split-image-left',
-    'slide-pictures',
+    'media',
     'Picture and Text',
     'A picture filling the left to the edges, words on the right',
+    'Use when a strong photo leads, with a title and three points beside it.',
     splitImageLeftSlide,
   ),
   own(
     'slide-hero-image',
-    'slide-pictures',
+    'media',
     'Hero Picture',
     'A picture filling the slide, darkened, a large title over it',
+    'Use for a dramatic photo with a short title over it; keep the words few.',
     heroImageSlide,
   ),
   own(
+    'slide-full-image',
+    'media',
+    'Full Image',
+    'A picture filling the slide under a caption card',
+    'Use to let one photo fill the slide with a short caption.',
+    fullImageSlide,
+  ),
+  own(
     'slide-image-band',
-    'slide-pictures',
+    'media',
     'Picture Band',
     'A picture across the top edge, a title and a paragraph under it',
+    'Use for a wide photo above a title and a short paragraph.',
     imageBandSlide,
   ),
   own(
     'slide-image-side-card',
-    'slide-pictures',
+    'media',
     'Picture and Card',
     'A picture filling the slide, a card of points on its right',
+    'Use for a photo that fills the slide with three points on a card.',
     imageSideCardSlide,
   ),
   own(
     'slide-quote-image',
-    'slide-pictures',
+    'media',
     'Quote and Picture',
     'A quote and who said it, a picture filling the right',
+    'Use for a quote with a photo of the person or place.',
     quoteImageSlide,
   ),
   own(
     'slide-two-images',
-    'slide-pictures',
+    'media',
     'Two Pictures',
     'Two pictures side by side, a caption under each',
+    'Use to set two photos side by side, each with a caption.',
     twoImagesSlide,
   ),
   own(
     'slide-three-images',
-    'slide-pictures',
+    'media',
     'Three Pictures',
     'Three pictures side by side, a caption under each',
+    'Use for three photos side by side, each with a caption.',
     threeImagesSlide,
   ),
   own(
     'slide-image-mosaic',
-    'slide-pictures',
+    'media',
     'Picture Mosaic',
     'A title beside one large picture and two small ones',
+    'Use for a set of three photos with a title and a line.',
     imageMosaicSlide,
   ),
-  reused('big-number', 'slide-data'),
-  own(
-    'slide-pricing-table',
-    'slide-data',
-    'Pricing Table',
-    'Plans compared feature by feature in ticks and crosses, the recommended one highlighted',
-    pricingTableSlide,
+  copied(
+    'slide-big-number',
+    'data',
+    'Big Number',
+    'One huge figure, its caption and a short paragraph',
+    'Use for one figure that matters, with what it means.',
+    slideBigNumber,
   ),
   own(
     'slide-stat-image',
-    'slide-data',
+    'data',
     'Number and Picture',
     'A picture down the left edge, one large figure beside it',
+    'Use for one figure with a photo that gives it a face.',
     statImageSlide,
   ),
-  reused('key-stats', 'slide-data'),
-  reused('chart-story', 'slide-data'),
-  reused('comparison', 'slide-data'),
   own(
     'slide-three-stats',
-    'slide-data',
+    'data',
     'Three Big Numbers',
     'Three figures across, a caption and note under each',
+    'Use for three headline figures of equal weight.',
     threeStatsSlide,
+  ),
+  copied(
+    'slide-key-stats',
+    'data',
+    'Key Stats',
+    'Two rows of three figures and a takeaway',
+    'Use for a summary of six figures and what they mean.',
+    slideKeyStats,
+  ),
+  copied(
+    'slide-chart-story',
+    'data',
+    'Chart Story',
+    'A bar chart, a progress ring and three takeaways',
+    'Use when a bar chart and three takeaways tell the story.',
+    slideChartStory,
   ),
   own(
     'slide-big-chart',
-    'slide-data',
+    'data',
     'Big Chart',
     'A full-height bar chart and its headline figure',
+    'Use for one chart that needs the room, with its headline figure.',
     bigChartSlide,
   ),
   own(
     'slide-chart-insights',
-    'slide-data',
+    'data',
     'Chart and Insights',
     'A trend beside three numbered insights',
+    'Use for a trend over time with three things it shows.',
     chartInsightsSlide,
   ),
   own(
     'slide-goals',
-    'slide-data',
+    'data',
     'Goals Progress',
     'Three progress rings against their targets',
+    'Use for progress on three goals against their targets.',
     goalsProgressSlide,
   ),
-  reused('kpi-dashboard', 'slide-data'),
-  reused('market-share', 'slide-data'),
-  reused('process', 'slide-steps'),
-  reused('timeline', 'slide-steps'),
-  reused('roadmap', 'slide-steps'),
+  copied(
+    'slide-kpi-dashboard',
+    'data',
+    'KPI Dashboard',
+    'Four metric cards, each a figure, its change and a sparkline',
+    'Use for a regular check of four metrics and how they moved.',
+    slideKpiDashboard,
+  ),
+  copied(
+    'slide-market-share',
+    'data',
+    'Market Share',
+    'A doughnut of who holds what, a table of shares and how they moved',
+    'Use for shares of a market and how they moved.',
+    slideMarketShare,
+  ),
+  copied(
+    'slide-process',
+    'steps',
+    'Process',
+    'Four numbered steps, each with a note',
+    'Use for four steps from start to finish.',
+    slideProcess,
+  ),
   own(
     'slide-process-flow',
-    'slide-steps',
+    'steps',
     'Process Flow',
     'Four steps as pills joined by arrows, a note under each',
+    'Use for four steps in a flow, each with a note.',
     processFlowSlide,
+  ),
+  copied(
+    'slide-funnel',
+    'steps',
+    'Funnel',
+    'Four narrowing stages and the conversion between them',
+    'Use for a funnel: stages that narrow and the conversion between them.',
+    slideFunnel,
+  ),
+  copied(
+    'slide-cycle',
+    'steps',
+    'Cycle',
+    'Four stages round a loop, each with an icon and a note',
+    'Use for four stages that repeat in a loop.',
+    slideCycle,
+  ),
+  copied(
+    'slide-timeline',
+    'time',
+    'Timeline',
+    'Five dated milestones, each with a note',
+    'Use for five dated milestones: history or what happened when.',
+    slideTimeline,
   ),
   own(
     'slide-milestones',
-    'slide-steps',
+    'time',
     'Milestones',
     'Five years along a rail, what happened under each',
+    'Use for five years or dates along a rail.',
     milestonesSlide,
+  ),
+  copied(
+    'slide-roadmap',
+    'time',
+    'Roadmap',
+    'Now, Next and Later, three items each',
+    'Use for a plan in three horizons without fixed dates.',
+    slideRoadmap,
   ),
   own(
     'slide-now-next-later',
-    'slide-steps',
+    'time',
     'Now, Next, Later',
     'A roadmap in three columns of cards',
+    'Use for now, next and later as three columns of points.',
     nowNextLaterSlide,
   ),
-  reused('funnel', 'slide-steps'),
-  reused('cycle', 'slide-steps'),
-  reused('project-plan', 'slide-steps'),
-  own(
-    'slide-closing',
-    'slide-closers',
-    'Thank You',
-    'A thank you, a call for questions and a contact line',
-    closingSlide,
+  copied(
+    'slide-project-plan',
+    'time',
+    'Project Plan',
+    'Workstreams as bars across six weeks, a launch milestone and today',
+    'Use for a dated schedule of workstreams.',
+    slideProjectPlan,
   ),
-  reused('team', 'slide-closers'),
+  copied(
+    'slide-comparison',
+    'detail',
+    'Comparison',
+    'Two columns of three points, side by side',
+    'Use to compare two things point by point, with a verdict.',
+    slideComparison,
+  ),
   own(
-    'slide-team-three',
-    'slide-closers',
-    'Team of Three',
-    'Three round photos, each a name, a role and a line',
-    teamThreeSlide,
+    'slide-compare-cards',
+    'detail',
+    'Compare Two',
+    'Two options on cards side by side, a "vs" between',
+    'Use to set two options against each other.',
+    compareCardsSlide,
+  ),
+  own(
+    'slide-pricing-table',
+    'detail',
+    'Pricing Table',
+    'Plans compared feature by feature in ticks and crosses, the recommended one highlighted',
+    'Use to compare plans or options feature by feature in a table.',
+    pricingTableSlide,
   ),
   own(
     'slide-summary',
-    'slide-closers',
+    'closing',
     'Summary',
     'Three numbered takeaways to end on',
+    'Use near the end to restate three takeaways.',
     summarySlide,
   ),
   own(
     'slide-cta',
-    'slide-closers',
+    'closing',
     'Call to Action',
     'One bold ask, a button and where to start',
+    'Use to end on one clear ask of the audience.',
     callToActionSlide,
   ),
   own(
     'slide-next-steps',
-    'slide-closers',
+    'closing',
     'Next Steps',
     'Four actions with who owns each and by when',
+    'Use to end a meeting with four actions, owners and dates.',
     nextStepsSlide,
+  ),
+  copied(
+    'slide-team',
+    'closing',
+    'Team',
+    'Six people, a photo, name and role each',
+    'Use to show the six people behind the work.',
+    slideTeam,
+  ),
+  own(
+    'slide-team-three',
+    'closing',
+    'Team of Three',
+    'Three round photos, each a name, a role and a line',
+    'Use to introduce three people, each with a line.',
+    teamThreeSlide,
   ),
   own(
     'slide-contact',
-    'slide-closers',
+    'closing',
     'Contact',
     'A round photo, name and where to find them',
+    'Use to say how to reach the speaker after the talk.',
     contactSlide,
   ),
   own(
     'slide-questions',
-    'slide-closers',
+    'closing',
     'Questions',
     'Questions set large under an icon',
+    'Use to open the floor to questions.',
     questionsSlide,
   ),
   own(
+    'slide-closing',
+    'closing',
+    'Thank You',
+    'A thank you, a call for questions and a contact line',
+    'Use as the last slide: thanks, questions and a contact line.',
+    closingSlide,
+  ),
+  own(
     'slide-thanks-image',
-    'slide-closers',
+    'closing',
     'Thank You and Image',
     'A thank you beside a full-height picture',
+    'Use as the last slide with a photo beside the thanks.',
     thanksImageSlide,
   ),
   own(
     'slide-resources',
-    'slide-closers',
+    'closing',
     'Resources',
     'Four links to read further, each with an icon',
+    'Use to end with four places to learn more.',
     resourcesSlide,
   ),
 ];
