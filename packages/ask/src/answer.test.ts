@@ -52,6 +52,43 @@ describe('the answer read', () => {
     expect(answer.text).toBe('True [1].');
   });
 
+  it('reads a set-aside written inside the answer as nested passages, and drops an empty one', () => {
+    const nested = parseAskAnswer(
+      '<answer>New starters get 25 days [1].\n\n<not_used> <passage number="3">This passage was set aside because it is an archived policy.</passage> </not_used></answer>',
+      passages,
+    );
+    expect(nested.text).toBe('New starters get 25 days [1].');
+    expect(nested.notUsed).toEqual([
+      {
+        number: 2,
+        sent: 3,
+        passageId: 'c',
+        reason: 'This passage was set aside because it is an archived policy.',
+      },
+    ]);
+    const empty = parseAskAnswer(
+      '<answer>Code review, then merge [2].\n\n<not_used> </not_used></answer>',
+      passages,
+    );
+    expect(empty.text).toBe('Code review, then merge [1].');
+    expect(empty.notUsed).toEqual([]);
+    const unclosed = parseAskAnswer('<answer>Merge [2]. <not_used></answer>', passages);
+    expect(unclosed.text).toBe('Merge [1].');
+  });
+
+  it('never streams a set-aside written inside the answer', () => {
+    const stream = askAnswerStream(passages);
+    const shown = [
+      '<answer>Code review, then ',
+      'merge [2].\n\n<not',
+      '_used> </not_used></answer>',
+    ]
+      .map((piece) => stream.push(piece))
+      .join('');
+    expect(shown).toBe('Code review, then merge [1].\n\n');
+    expect(stream.finish().text).toBe('Code review, then merge [1].');
+  });
+
   it('numbers one source 1, whatever it was sent as, and reads a list of numbers in one marker', () => {
     // The owner's answer: one source, sent as passage 2, shown as 1.
     const one = parseAskAnswer('<answer>Use blue for all text colours [2].</answer>', passages);

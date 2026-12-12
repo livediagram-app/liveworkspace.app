@@ -11,6 +11,9 @@ export type SentPassage = { number: number; passage: { id: string } };
 
 const ANSWER_OPEN = '<answer>';
 const ANSWER_CLOSE = '</answer>';
+// The form's other tags: what the answer's text holds from the first of them on is never shown.
+const FORM_TAGS = ['<not_used', '<gap>'] as const;
+const STRAY_TAG = /<\/?(?:not_used|passage|gap)\b[^>]*>/g;
 /** A gap is logged as a question (sql/questions.ts): no more than this many from one answer, each this long. */
 export const ASK_MAX_GAPS = 5;
 export const ASK_MAX_GAP_CHARS = 300;
@@ -69,7 +72,16 @@ export function parseAskAnswer(
   const sent = new Set(idOf.keys());
   const notUsed: AskAnswer['notUsed'] = [];
   const gaps: string[] = [];
-  let rest = reply.replace(
+  // A small model sometimes writes the set-aside as `<not_used><passage number="3">why</passage></not_used>`, or an
+  // empty `<not_used></not_used>`: read the first as the form's own, and drop what is left of either.
+  const nested = reply.replace(
+    /<not_used\s*>((?:\s*<passage\s+number="\d{1,3}"\s*>[^<]*<\/passage>)*)\s*<\/not_used>/g,
+    (_all, inner: string) =>
+      [...inner.matchAll(/<passage\s+number="(\d{1,3})"\s*>([^<]*)<\/passage>/g)]
+        .map(([, digits, reason]) => `<not_used passage="${digits}">${reason}</not_used>`)
+        .join(''),
+  );
+  let rest = nested.replace(
     /<not_used\s+passage="(\d{1,3})"\s*>([^<]*)<\/not_used>/g,
     (_all, digits: string, reason: string) => {
       const number = Number(digits);
@@ -88,6 +100,8 @@ export function parseAskAnswer(
     if (question && gaps.length < ASK_MAX_GAPS && !gaps.includes(question)) gaps.push(question);
     return '';
   });
+  // Any form tag still left (one the model opened and never closed) is no part of the answer.
+  rest = rest.replace(STRAY_TAG, '');
   const text = renumbered(
     rest.replace(ANSWER_OPEN, '').replace(ANSWER_CLOSE, ''),
     sent,
@@ -154,14 +168,19 @@ export function askAnswerStream(passages: readonly SentPassage[]) {
         pending = lead.startsWith(ANSWER_OPEN) ? lead.slice(ANSWER_OPEN.length) : lead;
         state = 'inside';
       }
-      const close = pending.indexOf(ANSWER_CLOSE);
+      const ends = [ANSWER_CLOSE, ...FORM_TAGS]
+        .map((tag) => pending.indexOf(tag))
+        .filter((at) => at >= 0);
+      const close = ends.length ? Math.min(...ends) : -1;
       if (close >= 0) {
         const shown = pending.slice(0, close);
         pending = '';
         state = 'after';
         return show(shown, true);
       }
-      const held = partialTagAt(pending, ANSWER_CLOSE);
+      const held = Math.max(
+        ...[ANSWER_CLOSE, ...FORM_TAGS].map((tag) => partialTagAt(pending, tag)),
+      );
       const shown = pending.slice(0, pending.length - held);
       pending = pending.slice(pending.length - held);
       return show(shown);
