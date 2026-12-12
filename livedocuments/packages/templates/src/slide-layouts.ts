@@ -7,22 +7,12 @@
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import { slideType } from './slide-layout-kit';
-import {
-  bigChartSlide,
-  chartInsightsSlide,
-  goalsProgressSlide,
-  threeStatsSlide,
-} from './slide-layouts-data';
+import { DATA_SLIDE_LAYOUTS, type DataSlideLayoutId } from './slide-layouts-data';
 import { INTRO_SLIDE_LAYOUTS, type IntroSlideLayoutId } from './slide-layouts-intro';
 import { AGENDA_SLIDE_LAYOUTS, type AgendaSlideLayoutId } from './slide-layouts-agenda';
 import { CONTENT_SLIDE_LAYOUTS, type ContentSlideLayoutId } from './slide-layouts-explain';
-import {
-  slideChartStory,
-  slideBigNumber,
-  slideKeyStats,
-  slideKpiDashboard,
-} from './slide-layouts-carried-figures';
-import { slideComparison, slideMarketShare } from './slide-layouts-carried-compare';
+import { slideBigNumber } from './slide-layouts-carried-figures';
+import { slideComparison } from './slide-layouts-carried-compare';
 import {
   slideCycle,
   slideFunnel,
@@ -61,14 +51,11 @@ export type SlideLayoutId =
   | AgendaSlideLayoutId
   | MediaSlideLayoutId
   | ContentSlideLayoutId
+  | DataSlideLayoutId
   | 'slide-statement'
   | 'slide-closing'
   | 'slide-takeaway'
   | 'slide-logos'
-  | 'slide-three-stats'
-  | 'slide-big-chart'
-  | 'slide-chart-insights'
-  | 'slide-goals'
   | 'slide-process-flow'
   | 'slide-milestones'
   | 'slide-now-next-later'
@@ -87,11 +74,7 @@ export type SlideLayoutId =
   // The slide-owned copies of what were infographic layouts (slide-layouts-carried-*.ts).
   | 'slide-quote'
   | 'slide-big-number'
-  | 'slide-key-stats'
-  | 'slide-chart-story'
   | 'slide-comparison'
-  | 'slide-kpi-dashboard'
-  | 'slide-market-share'
   | 'slide-process'
   | 'slide-timeline'
   | 'slide-roadmap'
@@ -231,70 +214,7 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
     'Use for one figure with a photo that gives it a face.',
     statImageSlide,
   ),
-  own(
-    'slide-three-stats',
-    'data',
-    'Three Big Numbers',
-    'Three figures across, a caption and note under each',
-    'Use for three headline figures of equal weight.',
-    threeStatsSlide,
-  ),
-  copied(
-    'slide-key-stats',
-    'data',
-    'Key Stats',
-    'Two rows of three figures and a takeaway',
-    'Use for a summary of six figures and what they mean.',
-    slideKeyStats,
-  ),
-  copied(
-    'slide-chart-story',
-    'data',
-    'Chart Story',
-    'A bar chart, a progress ring and three takeaways',
-    'Use when a bar chart and three takeaways tell the story.',
-    slideChartStory,
-  ),
-  own(
-    'slide-big-chart',
-    'data',
-    'Big Chart',
-    'A full-height bar chart and its headline figure',
-    'Use for one chart that needs the room, with its headline figure.',
-    bigChartSlide,
-  ),
-  own(
-    'slide-chart-insights',
-    'data',
-    'Chart and Insights',
-    'A trend beside three numbered insights',
-    'Use for a trend over time with three things it shows.',
-    chartInsightsSlide,
-  ),
-  own(
-    'slide-goals',
-    'data',
-    'Goals Progress',
-    'Three progress rings against their targets',
-    'Use for progress on three goals against their targets.',
-    goalsProgressSlide,
-  ),
-  copied(
-    'slide-kpi-dashboard',
-    'data',
-    'KPI Dashboard',
-    'Four metric cards, each a figure, its change and a sparkline',
-    'Use for a regular check of four metrics and how they moved.',
-    slideKpiDashboard,
-  ),
-  copied(
-    'slide-market-share',
-    'data',
-    'Market Share',
-    'A doughnut of who holds what, a table of shares and how they moved',
-    'Use for shares of a market and how they moved.',
-    slideMarketShare,
-  ),
+  ...DATA_SLIDE_LAYOUTS,
   copied(
     'slide-process',
     'steps',
