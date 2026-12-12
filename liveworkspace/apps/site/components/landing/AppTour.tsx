@@ -1,0 +1,79 @@
+import { TourTranscript } from '@liveworkspace/marketing-site/components/tour/TourTranscript';
+import { TourTrigger } from '@liveworkspace/marketing-site/components/tour/TourTrigger';
+import { TOURS, tourLength, type TourSite } from '@liveworkspace/marketing-site/lib/tours';
+import { PLATFORM_SITE } from '@liveworkspace/sites';
+import { GlyphDisc } from '@liveworkspace/ui';
+import { TourPreview } from './TourPreview';
+
+// An app's tour in its section of the front door (liveworkspace/docs/specs/010-site/site.md "The front door" item 2,
+// docs/specs/006-media/tours.md "On liveworkspace.app's apps"): the tour playing as a muted preview, a "Watch the
+// tour" pill over it that opens the shared player with sound and chapters, and under it the tour in words and its
+// VideoObject, so the page's HTML and its Markdown for agents say what each app's video shows.
+
+export type AppTourSite = Exclude<TourSite, 'liveworkspace'>;
+
+const PLAY = (
+  <svg viewBox="0 0 12 12" aria-hidden className="size-[1em]">
+    <path d="M2 1.2v9.6l8-4.8-8-4.8Z" fill="currentColor" />
+  </svg>
+);
+
+/** The app's poster on this site: a copy of its own site's, byte for byte (apps-tours.test.tsx). */
+export const tourPosterOf = (site: AppTourSite) => `/tour-posters/${site}.webp`;
+
+export function AppTour({
+  site,
+  label,
+  accent,
+}: {
+  site: AppTourSite;
+  /** What the tour shows, in a line: the preview's description. */
+  label: string;
+  /** The app's deep shade, for the pill's play disc. */
+  accent: string;
+}) {
+  const tour = TOURS[site];
+  const poster = tourPosterOf(site);
+  const captionId = `${site}-tour-caption`;
+  return (
+    <div>
+      <figure>
+        <TourPreview
+          site={site}
+          poster={poster}
+          startAt={tour.chapters[0]!.at}
+          name={`${site} tour preview`}
+          describedBy={captionId}
+        >
+          <TourTrigger
+            site={site}
+            poster={poster}
+            className="absolute inset-0 flex items-end rounded-2xl p-3 ring-1 ring-slate-900/10 transition-shadow duration-micro ease-out hover:ring-slate-900/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 sm:p-4 dark:ring-white/10 dark:hover:ring-white/30 dark:focus-visible:outline-white"
+          >
+            <span className="inline-flex min-h-10 items-center gap-2.5 rounded-full bg-white/95 py-1 pr-4 pl-1 text-sm font-semibold text-slate-900 shadow-[0_8px_22px_rgb(0_0_0/0.3)] transition-transform duration-micro ease-out group-hover:-translate-y-px motion-reduce:transition-none">
+              <GlyphDisc
+                className="size-8 text-[13px] text-white"
+                style={{ backgroundColor: accent }}
+              >
+                {PLAY}
+              </GlyphDisc>
+              <span className="text-optical-line">Watch the tour</span>
+              <span className="text-optical-line font-medium text-slate-500 tabular-nums">
+                {tourLength(tour.seconds)}
+              </span>
+            </span>
+          </TourTrigger>
+        </TourPreview>
+        <figcaption id={captionId} className="sr-only">
+          {label}
+        </figcaption>
+      </figure>
+      <TourTranscript
+        site={site}
+        pageUrl={PLATFORM_SITE.url}
+        placement={{ poster, anchor: site }}
+        className="mt-3 px-1"
+      />
+    </div>
+  );
+}
