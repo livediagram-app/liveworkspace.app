@@ -78,8 +78,11 @@ export function optionsComparedSlide(k: Kit): Element[] {
   const cw = (W - lx) / OPTIONS.length;
   const pad = u * (narrow ? 3 : 4);
   const top = u * 31;
-  const namesTop = top + u * 7;
-  const rowsTop = u * 50;
+  const namesTop = top + u * 6.4;
+  // Every option's name gets room for three lines at its size, so a long name typed into any column wraps the same way
+  // (none shrinks while its neighbours wrap).
+  const namesH = u * 13.6;
+  const rowsTop = namesTop + namesH + u * 1.2;
   const rh = (H - rowsTop) / CRITERIA.length;
   const colX = (i: number) => lx + i * cw + pad;
   const els: Element[] = [
@@ -93,7 +96,7 @@ export function optionsComparedSlide(k: Kit): Element[] {
       k,
       'accent',
       colX(PICKED),
-      top + u * 1,
+      top + u * 0.5,
       Math.min(cw - 2 * pad, u * 30),
       u * 5.4,
       'RECOMMENDED',
@@ -101,7 +104,7 @@ export function optionsComparedSlide(k: Kit): Element[] {
   ];
   OPTIONS.forEach((name, i) => {
     els.push(
-      k.text(colX(i), namesTop, cw - 2 * pad, u * 10, name, {
+      k.text(colX(i), namesTop, cw - 2 * pad, namesH, name, {
         ...sized(k, 3.6, 2.8),
         textBold: true,
         textAlignY: 'bottom',
@@ -619,8 +622,8 @@ export const DETAIL_SLIDE_LAYOUTS: readonly DetailLayout[] = [
   detail(
     'slide-head-to-head',
     'Head to Head',
-    'Two things point by point',
-    'Two things point by point. Not three. Fill title, names, wins; each point.',
+    'Two things on five points, the right winning all but the third',
+    'Two things, 5 points; left wins point 3 only. Not three. Fill names, wins, points.',
     headToHeadSlide,
   ),
   detail(

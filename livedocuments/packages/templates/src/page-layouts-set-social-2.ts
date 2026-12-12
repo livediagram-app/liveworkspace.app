@@ -27,77 +27,6 @@ const isSquare = (k: Kit) => !k.wide && k.box.height < k.box.width * 1.15;
 
 const centred = { textAlignX: 'center' } as const;
 
-// --- Tip of the Day -------------------------------------------------------------------------
-
-const TIP_TAG = 'TIP OF THE DAY';
-const TIP = ['Check email', 'twice a day,', 'not all day.'] as const;
-const TIP_WHY = [
-  ['clock', 'Win back hours every week'],
-  ['target', 'Stay in deep work for longer'],
-  ['smile', 'Fewer pings, calmer days'],
-] as const;
-
-function tipOfTheDay(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const topH = u * 12;
-  const footH = u * FOOT;
-  const gap = u * GAP;
-  const top = [
-    pill(k, 0, (topH - u * 8) / 2, pillW(k, TIP_TAG), u * 8, TIP_TAG),
-    { ...k.title(W - u * 34, 0, u * 34, topH, '#12'), textAlignX: 'right' as const },
-  ];
-  const foot = handleRow(k, H - footH, footH, { iconId: 'bookmark', label: 'Save for later' });
-  const rowF = 4.4;
-  // Wide, the reasons sit on a card narrower than the page, so each may wrap onto two lines.
-  const rowH = Math.max(bigH(k, rowF, k.wide ? 2 : 1), u * 8);
-  const rows = (x: number, y: number, w: number) =>
-    TIP_WHY.flatMap(([iconId, line], i) =>
-      iconRow(k, x, y + i * (rowH + u * 2), w, u * 8, iconId, line, {
-        lineH: rowH,
-        ...big(k, rowF),
-      }),
-    );
-  const rowsH = TIP_WHY.length * rowH + (TIP_WHY.length - 1) * u * 2;
-  if (k.wide) {
-    // The tip down the left, why it works on a card to its right.
-    const midTop = topH + gap;
-    const midH = H - footH - gap - midTop;
-    const leftW = W * 0.52;
-    const stack = titleStack(k, 0, 0, leftW, midH, TIP);
-    const stackY = midTop + (midH - stack.h) / 2;
-    const cardX = W * 0.58;
-    const cardW = W - cardX;
-    const pad = u * 5;
-    const labelH = bigH(k, 4.6);
-    const cardH = Math.min(midH, pad * 2 + labelH + u * 3 + rowsH);
-    const cardY = midTop + (midH - cardH) / 2;
-    return [
-      ...top,
-      ...titleStack(k, 0, stackY, leftW, midH, TIP).els,
-      k.shape('square', cardX, cardY, cardW, cardH, { label: '', borderRadius: 'lg' }),
-      k.text(cardX + pad, cardY + pad, cardW - pad * 2, labelH, 'Why it works', {
-        ...big(k, 4.6),
-        textBold: true,
-      }),
-      ...rows(cardX + pad, cardY + pad + labelH + u * 3, cardW - pad * 2),
-      ...foot,
-    ];
-  }
-  // Tall: the tip set as large as the page allows, why it works, the handle at the foot.
-  const room = H - topH - footH - gap * 3 - rowsH;
-  const stack = titleStack(k, 0, 0, W, Math.min(room, H * 0.5), TIP);
-  const [, stackY, rowsY] = spread(0, H, [topH, stack.h, rowsH, footH], gap);
-  return [
-    ...top,
-    ...titleStack(k, 0, stackY!, W, Math.min(room, H * 0.5), TIP).els,
-    ...rows(0, rowsY!, W),
-    ...foot,
-  ];
-}
-
-// --- Milestone ------------------------------------------------------------------------------
-
 const MILESTONE_THANKS = 'Thank you for every like, share and kind word.';
 const MILESTONE_CAPTION = 'Followers by month, in thousands. Source: our account insights.';
 
@@ -399,7 +328,6 @@ function carouselCover(k: Kit): Element[] {
   ];
 }
 
-export const buildTipOfTheDay = (b: LayoutBox) => tipOfTheDay(socialKit(b));
 export const buildMilestone = (b: LayoutBox) => milestone(socialKit(b));
 export const buildCountdown = (b: LayoutBox) => countdown(socialKit(b));
 export const buildWelcome = (b: LayoutBox) => welcome(socialKit(b));

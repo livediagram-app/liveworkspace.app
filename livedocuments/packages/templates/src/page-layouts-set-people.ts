@@ -9,20 +9,13 @@ import {
   buildSpotlight,
   buildTestimonials,
 } from './page-layouts-set-people-2';
-import {
-  buildIdeaBoard,
-  buildPersona,
-  buildShoutOuts,
-  buildValues,
-} from './page-layouts-set-people-3';
+import { buildPersona, buildShoutOuts } from './page-layouts-set-people-3';
 
 export type PeopleSetLayoutId =
   | 'org-chart'
   | 'testimonials'
   | 'meet-the-speakers'
   | 'employee-spotlight'
-  | 'values'
-  | 'idea-board'
   | 'persona'
   | 'shout-outs';
 
@@ -58,23 +51,6 @@ export const PEOPLE_SET_LAYOUTS: readonly PageLayout[] = [
     description: 'One colleague: a photo, quick facts and three interview answers',
     whenToUse: 'Profiles one colleague in depth: quick facts and three interview answers.',
     build: buildSpotlight,
-  },
-  {
-    id: 'values',
-    category: 'content',
-    label: 'Our Values',
-    description: 'Six values, each an icon, a name and a line on what it means',
-    whenToUse: 'Six values or principles, each with a line on what it means in practice.',
-    build: buildValues,
-  },
-  {
-    id: 'idea-board',
-    category: 'content',
-    label: 'Idea Board',
-    description: 'A question, six ideas on sticky notes with their votes, and the next step',
-    whenToUse:
-      'The ideas a group came up with, with their votes and the next step; use after a brainstorm.',
-    build: buildIdeaBoard,
   },
   {
     id: 'persona',

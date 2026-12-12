@@ -313,7 +313,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     description:
       'Lay out a page from a ready-made layout, paint it from your theme, fill it with stats, charts and quotes, then export it print-ready, or as an animated GIF to post. Every page has its own size, from A4 to a story.',
     metaDescription:
-      'Lay out posters, one-pagers and social posts from 95 ready-made layouts, fill them with stats and charts, then export them print-ready.',
+      'Lay out posters, one-pagers and social posts from 90 ready-made layouts, fill them with stats and charts, then export them print-ready.',
     highlights: [
       'Pages for print and social',
       'Start a page from a layout',
@@ -333,7 +333,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/pages/infographic-layouts/',
         title: 'Start a page from a layout',
         description:
-          'Ninety-five ready-made pages in eleven categories, from a magazine cover and a gig poster to a KPI dashboard, a SWOT and a cheat sheet. Hover one to preview it on your page, press it to place it, then make it yours.',
+          'Ninety ready-made pages in eleven categories, from a magazine cover and a gig poster to a KPI dashboard, a SWOT and a glossary. Hover one to preview it on your page, press it to place it, then make it yours.',
       },
       {
         art: <TidyPageArt />,

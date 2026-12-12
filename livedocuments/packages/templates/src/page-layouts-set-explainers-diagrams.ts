@@ -1,10 +1,10 @@
 // The Explainers diagram layouts (docs/specs/007-editor/pages-mode.md "Layouts"): Anatomy (an
 // image whose parts leader lines name), How It Works (an image with numbered hotspots and their
-// key) and Key Concepts (a hub idea and the six that make it up). Same contract as page-layouts.ts:
+// key). Same contract as page-layouts.ts:
 // the page's content box in, uncoloured elements out, laid out in proportions of the box.
-import { createPinnedArrow, type Anchor, type Element } from '@livedocuments/document';
+import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { iconDisc, sourceLine } from './page-layout-parts';
+import { sourceLine } from './page-layout-parts';
 import { explainerHeading, FOOT, leader, sizeToFit } from './page-layouts-set-explainers-parts';
 
 // Each part: its name, a note, and where its marker sits on the image (shares of the image's
@@ -176,107 +176,5 @@ function howItWorks(k: Kit): Element[] {
 }
 
 // The hub idea and the six that make it up: an icon, a name and a note each.
-const CONCEPTS = [
-  ['key', 'Long', 'Twelve characters or more. Length beats symbols.'],
-  ['message', 'Passphrase', 'Four random words: easy to recall, hard to guess.'],
-  ['tag', 'Unique', 'A different one for every account, never reused.'],
-  ['lock', 'Managed', 'A manager remembers every one for you.'],
-  ['smartphone', 'Two-factor', 'A code on your phone stops a stolen password.'],
-  ['eye-off', 'Private', 'No names, birthdays or pets anyone could find.'],
-] as const;
-
-function keyConcepts(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = explainerHeading(
-    k,
-    'What makes a password strong?',
-    'One idea, and the six habits behind it.',
-  );
-  const top = head.top;
-  const avail = H - top;
-  const nameH = u * 7;
-  const noteH = u * 13;
-  const els: Element[] = [...head.els];
-  const hubLabel = { label: 'Strong password', textBold: true, textSize: 'lg' } as const;
-  if (k.wide) {
-    // The hub in the middle, three ideas down each side on an arc round it, their words reading
-    // away from it.
-    const hd = Math.min(avail * 0.55, W * 0.24);
-    const hub = k.shape('circle', (W - hd) / 2, top + (avail - hd) / 2, hd, hd, hubLabel);
-    els.push(hub);
-    const rowH = avail / 3;
-    const d = Math.min(u * 12, rowH * 0.5);
-    // Up to four lines of note, never past its row.
-    const wideNoteH = Math.min(u * 18, rowH - nameH);
-    const reach = W * 0.04;
-    const hubAnchors: readonly (readonly Anchor[])[] = [
-      ['wnw', 'w', 'wsw'],
-      ['ene', 'e', 'ese'],
-    ];
-    // The narrowest words column (the middle row's) sets the names' type.
-    const narrowest = (W - hd) / 2 - reach - d * 1.35 - u * 4;
-    const nameSize = sizeToFit(
-      narrowest,
-      CONCEPTS.map(([, n]) => n),
-    );
-    CONCEPTS.forEach(([iconId, name, note], i) => {
-      const left = i < 3;
-      const row = i % 3;
-      // The middle row reaches further out, so the three sit on an arc.
-      const out = reach + (row === 1 ? d * 0.35 : 0);
-      const dx = left ? (W - hd) / 2 - out - d : (W + hd) / 2 + out;
-      const dy = top + row * rowH + (rowH - d) / 2;
-      const { disc, els: discEls } = iconDisc(k, dx, dy, d, iconId);
-      const tx = left ? 0 : dx + d + u * 4;
-      const tw = left ? dx - u * 4 : W - tx;
-      const ty = dy + d / 2 - (nameH + wideNoteH) / 2;
-      const align = left ? 'right' : 'left';
-      els.push(
-        ...discEls,
-        k.text(tx, ty, tw, nameH, name, { textSize: nameSize, textBold: true, textAlignX: align }),
-        k.text(tx, ty + nameH, tw, wideNoteH, note, { textAlignX: align }),
-        createPinnedArrow(hub.id, hubAnchors[left ? 0 : 1]![row]!, disc.id, left ? 'e' : 'w'),
-      );
-    });
-    return els;
-  }
-  // Tall: three ideas over the hub and three under it, each a disc nearest the hub with its words
-  // out beyond it; the whole group centred down the page.
-  // A page not much taller than wide (a square, a 4:5 post) keeps its discs and notes compact.
-  const squarish = H < W * 1.3;
-  const cellW = W / 3;
-  const d = Math.min(squarish ? u * 10 : u * 12, cellW * 0.4);
-  const tallNoteH = squarish ? u * 9 : noteH;
-  const blockH = d + u * 3 + nameH + tallNoteH;
-  const room = avail - 2 * blockH;
-  const hd = Math.min(W * 0.42, room * 0.8);
-  const gapV = Math.min(u * 14, (room - hd) / 2);
-  const y0 = top + Math.max(0, (avail - 2 * blockH - hd - 2 * gapV) / 2);
-  const hubY = y0 + blockH + gapV;
-  const hub = k.shape('circle', (W - hd) / 2, hubY, hd, hd, {
-    ...hubLabel,
-    textSize: hd < u * 30 ? 'md' : 'lg',
-  });
-  els.push(hub);
-  const hubAnchors: readonly Anchor[] = ['nw', 'n', 'ne', 'sw', 's', 'se'];
-  CONCEPTS.forEach(([iconId, name, note], i) => {
-    const above = i < 3;
-    const cx = (i % 3) * cellW;
-    const dy = above ? y0 + nameH + tallNoteH + u * 3 : hubY + hd + gapV;
-    const ty = above ? y0 : dy + d + u * 3;
-    const { disc, els: discEls } = iconDisc(k, cx + (cellW - d) / 2, dy, d, iconId);
-    const c = { textAlignX: 'center' } as const;
-    els.push(
-      ...discEls,
-      k.text(cx + u, ty, cellW - u * 2, nameH, name, { textSize: 'lg', textBold: true, ...c }),
-      k.text(cx + u * 2, ty + nameH, cellW - u * 4, tallNoteH, note, c),
-      createPinnedArrow(hub.id, hubAnchors[i]!, disc.id, above ? 's' : 'n'),
-    );
-  });
-  return els;
-}
-
 export const buildAnatomy = (b: LayoutBox) => anatomy(kit(b));
 export const buildHowItWorks = (b: LayoutBox) => howItWorks(kit(b));
-export const buildKeyConcepts = (b: LayoutBox) => keyConcepts(kit(b));
