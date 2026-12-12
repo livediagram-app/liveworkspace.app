@@ -119,14 +119,16 @@ export function VideoDialog({
             </>
           }
         />
-        <div className="relative min-h-0">
+        {/* A column, so on a short screen (a phone, under a tour's chapters) the video itself shrinks with its box,
+            letterboxed, instead of spilling over what is under it. */}
+        <div className="relative flex min-h-0 flex-col overflow-hidden">
           <video
             ref={onPage}
             poster={poster}
             controls
             playsInline
             {...videoProps}
-            className={`block max-h-[calc(100dvh-12rem)] min-h-0 w-full bg-black ${below ? '' : 'sm:rounded-b-2xl'}`}
+            className={`block max-h-[calc(100dvh-12rem)] min-h-0 w-full flex-1 bg-black object-contain ${below ? '' : 'sm:rounded-b-2xl'}`}
           />
           {over}
         </div>

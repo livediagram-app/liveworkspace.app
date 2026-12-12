@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdTourPlayer, useTourPlayerOpen } from '../../lib/tour-player';
+import { STALLED_AFTER_MS } from './TourDialog';
 import { TourPoster } from './TourPoster';
 import { TourTrigger } from './TourTrigger';
 import { TourTelemetryProvider, type TourTelemetry } from './tour-telemetry';
@@ -138,6 +140,118 @@ describe('TourTrigger', () => {
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(button);
+  });
+});
+
+// Work Tracker 1761: the second tour opened never loaded until a refresh. A closed player lets its file go, the page
+// knows a player is open (so the previews let theirs go), a tour carries on where it was closed, and a wait that never
+// gets going offers Try Again.
+describe('one tour after another', () => {
+  function PlayerOpen() {
+    return <output aria-label="Player open">{useTourPlayerOpen() ? 'yes' : 'no'}</output>;
+  }
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it('lets each closed player’s file go and gives the next its own, in any order', async () => {
+    render(
+      <>
+        <PlayerOpen />
+        <TourTrigger site="livediagram">Diagram</TourTrigger>
+        <TourTrigger site="liveplanner">Planner</TourTrigger>
+        <TourTrigger site="livedocuments">Documents</TourTrigger>
+        <TourTrigger site="livedesign">Design</TourTrigger>
+      </>,
+    );
+    const open = screen.getByRole('status', { name: 'Player open' });
+    expect(open.textContent).toBe('no');
+    const order = [
+      ['liveplanner', /liveplanner-intro-2\.mp4$/],
+      ['livediagram', /livediagram-intro-6\.mp4$/],
+      ['livedesign', /livedesign-intro-2\.mp4$/],
+      ['livedocuments', /livedocuments-intro-3\.mp4$/],
+    ] as const;
+    for (const [site, file] of order) {
+      vi.mocked(HTMLMediaElement.prototype.load).mockClear();
+      await act(async () =>
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(`Watch the ${site} tour`) })),
+      );
+      await screen.findByRole('dialog');
+      const videos = document.querySelectorAll('video');
+      expect(videos).toHaveLength(1);
+      const video = videos[0]!;
+      expect(video.getAttribute('src')).toMatch(file);
+      expect(open.textContent).toBe('yes');
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));
+      expect(video.hasAttribute('src')).toBe(false);
+      expect(HTMLMediaElement.prototype.load).toHaveBeenCalled();
+      expect(document.querySelectorAll('video')).toHaveLength(0);
+      expect(open.textContent).toBe('no');
+    }
+  });
+
+  it('carries on where it was closed, and from the start once it had ended', async () => {
+    render(<TourTrigger site="livehuddle">Huddle</TourTrigger>);
+    const button = screen.getByRole('button', { name: /Watch the livehuddle tour/ });
+    await act(async () => fireEvent.click(button));
+    await screen.findByRole('dialog');
+    document.querySelector('video')!.currentTime = 95;
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));
+
+    await act(async () => fireEvent.click(button));
+    await screen.findByRole('dialog');
+    let video = document.querySelector('video')!;
+    fireEvent.loadedMetadata(video);
+    expect(video.currentTime).toBe(95);
+    Object.defineProperty(video, 'ended', { value: true, configurable: true });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Close' })));
+
+    await act(async () => fireEvent.click(button));
+    await screen.findByRole('dialog');
+    video = document.querySelector('video')!;
+    fireEvent.loadedMetadata(video);
+    expect(video.currentTime).toBe(0);
+  });
+
+  it('offers Try Again when the video has not started after a while, and clears on its first frame', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await openTour();
+    expect(screen.queryByText('This tour is taking a while to start')).toBeNull();
+    await act(async () => vi.advanceTimersByTime(STALLED_AFTER_MS));
+    const notice = await screen.findByText('This tour is taking a while to start');
+    expect(notice.closest('[role="status"]')).not.toBeNull();
+    // Trying again loads it again and starts the wait over.
+    vi.mocked(HTMLMediaElement.prototype.load).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(HTMLMediaElement.prototype.load).toHaveBeenCalled();
+    expect(screen.queryByText('This tour is taking a while to start')).toBeNull();
+    await act(async () => vi.advanceTimersByTime(STALLED_AFTER_MS));
+    await screen.findByText('This tour is taking a while to start');
+    // Its first frame, however late, clears it.
+    fireEvent.loadedData(document.querySelector('video')!);
+    expect(screen.queryByText('This tour is taking a while to start')).toBeNull();
+    expect(screen.queryByRole('status', { name: 'Loading the tour' })).toBeNull();
+  });
+
+  it('counts each holder once, however often it lets go', () => {
+    render(<PlayerOpen />);
+    const open = screen.getByRole('status', { name: 'Player open' });
+    let first!: () => void;
+    let second!: () => void;
+    act(() => {
+      first = holdTourPlayer();
+      second = holdTourPlayer();
+    });
+    act(() => {
+      first();
+      first();
+    });
+    expect(open.textContent).toBe('yes');
+    act(() => second());
+    expect(open.textContent).toBe('no');
   });
 });
 
