@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   APP_ITEMS,
   APP_NAMES,
+  goodbyeUrlFor,
   LOCAL_PORTS,
   PLATFORM_SITE,
   SITES,
@@ -21,6 +22,15 @@ describe('workspaceOriginFor', () => {
       workspaceOriginFor('livediagram-router-staging.liveworkspace-easing509.workers.dev'),
     ).toBe(PLATFORM_SITE.url);
     expect(workspaceOriginFor('')).toBe(PLATFORM_SITE.url);
+  });
+});
+
+describe('goodbyeUrlFor', () => {
+  it("is liveworkspace.app's goodbye page, staging's from a staging app", () => {
+    expect(goodbyeUrlFor('www.livediagram.app')).toBe(`${PLATFORM_SITE.url}/goodbye`);
+    expect(goodbyeUrlFor('staging.liveknowledge.app')).toBe(
+      'https://staging.liveworkspace.app/goodbye',
+    );
   });
 });
 

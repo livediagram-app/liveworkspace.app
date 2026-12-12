@@ -101,6 +101,15 @@ export function workspaceOriginFor(host: string): string {
   return isStagingHost(host) ? 'https://staging.liveworkspace.app' : PLATFORM_SITE.url;
 }
 
+/** The Sorry to See You Go page every Delete Account ends on (liveworkspace/docs/specs/010-site/site.md "Sorry to See
+ *  You Go"; Work Tracker 1759): liveworkspace.app's, never the app's own. */
+export const GOODBYE_PATH = '/goodbye';
+
+/** Where a page on `host` goes once its account is deleted: liveworkspace.app's goodbye, staging's from a staging app. */
+export function goodbyeUrlFor(host: string): string {
+  return `${workspaceOriginFor(host)}${GOODBYE_PATH}`;
+}
+
 /** Whether `host` is a staging deployment's: `staging.<site>`. */
 export function isStagingHost(host: string): boolean {
   return /^staging\./i.test(host);

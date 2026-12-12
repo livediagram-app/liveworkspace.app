@@ -32,6 +32,8 @@ function open(
   opts: {
     sent?: DeletionCodeSent[];
     results?: (AccountDeletion | Error)[];
+    // liveworkspace.app's own Settings: no app, nothing Offline.
+    platform?: boolean;
   } = {},
 ) {
   const sent = [...(opts.sent ?? ['sent'])];
@@ -52,7 +54,11 @@ function open(
     }),
   };
   const view = render(
-    <DeleteAccountDialog open appName="livediagram" localItems="Canvases" {...props} />,
+    opts.platform ? (
+      <DeleteAccountDialog open {...props} />
+    ) : (
+      <DeleteAccountDialog open appName="livediagram" localItems="Canvases" {...props} />
+    ),
   );
   return { ...props, view };
 }
@@ -228,6 +234,33 @@ describe('DeleteAccountDialog', () => {
       /signing you out failed: offline\. Sign out to finish/,
     );
     expect(onDeleted).not.toHaveBeenCalled();
+  });
+
+  it('names no app and no Offline items on liveworkspace.app, and says the account went', async () => {
+    session.fail = true;
+    const { onDeleted } = open({ platform: true });
+    const description = document.getElementById('delete-account-description')!.textContent;
+    expect(description).toMatch(/everything you own in every liveworkspace app:/);
+    expect(description).not.toMatch(/not just/);
+    expect(description).not.toMatch(/Offline/);
+    expect(description).toMatch(/This can’t be undone\.$/);
+    await toCodeStep();
+    typeCode('123456');
+    fireEvent.click(deleteButton());
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /^Your account was deleted, but signing you out failed: offline\. Sign out to finish/,
+    );
+    expect(onDeleted).not.toHaveBeenCalled();
+  });
+
+  it('names no app when closing failed on liveworkspace.app', async () => {
+    open({ platform: true, results: ['account_not_closed'] });
+    await toCodeStep();
+    typeCode('123456');
+    fireEvent.click(deleteButton());
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /^Your data was deleted, but closing your liveworkspace account failed/,
+    );
   });
 
   it('does nothing until the session can be ended', async () => {

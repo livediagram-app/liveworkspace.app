@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Button } from '@livedesign/ui';
 import { resetSettingsBlob } from '@liveworkspace/settings';
+import { goodbyeUrlFor } from '@liveworkspace/sites';
 import {
   resetAccountSettings,
   resetBrowserSettings,
@@ -109,9 +110,12 @@ export function SettingsDeleteAccountRow({ row }: { row: SettingsDeleteAccountRo
           open={open}
           onClose={() => setOpen(false)}
           onDeleted={async () => {
-            // The data delete already completed inside the dialog;
-            // sign out to clear client state and land on marketing.
-            await signOut({ redirectUrl: '/', accountClosed: true });
+            // The data delete already completed inside the dialog; sign out to clear client state and land on
+            // liveworkspace.app's Sorry to See You Go page (Work Tracker 1759).
+            await signOut({
+              redirectUrl: goodbyeUrlFor(window.location.host),
+              accountClosed: true,
+            });
           }}
         />
       ) : null}
