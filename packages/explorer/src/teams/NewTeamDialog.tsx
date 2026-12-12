@@ -8,6 +8,7 @@ import { useToast } from '../ui/Toasts';
 import type { TeamRef } from '../types';
 import { useTeams } from './context';
 import { recheckMadeTeam } from './RefreshTeamsButton';
+import { newTeamInput } from './rules';
 import { TeamFormDialog } from './TeamFormDialog';
 
 export function NewTeamDialog({
@@ -36,9 +37,7 @@ export function NewTeamDialog({
       inOrganisation={organisation?.name ?? null}
       onClose={onClose}
       onSubmit={async (input) => {
-        const result = await create(
-          organisation ? { name: input.name, organisationId: organisation.id } : input,
-        );
+        const result = await create(newTeamInput(input, organisation));
         if (result.ok) opened(result.value);
         return result;
       }}

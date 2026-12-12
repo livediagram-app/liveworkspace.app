@@ -5,7 +5,13 @@ import { APP_NAMES } from '@liveworkspace/sites';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { WorkKinds, defaultStartHref, kitsUrl } from './WorkKinds';
-import { WORK_KINDS, WORK_KINDS_PER_APP, workKindQuery, workTiles } from './work-kinds';
+import {
+  WORK_KINDS,
+  WORK_KINDS_PER_APP,
+  workKindMakeQuery,
+  workKindQuery,
+  workTiles,
+} from './work-kinds';
 
 // What Home's hero pictures (liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's hero"): each app's own
 // kinds, one per app in no app, every set built the same way, each tile in its own app's colours and opening its app's
@@ -216,5 +222,21 @@ describe('Start a Project', () => {
 
   it('goes to staging’s from a staging address', () => {
     expect(kitsUrl('staging.liveplanner.app')).toBe('https://staging.liveworkspace.app/kits');
+  });
+});
+
+describe('the item a kind makes at once', () => {
+  it('names one kind in each app that makes a template, or liveknowledge’s structure, and nothing for the rest', () => {
+    const making = APPS.map((app) => WORK_KINDS[app].filter((k) => k.makes));
+    expect(making.map((kinds) => kinds.length)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(making.map((kinds) => workKindMakeQuery(kinds[0]!))).toEqual([
+      'template=flowchart',
+      'template=kanban',
+      'template=slide-deck',
+      'template=logo-design',
+      'template=virtual-office',
+      'structure=company-knowledgebase',
+    ]);
+    expect(workKindMakeQuery(WORK_KINDS.livediagram[1]!)).toBeNull();
   });
 });
