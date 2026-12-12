@@ -36,6 +36,12 @@ import { createStockColourProjector, pageViewOf, plainPaper } from './stock-colo
 
 const APPEARANCES: Appearance[] = ['light', 'dark'];
 
+/** `hex` with its blue channel moved one step: the same colour to the eye, a different one to compare. */
+const nudged = (hex: string) => {
+  const blue = parseInt(hex.slice(5, 7), 16);
+  return `${hex.slice(0, 5)}${(blue === 255 ? 254 : blue + 1).toString(16).padStart(2, '0')}`;
+};
+
 /** Every Wireframes template with content, Sunny Side's Logo Design and the logo explorations. */
 const CHECKED = TEMPLATES.map((t) => t.kind).filter(
   (kind) =>
@@ -73,11 +79,15 @@ function shortLabels(
     pageView,
   );
   const problems: string[] = [];
-  for (const [i, found] of labelBackdrops(drawn, paper.drawn)) {
+  // The sheet passed as a colour one step off the paper's, so a label on a card or fill the paper's own colour (an
+  // ink button or boarding pass on a white page in the dark editor) is never taken for one on the sheet.
+  const sheet = nudged(paper.drawn);
+  for (const [i, found] of labelBackdrops(drawn, sheet)) {
     const el = drawn[i] as Element & { label?: string; textColor?: string };
     // On a page with a fill of its own, the page is the sheet, and a label with no ink of its own takes the page's.
     const tone = pageView?.tones?.get(el.id);
-    const behind = tone && found.behind === paper.drawn ? tone : found.behind;
+    const onSheet = found.behind === sheet;
+    const behind = onSheet ? (tone ?? paper.drawn) : found.behind;
     const ink =
       tone && el.textColor === undefined
         ? defaultTextColor(el as never, canvasSurface(tone))

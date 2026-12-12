@@ -22,7 +22,7 @@ describe('templateExampleText', () => {
       'logo-emblems',
       'logo-marks',
     ] as const) {
-      expect(templateExampleText(kind)(text('Light for small spaces'))).toBe(false);
+      expect(templateExampleText(kind)(text('Light, made small'))).toBe(false);
     }
   });
 });

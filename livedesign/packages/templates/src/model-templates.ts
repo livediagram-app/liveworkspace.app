@@ -31,7 +31,8 @@ const BLUE = '#3b82f6';
 const GREEN = '#22c55e';
 const ORANGE = '#f97316';
 const PURPLE = '#8b5cf6';
-const BROWN = '#a16207';
+// The plant label's lettering: a deep green that reads on the green tag (5.6:1), as a garden label's would.
+const FOREST = '#14532d';
 
 const part = (
   id: string,
@@ -144,7 +145,7 @@ const PARTS: Record<ModelTemplateKind, Part[]> = {
       name: 'Stake',
       group: 'label',
     }),
-    words('plant', 'Basil', [36, 12], [0, 20, 2.4], BROWN, { group: 'label' }),
+    words('plant', 'Basil', [36, 12], [0, 20, 2.4], FOREST, { group: 'label' }),
   ],
 };
 

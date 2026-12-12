@@ -12,6 +12,8 @@ import {
   type WireframeDeviceId,
 } from '@livedesign/design';
 import { buildPageLayout } from './page-layout-build';
+import { TEMPLATE_PAPER } from './template-page-kit';
+import { chipWidth } from './wireframe-layout-kit';
 import {
   BACK,
   WIREFRAME_FLOWS,
@@ -42,6 +44,7 @@ export function wireframeFlowPages(kind: WireframeFlowKind): Page[] {
   return flow.screens.map((s, i) => ({
     ...newWireframePage(flowPageId(i), flow.device),
     name: s.name,
+    background: TEMPLATE_PAPER,
   }));
 }
 
@@ -54,7 +57,7 @@ export function relabelScreen(
   brand: string | undefined,
 ): Element[] {
   const seen = new Map<string, number>();
-  return elements.map((el) => {
+  const worded = elements.map((el) => {
     const label = labelOf(el);
     if (label === undefined) return el;
     let next = label;
@@ -70,6 +73,34 @@ export function relabelScreen(
     const { richText: _runs, ...rest } = el as Element & { richText?: unknown };
     return { ...rest, label: next };
   });
+  return refitChips(elements, worded);
+}
+
+type Chip = Extract<Element, { type: 'shape' }> & { label: string };
+const isChip = (el: Element): el is Chip =>
+  el.type === 'shape' && el.shape === 'square' && el.borderRadius === 'full' && !!el.label;
+
+/**
+ * Chips sized for their new words ("A flow's own words"): a chip is as wide as the words the layout gave it, so one
+ * relabelled to longer words wrapped ("Followi / ng"). Each relabelled chip takes the width its new words need, at
+ * the scale the layout drew it, and the chips after it in its row move by the difference, keeping their gaps.
+ */
+function refitChips(before: readonly Element[], after: Element[]): Element[] {
+  const out = [...after];
+  out.forEach((el, i) => {
+    const was = before[i]!;
+    if (!isChip(el) || !isChip(was) || el.label === was.label) return;
+    const scale = was.width / chipWidth(was.label);
+    const width = Math.round(chipWidth(el.label) * scale);
+    const delta = width - el.width;
+    if (delta === 0) return;
+    out[i] = { ...el, width };
+    out.forEach((other, j) => {
+      if (j === i || !isChip(other) || other.y !== el.y || other.x <= el.x) return;
+      out[j] = { ...other, x: other.x + delta };
+    });
+  });
+  return out;
 }
 
 /** The element a control names on a screen: the first, in build order, with its words or its icon. */
