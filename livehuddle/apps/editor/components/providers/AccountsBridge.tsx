@@ -13,15 +13,12 @@
 
 import { namesOf } from '@liveworkspace/auth-client/account-names';
 import { askSignOut } from '@liveworkspace/auth-client/sign-out';
-import {
-  askToken,
-  askTokenUntilKnown,
-  type TokenAnswer,
-} from '@liveworkspace/auth-client/token-answer';
+import { askToken, type TokenAnswer } from '@liveworkspace/auth-client/token-answer';
 import { retrySilentSignIn } from '@liveworkspace/auth-client/silent';
 import { useEffect } from 'react';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
 import { noteTokenAnswer } from '@liveworkspace/workbench/lib/api/token-answer-note';
+import { askFirstSession } from '@liveworkspace/workbench/lib/api/first-session-ask';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 import { lastSeenCopies } from '@/lib/last-seen';
 import { forgetRecentDiagrams } from '@/lib/recent-diagrams-snapshot';
@@ -144,17 +141,14 @@ async function initialSession(onUnreachable: () => void): Promise<Session | null
   if (!readSignedInHint()) return null;
   // Asked until the api answers: a token request that fails or times out says nothing about the session, and
   // settling as a guest then would open the person's private items as not found.
-  const answer = await askTokenUntilKnown<Session>(
+  // Asked again at once when the page comes back into view or online, and counted when it was a wait (Work Tracker
+  // 1750; @liveworkspace/workbench's first-session-ask.ts).
+  const answer = await askFirstSession<Session>(
     async () => {
       const session = await refresh();
       return session ? { kind: 'signed-in', session } : lastAnswer;
     },
-    {
-      onUnknown: (reason) => {
-        console.warn(`[auth] token answer unknown (${reason}), asking again`);
-        onUnreachable();
-      },
-    },
+    { onUnreachable },
   );
   const session = answer.kind === 'signed-in' ? answer.session : null;
   // A hint that outlived its session (it ended in another app): the answer cleared the hint, and the silent sign-in

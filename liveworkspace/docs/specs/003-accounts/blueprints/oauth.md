@@ -98,9 +98,27 @@ client (`401 invalid_token` otherwise; `400 access_token_required` without one).
   state, the context carries `sessionExpected: true`, and `createUseAccountBootstrap` (and livehuddle's own
   `useAccountBootstrap`) skip the 5 s guest give-up, so no guest hand-off starts. The context's
   `accountUnreachable` turns true at the bridge's first unknown answer (each `AccountsBridge` publishes
-  `{ ...DEFERRED_AUTH_DEFAULT, accountUnreachable: true }` from `askTokenUntilKnown`'s `onUnknown`) or after
-  `ACCOUNT_STALL_MS` (5 s) with no settled state, and the provider draws `AccountUnreachableNotice` (`role="status"`,
-  Try Again reloads the page) until the bridge settles. No hint: unchanged.
+  `{ ...DEFERRED_AUTH_DEFAULT, accountUnreachable: true }` from `askFirstSession`'s `onUnreachable`) or after
+  `ACCOUNT_STALL_MS` (5 s) with no settled state, and the provider draws `AccountUnreachableNotice` (`role="status"`)
+  until the bridge settles. Its Try Again calls `askAgainNow()` and reloads the page only when that answers false
+  (no ask loop is listening). No hint: unchanged.
+- The first ask's loop (`token-answer.ts`): `askToken` aborts at `TOKEN_TIMEOUT_MS` (10 s, kept above the API's own
+  `TOKEN_REQUEST_TIMEOUT_MS` so the API's 503 comes first). `askTokenUntilKnown` asks one at a time; after an
+  unknown answer it waits `retryDelay(attempt)`: `TOKEN_RETRY_DELAYS_MS[min(attempt, 4)]` (1, 2, 4, 8, 15 s) times
+  a factor drawn in [0.5, 1] (`deps.random`, default `Math.random`), so never over `TOKEN_RETRY_CAP_MS` (15 s). Its
+  `wake` (default `browserWake()`) subscribes for the loop's whole run to `visibilitychange` to `visible`, `pageshow`
+  with `persisted`, `online`, and `askAgainNow()`; a wake during a wait ends it, and a wake during an ask makes the
+  next ask follow with no wait. An ask is never aborted by a wake. `unknownReasonOf(reason)` reads the unknown
+  answer's reason: `timeout` (`'timeout'`), `server` (`status <n>`), `network` (anything else).
+- `askFirstSession(ask, { onUnreachable })` (`@liveworkspace/workbench/lib/api/first-session-ask`): every editor
+  bridge's first ask. It runs `askTokenUntilKnown`, warns `[auth] token answer unknown (<reason>), asking again`
+  and calls `onUnreachable` for each unknown answer, and reports once per page through `workbench.track('Error',
+'Warning', ACCOUNT_WAIT_TYPES[...])`: when the known answer comes, if any ask was unknown, the answer is signed
+  out, or it took over `ACCOUNT_STALL_MS`; or at the first `visibilitychange` to hidden before that, if any ask was
+  unknown or the wait has passed `ACCOUNT_STALL_MS`. Reason `Timeout` / `Network` / `Server` (the last unknown ask),
+  `SignedOut`, or `Slow` (no unknown ask); asks `One`, `Few` (2 to 4), `Many` (5 or more).
+- `retrySilentSignIn`'s bounce adds the same `pageshow` listener as the boot script's own (`persisted` reloads the
+  page), so a page restored from the back-forward cache mid-bounce never waits on the bridge's unsettled promise.
 - The routers' failed page loads to liveworkspace: `forwardToWorkspace` passes `forwardOr502` a `failed` answer
   for a `GET` or `HEAD` that accepts `text/html` (`isPageLoad`), `unreachablePage(status, app, workspaceOrigin)`
   (`packages/sites/src/unreachable-page.ts`, drawn by `calmPage` in `calm-page.ts`): inline-styled HTML, light and dark, no script, its own

@@ -31,6 +31,7 @@ import {
   type DeferredAuthState,
 } from './deferred-auth';
 import { SubscriptionMount } from './subscription-mount';
+import { ACCOUNT_STALL_MS } from '../../lib/account-stall';
 
 type OnState = { onState: (state: DeferredAuthState) => void };
 
@@ -53,9 +54,7 @@ const AccountUnreachableNotice = lazy(() =>
   })),
 );
 
-/** How long a page whose hint says signed in waits for its session before it says it can't reach the account. The
- *  same 5 s a browser with no hint waits before it settles as a guest (useAccountBootstrap). */
-export const ACCOUNT_STALL_MS = 5_000;
+export { ACCOUNT_STALL_MS };
 
 // The workbench page (docs/specs/013-workspace/blueprints/workbench-embeds.md "The editor in a workbench") is signed
 // in by its workbench session, never by the accounts session or the e2e bridge: both stand down there and the state

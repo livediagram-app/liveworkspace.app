@@ -628,6 +628,8 @@
     "./lib/load-progress": "./src/lib/load-progress.ts",
     "./lib/visible-timer": "./src/lib/visible-timer.ts",
     "./lib/api/token-answer-note": "./src/lib/api/token-answer-note.ts",
+    "./lib/api/first-session-ask": "./src/lib/api/first-session-ask.ts",
+    "./lib/account-stall": "./src/lib/account-stall.ts",
     "./lib/listeners": "./src/lib/listeners.ts",
     "./lib/layout-preview-settle": "./src/lib/layout-preview-settle.ts",
     "./lib/page-layout-preview": "./src/lib/page-layout-preview.ts",

@@ -2,7 +2,12 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider, TOAST_TIMEOUT_MS } from '@liveworkspace/ui/toast';
-import { ACCOUNT_UNREACHABLE_COPY, AccountUnreachableNotice } from './AccountUnreachableNotice';
+import { askTokenUntilKnown } from '@liveworkspace/auth-client/token-answer';
+import {
+  ACCOUNT_UNREACHABLE_COPY,
+  AccountUnreachableNotice,
+  retryAccount,
+} from './AccountUnreachableNotice';
 
 afterEach(() => {
   cleanup();
@@ -29,7 +34,8 @@ describe('AccountUnreachableNotice', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it('reloads the page by default', () => {
+  // Work Tracker 1750: Try Again asks again at once and keeps the page; it reloads only when nothing is asking.
+  it('reloads the page by default when no ask is waiting', () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { ...window.location, reload });
     try {
@@ -39,6 +45,37 @@ describe('AccountUnreachableNotice', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("by default ends the bridge's wait between asks and asks again, without a reload", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    let n = 0;
+    const ask = vi.fn(async () =>
+      n++ === 0
+        ? ({ kind: 'unknown', reason: 'timeout' } as const)
+        : ({ kind: 'signed-in', session: 's' } as const),
+    );
+    // A wait that never ends by itself: only Try Again can move the loop on.
+    const answer = askTokenUntilKnown(ask, { wait: () => new Promise<void>(() => {}) });
+    try {
+      await vi.waitFor(() => expect(ask).toHaveBeenCalledTimes(1));
+      mount();
+      fireEvent.click(screen.getByRole('button', { name: ACCOUNT_UNREACHABLE_COPY.retry }));
+      expect(await answer).toEqual({ kind: 'signed-in', session: 's' });
+      expect(ask).toHaveBeenCalledTimes(2);
+      expect(reload).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('retryAccount reloads only when the ask-now finds no loop', () => {
+    const reload = vi.fn();
+    retryAccount(() => true, reload);
+    expect(reload).not.toHaveBeenCalled();
+    retryAccount(() => false, reload);
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it('stands until the account answers, then leaves by itself; it can be closed', () => {

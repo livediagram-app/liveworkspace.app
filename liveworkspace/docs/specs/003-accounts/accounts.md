@@ -613,11 +613,30 @@ never sets the signed-out mark, so the bounce that follows asks the accounts sit
 with `signedIn: false`. A token request that fails, takes over 10 s, or answers anything else (a `5xx`,
 a `408` or `429`, a body that isn't the answer) says nothing about the session. For the page's first
 answer, the one that decides who is reading, the editors' accounts bridge treats that as unknown and
-asks again, after 1, 2, 4 and 8 s and then every 15 s, until the API says signed in or signed out
+asks again, after about 1, 2, 4 and 8 s and then about every 15 s, until the API says signed in or signed out
 (`askTokenUntilKnown` in `@liveworkspace/auth-client/token-answer`); the page keeps waiting for sign-in
 meanwhile (a warm open keeps showing its last seen copy, read-only). Settling as a guest instead would
 open the person's own private items as not found. Later token requests (a save's) keep answering no
 token on a failure, and the next request asks again.
+
+- **Bounded and spread.** One ask at a time, never more than 10 s each, so a slow accounts site answers the API's
+  own 503 (after its 8 s) before the page gives up on the ask, and a refresh the accounts site did finish is never
+  cut off with its new refresh cookie in flight. Each wait between asks is drawn between half and all of its step
+  (equal jitter), so the pages of a whole outage don't ask in step, and no wait is ever longer than 15 s.
+- **Asked again at once when it can help.** A wait between asks ends early, and the next ask goes straight away,
+  when the page comes back into view, is restored from the back-forward cache (`pageshow` with `persisted`), or the
+  browser comes back online, and when the person presses **Try Again** on the notice below. A wake that comes while
+  an ask is out never cuts that ask short (its refresh may have rotated the refresh token, and only its answer
+  carries the new cookie): the next ask simply follows it with no wait. Before this, a tab Safari brought back from
+  the background slept out its wait, up to 15 s, after the network was back, and every press of Try Again reloaded
+  the whole page (Work Tracker 1750).
+- **Counted.** A first answer that was not a plain, prompt one is counted once per page, as
+  `Error·Warning·AccountWait.<Reason>.<Asks>` (`askFirstSession` in `@liveworkspace/workbench`): the reason is the
+  last failed ask's (`Timeout`, `Network`, `Server` for a `5xx` or an answer the page could not read), `SignedOut`
+  for a `401` on a page whose hint said signed in (a session that expired or ended elsewhere), or `Slow` for a
+  first answer that came but took longer than the notice's 5 s; `<Asks>` is how many asks it took (`One`, `Few` for
+  two to four, `Many` for five or more). It is sent when the answer comes, or when the page is hidden or left first
+  (a Refresh, a closed tab), so a wait nobody sat through is counted too.
 
 **A session that ended under an open page.** Once the API has said signed out, an open page does not ask
 again on its next request, nor on every request after: for five minutes each one answers no token without
@@ -710,11 +729,18 @@ stayed on its placeholders. So:
   nobody signed in could open their own work while their app's api was up (Work Tracker 1082). While it waits, from
   the first unknown answer (a `5xx`, a network error, no answer in 10 s) or after 5 s with none, the editor shows a
   calm standing warning toast, **Can’t reach your account. Your work is safe, and this page carries on once it
-  answers.**, with **Try Again** (a reload), and goes on by itself the moment the accounts bridge's asks
-  (`askTokenUntilKnown`) get an answer, when the toast leaves. It is the shared toast
+  answers.**, with **Try Again**, and goes on by itself the moment the accounts bridge's asks
+  (`askTokenUntilKnown`) get an answer, when the toast leaves. **Try Again** asks again at once, keeping the page
+  (`askAgainNow`); only when no ask is waiting to go (the bridge's own code has not arrived) does it reload the page.
+  The opening screen's **Refresh** stays a reload, a fresh start of everything. It is the shared toast
   ([Toasts](../016-notifications/toasts.md) "Timing"), so it stands clear of the bottom chrome and the canvas's
   bottom-right cluster wherever the stack does, and is kept in the notification list. A `401` is still signed out at once, so a person
-  whose session really ended becomes a guest as before.
+  whose session really ended becomes a guest as before: the page asks the accounts site once more without a click
+  ([A hint that outlived its session](#signing-in-without-a-click)), which signs them back in to the same address
+  when liveworkspace still has a session, and otherwise the item opens as a guest would see it, a private one on its
+  **Sign In** card, which comes back to the same address. Never an endless wait: a page restored from the
+  back-forward cache while it was leaving on that bounce (the person came back before the accounts site answered)
+  reloads, as the boot script's own bounce already did, rather than waiting on a bounce that is no longer under way.
 
 Every other Worker call to the accounts site, or to liveworkspace through an app's router, is bounded the same way,
 so none can hang a page the way the token answer did:

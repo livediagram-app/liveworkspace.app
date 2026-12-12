@@ -80,14 +80,15 @@ function boot(page: Page = {}) {
           setItem: (k: string, v: string) => void storage.set(k, v),
           removeItem: (k: string) => void storage.delete(k),
         };
-  const listeners: Record<string, (() => void)[]> = {};
+  const listeners: Record<string, ((event?: unknown) => void)[]> = {};
+  let reloads = 0;
   const timers: (() => void)[] = [];
   const window: Record<string, unknown> = {
     sessionStorage,
     stop: () => {
       stopped = true;
     },
-    addEventListener: (type: string, fn: () => void) => {
+    addEventListener: (type: string, fn: (event?: unknown) => void) => {
       (listeners[type] ??= []).push(fn);
     },
     setTimeout: (fn: () => void) => void timers.push(fn),
@@ -107,7 +108,9 @@ function boot(page: Page = {}) {
     search: page.search ?? '',
     hash: page.hash ?? '',
     replace: (to: string) => void went.push(to),
-    reload: () => {},
+    reload: () => {
+      reloads += 1;
+    },
   };
   const attributes = new Map<string, string>();
   const documentListeners: Record<string, (() => void)[]> = {};
@@ -142,8 +145,8 @@ function boot(page: Page = {}) {
     while (timers.length) timers.shift()!();
     return went[0] ?? null;
   };
-  const fire = (type: string) => {
-    for (const fn of listeners[type] ?? []) fn();
+  const fire = (type: string, event: unknown = {}) => {
+    for (const fn of listeners[type] ?? []) fn(event);
   };
   // The tab hidden, then shown again (the person was in another tab or app).
   const comeBack = () => {
@@ -173,6 +176,7 @@ function boot(page: Page = {}) {
     attributes,
     settle,
     fire,
+    reloads: () => reloads,
     setCookie: (cookie: string) => void (document.cookie = cookie),
   };
 }
@@ -637,6 +641,28 @@ describe('a hint that outlived its session (retrySilentSignIn)', () => {
     expect(stays.retry()).toBeNull();
     expect(stays.retried()).toBeUndefined();
     expect(stays.window[SILENT_LEAVING_GLOBAL]).toBeUndefined();
+  });
+
+  // Work Tracker 1750: a page restored from the back-forward cache mid-bounce waited for ever on the bridge's promise
+  // of a bounce no longer under way: the loader and "Can't reach your account" with nothing left to answer them.
+  it('reloads a page restored from the back-forward cache while it was leaving on the bounce', () => {
+    const page = boot({ cookie: 'lp_signed_in=1' });
+    page.setCookie('lp_signed_in=0');
+    expect(page.retry()).not.toBeNull();
+    page.fire('pageshow', { persisted: false });
+    expect(page.reloads()).toBe(0);
+    page.fire('pageshow', { persisted: true });
+    expect(page.reloads()).toBe(1);
+    // The boot script's own bounce did so already.
+    const own = boot();
+    expect(own.to).not.toBeNull();
+    own.fire('pageshow', { persisted: true });
+    expect(own.reloads()).toBe(1);
+    // A page that stays never listens.
+    const stays = boot({ cookie: 'lp_signed_in=1' });
+    expect(stays.retry()).toBeNull();
+    stays.fire('pageshow', { persisted: true });
+    expect(stays.reloads()).toBe(0);
   });
 
   it("marks the page as leaving on the boot script's own bounce too", () => {
