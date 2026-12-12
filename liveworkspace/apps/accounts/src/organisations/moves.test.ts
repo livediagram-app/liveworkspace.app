@@ -5,6 +5,7 @@ import type { Env } from '../env.ts';
 import { addUser, testD1 } from '../test-d1.ts';
 import { teamsClaim } from '../teams.ts';
 import { sweepNotices, NOTICE_KEEP_MS } from './notices.ts';
+import { closeEmptyOrganisations, EMPTY_ORGANISATION_GRACE_MS } from './shared.ts';
 
 // Unique organisation names, asking to join and Change Organisation (liveworkspace/docs/specs/003-accounts/
 // organisations.md "Organisation names are unique", "Changing a team's organisation", "Telling people"), over the
@@ -97,6 +98,20 @@ describe('organisation names are unique', () => {
     expect((await as('cy', '/teams')).body.organisations).toEqual([]);
   });
 
+  it('makes a team on its own, with no organisation, when asked to (the welcome’s empty field)', async () => {
+    const made = await as('cy', '/teams', 'POST', { name: 'Riders', onItsOwn: true });
+    expect(made.status).toBe(201);
+    expect(made.body).toMatchObject({ organisationId: null, organisation: null });
+    expect((await as('cy', '/teams')).body.organisations).toEqual([]);
+    // A named organisation still wins over onItsOwn.
+    const named = await as('cy', '/teams', 'POST', {
+      name: 'Couriers',
+      organisation: 'Cy Couriers',
+      onItsOwn: true,
+    });
+    expect(named.body.organisationId).toEqual(expect.any(String));
+  });
+
   it('refuses renaming one to another’s name, and lets one change its own letters', async () => {
     const other = (await as('cy', '/teams', 'POST', { name: 'Riders', organisation: 'Deliveroo' }))
       .body;
@@ -131,9 +146,9 @@ describe('organisation names are unique', () => {
     expect((await as('eve', '/teams', 'POST', { name: 'Ops', organisation: 'acme' })).status).toBe(
       409,
     );
-    // The team goes, its admin deletes the organisation left empty, and Acme is free.
+    // The team goes, the organisation left empty goes with it (owner, 2026-12-12), and Acme is free.
     await as('cy', `/teams/${side.id}`, 'DELETE');
-    expect((await as('cy', `/organisations/${side.organisationId}`, 'DELETE')).status).toBe(200);
+    expect((await as('cy', `/organisations/${side.organisationId}`)).status).toBe(404);
     expect((await as('eve', '/teams', 'POST', { name: 'Ops', organisation: 'ACME' })).status).toBe(
       201,
     );
@@ -380,7 +395,7 @@ describe('Change Organisation', () => {
     );
   });
 
-  it('moved out, tells the admins of the one it left, which stays, empty', async () => {
+  it('moved out, tells the admins of the one it left, which closes with no team left', async () => {
     // Eve runs Deliveroo with Cy.
     await db
       .prepare(
@@ -404,8 +419,56 @@ describe('Change Organisation', () => {
       );
     }
     const left = await as('eve', `/organisations/${riders.organisationId}`);
-    expect(left.status).toBe(200);
-    expect(left.body.teams).toEqual([]);
+    expect(left.status).toBe(404);
+  });
+
+  it('moved into a new one, closes the one it left with no team', async () => {
+    const made = await as('cy', `/teams/${riders.id}/organisation`, 'POST', { name: 'Riders Co' });
+    expect(made.status).toBe(201);
+    expect((await as('cy', `/organisations/${riders.organisationId}`)).status).toBe(404);
+    // Its name is free again.
+    const again = await as('cy', '/teams', 'POST', { name: 'Bikes', organisation: 'Deliveroo' });
+    expect(again.status).toBe(201);
+  });
+
+  it('removed from its organisation, stands on its own, and the empty one closes', async () => {
+    const removed = await as('cy', `/teams/${riders.id}/organisation`, 'DELETE');
+    expect(removed.status).toBe(200);
+    expect(removed.body).toMatchObject({ organisationId: riders.organisationId, deleted: true });
+    expect((await as('cy', `/teams/${riders.id}/members`)).body.team).toMatchObject({
+      organisationId: null,
+      organisation: null,
+    });
+    expect((await as('cy', `/organisations/${riders.organisationId}`)).status).toBe(404);
+    expect((await as('cy', `/teams/${riders.id}/organisation`, 'DELETE')).body).toEqual({
+      error: 'not_in_organisation',
+    });
+  });
+
+  it('removed, keeps an organisation that still has a team, and its admins hear of it', async () => {
+    const kept = await as('ada', '/teams', 'POST', { name: 'Ops', organisationId: jet });
+    expect(kept.status).toBe(201);
+    const removed = await as('ada', `/teams/${kitchen}/organisation`, 'DELETE');
+    expect(removed.body).toMatchObject({ organisationId: jet, deleted: false });
+    expect((await as('ada', `/organisations/${jet}`)).body.teams).toHaveLength(1);
+  });
+
+  it('is a team admin’s alone to remove', async () => {
+    expect((await as('bea', `/teams/${kitchen}/organisation`, 'DELETE')).status).toBe(403);
+  });
+
+  it('deleted, closes its organisation with no team left', async () => {
+    expect((await as('cy', `/teams/${riders.id}`, 'DELETE')).status).toBe(200);
+    expect((await as('cy', `/organisations/${riders.organisationId}`)).status).toBe(404);
+  });
+
+  it('sweeps organisations left empty by any path, after a grace', async () => {
+    await db.prepare('UPDATE team SET organisationId = NULL WHERE id = ?').bind(riders.id).run();
+    const now = Date.now() + EMPTY_ORGANISATION_GRACE_MS + 1;
+    expect(await closeEmptyOrganisations(db, now)).toBe(1);
+    expect(await closeEmptyOrganisations(db, now)).toBe(0);
+    expect((await as('cy', `/organisations/${riders.organisationId}`)).status).toBe(404);
+    expect((await as('ada', `/organisations/${jet}`)).status).toBe(200);
   });
 
   it('makes a new organisation with a free name, and offers only asking for a taken one', async () => {
@@ -425,8 +488,8 @@ describe('Change Organisation', () => {
       organisationId: made.body.organisationId,
       organisation: 'Riders Co',
     });
-    // Deliveroo stays, empty, its admin still Cy.
-    expect((await as('cy', `/organisations/${riders.organisationId}`)).body.teams).toEqual([]);
+    // Deliveroo, left empty, is deleted in the same save (owner, 2026-12-12: no orphaned organisations).
+    expect((await as('cy', `/organisations/${riders.organisationId}`)).status).toBe(404);
   });
 
   it('moves at once into one the person runs', async () => {
@@ -462,5 +525,60 @@ describe('notices', () => {
     expect(await sweepNotices(db, Date.now() + NOTICE_KEEP_MS - 60_000)).toBe(0);
     expect(await sweepNotices(db, Date.now() + NOTICE_KEEP_MS + 60_000)).toBe(1);
     expect((await inbox('cy')).notices).toEqual([]);
+  });
+});
+
+describe('Restrict Members', () => {
+  it('only its admins set the domains, kept clean', async () => {
+    expect(
+      (await as('bea', `/organisations/${jet}/domains`, 'PUT', { domains: ['example.com'] }))
+        .status,
+    ).toBe(403);
+    const bad = await as('ada', `/organisations/${jet}/domains`, 'PUT', {
+      domains: ['not a domain'],
+    });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error).toBe('domain_invalid');
+    const set = await as('ada', `/organisations/${jet}/domains`, 'PUT', {
+      domains: ['@Example.com', 'example.com', 'jet.co.uk'],
+    });
+    expect(set.status).toBe(200);
+    expect(set.body.domains).toEqual(['example.com', 'jet.co.uk']);
+    expect((await as('ada', `/organisations/${jet}`)).body.organisation.domains).toEqual([
+      'example.com',
+      'jet.co.uk',
+    ]);
+  });
+
+  it('refuses an invitation to an address off the domains, naming them, and lets one on them in', async () => {
+    await as('ada', `/organisations/${jet}/domains`, 'PUT', { domains: ['jet.co.uk'] });
+    const off = await as('ada', `/teams/${kitchen}/members`, 'POST', { email: PEOPLE.eve.email });
+    expect(off.status).toBe(403);
+    expect(off.body).toEqual({ error: 'email_domain_restricted', domains: ['jet.co.uk'] });
+    const on = await as('ada', `/teams/${kitchen}/members`, 'POST', { email: 'dan@jet.co.uk' });
+    expect(on.status).toBe(201);
+  });
+
+  it('holds when an invitation sent before is accepted, and people already in stay', async () => {
+    const invited = await as('ada', `/teams/${kitchen}/members`, 'POST', {
+      email: PEOPLE.eve.email,
+    });
+    await as('ada', `/organisations/${jet}/domains`, 'PUT', { domains: ['jet.co.uk'] });
+    const accepted = await as('eve', `/invitations/${invited.body.id}/accept`, 'POST');
+    expect(accepted.status).toBe(403);
+    expect(accepted.body.error).toBe('email_domain_restricted');
+    // Bea joined before: still in.
+    const page = await as('ada', `/organisations/${jet}`);
+    expect(page.body.people.map((p: { userId: string }) => p.userId)).toContain(PEOPLE.bea.id);
+  });
+
+  it('lifts with an empty list', async () => {
+    await as('ada', `/organisations/${jet}/domains`, 'PUT', { domains: ['jet.co.uk'] });
+    expect(
+      (await as('ada', `/organisations/${jet}/domains`, 'PUT', { domains: [] })).body.domains,
+    ).toEqual([]);
+    expect(
+      (await as('ada', `/teams/${kitchen}/members`, 'POST', { email: PEOPLE.eve.email })).status,
+    ).toBe(201);
   });
 });

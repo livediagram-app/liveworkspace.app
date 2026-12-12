@@ -36,6 +36,7 @@ import type { KeyProviderId } from '@liveworkspace/ai';
 import { teamAiKeyEvent } from '../ai-keys/notify.ts';
 import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
 import { closeAccountOrganisationStatements } from '../organisations/writes.ts';
+import { domainRefusal } from '../organisations/domains.ts';
 
 export async function inviteMember(
   db: D1Database,
@@ -51,6 +52,9 @@ export async function inviteMember(
   const me = await getTeamAuthority(db, teamId, actor.id);
   if (!me) return fail(404, 'not_found');
   if (me.role !== 'admin') return fail(403, 'admin_only');
+  // Restrict Members: an address off the organisation's domains is refused here, saying which (organisations.md).
+  const offDomain = await domainRefusal(db, teamId, email);
+  if (offDomain) return offDomain;
   const counts = await db
     .prepare(
       `SELECT COUNT(*) AS open, SUM(CASE WHEN email = ? THEN 1 ELSE 0 END) AS same
@@ -455,6 +459,9 @@ export async function answerInvitation(
   if (!row) return fail(404, 'not_found');
   const inviterApp = appOrNull(row.inviterApp);
   if (accept) {
+    // Restrict Members: domains set since the invitation was sent still hold.
+    const offDomain = await domainRefusal(db, row.teamId, actor.email);
+    if (offDomain) return offDomain;
     if ((await joinedTeamCount(db, actor.id)) >= MAX_TEAMS_PER_ACCOUNT) {
       return fail(409, 'team_limit_reached');
     }

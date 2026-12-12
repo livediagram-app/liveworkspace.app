@@ -29,6 +29,7 @@ import {
   MAX_TEAMS_PER_ORGANISATION,
   newOrganisationId,
   ORGANISATION_TEAMS,
+  closeTeamsOrganisationIfEmptyStatements,
   organisationEvent,
   organisationStanding,
 } from '../organisations/shared.ts';
@@ -38,7 +39,8 @@ import {
 // team's name), whose admin its maker becomes. Organisation names are unique ("Organisation names are unique"): a
 // taken `rawOrganisation` is refused (`409 organisation_name_taken`, naming it), and a team's name that is taken, with
 // the field left empty, makes the team on its own. `rawJoinOrganisationId` (Ask to Join) makes it on its own with a
-// request to that organisation's admins, or in it for one of them.
+// request to that organisation's admins, or in it for one of them. `rawOnItsOwn` (the welcome's empty field), with no
+// organisation named, makes it on its own with no organisation made.
 export async function createTeam(
   db: D1Database,
   actor: Actor,
@@ -47,6 +49,7 @@ export async function createTeam(
   rawOrganisation: unknown = null,
   rawOrganisationId: unknown = null,
   rawJoinOrganisationId: unknown = null,
+  rawOnItsOwn: unknown = false,
 ): Promise<Result<MyTeam>> {
   const name = cleanTeamName(rawName);
   if (!name) return fail(400, 'name_required');
@@ -71,6 +74,8 @@ export async function createTeam(
       organisation = null;
       asking = { id: standing.id, name: standing.name };
     }
+  } else if (rawOnItsOwn === true && !cleanOrganisation(rawOrganisation)) {
+    organisation = null;
   } else {
     await keyOrganisationNames(db, now);
     const typed = cleanOrganisation(rawOrganisation);
@@ -269,6 +274,8 @@ export function deleteTeamRows(db: D1Database, teamId: string, now: number): D1P
     deleteTeamAiKeyStatement(db, teamId),
     // And its brand kit (brand-kit.md "Where it is kept").
     deleteTeamBrandKitStatement(db, teamId),
+    // Its organisation, left with no team, closes (organisations.md "An organisation with no team is deleted").
+    ...closeTeamsOrganisationIfEmptyStatements(db, teamId, now),
   ];
 }
 
