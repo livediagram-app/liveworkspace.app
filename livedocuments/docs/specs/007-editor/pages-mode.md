@@ -1905,9 +1905,11 @@ light and dark, 16:9 and 4:3. The sample figures tell one story, Fieldwork's sec
   benchmark (Trend and Benchmark) or things ranked (Ranked Bars).
 - **Trend and Benchmark** (`slide-trend-benchmark`). _Purpose_: show how a measure moved over time against a
   benchmark: the same months last year, the plan or a target. _Leads the eye_: the coloured line pulling away from the
-  slate one. _Parts_: an eyebrow and the headline; a line chart with its value axis and its key above it, the measure
+  slate one. _Parts_: an eyebrow and the headline; straight under them a line chart with its value axis over the data
+  rather than from zero (`chartAxisFromData`, so the gap between the lines reads) and its key under it, the measure
   in the theme's chart colour and the benchmark in the slate; beside it, behind a thin upright rail, three labelled
-  figures (a figure in display type over a quiet label saying what it counts); the source. _When_: a measure and what it is judged against;
+  figures (a figure in display type over a quiet label saying what it counts: where the measure stands, its move
+  against the benchmark in points, "−1.4 pts" / "On last June", and what that is worth); the source. _When_: a measure and what it is judged against;
   one series alone is a Chart and Headline.
 - **Three Numbers** (`slide-three-numbers`). _Purpose_: three headline figures of equal weight and how each moved.
   _Leads the eye_: the three figures, set very large along the foot. _Parts_: an eyebrow and the headline; three
@@ -1918,13 +1920,16 @@ light and dark, 16:9 and 4:3. The sample figures tell one story, Fieldwork's sec
   _Leads the eye_: the one goal off track, its status a solid accent pill among tinted ones. _Parts_: an eyebrow and the
   headline (how many are on track); a quiet header row (Goal, So far, Against the year's target, Status); four rows over
   hairlines, each the goal in bold, the figure so far in display type, a progress bar filled to its share of the target
-  (the theme's Soft preset: a tinted track, the filled part in the theme's colour) and the target in words (out of 60k, quieter), and its
-  status in a pill: tinted when on track, solid in the accent when behind. The solid pill is the last row's, so the goal behind goes last (a deck orders its goals so). _When_: goals with targets, read each month or
+  (the theme's own bar, its fill in the accent on a light page and a dark one, with no percentage of its own:
+  `progressHidePercent`, the figure and the target beside it say how far) and the target in words (out of 60k, quieter), and its
+  status in a pill: tinted when on track, solid in the accent when behind. The rows stop short of the slide's foot, so a
+  deck's corner ornament there stays clear of the last pill. The solid pill is the last row's, so the goal behind goes last (a deck orders its goals so). _When_: goals with targets, read each month or
   quarter; figures with no target are Three Numbers.
 - **Ranked Bars** (`slide-ranked-bars`). _Purpose_: things ranked by one measure, the leader named. _Leads the eye_: the
   leader's bar, in colour at the top. _Parts_: down the left an eyebrow naming the measure, the headline naming the
   leader, a lead saying why (quieter) and the source at the foot; a horizontal bar chart down the right, ranked, each bar
-  named on its axis and its value at its end, the leader in the theme's chart colour and the rest in the slate. _When_:
+  named on its axis and its value at its end, the leader in the theme's chart colour and named in bold (the chart's
+  highlighted mark, pie-chart.md), the rest in the slate. _When_:
   up to eight regions, products or teams compared on one measure; a change over time is a Chart and Headline.
 - **Share of Total** (`slide-share-of-total`). _Purpose_: the parts of a whole, one part leading. _Leads the eye_: the
   share set large in the doughnut's hole, then its part in colour. _Parts_: a doughnut down the left, the leading part in
@@ -1932,9 +1937,11 @@ light and dark, 16:9 and 4:3. The sample figures tell one story, Fieldwork's sec
   in the hole; down the right an eyebrow, the headline, a lead (quieter) and, over a hairline at the foot, three labelled
   facts and the source. _When_: up to five parts of one whole; more parts compare better as Ranked Bars.
 - **Table of Figures** (`slide-figures-table`). _Purpose_: exact figures the room reads up close. _Leads the eye_: the
-  headline, then the picked-out column. _Parts_: an eyebrow and the headline; a table under them with a header row (a
-  step smaller), names down the left and figures set right, in slide-sized type, the column the headline is about
-  picked out in the theme's tint (`highlightColumn`); the source. _When_: a few rows of figures that must be read exactly;
+  headline, then the picked-out column. _Parts_: an eyebrow and the headline; a table under them read as rows: a hairline
+  between rows and no column rules or frame (`tableRules: 'rows'`), a quiet header row (a step smaller, bold, no band),
+  roomy cells (the large padding), its rules running margin to margin, names down the left and figures set right, in slide-sized type, the column the headline is about in a
+  soft wash of the theme with its figures in bold (`highlightColumn`), and a figure below zero (the one that misses)
+  in bold too; the source. _When_: a few rows of figures that must be read exactly;
   plans compared feature by feature are a Pricing Table (Detail).
 
 They replace the Data slides that scored 3 to 6 out of 10 in the real renderer (Three Big Numbers, Key Stats, Chart

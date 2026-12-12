@@ -6,26 +6,26 @@ cited as `Dn`.
 
 Scope, by file:
 
-| File                                                        | Role                                                                         |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `packages/document/src/shape-kind.ts`                       | `'progress-bar'` and `'progress-ring'` in the `ShapeKind` union              |
-| `packages/document/src/element-types.ts`                    | `progress`, `progressAnim`, `progressAnimSpeed`, `progressAnimRepeat` fields |
-| `../packages/model-core/src/animation.ts`                   | `ProgressAnim`, `PROGRESS_ANIMS`, `PROGRESS_LOOPING_ANIMS`, `animLoops`      |
-| `../packages/element-model/src/data-shapes.ts`              | `isProgressShape`, `clampPercent`, membership of `isSelfDrawingShape`        |
-| `packages/document/src/shape-factory.ts`                    | `SHAPE_DEFAULT_SIZE` rows and the `createShape` seeds                        |
-| `packages/document/src/colors.ts`                           | `SELF_PAINTING_SHAPES` membership (no wrapper border, no Border controls)    |
-| `../packages/element-model/src/svg-render-data.ts`          | `svgProgressBar`, `svgProgressRing`: the export body                         |
-| `packages/document/src/svg-render-body.ts`                  | `svgElementBody`: the export dispatch, its track from `progressTrackColour`  |
-| `../packages/element-model/src/progress-colours.ts`         | `PROGRESS_TRACK_DEFAULT`, `progressTrackColour`, `progressLabelInks`         |
-| `apps/editor/components/canvas/ProgressView.tsx`            | Canvas bar and ring, the `lvd-prog-*` class choice                           |
-| `apps/editor/components/canvas/ShapeContentRouter.tsx`      | Routes the two kinds to `ProgressView` ahead of `ShapeSvgOverlay`            |
-| `apps/editor/app/canvas-motion.css`                         | The `lvd-prog-*` keyframes and their reduced-motion override                 |
-| `../packages/workbench/src/lib/icons.ts`                    | `animSpeedVars`: the `--lvd-prog-speed` / `--lvd-prog-iter` properties       |
-| `apps/editor/components/palette/ElementDataSections.tsx`    | The Progress section inside the Tools flyout                                 |
-| `apps/editor/components/palette/context-menu-data-rows.tsx` | `ProgressRow`, `PercentSliderRow`, `ProgressAnimTiles`, `AnimTiles`          |
-| `apps/editor/hooks/canvas/useDataShapeSetters.ts`           | The four progress setters, via `makeShapePatcher`                            |
-| `apps/editor/hooks/canvas/shape-patcher.ts`                 | `makeShapePatcher`: selection-wide, kind-gated patch plus telemetry          |
-| `apps/editor/components/palette/tile-defs/data-tiles.tsx`   | Tiles `data:progress-bar` and `data:progress-ring`                           |
+| File                                                        | Role                                                                                                |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `packages/document/src/shape-kind.ts`                       | `'progress-bar'` and `'progress-ring'` in the `ShapeKind` union                                     |
+| `packages/document/src/element-types.ts`                    | `progress`, `progressHidePercent`, `progressAnim`, `progressAnimSpeed`, `progressAnimRepeat` fields |
+| `../packages/model-core/src/animation.ts`                   | `ProgressAnim`, `PROGRESS_ANIMS`, `PROGRESS_LOOPING_ANIMS`, `animLoops`                             |
+| `../packages/element-model/src/data-shapes.ts`              | `isProgressShape`, `clampPercent`, membership of `isSelfDrawingShape`                               |
+| `packages/document/src/shape-factory.ts`                    | `SHAPE_DEFAULT_SIZE` rows and the `createShape` seeds                                               |
+| `packages/document/src/colors.ts`                           | `SELF_PAINTING_SHAPES` membership (no wrapper border, no Border controls)                           |
+| `../packages/element-model/src/svg-render-data.ts`          | `svgProgressBar`, `svgProgressRing`: the export body                                                |
+| `packages/document/src/svg-render-body.ts`                  | `svgElementBody`: the export dispatch, its track from `progressTrackColour`                         |
+| `../packages/element-model/src/progress-colours.ts`         | `PROGRESS_TRACK_DEFAULT`, `progressTrackColour`, `progressLabelInks`                                |
+| `apps/editor/components/canvas/ProgressView.tsx`            | Canvas bar and ring, the `lvd-prog-*` class choice                                                  |
+| `apps/editor/components/canvas/ShapeContentRouter.tsx`      | Routes the two kinds to `ProgressView` ahead of `ShapeSvgOverlay`                                   |
+| `apps/editor/app/canvas-motion.css`                         | The `lvd-prog-*` keyframes and their reduced-motion override                                        |
+| `../packages/workbench/src/lib/icons.ts`                    | `animSpeedVars`: the `--lvd-prog-speed` / `--lvd-prog-iter` properties                              |
+| `apps/editor/components/palette/ElementDataSections.tsx`    | The Progress section inside the Tools flyout                                                        |
+| `apps/editor/components/palette/context-menu-data-rows.tsx` | `ProgressRow`, `PercentSliderRow`, `ProgressAnimTiles`, `AnimTiles`                                 |
+| `apps/editor/hooks/canvas/useDataShapeSetters.ts`           | The four progress setters, via `makeShapePatcher`                                                   |
+| `apps/editor/hooks/canvas/shape-patcher.ts`                 | `makeShapePatcher`: selection-wide, kind-gated patch plus telemetry                                 |
+| `apps/editor/components/palette/tile-defs/data-tiles.tsx`   | Tiles `data:progress-bar` and `data:progress-ring`                                                  |
 
 ## Domain and naming
 
@@ -79,14 +79,17 @@ fill animation).
    `lvd-prog-ink-fill`, keyframes from a full / empty clip to the resting inline one on the
    `lvd-prog-grow` timing, so the split tracks the growing edge. The export splits the same way with
    a nested `<svg overflow="hidden">` viewport per part (no ids). The ring's label keeps `textColor`.
-6. Both draw the `{pct}%` label (semibold, tabular numerals, `D97`), optically centred on
+6. `progressHidePercent` set: no label at all (bar or ring), the track and fill only, in `ProgressView` and in
+   `svgProgressBar` / `svgProgressRing` alike. A fill with no stroke of its own on dark paper is `DARK_INK.progress`
+   (`defaultStrokeColor`), the brand accent, never the shapes' slate.
+7. Otherwise both draw the `{pct}%` label (semibold, tabular numerals, `D97`), optically centred on
    its cap band (`text-optical-centre`; the export places its baseline with `capBandBaselineY`),
    and never the editable element label: `elementSupportsText` is false for self-drawing shapes.
    Size: the bar's is `PROGRESS_LABEL_PX` (14); the ring's is
    `progressRingLabelPx(width, height) = clamp(round(min(width, height) * 0.2), 14, 64)`
    (`@liveworkspace/model-core/progress-label`), one helper for the canvas view (inline `fontSize`)
    and `svgProgressRing`, so the two agree at every size. The element's `textSize` is not read.
-7. Animation style: when `progressAnim` is set, `animSpeedVars('prog', progressAnimSpeed, loops)`
+8. Animation style: when `progressAnim` is set, `animSpeedVars('prog', progressAnimSpeed, loops)`
    with `loops = animLoops(progressAnim, progressAnimRepeat, PROGRESS_LOOPING_ANIMS)`.
 
 ### Loop rule
