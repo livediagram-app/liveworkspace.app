@@ -40,3 +40,23 @@ The shared guide's five criteria hold as written. For a Space to walk round they
   `template3dFit` on every tab ([Templates by mode](../007-editor/templates-by-mode.md) "Testing").
 - A change to a template is rescored from fresh screenshots of the arrival and the plan, light and dark, against the
   guide before it ships.
+
+## What it took (Work Tracker 1725)
+
+Round 0 scored the 41 Spaces from 6 to 8.5 (mean 7.9); 18 were under the bar. Four rounds of changes, each rescored from
+fresh shots, brought every one to 8.5 or more; no template was removed or merged, and no round lowered a score. The
+faults, most costly first:
+
+- **Open floor with no walls** (6/10): the Hotel's lobby, the Co-working Tower's ground floor, the Interview Suite's
+  waiting area and the Client Lounge's lounge were bare ground between closed rooms, their sofas and desks floating.
+  Each became a room of its own, its back wall the rooms' front wall and its Door the building's front door.
+- **Rooms bigger than what happens in them**: the shared quarter-bigger pass (`TEMPLATE_ROOMY`) left the Team Pod,
+  Focus Library, All-Hands Hall and Virtual Office as halls of bare floor round their pieces. Each now opens out by its
+  own smaller share (`ROOMY_BY_KIND`). The Training Room, the Games Night Den's hall, the Arcade Floor, the Sprint
+  Studio's Team Floor and the two lounges were made smaller, their front pieces moving with their front walls.
+- **A ragged outline**: rooms of different depths side by side (the Coworking Space's glass rooms, the Client Lounge's
+  row) were made one depth; the Startup HQ's road runs along the whole front.
+- **Pieces that read as left behind**: the Cafe's pair of chairs with no table, the Virtual Office's lone desk, the
+  Beach Offsite's truck on the walk's edge and its hammocks at odd angles, the All-Hands foyer's lamps out on the floor.
+
+The scores per round, each with its reason, and the before and after shots are in Work Tracker 1725's PR.
