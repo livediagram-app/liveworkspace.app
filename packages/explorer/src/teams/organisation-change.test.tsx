@@ -304,7 +304,7 @@ describe('a team’s organisation', () => {
 describe('the Inbox’s Organisations', () => {
   function withInbox(): TeamsHost {
     const host = fakeHost();
-    host.myTeams = vi.fn(async () => ({
+    host.myTeams = vi.fn(async (): Promise<MyTeams> => ({
       teams: [{ id: 't1', name: 'Design', memberCount: 1, organisationId: MINE.id, role: 'admin' }],
       invitations: [],
       organisations: [{ ...MINE, role: 'admin' }],
