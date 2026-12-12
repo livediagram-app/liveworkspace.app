@@ -66,6 +66,7 @@ import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { ElementDataSections } from './ElementDataSections';
 import { ElementColourBorderSections } from './ElementColourBorderSections';
+import { BackdropMenuSection } from './BackdropMenuSection';
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
@@ -371,6 +372,14 @@ export function ElementAppearanceSections({
                     />
                   </div>
                 </MenuAccordionSection>
+              ) : null}
+              {/* Backdrop — a text's plate (docs/specs/011-theme/page-designs.md "Backdrop per text box"). */}
+              {target.type === 'text' ? (
+                <BackdropMenuSection
+                  texts={[target]}
+                  ops={props.elementStyle}
+                  accordion={sectionProps('backdrop')}
+                />
               ) : null}
               {showMarkers ? (
                 <MenuAccordionSection

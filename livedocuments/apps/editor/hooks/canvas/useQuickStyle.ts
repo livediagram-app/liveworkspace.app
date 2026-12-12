@@ -11,6 +11,7 @@ import type {
   QuickSwatchSlot,
   Tab,
   TextAlignX,
+  TextBackdropChoice,
   ThemeDefinition,
   LaidOutPage,
 } from '@livedocuments/document';
@@ -19,6 +20,7 @@ import { canvasSurface, PEN_INK } from '@livedocuments/document';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { resolveTabBackdrop } from '@/lib/themes';
 import {
+  applyQuickBackdrop,
   applyQuickFill,
   applyQuickIconAlign,
   applyQuickStroke,
@@ -43,6 +45,8 @@ export type QuickStyleApi = {
   setStroke: (slot: QuickColourValue) => void;
   setBackground: (slot: QuickFillValue) => void;
   setTextColour: (slot: QuickColourValue) => void;
+  // A text's Backdrop (docs/specs/011-theme/page-designs.md "Backdrop per text box"): Auto, On or Off.
+  setBackdrop: (backdrop: TextBackdropChoice) => void;
   setWidth: (width: QuickWidth) => void;
   setStrokeStyle: (style: QuickStrokeStyle) => void;
   setTextAlign: (align: TextAlignX) => void;
@@ -119,6 +123,7 @@ export function useQuickStyle(
       run((el) => applyQuickFill(el, theme, slot, overrides), 'QuickBackground'),
     setTextColour: (slot) =>
       run((el) => applyQuickTextColour(el, theme, slot, overrides), 'QuickTextColour'),
+    setBackdrop: (backdrop) => run((el) => applyQuickBackdrop(el, backdrop), 'QuickBackdrop'),
     setWidth: (width) => run((el) => applyQuickWidth(el, width), 'QuickStrokeWidth'),
     setStrokeStyle: (style) => run((el) => applyQuickStrokeStyle(el, style), 'QuickStrokeStyle'),
     setTextAlign: (align) => run((el) => applyQuickTextAlign(el, align), 'QuickTextAlign'),

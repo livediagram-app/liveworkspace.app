@@ -4,7 +4,8 @@
 // everything on it, never selectable (aria-hidden, no pointer events). Each layer is one SVG of markup the design
 // drew (builder markup, ours alone); a moving layer moves by transform or opacity (app/page-design.css). The root
 // carries the intensity and the calm mask; the scrims sit apart, full strength, under the texts they serve. A moving
-// design runs only while its page is on screen.
+// design runs only while its page is on screen. A page that wears no design draws only the plates its texts pinned On
+// ask for ("Backdrop per text box").
 import { memo, useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { builtMarkup, htmlProps } from '@livedocuments/ui';
 import { calmMaskCss, grainLayerSvg, scrimsSvg, type DesignLayer } from '@livedocuments/document';
@@ -41,30 +42,34 @@ export const PageDesignLayer = memo(function PageDesignLayer({
 }) {
   const { painted: d, scrims } = view;
   const root = useRef<HTMLDivElement>(null);
-  const uid = `${scope}-${d.uid}`;
+  const uid = d ? `${scope}-${d.uid}` : scope;
   const layers = useMemo(
     () =>
-      d.layers.map((l) => ({
-        markup: builtMarkup(
-          svgOf(d.width, d.height, (l.defs ?? '') + l.svg.replaceAll(d.uid, uid)),
-        ),
-        motion: d.animate ? l.motion : undefined,
-        style: d.animate ? motionStyle(l) : undefined,
-      })),
+      d
+        ? d.layers.map((l) => ({
+            markup: builtMarkup(
+              svgOf(d.width, d.height, (l.defs ?? '') + l.svg.replaceAll(d.uid, uid)),
+            ),
+            motion: d.animate ? l.motion : undefined,
+            style: d.animate ? motionStyle(l) : undefined,
+          }))
+        : [],
     [d, uid],
   );
   const grain = useMemo(() => {
-    const svg = grainLayerSvg(d);
-    return svg ? builtMarkup(svgOf(d.width, d.height, svg.replaceAll(d.uid, uid))) : null;
+    const svg = d ? grainLayerSvg(d) : '';
+    return d && svg ? builtMarkup(svgOf(d.width, d.height, svg.replaceAll(d.uid, uid))) : null;
   }, [d, uid]);
+  const { width, height } = view;
   const plates = useMemo(
-    () => (scrims.length ? builtMarkup(svgOf(d.width, d.height, scrimsSvg(scrims))) : null),
-    [scrims, d.width, d.height],
+    () => (scrims.length ? builtMarkup(svgOf(width, height, scrimsSvg(scrims))) : null),
+    [scrims, width, height],
   );
+  const animate = d?.animate === true;
   // Only a moving design watches whether its page is on screen.
   useEffect(() => {
     const el = root.current;
-    if (!el || !d.animate) return;
+    if (!el || !animate) return;
     if (typeof IntersectionObserver === 'undefined') {
       el.setAttribute('data-pd-run', '');
       return;
@@ -81,33 +86,35 @@ export const PageDesignLayer = memo(function PageDesignLayer({
       io.disconnect();
       el.removeAttribute('data-pd-run');
     };
-  }, [d.animate]);
-  const mask = calmMaskCss(d.calm);
+  }, [animate]);
+  const mask = d ? calmMaskCss(d.calm) : undefined;
   return (
     <>
-      <div
-        ref={root}
-        aria-hidden
-        data-page-design={d.id}
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        style={
-          {
-            opacity: d.intensity,
-            ...(mask ? { maskImage: mask, WebkitMaskImage: mask } : {}),
-            '--pd-rate': d.speed,
-          } as Vars
-        }
-      >
-        {layers.map((l, i) => (
-          <div
-            key={i}
-            className={l.motion ? `pd-layer pd-${l.motion.kind}` : 'pd-layer'}
-            style={l.style}
-            {...htmlProps(l.markup)}
-          />
-        ))}
-        {grain ? <div className="pd-layer" {...htmlProps(grain)} /> : null}
-      </div>
+      {d ? (
+        <div
+          ref={root}
+          aria-hidden
+          data-page-design={d.id}
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={
+            {
+              opacity: d.intensity,
+              ...(mask ? { maskImage: mask, WebkitMaskImage: mask } : {}),
+              '--pd-rate': d.speed,
+            } as Vars
+          }
+        >
+          {layers.map((l, i) => (
+            <div
+              key={i}
+              className={l.motion ? `pd-layer pd-${l.motion.kind}` : 'pd-layer'}
+              style={l.style}
+              {...htmlProps(l.markup)}
+            />
+          ))}
+          {grain ? <div className="pd-layer" {...htmlProps(grain)} /> : null}
+        </div>
+      ) : null}
       {plates ? (
         <div
           aria-hidden

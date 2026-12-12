@@ -301,8 +301,8 @@ describe('Text colour: text elements', () => {
     ...extra,
   });
 
-  it('gives a text element only the Text colour row', () => {
-    expect(sections([text('t')])).toEqual(['textColour']);
+  it('gives a text element the Text colour and Backdrop rows alone', () => {
+    expect(sections([text('t')])).toEqual(['textColour', 'backdrop']);
   });
 
   it('adds the row beside a shape without giving the shape one', () => {
@@ -310,11 +310,13 @@ describe('Text colour: text elements', () => {
       'stroke',
       'background',
       'textColour',
+      'backdrop',
       'width',
       'style',
       'textAlign',
     ]);
     expect(sections([shape('a')])).not.toContain('textColour');
+    expect(sections([shape('a')])).not.toContain('backdrop');
   });
 
   it('leaves a locked text element alone', () => {

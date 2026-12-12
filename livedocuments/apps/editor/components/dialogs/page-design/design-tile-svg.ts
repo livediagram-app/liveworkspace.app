@@ -36,11 +36,13 @@ export type DesignTileInput = {
   idPrefix: string;
 };
 
-/** The tile's SVG and the texts that would not read on it. */
+/** The tile's SVG, the texts that would not read on it, the guard's own plates (never a text pinned On), and the texts
+ *  pinned Off it would flag (docs/specs/011-theme/page-designs.md "Backdrop per text box"). */
 export function designTileSvg(input: DesignTileInput): {
   svg: string;
   failing: number;
   scrimmed: number;
+  waived: number;
 } {
   const w = input.width ?? TILE_W;
   const h = input.height ?? TILE_H;
@@ -75,5 +77,11 @@ export function designTileSvg(input: DesignTileInput): {
     (paper ? `<rect width="${w}" height="${h}" fill="${paper}"/>` : gradient) +
     pageDesignSvg(painted, { x: 0, y: 0 }, guard?.scrims ?? [], input.idPrefix) +
     `</svg>`;
-  return { svg, failing: guard?.failing.length ?? 0, scrimmed: guard?.scrims.length ?? 0 };
+  const failing = guard?.failing.length ?? 0;
+  return {
+    svg,
+    failing,
+    scrimmed: tuning.guard === 'warn' ? 0 : failing,
+    waived: guard?.waived.length ?? 0,
+  };
 }

@@ -47,6 +47,7 @@ function api(
     setTextAlign: vi.fn(),
     setIconAlign: vi.fn(),
     setTextColour: vi.fn(),
+    setBackdrop: vi.fn(),
     setSwatchOverride: vi.fn(),
     clearSwatchOverride: vi.fn(),
     setColour: vi.fn(),

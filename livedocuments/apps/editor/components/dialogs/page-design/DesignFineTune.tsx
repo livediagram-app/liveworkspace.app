@@ -97,6 +97,7 @@ export function DesignFineTune({
   onTab,
   failing,
   scrimmed,
+  waived = 0,
   onSet,
   onTune,
 }: {
@@ -107,6 +108,8 @@ export function DesignFineTune({
   onTab: boolean;
   failing: number;
   scrimmed: number;
+  // Texts pinned Off the guard would flag: not counted (docs/specs/011-theme/page-designs.md "Backdrop per text box").
+  waived?: number;
   // A discrete change: one undo step.
   onSet: (d: PageDesign) => void;
   // A slider's tick: one undo step a gesture.
@@ -343,7 +346,7 @@ export function DesignFineTune({
           className={`text-[11px] leading-snug ${failing > 0 && design.guard === 'warn' ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400'}`}
           data-page-design-guard=""
         >
-          {guardLine(design.guard === 'warn', failing, scrimmed)}
+          {guardLine(design.guard === 'warn', failing, scrimmed, waived)}
         </p>
       </Group>
     </div>
@@ -356,13 +359,23 @@ export function resetDesign(design: PageDesign): PageDesign {
 }
 
 /** The Contrast Guard's line for the page someone is on. */
-export function guardLine(warn: boolean, failing: number, scrimmed: number): string {
+export function guardLine(
+  warn: boolean,
+  failing: number,
+  scrimmed: number,
+  // Texts pinned Off that would be flagged: left bare by choice, so named apart and not counted.
+  waived = 0,
+): string {
   const texts = (n: number) => (n === 1 ? '1 text' : `${n} texts`);
-  if (warn)
-    return failing === 0
+  const line = warn
+    ? failing === 0
       ? 'Every text on this page reads clearly.'
-      : `${texts(failing)} on this page ${failing === 1 ? 'is' : 'are'} hard to read on this design.`;
-  return scrimmed === 0
-    ? 'Every text on this page reads clearly.'
-    : `A scrim keeps ${texts(scrimmed)} on this page readable.`;
+      : `${texts(failing)} on this page ${failing === 1 ? 'is' : 'are'} hard to read on this design.`
+    : scrimmed === 0
+      ? 'Every text on this page reads clearly.'
+      : `A scrim keeps ${texts(scrimmed)} on this page readable.`;
+  if (waived === 0) return line;
+  const off = `${texts(waived)} with Backdrop Off ${waived === 1 ? 'is' : 'are'} not counted.`;
+  // "Every text reads clearly" would be untrue beside a bare one: say only what is counted.
+  return failing === 0 && (warn || scrimmed === 0) ? off : `${line} ${off}`;
 }

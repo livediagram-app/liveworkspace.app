@@ -31,6 +31,7 @@ import {
 } from '@livedocuments/document';
 import type { ShownSwatch } from '@liveworkspace/workbench/lib/swatch-overrides';
 import { QuickMoreColours } from './QuickMoreColours';
+import { BackdropIcon, BackdropRow } from './quick-style-backdrop';
 import { standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { QUICK_ROW_TARGETS, QUICK_TARGET_PX } from './quick-style-metrics';
@@ -74,6 +75,12 @@ export const QUICK_BAR_SECTIONS: readonly {
   // Fill, not Background: the page's own Background sits a few buttons along.
   { id: 'background', name: 'Fill', title: 'Fill', line: 'The colour inside' },
   { id: 'textColour', name: 'Text', title: 'Text colour', line: 'The colour of the words' },
+  {
+    id: 'backdrop',
+    name: 'Backdrop',
+    title: 'Backdrop',
+    line: 'A soft plate behind the words: auto, on or off',
+  },
   { id: 'width', name: 'Width', title: 'Stroke width', line: 'Thin, medium or thick' },
   { id: 'style', name: 'Line', title: 'Stroke style', line: 'Solid, dashed or dotted' },
   { id: 'textAlign', name: 'Align', title: 'Text alignment', line: 'Left, centre or right' },
@@ -217,7 +224,16 @@ export function QuickSectionRow({
       />
     );
   }
-  const { width, style, textAlign, iconAlign } = view.sections;
+  const { backdrop, width, style, textAlign, iconAlign } = view.sections;
+  if (id === 'backdrop' && backdrop)
+    return (
+      <BackdropRow
+        backdrop={backdrop}
+        quickStyle={quickStyle}
+        title={title}
+        showTitle={showTitle}
+      />
+    );
   if (id === 'width' && width)
     return (
       <QuickRadioRow
@@ -303,6 +319,7 @@ export function QuickSectionIcon({ id, view }: { id: QuickSectionId; view: Quick
       {node}
     </span>
   );
+  if (id === 'backdrop') return <BackdropIcon backdrop={sections.backdrop} />;
   if (id === 'width') {
     const v = sections.width?.value ?? null;
     return muted(<BorderStrokeIcon value={v ?? 'medium'} />, v === null);

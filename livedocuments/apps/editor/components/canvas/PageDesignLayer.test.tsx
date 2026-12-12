@@ -37,6 +37,41 @@ describe('pageDesignViews', () => {
     expect(pageDesignViews({ ...base, tabDesign: undefined }).size).toBe(0);
   });
 
+  // docs/specs/011-theme/page-designs.md "Backdrop per text box": a text pinned On draws its plate on any page.
+  it('gives a page with no design the plate of a text pinned On, alone, and draws only that', () => {
+    const c = pages[2]!.rect;
+    const pinned = {
+      id: 'p',
+      type: 'text',
+      x: c.x + 40,
+      y: c.y + 40,
+      width: 300,
+      height: 50,
+      label: 'Pinned',
+      backdrop: 'on',
+    } as unknown as Element;
+    // The tab wears none: only page c, with the text, draws, and only its plate.
+    const plain = pageDesignViews({ ...base, elements: [pinned], tabDesign: undefined });
+    expect([...plain.keys()]).toEqual(['c']);
+    const view = plain.get('c')!;
+    expect(view.painted).toBeNull();
+    expect(view.plated).toEqual(['p']);
+    expect(view.scrims).toHaveLength(1);
+    expect(pageDesignViews({ ...base, elements: [pinned], tabDesign: undefined }).get('c')).toBe(
+      view,
+    );
+    // Page c opts out of the tab design: its plate is still drawn.
+    const opted = pageDesignViews({ ...base, elements: [pinned], tabDesign: { id: 'waves' } });
+    expect(opted.get('c')!.painted).toBeNull();
+    expect(opted.get('a')!.painted).not.toBeNull();
+    const { container } = render(<PageDesignLayer view={view} scope="c" />);
+    expect(container.querySelector('[data-page-design]')).toBeNull();
+    expect(container.querySelector('[data-page-design-scrims="1"]')).not.toBeNull();
+    // Pinned Off, or no pin, draws nothing without a design.
+    const off = { ...(pinned as object), backdrop: 'off' } as unknown as Element;
+    expect(pageDesignViews({ ...base, elements: [off], tabDesign: undefined }).size).toBe(0);
+  });
+
   it('keeps a page’s view while nothing it shows changed, and covers a text that would not read', () => {
     const first = pageDesignViews({
       ...base,
@@ -79,7 +114,7 @@ describe('PageDesignLayer', () => {
     expect(root.querySelector('.pd-drift')).toBeNull();
     expect(root.hasAttribute('data-pd-run')).toBe(false);
     // Its ids are the page's own.
-    expect(root.innerHTML).toContain(`id="a-${view.painted.uid}`);
+    expect(root.innerHTML).toContain(`id="a-${view.painted!.uid}`);
   });
 
   it('moves an animated design only while its page is on screen', () => {

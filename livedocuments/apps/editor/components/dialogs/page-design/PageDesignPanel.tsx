@@ -319,7 +319,7 @@ function usePageDrawn() {
   return useMemo(() => {
     if (!page) return undefined;
     const r = resolvePageDesigns(tabDesign, pages, elements).get(page.id);
-    if (!r) return { svg: undefined, failing: 0, scrimmed: 0, page };
+    if (!r) return { svg: undefined, failing: 0, scrimmed: 0, waived: 0, page };
     const out = designTileSvg({
       design: r.design,
       role: r.role,
@@ -365,7 +365,7 @@ function Tune({
   const counts =
     drawn && (onTab ? pageOwn === undefined : pageOwn !== undefined && !isNoDesign(pageOwn))
       ? drawn
-      : { failing: 0, scrimmed: 0 };
+      : { failing: 0, scrimmed: 0, waived: 0 };
   return (
     <DesignFineTune
       design={design}
@@ -373,6 +373,7 @@ function Tune({
       onTab={onTab}
       failing={counts.failing}
       scrimmed={counts.scrimmed}
+      waived={counts.waived}
       onSet={onSet}
       onTune={onTune}
     />
