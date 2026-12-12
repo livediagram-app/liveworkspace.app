@@ -1649,7 +1649,8 @@ reused an infographic layout (Key Stats, Chart Story, Comparison, KPI Dashboard,
 Roadmap, Funnel, Cycle, Project Plan, Team; and Agenda, Quote and Big Number until Work Tracker 1729 and 1731 rebuilt
 them) are copies the slides own, under ids of their own (`slide-key-stats`, `slide-chart-story` and so on), so
 rebuilding an infographic never moves a slide, and each category's card rebuilds its copies for a slide. They are filed under the eleven categories of
-[Layouts](#layouts), in the same order; a category with none (Design, for now) is not offered.
+[Layouts](#layouts), in the same order; a category with none is not offered (Design was, until Work Tracker 1736 gave it
+its first slides).
 
 ### Intro
 
@@ -2155,6 +2156,70 @@ slide placed from one keeps its elements as they are; its stored layout names a 
 Add Slide after it starts on the title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an agent
 or a draft asking for one by id is refused (`layout_unknown`) naming the closest. The template decks that used them use
 Now, Next, Later (Quarterly Review's Next Quarter) and Milestones (Team Welcome's Our Story).
+
+### Design
+
+The slides that show how ideas relate (Work Tracker 1736): a framework drawn as one big picture whose look is the point,
+a priority matrix, three qualities meeting, a hub and its spokes, a scale between two poles, a strategy's pillars, a
+formula and a structure. The category keeps the job both catalogues give it (how ideas relate: frameworks and diagrams),
+so an assistant picking Design for a slide and for an infographic page means one thing; posters and bold statements are
+Media and Highlights slides. Each does one of those jobs, led by one thing, its headline saying what the diagram means,
+in the Intro slides' parts: the theme's ink and its quieter ink, hairlines doing a job, display type that steps down on a
+4:3 slide and the accent carried by a shape, here always the one part the diagram is about. Words set over the solid
+accent are near white (`ON_ACCENT`, slide kit `onAccent`); a Venn's circles are the theme's Soft preset (`tinted`), its
+tint and thin border holding their edges on a dark page; and every line is a **link**, the canvas's own line pinned to
+the shapes it joins with no heads (`link`, in the hairline's slate), so moving a box keeps its line. Every word is text
+an agent fills; no layout draws a picture frame. The sample words follow Fieldwork, the inspection app. Picked from
+three directions each ([design canvas](https://claude.ai/artifact/A4rgnP7UBzxGDyemBNBdbL)); each scored 8/10 or more in the real renderer, light and dark,
+16:9 and 4:3, on the Default scheme and Ocean. A Design slide is never a title slide for Add Slide.
+
+- **Priority Matrix** (`slide-priority-matrix`). _Purpose_: ideas sorted by two measures (the good they do and the work
+  they take) into four quadrants, the ones to do first leading. _Leads the eye_: Quick Wins, solid in the accent.
+  _Parts_: down the left an eyebrow, the headline (what to do first), a lead level with the lower row of quadrants and,
+  over a hairline at the foot, where the ideas came from (a small label over a line in bold); on the right the effort
+  across the top of the columns and the impact beside the rows, both small quiet labels; four quadrants, each its name in
+  bold capitals, what to do with it (quieter) and two ideas in bold at its foot: Quick Wins solid in the accent, its
+  words near white, Big Bets and Fill-ins on cards, Money Pits outlined and quieter. _When_: a prioritisation (effort and
+  impact, urgency and importance); a ranking by one measure is Ranked Bars (Data).
+- **Sweet Spot** (`slide-sweet-spot`). _Purpose_: where three qualities meet, and that one thing alone has all three.
+  _Leads the eye_: the solid accent pill where the circles meet. _Parts_: down the left an eyebrow, the headline, a lead
+  held to the foot of its box and, over a hairline, a figure in display type and what it counts (quieter); on the right
+  three tinted circles overlapping, each quality named in bold in the part of its circle the others leave, a line under
+  it (quieter), and the one thing in an accent pill at their middle. _When_: a positioning or a value proposition of
+  three qualities; two options weighed point by point are Detail.
+- **Hub and Spokes** (`slide-hub-spokes`). _Purpose_: one thing at the centre and the parts or people that rely on it.
+  _Leads the eye_: the hub, a large solid accent disc naming the one thing. _Parts_: an eyebrow and the headline; the hub
+  on the left with a quiet line under it; down the right five spokes over hairlines, each an outlined ring on a link from
+  the hub (each leaving the hub at its own point, so the five fan out), the spoke's name in bold and what it does with the
+  hub (quieter). _When_: a platform and its users, a team and who it serves, a product and its parts; things in an order
+  are Steps.
+- **Spectrum** (`slide-spectrum-scale`). _Purpose_: where options sit on one scale between two extremes, and where we
+  sit. _Leads the eye_: our stop, a solid accent disc under a solid accent pill (We Sit Here). _Parts_: an eyebrow and the
+  headline (what our place on the scale means); the two poles as small quiet labels at the scale's ends; a tinted track
+  across the slide with five stops at even steps, each an outlined ring, its name in bold (quieter) and a line under it
+  (quieter); ours larger and in full ink; over a hairline at the foot, what the scale says (quieter). _When_: a market or an approach placed between two extremes; scores to compare
+  are Data, a plan over time Time.
+- **Pillars** (`slide-pillars`). _Purpose_: a strategy on one slide: the aim as a roof, the pillars that hold it up and
+  the foundation under them. _Leads the eye_: the aim, in display type on a roof of the solid accent, near white.
+  _Parts_: an eyebrow; the roof across the slide holding the aim (the title); three pillars on cards, each its name in
+  display type and two points in bold over hairlines; the foundation on an outlined band across them, a small quiet label
+  and what everything rests on in bold. _When_: a strategy, a vision and its themes, a set of values with what they serve;
+  points with no aim over them are Key Points (Content).
+- **Formula** (`slide-formula`). _Purpose_: parts that add up to a result: this plus this plus this equals that.
+  _Leads the eye_: the result, a tile in the solid accent. _Parts_: an eyebrow and the headline; three terms on cards,
+  each its word in display type held to the card's foot, a plus between them and an equals before the result tile (drawn
+  in the hairline's slate, a plus icon and two bars, so they are never a text slot), its word near white; under each tile a line on it (quieter; the result's in bold). _When_: a recipe for an
+  outcome, a product's ingredients, a value equation; parts done one after another are Four Steps (Steps).
+- **Structure** (`slide-structure`). _Purpose_: who or what sits under whom: one lead over three groups and their parts.
+  _Leads the eye_: the lead, on a card in the solid accent at the top. _Parts_: an eyebrow and the headline; the lead's
+  card centred, a name in bold and a role (near white, the role quieter); three team cards under it, each its name in bold
+  and who leads it (quieter), joined to the lead by links from its foot; under each team its two parts in bold over
+  hairlines. _When_: an organisation, a programme and its workstreams, a product family; six people with photos are Team
+  (Closing).
+
+Every text of a Design slide sits in a box more than 15% wider than its sample's words, or wraps within it, so longer
+words typed in it wrap or shrink inside its column instead of widening across a neighbour, and each sample fits its box
+at the layout's size on a 16:9 and a 4:3 slide.
 
 ### The other categories
 
