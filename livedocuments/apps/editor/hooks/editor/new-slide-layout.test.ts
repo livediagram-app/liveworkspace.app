@@ -3,6 +3,7 @@ import { elementsOnPage, layOutPages, pagesOf, type Tab } from '@livedocuments/d
 import { pageEdits } from './page-edits';
 import { newSlideLayoutFor, withNewSlideLayout } from './new-slide-layout';
 import { layoutPlacedTab } from './page-layout-place';
+import { nextSlideLayout } from '@livedocuments/templates/page-layout-build';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -79,6 +80,40 @@ describe('a new slide’s layout', () => {
     expect(made.layout).toBe('slide-bullets');
     expect(onNew(h.tab(), made.id).length).toBeGreaterThan(0);
     expect(pagesOf(h.tab()).find((p) => p.id === 's2')).toMatchObject({ layout: 'slide-speaker' });
+  });
+
+  // Work Tracker 1732: a slide placed from a Media layout since removed (Hero Picture) keeps its picture and words as
+  // they are, and Add Slide after it starts on title and content.
+  it('keeps a slide placed from a removed Media layout as it was, and adds title and content after it', async () => {
+    const [laid] = layOutPages([
+      { id: 's1', orientation: 'landscape', size: 'slide', kind: 'slide' },
+    ] as never);
+    const { x, y, width, height } = laid!.rect;
+    const start = {
+      ...deck(['slide-hero-image']),
+      elements: [
+        { id: 'pic', type: 'image', x, y, width, height, imageId: 'img-1', borderRadius: 'none' },
+        {
+          id: 'words',
+          type: 'text',
+          x: x + 40,
+          y: y + 80,
+          width: 400,
+          height: 120,
+          label: 'A new way to work together',
+        },
+      ],
+    } as unknown as Tab;
+    const h = harness(start);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const made = added(start, h.tab());
+    // Title and content: what follows a slide whose layout is not known.
+    expect(made.layout).toBe(nextSlideLayout(undefined));
+    expect(pagesOf(h.tab()).find((p) => p.id === 's1')).toMatchObject({
+      layout: 'slide-hero-image',
+    });
+    expect(onNew(h.tab(), 's1')).toEqual(start.elements);
   });
 
   it('repeats a content slide’s layout, freshly built, never its content', async () => {

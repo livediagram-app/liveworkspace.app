@@ -29,10 +29,10 @@ describe('LayoutGallery', () => {
     expect(tiles()).toHaveLength(SLIDE_LAYOUTS.filter((l) => l.category === 'media').length);
     fireEvent.click(chip(/^All/));
     fireEvent.change(screen.getByRole('textbox', { name: 'Search layouts' }), {
-      target: { value: 'hero' },
+      target: { value: 'screenshot' },
     });
     expect([...tiles()].map((t) => t.getAttribute('data-layout-tile'))).toEqual([
-      'slide-hero-image',
+      'slide-screenshot',
     ]);
   });
 
@@ -52,11 +52,11 @@ describe('LayoutGallery', () => {
     const onApply = vi.fn();
     const onPreview = vi.fn();
     render(<LayoutGallery page={slide!} onApply={onApply} onPreview={onPreview} />);
-    const tile = document.querySelector('[data-layout-tile="slide-split-image-right"]')!;
+    const tile = document.querySelector('[data-layout-tile="slide-photo-words"]')!;
     fireEvent.pointerEnter(tile);
-    expect(onPreview).toHaveBeenLastCalledWith('slide-split-image-right', 'pointer');
+    expect(onPreview).toHaveBeenLastCalledWith('slide-photo-words', 'pointer');
     fireEvent.click(tile);
-    expect(onApply).toHaveBeenCalledWith('slide-split-image-right');
+    expect(onApply).toHaveBeenCalledWith('slide-photo-words');
   });
 
   it('lands Surprise Me on a layout shown, through its own handler where given', () => {

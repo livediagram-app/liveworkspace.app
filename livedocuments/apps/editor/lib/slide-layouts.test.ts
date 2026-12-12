@@ -21,8 +21,8 @@ import { isIconId } from '@liveworkspace/icons/search';
 // layout fitting a 16:9 and a 4:3 slide inside its margins, save a full-bleed picture or panel,
 // which runs to the slide's own edges and no further.
 describe('slide layouts', () => {
-  it('are the sixty-five of the spec, each unique, filed under the eleven categories', () => {
-    expect(SLIDE_LAYOUTS).toHaveLength(65);
+  it('are the sixty-two of the spec, each unique, filed under the eleven categories', () => {
+    expect(SLIDE_LAYOUTS).toHaveLength(62);
     expect(new Set(SLIDE_LAYOUTS.map((l) => l.id)).size).toBe(SLIDE_LAYOUTS.length);
     expect(SLIDE_LAYOUT_CATEGORIES.map((c) => c.label)).toEqual([
       'Intro',
@@ -143,14 +143,6 @@ describe('the quote and pricing slides', () => {
       Element,
       { type: 'shape' }
     >[];
-
-  it('Quote and Picture places one Plain quote with its name and role', () => {
-    const [q, ...rest] = quotes(build('slide-quote-image'));
-    expect(rest).toEqual([]);
-    expect(q!.quoteLook).toBe('plain');
-    expect(q!.pageTitle).toBe('Sam Rivera');
-    expect(q!.pageSubtitle).toBeTruthy();
-  });
 
   it('Testimonials places two Card quotes, each with an initial portrait', () => {
     const qs = quotes(build('slide-testimonial'));
