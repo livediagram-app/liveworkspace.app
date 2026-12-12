@@ -19,6 +19,11 @@ expect (`template-tower-stairs.test.ts`, `template-floors.test.ts`).
 
 - A **Revolving Door** at the entrance, in a **Front Entrance** porch below the lobby (the Directory just inside it,
   its inner door onto the lobby), and a lobby **Fish Tank** beside the Reception Desk.
+- **The Lobby is a room** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)): its walls run
+  under the band of rooms along the back (the Lobby Bar, the Ballroom and the Business Centre, now as deep as the other
+  two, with a second row of desks), and its Door is the porch's inner door. The **Library Lounge** stands in the front
+  right corner beside it, under the Business Centre, its Door onto the lobby, so the hotel's outline is one rectangle
+  and the porch. Before, the lobby was bare ground with no walls and the Library Lounge stood apart.
 - **Persian Rugs** in place of the two plain ones, a **Floor Lamp** at each end of every sofa group, a **Team Photo
   Wall** and two large **Posters**.
 - **Lobby Bar** (at 0.13): a **Jukebox**, a **Floor Lamp** and two Meeting Tables as lounge tables, each with a
@@ -56,6 +61,11 @@ keeps its width and the Suites Lift and Directory stay at its end.
 
 - A **Revolving Door** in a **Front Entrance** porch below the ground floor's lobby (the Directory just inside it, its
   inner door onto the lobby), a **Fish Tank** in the lobby and two **Floor Lamps** by the lobby sofa.
+- **The open floor is two rooms** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)): a **Lift
+  Hall** down the left holding both lifts and the Stairs (in the same places as on every floor), its Door onto the
+  lobby, and the **Lobby** under the Hot Desks, its Door the porch's inner one. The **Cafe** runs down to the lobby's
+  front wall, its Door in the wall it shares with the lobby, a sofa on a rug by its windows. Before, the floor between
+  the rooms was bare ground with no walls.
 - **Hot Desks**: a **Focus Light** on all twelve, a **Plan Board** and four **Posters**.
 - **Meeting Room**: a **Small Diagram Board**.
 - **Cafe**: a Kitchen Counter, a Kettle and a Microwave on it.
@@ -238,6 +248,8 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 - **Walls**: a **Small Diagram Board** on a side wall, a **Plan Board** of the day's agenda, two **Posters** and a
   **Clock**.
 - **Corners**: a Coat Rack by the door and a **Floor Lamp** in each back corner.
+- **Size**: 1240 by 1000, sized to its four tables and the aisles round them (Work Tracker 1725,
+  [Template quality](../008-canvas/template-quality.md)); at 1380 by 1100 the floor before the back row stood empty.
 
 ### Classroom
 

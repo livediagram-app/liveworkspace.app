@@ -338,6 +338,11 @@ Room Sign and 160 px of open floor in front of its Door, and a Directory stands 
   **Pitch Room** (a table and a Screen, a sliding Door) and a **Quiet Room** of two Phone Booths and an Office Pod
   along the top. Below them the lounge: two sofas on rugs, a **coffee bar** (a Bar, four stools, a coffee machine and
   a drinks fridge) and the front desk by the entrance. The Avatar Pad waits in the lounge.
+- **The waiting area and the lounge are rooms** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)
+  "Layout"): the **Waiting Area** and the **Lounge** each have walls, their back wall the front wall of the rooms
+  along the top and their Door the building's front door, so the building reads as one closed outline. The Pitch Room
+  and the Quiet Room are as deep as the Boardroom, so the lounge has one straight back wall. Before, both were bare
+  ground with no walls and their pieces stood about on it.
 
 ### Classroom and Hackathon Hall
 
