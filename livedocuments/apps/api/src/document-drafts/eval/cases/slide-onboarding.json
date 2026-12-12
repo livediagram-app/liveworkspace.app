@@ -15,7 +15,7 @@
         "{\"title\": \"Welcome to Support\", \"subtitle\": \"Your first week on the team\", \"body[0]\": \"Support team · New starters\", \"notes\": \"Welcome to the team. This deck covers your first week; keep it open as you settle in.\"}"
       ],
       [
-        "{\"layout\": \"slide-three-points\"}",
+        "{\"layout\": \"slide-three-ideas\"}",
         "{\"title\": \"What we do\", \"body\": [\"Answer\", \"Reply to every customer within four hours.\", \"Fix\", \"Solve the problem, not only the ticket.\", \"Learn\", \"Turn each answer into a help article.\"], \"notes\": \"Everything we do falls into three parts. You will spend time on all three in your first month.\"}"
       ],
       [

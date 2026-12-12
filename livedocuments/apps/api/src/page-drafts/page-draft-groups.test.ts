@@ -51,7 +51,7 @@ describe('finding the groups', () => {
 
   it('never a card of words, nor one holding a list of numbered items', () => {
     expect(groupsOf('slide', 'slide-agenda')).toEqual([]);
-    expect(groupsOf('slide', 'slide-four-ideas')).toEqual([]);
+    expect(groupsOf('slide', 'slide-key-idea')).toEqual([]);
     expect(groupsOf('infographic', 'newsletter-front')).toEqual([]);
   });
 
