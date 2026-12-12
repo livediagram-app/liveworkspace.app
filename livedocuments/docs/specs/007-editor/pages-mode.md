@@ -495,7 +495,9 @@ fill twice changes nothing the second time.
   colours the gradient runs through across the element's span along its angle), because every
   glyph must read where it sits, and, for a card's fill, at its mean under the element, because an
   area is seen as a whole. An element over a picture, a video or a widget that paints its own
-  surface has no known ground and is left as it is.
+  surface has no known ground and is left as it is. So is a box filled by one of the theme's presets (Bold, Solid or
+  Soft) with no fill of its own, and what sits on it (an accent disc's tick, a pill's words): the theme draws its
+  colours for each half, so its tone is not known when re-inking (Work Tracker 1729).
 - **Floors and targets** (contrast ratios, WCAG 2.2):
 
   | What                                                                                                                                                                                                                             | Measured against                        | Floor  | Target |

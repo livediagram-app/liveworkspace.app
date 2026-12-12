@@ -252,7 +252,7 @@ export function objectivesSlide(k: Kit): Element[] {
   const tick = d * 0.72;
   // A 4:3 slide's narrower column gives an outcome two lines; a 16:9 one keeps it to one.
   const tight = narrow(k);
-  const noteAt = u * (tight ? 12 : 8.5);
+  const noteAt = u * (tight ? 10.5 : 8.5);
   return [
     muted(eyebrow(k, 0, 0, x0 - u * 8, 'OBJECTIVES')),
     heading(
@@ -276,7 +276,12 @@ export function objectivesSlide(k: Kit): Element[] {
           strokeColor: ON_ACCENT,
           iconWeight: 'bold',
         }),
-        k.text(tx, y, tw, u * (tight ? 11 : 7), outcome, { ...sized(k, 4.6, 4.2), textBold: true }),
+        k.text(tx, y, tw, u * (tight ? 10 : 7), outcome, {
+          ...sized(k, 4.6, 4.2),
+          textBold: true,
+          // On 4:3 an outcome of one line sits level with its tick's middle, close over its line; two fill the box.
+          ...(tight ? { textAlignY: 'middle' as const } : {}),
+        }),
         muted(k.text(tx, y + noteAt, tw, rowH - noteAt - u * 6, note, sized(k, 3.2, 3))),
       ];
     }),
@@ -361,8 +366,9 @@ export function timePlanSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const gap = u * 1.5;
-  const barY = u * 38;
-  const barH = u * 22;
+  // On 16:9 the bar takes more of the slide's height, so the names and lines under it reach the foot.
+  const barY = u * (narrow(k) ? 38 : 40);
+  const barH = u * (narrow(k) ? 22 : 30);
   const span = W - gap * (BLOCKS.length - 1);
   const longest = Math.max(...BLOCKS.map(([, , m]) => m));
   const nameY = barY + barH + u * 5;
@@ -380,9 +386,9 @@ export function timePlanSlide(k: Kit): Element[] {
           borderRadius: 'md',
           textSize: labelPx(k, 4),
         }),
-        k.text(at, nameY, w, nameH, name, { ...sized(k, 3.6, 3.2), textBold: true }),
+        k.text(at, nameY, w, nameH, name, { ...sized(k, 3.9, 3.2), textBold: true }),
         muted(
-          k.text(at, nameY + nameH + u * 1, w, H - nameY - nameH - u * 1, note, sized(k, 3, 2.8)),
+          k.text(at, nameY + nameH + u * 1, w, H - nameY - nameH - u * 1, note, sized(k, 3.3, 2.8)),
         ),
       ];
     }),
