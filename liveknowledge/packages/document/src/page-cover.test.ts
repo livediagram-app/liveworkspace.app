@@ -5,6 +5,7 @@ import {
   coverGradientLabel,
   coverImageId,
   coverKindOf,
+  isLightCoverGradient,
   coverThemeFrom,
   parseTabCover,
   withSettledCover,
@@ -17,6 +18,13 @@ const OCEAN = { elementStroke: '#0369a1' };
 const EMBER = { elementStroke: '#b91c1c' };
 
 describe('a page’s cover', () => {
+  it('veils only the seven light gradients in the dark appearance', () => {
+    expect(COVER_GRADIENT_IDS.filter((gradient) => isLightCoverGradient({ gradient }))).toEqual(
+      COVER_GRADIENT_IDS.slice(0, 7),
+    );
+    expect(isLightCoverGradient({ imageId: 'mountains' })).toBe(false);
+  });
+
   it('names a picture by a gallery id or an inline raster, nothing else', () => {
     expect(parseTabCover({ imageId: 'img_abc', focus: 30, credit: ' By A ' })).toEqual({
       imageId: 'img_abc',
