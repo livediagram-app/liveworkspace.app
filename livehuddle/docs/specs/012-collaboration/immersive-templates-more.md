@@ -63,7 +63,8 @@ keeps its width and the Suites Lift and Directory stay at its end.
   inner door onto the lobby), a **Fish Tank** in the lobby and two **Floor Lamps** by the lobby sofa.
 - **The open floor is two rooms** (Work Tracker 1725, [Template quality](../008-canvas/template-quality.md)): a **Lift
   Hall** down the left holding both lifts and the Stairs (in the same places as on every floor), its Door onto the
-  lobby, and the **Lobby** under the Hot Desks, its Door the porch's inner one. The **Cafe** runs down to the lobby's
+  lobby, and the **Lobby** under the Hot Desks, its Door the porch's inner one, with a **Reception Desk** facing the
+  entrance. The **Cafe** runs down to the lobby's
   front wall, its Door in the wall it shares with the lobby, a sofa on a rug by its windows. Before, the floor between
   the rooms was bare ground with no walls.
 - **Hot Desks**: a **Focus Light** on all twelve, a **Plan Board** and four **Posters**.
@@ -296,7 +297,9 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 
 - **Party Room** (glass, with its Screen): a **Karaoke Mic** and three **Balloons** for birthday parties.
 - **Arcade Floor** (at 0.12): six **Posters** of high-score art on the walls, two **Foosball Tables** and a **Pool
-  Table**.
+  Table**. It is 800 deep (was 900), the Prize Counter, the Directory and the corner lamps moved up with its front
+  wall, so the floor before the tables no longer stands bare (Work Tracker 1725,
+  [Template quality](../008-canvas/template-quality.md)).
 - **Chill Lounge**: two **Floor Lamps**.
 - **Snack Bar**: a **Clock**.
 
@@ -308,8 +311,10 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 - **Games Room** (at 0.13): two **Arcade Machines**, a Small **Screen** with a **Karaoke Mic** before it, and
   **Balloons**.
 - **Kitchen**: a Fridge, flush to its wall.
-- **Hall** (at 0.05, 2340 × 520): it keeps its size and is dressed as a hallway: a **Team Photo Wall**, four
-  **Posters**, two Benches and two **Floor Lamps**.
+- **Hall** (at 0.05, 2340 × 400): dressed as a hallway: a **Team Photo Wall**, four **Posters**, two Benches and
+  two **Floor Lamps**. It was 520 deep, the biggest room in the house and the emptiest; at 400 (Work Tracker 1725,
+  [Template quality](../008-canvas/template-quality.md)) its pieces moved up with its front wall and the Avatar Pad
+  stands between the reading corner and the front door.
 
 ### Sports Bar
 

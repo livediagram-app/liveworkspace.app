@@ -342,7 +342,8 @@ Room Sign and 160 px of open floor in front of its Door, and a Directory stands 
   "Layout"): the **Waiting Area** and the **Lounge** each have walls, their back wall the front wall of the rooms
   along the top and their Door the building's front door, so the building reads as one closed outline. The Pitch Room
   and the Quiet Room are as deep as the Boardroom, so the lounge has one straight back wall. Before, both were bare
-  ground with no walls and their pieces stood about on it.
+  ground with no walls and their pieces stood about on it. The suite is 900 deep and the lounge 1040 (were 1000 and 1160), so
+  neither room's front half stands bare; the suite's front desk stands right of its front door, the Directory left.
 
 ### Classroom and Hackathon Hall
 

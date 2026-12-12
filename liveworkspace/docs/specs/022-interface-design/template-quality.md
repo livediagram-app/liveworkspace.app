@@ -69,3 +69,28 @@ each app's pass by checking its templates for them; most were one fix in shared 
   and dates) is what makes a template feel real.
 - **Dark mode is checked, not assumed.** Fills must keep their ink readable on a dark canvas, and a deliberately white
   sheet (a Venn's, a canvas's circle) reads as a card there: decide it on purpose.
+
+## Lessons (from livehuddle's pass)
+
+livehuddle's templates are Spaces to walk round in 3D (Work Tracker 1725,
+[livehuddle template quality](../../../../livehuddle/docs/specs/008-canvas/template-quality.md)). Its round 0 found
+faults of a different kind from livediagram's, and they carry to any app whose templates are places or layouts rather
+than text.
+
+- **Score the view people actually get, twice.** A Space opens walking, close in on the arrival, and an Editor sees the
+  whole of it from Edit. Each view hides the other's faults: the arrival hid a bare half of a room, the plan hid a
+  welcome bubble over the character. Shoot both, light and dark.
+- **Open floor needs walls.** The worst scores (6/10) were all one fault: a lobby, waiting area or lounge drawn as bare
+  ground between closed rooms, so its sofas and desks floated. Making that floor a room of its own, its back wall the
+  rooms' front wall and its Door the building's front door, lifted each to 8.5 or more. Look for pieces that stand on
+  nothing.
+- **A blanket scale-up hides per-template waste.** One shared "make every room a quarter bigger" pass gave some
+  templates the space they needed and left others as halls of bare floor. A per-template factor, as small as the
+  aisles allow, fixed four templates without touching their layouts; turning the shared pass off broke 60 tests. Shared
+  sizing rules want a per-template override from the start.
+- **Size a room to what happens in it.** Training rooms, halls and front corridors had grown past their furniture.
+  Shrinking the room, then moving the front pieces with it, was cheaper and better than adding filler.
+- **Line rooms up.** Rooms of different depths side by side leave a ragged outline that reads as unfinished, and glass
+  rooms make it worse because both outlines show. Make neighbours the same depth.
+- **The tests are the safety net for layout work.** Every move was checked against the layout rules in code (walkable
+  aisles, clear doorways, nothing on anything); about half the first attempts broke one, and the failure named the fix.
