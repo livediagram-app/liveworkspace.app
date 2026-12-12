@@ -25,7 +25,8 @@ The interface's words are kept: an agent writes an **article**, never a "documen
 
 - **MCP**: two tools, `change_pages` and `write_article` ([MCP server](../015-api/mcp-server.md#49d-the-pages-tools)),
   and the `pages` view of `read_document`.
-- **CLI**: `page ls` (the `pages` view), `page set` (`change_pages`), `article get` (one article as Markdown) and
+- **CLI**: `page ls` (the `pages` view), `page set` (`change_pages`), `page layouts <kind> <category>`
+  (`list_layouts`: one category's layouts with when to use each), `article get` (one article as Markdown) and
   `article set` (`write_article`) ([CLI](../015-api/cli.md)). `page set`'s flags make one change (an add takes its
   name, size, orientation, background, layout and place with it; `--background <hex|paper>` and `--locked` /
   `--no-locked` change a page); flags asking for two, or a flag beside `--changes`, are refused (`invalid_value`)

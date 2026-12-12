@@ -19,7 +19,8 @@ import { HELD_RETRY_INTERVAL_MS, writeFlags } from '../write';
 import { columns, documentOf, tabPath } from './shared';
 import { savedDesigns } from '../pages/saved-designs';
 import { styleTabs } from '../pages/style-tabs';
-import { changePagesShape } from '../mcp/pages-schema';
+import { changePagesShape, listLayoutsShape } from '../mcp/pages-schema';
+import { layoutsInCategory } from '@livedocuments/templates';
 
 const docArg = z.string().describe('A name, id prefix or livedocuments URL');
 const tabFlag = z
@@ -181,6 +182,46 @@ export const pageDesigns = defineVerb({
       'livedocuments page set "Deck" --tab-design saved:3f9c',
     ],
     prints: 'one saved design a line: id, whose, name',
+  },
+});
+
+// One category of the layouts a kind offers, each with when to use it (docs/specs/015-api/cli.md "Commands", the CLI's
+// list_layouts, Work Tracker 1767). The bundled catalogue: no api call.
+export const pageLayouts = defineVerb({
+  id: 'page.layouts',
+  summary: 'One category of page layouts, with when to use each',
+  description:
+    'Lists one category of the layouts a slide or an infographic page is laid out from: id, name and when to use it, when not to and what to fill in. Pass an id to page set --layout.',
+  behaviour: 'read',
+  input: z.object(listLayoutsShape),
+  output: z.object({
+    kind: z.string(),
+    category: z.string(),
+    job: z.string(),
+    layouts: z.array(z.object({ id: z.string(), label: z.string(), whenToUse: z.string() })),
+  }),
+  listKey: 'layouts',
+  run: async (_ctx, { kind, category }) => {
+    const found = layoutsInCategory(kind, category)!;
+    return {
+      kind,
+      category: found.category.id,
+      job: found.category.job,
+      layouts: found.layouts.map((l) => ({ id: l.id, label: l.label, whenToUse: l.whenToUse })),
+    };
+  },
+  text: ({ layouts }) =>
+    layouts.length
+      ? layouts.map((l) => `${l.id}  ${JSON.stringify(l.label)}  ${l.whenToUse}`)
+      : ['no layouts of this kind in this category'],
+  quiet: ({ layouts }) => layouts.map((l) => l.id),
+  cli: {
+    positionals: ['kind', 'category'],
+    examples: [
+      'livedocuments page layouts slide data',
+      'livedocuments page layouts infographic steps',
+    ],
+    prints: 'one layout a line: id, name, when to use it',
   },
 });
 
@@ -570,6 +611,7 @@ export const pagesVerbs: readonly Verb[] = [
   pageLs,
   pageSet,
   pageDesigns,
+  pageLayouts,
   articleGet,
   articleSet,
 ] as Verb[];

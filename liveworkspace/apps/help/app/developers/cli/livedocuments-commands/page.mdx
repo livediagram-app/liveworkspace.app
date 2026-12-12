@@ -42,11 +42,13 @@ livedocuments page set "Pitch deck" --page 2 --locked                 # lock it;
 livedocuments page set "Pitch deck" --changes pages.json              # up to 50 changes from a JSON list
 livedocuments page set "Pitch deck" --page 3 --delete                 # a page and everything on it, for good
 livedocuments page designs                                            # the Page Designs saved to your Library
+livedocuments page layouts slide data                                 # one category of layouts, with when to use each
 ```
 
 - `page ls` lists a tab's pages, with the articles on them as Markdown; `tab view --view pages` shows the same.
 - `page set` adds, changes, lays out, moves, duplicates or deletes pages, one change at a time from its flags or up to 50 at once from a JSON list with `--changes` (or `-` for stdin), such as `[{"op":"delete","page":3}]`, checked before anything is sent. Here `--add` takes `slide`, `infographic` or `flashcard`; `--page` names a page by id, place or name; `--name`, `--size`, `--orientation`, `--background` (a hex colour or `paper`), `--locked` and `--no-locked`, `--layout`, `--move`, `--duplicate`, `--background-to-all`, `--design` and `--tab-design` change it. It prints what changed, then each page and its laid-out text. A page you delete goes with what is on it, and the CLI cannot bring it back.
 - `page designs` lists the Page Designs you have saved, for `page set --design` or `--tab-design`.
+- `page layouts <kind> <category>` lists one category of the layouts a `slide` or `infographic` page can use (`intro`, `agenda`, `content`, `highlights`, `media`, `data`, `steps`, `time`, `design`, `detail` or `closing`): each layout's id, name and when to use it, for `page set --layout`.
 
 Elements on a page use the same `element` commands and [edit operations](/help/developers/working-with-documents/edit-operations/) as everywhere else. To draw one page or slide as a picture, give `tab render` a `--page`: see [Files, Exports and Pictures with the CLI](/help/developers/cli/local-files/#pictures).
 
