@@ -8,6 +8,7 @@
 // the whole tree.
 import { useCallback } from 'react';
 import type { Item } from '@liveworkspace/index-client';
+import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { connectFile } from '@liveworkspace/workbench/components/connect/connect-file';
 import { NextAppSuggestion } from '@liveworkspace/workbench/components/suggest/NextAppSuggestion';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
@@ -45,6 +46,8 @@ export function BringInSuggestion({
 }) {
   const chrome = useEditorChromeStore();
   const toast = useToast();
+  // No AI (liveworkspace ai-keys.md "No AI"): the line doesn't name Ask, which is hidden.
+  const aiEnabled = useAiEnabled();
   const mayChangeTree = useEditorChrome(
     (s) => !!s.documentId && !s.isStructureReadOnly && !s.embedMode && !s.workbench,
   );
@@ -59,7 +62,7 @@ export function BringInSuggestion({
       if (fresh.length === 0) return null;
       const n = fresh.length;
       return {
-        line: `Connect your ${n === 1 ? 'most recent diagram or document' : `${n} most recent diagrams and documents`}, so Ask answers from them too.`,
+        line: `Connect your ${n === 1 ? 'most recent diagram or document' : `${n} most recent diagrams and documents`}${aiEnabled ? ', so Ask answers from them too' : ' to this knowledgebase'}.`,
         run: async () => {
           const now = chrome.get();
           const hostId = now.documentId;
@@ -92,12 +95,12 @@ export function BringInSuggestion({
             toast.error('They couldn’t be connected just now. Try Connect File instead.');
           else
             toast.success(
-              `Connected ${made === 1 ? 'one item' : `${made} items`}. Ask answers from them once they have been read.`,
+              `Connected ${made === 1 ? 'one item' : `${made} items`}.${aiEnabled ? ' Ask answers from them once they have been read.' : ''}`,
             );
         },
       };
     });
-  }, [chrome, itemId, toast]);
+  }, [aiEnabled, chrome, itemId, toast]);
 
   return (
     <NextAppSuggestion
