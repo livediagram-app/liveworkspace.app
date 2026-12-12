@@ -39,8 +39,9 @@ beforeEach(() => {
   env = { BASE_URL: BASE, AUTH_DB: db, ENVIRONMENT: 'production' } as unknown as Env;
 });
 
+// Each team in an organisation of its own name: organisation names are unique.
 async function teamInviting(name: string, email: string, at: number, role = 'member') {
-  const made = await createTeam(db, ADA, name, at, 'Acme');
+  const made = await createTeam(db, ADA, name, at, `${name} Ltd`);
   if (!made.ok) throw new Error(made.error);
   const invited = await inviteMember(db, ADA, made.value.id, email, role, at);
   if (!invited.ok) throw new Error(invited.error);
@@ -68,7 +69,7 @@ describe('POST /api/account/internal/invitations', () => {
     expect(invitations.map((i) => i.teamId)).toEqual([newer, older]);
     expect(invitations[0]).toMatchObject({
       teamName: 'Writers',
-      organisation: 'Acme',
+      organisation: 'Writers Ltd',
       role: 'admin',
       invitedByName: 'Ada',
       memberCount: 1,

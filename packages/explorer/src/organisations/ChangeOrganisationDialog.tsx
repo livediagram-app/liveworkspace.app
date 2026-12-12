@@ -7,6 +7,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { SegmentedToggle } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { organisationHeroArt } from '@liveworkspace/ui/dialog-hero-art/organisation';
 import { teamErrorMessage, type NamedOrganisation } from '../data/teams';
 import { useTeams } from '../teams/context';
@@ -136,13 +137,10 @@ export function ChangeOrganisationDialog({
       onSubmit={() => void go()}
     >
       {team.pending ? (
-        <p
-          data-change-organisation-pending=""
-          className="m-0 rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-900 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-100 dark:ring-amber-500/30"
-        >
+        <Callout tone="warning">
           Waiting for <bdi className="font-semibold">{team.pending.name}</bdi> to approve. Asking
           another organisation replaces this request.
-        </p>
+        </Callout>
       ) : null}
       <SegmentedToggle
         label="How to change it"
