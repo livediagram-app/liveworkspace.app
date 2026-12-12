@@ -98,7 +98,9 @@ Decline, which needs no account, under the inviter's): `Team·Created`, `Team·C
 `Team·Joined`, `Team·Declined·Invite` / `Email`, `Token·Created·Manual` and `Token·Removed`. Each is
 reported after the change succeeds and the app is looked up only when the batch goes, after the
 response, so a request does no extra query or request for it. One that speaks for liveworkspace.app
-itself isn't counted, since no dashboard charts the platform. The dashboard's emitter checks scan
+itself isn't counted, since no dashboard charts the platform. An account closed from liveworkspace.app's own Settings (Work Tracker 1758) counts as `Session·Deleted·Account` the same way, in that app's Account Activity chart beside the editors' own
+count of it; its app is read before the close, which deletes the record of it, so that one request does one extra
+query. The dashboard's emitter checks scan
 the accounts Worker beside each app (`apps/site/app/telemetry/platform-emitters.ts`). Worker batches skip the rate limit, and they are the only way to send
 the events an app marks as server-only (its `server-emitted-events.ts`), so a stale browser bundle
 can't count those twice.

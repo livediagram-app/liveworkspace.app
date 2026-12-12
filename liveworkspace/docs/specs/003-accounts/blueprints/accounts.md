@@ -146,7 +146,8 @@ noApp)` (`deletion-code.ts`, the route's own send without the introspection: no 
 `POST ${TELEMETRY_URL}/events { app, events (≤ 100) }` with `X-Telemetry-Key: TELEMETRY_KEY_<APP>`, 2 s, through the
 `TELEMETRY` binding. An app with no key, or an event with no app, is dropped. Events: `Team·Created|Changed|Deleted|
 Shared(Link)|Removed(Link|Self|Invite|Member)|Added(Member)|Changed(Role)|Joined|Declined(Invite|Email)`,
-`Token·Created(Manual)|Removed`, `Email·Sent·<kind>`.
+`Token·Created(Manual)|Removed`, `Email·Sent·<kind>`, and `Session·Deleted·Account` for a close from liveworkspace.app's
+own Settings (the editors count their own), under the signup app read before the close.
 
 ## Interfaces and contracts
 

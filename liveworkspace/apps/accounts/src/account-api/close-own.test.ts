@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { handleAccountApi } from '../account-api.ts';
 import type { Auth } from '../auth.ts';
 import { storeDeletionCode } from '../deletion-code.ts';
+import { flushServerEvents, waitingServerEvents } from '../telemetry.ts';
 import type { Env } from '../env.ts';
 import { addUser, testD1 } from '../test-d1.ts';
 
@@ -60,7 +61,11 @@ beforeEach(() => {
   signedIn = { id: 'user_ada', name: 'Ada', email: 'ada@example.com', emailVerified: true };
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(async () => {
+  vi.restoreAllMocks();
+  // Whatever a test left waiting goes nowhere (no TELEMETRY_URL), so the next starts empty.
+  await flushServerEvents({});
+});
 
 function call(
   path: string,
@@ -244,5 +249,30 @@ describe('POST /api/account/close, liveworkspace.app’s own', () => {
     expect(await res.json()).toEqual({ deleted: true });
     await Promise.all(after);
     expect(warn).toHaveBeenCalledWith('[accounts] account closed email failed', 'down');
+  });
+
+  it('counts the deletion under the app they signed up through, for its Account Activity chart', async () => {
+    (env as { TELEMETRY_URL?: string }).TELEMETRY_URL = 'https://telemetry.example';
+    sql
+      .prepare('INSERT INTO email_lifecycle (user_id, created_at, signup_app) VALUES (?, 1, ?)')
+      .run('user_ada', 'liveplanner.app');
+    await storeDeletionCode(env.AUTH_DB, 'user_ada', '123456');
+    // A refused close counts nothing.
+    await call('/close', { body: { code: '000000' } });
+    expect(waitingServerEvents()).toEqual([]);
+    expect((await call('/close', { body: { code: '123456' } })).status).toBe(200);
+    expect(waitingServerEvents()).toEqual([
+      {
+        app: 'liveplanner.app',
+        event: { category: 'Session', action: 'Deleted', type: 'Account' },
+      },
+    ]);
+  });
+
+  it('counts nothing for an account made on liveworkspace.app itself, which has no app’s chart', async () => {
+    (env as { TELEMETRY_URL?: string }).TELEMETRY_URL = 'https://telemetry.example';
+    await storeDeletionCode(env.AUTH_DB, 'user_ada', '123456');
+    expect((await call('/close', { body: { code: '123456' } })).status).toBe(200);
+    expect(waitingServerEvents()).toEqual([]);
   });
 });
