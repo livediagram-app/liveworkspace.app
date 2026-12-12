@@ -329,10 +329,10 @@ export function sharedPageEdits<Tab extends PageEditsTab, Page extends PageEdits
       debugLog('[page] last page removed', { tabId, pageId });
       return;
     }
-    // The view glides to the page before it (the next, when the first goes), so a delete never leaves an empty
-    // stretch of canvas in view (pages-mode.md "Page actions").
+    // The view glides to the page after it (the one before, when the last goes), so a delete never leaves an empty
+    // stretch of canvas in view and the next page takes the deleted one's place (pages-mode.md "Page actions").
     const at = unitIndexOf(pageId);
-    const land = at > 0 ? units[at - 1]!.pageIds.at(-1) : units[at + 1]?.pageIds[0];
+    const land = units[at + 1]?.pageIds[0] ?? (at > 0 ? units[at - 1]!.pageIds.at(-1) : undefined);
     if (land) onGoTo(land);
     commitTab((t) => edited(t, model.pageRemoved(t, pageId)));
     debugLog('[page] page removed', { tabId, pageId });

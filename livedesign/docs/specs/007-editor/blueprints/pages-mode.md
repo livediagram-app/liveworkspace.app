@@ -310,7 +310,7 @@ size?)` (Edit as Photo) is absent unless `tabPageKind(current) === 'photo'`; the
 - `removePage(id)` (always present; refused on a locked page): with one unit left it clears the
   tab (`elements: []`, `pages: []`, one commit),
   `restoreEmptyCard(startClosedKey(tabId, 'pages'))` so Start Designing comes back, log
-  `last page removed`; else `onGoTo` the page before it (the next when the first goes), then
+  `last page removed`; else `onGoTo` the page after it (the one before when the last goes), then
   `pageRemoved`: `withPageContentReplaced(tab, id, [])` then the page list without it. (`pageRemoved`
   itself refuses the last unit, `last_page`, the agents' rule.)
 - `applyLayout(id, layout)` (`pageLaidOut`): `withPageContentReplaced(tab, id,

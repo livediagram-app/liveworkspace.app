@@ -391,6 +391,65 @@ describe('the shared Contents sidebar', () => {
     expect(stackOf('Page 1').className).not.toContain('opacity-0');
   });
 
+  // Work Tracker 1727: a page pressed in the sidebar, by its picture or its name, then Delete or Backspace deletes it.
+  it('deletes the page pressed in the sidebar on Delete or Backspace, focus moving to the next row', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame'] });
+    try {
+      const h = harness();
+      render(
+        <>
+          <input aria-label="Page name" />
+          <Sidebar h={h} />
+        </>,
+      );
+      // A press on the picture (drawn over the row's button) gives the row's button focus.
+      const row = rowButton('Page 3').closest('[role="listitem"]')!;
+      fireEvent.click(row.querySelector('[data-contents-picture]')!);
+      expect(document.activeElement).toBe(rowButton('Page 3'));
+      expect(h.spies.focusPage).toHaveBeenCalledWith('p3');
+      fireEvent.keyDown(rowButton('Page 3'), { key: 'Delete' });
+      expect(h.spies.removePage).toHaveBeenCalledWith('p3');
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(document.activeElement).toBe(rowButton('Page 4'));
+      // Backspace on the name does the same.
+      fireEvent.click(row.parentElement!.querySelectorAll('[data-contents-name]')[4]!);
+      expect(document.activeElement).toBe(rowButton('Page 5'));
+      fireEvent.keyDown(document.activeElement!, { key: 'Backspace' });
+      expect(h.spies.removePage).toHaveBeenLastCalledWith('p5');
+      // The last row goes: focus moves to the one before it.
+      fireEvent.click(rowButton('Page 8'));
+      expect(document.activeElement).toBe(rowButton('Page 8'));
+      fireEvent.keyDown(rowButton('Page 8'), { key: 'Delete' });
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(document.activeElement).toBe(rowButton('Page 7'));
+      // Typing in a field: the keys are the field's.
+      const field = screen.getByRole('textbox', { name: 'Page name' });
+      field.focus();
+      fireEvent.keyDown(field, { key: 'Backspace' });
+      // A locked page's row: nothing.
+      fireEvent.click(rowButton('Page 2'));
+      fireEvent.keyDown(rowButton('Page 2'), { key: 'Delete' });
+      expect(h.spies.removePage).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('leaves the keys to a Viewer’s rows: nothing is deleted', () => {
+    const h = harness({ canEdit: false });
+    render(<Sidebar h={h} />);
+    fireEvent.click(rowButton('Page 3'));
+    expect(document.activeElement).toBe(rowButton('Page 3'));
+    const e = new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true });
+    rowButton('Page 3').dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    expect(h.spies.removePage).not.toHaveBeenCalled();
+  });
+
   it('keeps Contents Options at a Viewer’s foot, with no Add Page', () => {
     render(<Sidebar h={harness({ canEdit: false })} />);
     expect(screen.queryByRole('button', { name: 'Add Page' })).toBeNull();

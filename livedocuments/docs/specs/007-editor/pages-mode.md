@@ -1519,10 +1519,15 @@ Both show the same list:
     Settings glides to the page. A Participant and a Viewer see no grip,
     no Delete and no ⋯, and a right-click or long press opens nothing.
     A row's tools keep its arrows their own, but a Cmd or Ctrl chord (undo, redo, search) still
-    reaches the editor from them. **Delete** or **Backspace** on a row (pressed, so it holds focus) deletes its
-    page as its bin does (an Editor's, not on a locked page); the keys stop at the list, so the canvas's selection
-    is never deleted with it. Deleting a page from its row (its bin, its menu or the keys) moves focus to
-    the row before it (the next, when the first goes), never to the page's body.
+    reaches the editor from them. **Delete** or **Backspace** on a row deletes its page as its bin and its
+    menu's Delete do (an Editor's, not on a locked page; the last page too, emptying the tab as the menu does, and
+    one undo step brings it back). A press anywhere on a row, its picture and name included, gives the row focus
+    (quietly, with no ring), so selecting a page in the sidebar and pressing the key deletes it. The keys act only
+    while a row holds focus: never while typing in a field, renaming a page in its settings, or with focus on the
+    canvas or another panel, and they stop at the list, so the canvas's selection is never deleted with it. A
+    Participant and a Viewer have no Delete, so the keys do nothing for them. Deleting a page from its row (its
+    bin, its menu or the keys) moves focus to the row after it (the one before, when the last goes), never to the
+    page's body. The Keyboard settings list it under Edit.
   - A row's name carries the padlock on a locked page.
   - A page whose slide is hidden in the deck is set aside in its picture, so a skipped slide shows
     at a glance: the picture fades to grey behind a soft frosted veil with faint diagonal lines, a
@@ -1685,8 +1690,9 @@ article**, **Move article left / right**, **Delete article**. On a **slide page*
   in a new article page's title holds off until that glide lands: begun from where the view was, it pulled the view
   back to show only the page's edge, framing the page before it.
 - **A delete never leaves you looking at nothing**: after Delete the view glides to the page
-  before the deleted one (its last page, for an article), or to the next when the first page went,
-  as it glides to a new page (instant under reduced motion).
+  after the deleted one (the first page of the article after it), so the next page takes its place, or to the
+  one before (its last page, for an article) when the last page went, as it glides to a new page (instant under
+  reduced motion).
 
 ## Arrows stay on one page
 

@@ -359,23 +359,24 @@ describe('focusRowAfterRemove', () => {
     });
   };
 
-  it('moves focus to the row before, else the next, passing rows gone with the page', () => {
+  it('moves focus to the row after, else the one before, passing rows gone with the page', () => {
     vi.useFakeTimers({ toFake: ['requestAnimationFrame'] });
     try {
       const els = rows(['a', 'b', 'c', 'd']);
       els.get('c')!.remove();
       focusRowAfterRemove(['a', 'b', 'c', 'd'], 'c', (id) => els.get(id));
       flush();
-      expect(document.activeElement).toBe(els.get('b'));
-      els.get('a')!.remove();
-      focusRowAfterRemove(['a', 'b', 'd'], 'a', (id) => els.get(id));
+      expect(document.activeElement).toBe(els.get('d'));
+      // The last row goes: the one before it.
+      els.get('d')!.remove();
+      focusRowAfterRemove(['a', 'b', 'd'], 'd', (id) => els.get(id));
       flush();
       expect(document.activeElement).toBe(els.get('b'));
       // An article's other page, gone with it, is passed by.
-      els.get('b')!.remove();
-      focusRowAfterRemove(['b', 'x', 'd'], 'b', (id) => (id === 'x' ? undefined : els.get(id)));
+      els.get('a')!.remove();
+      focusRowAfterRemove(['a', 'x', 'b'], 'a', (id) => (id === 'x' ? undefined : els.get(id)));
       flush();
-      expect(document.activeElement).toBe(els.get('d'));
+      expect(document.activeElement).toBe(els.get('b'));
     } finally {
       vi.useRealTimers();
       document.body.replaceChildren();

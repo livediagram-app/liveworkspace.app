@@ -345,8 +345,8 @@ change reaches them all.
 - `removePage(id)` (always present; refused on a locked page): with one unit left it clears the
   tab (`elements: []`, `pages: []`, `articles: {}`, one commit),
   `restoreEmptyCard(startClosedKey(tabId, 'pages'))` so Start Making Pages comes back, log
-  `last page removed`; else `onGoTo` the unit before it (its last page; the next unit's first when
-  the first goes), then `pageRemoved`: an infographic page `withPageContentReplaced(tab, id, [])`
+  `last page removed`; else `onGoTo` the unit after it (its first page; the unit before's last when
+  the last goes), then `pageRemoved`: an infographic page `withPageContentReplaced(tab, id, [])`
   then the page list without it; an article page `withArticleRemoved(t, flow)`. (`pageRemoved`
   itself refuses the last unit, `last_page`, the agents' rule.)
 - `applyLayout(id, layout)` (`pageLaidOut`): `withPageContentReplaced(tab, id,
@@ -805,7 +805,12 @@ next), ownerId)`; the editor follows the cache (`useEditorPreferences`). Setting
   `pageInView(pages, view, canvas, sideInsetsOf(canvas, sidebar))` against its `offsetParent`.
   `pageInView` reads the centred transform (`w/2 - offset.x + (left - right) / 2zoom`).
 - **Rows**: `role="listitem"` elements, each opened through one stretched `button[data-page-row]`,
-  so a row can hold buttons of its own. `actionsFor(row)` (`usePageContents`) is null without
+  so a row can hold buttons of its own. A click on the row (its picture or name, drawn over the button) or on
+  the button focuses that button (`focus({ preventScroll: true })`, no ring under a mouse) before `go`, so the
+  list's keys reach it (Work Tracker 1727). `onListKey`: Delete or Backspace with no Cmd, Ctrl or Alt, on the
+  focused row, runs `actionsFor(row)?.remove` (none for a Participant, a Viewer or a locked page: the key passes
+  on untouched), `preventDefault` and `stopPropagation`; `remove` then `focusRowAfterRemove(order, id)` focuses
+  the row after it, else the one before, on the next frame. `actionsFor(row)` (`usePageContents`) is null without
   `view.edit`, else `pageRowModel({...})` (`@liveworkspace/workbench/components/canvas/PageRowMenu`):
   - `settings`: `view.focusPage(row.id)`, `onWent?.()`, then `requestPagePanel(row.id)`
     (`lib/page-panel-request.ts`) on the next frame, so the panel hangs from the framed page's cog.

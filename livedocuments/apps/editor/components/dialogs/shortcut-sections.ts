@@ -32,6 +32,7 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌘', 'F'], label: 'Find in Tab' },
       { keys: ['⌘', '⇧', 'H'], label: 'Find and Replace' },
       { keys: ['Del', '/  ⌫'], label: 'Delete Selection' },
+      { keys: ['Del', '/  ⌫'], label: 'Delete Page  (its row selected in Contents)' },
       { keys: ['⌘', '⇧', ']'], label: 'Bring to Front' },
       { keys: ['⌘', '⇧', '['], label: 'Send to Back' },
     ],

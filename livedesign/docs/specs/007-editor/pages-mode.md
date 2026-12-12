@@ -1091,8 +1091,14 @@ Both show the same list:
     Page Settings glides to the page. A Participant and a Viewer see no grip, no Delete and no ⋯, and
     a right-click or long press opens nothing.
     A row's tools keep its arrows their own, but a Cmd or Ctrl chord (undo, redo, search) still
-    reaches the editor from them. Deleting a page from its row (its bin or its menu) moves focus to
-    the row before it (the next, when the first goes), never to the page's body.
+    reaches the editor from them. **Delete** or **Backspace** on a row deletes its page as its bin and its
+    menu's Delete do (an Editor's, not on a locked page; one undo step brings it back). A press anywhere on a row,
+    its picture and name included, gives the row focus (quietly, with no ring), so selecting a page in the sidebar
+    and pressing the key deletes it. The keys act only while a row holds focus (never while typing in a field, or
+    with focus on the canvas or another panel) and stop at the list, so the canvas's selection is never deleted
+    with it; a Participant and a Viewer have no Delete, so the keys do nothing for them. Deleting a page from its
+    row (its bin, its menu or the keys) moves focus to the row after it (the one before, when the last goes),
+    never to the page's body. The Keyboard settings list it under Edit.
 - **Going there**: a press (or Enter) glides the canvas to the page, as the pages row's arrows do,
   and marks it as here. On a desktop the popover stays open, so a reader can hop from page to page;
   on a phone the sheet closes so the page shows. Up and Down move between rows, Home and End to
@@ -1150,7 +1156,7 @@ From the page panel's footer.
   Add page is absent; Move left / right are disabled at the row's ends.
 - **A new page comes into view**: after Add page or Duplicate the view frames the new page.
 - **A delete never leaves you looking at nothing**: after Delete the view glides to the page
-  before the deleted one, or to the next when the first page went,
+  after the deleted one, or to the one before when the last page went,
   as it glides to a new page (instant under reduced motion).
 
 ## Arrows stay on one page

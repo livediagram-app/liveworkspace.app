@@ -400,21 +400,28 @@ describe('moving a page', () => {
 });
 
 describe('deleting a page', () => {
-  it('deletes a page, the view gliding to the one before it, or the next when the first goes', () => {
+  it('deletes a page, the view gliding to the one after it, or the one before when the last goes', () => {
     const s = setUp([{ id: 'p1' }, { id: 'p2' }, { id: 'p3' }]);
     s.edits.removePage!('p2');
-    expect(s.onGoTo).toHaveBeenCalledWith('p1');
+    expect(s.onGoTo).toHaveBeenCalledWith('p3');
     expect(s.tab().pages.map((p) => p.id)).toEqual(['p1', 'p3']);
     expect(s.tab().elements.map((el) => el.id)).toEqual(['e1', 'e2']);
-    setUp([{ id: 'p1' }, { id: 'p2' }]).edits.removePage!('p1');
-    expect(s.onGoTo).toHaveBeenCalledTimes(1);
+    const first = setUp([{ id: 'p1' }, { id: 'p2' }]);
+    first.edits.removePage!('p1');
+    expect(first.onGoTo).toHaveBeenCalledWith('p2');
+    const last = setUp([{ id: 'p1' }, { id: 'p2' }]);
+    last.edits.removePage!('p2');
+    expect(last.onGoTo).toHaveBeenCalledWith('p1');
     expect(calls.track).toHaveBeenCalledWith('Tab', 'Changed', 'PageRemoved');
   });
 
-  it('lands on the last page of the unit before', () => {
-    const s = setUp([{ id: 'a1', unit: 'a' }, { id: 'a2', unit: 'a' }, { id: 'p3' }]);
-    s.edits.removePage!('p3');
-    expect(s.onGoTo).toHaveBeenCalledWith('a2');
+  it('lands on the first page of the unit after, else the last page of the unit before', () => {
+    const s = setUp([{ id: 'p0' }, { id: 'a1', unit: 'a' }, { id: 'a2', unit: 'a' }, { id: 'p3' }]);
+    s.edits.removePage!('p0');
+    expect(s.onGoTo).toHaveBeenCalledWith('a1');
+    const end = setUp([{ id: 'a1', unit: 'a' }, { id: 'a2', unit: 'a' }, { id: 'p3' }]);
+    end.edits.removePage!('p3');
+    expect(end.onGoTo).toHaveBeenCalledWith('a2');
   });
 
   it('goes nowhere when the unit after has no page to land on', () => {

@@ -290,7 +290,15 @@ const ContentsRow = memo(function ContentsRow<R extends ContentsRowBase>({
     <div
       role="listitem"
       data-contents-slot={index}
-      onClick={(e) => on.go(row, e.timeStamp)}
+      onClick={(e) => {
+        // A press on the picture or the name (drawn over the row's button) leaves focus where the browser put it, on
+        // the canvas, so the row's Delete and arrow keys never reached it (Work Tracker 1727): the row's button takes
+        // it, quietly (a mouse's focus shows no ring).
+        e.currentTarget
+          .querySelector<HTMLElement>(':scope > [data-page-row]')
+          ?.focus({ preventScroll: true });
+        on.go(row, e.timeStamp);
+      }}
       onContextMenu={(e) => on.contextMenu(row, e)}
       onPointerDown={(e) => on.press(row, e)}
       onPointerMove={on.move}
@@ -312,6 +320,8 @@ const ContentsRow = memo(function ContentsRow<R extends ContentsRowBase>({
         data-page-row={id}
         onClick={(e) => {
           e.stopPropagation();
+          // Safari leaves a pressed button unfocused.
+          e.currentTarget.focus({ preventScroll: true });
           on.go(row, e.timeStamp);
         }}
         onFocus={(e) => setKeyFocus(focusVisible(e.currentTarget))}

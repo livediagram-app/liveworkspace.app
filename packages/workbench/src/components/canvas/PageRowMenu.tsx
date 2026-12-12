@@ -108,7 +108,7 @@ export function keepRowKeys(e: {
   if (!e.metaKey && !e.ctrlKey) e.stopPropagation();
 }
 
-/** Once a row's page is deleted, focus goes to the row before it (the next, when the first goes),
+/** Once a row's page is deleted, focus goes to the row after it (the one before, when the last goes),
  *  as the view does, never to the page's body. `order` is the rows' ids as shown before the delete;
  *  `button` finds a row's button after it, so a row gone with the page (an article's) is passed by. */
 export function focusRowAfterRemove(
@@ -118,7 +118,7 @@ export function focusRowAfterRemove(
 ) {
   const at = order.indexOf(removed);
   requestAnimationFrame(() => {
-    const after = [...order.slice(0, Math.max(0, at)).reverse(), ...order.slice(at + 1)];
+    const after = [...order.slice(at + 1), ...order.slice(0, Math.max(0, at)).reverse()];
     for (const id of after) {
       const el = button(id);
       if (el?.isConnected) {
