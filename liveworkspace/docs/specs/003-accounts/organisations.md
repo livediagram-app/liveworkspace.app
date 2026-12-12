@@ -12,7 +12,8 @@ organisation in every app, kept by the accounts Worker beside its teams (`migrat
 - **Making a team with no organisation makes one.** New Team from the sidebar's Spaces heading makes the team and a
   new organisation for it, named by the dialog's Organisation field, or by the team's name when it is left empty;
   its creator is that organisation's admin. New Team from an organisation's heading or page makes the team inside
-  that organisation (its admins only).
+  that organisation (its admins only). The welcome's Team step offers the same two: a new organisation, named or
+  not, or one the person runs, made with the dialog's own call (onboarding.md "Team").
 - **Two roles: Admin and Member.** An organisation's admins are rows of their own (`organisation_admin`). Its members
   are everyone who has joined one of its teams; nobody is a member without a team. An admin need not be in any
   team.

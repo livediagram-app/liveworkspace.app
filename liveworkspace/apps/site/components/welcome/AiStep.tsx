@@ -6,10 +6,14 @@
 // the key: not the page, the onboarding state, telemetry nor an address.
 import { useEffect, useId, useRef, useState } from 'react';
 import type { AiKeysAnswer } from '@liveworkspace/settings-ui/ai-source';
-import { announceAiKeyChanged, PROVIDER_NAMES } from '@liveworkspace/settings-ui/ai-source';
+import {
+  announceAiKeyChanged,
+  KeyHelpLinks,
+  PROVIDER_NAMES,
+} from '@liveworkspace/settings-ui/ai-source';
 import { accountErrorMessage } from '@liveworkspace/settings-ui/welcome';
 import type { SettingsRequest } from '@liveworkspace/settings-ui/request';
-import { useContinue, useStep } from './flow-context';
+import { useArtItems, useContinue, useStep } from './flow-context';
 import { AlertIcon, KeyIcon, LockIcon, SparkIcon } from './icons';
 import { FAINT, INK, MUTED, Pill } from './ui';
 
@@ -137,6 +141,27 @@ export function AiStep({ request }: { request: SettingsRequest }) {
 
   const unavailable = answer !== null && !answer.available;
 
+  // The picture's two satellites pick, as the options do.
+  useArtItems({
+    'built-in': {
+      label: 'Choose Built-in AI',
+      pressed: choice === 'built-in',
+      run: () => setChoice('built-in'),
+    },
+    own: { label: 'Choose Your own key', pressed: choice === 'own', run: () => setChoice('own') },
+  });
+  // Which of the right-hand column's states shows: a change cross-fades it while the dock's height eases.
+  const column =
+    choice === 'built-in'
+      ? 'built-in'
+      : failed
+        ? 'failed'
+        : unavailable
+          ? 'unavailable'
+          : saved
+            ? 'saved'
+            : 'form';
+
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-6">
       <div role="radiogroup" aria-label="Which AI" className="flex flex-col gap-2.5">
@@ -155,7 +180,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
           body="Anthropic or OpenAI bills you directly. No daily limit. Only you use it."
         />
       </div>
-      <div className="flex min-w-0 flex-col gap-3">
+      <div key={column} className="flex min-w-0 animate-fade-in flex-col gap-3">
         {choice === 'built-in' ? (
           <p className={`text-sm leading-relaxed ${MUTED}`}>
             Built-in AI costs you nothing and keeps no key: each app has its own daily limits. With
@@ -260,6 +285,11 @@ export function AiStep({ request }: { request: SettingsRequest }) {
                 We check it with {providerName} first, then keep it encrypted.
               </p>
             )}
+            <KeyHelpLinks
+              provider={chosen?.id ?? provider}
+              className={`!text-[13px] ${FAINT}`}
+              linkClassName={`font-semibold underline underline-offset-2 hover:decoration-2 ${INK}`}
+            />
           </>
         )}
       </div>

@@ -25,7 +25,9 @@ route's line, its room's count method, and what its editor hands the tool.
 - **The conversation** is a thread: the question as a bubble at the right in the brand's colour, the answer under it
   beside a small sparkle mark. While it streams the answer is plain text ("Reading…" until the first words), heard
   by a screen reader once it has ended. A finished answer is formatted (paragraphs, lists, bold and code) with its
-  citation chips; nothing the model writes is ever HTML or a link.
+  citation chips; nothing the model writes is ever HTML or a link. The reply's form tags (a passage set aside and
+  why, a gap) are never part of the answer, streaming or finished, however the model writes them: inside the answer,
+  as nested passages, empty or left unclosed.
 - **Under a finished answer**: its **Sources** pill (the first three numbers stacked, then "3 Sources"), which AI
   answered ("Built-In AI", or the model's name), and **Copy Answer** (the answer without its markers). Under that
   row, **Send to Plan** and **Send to Knowledge Base** (below, "Sending an answer on").

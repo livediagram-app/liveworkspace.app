@@ -1,15 +1,85 @@
 /* The welcome's stage (liveworkspace/docs/specs/003-accounts/onboarding.md "Behaviour", blueprint "Motion"): the
- * glows, beams and orbs in their light and dark shades, picked by the page's `.dark` class, and the storyboard. The
- * welcome reveal sweeps the beams out in turn (about 1.1 s), a step change cross-fades the art through the prism
- * (500 ms), a connection pulses (700 ms) and the finish turns the prism (1.4 s). Paced as content, not chrome
- * (motion-budget.test.ts lists this file). Reduced motion, the system's or the account's Reduce Motion
- * (`data-reduce-motion` on the flow), is a 150 ms cross-fade and nothing else. */
+ * glows, beams and orbs in their light and dark shades, picked by the page's `.dark` class, and the storyboard. A step
+ * change slides the screen a short way in the direction of travel and cross-fades it (the shared `micro` out, `long`
+ * in, the shared ease-out), the picture's pieces ease to a choice over `long`, the welcome reveal sweeps the beams out
+ * in turn (about 1.1 s), a connection pulses (700 ms) and the finish turns the prism (1.4 s). Paced as content, not
+ * chrome (motion-budget.test.ts lists this file). Reduced motion, the system's or the account's Reduce Motion
+ * (`data-reduce-motion` on the flow), is a 150 ms fade of what arrives and nothing else. */
+
+/* The colours the stage eases between: registered, so a change of app, colour or choice blends rather than cuts. */
+@property --wl-l {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-d {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-c {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-deep {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-ring {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-a-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-a-faint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-ad-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --wl-ad-faint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* The flow's motion: the shared tokens and ease-out, and its own two measures (how far a step travels, how far the
+ * heading trails the picture). `--wl-dir` is 1 moving forward, -1 moving back. */
+.wl-flow {
+  --wl-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --wl-shift: 32px;
+  --wl-stagger: 40ms;
+  --wl-dir: 1;
+}
 
 /* ---------- Colours ---------------------------------------------------------------------------------------- */
 
 .wl-halo {
   background: radial-gradient(closest-side, var(--wl-l), transparent);
   pointer-events: none;
+  transition:
+    --wl-l var(--transition-duration-long) ease,
+    --wl-d var(--transition-duration-long) ease,
+    left var(--transition-duration-long) var(--wl-ease),
+    top var(--transition-duration-long) var(--wl-ease),
+    width var(--transition-duration-long) var(--wl-ease),
+    height var(--transition-duration-long) var(--wl-ease),
+    opacity var(--transition-duration-long) ease;
 }
 .dark .wl-halo {
   background: radial-gradient(closest-side, var(--wl-d), transparent);
@@ -24,6 +94,9 @@
 .wl-stop {
   stop-color: var(--wl-l);
   stop-opacity: var(--wl-ol, 0);
+  transition:
+    stop-color var(--transition-duration-long) ease,
+    stop-opacity var(--transition-duration-long) ease;
 }
 .dark .wl-stop {
   stop-color: var(--wl-d);
@@ -46,6 +119,11 @@
 .wl-orb {
   background: var(--wl-l);
   box-shadow: 0 0 18px var(--wl-glow);
+  transition:
+    width var(--transition-duration-long) var(--wl-ease),
+    height var(--transition-duration-long) var(--wl-ease),
+    box-shadow var(--transition-duration-long) ease,
+    --wl-glow var(--transition-duration-long) ease;
 }
 .dark .wl-orb {
   background: var(--wl-d);
@@ -65,6 +143,9 @@
 
 .wl-avatar {
   background: radial-gradient(circle at 34% 28%, var(--wl-c), var(--wl-deep));
+  transition:
+    --wl-c var(--transition-duration-long) ease,
+    --wl-deep var(--transition-duration-long) ease;
   box-shadow:
     0 0 0 6px rgba(255, 255, 255, 0.9),
     0 24px 60px -16px var(--wl-deep);
@@ -119,43 +200,73 @@
 
 .wl-ease {
   transition:
-    left 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    top 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 500ms ease,
-    background 500ms ease,
-    box-shadow 500ms ease;
+    left var(--transition-duration-long) var(--wl-ease),
+    top var(--transition-duration-long) var(--wl-ease),
+    transform var(--transition-duration-long) var(--wl-ease),
+    opacity var(--transition-duration-long) ease,
+    color var(--transition-duration-long) ease,
+    background-color var(--transition-duration-long) ease,
+    box-shadow var(--transition-duration-long) ease,
+    --wl-ring var(--transition-duration-long) ease,
+    --wl-glow var(--transition-duration-long) ease;
 }
 
-/* A step change: the art dissolves in through the prism; the dock stays put and only its contents cross-fade. */
-@keyframes wl-art-in {
+/* A step change (StepSwap): the leaving screen slides away from the direction of travel and fades over `micro`; the
+ * arriving one slides in from the other side over `long`, the heading a beat behind the picture. Filled backwards
+ * only, so no transform stays on the element once it has arrived. */
+@keyframes wl-step-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
-    filter: blur(8px);
+    transform: translate3d(calc(var(--wl-dir) * var(--wl-shift)), 0, 0);
   }
+}
+@keyframes wl-step-out {
+  to {
+    opacity: 0;
+    transform: translate3d(calc(var(--wl-dir) * var(--wl-shift) * -1), 0, 0);
+  }
+}
+.wl-step-in {
+  animation: wl-step-in var(--transition-duration-long) var(--wl-ease) backwards;
+}
+.wl-step-in-late {
+  animation-delay: var(--wl-stagger);
+}
+.wl-step-out {
+  animation: wl-step-out var(--transition-duration-micro) cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+/* A size following its content (the heading's height, the stage's box at a new scale): eased over `short`, as the
+ * shared AnimatedHeightBox eases the dock's. */
+.wl-height {
+  transition:
+    height var(--transition-duration-short) ease-out,
+    width var(--transition-duration-short) ease-out;
+}
+/* A mark appearing in the picture (a saved key's lock, an invitee): from 80 % and transparent. */
+@keyframes wl-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+.wl-pop {
+  animation: wl-pop var(--transition-duration-long) var(--wl-ease) backwards;
 }
 @keyframes wl-fade-in {
   from {
     opacity: 0;
   }
 }
-@keyframes wl-rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-.wl-art-in {
-  animation: wl-art-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
 .wl-dock-in {
-  animation: wl-fade-in 300ms ease both;
-}
-.wl-head-in {
-  animation: wl-rise-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms both;
+  animation: wl-fade-in var(--transition-duration-long) ease backwards;
 }
 .wl-stage {
-  transition: background 500ms ease;
+  transition:
+    --wl-a-soft var(--transition-duration-long) ease,
+    --wl-a-faint var(--transition-duration-long) ease,
+    --wl-ad-soft var(--transition-duration-long) ease,
+    --wl-ad-faint var(--transition-duration-long) ease;
 }
 
 /* The welcome's reveal: the prism fades in, the beams sweep out in turn, the six bloom where they land. */
@@ -251,14 +362,15 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0ms !important;
   }
-  .wl-flow .wl-art-in,
-  .wl-flow .wl-head-in,
+  .wl-flow .wl-step-in,
+  .wl-flow .wl-pop,
   .wl-flow .wl-beam,
   .wl-flow .wl-beam-in,
   .wl-flow .wl-bloom,
   .wl-flow .wl-turn {
     animation-name: wl-fade-in !important;
   }
+  .wl-flow .wl-step-out,
   .wl-flow .wl-dash,
   .wl-flow .wl-spin,
   .wl-flow .wl-bar,
@@ -273,14 +385,15 @@
   animation-iteration-count: 1 !important;
   transition-duration: 0ms !important;
 }
-.wl-flow[data-reduce-motion] .wl-art-in,
-.wl-flow[data-reduce-motion] .wl-head-in,
+.wl-flow[data-reduce-motion] .wl-step-in,
+.wl-flow[data-reduce-motion] .wl-pop,
 .wl-flow[data-reduce-motion] .wl-beam,
 .wl-flow[data-reduce-motion] .wl-beam-in,
 .wl-flow[data-reduce-motion] .wl-bloom,
 .wl-flow[data-reduce-motion] .wl-turn {
   animation-name: wl-fade-in !important;
 }
+.wl-flow[data-reduce-motion] .wl-step-out,
 .wl-flow[data-reduce-motion] .wl-dash,
 .wl-flow[data-reduce-motion] .wl-spin,
 .wl-flow[data-reduce-motion] .wl-bar,

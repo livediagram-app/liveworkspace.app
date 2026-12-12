@@ -172,3 +172,22 @@ describe('words and addresses', () => {
     expect(inviteDaysLeft(undefined, 0)).toBeNull();
   });
 });
+
+describe('the finish’s skipped line', () => {
+  it('names one, two or several skipped steps in step order, and nothing when none was skipped', async () => {
+    const { skippedLine } = await import('./flow-model');
+    expect(skippedLine([])).toBeNull();
+    expect(skippedLine(['team'])).toBe(
+      'You skipped Team. Pick it up any time from Finish setting up on Home.',
+    );
+    expect(skippedLine(['start', 'team'])).toBe(
+      'You skipped Team and Start. Pick them up any time from Finish setting up on Home.',
+    );
+    expect(skippedLine(['start', 'connect', 'team'])).toBe(
+      'You skipped Connect, Team and Start. Pick them up any time from Finish setting up on Home.',
+    );
+    expect(skippedLine(['you', 'tools', 'start'])).toBe(
+      'You skipped your profile, Assistant and CLI, and Start. Pick them up any time from Finish setting up on Home.',
+    );
+  });
+});

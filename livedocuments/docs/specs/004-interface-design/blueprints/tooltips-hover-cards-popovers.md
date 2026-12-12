@@ -159,7 +159,7 @@ export function placeHint(input: {
 - `role="tooltip"` on both surfaces, each with a `useId` id. The trigger is not given `aria-describedby`: a tooltip
   repeats the accessible name, so describing by it would announce the name twice (D30).
 
-Placement (moved unchanged from the old `Tooltip`): try top, bottom, right, left in that order and take the first whose
+Placement (moved unchanged from the old `Tooltip`; a `Tooltip` with `below` tries bottom, top, right, left): try top, bottom, right, left in that order and take the first whose
 box fits inside the viewport less `margin`; if none fits, top. Top and bottom centre on the trigger and clamp
 horizontally; right and left centre vertically and clamp. `arrowOffset` is the trigger centre minus the surface's
 clamped start edge, so the triangle keeps pointing at the trigger.
