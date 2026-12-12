@@ -17,8 +17,8 @@ import type { Profile, ProfileHost } from '@liveworkspace/settings-ui';
 import { browserTimeZone, zoneOption, zoneOptions } from '@liveworkspace/settings-ui/welcome';
 import { useArtItems, useContinue, useStep } from './flow-context';
 import { initialsOf } from './flow-model';
-import { CheckIcon, ClockIcon } from './icons';
-import { FAINT, FieldLabel, GlassField, INK, MUTED, Toggle } from './ui';
+import { CheckIcon, ChevronDownIcon, ClockIcon } from './icons';
+import { FAINT, FieldLabel, GlassField, INK, MUTED, TILE, Toggle } from './ui';
 
 export type YouProps = {
   host: ProfileHost;
@@ -98,7 +98,6 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
   const [color, setColor] = useState<string | null>(profile?.color ?? null);
   const [showPicture, setShowPicture] = useState(profile?.showPicture ?? true);
   const [zone, setZone] = useState<string | null>(profile?.timeZone ?? browserTimeZone());
-  const [changingZone, setChangingZone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const googlePicture = profile?.googlePicture ?? picture;
 
@@ -155,22 +154,24 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
     return ok;
   });
 
-  const zones = useMemo(() => (changingZone ? zoneOptions([zone]) : []), [changingZone, zone]);
-  const zoneName = zone ? (zoneOption(zone)?.city ?? zone) : null;
-  const offset = zone ? zoneOption(zone)?.offset : undefined;
+  const zones = useMemo(() => zoneOptions([zone]), [zone]);
   const automatic = automaticPresenceColour(shownName || '?');
 
+  // Each field on a tile of its own, as Connect's services are: the name, the colours, then the picture and the zone
+  // stacked in the third column.
   return (
-    <div className="grid gap-5 lg:grid-cols-[240px_auto_minmax(0,1fr)] lg:items-start lg:gap-7">
-      <GlassField
-        label="Display name"
-        value={name}
-        onChange={setName}
-        maxLength={PROFILE_NAME_MAX}
-        autoComplete="name"
-        hint={name.trim() ? undefined : `Shown as ${accountName}`}
-      />
-      <div className="flex min-w-0 flex-col gap-[7px]">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch lg:gap-4">
+      <div className={TILE}>
+        <GlassField
+          label="Display Name"
+          value={name}
+          onChange={setName}
+          maxLength={PROFILE_NAME_MAX}
+          autoComplete="name"
+          hint={name.trim() ? undefined : `Shown as ${accountName}`}
+        />
+      </div>
+      <div className={`flex min-w-0 flex-col gap-[7px] ${TILE}`}>
         <span id={nameId} className={`text-[13px] font-semibold leading-[18px] ${MUTED}`}>
           Colour · {color ? worn.name : `Automatic (${automatic.name})`}
         </span>
@@ -195,9 +196,9 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
           ))}
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
         {googlePicture ? (
-          <div className="flex min-h-11 items-center justify-between gap-3">
+          <div className={`flex items-center justify-between gap-3 ${TILE}`}>
             <span className="flex min-w-0 items-center gap-2.5">
               <img
                 src={googlePicture}
@@ -205,10 +206,10 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
                 referrerPolicy="no-referrer"
                 className="size-8 shrink-0 rounded-full object-cover"
               />
-              <span className={`text-[13px] font-semibold ${MUTED}`}>Google picture</span>
+              <span className={`text-[13px] font-semibold ${MUTED}`}>Google Picture</span>
             </span>
             <Toggle
-              label="Show my Google picture"
+              label="Show My Google Picture"
               on={showPicture}
               onChange={(on) => {
                 setShowPicture(on);
@@ -219,43 +220,40 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
             />
           </div>
         ) : null}
-        <div className="flex flex-col gap-[7px]">
-          <FieldLabel htmlFor={changingZone ? `${nameId}-zone` : undefined}>Time zone</FieldLabel>
-          {changingZone ? (
+        <div className={`flex flex-1 flex-col gap-[7px] ${TILE}`}>
+          <FieldLabel htmlFor={`${nameId}-zone`}>Time Zone</FieldLabel>
+          {/* One field: the clock, the zone in words and the chevron sit inside the box the picker opens from. */}
+          <div className="relative">
+            <ClockIcon
+              size={16}
+              className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${FAINT}`}
+            />
             <select
               id={`${nameId}-zone`}
               value={zone ?? ''}
               onChange={(e) => {
                 const next = e.target.value;
                 setZone(next);
-                setChangingZone(false);
                 void save({ timeZone: next }, 'Time zone saved.');
               }}
-              className={`h-12 w-full animate-fade-in rounded-[14px] bg-white px-3 text-base ring-1 ring-slate-300 sm:text-sm dark:bg-[#151a24] dark:ring-white/15 ${INK}`}
+              className={`h-12 w-full cursor-pointer appearance-none truncate rounded-[14px] bg-white pl-10 pr-10 text-base font-medium outline-none ring-1 ring-slate-300 transition-shadow hover:ring-slate-400 focus-visible:ring-2 focus-visible:ring-sky-600 sm:text-sm dark:bg-white/[0.06] dark:[color-scheme:dark] dark:ring-white/15 dark:hover:ring-white/25 dark:focus-visible:ring-sky-300 ${INK}`}
             >
+              {zone === null ? (
+                <option value="" disabled>
+                  Choose a Time Zone
+                </option>
+              ) : null}
               {zones.map((z) => (
                 <option key={z.id} value={z.id}>
                   {z.city} ({z.offset}){z.region ? `, ${z.region}` : ''}
                 </option>
               ))}
             </select>
-          ) : (
-            <div className="flex min-h-11 items-center justify-between gap-2">
-              <span className={`flex min-w-0 items-center gap-2 text-sm font-medium ${INK}`}>
-                <ClockIcon size={16} className={FAINT} />
-                <span className="truncate">
-                  {zoneName ? `${zoneName}${offset ? ` (${offset})` : ''}` : 'Not set'}
-                </span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setChangingZone(true)}
-                className={`relative h-11 shrink-0 rounded-lg px-2 text-sm font-semibold underline decoration-slate-400 underline-offset-4 hover:decoration-current sm:h-8 ${INK}`}
-              >
-                <span className="text-optical-centre">Change…</span>
-              </button>
-            </div>
-          )}
+            <ChevronDownIcon
+              size={16}
+              className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 ${FAINT}`}
+            />
+          </div>
         </div>
       </div>
       {error ? (

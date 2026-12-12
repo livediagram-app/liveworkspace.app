@@ -131,7 +131,7 @@ describe('the moves', () => {
   it('names the main action', () => {
     const at = { toolsConnected: false, startLabel: 'Flowchart' };
     expect(primaryLabel('you', at)).toBe('Continue');
-    expect(primaryLabel('tools', at)).toBe('Continue without');
+    expect(primaryLabel('tools', at)).toBe('No Thanks');
     expect(primaryLabel('tools', { ...at, toolsConnected: true })).toBe('Continue');
     expect(primaryLabel('start', at)).toBe('Open Flowchart');
   });

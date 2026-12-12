@@ -536,7 +536,7 @@ export function Flow({
                   disabled={leaving}
                   className={`relative h-11 rounded-lg px-1 text-[15px] font-semibold underline decoration-slate-400 underline-offset-[5px] hover:decoration-current disabled:opacity-60 dark:decoration-slate-500 ${INK}`}
                 >
-                  <span className="text-optical-centre">Finish later</span>
+                  <span className="text-optical-centre">Finish Later</span>
                 </button>
               ) : null}
             </span>
@@ -569,7 +569,7 @@ export function Flow({
                   onClick={onStartOver}
                   className={`relative h-11 shrink-0 rounded-lg px-2 text-sm font-semibold underline underline-offset-4 sm:h-8 ${INK}`}
                 >
-                  <span className="text-optical-centre">Start over</span>
+                  <span className="text-optical-centre">Start Over</span>
                 </button>
               </div>
             ) : null}

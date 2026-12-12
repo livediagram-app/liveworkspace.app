@@ -100,7 +100,7 @@ export const STEP_TITLES: Record<OnboardingStep, string> = {
   you: 'First, how people see you',
   connect: 'Connect what you already use',
   ai: 'Choose your AI',
-  tools: 'Work from your assistant and your terminal',
+  tools: 'Work from your assistant or your terminal',
   team: 'Bring your people',
   start: 'Make your first thing',
 };

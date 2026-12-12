@@ -208,7 +208,7 @@ describe('moving through it', () => {
     await heading('Welcome in, Sam.');
     press('Begin');
     await heading('First, how people see you.');
-    fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Sam R' } });
+    fireEvent.change(screen.getByLabelText('Display Name'), { target: { value: 'Sam R' } });
     press('Continue');
     expect(await heading('Connect what you already use.')).toBeTruthy();
     expect(patches.at(-1)).toEqual({ status: 'open', step: 'connect', skipped: [], done: ['you'] });
@@ -221,17 +221,17 @@ describe('moving through it', () => {
     await heading('Welcome in, Sam.');
     press('Begin');
     await heading('First, how people see you.');
-    press('Finish later');
+    press('Finish Later');
     expect(patches.at(-1)).toEqual({ status: 'later', step: 'you', skipped: [], done: [] });
     expect(events.at(-1)).toBe('Left You');
     expect(assign).toHaveBeenCalledWith('/explorer');
   });
 
-  it('Skip to my work on the welcome counts as Finish later', async () => {
+  it('Skip to My Work on the welcome counts as Finish Later', async () => {
     setup({ status: 'due' });
     render(<WelcomeFlow />);
     await heading('Welcome in, Sam.');
-    press('Skip to my work');
+    press('Skip to My Work');
     expect(patches.at(-1)).toEqual({ status: 'later', skipped: [], done: [] });
     expect(events.at(-1)).toBe('Left Welcome');
     expect(assign).toHaveBeenCalledWith('/explorer');
@@ -250,7 +250,7 @@ describe('resuming', () => {
       skipped: ['connect'],
       done: ['you'],
     });
-    press('Start over');
+    press('Start Over');
     expect(await heading('Welcome in, Sam.')).toBeTruthy();
     expect(patches.at(-1)).toEqual({ status: 'open', skipped: [], done: [] });
   });
@@ -301,7 +301,7 @@ describe('an invitation', () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
-  it('Set up my profile first carries on at You', async () => {
+  it('Set Up My Profile First carries on at You', async () => {
     setup(
       { status: 'due' },
       { 'GET /teams': () => ({ body: { teams: [], invitations: [invitation] } }) },
@@ -311,7 +311,7 @@ describe('an invitation', () => {
     press('Begin');
     await heading('Product Design is waiting for you.');
     act(() => {
-      press('Set up my profile first');
+      press('Set Up My Profile First');
     });
     expect(await heading('First, how people see you.')).toBeTruthy();
   });
@@ -481,7 +481,7 @@ describe('back where you were', () => {
         screen: 'you',
       }),
     );
-    press('Finish later');
+    press('Finish Later');
     expect(window.localStorage.getItem(WELCOME_MEMORY_KEY)).toBeNull();
   });
 
@@ -490,9 +490,9 @@ describe('back where you were', () => {
     setup({ status: 'due' }, aiRoute);
     render(<WelcomeFlow />);
     await heading('Choose your AI.');
-    const own = await screen.findByRole('radio', { name: /Your own key/ });
+    const own = await screen.findByRole('radio', { name: /Your Own Key/ });
     expect(own.getAttribute('aria-checked')).toBe('false');
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Choose Your own key' }))[0]!);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Choose Your Own Key' }))[0]!);
     await waitFor(() => expect(own.getAttribute('aria-checked')).toBe('true'));
   });
 });
@@ -547,7 +547,7 @@ describe('the Connect step’s reads', () => {
     render(<WelcomeFlow />);
     await heading('Connect what you already use.');
     expect(
-      await screen.findByRole('switch', { name: 'Notifications in this browser' }),
+      await screen.findByRole('switch', { name: 'Notifications in This Browser' }),
     ).toBeTruthy();
     // The picture's items, the art and the memory all re-render the flow after the reads land.
     await act(() => new Promise((done) => setTimeout(done, 300)));

@@ -87,6 +87,11 @@ export function Pill({
 export const GLASS =
   'rounded-[26px] bg-white/90 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07),0_30px_70px_-34px_rgba(15,23,42,0.35)] dark:bg-[#10141d]/90 dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.10),0_30px_80px_-30px_rgba(0,0,0,0.8)]';
 
+/** The tile one field or service sits on inside a panel (Connect's services, You's fields), so each reads as its own
+ *  control. */
+export const TILE =
+  'rounded-2xl bg-white/70 p-3.5 ring-1 ring-slate-900/10 lg:p-4 dark:bg-white/[0.04] dark:ring-white/10';
+
 const FIELD_BOX =
   'flex h-12 items-center gap-2.5 rounded-[14px] bg-white px-3.5 ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-sky-600 dark:bg-white/[0.06] dark:ring-white/15 dark:focus-within:ring-sky-300';
 

@@ -74,10 +74,10 @@ describe('Your AI', () => {
     data: { available, key, providers },
   });
 
-  it('moves on with Built-in AI and keeps nothing', async () => {
+  it('moves on with Built-In AI and keeps nothing', async () => {
     const request = requestOf(() => answer());
     inStep(<AiStep request={request} />);
-    expect(await screen.findByText(/costs you nothing and keeps no key/)).toBeTruthy();
+    expect(await screen.findByText('Free with your account')).toBeTruthy();
     expect(await press()).toBe(true);
     expect(request).toHaveBeenCalledTimes(1);
   });
@@ -87,7 +87,7 @@ describe('Your AI', () => {
       method === 'PUT' ? answer({ provider: 'anthropic', hint: 'abcd' }) : answer(),
     );
     inStep(<AiStep request={request} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your own key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
     const field = await screen.findByLabelText('Anthropic API key');
     fireEvent.change(field, { target: { value: ' sk-ant-secret ' } });
     expect(await press()).toBe(true);
@@ -105,7 +105,7 @@ describe('Your AI', () => {
       method === 'PUT' ? { ok: false, status: 400, error: 'key_rejected' } : answer(),
     );
     inStep(<AiStep request={request} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your own key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
     const field = await screen.findByLabelText<HTMLInputElement>('Anthropic API key');
     fireEvent.change(field, { target: { value: 'sk-ant-bad' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -117,17 +117,17 @@ describe('Your AI', () => {
 
   it('offers its two choices in the picture, each picking as its option does', async () => {
     inStep(<AiStep request={requestOf(() => answer())} />);
-    const own = await screen.findByRole('radio', { name: /Your own key/ });
-    expect(ctx.items?.['built-in']).toMatchObject({ label: 'Choose Built-in AI', pressed: true });
+    const own = await screen.findByRole('radio', { name: /Your Own Key/ });
+    expect(ctx.items?.['built-in']).toMatchObject({ label: 'Choose Built-In AI', pressed: true });
     await act(async () => ctx.items!.own!.run());
     expect(own.getAttribute('aria-checked')).toBe('true');
     expect(ctx.items?.own?.pressed).toBe(true);
   });
 
-  it('links Your own key to how to get each provider’s key, and the picked console, in new tabs', async () => {
+  it('links Your Own Key to how to get each provider’s key, and the picked console, in new tabs', async () => {
     inStep(<AiStep request={requestOf(() => answer())} />);
     expect(screen.queryByText('Don’t have a key?')).toBeNull();
-    fireEvent.click(await screen.findByRole('radio', { name: /Your own key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
     expect(await screen.findByText('Don’t have a key?')).toBeTruthy();
     const anthropic = screen.getByRole('link', { name: /How to get an Anthropic key/ });
     expect(anthropic.getAttribute('href')).toBe(
@@ -149,7 +149,7 @@ describe('Your AI', () => {
     expect(keyRefusal('rate_limited', 'OpenAI')).toMatch(/Nothing was saved\.$/);
   });
 
-  it('offers No AI under Your own key, saved as the step is left, in the picture too', async () => {
+  it('offers No AI under Your Own Key, saved as the step is left, in the picture too', async () => {
     let off = false;
     const request = requestOf((path, method, body) => {
       if (path === '/ai-off' && method === 'PUT') off = (body as { off: boolean }).off;
@@ -158,21 +158,21 @@ describe('Your AI', () => {
     inStep(<AiStep request={request} />);
     const radios = await screen.findAllByRole('radio');
     expect(
-      radios.map((r) => r.textContent?.match(/^(Built-in AI|Your own key|No AI)/)?.[1]),
-    ).toEqual(['Built-in AI', 'Your own key', 'No AI']);
+      radios.map((r) => r.textContent?.match(/^(Built-In AI|Your Own Key|No AI)/)?.[1]),
+    ).toEqual(['Built-In AI', 'Your Own Key', 'No AI']);
     expect(ctx.items?.off).toMatchObject({ label: 'Choose No AI', pressed: false });
     await act(async () => ctx.items!.off!.run());
     expect(radios[2]!.getAttribute('aria-checked')).toBe('true');
-    expect(await screen.findByText(/stay out of sight in every app/)).toBeTruthy();
+    expect(await screen.findByText('Hidden in every app')).toBeTruthy();
     expect(ctx.art.at(-1)).toEqual({ ai: { own: false, saved: false, off: true } });
     expect(await press()).toBe(true);
     expect(request).toHaveBeenLastCalledWith('/ai-off', 'PUT', { off: true });
-    // Back on the step with No AI kept: it starts there, and Built-in AI turns AI back on.
+    // Back on the step with No AI kept: it starts there, and Built-In AI turns AI back on.
     cleanup();
     inStep(<AiStep request={request} />);
     const again = await screen.findByRole('radio', { name: /No AI/ });
     await vi.waitFor(() => expect(again.getAttribute('aria-checked')).toBe('true'));
-    fireEvent.click(screen.getByRole('radio', { name: /Built-in AI/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Built-In AI/ }));
     expect(await press()).toBe(true);
     expect(request).toHaveBeenLastCalledWith('/ai-off', 'PUT', { off: false });
     expect(off).toBe(false);
@@ -196,11 +196,11 @@ describe('Your AI', () => {
     expect(await press()).toBe(true);
     cleanup();
     inStep(<AiStep request={requestOf(() => ({ ok: false, status: 503, error: 'x' }))} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your own key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/Couldn’t reach/);
     cleanup();
     inStep(<AiStep request={requestOf(() => answer(null, false))} />);
-    fireEvent.click(await screen.findByRole('radio', { name: /Your own key/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Your Own Key/ }));
     expect(await screen.findByText(/can’t be kept here/)).toBeTruthy();
   });
 });
@@ -236,7 +236,7 @@ describe('Assistant and CLI', () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
     expect(screen.getByText('Connected · Claude')).toBeTruthy();
-    expect(screen.getByText('Signed in')).toBeTruthy();
+    expect(screen.getByText('Signed In')).toBeTruthy();
     expect(onLive).toHaveBeenLastCalledWith(true);
     expect(ctx.said).toEqual(['Connected: Claude.', 'The CLI is signed in.']);
 
@@ -260,10 +260,10 @@ describe('Assistant and CLI', () => {
 });
 
 describe('Assistant and CLI’s links', () => {
-  it('opens Other assistants in a new tab, so the step stays', async () => {
+  it('opens Other Assistants in a new tab, so the step stays', async () => {
     const request = requestOf(() => ({ ok: true, data: { tokens: [] } }));
     inStep(<ToolsStep request={request} onLive={() => {}} />);
-    const link = await screen.findByRole('link', { name: /Other assistants/ });
+    const link = await screen.findByRole('link', { name: /Other Assistants/ });
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
@@ -375,7 +375,7 @@ describe('Team', () => {
     fireEvent.click(yesTile);
     const field = await screen.findByLabelText('Team name');
     expect(document.activeElement).toBe(field);
-    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Not Now' }));
     expect(await screen.findByRole('button', { name: /Yes, make a team/ })).toBe(
       document.activeElement,
     );
@@ -386,7 +386,7 @@ describe('Team', () => {
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
     await yes();
     fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
-    fireEvent.change(screen.getByLabelText('Invite by email'), { target: { value: 'maya' } });
+    fireEvent.change(screen.getByLabelText('Invite by Email'), { target: { value: 'maya' } });
     expect(await press()).toBe(false);
     expect((await screen.findByRole('alert')).textContent).toMatch(/“maya” doesn’t look/);
     expect(teams.create).not.toHaveBeenCalled();
@@ -404,7 +404,7 @@ describe('Team', () => {
     expect(
       screen.getByText(/starts a new organisation, named this or after the team/),
     ).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Invite by email'), {
+    fireEvent.change(screen.getByLabelText('Invite by Email'), {
       target: { value: 'maya@example.com, no@example.com' },
     });
     expect(await press()).toBe(false);
@@ -441,7 +441,7 @@ describe('Team', () => {
     fireEvent.change(screen.getByLabelText('New organisation’s name (optional)'), {
       target: { value: ' Northwind ' },
     });
-    fireEvent.click(screen.getByRole('switch', { name: 'Make a join link' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Make a Join Link' }));
     expect(await press()).toBe(true);
     expect(teams.create).toHaveBeenLastCalledWith({ name: 'Ops', organisation: 'Northwind' });
     cleanup();
@@ -459,7 +459,7 @@ describe('Team', () => {
     fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
     fireEvent.change(screen.getByLabelText('Organisation'), { target: { value: 'o1' } });
     expect(screen.queryByLabelText('New organisation’s name (optional)')).toBeNull();
-    fireEvent.click(screen.getByRole('switch', { name: 'Make a join link' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Make a Join Link' }));
     expect(await press()).toBe(true);
     expect(inside.create).toHaveBeenLastCalledWith({ name: 'Ops', organisationId: 'o1' });
   });
@@ -483,7 +483,7 @@ describe('Team', () => {
         'An organisation with this name already exists. Ask its admins to add this team. Continue asks to join it.',
       ),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('switch', { name: 'Make a join link' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Make a Join Link' }));
     expect(await press()).toBe(true);
     expect(teams.create).toHaveBeenLastCalledWith({ name: 'Riders', joinOrganisationId: 'o9' });
   });
@@ -526,7 +526,7 @@ describe('Team', () => {
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
     await yes();
     fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
-    fireEvent.click(screen.getByRole('switch', { name: 'Make a join link' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Make a Join Link' }));
     expect(await press()).toBe(true);
     expect(teams.resetInviteLink).not.toHaveBeenCalled();
     cleanup();
@@ -588,10 +588,10 @@ describe('Connect', () => {
     const connects = await screen.findAllByRole('link', { name: 'Connect' });
     expect(connects[0]!.getAttribute('href')).toContain('/drive/connect');
     expect(
-      await screen.findByRole('switch', { name: 'Notifications in this browser' }),
+      await screen.findByRole('switch', { name: 'Notifications in This Browser' }),
     ).toBeTruthy();
     expect(
-      screen.getByText('Drive and Google sign-in open Google, then bring you back to this step.'),
+      screen.getByText('Drive and Google Sign-In open Google, then bring you back to this step.'),
     ).toBeTruthy();
   });
 
@@ -621,15 +621,15 @@ describe('Connect', () => {
         here={() => 'https://www.liveworkspace.app/welcome'}
       />,
     );
-    await screen.findByRole('switch', { name: 'Notifications in this browser' });
+    await screen.findByRole('switch', { name: 'Notifications in This Browser' });
     await screen.findAllByRole('link', { name: 'Connect' });
     const tiles = container.querySelectorAll('[data-connect-tile]');
     expect(tiles).toHaveLength(3);
     const note = screen.getByText(/open Google, then bring you back/);
     expect(note.closest('[data-connect-tile]')).toBeNull();
     expect(ctx.items?.drive?.label).toBe('Connect Google Drive');
-    expect(ctx.items?.google?.label).toBe('Connect Google sign-in');
-    expect(ctx.items?.push?.label).toBe('Turn on notifications');
+    expect(ctx.items?.google?.label).toBe('Connect Google Sign-In');
+    expect(ctx.items?.push?.label).toBe('Turn On Notifications');
     await act(async () => ctx.items!.google!.run());
     expect(connectGoogle).toHaveBeenCalledTimes(1);
     ctx.items!.drive!.run();
@@ -649,7 +649,7 @@ describe('Connect', () => {
     expect(await screen.findByText('Syncing')).toBeTruthy();
     expect(await screen.findByText('Connected')).toBeTruthy();
     expect(ctx.items?.drive).toMatchObject({ label: 'Google Drive is syncing', disabled: true });
-    expect(ctx.items?.google).toMatchObject({ label: 'Google sign-in connected', disabled: true });
+    expect(ctx.items?.google).toMatchObject({ label: 'Google Sign-In connected', disabled: true });
     cleanup();
     inStep(
       <ConnectStep
@@ -687,7 +687,7 @@ describe('Connect', () => {
       />,
     );
     await screen.findByRole('button', { name: 'Add to Home Screen' });
-    expect(ctx.items?.push?.label).toBe('Add to Home Screen for notifications');
+    expect(ctx.items?.push?.label).toBe('Add to Home Screen for Notifications');
     act(() => ctx.items!.push!.run());
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
@@ -719,16 +719,15 @@ describe('You', () => {
     await act(async () => {});
     expect(host.save).toHaveBeenLastCalledWith({ color: expect.any(String) });
     expect(ctx.said.at(-1)).toMatch(/saved\.$/);
-    fireEvent.click(screen.getByRole('switch', { name: 'Show my Google picture' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Show My Google Picture' }));
     await act(async () => {});
     expect(host.save).toHaveBeenLastCalledWith({ showPicture: false });
-    fireEvent.click(screen.getByRole('button', { name: 'Change…' }));
-    fireEvent.change(await screen.findByLabelText('Time zone'), {
+    fireEvent.change(await screen.findByLabelText('Time Zone'), {
       target: { value: 'Asia/Tokyo' },
     });
     await act(async () => {});
     expect(host.save).toHaveBeenLastCalledWith({ timeZone: 'Asia/Tokyo' });
-    fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Sam R' } });
+    fireEvent.change(screen.getByLabelText('Display Name'), { target: { value: 'Sam R' } });
     expect(await press()).toBe(true);
     expect(host.save).toHaveBeenLastCalledWith({ name: 'Sam R' });
     expect(zoneChip('Asia/Tokyo', new Date(Date.UTC(2026, 0, 1, 0, 5)))).toBe('Tokyo · 09:05');
@@ -754,7 +753,7 @@ describe('You', () => {
     fireEvent.click(screen.getAllByRole('radio')[2]!);
     expect((await screen.findByRole('alert')).textContent).toBe('Couldn’t save that.');
     expect(automatic.getAttribute('aria-checked')).toBe('true');
-    fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Jo' } });
+    fireEvent.change(screen.getByLabelText('Display Name'), { target: { value: 'Jo' } });
     expect(await press()).toBe(false);
   });
 });
@@ -803,16 +802,16 @@ describe('The stage', () => {
   it('makes an offered item a named button doing its row’s work, and leaves the rest a picture', () => {
     const run = vi.fn();
     const items: ArtItems = {
-      'built-in': { label: 'Choose Built-in AI', pressed: false, run },
-      own: { label: 'Choose Your own key', pressed: true, run: () => {} },
+      'built-in': { label: 'Choose Built-In AI', pressed: false, run },
+      own: { label: 'Choose Your Own Key', pressed: true, run: () => {} },
     };
     const { container } = render(<StageArt screen="ai" me={me} phone={false} items={items} />);
     const group = screen.getByRole('group', { name: 'Your AI, in the picture' });
-    const button = screen.getByRole('button', { name: 'Choose Built-in AI' });
+    const button = screen.getByRole('button', { name: 'Choose Built-In AI' });
     expect(group.contains(button)).toBe(true);
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect(
-      screen.getByRole('button', { name: 'Choose Your own key' }).getAttribute('aria-pressed'),
+      screen.getByRole('button', { name: 'Choose Your Own Key' }).getAttribute('aria-pressed'),
     ).toBe('true');
     button.focus();
     expect(document.activeElement).toBe(button);
@@ -828,8 +827,8 @@ describe('The stage', () => {
   it('draws No AI as a third item under the prism, lit when picked, a button at least 44 px on a phone', () => {
     const run = vi.fn();
     const items: ArtItems = {
-      'built-in': { label: 'Choose Built-in AI', pressed: false, run: () => {} },
-      own: { label: 'Choose Your own key', pressed: false, run: () => {} },
+      'built-in': { label: 'Choose Built-In AI', pressed: false, run: () => {} },
+      own: { label: 'Choose Your Own Key', pressed: false, run: () => {} },
       off: { label: 'Choose No AI', pressed: true, run },
     };
     const offMe = { ...me, ai: { own: false, saved: false, off: true } };
@@ -856,11 +855,11 @@ describe('The stage', () => {
         phone
         items={{
           drive: { label: 'Google Drive is syncing', run: () => {}, disabled: true },
-          google: { label: 'Connect Google sign-in', run },
+          google: { label: 'Connect Google Sign-In', run },
         }}
       />,
     );
-    const google = screen.getByRole('button', { name: 'Connect Google sign-in' });
+    const google = screen.getByRole('button', { name: 'Connect Google Sign-In' });
     fireEvent.click(google);
     expect(run).toHaveBeenCalledTimes(1);
     expect(

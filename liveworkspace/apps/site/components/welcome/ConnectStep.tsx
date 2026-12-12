@@ -25,7 +25,7 @@ import type { ArtItems } from './art';
 import { safeDestination } from './destinations';
 import { useArtItems, useStep } from './flow-context';
 import { BellIcon, DriveMark, GoogleMark, PhoneIcon } from './icons';
-import { FAINT, INK, MUTED, Pill, StatusPill, Toggle } from './ui';
+import { FAINT, INK, MUTED, Pill, StatusPill, TILE, Toggle } from './ui';
 
 /** Marks a trip out to Google, so coming back reopens the step without "Welcome back". */
 export const AWAY_KEY = 'lw-welcome-away';
@@ -68,10 +68,7 @@ function Row({
   return (
     // A tile of its own, so the three never read as one control: its icon and action on top on a desktop (the words
     // under them), in one row on a phone, full width.
-    <li
-      data-connect-tile=""
-      className="flex flex-col gap-2 rounded-2xl bg-white/70 p-3.5 ring-1 ring-slate-900/10 lg:p-4 dark:bg-white/[0.04] dark:ring-white/10"
-    >
+    <li data-connect-tile="" className={`flex flex-col gap-2 ${TILE}`}>
       <div className="flex items-center gap-3.5 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-3">
         <span
           aria-hidden
@@ -162,7 +159,7 @@ export function ConnectStep({
     };
   }, [drive, announce]);
 
-  // Google sign-in: only for an account that can link it (none where the deployment has no Google).
+  // Google Sign-In: only for an account that can link it (none where the deployment has no Google).
   useEffect(() => {
     let live = true;
     void signInMethods().then((methods) => {
@@ -254,20 +251,20 @@ export function ConnectStep({
         ? { drive: { label: 'Google Drive is syncing', run: () => {}, disabled: true } }
         : {}),
     ...(google === 'off'
-      ? { google: { label: 'Connect Google sign-in', run: connectGoogleNow } }
+      ? { google: { label: 'Connect Google Sign-In', run: connectGoogleNow } }
       : google === 'on' || google === 'busy'
         ? {
             google: {
-              label: google === 'on' ? 'Google sign-in connected' : 'Connecting Google sign-in',
+              label: google === 'on' ? 'Google Sign-In connected' : 'Connecting Google Sign-In',
               run: () => {},
               disabled: true,
             },
           }
         : {}),
     ...(support === 'needs-install'
-      ? { push: { label: 'Add to Home Screen for notifications', run: openGuide } }
+      ? { push: { label: 'Add to Home Screen for Notifications', run: openGuide } }
       : push === 'off' && publicKey
-        ? { push: { label: 'Turn on notifications', run: () => void turnOnPush() } }
+        ? { push: { label: 'Turn On Notifications', run: () => void turnOnPush() } }
         : push === 'on' || push === 'busy'
           ? {
               push: {
@@ -291,7 +288,7 @@ export function ConnectStep({
       <StatusPill ok={false}>Checking</StatusPill>
     ) : (
       <Toggle
-        label="Notifications in this browser"
+        label="Notifications in This Browser"
         on={push === 'on'}
         disabled={push === 'busy' || push === 'on'}
         onChange={(on) => on && void turnOnPush()}
@@ -329,7 +326,7 @@ export function ConnectStep({
         {google !== 'hidden' ? (
           <Row
             icon={<GoogleMark size={20} />}
-            title="Google sign-in"
+            title="Google Sign-In"
             state={google === 'busy' ? 'off' : google}
             description="Sign in with one click, bring your picture"
             control={
@@ -380,7 +377,7 @@ export function ConnectStep({
         </p>
       ) : driveState !== 'hidden' || google !== 'hidden' ? (
         <p className={`mt-4 px-1 text-[13px] lg:mt-5 ${FAINT}`}>
-          Drive and Google sign-in open Google, then bring you back to this step.
+          Drive and Google Sign-In open Google, then bring you back to this step.
         </p>
       ) : null}
       {problem ? (

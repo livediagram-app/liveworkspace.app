@@ -353,6 +353,34 @@
   animation: wl-bar 1.4s ease-in-out infinite;
 }
 
+/* The You picture's cursor: a slow, wandering drift near the avatar, as a hand resting on a mouse moves it, so the
+   picture never sits frozen. --wl-reach scales the path (smaller on a phone). It stays to the avatar's lower right. */
+@keyframes wl-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  18% {
+    transform: translate(calc(var(--wl-reach, 1) * 26px), calc(var(--wl-reach, 1) * -10px));
+  }
+  37% {
+    transform: translate(calc(var(--wl-reach, 1) * 44px), calc(var(--wl-reach, 1) * 16px));
+  }
+  55% {
+    transform: translate(calc(var(--wl-reach, 1) * 18px), calc(var(--wl-reach, 1) * 34px));
+  }
+  74% {
+    transform: translate(calc(var(--wl-reach, 1) * -12px), calc(var(--wl-reach, 1) * 18px));
+  }
+  88% {
+    transform: translate(calc(var(--wl-reach, 1) * 6px), calc(var(--wl-reach, 1) * -6px));
+  }
+}
+.wl-drift {
+  animation: wl-drift 16s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
 /* Reduced motion: a 150 ms cross-fade and nothing else. */
 @media (prefers-reduced-motion: reduce) {
   .wl-flow *,
@@ -372,6 +400,7 @@
   }
   .wl-flow .wl-step-out,
   .wl-flow .wl-dash,
+  .wl-flow .wl-drift,
   .wl-flow .wl-spin,
   .wl-flow .wl-bar,
   .wl-flow .wl-satellite[data-lit] {
@@ -395,6 +424,7 @@
 }
 .wl-flow[data-reduce-motion] .wl-step-out,
 .wl-flow[data-reduce-motion] .wl-dash,
+.wl-flow[data-reduce-motion] .wl-drift,
 .wl-flow[data-reduce-motion] .wl-spin,
 .wl-flow[data-reduce-motion] .wl-bar,
 .wl-flow[data-reduce-motion] .wl-satellite[data-lit] {
