@@ -5,9 +5,9 @@
 // The drawing is a data-flow diagram inside its trust boundaries (Internet, Plateful VPC and the PCI zone nested in
 // it): external entities as squares, processes as circles, data stores as cylinders, flows as labelled arrows. Each
 // threat is a numbered badge attached to what it threatens (travelling with it), coloured by its rating. Beside it:
-// the STRIDE key, the three High threats as cards, and Shostack's four questions.
+// the STRIDE key over the three High threats as cards. Sized to the screen's shape, so it opens readable.
 //
-// Layers: "Model" is the boundaries, the DFD, its flows and the key; "Threats" the badges, cards and checklist.
+// Layers: "Model" is the boundaries, the DFD, its flows and the key; "Threats" the badges and cards.
 //
 // Pure: takes a centre (cx, cy), returns a fresh Element[].
 
@@ -41,12 +41,15 @@ const TITLE = 'Plateful checkout · Threat model (STRIDE)';
 const CAPTION =
   'Draw what you are building, mark what can go wrong on it, then track each threat until it is mitigated. Red dashed lines are trust boundaries.';
 
-const DFD_W = 1500;
-const DFD_H = 900;
-const SIDE_GAP = 64;
-const SIDE_W = 470;
-const PROC = 150;
+const DFD_W = 1150;
+const DFD_H = 800;
+const SIDE_GAP = 36;
+const SIDE_W = 400;
+const PROC = 130;
 const BADGE_H = 30;
+// The side panel's rows: a STRIDE row each, and a card each for the High threats.
+const STRIDE_ROW_H = 54;
+const TOP_CARD_H = 140;
 
 const BOUNDARY = '#dc2626';
 
@@ -91,31 +94,25 @@ const STRIDE: Record<StrideCategory, { hue: string; property: string; question: 
   },
 };
 
-const FOUR_QUESTIONS = [
-  { text: 'What are we working on?', done: true },
-  { text: 'What can go wrong?', done: true },
-  { text: 'What are we going to do about it?', done: false },
-  { text: 'Did we do a good job?', done: false },
-];
-
 type Kind = 'entity' | 'process' | 'store';
 // The diagram's elements, by the name the register uses, at their place in the DFD (top-left, DFD px).
+// Each gap a flow crosses is wide enough for its label.
 const NODES: readonly { name: string; kind: Kind; x: number; y: number }[] = [
-  { name: 'Customer app', kind: 'entity', x: 24, y: 150 },
-  { name: 'Restaurant tablet', kind: 'entity', x: 24, y: 640 },
-  { name: 'API gateway', kind: 'process', x: 370, y: 130 },
-  { name: 'Order service', kind: 'process', x: 650, y: 130 },
-  { name: 'Payment service', kind: 'process', x: 970, y: 130 },
-  { name: 'Orders DB', kind: 'store', x: 530, y: 470 },
-  { name: 'Card token vault', kind: 'store', x: 940, y: 420 },
-  { name: 'Webhook handler', kind: 'process', x: 970, y: 680 },
-  { name: 'Stripe', kind: 'entity', x: 1290, y: 470 },
+  { name: 'Customer app', kind: 'entity', x: 20, y: 140 },
+  { name: 'Restaurant tablet', kind: 'entity', x: 20, y: 610 },
+  { name: 'API gateway', kind: 'process', x: 300, y: 120 },
+  { name: 'Order service', kind: 'process', x: 540, y: 120 },
+  { name: 'Payment service', kind: 'process', x: 770, y: 120 },
+  { name: 'Orders DB', kind: 'store', x: 420, y: 430 },
+  { name: 'Card token vault', kind: 'store', x: 750, y: 360 },
+  { name: 'Webhook handler', kind: 'process', x: 770, y: 620 },
+  { name: 'Stripe', kind: 'entity', x: 975, y: 430 },
 ];
 
 const NODE_STYLE: Record<Kind, { w: number; h: number; fill: string; stroke: string }> = {
-  entity: { w: 190, h: 90, fill: PAPER, stroke: INK },
+  entity: { w: 170, h: 80, fill: PAPER, stroke: INK },
   process: { w: PROC, h: PROC, fill: '#eff6ff', stroke: '#1d4ed8' },
-  store: { w: 200, h: 120, fill: '#f8fafc', stroke: '#475569' },
+  store: { w: 180, h: 100, fill: '#f8fafc', stroke: '#475569' },
 };
 
 // The flows: from, to, the data on it, and the anchors it leaves and arrives at.
@@ -151,12 +148,17 @@ const FLOW_ANCHORS: Record<
 const BADGE_AT = ['top-right', 'top-left', 'bottom-right'] as const;
 
 export function buildThreatModel(cx: number, cy: number): Element[] {
+  const high = THREAT_EXAMPLES.filter((t) => threatRating(t.likelihood * t.impact) === 'High');
+  const panelH =
+    2 * (SECTION_H + 10) +
+    STRIDE_CATEGORIES.length * STRIDE_ROW_H +
+    18 +
+    high.length * (TOP_CARD_H + 10);
   const width = DFD_W + SIDE_GAP + SIDE_W;
-  const height = TECH_HEADER_H + 28 + DFD_H;
+  const height = TECH_HEADER_H + 28 + Math.max(DFD_H, panelH);
   const x0 = cx - width / 2;
   const y0 = cy - height / 2;
   const top = y0 + TECH_HEADER_H + 28;
-  const high = THREAT_EXAMPLES.filter((t) => threatRating(t.likelihood * t.impact) === 'High');
   const nodes = new Map<string, ShapeElement>();
   for (const n of NODES) nodes.set(n.name, node(n, x0, top));
   const flows = FLOWS.map(([from, to, label]) => {
@@ -220,9 +222,9 @@ function boundaries(x0: number, top: number): Element[] {
     ...SCAFFOLD,
   });
   return [
-    zone('Internet', 0, 20, 250, DFD_H - 20, 'Untrusted'),
-    zone('Plateful VPC', 310, 20, 900, DFD_H - 20, 'Trusted'),
-    zone('PCI zone', 880, 80, 310, 500, 'Card data', true),
+    zone('Internet', 0, 20, 210, DFD_H - 20, 'Untrusted'),
+    zone('Plateful VPC', 235, 20, 720, DFD_H - 20, 'Trusted'),
+    zone('PCI zone', 735, 70, 210, 430, 'Card data', true),
   ];
 }
 
@@ -293,11 +295,11 @@ function badges(nodes: Map<string, ShapeElement>): Element[] {
   });
 }
 
-// Beside the diagram: the STRIDE key, the High threats as cards, and the four questions.
+// Beside the diagram: the STRIDE key over the High threats as cards.
 function panel(x: number, y: number, high: typeof THREAT_EXAMPLES): Element[] {
   const out: Element[] = [...sectionHeading(x, y, SIDE_W, 'shield', 'STRIDE', 'What can go wrong')];
   let row = y + SECTION_H + 10;
-  const rowH = 60;
+  const rowH = STRIDE_ROW_H;
   const letter = 44;
   for (const cat of STRIDE_CATEGORIES) {
     const s = STRIDE[cat];
@@ -342,7 +344,7 @@ function panel(x: number, y: number, high: typeof THREAT_EXAMPLES): Element[] {
   row += 18;
   out.push(...sectionHeading(x, row, SIDE_W, 'alert-triangle', 'Top threats', 'Score 15 and over'));
   row += SECTION_H + 10;
-  const cardH = 122;
+  const cardH = TOP_CARD_H;
   for (const t of high) {
     const rating = threatRating(t.likelihood * t.impact);
     out.push(
@@ -392,19 +394,5 @@ function panel(x: number, y: number, high: typeof THREAT_EXAMPLES): Element[] {
     );
     row += cardH + 10;
   }
-  row += 18;
-  out.push(...sectionHeading(x, row, SIDE_W, 'help-circle', 'The four questions', 'Shostack'));
-  row += SECTION_H + 8;
-  out.push({
-    ...createShape('checklist', x, row),
-    width: SIDE_W,
-    height: FOUR_QUESTIONS.length * 32 + 24,
-    checklistItems: FOUR_QUESTIONS.map((q) => ({ ...q })),
-    fillColor: PAPER,
-    strokeColor: '#cbd5e1',
-    textColor: INK,
-    themeLockFill: true,
-    ...CONTENT,
-  });
   return out;
 }

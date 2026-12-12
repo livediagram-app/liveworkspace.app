@@ -335,39 +335,43 @@ export function templatePreviewGroup3(kind: TemplateKind): ReactElement | null {
     case 'flywheel':
       return (
         <svg width="70" height="46" viewBox="0 0 70 50" aria-hidden>
-          {/* A bold hub inside four hue-tinted stage wheels, a clockwise loop
-              of arcs, and the push / friction stickies in the corners. */}
+          {/* Four stage wheels round an open middle (the first stage filled
+              blue, the rest pale), a clockwise loop of arcs, the momentum
+              mark and its label at the centre, and the push / friction
+              stickies in the corners. */}
           <rect x="3" y="4" width="11" height="6" rx="0.6" fill="rgb(187 247 208)" />
           <rect x="56" y="40" width="11" height="6" rx="0.6" fill="rgb(254 205 211)" />
-          <circle
-            cx="35"
-            cy="25"
-            r="7"
-            fill="rgb(3 105 161)"
-            stroke="rgb(12 74 110)"
-            strokeWidth="1"
-            className="pv-pulse"
-            style={pv({ '--pv-at': '2700ms' })}
-          />
-          {/* Hover story: the wheel spins up, a full turn round the hub, and
-              the hub swells as the momentum lands. */}
+          <g className="pv-pulse" style={pv({ '--pv-at': '2700ms' })}>
+            <path
+              d="M 32.2 22.4 A 3 3 0 0 1 37.6 23.2 M 37.8 26.6 A 3 3 0 0 1 32.4 25.8"
+              fill="none"
+              stroke="rgb(37 99 235)"
+              strokeWidth="0.8"
+              strokeLinecap="round"
+            />
+            <polygon points="37.6,23.9 36.2,22.6 38.6,21.9" fill="rgb(37 99 235)" />
+            <polygon points="32.4,25.1 33.8,26.4 31.4,27.1" fill="rgb(37 99 235)" />
+            <rect x="30" y="30" width="10" height="1.6" rx="0.8" fill="rgb(30 64 175)" />
+          </g>
+          {/* Hover story: the wheel spins up, a full turn round the middle,
+              and the momentum mark swells as it lands. */}
           <g
             className="pv-spin"
             style={pv({ '--pv-origin': '35px 25px', '--pv-at': '900ms', '--pv-dur': '1800ms' })}
           >
             {[
-              { cx: 35, cy: 7, fill: 'rgb(219 234 254)' },
-              { cx: 53, cy: 25, fill: 'rgb(220 252 231)' },
-              { cx: 35, cy: 43, fill: 'rgb(254 243 199)' },
-              { cx: 17, cy: 25, fill: 'rgb(237 233 254)' },
+              { cx: 35, cy: 7, fill: 'rgb(37 99 235)' },
+              { cx: 53, cy: 25, fill: 'rgb(239 246 255)' },
+              { cx: 35, cy: 43, fill: 'rgb(239 246 255)' },
+              { cx: 17, cy: 25, fill: 'rgb(239 246 255)' },
             ].map((s) => (
               <circle
-                key={s.fill}
+                key={`${s.cx}-${s.cy}`}
                 cx={s.cx}
                 cy={s.cy}
                 r="5.5"
                 fill={s.fill}
-                stroke="rgb(14 165 233)"
+                stroke="rgb(37 99 235)"
                 strokeWidth="0.8"
               />
             ))}
@@ -381,16 +385,16 @@ export function templatePreviewGroup3(kind: TemplateKind): ReactElement | null {
                 key={d}
                 d={d}
                 fill="none"
-                stroke="rgb(51 65 85)"
+                stroke="rgb(59 130 246)"
                 strokeWidth="1.1"
                 strokeDasharray="1.6 1.1"
                 strokeLinecap="round"
               />
             ))}
-            <polygon points="52.5,19.5 50.5,17 54.5,17" fill="rgb(51 65 85)" />
-            <polygon points="40.5,42.5 43,40.5 43,44.5" fill="rgb(51 65 85)" />
-            <polygon points="17.5,30.5 19.5,33 15.5,33" fill="rgb(51 65 85)" />
-            <polygon points="29.5,7.5 27,9.5 27,5.5" fill="rgb(51 65 85)" />
+            <polygon points="52.5,19.5 50.5,17 54.5,17" fill="rgb(59 130 246)" />
+            <polygon points="40.5,42.5 43,40.5 43,44.5" fill="rgb(59 130 246)" />
+            <polygon points="17.5,30.5 19.5,33 15.5,33" fill="rgb(59 130 246)" />
+            <polygon points="29.5,7.5 27,9.5 27,5.5" fill="rgb(59 130 246)" />
           </g>
         </svg>
       );
@@ -847,120 +851,6 @@ export function templatePreviewGroup3(kind: TemplateKind): ReactElement | null {
             r="1.2"
             fill="rgb(14 165 233)"
             style={pv({ '--pv-dx': '29px', '--pv-at': '2800ms', '--pv-dur': '1200ms' })}
-          />
-        </svg>
-      );
-    case 'prioritization-matrix':
-      return (
-        <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-          {/* Four named quadrants (Quick wins green top-left, Big bets blue,
-              Fill-ins amber, Money pits rose) inside an impact / effort
-              L-frame arrowed toward "more", matching the builder. */}
-          {[
-            {
-              x: 12,
-              y: 3,
-              fill: 'rgb(220 252 231)',
-              stroke: 'rgb(134 239 172)',
-              ink: 'rgb(21 128 61)',
-            },
-            {
-              x: 44,
-              y: 3,
-              fill: 'rgb(219 234 254)',
-              stroke: 'rgb(147 197 253)',
-              ink: 'rgb(29 78 216)',
-            },
-            {
-              x: 12,
-              y: 23.5,
-              fill: 'rgb(254 243 199)',
-              stroke: 'rgb(252 211 77)',
-              ink: 'rgb(180 83 9)',
-            },
-            {
-              x: 44,
-              y: 23.5,
-              fill: 'rgb(255 228 230)',
-              stroke: 'rgb(253 164 175)',
-              ink: 'rgb(190 18 60)',
-            },
-          ].map((q) => (
-            <g key={`${q.x}-${q.y}`}>
-              <rect
-                x={q.x}
-                y={q.y}
-                width="31"
-                height="19.5"
-                rx="1.5"
-                fill={q.fill}
-                stroke={q.stroke}
-                strokeWidth="0.75"
-              />
-              <rect x={q.x + 2} y={q.y + 2} width="10" height="1.8" rx="0.9" fill={q.ink} />
-            </g>
-          ))}
-          <path
-            d="M8 45 L8 4 M6 7 L8 4 L10 7"
-            stroke="rgb(71 85 105)"
-            strokeWidth="1.1"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M8 46.5 L76 46.5 M73 44.5 L76 46.5 L73 48.5"
-            stroke="rgb(71 85 105)"
-            strokeWidth="1.1"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Placed ideas: yellow notes. Hover story: the undecided idea on
-              the divider is dragged into the Quick wins, and its dot-vote
-              tally pops on its corner. */}
-          {[
-            [15, 9],
-            [48, 9],
-            [58, 15],
-            [15, 30],
-            [50, 33],
-          ].map(([x, y]) => (
-            <rect
-              key={`${x}-${y}`}
-              x={x}
-              y={y}
-              width="11"
-              height="6"
-              rx="0.6"
-              fill="rgb(253 230 138)"
-            />
-          ))}
-          <rect
-            x="37.5"
-            y="18"
-            width="11"
-            height="6"
-            rx="0.6"
-            fill="rgb(253 230 138)"
-            stroke="rgb(180 83 9)"
-            strokeWidth="0.6"
-            className="pv-shift"
-            style={pv({
-              '--pv-dx': '-8.5px',
-              '--pv-dy': '-3px',
-              '--pv-at': '900ms',
-              '--pv-dur': '800ms',
-            })}
-          />
-          <circle
-            className="pv-new"
-            opacity="0"
-            cx="39.5"
-            cy="15.5"
-            r="2"
-            fill="rgb(15 23 42)"
-            style={pv({ '--pv-at': '1900ms' })}
           />
         </svg>
       );

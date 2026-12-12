@@ -1,0 +1,71 @@
+# Template quality
+
+Status: shipped (livediagram, Work Tracker 1721); the other apps follow (Work Tracker 1722 to 1726)
+
+A template is most people's first look at an app, so every template in every app is held to one bar: **at least 8.5
+out of 10** on the guide below, scored from a real screenshot of the template as the editor opens it (owner,
+2026-12-11: "templates are crucial to people having a good experience on our platform so they must all be world
+class"; "Having gigantic templates or with wasteful content or ugly layouts is undesirable"). livediagram's pass is
+the reference ([livediagram template quality](../../../../livediagram/docs/specs/008-canvas/template-quality.md)); each
+app's own spec adds what its templates are (pages, plans, designs) on top of this one.
+
+## The score
+
+Five criteria, two points each. Score from the screenshot, not the code: what a person sees when the template opens is
+what counts.
+
+| Criterion        | 2 (world class)                                                                                                                                                                          | 1 (flawed)                                                                                                      | 0 (failing)                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **First screen** | Opens framed on a 1440x900 desktop with its body text readable at the opening zoom (about 9 screen px or more); the subject fills the view, with no far corner pulling the fit out.      | Fits, but body text is small (zoom near 40% or under) or the view is half empty around a lopsided layout.       | Opens too small to read anything, or parts open off screen.             |
+| **Economy**      | Every element earns its place: one title, one short guide line at most, sample content that shows the method once. Its size suits its job (a 2x2 is small, a service blueprint is wide). | Some filler: an instruction said twice, a panel that repeats the title, more sample rows than the method needs. | Gigantic for its job, or padded with content nobody would keep.         |
+| **Layout**       | Aligned edges, even gaps, a clear reading order; lines clear of boxes and labels, square bends, no crossings that could be avoided, no text touching a border.                           | One or two slips: an uneven gap, a label on a line, a stray bend, a ragged edge.                                | Overlaps, lines through boxes, text over text, or no discernible order. |
+| **Content**      | Realistic and specific (names, numbers, dates that belong together), correct to the method's notation, and it teaches the method by example.                                             | Plausible but generic, or a notation slip.                                                                      | Placeholder words, contradictions, or the wrong method.                 |
+| **Finish**       | A clear hierarchy (title, sections, body), colour that means something and stays consistent, readable on its fills in light and dark.                                                    | Hierarchy or colour a little off: too many hues, a weak title, a fill that dims in dark.                        | Unreadable in a theme, clashing colours, or no hierarchy.               |
+
+Half points are allowed (a 1.5 is a near-miss on one detail). **Bands**: 9 to 10, a designer would ship it as the
+app's marketing image; 8.5 to 8.9, excellent with one small flaw; 7 to 8.4, good but a flaw a person notices; 5 to 6.9,
+weak; under 5, broken.
+
+## The method
+
+1. **Round 0.** Open every template through the editor's real template path, in the app's own port block, on a
+   1440x900 desktop, light and dark. Record the opening zoom and score each one with a one-line reason. Keep the scores
+   per round in one table.
+2. **Improve the weakest first.** Each change names the criterion it lifts.
+3. **Rescore from fresh screenshots** every round, never from memory or the code.
+4. **Keep the best version.** When a round lowers a template's score, put back its best version and stop changing it.
+5. **Stop** when every template is at least 8.5 and a further round raises no score.
+6. **Remove or merge** a template only with a strong written reason (it duplicates another, or its method is better
+   served by a sibling), and say so in the PR for the owner's review.
+7. The PR carries the per-template table (round 0, each round, final), before and after shots of every changed
+   template, and the lessons it learned. It stays `not-ready` until the owner has looked at the shots.
+
+## Lessons (from livediagram's pass)
+
+These are the faults that cost the most points in livediagram's round 0 (Work Tracker 1721), and what fixed them. Start
+each app's pass by checking its templates for them; most were one fix in shared code, not one per template.
+
+- **Check what lies over the first screen.** A tray, banner or panel that opens over the canvas can hide a template's
+  title. livediagram's "Example content" tray hid the title of about 40 templates until the opening fit learned to keep
+  content below it. Open each template the way a person does and look at the top edge first.
+- **The opening zoom is the first impression.** A template much wider or taller than the screen's shape opens small,
+  and a small opening makes every label unreadable however good the drawing. Lay a template out to the screen's
+  shape (about 16:10) and to the room the editor's own panels leave (a Map in a corner takes real width). A sitemap
+  flowing right instead of down went from 57% to 75%.
+- **Supporting panels go where they cost least.** A "run the session" kit, a key or a legend set beside a wide board
+  widens the fit for every element on it. Place it beside a tall board and under a wide one, by working out which
+  opens the board larger, and keep it no bigger than its content.
+- **A face is measured, not assumed.** Text widths estimated for one face clip in another: the hand-lettered face sets
+  wider than Inter, so boxes sized for Inter wrapped and lost their second line. Size each one-line box for the face it
+  is drawn in, and check hand-lettered templates closely.
+- **Lines are the first thing that looks wrong.** A spoke meeting the empty corner of a round node's box, parallel
+  lines where a bracket was meant, or a label on another line reads as broken. Anchor on the drawn outline, share one
+  trunk between siblings, and keep labels in open space.
+- **One guide, once.** Each template says how to use it at most once on the canvas; the rest belongs in its note,
+  which is out of the way until asked for.
+- **Size follows purpose.** A 2x2 or a column retro wants few, large elements; a C4 container diagram or a service
+  blueprint earns more. Judge size against what the method needs to show itself once.
+- **Realistic, connected sample content.** One story told through every part of the template (the same product, team
+  and dates) is what makes a template feel real.
+- **Dark mode is checked, not assumed.** Fills must keep their ink readable on a dark canvas, and a deliberately white
+  sheet (a Venn's, a canvas's circle) reads as a card there: decide it on purpose.

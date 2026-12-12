@@ -134,5 +134,4 @@ export const PLAN_ROWS: [string, string, string, string][] = [
   ['Raj Mehta', 'A launch story for the autumn campaign', 'Campaign stand-up · weekly', 'Ana'],
   ['Marco Rossi', 'Courier load forecast for big orders', 'Ops sync · weekly', 'Sam'],
   ['Tom Reid', 'Terms for splitting a payment', 'Doc review · each milestone', 'Ana'],
-  ['Aisha Bello', 'How a group order changes a shift', 'Courier forum · fortnightly', 'Sam'],
 ];

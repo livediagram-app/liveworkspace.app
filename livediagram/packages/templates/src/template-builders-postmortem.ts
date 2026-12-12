@@ -2,15 +2,16 @@
 // "Templates"): a blameless, SRE-style write-up of one worked incident,
 // Plateful's checkout outage (template-postmortem-data.ts holds the story).
 //
-// It reads top to bottom in the order a postmortem is written. A summary
-// band states what happened beside a Blameless reminder and a stat row of
-// the impact. The timeline runs left to right through the five phases
-// (trigger, detection, response, mitigation, resolution), each a column of
-// timestamped cards in its phase's hue, red through to green, with the
-// time-to-detect / mitigate / resolve spans bracketed underneath from the
-// moment impact began. Below, the five whys walk from the symptom down to a
-// systemic root cause, beside what we learned (contributing factors, what
-// went well, where we got lucky) and the prioritised action items that
+// It reads top to bottom in the order a postmortem is written, each section
+// a full-width band, so the report opens readable on a desktop screen. A
+// summary band states what happened beside a Blameless reminder and a stat
+// row of the impact. The timeline runs left to right through the five phases
+// (trigger, detection, response, mitigation, resolution), one timestamped
+// card each in its phase's hue, red through to green, with the time-to-detect
+// / mitigate / resolve spans bracketed underneath from the moment impact
+// began. The five whys walk left to right from the symptom to a systemic root
+// cause. Last, what we learned (contributing factors, what went well, where
+// we got lucky, one note each) beside the prioritised action items that
 // close the report.
 //
 // Layers: the "Report" scaffold is the frame a team reuses (section
@@ -25,6 +26,7 @@ import {
   createTable,
   createText,
   type Element,
+  type SessionButtonConfig,
   type TableCellStyle,
   createCalloutCard,
 } from '@livediagram/document';
@@ -54,60 +56,67 @@ import {
   sectionHeading,
 } from './template-report-kit';
 import { postmortemTimeline } from './template-postmortem-timeline';
-import { postmortemFiveWhys } from './template-postmortem-whys';
+import { postmortemFiveWhys, WHY_H } from './template-postmortem-whys';
 
-const WIDTH = 2080;
-const SECTION_GAP = 52;
+const WIDTH = 1560;
+const SECTION_GAP = 28;
+const SUMMARY_H = 156;
+const PHASE_HEAD_H = 48;
+const CARD_H = 84;
+const SPAN_PITCH = 36;
+const TIMELINE_H = SECTION_H + HEADING_GAP + PHASE_HEAD_H + CARD_H + 28 + 2 * SPAN_PITCH + 12;
+const WHYS_H = SECTION_H + HEADING_GAP + WHY_H;
+const FINDINGS_W = 740;
 
 export function buildIncidentPostmortem(cx: number, cy: number): Element[] {
-  const summaryH = 176;
-  const phaseHeadH = 56;
-  const cardH = 96;
-  const cardGap = 14;
-  const spanPitch = 44;
-  const timelineH =
-    SECTION_H + HEADING_GAP + phaseHeadH + 2 * cardH + cardGap + 36 + 2 * spanPitch + 12;
-  const findingsH = findingsHeight();
-  const actionsH = SECTION_H + HEADING_GAP + PM_ACTIONS.length * ACTION_ROW_H;
-  const lowerH = SECTION_H + HEADING_GAP + findingsH + 36 + actionsH;
-  const totalH = TECH_HEADER_H + 28 + summaryH + SECTION_GAP + timelineH + SECTION_GAP + lowerH;
+  const lowerH = SECTION_H + HEADING_GAP + Math.max(findingsHeight(), actionsHeight());
+  const totalH = TECH_HEADER_H + 20 + SUMMARY_H + TIMELINE_H + WHYS_H + lowerH + 3 * SECTION_GAP;
 
   const x0 = cx - WIDTH / 2;
   const y0 = cy - totalH / 2;
-  const summaryTop = y0 + TECH_HEADER_H + 28;
-  const timelineTop = summaryTop + summaryH + SECTION_GAP;
-  const lowerTop = timelineTop + timelineH + SECTION_GAP;
+  const summaryTop = y0 + TECH_HEADER_H + 20;
+  const timelineTop = summaryTop + SUMMARY_H + SECTION_GAP;
+  const whysTop = timelineTop + TIMELINE_H + SECTION_GAP;
+  const lowerTop = whysTop + WHYS_H + SECTION_GAP;
 
-  const elements: Element[] = [
-    ...techHeader(x0, y0, 1300, PM_TITLE, PM_CAPTION, {
+  // The lower band: what we learned on the left, the action items on the right.
+  const actionsX = x0 + FINDINGS_W + 48;
+  return [
+    ...techHeader(x0, y0, 1000, PM_TITLE, PM_CAPTION, {
       title: CONTENT.layerId,
       caption: SCAFFOLD.layerId,
     }),
     ...headerChips(x0 + WIDTH, y0 + 10),
-    ...summaryBand(x0, summaryTop, summaryH),
-    ...postmortemTimeline(x0, WIDTH, timelineTop, phaseHeadH, cardH, cardGap, spanPitch),
-  ];
-
-  // The lower half: the five whys on the left, what we learned and the
-  // action items stacked on the right, bottoms aligned.
-  const leftW = 620;
-  const rightX = x0 + leftW + 48;
-  const rightW = WIDTH - leftW - 48;
-  const bodyTop = lowerTop + SECTION_H + HEADING_GAP;
-  elements.push(
-    ...postmortemFiveWhys(x0, lowerTop, leftW, lowerH),
+    ...summaryBand(x0, summaryTop, SUMMARY_H),
+    ...postmortemTimeline(x0, WIDTH, timelineTop, PHASE_HEAD_H, CARD_H, SPAN_PITCH),
+    ...postmortemFiveWhys(x0, whysTop, WIDTH, WIDTH - TOOL_W - 24),
+    tool(x0 + WIDTH - TOOL_W, whysTop, { tool: 'timer', minutes: 15 }),
     ...sectionHeading(
-      rightX,
+      x0,
       lowerTop,
-      rightW,
+      FINDINGS_W,
       'layers',
       'What we learned',
       'Add a note to any column before the review',
     ),
-    ...findings(rightX, bodyTop, rightW, findingsH),
-    ...actionItems(rightX, bodyTop + findingsH + 36, rightW),
-  );
-  return elements;
+    ...findings(x0, lowerTop + SECTION_H + HEADING_GAP, FINDINGS_W, findingsHeight()),
+    ...actionItems(actionsX, lowerTop, x0 + WIDTH - actionsX),
+    tool(x0 + WIDTH - TOOL_W, lowerTop, { tool: 'vote', dots: 3 }),
+  ];
+}
+
+// The review's two tools, each at the end of the heading of the section it
+// runs: a timer for the five whys, a dot vote on the action items.
+const TOOL_W = 180;
+const TOOL_H = 52;
+function tool(x: number, headingTop: number, session: SessionButtonConfig): Element {
+  return {
+    ...createShape('session-button', x, headingTop + (SECTION_H - TOOL_H) / 2),
+    width: TOOL_W,
+    height: TOOL_H,
+    session,
+    ...CONTENT,
+  };
 }
 
 // Severity, status and review date, right-aligned on the title's line.
@@ -121,8 +130,8 @@ function headerChips(right: number, y: number): Element[] {
 
 // What happened in a paragraph, the blameless reminder, and the impact.
 function summaryBand(x0: number, top: number, h: number): Element[] {
-  const summaryW = 800;
-  const calloutW = 420;
+  const summaryW = 700;
+  const calloutW = 380;
   const gap = 24;
   const pad = 24;
   const statsX = x0 + summaryW + gap + calloutW + gap;
@@ -137,9 +146,9 @@ function summaryBand(x0: number, top: number, h: number): Element[] {
       ...SCAFFOLD,
     },
     {
-      ...createText(x0 + pad, top + 16),
+      ...createText(x0 + pad, top + 12),
       width: 300,
-      height: 32,
+      height: 30,
       label: 'Summary',
       textSize: 'sm',
       textBold: true,
@@ -148,9 +157,9 @@ function summaryBand(x0: number, top: number, h: number): Element[] {
       ...SCAFFOLD,
     },
     {
-      ...createText(x0 + pad, top + 50),
+      ...createText(x0 + pad, top + 44),
       width: summaryW - pad * 2,
-      height: h - 50 - 58,
+      height: h - 44 - 48,
       label: PM_SUMMARY,
       textSize: 'sm',
       textColor: INK,
@@ -159,7 +168,7 @@ function summaryBand(x0: number, top: number, h: number): Element[] {
       ...CONTENT,
     },
     {
-      ...createShape('square', x0 + pad, top + h - 50),
+      ...createShape('square', x0 + pad, top + h - 44),
       width: summaryW - pad * 2,
       height: 1,
       fillColor: RULE,
@@ -168,9 +177,9 @@ function summaryBand(x0: number, top: number, h: number): Element[] {
       ...SCAFFOLD,
     },
     {
-      ...createText(x0 + pad, top + h - 44),
+      ...createText(x0 + pad, top + h - 38),
       width: summaryW - pad * 2,
-      height: 30,
+      height: 28,
       label: PM_META,
       textSize: 'sm',
       textColor: MUTED,
@@ -202,9 +211,9 @@ function summaryBand(x0: number, top: number, h: number): Element[] {
   ];
 }
 
-const FINDING_PAD = 18;
-const FINDING_HEAD_H = 62;
-// Two lines of a finding at md, so the longer ones never clip.
+const FINDING_PAD = 16;
+const FINDING_HEAD_H = 42;
+// Three lines of a finding at md, so the longer ones never clip.
 const NOTE_H = 88;
 const NOTE_GAP = 10;
 
@@ -213,10 +222,12 @@ function findingsHeight(): number {
   return FINDING_PAD * 2 + FINDING_HEAD_H + notes * NOTE_H + (notes - 1) * NOTE_GAP;
 }
 
+const actionsHeight = () => PM_ACTIONS.length * ACTION_ROW_H;
+
 // Contributing factors, what went well and where we got lucky: three tinted
 // columns of notes in their column's hue, like a retro's.
 function findings(x0: number, top: number, w: number, h: number): Element[] {
-  const gap = 20;
+  const gap = 16;
   const colW = (w - gap * (PM_FINDINGS.length - 1)) / PM_FINDINGS.length;
   const elements: Element[] = [];
   PM_FINDINGS.forEach((col, i) => {
@@ -240,23 +251,13 @@ function findings(x0: number, top: number, w: number, h: number): Element[] {
         ...SCAFFOLD,
       },
       {
-        ...createText(x + FINDING_PAD + 36, top + FINDING_PAD - 2),
+        ...createText(x + FINDING_PAD + 34, top + FINDING_PAD - 1),
         width: colW - FINDING_PAD * 2 - 36,
-        height: 34,
+        height: 30,
         label: col.title,
-        textSize: 'md',
+        textSize: 'sm',
         textBold: true,
         textColor: col.hue.deep,
-        textAlignX: 'left',
-        ...SCAFFOLD,
-      },
-      {
-        ...createText(x + FINDING_PAD, top + FINDING_PAD + 34),
-        width: colW - FINDING_PAD * 2,
-        height: 24,
-        label: col.hint,
-        textSize: 'sm',
-        textColor: MUTED,
         textAlignX: 'left',
         ...SCAFFOLD,
       },
@@ -277,10 +278,10 @@ function findings(x0: number, top: number, w: number, h: number): Element[] {
       });
     });
   });
-  // Luck is not a plan: a four-leaf clover on the column that says so.
-  const size = 48;
+  // Luck is not a plan: a four-leaf clover on the corner of its note.
+  const size = 40;
   elements.push({
-    ...createShape('sticker', x0 + w - FINDING_PAD - size + 6, top + 8),
+    ...createShape('sticker', x0 + w - FINDING_PAD - size + 12, top + h - FINDING_PAD - size + 12),
     width: size,
     height: size,
     stickerId: 'emoji-clover',
@@ -290,7 +291,7 @@ function findings(x0: number, top: number, w: number, h: number): Element[] {
   return elements;
 }
 
-const ACTION_ROW_H = 46;
+const ACTION_ROW_H = 42;
 const HEAD_ROW: TableCellStyle = { bg: '#e2e8f0', textColor: INK, bold: true };
 const BODY: TableCellStyle = { bg: PAPER, textColor: INK };
 const TICKET: TableCellStyle = { bg: PAPER, textColor: '#0369a1', bold: true };
@@ -314,7 +315,7 @@ function actionItems(x0: number, top: number, w: number): Element[] {
     ...sectionHeading(
       x0,
       top,
-      w,
+      w - TOOL_W - 24,
       'check-circle',
       'Action items',
       'P1s land before the next checkout release',
@@ -328,7 +329,7 @@ function actionItems(x0: number, top: number, w: number): Element[] {
       headerRow: true,
       textSize: 'md',
       strokeColor: RULE,
-      colWidths: [110, null, 220, 120, 150],
+      colWidths: [84, null, 150, 76, 108],
       ...CONTENT,
     },
   ];

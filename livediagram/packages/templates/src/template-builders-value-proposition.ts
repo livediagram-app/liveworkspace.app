@@ -5,11 +5,12 @@
 // On the left the Value Map: a square of three sections (Products & Services the left half, Gain Creators top right,
 // Pain Relievers bottom right). On the right the Customer Profile: a circle split by two chords into Gains (top
 // left), Pains (bottom left) and Customer Jobs (the right third). Each section has its glyph, name and prompt, and
-// sticky notes in its own hue; the profile's are ranked most important first. Dashed fit lines run from each
-// reliever or creator to the pain or gain it answers. A left rail runs it as a session: the three steps, a timer, a
-// dot vote and a fit rating (so it opens in Workshop, templates-by-mode.md).
+// sticky notes in its own hue; the profile's are ranked most important first. A dashed fit line runs from a reliever
+// and a creator to the pain or gain it answers, the rest left for the team to join up. A row under the canvas runs it
+// as a session: a timer, a dot vote and a fit rating (so it opens in Workshop, templates-by-mode.md); how it runs is
+// the template's note.
 //
-// Layers: "Canvas" holds the square, circle, chords, section headings and rail labels; "Notes" the stickies, fit
+// Layers: "Canvas" holds the square, circle, chords, section headings and tool labels; "Notes" the stickies, fit
 // lines, ranks, the title and the session tools.
 //
 // Pure: takes a centre (cx, cy), returns a fresh Element[].
@@ -20,10 +21,8 @@ import {
   createShape,
   createSticky,
   createText,
-  runsPlainText,
   type Element,
   type StickyElement,
-  type TextRun,
 } from '@livediagram/document';
 import { techHeader, TECH_HEADER_H } from './template-builders-technical-kit';
 import { CONTENT, INK, PAPER, SCAFFOLD } from './template-report-kit';
@@ -31,15 +30,18 @@ import { CONTENT, INK, PAPER, SCAFFOLD } from './template-report-kit';
 const TITLE = 'FreshBox meal kits · Value Proposition Canvas';
 const CAPTION =
   'Profile the customer on the right first, then map what you offer on the left. A fit line joins each pain reliever and gain creator to what it answers.';
-const SEGMENT = 'Customer Profile: busy professionals cooking for two';
+const SEGMENT = 'Customer Profile: busy professionals';
 
-const RAIL_W = 300;
-const RAIL_GAP = 64;
-const SIDE = 820; // the square's side and the circle's diameter
-const MID_GAP = 220;
-const TOP = 56; // the two titles over the shapes
-const NOTE_W = 170;
-const NOTE_H = 100;
+const SIDE = 640; // the square's side and the circle's diameter
+const MID_GAP = 120;
+const TOP = 48; // the two titles over the shapes
+const NOTE_W = 150;
+const NOTE_H = 80;
+// The session row under the canvas: a label over each tool.
+const TOOLS_GAP = 28;
+const TOOL_W = 300;
+const TOOL_LABEL_H = 28;
+const TOOLS_H = TOOL_LABEL_H + 4 + 64;
 
 const HUE = {
   products: { note: '#c7d2fe', deep: '#3730a3', tint: '#eef2ff' },
@@ -52,55 +54,28 @@ const PRODUCTS = [
   'Weekly box: 3 dinners for two, £39',
   'App with one-tap swaps',
   'Chef chat, 7 days a week',
-  'Gift boxes and add-ons',
 ];
-const RELIEVERS = [
-  'A menu chosen for you each week',
-  'Portioned to the gram: nothing goes off',
-  'Every ingredient is in the box',
-];
-const CREATORS = [
-  '20-minute recipes, one pan',
-  'A new cuisine every week',
-  'Cost and calories shown per portion',
-];
+const RELIEVERS = ['A menu chosen for you each week', 'Portioned to the gram: nothing goes off'];
+const CREATORS = ['20-minute recipes, one pan', 'Cost and calories shown per portion'];
 const JOBS = [
   'Get a healthy dinner on the table on a weeknight',
   'Skip the weekly supermarket run',
-  'Cook something new together',
-  'Feel on top of the week',
 ];
-// Ranked most important first, two by two (row by row), so ranks 1 and 3 sit in the column nearest the Value Map.
-const PAINS = [
-  'No time to plan meals',
-  'Takeaway guilt: the cost and the salt',
-  'Food goes off in the fridge',
-  'Recipes need things we never have',
-];
-const GAINS = [
-  'On the table in under 30 minutes',
-  'Something to look forward to midweek',
-  'Learn a dish we can make again',
-  'Less waste, less spend',
-];
-// The fit drawn in so far: [reliever, pain] and [creator, gain], by index, each to a note in the near column so no
-// line crosses another note. The third reliever is left for the team to join up.
-const RELIEVES: readonly (readonly [number, number])[] = [
-  [0, 0],
-  [1, 2],
-];
-const CREATES: readonly (readonly [number, number])[] = [
-  [0, 0],
-  [1, 2],
-];
+// Ranked most important first, side by side, so the first sits nearest the Value Map.
+const PAINS = ['No time to plan meals', 'Food goes off in the fridge'];
+const GAINS = ['On the table in under 30 minutes', 'Less waste, less spend'];
+// The fit drawn in so far: [reliever, pain] and [creator, gain], by index, each to the note nearest the Value Map so
+// no line crosses another note. The second reliever and creator are left for the team to join up.
+const RELIEVES: readonly (readonly [number, number])[] = [[0, 0]];
+const CREATES: readonly (readonly [number, number])[] = [[0, 0]];
 
 export function buildValuePropositionCanvas(cx: number, cy: number): Element[] {
-  const width = RAIL_W + RAIL_GAP + SIDE + MID_GAP + SIDE;
-  const height = TECH_HEADER_H + 24 + TOP + SIDE;
+  const width = SIDE + MID_GAP + SIDE;
+  const height = TECH_HEADER_H + 20 + TOP + SIDE + TOOLS_GAP + TOOLS_H;
   const x0 = cx - width / 2;
   const y0 = cy - height / 2;
-  const top = y0 + TECH_HEADER_H + 24;
-  const sqX = x0 + RAIL_W + RAIL_GAP;
+  const top = y0 + TECH_HEADER_H + 20;
+  const sqX = x0;
   const shapesY = top + TOP;
   const ciX = sqX + SIDE + MID_GAP;
 
@@ -117,7 +92,7 @@ export function buildValuePropositionCanvas(cx: number, cy: number): Element[] {
   out.push(...vm.elements, ...cp.elements);
   for (const [r, p] of RELIEVES) out.push(fit(vm.relievers[r]!, cp.pains[p]!, HUE.pains.deep));
   for (const [c, g] of CREATES) out.push(fit(vm.creators[c]!, cp.gains[g]!, HUE.gains.deep));
-  out.push(...rail(x0, top));
+  out.push(...tools(x0, shapesY + SIDE + TOOLS_GAP));
   return out;
 }
 
@@ -216,48 +191,45 @@ function valueMap(x: number, y: number) {
     section(x + half, y, half, half, HUE.gains.tint),
     section(x + half, y + half, half, half, HUE.pains.tint),
     ...heading(
-      x + 22,
+      x + 20,
       y + 20,
-      half - 44,
+      half - 40,
       'package',
       'Products & Services',
       'What do we offer them?',
       HUE.products.deep,
     ),
     ...heading(
-      x + half + 22,
+      x + half + 20,
       y + 20,
-      half - 44,
+      half - 40,
       'trending-up',
       'Gain Creators',
-      'How do we create their gains?',
+      'How do we create gains?',
       HUE.gains.deep,
     ),
     ...heading(
-      x + half + 22,
+      x + half + 20,
       y + half + 20,
-      half - 44,
+      half - 40,
       'shield',
       'Pain Relievers',
-      'How do we relieve their pains?',
+      'How do we ease pains?',
       HUE.pains.deep,
     ),
   ];
   const products = PRODUCTS.map((t, i) =>
-    note(x + (half - 220) / 2, y + 110 + i * (NOTE_H + 24), t, HUE.products.note, 220),
+    note(x + (half - 240) / 2, y + 100 + i * (NOTE_H + 16), t, HUE.products.note, 240),
   );
-  // Two across, then one, under each right-hand heading.
-  const at = (i: number, top: number) => ({
-    x: x + half + 22 + (i % 2) * (NOTE_W + 26),
-    y: top + 96 + Math.floor(i / 2) * (NOTE_H + 18),
-  });
+  // Stacked under each right-hand heading.
+  const at = (i: number, top: number) => ({ x: x + half + 20, y: top + 92 + i * (70 + 12) });
   const creators = CREATORS.map((t, i) => {
     const p = at(i, y);
-    return note(p.x, p.y, t, HUE.gains.note);
+    return note(p.x, p.y, t, HUE.gains.note, half - 40, 70);
   });
   const relievers = RELIEVERS.map((t, i) => {
     const p = at(i, y + half);
-    return note(p.x, p.y, t, HUE.pains.note);
+    return note(p.x, p.y, t, HUE.pains.note, half - 40, 70);
   });
   elements.push(...products, ...creators, ...relievers);
   return { elements, creators, relievers };
@@ -266,7 +238,7 @@ function valueMap(x: number, y: number) {
 // The circle: two chords make Gains (top left), Pains (bottom left) and Customer Jobs (the right third).
 function profile(x: number, y: number) {
   const r = SIDE / 2;
-  const chordX = x + 560; // the jobs' chord, 150 right of centre
+  const chordX = x + 400; // the jobs' chord, 80 right of centre
   const half = Math.sqrt(r * r - (chordX - x - r) ** 2);
   const elements: Element[] = [
     {
@@ -294,33 +266,46 @@ function profile(x: number, y: number) {
       strokeWidth: 3,
       ...SCAFFOLD,
     },
-    ...heading(x + 190, y + 86, 300, 'star', 'Gains', 'What would delight them?', HUE.gains.deep),
     ...heading(
-      x + 190,
-      y + SIDE - 140,
-      300,
+      x + 130,
+      y + r - 196,
+      250,
+      'star',
+      'Gains',
+      'What would delight them?',
+      HUE.gains.deep,
+    ),
+    ...heading(
+      x + 130,
+      y + r + 124,
+      250,
       'alert-triangle',
       'Pains',
       'What annoys or worries them?',
       HUE.pains.deep,
     ),
-    ...heading(chordX + 18, y + 140, 150, 'target', 'Jobs', 'What they need done', HUE.jobs.deep),
+    ...heading(
+      chordX + 16,
+      y + r - 160,
+      180,
+      'target',
+      'Jobs',
+      'What they need done',
+      HUE.jobs.deep,
+    ),
   ];
-  // Gains and Pains two by two either side of the horizontal chord; the Jobs stacked in the right third.
-  const grid = (i: number, top: number) => ({
-    x: x + 110 + (i % 2) * (NOTE_W + 20),
-    y: top + Math.floor(i / 2) * (NOTE_H + 15),
-  });
+  // Gains and Pains side by side either side of the horizontal chord; the Jobs stacked in the right third.
+  const across = (i: number, top: number) => ({ x: x + 72 + i * (NOTE_W + 12), y: top });
   const gains = GAINS.map((t, i) => {
-    const p = grid(i, y + 178);
+    const p = across(i, y + r - 24 - NOTE_H);
     return note(p.x, p.y, t, HUE.gains.note);
   });
   const pains = PAINS.map((t, i) => {
-    const p = grid(i, y + r + 20);
+    const p = across(i, y + r + 24);
     return note(p.x, p.y, t, HUE.pains.note);
   });
   const jobs = JOBS.map((t, i) =>
-    note(chordX + 16, y + 200 + i * (NOTE_H + 12), t, HUE.jobs.note, NOTE_W, NOTE_H),
+    note(chordX + 16, y + r - 88 + i * (NOTE_H + 12), t, HUE.jobs.note, 170, NOTE_H),
   );
   elements.push(...gains, ...pains, ...jobs);
   // Ranks on the profile's notes: most important first.
@@ -360,74 +345,45 @@ function fit(from: StickyElement, to: StickyElement, colour: string): Element {
   };
 }
 
-// The session rail: how it runs, a timer, a vote on the pains and the team's read of the fit.
-function rail(x: number, y: number): Element[] {
-  const steps: TextRun[] = [
-    { text: 'How it runs', bold: true },
-    { text: '\n1. Profile the customer: jobs, then pains, then gains', size: 'sm' },
-    { text: '\n2. Map the value: products, then relievers and creators', size: 'sm' },
-    {
-      text: '\n3. Check the fit: a line from each reliever or creator to what it answers',
-      size: 'sm',
-    },
-    { text: '\nOne idea per sticky; rank the most important first.', size: 'sm', color: '#64748b' },
-  ];
-  let top = y + TOP;
-  const out: Element[] = [
-    {
-      ...createShape('square', x, top),
-      width: RAIL_W,
-      height: 300,
-      label: runsPlainText(steps),
-      richText: steps,
-      textSize: 'md',
-      textColor: INK,
-      textAlignX: 'left',
-      textAlignY: 'top',
-      fillColor: '#f8fafc',
-      strokeColor: '#cbd5e1',
-      borderRadius: 'md',
-      themeLockFill: true,
-      ...CONTENT,
-    },
-  ];
-  top += 324;
+// The session row: a timer, a vote on the strongest fit and the team's read of it, each under its label.
+function tools(x: number, y: number): Element[] {
   const label = (text: string, at: number): Element => ({
-    ...createText(x, at),
-    width: RAIL_W,
-    height: 28,
+    ...createText(at, y),
+    width: TOOL_W,
+    height: TOOL_LABEL_H,
     label: text,
     textSize: 'sm',
     textBold: true,
     textAlignX: 'left',
     ...SCAFFOLD,
   });
-  out.push(
-    label('10 minutes a side', top),
+  const col = (i: number) => x + i * (TOOL_W + 40);
+  const below = y + TOOL_LABEL_H + 4;
+  return [
+    label('15 minutes a side', col(0)),
     {
-      ...createShape('session-button', x, top + 32),
-      width: RAIL_W,
+      ...createShape('session-button', col(0), below),
+      width: TOOL_W,
       height: 64,
-      session: { tool: 'timer', minutes: 10 },
+      session: { tool: 'timer', minutes: 15 },
       ...CONTENT,
     },
-    label('Which pain matters most?', top + 124),
+    label('Which fit is strongest?', col(1)),
     {
-      ...createShape('session-button', x, top + 156),
-      width: RAIL_W,
+      ...createShape('session-button', col(1), below),
+      width: TOOL_W,
       height: 64,
       session: { tool: 'vote', dots: 3 },
       ...CONTENT,
     },
-    label('How strong is the fit?', top + 248),
+    label('How strong is the fit?', col(2)),
     {
-      ...createShape('rating', x, top + 280),
+      ...createShape('rating', col(2), below + 12),
       width: 220,
       height: 40,
       rating: 3,
       strokeColor: '#f59e0b',
       ...CONTENT,
     },
-  );
-  return out;
+  ];
 }

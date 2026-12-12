@@ -154,10 +154,9 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   // buttons without clipping — a card that arrives already cut off is the
   // first thing anybody sees.
   estimate: { width: 360, height: 310 },
-  // Quiz (docs/specs/012-collaboration/quiz.md): a square, because the face is a disc with the answers on a
-  // ring around it. Big enough that six answers fit round the ring at a
-  // readable size before anybody resizes it.
-  quiz: { width: 520, height: 520 },
+  // Quiz (docs/specs/012-collaboration/quiz.md "The footprint"): the closed disc's square, QUIZ_DISC_BOX at design
+  // scale, so the answers fan out round it at their readable size while a round runs.
+  quiz: { width: 240, height: 240 },
   // Temperature check (docs/specs/012-collaboration/temperature-check.md): five faces over five bars over
   // the mood meter. Wide enough for each face to carry its word, and tall
   // enough that the bars, the main read, get real height.

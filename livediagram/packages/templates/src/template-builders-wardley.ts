@@ -6,7 +6,7 @@
 // their need) sits at the top, and every component is one chip placed at its evolution and visibility, so dragging it
 // carries its name and its lines. Needs are plain lines; a movement is a dashed red arrow to a hollow ghost of where a
 // component is heading; inertia is a thick bar in front of a component. Three numbered plays sit on the map and are
-// spelt out beside it, over the questions to ask of a map and a legend.
+// spelt out beside it, over a legend. The map is sized to the screen's shape, so its chips open readable.
 //
 // Layers: "Map" holds the bands, rules, axes, stage names, panel headings and legend; "Components" the anchor,
 // chips, lines, movements, inertia, plays and their cards.
@@ -38,18 +38,17 @@ import {
   WARDLEY_COMPONENTS,
   WARDLEY_NEEDS,
   WARDLEY_PLAYS,
-  WARDLEY_QUESTIONS,
   WARDLEY_STAGES,
   WARDLEY_TITLE,
   WARDLEY_USER,
 } from './template-wardley-data';
 
-const MAP_W = 1480;
-const MAP_H = 880;
-const GUTTER = 104; // the y axis, its title and its Visible / Invisible ends, left of the map
-const UNDER_H = 96; // stage names, their traits and the Evolution title
-const SIDE_GAP = 56;
-const SIDE_W = 440;
+const MAP_W = 1040;
+const MAP_H = 640;
+const GUTTER = 96; // the y axis, its title and its Visible / Invisible ends, left of the map
+const UNDER_H = 112; // stage names, their traits (two lines in the narrow Genesis band) and the Evolution title
+const SIDE_GAP = 44;
+const SIDE_W = 400;
 const CHIP_H = 34;
 const STEP = 30;
 const GHOST = 24;
@@ -121,10 +120,11 @@ function stages(mapX: number, mapY: number): Element[] {
       {
         ...createText(x, mapY + MAP_H + 40),
         width: w,
-        height: 22,
+        height: 40,
         label: stage.trait,
         textSize: 'sm',
         textColor: MUTED,
+        textAlignY: 'top',
         ...SCAFFOLD,
       },
     );
@@ -182,7 +182,7 @@ function axes(x0: number, mapX: number, mapY: number): Element[] {
       ...SCAFFOLD,
     },
     {
-      ...createText(mapX, foot + 66),
+      ...createText(mapX, foot + 82),
       width: MAP_W,
       height: 30,
       label: 'Evolution  →',
@@ -372,7 +372,7 @@ function plays(components: Map<string, ShapeElement>): Element[] {
   });
 }
 
-// Beside the map: the plays spelt out, the questions to ask of a map, and the legend.
+// Beside the map: the plays spelt out, and the legend.
 function panel(x: number, y: number): Element[] {
   const out: Element[] = [...sectionHeading(x, y, SIDE_W, 'flag', 'Plays', 'What we do next')];
   const cardH = 96;
@@ -429,22 +429,6 @@ function panel(x: number, y: number): Element[] {
     top += cardH + 12;
   });
   top += 20;
-  out.push(...sectionHeading(x, top, SIDE_W, 'help-circle', 'Questions', 'Ask them often'));
-  top += SECTION_H + 8;
-  const checksH = WARDLEY_QUESTIONS.length * 32 + 24;
-  out.push({
-    ...createShape('checklist', x, top),
-    width: SIDE_W,
-    height: checksH,
-    checklistItems: WARDLEY_QUESTIONS.map((q) => ({ text: q.text, done: !!q.done })),
-    // Its own paper and ink, so it reads the same on a dark canvas.
-    fillColor: PAPER,
-    strokeColor: '#cbd5e1',
-    textColor: INK,
-    themeLockFill: true,
-    ...CONTENT,
-  });
-  top += checksH + 28;
   out.push(...sectionHeading(x, top, SIDE_W, 'map', 'Key', 'How to read it'));
   top += SECTION_H + 8;
   out.push(...legend(x, top));

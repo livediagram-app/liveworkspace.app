@@ -94,12 +94,12 @@ describe('every retro format', () => {
     }
   });
 
-  it('fills a real retro: a full board of distinct notes', () => {
+  it('fills a real retro: enough distinct notes to show the method', () => {
     const perCategory = {
       'start-stop-continue': 6,
       'mad-sad-glad': 6,
-      'four-ls': 6,
-      sailboat: 8,
+      'four-ls': 3,
+      sailboat: 3,
     } as const;
     for (const kind of kinds) {
       const labels = stickiesOf(buildTemplate(kind, 0, 0)).map((s) => s.label);
@@ -238,10 +238,10 @@ describe('4Ls template', () => {
       [longed, 'star'],
     ] as const) {
       expect(icons.some((i) => i.iconId === icon && inside(i, panel!))).toBe(true);
-      // Two rows of three.
+      // Three in a row.
       const notes = notesIn(els, panel!);
-      expect(notes).toHaveLength(6);
-      expect(new Set(notes.map((n) => n.y)).size).toBe(2);
+      expect(notes).toHaveLength(3);
+      expect(new Set(notes.map((n) => n.y)).size).toBe(1);
     }
   });
 
@@ -272,7 +272,6 @@ describe('sailboat template', () => {
   it('runs the ritual round a drawn scene on a blank canvas', () => {
     expect(templateCanvasOverrides('sailboat').backgroundPattern).toBe('blank');
     expectRitual(els, 'How’s the voyage feeling?', 8);
-    expect(shapesOf(els, 'agenda')[0]!.agendaItems!.map((i) => i.label)).toContain('Anchors');
     // The picture is locked against the theme so the sea stays blue.
     // (FreehandElement does not declare the flag; the theme reads it generically.)
     expect((sea as { themeLockFill?: boolean }).themeLockFill).toBe(true);
@@ -312,10 +311,10 @@ describe('sailboat template', () => {
     expect(rocks.y).toBeGreaterThan(waterline);
     expect(rocks.x).toBeGreaterThan(anchors.x + anchors.width);
     for (const [z, n] of [
-      [wind, 8],
-      [island, 8],
-      [anchors, 8],
-      [rocks, 8],
+      [wind, 4],
+      [island, 4],
+      [anchors, 3],
+      [rocks, 3],
     ] as const) {
       expect(notesIn(els, z)).toHaveLength(n);
     }
@@ -335,12 +334,14 @@ describe('sailboat template', () => {
     }
   });
 
-  it('opens with the rail on the left and closes with actions on the right', () => {
+  it('runs the ritual down one column right of the scene: mood, tools, then actions', () => {
     const scene = shapesOf(els, 'square').find((s) => s.fillColor === '#f0f9ff')!;
     const mood = shapesOf(els, 'temperature')[0]!;
+    const tools = shapesOf(els, 'session-button');
     const actions = panelOf(els, 'Action items');
-    expect(mood.x + mood.width).toBeLessThan(scene.x);
-    expect(actions.x).toBeGreaterThan(scene.x + scene.width);
-    expect(inside(shapesOf(els, 'progress-bar')[0]!, actions)).toBe(true);
+    for (const part of [mood, ...tools, actions])
+      expect(part.x).toBeGreaterThan(scene.x + scene.width);
+    expect(mood.y + mood.height).toBeLessThan(tools[0]!.y);
+    expect(tools[0]!.y + tools[0]!.height).toBeLessThan(actions.y);
   });
 });

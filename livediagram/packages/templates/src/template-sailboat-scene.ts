@@ -194,8 +194,8 @@ export function sceneSun(ox: number, oy: number, s: SceneLayout): Element[] {
   return [
     disc(glow, SCENE_COLOURS.sunGlow),
     disc(size, SCENE_COLOURS.sun),
-    gull(s.sunX - 250, cy - 150, 14),
-    gull(s.sunX - 212, cy - 176, 10),
+    gull(s.sunX - 200, cy - 100, 14),
+    gull(s.sunX - 165, cy - 122, 10),
   ];
 }
 
@@ -374,11 +374,11 @@ export function sceneIsland(ox: number, oy: number, s: SceneLayout): Element[] {
       ox,
       oy,
       [
-        [x - 140, wl + 6],
-        [x - 90, wl - 24],
+        [x - 110, wl + 6],
+        [x - 70, wl - 24],
         [x, wl - 40],
-        [x + 90, wl - 24],
-        [x + 140, wl + 6],
+        [x + 70, wl - 24],
+        [x + 110, wl + 6],
       ],
       { closed: true, fill: SCENE_COLOURS.sand, stroke: SCENE_COLOURS.sandEdge },
     ),

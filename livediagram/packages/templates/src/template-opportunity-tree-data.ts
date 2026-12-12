@@ -34,7 +34,7 @@ export const LEVELS = {
   },
   solutions: {
     name: 'Solutions',
-    rule: 'Three ideas for the target, compared side by side',
+    rule: 'Three ideas for the target',
     icon: 'zap',
     hue: { band: '#f0fdf4', tile: '#dcfce7', edge: '#16a34a', ink: '#166534' },
   },

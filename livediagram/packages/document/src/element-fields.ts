@@ -108,6 +108,7 @@ export const ELEMENT_FIELD_NAMES = {
     'quizStartedAt',
     'quizLockedAt',
     'quizRevealed',
+    'quizFootprint',
     ...DATA_SHAPE_FIELDS,
     // A chart linked to a liveplanner sheet (chart-sheet-source.ts); not liveplanner's own, so not shared.
     'chartSheetSource',

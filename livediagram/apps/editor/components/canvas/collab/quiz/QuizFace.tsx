@@ -5,6 +5,7 @@ import {
   clampQuizSeconds,
   QUIZ_DESIGN_SIZE,
   QUIZ_DISC_RADIUS,
+  quizFanFrame,
   quizOptionCentres,
   quizPickerKeys,
   quizPhase,
@@ -35,7 +36,8 @@ import { usePublishFaceControls } from '@/components/canvas/collab/face-controls
 // element's box, the same rule as every Collaborate card (CollabScale), so a
 // quiz made big for the back of the room gets bigger type rather than more
 // empty ring. Centred on the shorter axis, because a circle stretched to a
-// rectangle stops being one.
+// rectangle stops being one. A quiz made since the closed footprint has only its
+// disc in the box, and its answers fan out past the box while a round is in play.
 
 // The countdown ring sits just outside the disc.
 const RING_RADIUS = QUIZ_DISC_RADIUS + 7;
@@ -108,7 +110,10 @@ export function QuizFace({
       ? (tally[element.quizCorrect] ?? 0)
       : 0;
 
-  const scale = Math.min(element.width, element.height) / QUIZ_DESIGN_SIZE;
+  // The fan's square, relative to the box (quiz.md "The footprint"): the box itself on a quiz saved before, else the
+  // fan round the disc, past the box's edge.
+  const frame = quizFanFrame({ ...element, x: 0, y: 0 });
+  const scale = frame.scale;
   const c = QUIZ_DESIGN_SIZE / 2;
   const centres = quizOptionCentres(options.length);
   const canEdit = actions.save !== undefined && phase !== 'open';
@@ -172,8 +177,8 @@ export function QuizFace({
         style={{
           width: QUIZ_DESIGN_SIZE,
           height: QUIZ_DESIGN_SIZE,
-          left: (element.width - QUIZ_DESIGN_SIZE * scale) / 2,
-          top: (element.height - QUIZ_DESIGN_SIZE * scale) / 2,
+          left: frame.x,
+          top: frame.y,
           transform: `scale(${scale})`,
           transformOrigin: 'top left',
         }}

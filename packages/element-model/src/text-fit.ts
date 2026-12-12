@@ -15,9 +15,12 @@ const TEXT_FIT_MARGIN = 1.1;
 const TEXT_FIT_PAD = 8;
 // The widest a text grows to hold an agent's longer words on one line; past it the words wrap.
 export const TEXT_GROW_MAX = 1200;
-// The faces the estimate holds for: the default (unset, the UI sans) and Inter, and Caveat, narrower than both. A
-// text in any other face keeps its box.
-const FITTED_FONTS: ReadonlySet<string | undefined> = new Set([undefined, 'inter', 'caveat']);
+// The faces the estimate holds for: the default (unset, the UI sans) and Inter, and the hand face (the 'caveat' id,
+// drawn in Kalam since the fonts were made legible), each with how much wider than Inter's advances it sets: Kalam
+// runs 4 to 14% wider (measured in the browser over the templates' hand-lettered lines), so its words wrapped and
+// clipped in a box sized for Inter. A text in any other face keeps its box.
+const FACE_WIDTH: Readonly<Record<string, number>> = { inter: 1, caveat: 1.15 };
+const faceWidth = (font: string | undefined) => (font === undefined ? 1 : FACE_WIDTH[font]);
 
 export type FitText = {
   type: string;
@@ -47,7 +50,7 @@ export type FitText = {
 function fittable(el: FitText): boolean {
   if (el.type !== 'text' || !el.label?.trim()) return false;
   if (el.sizing !== undefined || el.richText !== undefined || el.textArc) return false;
-  if (el.fillColor || el.strokeColor || !FITTED_FONTS.has(el.font)) return false;
+  if (el.fillColor || el.strokeColor || faceWidth(el.font) === undefined) return false;
   return !el.rotation || (el.textAlignX ?? 'center') === 'center';
 }
 
@@ -72,7 +75,8 @@ export function textWordsWidth(el: FitText): number {
       Math.max(textAdvanceEm(line) * bold, glyphs * LABEL_ESTIMATE_CHAR_EM) + tracking * glyphs
     );
   };
-  const widest = Math.max(...shown.split('\n').map((line) => lineEm(line) * px));
+  const widest =
+    Math.max(...shown.split('\n').map((line) => lineEm(line) * px)) * faceWidth(el.font)!;
   return Math.ceil(widest * TEXT_FIT_MARGIN) + TEXT_FIT_PAD + 2 * PADDING_PX[el.padding ?? 'none'];
 }
 
@@ -116,8 +120,9 @@ export function textLinesAt(el: FitText, scale: number): number {
   const px = labelFontPx(readTextSize(el.textSize)) * scale;
   const bold = el.textBold === true || (el.fontWeight ?? 0) >= 600 ? BOLD_EM : 1;
   const room = Math.max(1, el.width - TEXT_FIT_PAD - 2 * PADDING_PX[el.padding ?? 'none']);
+  const face = faceWidth(el.font) ?? 1;
   const wordEm = (w: string) =>
-    Math.max(textAdvanceEm(w) * bold, [...w].length * LABEL_ESTIMATE_CHAR_EM);
+    Math.max(textAdvanceEm(w) * bold, [...w].length * LABEL_ESTIMATE_CHAR_EM) * face;
   const space = wordEm(' ');
   let lines = 0;
   for (const paragraph of (el.label ?? '').split('\n')) {

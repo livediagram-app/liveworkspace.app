@@ -48,20 +48,19 @@ describe('incident postmortem', () => {
       'Customer impact',
       'Peak error rate',
       'Failed checkouts',
-      'Orders at risk',
     ]);
     expect(stats[0]!.value).toBe('81 min');
   });
 
-  it('runs the timeline through five phases left to right, two timestamped cards each', () => {
+  it('runs the timeline through five phases left to right, one timestamped card each', () => {
     const phases = ['Trigger', 'Detection', 'Response', 'Mitigation', 'Resolution'];
     const heads = phases.map((p) => byLabel(els, p));
     for (let i = 1; i < heads.length; i++) expect(heads[i]!.x).toBeGreaterThan(heads[i - 1]!.x);
     const times = els.filter(
       (el) => el.type === 'text' && /^\d\d:\d\d/.test((el as { label?: string }).label ?? ''),
     ) as (Box & Element)[];
-    expect(times).toHaveLength(10);
-    // Timestamps read in order: column by column, top to bottom.
+    expect(times).toHaveLength(5);
+    // Timestamps read in order, left to right.
     const sorted = [...times].sort((a, b) => a.x - b.x || a.y - b.y);
     const clock = sorted.map((t) => (t as { label?: string }).label!.slice(0, 5));
     expect(clock).toEqual([...clock].sort());
@@ -69,7 +68,7 @@ describe('incident postmortem', () => {
     const cards = shapesOf(els, 'square').filter((s) =>
       times.some((t) => inside(t, s) && s.width < 500),
     );
-    expect(cards).toHaveLength(10);
+    expect(cards).toHaveLength(5);
     expect(new Set(cards.map((c) => c.fillColor)).size).toBe(5);
     expect(cards.every((c) => c.themeLockFill)).toBe(true);
   });
@@ -89,20 +88,20 @@ describe('incident postmortem', () => {
     expect(spans.every((a) => a.arrowEnds === 'both')).toBe(true);
   });
 
-  it('chains five whys down to a systemic root cause', () => {
+  it('chains five whys across to a systemic root cause', () => {
     const whys = labels(els).filter((l) => /^Why\b/.test(l));
     expect(whys).toHaveLength(5);
     expect(labels(els)).toContain('Root cause');
     const chain = arrowsOf(els).filter((a) => a.from.kind === 'pinned' && a.to.kind === 'pinned');
     expect(chain).toHaveLength(5);
-    expect(chain.every((a) => a.from.kind === 'pinned' && a.from.anchor === 's')).toBe(true);
+    expect(chain.every((a) => a.from.kind === 'pinned' && a.from.anchor === 'e')).toBe(true);
   });
 
-  it('files findings under three columns of stickies', () => {
+  it('files findings under three columns, one sticky each', () => {
     for (const title of ['Contributing factors', 'What went well', 'Where we got lucky'])
       expect(labels(els)).toContain(title);
     const notes = els.filter((el) => el.type === 'sticky');
-    expect(notes).toHaveLength(9);
+    expect(notes).toHaveLength(3);
     expect(new Set(notes.map((n) => (n as { fillColor?: string }).fillColor)).size).toBe(3);
   });
 
@@ -110,7 +109,7 @@ describe('incident postmortem', () => {
     const table = tableOf(els);
     expect(table.cells[0]).toEqual(['Priority', 'Action', 'Owner', 'Due', 'Ticket']);
     const rows = table.cells.slice(1);
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(3);
     for (const row of rows) {
       expect(row[0]).toMatch(/^P[12]$/);
       expect(row[2]).toMatch(/ · /);
@@ -130,6 +129,13 @@ describe('incident postmortem', () => {
     for (const l of ['SEV-2', 'Root cause', 'Plateful checkout outage · 14 Aug'])
       expect(content).toContain(l);
     expect(els.every((el) => el.layerId)).toBe(true);
+  });
+
+  it('runs the review on its own timer and vote, so no session kit is added', () => {
+    expect(shapesOf(els, 'session-button').map((b) => b.session)).toEqual([
+      { tool: 'timer', minutes: 15 },
+      { tool: 'vote', dots: 3 },
+    ]);
   });
 
   it('keeps the three sections apart, top to bottom', () => {
@@ -227,7 +233,10 @@ describe('risk matrix', () => {
   it('keeps the grid on the Matrix layer and the risks on top', () => {
     expect(cells.every((c) => c.layerId === TEMPLATE_SCAFFOLD_LAYER_ID)).toBe(true);
     expect(tableOf(els).layerId).toBe(TEMPLATE_CONTENT_LAYER_ID);
-    expect(shapesOf(els, 'session-button')[0]!.session).toEqual({ tool: 'vote', dots: 2 });
+    expect(shapesOf(els, 'session-button').map((b) => b.session)).toEqual([
+      { tool: 'timer', minutes: 15 },
+      { tool: 'vote', dots: 2 },
+    ]);
     // The register sits clear of the heatmap.
     const grid = cells.reduce(
       (b, c) => ({

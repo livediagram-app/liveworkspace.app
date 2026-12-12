@@ -16,7 +16,7 @@
 // collision should push along. Deliberately knows nothing about the element
 // model beyond boxes, so mind-map.ts keeps the tree walking.
 
-import { bestAnchorTowards } from './anchor-choice';
+import { anchorFraction, offeredAnchors } from './anchors';
 import type { Anchor, ShapeElement } from './element';
 
 export type MindFlow = 'tree' | 'leftward' | 'balanced' | 'downward' | 'upward' | 'bubble';
@@ -270,6 +270,52 @@ export function mindConnectorAnchors(
   const p = centre(parent);
   const c = centre(child);
   if (isVerticalMindFlow(flow)) return c.y >= p.y ? ['s', 'n'] : ['n', 's'];
-  if (flow === 'bubble') return [bestAnchorTowards(parent, c), bestAnchorTowards(child, p)];
+  if (flow === 'bubble') return [spokeAnchorTowards(parent, c), spokeAnchorTowards(child, p)];
   return c.x >= p.x ? ['e', 'w'] : ['w', 'e'];
+}
+
+// The anchors a bubble map's spoke may join: all sixteen, which on a round node sit round its outline every 45 degrees
+// with two more between each pair (at about 26.6 and 63.4 degrees), so a spoke to a bubble at any angle meets it
+// within a few degrees of its centre line.
+const SPOKE_ANCHORS: readonly Anchor[] = [
+  'n',
+  'nne',
+  'ne',
+  'ene',
+  'e',
+  'ese',
+  'se',
+  'sse',
+  's',
+  'ssw',
+  'sw',
+  'wsw',
+  'w',
+  'wnw',
+  'nw',
+  'nnw',
+];
+
+/**
+ * The anchor of a bubble map's spoke: of the anchors the node offers, the one pointing most nearly at the other
+ * node's centre, so a spoke runs centre to centre (radial) rather than leaving a face at a slant and meeting the
+ * other node off its axis.
+ */
+export function spokeAnchorTowards(node: ShapeElement, towards: { x: number; y: number }): Anchor {
+  const c = centre(node);
+  const want = Math.atan2(towards.y - c.y, towards.x - c.x);
+  const offered = new Set(offeredAnchors(node));
+  let best: Anchor = 'e';
+  let bestGap = Infinity;
+  for (const a of SPOKE_ANCHORS) {
+    if (!offered.has(a)) continue;
+    const { fx, fy } = anchorFraction(a);
+    const at = Math.atan2((fy - 0.5) * node.height, (fx - 0.5) * node.width);
+    const gap = Math.abs(Math.atan2(Math.sin(at - want), Math.cos(at - want)));
+    if (gap < bestGap) {
+      best = a;
+      bestGap = gap;
+    }
+  }
+  return best;
 }

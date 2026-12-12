@@ -203,203 +203,261 @@ export function templatePreviewGroup27(kind: TemplateKind): ReactElement | null 
       );
     }
     case 'c4-container': {
-      // A person outside the dashed system boundary; inside it the web app, the mobile app and the API over two
-      // services and their stores; a grey external system outside. Hover story: an order runs from the app through
-      // the API to the orders service and its store, the dots moving along each line.
+      // Two people above the dashed system boundary; inside it three apps over the API gateway, the two services
+      // under it and the stores at the foot; a grey external system outside on each side. Hover story: an order
+      // runs from the customer through an app and the gateway to the order service and its store.
       return (
         <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
           <Header />
-          <Person x={4} y={12} />
+          <Person x={26} y={8.5} />
+          <Person x={46} y={8.5} />
           <rect
-            x="16"
-            y="9"
-            width="50"
-            height="38"
+            x="14"
+            y="18"
+            width="52"
+            height="30"
             rx="1.4"
             fill="none"
             stroke={LINE}
             strokeWidth="0.5"
             strokeDasharray="1.4 0.8"
           />
-          <rect x="18" y="10.6" width="14" height="1" rx="0.5" fill={LINE} />
-          <C4Card x={19} y={14} w={13} h={7} tone="system" />
-          <C4Card x={35} y={14} w={13} h={7} tone="system" />
-          <C4Card x={27} y={25} w={14} h={7} tone="system" />
-          <C4Card x={19} y={37} w={13} h={7} tone="store" />
-          <C4Card x={45} y={37} w={13} h={7} tone="store" />
-          <C4Card x={69} y={25} w={9} h={7} tone="external" />
+          <rect x="16" y="46.2" width="12" height="0.9" rx="0.45" fill={LINE} />
+          <C4Card x={17} y={20} w={12} h={5} tone="system" />
+          <C4Card x={34} y={20} w={12} h={5} tone="system" />
+          <C4Card x={51} y={20} w={12} h={5} tone="system" />
+          <C4Card x={34} y={27} w={12} h={5} tone="system" />
+          <C4Card x={17} y={33.5} w={12} h={5} tone="system" />
+          <C4Card x={51} y={33.5} w={12} h={5} tone="system" />
+          <C4Card x={34} y={40} w={12} h={5} tone="store" />
+          <C4Card x={51} y={40} w={12} h={5} tone="store" />
+          <C4Card x={2} y={33.5} w={10} h={5} tone="external" />
+          <C4Card x={68} y={33.5} w={10} h={5} tone="external" />
           <path
-            d="M12 16 L19 17.5 M25.5 21 L31 25 M41.5 21 L37 25 M34 32 L25.5 37 M34 32 L51.5 37 M41 28.5 L69 28.5"
+            d="M30 16.5 L23 20 M50 16.5 L40 20 M54 16.5 L57 20 M23 25 L34 29.5 M40 25 L40 27 M57 25 L46 29.5 M37 32 L23 33.5 M43 32 L57 33.5 M17 36 L12 36 M63 36 L68 36 M57 38.5 L57 40 M53 38.5 L46 41.5 M34 42.5 L23 38.5"
             stroke={LINE}
             strokeWidth="0.45"
             fill="none"
           />
-          <Travel x={12} y={16} dx={7} dy={1.5} at={200} fill="rgb(37 99 235)" />
-          <Travel x={25.5} y={21} dx={5.5} dy={4} at={900} fill="rgb(37 99 235)" />
-          <Travel x={34} y={32} dx={-8.5} dy={5} at={1600} fill="rgb(37 99 235)" />
-          <Travel x={41} y={28.5} dx={28} dy={0} at={2300} fill="rgb(37 99 235)" />
+          <Travel x={50} y={16.5} dx={-10} dy={3.5} at={200} fill="rgb(37 99 235)" />
+          <Travel x={40} y={25} dx={0} dy={2} at={900} fill="rgb(37 99 235)" />
+          <Travel x={43} y={32} dx={14} dy={1.5} at={1600} fill="rgb(37 99 235)" />
+          <Travel x={57} y={38.5} dx={0} dy={1.5} at={2300} fill="rgb(37 99 235)" />
         </svg>
       );
     }
     case 'c4-component': {
-      // The calling container above the dashed container boundary; inside it the API over Pricing, Checkout and the
-      // Payment client, the repository and the publisher under Checkout; a grey payments provider outside to the
-      // right and the two stores below. Hover story: the order runs down the middle, gateway to the events topic.
+      // Inside the dashed container boundary, the API over Pricing, Checkout and the Payment client, the repository
+      // and the publisher under them; outside to the right the calling gateway, the payments provider and the events
+      // topic, the orders database below, and the key's swatches. Hover story: the order runs in from the gateway,
+      // down through Checkout and out to the events topic.
       return (
         <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
           <Header />
-          <C4Card x={27} y={9} w={14} h={5} tone="store" />
           <rect
-            x="8"
-            y="17"
-            width="52"
-            height="25"
+            x="4"
+            y="9"
+            width="53"
+            height="30"
             rx="1.4"
             fill="none"
             stroke={LINE}
             strokeWidth="0.5"
             strokeDasharray="1.4 0.8"
           />
-          <rect x="10" y="40" width="6" height="0.9" rx="0.45" fill={LINE} />
-          <C4Card x={27} y={19.5} w={14} h={5} tone="component" />
-          <C4Card x={11} y={27} w={14} h={5} tone="component" />
-          <C4Card x={27} y={27} w={14} h={5} tone="component" />
-          <C4Card x={43} y={27} w={14} h={5} tone="component" />
-          <C4Card x={11} y={34.5} w={14} h={5} tone="component" />
-          <C4Card x={27} y={34.5} w={14} h={5} tone="component" />
-          <C4Card x={64} y={27} w={13} h={5} tone="external" />
-          <C4Card x={11} y={44.5} w={14} h={4.5} tone="store" />
-          <C4Card x={27} y={44.5} w={14} h={4.5} tone="store" />
+          <rect x="6" y="37" width="8" height="0.9" rx="0.45" fill={LINE} />
+          <C4Card x={23} y={11} w={14} h={5} tone="component" />
+          <C4Card x={7} y={20} w={14} h={5} tone="component" />
+          <C4Card x={23} y={20} w={14} h={5} tone="component" />
+          <C4Card x={39} y={20} w={14} h={5} tone="component" />
+          <C4Card x={7} y={29} w={14} h={5} tone="component" />
+          <C4Card x={23} y={29} w={14} h={5} tone="component" />
+          <C4Card x={62} y={11} w={15} h={5} tone="store" />
+          <C4Card x={62} y={20} w={15} h={5} tone="external" />
+          <C4Card x={62} y={29} w={15} h={5} tone="store" />
+          <C4Card x={7} y={42} w={14} h={5} tone="store" />
+          {(['store', 'component', 'external'] as const).map((t, i) => (
+            <rect key={t} x={40 + i * 6} y="44" width="4" height="2" rx="0.4" fill={C4[t][0]} />
+          ))}
           <path
-            d="M34 14 L34 19.5 M34 24.5 L34 27 M27 29.5 L25 29.5 M41 29.5 L43 29.5 M57 29.5 L64 29.5 M34 32 L34 34.5 M29 32 L22 34.5 M18 39.5 L18 44.5 M34 39.5 L34 44.5"
+            d="M62 13.5 L37 13.5 M30 16 L30 20 M23 22.5 L21 22.5 M37 22.5 L39 22.5 M53 22.5 L62 22.5 M25 25 L16 29 M30 25 L30 29 M37 31.5 L62 31.5 M14 34 L14 42"
             stroke={LINE}
             strokeWidth="0.45"
             fill="none"
           />
-          <Travel x={34} y={14} dx={0} dy={5.5} at={200} fill="rgb(37 99 235)" />
-          <Travel x={34} y={24.5} dx={0} dy={2.5} at={900} fill="rgb(37 99 235)" />
-          <Travel x={34} y={32} dx={0} dy={2.5} at={1600} fill="rgb(37 99 235)" />
-          <Travel x={34} y={39.5} dx={0} dy={5} at={2300} fill="rgb(37 99 235)" />
+          <Travel x={62} y={13.5} dx={-25} dy={0} at={200} fill="rgb(37 99 235)" />
+          <Travel x={30} y={16} dx={0} dy={4} at={900} fill="rgb(37 99 235)" />
+          <Travel x={30} y={25} dx={0} dy={4} at={1600} fill="rgb(37 99 235)" />
+          <Travel x={37} y={31.5} dx={25} dy={0} at={2300} fill="rgb(37 99 235)" />
         </svg>
       );
     }
     case 'architecture-decision-record': {
-      // The record's header with its status chip, the Context and Drivers panels, the options table with the chosen
-      // row tinted, the decision card, and the consequences on stickies with the follow-ups list. Hover story: the
-      // chosen row lights, the Accepted chip lands and the first follow-ups tick off.
-      const rows = [0, 1, 2];
+      // The record's header with its status chip; Context, Decision drivers and the blue Decision card across the
+      // top; the options table full width with the chosen row tinted; What changes (before and after) beside the
+      // Consequences stickies. Hover story: the chosen row lights, the Accepted chip lands and an event runs the new
+      // path through the topic.
+      const cols = [22, 36, 50, 64];
       return (
         <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
           <Header />
-          <rect
-            x="4"
-            y="10"
-            width="22"
-            height="9"
-            rx="1"
-            fill="rgb(248 250 252)"
-            stroke={MUTED}
-            strokeWidth="0.4"
-          />
-          <rect
-            x="4"
-            y="21"
-            width="22"
-            height="9"
-            rx="1"
-            fill="rgb(248 250 252)"
-            stroke={MUTED}
-            strokeWidth="0.4"
-          />
-          {[12, 14.5, 23, 25.5].map((y) => (
-            <rect key={y} x="6" y={y} width="16" height="0.9" rx="0.45" fill={MUTED} />
+          {[4, 28].map((x) => (
+            <g key={x}>
+              <rect
+                x={x}
+                y="9"
+                width="22"
+                height="10"
+                rx="1"
+                fill="rgb(248 250 252)"
+                stroke={MUTED}
+                strokeWidth="0.4"
+              />
+              <rect x={x + 2} y="11" width="9" height="1.2" rx="0.6" fill={INK} />
+              {[13.8, 15.8].map((y) => (
+                <rect key={y} x={x + 2} y={y} width="17" height="0.8" rx="0.4" fill={MUTED} />
+              ))}
+            </g>
           ))}
           <rect
-            x="29"
-            y="10"
-            width="26"
-            height="20"
+            x="52"
+            y="9"
+            width="24"
+            height="10"
+            rx="1"
+            fill="rgb(239 246 255)"
+            stroke="rgb(37 99 235)"
+            strokeWidth="0.6"
+          />
+          <rect x="52.3" y="9.3" width="23.4" height="2.4" rx="0.8" fill="rgb(37 99 235)" />
+          <rect x="54" y="13.8" width="18" height="0.8" rx="0.4" fill="rgb(96 165 250)" />
+          <rect x="54" y="15.8" width="14" height="0.8" rx="0.4" fill="rgb(96 165 250)" />
+          <rect
+            x="4"
+            y="21.5"
+            width="72"
+            height="11.4"
             rx="0.8"
             fill={PAPER}
             stroke={MUTED}
             strokeWidth="0.4"
           />
-          <rect x="29" y="10" width="26" height="4" rx="0.8" fill="rgb(226 232 240)" />
-          {rows.map((r) => (
+          <rect x="4" y="21.5" width="72" height="2.85" rx="0.8" fill="rgb(226 232 240)" />
+          {[0, 1, 2].map((r) => (
             <g key={r}>
               <rect
-                x="29"
-                y={15 + r * 5}
-                width="26"
-                height="4.6"
-                fill={r === 1 ? 'rgb(220 252 231)' : PAPER}
+                x="4"
+                y={24.35 + r * 2.85}
+                width="72"
+                height="2.85"
+                fill={r === 1 ? 'rgb(219 234 254)' : PAPER}
                 stroke="rgb(226 232 240)"
                 strokeWidth="0.3"
               />
               <rect
-                x="31"
-                y={16.8 + r * 5}
-                width="12"
-                height="0.9"
-                rx="0.45"
-                fill={r === 1 ? 'rgb(21 128 61)' : MUTED}
+                x="6"
+                y={25.35 + r * 2.85}
+                width="10"
+                height="0.8"
+                rx="0.4"
+                fill={r === 1 ? 'rgb(29 78 216)' : INK}
               />
+              {cols.map((x) => (
+                <rect
+                  key={x}
+                  x={x}
+                  y={25.35 + r * 2.85}
+                  width="8"
+                  height="0.8"
+                  rx="0.4"
+                  fill={MUTED}
+                />
+              ))}
             </g>
           ))}
+          {/* What changes: before (one service calling two) and after (one event, read by both). */}
           <rect
-            x="58"
-            y="10"
-            width="18"
-            height="20"
+            x="4"
+            y="35"
+            width="44"
+            height="12.5"
             rx="1"
-            fill="rgb(240 253 244)"
-            stroke="rgb(22 163 74)"
-            strokeWidth="0.6"
-          />
-          <rect x="60" y="13" width="12" height="1.2" rx="0.6" fill="rgb(20 83 45)" />
-          <rect x="60" y="16" width="14" height="0.9" rx="0.45" fill="rgb(74 222 128)" />
-          <rect x="60" y="18.4" width="10" height="0.9" rx="0.45" fill="rgb(74 222 128)" />
-          <Note x={4} y={34} w={14} h={11} hue="green" />
-          <Note x={20} y={34} w={14} h={11} hue="amber" />
-          <Note x={36} y={34} w={14} h={11} hue="rose" />
-          <rect
-            x="54"
-            y="34"
-            width="22"
-            height="11"
-            rx="1"
-            fill={PAPER}
+            fill="rgb(248 250 252)"
             stroke={MUTED}
             strokeWidth="0.4"
           />
-          {[36, 39, 42].map((y) => (
-            <g key={y}>
-              <rect
-                x="56"
-                y={y}
-                width="1.6"
-                height="1.6"
-                rx="0.3"
-                fill={PAPER}
-                stroke="rgb(14 165 233)"
-                strokeWidth="0.35"
-              />
-              <rect x="59" y={y + 0.4} width="14" height="0.9" rx="0.45" fill={MUTED} />
-            </g>
+          <rect x="6" y="36.6" width="10" height="1.1" rx="0.55" fill={INK} />
+          {[
+            [6, 41.6],
+            [15, 39.4],
+            [15, 43.8],
+            [26, 41.6],
+            [42, 39.4],
+            [42, 43.8],
+          ].map(([x, y]) => (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="5"
+              height="2.4"
+              rx="0.4"
+              fill={PAPER}
+              stroke={LINE}
+              strokeWidth="0.4"
+            />
           ))}
+          <rect
+            x="34"
+            y="41.6"
+            width="5"
+            height="2.4"
+            rx="1.2"
+            fill="rgb(254 243 199)"
+            stroke="rgb(245 158 11)"
+            strokeWidth="0.4"
+          />
+          <path
+            d="M11 42.4 L15 40.6 M11 43.2 L15 45"
+            stroke="rgb(225 29 72)"
+            strokeWidth="0.4"
+            fill="none"
+          />
+          <path
+            d="M31 42.8 L34 42.8 M39 42.4 L42 40.6 M39 43.2 L42 45"
+            stroke="rgb(22 163 74)"
+            strokeWidth="0.4"
+            fill="none"
+          />
+          {/* Consequences: what gets better, what it costs us. */}
+          <rect
+            x="50"
+            y="35"
+            width="26"
+            height="12.5"
+            rx="1"
+            fill="rgb(248 250 252)"
+            stroke={MUTED}
+            strokeWidth="0.4"
+          />
+          <rect x="52" y="36.6" width="10" height="1.1" rx="0.55" fill={INK} />
+          <Note x={52} y={39} w={10.5} h={3.6} hue="green" />
+          <Note x={63.5} y={39} w={10.5} h={3.6} hue="amber" />
+          <Note x={52} y={43.4} w={10.5} h={3.6} hue="green" />
+          <Note x={63.5} y={43.4} w={10.5} h={3.6} hue="amber" />
           <Pop
             at={300}
-            x={29}
-            y={20}
-            width="26"
-            height="4.6"
+            x={4}
+            y={27.2}
+            width="72"
+            height="2.85"
             fill="none"
-            stroke="rgb(22 163 74)"
+            stroke="rgb(37 99 235)"
             strokeWidth="0.6"
           />
           <Pop at={1000} x={60} y={2.8} width="14" height="3.4" rx="1.7" fill="rgb(22 163 74)" />
-          <Pop at={1800} x={56} y={36} width="1.6" height="1.6" rx="0.3" fill="rgb(14 165 233)" />
-          <Pop at={2300} x={56} y={39} width="1.6" height="1.6" rx="0.3" fill="rgb(14 165 233)" />
+          <Travel x={31} y={42.8} dx={3} dy={0} at={1800} fill="rgb(22 163 74)" />
+          <Travel x={39} y={42.8} dx={3} dy={-2} at={2400} fill="rgb(22 163 74)" />
         </svg>
       );
     }

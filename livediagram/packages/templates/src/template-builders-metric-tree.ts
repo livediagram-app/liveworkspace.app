@@ -38,9 +38,12 @@ const CAPTION =
 // The north star's goal, for its progress ring.
 export const NORTH_STAR_GOAL = 55_000;
 
-const RAIL_W = 200;
-const CARD_W = 250;
-const PITCH = 310; // a leaf's slot: its card and the gap after it
+const RAIL_W = 164;
+const CARD_W = 190;
+// A leaf's slot: its card and the gap after it, wide enough for an operator or a corner tag between two cards.
+const PITCH = 250;
+// The tree's width in slots: six leaf slots (0 to 5) hold every level, so it opens to the screen's shape.
+const SLOTS = 5;
 const LEVEL_GAP = 92;
 const LEVEL_H = [150, 130, 130, 176];
 // A card's height under the north star, centred in its level's band.
@@ -88,7 +91,7 @@ function nodes(): Node[] {
       trend: 0.06,
       kind: 'north',
       level: 0,
-      slot: 4.05,
+      slot: 3,
     },
     {
       id: 'actives',
@@ -103,13 +106,13 @@ function nodes(): Node[] {
     },
     {
       id: 'orders',
-      name: 'Orders per active customer',
+      name: 'Orders per customer',
       value: b.ordersPerCustomer.toFixed(2),
       owner: OWNER.ordersPerCustomer,
       trend: 0.018,
       kind: 'input',
       level: 1,
-      slot: 4.05,
+      slot: 3,
       parent: 'ns',
     },
     {
@@ -120,7 +123,7 @@ function nodes(): Node[] {
       trend: -0.006,
       kind: 'output',
       level: 1,
-      slot: 6.15,
+      slot: 4.5,
       parent: 'ns',
     },
     {
@@ -153,7 +156,7 @@ function nodes(): Node[] {
       trend: 0.004,
       kind: 'input',
       level: 2,
-      slot: 5.6,
+      slot: 4,
       parent: 'ontime',
     },
     {
@@ -164,7 +167,7 @@ function nodes(): Node[] {
       trend: -0.011,
       kind: 'input',
       level: 2,
-      slot: 6.7,
+      slot: 5,
       parent: 'ontime',
     },
     {
@@ -180,7 +183,7 @@ function nodes(): Node[] {
     },
     {
       id: 'conversion',
-      name: 'Visit-to-order conversion',
+      name: 'Visit-to-order rate',
       value: pct(b.conversion),
       owner: OWNER.conversion,
       trend: -0.01,
@@ -224,7 +227,7 @@ const OPERATOR: Record<string, '×' | '+'> = {
 };
 
 export function buildMetricTree(cx: number, cy: number): Element[] {
-  const treeW = 7 * PITCH + CARD_W; // slots 0 to 7, the last card's width past the last slot
+  const treeW = SLOTS * PITCH + CARD_W; // the last card's width past the last slot
   const width = RAIL_W + treeW;
   const levelsH = LEVEL_H.reduce((a, b) => a + b, 0) + LEVEL_GAP * (LEVEL_H.length - 1);
   const height = TECH_HEADER_H + 28 + levelsH;
@@ -267,14 +270,9 @@ export function buildMetricTree(cx: number, cy: number): Element[] {
   }
   out.push(...ring(cards.get(ns.id)!));
   out.push(...connectors(tree, cards), ...operators(tree, cards));
-  out.push(
-    ...levers(
-      treeX + 4 * PITCH + 40,
-      levelY[3]!,
-      treeX + treeW - (treeX + 4 * PITCH + 40),
-      LEVEL_H[3]!,
-    ),
-  );
+  // The levers card fills the last level under the on-time branch, clear of the retention card's tag.
+  const leversX = treeX + 3 * PITCH + CARD_W + 50;
+  out.push(...levers(leversX, levelY[3]!, treeX + treeW - leversX, LEVEL_H[3]!));
   return out;
 }
 

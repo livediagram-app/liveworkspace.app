@@ -4,23 +4,18 @@
 // pushes us forward), Anchors hanging on a rope under the hull (what holds us
 // back), Rocks breaking the surface ahead (risks we can see coming) and an
 // Island on the horizon (the goal we are sailing to). Each zone is a softly
-// tinted card with a glyph, a prompt and notes in its hue, placed where the
-// metaphor puts it. The shared opening rail sits to the left (with the
-// voyage's running order as an agenda) and Action items close it on the right.
+// tinted card with a glyph, a prompt and a few notes in its hue, placed where
+// the metaphor puts it. One column on the right runs the ritual top to
+// bottom: the mood check, the timer and the vote, then the Action items.
 //
 // Pure: takes a centre (cx, cy), returns a fresh Element[].
 
 import { createArrow, createFreehand, createShape, type Element } from '@livediagram/document';
 import {
   actionsColumn,
-  checklistHeight,
-  CONTENT,
   moodCheck,
-  panelHeading,
-  railNote,
   RETRO,
   RETRO_HUES,
-  RETRO_MUTED,
   retroHeader,
   retroHeading,
   retroNotesTop,
@@ -29,7 +24,6 @@ import {
   sessionButtons,
   stickyGrid,
   stickyGridHeight,
-  stickyStack,
   type RetroHue,
 } from './template-retro-kit';
 import {
@@ -56,29 +50,31 @@ type Zone = {
   cols: number;
 };
 
-// Wind stands tall on the left of the sky (two notes abreast), the Island
-// runs wide across the top right, and Anchors and Rocks sit side by side in
-// the water, eight notes each.
-const NOTE_H = 92;
+// Wind and the Island stand in the sky either side of the boat, four notes
+// each two abreast; Anchors and Rocks sit side by side in the water, three
+// notes each in a row. The sky runs deep enough that the palm and the sun
+// stand clear under the Island's notes.
+const NOTE_H = 104;
 const NOTE_GAP = 12;
-const TALL_W = 364; // two notes of 156
-const WIDE_W = 676; // four notes of 150
+const SKY_W = 372; // two notes of 160
 
 const zoneHeight = (count: number, cols: number) =>
   retroNotesTop(0) + stickyGridHeight(count, cols, NOTE_H, NOTE_GAP) + RETRO.pad;
 
-const SCENE_W = 1540;
-const WATERLINE = 24 + zoneHeight(8, 2) + 40;
+const SCENE_W = 1200;
+const SKY_ZONE_H = zoneHeight(4, 2);
+const WATERLINE = 24 + SKY_ZONE_H + 170;
 const ZONE_TOP_BELOW = WATERLINE + 84;
+const ANCHORS_W = 580;
 
 const SCENE: SceneLayout = {
   width: SCENE_W,
-  height: ZONE_TOP_BELOW + zoneHeight(8, 4) + 24,
+  height: ZONE_TOP_BELOW + zoneHeight(3, 3) + 24,
   waterline: WATERLINE,
-  boatX: 640,
-  rocksX: 860,
-  islandX: 1300,
-  sunX: 1330,
+  boatX: 590,
+  rocksX: 790,
+  islandX: 1060,
+  sunX: 1090,
   sunY: WATERLINE - 20,
 };
 
@@ -89,19 +85,15 @@ const ZONES: Zone[] = [
     icon: 'flag',
     hue: RETRO_HUES.amber,
     notes: [
-      'Mobile app in the App Store by 1 March',
+      'In the App Store by 1 March',
       '10k weekly active users by summer',
       'A 4.5 star rating or better',
       'Checkout in under a minute',
-      'Offline mode for the commute',
-      'Crash-free sessions above 99.5%',
-      'Push alerts people keep switched on',
-      'Web and app on one design system',
     ],
-    x: SCENE_W - 24 - WIDE_W,
+    x: SCENE_W - 24 - SKY_W,
     y: 24,
-    w: WIDE_W,
-    cols: 4,
+    w: SKY_W,
+    cols: 2,
   },
   {
     label: 'Wind',
@@ -111,16 +103,12 @@ const ZONES: Zone[] = [
     notes: [
       'Customers keep asking for it',
       'The design system is ready',
-      'Two engineers joined in July',
-      'Leadership backs the roadmap',
-      'Beta testers send feedback daily',
+      'Daily feedback from beta testers',
       'New CI builds in six minutes',
-      'Support flags bugs within hours',
-      'Marketing has a launch budget',
     ],
     x: 24,
     y: 24,
-    w: TALL_W,
+    w: SKY_W,
     cols: 2,
   },
   {
@@ -129,58 +117,34 @@ const ZONES: Zone[] = [
     icon: '',
     hue: RETRO_HUES.slate,
     notes: [
-      'Legacy API needs a rewrite',
       'Manual QA on every release',
       'Too many projects in parallel',
-      'On-call eats our Fridays',
-      'Design reviews wait a week',
-      'No old Android test phones',
       'Sign-off needs three people',
-      'Tech debt tickets never get picked',
     ],
     x: 24,
     y: ZONE_TOP_BELOW,
-    w: WIDE_W,
-    cols: 4,
+    w: ANCHORS_W,
+    cols: 3,
   },
   {
     label: 'Rocks',
     hint: 'What risks lie ahead?',
     icon: 'alert-triangle',
     hue: RETRO_HUES.rose,
-    notes: [
-      'App Store review could cost us a week',
-      'The payments contract ends in January',
-      'Only Mei knows the build pipeline',
-      'Holiday code freeze from 18 December',
-      'iOS 19 changes the notification rules',
-      'A competitor launches in February',
-      'Our analytics SDK is being retired',
-      'Two of us are on parental leave in Q1',
-    ],
-    x: 24 + WIDE_W + 32,
+    notes: ['App Store review may slip', 'Only Mei knows the pipeline', 'Code freeze from 18 Dec'],
+    x: 24 + ANCHORS_W + 32,
     y: ZONE_TOP_BELOW,
-    w: SCENE_W - 24 - (24 + WIDE_W + 32),
-    cols: 4,
+    w: SCENE_W - 24 - (24 + ANCHORS_W + 32),
+    cols: 3,
   },
 ];
 
+// One action per anchor to lift or rock to steer round.
 const SAIL_ACTIONS = [
   'Automate release smoke tests · Ravi · Fri',
   'Pair on the build pipeline · Mei · Wed',
   'Book App Store review early · Jo · 1 Feb',
   'Pause one side project · Sam · Mon',
-  'Buy older Android test phones · Kim · Thu',
-  'One debt ticket every sprint · Leo · Tue',
-];
-
-const VOYAGE = [
-  { label: 'Check last voyage’s actions', minutes: 5 },
-  { label: 'Name the island', minutes: 5 },
-  { label: 'Wind', minutes: 8 },
-  { label: 'Anchors', minutes: 8 },
-  { label: 'Rocks', minutes: 8 },
-  { label: 'Vote and act', minutes: 11 },
 ];
 
 // A drawn anchor, the Anchors zone's glyph: ring, shank, stock and arms.
@@ -233,21 +197,21 @@ function anchorGlyph(x: number, y: number, size: number, color: string): Element
 }
 
 export function buildSailboat(cx: number, cy: number): Element[] {
-  const { railW, colW, gap, pad, titleH, subtitleH, headGap, stickyGap, buttonH } = RETRO;
+  const { colW, gap, pad, titleH, subtitleH, headGap, buttonH } = RETRO;
   const bodyH = SCENE.height;
-  const totalW = railW + gap + SCENE.width + gap + colW;
+  const totalW = SCENE.width + gap + colW;
   const x0 = cx - totalW / 2;
   const y0 = cy - (titleH + subtitleH + headGap + bodyH) / 2;
   const top = y0 + titleH + subtitleH + headGap;
-  const sx = x0 + railW + gap;
+  const sx = x0;
   const sy = top;
 
-  // Rail: the mood, the voyage's running order, the tools, then a note.
-  const tempH = 340;
-  const agendaY = top + tempH + 20;
-  const agendaH = 340;
-  const buttonsY = agendaY + agendaH + 20;
-  const noteY = buttonsY + buttonH + 20;
+  // The ritual's column, right of the scene: the mood, the tools, then the
+  // Action items to the foot of the scene.
+  const colX = sx + SCENE.width + gap;
+  const tempH = 300;
+  const buttonsY = top + tempH + 24;
+  const actionsTop = buttonsY + buttonH + 24;
   const elements: Element[] = [
     ...retroHeading(
       x0,
@@ -256,23 +220,12 @@ export function buildSailboat(cx: number, cy: number): Element[] {
       'Team Atlas · Sailboat retro',
       'Name the island first, then work round the boat: the wind, the anchors, the rocks. Vote on what to lift or steer round.',
     ),
-    moodCheck(x0, top, railW, tempH, 'How’s the voyage feeling?'),
-    {
-      ...createShape('agenda', x0, agendaY),
-      width: railW,
-      height: agendaH,
-      label: 'The voyage',
-      agendaItems: VOYAGE.map((item) => ({ ...item })),
-      ...CONTENT,
-    },
-    ...sessionButtons(x0, buttonsY, railW, { minutes: 8, dots: 3 }),
-    railNote(
-      x0,
-      noteY,
-      railW,
-      top + bodyH - noteY,
-      'Put each note where it belongs in the picture. Three dots each: spend them on anchors to lift and rocks to steer round.',
-    ),
+    moodCheck(colX, top, colW, tempH, 'How’s the voyage feeling?'),
+    ...sessionButtons(colX, buttonsY, colW, { minutes: 8, dots: 3 }),
+    ...actionsColumn(colX, actionsTop, top + bodyH - actionsTop, {
+      hint: 'Lift an anchor or steer round a rock',
+      items: SAIL_ACTIONS,
+    }),
   ];
 
   // The scene, back to front: sky, the sun setting behind the horizon, sea,
@@ -355,65 +308,5 @@ export function buildSailboat(cx: number, cy: number): Element[] {
     ...anchorGlyph(gx, gy, glyph, RETRO_HUES.slate.headerColor),
   );
 
-  // Action items close it on the right, then how far the island is.
-  const actionsX = sx + SCENE.width + gap;
-  const innerW = colW - pad * 2;
-  elements.push(
-    ...actionsColumn(actionsX, top, bodyH, {
-      hint: 'Lift an anchor or steer round a rock',
-      items: SAIL_ACTIONS,
-    }),
-  );
-  const courseTop = retroNotesTop(top) + checklistHeight(SAIL_ACTIONS.length) + 24;
-  elements.push(
-    panelHeading(actionsX + pad, courseTop, innerW, 'How far to the island?'),
-    {
-      ...createShape('progress-bar', actionsX + pad, courseTop + 44),
-      width: innerW,
-      height: 32,
-      progress: 45,
-      // The sea's blue on a pale track, locked so it holds under any theme.
-      fillColor: '#e0f2fe',
-      strokeColor: '#0284c7',
-      textColor: '#075985',
-      themeLockFill: true,
-      ...CONTENT,
-    },
-    {
-      ...railNote(
-        actionsX + pad,
-        courseTop + 88,
-        innerW,
-        48,
-        'Beta is live with 1,200 testers. The App Store is next.',
-      ),
-      textColor: RETRO_MUTED,
-    },
-  );
-  const shoutTop = courseTop + 88 + 48 + 24;
-  const shoutNoteTop = shoutTop + 44;
-  elements.push(
-    panelHeading(actionsX + pad, shoutTop, innerW, 'Shout-outs'),
-    // Three thank-yous stacked, so the room reads it as a pile to add to.
-    ...stickyStack(
-      actionsX + pad,
-      shoutNoteTop,
-      innerW,
-      (top + bodyH - pad - shoutNoteTop - 2 * stickyGap) / 3,
-      [
-        'Thanks Priya for steering us through the beta launch!',
-        'Kudos Ravi for the calm 2am rollback on Tuesday.',
-        'Mei, your pipeline notes saved my week. Thank you!',
-      ],
-      { fill: '#fde68a', text: '#451a03' },
-    ).map((note) => ({ ...note, textSize: 'md' as const })),
-    {
-      ...createShape('sticker', actionsX + colW - pad - 64 - 8, top + bodyH - pad - 64 - 8),
-      width: 64,
-      height: 64,
-      stickerId: 'emoji-clap',
-      ...CONTENT,
-    },
-  );
   return elements;
 }

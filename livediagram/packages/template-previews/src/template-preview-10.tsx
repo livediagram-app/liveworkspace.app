@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livediagram/templates';
 import { pv } from '@liveworkspace/template-previews/motion';
-import { FILL_BOX, Pop, PopDot } from '@liveworkspace/template-previews/story-parts';
+import { Pop, PopDot } from '@liveworkspace/template-previews/story-parts';
 
 // Group 10 (plan 0002 new templates): the Meeting agenda and the Objectives
 // planner. Static SVG preview tiles, one branch per TemplateKind;
@@ -290,12 +290,11 @@ export function templatePreviewGroup10(kind: TemplateKind): ReactElement | null 
     case 'objectives-planner':
       // Alex's half, left to right: the focus card over strength and growth
       // notes; the formula as four coloured chips over the dashed rewrite and
-      // the SMART checklist; three objective cards, each bordered in its life
+      // the SMART checklist; two objective cards, each bordered in its life
       // area's hue, the sentence in the formula's four colours over two key
-      // result bars, steps and stars; the check-in rhythm along the foot.
-      // Hover story: a draft is tested (the SMART boxes tick), the key
-      // results move, a confidence star lights, and today slides up to the
-      // mid-point review.
+      // result bars, steps and stars; the session timer under the first
+      // column. Hover story: a draft is tested (the SMART boxes tick), the
+      // key results move and a confidence star lights.
       return (
         <svg width="76" height="46" viewBox="0 0 80 50" aria-hidden>
           <rect x="3" y="2.5" width="24" height="2.4" rx="0.6" fill={INK} />
@@ -309,7 +308,7 @@ export function templatePreviewGroup10(kind: TemplateKind): ReactElement | null 
           />
           <Band x={3} w={11} fill="rgb(225 29 72)" />
           <Band x={17} w={15} fill="rgb(79 70 229)" />
-          <Band x={35} w={42} fill="rgb(2 132 199)" />
+          <Band x={35} w={36} fill="rgb(2 132 199)" />
 
           {/* START WITH WHY: focus, strengths, areas to grow. */}
           <rect
@@ -433,63 +432,52 @@ export function templatePreviewGroup10(kind: TemplateKind): ReactElement | null 
             </g>
           ))}
 
-          {/* THREE OBJECTIVES, one card per life area. */}
+          {/* TWO OBJECTIVES, one card per life area. */}
           {[
             { x: 35, hue: 'rgb(245 158 11)', chip: 'rgb(254 243 199)', a: 60, b: 55, stars: 4 },
-            { x: 49.3, hue: 'rgb(192 38 211)', chip: 'rgb(250 232 255)', a: 50, b: 40, stars: 3 },
-            { x: 63.6, hue: 'rgb(101 163 13)', chip: 'rgb(236 252 203)', a: 42, b: 60, stars: 2 },
+            { x: 56.5, hue: 'rgb(101 163 13)', chip: 'rgb(236 252 203)', a: 42, b: 80, stars: 2 },
           ].map((c, ci) => (
             <g key={c.x}>
               <rect
                 x={c.x}
                 y="12"
-                width="13.4"
-                height="28"
+                width="20.5"
+                height="31"
                 rx="1.6"
                 fill="white"
                 stroke={c.hue}
                 strokeWidth="0.7"
               />
-              <rect x={c.x + 1.3} y="13.4" width="4.8" height="1.9" rx="0.95" fill={c.chip} />
-              <path
-                d={`M ${c.x + 1.3} 17.6 L ${c.x + 6} 17.6`}
-                stroke="rgb(99 102 241)"
-                strokeWidth="0.8"
-                strokeLinecap="round"
-              />
-              <path
-                d={`M ${c.x + 6.8} 17.6 L ${c.x + 11.6} 17.6`}
-                stroke="rgb(8 145 178)"
-                strokeWidth="0.8"
-                strokeLinecap="round"
-              />
-              <path
-                d={`M ${c.x + 1.3} 19.4 L ${c.x + 7} 19.4`}
-                stroke="rgb(5 150 105)"
-                strokeWidth="0.8"
-                strokeLinecap="round"
-              />
-              <path
-                d={`M ${c.x + 7.8} 19.4 L ${c.x + 11.6} 19.4`}
-                stroke="rgb(225 29 72)"
-                strokeWidth="0.8"
-                strokeLinecap="round"
-              />
+              <rect x={c.x + 1.5} y="13.6" width="6" height="2" rx="1" fill={c.chip} />
+              {[
+                { y: 18, from: 0, to: 8, ink: 'rgb(99 102 241)' },
+                { y: 18, from: 9, to: 17.5, ink: 'rgb(8 145 178)' },
+                { y: 20, from: 0, to: 10, ink: 'rgb(5 150 105)' },
+                { y: 20, from: 11, to: 17.5, ink: 'rgb(225 29 72)' },
+              ].map((f) => (
+                <path
+                  key={`${f.y}-${f.from}`}
+                  d={`M ${c.x + 1.5 + f.from} ${f.y} L ${c.x + 1.5 + f.to} ${f.y}`}
+                  stroke={f.ink}
+                  strokeWidth="0.8"
+                  strokeLinecap="round"
+                />
+              ))}
               {[c.a, c.b].map((p, i) => (
                 <g key={i}>
                   <rect
-                    x={c.x + 1.3}
-                    y={23 + i * 3}
-                    width="10.8"
+                    x={c.x + 1.5}
+                    y={23.5 + i * 3}
+                    width="17.5"
                     height="1.6"
                     rx="0.8"
                     fill="rgb(226 232 240)"
                   />
                   <rect
                     className="pv-grow-x"
-                    x={c.x + 1.3}
-                    y={23 + i * 3}
-                    width={(10.8 * p) / 100}
+                    x={c.x + 1.5}
+                    y={23.5 + i * 3}
+                    width={(17.5 * p) / 100}
                     height="1.6"
                     rx="0.8"
                     fill={c.hue}
@@ -497,52 +485,59 @@ export function templatePreviewGroup10(kind: TemplateKind): ReactElement | null 
                   />
                 </g>
               ))}
-              {[30.5, 32.5].map((y) => (
-                <Line key={y} x={c.x + 1.3} y={y} w={8} />
+              <rect
+                x={c.x + 1.5}
+                y="30"
+                width="17.5"
+                height="5.4"
+                rx="0.8"
+                fill="rgb(240 249 255)"
+                stroke="rgb(125 211 252)"
+                strokeWidth="0.4"
+              />
+              {[31.6, 33.8].map((y) => (
+                <g key={y}>
+                  <rect
+                    x={c.x + 2.6}
+                    y={y - 0.6}
+                    width="1.2"
+                    height="1.2"
+                    rx="0.25"
+                    fill="white"
+                    stroke="rgb(14 165 233)"
+                    strokeWidth="0.35"
+                  />
+                  <Line x={c.x + 4.8} y={y} w={10} />
+                </g>
               ))}
+              <Line x={c.x + 1.5} y={37.6} w={12} />
               {[0, 1, 2, 3, 4].map((s) => (
                 <circle
                   key={s}
                   cx={c.x + 3 + s * 1.9}
-                  cy="37"
+                  cy="40.6"
                   r="0.7"
                   fill={s < c.stars ? 'rgb(245 158 11)' : 'rgb(226 232 240)'}
                 />
               ))}
-              {ci === 2 && (
-                <PopDot at={2300} cx={c.x + 3 + 2 * 1.9} cy="37" r="0.7" fill="rgb(245 158 11)" />
+              {ci === 1 && (
+                <PopDot at={2300} cx={c.x + 3 + 2 * 1.9} cy="40.6" r="0.7" fill="rgb(245 158 11)" />
               )}
             </g>
           ))}
 
-          {/* CHECK IN: the rhythm along the foot, today moving up. */}
-          <rect x="3" y="44" width="74" height="1.2" rx="0.6" fill="rgb(13 148 136)" />
-          {[12.25, 30.75, 49.25, 67.75].map((x, i) => (
-            <circle
-              key={x}
-              cx={x}
-              cy="44.6"
-              r={i === 2 ? 1.5 : 1.1}
-              fill={i === 3 ? 'white' : 'rgb(13 148 136)'}
-              stroke="rgb(13 148 136)"
-              strokeWidth="0.5"
-            />
-          ))}
-          <g
-            className="pv-shift"
-            style={{ ...pv({ '--pv-dx': '7.25px', '--pv-at': '2600ms' }), ...FILL_BOX }}
-          >
-            <rect
-              x="38.5"
-              y="40.8"
-              width="7"
-              height="2"
-              rx="1"
-              fill="rgb(204 251 241)"
-              stroke="rgb(94 234 212)"
-              strokeWidth="0.3"
-            />
-          </g>
+          {/* RUN THE SESSION: the timer under the first column. */}
+          <rect
+            x="3"
+            y="41"
+            width="11"
+            height="4.6"
+            rx="1.2"
+            fill="white"
+            stroke={SLATE}
+            strokeWidth="0.5"
+          />
+          <Line x={5} y={43.3} w={7} c={INK} />
         </svg>
       );
     default:

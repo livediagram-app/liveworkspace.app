@@ -58,7 +58,7 @@ export function buildVenn(cx0: number, cy: number): Element[] {
   const r = 330;
   // The rail hangs off the right, so the Venn shifts left by half of it to
   // keep the whole composition centred on (cx0, cy).
-  const railGap = 72;
+  const railGap = 48;
   const railW = 400;
   const cx = cx0 - (railGap + railW) / 2;
   // Each circle centre sits `d` from the centroid (cx, cy), in a triangle:
@@ -211,7 +211,8 @@ export function buildVenn(cx0: number, cy: number): Element[] {
       width: pairW,
       height: 28,
       label: p.label,
-      textSize: 'sm',
+      // The overlap's name is what a reader comes to the diagram for, so it reads a size up from its meaning.
+      textSize: 'md',
       textBold: true,
       textAlignX: 'center',
       // Sits on a theme-locked tint, so the ink is pinned dark too.

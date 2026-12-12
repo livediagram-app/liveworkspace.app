@@ -6,8 +6,9 @@
 // backlog, a weekly planning push), the customer (the people waiting for the change) top right; six process boxes,
 // each a header over a data box of its process time, % complete and accurate and the people on it; an inventory
 // triangle before each with its queue and wait; push arrows between them; and the timeline ladder underneath, waits on
-// the high rungs and process times on the low ones, summed at its end into the totals. Kaizen bursts mark the worst
-// waits with their fix, and a Future state card sets the target.
+// the high rungs and process times on the low ones, summed under its end into the totals. Kaizen bursts mark the worst
+// waits with their fix, and a Future state card sets the target. The key, the future state and the totals share one
+// row under the ladder, so the map keeps to the screen's shape and opens readable.
 //
 // Layers: "Map" holds the notation, ladder rungs and legend; "Stream" the figures, bursts and notes.
 //
@@ -37,16 +38,18 @@ const CAPTION =
   'Each step’s process time is the work; the triangles before it are the waiting. The ladder adds both up: the gap between them is the flow to win back.';
 
 const LEFT = 40;
-const SLOT = 330; // a step: its inventory triangle, then its box
-const TRI_W = 120;
+const SLOT = 250; // a step: its inventory triangle, then its box
+const TRI_W = 90;
 const BOX_W = SLOT - TRI_W;
 const HEAD_H = 54;
 const DATA_H = 112;
-const TOTALS_W = 250;
+const TOTALS_W = 280;
+const FOOT_H = 150;
+const BURST = 76;
 
 const TEAL = { deep: '#0f766e', head: '#115e59', soft: '#ccfbf1', line: '#5eead4' };
 const QUEUE = { fill: '#fef3c7', stroke: '#d97706', ink: '#78350f' };
-const BURST = { fill: '#fee2e2', stroke: '#dc2626', ink: '#991b1b' };
+const BURST_INK = { fill: '#fee2e2', stroke: '#dc2626', ink: '#991b1b' };
 
 // The two worst waits and their fixes, by step.
 const BURSTS: readonly { step: string; text: string }[] = [
@@ -70,13 +73,13 @@ const days = (d: number) => `${fmt(d)} d`;
 
 export function buildValueStreamMap(cx: number, cy: number): Element[] {
   const n = VALUE_STREAM_STEPS.length;
-  const width = LEFT + n * SLOT + 40 + TOTALS_W;
+  const width = LEFT + n * SLOT;
   const top0 = 0;
   const infoH = 96;
   const burstsH = 110;
   const procY0 = top0 + infoH + burstsH;
   const ladderY0 = procY0 + HEAD_H + DATA_H + 64;
-  const height = TECH_HEADER_H + 28 + ladderY0 + 60 + 70 + 150;
+  const height = TECH_HEADER_H + 28 + ladderY0 + 120 + FOOT_H;
   const x0 = cx - width / 2;
   const y0 = cy - height / 2;
   const top = y0 + TECH_HEADER_H + 28;
@@ -186,7 +189,7 @@ export function buildValueStreamMap(cx: number, cy: number): Element[] {
   out.push(...information(x0, slotX, top, boxes));
   out.push(...bursts(slotX, procY, burstsH));
   out.push(...ladder(slotX, ladderY, n));
-  out.push(...totalsBox(slotX(n) + 40, ladderY - 40, totals));
+  out.push(...totalsBox(x0 + width - TOTALS_W, ladderY + 120, totals));
   out.push(...footer(x0, ladderY + 120, width));
   return out;
 }
@@ -254,24 +257,25 @@ function information(
 function bursts(slotX: (i: number) => number, procY: number, h: number): Element[] {
   return BURSTS.flatMap((b): Element[] => {
     const i = VALUE_STREAM_STEPS.findIndex((s) => s.step === b.step);
-    const x = slotX(i) + 20;
-    const y = procY - h + 6;
+    const x = slotX(i) + 16;
+    const y = procY - h + 12;
     return [
       {
         ...createShape('star', x, y),
-        width: 84,
-        height: 84,
+        width: BURST,
+        height: BURST,
         label: '',
-        fillColor: BURST.fill,
-        strokeColor: BURST.stroke,
+        fillColor: BURST_INK.fill,
+        strokeColor: BURST_INK.stroke,
         strokeWidth: 'medium',
         themeLockFill: true,
         ...CONTENT,
       },
       {
-        ...createText(x + 90, y + 14),
-        width: SLOT - 120,
-        height: 56,
+        // Beside the burst, within its step's slot.
+        ...createText(x + BURST + 4, y + 6),
+        width: SLOT - 16 - BURST - 8,
+        height: 80,
         label: b.text,
         textSize: 'sm',
         textBold: true,
@@ -343,7 +347,7 @@ function totalsBox(x: number, y: number, t: ReturnType<typeof valueStreamTotals>
     {
       ...createShape('square', x, y),
       width: TOTALS_W,
-      height: 150,
+      height: FOOT_H,
       label: runsPlainText(runs),
       richText: runs,
       textSize: 'md',
@@ -359,13 +363,15 @@ function totalsBox(x: number, y: number, t: ReturnType<typeof valueStreamTotals>
   ];
 }
 
-// Under the ladder: the key to the notation, and the future state.
+// Under the ladder: the key to the notation in two rows, and the future state beside the totals.
 function footer(x: number, y: number, width: number): Element[] {
   const out: Element[] = [];
-  const keyY = y + 20;
+  const keyPitch = 290;
+  const keyY = (i: number) => y + 20 + Math.floor(i / 2) * 64;
+  const sx = (i: number) => x + LEFT + (i % 2) * keyPitch;
   const item = (i: number, sample: Element, label: string) => {
     out.push(sample, {
-      ...createText(x + LEFT + i * 250 + 80, keyY + 8),
+      ...createText(sx(i) + 80, keyY(i) + 8),
       width: 160,
       height: 26,
       label,
@@ -374,11 +380,10 @@ function footer(x: number, y: number, width: number): Element[] {
       ...SCAFFOLD,
     });
   };
-  const sx = (i: number) => x + LEFT + i * 250;
   item(
     0,
     {
-      ...createShape('square', sx(0), keyY),
+      ...createShape('square', sx(0), keyY(0)),
       width: 64,
       height: 40,
       label: '',
@@ -392,7 +397,7 @@ function footer(x: number, y: number, width: number): Element[] {
   item(
     1,
     {
-      ...createShape('triangle', sx(1) + 10, keyY),
+      ...createShape('triangle', sx(1) + 10, keyY(1)),
       width: 46,
       height: 40,
       label: '',
@@ -406,7 +411,7 @@ function footer(x: number, y: number, width: number): Element[] {
   item(
     2,
     {
-      ...createArrow(sx(2), keyY + 20, sx(2) + 64, keyY + 20),
+      ...createArrow(sx(2), keyY(2) + 20, sx(2) + 64, keyY(2) + 20),
       strokeColor: INK,
       strokeWidth: 4,
       strokeStyle: 'dashed',
@@ -417,26 +422,26 @@ function footer(x: number, y: number, width: number): Element[] {
   item(
     3,
     {
-      ...createShape('star', sx(3) + 12, keyY - 2),
+      ...createShape('star', sx(3) + 12, keyY(3) - 2),
       width: 44,
       height: 44,
       label: '',
-      fillColor: BURST.fill,
-      strokeColor: BURST.stroke,
+      fillColor: BURST_INK.fill,
+      strokeColor: BURST_INK.stroke,
       themeLockFill: true,
       ...SCAFFOLD,
     },
     'Kaizen burst',
   );
-  const futW = 420;
+  const futW = 500;
   const runs: TextRun[] = [
     { text: FUTURE.title, bold: true },
     ...FUTURE.lines.map((l) => ({ text: `\n· ${l}`, size: 'sm' as const })),
   ];
   out.push({
-    ...createShape('square', x + width - futW, y),
+    ...createShape('square', x + width - TOTALS_W - 32 - futW, y),
     width: futW,
-    height: 140,
+    height: FOOT_H,
     label: runsPlainText(runs),
     richText: runs,
     textSize: 'md',

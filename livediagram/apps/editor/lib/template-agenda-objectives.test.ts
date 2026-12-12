@@ -125,7 +125,8 @@ describe('objectives planner template', () => {
     expect(focus!.pageTitle).toBe('My focus for the half');
     for (const l of ['Strengths to build on', 'Areas to grow'])
       expect(labels(scaffold)).toContain(l);
-    expect(els.filter((el) => el.type === 'sticky')).toHaveLength(6);
+    // Two of each: enough to show the method once.
+    expect(els.filter((el) => el.type === 'sticky')).toHaveLength(4);
   });
 
   it('teaches the sentence formula part by part, and a SMART test', () => {
@@ -138,8 +139,8 @@ describe('objectives planner template', () => {
     expect(before.richText!.some((r) => r.strikethrough)).toBe(true);
   });
 
-  it('writes three objectives with the formula, in the guide’s own inks', () => {
-    expect(sentences).toHaveLength(3);
+  it('writes two objectives with the formula, in the guide’s own inks', () => {
+    expect(sentences).toHaveLength(2);
     const leadInks = (t: Text) =>
       t.richText!.filter((r) => r.bold).map((r) => `${r.text}:${r.color}`);
     const guideAfter = textsOf(scaffold).find((t) => t.label?.startsWith('After'))!;
@@ -151,11 +152,11 @@ describe('objectives planner template', () => {
     }
   });
 
-  it('balances the set across three life areas, one card each', () => {
+  it('balances the set across two life areas, one card each', () => {
     const areas = shapesOf(content, 'stadium').map((s) => s.label);
-    expect(areas).toEqual(expect.arrayContaining(['Craft', 'Leadership', 'Wellbeing']));
-    expect(cards).toHaveLength(3);
-    expect(new Set(cards.map((c) => c.strokeColor)).size).toBe(3);
+    expect(areas).toEqual(expect.arrayContaining(['Craft', 'Wellbeing']));
+    expect(cards).toHaveLength(2);
+    expect(new Set(cards.map((c) => c.strokeColor)).size).toBe(2);
     expectDisjoint(cards);
     // Everything an objective carries sits on its card.
     for (const s of sentences) expect(cards.some((c) => inside(s, c))).toBe(true);
@@ -163,28 +164,31 @@ describe('objectives planner template', () => {
 
   it('gives each objective two key results, first steps, support and a confidence', () => {
     const bars = shapesOf(content, 'progress-bar');
-    expect(bars).toHaveLength(6);
+    expect(bars).toHaveLength(4);
     for (const b of bars) {
       expect(b.progress).toBeGreaterThan(0);
       expect(b.progress).toBeLessThan(100);
     }
     const steps = shapesOf(content, 'checklist');
-    expect(steps).toHaveLength(3);
-    for (const s of steps) expect(s.checklistItems).toHaveLength(3);
-    expect(labels(scaffold).filter((l) => l === 'Support I need')).toHaveLength(3);
+    expect(steps).toHaveLength(2);
+    for (const s of steps) expect(s.checklistItems).toHaveLength(2);
+    expect(labels(scaffold).filter((l) => l === 'Support I need')).toHaveLength(2);
     const ratings = shapesOf(content, 'rating');
-    expect(ratings.map((r) => r.rating)).toEqual([4, 3, 2]);
+    expect(ratings.map((r) => r.rating)).toEqual([4, 2]);
     for (const c of cards) {
       expect(bars.filter((b) => inside(b, c))).toHaveLength(2);
       expect(ratings.filter((r) => inside(r, c))).toHaveLength(1);
     }
   });
 
-  it('closes on a check-in rhythm with today marked', () => {
-    const stops = textsOf(scaffold).map((t) => t.label ?? '');
-    for (const s of ['Set', 'Monthly check-ins', 'Mid-point review', 'Reflect'])
-      expect(stops.some((l) => l.startsWith(`${s}  `))).toBe(true);
-    expect(labels(content)).toContain('Today, 30 Sep');
+  it('numbers its three columns in the order the thinking goes, all in one row', () => {
+    const heads = ['1 · Start with why', '2 · How to write one', '3 · My objectives'].map((l) =>
+      textsOf(scaffold).find((t) => t.label === l)!,
+    );
+    for (const h of heads) expect(h).toBeDefined();
+    expect(heads[0]!.x).toBeLessThan(heads[1]!.x);
+    expect(heads[1]!.x).toBeLessThan(heads[2]!.x);
+    expect(new Set(heads.map((h) => h.y)).size).toBe(1);
   });
 
   it('builds only valid elements, every one on a band', () => {

@@ -103,7 +103,15 @@ the flow's face; one whose step lies beyond a side corner leaves by that corner 
 down, top or bottom flowing right) and turns once into it. Every other connector runs straight when its ends line
 up and otherwise bends twice: along the flow to halfway, across, and on into the step. A **loop** leaves by a side
 (left or right flowing down, top or bottom flowing right), runs past the outside of every step between
-its ends and comes back into the earlier step's same side, on whichever side makes the shorter trip. A connector made curved keeps its curve.
+its ends and comes back into the earlier step's same side, on whichever side makes the shorter trip; on a tie, the
+side facing away from the rest of the chart, where no other connector runs. A loop between two steps of one lane runs
+past that lane's steps only, half the lane's padding out, so it stays inside the lane rather than on its border. A
+connector made curved keeps its curve.
+
+**Joins meet at one point.** When two or more connectors enter the same face of one step, each ends exactly at that
+face's anchor (`exactEnd`), so the lines meet where the arrowhead is rather than fanning across the face. Those that
+leave along the flow turn at one height just short of the step (half the gap between ranks), so they merge into one
+trunk instead of each jogging at its own halfway point.
 
 **No two exits of a Decision share a face.** On a chart without lanes the layout makes room for this
 (below). On a laned chart, where the lanes decide where steps sit, two exits that would leave by the
@@ -186,6 +194,9 @@ carry their contents exactly as any lane does.
 - A new step lands in the **same lane** as the step it grew from. The step toolbar's **Lane** menu
   lists the chart's lanes by title and moves the step; **dragging a step into another lane** of the
   chart moves it too. Either way the chart is laid out again.
+- A connector that skips ranks runs along a strip of its target lane, clear of the steps it passes. When its source's
+  own row is clear up to the target's rank, it runs along that row instead and turns into the target just short of
+  it; when its ends line up, it is one straight line.
 - The layout keeps every step inside its lane's band: ranks are shared across lanes, so a column of
   steps lines up through every lane, and each lane grows to fit its tallest stack of steps (never
   thinner than one holding a single Process). The lanes are stacked flush, in the order they are drawn, and all

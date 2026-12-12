@@ -878,82 +878,66 @@ export function templatePreviewGroup4(kind: TemplateKind): ReactElement | null {
           />
         </svg>
       );
-    case 'sitemap':
-      // Home over three hued nav sections, each spanning two pages with a
-      // route beneath; footer and utility pages flank Home on dashed lines.
+    case 'sitemap': {
+      // Home at the left, beside a column of five sections (three hued nav sections, then the utility and footer
+      // groups on dashed lines), each with its two pages stacked to its right, as the template reads.
+      const sections: [number, string, string, string, boolean][] = [
+        [5, 'rgb(224 242 254)', 'rgb(14 165 233)', 'rgb(125 211 252)', false],
+        [14.6, 'rgb(209 250 229)', 'rgb(16 185 129)', 'rgb(110 231 183)', false],
+        [24.2, 'rgb(237 233 254)', 'rgb(139 92 246)', 'rgb(196 181 253)', false],
+        [33.8, 'white', 'rgb(148 163 184)', 'rgb(148 163 184)', true],
+        [43.4, 'white', 'rgb(148 163 184)', 'rgb(148 163 184)', true],
+      ];
       return (
         <svg width="76" height="46" viewBox="0 0 80 50" aria-hidden>
-          <path
-            d="M32 3.75 H25 V3 H18 M32 7.25 H25 V9 H18 M48 3.75 H55 V3 H62 M48 7.25 H55 V9 H62"
-            fill="none"
-            stroke="rgb(148 163 184)"
-            strokeWidth="0.6"
-            strokeDasharray="1.2 0.8"
-          />
-          {[6, 62].map((x) =>
-            [1, 7].map((y) => (
+          <rect x="2" y="20.5" width="16" height="8" rx="1.5" fill="rgb(3 105 161)" />
+          {sections.map(([cy, fill, hue, edge, dashed]) => (
+            <g key={cy}>
               <rect
-                key={`${x}-${y}`}
-                x={x}
-                y={y}
-                width="12"
-                height="4"
-                rx="0.8"
-                fill="white"
-                stroke="rgb(148 163 184)"
-                strokeWidth="0.6"
-              />
-            )),
-          )}
-          <rect x="32" y="2" width="16" height="7" rx="1.5" fill="rgb(3 105 161)" />
-          {[
-            [2, 'rgb(224 242 254)', 'rgb(14 165 233)', 'rgb(125 211 252)'],
-            [29, 'rgb(209 250 229)', 'rgb(16 185 129)', 'rgb(110 231 183)'],
-            [56, 'rgb(237 233 254)', 'rgb(139 92 246)', 'rgb(196 181 253)'],
-          ].map(([x, fill, hue, edge]) => (
-            <g key={x as number}>
-              <rect
-                x={x as number}
-                y="18"
-                width="22"
+                x="27"
+                y={cy - 3}
+                width="20"
                 height="6"
                 rx="1.2"
-                fill={fill as string}
-                stroke={hue as string}
-                strokeWidth="1"
+                fill={fill}
+                stroke={hue}
+                strokeWidth="0.9"
+                strokeDasharray={dashed ? '1.2 0.8' : undefined}
               />
-              {[(x as number) + 1, (x as number) + 12].map((px) => (
-                <g key={px}>
-                  <rect
-                    x={px}
-                    y="32"
-                    width="9"
-                    height="5"
-                    rx="0.8"
-                    fill="white"
-                    stroke={edge as string}
-                    strokeWidth="0.7"
-                  />
-                  <line
-                    x1={px + 1.5}
-                    y1="39.5"
-                    x2={px + 7.5}
-                    y2="39.5"
-                    stroke="rgb(148 163 184)"
-                    strokeWidth="0.6"
-                  />
-                </g>
+              {[cy - 4.6, cy + 0.6].map((py) => (
+                <rect
+                  key={py}
+                  x="56"
+                  y={py}
+                  width="20"
+                  height="4"
+                  rx="0.8"
+                  fill="white"
+                  stroke={edge}
+                  strokeWidth="0.6"
+                />
               ))}
             </g>
           ))}
-          {/* Rakes from Home's three exits, then straight drops to pages.
-              Hover story: the links wire up from Home down, tier by tier,
-              then a visitor's route lights up to its last page. */}
+          {/* One bus from Home to the sections, then a bracket from each section to its pages. Hover story: the
+              links wire up from Home outward, then a visitor's route lights up to its last page. */}
           {[
-            ['M36 9 V13.5 H13 V18 M40 9 V18 M44 9 V13.5 H67 V18', 0.8, 900],
-            ['M7.5 24 V32 M18.5 24 V32', 0.7, 1300],
-            ['M34.5 24 V32 M45.5 24 V32', 0.7, 1450],
-            ['M61.5 24 V32 M72.5 24 V32', 0.7, 1600],
+            [
+              'M18 24.5 H22.5 M22.5 5 V43.4 M22.5 5 H27 M22.5 14.6 H27 M22.5 24.2 H27 M22.5 33.8 H27 M22.5 43.4 H27',
+              0.8,
+              900,
+            ],
+            [
+              'M47 5 H51.5 V2.4 H56 M51.5 5 V7.6 H56 M47 14.6 H51.5 V12 H56 M51.5 14.6 V17.2 H56',
+              0.7,
+              1300,
+            ],
+            ['M47 24.2 H51.5 V21.6 H56 M51.5 24.2 V26.8 H56', 0.7, 1450],
+            [
+              'M47 33.8 H51.5 V31.2 H56 M51.5 33.8 V36.4 H56 M47 43.4 H51.5 V40.8 H56 M51.5 43.4 V46 H56',
+              0.7,
+              1600,
+            ],
           ].map(([d, w, at]) => (
             <path
               key={at}
@@ -968,7 +952,7 @@ export function templatePreviewGroup4(kind: TemplateKind): ReactElement | null {
           ))}
           <g className="pv-new" opacity="0" style={popGroup(2200)}>
             <path
-              d="M44 9 V13.5 H67 V18 M72.5 24 V32"
+              d="M18 24.5 H22.5 V24.2 H27 M47 24.2 H51.5 V26.8 H56"
               pathLength="1"
               fill="none"
               stroke="rgb(139 92 246)"
@@ -979,6 +963,7 @@ export function templatePreviewGroup4(kind: TemplateKind): ReactElement | null {
           </g>
         </svg>
       );
+    }
     default:
       return null;
   }

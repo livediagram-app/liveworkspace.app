@@ -4,7 +4,7 @@
 // for), each quadrant a tinted container with a deep-hue header, a glyph, a
 // prompt and three notes in a row. The shared opening rail sits on the left
 // and closes on the milestone's facts (a stat row), and an Action items strip
-// runs under the grid, its checklist split over two columns.
+// runs under the grid, its four lines split over two columns.
 //
 // Pure: takes a centre (cx, cy), returns a fresh Element[].
 
@@ -40,9 +40,6 @@ const FOUR_LS: { label: string; hint: string; icon: string; hue: RetroHue; notes
       'Daily launch-room standups kept us in sync',
       'Design QA caught issues before customers did',
       'Support joined planning from week one',
-      'The staged rollout felt calm',
-      'Finance signed off pricing early',
-      'Pizza at the Friday bug bash',
     ],
   },
   {
@@ -53,10 +50,7 @@ const FOUR_LS: { label: string; hint: string; icon: string; hue: RetroHue; notes
     notes: [
       'Apple Pay shoppers convert twice as often',
       'Feature flags let us roll back in minutes',
-      'Load tests need real basket sizes',
       'Guest checkout matters more than we thought',
-      'Error copy drives support tickets',
-      'Mobile Safari needs its own QA pass',
     ],
   },
   {
@@ -66,11 +60,8 @@ const FOUR_LS: { label: string; hint: string; icon: string; hue: RetroHue; notes
     hue: RETRO_HUES.amber,
     notes: [
       'A clear owner for payment errors',
-      'Time to fix the address form',
-      'Analytics ready on launch day',
       'A rollback runbook anyone could follow',
       'Test cards for every region',
-      'Design time for the edge cases',
     ],
   },
   {
@@ -82,31 +73,27 @@ const FOUR_LS: { label: string; hint: string; icon: string; hue: RetroHue; notes
       'A sandbox copy of the payment provider',
       'One more week of beta',
       'A launch checklist we trust',
-      'One dashboard the whole team watches',
-      'Fewer meetings in launch week',
-      'Customer quotes from day one',
     ],
   },
 ];
 
-// Split over two checklists across the strip, three lines each.
+// Split over two checklists across the strip, two lines each.
 const FOUR_LS_ACTIONS = [
   'Name an owner for payment errors · Mei · 3 Oct',
   'Write the launch checklist · Tom · 7 Oct',
-  'Order regional test cards · Joe · 9 Oct',
   'Stand up a payments sandbox · Ravi · 10 Oct',
   'Write a rollback runbook · Ana · 14 Oct',
-  'Analytics live before launch · Kim · 17 Oct',
 ];
 
 export function buildFourLs(cx: number, cy: number): Element[] {
-  const { railW, gap, pad, titleH, subtitleH, headGap, stickyGap, buttonH } = RETRO;
-  // Six notes per quadrant, two rows of three.
+  const { gap, pad, titleH, subtitleH, headGap, stickyGap, buttonH } = RETRO;
+  const railW = 300;
+  // Three notes per quadrant, in a row.
   const perRow = 3;
-  const noteW = 176;
+  const noteW = 168;
   const noteH = 108;
   const quadW = pad * 2 + perRow * noteW + (perRow - 1) * stickyGap;
-  const quadH = retroNotesTop(0) + stickyGridHeight(6, perRow, noteH) + pad;
+  const quadH = retroNotesTop(0) + stickyGridHeight(perRow, perRow, noteH) + pad;
   const gridW = quadW * 2 + gap;
   const gridH = quadH * 2 + gap;
   const half = FOUR_LS_ACTIONS.length / 2;
@@ -120,7 +107,7 @@ export function buildFourLs(cx: number, cy: number): Element[] {
 
   // Rail: the mood, the tools, a note, then the milestone's facts at the
   // foot, level with the actions strip.
-  const tempH = 380;
+  const tempH = 300;
   const buttonsY = top + tempH + 24;
   const statH = 96;
   const statY = top + bodyH - statH;

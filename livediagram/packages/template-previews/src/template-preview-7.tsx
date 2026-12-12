@@ -47,9 +47,10 @@ export function templatePreviewGroup7(kind: TemplateKind): ReactElement | null {
   switch (kind) {
     case 'incident-postmortem':
       // Title with severity + status chips; a summary card, the Blameless
-      // callout and four impact stats; five phase columns of timestamped
-      // cards; the detect / mitigate / resolve spans; five whys down to a
-      // red root cause beside three findings columns and the actions table.
+      // callout and four impact stats; five phase columns, a timestamped
+      // card under each; the detect / mitigate / resolve spans; five whys in
+      // a row ending in the red root cause; three findings columns beside
+      // the actions table.
       // Hover story: the three spans measure out from the moment impact
       // began, the root cause pulses, and the status chip earns its tick.
       return (
@@ -118,42 +119,38 @@ export function templatePreviewGroup7(kind: TemplateKind): ReactElement | null {
               <rect x={x + 1} y="14.6" width="3.4" height="0.6" rx="0.3" fill={MUTED} />
             </g>
           ))}
-          {/* Timeline: phase bars, then two timestamped cards per phase. */}
+          {/* Timeline: phase bars, then the timestamped card under each. */}
           {PHASES.map((p, i) => (
             <g key={i}>
               <rect x={colX(i)} y="20" width={COL_W} height="0.9" rx="0.45" fill={p.deep} />
-              {[22, 27].map((y) => (
-                <g key={y}>
-                  <rect
-                    x={colX(i)}
-                    y={y}
-                    width={COL_W}
-                    height="4.2"
-                    rx="0.6"
-                    fill={p.soft}
-                    stroke={p.line}
-                    strokeWidth="0.4"
-                  />
-                  <rect x={colX(i) + 1} y={y + 0.9} width="3" height="0.8" rx="0.3" fill={p.deep} />
-                  <rect x={colX(i) + 1} y={y + 2.4} width="10" height="0.6" rx="0.3" fill={MUTED} />
-                </g>
-              ))}
+              <rect
+                x={colX(i)}
+                y="22"
+                width={COL_W}
+                height="4.2"
+                rx="0.6"
+                fill={p.soft}
+                stroke={p.line}
+                strokeWidth="0.4"
+              />
+              <rect x={colX(i) + 1} y="22.9" width="3" height="0.8" rx="0.3" fill={p.deep} />
+              <rect x={colX(i) + 1} y="24.4" width="10" height="0.6" rx="0.3" fill={MUTED} />
             </g>
           ))}
           {/* The spans, all from the moment impact began. */}
           <line
             x1="6"
-            y1="31.6"
+            y1="27.2"
             x2="6"
-            y2="38.4"
+            y2="32.8"
             stroke={PHASES[0]!.deep}
             strokeWidth="0.5"
             strokeDasharray="0.8 0.6"
           />
           {[
-            { to: 1, y: 33, at: 900 },
-            { to: 3, y: 35.2, at: 1300 },
-            { to: 4, y: 37.4, at: 1700 },
+            { to: 1, y: 28.2, at: 900 },
+            { to: 3, y: 30, at: 1300 },
+            { to: 4, y: 31.8, at: 1700 },
           ].map((s) => (
             <rect
               key={s.to}
@@ -167,66 +164,78 @@ export function templatePreviewGroup7(kind: TemplateKind): ReactElement | null {
               style={pv({ '--pv-at': `${s.at}ms` })}
             />
           ))}
-          {/* Five whys chained down to the root cause. */}
-          {[40.5, 42.2, 43.9].map((y) => (
-            <rect
-              key={y}
-              x="5"
-              y={y}
-              width="20"
-              height="1.3"
-              rx="0.4"
-              fill="white"
-              stroke="rgb(203 213 225)"
-              strokeWidth="0.3"
-            />
+          {/* Five whys chained left to right into the red root cause. */}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i}>
+              <rect
+                x={5 + i * 11.85}
+                y="34.5"
+                width="10.8"
+                height="4.6"
+                rx="0.6"
+                fill="white"
+                stroke="rgb(203 213 225)"
+                strokeWidth="0.4"
+              />
+              <circle cx={6.6 + i * 11.85} cy="35.9" r="0.6" fill={MUTED} />
+              <rect x={6 + i * 11.85} y="37.4" width="8" height="0.6" rx="0.3" fill={MUTED} />
+            </g>
           ))}
           <rect
             className="pv-pulse"
-            x="5"
-            y="45.6"
-            width="20"
-            height="2.4"
-            rx="0.5"
+            x="64.25"
+            y="34.5"
+            width="10.75"
+            height="4.6"
+            rx="0.6"
             fill="rgb(255 241 242)"
             stroke="rgb(225 29 72)"
             strokeWidth="0.6"
             style={pv({ '--pv-at': '2300ms' })}
           />
+          <rect x="65.5" y="35.6" width="6" height="0.8" rx="0.3" fill="rgb(225 29 72)" />
           {/* What we learned, then the actions table. */}
           {[
-            { x: 28, fill: 'rgb(255 247 237)', note: 'rgb(254 215 170)', line: 'rgb(253 186 116)' },
-            { x: 44, fill: 'rgb(240 253 244)', note: 'rgb(187 247 208)', line: 'rgb(134 239 172)' },
-            { x: 60, fill: 'rgb(250 245 255)', note: 'rgb(233 213 255)', line: 'rgb(216 180 254)' },
+            { x: 5, fill: 'rgb(255 247 237)', note: 'rgb(254 215 170)', line: 'rgb(253 186 116)' },
+            { x: 18, fill: 'rgb(240 253 244)', note: 'rgb(187 247 208)', line: 'rgb(134 239 172)' },
+            { x: 31, fill: 'rgb(250 245 255)', note: 'rgb(233 213 255)', line: 'rgb(216 180 254)' },
           ].map((c) => (
             <g key={c.x}>
               <rect
                 x={c.x}
-                y="40.5"
-                width="15"
-                height="4.2"
+                y="41"
+                width="12"
+                height="7.2"
                 rx="0.6"
                 fill={c.fill}
                 stroke={c.line}
                 strokeWidth="0.4"
               />
-              <rect x={c.x + 1} y="41.6" width="6" height="2.2" rx="0.3" fill={c.note} />
-              <rect x={c.x + 8} y="41.6" width="6" height="2.2" rx="0.3" fill={c.note} />
+              <rect x={c.x + 1} y="43" width="10" height="4.2" rx="0.3" fill={c.note} />
             </g>
           ))}
           <rect
-            x="28"
-            y="45.6"
-            width="47"
-            height="2.4"
+            x="45"
+            y="41"
+            width="30"
+            height="7.2"
             rx="0.4"
             fill="white"
             stroke="rgb(203 213 225)"
             strokeWidth="0.3"
           />
-          <rect x="28" y="45.6" width="3" height="2.4" fill="rgb(254 226 226)" />
-          <rect x="33" y="46.5" width="20" height="0.6" rx="0.3" fill={MUTED} />
-          <rect x="68" y="46.5" width="5" height="0.6" rx="0.3" fill="rgb(3 105 161)" />
+          <rect x="45" y="41" width="30" height="1.6" rx="0.4" fill="rgb(241 245 249)" />
+          {[
+            { y: 42.6, tone: 'rgb(254 226 226)' },
+            { y: 44.4, tone: 'rgb(254 226 226)' },
+            { y: 46.2, tone: 'rgb(254 243 199)' },
+          ].map((r) => (
+            <g key={r.y}>
+              <rect x="45" y={r.y} width="3" height="1.8" fill={r.tone} />
+              <rect x="50" y={r.y + 0.6} width="15" height="0.6" rx="0.3" fill={MUTED} />
+              <rect x="68" y={r.y + 0.6} width="5" height="0.6" rx="0.3" fill="rgb(3 105 161)" />
+            </g>
+          ))}
         </svg>
       );
     case 'risk-matrix':

@@ -6,7 +6,13 @@ import { buildTemplate } from './build-template';
 import { TEMPLATE_CONTENT_LAYER_ID, templateLayers } from './template-layers';
 import { templateEditorMode } from './template-modes';
 import { templateNote } from './template-notes';
-import { KIT_GAP, sessionKit, templateTitleIndex, withTemplateNote } from './template-session-kit';
+import {
+  KIT_GAP,
+  kitPlace,
+  sessionKit,
+  templateTitleIndex,
+  withTemplateNote,
+} from './template-session-kit';
 import { TEMPLATES, type TemplateKind } from './templates';
 
 const tools = (els: readonly Element[]) =>
@@ -78,13 +84,37 @@ describe('templateTitleIndex', () => {
 describe('sessionKit', () => {
   const kit = { minutes: 10, timer: 'Ten minutes to write.', dots: 3, vote: 'Three dots each.' };
 
-  it('stands right of the board, adding only the tools it lacks', () => {
-    const both = sessionKit(kit, 500, 20, new Set());
+  // A tall board: the kit fits best beside it.
+  const tall = { left: 0, top: 20, right: 500, bottom: 900 };
+  // A wide, short board: a column would widen it, so the kit goes under it.
+  const wide = { left: 0, top: 20, right: 1600, bottom: 620 };
+
+  it('stands right of a tall board, adding only the tools it lacks', () => {
+    const both = sessionKit(kit, tall, new Set());
     expect(both[0]).toMatchObject({ label: 'Run the session', x: 500 + KIT_GAP, y: 20 });
     expect(tools(both)).toEqual(['timer', 'vote']);
-    expect(tools(sessionKit(kit, 500, 20, new Set(['timer'])))).toEqual(['vote']);
-    expect(sessionKit(kit, 500, 20, new Set(['timer', 'vote']))).toEqual([]);
-    expect(tools(sessionKit({ minutes: 5, timer: 'Go.' }, 0, 0, new Set()))).toEqual(['timer']);
+    expect(tools(sessionKit(kit, tall, new Set(['timer'])))).toEqual(['vote']);
+    expect(sessionKit(kit, tall, new Set(['timer', 'vote']))).toEqual([]);
+    expect(tools(sessionKit({ minutes: 5, timer: 'Go.' }, tall, new Set()))).toEqual(['timer']);
+  });
+
+  it('runs as a row under a wide board, its tools side by side', () => {
+    const both = sessionKit(kit, wide, new Set());
+    expect(both[0]).toMatchObject({ label: 'Run the session', x: 0, y: 620 + KIT_GAP });
+    const buttons = both.filter(
+      (el): el is Extract<typeof el, { type: 'shape' }> =>
+        el.type === 'shape' && el.shape === 'session-button',
+    );
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0]!.y).toBe(buttons[1]!.y);
+    expect(buttons[1]!.x).toBeGreaterThan(buttons[0]!.x);
+  });
+});
+
+describe('kitPlace', () => {
+  it('picks whichever place opens the board larger', () => {
+    expect(kitPlace({ left: 0, top: 0, right: 500, bottom: 900 }, 2)).toBe('right');
+    expect(kitPlace({ left: 0, top: 0, right: 1600, bottom: 600 }, 2)).toBe('below');
   });
 });
 

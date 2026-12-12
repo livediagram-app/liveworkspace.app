@@ -47,8 +47,8 @@ function padRow(
 }
 
 // Two Truths and a Lie: a row per player (who they are, their three numbered statements on stickies of their own
-// colour, and the poll that asks the room which is the lie), the first row a worked example and the rest left for
-// the next players to write. The host's kit sits on the right: a Picker for who goes next and a Confetti pad.
+// colour, and the poll that asks the room which is the lie), every row written as a round in play would have it. The
+// host's kit sits on the right: a Picker for who goes next and a Confetti pad.
 export function buildTwoTruthsAndALie(cx: number, cy: number): Element[] {
   const playerW = 180;
   const stickyW = 170;
@@ -112,7 +112,7 @@ export function buildTwoTruthsAndALie(cx: number, cy: number): Element[] {
       },
     );
     for (let s = 0; s < 3; s++) {
-      const statement = p.statements?.[s] ?? 'A truth, or the lie';
+      const statement = p.statements[s];
       elements.push({
         ...createSticky(x0 + playerW + inner + s * (stickyW + 16), y),
         ...p.sticky,

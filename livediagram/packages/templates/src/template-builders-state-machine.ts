@@ -34,22 +34,25 @@ type Node = Extract<Element, { type: 'shape' }>;
 const INK = '#1e293b';
 
 export function buildStateMachine(cx: number, cy: number): Element[] {
-  const stateW = 176;
+  const stateW = 150;
   const stateH = 60;
   // Wide enough that every event label between two states sits on one line.
-  const pitch = 310;
-  const rowGap = 180; // centre to centre between the exception rows and the happy path
+  const pitch = 280;
+  // The kitchen box's right edge stands in the gap after Ready, so that gap is wider: "pickup [PIN ok]" sits past
+  // the border, clear of it, rather than on it.
+  const exitGap = 70;
+  const rowGap = 170; // centre to centre between the exception rows and the happy path
   // The pseudostates sit a short hop off the first and last state, not a
   // whole column away. Columns 1..6 are Placed .. Delivered.
-  const hop = 170;
-  const spanW = 5 * pitch + 2 * hop;
+  const hop = 150;
+  const spanW = 5 * pitch + exitGap + 2 * hop;
   const headGap = 36;
   const bodyH = 2 * rowGap + stateH;
   const totalH = TECH_HEADER_H + headGap + bodyH;
   const left = cx - spanW / 2;
   const top = cy - totalH / 2;
   const midY = top + TECH_HEADER_H + headGap + rowGap + stateH / 2;
-  const colX = (c: number) => left + hop + (c - 1) * pitch;
+  const colX = (c: number) => left + hop + (c - 1) * pitch + (c >= 5 ? exitGap : 0);
   const startX = left;
   const endX = left + spanW;
 
@@ -142,7 +145,7 @@ export function buildStateMachine(cx: number, cy: number): Element[] {
     go(accepted, 'e', preparing, 'w', 'start cooking'),
     go(preparing, 'e', ready, 'w', 'food packed'),
     // Leaves the kitchen box, so its label sits past the border.
-    go(ready, 'e', onTheWay, 'w', 'pickup [PIN ok]', { labelOffset: { t: 0.5, offset: 0 } }),
+    go(ready, 'e', onTheWay, 'w', 'pickup [PIN ok]', { labelOffset: { t: 0.6, offset: 0 } }),
     go(onTheWay, 'e', delivered, 'w', 'handed over'),
     go(delivered, 'e', doneFinal, 'w'),
     // Vertical labels wrap narrow, so they break where UML's syntax does.
@@ -156,8 +159,8 @@ export function buildStateMachine(cx: number, cy: number): Element[] {
     go(onTheWay, 'nne', onTheWay, 'nnw', 'location ping / update ETA', {
       arrowStyle: 'angled',
       curvePoints: [
-        { dx: stateW / 4, dy: -44 },
-        { dx: -stateW / 4, dy: -44 },
+        { dx: onTheWay.width / 4, dy: -44 },
+        { dx: -onTheWay.width / 4, dy: -44 },
       ],
       // Above the loop's top run, which travels right to left.
       labelOffset: { t: 0.5, offset: 16 },

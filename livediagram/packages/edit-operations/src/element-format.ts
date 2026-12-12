@@ -148,7 +148,7 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   ],
   agenda: ['agendaItems'],
   decision: ['decisionStatus', 'decisionDate', 'decisionDrivers'],
-  quiz: ['quizOptions', 'quizCorrect', 'quizSeconds'],
+  quiz: ['quizOptions', 'quizCorrect', 'quizSeconds', 'quizFootprint'],
   picker: ['pickerOptions', 'pickerSource', 'pickerRemoveDrawn'],
   'stat-row': ['stats'],
   process: ['processSteps'],

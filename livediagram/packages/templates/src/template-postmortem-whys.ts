@@ -1,6 +1,6 @@
 // The incident postmortem's five whys (template-builders-postmortem.ts): five
-// numbered question-and-answer cards chained down to the systemic root
-// cause. Split out of the builder so the report's root stays an
+// numbered question-and-answer cards chained left to right to the systemic
+// root cause. Split out of the builder so the report's root stays an
 // orchestration of its sections.
 //
 // Pure: every call returns fresh elements.
@@ -18,33 +18,33 @@ import {
   sectionHeading,
 } from './template-report-kit';
 
-// Five whys, each a numbered card of question and answer, chained down to
-// the systemic root cause. The gaps stretch so the chain ends level with
-// the action items beside it.
-export function postmortemFiveWhys(x0: number, top: number, w: number, h: number): Element[] {
+// Five whys, each a numbered card of question and answer, chained across the
+// report to the systemic root cause at its end. Returns the row; it is
+// SECTION_H + HEADING_GAP + WHY_H tall. Its heading runs `headW` wide,
+// leaving room at its end for the timer the whys are worked against.
+export const WHY_H = 136;
+
+export function postmortemFiveWhys(x0: number, top: number, w: number, headW: number): Element[] {
   const elements: Element[] = sectionHeading(
     x0,
     top,
-    w,
+    headW,
     'search',
     'Five whys',
     'Ask why until the answer is the system',
   );
-  const whyH = 84;
-  const rootH = 140;
-  const bodyTop = top + SECTION_H + HEADING_GAP;
-  const bodyH = h - SECTION_H - HEADING_GAP;
-  const gap = (bodyH - rootH - PM_WHYS.length * whyH) / PM_WHYS.length;
-  const disc = 36;
-  const textX = x0 + 16 + disc + 16;
-  const textW = w - (textX - x0) - 16;
+  const gap = 32;
+  const cardW = (w - gap * PM_WHYS.length) / (PM_WHYS.length + 1);
+  const y = top + SECTION_H + HEADING_GAP;
+  const pad = 14;
+  const disc = 30;
   const cards: string[] = [];
   PM_WHYS.forEach((why, i) => {
-    const y = bodyTop + i * (whyH + gap);
+    const x = x0 + i * (cardW + gap);
     const card = {
-      ...createShape('square', x0, y),
-      width: w,
-      height: whyH,
+      ...createShape('square', x, y),
+      width: cardW,
+      height: WHY_H,
       fillColor: PAPER,
       strokeColor: RULE,
       borderRadius: 'md' as const,
@@ -55,7 +55,7 @@ export function postmortemFiveWhys(x0: number, top: number, w: number, h: number
       card,
       {
         // The why's number: a Step number (docs/specs/009-elements/step-number.md) in the Quiet look.
-        ...createShape('step', x0 + 16, y + (whyH - disc) / 2),
+        ...createShape('step', x + pad, y + pad),
         width: disc,
         height: disc,
         label: String(i + 1),
@@ -68,9 +68,9 @@ export function postmortemFiveWhys(x0: number, top: number, w: number, h: number
         ...CONTENT,
       },
       {
-        ...createText(textX, y + 10),
-        width: textW,
-        height: 26,
+        ...createText(x + pad + disc + 10, y + 8),
+        width: cardW - pad * 2 - disc - 10,
+        height: 44,
         label: why.q,
         textSize: 'sm',
         textBold: true,
@@ -79,9 +79,9 @@ export function postmortemFiveWhys(x0: number, top: number, w: number, h: number
         ...CONTENT,
       },
       {
-        ...createText(textX, y + 36),
-        width: textW,
-        height: whyH - 36 - 8,
+        ...createText(x + pad, y + 58),
+        width: cardW - pad * 2,
+        height: WHY_H - 58 - 8,
         label: why.a,
         textSize: 'sm',
         textColor: INK_SOFT,
@@ -92,11 +92,11 @@ export function postmortemFiveWhys(x0: number, top: number, w: number, h: number
     );
   });
 
-  const rootTop = bodyTop + bodyH - rootH;
+  const rootX = x0 + PM_WHYS.length * (cardW + gap);
   const root = {
-    ...createShape('square', x0, rootTop),
-    width: w,
-    height: rootH,
+    ...createShape('square', rootX, y),
+    width: cardW,
+    height: WHY_H,
     fillColor: '#fff1f2',
     strokeColor: '#e11d48',
     strokeWidth: 'thick' as const,
@@ -108,17 +108,17 @@ export function postmortemFiveWhys(x0: number, top: number, w: number, h: number
   elements.push(
     root,
     {
-      ...createShape('icon', x0 + 20, rootTop + 20),
-      width: 30,
-      height: 30,
+      ...createShape('icon', rootX + pad, y + pad + 2),
+      width: 26,
+      height: 26,
       iconId: 'target',
       strokeColor: '#be123c',
       ...CONTENT,
     },
     {
-      ...createText(x0 + 62, rootTop + 16),
-      width: w - 82,
-      height: 38,
+      ...createText(rootX + pad + 36, y + 10),
+      width: cardW - pad * 2 - 36,
+      height: 34,
       label: PM_ROOT_CAUSE.title,
       textSize: 'md',
       textBold: true,
@@ -127,9 +127,9 @@ export function postmortemFiveWhys(x0: number, top: number, w: number, h: number
       ...CONTENT,
     },
     {
-      ...createText(x0 + 20, rootTop + 62),
-      width: w - 40,
-      height: rootH - 62 - 14,
+      ...createText(rootX + pad, y + 58),
+      width: cardW - pad * 2,
+      height: WHY_H - 58 - 8,
       label: PM_ROOT_CAUSE.text,
       textSize: 'sm',
       textColor: '#4c0519',
@@ -140,7 +140,7 @@ export function postmortemFiveWhys(x0: number, top: number, w: number, h: number
   );
   for (let i = 0; i < cards.length - 1; i++) {
     elements.push({
-      ...createPinnedArrow(cards[i]!, 's', cards[i + 1]!, 'n'),
+      ...createPinnedArrow(cards[i]!, 'e', cards[i + 1]!, 'w'),
       strokeColor: '#94a3b8',
       strokeWidth: 2,
       ...CONTENT,

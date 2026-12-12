@@ -712,144 +712,136 @@ function Sailboat() {
   const wl = 28;
   return (
     <svg width="76" height="46" viewBox="0 0 80 50" aria-hidden>
-      <MoodCard x={2} y={4} w={10} h={14} />
-      <rect
-        x={2}
-        y={20}
-        width="10"
-        height="14"
-        rx="1.5"
-        fill="white"
-        stroke={SLATE}
-        strokeWidth="0.6"
-      />
-      {[23, 26, 29, 32].map((ry) => (
-        <line key={ry} x1={3.5} y1={ry} x2={10.5} y2={ry} stroke={SLATE} strokeWidth="0.6" />
-      ))}
-      <Buttons x={2} y={36} w={10} />
-      {/* The scene: sky, the sun setting behind the island, a waved sea,
+      {/* The scene, drawn from x 13.5 and shifted to the tile's left edge so
+          the session rail fits on the right. */}
+      <g transform="translate(-11.5 0)">
+        {/* The scene: sky, the sun setting behind the island, a waved sea,
           the island, rocks and the boat. */}
-      <rect
-        x={13.5}
-        y={4}
-        width="51"
-        height="42"
-        rx="1.5"
-        fill="rgb(240 249 255)"
-        stroke="rgb(186 230 253)"
-        strokeWidth="0.6"
-      />
-      <circle cx={57.4} cy={wl - 1} r="3" fill="rgb(254 249 195)" />
-      <circle cx={57.4} cy={wl - 1} r="2" fill="rgb(253 224 71)" />
-      <path
-        d={`M13.5 ${wl} Q14.5 ${wl - 1} 15.5 ${wl} Q16.5 ${wl + 1} 17.5 ${wl} Q18.5 ${wl - 1} 19.5 ${wl} Q20.5 ${wl + 1} 21.5 ${wl} Q22.5 ${wl - 1} 23.5 ${wl} Q24.5 ${wl + 1} 25.5 ${wl} Q26.5 ${wl - 1} 27.5 ${wl} Q28.5 ${wl + 1} 29.5 ${wl} Q30.5 ${wl - 1} 31.5 ${wl} Q32.5 ${wl + 1} 33.5 ${wl} Q34.5 ${wl - 1} 35.5 ${wl} Q36.5 ${wl + 1} 37.5 ${wl} Q38.5 ${wl - 1} 39.5 ${wl} Q40.5 ${wl + 1} 41.5 ${wl} Q42.5 ${wl - 1} 43.5 ${wl} Q44.5 ${wl + 1} 45.5 ${wl} Q46.5 ${wl - 1} 47.5 ${wl} Q48.5 ${wl + 1} 49.5 ${wl} Q50.5 ${wl - 1} 51.5 ${wl} Q52.5 ${wl + 1} 53.5 ${wl} Q54.5 ${wl - 1} 55.5 ${wl} Q56.5 ${wl + 1} 57.5 ${wl} Q58.5 ${wl - 1} 59.5 ${wl} Q60.5 ${wl + 1} 61.5 ${wl} Q62.5 ${wl - 1} 63.5 ${wl} L64.5 ${wl} L64.5 44.5 Q64.5 46 63 46 L15 46 Q13.5 46 13.5 44.5 Z`}
-        fill="rgb(125 211 252)"
-      />
-      {/* Island and palm on the horizon. */}
-      <path d={`M56 ${wl - 1.5} L56.6 ${wl - 5.6}`} stroke="rgb(146 64 14)" strokeWidth="0.6" />
-      <path
-        d={`M56.6 ${wl - 5.6} L54.2 ${wl - 4.6} M56.6 ${wl - 5.6} L59 ${wl - 4.7} M56.6 ${wl - 5.6} L55.4 ${wl - 6.8} M56.6 ${wl - 5.6} L58 ${wl - 6.8}`}
-        stroke="rgb(22 163 74)"
-        strokeWidth="0.7"
-      />
-      <path d={`M51.8 ${wl + 0.3} Q56.5 ${wl - 3.6} 61.3 ${wl + 0.3} Z`} fill="rgb(252 211 77)" />
-      {/* Rocks ahead of the bow. */}
-      <path
-        d={`M42 ${wl + 0.5} L43 ${wl - 1.8} L43.7 ${wl - 1.3} L44.6 ${wl - 3} L46 ${wl + 0.5} Z`}
-        fill="rgb(120 113 108)"
-      />
-      {/* The boat, sailing on the story. */}
-      <g
-        className="pv-shift"
-        style={pv({ '--pv-dx': '1.5px', '--pv-at': '600ms', '--pv-dur': '2400ms' })}
-      >
-        <rect x={34.2} y={14.3} width="0.7" height="12.5" fill="rgb(120 53 15)" />
-        <path
-          d="M35.2 15.2 L39.6 25.6 L35.2 25.6 Z"
-          fill="white"
-          stroke={SLATE}
-          strokeWidth="0.3"
-        />
-        <path
-          d="M33.9 16.6 L33.9 25.6 L30.2 25.6 Z"
-          fill="white"
-          stroke={SLATE}
-          strokeWidth="0.3"
-        />
-        <path d="M34.9 14.3 L36.9 14.8 L34.9 15.3 Z" fill="rgb(225 29 72)" />
-        <path d="M29 26.4 L40.6 26.4 L39 29.6 L30.4 29.6 Z" fill="rgb(180 83 9)" />
-      </g>
-      {/* Zones, eight notes each: Wind tall on the left of the sky, the
-          Island wide across the top right, Anchors and Rocks in the water. */}
-      {[
-        { x: 14.3, y: 5, w: 12, h: 21.7, hue: HUE.teal, cols: 2 },
-        { x: 41.3, y: 5, w: 22.2, h: 13.3, hue: HUE.amber, cols: 4 },
-        { x: 14.3, y: 31.7, w: 22.3, h: 13.3, hue: HUE.slate, cols: 4 },
-        { x: 37.6, y: 31.7, w: 25.9, h: 13.3, hue: HUE.rose, cols: 4 },
-      ].map((z) => {
-        const rows = 8 / z.cols;
-        const nw = (z.w - 2 - (z.cols - 1) * 0.6) / z.cols;
-        const nh = (z.h - 4.6 - (rows - 1) * 0.6) / rows;
-        return (
-          <g key={`${z.x}-${z.y}`}>
-            <rect
-              x={z.x}
-              y={z.y}
-              width={z.w}
-              height={z.h}
-              rx="1"
-              fill={z.hue.fill}
-              stroke={z.hue.stroke}
-              strokeWidth="0.5"
-            />
-            <rect
-              x={z.x + 1}
-              y={z.y + 1.2}
-              width={Math.min(6, z.w - 2)}
-              height="1.2"
-              rx="0.3"
-              fill={z.hue.deep}
-            />
-            {Array.from({ length: 8 }, (_, i) => (
-              <rect
-                key={i}
-                x={z.x + 1 + (i % z.cols) * (nw + 0.6)}
-                y={z.y + 3.6 + Math.floor(i / z.cols) * (nh + 0.6)}
-                width={nw}
-                height={nh}
-                rx="0.3"
-                fill={z.hue.note}
-              />
-            ))}
-          </g>
-        );
-      })}
-      {/* The anchor rope from the hull down to the Anchors card. */}
-      <path
-        d="M35 29.6 L35.4 31.7"
-        stroke="rgb(51 65 85)"
-        strokeWidth="0.4"
-        strokeDasharray="0.8 0.6"
-      />
-      <Actions x={66} y={4} w={12} h={42} rows={6} rowTop={9} />
-      {/* Hover story: gusts blow from the Wind card into the sails, the
-          boat makes way, and dots land on a rock worth steering round. */}
-      {[17, 20, 23].map((gy, i) => (
         <rect
-          key={gy}
-          className="pv-travel"
-          opacity="0"
-          x={26.8}
-          y={gy}
-          width="2.4"
-          height="0.6"
-          rx="0.3"
-          fill="rgb(15 118 110)"
-          style={pv({ '--pv-dx': '3px', '--pv-at': `${500 + i * 350}ms`, '--pv-dur': '1400ms' })}
+          x={13.5}
+          y={4}
+          width="51"
+          height="42"
+          rx="1.5"
+          fill="rgb(240 249 255)"
+          stroke="rgb(186 230 253)"
+          strokeWidth="0.6"
         />
-      ))}
-      <Dots cx={44} cy={38.5} from={1800} />
-      <Tick x={67.5} y={9} at={2600} />
+        <circle cx={57.4} cy={wl - 1} r="3" fill="rgb(254 249 195)" />
+        <circle cx={57.4} cy={wl - 1} r="2" fill="rgb(253 224 71)" />
+        <path
+          d={`M13.5 ${wl} Q14.5 ${wl - 1} 15.5 ${wl} Q16.5 ${wl + 1} 17.5 ${wl} Q18.5 ${wl - 1} 19.5 ${wl} Q20.5 ${wl + 1} 21.5 ${wl} Q22.5 ${wl - 1} 23.5 ${wl} Q24.5 ${wl + 1} 25.5 ${wl} Q26.5 ${wl - 1} 27.5 ${wl} Q28.5 ${wl + 1} 29.5 ${wl} Q30.5 ${wl - 1} 31.5 ${wl} Q32.5 ${wl + 1} 33.5 ${wl} Q34.5 ${wl - 1} 35.5 ${wl} Q36.5 ${wl + 1} 37.5 ${wl} Q38.5 ${wl - 1} 39.5 ${wl} Q40.5 ${wl + 1} 41.5 ${wl} Q42.5 ${wl - 1} 43.5 ${wl} Q44.5 ${wl + 1} 45.5 ${wl} Q46.5 ${wl - 1} 47.5 ${wl} Q48.5 ${wl + 1} 49.5 ${wl} Q50.5 ${wl - 1} 51.5 ${wl} Q52.5 ${wl + 1} 53.5 ${wl} Q54.5 ${wl - 1} 55.5 ${wl} Q56.5 ${wl + 1} 57.5 ${wl} Q58.5 ${wl - 1} 59.5 ${wl} Q60.5 ${wl + 1} 61.5 ${wl} Q62.5 ${wl - 1} 63.5 ${wl} L64.5 ${wl} L64.5 44.5 Q64.5 46 63 46 L15 46 Q13.5 46 13.5 44.5 Z`}
+          fill="rgb(125 211 252)"
+        />
+        {/* Island and palm on the horizon. */}
+        <path d={`M56 ${wl - 1.5} L56.6 ${wl - 5.6}`} stroke="rgb(146 64 14)" strokeWidth="0.6" />
+        <path
+          d={`M56.6 ${wl - 5.6} L54.2 ${wl - 4.6} M56.6 ${wl - 5.6} L59 ${wl - 4.7} M56.6 ${wl - 5.6} L55.4 ${wl - 6.8} M56.6 ${wl - 5.6} L58 ${wl - 6.8}`}
+          stroke="rgb(22 163 74)"
+          strokeWidth="0.7"
+        />
+        <path d={`M51.8 ${wl + 0.3} Q56.5 ${wl - 3.6} 61.3 ${wl + 0.3} Z`} fill="rgb(252 211 77)" />
+        {/* Rocks ahead of the bow. */}
+        <path
+          d={`M42 ${wl + 0.5} L43 ${wl - 1.8} L43.7 ${wl - 1.3} L44.6 ${wl - 3} L46 ${wl + 0.5} Z`}
+          fill="rgb(120 113 108)"
+        />
+        {/* The boat, sailing on the story. */}
+        <g
+          className="pv-shift"
+          style={pv({ '--pv-dx': '1.5px', '--pv-at': '600ms', '--pv-dur': '2400ms' })}
+        >
+          <rect x={34.2} y={14.3} width="0.7" height="12.5" fill="rgb(120 53 15)" />
+          <path
+            d="M35.2 15.2 L39.6 25.6 L35.2 25.6 Z"
+            fill="white"
+            stroke={SLATE}
+            strokeWidth="0.3"
+          />
+          <path
+            d="M33.9 16.6 L33.9 25.6 L30.2 25.6 Z"
+            fill="white"
+            stroke={SLATE}
+            strokeWidth="0.3"
+          />
+          <path d="M34.9 14.3 L36.9 14.8 L34.9 15.3 Z" fill="rgb(225 29 72)" />
+          <path d="M29 26.4 L40.6 26.4 L39 29.6 L30.4 29.6 Z" fill="rgb(180 83 9)" />
+        </g>
+        {/* Zones, eight notes each: Wind tall on the left of the sky, the
+          Island wide across the top right, Anchors and Rocks in the water. */}
+        {[
+          { x: 14.3, y: 5, w: 12, h: 21.7, hue: HUE.teal, cols: 2 },
+          { x: 41.3, y: 5, w: 22.2, h: 13.3, hue: HUE.amber, cols: 4 },
+          { x: 14.3, y: 31.7, w: 22.3, h: 13.3, hue: HUE.slate, cols: 4 },
+          { x: 37.6, y: 31.7, w: 25.9, h: 13.3, hue: HUE.rose, cols: 4 },
+        ].map((z) => {
+          const rows = 8 / z.cols;
+          const nw = (z.w - 2 - (z.cols - 1) * 0.6) / z.cols;
+          const nh = (z.h - 4.6 - (rows - 1) * 0.6) / rows;
+          return (
+            <g key={`${z.x}-${z.y}`}>
+              <rect
+                x={z.x}
+                y={z.y}
+                width={z.w}
+                height={z.h}
+                rx="1"
+                fill={z.hue.fill}
+                stroke={z.hue.stroke}
+                strokeWidth="0.5"
+              />
+              <rect
+                x={z.x + 1}
+                y={z.y + 1.2}
+                width={Math.min(6, z.w - 2)}
+                height="1.2"
+                rx="0.3"
+                fill={z.hue.deep}
+              />
+              {Array.from({ length: 8 }, (_, i) => (
+                <rect
+                  key={i}
+                  x={z.x + 1 + (i % z.cols) * (nw + 0.6)}
+                  y={z.y + 3.6 + Math.floor(i / z.cols) * (nh + 0.6)}
+                  width={nw}
+                  height={nh}
+                  rx="0.3"
+                  fill={z.hue.note}
+                />
+              ))}
+            </g>
+          );
+        })}
+        {/* The anchor rope from the hull down to the Anchors card. */}
+        <path
+          d="M35 29.6 L35.4 31.7"
+          stroke="rgb(51 65 85)"
+          strokeWidth="0.4"
+          strokeDasharray="0.8 0.6"
+        />
+        {/* Hover story: gusts blow from the Wind card into the sails, the
+          boat makes way, and dots land on a rock worth steering round. */}
+        {[17, 20, 23].map((gy, i) => (
+          <rect
+            key={gy}
+            className="pv-travel"
+            opacity="0"
+            x={26.8}
+            y={gy}
+            width="2.4"
+            height="0.6"
+            rx="0.3"
+            fill="rgb(15 118 110)"
+            style={pv({ '--pv-dx': '3px', '--pv-at': `${500 + i * 350}ms`, '--pv-dur': '1400ms' })}
+          />
+        ))}
+        <Dots cx={44} cy={38.5} from={1800} />
+      </g>
+      {/* The rail: the mood check, the Timer and Vote, the action items. */}
+      <MoodCard x={55} y={4} w={23} h={14} />
+      <Buttons x={55} y={19.5} w={23} />
+      <Actions x={55} y={26} w={23} h={20} rows={4} rowTop={31} />
+      <Tick x={56.5} y={31} at={2600} />
     </svg>
   );
 }

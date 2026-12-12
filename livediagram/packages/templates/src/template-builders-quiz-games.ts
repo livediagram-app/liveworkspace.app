@@ -9,6 +9,8 @@ import {
   createShape,
   createSticky,
   createTable,
+  QUIZ_DISC_BOX,
+  quizFanReach,
   type Element,
   type TableCellStyle,
 } from '@livediagram/document';
@@ -46,11 +48,20 @@ import { BLUE, PINK, YELLOW } from './template-workshop-stickies';
 // under a reveal zone so it stays hidden until the quizmaster reveals it for everyone.
 export function buildPubQuiz(cx: number, cy: number): Element[] {
   const leftW = 380;
-  const quiz = 320;
-  const quizGap = 40;
+  // Each card is its closed disc (QUIZ_DISC_BOX square, quiz.md "The footprint"); its answers fan out past it only
+  // while its round is in play. Each card sits in a slot as big as its fan, so one card's answers never cover a
+  // neighbour's disc or answers, nor the round label over it: the room a closed board keeps is only what a fan needs.
+  const quiz = 140;
+  const scale = quiz / QUIZ_DISC_BOX;
+  const fan = quizFanReach(
+    Math.max(...PUB_QUIZ_ROUNDS.flatMap((r) => r.questions.map((q) => q.options.length))),
+  );
+  const slotW = Math.ceil(2 * fan.x * scale);
+  const slotH = Math.ceil(2 * fan.y * scale);
+  const slotGap = 12;
   const perRound = Math.max(...PUB_QUIZ_ROUNDS.map((r) => r.questions.length));
-  const roundsW = perRound * quiz + (perRound - 1) * quizGap;
-  const roundH = UNDER_SECTION + quiz;
+  const roundsW = perRound * slotW + (perRound - 1) * slotGap;
+  const roundH = UNDER_SECTION + slotH;
   const bodyH = PUB_QUIZ_ROUNDS.length * (roundH + GAP) - GAP;
   const totalW = leftW + GAP + roundsW;
   const x0 = cx - totalW / 2;
@@ -75,7 +86,11 @@ export function buildPubQuiz(cx: number, cy: number): Element[] {
     elements.push(section(roundsX, y, roundsW, round.title));
     round.questions.forEach((q, i) => {
       elements.push({
-        ...createShape('quiz', roundsX + i * (quiz + quizGap), y + UNDER_SECTION),
+        ...createShape(
+          'quiz',
+          roundsX + i * (slotW + slotGap) + (slotW - quiz) / 2,
+          y + UNDER_SECTION + (slotH - quiz) / 2,
+        ),
         width: quiz,
         height: quiz,
         label: q.question,
