@@ -1,15 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { elementsOnPage, layOutPages, pagesOf, type Tab } from '@livedocuments/document';
 import { pageEdits } from './page-edits';
-import { newSlideLayoutFor, withNewSlideLayout } from './new-slide-layout';
+import { newSlideLayoutFor, slidesAround, withNewSlideLayout } from './new-slide-layout';
 import { layoutPlacedTab } from './page-layout-place';
 import { nextSlideLayout } from '@livedocuments/templates/page-layout-build';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
-// docs/specs/007-editor/pages-mode.md "A new slide's layout" (Work Tracker 1653): Add Slide never makes an empty slide
-// asking for a layout. After a title or section slide it is title and content; after a content slide, that layout
-// again; Add Blank Slide stays empty; articles and infographics are made as before.
+// docs/specs/007-editor/pages-mode.md "A new slide's layout" (Work Tracker 1653, 1751): Add Slide never makes an empty
+// slide asking for a layout. Each new slide takes the rotation's Content or Highlights layout used longest ago, never
+// its neighbours' (after a title or section slide, a Content one); Add Blank Slide stays empty; articles and
+// infographics are made as before.
 function harness(tab: Tab, currentPage: () => string | null = () => null) {
   let tabs = [tab];
   const onGoTo = vi.fn();
@@ -44,6 +45,12 @@ const deck = (layouts: (string | undefined)[]): Tab =>
       ...(layout ? { layout } : {}),
     })),
   }) as unknown as Tab;
+
+// The builders, with `layout` as the pick: to lay a slide out in a given layout.
+const builtAs = async (layout: string) => ({
+  ...(await newSlideLayoutFor({ before: [], after: undefined })),
+  layout: layout as never,
+});
 
 const onNew = (tab: Tab, id: string) => elementsOnPage(tab.elements, layOutPages(pagesOf(tab)), id);
 const added = (before: Tab, after: Tab) =>
@@ -117,7 +124,7 @@ describe('a new slide’s layout', () => {
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     const made = added(start, h.tab());
     // Title and content: what follows a slide whose layout is not known.
-    expect(made.layout).toBe(nextSlideLayout(undefined));
+    expect(made.layout).toBe(nextSlideLayout([]));
     expect(pagesOf(h.tab()).find((p) => p.id === 's1')).toMatchObject({
       layout: 'slide-hero-image',
     });
@@ -161,7 +168,7 @@ describe('a new slide’s layout', () => {
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     const made = added(start, h.tab());
-    expect(made.layout).toBe(nextSlideLayout(undefined));
+    expect(made.layout).toBe(nextSlideLayout([]));
     expect(pagesOf(h.tab()).find((p) => p.id === 's1')).toMatchObject({ layout: 'slide-goals' });
     expect(onNew(h.tab(), 's1')).toEqual(start.elements);
   });
@@ -201,7 +208,7 @@ describe('a new slide’s layout', () => {
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     const made = added(start, h.tab());
-    expect(made.layout).toBe(nextSlideLayout(undefined));
+    expect(made.layout).toBe(nextSlideLayout([]));
     expect(pagesOf(h.tab()).find((p) => p.id === 's1')).toMatchObject({
       layout: 'slide-process-flow',
     });
@@ -223,9 +230,9 @@ describe('a new slide’s layout', () => {
     });
   });
 
-  it('repeats a content slide’s layout, freshly built, never its content', async () => {
-    const built = await newSlideLayoutFor('slide-three-ideas');
-    const withContent = withNewSlideLayout(deck(['slide-three-ideas']), 's1', built);
+  it('lays the next rotation layout after a content slide, freshly built, never its content', async () => {
+    const built = await builtAs('slide-key-points');
+    const withContent = withNewSlideLayout(deck(['slide-key-points']), 's1', built);
     const h = harness(withContent);
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
@@ -233,7 +240,7 @@ describe('a new slide’s layout', () => {
     expect(made.layout).toBe('slide-three-ideas');
     const fresh = onNew(h.tab(), made.id);
     const first = onNew(withContent, 's1');
-    expect(fresh).toHaveLength(first.length);
+    expect(fresh.length).toBeGreaterThan(0);
     expect(fresh.every((e) => !first.some((f) => f.id === e.id))).toBe(true);
   });
 
@@ -243,8 +250,9 @@ describe('a new slide’s layout', () => {
     h.edits().addPageLike!('s2', 's1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     const pages = pagesOf(h.tab());
-    expect(pages.map((p) => p.id).slice(0, 1)).toEqual(['s1']);
-    expect(pages[1]!.layout).toBe('slide-key-takeaway');
+    expect(pages.map((p) => p.id)).toEqual(['s1', pages[1]!.id, 's2']);
+    // After Key Takeaway and before the Cover: the rotation's first unused, Key Points.
+    expect(pages[1]!.layout).toBe('slide-key-points');
   });
 
   it('lays out title and content after a slide whose layout is not known', async () => {
@@ -260,7 +268,7 @@ describe('a new slide’s layout', () => {
     const placed = withNewSlideLayout(
       deck(['slide-key-takeaway']),
       's1',
-      await newSlideLayoutFor('slide-key-takeaway'),
+      await builtAs('slide-key-takeaway'),
     );
     const start = {
       ...placed,
@@ -294,6 +302,52 @@ describe('a new slide’s layout', () => {
     const pages = pagesOf(h.tab());
     expect(pages[1]!.layout).toBe('slide-key-points');
     expect(pages[2]!.id).toBe('s2');
+  });
+
+  it('inserts a slide above with a layout unlike the slides either side of it', async () => {
+    const start = deck(['slide-key-points', 'slide-three-ideas']);
+    const h = harness(start);
+    h.edits().insertPageLike!('s2', 'above');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const pages = pagesOf(h.tab());
+    expect(pages.map((p) => p.layout)).toEqual([
+      'slide-key-points',
+      'slide-key-takeaway',
+      'slide-three-ideas',
+    ]);
+  });
+
+  it('gives five slides added in a row five different layouts, each unlike the one before', async () => {
+    const start = deck(['slide-cover']);
+    const h = harness(start);
+    for (let i = 1; i <= 5; i += 1) {
+      h.edits().addPageLike!(pagesOf(h.tab()).at(-1)!.id);
+      await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalledTimes(i));
+    }
+    const layouts = pagesOf(h.tab()).map((p) => p.layout);
+    expect(layouts).toEqual([
+      'slide-cover',
+      'slide-key-points',
+      'slide-three-ideas',
+      'slide-key-takeaway',
+      'slide-tips',
+      'slide-statement-support',
+    ]);
+    for (const p of pagesOf(h.tab()).slice(1))
+      expect(onNew(h.tab(), p.id).length).toBeGreaterThan(0);
+  });
+
+  it('reads the deck around where a slide lands', () => {
+    const pages = pagesOf(deck(['slide-cover', undefined, 'slide-tips']));
+    expect(slidesAround(pages, 0)).toEqual({ before: [], after: 'slide-cover' });
+    expect(slidesAround(pages, 2)).toEqual({
+      before: ['slide-cover', undefined],
+      after: 'slide-tips',
+    });
+    expect(slidesAround(pages, 3)).toEqual({
+      before: ['slide-cover', undefined, 'slide-tips'],
+      after: undefined,
+    });
   });
 
   it('adds an infographic page and an article at once, empty, as before', () => {
@@ -334,13 +388,13 @@ describe('a new slide’s layout', () => {
       mayEdit: () => !locked,
     }).addPageLike!('s1');
     locked = true;
-    await newSlideLayoutFor(undefined);
+    await newSlideLayoutFor({ before: [], after: undefined });
     await new Promise((r) => setTimeout(r, 0));
     expect(commitTabs).not.toHaveBeenCalled();
   });
 
   it('leaves the tab as it was when the new slide is gone', async () => {
-    const built = await newSlideLayoutFor(undefined);
+    const built = await newSlideLayoutFor(slidesAround([], 0));
     const tab = deck(['slide-cover']);
     expect(withNewSlideLayout(tab, 'missing', built)).toBe(tab);
     expect(layoutPlacedTab(tab, 'missing', built.layout, built.build)).toBeNull();
