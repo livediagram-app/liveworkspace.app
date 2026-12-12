@@ -16,7 +16,8 @@ describe('slot roles', () => {
     const roles = (['slide', 'infographic'] as const).flatMap((k) =>
       draftCatalogue(k).flatMap((l) => [...l.roles.values()]),
     );
-    expect(roles.some((r) => r.startsWith('step '))).toBe(true);
+    // No layout draws a Process element since the Steps slides were rebuilt from themed parts (Work Tracker 1734), so
+    // no layout's slot reads as a 'step'.
     expect(roles.some((r) => r.startsWith('card '))).toBe(true);
   });
 
