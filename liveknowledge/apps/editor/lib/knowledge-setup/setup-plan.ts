@@ -22,19 +22,20 @@ export const plainLine = (text: string): string =>
     .replace(/^([-+>]|\d+[.)])/, '\\$1');
 
 /** A page's Markdown: the summary in italics, then the map when it has one (the first page of a structure), then
- *  each heading. */
+ *  each heading, with its starter line under it when the page has one (a structure's first page). */
 export function setupPageMarkdown(
-  page: Pick<ReviewPage, 'summary' | 'headings'>,
+  page: Pick<ReviewPage, 'summary' | 'headings' | 'lines'>,
   map = '',
 ): string {
   const summary = plainLine(page.summary);
   return [
     ...(summary ? [`*${summary}*`] : []),
     ...(map ? [map] : []),
-    ...page.headings
-      .map(plainLine)
-      .filter(Boolean)
-      .map((heading) => `# ${heading}`),
+    ...page.headings.flatMap((text, at) => {
+      const heading = plainLine(text);
+      const line = plainLine(page.lines?.[at] ?? '');
+      return heading ? [`# ${heading}`, ...(line ? [line] : [])] : [];
+    }),
   ].join('\n\n');
 }
 

@@ -1,6 +1,6 @@
 // The Customers structures (setup-structures.ts, docs/specs/030-knowledgebase/describe-to-set-up.md "The start
 // screen"): how customers are reached, won, helped and kept.
-import { p, type SetupStructure } from './shape';
+import { p, way, type SetupStructure } from './shape';
 
 export const CUSTOMER_STRUCTURES: readonly SetupStructure[] = [
   {
@@ -9,9 +9,9 @@ export const CUSTOMER_STRUCTURES: readonly SetupStructure[] = [
     line: 'Answers for customers and the support team: common questions, troubleshooting and how support works.',
     group: 'support',
     pages: [
-      p('Help Center', 'Where to find an answer, and how to reach us.', [
-        'Popular Answers',
-        'Contact Us',
+      way('Help Center', 'Where to find an answer, and how to reach us.', [
+        ['Popular Answers', 'The questions asked most this month, each linked to its answer.'],
+        ['Contact Us', 'How to reach the support team, and when someone is there to reply.'],
       ]),
       p(
         'Account and Billing',
@@ -54,9 +54,12 @@ export const CUSTOMER_STRUCTURES: readonly SetupStructure[] = [
     line: 'Who buys and why, each stage of a deal, and what to say and show at each.',
     group: 'support',
     pages: [
-      p('Start Here', 'How the sales team works, and how to use this playbook.', [
-        'How We Sell',
-        'This Quarter’s Focus',
+      way('Start Here', 'How the sales team works, and how to use this playbook.', [
+        [
+          'How We Sell',
+          'How a deal moves from first contact to signature, and who owns each step.',
+        ],
+        ['This Quarter’s Focus', 'The one or two things the team is pushing on this quarter.'],
       ]),
       p(
         'Our Customers',
@@ -112,7 +115,13 @@ export const CUSTOMER_STRUCTURES: readonly SetupStructure[] = [
     line: 'Getting customers to their first result, keeping them healthy and renewing them.',
     group: 'support',
     pages: [
-      p('Overview', 'What customer success does, and for whom.', ['Our Role', 'Who We Look After']),
+      way('Overview', 'What customer success does, and for whom.', [
+        ['Our Role', 'What the team does for a customer once the contract is signed.'],
+        [
+          'Who We Look After',
+          'Which customers the team looks after, and how they are split between managers.',
+        ],
+      ]),
       p('Onboarding Customers', 'Getting a new customer to their first result.', [
         'Kickoff',
         'The First 90 Days',
@@ -160,9 +169,9 @@ export const CUSTOMER_STRUCTURES: readonly SetupStructure[] = [
     line: 'The brand, the message and the channels, and how a campaign is run from brief to results.',
     group: 'support',
     pages: [
-      p('Overview', 'What marketing does, and how to work with it.', [
-        'Our Goals',
-        'Working With Us',
+      way('Overview', 'What marketing does, and how to work with it.', [
+        ['Our Goals', 'What marketing is aiming for this year, and how it is measured.'],
+        ['Working With Us', 'How to ask for marketing help, and how much notice to give.'],
       ]),
       p(
         'Brand',

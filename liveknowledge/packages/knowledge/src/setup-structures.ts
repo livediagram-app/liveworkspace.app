@@ -100,8 +100,23 @@ function replyOf(structure: SetupStructure): string {
 /** The structure as Describe to Set Up's suggestion: read by the parser a model's reply goes through. */
 export function structureSuggestion(structure: SetupStructure): SetupSuggestion {
   // Every structure here reads whole (setup-structures.test.ts); the fallback is the empty knowledgebase it starts as.
-  return parseSetupSuggestion(replyOf(structure)) ?? { name: structure.name, pages: [] };
+  const read = parseSetupSuggestion(replyOf(structure));
+  if (!read) return { name: structure.name, pages: [] };
+  // The starter lines under the headings are the structure's own words, never a model's, so they join after the
+  // parser: the reply lists the pages in the same tree order the parser keeps.
+  const flat = flatOf(structure.pages);
+  return {
+    ...read,
+    pages: read.pages.map((page, at) => {
+      const own = flat[at];
+      return own?.lines && own.title === page.title ? { ...page, lines: [...own.lines] } : page;
+    }),
+  };
 }
+
+// Every page of a structure, at every level, in tree order.
+const flatOf = (pages: readonly StructurePage[]): StructurePage[] =>
+  pages.flatMap((page) => [page, ...flatOf(page.pages)]);
 
 /** A structure by its id. */
 export const setupStructure = (id: string): SetupStructure | undefined =>

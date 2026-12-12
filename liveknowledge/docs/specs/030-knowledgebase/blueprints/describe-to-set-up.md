@@ -218,6 +218,11 @@ step) stored by the autosave before the next begins. 30 pages are two batches (`
   under the first page's summary, before its headings, with the rows' `PlannedLink`s on that page; `page-content.ts`
   turns each into a page link to the made page. A page whose parent is not ticked counts as top level. No other top
   page: no map. A Describe to Set Up suggestion never gets one.
+- **The first page's starter lines.** A structure writes its first page with `way(title, summary, [[heading, line],
+...])` (`structures/shape.ts`), which keeps the lines as `StructurePage.lines`, one per heading. `structureSuggestion`
+  copies them onto the matching `SetupPage` (same tree order, same title) after the parser, so a model's reply can
+  never carry one; `setupPageMarkdown` writes each line, through `plainLine`, as a paragraph under its heading.
+  `structure-quality.test.ts` holds every first-page heading to a line.
 - **A page's icon and cover.** `setupPlan` copies a ticked page's `icon` and `cover` onto its `PlannedPage`;
   `importedPageTab` (`lib/knowledge-import/page-content.ts`) stores them as `Tab.icon` (`{ iconId }`) and `Tab.cover`
   (`{ gradient }`) after reading them with `parseTabIcon` and `parseTabCover`, so a value that is not valid is

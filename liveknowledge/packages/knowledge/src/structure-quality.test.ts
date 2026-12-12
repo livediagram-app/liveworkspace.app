@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SETUP_STRUCTURES, type StructurePage } from './setup-structures';
+import { SETUP_STRUCTURES, structureSuggestion, type StructurePage } from './setup-structures';
 
 // docs/specs/030-knowledgebase/template-quality.md "Keeping it there": what the screenshots of every structure caught
 // (Work Tracker 1726), held so a later change to a structure cannot bring it back.
@@ -64,5 +64,26 @@ describe('the structures’ first pages', () => {
       /^(welcome|overview|introduction|start here|about us|about this library|help center|how we work|how we meet|vision)$/i;
     for (const structure of SETUP_STRUCTURES)
       expect(structure.pages[0]!.title, structure.id).toMatch(WAY_IN);
+  });
+
+  it('leave no heading empty: each has a short starter line under it', () => {
+    for (const structure of SETUP_STRUCTURES) {
+      const first = structure.pages[0]!;
+      expect(first.headings.length, structure.id).toBeGreaterThan(0);
+      expect(first.lines?.length, structure.id).toBe(first.headings.length);
+      for (const line of first.lines ?? []) {
+        expect(line.trim().length, `${structure.id}: ${line}`).toBeGreaterThan(20);
+        expect(line.length, `${structure.id}: ${line}`).toBeLessThanOrEqual(130);
+        expect(line, structure.id).not.toMatch(/lorem|write here|todo|tbd|placeholder/i);
+        expect(line, structure.id).toMatch(/[.?!]$/);
+      }
+    }
+  });
+
+  it('carry their starter lines into the suggestion a pick creates', () => {
+    for (const structure of SETUP_STRUCTURES)
+      expect(structureSuggestion(structure).pages[0]!.lines, structure.id).toEqual(
+        structure.pages[0]!.lines,
+      );
   });
 });

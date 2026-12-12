@@ -75,7 +75,9 @@ and picks that structure on its start, so it is created exactly as a pick here i
   write under each, and the knowledgebase opens on its first page. That first page is always a way in (Welcome,
   Overview, Start Here and the like, never a working page such as an Inbox or a rota), and it opens with a **map of
   the knowledgebase** under its line: a heading, **In This Knowledgebase**, and every other top-level page as a link
-  with its one line, so the page a person lands on says what is here and takes them to it (Work Tracker 1726,
+  with its one line, so the page a person lands on says what is here and takes them to it. Its own headings are never
+  left bare: each has one short starter line under it, in the structure's voice, saying what goes there ("One person to
+  ask for each kind of question: pay, equipment, access and anything else.") (Work Tracker 1726,
   [Template quality](template-quality.md)). Only a structure picked here gets the map; a Describe to Set Up
   suggestion is the person's own and is written as it was reviewed. The knowledgebase takes the structure's name
   ("Team Handbook") while it is still "Untitled Knowledgebase". A structure is at most 30 pages, 3 levels deep, its

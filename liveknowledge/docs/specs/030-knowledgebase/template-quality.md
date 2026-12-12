@@ -40,5 +40,6 @@ are read here for a page tree rather than a canvas. This spec says how.
   group and the words the product uses.
 - `structure-quality.test.ts` holds what the screenshots caught: no placeholder titles, no section with one subpage,
   no heading that repeats its page's title, no two pages of one structure with the same title, and a tree that opens to
-  no more rows than the sidebar shows on a 900 px screen.
+  no more rows than the sidebar shows on a 900 px screen, a way-in first page, and a starter line under every heading
+  of that first page.
 - A change to a structure is rescored from a fresh screenshot against this guide before it ships.

@@ -1,6 +1,6 @@
 // The Company structures (setup-structures.ts, docs/specs/030-knowledgebase/describe-to-set-up.md "The start
 // screen"): how the company and its teams work, and how someone new finds their feet.
-import { p, type SetupStructure } from './shape';
+import { p, way, type SetupStructure } from './shape';
 
 export const TEAM_STRUCTURES: readonly SetupStructure[] = [
   {
@@ -9,9 +9,15 @@ export const TEAM_STRUCTURES: readonly SetupStructure[] = [
     line: 'Everything about the company in one place: who does what, how it works and the news.',
     group: 'team',
     pages: [
-      p('Welcome', 'What the company does, and how to find your way around.', [
-        'About Us',
-        'Who to Ask',
+      way('Welcome', 'What the company does, and how to find your way around.', [
+        [
+          'About Us',
+          'What the company makes, who it is for and why it matters, in a few sentences.',
+        ],
+        [
+          'Who to Ask',
+          'One person to ask for each kind of question: pay, equipment, access and anything else.',
+        ],
       ]),
       p(
         'Company',
@@ -71,9 +77,9 @@ export const TEAM_STRUCTURES: readonly SetupStructure[] = [
     line: 'Who the team is, how it works together and the policies everyone follows.',
     group: 'team',
     pages: [
-      p('Welcome', 'What this team does, and how to find your way around this handbook.', [
-        'What We Do',
-        'Who It Is For',
+      way('Welcome', 'What this team does, and how to find your way around this handbook.', [
+        ['What We Do', 'What the team is responsible for, and what it hands to other teams.'],
+        ['Who It Is For', 'Who should read this handbook, and what they will find here first.'],
       ]),
       p('Who We Are', 'The people on the team and what each of them looks after.', [
         'The Team',
@@ -118,7 +124,10 @@ export const TEAM_STRUCTURES: readonly SetupStructure[] = [
     line: 'A new starter’s path through their first weeks, and what to read along the way.',
     group: 'team',
     pages: [
-      p('Start Here', 'Welcome, and what the first weeks look like.', ['Welcome', 'Your Buddy']),
+      way('Start Here', 'Welcome, and what the first weeks look like.', [
+        ['Welcome', 'A short hello from the team, and what to expect from your first day.'],
+        ['Your Buddy', 'Who your buddy is, and the kind of questions to take to them.'],
+      ]),
       p(
         'Your First Week',
         'What to set up and who to meet in the first five days.',
@@ -164,9 +173,9 @@ export const TEAM_STRUCTURES: readonly SetupStructure[] = [
     line: 'How people are hired, paid, grown and looked after, from the first interview to the last day.',
     group: 'team',
     pages: [
-      p('Overview', 'What the people team looks after, and how to reach it.', [
-        'What We Do',
-        'Contact Us',
+      way('Overview', 'What the people team looks after, and how to reach it.', [
+        ['What We Do', 'What the people team handles, from hiring to leaving.'],
+        ['Contact Us', 'Where to send a question, and how soon to expect an answer.'],
       ]),
       p(
         'Hiring',

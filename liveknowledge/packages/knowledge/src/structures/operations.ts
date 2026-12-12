@@ -1,6 +1,6 @@
 // The Operations structures (setup-structures.ts, docs/specs/030-knowledgebase/describe-to-set-up.md "The start
 // screen"): the business underneath, its systems and security, money and contracts, data and decisions.
-import { p, type SetupStructure } from './shape';
+import { p, way, type SetupStructure } from './shape';
 
 export const OPERATIONS_STRUCTURES: readonly SetupStructure[] = [
   {
@@ -9,9 +9,9 @@ export const OPERATIONS_STRUCTURES: readonly SetupStructure[] = [
     line: 'How people get access, look after their devices and keep data safe, and what to do when something goes wrong.',
     group: 'operations',
     pages: [
-      p('Overview', 'What IT and security look after, and how to ask for help.', [
-        'What We Look After',
-        'Getting Help',
+      way('Overview', 'What IT and security look after, and how to ask for help.', [
+        ['What We Look After', 'The laptops, accounts and systems the team looks after.'],
+        ['Getting Help', 'How to raise a request, and the number to call if it cannot wait.'],
       ]),
       p(
         'Access',
@@ -100,9 +100,12 @@ export const OPERATIONS_STRUCTURES: readonly SetupStructure[] = [
     line: 'How money is spent, claimed and approved, and the contracts and rules the company is bound by.',
     group: 'operations',
     pages: [
-      p('Overview', 'Who looks after finance and legal, and when to come to them.', [
-        'Who We Are',
-        'When to Ask',
+      way('Overview', 'Who looks after finance and legal, and when to come to them.', [
+        ['Who We Are', 'Who is on the finance and legal teams, and what each looks after.'],
+        [
+          'When to Ask',
+          'When to bring in finance or legal: spending over a limit, a new contract or a legal question.',
+        ],
       ]),
       p(
         'Spending',
@@ -192,9 +195,12 @@ export const OPERATIONS_STRUCTURES: readonly SetupStructure[] = [
     line: 'What every metric means, where the data comes from and how to find, trust and ask for a number.',
     group: 'operations',
     pages: [
-      p('Overview', 'What the data team does, and how to get an answer from data.', [
-        'What We Do',
-        'Asking a Question',
+      way('Overview', 'What the data team does, and how to get an answer from data.', [
+        ['What We Do', 'What the data team builds and looks after, in a sentence each.'],
+        [
+          'Asking a Question',
+          'How to ask the data team a question, and what to say so it can be answered quickly.',
+        ],
       ]),
       p(
         'Metrics',
@@ -260,9 +266,12 @@ export const OPERATIONS_STRUCTURES: readonly SetupStructure[] = [
     line: 'Every meeting’s notes and every decision taken, with its reasons, so nothing has to be decided twice.',
     group: 'operations',
     pages: [
-      p('How We Meet', 'Which meetings happen, what each is for and how they are run.', [
-        'Regular Meetings',
-        'Running a Good Meeting',
+      way('How We Meet', 'Which meetings happen, what each is for and how they are run.', [
+        ['Regular Meetings', 'Each regular meeting, how often it happens and who goes.'],
+        [
+          'Running a Good Meeting',
+          'Send an agenda, start on time, and write down the decisions and actions before you leave.',
+        ],
       ]),
       p(
         'Meeting Notes',

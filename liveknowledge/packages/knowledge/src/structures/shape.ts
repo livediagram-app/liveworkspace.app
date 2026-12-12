@@ -6,6 +6,9 @@ export type StructurePage = {
   title: string;
   summary: string;
   headings: readonly string[];
+  /** A short starter line under each heading, in the same order; a structure's first page has one under every heading
+   *  (describe-to-set-up.md "Picking a structure"). Absent where the headings are left to write under. */
+  lines?: readonly string[];
   pages: readonly StructurePage[];
   /** A line-art icon of the page icon picker (structures/looks.ts); absent for a page that has none. */
   icon?: string;
@@ -39,3 +42,19 @@ export const p = (
   headings: readonly string[] = [],
   pages: readonly StructurePage[] = [],
 ): StructurePage => ({ title, summary, headings, pages });
+
+/** A structure's first page, the way in: each heading with the starter line written under it. */
+export const way = (
+  title: string,
+  summary: string,
+  sections: readonly (readonly [heading: string, line: string])[],
+  pages: readonly StructurePage[] = [],
+): StructurePage => ({
+  ...p(
+    title,
+    summary,
+    sections.map(([heading]) => heading),
+    pages,
+  ),
+  lines: sections.map(([, line]) => line),
+});

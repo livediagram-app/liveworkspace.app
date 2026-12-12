@@ -224,6 +224,14 @@ describe('the plan the write path is handed', () => {
     expect(plan.pages[0]!.markdown).toBe('*About Getting Started.*\n\n# First\n\n# Second');
     expect(plan.summary).toMatchObject({ pages: 3, pictures: 0, blocked: null });
     expect(setupPageMarkdown({ summary: '', headings: [] })).toBe('');
+    // A structure's first page writes its starter line under each heading, as words.
+    expect(
+      setupPageMarkdown({
+        summary: 'About us.',
+        headings: ['Who to Ask', 'Hours'],
+        lines: ['One person for *each* question.', ''],
+      }),
+    ).toBe('*About us.*\n\n# Who to Ask\n\nOne person for \\*each\\* question.\n\n# Hours');
     // A page whose parent is not in the plan lands at the top of it.
     expect(setupPlan([reviewPages(TREE)[1]!]).pages[0]!.parentKey).toBeNull();
   });

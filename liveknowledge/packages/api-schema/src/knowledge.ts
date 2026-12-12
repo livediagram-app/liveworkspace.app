@@ -353,6 +353,9 @@ export type KnowledgeSetupPage = {
   icon?: string;
   /** A built-in theme gradient cover (`theme-<name>`); only a structure picked on the start carries one. */
   cover?: string;
+  /** A starter line under each heading, in order; only a structure picked on the start carries them, on its first
+   *  page (describe-to-set-up.md "Picking a structure"). */
+  lines?: string[];
 };
 /** Which AI answered a suggestion (describe-to-set-up.md "The model"): built-in AI with no key, else the team's. */
 export type KnowledgeSetupProvider = 'built-in' | KnowledgeAiProvider;

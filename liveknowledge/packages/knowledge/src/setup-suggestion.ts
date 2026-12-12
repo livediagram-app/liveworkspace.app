@@ -26,6 +26,8 @@ export type SetupPage = {
   icon?: string;
   /** A theme gradient cover (`theme-<name>`), when the page has one. */
   cover?: string;
+  /** A starter line under each heading, in order (a structure's first page, never a model's ask). */
+  lines?: string[];
 };
 
 export type SetupSuggestion = { name: string; pages: SetupPage[] };

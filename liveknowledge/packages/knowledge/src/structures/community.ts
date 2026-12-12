@@ -1,6 +1,6 @@
 // The Community structures (setup-structures.ts, docs/specs/030-knowledgebase/describe-to-set-up.md
 // "The start screen"): work done with people outside the team, clients, contributors, members and guests.
-import { p, type SetupStructure } from './shape';
+import { p, way, type SetupStructure } from './shape';
 
 export const COMMUNITY_STRUCTURES: readonly SetupStructure[] = [
   {
@@ -9,9 +9,9 @@ export const COMMUNITY_STRUCTURES: readonly SetupStructure[] = [
     line: 'For an agency or consultancy: each client’s brief, the work in flight and how projects are won, run and handed over.',
     group: 'community',
     pages: [
-      p('How We Work', 'How a project runs here, from the first call to the handover.', [
-        'Our Process',
-        'Roles',
+      way('How We Work', 'How a project runs here, from the first call to the handover.', [
+        ['Our Process', 'The stages a project goes through, from first call to handover.'],
+        ['Roles', "Who does what on a project: the lead, the team and the client's contact."],
       ]),
       p(
         'Winning Work',
@@ -99,9 +99,12 @@ export const COMMUNITY_STRUCTURES: readonly SetupStructure[] = [
     line: 'For the maintainers and contributors of an open source project: how to use it, how to help and how it is run.',
     group: 'community',
     pages: [
-      p('Introduction', 'What the project does, who it is for and where it is going.', [
-        'What It Does',
-        'Roadmap',
+      way('Introduction', 'What the project does, who it is for and where it is going.', [
+        [
+          'What It Does',
+          'What the project does, and the problem it solves, in two or three sentences.',
+        ],
+        ['Roadmap', 'What is planned next, and where to follow the work.'],
       ]),
       p(
         'Using the Project',
@@ -179,9 +182,12 @@ export const COMMUNITY_STRUCTURES: readonly SetupStructure[] = [
     line: 'For a charity, club or community group: its purpose, its volunteers and members, and how it raises and spends money.',
     group: 'community',
     pages: [
-      p('About Us', 'What the organisation is for, and who it serves.', [
-        'Our Mission',
-        'Who We Serve',
+      way('About Us', 'What the organisation is for, and who it serves.', [
+        ['Our Mission', 'Why the organisation exists, in a sentence or two.'],
+        [
+          'Who We Serve',
+          'The people and places the organisation works with, and how it reaches them.',
+        ],
       ]),
       p(
         'Governance',
@@ -263,10 +269,10 @@ export const COMMUNITY_STRUCTURES: readonly SetupStructure[] = [
     line: 'Everything an event needs in one place: the plan, the venue, the programme, the guests and what was learned.',
     group: 'community',
     pages: [
-      p('Overview', 'What the event is, who it is for and what success looks like.', [
-        'Purpose',
-        'Key Dates',
-        'Success',
+      way('Overview', 'What the event is, who it is for and what success looks like.', [
+        ['Purpose', 'Why the event is happening, and who it is for.'],
+        ['Key Dates', 'The date of the event, and the deadlines leading up to it.'],
+        ['Success', 'What a good result looks like: numbers, feedback or both.'],
       ]),
       p(
         'Planning',
