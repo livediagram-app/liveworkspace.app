@@ -103,7 +103,7 @@ answered as before. It costs nothing extra: the api's own answers are watched, n
 
 ## 4. Tools
 
-Seventeen tools: fifteen for documents and their gallery and two for pages and articles ([§4.9d](#49d-the-pages-tools)), besides the deprecated names ([§4.18](#418-deprecated-tool-names)). The search/view capability is two tools (find, then read); create,
+Thirty tools, as the registration test counts them (`apps/mcp/src/tools.test.ts`), the Pages tools among them ([§4.9d](#49d-the-pages-tools)), besides the deprecated names ([§4.18](#418-deprecated-tool-names)). The search/view capability is two tools (find, then read); create,
 add_tab, and update are separate because their inputs and intent differ;
 list_templates exposes the template catalogue ([§4.5](#45-list_templates)), list_layouts one category of the page
 layout catalogue ([§4.5e](#45e-list_layouts)), search_icons the icon catalogue
@@ -776,7 +776,7 @@ while a destructive one always asks. Directory listings (the Claude connectors
 portal among them) also require them, and a missing block is a listing blocker,
 which is how the gap was found.
 
-Three behaviours cover the nineteen tools, and each is a preset in
+Three behaviours cover the thirty tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
 | Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                      |
