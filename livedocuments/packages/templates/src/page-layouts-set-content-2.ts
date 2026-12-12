@@ -83,12 +83,12 @@ function termRows(
             ? [muted(display(k, x, ry + pad - u * 0.6, letterW, u * at * 2.2, letter, at * 1.7))]
             : []),
         t,
-        // Start Here: a kicker under the term (beside its meaning) or at the right of its line.
+        // Start Here: a kicker under the term (beside its meaning) or at the right of its line, inset from the panel's edge.
         ...(here
           ? [
               beside
                 ? kicker(k, tx, below(k, t) + u * 0.5, termW, GLOSSARY.start)
-                : kicker(k, tx + sideW - startW + u * 3, ry + pad, startW, GLOSSARY.start, true),
+                : kicker(k, tx + sideW - startW + u, ry + pad, startW, GLOSSARY.start, true),
             ]
           : []),
         block(
