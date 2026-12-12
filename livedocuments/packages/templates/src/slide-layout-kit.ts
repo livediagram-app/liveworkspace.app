@@ -3,7 +3,13 @@
 // discs and icon discs. A slide's content box is landscape, so its height is 100 units (a unit
 // is its short side over 100) and its width 133 (4:3) to 178 (16:9): every builder lays out in
 // those terms, so both shapes fit.
-import { LABEL_FONT_PX, type Element, type ShapeElement } from '@livedocuments/document';
+import {
+  createPinnedArrow,
+  LABEL_FONT_PX,
+  type Anchor,
+  type Element,
+  type ShapeElement,
+} from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 
 // Body type on a slide: large text scaled so its glyphs stand this many units tall.
@@ -438,4 +444,49 @@ export function milestoneDiamond(
     strokeColor: undefined,
     strokeWidth: 'none',
   });
+}
+
+// ---------- The Design layouts' parts (Work Tracker 1736): words over the solid accent, a tinted shape and a link.
+
+/** Words set over the solid accent (a quadrant, a roof, a result tile): drawn in near white (ON_ACCENT), which the
+ *  accent keeps dark enough for on both halves, where the theme's ink would be re-inked on a dark one. */
+export function onAccent<E extends Element>(el: E): E {
+  return { ...el, textColor: ON_ACCENT };
+}
+
+/** A shape in the theme's Soft preset: its tint and its own thin border, so its edge holds on a dark page too (a
+ *  circle of a Venn, a scale's track). */
+export function tinted(
+  k: Kit,
+  kind: 'square' | 'circle',
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  extra: Partial<ShapeElement> = {},
+): ShapeElement {
+  return k.shape(kind, x, y, w, h, {
+    label: '',
+    colorPreset: 'soft',
+    strokeColor: undefined,
+    ...extra,
+  });
+}
+
+/** A link: the canvas's own line pinned from one shape's anchor to another's, no heads (a spoke, a reporting line), in
+ *  the hairline's slate so it reads on a light page and a dark one; angled when it turns corners. Moving either shape
+ *  keeps it joined. */
+export function link(
+  from: ShapeElement,
+  fromAnchor: Anchor,
+  to: ShapeElement,
+  toAnchor: Anchor,
+  angled = false,
+): Element {
+  return {
+    ...createPinnedArrow(from.id, fromAnchor, to.id, toAnchor),
+    strokeColor: HAIRLINE_FILL,
+    arrowEnds: 'none',
+    ...(angled ? { arrowStyle: 'angled' as const } : {}),
+  };
 }
