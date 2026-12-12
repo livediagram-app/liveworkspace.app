@@ -35,8 +35,13 @@ export type QuizFields = {
   quizStartedAt?: number;
   quizLockedAt?: number;
   quizRevealed?: boolean;
+  quizFootprint?: QuizFootprint;
   responses?: ParticipantResponse[];
 };
+
+// What a quiz's box holds (docs/specs/012-collaboration/quiz.md "The footprint"): 'disc', the disc alone, its answers
+// fanned past the box while a round is in play; absent, a quiz saved before, whose box is the whole fan.
+export type QuizFootprint = 'disc';
 
 export type QuizPhase = 'setup' | 'ready' | 'open' | 'locked' | 'revealed';
 
@@ -144,6 +149,12 @@ export function quizOptionAngle(index: number, count: number): number {
   return (index / Math.max(1, count)) * Math.PI * 2;
 }
 
+// Whether the answers are out (docs/specs/012-collaboration/quiz.md "The footprint"): from Start until Run again, so
+// open, locked and revealed. Clock-free, so the canvas can raise a fanned quiz without ticking.
+export function quizFansOut(q: QuizFields): boolean {
+  return isQuizReady(q) && (q.quizRevealed === true || q.quizStartedAt !== undefined);
+}
+
 // A, B, C … for the answer badges.
 export function quizOptionLetter(index: number): string {
   return String.fromCharCode(65 + index);
@@ -164,6 +175,43 @@ export const QUIZ_OPTION_WIDTH = 132;
 export const QUIZ_OPTION_HEIGHT = 52;
 // Clear air between the disc's edge and the nearest point of an answer.
 const QUIZ_OPTION_GAP = 18;
+// The closed footprint's square, in design units: the disc and the countdown ring just outside it, with a little air.
+export const QUIZ_DISC_BOX = 240;
+
+type Box = { x: number; y: number; width: number; height: number };
+
+// Where the fan's design square sits on the canvas, and its scale (docs/specs/012-collaboration/quiz.md "The
+// footprint"). A quiz saved before the closed footprint is its own fan, centred on the shorter side; a 'disc' quiz's fan
+// is QUIZ_DESIGN_SIZE / QUIZ_DISC_BOX times its box, on the box's centre. The canvas face, the export and the export's
+// bounds all read this one frame.
+export function quizFanFrame(el: Box & { quizFootprint?: QuizFootprint }): {
+  x: number;
+  y: number;
+  size: number;
+  scale: number;
+} {
+  const side = Math.min(el.width, el.height);
+  const size = el.quizFootprint === 'disc' ? (side * QUIZ_DESIGN_SIZE) / QUIZ_DISC_BOX : side;
+  return {
+    x: el.x + (el.width - size) / 2,
+    y: el.y + (el.height - size) / 2,
+    size,
+    scale: size / QUIZ_DESIGN_SIZE,
+  };
+}
+
+// How far a fan of `count` answers at their default size reaches from the disc's centre, across and down, in design
+// units: what a template spaces its quizzes by, so one card's fan never covers a neighbour's disc.
+export function quizFanReach(count: number): { x: number; y: number } {
+  const c = QUIZ_DESIGN_SIZE / 2;
+  let x = QUIZ_DISC_BOX / 2;
+  let y = QUIZ_DISC_BOX / 2;
+  for (const p of quizOptionCentres(count)) {
+    x = Math.max(x, Math.abs(p.x - c) + QUIZ_OPTION_WIDTH / 2);
+    y = Math.max(y, Math.abs(p.y - c) + QUIZ_OPTION_HEIGHT / 2);
+  }
+  return { x, y };
+}
 
 // The centre of each answer, in design units from the top-left of the square.
 //

@@ -115,6 +115,7 @@ import { resolvedAccentEdge } from '@liveworkspace/element-model/accent-edge';
 import { isPointerNote, pointerTipOf } from '@liveworkspace/element-model/pointer-note';
 import { isPersonNode } from '@liveworkspace/element-model/person-node';
 import { bpmnSymbolOf } from './bpmn';
+import { quizFanFrame } from './quiz';
 import { drawnBounds, rotationOf, supportsRotation } from './rotation';
 import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 
@@ -146,6 +147,11 @@ export function contentBounds(
       const unturned = { x: el.x, y: el.y, width: el.width, height: el.height };
       const box = supportsRotation(el) ? drawnBounds(el) : unturned;
       points.push({ x: box.x, y: box.y }, { x: box.x + box.width, y: box.y + box.height });
+      // A revealed quiz's answers fan out past its disc's box (docs/specs/012-collaboration/quiz.md "The footprint").
+      if (el.type === 'shape' && el.shape === 'quiz' && el.quizRevealed === true) {
+        const f = quizFanFrame(el);
+        points.push({ x: f.x, y: f.y }, { x: f.x + f.size, y: f.y + f.size });
+      }
       // A pointer note's tip can sit well outside its box (docs/specs/009-elements/pointer-note.md).
       if (isPointerNote(el)) {
         const t = pointerTipOf(el);

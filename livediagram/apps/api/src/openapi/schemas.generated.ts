@@ -6223,6 +6223,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "number"
   },
+  "QuizFootprint": {
+    "const": "disc",
+    "type": "string"
+  },
   "RatingAnim": {
     "enum": [
       "pop",
@@ -7408,6 +7412,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "quizCorrect": {
         "type": "number"
+      },
+      "quizFootprint": {
+        "$ref": "#/components/schemas/QuizFootprint"
       },
       "quizLockedAt": {
         "type": "number"

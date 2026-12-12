@@ -12,8 +12,20 @@ import {
   quizStartPatch,
   quizTally,
   isValidElement,
+  QUIZ_DESIGN_SIZE,
+  QUIZ_DISC_BOX,
+  QUIZ_DISC_RADIUS,
+  QUIZ_MAX_OPTIONS,
+  QUIZ_OPTION_HEIGHT,
+  QUIZ_OPTION_WIDTH,
+  quizFanFrame,
+  quizFanReach,
+  quizFansOut,
+  quizOptionCentres,
   type QuizFields,
 } from './index';
+import { contentBounds } from './svg-render';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 const base: QuizFields = {
   label: 'Q',
@@ -197,5 +209,83 @@ describe('a long quiz answer', () => {
     expect(quizOptionTop(top!, tall) + tall).toBe(top!.y + QUIZ_OPTION_HEIGHT / 2);
     expect(quizOptionTop(bottom!, tall)).toBe(bottom!.y - QUIZ_OPTION_HEIGHT / 2);
     expect(quizOptionTop(side!, tall)).toBe(side!.y - tall / 2);
+  });
+});
+
+describe('the closed footprint (docs/specs/012-collaboration/quiz.md "The footprint")', () => {
+  const made = createShape('quiz', 100, 200);
+
+  it('makes a new quiz a disc-sized box that fans its answers out past it', () => {
+    expect(made.quizFootprint).toBe('disc');
+    expect(made.width).toBe(QUIZ_DISC_BOX);
+    expect(made.height).toBe(QUIZ_DISC_BOX);
+    // At the default size the fan is the design square at scale 1, on the box's centre.
+    const f = quizFanFrame(made);
+    expect(f.scale).toBeCloseTo(1);
+    expect(f.x + f.size / 2).toBeCloseTo(made.x + made.width / 2);
+    expect(f.y + f.size / 2).toBeCloseTo(made.y + made.height / 2);
+    // The disc and its countdown ring fill the box.
+    expect(QUIZ_DISC_RADIUS * 2 * f.scale).toBeLessThanOrEqual(made.width);
+    expect(QUIZ_DISC_RADIUS * 2 * f.scale).toBeGreaterThan(made.width * 0.85);
+  });
+
+  it('keeps a quiz saved before drawing inside its own box', () => {
+    const old = { x: 10, y: 20, width: 600, height: 520 };
+    const f = quizFanFrame(old);
+    expect(f.size).toBe(520);
+    expect(f.x).toBe(50);
+    expect(f.y).toBe(20);
+    expect(f.scale).toBe(1);
+  });
+
+  it('fans out only from Start until Run again', () => {
+    expect(quizFansOut(made)).toBe(false);
+    expect(quizFansOut({ ...made, ...quizStartPatch(1, 'r') })).toBe(true);
+    expect(quizFansOut({ ...made, quizStartedAt: 1, quizRevealed: true })).toBe(true);
+    expect(quizFansOut({ ...made, ...quizResetPatch('r2') })).toBe(false);
+    // A card that cannot run never fans.
+    expect(quizFansOut({ ...made, quizOptions: ['A'], quizStartedAt: 1 })).toBe(false);
+  });
+
+  it('reaches as far as its widest answer, across and down', () => {
+    const four = quizFanReach(4);
+    const c = QUIZ_DESIGN_SIZE / 2;
+    const centres = quizOptionCentres(4);
+    expect(four.x).toBeCloseTo(Math.max(...centres.map((p) => p.x - c)) + QUIZ_OPTION_WIDTH / 2);
+    expect(four.y).toBeCloseTo(Math.max(...centres.map((p) => p.y - c)) + QUIZ_OPTION_HEIGHT / 2);
+    // Every fan stays inside the design square, and beyond the disc.
+    for (let n = 2; n <= QUIZ_MAX_OPTIONS; n++) {
+      const r = quizFanReach(n);
+      expect(r.x).toBeLessThanOrEqual(c);
+      expect(r.y).toBeLessThanOrEqual(c);
+      expect(Math.max(r.x, r.y)).toBeGreaterThan(QUIZ_DISC_BOX / 2);
+    }
+  });
+
+  it('sizes a revealed quiz export to its fan, and a closed one to its disc', () => {
+    const revealed = { ...made, ...quizStartPatch(1, 'r'), quizRevealed: true };
+    const f = quizFanFrame(revealed);
+    expect(contentBounds([revealed])).toEqual({ x: f.x, y: f.y, w: f.size, h: f.size });
+    expect(contentBounds([made])).toEqual({
+      x: made.x,
+      y: made.y,
+      w: made.width,
+      h: made.height,
+    });
+  });
+
+  it('keeps the field to the one value', () => {
+    expect(isValidElement(made)).toBe(true);
+    expect(isValidElement({ ...made, quizFootprint: 'ring' })).toBe(false);
+  });
+
+  it('frames a board of quizzes cheaply', () => {
+    const board = Array.from({ length: 400 }, (_, i) => ({
+      ...made,
+      x: i * 40,
+      quizRevealed: i % 2 === 0,
+      quizStartedAt: 1,
+    }));
+    expect(cpuMsOf(() => contentBounds(board))).toBeLessThan(cpuBudgetMs(20));
   });
 });

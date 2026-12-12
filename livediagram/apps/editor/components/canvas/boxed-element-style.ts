@@ -1,12 +1,23 @@
 import type { describeVariant } from '@/components/canvas/element-variant';
 import type { useBoxedElementAnimation } from '@/components/canvas/useBoxedElementAnimation';
-import type { BoxedElement } from '@livediagram/document';
+import { quizFansOut, type BoxedElement } from '@livediagram/document';
 import type { BoxedElementViewProps } from './BoxedElementView.types';
 
 // How far a non-votable element recedes during a layer-scoped vote.
 // Enough to push it back clearly, not so far it stops being legible
 // context for the elements you ARE voting on.
 const VOTE_DIMMED_OPACITY = 0.35;
+
+// A quiz whose answers are out past its disc's box draws over its neighbours, so a card drawn later never hides them
+// (docs/specs/012-collaboration/quiz.md "The footprint").
+function quizOverlay(element: BoxedElement): boolean {
+  return (
+    element.type === 'shape' &&
+    element.shape === 'quiz' &&
+    element.quizFootprint === 'disc' &&
+    quizFansOut(element)
+  );
+}
 
 // The wrapper's inline style (BoxedElementView): where the box sits and how big, its colour, font and
 // opacity, its variant and animation, its turn, and how it stacks and takes pointers.
@@ -86,7 +97,7 @@ export function boxedElementStyle({
     // While EDITING the label, though, raise it so the text the user
     // is typing isn't hidden behind elements painted above it. (The
     // selection handles live in the grips layer, SelectionChromeLayer.)
-    ...(editLook.raise ? { zIndex: 10 } : {}),
+    ...(editLook.raise ? { zIndex: 10 } : quizOverlay(element) ? { zIndex: 5 } : {}),
     // Only the drawn line picks an element not yet selected (its hit
     // line, in FreehandSvg / ShapeHitOutline); the rest of its box lets pointers through.
     ...(passThrough ? { pointerEvents: 'none' as const } : {}),
