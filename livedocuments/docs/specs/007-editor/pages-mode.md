@@ -188,11 +188,12 @@ slide the new one is made beside (the page here for Add Slide, the row's own sli
 - after a **title or section slide** (one whose layout is in the Intro category: Cover, Photo Cover, Keynote Opener,
   Speaker Intro, Opening Question, Section Opener or Why We're Here), or after an **agenda slide** (one in the Agenda
   category: Agenda, Schedule, Meeting Agenda, Objectives, Contents, Time Plan or Programme; a deck has one, and what
-  follows it is content), the new slide is **Title and Bullets**, the title-and-content layout;
+  follows it is content), the new slide is **Key Points**, the title-and-content layout (Work Tracker 1730; it was
+  Title and Bullets);
 - after a **content slide** (any other slide layout), the new slide **repeats that layout**, freshly built, so its
   places hold the layout's own placeholder words and sample pictures, never the slide's content;
 - after a slide whose layout is not known (a blank slide, one from before this rule, a template's or an agent's
-  slide, or one whose layout has since left the catalogue), the new slide is **Title and Bullets**.
+  slide, or one whose layout has since left the catalogue), the new slide is **Key Points**.
 
 The layout is placed exactly as a press in the gallery places it (in the tab's theme and the deck's design, on the
 background the new slide carries over), in the same edit that adds the slide: one undo takes both away. A slide
@@ -1662,7 +1663,7 @@ longest block), tinted shapes in its Soft colour, display type a step smaller on
 story (Fieldwork's 2027 product summit and Maya Okafor's talk "Onboarding that sells itself"). Picked from three or
 four designs each ([design canvas](https://claude.ai/artifact/Tab5BDy8W2xKZA2uKkiWRt)); each scored 8/10 or more in
 the real renderer, light and dark, 16:9 and 4:3. An Agenda slide counts as a title slide for Add Slide (the next
-slide is Title and Bullets).
+slide is Key Points).
 
 - **Agenda** (`slide-agenda`). _Purpose_: the running order of a talk or meeting, four parts, what each covers and
   how long it takes. _Leads the eye_: the list of parts. _Parts_: down the left third an eyebrow, a short title set
@@ -1708,19 +1709,63 @@ slide is Title and Bullets).
 They replace the Agenda slides that scored 3 to 5 out of 10 (Agenda Grid and Agenda and Image, ids
 `slide-agenda-grid` and `slide-agenda-image`, and the old builds of Agenda and Objectives: six small timed items, and
 three numbered cards). Agenda and Objectives keep their ids, since their jobs are the same; a slide placed from any
-of the old ones keeps its elements as they are, and one placed from a removed id adds a Title and Bullets slide after
+of the old ones keeps its elements as they are, and one placed from a removed id adds a Key Points slide after
 it and is refused by id (`layout_unknown`) naming the closest, as the old Intro ones are.
+
+### Content
+
+The everyday explaining slides (Work Tracker 1730): points, ideas in columns, a statement with its support, questions
+and answers, a term defined, tips and a picture explained part by part. Each does one explaining job, led by one
+thing, in the Intro slides' parts: the theme's ink, the quieter ink, hairlines between rows, the accent on a shape (a
+dot, a numbered disc, a marker), and display type that steps down on a 4:3 slide. The sample words tell one story,
+Fieldwork's new first week for customers. Picked from three directions each
+([design canvas](https://claude.ai/artifact/ENb5hWpR1aAkforYYG9srR)); each scored 8/10 or more in the real renderer,
+light and dark, 16:9 and 4:3.
+
+- **Key Points** (`slide-key-points`). _Purpose_: the everyday slide that makes a claim and gives the points behind
+  it; the title-and-content layout Add Slide starts on after an Intro slide. _Leads the eye_: the claim, set large in a
+  left column. _Parts_: an eyebrow (quieter), the claim, a lead (quieter) at the column's foot; down the right four points, each
+  an accent dot, the point in bold and a line of why in the quieter ink, hairlines between them. _When_: two to four
+  points that back one claim; not points that are steps (Steps), figures (Data) or two sides (Detail).
+- **Three Ideas** (`slide-three-ideas`). _Purpose_: three ideas of equal weight, each explained in a sentence or two.
+  _Leads the eye_: the title, then the three numbers along the foot. _Parts_: an eyebrow and a title across the top;
+  three columns along the foot, each a large number in the quieter ink over a hairline, the idea in bold and a
+  paragraph. _When_: three parallel ideas, principles or reasons; not a sequence (Steps).
+- **Statement and Support** (`slide-statement-support`). _Purpose_: one sentence that matters, held up by three short
+  reasons. _Leads the eye_: the statement, set very large on the left. _Parts_: an eyebrow, the statement and its source
+  at the foot (quieter); on the right a soft card holding three supports, each a small label (The evidence, The cause,
+  The change) over a sentence, hairlines between. _When_: a claim the room should believe, with its evidence; a
+  sentence alone is a Statement (Highlights).
+- **Questions and Answers** (`slide-questions-answers`). _Purpose_: answer the questions an audience asks, each in a
+  sentence or two. _Leads the eye_: the title, then the questions. _Parts_: an eyebrow and a title; three rows under
+  hairlines, each an accent dot and the question in bold on the left, its answer in the quieter ink on the right.
+  _When_: objections or common questions; not a question put to the room to vote on (Opening Question).
+- **Key Idea** (`slide-key-idea`). _Purpose_: define one term or concept the rest of the talk relies on. _Leads the
+  eye_: the term, set huge. _Parts_: an eyebrow, the term and its definition as one large sentence on the left; a soft
+  card on the right holding an example and why it matters, each a small label over a sentence, a hairline between.
+  _When_: a word or idea the audience must share before going on; not a list of terms.
+- **Tips** (`slide-tips`). _Purpose_: practical advice, four things to do and why. _Leads the eye_: the title on its
+  panel, then the numbered tips. _Parts_: a panel in the theme's fill to the slide's left edge, full bleed, holding an
+  eyebrow, the title and where the tips come from (quieter); four tips down the right, each a numbered accent disc,
+  the tip in bold and a line of why in the quieter ink. _When_: advice, habits or dos; not steps in an order (Steps).
+- **Walkthrough** (`slide-walkthrough`). _Purpose_: explain a screenshot, diagram or photo part by part. _Leads the
+  eye_: the picture and its numbered markers. _Parts_: an eyebrow and a title over a picture on the left three-fifths,
+  three numbered accent markers on it; down the right the three notes, each a numbered accent disc, the part's name in
+  bold and a line on what it does. The markers start where the sample picture has room and are moved onto the parts of
+  the real picture. _When_: a product screen, a map or a diagram with three parts to point at; a picture that needs no
+  pointing is a Media slide.
+
+They replace the Content slides that scored 2 to 4 out of 10 (Title and Bullets, Two Columns, Image and Text, Three
+Points, Four Ideas, Title Only and Sidebar Title, ids `slide-bullets`, `slide-two-columns`, `slide-image-text`,
+`slide-three-points`, `slide-four-ideas`, `slide-title-only`, `slide-sidebar-title`). A slide placed from one keeps
+its elements as they are; Add Slide after it starts on Key Points, and an agent or a draft asking for one by id is
+refused (`layout_unknown`) naming the closest. The template decks that used Three Points (Product Launch) and Four
+Ideas (Workshop) use Three Ideas and Tips.
 
 ### The other categories
 
 Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
 
-- **Content**: **Title and Bullets** (a title over five bullet points, each a dot beside a line), **Two Columns** (a
-  title over two columns, each a heading and three bullet points), **Image and Text** (an image filling the left
-  half, a title, a line and three bullet points to its right), **Three Points** (three icons in discs, each a heading
-  and a line), **Four Ideas** (four cards, two by two, each an icon in a disc, a heading and a line), **Title Only** (a
-  title and a lead line, the rest of the slide left for the author's own content) and **Sidebar Title** (a panel in
-  the theme's fill down the left edge, full bleed, holding an eyebrow and the title, five bullet points beside it).
 - **Highlights**: **Statement** (one sentence set very large, centred, and a line under it), **Key Takeaway** (a card
   holding the one thing to remember, set large, beside three supporting points), **Quote** (`slide-quote`),
   **Testimonials** (two quote cards side by side, each a customer's words, their initial in a disc, their name and

@@ -49,16 +49,18 @@ describe("a slide's remembered layout", () => {
     pagesOf({ elements: [], pages: [{ id: 'p', orientation: 'landscape', ...page }] } as never)[0]!;
 
   it('is kept on a slide page and dropped on any other kind, or when malformed', () => {
-    expect(read({ kind: 'slide', layout: 'slide-bullets' }).layout).toBe('slide-bullets');
-    expect(read({ kind: 'infographic', layout: 'slide-bullets' }).layout).toBeUndefined();
-    expect(read({ kind: 'article', flow: 'f', layout: 'slide-bullets' }).layout).toBeUndefined();
-    expect(read({ kind: 'flashcard', flow: 'f', layout: 'slide-bullets' }).layout).toBeUndefined();
+    expect(read({ kind: 'slide', layout: 'slide-key-points' }).layout).toBe('slide-key-points');
+    expect(read({ kind: 'infographic', layout: 'slide-key-points' }).layout).toBeUndefined();
+    expect(read({ kind: 'article', flow: 'f', layout: 'slide-key-points' }).layout).toBeUndefined();
+    expect(
+      read({ kind: 'flashcard', flow: 'f', layout: 'slide-key-points' }).layout,
+    ).toBeUndefined();
     expect(read({ kind: 'slide', layout: 'Slide Bullets' }).layout).toBeUndefined();
     expect(read({ kind: 'slide', layout: 42 }).layout).toBeUndefined();
   });
 
   it('reads a reference of 1 to 64 lowercase letters, digits and hyphens', () => {
-    expect(isPageLayoutRef('slide-two-columns')).toBe(true);
+    expect(isPageLayoutRef('slide-three-ideas')).toBe(true);
     expect(isPageLayoutRef('a1')).toBe(true);
     expect(isPageLayoutRef('')).toBe(false);
     expect(isPageLayoutRef('x'.repeat(65))).toBe(false);

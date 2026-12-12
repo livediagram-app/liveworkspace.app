@@ -11,11 +11,13 @@ import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import {
   accentShape,
   columns,
+  displayTitle,
   eyebrow,
   hairline,
   headerLine,
   labelPx,
   muted,
+  narrowSlide,
   slideType,
   tagPill,
 } from './slide-layout-kit';
@@ -33,28 +35,10 @@ export type AgendaSlideLayoutId =
 // A tick's colour over the accent disc. Near white, not white: a view re-inks a colour equal to one its theme painted
 // (a theme's white paper) on a dark page, which would sink the tick into its disc.
 const ON_ACCENT = '#fbfcfd';
-// A slide narrower than this many units (a 4:3 one) sets its display type a step smaller.
-const NARROW_UNITS = 150;
-
-const narrow = (k: Kit) => k.box.width / k.u < NARROW_UNITS;
 
 /** Type `wide` units tall on a 16:9 slide, `narrow` on a 4:3 one. */
 function sized(k: Kit, wide: number, small: number) {
-  return slideType(k, narrow(k) ? small : wide);
-}
-
-/** A heading in bold display type held to the top of its box, so longer words wrap and then shrink to fit. */
-function heading(
-  k: Kit,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  label: string,
-  wide: number,
-  small: number,
-): Element {
-  return k.text(x, y, w, h, label, { ...sized(k, wide, small), textBold: true, textAlignY: 'top' });
+  return slideType(k, narrowSlide(k) ? small : wide);
 }
 
 /** A row's words set beside its fellows on one line: vertically centred in the row's band. */
@@ -91,7 +75,7 @@ export function agendaSlide(k: Kit): Element[] {
   const rowH = H / PARTS.length;
   return [
     muted(eyebrow(k, 0, 0, colW, 'AGENDA')),
-    heading(k, 0, u * 8, colW, u * 44, "What we'll cover", 9, 7.4),
+    displayTitle(k, 0, u * 8, colW, u * 44, "What we'll cover", 9, 7.4),
     muted(
       k.text(0, H - u * 11, colW, u * 11, '25 minutes, then questions.', {
         ...slideType(k, 3.3),
@@ -102,7 +86,7 @@ export function agendaSlide(k: Kit): Element[] {
       const y = i * rowH;
       return [
         hairline(k, x0, y, W - x0),
-        muted(heading(k, x0, y + u * 3.5, numW, u * 8, n, 5.2, 4.6)),
+        muted(displayTitle(k, x0, y + u * 3.5, numW, u * 8, n, 5.2, 4.6)),
         k.text(nameX, y + u * 3.5, nameW, u * 7, name, { ...sized(k, 4.4, 4), textBold: true }),
         muted(k.text(nameX, y + u * 11, nameW + timeW, rowH - u * 12, note, sized(k, 3.1, 2.9))),
         muted(
@@ -138,7 +122,7 @@ export function scheduleSlide(k: Kit): Element[] {
   const { u } = k;
   const gap = u * 8;
   const top = u * 35;
-  const timeW = u * (narrow(k) ? 12.5 : 14);
+  const timeW = u * (narrowSlide(k) ? 12.5 : 14);
   const column = (x: number, w: number, label: string, slots: readonly Slot[]) => {
     const rowH = (H - top) / slots.length;
     return [
@@ -164,7 +148,7 @@ export function scheduleSlide(k: Kit): Element[] {
   const [am, pm] = columns(W, 2, gap);
   return [
     ...headerLine(k, 'FIELDWORK PRODUCT SUMMIT · LEEDS', 'THURSDAY 14 JANUARY'),
-    heading(k, 0, u * 13, W * 0.8, u * 10, 'The day at a glance', 6.4, 5.6),
+    displayTitle(k, 0, u * 13, W * 0.8, u * 10, 'The day at a glance', 6.4, 5.6),
     ...column(am!.at, am!.size, 'MORNING', MORNING),
     ...column(pm!.at, pm!.size, 'AFTERNOON', AFTERNOON),
   ];
@@ -185,8 +169,8 @@ export function meetingAgendaSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const numW = u * 6;
-  const leadX = W * (narrow(k) ? 0.5 : 0.52);
-  const needX = W * (narrow(k) ? 0.73 : 0.72);
+  const leadX = W * (narrowSlide(k) ? 0.5 : 0.52);
+  const needX = W * (narrowSlide(k) ? 0.73 : 0.72);
   const timeW = u * 12;
   const pillW = Math.min(u * 21, W - timeW - needX - u * 2);
   const disc = u * 7.5;
@@ -204,7 +188,7 @@ export function meetingAgendaSlide(k: Kit): Element[] {
     );
   return [
     ...headerLine(k, 'PRODUCT LEADERSHIP · MONDAY 18 JANUARY', '45 MINUTES'),
-    heading(k, 0, u * 13, W * 0.8, u * 10, 'Monday product review', 6.4, 5.6),
+    displayTitle(k, 0, u * 13, W * 0.8, u * 10, 'Monday product review', 6.4, 5.6),
     head(numW, leadX - numW, 'Item'),
     head(leadX, needX - leadX, 'Lead'),
     head(needX, pillW, 'Needs'),
@@ -214,7 +198,7 @@ export function meetingAgendaSlide(k: Kit): Element[] {
       return [
         hairline(k, 0, y, W),
         muted(cell(k, 0, y, numW, rowH, String(i + 1), 3.6, { textBold: true })),
-        cell(k, numW, y, leadX - numW - u * 3, rowH, item, narrow(k) ? 3.3 : 3.7, {
+        cell(k, numW, y, leadX - numW - u * 3, rowH, item, narrowSlide(k) ? 3.3 : 3.7, {
           textBold: true,
         }),
         k.shape('circle', leadX, y + (rowH - disc) / 2, disc, disc, {
@@ -251,11 +235,11 @@ export function objectivesSlide(k: Kit): Element[] {
   const rowH = H / OUTCOMES.length;
   const tick = d * 0.72;
   // A 4:3 slide's narrower column gives an outcome two lines; a 16:9 one keeps it to one.
-  const tight = narrow(k);
+  const tight = narrowSlide(k);
   const noteAt = u * (tight ? 10.5 : 8.5);
   return [
     muted(eyebrow(k, 0, 0, x0 - u * 8, 'OBJECTIVES')),
-    heading(
+    displayTitle(
       k,
       0,
       u * 8,
@@ -302,7 +286,7 @@ const CHAPTERS = [
 export function contentsSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
-  const tight = narrow(k);
+  const tight = narrowSlide(k);
   const deck = 'Onboarding that sells itself · Fieldwork strategy 2027';
   const left = tight ? 0 : W * 0.34;
   const top = tight ? u * 22 : 0;
@@ -310,8 +294,8 @@ export function contentsSlide(k: Kit): Element[] {
   const cols = columns(W - left, 2, u * 6);
   return [
     tight
-      ? heading(k, 0, 0, W * 0.5, u * 14, 'Contents', 11, 8.6)
-      : heading(k, 0, 0, W * 0.3, u * 40, 'Contents', 11, 8.6),
+      ? displayTitle(k, 0, 0, W * 0.5, u * 14, 'Contents', 11, 8.6)
+      : displayTitle(k, 0, 0, W * 0.3, u * 40, 'Contents', 11, 8.6),
     tight
       ? muted(
           k.text(W * 0.5, 0, W * 0.5, u * 11, deck, {
@@ -332,7 +316,7 @@ export function contentsSlide(k: Kit): Element[] {
       const y = top + (i % 3) * rowH;
       return [
         hairline(k, x, y, c.size),
-        heading(k, x, y + u * 2.5, c.size, u * (tight ? 7 : 8), n, 5.6, 4.8),
+        displayTitle(k, x, y + u * 2.5, c.size, u * (tight ? 7 : 8), n, 5.6, 4.8),
         k.text(x, y + u * (tight ? 10 : 11), c.size, u * 6, name, {
           ...sized(k, 3.9, 3.6),
           textBold: true,
@@ -367,16 +351,16 @@ export function timePlanSlide(k: Kit): Element[] {
   const { u } = k;
   const gap = u * 1.5;
   // On 16:9 the bar takes more of the slide's height, so the names and lines under it reach the foot.
-  const barY = u * (narrow(k) ? 38 : 40);
-  const barH = u * (narrow(k) ? 22 : 30);
+  const barY = u * (narrowSlide(k) ? 38 : 40);
+  const barH = u * (narrowSlide(k) ? 22 : 30);
   const span = W - gap * (BLOCKS.length - 1);
   const longest = Math.max(...BLOCKS.map(([, , m]) => m));
   const nameY = barY + barH + u * 5;
-  const nameH = u * (narrow(k) ? 10 : 6);
+  const nameH = u * (narrowSlide(k) ? 10 : 6);
   let x = 0;
   return [
     ...headerLine(k, 'DESIGN SPRINT KICK-OFF · STUDIO 2', `${TOTAL_MINUTES} MINUTES`),
-    heading(k, 0, u * 13, W * 0.86, u * 18, 'Where the ninety minutes go', 6.4, 5.6),
+    displayTitle(k, 0, u * 13, W * 0.86, u * 18, 'Where the ninety minutes go', 6.4, 5.6),
     ...BLOCKS.flatMap(([name, note, minutes]) => {
       const w = (span * minutes) / TOTAL_MINUTES;
       const at = x;
@@ -425,13 +409,13 @@ export function programmeSlide(k: Kit): Element[] {
   const rowH = (H - sessionsTop) / 3;
   return [
     muted(eyebrow(k, 0, 0, W * 0.8, 'FIELDWORK ONBOARDING ACADEMY')),
-    heading(k, 0, u * 7, W * 0.9, u * 15, 'Three weeks from sign-up to self-serve', 6.4, 5.4),
+    displayTitle(k, 0, u * 7, W * 0.9, u * 15, 'Three weeks from sign-up to self-serve', 6.4, 5.4),
     ...columns(W, WEEKS.length, u * 6).flatMap(({ at, size }, i) => {
       const [week, dates, theme, sessions] = WEEKS[i]!;
       return [
         tagPill(k, 'accent', at, top, Math.min(size, u * 18), u * 6.5, week),
         muted(k.text(at, top + u * 8.5, size, u * 5.5, dates, sized(k, 3, 2.8))),
-        heading(k, at, top + u * 16, size, u * 12, theme, 5, 4.4),
+        displayTitle(k, at, top + u * 16, size, u * 12, theme, 5, 4.4),
         ...sessions.flatMap((session, j) => {
           const y = sessionsTop + j * rowH;
           return [hairline(k, at, y, size), cell(k, at, y, size, rowH, session, 3.4)];

@@ -43,9 +43,11 @@ describe('rowPrompt', () => {
 describe('layoutOffer', () => {
   it('leaves out layouts used, and bullet lists once a third of the pages are lists', () => {
     expect(layoutOffer('slide', [], 6)).toMatchObject({ last: null, pictures: false });
-    expect(layoutOffer('slide', ['slide-bullets'], 6).lists).toBeUndefined();
-    expect(layoutOffer('slide', ['slide-bullets', 'slide-two-columns'], 6).lists).toBe(false);
-    expect(layoutOffer('slide', ['slide-bullets'], 2).lists).toBe(false);
+    expect(layoutOffer('slide', ['slide-key-points'], 6).lists).toBeUndefined();
+    expect(layoutOffer('slide', ['slide-key-points', 'slide-questions-answers'], 6).lists).toBe(
+      false,
+    );
+    expect(layoutOffer('slide', ['slide-key-points'], 2).lists).toBe(false);
     expect([...layoutOffer('slide', ['agenda'], 6).exclude!]).toEqual(['agenda']);
   });
 });

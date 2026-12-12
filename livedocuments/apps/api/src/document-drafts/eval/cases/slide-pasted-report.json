@@ -27,7 +27,7 @@
         "{\"title\": \"2025 against 2026\", \"subtitle\": \"Three measures, one year apart.\", \"body\": [\"2025\", \"210 volunteers\", \"8 partner charities\", \"81% satisfied\", \"2026\", \"340 volunteers\", \"14 partner charities\", \"93% satisfied\", \"More people, more partners, and happier volunteers.\"], \"notes\": \"Every measure rose on last year, and satisfaction most of all.\"}"
       ],
       [
-        "{\"layout\": \"slide-bullets\"}",
+        "{\"layout\": \"slide-key-points\"}",
         "{\"title\": \"What volunteers said\", \"bullets\": [\"Working with other teams was the best part\", \"More weekend options, please\", \"Roles that use our skills\", \"Clearer sign-up, earlier\", \"Photos to share afterwards\"], \"notes\": \"These came from the survey and the comments. The weekend request was the most common.\"}"
       ],
       [
