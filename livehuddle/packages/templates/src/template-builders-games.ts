@@ -66,7 +66,8 @@ const SNACK = { x: 75, y: 75, w: 830, h: ROW_H };
 const PARTY = { x: besideX(SNACK), y: 75, w: 650, h: ROW_H };
 const CHILL = { x: besideX(PARTY), y: 75, w: 700, h: ROW_H };
 // The arcade floor under them, a room of its own sharing their front wall, its entrance in its front wall.
-const FLOOR = { x: 75, y: belowY(SNACK), w: CHILL.x + CHILL.w - 75, h: 900 };
+// 800 deep: at 900 the floor in front of the tables stood bare (Work Tracker 1725, template-quality.md "Economy").
+const FLOOR = { x: 75, y: belowY(SNACK), w: CHILL.x + CHILL.w - 75, h: 800 };
 const ARCADE_W = FLOOR.x + FLOOR.w + 75;
 const ARCADE_H = FLOOR.y + FLOOR.h + 75;
 // The two banks of machines, each an L of two rows of five against the floor's walls: five down a side wall and five
@@ -151,8 +152,8 @@ const ARCADE_ROOMS = (): IndoorRoom[] => [
       ...beanBags(280, 300),
       ...beanBags(FLOOR.w - 440, 300),
       // The Prize Counter by the entrance, facing it, the Directory on the other side of the way in.
-      standAt('reception-desk', FLOOR.w / 2 - 260, 700),
-      standAt('directory', FLOOR.w / 2 + 240, 740),
+      standAt('reception-desk', FLOOR.w / 2 - 260, 620),
+      standAt('directory', FLOOR.w / 2 + 240, 660),
       // The arcade's Notice Board on the back wall between the doors, its notes pinned already (template-notes.ts).
       against('notice-board', 'n', 720, FLOOR, { notes: ARCADE_NOTES }),
       against('plant', 'n', 60, FLOOR),
@@ -164,8 +165,8 @@ const ARCADE_ROOMS = (): IndoorRoom[] => [
       standAt('foosball-table', 1400, 250),
       standAt('foosball-table', 1400, 480),
       // A Floor Lamp in each front corner, past the banks' ends.
-      standAt('floor-lamp', 80, 800),
-      standAt('floor-lamp', FLOOR.w - 80, 800),
+      standAt('floor-lamp', 80, 720),
+      standAt('floor-lamp', FLOOR.w - 80, 720),
     ],
   },
 ];
@@ -179,7 +180,7 @@ export function buildArcadeLounge(cx: number, cy: number): Element[] {
     signs: false,
     open: [],
     // On the arcade floor between the two Bean Bag islands.
-    arrival: padAt(ARCADE_W, ARCADE_H, FLOOR.x + FLOOR.w / 2, FLOOR.y + 450),
+    arrival: padAt(ARCADE_W, ARCADE_H, FLOOR.x + FLOOR.w / 2, FLOOR.y + 420),
   });
 }
 

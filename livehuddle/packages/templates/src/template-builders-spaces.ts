@@ -381,10 +381,11 @@ export function buildAllHandsHall(cx: number, cy: number): Element[] {
         { side: 's', at: 800 },
       ],
       pieces: [
-        // The team on the wall facing whoever walks in (social-pieces.md "Photo Wall"), a Floor Lamp either side.
+        // The team on the wall facing whoever walks in (social-pieces.md "Photo Wall"), a Floor Lamp either side close
+        // under it (Work Tracker 1725: they stood out on the floor).
         { kind: 'photo-wall', x: 150, y: 4 },
-        standAt('floor-lamp', 110, 150),
-        standAt('floor-lamp', 400, 150),
+        standAt('floor-lamp', 110, 90),
+        standAt('floor-lamp', 400, 90),
         // Coffee and water for before the talk, right of the hall's doors.
         { kind: 'coffee-machine', x: 700, y: 40 },
         { kind: 'water-cooler', x: 800, y: 40 },

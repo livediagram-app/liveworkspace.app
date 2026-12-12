@@ -194,7 +194,8 @@ const ROOMS: RoomSpec[] = [
       // The Suggestion Box by the cooler: a note dropped in it is anonymous, and only Editors read it
       // (docs/specs/009-elements/team-pieces.md "Suggestion Box").
       { kind: 'suggestion-box', x: 470, y: 300 },
-      // Two chairs facing each other an aisle apart.
+      // Two chairs facing each other an aisle apart, on a rug that makes them one corner (Work Tracker 1725).
+      { kind: 'rug', x: 160, y: 196, w: 260, h: 150 },
       { kind: 'chair', x: 150, y: 220, facing: 'w' },
       { kind: 'chair', x: 346, y: 220, facing: 'e' },
       // A Fish Tank against the front wall between the chairs, its fish to watch over a coffee

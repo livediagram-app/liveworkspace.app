@@ -17,7 +17,8 @@ import type { OfficePiece } from './template-office-parts';
 // --- Interview Suite ---------------------------------------------------------------
 
 const SUITE_W = 1920;
-const SUITE_H = 1000;
+// 900 deep: at 1000 the waiting area's front half stood bare (Work Tracker 1725, template-quality.md "Economy").
+const SUITE_H = 900;
 const SUITE_ROOM_H = 400;
 // Three rooms side by side, each a wall's width over the last so they share one wall (office.md "Rooms line up"); the
 // Debrief Room 20% wider than the interview rooms, as it was at the fill limit
@@ -142,10 +143,10 @@ const SUITE_FLOOR: OfficePiece[] = [
   { kind: 'coffee-machine', x: DEBRIEF.x + 460, y: 470 },
   { kind: 'water-cooler', x: DEBRIEF.x + 550, y: 470 },
   // The front desk by the entrance: whoever walks in is welcomed, and its bell calls the interviewer.
-  { kind: 'reception-desk', x: 560, y: 760 },
-  { kind: 'directory', x: SUITE_W / 2 + 80, y: 860 },
-  { kind: 'plant', x: 40, y: 900 },
-  { kind: 'plant', x: SUITE_W - 100, y: 900 },
+  { kind: 'reception-desk', x: 1080, y: 660 },
+  { kind: 'directory', x: SUITE_W / 2 - 160, y: 760 },
+  { kind: 'plant', x: 90, y: 790 },
+  { kind: 'plant', x: SUITE_W - 120, y: 790 },
 ];
 
 // The waiting area is a room of its own (docs/specs/008-canvas/template-quality.md "Layout", Work Tracker 1725): its
@@ -185,7 +186,8 @@ export function buildInterviewSuite(cx: number, cy: number): Element[] {
 // --- Client Lounge -----------------------------------------------------------------
 
 const LOUNGE_W = 1960;
-const LOUNGE_H = 1160;
+// 1040 deep: at 1160 the lounge's front strip stood bare (Work Tracker 1725).
+const LOUNGE_H = 1040;
 
 const BOARDROOM = { w: 760, h: 480 };
 // The Pitch Room and the Quiet Room as deep as the Boardroom, so the lounge under all three is one room with one back
@@ -291,10 +293,10 @@ const LOUNGE_FLOOR: OfficePiece[] = [
   { kind: 'coffee-machine', x: 1720, y: 550 },
   { kind: 'drinks-fridge', x: 1810, y: 550 },
   // The front desk by the entrance, its Welcome and its bell for a client arriving.
-  { kind: 'reception-desk', x: 640, y: 900 },
-  { kind: 'directory', x: LOUNGE_W / 2 + 80, y: 1020 },
-  { kind: 'plant', x: 40, y: 1040 },
-  { kind: 'plant', x: 1800, y: 1040 },
+  { kind: 'reception-desk', x: 640, y: 820 },
+  { kind: 'directory', x: LOUNGE_W / 2 + 80, y: 900 },
+  { kind: 'plant', x: 90, y: 930 },
+  { kind: 'plant', x: 1800, y: 930 },
 ];
 
 // The lounge is a room of its own (docs/specs/008-canvas/template-quality.md "Layout", Work Tracker 1725): its back

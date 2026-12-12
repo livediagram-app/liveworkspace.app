@@ -237,6 +237,9 @@ const GROUND_FLOOR: OfficePiece[] = [
   standAt('floor-lamp', 490, 880),
   standAt('floor-lamp', 710, 880),
   standAt('fish-tank', 1250, 900),
+  // The front desk facing the entrance, so whoever walks in from the porch is greeted (Work Tracker 1725: the lobby,
+  // a room now, stood near empty).
+  { kind: 'reception-desk', x: 1000, y: 780 },
   { kind: 'plant', x: 360, y: 1120 },
   { kind: 'plant', x: 1400, y: 640 },
   // A coat rack and an umbrella stand inside the entrance.
