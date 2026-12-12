@@ -9,9 +9,12 @@ export function askChangeOrganisation(teamId: string): void {
   asked = teamId;
 }
 
-/** True once for the team asked for, which it then clears. */
-export function takeChangeOrganisationAsk(teamId: string): boolean {
-  if (asked !== teamId) return false;
-  asked = null;
-  return true;
+/** Whether the team's page was asked to open Change Organisation (read as its actions start). */
+export function changeOrganisationAsked(teamId: string): boolean {
+  return asked === teamId;
+}
+
+/** The ask is taken: it opens once. */
+export function clearChangeOrganisationAsk(teamId: string): void {
+  if (asked === teamId) asked = null;
 }

@@ -6,6 +6,7 @@
 // dismissed. Read with the person's teams (useTeams().myTeams): no request of its own. Above the Inbox's list.
 
 import { useState } from 'react';
+import { Tooltip } from '@liveworkspace/ui';
 import {
   teamErrorMessage,
   type OrganisationInboxRequest,
@@ -173,15 +174,16 @@ export function OrganisationInbox() {
                   Change Organisation
                 </button>
               ) : null}
-              <button
-                type="button"
-                aria-label="Dismiss"
-                title="Dismiss"
-                className="relative touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
-                onClick={() => void dismiss(notice)}
-              >
-                <DismissIcon />
-              </button>
+              <Tooltip label="Dismiss">
+                <button
+                  type="button"
+                  aria-label="Dismiss"
+                  className="relative touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+                  onClick={() => void dismiss(notice)}
+                >
+                  <DismissIcon />
+                </button>
+              </Tooltip>
             </span>
           </li>
         ))}

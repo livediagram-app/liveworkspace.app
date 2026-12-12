@@ -20,7 +20,7 @@ import { useTeams } from './context';
 import { InviteLinkDialog } from './InviteLinkDialog';
 import { deleteCopy, lastAdmin, memberName, removalCopy, removalOf } from './rules';
 import { TeamFormDialog } from './TeamFormDialog';
-import { takeChangeOrganisationAsk } from './change-organisation-ask';
+import { changeOrganisationAsked, clearChangeOrganisationAsk } from './change-organisation-ask';
 
 // Change Organisation's dialog, loaded only when it opens (organisations.md "Changing a team's organisation").
 const ChangeOrganisationDialog = lazy(() =>
@@ -76,16 +76,16 @@ export function useTeamActions({
   const { team } = details;
   const admin = team.myRole === 'admin';
   const rule = lastAdmin(details.members, team.myMemberId);
-  const [asking, setAsking] = useState<Asking>(null);
+  // Opened from the Inbox's "Change Organisation" on a declined request: the dialog opens with the team's page.
+  const [asking, setAsking] = useState<Asking>(() =>
+    admin && changeOrganisationAsked(team.id) ? { kind: 'organisation' } : null,
+  );
   const homeRef = useRef<HTMLButtonElement | null>(null);
   const isSelf = (m: TeamMember) =>
     (team.myMemberId !== null && m.id === team.myMemberId) ||
     (m.userId !== null && m.userId === viewerId);
   const me = details.members.find((m) => m.id === team.myMemberId);
-  // Opened from the Inbox's "Change Organisation" on a declined request: the dialog opens with the team's page.
-  useEffect(() => {
-    if (admin && takeChangeOrganisationAsk(team.id)) setAsking({ kind: 'organisation' });
-  }, [admin, team.id]);
+  useEffect(() => clearChangeOrganisationAsk(team.id), [team.id]);
   const organisationName =
     teams.organisations.find((o) => o.id === team.organisationId)?.name ??
     team.organisation ??

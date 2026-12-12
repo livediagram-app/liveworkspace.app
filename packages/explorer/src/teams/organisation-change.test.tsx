@@ -6,6 +6,8 @@ import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
 import { Explorer } from '../explorer/Explorer';
 import { matchOf } from './organisation-name';
+import { noticeWords, requestWords } from '../organisations/OrganisationInbox';
+import { organisationInboxCount } from '../organisations/inbox-count';
 
 // Unique organisation names in the Explorer (liveworkspace/docs/specs/003-accounts/organisations.md "Organisation
 // names are unique", "Changing a team's organisation", "Telling people"): New Team's Organisation field, a team's
@@ -363,5 +365,99 @@ describe('the Inbox’s Organisations', () => {
       expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't1' }, expect.any(String)),
     );
     expect(host.dismissOrganisationNotice).toHaveBeenCalledWith('n1');
+  });
+});
+
+describe('the Organisations rows’ words', () => {
+  const notice = {
+    id: 'n',
+    organisationId: 'o',
+    organisationName: 'Acme',
+    teamId: 't',
+    teamName: 'Ops',
+    previousName: 'acme',
+    createdAt: 0,
+  };
+  it('says each notice plainly', () => {
+    expect(noticeWords({ ...notice, kind: 'request_approved' })).toBe(
+      'Ops is in Acme now: its admins approved your request.',
+    );
+    expect(noticeWords({ ...notice, kind: 'team_moved_out' })).toBe('Ops moved out of Acme.');
+    expect(noticeWords({ ...notice, kind: 'renamed_duplicate' })).toBe(
+      'acme is now Acme: another organisation already had that name.',
+    );
+    expect(noticeWords({ ...notice, kind: 'request_declined', teamName: null })).toMatch(
+      /^Acme declined A team’s request to join\./,
+    );
+  });
+  it('says who asks for what', () => {
+    const request = {
+      id: 'r',
+      organisationId: 'o',
+      organisationName: 'Acme',
+      teamId: 't',
+      teamName: 'Ops',
+      userId: 'u',
+      name: null,
+      createdAt: 0,
+    };
+    expect(requestWords({ ...request, kind: 'join_team' })).toEqual({
+      who: 'Someone',
+      what: 'asks to join',
+      team: 'Ops',
+      to: 'Acme',
+    });
+    expect(requestWords({ ...request, kind: 'add_team' }).what).toBe('asks to add');
+  });
+  it('counts what waits, nothing before the list is read', () => {
+    expect(organisationInboxCount(null)).toBe(0);
+    expect(
+      organisationInboxCount({
+        teams: [],
+        invitations: [],
+        organisationInbox: { requests: [], notices: [{ ...notice, kind: 'team_moved_out' }] },
+      }),
+    ).toBe(1);
+  });
+});
+
+describe('declining in the Inbox', () => {
+  it('says the person asking is told, and a refusal in words', async () => {
+    const host = fakeHost();
+    const read = host.myTeams;
+    host.myTeams = vi.fn(async (signal) => {
+      const mine = await read(signal);
+      return {
+        ...mine,
+        organisationInbox: {
+          requests: [
+            {
+              id: 'req1',
+              organisationId: MINE.id,
+              organisationName: MINE.name,
+              kind: 'join_team' as const,
+              teamId: 't1',
+              teamName: 'Design',
+              userId: 'user_cy',
+              name: 'Cy',
+              createdAt: Date.now(),
+            },
+          ],
+          notices: [],
+        },
+      };
+    });
+    host.answerOrganisationRequest = vi
+      .fn<NonNullable<TeamsHost['answerOrganisationRequest']>>()
+      .mockResolvedValueOnce({ ok: false, error: 'member_limit_reached' })
+      .mockResolvedValue({ ok: true, value: null });
+    page({ kind: 'inbox' }, host);
+    const section = await screen.findByRole('region', { name: 'Organisations' });
+    expect(section.textContent).toContain('Cy asks to join Design in Northwind');
+    fireEvent.click(within(section).getByRole('button', { name: 'Decline' }));
+    expect(await screen.findByText(/A team can have up to 200 members/)).toBeTruthy();
+    fireEvent.click(within(section).getByRole('button', { name: 'Decline' }));
+    expect(await screen.findByText('Declined. Cy will be told.')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Organisations' })).toBeNull());
   });
 });

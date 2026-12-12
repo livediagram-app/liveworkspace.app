@@ -292,7 +292,6 @@ function useSearch(query: string): Found {
   useEffect(() => {
     if (typed.length < SEARCH_MIN || !host?.searchOrganisations) return;
     const search = host.searchOrganisations;
-    setFound({ q: typed, found: { state: 'searching' } });
     const controller = new AbortController();
     const timer = setTimeout(() => {
       search(typed, controller.signal).then(
