@@ -14,7 +14,7 @@
 // 126,000 since Work Tracker 1734 (2026-12-12): seven Steps slides in place of four, each saying when to use it, when
 // not and what to fill in, the strings already cut to a line each (125,856 measured).
 // 126,500 since Work Tracker 1735 (2026-12-12): seven Time slides in place of five, each saying when to use it, when
-// not and what to fill in in one short line (126,157 measured).
+// not and what to fill in in one short line (126,221 measured, with the Intro infographic layouts).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({

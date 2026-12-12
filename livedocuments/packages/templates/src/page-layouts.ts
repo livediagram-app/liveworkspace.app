@@ -20,7 +20,6 @@ import {
   buildProgressReport,
   buildQuestions,
   buildRoadmap,
-  buildSectionDivider,
   buildSurveyResults,
 } from './page-layouts-more';
 
@@ -29,6 +28,12 @@ import { buildAnnouncement, buildDidYouKnow, buildSaveTheDate } from './page-lay
 import { buildCycle, buildFunnel, buildPictogram, buildRanking } from './page-layouts-figures';
 
 import { COVERS_SET_LAYOUTS, type CoversSetLayoutId } from './page-layouts-set-covers';
+import {
+  buildSectionDivider,
+  buildTitlePage,
+  INTRO_SET_LAYOUTS,
+  type IntroSetLayoutId,
+} from './page-layouts-set-intro';
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
@@ -45,6 +50,7 @@ export type { LayoutBox } from './page-layout-kit';
 export type PageLayoutId =
   | SlideLayoutId
   | CoversSetLayoutId
+  | IntroSetLayoutId
   | PostersSetLayoutId
   | DataSetLayoutId
   | StepsSetLayoutId
@@ -89,28 +95,6 @@ export type PageLayoutId =
 export type PageLayoutCategoryId = LayoutCategoryId;
 
 export const PAGE_LAYOUT_CATEGORIES: readonly LayoutCategory[] = LAYOUT_CATEGORIES;
-
-function titlePage(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = [
-    k.text(0, 0, W * 0.6, u * 5, 'ANNUAL REPORT 2026', { textBold: true }),
-    k.title(0, u * 6, k.wide ? W * 0.5 : W, u * 16, 'Your big headline'),
-    k.text(
-      0,
-      u * 25,
-      k.wide ? W * 0.45 : W * 0.85,
-      u * 12,
-      'One line on what this page shows, and why it matters.',
-      { textSize: 'lg' },
-    ),
-  ];
-  const footer = k.text(0, H - u * 5, W, u * 5, 'Prepared by your team · October 2026');
-  const image = k.wide
-    ? k.image(W * 0.52, 0, W * 0.48, H - u * 8)
-    : k.image(0, u * 42, W, H - u * 50);
-  return [...head, image, footer];
-}
 
 function bigNumber(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -425,10 +409,10 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     id: 'title',
     category: 'intro',
     label: 'Title Page',
-    description: 'A big title, a subtitle, an image and a footer line',
+    description: 'The title set huge, a lead, a picture and three facts',
     whenToUse:
-      'The front of a one-page report or handout: a title, what it is about and who made it, with room for one picture.',
-    build: (b) => titlePage(kit(b)),
+      'A guide or handout front. Not a yearly report (Report Cover). Fill title (under 8 words), lead, header, three facts.',
+    build: buildTitlePage,
   },
   {
     id: 'big-number',
@@ -536,9 +520,9 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     id: 'section-divider',
     category: 'intro',
     label: 'Section Divider',
-    description: 'A big section number, a title and a line on what follows',
+    description: "The part's number huge, its title and every part, this one marked",
     whenToUse:
-      'Opens a new part of a longer document: its number, its name and one line on what follows.',
+      'Opens each part of a document. Not the front (Title Page). Fill number, title, a line, Part 2 of 4, the parts.',
     build: buildSectionDivider,
   },
   {
@@ -686,6 +670,7 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
 export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...CORE_LAYOUTS,
   ...COVERS_SET_LAYOUTS,
+  ...INTRO_SET_LAYOUTS,
   ...POSTERS_SET_LAYOUTS,
   ...DATA_SET_LAYOUTS,
   ...STEPS_SET_LAYOUTS,

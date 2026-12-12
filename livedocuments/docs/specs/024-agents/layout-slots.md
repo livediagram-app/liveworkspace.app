@@ -86,7 +86,7 @@ rewrites it; prettier then lines up its columns).
 
 | Layout                   | Name                  | Slots                                       |
 | ------------------------ | --------------------- | ------------------------------------------- |
-| `title`                  | Title Page            | title, subtitle, body ×2                    |
+| `title`                  | Title Page            | title, subtitle, body ×8                    |
 | `big-number`             | Big Number            | title, body ×2, figures ×1                  |
 | `key-stats`              | Key Stats             | title, subtitle, body ×7, figures ×6        |
 | `process`                | Process               | title, subtitle, body ×8, figures ×4        |
@@ -99,7 +99,7 @@ rewrites it; prettier then lines up its columns).
 | `facts-grid`             | Facts Grid            | title, subtitle, body ×7, figures ×5        |
 | `checklist`              | Checklist             | title, subtitle, bullets ×3, body ×4        |
 | `event`                  | Event                 | title, subtitle, body ×4                    |
-| `section-divider`        | Section Divider       | title, subtitle, figures ×1                 |
+| `section-divider`        | Section Divider       | title, subtitle, body ×7, figures ×9        |
 | `poster`                 | Poster                | title, subtitle, body ×1                    |
 | `survey-results`         | Survey Results        | title, subtitle, body ×4, figures ×3        |
 | `progress-report`        | Progress Report       | title, subtitle, body ×5, figures ×4        |
@@ -119,12 +119,12 @@ rewrites it; prettier then lines up its columns).
 | `funnel`                 | Funnel                | title, subtitle, body ×8, figures ×4        |
 | `report-cover`           | Report Cover          | title, subtitle, body ×6, figures ×4        |
 | `magazine-cover`         | Magazine Cover        | title, body ×9, figures ×1                  |
-| `book-cover`             | Book Cover            | title, subtitle, body ×3                    |
 | `proposal-cover`         | Proposal Cover        | title, subtitle, body ×14, figures ×1       |
-| `case-study-cover`       | Case Study            | title, subtitle, body ×7, figures ×3        |
-| `newsletter-front`       | Newsletter            | title, subtitle, body ×9, figures ×4        |
 | `contents`               | Contents              | title, subtitle, body ×13, figures ×12      |
 | `certificate`            | Certificate           | title, subtitle, body ×7                    |
+| `question-cover`         | Big Question          | title, body ×9, figures ×3                  |
+| `foreword`               | Foreword              | title, subtitle, body ×3                    |
+| `programme-cover`        | Programme Cover       | title, subtitle, body ×17                   |
 | `gig-poster`             | Gig Poster            | title, body ×8, figures ×2                  |
 | `research-poster`        | Research Poster       | title, body ×17                             |
 | `coming-soon`            | Coming Soon           | title, body ×5, figures ×1                  |
