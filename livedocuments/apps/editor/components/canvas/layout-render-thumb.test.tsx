@@ -68,7 +68,7 @@ describe('slide layout tiles', () => {
     expect(dark).toContain(PAGE_PAPER_DARK);
   });
 
-  it('render all sixty-five quickly enough for the whole gallery', () => {
+  it('render all sixty-four quickly enough for the whole gallery', () => {
     const t = cpuNowMs();
     for (const l of SLIDE_LAYOUTS) layoutRenderSvg(deck, slide!, l.id);
     expect(cpuNowMs() - t).toBeLessThan(cpuBudgetMs(1000));

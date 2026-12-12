@@ -124,6 +124,48 @@ describe('a new slide’s layout', () => {
     expect(onNew(h.tab(), 's1')).toEqual(start.elements);
   });
 
+  // Work Tracker 1733: a slide placed from a Data layout since removed (Goals Progress) keeps its chart, ring and words as
+  // they are, and Add Slide after it starts on title and content.
+  it('keeps a slide placed from a removed Data layout as it was, and adds title and content after it', async () => {
+    const [laid] = layOutPages([
+      { id: 's1', orientation: 'landscape', size: 'slide', kind: 'slide' },
+    ] as never);
+    const { x, y } = laid!.rect;
+    const start = {
+      ...deck(['slide-goals']),
+      elements: [
+        {
+          id: 'ring',
+          type: 'shape',
+          shape: 'progress-ring',
+          x,
+          y,
+          width: 300,
+          height: 300,
+          progress: 45,
+        },
+        {
+          id: 'chart',
+          type: 'shape',
+          shape: 'bar-chart',
+          x: x + 400,
+          y,
+          width: 600,
+          height: 400,
+          pieSlices: [{ label: 'Q1', value: 4 }],
+        },
+        { id: 'words', type: 'text', x, y: y + 320, width: 300, height: 60, label: 'Revenue' },
+      ],
+    } as unknown as Tab;
+    const h = harness(start);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const made = added(start, h.tab());
+    expect(made.layout).toBe(nextSlideLayout(undefined));
+    expect(pagesOf(h.tab()).find((p) => p.id === 's1')).toMatchObject({ layout: 'slide-goals' });
+    expect(onNew(h.tab(), 's1')).toEqual(start.elements);
+  });
+
   // Work Tracker 1730: a deck made from the old Content slides keeps them, and the next slide is Key Points.
   it('adds Key Points after a slide from a Content layout that has left the catalogue', async () => {
     const start = deck(['slide-bullets', 'slide-four-ideas']);

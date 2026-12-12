@@ -127,7 +127,7 @@ describe('tab_style', () => {
       const made = run(tabOf({ elements: [] }), [{ op: 'tab_style', style: 'keynote' }]);
       return run(made.tab, [
         { op: 'layout', page: 1, layout: 'slide-cover' },
-        { op: 'add', kind: 'slide', layout: 'slide-three-stats' },
+        { op: 'add', kind: 'slide', layout: 'slide-three-numbers' },
       ]).tab;
     };
     const texts = (tab: Tab) => tab.elements.filter((e) => e.type === 'text');

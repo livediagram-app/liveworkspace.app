@@ -19,8 +19,8 @@
         "{\"title\": \"We grew faster than planned, and kept customers happier.\", \"subtitle\": \"Both at once, for the first time.\", \"notes\": \"If you remember one thing today, remember this. The rest of the deck is the evidence behind it.\"}"
       ],
       [
-        "{\"layout\": \"key-stats\"}",
-        "{\"title\": \"The quarter in numbers\", \"subtitle\": \"Three months, six numbers.\", \"cards\": [{\"figure\": \"+18%\", \"caption\": \"Revenue\"}, {\"figure\": \"2.1%\", \"caption\": \"Churn\"}, {\"figure\": \"2\", \"caption\": \"New markets\"}, {\"figure\": \"4.7\", \"caption\": \"Rating\"}, {\"figure\": \"31\", \"caption\": \"Releases\"}, {\"figure\": \"9k\", \"caption\": \"New teams\"}], \"body[6]\": \"Growth came from retention as much as from new sign-ups.\", \"notes\": \"These six numbers tell the story. Revenue and retention both moved the right way, and we opened two new markets.\"}"
+        "{\"layout\": \"three-numbers\"}",
+        "{\"title\": \"The quarter in numbers\", \"body[0]\": \"Q3 · AGAINST Q2\", \"cards\": [{\"figure\": \"+18%\", \"caption\": \"revenue growth\", \"detail\": \"UP ON Q2\"}, {\"figure\": \"2.1%\", \"caption\": \"monthly churn\", \"detail\": \"DOWN 0.4 PTS\"}, {\"figure\": \"9k\", \"caption\": \"new teams\", \"detail\": \"BEST QUARTER YET\"}], \"body[3]\": \"most of it from teams that stayed\", \"body[6]\": \"the lowest since launch\", \"body[9]\": \"two new markets opened\", \"body[10]\": \"Source: finance and product analytics, Q3.\", \"notes\": \"Three numbers tell the story. Revenue and retention both moved the right way, and we opened two new markets.\"}"
       ],
       [
         "{\"layout\": \"comparison\"}",

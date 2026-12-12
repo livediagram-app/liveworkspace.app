@@ -7,6 +7,7 @@ import {
 import { PAGE_LAYOUTS } from './page-layouts';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 import { MEDIA_SLIDE_LAYOUTS } from './slide-layouts-media';
+import { DATA_SLIDE_LAYOUTS } from './slide-layouts-data';
 import { AGENDA_SLIDE_LAYOUTS } from './slide-layouts-agenda';
 
 // docs/specs/007-editor/pages-mode.md "A new slide's layout" (Work Tracker 1653).
@@ -30,6 +31,10 @@ describe('the layout a new slide takes', () => {
 
   it("repeats a Media slide's layout: one photo slide leads to the next", () => {
     for (const { id } of MEDIA_SLIDE_LAYOUTS) expect(nextSlideLayout(id)).toBe(id);
+  });
+
+  it("repeats a Data slide's layout: one chart slide leads to the next (Work Tracker 1733)", () => {
+    for (const { id } of DATA_SLIDE_LAYOUTS) expect(nextSlideLayout(id)).toBe(id);
   });
 
   it('is title and content after a slide whose layout is not known', () => {
@@ -61,6 +66,19 @@ describe('the layout a new slide takes', () => {
       'slide-full-image',
       'slide-two-images',
       'slide-quote-image',
+    ]) {
+      expect(nextSlideLayout(gone)).toBe(TITLE_AND_CONTENT_LAYOUT);
+    }
+    // Nor one placed from a Data layout since removed (Work Tracker 1733).
+    for (const gone of [
+      'slide-three-stats',
+      'slide-key-stats',
+      'slide-chart-story',
+      'slide-big-chart',
+      'slide-chart-insights',
+      'slide-goals',
+      'slide-kpi-dashboard',
+      'slide-market-share',
     ]) {
       expect(nextSlideLayout(gone)).toBe(TITLE_AND_CONTENT_LAYOUT);
     }

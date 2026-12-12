@@ -59,10 +59,10 @@ describe('withDraftedPage', () => {
   it('names the page by its heading, and takes off the slots the words leave empty', () => {
     const made = withDraftedPage(deck(), {
       kind: 'layout',
-      layout: 'key-stats',
-      label: 'Key Stats',
+      layout: 'three-numbers',
+      label: 'Three Numbers',
       name: 'Our Year in Numbers',
-      text: { title: 'Our Year', figures: ['1.2M', '', '', '', '', ''] },
+      text: { title: 'Our Year', figures: ['1.2M', '', ''] },
     })!;
     expect(pagesOf(made.tab).find((p) => p.id === made.pageId)!.name).toBe('Our Year in Numbers');
     expect(labels(made.tab, made.pageId).join(' ')).not.toContain('⁣');
