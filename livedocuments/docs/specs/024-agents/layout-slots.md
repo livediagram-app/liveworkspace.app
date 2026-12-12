@@ -68,6 +68,13 @@ rewrites it; prettier then lines up its columns).
 | `slide-countdown`         | Countdown             | title, body ×12, figures ×1                       |
 | `slide-key-dates`         | Key Dates             | title, body ×13, figures ×4                       |
 | `slide-phase-band`        | Phases                | title, body ×15                                   |
+| `slide-priority-matrix`   | Priority Matrix       | title, subtitle, body ×23                         |
+| `slide-sweet-spot`        | Sweet Spot            | title, subtitle, body ×9, figures ×1              |
+| `slide-hub-spokes`        | Hub and Spokes        | title, body ×13                                   |
+| `slide-spectrum-scale`    | Spectrum              | title, body ×15                                   |
+| `slide-pillars`           | Pillars               | title, body ×12                                   |
+| `slide-formula`           | Formula               | title, body ×9                                    |
+| `slide-structure`         | Structure             | title, body ×15                                   |
 | `slide-options-compared`  | Options Compared      | title, body ×18, figures ×3                       |
 | `slide-head-to-head`      | Head to Head          | title, body ×18, figures ×2                       |
 | `slide-feature-matrix`    | Feature Matrix        | title, subtitle, body ×2, table                   |

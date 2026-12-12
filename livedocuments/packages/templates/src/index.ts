@@ -22,6 +22,7 @@ export * from './slide-layouts-media';
 export * from './slide-layouts-data';
 export * from './slide-layouts-steps';
 export * from './slide-layouts-time';
+export * from './slide-layouts-design';
 export * from './slide-layouts-detail';
 export * from './layout-categories';
 export * from './layout-catalogue';

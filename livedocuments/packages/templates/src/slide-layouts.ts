@@ -2,7 +2,7 @@
 // under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
 // also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
 // (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts,
-// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts, slide-layouts-detail.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts, slide-layouts-design.ts, slide-layouts-detail.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
 // 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -14,6 +14,7 @@ import { CONTENT_SLIDE_LAYOUTS, type ContentSlideLayoutId } from './slide-layout
 import { HIGHLIGHTS_SLIDE_LAYOUTS, type HighlightsSlideLayoutId } from './slide-layouts-highlights';
 import { STEPS_SLIDE_LAYOUTS, type StepsSlideLayoutId } from './slide-layouts-steps';
 import { TIME_SLIDE_LAYOUTS, type TimeSlideLayoutId } from './slide-layouts-time';
+import { DESIGN_SLIDE_LAYOUTS, type DesignSlideLayoutId } from './slide-layouts-design';
 import { DETAIL_SLIDE_LAYOUTS, type DetailSlideLayoutId } from './slide-layouts-detail';
 import { slideTeam } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
@@ -41,6 +42,7 @@ export type SlideLayoutId =
   | DataSlideLayoutId
   | StepsSlideLayoutId
   | TimeSlideLayoutId
+  | DesignSlideLayoutId
   | DetailSlideLayoutId
   | 'slide-closing'
   | 'slide-summary'
@@ -117,6 +119,8 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...STEPS_SLIDE_LAYOUTS,
   // The Time ones (slide-layouts-time.ts).
   ...TIME_SLIDE_LAYOUTS,
+  // The Design ones (slide-layouts-design.ts).
+  ...DESIGN_SLIDE_LAYOUTS,
   // The Detail ones (slide-layouts-detail.ts).
   ...DETAIL_SLIDE_LAYOUTS,
   own(

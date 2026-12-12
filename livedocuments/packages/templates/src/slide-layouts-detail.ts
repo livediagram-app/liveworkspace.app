@@ -22,6 +22,7 @@ import {
   muted,
   narrowSlide,
   ON_ACCENT,
+  onAccent,
   outlined,
   slideType,
   smallLabel,
@@ -54,9 +55,6 @@ function head(k: Kit, kicker: string, title: string, w = k.box.width * 0.84): El
     displayTitle(k, 0, u * 7.5, w, u * 17, title, 6.4, 5.2),
   ];
 }
-
-/** Words set on the solid accent: near white, so a dark page never re-inks them. */
-const onAccent = <E extends Element>(el: E): E => ({ ...el, textColor: ON_ACCENT });
 
 // ---------- The layouts
 
