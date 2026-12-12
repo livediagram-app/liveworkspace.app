@@ -1300,7 +1300,8 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
     **Figures** ("73%", "12k", "$4.2M", "2026") are a role of their own and land only in figures.
     Words left over once their role is full take the nearest role that still has room (a title
     then large then body; large then body then title; body then large then title).
-  - **Pictures go to pictures**, the largest first into the largest place, filling it (cropped).
+  - **Pictures go to pictures**, the largest first into the largest place, taking that place's fit: filling it
+    (cropped), or shown whole where the place shows its picture whole (Product Shot's frame, `objectFit: 'contain'`).
   - **The same element carries its data**: a stat row's stats, a chart's figures, a callout's
     title and words, a progress bar's value, a checklist's items, an icon's icon, each into the
     next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
@@ -1752,7 +1753,7 @@ light and dark, 16:9 and 4:3.
   eye_: the picture and its numbered markers. _Parts_: an eyebrow and a title over a picture on the left three-fifths,
   three numbered accent markers on it; down the right the three notes, each a numbered accent disc, the part's name in
   bold and a line on what it does. The markers start where the sample picture has room and are moved onto the parts of
-  the real picture. _When_: a product screen, a map or a diagram with three parts to point at; a picture that needs no
+  the real picture; empty, the frame's face sits below the top markers and left of the lower one. _When_: a product screen, a map or a diagram with three parts to point at; a picture that needs no
   pointing is a Media slide.
 
 They replace the Content slides that scored 2 to 4 out of 10 (Title and Bullets, Two Columns, Image and Text, Three
@@ -1770,14 +1771,18 @@ and the accent on a shape, as the Intro slides are. A picture set to the slide's
 set over a picture (a headline, a caption) carry their own near-white ink on a dark scrim of their own, so they read
 on any picture in any theme and on either half. Each picture frame starts empty when placed, ready for the author's
 own (the gallery tile shows the sample landscapes of [Layouts](#layouts)), and the layout reads as
-finished around an empty frame. Display type steps down a size on a 4:3 slide. Picked from three designs each
+finished around an empty frame. Where the layout lays words over a frame, the frame names the part it leaves clear
+(`emptyFaceArea`, [Images](../009-elements/images.md) "Placeholder rendering", set by the kit's `faceClear`), so the
+empty frame's **No image yet** and **Select Image** sit there, seen and pressable, never under the words; a test
+holds every slide layout to it on both page shapes. Display type steps down a size on a 4:3 slide. Picked from three designs each
 ([design canvas](https://claude.ai/artifact/2swwkZNTZpbqsg715QkyzA)); each scored 8/10 or more in the real renderer,
 light and dark, 16:9 and 4:3. The sample words follow Fieldwork's site inspectors and their new tablet.
 
 - **Full Bleed Photo** (`slide-full-bleed-photo`). _Purpose_: let one photo make the point: a place, a moment, a
   mood. _Leads the eye_: the picture, filling the slide to its edges, then the headline. _Parts_: the picture; a dark
   scrim panel from the lower left edge holding an eyebrow (place and date), the headline set large and a line under
-  it, all in near white; a credit on a scrim chip at the lower right. _When_: one strong photo and few words; not
+  it, all in near white; a credit on a scrim chip at the top right. Empty, the frame's face sits beside the panel on
+  a 16:9 slide and above it on a 4:3 one, below the credit. _When_: one strong photo and few words; not
   when the photo needs explaining (Photo and Words).
 - **Photo and Words** (`slide-photo-words`). _Purpose_: say what a photo shows. _Leads the eye_: the picture, then
   the title beside it. _Parts_: the picture filling the left two-fifths to the slide's edges; beside it an eyebrow
@@ -1785,7 +1790,8 @@ light and dark, 16:9 and 4:3. The sample words follow Fieldwork's site inspector
   Who). _When_: a photo with a story to tell in a few sentences; not several photos (Photo Gallery).
 - **Photo Gallery** (`slide-photo-gallery`). _Purpose_: show a set of related photos, each named. _Leads the eye_:
   the large picture, then the two beside it. _Parts_: an eyebrow and a one-line title; one large picture on the left
-  and two stacked on the right, each with a numbered caption on a scrim strip along its foot. _When_: three photos of
+  and two stacked on the right, each with a numbered caption on a scrim strip along its foot; an empty frame's face
+  sits above its strip. _When_: three photos of
   one subject; not photos in time order (Photo Story) or two states compared (Before and After).
 - **Product Shot** (`slide-product-shot`). _Purpose_: present a physical product. _Leads the eye_: the product, then
   its name. _Parts_: an accent pill (what is new), the product's name set huge, a pitch (quieter) and, over a hairline
@@ -1799,7 +1805,8 @@ light and dark, 16:9 and 4:3. The sample words follow Fieldwork's site inspector
 - **Before and After** (`slide-before-after`). _Purpose_: compare two states of the same place or thing. _Leads the
   eye_: the two pictures side by side, then the After label. _Parts_: an eyebrow and the title; two pictures of equal
   size, a Before label on a scrim pill and an After label on an accent pill at their top left; over a hairline at
-  the foot three results, each a figure in display type and a quiet caption. _When_: a change with a before and an
+  the foot three results, each a figure in display type and a quiet caption (two lines' room on a 4:3 slide, where
+  a caption wraps, the pictures a little shorter to make it). _When_: a change with a before and an
   after; not two options to choose between (Detail).
 - **Photo Story** (`slide-photo-story`). _Purpose_: tell what happened in order, one picture per moment. _Leads the
   eye_: the three pictures in a row, read left to right along the rail under them. _Parts_: an eyebrow and the title;
