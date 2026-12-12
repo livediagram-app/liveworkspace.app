@@ -1,6 +1,6 @@
 // The Personal structures (setup-structures.ts, docs/specs/030-knowledgebase/describe-to-set-up.md "The start
 // screen"): a knowledgebase of your own, its notes, plans and the things worth keeping.
-import { p, type SetupStructure } from './shape';
+import { p, way, type SetupStructure } from './shape';
 
 export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
   {
@@ -9,6 +9,16 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
     line: 'Everything worth remembering in one place: ideas, notes on what you read, your projects and the areas of your life.',
     group: 'personal',
     pages: [
+      way('Start Here', 'How this second brain is arranged, and where a new note goes.', [
+        [
+          'Where Things Go',
+          'New notes go to Inbox; sort them into a project, an area or a resource each week.',
+        ],
+        [
+          'Weekly Tidy',
+          'Once a week, empty the Inbox, review each project and archive what is done.',
+        ],
+      ]),
       p('Inbox', 'Quick notes to sort later, so nothing is lost.', ['To Sort']),
       p('Projects', 'What you are working on now, each with an outcome and an end.', [
         'Active',
@@ -61,11 +71,11 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
     line: 'For a job hunt: what you want, the roles you apply for, every interview and the stories to tell in them.',
     group: 'personal',
     pages: [
-      p(
-        'What I Am Looking For',
-        'The role, the company and the terms you want, and the ones you will not take.',
-        ['Roles', 'Must Haves', 'Deal Breakers'],
-      ),
+      way('Overview', 'What you are looking for, and where the search stands this week.', [
+        ['What I Want', 'The role, the kind of company and the place you want to work.'],
+        ['Deal Breakers', 'What would rule a role out, whatever else it offers.'],
+        ['This Week', 'The applications to send this week, and the people to follow up with.'],
+      ]),
       p(
         'My Story',
         'What you bring, told well.',
@@ -86,8 +96,12 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
       p(
         'Applications',
         'Every role applied for, and where each one stands.',
-        ['Applied', 'Interviewing', 'Offers', 'Closed'],
+        ['Applied', 'Interviewing', 'Closed'],
         [
+          p('CV and Cover Letters', 'The versions you send, and which went where.', [
+            'CV Versions',
+            'Cover Letters',
+          ]),
           p('Application Template', 'The page to copy for each new application.', [
             'The Role',
             'Why Me',
@@ -128,9 +142,12 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
     line: 'Your recipes in one place, sorted by meal, with the meal plans, the shopping list and notes from the kitchen.',
     group: 'personal',
     pages: [
-      p('Start Here', 'How the recipes are arranged, and how to add one.', [
-        'How It Works',
-        'Adding a Recipe',
+      way('Start Here', 'How the recipes are arranged, and how to add one.', [
+        [
+          'Adding a Recipe',
+          'Copy the Recipe Template, fill in ingredients and method, and file it under its meal.',
+        ],
+        ['Family Favourites', 'The recipes the family asks for most, each linked to its page.'],
       ]),
       p(
         'Recipes',
@@ -168,9 +185,12 @@ export const PERSONAL_STRUCTURES: readonly SetupStructure[] = [
     line: 'Everything about running a home: the bills, the appliances, the contacts and what to do when something breaks.',
     group: 'personal',
     pages: [
-      p('Overview', 'The home at a glance, and what everyone in it should know.', [
-        'Key Information',
-        'Who Lives Here',
+      way('Overview', 'The home at a glance, and what everyone in it should know.', [
+        [
+          'Key Information',
+          'Where the stopcock, fuse box and spare keys are, and the wifi details.',
+        ],
+        ['Who Lives Here', 'Who lives here, and how to reach each of them.'],
       ]),
       p(
         'Household',

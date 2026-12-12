@@ -11,7 +11,15 @@ import {
   pageIsUntouched,
   untouchedOnlyPage,
 } from './setup-empty';
-import { plainLine, setupPageMarkdown, setupPlan, withRoomUnderHeadings } from './setup-plan';
+import { PAGE_LINK_SCHEME } from '@liveknowledge/knowledge-import';
+import {
+  MAP_HEADING,
+  plainLine,
+  setupMapMarkdown,
+  setupPageMarkdown,
+  setupPlan,
+  withRoomUnderHeadings,
+} from './setup-plan';
 import {
   reviewPages,
   setupLimitRefusal,
@@ -216,8 +224,47 @@ describe('the plan the write path is handed', () => {
     expect(plan.pages[0]!.markdown).toBe('*About Getting Started.*\n\n# First\n\n# Second');
     expect(plan.summary).toMatchObject({ pages: 3, pictures: 0, blocked: null });
     expect(setupPageMarkdown({ summary: '', headings: [] })).toBe('');
+    // A structure's first page writes its starter line under each heading, as words; a blank heading takes its line
+    // with it.
+    expect(
+      setupPageMarkdown({
+        summary: 'About us.',
+        headings: ['Who to Ask', '  ', 'Hours'],
+        lines: ['One person for *each* question.', 'Under no heading.', ''],
+      }),
+    ).toBe('*About us.*\n\n# Who to Ask\n\nOne person for \\*each\\* question.\n\n# Hours');
     // A page whose parent is not in the plan lands at the top of it.
     expect(setupPlan([reviewPages(TREE)[1]!]).pages[0]!.parentKey).toBeNull();
+  });
+
+  it('opens a structure’s first page with a map of the other top pages, each a link with its line', () => {
+    const plan = setupPlan(reviewPages(TREE), { map: true });
+    const first = plan.pages[0]!;
+    expect(first.markdown).toBe(
+      [
+        '*About Getting Started.*',
+        `# ${MAP_HEADING}`,
+        `- [How We Ship](${PAGE_LINK_SCHEME}p4): About How We Ship.`,
+        '# First',
+        '# Second',
+      ].join('\n\n'),
+    );
+    expect(first.links).toEqual([{ target: 'p4', text: 'How We Ship' }]);
+    // Only the first page carries it, and a suggestion (no map) is written as it was reviewed.
+    expect(plan.pages.slice(1).every((page) => page.links.length === 0)).toBe(true);
+    expect(setupPlan(reviewPages(TREE)).pages[0]!.markdown).not.toContain(MAP_HEADING);
+  });
+
+  it('maps only the ticked top pages, words escaped, and nothing when the first page stands alone', () => {
+    const pages = reviewPages([
+      { id: 'p1', title: 'Welcome', summary: '', headings: [], parent: null, depth: 1 },
+      { id: 'p2', title: 'Docs [beta]', summary: '', headings: [], parent: null, depth: 1 },
+      { id: 'p3', title: 'Gone', summary: 'x', headings: [], parent: null, depth: 1 },
+    ]);
+    const { markdown, links } = setupMapMarkdown(tickedPages(withTick(pages, 'p3', false)));
+    expect(markdown).toBe(`# ${MAP_HEADING}\n\n- [Docs \\[beta\\]](${PAGE_LINK_SCHEME}p2)`);
+    expect(links).toEqual([{ target: 'p2', text: 'Docs [beta]' }]);
+    expect(setupMapMarkdown(pages.slice(0, 1))).toEqual({ markdown: '', links: [] });
   });
 
   it('carries a page’s icon and cover onto the planned page, and none where there is none', () => {

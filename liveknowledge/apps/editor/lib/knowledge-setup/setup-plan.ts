@@ -4,7 +4,12 @@
 // it reaches the page as words alone: each line is escaped before it is Markdown, and the Markdown reader the
 // write path uses keeps no HTML and nothing that runs.
 import { nextArticleBlockId, type ArticleBlock, type Tab } from '@liveknowledge/document';
-import type { ImportPlan, PlannedPage } from '@liveknowledge/knowledge-import';
+import {
+  PAGE_LINK_SCHEME,
+  type ImportPlan,
+  type PlannedLink,
+  type PlannedPage,
+} from '@liveknowledge/knowledge-import';
 import { titleOf, type ReviewPage } from './setup-tree';
 
 // One line with nothing Markdown reads as a mark, a link, a picture or the start of a list, a heading or a quote.
@@ -16,28 +21,61 @@ export const plainLine = (text: string): string =>
     .replace(/([\\`*_[\](){}#~|!])/g, '\\$1')
     .replace(/^([-+>]|\d+[.)])/, '\\$1');
 
-/** A page's Markdown: the summary in italics, then each heading. */
-export function setupPageMarkdown(page: Pick<ReviewPage, 'summary' | 'headings'>): string {
+/** A page's Markdown: the summary in italics, then the map when it has one (the first page of a structure), then
+ *  each heading, with its starter line under it when the page has one (a structure's first page). */
+export function setupPageMarkdown(
+  page: Pick<ReviewPage, 'summary' | 'headings' | 'lines'>,
+  map = '',
+): string {
   const summary = plainLine(page.summary);
   return [
     ...(summary ? [`*${summary}*`] : []),
-    ...page.headings
-      .map(plainLine)
-      .filter(Boolean)
-      .map((heading) => `# ${heading}`),
+    ...(map ? [map] : []),
+    ...page.headings.flatMap((text, at) => {
+      const heading = plainLine(text);
+      const line = plainLine(page.lines?.[at] ?? '');
+      return heading ? [`# ${heading}`, ...(line ? [line] : [])] : [];
+    }),
   ].join('\n\n');
 }
 
+/** The heading the first page's map of the knowledgebase sits under. */
+export const MAP_HEADING = 'In This Knowledgebase';
+
+/** The first page's map (describe-to-set-up.md "Picking a structure"): every other top page as a link with its one
+ *  line, first under the page's own line, so the page a structure opens on is the way into the rest. None when there is nothing else at the top. */
+export function setupMapMarkdown(
+  pages: readonly Pick<ReviewPage, 'id' | 'title' | 'summary' | 'parent'>[],
+): { markdown: string; links: PlannedLink[] } {
+  const tops = pages.filter((page) => page.parent === null).slice(1);
+  if (tops.length === 0) return { markdown: '', links: [] };
+  const links = tops.map((page) => ({ target: page.id, text: titleOf(page) }));
+  const rows = tops.map((page, at) => {
+    const summary = plainLine(page.summary);
+    const link = `[${plainLine(links[at]!.text)}](${PAGE_LINK_SCHEME}${page.id})`;
+    return `- ${link}${summary ? `: ${summary}` : ''}`;
+  });
+  return { markdown: [`# ${MAP_HEADING}`, rows.join('\n')].join('\n\n'), links };
+}
+
 /** The plan for the ticked pages, in tree order. A page whose parent is not ticked cannot be here (unticking a
- *  page unticks its subpages); were one to be, it lands at the top of the structure. */
-export function setupPlan(pages: readonly ReviewPage[]): ImportPlan {
+ *  page unticks its subpages); were one to be, it lands at the top of the structure. With `map` (a structure picked on
+ *  the start) the first page opens with the map of the others, under its line. */
+export function setupPlan(
+  pages: readonly ReviewPage[],
+  { map = false }: { map?: boolean } = {},
+): ImportPlan {
   const kept = new Set(pages.map((page) => page.id));
-  const planned: PlannedPage[] = pages.map((page) => ({
+  const atTop = pages.map((page) =>
+    page.parent !== null && kept.has(page.parent) ? page : { ...page, parent: null },
+  );
+  const first = map ? setupMapMarkdown(atTop) : { markdown: '', links: [] };
+  const planned: PlannedPage[] = pages.map((page, at) => ({
     key: page.id,
     title: titleOf(page),
-    parentKey: page.parent !== null && kept.has(page.parent) ? page.parent : null,
-    markdown: setupPageMarkdown(page),
-    links: [],
+    parentKey: atTop[at]!.parent,
+    markdown: setupPageMarkdown(page, at === 0 ? first.markdown : ''),
+    links: at === 0 ? first.links : [],
     pictures: [],
     attachments: [],
     warnings: [],

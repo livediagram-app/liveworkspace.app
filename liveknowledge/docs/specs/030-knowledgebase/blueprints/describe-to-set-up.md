@@ -64,9 +64,14 @@ group, pages }`, its pages a nested outline (title, one-line summary, headings, 
   from 1, within `SETUP_MAX_PAGES` and `SETUP_MAX_DEPTH`, sibling titles unique. `setup-structures.test.ts` pins every
   structure to those bounds and to its outline surviving the parser whole.
   **Looks** (`structures/looks.ts`): a page may carry `icon` (a line-art icon id) and `cover` (a theme gradient id,
-  `theme-<name>`). `styleStructure` gives each structure its looks as it is joined into `SETUP_STRUCTURES`: an icon on
-  every section and on each leaf whose title a rule in `ICON_RULES` names, and the structure's group's gradient on
-  each top-level section and the first page. `structureSuggestion` carries both into the suggestion, where
+  `theme-<name>`). `styleStructure` gives each structure its looks as it is joined into `SETUP_STRUCTURES`: at the top
+  level (`topIcons`) every page an icon, the first rule in `ICON_RULES` its title matches, else `SECTION_ICON`
+  (`folder`) for a section and `PAGE_ICON` (`file-text`) for a page, swapped for the first free one in `ALTERNATES`
+  when an earlier top page holds it; under a section (`subIcons`) the rule icons only when every subpage has one, no
+  two alike and none the section's, else none (a sub-section keeps `folder`). The structure's group's gradient goes on
+  each top-level section and the first page. `structure-quality.test.ts` holds the looks (top icons all present and
+  distinct; no mixed or repeated subpage icons) beside the content checks of [Template
+  quality](../template-quality.md). `structureSuggestion` carries both into the suggestion, where
   `parseSetupSuggestion` keeps them only when valid (an icon id's shape, a cover from `SETUP_COVER_IDS`). In the
   editor, `structure-looks.test.ts` holds every icon to `ICON_CATEGORIES` (the picker's Icons tab) and every cover to
   `COVER_GRADIENT_IDS`, so none draws the placeholder.
@@ -197,7 +202,7 @@ opened from the dialog (over Ask or Insights the views' host draws it).
 
 ## Creating the pages
 
-`runSetup` hands `setupPlan(tickedPages)` to `writeImportPlan` (the Import write path) with
+`runSetup` hands `setupPlan(tickedPages, { map })` to `writeImportPlan` (the Import write path) with
 `openKnowledgebaseLayer`: batches of `IMPORT_BATCH_PAGES` (20) in tree order, each one `commitTabs` (one undo
 step) stored by the autosave before the next begins. 30 pages are two batches (`run-setup.test.ts` holds it).
 
@@ -207,6 +212,17 @@ step) stored by the autosave before the next begins. 30 pages are two batches (`
   title or heading that writes Markdown, a link or a picture is its characters. Angle brackets are left: the
   reader knows no HTML. `withRoomUnderHeadings` then puts an empty paragraph under each heading (Markdown cannot
   say one) before the batch is stored.
+- **The first page's map.** `createStructure` passes `map: from === 'FromStructure'` to `runSetup`. With it,
+  `setupMapMarkdown` writes `# In This Knowledgebase` (`MAP_HEADING`) and one bulleted row per other top-level ticked
+  page, `- [title](knowledgebase-page:<id>): summary` (title and summary through `plainLine`), and `setupPlan` sets it
+  under the first page's summary, before its headings, with the rows' `PlannedLink`s on that page; `page-content.ts`
+  turns each into a page link to the made page. A page whose parent is not ticked counts as top level. No other top
+  page: no map. A Describe to Set Up suggestion never gets one.
+- **The first page's starter lines.** A structure writes its first page with `way(title, summary, [[heading, line],
+...])` (`structures/shape.ts`), which keeps the lines as `StructurePage.lines`, one per heading. `structureSuggestion`
+  copies them onto the matching `SetupPage` (same tree order, same title) after the parser, so a model's reply can
+  never carry one; `setupPageMarkdown` writes each line, through `plainLine`, as a paragraph under its heading.
+  `structure-quality.test.ts` holds every first-page heading to a line.
 - **A page's icon and cover.** `setupPlan` copies a ticked page's `icon` and `cover` onto its `PlannedPage`;
   `importedPageTab` (`lib/knowledge-import/page-content.ts`) stores them as `Tab.icon` (`{ iconId }`) and `Tab.cover`
   (`{ gradient }`) after reading them with `parseTabIcon` and `parseTabCover`, so a value that is not valid is

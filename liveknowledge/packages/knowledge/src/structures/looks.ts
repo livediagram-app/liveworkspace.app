@@ -22,6 +22,75 @@ export const SECTION_ICON = 'folder';
 // First match wins, so the narrow rules stand before the broad ones. Each id is one the picker's Icons tab offers
 // (structure-looks.test.ts holds that).
 const ICON_RULES: readonly (readonly [RegExp, string])[] = [
+  // Pages to copy, and briefs: what they are, before what they are about.
+  [/\btemplates?\b/, 'copy'],
+  [/\bbriefs?\b/, 'file-text'],
+  [/\b(cv|cover letters?)\b/, 'file-text'],
+  // Titles a broad rule below would give their section's icon, so siblings and parents stay apart.
+  [/\bleadership meetings\b/, 'crown'],
+  [/\bleadership\b/, 'crown'],
+  [/\bteam meetings\b/, 'users'],
+  [/\ball-hands\b/, 'megaphone'],
+  [/\bmeeting notes\b/, 'pencil'],
+  [/\bhow we decide\b/, 'scale'],
+  [/\bdecision records?\b/, 'file-text'],
+  [/\breversed\b/, 'refresh-cw'],
+  [/\bcode style\b/, 'brush'],
+  [/\bcode review\b/, 'eye'],
+  [/\blibraries\b/, 'package'],
+  [/\bquick start\b/, 'timer'],
+  [/\bdeclaring\b/, 'flag'],
+  [/\bduring an incident\b/, 'timer'],
+  [/\bafter an incident\b/, 'refresh-cw'],
+  [/\breporting an incident\b/, 'flag'],
+  [/\brequesting access\b/, 'user-check'],
+  [/\b(passwords?|sign-in)\b/, 'lock'],
+  [/\baccount and billing\b/, 'credit-card'],
+  [/\bideal customer\b/, 'target'],
+  [/\bbuyer personas\b/, 'users'],
+  [/\bselling tools\b/, 'tool'],
+  [/\bchannels\b/, 'share-2'],
+  [/\bpayroll\b/, 'banknote'],
+  [/\bbudgets\b/, 'pie-chart'],
+  [/\binvoicing customers\b/, 'send'],
+  [/\bcontract review\b/, 'check-circle'],
+  [/\bcontract register\b/, 'archive'],
+  [/\bstandard agreements\b/, 'copy'],
+  [/\bcompliance\b/, 'shield-check'],
+  [/\bcompany metrics\b/, 'target'],
+  [/\bproduct metrics\b/, 'activity'],
+  [/\brevenue metrics\b/, 'dollar-sign'],
+  [/\bdashboards?\b/, 'chart-line'],
+  [/\bmethods\b/, 'clipboard'],
+  [/\bclients\b/, 'handshake'],
+  [/\bcase stud\w*\b/, 'trophy'],
+  [/\bvolunteers\b/, 'handshake'],
+  [/\bdonations\b/, 'gift'],
+  [/\bfundraising events\b/, 'celebrate'],
+  [/\btimeline\b/, 'hourglass'],
+  [/^venue$/, 'building'],
+  [/^planning$/, 'clipboard'],
+  [/\bspeakers\b/, 'mic'],
+  [/\bsyllabus\b/, 'map'],
+  [/\bteaching notes\b/, 'lightbulb'],
+  [/^teaching$/, 'presentation'],
+  [/\blecture notes\b/, 'presentation'],
+  [/\breading notes\b/, 'book-open'],
+  [/\brequired training\b/, 'check-circle'],
+  [/\baround the house\b/, 'sofa'],
+  [/\bpatterns?\b/, 'merge'],
+  [/\breleases?\b/, 'tag'],
+  [/^pay$/, 'wallet'],
+  [/\bdepartments?\b/, 'git-branch'],
+  [/\b(first month)\b/, 'calendar-check'],
+  [/\bstart here\b/, 'zap'],
+  [/\bresponse plan\b/, 'clipboard'],
+  [/\byear end\b/, 'calendar-check'],
+  [/\bafter the event\b/, 'refresh-cw'],
+  [/^leaving$/, 'door'],
+  [/\bintegrations?\b/, 'link'],
+  [/^guides$/, 'book-open'],
+  [/^programmes$/, 'sprout'],
   [/\b(code of conduct|acceptable use)\b/, 'shield-check'],
   [/\b(data protection|consent)\b/, 'lock'],
   [/\bhealth scores?\b/, 'activity'],
@@ -30,7 +99,6 @@ const ICON_RULES: readonly (readonly [RegExp, string])[] = [
   [/\bmeal plans?\b/, 'utensils'],
   [/\bpricing\b/, 'dollar-sign'],
   [/\b(invoicing|invoices?)\b/, 'receipt'],
-  [/\bcase stud\w*\b/, 'briefcase'],
   [/\busing the project\b/, 'package'],
   [/\b(about this library|library)\b/, 'book-open'],
   [/\bonboarding\b/, 'rocket'],
@@ -115,7 +183,6 @@ const ICON_RULES: readonly (readonly [RegExp, string])[] = [
   [/\b(inbox)\b/, 'download'],
   [/\b(archive)\b/, 'archive'],
   [/\b(resources?|to try)\b/, 'bookmark'],
-  [/\b(templates?)\b/, 'copy'],
   [/\b(getting started|quick start|start here)\b/, 'zap'],
   [/\b(welcome|overview|introduction|about us)\b/, 'home'],
 ];
@@ -126,29 +193,88 @@ export function iconForTitle(title: string): string | undefined {
   return ICON_RULES.find(([rule]) => rule.test(text))?.[1];
 }
 
+/** What a top-level page takes when no rule names its title: a section the folder, a page a page. */
+export const PAGE_ICON = 'file-text';
+
+// A second icon for a title whose first is already taken at the top level, so no two top pages look alike.
+const ALTERNATES: Readonly<Record<string, readonly string[]>> = {
+  users: ['handshake', 'user-check'],
+  user: ['user-check'],
+  calendar: ['calendar-check', 'clock'],
+  'dollar-sign': ['wallet', 'coins'],
+  code: ['terminal'],
+  briefcase: ['handshake'],
+  'file-text': ['file', 'file-plus'],
+  pencil: ['edit'],
+  'graduation-cap': ['school'],
+  house: ['home'],
+  'bar-chart': ['chart-column'],
+  megaphone: ['send'],
+  search: ['eye'],
+  layers: ['server'],
+  presentation: ['chat'],
+  'chef-hat': ['utensils'],
+};
+
+// The top level: every page an icon, none two alike where an alternate exists, so the tree's first column reads
+// as one aligned list.
+function topIcons(pages: readonly StructurePage[]): (string | undefined)[] {
+  const taken = new Set<string>();
+  return pages.map((page) => {
+    const first = iconForTitle(page.title) ?? (page.pages.length > 0 ? SECTION_ICON : PAGE_ICON);
+    const icon = [first, ...(ALTERNATES[first] ?? [])].find((id) => !taken.has(id)) ?? first;
+    taken.add(icon);
+    return icon;
+  });
+}
+
+// A section's subpages: an icon on each only when every one has its own, unlike each other and the section's, so a
+// list never mixes dressed and bare rows or repeats one glyph down a column. Otherwise they stay bare.
+function subIcons(
+  pages: readonly StructurePage[],
+  parent: string | undefined,
+): (string | undefined)[] {
+  const icons = pages.map((page) => iconForTitle(page.title));
+  const ok =
+    icons.every((icon) => icon !== undefined && icon !== parent) &&
+    new Set(icons).size === icons.length;
+  return pages.map((page, at) =>
+    ok ? icons[at] : page.pages.length > 0 ? SECTION_ICON : undefined,
+  );
+}
+
 const looksOf = (
   pages: readonly StructurePage[],
   cover: string,
+  parentIcon: string | undefined,
   top: boolean,
   isFirst: (page: StructurePage) => boolean,
-): StructurePage[] =>
-  pages.map((page) => {
+): StructurePage[] => {
+  const icons = top ? topIcons(pages) : subIcons(pages, parentIcon);
+  return pages.map((page, at) => {
+    const icon = icons[at];
     const section = page.pages.length > 0;
-    const icon = iconForTitle(page.title) ?? (section ? SECTION_ICON : undefined);
     const covered = top && (section || isFirst(page));
     return {
       ...page,
       ...(icon ? { icon } : {}),
       ...(covered ? { cover } : {}),
-      pages: looksOf(page.pages, cover, false, isFirst),
+      pages: looksOf(page.pages, cover, icon, false, isFirst),
     };
   });
+};
 
 /** The structure with its pages' icons and covers set, group by group in one module's data. */
 export function styleStructure(structure: SetupStructure): SetupStructure {
   const first = structure.pages[0];
   return {
     ...structure,
-    pages: looksOf(structure.pages, GROUP_COVERS[structure.group], true, (page) => page === first),
+    pages: looksOf(
+      structure.pages,
+      GROUP_COVERS[structure.group],
+      undefined,
+      true,
+      (page) => page === first,
+    ),
   };
 }

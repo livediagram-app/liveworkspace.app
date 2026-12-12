@@ -1,6 +1,6 @@
 // The Product structures (setup-structures.ts, docs/specs/030-knowledgebase/describe-to-set-up.md "The start
 // screen"): what the product does, what is learned about its users and how projects run.
-import { p, type SetupStructure } from './shape';
+import { p, way, type SetupStructure } from './shape';
 
 export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
   {
@@ -9,9 +9,9 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
     line: 'What the product does and how to use it: guides, features and what changed.',
     group: 'product',
     pages: [
-      p('Introduction', 'What the product is, and who it is for.', [
-        'What It Does',
-        'Who It Is For',
+      way('Introduction', 'What the product is, and who it is for.', [
+        ['What It Does', 'What the product helps people do, in two or three sentences.'],
+        ['Who It Is For', 'The people the product is made for, and the jobs they bring to it.'],
       ]),
       p(
         'Getting Started',
@@ -26,17 +26,17 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
         ],
       ),
       p(
-        'Features',
-        'Each feature, what it does and how to use it.',
-        [],
+        'Guides',
+        'Step by step help for the things people do most.',
+        ['Finding a Guide'],
         [
-          p('Feature One', 'What the first feature does and how to use it.', [
-            'What It Does',
-            'How to Use It',
+          p('Inviting Your Team', 'Adding people, and choosing what each of them can do.', [
+            'Inviting People',
+            'Roles and Permissions',
           ]),
-          p('Feature Two', 'What the second feature does and how to use it.', [
-            'What It Does',
-            'How to Use It',
+          p('Importing Your Data', 'Bringing work in from the tools you used before.', [
+            'Supported Formats',
+            'Running an Import',
           ]),
           p('Settings', 'Every setting, and what it changes.', ['Account', 'Workspace']),
         ],
@@ -54,9 +54,15 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
     line: 'Every study in one place, what they add up to, and how research is done here.',
     group: 'product',
     pages: [
-      p('About This Library', 'What is kept here, and how to find a study.', [
-        'What Is Here',
-        'Finding a Study',
+      way('About This Library', 'What is kept here, and how to find a study.', [
+        [
+          'Finding a Study',
+          'Search by product area, method or date; each study page says what it found.',
+        ],
+        [
+          'Adding a Study',
+          'Copy a study page, fill in the question, method and findings, and file it under Studies.',
+        ],
       ]),
       p(
         'Studies',
@@ -74,7 +80,10 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
         [],
         [
           p('Key Findings', 'The findings that hold across several studies.', ['Findings']),
-          p('Personas', 'Who the users are, and what they need.', ['Personas']),
+          p('Personas', 'Who the users are, and what they need.', [
+            'Who They Are',
+            'What They Need',
+          ]),
           p('Open Questions', 'What is not known yet, and how it could be learned.', ['Questions']),
         ],
       ),
@@ -106,10 +115,10 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
     line: 'One project from start to finish: its plan, its decisions, its meetings and how it went.',
     group: 'product',
     pages: [
-      p('Overview', 'What the project is for, who is on it and where it stands.', [
-        'Goals',
-        'Team',
-        'Status',
+      way('Overview', 'What the project is for, who is on it and where it stands.', [
+        ['Goals', 'What the project must achieve, and how we will know it has.'],
+        ['Team', 'Who is on the project, and what each person owns.'],
+        ['Status', 'Where the project stands this week: on track, at risk or blocked.'],
       ]),
       p(
         'Planning',
@@ -149,7 +158,13 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
     line: 'Where the product is going and why: its vision, its roadmap, the bets and how they are measured.',
     group: 'product',
     pages: [
-      p('Vision', 'What the product will be, and for whom.', ['Vision', 'Who It Is For']),
+      way('Vision', 'What the product will be, and for whom.', [
+        ['Where We Are Going', 'Where the product will be in three years, in a sentence or two.'],
+        [
+          'Who It Is For',
+          'The people the product serves first, and the problem it solves for them.',
+        ],
+      ]),
       p(
         'Strategy',
         'How the product gets there.',
@@ -159,20 +174,15 @@ export const PRODUCT_STRUCTURES: readonly SetupStructure[] = [
             'The Market',
             'Competitors',
           ]),
-          p('Principles', 'The rules product decisions follow.', ['Principles']),
+          p('Principles', 'The rules product decisions follow.', ['Our Principles', 'Using Them']),
           p('Bets', 'The big bets for this year, and why each one.', ['This Year']),
         ],
       ),
-      p(
-        'Roadmap',
-        'What is being built now, next and later.',
-        ['Now', 'Next', 'Later'],
-        [
-          p('Launches', 'Each launch: what shipped, and how it was announced.', [
-            'Recent Launches',
-          ]),
-        ],
-      ),
+      p('Roadmap', 'What is being built now, next and later.', ['Now', 'Next', 'Later']),
+      p('Launches', 'Each launch: what shipped, and how it was announced.', [
+        'Recent Launches',
+        'Announcing a Launch',
+      ]),
       p('Metrics', 'How success is measured, and the numbers today.', ['Key Metrics', 'Targets']),
       p('Decisions', 'Product decisions taken, with their reasons.', ['Decision Log']),
     ],

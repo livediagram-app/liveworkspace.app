@@ -74,6 +74,11 @@ export type CoverGradientId = `theme-${ThemeGradientName}`;
 export const COVER_GRADIENT_IDS: readonly CoverGradientId[] = COVER_GRADIENTS.map(
   (g) => `theme-${g}` as const,
 );
+/** The seven light gradients (Dawn to Bloom): drawn under a veil in the dark appearance, so a light band never glares
+ *  on a dark page (page-surface.md "The cover"). */
+export const LIGHT_COVER_GRADIENT_IDS: readonly CoverGradientId[] = COVER_GRADIENT_IDS.slice(0, 7);
+export const isLightCoverGradient = (cover: TabCover): boolean =>
+  'gradient' in cover && LIGHT_COVER_GRADIENT_IDS.includes(cover.gradient);
 export const COVER_COLOURINGS: readonly PageMotionColouringId[] = PAGE_MOTION_COLOURINGS.map(
   (c) => c.id,
 );

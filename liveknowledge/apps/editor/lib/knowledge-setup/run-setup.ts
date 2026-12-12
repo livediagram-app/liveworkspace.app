@@ -29,6 +29,8 @@ export type SetupHost = {
 type RunSetupArgs = {
   pages: readonly ReviewPage[];
   host: SetupHost;
+  /** A structure picked on the start: its first page ends with a map of the rest (setupPlan). */
+  map?: boolean;
   /** The page the structure lands under (Describe to Add Pages); absent for the top level. */
   parent?: string | undefined;
   /** The untouched only page, which the structure's first page takes the place of. */
@@ -46,7 +48,7 @@ export const landingDepth = (tabs: readonly Tab[], parent: string | undefined): 
 
 export async function runSetup(args: RunSetupArgs): Promise<ImportWriteResult> {
   const { host, replaceId } = args;
-  const plan = setupPlan(tickedPages(args.pages));
+  const plan = setupPlan(tickedPages(args.pages), { map: args.map ?? false });
   const layer = openKnowledgebaseLayer({
     documentId: host.documentId,
     getTabs: host.getTabs,
