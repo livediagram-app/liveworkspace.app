@@ -14,7 +14,6 @@ import {
   buildTeam,
 } from './page-layouts-extra';
 import {
-  buildAgenda,
   buildPoster,
   buildProfile,
   buildProgressReport,
@@ -34,6 +33,7 @@ import {
   INTRO_SET_LAYOUTS,
   type IntroSetLayoutId,
 } from './page-layouts-set-intro';
+import { AGENDA_SET_LAYOUTS, type AgendaSetLayoutId } from './page-layouts-set-agenda-2';
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
@@ -51,6 +51,7 @@ export type PageLayoutId =
   | SlideLayoutId
   | CoversSetLayoutId
   | IntroSetLayoutId
+  | AgendaSetLayoutId
   | PostersSetLayoutId
   | DataSetLayoutId
   | StepsSetLayoutId
@@ -558,15 +559,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: buildRoadmap,
   },
   {
-    id: 'agenda',
-    category: 'agenda',
-    label: 'Agenda',
-    description: 'Six timed items, each with a note',
-    whenToUse:
-      'A meeting or event running order: six timed items with a note each; use when times matter.',
-    build: buildAgenda,
-  },
-  {
     id: 'questions',
     category: 'content',
     label: 'Questions and Answers',
@@ -671,6 +663,7 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...CORE_LAYOUTS,
   ...COVERS_SET_LAYOUTS,
   ...INTRO_SET_LAYOUTS,
+  ...AGENDA_SET_LAYOUTS,
   ...POSTERS_SET_LAYOUTS,
   ...DATA_SET_LAYOUTS,
   ...STEPS_SET_LAYOUTS,

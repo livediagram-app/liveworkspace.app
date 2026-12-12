@@ -15,7 +15,6 @@ import {
   buildBehindTheScenes,
   buildGiveaway,
   buildProductSpotlight,
-  buildWebinar,
 } from './page-layouts-set-social-3';
 
 export type SocialSetLayoutId =
@@ -26,8 +25,7 @@ export type SocialSetLayoutId =
   | 'carousel-cover'
   | 'product-spotlight'
   | 'behind-the-scenes'
-  | 'giveaway'
-  | 'webinar';
+  | 'giveaway';
 
 export const SOCIAL_SET_LAYOUTS: readonly PageLayout[] = [
   {
@@ -94,14 +92,5 @@ export const SOCIAL_SET_LAYOUTS: readonly PageLayout[] = [
     description: 'A new hire: a round photo, name, role and three fun facts',
     whenToUse: 'Welcomes a new joiner: their photo, role and three fun facts.',
     build: buildWelcome,
-  },
-  {
-    id: 'webinar',
-    category: 'agenda',
-    label: 'Webinar',
-    description: 'A talk title, when and where, the host and a Save your seat button',
-    whenToUse:
-      'Invites people to a talk or webinar: the title, when, the host and how to save a seat.',
-    build: buildWebinar,
   },
 ];

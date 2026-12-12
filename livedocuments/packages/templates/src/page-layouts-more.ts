@@ -1,5 +1,5 @@
 // Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a poster, survey results,
-// a progress report, a roadmap, an agenda, questions and answers, and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
+// a progress report, a roadmap, questions and answers, and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
 // tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -142,40 +142,6 @@ function roadmap(k: Kit): Element[] {
   ];
 }
 
-const AGENDA = [
-  ['09:00', 'Welcome', 'Coffee and introductions.'],
-  ['09:30', 'Where we are', 'The year so far, in numbers.'],
-  ['10:30', 'Break', 'Fifteen minutes.'],
-  ['10:45', 'Workshops', 'Three rooms, pick one.'],
-  ['12:30', 'Lunch', 'In the garden, weather allowing.'],
-  ['13:30', 'What is next', 'Plans and questions.'],
-] as const;
-
-function agenda(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Agenda', 'Saturday 14 November');
-  // A page not clearly taller than wide runs the day in two columns of three.
-  const cols = W >= H * 0.9 ? 2 : 1;
-  const gap = u * 6;
-  const colW = (W - gap * (cols - 1)) / cols;
-  const perCol = Math.ceil(AGENDA.length / cols);
-  const rowH = (H - head.top) / perCol;
-  const timeW = colW * (cols > 1 ? 0.3 : 0.22);
-  return [
-    ...head.els,
-    ...AGENDA.flatMap(([time, item, note], i) => {
-      const x = Math.floor(i / perCol) * (colW + gap);
-      const y = head.top + (i % perCol) * rowH;
-      return [
-        k.text(x, y, timeW, u * 8, time, { textSize: 'lg', textBold: true }),
-        k.text(x + timeW, y, colW - timeW, u * 8, item, { textSize: 'lg' }),
-        k.text(x + timeW, y + u * 9, colW - timeW, Math.max(u * 5, rowH - u * 11), note),
-      ];
-    }),
-  ];
-}
-
 const FAQ = [
   ['Who is it for?', 'Anyone who needs to explain something on one page.'],
   ['How long does it take?', 'Most pages come together in under ten minutes.'],
@@ -237,6 +203,5 @@ export const buildPoster = (b: LayoutBox) => poster(kit(b));
 export const buildSurveyResults = (b: LayoutBox) => surveyResults(kit(b));
 export const buildProgressReport = (b: LayoutBox) => progressReport(kit(b));
 export const buildRoadmap = (b: LayoutBox) => roadmap(kit(b));
-export const buildAgenda = (b: LayoutBox) => agenda(kit(b));
 export const buildQuestions = (b: LayoutBox) => questions(kit(b));
 export const buildProfile = (b: LayoutBox) => profile(kit(b));

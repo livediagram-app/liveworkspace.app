@@ -10,7 +10,6 @@ const POSTER_IDS = [
   'coming-soon',
   'exhibition',
   'travel-poster',
-  'workshop',
   'hiring',
   'big-sale',
   'notice',
@@ -36,7 +35,6 @@ describe('posters layouts', () => {
       ['coming-soon', 'media'],
       ['exhibition', 'media'],
       ['travel-poster', 'media'],
-      ['workshop', 'agenda'],
       ['hiring', 'media'],
       ['big-sale', 'media'],
       ['notice', 'content'],
@@ -79,14 +77,6 @@ describe('posters layouts', () => {
     // Its numbers cite their source.
     expect(labels(build('research-poster', TALL)).some((l) => l.startsWith('Source:'))).toBe(true);
     expect(kinds(build('research-poster', TALL))).toContain('bar-chart');
-  });
-
-  it('give the workshop a tear-off strip of turned tabs', () => {
-    const els = build('workshop', TALL);
-    const tabs = els.filter((e) => e.type === 'text' && e.rotation === -90);
-    expect(tabs.length).toBeGreaterThanOrEqual(5);
-    const dashed = els.filter((e) => e.type === 'shape' && e.strokeStyle === 'dashed');
-    expect(dashed.length).toBe(tabs.length);
   });
 
   it('set each headline line of a multi-line title at one size', () => {

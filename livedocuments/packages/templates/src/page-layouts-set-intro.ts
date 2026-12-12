@@ -7,78 +7,20 @@
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import type { PageLayout } from './page-layouts';
-import { accentShape, hairline, labelPx, muted, slideType } from './slide-layout-kit';
+import { accentShape, hairline, labelPx, muted } from './slide-layout-kit';
+import {
+  bold,
+  display,
+  facts,
+  header,
+  kicker,
+  lead,
+  roundPhoto,
+  shapeOf,
+  type,
+} from './page-layout-tall-kit';
 
 export type IntroSetLayoutId = 'question-cover' | 'foreword' | 'programme-cover';
-
-// A page is tall once it is this many times taller than wide; wide is the kit's own (Kit.wide); square between.
-const TALL_RATIO = 1.15;
-type PageShape = 'wide' | 'square' | 'tall';
-const shapeOf = (k: Kit): PageShape =>
-  k.wide ? 'wide' : k.box.height > k.box.width * TALL_RATIO ? 'tall' : 'square';
-
-// Type `units` of the page's short side tall (large text scaled), and the same in bold.
-const type = (k: Kit, units: number) => slideType(k, units);
-const bold = (k: Kit, units: number) => ({ ...slideType(k, units), textBold: true });
-
-/** A line of tracked capitals in the quieter ink: an eyebrow, a header's fact, a list's name. */
-function kicker(k: Kit, x: number, y: number, w: number, label: string, right = false): Element {
-  return muted(
-    k.text(x, y, w, k.u * 4.5, label, {
-      ...bold(k, 2.3),
-      textCase: 'upper',
-      letterSpacing: 0.12,
-      textAlignY: 'middle',
-      ...(right ? { textAlignX: 'right' as const } : {}),
-    }),
-  );
-}
-
-/** Who and what on the left, a second fact on the right, over a full-width hairline. */
-function header(k: Kit, left: string, right: string): Element[] {
-  const { width: W } = k.box;
-  return [
-    kicker(k, 0, 0, W * 0.62, left),
-    kicker(k, W * 0.5, 0, W * 0.5, right, true),
-    hairline(k, 0, k.u * 6.5, W),
-  ];
-}
-
-/** Display type held to the top of its box, so longer words wrap and then shrink rather than spill. */
-function display(k: Kit, x: number, y: number, w: number, h: number, label: string, units: number) {
-  return k.text(x, y, w, h, label, { ...bold(k, units), textAlignY: 'top' });
-}
-
-/** The lead under a title, in the quieter ink. */
-function lead(k: Kit, x: number, y: number, w: number, h: number, label: string, units = 3.6) {
-  return muted(k.text(x, y, w, h, label, type(k, units)));
-}
-
-/** Labelled facts across a row over a hairline: a small quiet label over its value in bold, each. */
-function facts(
-  k: Kit,
-  x: number,
-  y: number,
-  w: number,
-  rows: readonly (readonly [string, string])[],
-  units = 3.1,
-): Element[] {
-  const { u } = k;
-  const gap = u * 4;
-  const cw = (w - gap * (rows.length - 1)) / rows.length;
-  return [
-    hairline(k, x, y - u * 4, w),
-    ...rows.flatMap(([label, value], i) => [
-      muted(k.text(x + i * (cw + gap), y, cw, u * 4, label, type(k, 2.4))),
-      k.text(x + i * (cw + gap), y + u * 4.5, cw, u * 5.5, value, bold(k, units)),
-    ]),
-  ];
-}
-
-const roundPhoto = (k: Kit, x: number, y: number, d: number): Element => ({
-  ...k.image(x, y, d, d),
-  borderRadius: 'full',
-});
 
 // ---------- Title Page: the front of a guide, handout or one-page report.
 

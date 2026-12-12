@@ -15,6 +15,8 @@
 // not and what to fill in, the strings already cut to a line each (125,856 measured).
 // 126,500 since Work Tracker 1735 (2026-12-12): seven Time slides in place of five, each saying when to use it, when
 // not and what to fill in in one short line (126,221 measured, with the Intro infographic layouts).
+// 127,000 since Work Tracker 1740 (2026-12-12): seven Agenda infographics in place of four, each saying when to use it,
+// when not and what to fill in, cut to about 90 characters each (126,567 measured).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -25,7 +27,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 126_500;
+export const TOOL_LIST_BUDGET_BYTES = 127_000;
 const SCHEMA_RESOURCE = 'livedocuments://schema/elements';
 
 type Listed = {
