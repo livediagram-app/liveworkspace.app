@@ -9,6 +9,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { TeamLogos } from '../data/teams';
 import { useTeams } from './context';
 import { NO_TEAM_LOGOS, teamLogoFor, teamLogoStore } from './team-logos';
+import type { TeamPictureProps } from './lazy-team-logo';
 
 const noSubscribe = () => () => {};
 const noLogos = () => NO_TEAM_LOGOS;
@@ -58,8 +59,10 @@ export function TeamLogo({
   const box =
     size === 'tile'
       ? 'size-6 rounded-lg p-0.5'
-      : // The rail's glyphs are 13 px in a 16 px line; the logo takes the line's square.
-        'size-4 rounded-[4px] p-px';
+      : // The rail's glyphs are 13 px in a 16 px line; the logo takes the line's square, hung 1.5 px either side so
+        // its centre and the label after it line up with the glyphs' (max-w-none: the img reset would cap it at its
+        // 13 px box).
+        'size-4 max-w-none -mx-[1.5px] rounded-[4px] p-px';
   const img = (pick: { url: string; ground: 'light' | 'dark' }, theme: string) => (
     <img
       src={pick.url}
@@ -78,5 +81,25 @@ export function TeamLogo({
       {img(light, 'block dark:hidden')}
       {img(dark, 'hidden dark:block')}
     </>
+  );
+}
+
+/** The team's logo when it has one, else `fallback` (the glyph); drawn through lazy-team-logo.tsx's LazyTeamPicture. */
+export function TeamPicture({
+  teamId,
+  size,
+  current = false,
+  fallback,
+  className,
+}: TeamPictureProps) {
+  const logos = useTeamLogo(teamId);
+  if (!logos) return <>{fallback}</>;
+  const logo = <TeamLogo logos={logos} size={size} current={current} />;
+  return className ? (
+    <span aria-hidden className={className}>
+      {logo}
+    </span>
+  ) : (
+    logo
   );
 }

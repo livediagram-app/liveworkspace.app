@@ -19,7 +19,7 @@ import {
 } from '../ui/icons';
 import { SIDEBAR_LABELS } from '../views';
 import { useTeams } from '../teams/context';
-import { TeamLogo, useTeamLogo } from '../teams/TeamLogo';
+import { LazyTeamPicture } from '../teams/lazy-team-logo';
 import { NewTeamDialog } from '../explorer/lazy-dialogs';
 import {
   SECTION_GROUP_TITLES,
@@ -247,8 +247,11 @@ function RailEntry({
   const { setRenamingId } = useExplorer();
   const menu = useRowMenu({ disabled: s.kind !== 'mine' });
   const [entry, setEntry] = useState<HTMLButtonElement | null>(null);
-  // A team's brand kit logo in place of its glyph (brand-kit.md "A team's logo is its icon").
-  const logos = useTeamLogo(s.kind === 'team' ? s.id : '');
+  const glyph = (
+    <span aria-hidden className="flex shrink-0 items-center opacity-80">
+      <SectionIcon kind={s.kind} />
+    </span>
+  );
   return (
     <li className={phone ? 'shrink-0' : ''}>
       {menu.open ? (
@@ -284,14 +287,16 @@ function RailEntry({
               : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
         } ${drop.over ? 'ring-2 ring-brand-400' : ''}`}
       >
-        {logos ? (
-          <span aria-hidden className="flex shrink-0 items-center">
-            <TeamLogo logos={logos} size="glyph" />
-          </span>
+        {s.kind === 'team' ? (
+          // A team's brand kit logo in place of its glyph (brand-kit.md "A team's logo is its icon").
+          <LazyTeamPicture
+            teamId={s.id}
+            size="glyph"
+            className="flex shrink-0 items-center"
+            fallback={glyph}
+          />
         ) : (
-          <span aria-hidden className="flex shrink-0 items-center opacity-80">
-            <SectionIcon kind={s.kind} />
-          </span>
+          glyph
         )}
         <span className={phone ? 'text-optical-centre' : 'min-w-0 flex-1 truncate'}>{label}</span>
         {badge ? (

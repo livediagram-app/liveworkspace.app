@@ -47,6 +47,10 @@ Scope, by file:
   `useTeamLogo(teamId)` reads it through `useSyncExternalStore` and calls `load()` once on mount, so every icon shares
   the one request. `TeamsProvider`'s `changed()` (a team made, joined or left) calls `refresh()`; `TeamBrandTab`'s save
   calls `set()`. A failed read keeps nothing and answers the glyph; the next `refresh()` tries again.
+- **Off the first load**: the store and `TeamLogo` sit in their own chunk. The sidebar's team row and the rail's team
+  entry draw `LazyTeamPicture` (`teams/lazy-team-logo.tsx`), which shows the glyph until the chunk and the logos are in;
+  `changed()` reaches the store by `import()`. /explorer's first-load budget holds without them
+  (`teams/team-logo-lazy-load.test.ts` fails on a static import).
 - **Reset All Settings** deletes `WHERE owner_id = ? AND scope NOT LIKE 'brand-kit%'`.
 - **Closing an account**: `deleteSettings` already deletes every row of the owner.
 

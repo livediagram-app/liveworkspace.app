@@ -59,7 +59,7 @@ import { useFolderRowMenu, useMyWorkMenu } from './sidebar/rowMenus';
 import { useTreeNavigation } from './sidebar/useTreeNavigation';
 import { useExtras } from './extras';
 import { useTeams } from '../teams/context';
-import { TeamLogo, useTeamLogo } from '../teams/TeamLogo';
+import { LazyTeamPicture } from '../teams/lazy-team-logo';
 import { NewTeamDialog } from './lazy-dialogs';
 import { SidebarSignInNudge } from './SidebarSignInNudge';
 import { MailIcon } from '../ui/library-icons';
@@ -252,13 +252,14 @@ function TeamRow({
   const roots = folders.childrenOf(null, team.id);
   const key = teamKey(team.id);
   const selected = lit(key);
-  // Its brand kit logo, when it has one, in place of the team glyph (brand-kit.md "A team's logo is its icon").
-  const logos = useTeamLogo(team.id);
   return (
     <SidebarRow
       icon={<TeamIcon />}
       tone="indigo"
-      picture={logos ? <TeamLogo logos={logos} size="tile" current={selected} /> : undefined}
+      // Its brand kit logo, when it has one, in place of the team glyph (brand-kit.md "A team's logo is its icon").
+      picture={(tile) => (
+        <LazyTeamPicture teamId={team.id} size="tile" current={selected} fallback={tile} />
+      )}
       label={team.name}
       selected={selected}
       onActivate={() => navigate({ kind: 'team', id: team.id })}
