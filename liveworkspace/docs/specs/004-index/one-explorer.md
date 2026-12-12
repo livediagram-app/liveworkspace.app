@@ -325,13 +325,13 @@ the editor. A link that already says what to make (`?template=`, `?blank=1`, `?s
 
 **Hover is calm** (owner, 2026-12-12, Work Tracker 1755: the old hover, a jump, a ring in the app's colour and a heavy
 coloured shadow, was "awful and tacky"). A tile, and the Start a Project bar with it, never moves and never takes the
-app's colour: on hover its border darkens one neutral step, its surface turns solid and a soft neutral shadow settles
-under it, and the picture brightens a touch, over `duration-micro`; the bar's chevron darkens. Pressed, the shadow
+app's colour: on hover its border darkens one neutral step and a soft neutral shadow settles under it, and the
+picture brightens a touch, over `duration-micro`; the bar's chevron darkens. Pressed, the shadow
 goes and the surface dims a step, so a press reads at once, a touch included (touch screens get no hover, only the
 press). Keyboard focus is the Explorer's one ring (`FOCUS_RING`, the host's brand outline 2 px off the edge), never the
-app's colour. Dark mode follows with its own neutral steps. The classes are the package's (`WORK_TILE`,
-`WORK_TILE_LINK`, `WORK_BAR` in `hero/work-kinds.tsx`), so every app's Home and the browser extension's new tab
-draw the same tiles. The pictures are static SVG drawn in the page's light or dark look; nothing
+app's colour. Dark mode follows with its own neutral steps. The classes are the package's (`WORK_SURFACE`,
+`WORK_LINK`, `WORK_ART_LINK` and `WORK_CHEVRON` in `hero/work-kinds.tsx`), so every app's Home and the browser
+extension's new tab draw the same tiles. The pictures are static SVG drawn in the page's light or dark look; nothing
 is fetched to draw them. They took the place of each app's fan of template previews (`heroArt`, from the apps' hero
 manifests), which differed in number and kind from app to app, showed only on a wide screen, and showed nothing
 in no app.
