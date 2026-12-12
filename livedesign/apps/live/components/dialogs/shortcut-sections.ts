@@ -30,6 +30,7 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌘', '⇧', 'L'], label: 'Lock  /  Unlock Selection' },
       { keys: ['⌘', 'A'], label: 'Select All' },
       { keys: ['Del', '/  ⌫'], label: 'Delete Selection' },
+      { keys: ['Del', '/  ⌫'], label: 'Delete Page  (its row selected in Contents)' },
       { keys: ['⌘', '⇧', ']'], label: 'Bring to Front' },
       { keys: ['⌘', '⇧', '['], label: 'Send to Back' },
       { keys: ['⌥', '⌘', 'K'], label: 'Make Component' },

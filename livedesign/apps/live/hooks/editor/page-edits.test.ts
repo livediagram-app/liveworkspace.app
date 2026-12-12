@@ -105,7 +105,7 @@ describe('Page edits', () => {
   });
 
   // docs/specs/007-editor/pages-mode.md "Page actions": a delete never leaves nothing in view.
-  it('goes to the page before a deleted one, or the next when the first goes', () => {
+  it('goes to the page after a deleted one, or the one before when the last goes', () => {
     const last = harness(twoPages());
     last.edits().removePage!('page-2');
     expect(last.onGoTo).toHaveBeenLastCalledWith('page-1');
