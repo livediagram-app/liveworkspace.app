@@ -23,6 +23,7 @@ export * from './slide-layouts-data';
 export * from './slide-layouts-steps';
 export * from './slide-layouts-time';
 export * from './slide-layouts-design';
+export * from './slide-layouts-detail';
 export * from './layout-categories';
 export * from './layout-catalogue';
 export { buildPageLayout, buildPageLayoutOver } from './page-layout-build';

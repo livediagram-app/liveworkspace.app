@@ -23,8 +23,8 @@
         "{\"title\": \"Where the hours went\", \"cards\": [{\"figure\": \"2,100\", \"caption\": \"hours in schools\", \"detail\": \"THE MOST\"}, {\"figure\": \"1,600\", \"caption\": \"hours at food banks\", \"detail\": \"SECOND\"}, {\"figure\": \"1,500\", \"caption\": \"hours in parks\", \"detail\": \"THIRD\"}], \"notes\": \"Schools took the most hours, but every cause grew.\", \"body[10]\": \"Source: volunteering records, January to November 2026.\", \"body[3]\": \"reading and mentoring\", \"body[6]\": \"sorting and delivery\", \"body[9]\": \"planting and clearing\"}"
       ],
       [
-        "{\"layout\": \"comparison\"}",
-        "{\"title\": \"2025 against 2026\", \"subtitle\": \"Three measures, one year apart.\", \"body\": [\"2025\", \"210 volunteers\", \"8 partner charities\", \"81% satisfied\", \"2026\", \"340 volunteers\", \"14 partner charities\", \"93% satisfied\", \"More people, more partners, and happier volunteers.\"], \"notes\": \"Every measure rose on last year, and satisfaction most of all.\"}"
+        "{\"layout\": \"slide-figures-table\"}",
+        "{\"title\": \"Every measure rose on 2025, satisfaction most of all\", \"body\": [\"From the annual volunteering report, 2025 and 2026.\", \"VOLUNTEERING · 2025 AGAINST 2026\"], \"table\": [[\"Measure\", \"2025\", \"2026\", \"Change\"], [\"Volunteers\", \"210\", \"340\", \"+130\"], [\"Hours given\", \"3,100\", \"5,200\", \"+2,100\"], [\"Partner charities\", \"8\", \"14\", \"+6\"], [\"Satisfied\", \"81%\", \"93%\", \"+12 pts\"]], \"notes\": \"Every measure rose on last year, and satisfaction most of all.\"}"
       ],
       [
         "{\"layout\": \"slide-key-points\"}",

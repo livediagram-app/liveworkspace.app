@@ -18,7 +18,7 @@ Scope, by file:
 | `apps/editor/components/canvas/TableCellMenu.tsx`                                           | The Marks row                                                                                                      |
 | `../packages/workbench/src/components/canvas/TableAxisControls.tsx`, `useTableStructure.ts` | Highlight Column / Remove Highlight                                                                                |
 | `packages/workbench/src/components/canvas/table-menu-controls.tsx`                          | `TableHeaderMenu` takes an optional `highlight` row                                                                |
-| `packages/templates/src/slide-layouts-proof.ts`, `slide-layouts.ts`                         | Pricing Table slide (`comparisonTable`)                                                                            |
+| `packages/templates/src/slide-layouts-detail.ts`, `slide-layouts.ts`                        | Feature Matrix slide (`featureTable`)                                                                              |
 
 ## Domain and naming
 

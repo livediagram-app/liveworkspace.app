@@ -2326,14 +2326,85 @@ Every text of a Design slide sits in a box more than 15% wider than its sample's
 words typed in it wrap or shrink inside its column instead of widening across a neighbour, and each sample fits its box
 at the layout's size on a 16:9 and a 4:3 slide.
 
+### Detail
+
+The slides that lay out detail to read up close (Work Tracker 1737): options weighed against criteria, two things head
+to head, features in ticks and crosses, plans to choose from, a SWOT, a persona and a spec sheet. Each does one of those
+jobs, led by one thing, its headline saying what the detail decides or shows (never only "Comparison"), in the Intro
+slides' parts: the theme's ink and its quieter ink, hairlines doing a job, the accent carried by a shape (a pill, a
+card, a tile, a dot) and display type that steps down on a 4:3 slide. Every value is text an agent fills; the feature
+grid is one real table (`highlightColumn`, `tableRules: 'rows'`, tick and cross cells,
+[comparison-tables.md](../009-elements/comparison-tables.md)) an author edits cell by cell; words over the solid accent
+are near white (`ON_ACCENT`), so a dark page never re-inks them. The sample words follow Fieldwork, the inspection app.
+Picked from three directions each ([design canvas](https://claude.ai/artifact/1sYBphwmVLsckRDwDqsY3h)); each scored
+8/10 or more in the real renderer, light and dark, 16:9 and 4:3. A Detail slide is never a title slide for Add Slide.
+
+- **Options Compared** (`slide-options-compared`). _Purpose_: three options weighed against the same criteria, the
+  recommended one picked out. _Leads the eye_: the recommended option's soft column and its solid accent
+  Recommended pill. _Parts_: an eyebrow and the headline (the decision and why, in words); the criteria down the left
+  (bold, quieter); three options across, each named in bold over its column; four rows over full-width hairlines, each
+  option's value in its column, the recommended column on a soft card running to the foot, its values in bold and a
+  step larger. Every option's name has room for three lines, so a long name typed into any column wraps the same way. _When_: a choice between three options on four or so criteria; two things point by point are Head to
+  Head, plans with prices Pricing Plans.
+- **Head to Head** (`slide-head-to-head`). _Purpose_: two things set against each other point by point, the winner of
+  each point marked and the score kept. _Leads the eye_: the headline, then the column of accent dots on the winning
+  side. _Parts_: an eyebrow and the headline (who wins and the catch); the two names in bold either side of a centre
+  spine, each with its wins under it (quieter for the loser); five rows over full-width hairlines, the point named in the
+  middle (bold, quieter), the left value set right and the right value set left, the winner's in bold and the loser's
+  quieter, an accent dot beside each winning value. The winners are drawn, not read from the words: the right side wins
+  points 1, 2, 4 and 5 and the left side point 3, which the description and whenToUse say, so an agent fills the
+  points in that order (or moves a dot and swaps the bold). _When_: two products, ways of working or before and after compared
+  on a few points; three or more options are Options Compared.
+- **Feature Matrix** (`slide-feature-matrix`). _Purpose_: features down the side and plans or products across in ticks
+  and crosses, one column picked out. _Leads the eye_: the picked-out column's soft wash, then the headline. _Parts_:
+  down the left an eyebrow, the headline (which column and why), a lead (quieter) and, over a hairline at the foot, a
+  note on the prices (quieter); down the right one table: a quiet header row naming the columns, features down the
+  left, tick and cross cells, the last row the price, read as rows (`tableRules: 'rows'`), the picked-out column in a
+  soft wash with its words in bold (`highlightColumn`). _When_: up to six features across three or four plans or
+  products; plans chosen by price and who they suit are Pricing Plans, figures read exactly a Table of Figures (Data).
+- **Pricing Plans** (`slide-pricing-plans`). _Purpose_: plans to choose from, each a price, who it is for and what it
+  includes, the recommended one leading. _Leads the eye_: the recommended plan's card, solid in the accent and taller
+  than the others, its price in display type. _Parts_: an eyebrow (what the price counts) and the headline (the plan most
+  choose and why); three plan cards, the others soft, each its name in bold, its price in display type, who it is for
+  (quieter) and three things it includes, each beside a tick; the recommended card in the accent, its words and ticks
+  near white, a Most Popular pill in near white on it. _When_: two to three plans or packages with prices; features in
+  ticks and crosses are a Feature Matrix.
+- **SWOT** (`slide-swot`). _Purpose_: strengths, weaknesses, opportunities and threats, helpful and harmful, inside and
+  out. _Leads the eye_: the headline, then the two accent letter tiles (Strengths and the quadrant the headline names).
+  _Parts_: an eyebrow and the headline (the edge and the risk in words); Helpful and Harmful over the two columns and
+  In and Out beside the two rows (small bold capitals, quieter); four quadrants on a hairline cross, each a letter tile
+  (S, W, O, T: two solid in the accent, two outlined), its name in bold and two or three points (quieter). _When_: a
+  strategy review or a plan's starting point; effort against impact is a Priority Matrix (Design).
+- **Persona** (`slide-persona`). _Purpose_: the person a product or service is for: who they are, in their own words,
+  what they want and what gets in their way. _Leads the eye_: the portrait, then their words set large. _Parts_: a tall
+  picture frame down the left; down the right an eyebrow, the name in display type, their role (quieter), a quote in
+  bold set large, and over a hairline three labelled facts across (Goals, Frustrations, Needs from us: a small label in
+  bold capitals, quieter, over a line in bold), then over a hairline a quiet line of facts about them. _When_: a user
+  persona, a customer profile or a case of one person; a team of people is Team (Closing).
+- **Spec Sheet** (`slide-spec-sheet`). _Purpose_: a product or a thing read up close: its name, its headline figure and
+  its specifications. _Leads the eye_: the headline figure in display type, then the name. _Parts_: down the left an
+  eyebrow, the name as the headline, a lead (quieter) and, over a hairline at the foot, the headline figure in display
+  type and what it measures (quieter); down the right eight specifications in two columns, each over a hairline, its
+  label in small bold capitals (quieter) over its value in bold. _When_: a product, a vehicle, a venue or a plan's
+  terms with up to eight facts; facts compared across options are Options Compared.
+
+Every text of a Detail slide sits in a box more than 15% wider than its sample's words, so longer words typed in it wrap
+or shrink inside its column instead of widening across a neighbour, and each sample fits its box at the layout's size
+on a 16:9 and a 4:3 slide.
+
+They replace the Detail slides that scored 3 to 4 out of 10 in the real renderer (Comparison, Compare Two and Pricing
+Table, ids `slide-comparison`, `slide-compare-cards`, `slide-pricing-table`): type far too small to read across a room,
+headings that named a topic ("Two ways forward", "Choose your plan"), two equal grey cards with nothing leading and a
+table of tiny print. A slide placed from one keeps its elements as they are; its stored layout names a layout no longer
+in the catalogue, so Add Slide after it starts on the title-and-content layout
+([A new slide's layout](#a-new-slides-layout)), and an agent or a draft asking for one by id is refused
+(`layout_unknown`) naming the closest. No template deck used them. Team and Team of Three stay in Closing, whose job
+names the team, for its own card to rate.
+
 ### The other categories
 
 Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
 
-- **Detail**: **Comparison** (`slide-comparison`), **Compare Two** (two cards side by side, each a name, a line and
-  three points, a "vs" disc between them) and **Pricing Table** (a title and a lead over one table: features down the
-  side, three plans across in ticks, crosses and prices, the middle plan's column highlighted; see
-  [comparison-tables.md](../009-elements/comparison-tables.md)).
 - **Closing**: **Summary** (three numbered takeaways, each a bold line and a note), **Call to Action** (an eyebrow, one
   bold ask centred, a button-like pill and a link), **Next Steps** (four actions, each with a tick, its owner and its
   date, a hairline between), **Team** (`slide-team`), **Team of Three** (three round photos, each a name, a role and a
@@ -2342,7 +2413,7 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   and a contact line), **Thank You and Image** (a thank you beside a full-height picture) and **Resources** (four
   links, each an icon in a disc, a title and where to find it).
 
-Sixty-nine in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
+Eighty in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
 and no two of its text boxes overlap on either shape.
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs

@@ -65,7 +65,9 @@ describe('ask 1: the layout', () => {
       // since Work Tracker 1735 (2026-12-12): seven Time slides in place of five, each a short line (21,248 measured).
       // 23,000 since Work Tracker 1736 (2026-12-12): Design's first seven slides, added with none removed, each a short
       // line and its slots (22,565 measured, about 4,600 tokens).
-      expect(text.length).toBeLessThan(23_000);
+      // 23,500 since Work Tracker 1737 (2026-12-12): seven Detail slides in place of three, each a short line (23,312
+      // measured).
+      expect(text.length).toBeLessThan(23_500);
     }
   });
 
