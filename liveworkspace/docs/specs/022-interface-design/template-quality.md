@@ -69,3 +69,26 @@ each app's pass by checking its templates for them; most were one fix in shared 
   and dates) is what makes a template feel real.
 - **Dark mode is checked, not assumed.** Fills must keep their ink readable on a dark canvas, and a deliberately white
   sheet (a Venn's, a canvas's circle) reads as a card there: decide it on purpose.
+
+## Lessons (from liveknowledge's pass)
+
+liveknowledge's templates are whole knowledgebase structures: a tree of pages, each with a line and headings, never
+sample writing (Work Tracker 1726,
+[liveknowledge template quality](../../../../liveknowledge/docs/specs/030-knowledgebase/template-quality.md)). Its round
+0 had all 32 under the bar, at a mean of 7.6. The faults were shared, so most fixes were in the one piece of code every
+structure goes through:
+
+- **A template that opens on a page must open on a way in.** Every structure opened on an empty skeleton of two
+  headings, and some on a working page (an Inbox, an on-call rota). The first page is now always a welcome or an
+  overview, and it opens with a map of the template (every other top page, linked, with its line), built from the
+  template itself, so it is never stale and costs no hand-written copy.
+- **Count what opens, not what is stored.** A tree that opens every section shows each page as a row; past the rows the
+  sidebar holds (17 on a 900 px screen) the last pages fall below the fold. Judge size by the opened view.
+- **Icons are read as a column.** One icon repeated down a section (five briefcases, four alert triangles) and a list
+  that mixes dressed and bare rows both read as noise. Give every top row its own icon, and give a section's rows icons
+  only when each can have a distinct one; otherwise none.
+- **Placeholders hide in plain sight.** "Feature One" and "Feature Two" passed every structural test. A test that
+  names the shapes of placeholder words, sections of one child and headings that repeat their page's title catches what
+  a reviewer skims past.
+- **A light surface needs a decision in dark.** A pale cover band glared on every dark page. Veil light decorations in
+  the dark appearance, and check each template in dark from a real screenshot.
