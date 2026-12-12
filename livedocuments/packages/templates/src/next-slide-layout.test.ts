@@ -7,6 +7,7 @@ import {
 import { PAGE_LAYOUTS } from './page-layouts';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 import { MEDIA_SLIDE_LAYOUTS } from './slide-layouts-media';
+import { AGENDA_SLIDE_LAYOUTS } from './slide-layouts-agenda';
 
 // docs/specs/007-editor/pages-mode.md "A new slide's layout" (Work Tracker 1653).
 describe('the layout a new slide takes', () => {
@@ -15,10 +16,16 @@ describe('the layout a new slide takes', () => {
     for (const id of TITLE_SLIDE_LAYOUTS) expect(nextSlideLayout(id)).toBe('slide-key-points');
   });
 
+  it('is title and content after an Agenda slide: a deck has one, and content follows it', () => {
+    for (const { id } of AGENDA_SLIDE_LAYOUTS) {
+      expect(TITLE_SLIDE_LAYOUTS.has(id), id).toBe(true);
+      expect(nextSlideLayout(id)).toBe('slide-key-points');
+    }
+  });
+
   it("repeats a content slide's layout", () => {
     expect(nextSlideLayout('slide-three-ideas')).toBe('slide-three-ideas');
     expect(nextSlideLayout('slide-key-points')).toBe('slide-key-points');
-    expect(nextSlideLayout('slide-agenda')).toBe('slide-agenda');
   });
 
   it("repeats a Media slide's layout: one photo slide leads to the next", () => {
@@ -28,12 +35,15 @@ describe('the layout a new slide takes', () => {
   it('is title and content after a slide whose layout is not known', () => {
     expect(nextSlideLayout(undefined)).toBe('slide-key-points');
     expect(nextSlideLayout('no-such-layout')).toBe('slide-key-points');
-    // A slide placed before its layout left the catalogue (Work Tracker 1728, 1730) still adds a slide.
+    // A slide placed before its layout left the catalogue (Work Tracker 1728, 1729, 1730) still adds a slide.
     for (const gone of [
       'slide-title',
       'slide-keynote',
       'slide-question',
       'slide-speaker',
+      // The Agenda slides that left it (Work Tracker 1729).
+      'slide-agenda-grid',
+      'slide-agenda-image',
       // The Content slides that left it (Work Tracker 1730).
       'slide-bullets',
       'slide-two-columns',

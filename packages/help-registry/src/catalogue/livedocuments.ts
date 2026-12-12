@@ -345,7 +345,7 @@ export const articles: Article[] = [
     description:
       'Landscape 16:9 or 4:3 pages with 65 slide layouts, each in the deck from the moment you make it.',
     keywords:
-      'slide slides deck presentation present powerpoint keynote 16:9 4:3 widescreen classic landscape layouts title slide bullets agenda thank you add to slide deck hide show eye presenter',
+      'slide slides deck presentation present powerpoint keynote 16:9 4:3 widescreen classic landscape layouts title slide bullets agenda schedule objectives contents thank you add to slide deck hide show eye presenter',
     category: 'Pages',
     categorySlug: 'pages',
     group: 'Kinds of Page',

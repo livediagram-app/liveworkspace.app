@@ -18,6 +18,7 @@ import {
   labelledFact,
   labelPx,
   muted,
+  narrowSlide,
   slideType,
 } from './slide-layout-kit';
 import type { LayoutCategoryId } from './layout-categories';
@@ -31,9 +32,6 @@ export type MediaSlideLayoutId =
   | 'slide-before-after'
   | 'slide-photo-story';
 
-// A slide narrower than this many units (a 4:3 one) lays its parts out narrower (the kit's display type steps down
-// at the same width).
-const NARROW_UNITS = 150;
 // The scrim under words set over a picture, and their ink: near white, not white, since a view re-inks a colour equal
 // to one its theme painted (a theme's white paper) into the dark half, which would sink the words into the scrim.
 const SCRIM = '#0b1220';
@@ -42,8 +40,6 @@ const ON_SCRIM = '#fbfcfd';
 // A screenshot's window frame and the dots in its bar: a device's own slate, the same on a light page and a dark one.
 const FRAME = '#1e293b';
 const FRAME_DOT = '#64748b';
-
-const narrowSlide = (k: Kit) => k.box.width / k.u < NARROW_UNITS;
 
 /** A title at display size held to the top of its box, so longer words wrap and then shrink to fit. */
 function displayText(

@@ -219,9 +219,14 @@ export function accentShape(
 // A slide narrower than this many units (a 4:3 one) sets its display type a step smaller.
 const NARROW_UNITS = 150;
 
+/** Whether the slide is a narrow (4:3) one, which sets its display type a step smaller. */
+export function narrowSlide(k: Kit): boolean {
+  return k.box.width / k.u < NARROW_UNITS;
+}
+
 /** Display type `wide` units tall on a 16:9 slide, `narrow` on a 4:3 one, bold. */
 export function display(k: Kit, wide: number, narrow: number) {
-  return { ...slideType(k, k.box.width / k.u < NARROW_UNITS ? narrow : wide), textBold: true };
+  return { ...slideType(k, narrowSlide(k) ? narrow : wide), textBold: true };
 }
 
 /** A title set over lines at display size, held to the top of its box, so longer words wrap and then shrink to fit
@@ -262,5 +267,47 @@ export function accentNumber(k: Kit, x: number, y: number, d: number, n: string)
     label: n,
     textBold: true,
     textSize: labelPx(k, d / k.u / 2.2),
+  });
+}
+
+// ---------- The Agenda layouts' parts (Work Tracker 1729).
+
+/** How a tag pill is drawn: solid in the theme's accent (Bold), tinted (Soft), or outlined by a hairline. */
+export type TagTone = 'accent' | 'tint' | 'outline';
+
+/** A tag: a pill with its word set in it, bold at a label size, in the theme's accent, tint or a hairline outline (a
+ *  meeting item's Decide, a week's label, a time block's minutes), so the tone says how much it matters. */
+export function tagPill(
+  k: Kit,
+  tone: TagTone,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  label: string,
+  extra: Partial<ShapeElement> = {},
+): ShapeElement {
+  const words: Partial<ShapeElement> = {
+    label,
+    borderRadius: 'full',
+    textBold: true,
+    textSize: labelPx(k, 2.7),
+  };
+  if (tone === 'accent') return accentShape(k, 'square', x, y, w, h, { ...words, ...extra });
+  if (tone === 'tint') {
+    return k.shape('square', x, y, w, h, {
+      ...words,
+      colorPreset: 'soft',
+      // The preset's own thin border: on a dark page the tint is close to the page, and the border keeps its edge.
+      strokeColor: undefined,
+      ...extra,
+    });
+  }
+  return k.shape('square', x, y, w, h, {
+    ...words,
+    fillColor: 'transparent',
+    strokeColor: HAIRLINE_FILL,
+    strokeWidth: 'thin',
+    ...extra,
   });
 }

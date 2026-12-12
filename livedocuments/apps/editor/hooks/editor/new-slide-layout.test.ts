@@ -70,6 +70,14 @@ describe('a new slide’s layout', () => {
     expect(added(start, h.tab()).layout).toBe('slide-key-points');
   });
 
+  it('lays out Key Points after an Agenda slide: a deck has one running order, then its content', async () => {
+    const start = deck(['slide-agenda']);
+    const h = harness(start);
+    h.edits().addPageLike!('s1');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    expect(added(start, h.tab()).layout).toBe('slide-key-points');
+  });
+
   // Work Tracker 1728: a deck made before the Intro slides were rebuilt names a layout the catalogue no longer has.
   it('adds a slide after one whose layout has left the catalogue, keeping that slide as it was', async () => {
     const start = deck(['slide-keynote', 'slide-speaker']);

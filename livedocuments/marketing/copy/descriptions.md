@@ -76,7 +76,7 @@ For longer listing bodies and "about this project" sections.
 > Articles are for writing. Type with Markdown shortcuts or paste from web
 > pages, Google Docs and Word, and the writing flows onto new pages as it grows,
 > with pictures, charts and tables sitting in the text. Slide decks start from
-> 62 slide layouts and present full screen, with presenter notes, a time
+> 65 slide layouts and present full screen, with presenter notes, a time
 > budget, a laser pointer and a spotlight. Infographics and posters come in
 > print and social sizes, from 92 layouts.
 >
