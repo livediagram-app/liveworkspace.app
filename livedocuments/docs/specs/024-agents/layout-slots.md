@@ -19,10 +19,13 @@ rewrites it; prettier then lines up its columns).
 | `slide-opening-question`  | Opening Question    | title, subtitle, body ×7                    |
 | `slide-section-opener`    | Section Opener      | title, subtitle, body ×6, figures ×1        |
 | `slide-meeting-purpose`   | Why We're Here      | title, subtitle, body ×7                    |
-| `slide-objectives`        | Objectives          | title, subtitle, body ×6, figures ×3        |
-| `slide-agenda-grid`       | Agenda Grid         | title, body ×8, figures ×4                  |
-| `slide-agenda-image`      | Agenda and Image    | title, body ×4, figures ×4                  |
-| `slide-agenda`            | Agenda              | title, subtitle, body ×12, figures ×6       |
+| `slide-agenda`            | Agenda              | title, subtitle, body ×13, figures ×4       |
+| `slide-schedule`          | Schedule            | title, body ×17, figures ×8                 |
+| `slide-meeting-agenda`    | Meeting Agenda      | title, body ×26, figures ×4                 |
+| `slide-objectives`        | Objectives          | title, body ×7                              |
+| `slide-contents`          | Contents            | title, subtitle, body ×12, figures ×6       |
+| `slide-time-plan`         | Time Plan           | title, body ×14                             |
+| `slide-programme`         | Programme           | title, body ×19                             |
 | `slide-bullets`           | Title and Bullets   | title, bullets ×5                           |
 | `slide-two-columns`       | Two Columns         | title, bullets ×6, body ×2                  |
 | `slide-image-text`        | Image and Text      | title, subtitle, bullets ×3                 |

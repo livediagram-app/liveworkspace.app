@@ -11,38 +11,10 @@ import {
   card,
   columns,
   eyebrow,
-  numberDisc,
   over,
   slideHeading,
   slideType,
 } from './slide-layout-kit';
-
-/** A picture filling the left of the slide; the agenda's four numbered parts to its right. */
-export function agendaImageSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u, bleed: b } = k;
-  const imageW = W * 0.36;
-  const x = imageW + u * 10;
-  const w = W - x;
-  const items = ['Where we are', 'What we learned', 'What we propose', 'Questions'];
-  const top = u * 22;
-  const rowH = (H - top) / items.length;
-  const d = Math.min(u * 11, rowH * 0.7);
-  return [
-    bleedImage(k, -b, -b, imageW + b, H + 2 * b),
-    k.title(x, 0, w, u * 13, 'Agenda'),
-    ...items.flatMap((name, i) => {
-      const y = top + i * rowH + (rowH - d) / 2;
-      return [
-        ...numberDisc(k, x, y, d, String(i + 1)),
-        k.text(x + d + u * 5, y, w - d - u * 5, d, name, {
-          ...slideType(k, 4.6),
-          textAlignY: 'middle',
-        }),
-      ];
-    }),
-  ];
-}
 
 /** A panel down the left edge of the slide holding the title, five points to its right. */
 export function sidebarTitleSlide(k: Kit): Element[] {

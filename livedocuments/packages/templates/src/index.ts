@@ -15,6 +15,7 @@ export { buildTemplate, templateTabs, type TemplateTabDef } from './build-templa
 export * from './page-layouts';
 export * from './slide-layouts';
 export * from './slide-layouts-intro';
+export * from './slide-layouts-agenda';
 export * from './layout-categories';
 export * from './layout-catalogue';
 export { buildPageLayout, buildPageLayoutOver } from './page-layout-build';

@@ -115,7 +115,8 @@ describe('the slide deck templates built from layouts', () => {
         expect(heading && buildOf(heading), `${kind} ${slide.name}`).toBeUndefined();
       });
     }
-    expect(built).toBeGreaterThanOrEqual(9);
+    // Builds go column by column, so a slide of rows (Objectives, Work Tracker 1729) shows its points at once.
+    expect(built).toBeGreaterThanOrEqual(8);
   });
 
   it('charts its own figures, and fills each ring to the figure written on it', () => {

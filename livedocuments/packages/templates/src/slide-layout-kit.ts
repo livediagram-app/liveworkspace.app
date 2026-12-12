@@ -213,3 +213,45 @@ export function accentShape(
     ...extra,
   });
 }
+
+// ---------- The Agenda layouts' parts (Work Tracker 1729).
+
+/** How a tag pill is drawn: solid in the theme's accent (Bold), tinted (Soft), or outlined by a hairline. */
+export type TagTone = 'accent' | 'tint' | 'outline';
+
+/** A tag: a pill with its word set in it, bold at a label size, in the theme's accent, tint or a hairline outline (a
+ *  meeting item's Decide, a week's label, a time block's minutes), so the tone says how much it matters. */
+export function tagPill(
+  k: Kit,
+  tone: TagTone,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  label: string,
+  extra: Partial<ShapeElement> = {},
+): ShapeElement {
+  const words: Partial<ShapeElement> = {
+    label,
+    borderRadius: 'full',
+    textBold: true,
+    textSize: labelPx(k, 2.7),
+  };
+  if (tone === 'accent') return accentShape(k, 'square', x, y, w, h, { ...words, ...extra });
+  if (tone === 'tint') {
+    return k.shape('square', x, y, w, h, {
+      ...words,
+      colorPreset: 'soft',
+      // The preset's own thin border: on a dark page the tint is close to the page, and the border keeps its edge.
+      strokeColor: undefined,
+      ...extra,
+    });
+  }
+  return k.shape('square', x, y, w, h, {
+    ...words,
+    fillColor: 'transparent',
+    strokeColor: HAIRLINE_FILL,
+    strokeWidth: 'thin',
+    ...extra,
+  });
+}
