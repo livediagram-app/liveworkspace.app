@@ -91,16 +91,24 @@ export function TeamsTab({
                 const row = pro.get(team.id);
                 return (
                   <tr key={team.id} data-organisation-team={team.id}>
-                    <td className={`${TD} font-medium text-slate-900 dark:text-slate-100`}>
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          aria-hidden
-                          className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200"
+                    <td
+                      className={`${TD} max-w-0 font-medium text-slate-900 sm:max-w-none dark:text-slate-100`}
+                    >
+                      {/* The team's name opens it (or enters it, for its organisation's admin): on a phone this is
+                          the row's tap target, and the separate Open or Enter button is folded away. */}
+                      {team.myRole || admin ? (
+                        <button
+                          type="button"
+                          onClick={() => navigate({ kind: 'team', id: team.id })}
+                          className="relative touch-target-y flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md text-left hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:hover:text-brand-300"
                         >
-                          {initialsOf(team.name)}
+                          <TeamName name={team.name} />
+                        </button>
+                      ) : (
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <TeamName name={team.name} />
                         </span>
-                        <bdi className="truncate">{team.name}</bdi>
-                      </span>
+                      )}
                     </td>
                     <td className={`${TD} tabular-nums ${MUTED} max-sm:hidden`}>
                       {team.memberCount}
@@ -137,12 +145,14 @@ export function TeamsTab({
                     ) : null}
                     <td className={`${TD} text-right`}>
                       <span className="inline-flex items-center gap-1">
-                        <TeamAction
-                          team={team}
-                          admin={admin}
-                          onAsk={onAsk}
-                          onOpen={() => navigate({ kind: 'team', id: team.id })}
-                        />
+                        <span className={team.myRole || admin ? 'max-sm:hidden' : ''}>
+                          <TeamAction
+                            team={team}
+                            admin={admin}
+                            onAsk={onAsk}
+                            onOpen={() => navigate({ kind: 'team', id: team.id })}
+                          />
+                        </span>
                         {admin ? (
                           <RowMenu
                             label={`${team.name} options`}
@@ -188,6 +198,21 @@ export function TeamsTab({
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** A team's initials tile and name, truncated to its cell. */
+function TeamName({ name }: { name: string }) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200"
+      >
+        {initialsOf(name)}
+      </span>
+      <bdi className="truncate">{name}</bdi>
+    </>
   );
 }
 
