@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MyTeams, TeamDetails, TeamsHost } from '../data/teams';
 import { teamChanges } from '../data/teamChanges';
@@ -8,6 +8,7 @@ import { Explorer } from '../explorer/Explorer';
 import { matchOf } from './organisation-name';
 import { noticeWords, requestWords } from '../organisations/OrganisationInbox';
 import { organisationInboxCount } from '../organisations/inbox-count';
+import { askChangeOrganisation } from './change-organisation-ask';
 
 // Unique organisation names in the Explorer (liveworkspace/docs/specs/003-accounts/organisations.md "Organisation
 // names are unique", "Changing a team's organisation", "Telling people"): New Team's Organisation field, a team's
@@ -223,6 +224,24 @@ describe('a team’s organisation', () => {
     );
   });
 
+  it('opens Change Organisation asked for by the Inbox, even when the team’s page mounts twice', async () => {
+    askChangeOrganisation('t1');
+    page({ kind: 'team', id: 't1' }, fakeHost(details({})));
+    expect(await screen.findByRole('dialog', { name: 'Change Organisation' })).toBeTruthy();
+    // The page mounts again as it opens (seen in the browser): the ask still stands until the dialog closes.
+    cleanup();
+    page({ kind: 'team', id: 't1' }, fakeHost(details({})));
+    const dialog = await screen.findByRole('dialog', { name: 'Change Organisation' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Change Organisation' })).toBeNull(),
+    );
+    cleanup();
+    page({ kind: 'team', id: 't1' }, fakeHost(details({})));
+    expect(await screen.findByRole('button', { name: 'Design options' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Change Organisation' })).toBeNull();
+  });
+
   async function openChange(host: TeamsHost) {
     page({ kind: 'team', id: 't1' }, host);
     fireEvent.click(await screen.findByRole('button', { name: 'Design options' }));
@@ -359,7 +378,7 @@ describe('the Inbox’s Organisations', () => {
     const host = withInbox();
     const onNavigate = page({ kind: 'inbox' }, host);
     const section = await screen.findByRole('region', { name: 'Organisations' });
-    expect(section.textContent).toContain('Just Eat Takeaway declined Design’s request to join.');
+    expect(section.textContent).toContain('Just Eat Takeaway declined the request to add Design.');
     fireEvent.click(within(section).getByRole('button', { name: 'Change Organisation' }));
     await waitFor(() =>
       expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't1' }, expect.any(String)),
@@ -387,7 +406,7 @@ describe('the Organisations rows’ words', () => {
       'acme is now Acme: another organisation already had that name.',
     );
     expect(noticeWords({ ...notice, kind: 'request_declined', teamName: null })).toMatch(
-      /^Acme declined A team’s request to join\./,
+      /^Acme declined the request to add your team\./,
     );
   });
   it('says who asks for what', () => {

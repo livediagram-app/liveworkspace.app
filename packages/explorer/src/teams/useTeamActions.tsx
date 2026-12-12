@@ -6,7 +6,7 @@
 // hook, so the team's page (teams/page/) and the panel's Members card (TeamCard.tsx) act and word every question the
 // same way.
 
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { lazy, Suspense, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import {
   teamErrorMessage,
@@ -85,7 +85,6 @@ export function useTeamActions({
     (team.myMemberId !== null && m.id === team.myMemberId) ||
     (m.userId !== null && m.userId === viewerId);
   const me = details.members.find((m) => m.id === team.myMemberId);
-  useEffect(() => clearChangeOrganisationAsk(team.id), [team.id]);
   const organisationName =
     teams.organisations.find((o) => o.id === team.organisationId)?.name ??
     team.organisation ??
@@ -237,7 +236,12 @@ export function useTeamActions({
               organisation: organisationName,
               pending: team.pendingOrganisation ?? null,
             }}
-            onClose={() => setAsking(null)}
+            onClose={() => {
+              // The Inbox's ask is taken once the dialog closes, not as the page mounts: the team's page can mount
+              // twice as it opens, and the second mount must still open the dialog.
+              clearChangeOrganisationAsk(team.id);
+              setAsking(null);
+            }}
             onDone={reload}
           />
         </Suspense>

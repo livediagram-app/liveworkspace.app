@@ -33,7 +33,8 @@ export function noticeWords(notice: OrganisationNotice): string {
   const team = notice.teamName ?? 'A team';
   switch (notice.kind) {
     case 'request_declined':
-      return `${notice.organisationName} declined ${team}’s request to join. You can ask another organisation, or make a new one.`;
+      // “declined the request to add Riders”, never “Riders’s request”.
+      return `${notice.organisationName} declined the request to add ${notice.teamName ?? 'your team'}. You can ask another organisation, or make a new one.`;
     case 'request_approved':
       return `${team} is in ${notice.organisationName} now: its admins approved your request.`;
     case 'team_moved_out':
@@ -105,7 +106,7 @@ export function OrganisationInbox() {
               data-organisation-inbox-request={request.id}
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm"
             >
-              <span className="min-w-0 flex-1 text-slate-800 dark:text-slate-200">
+              <span className="min-w-0 flex-[1_1_16rem] text-slate-800 dark:text-slate-200">
                 <b className="font-semibold">
                   <bdi>{words.who}</bdi>
                 </b>{' '}
@@ -122,8 +123,8 @@ export function OrganisationInbox() {
                   }
                 >
                   <bdi>{words.to}</bdi>
-                </button>
-                <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">
+                </button>{' '}
+                <span className="ml-1 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
                   {relativeSince(request.createdAt, now)}
                 </span>
               </span>
@@ -154,9 +155,9 @@ export function OrganisationInbox() {
             data-organisation-notice={notice.kind}
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm"
           >
-            <span className="min-w-0 flex-1 text-slate-800 dark:text-slate-200">
-              <bdi>{noticeWords(notice)}</bdi>
-              <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">
+            <span className="min-w-0 flex-[1_1_16rem] text-slate-800 dark:text-slate-200">
+              <bdi>{noticeWords(notice)}</bdi>{' '}
+              <span className="ml-1 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
                 {relativeSince(notice.createdAt, now)}
               </span>
             </span>

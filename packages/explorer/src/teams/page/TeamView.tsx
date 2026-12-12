@@ -366,7 +366,7 @@ function TeamHeader({
             {pending ? (
               <span
                 data-team-pending-organisation=""
-                className="mr-1.5 inline-flex max-w-full items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200 align-[1px] dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30"
+                className="mr-1.5 inline-flex max-w-full items-center rounded-full bg-amber-50 px-2 py-0.5 max-sm:mb-1 max-sm:mr-0 max-sm:flex max-sm:w-fit text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200 align-[1px] dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30"
               >
                 <span className="truncate text-optical-line">
                   Waiting for <bdi>{pending.name}</bdi> to approve

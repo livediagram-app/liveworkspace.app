@@ -60,6 +60,8 @@ import { readOf } from './inbox/inbox-keys';
 import type { InboxReadState } from '@liveworkspace/index-client';
 import { useClock } from '../time';
 import { OrganisationInbox } from '../organisations/OrganisationInbox';
+import { organisationInboxCount } from '../organisations/inbox-count';
+import { useTeams } from '../teams/context';
 import { useChanged } from '../ui/useChanged';
 
 export const INBOX_FILTER_KEY = 'liveworkspace:explorer-inbox-filter';
@@ -180,6 +182,9 @@ export function InboxPane({
     requestAnimationFrame(() => listRef.current?.focus());
   }, []);
   const paneStands = stacked && showPane;
+  // Organisation requests or notices shown above the list: an empty list then says nothing, rather than "all caught up".
+  const { myTeams } = useTeams();
+  const organisationWaiting = !compact && !paneStands && organisationInboxCount(myTeams) > 0;
   useEffect(() => {
     if (!paneStands) {
       // The open row went (its work done, or gone from the index) while its entry stood: step back off it, so
@@ -391,7 +396,7 @@ export function InboxPane({
   } else if (inbox.loading) {
     body = <InboxSkeleton count={4} density={density} />;
   } else if (entries.length === 0) {
-    body = (
+    body = organisationWaiting ? null : (
       <EmptyPane view={{ kind: 'inbox' }} words={words} compact={compact}>
         {help ? (
           <a href={help} target="_blank" rel="noreferrer noopener" className={EMPTY_CTA}>
