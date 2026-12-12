@@ -6,6 +6,7 @@
 // never joined) is a not-found card instead, unless they run its organisation and entered it.
 
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { proOn, useBilling } from '@liveworkspace/subscription-ui';
 import { LIST_CARD, SKELETON } from '../ui/classes';
 import { initialsOf, useTeamDetails } from '../teams/team-details';
 import { SpaceShell } from './space-tabs/SpaceShell';
@@ -62,6 +63,12 @@ export function TeamPage({
   // An organisation's admin enters any team in it without joining (organisations.md): accounts answers its details
   // with `via: 'organisation'`, and the page is drawn though the team is not in their sidebar.
   const entered = !member && load.state === 'found' && load.details.team.via === 'organisation';
+  // Its plan isn't in the person's own subscription read (the team isn't in their token): asked for once, so the
+  // page's plan, Trash and usage read it as any team's.
+  const enterTeam = useBilling()?.enterTeam;
+  useEffect(() => {
+    if (entered && proOn()) enterTeam?.(teamId);
+  }, [entered, enterTeam, teamId]);
   if (load.state === 'gone' || (!member && !entered && load.state !== 'loading'))
     return <TeamNotFound />;
   // Accounts couldn't be asked: the team's name over its own Dashboard, Files, Assets and Trash, with no People to run.

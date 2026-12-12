@@ -102,7 +102,7 @@ export function useUpgrade(): Upgrade {
 
 export type Billing = Pick<
   SubscriptionHost,
-  'checkout' | 'portal' | 'askTeam' | 'dismissEnded' | 'organisations'
+  'checkout' | 'portal' | 'askTeam' | 'dismissEnded' | 'organisations' | 'enterTeam'
 >;
 
 /** Starting a checkout, opening the billing portal, asking a team's admins for Pro for Teams and dismissing

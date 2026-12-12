@@ -13,6 +13,7 @@ import {
   type MockPortal,
   type MockPortalRequest,
   type OrganisationBilling,
+  type TeamSubscription,
   type OwnerView,
   type PricesResponse,
   type RedirectResponse,
@@ -50,6 +51,9 @@ export type SubscriptionBrowserClient = {
   /** A person's, a team's, or an organisation's (`o:<id>`, for its admins). */
   checkout: (owner: PayerScope, returnTo: string) => Promise<RedirectResponse>;
   portal: (owner: PayerScope, returnTo: string) => Promise<RedirectResponse>;
+  /** One team's plan as `/me` shows it, for a team its organisation's admin entered (not in their token); null when
+   *  signed out. Rejects (404) for a team the person neither is in nor runs. */
+  team: (teamId: string) => Promise<TeamSubscription | null>;
   /** An organisation's billing, for its admins (subscription.md "Organisations"). */
   organisation: (organisationId: string) => Promise<OrganisationBilling | null>;
   /** All teams or Chosen teams (`all`), or one team's switch (`team`, `on`). */
@@ -135,6 +139,9 @@ export function createSubscriptionBrowserClient(
     ownerView: (owner) => signedIn<OwnerView>(`/owner?scope=${encodeURIComponent(owner)}`),
     checkout: (owner, returnTo) => write<RedirectResponse>('/checkout', { owner, returnTo }),
     portal: (owner, returnTo) => write<RedirectResponse>('/portal', { owner, returnTo }),
+    team: async (teamId) =>
+      (await signedIn<{ team: TeamSubscription }>(`/team?id=${encodeURIComponent(teamId)}`))
+        ?.team ?? null,
     organisation: (organisationId) =>
       signedIn<OrganisationBilling>(`/organisation?id=${encodeURIComponent(organisationId)}`),
     organisationCoverage: (organisation, change) =>

@@ -50,6 +50,38 @@ function accounts(): Pick<Env, 'ACCOUNTS' | 'ACCOUNTS_CLIENT_ID' | 'ACCOUNTS_CLI
           events.push(JSON.parse(String(init?.body)));
           return Response.json({ ok: true });
         }
+        // A team's people, and the teams an account reaches as its organisation's admin, from `model`: the first
+        // person of each team is its admin.
+        if (url.endsWith('/teams/members')) {
+          const { teamId } = JSON.parse(String(init?.body)) as { teamId: string };
+          const team = Object.values(model)
+            .flatMap((org) => org.teams)
+            .find((t) => t.id === teamId);
+          if (!team) return Response.json({ error: 'not_found' }, { status: 404 });
+          return Response.json({
+            team: { id: team.id, name: team.name },
+            members: team.people.map((userId, at) => ({
+              id: `m${at}`,
+              userId,
+              email: `${userId}@example.com`,
+              name: null,
+              role: at === 0 ? 'admin' : 'member',
+              status: 'joined',
+            })),
+          });
+        }
+        if (url.endsWith('/teams/of')) {
+          if (accountsDown) return new Response(null, { status: 503 });
+          const { userId } = JSON.parse(String(init?.body)) as { userId: string };
+          const teams = Object.values(model).flatMap((org) =>
+            org.admins.includes(userId)
+              ? org.teams
+                  .filter((t) => !t.people.includes(userId))
+                  .map((t) => ({ id: t.id, name: t.name, role: 'admin', via: 'organisation' }))
+              : [],
+          );
+          return Response.json({ teams });
+        }
         if (!url.endsWith('/organisations/read')) return keys.env.ACCOUNTS!.fetch(input, init);
         if (accountsDown) return new Response(null, { status: 503 });
         const { organisationId, covered } = JSON.parse(String(init?.body)) as {
@@ -287,5 +319,50 @@ describe("an organisation's billing", () => {
   it('is not there with Pro off', async () => {
     const off = { ...db.env, PRO_ENABLED: 'false' };
     expect((await as('user_ada', `/organisation?id=${ORG}`, undefined, off)).status).toBe(404);
+  });
+});
+
+describe("a team its organisation's admin entered (Work Tracker 1540)", () => {
+  // Ada runs Northwind but isn't in Support; Dee is in it; Bea is in other Northwind teams but doesn't run it; Cy is in
+  // Design alone.
+  const support = [{ id: 'team_support', name: 'Support', role: 'member' }];
+
+  it("shows its plan to the organisation's admin, as its admin, though it isn't in their token", async () => {
+    const read = await as<{ team: { teamId: string; tier: string; role: string } }>(
+      'user_ada',
+      '/team?id=team_support',
+    );
+    expect(read.status).toBe(200);
+    expect(read.body.team).toMatchObject({ teamId: 'team_support', tier: 'free', role: 'admin' });
+  });
+
+  it('shows a member their own team, as /me does', async () => {
+    const res = await call(
+      db.env,
+      '/team?id=team_support',
+      fromPage(await token('user_dee', support)),
+    );
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { team: { role: string } }).team.role).toBe('member');
+  });
+
+  it("refuses a team's admin or member who doesn't run the organisation, and anyone outside it", async () => {
+    for (const who of ['user_bea', 'user_cy', 'user_eve'])
+      expect((await as(who, '/team?id=team_support')).status).toBe(404);
+  });
+
+  it("lets the organisation's admin start the entered team's own checkout, and no one else outside it", async () => {
+    const ada = await as<RedirectResponse>('user_ada', '/checkout', {
+      owner: 't:team_support',
+      returnTo: BACK,
+    });
+    expect(ada.status).toBe(200);
+    const bea = await as('user_bea', '/checkout', { owner: 't:team_support', returnTo: BACK });
+    expect(bea.status).toBe(403);
+  });
+
+  it('is refused to be tried again while accounts cannot say', async () => {
+    accountsDown = true;
+    expect((await as('user_ada', '/team?id=team_support')).status).toBe(503);
   });
 });

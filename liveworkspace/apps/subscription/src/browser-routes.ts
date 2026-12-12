@@ -36,7 +36,7 @@ import { mediaUsage, withMediaUsage } from './media-usage';
 import { readOwners } from './meters/usage';
 import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
-import { accountName, teamMemberNow, teamMembers, teamsMembers } from './seats';
+import { accountName, enteredTeamNow, teamMemberNow, teamMembers, teamsMembers } from './seats';
 import { teamBillingRefusal } from './team-billing';
 import { recordTeamRequest, teamRequestsFrom, teamRequestStatements } from './team-requests';
 import { entitlementAt, summaryAt, tierAt } from './subscriptions/entitlement';
@@ -153,6 +153,27 @@ async function me(request: Request, env: Env, url: URL, caller: Caller): Promise
   return json(body, { headers: { 'Cache-Control': 'no-store' } });
 }
 
+/**
+ * One team's plan as `/me` shows a team's (subscription.md "A team an organisation's admin enters"): for a team in the
+ * caller's token as `/me` has it, else for a team they reach by running its organisation, asked of accounts now, as
+ * its admin. Anyone else is told it isn't found, and no row is read for them.
+ */
+async function teamView(request: Request, env: Env, url: URL, caller: Caller): Promise<Response> {
+  const teamId = url.searchParams.get('id') ?? '';
+  if (!isOwnerScope(teamScope(teamId))) return badRequest();
+  let claim: TeamClaim | undefined = caller.teams.find((team) => team.id === teamId);
+  if (!claim) {
+    const entered = await enteredTeamNow(env, teamId, caller.userId);
+    if (entered === 'unknown') return refusal('accounts_unavailable', { 'Retry-After': '5' });
+    if (!entered) return notFound();
+    claim = { id: entered.id, name: entered.name, role: 'admin' };
+  }
+  const answer = await me(request, env, url, { ...caller, teams: [claim] });
+  const read = (await answer.json()) as MeResponse;
+  const team = read.teams[0];
+  return team ? json({ team }, { headers: { 'Cache-Control': 'no-store' } }) : notFound();
+}
+
 /** What a caller is to an owner: the person themself or a team's admin runs its billing, a team's other members
  *  ask an admin, and anyone else only collaborates on something of the owner's. */
 type Standing = 'billing' | 'member' | 'other';
@@ -218,9 +239,13 @@ async function billingRequest(
   const body = await readObject(request);
   const owner = body?.owner;
   if (!isPayerScope(owner)) return badRequest();
-  // An organisation's admins are accounts' to say, below; a person's and a team's start from the token.
-  if (isOwnerScope(owner) && standingOf(caller, owner) !== 'billing')
-    return refusal('not_team_admin');
+  // An organisation's admins are accounts' to say, below; a person's and a team's start from the token. A team the
+  // token doesn't name may be one its organisation's admin entered: accounts says so below, or refuses it.
+  if (isOwnerScope(owner)) {
+    const standing = standingOf(caller, owner);
+    const unnamedTeam = standing === 'other' && parseOwnerScope(owner)?.kind === 'team';
+    if (standing !== 'billing' && !unnamedTeam) return refusal('not_team_admin');
+  }
   const returnTo = safeReturnTo(env, body?.returnTo);
   if (!returnTo) return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
@@ -359,6 +384,7 @@ type SignedIn = (request: Request, env: Env, url: URL, caller: Caller) => Promis
 
 const SIGNED_IN: Record<string, { method: 'GET' | 'POST'; run: SignedIn }> = {
   '/me': { method: 'GET', run: me },
+  '/team': { method: 'GET', run: teamView },
   '/owner': { method: 'GET', run: (_request, env, url, caller) => ownerView(env, url, caller) },
   '/checkout': { method: 'POST', run: checkout },
   '/portal': { method: 'POST', run: portal },

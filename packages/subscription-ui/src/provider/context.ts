@@ -48,6 +48,9 @@ export type SubscriptionHost = {
     SubscriptionBrowserClient,
     'organisation' | 'organisationCoverage' | 'organisationMerge'
   >;
+  /** A team its organisation's admin entered, outside their token: its plan is read once and listed among their
+   *  teams in `load` from then on. Absent where the host has no service. */
+  enterTeam?: (teamId: string) => void;
   /** Asks a team's admins for Pro for Teams, as one of its members; the team's `askedAt` follows the answer.
    *  Rejects with the service's refusal. */
   askTeam: (
