@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { tourVideoUrl } from './tour-url';
-import { chapterAt, TOURS, tourLabel, tourLength, type TourSite } from './tours';
+import { tourPreviewUrl, tourVideoUrl } from './tour-url';
+import { chapterAt, TOURS, tourLabel, tourLength, tourPreviewFile, type TourSite } from './tours';
 
 // liveworkspace/docs/specs/006-media/tours.md.
 const SITES = Object.keys(TOURS) as TourSite[];
@@ -32,6 +32,22 @@ describe('TOURS', () => {
     expect(chapters.at(-1)!.at).toBeLessThan(seconds);
   });
 
+  it('names each app’s muted copy beside its cut', () => {
+    expect(tourPreviewFile('livediagram')).toBe('livediagram-intro-6-720p-muted.mp4');
+    expect(tourPreviewUrl('liveknowledge', 'staging.liveworkspace.app')).toBe(
+      'https://staging.liveworkspace.app/api/media/tours/liveknowledge-intro-2-720p-muted.mp4',
+    );
+  });
+
+  it('puts every app’s muted copy with its cut, and refuses a run without one', () => {
+    const script = readFileSync(
+      join(import.meta.dirname, '../../../../liveworkspace/apps/media/scripts/upload-tours.sh'),
+      'utf8',
+    );
+    expect(script).toContain('echo "$1-720p-muted.mp4"');
+    expect(script).toMatch(/\[\[ -f "\$folder\/\$file" \]\] \|\| \{ echo "missing/);
+  });
+
   it('names the same files as the upload script, so none is left out of the bucket', () => {
     const script = readFileSync(
       join(import.meta.dirname, '../../../../liveworkspace/apps/media/scripts/upload-tours.sh'),
@@ -54,24 +70,24 @@ describe('tourLength', () => {
 describe('tourVideoUrl', () => {
   it('asks production from a production site and staging from a staging one', () => {
     expect(tourVideoUrl('livediagram', 'www.livediagram.app')).toMatch(
-      /\/api\/media\/tours\/livediagram-intro-5\.mp4$/,
+      /\/api\/media\/tours\/livediagram-intro-6\.mp4$/,
     );
     expect(tourVideoUrl('livehuddle', 'staging.livehuddle.app')).toBe(
-      'https://staging.liveworkspace.app/api/media/tours/livehuddle-intro-2.mp4',
+      'https://staging.liveworkspace.app/api/media/tours/livehuddle-intro-3.mp4',
     );
   });
 });
 
 describe('tourLabel and chapterAt', () => {
   it('names the button with the app and its length', () => {
-    expect(tourLabel('livedesign')).toBe('Watch the livedesign tour, 1:31');
+    expect(tourLabel('livedesign')).toBe('Watch the livedesign tour, 5:21');
   });
 
   it('finds the chapter playing, none before the first', () => {
     const { chapters } = TOURS.livediagram;
     expect(chapterAt(chapters, 0)).toBe(-1);
-    expect(chapterAt(chapters, 5.6)).toBe(0);
-    expect(chapterAt(chapters, 50)).toBe(3);
+    expect(chapterAt(chapters, 7)).toBe(0);
+    expect(chapterAt(chapters, 50)).toBe(2);
     expect(chapterAt(chapters, 999)).toBe(chapters.length - 1);
   });
 });

@@ -8,6 +8,7 @@ import { TourButton } from './TourButton';
 export function TourTrigger({
   site,
   at,
+  poster,
   className,
   style,
   children,
@@ -15,6 +16,8 @@ export function TourTrigger({
   site: TourSite;
   /** Where to start, in seconds (a chapter's start); unset, where the visitor left off or the beginning. */
   at?: number;
+  /** The poster the player shows until the first frame; unset, the site's `/tour-poster.webp`. */
+  poster?: string;
   className?: string;
   /** Where a hero places the card (an absolutely placed one's left, top and width). */
   style?: CSSProperties;
@@ -24,6 +27,7 @@ export function TourTrigger({
     <TourButton
       site={site}
       at={at}
+      poster={poster}
       label={at === undefined ? tourLabel(site) : `${tourLabel(site)}, from ${tourLength(at)}`}
       className={className}
       style={style}

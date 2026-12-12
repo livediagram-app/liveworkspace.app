@@ -114,7 +114,7 @@ describe('the hero', () => {
       .getAllByRole('link')
       .filter((a) => a.getAttribute('href')?.includes('via=Home.HeroFan'));
     expect(cards.length).toBe(HERO_FAN_SLOTS - 1);
-    const tour = screen.getByRole('button', { name: 'Watch the livediagram tour, 2:35' });
+    const tour = screen.getByRole('button', { name: 'Watch the livediagram tour, 4:53' });
     for (const card of [...cards, tour]) {
       const tape = card.querySelector('.hero-wb-tape');
       expect(tape?.getAttribute('aria-hidden')).toBe('true');
@@ -213,7 +213,7 @@ describe('the hero', () => {
 
   it('holds the tour in the middle of the fan, a button that opens its player', () => {
     render(<Hero />);
-    const tour = screen.getByRole('button', { name: 'Watch the livediagram tour, 2:35' });
+    const tour = screen.getByRole('button', { name: 'Watch the livediagram tour, 4:53' });
     expect(tour.getAttribute('aria-haspopup')).toBe('dialog');
     expect(tour.textContent).toContain('Watch the tour');
     expect(tour.textContent).toContain('The tour');
