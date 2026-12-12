@@ -169,10 +169,11 @@ export function figure(
   w: number,
   value: string,
   caption: string,
+  captionStyle: Parameters<Kit['text']>[5] = {},
 ): Element[] {
   const { u } = k;
   return [
     fitted(k, x, y, w, u * 10, value),
-    k.text(x, y + u * 10.5, w, u * 10.5, caption, { textAlignY: 'top' }),
+    k.text(x, y + u * 10.5, w, u * 10.5, caption, { textAlignY: 'top', ...captionStyle }),
   ];
 }

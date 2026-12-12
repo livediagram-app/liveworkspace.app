@@ -1,23 +1,8 @@
-// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a section divider, a
-// poster, survey results, a progress report, a roadmap, an agenda, questions and answers, and a
-// profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
+// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a poster, survey results,
+// a progress report, a roadmap, an agenda, questions and answers, and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
 // tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
-
-function sectionDivider(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const numberH = k.wide ? H * 0.34 : H * 0.22;
-  const top = (H - numberH - u * 40) / 2;
-  return [
-    k.title(0, top, W * 0.5, numberH, '01'),
-    k.title(0, top + numberH + u * 6, W, u * 14, 'Section title'),
-    k.text(0, top + numberH + u * 26, W * 0.8, u * 14, 'A line on what this part covers.', {
-      textSize: 'lg',
-    }),
-  ];
-}
 
 function poster(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -248,7 +233,6 @@ function profile(k: Kit): Element[] {
   ] as Element[];
 }
 
-export const buildSectionDivider = (b: LayoutBox) => sectionDivider(kit(b));
 export const buildPoster = (b: LayoutBox) => poster(kit(b));
 export const buildSurveyResults = (b: LayoutBox) => surveyResults(kit(b));
 export const buildProgressReport = (b: LayoutBox) => progressReport(kit(b));

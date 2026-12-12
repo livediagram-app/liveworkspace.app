@@ -948,8 +948,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   light there. Most open with
   a title and a lead line. A **tall** page (not wider than 1.15 times its height) stacks; a
   **wide** one sets things side by side:
-  1. **Title Page**: an eyebrow line, a large title, a subtitle, an image
-     placeholder (below on a tall page, to the right on a wide one) and a footer line.
+  1. **Title Page**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
   2. **Big Number**: one huge figure, its caption, a paragraph, a progress bar and a source line.
   3. **Key Stats**: two stat rows of three figures, a trend line where the page has room, and a
      Takeaway callout.
@@ -973,8 +972,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       then "n of 6 done" and a progress bar.
   13. **Event**: "You're invited", a title, an image, when and where (icon rows) and a "Save your
       spot" banner.
-  14. **Section Divider**: a big section number, a title and a line, centred
-      down the page.
+  14. **Section Divider**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
   15. **Poster**: a large image (top, or the left on a wide page), a bold headline, a line and a
       footer.
   16. **Survey Results**: a pie chart of the answers with its legend, three headline figures (a
@@ -1014,25 +1012,15 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       cover lines (a bold lead with room for two lines, and a line each) and the cover story. Tall: three
       cover lines beside the picture (two on a square), the cover story across the foot. Wide: the
       cover story on the left, the picture in the middle, the cover lines on the right.
-  34. **Book Cover**: inside a double rule, the author in tracked capitals, the title centred, a
-      star ornament between hairlines, "A novel" in italics, round artwork, a blurb and the
-      publisher. Tall: everything centred down the page; where there is no room for the artwork, the
-      words centre above the blurb. Wide: the artwork on the left, the words on the right.
+  34. **Big Question**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
   35. **Proposal Cover**: a logo placeholder, the studio's name and a Confidential badge; a
       "Proposal" kicker, the title and a lead beside an accent bar; and labelled details (Prepared
       for, Prepared by, Date, Reference), each a hairline, a label, a bold value and a note. Tall:
       the title block centred above the details set two by two; a page not much taller than wide
       keeps one row (Prepared for and Date). Wide: the title block on the left, the four details
       stacked in a tinted panel on the right.
-  36. **Case Study**: a "Case study" badge and a sector line, an outcome headline, a picture, a
-      client quote with attribution, three results split by hairlines, and a source line. Tall:
-      everything stacks, and the quote shows only where it leaves room for the picture. Wide: the
-      headline and quote on the left, the picture over the results on the right.
-  37. **Newsletter**: volume and date in tracked capitals, a masthead band in the accent colour
-      (name and tagline), the lead story (kicker, headline, standfirst, picture), and "In this
-      issue" in a tinted panel listing four page-numbered stories. Tall: stacked, with the stories
-      two by two; the standfirst and picture drop where there is no room. Wide: the headline and
-      standfirst, then the picture, then "In this issue" as a column on the right.
+  36. **Foreword**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
+  37. **Programme Cover**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
   38. **Contents**: "Inside this report", a "Contents" title and an intro line, then
       six chapters, each a hairline, a big number, a bold name, a note and its page number on the
       right. Notes drop where rows are short. Tall: the chapters run down the page. Wide: the title
@@ -1269,7 +1257,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   another), **Time** (when things happen: timelines, roadmaps and plans), **Design** (how ideas relate: frameworks
   and diagrams such as a Venn or a matrix), **Detail** (detail to read up close: comparisons, tables and decisions)
   and **Closing** (end well: thanks, next steps, who to contact). The infographic layouts are filed:
-  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `book-cover`, `proposal-cover`, `case-study-cover`, `newsletter-front`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `workshop`, `webinar`); **Content** (`top-tips`, `questions`, `notice`, `values`, `idea-board`, `tip-of-the-day`, `explain-key-concepts`, `explain-cheat-sheet`, `explain-glossary`, `explain-myths-facts`, `explain-fact-file`, `explain-lesson-summary`); **Highlights** (`quote`, `announcement`, `did-you-know`, `save-the-date`, `motivational`, `testimonials`, `employee-spotlight`, `shout-outs`, `milestone`, `countdown`, `product-spotlight`, `welcome`); **Media** (`event`, `poster`, `gig-poster`, `coming-soon`, `exhibition`, `travel-poster`, `hiring`, `big-sale`, `behind-the-scenes`, `giveaway`); **Data** (`big-number`, `key-stats`, `chart-story`, `facts-grid`, `survey-results`, `progress-report`, `pictogram`, `ranking`, `kpi-dashboard`, `trend-story`, `market-share`, `stat-mosaic`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
+  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `workshop`, `webinar`); **Content** (`top-tips`, `questions`, `notice`, `values`, `idea-board`, `tip-of-the-day`, `explain-key-concepts`, `explain-cheat-sheet`, `explain-glossary`, `explain-myths-facts`, `explain-fact-file`, `explain-lesson-summary`); **Highlights** (`quote`, `announcement`, `did-you-know`, `save-the-date`, `motivational`, `testimonials`, `employee-spotlight`, `shout-outs`, `milestone`, `countdown`, `product-spotlight`, `welcome`); **Media** (`event`, `poster`, `gig-poster`, `coming-soon`, `exhibition`, `travel-poster`, `hiring`, `big-sale`, `behind-the-scenes`, `giveaway`); **Data** (`big-number`, `key-stats`, `chart-story`, `facts-grid`, `survey-results`, `progress-report`, `pictogram`, `ranking`, `kpi-dashboard`, `trend-story`, `market-share`, `stat-mosaic`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
   fill in, which the MCP pages schema lists against each id and the AI page draft reads when it picks a layout
   ([Pages for agents](../024-agents/pages-for-agents.md) "Layouts"). A category with no layouts is not offered. Every
   picker browses them in the **layout gallery** (below).
@@ -1404,6 +1392,57 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   renderer the exports use. Only
   outside the editor (no tab to paint with) is a tile a sketch (text as bars, images shaded,
   icons as dots).
+
+### Intro infographics
+
+The pages that open a document or a part of it (Work Tracker 1739). An infographic is a tall page first (A4, US Letter,
+A3, a 4:5 post, a story), so each is built for a tall page and given its own arrangement on a square and on a page
+turned landscape. Each does one opening job, led by one thing, with words in the theme's ink, a quieter second ink (the
+theme's own at two-thirds strength), hairlines doing a job (under a header line, over a row of facts, between listed
+parts) and the accent carried by a shape in the theme's Bold colour, never by a word-less bar. Display type is set in
+units of the page's short side, held to the top of a box with room for a second line, so a longer title wraps and then
+shrinks to fit. The new and rebuilt layouts were picked from three designs each
+([design options](https://claude.ai/artifact/48W3ShJiy4s5rEHNo1Hh2Z)); every Intro layout scored 8/10 or more in the real
+renderer, light and dark, on the Default scheme and Ocean, on A4 and a square (and checked on a 4:5 post, a story and
+A4 landscape).
+
+- **Title Page** (`title`). _Purpose_: the front of a guide, handout or one-page report. _Leads the eye_: the title,
+  set huge over up to three lines. _Parts_: a header line (who and the edition) over a hairline; the title; a lead in
+  the quieter ink; a picture; a hairline over three labelled facts (Written by, For, Read time). A square or landscape
+  page sets the picture beside the words. _When_: the front of a document; not a yearly report (Report Cover).
+- **Section Divider** (`section-divider`). _Purpose_: open each part of a longer document so readers see where they
+  are. _Leads the eye_: the part's number, set huge (larger on a taller page), then its title. _Parts_: a header line
+  (the document, "Part 2 of 4") over a hairline; the number; the title and a quiet line; "In this guide" over every
+  part, each its number, name and page, hairlines between, the current one marked by an accent dot and its name in
+  bold. A landscape page sets the parts beside the number. _When_: between parts, repeated with the next one marked;
+  not the front page (Title Page).
+- **Big Question** (`question-cover`). _Purpose_: the front of an explainer that opens on the question it answers.
+  _Leads the eye_: the question, set as large as the page allows. _Parts_: an eyebrow (who it is from); the question;
+  "Inside" over three parts, each a numbered accent disc, a name in bold and a quiet line, hairlines between; a source
+  line. A landscape page sets the parts beside the question. _When_: an explainer or guide that answers one question;
+  not a quiz or poll.
+- **Foreword** (`foreword`). _Purpose_: a chair's, founder's or editor's note that opens a report. _Leads the eye_:
+  the letter's one line, set large. _Parts_: a "Foreword" eyebrow; the line; the letter of two short paragraphs; a
+  hairline over the signature (a round photo, the name in bold and the role, quieter). A square or landscape page sets
+  the line and signature down the left and the letter beside them. _When_: the opening note of a report or guide; not a
+  quote alone (Quote).
+- **Programme Cover** (`programme-cover`). _Purpose_: the front of a conference or event programme. _Leads the eye_:
+  the event's theme, set huge (as large as the room above the rest allows, so smaller on a US Letter page or a 4:5
+  post). _Parts_: the event's name in an accent pill; the theme; a lead; "What's on" over its parts (each its day in
+  bold and a line on it, hairlines between); a hairline over the opening keynote (a round photo, the time in tracked
+  capitals, the speaker in bold and the talk); a hairline over When, Where and Programme as labelled facts. A
+  landscape page keeps the theme, lead and keynote down the left and what is on down the right, the facts across the
+  foot. _When_: a programme or event guide; not an invitation (Event).
+- **Report Cover**, **Magazine Cover** and **Proposal Cover** (listed above) and **Carousel Cover** (`carousel-cover`)
+  stay, re-rated at 8: the report cover's lead now has room for three lines above its picture, and the magazine's
+  cover lines keep two on a square. A square page is the largest in pixels for its units, so there the report cover's
+  lead, captions and footer and the magazine's cover lines are set in units, as large as an A4 page shows them.
+
+They replace Book Cover, Case Study and Newsletter (`book-cover`, `case-study-cover`, `newsletter-front`), which scored
+6 to 7 (small type, and a square page lost the book's artwork and the newsletter's list), and the old Title Page (5)
+and Section Divider (4), rebuilt under their ids. An infographic page stores no layout, so a page placed from a removed
+one keeps its elements as they are; an agent or a draft asking for one by id is refused (`layout_unknown`) naming the
+closest.
 
 ## Contents
 

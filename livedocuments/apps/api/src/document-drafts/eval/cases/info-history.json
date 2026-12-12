@@ -13,7 +13,7 @@
     "pages": [
       [
         "{\"layout\": \"section-divider\"}",
-        "{\"figures\": [\"01\"], \"title\": \"The printing press\", \"subtitle\": \"How print changed the way we share ideas.\"}"
+        "{\"body[0]\": \"The Printing Press\", \"body[1]\": \"Part 1 of 3\", \"cards\": [{\"figure\": \"01\", \"caption\": \"The printing press\", \"detail\": \"How print changed the way we share ideas.\"}]}"
       ],
       [
         "{\"layout\": \"timeline\"}",
