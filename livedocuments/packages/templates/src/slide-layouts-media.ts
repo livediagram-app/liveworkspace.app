@@ -12,6 +12,7 @@ import {
   bleedImage,
   card,
   columns,
+  display,
   eyebrow,
   hairline,
   labelledFact,
@@ -30,7 +31,8 @@ export type MediaSlideLayoutId =
   | 'slide-before-after'
   | 'slide-photo-story';
 
-// A slide narrower than this many units (a 4:3 one) sets its display type a step smaller.
+// A slide narrower than this many units (a 4:3 one) lays its parts out narrower (the kit's display type steps down
+// at the same width).
 const NARROW_UNITS = 150;
 // The scrim under words set over a picture, and their ink: near white, not white, since a view re-inks a colour equal
 // to one its theme painted (a theme's white paper) into the dark half, which would sink the words into the scrim.
@@ -42,11 +44,6 @@ const FRAME = '#1e293b';
 const FRAME_DOT = '#64748b';
 
 const narrowSlide = (k: Kit) => k.box.width / k.u < NARROW_UNITS;
-
-/** Display type `wide` units tall on a 16:9 slide, `narrow` on a 4:3 one, bold. */
-function display(k: Kit, wide: number, narrow: number) {
-  return { ...slideType(k, narrowSlide(k) ? narrow : wide), textBold: true };
-}
 
 /** A title at display size held to the top of its box, so longer words wrap and then shrink to fit. */
 function displayText(

@@ -63,7 +63,7 @@ describe('slide layouts', () => {
   });
 
   it('are found by id, a slide-only one too', () => {
-    expect(pageLayoutById('slide-bullets').label).toBe('Title and Bullets');
+    expect(pageLayoutById('slide-key-points').label).toBe('Key Points');
     expect(pageLayoutById('slide-quote').label).toBe('Quote');
     expect(pageLayoutById('quote').label).toBe('Quote');
   });
@@ -90,7 +90,7 @@ describe('slide layouts', () => {
     for (const layout of SLIDE_LAYOUTS) {
       it(`${layout.id} fits a ${size} slide`, () => {
         const els = buildPageLayout(layout.id, page!);
-        // Two at least: Statement and Title Only are their words alone, with no accent bar (Work Tracker 1481).
+        // Two at least: Statement is its words alone, with no accent bar (Work Tracker 1481).
         expect(els.length).toBeGreaterThanOrEqual(2);
         expect(new Set(els.map((e) => e.id)).size).toBe(els.length);
         // Every icon is one the catalogue draws.

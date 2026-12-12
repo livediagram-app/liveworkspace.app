@@ -19,7 +19,7 @@
         "{\"title\": \"How many notes did you lose last week?\", \"subtitle\": \"Most people say at least one.\", \"body[0]\": \"A QUICK QUESTION\", \"notes\": \"Think about the last note you could not find. Keep it in mind; Jot was built for that moment.\"}"
       ],
       [
-        "{\"layout\": \"slide-four-ideas\"}",
+        "{\"layout\": \"slide-tips\"}",
         "{\"title\": \"Four ideas behind Jot\", \"body\": [\"Capture fast\", \"Open and type in under a second.\", \"Auto tags\", \"Jot files each note as you write.\", \"Search everything\", \"Find words, photos and links.\", \"Share a page\", \"Send one note, not the notebook.\"], \"notes\": \"Four ideas run through everything in Jot. Each one came from watching people take notes.\"}"
       ],
       [

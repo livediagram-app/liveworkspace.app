@@ -93,7 +93,7 @@ describe('dropped slots', () => {
   it('drops a bullet with its dot, and leaves a tab with no marks as it is', () => {
     const bullets = (count: number) =>
       on(
-        laid('slide', 'slide-bullets', {
+        laid('slide', 'slide-key-points', {
           title: 'Plan',
           bullets: Array.from({ length: count }, (_, i) => (i < 2 ? `Point ${i}` : '')),
         }),

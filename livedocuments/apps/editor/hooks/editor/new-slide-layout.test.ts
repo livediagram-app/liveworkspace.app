@@ -56,7 +56,7 @@ describe('a new slide’s layout', () => {
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalledTimes(1));
     const made = added(start, h.tab());
-    expect(made).toMatchObject({ kind: 'slide', layout: 'slide-bullets' });
+    expect(made).toMatchObject({ kind: 'slide', layout: 'slide-key-points' });
     expect(onNew(h.tab(), made.id).length).toBeGreaterThan(0);
     expect(h.onGoTo).toHaveBeenLastCalledWith(made.id);
     expect(h.onLayoutPlaced).toHaveBeenCalled();
@@ -67,7 +67,7 @@ describe('a new slide’s layout', () => {
     const h = harness(start);
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
-    expect(added(start, h.tab()).layout).toBe('slide-bullets');
+    expect(added(start, h.tab()).layout).toBe('slide-key-points');
   });
 
   // Work Tracker 1728: a deck made before the Intro slides were rebuilt names a layout the catalogue no longer has.
@@ -77,7 +77,7 @@ describe('a new slide’s layout', () => {
     h.edits().addPageLike!('s2');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     const made = added(start, h.tab());
-    expect(made.layout).toBe('slide-bullets');
+    expect(made.layout).toBe('slide-key-points');
     expect(onNew(h.tab(), made.id).length).toBeGreaterThan(0);
     expect(pagesOf(h.tab()).find((p) => p.id === 's2')).toMatchObject({ layout: 'slide-speaker' });
   });
@@ -116,14 +116,28 @@ describe('a new slide’s layout', () => {
     expect(onNew(h.tab(), 's1')).toEqual(start.elements);
   });
 
+  // Work Tracker 1730: a deck made from the old Content slides keeps them, and the next slide is Key Points.
+  it('adds Key Points after a slide from a Content layout that has left the catalogue', async () => {
+    const start = deck(['slide-bullets', 'slide-four-ideas']);
+    const h = harness(start);
+    h.edits().addPageLike!('s2');
+    await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
+    const made = added(start, h.tab());
+    expect(made.layout).toBe('slide-key-points');
+    expect(onNew(h.tab(), made.id).length).toBeGreaterThan(0);
+    expect(pagesOf(h.tab()).find((p) => p.id === 's2')).toMatchObject({
+      layout: 'slide-four-ideas',
+    });
+  });
+
   it('repeats a content slide’s layout, freshly built, never its content', async () => {
-    const built = await newSlideLayoutFor('slide-two-columns');
-    const withContent = withNewSlideLayout(deck(['slide-two-columns']), 's1', built);
+    const built = await newSlideLayoutFor('slide-three-ideas');
+    const withContent = withNewSlideLayout(deck(['slide-three-ideas']), 's1', built);
     const h = harness(withContent);
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     const made = added(withContent, h.tab());
-    expect(made.layout).toBe('slide-two-columns');
+    expect(made.layout).toBe('slide-three-ideas');
     const fresh = onNew(h.tab(), made.id);
     const first = onNew(withContent, 's1');
     expect(fresh).toHaveLength(first.length);
@@ -145,7 +159,7 @@ describe('a new slide’s layout', () => {
     const h = harness(start);
     h.edits().addPageLike!('s1');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
-    expect(added(start, h.tab()).layout).toBe('slide-bullets');
+    expect(added(start, h.tab()).layout).toBe('slide-key-points');
   });
 
   it('adds a blank slide at once for Add Blank Slide', () => {
@@ -165,7 +179,7 @@ describe('a new slide’s layout', () => {
     h.edits().insertPageLike!('s1', 'below');
     await vi.waitFor(() => expect(h.commitTabs).toHaveBeenCalled());
     const pages = pagesOf(h.tab());
-    expect(pages[1]!.layout).toBe('slide-bullets');
+    expect(pages[1]!.layout).toBe('slide-key-points');
     expect(pages[2]!.id).toBe('s2');
   });
 

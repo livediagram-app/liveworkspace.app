@@ -7,8 +7,8 @@ import type { PageLayoutId } from './page-layouts';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 import { INTRO_SLIDE_LAYOUTS } from './slide-layouts-intro';
 
-/** The title-and-content layout: a title over five bullet points (Title and Bullets). */
-export const TITLE_AND_CONTENT_LAYOUT: PageLayoutId = 'slide-bullets';
+/** The title-and-content layout: a claim and four points behind it (Key Points, Work Tracker 1730). */
+export const TITLE_AND_CONTENT_LAYOUT: PageLayoutId = 'slide-key-points';
 
 /** The slide layouts that open a talk or a part of it (the Intro category): a slide after one of these starts on
  *  title and content. */

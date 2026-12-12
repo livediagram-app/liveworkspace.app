@@ -7,6 +7,9 @@ import { applyEditOperations } from './apply';
 // A size write is fitted to the label at finalise (resize-fit-labels.test.ts), which moves what stands past a grown box.
 // A changeset resizing 500 boxes of a 2,000-box tab narrower than their labels measured 98 ms CPU (median of 5; the
 // room-making pass scanning every pair took 535 ms). A budget well above that.
+// Four applies of about 100 ms each; coverage on a CI runner makes them over 5 s, past vitest's default timeout
+// (failed main, 2026-12-12). Coverage never judges the budget (vitest-budgets reruns this file plain).
+const TIMEOUT_MS = 30_000;
 const tab = (): Tab =>
   ({
     id: 't',
@@ -29,7 +32,7 @@ const ops = Array.from({ length: 500 }, (_, i) => ({
 }));
 
 describe('fitting 500 resized boxes on a 2,000-box tab', () => {
-  it('finishes within its budget, every resized box grown back', () => {
+  it('finishes within its budget, every resized box grown back', { timeout: TIMEOUT_MS }, () => {
     applyEditOperations(tab(), ops as never);
     const times: number[] = [];
     let out: Element[] = [];

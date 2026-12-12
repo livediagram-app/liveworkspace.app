@@ -31,7 +31,7 @@
         "{\"title\": \"How we ship now\", \"subtitle\": \"One loop, every week.\", \"body\": [\"Plan\", \"Build\", \"Launch\", \"Learn\", \"Agree the goal and the customer.\", \"Make the smallest useful thing.\", \"Release it to real people.\", \"Measure, then plan again.\", \"A release every week, and a lesson with each one.\"], \"notes\": \"This is how every team ships now. The loop is short on purpose: we learn something every week.\"}"
       ],
       [
-        "{\"layout\": \"slide-bullets\"}",
+        "{\"layout\": \"slide-key-points\"}",
         "{\"title\": \"What customers told us\", \"bullets\": [\"They want to edit on their phones\", \"Sharing outside the team must be simpler\", \"Templates save them the most time\", \"Comments should reach them by email\", \"Price is rarely the blocker\"], \"notes\": \"We spoke to forty customers this quarter. These are the five things we heard most often.\"}"
       ],
       [
@@ -39,7 +39,7 @@
         "{\"title\": \"The plan for next quarter\", \"subtitle\": \"What we build now, and what follows.\", \"body\": [\"Now\", \"Mobile editing beta\", \"Simpler sharing\", \"Email comments\", \"Next\", \"Team spaces\", \"Template gallery\", \"Faster search\", \"Later\", \"Public API\", \"Offline mode\", \"Integrations\"], \"notes\": \"Here is the plan. Now is committed, Next is likely, and Later is where we are heading.\"}"
       ],
       [
-        "{\"layout\": \"slide-three-points\"}",
+        "{\"layout\": \"slide-three-ideas\"}",
         "{\"title\": \"What matters most\", \"body\": [\"Focus\", \"Fewer projects, each one finished.\", \"Quality\", \"Nothing ships that we would not use.\", \"Speed\", \"Small releases, every single week.\"], \"notes\": \"Three words for the quarter ahead. Each one is a promise we make to customers and to each other.\"}"
       ],
       [

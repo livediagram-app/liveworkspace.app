@@ -1,12 +1,12 @@
 // Slide layouts (docs/specs/007-editor/pages-mode.md "Slide layouts"): the layouts a slide page starts from, filed
 // under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
 // also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
-// (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts and its
-// siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts,
+// slide-layouts-explain.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
 // 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
 import type { Element } from '@livedocuments/document';
-import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { bullets, slideType } from './slide-layout-kit';
+import { kit, type Kit, type LayoutBox } from './page-layout-kit';
+import { slideType } from './slide-layout-kit';
 import {
   bigChartSlide,
   chartInsightsSlide,
@@ -15,6 +15,7 @@ import {
 } from './slide-layouts-data';
 import { agendaGridSlide, objectivesSlide } from './slide-layouts-openers';
 import { INTRO_SLIDE_LAYOUTS, type IntroSlideLayoutId } from './slide-layouts-intro';
+import { CONTENT_SLIDE_LAYOUTS, type ContentSlideLayoutId } from './slide-layouts-explain';
 import {
   slideChartStory,
   slideBigNumber,
@@ -36,15 +37,13 @@ import {
   slideTeam,
 } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
-import { fourIdeasSlide, takeawaySlide, threePointsSlide } from './slide-layouts-content';
+import { takeawaySlide } from './slide-layouts-content';
 import { MEDIA_SLIDE_LAYOUTS, type MediaSlideLayoutId } from './slide-layouts-media';
 import {
   agendaImageSlide,
   compareCardsSlide,
-  sidebarTitleSlide,
   statImageSlide,
   teamThreeSlide,
-  titleOnlySlide,
 } from './slide-layouts-designed';
 import { milestonesSlide, nowNextLaterSlide, processFlowSlide } from './slide-layouts-steps';
 import {
@@ -66,17 +65,13 @@ import { PAGE_LAYOUT_CATEGORIES, type PageLayout, type PageLayoutId } from './pa
 export type SlideLayoutId =
   | IntroSlideLayoutId
   | MediaSlideLayoutId
-  | 'slide-bullets'
-  | 'slide-two-columns'
-  | 'slide-image-text'
+  | ContentSlideLayoutId
   | 'slide-statement'
   | 'slide-closing'
   | 'slide-objectives'
   | 'slide-agenda-grid'
-  | 'slide-three-points'
   | 'slide-takeaway'
   | 'slide-logos'
-  | 'slide-four-ideas'
   | 'slide-three-stats'
   | 'slide-big-chart'
   | 'slide-chart-insights'
@@ -92,9 +87,7 @@ export type SlideLayoutId =
   | 'slide-thanks-image'
   | 'slide-resources'
   | 'slide-agenda-image'
-  | 'slide-sidebar-title'
   | 'slide-compare-cards'
-  | 'slide-title-only'
   | 'slide-stat-image'
   | 'slide-team-three'
   | 'slide-testimonial'
@@ -118,63 +111,6 @@ export type SlideLayoutId =
 
 // The slide catalogue's categories: the eleven both catalogues share, in order.
 export const SLIDE_LAYOUT_CATEGORIES = PAGE_LAYOUT_CATEGORIES;
-
-function bulletsSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const head = heading(k, 'Slide title');
-  return [
-    ...head.els,
-    ...bullets(k, 0, head.top, W * 0.9, H - head.top, [
-      'Lead with the point you most want remembered',
-      'Keep each line to a single idea',
-      'Back it with a number or an example',
-      'Say what changes because of it',
-      'End on what you need from the room',
-    ]),
-  ];
-}
-
-function twoColumnsSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Two sides of the story');
-  const gap = u * 8;
-  const colW = (W - gap) / 2;
-  const column = (x: number, title: string, lines: string[]) => [
-    k.text(x, head.top, colW, u * 9, title, { ...slideType(k, 5), textBold: true }),
-    ...bullets(k, x, head.top + u * 12, colW, H - head.top - u * 12, lines),
-  ];
-  return [
-    ...head.els,
-    ...column(0, 'Today', ['Where we stand', 'What holds us back', 'What it costs']),
-    ...column(colW + gap, 'Tomorrow', ['Where we are going', 'What unlocks it', 'What it earns']),
-  ];
-}
-
-function imageTextSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const imageW = W * 0.46;
-  const x = imageW + u * 8;
-  const w = W - x;
-  return [
-    k.image(0, 0, imageW, H),
-    k.title(x, H * 0.08, w, u * 11, 'The picture says it'),
-    k.text(
-      x,
-      H * 0.08 + u * 14,
-      w,
-      u * 14,
-      'One line on what to notice in the image.',
-      slideType(k),
-    ),
-    ...bullets(k, x, H * 0.08 + u * 32, w, H * 0.92 - u * 32, [
-      'A first detail',
-      'A second detail',
-      'What it means',
-    ]),
-  ];
-}
 
 function statementSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -240,8 +176,8 @@ const copied = (
   build: (b: LayoutBox) => Element[],
 ): SlideLayout => ({ id, category, label, description, whenToUse, build });
 
-// Every slide layout, in category order: the Intro ones first (slide-layouts-intro.ts), the Media ones in their place
-// (slide-layouts-media.ts), and the rest.
+// Every slide layout, in category order: the Intro ones first (slide-layouts-intro.ts), the Content ones after Agenda
+// (slide-layouts-explain.ts), the Media ones in their place (slide-layouts-media.ts), then the rest.
 export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...INTRO_SLIDE_LAYOUTS,
   own(
@@ -276,62 +212,8 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
     'Use for a longer running order where each part has a time and a note.',
     slideAgenda,
   ),
-  own(
-    'slide-bullets',
-    'content',
-    'Title and Bullets',
-    'A title over five bullet points',
-    'Use for up to five short points under one heading; prefer a more visual layout when the points are figures, steps or a comparison.',
-    bulletsSlide,
-  ),
-  own(
-    'slide-two-columns',
-    'content',
-    'Two Columns',
-    'A title over two columns of bullet points',
-    'Use to set two groups of points side by side, such as today and tomorrow.',
-    twoColumnsSlide,
-  ),
-  own(
-    'slide-image-text',
-    'content',
-    'Image and Text',
-    'An image on the left, a title and points on the right',
-    'Use when one picture supports three points.',
-    imageTextSlide,
-  ),
-  own(
-    'slide-three-points',
-    'content',
-    'Three Points',
-    'Three icons, each with a heading and a line',
-    'Use for three ideas of equal weight, each a heading and one line.',
-    threePointsSlide,
-  ),
-  own(
-    'slide-four-ideas',
-    'content',
-    'Four Ideas',
-    'Four cards, two by two, each an icon and a line',
-    'Use for four ideas of equal weight, each a short line.',
-    fourIdeasSlide,
-  ),
-  own(
-    'slide-title-only',
-    'content',
-    'Title Only',
-    'A title and a lead line, the rest of the slide yours',
-    'Use when you will add your own content (a screenshot, a diagram) under a title.',
-    titleOnlySlide,
-  ),
-  own(
-    'slide-sidebar-title',
-    'content',
-    'Sidebar Title',
-    'A panel down the left edge holding the title, five points beside it',
-    'Use for five points under a title that should stand apart.',
-    sidebarTitleSlide,
-  ),
+  // The Content ones (slide-layouts-explain.ts).
+  ...CONTENT_SLIDE_LAYOUTS,
   own(
     'slide-statement',
     'highlights',

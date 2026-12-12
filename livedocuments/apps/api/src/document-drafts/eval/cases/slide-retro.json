@@ -15,7 +15,7 @@
         "{\"title\": \"Sprint 42 Retro\", \"subtitle\": \"What we learned and what we change\", \"body[0]\": \"Engineering · 14 November\", \"notes\": \"Thanks for joining. Forty minutes, no blame, and we leave with actions.\"}"
       ],
       [
-        "{\"layout\": \"slide-two-columns\"}",
+        "{\"layout\": \"slide-comparison\"}",
         "{\"title\": \"How the sprint went\", \"body\": [\"Went well\", \"Could be better\"], \"bullets\": [\"Shipped search on time\", \"Pairing on hard bugs\", \"Clear sprint goal\", \"Flaky end-to-end tests\", \"Reviews waited two days\", \"Too many meetings\"], \"notes\": \"Here is what you wrote on the board, grouped. Let us spend most of our time on the right side.\"}"
       ],
       [

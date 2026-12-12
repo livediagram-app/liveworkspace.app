@@ -22,14 +22,14 @@ describe('layout tiles', () => {
   } as unknown as Tab;
 
   it('draw the layout as it lands, framed to the page', () => {
-    const svg = layoutRenderSvg(tab, page!, 'slide-bullets');
+    const svg = layoutRenderSvg(tab, page!, 'slide-key-points');
     expect(svg.startsWith('<svg')).toBe(true);
     expect(svg).toContain(`viewBox="${page!.rect.x} ${page!.rect.y}`);
   });
 
   it('render as markup sized to the tile, in the page’s shape', () => {
     const { container } = render(
-      <LayoutRenderThumb layout="slide-bullets" page={page!} width={160} tab={tab} />,
+      <LayoutRenderThumb layout="slide-key-points" page={page!} width={160} tab={tab} />,
     );
     const tile = container.querySelector<HTMLElement>('[data-layout-render-thumb]')!;
     expect(tile.style.width).toBe('160px');
@@ -38,7 +38,7 @@ describe('layout tiles', () => {
   });
 
   it('fall back to the outline outside an editor', () => {
-    const { container } = render(<LayoutThumb layout="slide-bullets" page={page!} />);
+    const { container } = render(<LayoutThumb layout="slide-key-points" page={page!} />);
     expect(container.querySelector('[data-layout-render-thumb]')).toBeNull();
     expect(container.querySelector('svg')).not.toBeNull();
   });
@@ -58,12 +58,12 @@ describe('slide layout tiles', () => {
 
   it('draw a sample picture where the layout leaves one, and none where it leaves none', () => {
     expect(layoutRenderSvg(deck, slide!, 'slide-photo-words')).toContain('data:image/svg+xml');
-    expect(layoutRenderSvg(deck, slide!, 'slide-bullets')).not.toContain('data:image/svg+xml');
+    expect(layoutRenderSvg(deck, slide!, 'slide-key-points')).not.toContain('data:image/svg+xml');
   });
 
   it('draw a plain page as the viewer sees it: white in light chrome, the dark paper in dark', () => {
-    const light = layoutRenderSvg(deck, slide!, 'slide-bullets', 'light');
-    const dark = layoutRenderSvg(deck, slide!, 'slide-bullets', 'dark');
+    const light = layoutRenderSvg(deck, slide!, 'slide-key-points', 'light');
+    const dark = layoutRenderSvg(deck, slide!, 'slide-key-points', 'dark');
     expect(light).not.toContain(PAGE_PAPER_DARK);
     expect(dark).toContain(PAGE_PAPER_DARK);
   });

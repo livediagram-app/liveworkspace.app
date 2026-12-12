@@ -90,12 +90,12 @@ describe('the layout slots table', () => {
 
 describe('a layout written by slot', () => {
   it('writes the headline and bullets, drops the bullets left over with their dots, and says so', () => {
-    const before = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-bullets' }]);
+    const before = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-key-points' }]);
     const out = run(fresh(), [
       {
         op: 'add',
         kind: 'slide',
-        layout: 'slide-bullets',
+        layout: 'slide-key-points',
         text: { title: 'Why now', bullets: ['Costs fell', 'Demand rose', 'Rivals left'] },
       },
     ]);
@@ -106,9 +106,9 @@ describe('a layout written by slot', () => {
       'Demand rose',
       'Rivals left',
     ]);
-    // Two lines and their two dots gone.
-    expect(out.tab.elements).toHaveLength(before.tab.elements.length - 4);
-    expect(out.lines).toContain("Page 1: Removed the layout's 2 unused bullets.");
+    // One line and its dot gone.
+    expect(out.tab.elements).toHaveLength(before.tab.elements.length - 2);
+    expect(out.lines).toContain("Page 1: Removed the layout's 1 unused bullet.");
   });
 
   it('refits a kit headline to longer words, never past the layout’s own size', () => {
@@ -168,17 +168,17 @@ describe('a layout written by slot', () => {
   });
 
   it('writes a layout change by slot too, the last layout of a page the one answered', () => {
-    const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-bullets' }]).tab;
+    const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-key-points' }]).tab;
     const out = run(tab, [
-      { op: 'layout', page: 1, layout: 'slide-bullets' },
+      { op: 'layout', page: 1, layout: 'slide-key-points' },
       {
         op: 'layout',
         page: 1,
-        layout: 'slide-title-only',
+        layout: 'slide-key-idea',
         text: { title: 'Thank you', subtitle: 'Questions?' },
       },
     ]);
-    expect(slotsInWords([...out.laid.values()][0]!)).toBe('title, subtitle');
+    expect(slotsInWords([...out.laid.values()][0]!)).toBe('title, subtitle, body ×5');
     const [subtitle] = slotIds(out.laid, 'subtitle');
     expect(labelOf(out.tab, subtitle!)).toBe('Questions?');
   });
@@ -195,7 +195,7 @@ describe('a layout written by slot', () => {
   it('answers no texts for a page the call laid out and then deleted', () => {
     const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-cover' }]).tab;
     const out = run(tab, [
-      { op: 'add', kind: 'slide', layout: 'slide-bullets' },
+      { op: 'add', kind: 'slide', layout: 'slide-key-points' },
       { op: 'delete', page: 2 },
     ]);
     expect(out.laid.size).toBe(0);
@@ -206,11 +206,11 @@ describe('the answer’s texts', () => {
   it('lists each laid-out page’s texts with the refs the views print', () => {
     const tab = run(fresh(), [{ op: 'add', kind: 'slide', layout: 'slide-cover' }]).tab;
     const out = run(tab, [
-      { op: 'add', kind: 'slide', layout: 'slide-bullets', text: { title: 'Why now' } },
+      { op: 'add', kind: 'slide', layout: 'slide-key-points', text: { title: 'Why now' } },
     ]);
     const [first, second] = pageSummaries(out.tab, out.laid);
     expect(first!.texts).toBeUndefined();
-    expect(second!.texts![0]).toMatchObject({ slot: 'title', text: 'Why now' });
+    expect(second!.texts!.find((t) => t.slot === 'title')).toMatchObject({ text: 'Why now' });
     expect(second!.texts!.every((t) => typeof t.ref === 'string' && t.ref.length >= 4)).toBe(true);
     expect(pagesTextsLeftOut([first!, second!], out.laid)).toBe(null);
   });
