@@ -1955,12 +1955,81 @@ is refused (`layout_unknown`) naming the closest. The template decks that used t
 Quarterly Review) use Three Numbers, Trend and Benchmark, Chart and Headline and Goal Scorecard, their figures
 written large and on one line, so none is clipped and no ring's percentage sits on a figure of its own.
 
+### Steps
+
+The slides that show how something is done (Work Tracker 1734): a process at a glance, instructions to follow, a
+funnel, a cycle, a decision, a checklist and who does what. Each does one of those jobs, led by one thing, its headline
+saying what the process achieves, in the Intro slides' parts: the theme's ink and its quieter ink, hairlines doing a
+job, the accent carried by a shape (a numbered disc, a tick, a pill) and display type that steps down on a 4:3 slide.
+Connectors are the canvas's own arrows, pinned to the shapes they join, so moving a card keeps its arrow. Every
+figure and every word is text an agent fills; no layout draws sample data as shapes sized to it (a funnel's bands
+taper by a fixed step, never by its counts). The sample words follow Fieldwork, the inspection app, through one
+report. Picked from three directions each ([design canvas](https://claude.ai/artifact/LwcVzCamHJBwdS65rgS7Ye)); each
+scored 8/10 or more in the real renderer, light and dark, 16:9 and 4:3. A Steps slide is never a title slide for Add
+Slide.
+
+- **Four Steps** (`slide-four-steps`). _Purpose_: a process at a glance, four stages from start to finish, what
+  happens in each and how long it takes. _Leads the eye_: the row of numbered accent discs on their rail, read left
+  to right. _Parts_: an eyebrow and the headline (what the process achieves) on the left, the total time set right as
+  a quiet label over a figure in display type; a full-width hairline rail with four numbered accent discs on it; under
+  each disc the step's name in bold, a line of what happens (quieter) and its time in a tinted pill. _When_: three to
+  five stages someone needs to understand, not do; steps the audience follows themselves are a How-To.
+- **How-To** (`slide-how-to`). _Purpose_: instructions the audience follows themselves. _Leads the eye_: the numbered
+  steps down the right. _Parts_: down the left an eyebrow, the title, a lead (how long it takes, quieter) and a soft
+  card of what to have ready (a small label, three items each beside an accent dot); down the right five steps over
+  hairlines, each its number in bold display type in the quieter ink, the instruction in bold and a hint (quieter).
+  _When_: a set-up, a how-to or a procedure people will do; an overview of stages is Four Steps, advice with no order
+  is Tips (Content).
+- **Funnel** (`slide-funnel-stages`). _Purpose_: stages that narrow, how many reach each one and where the most are
+  lost. _Leads the eye_: the worst drop, its share in a solid accent pill between two bands. _Parts_: down the left
+  four soft bands, centred, each narrower than the one above by a fixed step, holding the stage's name (small, bold,
+  quieter) over its count in display type; between bands the share that goes on, quiet, the worst one in the accent
+  pill; down the right an eyebrow, the headline naming where people are lost, a lead and, over a hairline at the foot,
+  the overall rate in display type, what it counts (quieter) and the source. _When_: a sign-up, sales or hiring
+  funnel of four stages; things ranked by one measure are Ranked Bars (Data).
+- **Cycle** (`slide-cycle-ring`). _Purpose_: stages that repeat, a loop that runs round on a rhythm. _Leads the eye_:
+  the ring and its four numbered discs. _Parts_: a ring (a circle in the hairline's slate, no fill) on the left with
+  four numbered accent discs at its quarters, clockwise from the top, and the rhythm set in its middle (a figure in
+  display type over a quiet line, "2 weeks" / "each turn of the loop"); down the right an eyebrow, the headline and the four stages over hairlines, each
+  its number in bold (quieter), its name in bold and a line of what happens (quieter). _When_: a process that loops
+  (a sprint, a review cycle, a habit); one that ends is Four Steps.
+- **Decision Flow** (`slide-decision-flow`). _Purpose_: how to decide: two questions that branch to three outcomes.
+  _Leads the eye_: the first question, then its Yes. _Parts_: an eyebrow and the headline; down the left two question
+  cards (soft, each a quiet number over the question in bold); from each an arrow right to its outcome, a tinted Yes
+  pill on it, and an arrow down from each question with an outlined No pill: the first's No leads to the second
+  question, the second's No to the last outcome; the outcomes down the right on outlined cards (a thin border in the
+  hairline's slate, no fill), each its name in bold and what it takes (quieter). _When_: a choice made by
+  answering questions in turn; options weighed side by side are Detail.
+- **Checklist** (`slide-checklist`). _Purpose_: what must be done before a date, done and still open, the open ones
+  leading. _Leads the eye_: the open checks in full ink with their solid accent due pills, then the count. _Parts_:
+  down the left an eyebrow, the title (the question the list answers) and, over a hairline at the foot, the count
+  done in display type ("5 of 7") and a quiet line; down the right seven checks over hairlines, each done one an accent
+  tick disc, its words and when it was done in the quieter ink, each open one an outlined circle, its words in bold
+  and its due date in an accent pill. _When_: a launch, go-live or event readiness check; actions with owners after a
+  meeting are Next Steps (Closing).
+- **Who Does What** (`slide-who-does-what`). _Purpose_: a process across the people or teams it passes between.
+  _Leads the eye_: the cards stepping down through the lanes, joined by arrows. _Parts_: an eyebrow and the headline;
+  four lanes across the slide between hairlines, each named on the left (the role in bold over where they work,
+  quieter); four step cards (soft), one in each owner's lane, stepping down and to the right, each half as wide again as
+  the step between them so the next card starts clear of the middle where its arrow leaves; each a numbered accent
+  disc, the step in bold and when (quieter), joined in order by angled pinned arrows. _When_: a handover between roles; one person's steps are Four
+  Steps.
+
+Every text of a Steps slide sits in a box more than 15% wider than its sample's words, so longer words typed in it wrap
+or shrink inside its column instead of widening across a neighbour (canvas "Text sized to its words").
+
+They replace the Steps slides that scored 3 to 4 out of 10 in the real renderer (Process, Process Flow, Funnel and
+Cycle, ids `slide-process`, `slide-process-flow`, `slide-funnel`, `slide-cycle`): type too small to read across a room,
+headings that named a topic, and a loop whose words were a footnote to its icons. A slide placed from one keeps its
+elements as they are; its stored layout names a layout no longer in the catalogue, so Add Slide after it starts on the
+title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an agent or a draft asking for one by id
+is refused (`layout_unknown`) naming the closest. The template decks that used Process Flow use Four Steps (Launch
+Keynote's Launch Plan, Workshop Kickoff's How It Runs) and Cycle (Class Lesson's water cycle).
+
 ### The other categories
 
 Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
 
-- **Steps**: **Process** (`slide-process`), **Process Flow** (four steps as pills joined by arrows, a note under each),
-  **Funnel** (`slide-funnel`) and **Cycle** (`slide-cycle`).
 - **Time**: **Timeline** (`slide-timeline`), **Milestones** (five years along a rail, a dot on it for each, what
   happened under it), **Roadmap** (`slide-roadmap`), **Now, Next, Later** (three cards of bullet points) and
   **Project Plan** (`slide-project-plan`).
@@ -1976,7 +2045,7 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   and a contact line), **Thank You and Image** (a thank you beside a full-height picture) and **Resources** (four
   links, each an icon in a disc, a title and where to find it).
 
-Sixty-four in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
+Sixty-seven in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
 and no two of its text boxes overlap on either shape.
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs

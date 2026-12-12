@@ -9,7 +9,7 @@
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import {
-  accentShape,
+  accentTick,
   columns,
   displayTitle,
   eyebrow,
@@ -34,7 +34,6 @@ export type AgendaSlideLayoutId =
 
 // A tick's colour over the accent disc. Near white, not white: a view re-inks a colour equal to one its theme painted
 // (a theme's white paper) on a dark page, which would sink the tick into its disc.
-const ON_ACCENT = '#fbfcfd';
 
 /** Type `wide` units tall on a 16:9 slide, `narrow` on a 4:3 one. */
 function sized(k: Kit, wide: number, small: number) {
@@ -233,7 +232,6 @@ export function objectivesSlide(k: Kit): Element[] {
   const tx = x0 + d + u * 5;
   const tw = W - tx;
   const rowH = H / OUTCOMES.length;
-  const tick = d * 0.72;
   // A 4:3 slide's narrower column gives an outcome two lines; a 16:9 one keeps it to one.
   const tight = narrowSlide(k);
   const noteAt = u * (tight ? 10.5 : 8.5);
@@ -253,13 +251,7 @@ export function objectivesSlide(k: Kit): Element[] {
       const y = i * rowH + (i ? u * 5 : u * 1);
       return [
         ...(i ? [hairline(k, x0, i * rowH, W - x0)] : []),
-        accentShape(k, 'circle', x0, y, d, d),
-        k.shape('icon', x0 + (d - tick) / 2, y + (d - tick) / 2, tick, tick, {
-          iconId: 'check',
-          // A line icon is drawn in its stroke colour: near white (ON_ACCENT) over the accent disc.
-          strokeColor: ON_ACCENT,
-          iconWeight: 'bold',
-        }),
+        ...accentTick(k, x0, y, d, 0.72),
         k.text(tx, y, tw, u * (tight ? 10 : 7), outcome, {
           ...sized(k, 4.6, 4.2),
           textBold: true,

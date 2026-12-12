@@ -9,6 +9,7 @@ import { CONTENT_SLIDE_LAYOUTS } from './slide-layouts-explain';
 import { HIGHLIGHTS_SLIDE_LAYOUTS } from './slide-layouts-highlights';
 import { MEDIA_SLIDE_LAYOUTS } from './slide-layouts-media';
 import { DATA_SLIDE_LAYOUTS } from './slide-layouts-data';
+import { STEPS_SLIDE_LAYOUTS } from './slide-layouts-steps';
 
 // docs/specs/007-editor/pages-mode.md "Layouts" and "Slide layouts" (Work Tracker 1728): both catalogues file their
 // layouts under the same eleven categories, in one order; no layout is in both; every layout says when to use it.
@@ -210,6 +211,26 @@ describe('the layout catalogues', () => {
       'slide-kpi-dashboard',
       'slide-market-share',
     ]) {
+      expect(pageLayoutById(gone as never)).toBeUndefined();
+    }
+  });
+  // Work Tracker 1734: Steps holds at least six slides that show how something is done, each a different job, none an
+  // infographic's and none with a picture frame an agent cannot fill.
+  it('show how something is done with at least six Steps slides, each a different job', () => {
+    const steps = SLIDE_LAYOUTS.filter((l) => l.category === 'steps');
+    expect(steps.length).toBeGreaterThanOrEqual(6);
+    expect(steps.map((l) => l.id)).toEqual(STEPS_SLIDE_LAYOUTS.map((l) => l.id));
+    expect(new Set(steps.map((l) => l.label)).size).toBe(steps.length);
+    for (const l of steps) {
+      expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
+      expect(l.whenToUse, l.id).toMatch(/\bFill\b/);
+      const built = l.build({ x: 0, y: 0, width: 1780, height: 1000, bleed: 60 });
+      expect(
+        built.some((el) => el.type === 'image'),
+        l.id,
+      ).toBe(false);
+    }
+    for (const gone of ['slide-process', 'slide-process-flow', 'slide-funnel', 'slide-cycle']) {
       expect(pageLayoutById(gone as never)).toBeUndefined();
     }
   });
