@@ -160,7 +160,7 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
         build: 4,
         labels: [
           'LUMEN 2.0 · LAUNCH PLAN',
-          'From beta to every app store in eight weeks',
+          'From beta to every app store',
           'START TO FINISH',
           '8 weeks',
           '01',
@@ -689,10 +689,12 @@ export function samplePortrait(frame: {
 }
 
 // An element in the slide's build band takes its column's step, left to right, rising in; an arrow follows its ends
-// and anything above or below the band is there from the start (template-content.md "Builds").
+// and anything above or below the band is there from the start (template-content.md "Builds"). So is anything wider
+// than a column and a half, such as the rail the steps sit on: it would otherwise arrive with one middle step.
 function withColumnBuild(el: Element, page: LaidOutPage, columns: number): Element {
   if (!isBoxed(el)) return el;
   const { x, y, width, height } = page.rect;
+  if (el.width > (width / columns) * 1.5) return el;
   const cx = el.x + el.width / 2 - x;
   const cy = el.y + el.height / 2 - y;
   if (cy < height * BUILD_TOP || cy > height * BUILD_FOOT) return el;

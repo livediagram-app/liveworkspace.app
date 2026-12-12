@@ -109,7 +109,11 @@ describe('the slide deck templates built from layouts', () => {
         for (const e of on) {
           const y = (centre(e).y - page.rect.y) / page.rect.height;
           const inBand = y >= BUILD_TOP && y <= BUILD_FOOT;
-          expect(buildOf(e) !== undefined, `${kind} ${slide.name} ${e.label}`).toBe(inBand);
+          // A rail across the steps (wider than a column and a half) is there from the start (Work Tracker 1734).
+          const spans = 'width' in e && e.width > (page.rect.width / slide.build) * 1.5;
+          expect(buildOf(e) !== undefined, `${kind} ${slide.name} ${e.label}`).toBe(
+            inBand && !spans,
+          );
           if (buildOf(e)) expect(buildOf(e)!.effect).toBe('rise');
         }
         // The slide's heading is never built.

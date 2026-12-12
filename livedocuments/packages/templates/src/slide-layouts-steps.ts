@@ -464,7 +464,7 @@ export function checklistSlide(k: Kit): Element[] {
   const footTop = u * 62;
   return [
     muted(eyebrow(k, 0, 0, colW, 'GO-LIVE · NORTHGATE')),
-    displayTitle(k, 0, u * 7.5, colW, u * 30, 'Ready to go live on 14 July?', 6.4, 5.2),
+    displayTitle(k, 0, u * 7.5, colW, u * 30, 'Ready to go live on 14\u00a0July?', 6.4, 5.2),
     hairline(k, 0, footTop, colW),
     k.text(0, footTop + u * 3, colW, u * 14, '5 of 7', display(k, 11, 9)),
     muted(
