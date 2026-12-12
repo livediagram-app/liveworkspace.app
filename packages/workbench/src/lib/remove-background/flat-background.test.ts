@@ -11,6 +11,11 @@ import {
 // liveworkspace/docs/specs/011-workbench/remove-background.md "How the cut-out is made": the flat-background key.
 
 type Px = [number, number, number];
+
+// The 2560 by 1440 picture is 3.7 million pixels to seed and key; coverage on a CI runner makes that over 5 s, past
+// vitest's default timeout (failed main at cbf0836, 2026-12-12). Coverage never judges the budget: cpuBudgetMs is
+// unbounded there, and vitest-budgets reruns this file plain (docs/ci.md "Speed budgets").
+const TIMEOUT_MS = 30_000;
 const picture = (w: number, h: number, at: (x: number, y: number) => Px) => {
   const rgba = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++)
@@ -91,7 +96,7 @@ describe('flatBackgroundAlpha', () => {
     expect(flatBackgroundAlpha(new Uint8ClampedArray(4), 1, 1)).toBeNull();
   });
 
-  it('keys a 2560 by 1440 picture within its CPU budget', () => {
+  it('keys a 2560 by 1440 picture within its CPU budget', { timeout: TIMEOUT_MS }, () => {
     const big = picture(2560, 1440, (x, y) => (Math.hypot(x - 1280, y - 720) < 500 ? INK : WHITE));
     expect(cpuMsOf(() => flatBackgroundAlpha(big, 2560, 1440))).toBeLessThan(cpuBudgetMs(3000));
   });
