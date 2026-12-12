@@ -118,6 +118,7 @@ export { WorkKinds, defaultStartHref, type StartHref } from './hero/WorkKinds';
 export {
   WORK_KINDS,
   workKindQuery,
+  workKindMakeQuery,
   workTiles,
   type WorkKind,
   type WorkTile,

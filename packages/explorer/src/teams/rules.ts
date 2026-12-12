@@ -113,3 +113,19 @@ export function deleteCopy(teamName: string) {
 
 export const TEAM_NAME_MAX = 80;
 export const ORGANISATION_MAX = 80;
+
+/** What New Team's Organisation field says under it (organisations.md): shared with the welcome's Team step. */
+export const ORGANISATION_HINT =
+  'The team starts a new organisation, named this or after the team, and you run it.';
+
+/** New Team's create call: in the organisation it is made from (its admins), else in a new one, named by the
+ *  Organisation field or, left empty, by the server after the team. The dialog and the welcome's Team step both send
+ *  this, so a team is made the same way from either. */
+export function newTeamInput(
+  input: { name: string; organisation: string | null },
+  inOrganisation: { id: string } | null,
+): { name: string; organisation?: string | null; organisationId?: string } {
+  return inOrganisation
+    ? { name: input.name, organisationId: inOrganisation.id }
+    : { name: input.name, organisation: input.organisation };
+}

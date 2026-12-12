@@ -2,10 +2,15 @@
 // Home's hero pictures liveknowledge's knowledgebases (docs/specs/013-workspace/explorer-home.md): each tile opens the
 // start on the group that holds its structure, before anything is made (`/new?category=`, Work Tracker 1617), so every
 // group it names must be one the start shows, and one `/new` reads as start first.
-import { WORK_KINDS, defaultStartHref, workKindQuery } from '@liveworkspace/explorer';
+import {
+  WORK_KINDS,
+  defaultStartHref,
+  workKindMakeQuery,
+  workKindQuery,
+} from '@liveworkspace/explorer';
 import { SETUP_STRUCTURES, STRUCTURE_GROUPS } from '@liveknowledge/knowledge';
 import { describe, expect, it } from 'vitest';
-import { newDocumentStartFirst } from './new-document-params';
+import { newDocumentStartFirst, newDocumentStructure } from './new-document-params';
 
 describe("liveknowledge's kinds on Home's hero", () => {
   it.each(WORK_KINDS.liveknowledge.map((k) => [k.label, k] as const))(
@@ -27,4 +32,22 @@ describe("liveknowledge's kinds on Home's hero", () => {
     expect(newDocumentStartFirst('?start=blank&category=engineering')).toBeNull();
     expect(newDocumentStartFirst('')).toBeNull();
   });
+});
+
+// The welcome's Start step links straight to the item a kind makes (liveworkspace/docs/specs/003-accounts/onboarding.md
+// "Start"): this app's own /new must read that link as the structure it names, one its catalogue has, and make it at once.
+describe('the kind the welcome opens, made at once', () => {
+  const kinds = WORK_KINDS.liveknowledge.filter((k) => k.makes);
+  it('has one', () => expect(kinds.length).toBeGreaterThan(0));
+  it.each(kinds.map((k) => [k.label, k] as const))(
+    '%s makes its structure through /new',
+    (_label, kind) => {
+      const href = defaultStartHref('liveknowledge')('liveknowledge', workKindMakeQuery(kind)!)!;
+      const url = new URL(href, 'https://www.example.app');
+      expect(url.pathname).toBe('/new');
+      const made = kind.makes!;
+      expect(newDocumentStructure(url.search)).toBe('structure' in made ? made.structure : null);
+      expect(newDocumentStartFirst(url.search)).toBeNull();
+    },
+  );
 });

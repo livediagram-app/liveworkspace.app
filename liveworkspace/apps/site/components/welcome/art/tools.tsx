@@ -29,7 +29,10 @@ function ChatCard({ ok, compact }: { ok: boolean; compact: boolean }) {
           liveworkspace
         </span>
       </div>
-      <div className="flex flex-1 flex-col gap-3 overflow-hidden p-3.5 text-[13px] leading-[1.45] text-slate-950 dark:text-slate-100">
+      <div
+        key={ok ? 'ok' : 'waiting'}
+        className="flex flex-1 animate-fade-in flex-col gap-3 overflow-hidden p-3.5 text-[13px] leading-[1.45] text-slate-950 dark:text-slate-100"
+      >
         {ok ? (
           <>
             <p className="max-w-[86%] self-end rounded-[16px_16px_4px_16px] bg-slate-100 px-3.5 py-2.5 dark:bg-[#232b3a]">
@@ -115,7 +118,10 @@ function TerminalCard({ ok, compact }: { ok: boolean; compact: boolean }) {
           Terminal
         </span>
       </div>
-      <div className="flex flex-1 flex-col gap-[5px] overflow-hidden px-4 py-3.5 font-mono text-[12.5px] leading-[1.45]">
+      <div
+        key={ok ? 'ok' : 'waiting'}
+        className="flex flex-1 animate-fade-in flex-col gap-[5px] overflow-hidden px-4 py-3.5 font-mono text-[12.5px] leading-[1.45]"
+      >
         {lines.map((line, i) => (
           <div key={i} className="truncate">
             {line}

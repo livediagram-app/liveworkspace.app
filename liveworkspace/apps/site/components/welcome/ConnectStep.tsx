@@ -3,7 +3,8 @@
 // Step 3, Connect (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"): Google Drive's mirror, Google
 // sign-in, and notifications in this browser (Add to Home Screen first on an iPhone or iPad). Each is Settings' own
 // door: Drive's /drive/connect, Better Auth's link-social and the push registration Settings › Phone Notifications
-// makes. Drive and Google leave for Google and come back here.
+// makes. Drive and Google leave for Google and come back here. Each is a tile of its own, and each is a button in the
+// picture too, doing what its tile does.
 import { useEffect, useState, type ReactNode } from 'react';
 import { driveConnectUrl, driveOutcomeOf, DRIVE_OUTCOME_PARAM } from '@liveworkspace/drive/client';
 import type { CloudSyncHost } from '@liveworkspace/settings-ui';
@@ -20,7 +21,9 @@ import {
   type PhoneHost,
   type PhoneSupport,
 } from '@liveworkspace/settings-ui/welcome';
-import { useStep } from './flow-context';
+import type { ArtItems } from './art';
+import { safeDestination } from './destinations';
+import { useArtItems, useStep } from './flow-context';
 import { BellIcon, DriveMark, GoogleMark, PhoneIcon } from './icons';
 import { FAINT, INK, MUTED, Pill, StatusPill, Toggle } from './ui';
 
@@ -51,8 +54,11 @@ function Row({
   title,
   description,
   control,
+  state,
   children,
 }: {
+  /** What the action shows (checking, off, on): a change cross-fades it. */
+  state: string;
   icon: ReactNode;
   title: string;
   description: ReactNode;
@@ -60,19 +66,29 @@ function Row({
   children?: ReactNode;
 }) {
   return (
-    <li className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 lg:py-0">
-      <div className="flex items-center gap-3.5">
+    // A tile of its own, so the three never read as one control: its icon and action on top on a desktop (the words
+    // under them), in one row on a phone, full width.
+    <li
+      data-connect-tile=""
+      className="flex flex-col gap-2 rounded-2xl bg-white/70 p-3.5 ring-1 ring-slate-900/10 lg:p-4 dark:bg-white/[0.04] dark:ring-white/10"
+    >
+      <div className="flex items-center gap-3.5 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-3 lg:gap-y-3">
         <span
           aria-hidden
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-slate-900/10 dark:bg-white/[0.07] dark:ring-white/10"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-slate-900/10 lg:col-start-1 lg:row-start-1 dark:bg-white/[0.07] dark:ring-white/10"
         >
           {icon}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:col-span-2 lg:row-start-2">
           <span className={`text-[15px] font-semibold leading-tight ${INK}`}>{title}</span>
           <span className={`text-[13px] leading-[18px] ${MUTED}`}>{description}</span>
         </span>
-        <span className="flex shrink-0 items-center">{control}</span>
+        <span
+          key={state}
+          className="flex shrink-0 animate-fade-in items-center lg:col-start-2 lg:row-start-1 lg:justify-self-end"
+        >
+          {control}
+        </span>
       </div>
       {children}
     </li>
@@ -97,6 +113,12 @@ async function readPushState(
     result.data.devices.some((d) => d.id === stored.id);
   return { state: mine ? 'on' : 'off', publicKey: result.data.publicKey };
 }
+
+const TILE_COLUMNS: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+};
 
 export function ConnectStep({
   drive,
@@ -201,16 +223,66 @@ export function ConnectStep({
     }
   };
 
+  const connectGoogleNow = () => {
+    setGoogle('busy');
+    markAway();
+    void connectGoogle().then((left) => {
+      if (left) return;
+      setGoogle('off');
+      setProblem('Couldn’t reach Google. Try again in a moment.');
+    });
+  };
+  const openGuide = () => {
+    setGuide((g) => g ?? thisBrowserGuide());
+    setGuideOpen(true);
+  };
+  const driveUrl = drive ? driveConnectUrl(drive.workspaceOrigin, here()) : null;
+
+  // The picture's satellites: each does what its tile's action does, or says it is done.
+  const artItems: ArtItems = {
+    ...(driveState === 'off' && driveUrl
+      ? {
+          drive: {
+            label: 'Connect Google Drive',
+            run: () => {
+              markAway();
+              window.location.assign(safeDestination(driveUrl));
+            },
+          },
+        }
+      : driveState === 'on'
+        ? { drive: { label: 'Google Drive is syncing', run: () => {}, disabled: true } }
+        : {}),
+    ...(google === 'off'
+      ? { google: { label: 'Connect Google sign-in', run: connectGoogleNow } }
+      : google === 'on' || google === 'busy'
+        ? {
+            google: {
+              label: google === 'on' ? 'Google sign-in connected' : 'Connecting Google sign-in',
+              run: () => {},
+              disabled: true,
+            },
+          }
+        : {}),
+    ...(support === 'needs-install'
+      ? { push: { label: 'Add to Home Screen for notifications', run: openGuide } }
+      : push === 'off' && publicKey
+        ? { push: { label: 'Turn on notifications', run: () => void turnOnPush() } }
+        : push === 'on' || push === 'busy'
+          ? {
+              push: {
+                label: push === 'on' ? 'Notifications are on' : 'Turning on notifications',
+                run: () => {},
+                disabled: true,
+              },
+            }
+          : {}),
+  };
+  useArtItems(artItems);
+
   const pushControl =
     support === 'needs-install' ? (
-      <Pill
-        kind="glass"
-        small
-        onClick={() => {
-          setGuide((g) => g ?? thisBrowserGuide());
-          setGuideOpen(true);
-        }}
-      >
+      <Pill kind="glass" small onClick={openGuide}>
         Add to Home Screen
       </Pill>
     ) : support === 'blocked' ? (
@@ -226,13 +298,20 @@ export function ConnectStep({
       />
     );
 
+  // As many columns as tiles shown on a desktop, so two never leave a gap where a third would be.
+  const shown = [driveState, google, push].filter((state) => state !== 'hidden').length;
+
   return (
     <>
-      <ul className="flex flex-col divide-y divide-slate-900/[0.07] lg:grid lg:grid-cols-3 lg:gap-6 lg:divide-y-0 dark:divide-white/[0.08]">
+      <ul
+        aria-label="What to connect"
+        className={`flex flex-col gap-2.5 lg:grid lg:gap-4 ${TILE_COLUMNS[shown] ?? 'lg:grid-cols-3'}`}
+      >
         {driveState !== 'hidden' ? (
           <Row
             icon={<DriveMark size={22} />}
             title="Google Drive"
+            state={driveState}
             description="Keep a copy of all your work in your Drive"
             control={
               driveState === 'on' ? (
@@ -240,12 +319,7 @@ export function ConnectStep({
               ) : driveState === 'loading' ? (
                 <StatusPill ok={false}>Checking</StatusPill>
               ) : (
-                <Pill
-                  kind="glass"
-                  small
-                  href={drive ? driveConnectUrl(drive.workspaceOrigin, here()) : undefined}
-                  onClick={markAway}
-                >
+                <Pill kind="glass" small href={driveUrl ?? undefined} onClick={markAway}>
                   Connect
                 </Pill>
               )
@@ -256,6 +330,7 @@ export function ConnectStep({
           <Row
             icon={<GoogleMark size={20} />}
             title="Google sign-in"
+            state={google === 'busy' ? 'off' : google}
             description="Sign in with one click, bring your picture"
             control={
               google === 'on' ? (
@@ -263,20 +338,7 @@ export function ConnectStep({
               ) : google === 'loading' ? (
                 <StatusPill ok={false}>Checking</StatusPill>
               ) : (
-                <Pill
-                  kind="glass"
-                  small
-                  busy={google === 'busy'}
-                  onClick={() => {
-                    setGoogle('busy');
-                    markAway();
-                    void connectGoogle().then((left) => {
-                      if (left) return;
-                      setGoogle('off');
-                      setProblem('Couldn’t reach Google. Try again in a moment.');
-                    });
-                  }}
-                >
+                <Pill kind="glass" small busy={google === 'busy'} onClick={connectGoogleNow}>
                   Connect
                 </Pill>
               )
@@ -293,6 +355,13 @@ export function ConnectStep({
               )
             }
             title="Notifications"
+            state={
+              support === 'needs-install' || support === 'blocked'
+                ? support
+                : push === 'loading'
+                  ? 'checking'
+                  : 'switch'
+            }
             description={
               support === 'needs-install'
                 ? 'On iPhone, add liveworkspace to your Home Screen first'
@@ -305,17 +374,20 @@ export function ConnectStep({
         ) : null}
       </ul>
       {driveState === 'hidden' && google === 'hidden' && push === 'hidden' ? (
-        <p className={`text-sm ${MUTED}`}>
+        <p className={`animate-fade-in text-sm ${MUTED}`}>
           Nothing to connect in this browser. You can connect Drive and notifications later in
           Settings.
         </p>
       ) : driveState !== 'hidden' || google !== 'hidden' ? (
-        <p className={`mt-4 text-[13px] lg:mt-5 ${FAINT}`}>
+        <p className={`mt-4 px-1 text-[13px] lg:mt-5 ${FAINT}`}>
           Drive and Google sign-in open Google, then bring you back to this step.
         </p>
       ) : null}
       {problem ? (
-        <p role="alert" className="mt-3 text-sm font-medium text-red-700 dark:text-red-300">
+        <p
+          role="alert"
+          className="mt-3 animate-fade-in text-sm font-medium text-red-700 dark:text-red-300"
+        >
           {problem}
         </p>
       ) : null}

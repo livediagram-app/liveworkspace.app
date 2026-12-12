@@ -1,15 +1,13 @@
 'use client';
 
 // The welcome's chrome (liveworkspace/docs/specs/003-accounts/onboarding.md "Layout"): each step's lede, the stage's
-// backdrop and scale, the keyboard's inset for the phone's action bar, reduced motion, the step bar and the loading
-// screen. WelcomeFlow.tsx lays them out.
+// backdrop and scale, the keyboard's inset for the phone's action bar, reduced motion and the loading screen.
+// WelcomeFlow.tsx lays them out.
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { ONBOARDING_STEPS, type OnboardingState } from '@liveworkspace/settings/onboarding';
-import { STEP_LABELS } from '@/lib/onboarding';
-import { SCREEN_APP, stepIndex, STEP_APPS, type Screen } from './flow-model';
+import { SCREEN_APP, type Screen } from './flow-model';
 import { ArrowIcon } from './icons';
 import { appGlow, Prism, tint } from './stage-parts';
-import { INK, MUTED } from './ui';
+import { MUTED } from './ui';
 
 /** The welcome's ledes, under each heading. */
 export const LEDES: Record<Exclude<Screen, 'welcome' | 'invited' | 'finish'>, string> = {
@@ -19,12 +17,15 @@ export const LEDES: Record<Exclude<Screen, 'welcome' | 'invited' | 'finish'>, st
   ai: 'Ask, summarise and draft in every app. Use ours, or bring a key from your own provider.',
   tools:
     'One MCP connection for Claude or any assistant, one CLI for your shell. Same account, every app.',
-  start: 'Pick an app and a starting point. It opens the moment you finish.',
+  start: 'Pick a starting point, it opens the moment you finish.',
 };
 
 /** The phone's fixed action bar, without the home bar's inset: 12 px above and below a 48 px button, and its 1 px top
  *  border. The step's content is padded by it so nothing hides under the bar. */
 export const PHONE_BAR_PX = 73;
+
+/** The top bar's height from `lg`: the logo and Finish later, nothing between. */
+export const HEADER_LG_PX = 80;
 
 /** How long the finish waits before opening the chosen start. */
 export const FINISH_OPENS_MS = 2000;
@@ -41,36 +42,37 @@ export function backdrop(screen: Screen): CSSProperties {
   } as CSSProperties;
 }
 
-/** The desktop stage's scale: its 1000 × 440 box made smaller when the window is narrow or the heading and dock under
- *  it (`rest`, measured) leave it less room, never larger. */
-export function useStageScale(rest: React.RefObject<HTMLDivElement | null>): number {
-  const [scale, setScale] = useState(1);
+/** Room kept under the desktop stage on a step: the heading's reserved height (STEP_HEAD_LG_PX) and the tallest dock
+ *  (the Team step's fields), with the gaps between. Every step's stage is sized from it, so no step's dock moves the
+ *  picture (onboarding.md "Behaviour", Motion). */
+export const STEP_REST_LG_PX = 566;
+/** Room kept under the stage off the steps (the welcome, the invitation, the finish: a heading and its actions). */
+export const OPEN_REST_LG_PX = 330;
+/** The heading block's reserved height on a desktop step: a one-line title and a two-line lede. */
+export const STEP_HEAD_LG_PX = 145;
+/** The smallest the stage is drawn: below it, the page scrolls rather than shrinking the picture to a thumbnail. */
+const STAGE_MIN_SCALE = 0.72;
+
+/** The desktop stage's scale for a window: its 1000 × 440 box made smaller when the window is narrow or short, never
+ *  larger. It depends on the window and on whether the screen is a step, never on the step's own heights, so moving
+ *  between steps keeps the picture's box still (no layout shift); it changes only on entering or leaving the steps. */
+export function stageScale(width: number, height: number, onStep: boolean): number {
+  const rest = onStep ? STEP_REST_LG_PX : OPEN_REST_LG_PX;
+  return Math.max(
+    STAGE_MIN_SCALE,
+    Math.min(1, (width - 64) / 1000, (height - HEADER_LG_PX - rest) / 440),
+  );
+}
+
+export function useStageScale(onStep: boolean): number {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
-    const fit = () => {
-      const under = rest.current?.offsetHeight ?? 360;
-      setScale(
-        // Never below 0.72: a tall dock (the Team step with invitations) lets the page scroll rather than shrink
-        // the picture to a thumbnail.
-        Math.max(
-          0.72,
-          Math.min(
-            1,
-            (window.innerWidth - 64) / 1000,
-            (window.innerHeight - 92 - under - 28) / 440,
-          ),
-        ),
-      );
-    };
+    const fit = () => setSize({ w: window.innerWidth, h: window.innerHeight });
     fit();
     window.addEventListener('resize', fit);
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
-    if (rest.current) observer?.observe(rest.current);
-    return () => {
-      window.removeEventListener('resize', fit);
-      observer?.disconnect();
-    };
-  }, [rest]);
-  return scale;
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  return size ? stageScale(size.w, size.h, onStep) : 1;
 }
 
 /** How far the on-screen keyboard covers the bottom of the page, so the phone's action bar rides above it. */
@@ -108,42 +110,6 @@ export function useReducedMotionQuery(): boolean {
 
 export const ARROW = <ArrowIcon size={17} strokeWidth={2.2} />;
 
-export function StepBar({ screen, state }: { screen: Screen; state: OnboardingState }) {
-  const current = stepIndex(screen);
-  return (
-    <ol aria-label="Setup steps" className="hidden items-center gap-2 lg:flex">
-      {ONBOARDING_STEPS.map((step, i) => {
-        const here = i === current;
-        const done = state.done.includes(step);
-        const skipped = state.skipped.includes(step);
-        const said = here ? 'current step' : done ? 'done' : skipped ? 'skipped' : 'to do';
-        return (
-          <li
-            key={step}
-            aria-current={here ? 'step' : undefined}
-            className="flex items-center gap-2"
-          >
-            {i > 0 ? (
-              <span aria-hidden className="h-px w-[18px] bg-slate-900/15 dark:bg-white/15" />
-            ) : null}
-            <span
-              className={`flex items-center gap-2 ${
-                here ? '' : done ? 'opacity-100' : skipped ? 'opacity-35' : 'opacity-60'
-              }`}
-            >
-              <Prism app={STEP_APPS[i] ?? null} size={here ? 22 : 16} />
-              <span className={here ? `text-[13px] font-semibold ${INK}` : 'sr-only'}>
-                {STEP_LABELS[step]}
-                <span className="sr-only">, {said}</span>
-              </span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 export function Loading() {
   return (
     <div role="status" className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
@@ -160,5 +126,3 @@ export function Loading() {
     </div>
   );
 }
-
-export { joinWords } from '@/lib/onboarding';

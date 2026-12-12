@@ -27,11 +27,49 @@ AI keys are a **signed-in-only** feature, like [API Tokens](/help/account-and-da
 </Step>
 
 <Step n={3}>
-  Make an API key in the provider's own console, paste it into the field, pick the model and press
-  **Save Key**.
+  Make an API key in the provider's own console (the steps are below), paste it into the field, pick
+  the model and press **Save Key**.
 </Step>
 
 The field hides what you type, and your browser is never offered it to save as a password. Before it is saved, the key is checked with one small request to the provider, so a mistyped key, a key with no credit or a key that cannot use the model is refused there and then, in plain words. Once saved, Settings shows only the provider, the model and "Key ending" with its last four characters.
+
+## Get an Anthropic Key
+
+<Step n={1}>
+  Sign in to the Anthropic Console at
+  [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys), or make an
+  account there.
+</Step>
+
+<Step n={2}>
+  Open **API Keys** and press **Create Key**. Give it a name you will recognise, such as
+  "liveworkspace".
+</Step>
+
+<Step n={3}>
+  Copy the key straight away: it starts `sk-ant-`, and Anthropic shows it only once. Paste it into
+  **Settings › AI** (or the welcome's Your AI step).
+</Step>
+
+Anthropic bills you for what Claude answers, so the account needs credit or billing set up under **Billing** in the console. A key on an account with no credit is refused when you save it.
+
+## Get an OpenAI Key
+
+<Step n={1}>
+  Sign in to the OpenAI platform at
+  [platform.openai.com/api-keys](https://platform.openai.com/api-keys), or make an account there.
+</Step>
+
+<Step n={2}>
+  Press **Create new secret key**, give it a name such as "liveworkspace", and create it.
+</Step>
+
+<Step n={3}>
+  Copy the key straight away: it starts `sk-`, and OpenAI shows it only once. Paste it into
+  **Settings › AI** (or the welcome's Your AI step).
+</Step>
+
+OpenAI bills you for what its models answer, so the account needs billing set up (a payment method or credit) under **Billing** in the platform. A key on an account with no credit is refused when you save it.
 
 ## A Team's Key
 

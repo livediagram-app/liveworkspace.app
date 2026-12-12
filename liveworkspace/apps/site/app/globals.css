@@ -30,6 +30,8 @@
 @source not '../../../../packages/subscription-ui/src/**/*.test.tsx';
 /* An app's own Delete Account dialog, which the Settings panel opens on that app's address (Work Tracker 1228). */
 @source '../../../../packages/workbench/src/components/dialogs/DeleteAccountDialog.tsx';
+/* The welcome's dock eases its height with the shared AnimatedHeightBox (its view-forward and view-back slides). */
+@source '../../../../packages/workbench/src/components/primitives/AnimatedHeightBox.tsx';
 /* The design system every app shares (@liveworkspace/ui): the Tooltip and HoverCard with the hint surface they
  * draw on, the dialog frame, the buttons and fields. All of it, so a piece a page starts using is never unstyled. */
 @source '../../../../packages/ui/src';

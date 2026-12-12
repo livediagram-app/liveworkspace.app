@@ -43,6 +43,10 @@ export type WorkKind = {
   mode?: string;
   /** Its picture, drawn into the box a tile hands it. */
   draw: (box: WorkBox) => ReactNode;
+  /** The item it makes at once, skipping the start, where something links straight to it (the welcome's Start step,
+   *  liveworkspace/docs/specs/003-accounts/onboarding.md): a template of the app's catalogue (`/new?template=`), or
+   *  liveknowledge's structure (`/new?structure=`). Each app's explorer-work-kinds test reads it with its own `/new`. */
+  makes?: { template: string } | { structure: string };
 };
 
 /** How many kinds every app shows, so each app's set has the same layout. */
@@ -54,6 +58,7 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       id: 'flowchart',
       label: 'Flowchart',
       category: 'processes',
+      makes: { template: 'flowchart' },
       draw: (b) => <MiniFlowchart {...b} />,
     },
     { id: 'mind-map', label: 'Mind Map', category: 'ideas', draw: (b) => <MiniMindMap {...b} /> },
@@ -77,6 +82,7 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       id: 'board',
       label: 'Board',
       category: 'boards',
+      makes: { template: 'kanban' },
       draw: (b) => <MiniBoard {...b} header={false} />,
     },
     {
@@ -109,6 +115,7 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       id: 'slide-deck',
       label: 'Slide Deck',
       category: 'blank-pages',
+      makes: { template: 'slide-deck' },
       draw: (b) => <MiniSlide {...b} />,
     },
     {
@@ -120,7 +127,13 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
     { id: 'poster', label: 'Poster', category: 'events', draw: (b) => <MiniPoster {...b} /> },
   ],
   livedesign: [
-    { id: 'logo', label: 'Logo', category: 'blank-pages', draw: (b) => <MiniLogo {...b} /> },
+    {
+      id: 'logo',
+      label: 'Logo',
+      category: 'blank-pages',
+      makes: { template: 'logo-design' },
+      draw: (b) => <MiniLogo {...b} />,
+    },
     {
       id: 'app-wireframe',
       label: 'App Wireframe',
@@ -142,6 +155,7 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       id: 'virtual-office',
       label: 'Virtual Office',
       category: 'office',
+      makes: { template: 'virtual-office' },
       draw: (b) => <MiniVirtualOffice {...b} />,
     },
     {
@@ -170,6 +184,7 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       id: 'company-knowledgebase',
       label: 'Company Wiki',
       category: 'team',
+      makes: { structure: 'company-knowledgebase' },
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
     {
@@ -211,6 +226,18 @@ export function workKindQuery(kind: WorkKind): string {
   const params = new URLSearchParams();
   if (kind.mode) params.set('mode', kind.mode);
   params.set('category', kind.category);
+  return params.toString();
+}
+
+/** The New route query that makes the kind's item at once (`template=<kind>` or `structure=<id>`), or null for a kind
+ *  that only opens its start. */
+export function workKindMakeQuery(kind: WorkKind): string | null {
+  if (!kind.makes) return null;
+  const params = new URLSearchParams(
+    'template' in kind.makes
+      ? { template: kind.makes.template }
+      : { structure: kind.makes.structure },
+  );
   return params.toString();
 }
 

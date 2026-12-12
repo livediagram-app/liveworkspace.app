@@ -15,7 +15,7 @@ import {
 } from '@liveworkspace/settings/presence';
 import type { Profile, ProfileHost } from '@liveworkspace/settings-ui';
 import { browserTimeZone, zoneOption, zoneOptions } from '@liveworkspace/settings-ui/welcome';
-import { useContinue, useStep } from './flow-context';
+import { useArtItems, useContinue, useStep } from './flow-context';
 import { initialsOf } from './flow-model';
 import { CheckIcon, ClockIcon } from './icons';
 import { FAINT, FieldLabel, GlassField, INK, MUTED, Toggle } from './ui';
@@ -137,6 +137,16 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
     }
   };
 
+  // The picture's orbiting colours pick, as the swatches do.
+  useArtItems(
+    Object.fromEntries(
+      PRESENCE_COLOURS.map((c) => [
+        c.value,
+        { label: `Choose ${c.name}`, pressed: color === c.value, run: () => void pick(c.value) },
+      ]),
+    ),
+  );
+
   useContinue(async () => {
     const cleaned = cleanProfileName(name);
     if (name.trim() === savedName.trim()) return true;
@@ -221,7 +231,7 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
                 setChangingZone(false);
                 void save({ timeZone: next }, 'Time zone saved.');
               }}
-              className={`h-12 w-full rounded-[14px] bg-white px-3 text-base ring-1 ring-slate-300 sm:text-sm dark:bg-[#151a24] dark:ring-white/15 ${INK}`}
+              className={`h-12 w-full animate-fade-in rounded-[14px] bg-white px-3 text-base ring-1 ring-slate-300 sm:text-sm dark:bg-[#151a24] dark:ring-white/15 ${INK}`}
             >
               {zones.map((z) => (
                 <option key={z.id} value={z.id}>
@@ -251,7 +261,7 @@ export function YouStep({ host, profile, accountName, picture }: YouProps) {
       {error ? (
         <p
           role="alert"
-          className="text-sm font-medium text-red-700 lg:col-span-3 dark:text-red-300"
+          className="animate-fade-in text-sm font-medium text-red-700 lg:col-span-3 dark:text-red-300"
         >
           {error}
         </p>

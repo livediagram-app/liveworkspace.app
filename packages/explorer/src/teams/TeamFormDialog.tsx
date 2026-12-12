@@ -10,7 +10,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { teamHeroArt } from '@liveworkspace/ui/dialog-hero-art/team';
 import { Dialog, DialogFooter } from '../ui/Dialog';
 import { RefreshTeamsButton } from './RefreshTeamsButton';
-import { ORGANISATION_MAX, TEAM_NAME_MAX } from './rules';
+import { ORGANISATION_HINT, ORGANISATION_MAX, TEAM_NAME_MAX } from './rules';
 
 export const TEAM_FIELD =
   'w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
@@ -126,9 +126,7 @@ export function TeamFormDialog({
                 onChange={(e) => setOrganisation(e.target.value)}
                 className={`${TEAM_FIELD} mt-1.5`}
               />
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                The team starts a new organisation, named this or after the team, and you run it.
-              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{ORGANISATION_HINT}</p>
             </div>
           ) : null}
           {error ? (

@@ -1,13 +1,19 @@
 'use client';
 
 // Step 6, Start (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"): each app with its own picture and a
-// starting point (the first of its kinds on Home's hero, WORK_KINDS), the chosen one opened when the flow finishes; and
+// starting point (one of its kinds on Home's hero, WORK_KINDS, made from its template at once), the chosen one opened
+// when the flow finishes; and
 // under it, Or bring work in: Notion, Confluence and a Markdown folder into liveknowledge, draw.io into livediagram.
 import type { CSSProperties } from 'react';
 import { BRAND_APPS, type BrandApp, type BrandStep } from '@liveworkspace/brand';
-import { WORK_KINDS, workKindQuery, type WorkKind } from '@liveworkspace/explorer/work-kinds';
+import {
+  WORK_KINDS,
+  workKindMakeQuery,
+  workKindQuery,
+  type WorkKind,
+} from '@liveworkspace/explorer/work-kinds';
 import { safeDestination } from './destinations';
-import { useStep } from './flow-context';
+import { useArtItems, useStep } from './flow-context';
 import { START_KINDS } from './art';
 import { WELCOME_APPS } from './stage-parts';
 import { INK, MUTED, FAINT } from './ui';
@@ -26,9 +32,11 @@ export function startKind(app: BrandApp): WorkKind {
   return kinds.find((k) => k.id === START_KINDS[app].kind) ?? kinds[0]!;
 }
 
-/** Where Open <template> goes: the app's New route, opened at the kind's start. */
+/** Where Open <template> goes: the app's New route making the kind's template (or liveknowledge's structure) at once,
+ *  the link each app's own explorer-work-kinds test reads with its /new. A kind with nothing to make opens its start. */
 export function startQuery(app: BrandApp): string {
-  return workKindQuery(startKind(app));
+  const kind = startKind(app);
+  return workKindMakeQuery(kind) ?? workKindQuery(kind);
 }
 
 /** Or bring work in: each source, the app it lands in and the query its door takes. */
@@ -52,6 +60,19 @@ export function StartStep({ app, onPick, importHref }: StartProps) {
   useEffect(() => {
     setArt({ start: { app, label: START_KINDS[app].label } });
   }, [setArt, app]);
+  // The picture's prisms pick, as the tiles do.
+  useArtItems(
+    Object.fromEntries(
+      WELCOME_APPS.map((a) => [
+        a,
+        {
+          label: `Choose ${START_KINDS[a].label} in ${a}`,
+          pressed: a === app,
+          run: () => onPick(a),
+        },
+      ]),
+    ),
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -115,9 +136,15 @@ export function StartStep({ app, onPick, importHref }: StartProps) {
               <li key={source.id}>
                 <a
                   href={safeDestination(href)}
+                  // A new tab: the welcome stays where it was (onboarding.md "Saved as you go").
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`relative inline-flex h-11 items-center rounded-full bg-white/75 px-3.5 text-[13px] font-semibold ring-1 ring-slate-900/10 hover:bg-white sm:h-9 dark:bg-white/[0.06] dark:ring-white/15 dark:hover:bg-white/[0.12] ${INK}`}
                 >
-                  <span className="text-optical-centre">{source.label}</span>
+                  <span className="text-optical-centre">
+                    {source.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </span>
                 </a>
               </li>
             );

@@ -3,7 +3,9 @@
 // The first-run setup at /welcome (liveworkspace/docs/specs/003-accounts/onboarding.md; blueprints/onboarding.md "The
 // page"): the session and the `onboarding` setting read first (signed out goes to sign in, a failed read or a finished
 // setup goes on to `next`), then the stage, its heading and the dock, one screen at a time. Every move writes the
-// setting and sends its event; nothing here stands between the person and their work.
+// setting and sends its event; nothing here stands between the person and their work. A move travels in its direction
+// (StepSwap, the dock's AnimatedHeightBox), has its own address (`?step=`) and is remembered for 10 minutes
+// (welcome-memory.ts).
 import {
   useCallback,
   useEffect,
@@ -14,6 +16,7 @@ import {
   type CSSProperties,
 } from 'react';
 import type { BrandApp } from '@liveworkspace/brand';
+import { AnimatedHeightBox } from '@liveworkspace/workbench/components/primitives/AnimatedHeightBox';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { ONBOARDING_STEPS, type OnboardingState } from '@liveworkspace/settings/onboarding';
 import { requestProfileHost, type Profile, type ProfileHost } from '@liveworkspace/settings-ui';
@@ -22,6 +25,7 @@ import { appImportHref } from '@liveworkspace/explorer/imports';
 import {
   createTeamsHost,
   teamErrorMessage,
+  type OrganisationRef,
   type PendingInvitation,
   type TeamsHost,
 } from '@liveworkspace/explorer/new-team';
@@ -43,7 +47,8 @@ import { setSessionColour, useSession } from '@/lib/session';
 import { teamPath } from '@/lib/teams';
 import { settingsErrorMessage } from '@/components/settings/settings-ui';
 import { Wordmark } from '@/components/Wordmark';
-import { START_KINDS, StageArt, type ArtState } from './art';
+import { START_KINDS, type ArtItems, type ArtState } from './art';
+import { ReduceMotionCtx } from './art/orbit';
 import { AiStep } from './AiStep';
 import { AWAY_KEY, ConnectStep } from './ConnectStep';
 import { StepCtx, type StepContext } from './flow-context';
@@ -60,6 +65,7 @@ import {
   previousScreen,
   primaryLabel,
   skip,
+  skippedLine,
   startOver,
   stepIndex,
   type Move,
@@ -71,20 +77,21 @@ import {
   ARROW,
   backdrop,
   FINISH_OPENS_MS,
-  joinWords,
-  LEDES,
   Loading,
   PHONE_BAR_PX,
-  StepBar,
   useKeyboardInset,
   useReducedMotionQuery,
   useStageScale,
 } from './flow-chrome';
 import { StartStep, startQuery } from './StartStep';
-import { invitationLine, TeamStep } from './TeamStep';
+import { FlowHead, StagePicture } from './flow-screens';
+import { StepSwap } from './step-swap';
+import { useWelcomeHistory } from './welcome-history';
+import { TeamStep, type MadeTeam } from './TeamStep';
 import { ToolsStep } from './ToolsStep';
 import { FAINT, GLASS, INK, MUTED, Pill } from './ui';
 import { wornColour, YouStep } from './YouStep';
+import { forgetWelcome, moveDirection, recallWelcome, stepHref } from './welcome-memory';
 
 const request: SettingsRequest = accountApi;
 
@@ -101,8 +108,13 @@ type Boot =
       opening: Screen;
       invitations: PendingInvitation[];
       memberOf: number;
+      organisations: OrganisationRef[];
       profile: Profile | null;
       reduceMotion: boolean;
+      /** Whose flow it is, for the 10-minute memory. */
+      account: string;
+      /** The Start pick remembered, if any. */
+      startApp: BrandApp | null;
     };
 
 export function WelcomeFlow() {
@@ -124,6 +136,7 @@ export function WelcomeFlow() {
     [accountName],
   );
 
+  const email = session.state === 'in' ? (session.email ?? '') : '';
   // Signed out: to sign in, back here after. Signed in: the setting, the invitations and the profile, together.
   const started = useRef(false);
   useEffect(() => {
@@ -156,20 +169,28 @@ export function WelcomeFlow() {
       } catch {
         // Storage off: a trip out to Google shows "Welcome back" on return.
       }
+      const account = (profile?.ok ? profile.data?.id : null) || email;
+      const quiet = again.current && (state === null || state.status === 'done');
+      // Back within 10 minutes: the screen it was left on, with no "Welcome back" (a continuation, not a return).
+      const memory = recallWelcome(account);
+      const fallback = state ?? { status: 'due', skipped: [], done: [] };
       setBoot({
         kind: 'ready',
         next: next.current,
-        state: state ?? { status: 'due', skipped: [], done: [] },
-        quiet: again.current && (state === null || state.status === 'done'),
-        resumed: isResume(state, again.current) && !away,
-        opening: openingScreen(state, again.current),
+        state: memory && quiet ? memory.state : fallback,
+        quiet,
+        resumed: !memory && isResume(state, again.current) && !away,
+        opening: memory?.screen ?? openingScreen(state, again.current),
         invitations: mine?.invitations ?? [],
         memberOf: mine?.teams.length ?? 0,
+        organisations: mine?.organisations ?? [],
         profile: profile?.ok ? profile.data : null,
         reduceMotion: read.all.reduceMotion === true,
+        account,
+        startApp: memory?.startApp ?? null,
       });
     })();
-  }, [session.state, teams, profileHost]);
+  }, [session.state, email, teams, profileHost]);
 
   if (boot.kind === 'loading' || session.state !== 'in') {
     return (
@@ -220,22 +241,30 @@ export function Flow({
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [toolsLive, setToolsLive] = useState(false);
-  const [startApp, setStartApp] = useState<BrandApp>('livediagram');
+  const [startApp, setStartApp] = useState<BrandApp>(boot.startApp ?? 'livediagram');
   const [finishOpens, setFinishOpens] = useState(false);
   const [message, setMessage] = useState('');
   const [joinError, setJoinError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
+  // Which way the last move went: 1 forward, -1 back. The step change slides that way.
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [artItems, setArtItems] = useState<ArtItems | null>(null);
+  // A team made on the Team step, shown again on coming back to it.
+  const [madeTeam, setMadeTeam] = useState<MadeTeam | null>(null);
   // When the flow opened: the invitation's days left are counted from here.
   const [openedAt] = useState(() => Date.now());
+  // The Connect step's hosts, made once: its effects read on each new one, and the flow re-renders as a step's
+  // picture changes.
+  const [driveHost] = useState(() => cloudSyncHost());
+  const phoneHost = useMemo(() => ({ request, app: 'liveworkspace' as const }), []);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const continueRun = useRef<(() => Promise<boolean>) | null>(null);
-  const rest = useRef<HTMLDivElement>(null);
-  const scale = useStageScale(rest);
   const keyboard = useKeyboardInset();
   const reduceQuery = useReducedMotionQuery();
   const invitation = boot.invitations[0] ?? null;
   const invited = invitation !== null;
+  const reduceMotion = boot.reduceMotion || reduceQuery;
 
   const profileName = boot.profile?.name ?? accountName;
   const colour = wornColour(boot.profile?.color ?? sessionColour, profileName);
@@ -257,7 +286,7 @@ export function Flow({
     connect: { drive: false, google: false, push: false },
     ai: { own: false, saved: false },
     tools: { mcp: false, cli: false },
-    start: { app: 'livediagram', label: START_KINDS.livediagram.label },
+    start: { app: startApp, label: START_KINDS[startApp].label },
   }));
 
   const ctx = useMemo<StepContext>(
@@ -267,6 +296,7 @@ export function Flow({
       },
       setArt: (patch) => setArtState((a) => ({ ...a, ...patch })),
       announce: (text) => setMessage(text),
+      setArtItems,
     }),
     [],
   );
@@ -287,16 +317,35 @@ export function Flow({
     [boot.quiet],
   );
 
+  // Where the flow is now, for the browser's Back and Forward and the 10-minute memory.
+  const here = useRef(screen);
   const go = useCallback(
-    (to: Screen, before: ((s: OnboardingState) => Move)[] = []) => {
+    (to: Screen, before: ((s: OnboardingState) => Move)[] = [], push = true) => {
       apply([...before, (s) => arrive(s, to)]);
       moved.current = true;
       setResumed(false);
       continueRun.current = null;
+      setDir(moveDirection(here.current, to));
+      if (push && to !== here.current) {
+        window.history.pushState({ welcome: to }, '', stepHref(window.location.href, to));
+      }
+      here.current = to;
       setScreen(to);
     },
     [apply],
   );
+
+  const browserMove = useCallback((to: Screen) => go(to, [], false), [go]);
+  useWelcomeHistory({
+    opening: boot.opening,
+    here,
+    go: browserMove,
+    account: boot.account,
+    screen,
+    startApp,
+    progress,
+    leaving,
+  });
 
   // The opening screen counts as reached (the welcome, or the step it picks up at), once. A layout effect, so it is
   // sent as the screen is committed: a passive effect can wait past a first press (Begin, Skip to my work), whose
@@ -337,8 +386,10 @@ export function Flow({
     return () => clearTimeout(timer);
   }, [screen, finishOpens, startApp, startHrefFor]);
 
+  // Leaving the flow for good (Finish later, Skip to my work, a team joined): nothing to come back to.
   const leaveFor = (href: string) => {
     setLeaving(true);
+    forgetWelcome();
     window.location.assign(safeDestination(href));
   };
 
@@ -406,33 +457,8 @@ export function Flow({
 
   const stepNo = stepIndex(screen);
   const isStep = stepNo >= 0;
-  const reduceMotion = boot.reduceMotion || reduceQuery;
-  const waiting = progress.skipped.length ? progress.skipped.map((s) => STEP_LABELS[s]) : [];
-
-  const headingText =
-    screen === 'welcome'
-      ? `Welcome in, ${firstName}.`
-      : screen === 'invited' && invitation
-        ? `${invitation.teamName} is waiting for you.`
-        : screen === 'finish'
-          ? `You are all set, ${firstName}.`
-          : isStep
-            ? `${STEP_TITLES[screen as keyof typeof STEP_TITLES]}.`
-            : '';
-  const lede =
-    screen === 'welcome'
-      ? 'Six live apps, one account, and everyone already in the work. Take two minutes to make it yours.'
-      : screen === 'invited' && invitation
-        ? `${invitation.invitedByName ?? 'Someone'} invited you to their team${
-            invitation.organisation ? ` at ${invitation.organisation}` : ''
-          }. Join and go straight to their work.`
-        : screen === 'finish'
-          ? finishOpens
-            ? `Every app is lit and ready. ${START_KINDS[startApp].label} is opening in ${startApp}.`
-            : 'Every app is lit and ready. Your Home is next.'
-          : isStep
-            ? LEDES[screen as keyof typeof LEDES]
-            : '';
+  const scale = useStageScale(isStep);
+  const skipped = skippedLine(progress.skipped);
 
   const primary = isStep
     ? primaryLabel(screen, { toolsConnected: toolsLive, startLabel: START_KINDS[startApp].label })
@@ -455,16 +481,20 @@ export function Flow({
             teams={teams}
             invitations={boot.invitations}
             memberOf={boot.memberOf}
+            organisations={boot.organisations}
+            made={madeTeam}
+            onMade={setMadeTeam}
+            onNo={onSkip}
             onJoined={(teamId) => void onJoin(teamId)}
           />
         );
       case 'connect':
         return (
           <ConnectStep
-            drive={cloudSyncHost()}
+            drive={driveHost}
             signInMethods={accountSecurity.signInMethods}
             connectGoogle={accountSecurity.connectGoogle}
-            phone={{ request, app: 'liveworkspace' }}
+            phone={phoneHost}
           />
         );
       case 'ai':
@@ -480,227 +510,178 @@ export function Flow({
 
   return (
     <StepCtx.Provider value={ctx}>
-      <div
-        className="wl-flow wl-stage relative flex min-h-dvh flex-col"
-        style={backdrop(screen)}
-        data-reduce-motion={reduceMotion || undefined}
-      >
-        <header className="relative z-10 flex h-16 shrink-0 items-center justify-between gap-4 px-5 lg:h-[92px] lg:px-9">
-          <span className="flex min-w-0 items-center">
-            <Wordmark className="max-[380px]:[&_[data-logotype]]:hidden" />
-          </span>
-          <StepBar screen={screen} state={progress} />
-          <span className="flex items-center gap-3">
-            {isStep ? (
-              <span className={`text-[13px] font-semibold lg:hidden ${MUTED}`}>
-                {stepNo + 1} of {ONBOARDING_STEPS.length}
-              </span>
-            ) : null}
-            {screen !== 'finish' ? (
-              <button
-                type="button"
-                onClick={onLater}
-                disabled={leaving}
-                className={`relative h-11 rounded-lg px-1 text-[15px] font-semibold underline decoration-slate-400 underline-offset-[5px] hover:decoration-current disabled:opacity-60 dark:decoration-slate-500 ${INK}`}
-              >
-                <span className="text-optical-centre">Finish later</span>
-              </button>
-            ) : null}
-          </span>
-        </header>
-
-        <main
-          className={`relative flex flex-1 flex-col items-center px-5 lg:px-8 lg:pb-8 ${
-            isStep ? 'max-lg:pb-[var(--wl-bar-pad)]' : 'pb-10 max-lg:justify-center'
-          }`}
-          // On a phone the step's end clears the fixed action bar: its height, the home bar's inset and the keyboard's.
-          style={
-            isStep
-              ? ({
-                  '--wl-bar-pad': `calc(${PHONE_BAR_PX + 24 + keyboard}px + env(safe-area-inset-bottom))`,
-                } as CSSProperties)
-              : undefined
-          }
+      <ReduceMotionCtx.Provider value={reduceMotion}>
+        <div
+          className="wl-flow wl-stage relative flex min-h-dvh flex-col"
+          style={{ ...backdrop(screen), '--wl-dir': dir } as CSSProperties}
+          data-reduce-motion={reduceMotion || undefined}
         >
-          {resumed ? (
-            <div
-              role="status"
-              className={`${GLASS} mb-3 flex w-full max-w-[640px] items-center justify-between gap-3 !rounded-2xl px-4 py-2.5 lg:absolute lg:top-0 lg:z-10 lg:w-auto`}
-            >
-              <span className={`text-sm ${INK}`}>
-                Welcome back, {firstName}. Picking up at{' '}
-                <b>{isStep ? STEP_TITLES[screen as keyof typeof STEP_TITLES] : 'the start'}</b>.
-              </span>
-              <button
-                type="button"
-                onClick={onStartOver}
-                className={`relative h-11 shrink-0 rounded-lg px-2 text-sm font-semibold underline underline-offset-4 sm:h-8 ${INK}`}
-              >
-                <span className="text-optical-centre">Start over</span>
-              </button>
-            </div>
-          ) : null}
+          <header className="relative z-10 flex h-16 shrink-0 items-center justify-between gap-4 px-5 lg:h-20 lg:px-9">
+            <span className="flex min-w-0 items-center">
+              <Wordmark className="max-[380px]:[&_[data-logotype]]:hidden" />
+            </span>
+            <span className="flex items-center gap-3">
+              {isStep ? (
+                <span
+                  key={`n-${stepNo}`}
+                  className={`animate-fade-in text-[13px] font-semibold lg:hidden ${MUTED}`}
+                >
+                  {stepNo + 1} of {ONBOARDING_STEPS.length}
+                </span>
+              ) : null}
+              {screen !== 'finish' ? (
+                <button
+                  type="button"
+                  onClick={onLater}
+                  disabled={leaving}
+                  className={`relative h-11 rounded-lg px-1 text-[15px] font-semibold underline decoration-slate-400 underline-offset-[5px] hover:decoration-current disabled:opacity-60 dark:decoration-slate-500 ${INK}`}
+                >
+                  <span className="text-optical-centre">Finish later</span>
+                </button>
+              ) : null}
+            </span>
+          </header>
 
-          {/* The picture: the desktop's stage, and the phone's own drawing. */}
-          <div key={`art-${screen}`} className="wl-art-in flex w-full justify-center">
-            <div className="hidden lg:block" style={{ width: 1000 * scale, height: 440 * scale }}>
+          <main
+            className={`relative flex flex-1 flex-col items-center px-5 lg:px-8 lg:pb-8 ${
+              isStep ? 'max-lg:pb-[var(--wl-bar-pad)]' : 'pb-10 max-lg:justify-center'
+            }`}
+            // On a phone the step's end clears the fixed action bar: its height, the home bar's inset and the keyboard's.
+            style={
+              isStep
+                ? ({
+                    '--wl-bar-pad': `calc(${PHONE_BAR_PX + 24 + keyboard}px + env(safe-area-inset-bottom))`,
+                  } as CSSProperties)
+                : undefined
+            }
+          >
+            {resumed ? (
               <div
-                style={{
-                  width: 1000,
-                  height: 440,
-                  transform: `scale(${scale})`,
-                  transformOrigin: 'top left',
-                }}
+                role="status"
+                className={`${GLASS} mb-3 flex w-full max-w-[640px] items-center justify-between gap-3 !rounded-2xl px-4 py-2.5 lg:absolute lg:top-0 lg:z-10 lg:w-auto`}
               >
-                <StageArt screen={screen} me={art} phone={false} />
+                <span className={`text-sm ${INK}`}>
+                  Welcome back, {firstName}. Picking up at{' '}
+                  <b>{isStep ? STEP_TITLES[screen as keyof typeof STEP_TITLES] : 'the start'}</b>.
+                </span>
+                <button
+                  type="button"
+                  onClick={onStartOver}
+                  className={`relative h-11 shrink-0 rounded-lg px-2 text-sm font-semibold underline underline-offset-4 sm:h-8 ${INK}`}
+                >
+                  <span className="text-optical-centre">Start over</span>
+                </button>
               </div>
-            </div>
-            <div className="flex w-full max-w-[455px] justify-center lg:hidden">
-              {screen === 'tools' ? (
-                <StageArt screen={screen} me={art} phone />
-              ) : (
-                <div className="origin-top scale-100 sm:scale-125 sm:pb-[60px]">
-                  <StageArt screen={screen} me={art} phone />
-                </div>
+            ) : null}
+
+            <StepSwap
+              id={screen}
+              reduce={reduceMotion}
+              render={(s, gone) => (
+                <StagePicture
+                  screen={s as Screen}
+                  me={art}
+                  scale={scale}
+                  // A leaving copy offers no buttons.
+                  items={gone || s !== screen ? undefined : (artItems ?? undefined)}
+                />
               )}
-            </div>
-          </div>
+            />
 
-          <div ref={rest} className="flex w-full flex-col items-center">
-            <div
-              key={`head-${screen}`}
-              className="wl-head-in mt-4 flex max-w-[1200px] flex-col items-center text-center lg:mt-2"
-            >
-              <h1
-                ref={heading}
-                tabIndex={-1}
-                className={`text-balance text-[32px] font-bold leading-[1.08] tracking-[-0.035em] outline-none sm:text-[44px] lg:text-[56px] ${INK}`}
-              >
-                {headingText}
-              </h1>
-              <p
-                className={`mt-2.5 max-w-[620px] text-pretty text-base leading-relaxed lg:mt-3 lg:text-lg ${MUTED}`}
-              >
-                {lede}
-              </p>
-            </div>
+            <div className="flex w-full flex-col items-center">
+              <StepSwap
+                id={screen}
+                reduce={reduceMotion}
+                late
+                clip
+                render={(s, gone) => (
+                  <FlowHead
+                    screen={s as Screen}
+                    gone={gone}
+                    headingRef={heading}
+                    firstName={firstName}
+                    invitation={invitation}
+                    openedAt={openedAt}
+                    opens={finishOpens ? startApp : null}
+                    startHref={startHrefFor(startApp)}
+                    next={next}
+                    skipped={skipped}
+                    leaving={leaving}
+                    joining={joining}
+                    joinError={joinError}
+                    onBegin={() =>
+                      go(nextScreen('welcome', invited), [(m) => complete(m, 'welcome')])
+                    }
+                    onLater={onLater}
+                    onJoin={() => void onJoin()}
+                    onProfileFirst={() => go('you')}
+                  />
+                )}
+              />
 
-            {screen === 'welcome' ? (
-              <div className="mt-7 flex w-full max-w-[360px] flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
-                <Pill
-                  onClick={() =>
-                    go(nextScreen('welcome', invited), [(s) => complete(s, 'welcome')])
-                  }
-                  after={ARROW}
+              {isStep ? (
+                <section
+                  aria-label={`${STEP_LABELS[screen as keyof typeof STEP_LABELS]} choices`}
+                  className={`${GLASS} wl-dock-in mt-6 w-full max-w-[1120px] p-4 sm:p-5 lg:mt-7 lg:px-6 lg:pb-0 lg:pt-5`}
                 >
-                  Begin
-                </Pill>
-                <Pill kind="glass" onClick={onLater} disabled={leaving}>
-                  Skip to my work
-                </Pill>
-              </div>
-            ) : null}
-
-            {screen === 'invited' && invitation ? (
-              <div className="mt-7 flex w-full max-w-[360px] flex-col items-center gap-3 sm:max-w-none">
-                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                  <Pill onClick={() => void onJoin()} busy={joining} after={ARROW}>
-                    {joining ? 'Joining…' : `Join ${invitation.teamName}`}
-                  </Pill>
-                  <Pill kind="glass" onClick={() => go('you')}>
-                    Set up my profile first
-                  </Pill>
-                </div>
-                <p className={`text-[13px] ${FAINT}`}>{invitationLine(invitation, openedAt)}</p>
-                {joinError ? (
-                  <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">
-                    {joinError}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-
-            {screen === 'finish' ? (
-              <div className="mt-7 flex w-full max-w-[360px] flex-col items-center gap-5 sm:max-w-none">
-                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                  {finishOpens ? (
-                    <Pill href={startHrefFor(startApp)} after={ARROW}>
-                      Open {START_KINDS[startApp].label}
+                  {/* The dock stays; its body slides in the way the move went, and its height eases to fit, on a
+                      step change and on every change inside a step. Room round the body keeps focus rings unclipped. */}
+                  <AnimatedHeightBox
+                    viewKey={screen}
+                    enter={reduceMotion ? 'fade' : dir > 0 ? 'forward' : 'back'}
+                    className="-mx-2 -mt-2 px-2"
+                  >
+                    <div className="pt-2">{stepBody}</div>
+                  </AnimatedHeightBox>
+                  {/* The actions: the dock's footer on a desktop, a bar in the thumb zone on a phone. */}
+                  <div
+                    className="fixed inset-x-0 z-20 flex items-center gap-2 border-t border-slate-900/10 bg-[#f7f8fb] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 lg:static lg:mt-5 lg:border-slate-900/[0.07] lg:bg-transparent lg:px-0 lg:pb-5 lg:pt-4 dark:border-white/10 dark:bg-[#05070c] lg:dark:bg-transparent"
+                    style={{ bottom: keyboard }}
+                  >
+                    <span
+                      className={`mr-auto hidden items-center gap-2 text-[13px] font-medium lg:flex ${FAINT}`}
+                    >
+                      <CheckIcon
+                        size={14}
+                        strokeWidth={2.4}
+                        className="text-emerald-700 dark:text-emerald-400"
+                      />
+                      <span key={`saved-${stepNo}`} className="animate-fade-in">
+                        Saved as you go · {stepNo + 1} of {ONBOARDING_STEPS.length}
+                      </span>
+                    </span>
+                    {stepNo > 0 ? (
+                      <Pill kind="ghost" onClick={onBack} className="animate-fade-in max-lg:px-3.5">
+                        Back
+                      </Pill>
+                    ) : null}
+                    <Pill
+                      kind="ghost"
+                      onClick={onSkip}
+                      className={`max-lg:px-3.5 ${stepNo > 0 ? '' : 'max-lg:mr-auto'}`}
+                    >
+                      Skip
                     </Pill>
-                  ) : null}
-                  <Pill
-                    kind={finishOpens ? 'glass' : 'primary'}
-                    href={next}
-                    after={finishOpens ? undefined : ARROW}
-                  >
-                    Go to Home
-                  </Pill>
-                </div>
-                {waiting.length ? (
-                  <p className={`${GLASS} max-w-[520px] !rounded-2xl px-4 py-3 text-sm ${MUTED}`}>
-                    <b className={INK}>
-                      {waiting.length === 1
-                        ? 'One step is waiting.'
-                        : `${waiting.length} steps are waiting.`}
-                    </b>{' '}
-                    {joinWords(waiting)} {waiting.length === 1 ? 'stays' : 'stay'} dim up top. Home
-                    shows one card for {waiting.length === 1 ? 'it' : 'them'}, once.
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-
-            {isStep ? (
-              <section
-                key={`dock-${screen}`}
-                aria-label={`${STEP_LABELS[screen as keyof typeof STEP_LABELS]} choices`}
-                className={`${GLASS} wl-dock-in mt-6 w-full max-w-[1120px] p-4 sm:p-5 lg:mt-7 lg:px-6 lg:pb-0 lg:pt-5`}
-              >
-                {stepBody}
-                {/* The actions: the dock's footer on a desktop, a bar in the thumb zone on a phone. */}
-                <div
-                  className="fixed inset-x-0 z-20 flex items-center gap-2 border-t border-slate-900/10 bg-[#f7f8fb] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 lg:static lg:mt-5 lg:border-slate-900/[0.07] lg:bg-transparent lg:px-0 lg:pb-5 lg:pt-4 dark:border-white/10 dark:bg-[#05070c] lg:dark:bg-transparent"
-                  style={{ bottom: keyboard }}
-                >
-                  <span
-                    className={`mr-auto hidden items-center gap-2 text-[13px] font-medium lg:flex ${FAINT}`}
-                  >
-                    <CheckIcon
-                      size={14}
-                      strokeWidth={2.4}
-                      className="text-emerald-700 dark:text-emerald-400"
-                    />
-                    Saved as you go · {stepNo + 1} of {ONBOARDING_STEPS.length}
-                  </span>
-                  {stepNo > 0 ? (
-                    <Pill kind="ghost" onClick={onBack} className="max-lg:px-3.5">
-                      Back
+                    <Pill
+                      onClick={() => void onContinue()}
+                      busy={busy}
+                      after={ARROW}
+                      className="max-lg:ml-auto max-lg:min-w-0 max-lg:flex-1"
+                    >
+                      <span key={primary} className="inline-block animate-fade-in">
+                        {primary}
+                      </span>
                     </Pill>
-                  ) : null}
-                  <Pill
-                    kind="ghost"
-                    onClick={onSkip}
-                    className={`max-lg:px-3.5 ${stepNo > 0 ? '' : 'max-lg:mr-auto'}`}
-                  >
-                    Skip
-                  </Pill>
-                  <Pill
-                    onClick={() => void onContinue()}
-                    busy={busy}
-                    after={ARROW}
-                    className="max-lg:ml-auto max-lg:min-w-0 max-lg:flex-1"
-                  >
-                    {primary}
-                  </Pill>
-                </div>
-              </section>
-            ) : null}
-          </div>
-        </main>
-        <p aria-live="polite" className="sr-only">
-          {message}
-        </p>
-      </div>
+                  </div>
+                </section>
+              ) : null}
+            </div>
+          </main>
+          <p aria-live="polite" className="sr-only">
+            {message}
+          </p>
+        </div>
+      </ReduceMotionCtx.Provider>
     </StepCtx.Provider>
   );
 }
