@@ -50,6 +50,8 @@ export type ExplorerView =
   | { kind: 'shape-libraries'; team?: string }
   // The walkthroughs on its items (only where the host records them).
   | { kind: 'walkthroughs'; team?: string }
+  // My Work's Brand: the person's own kit (brand-kit.md "Where people edit it"); a team's is its team view's tab.
+  | { kind: 'brand' }
   // What the host app keeps only in this browser (only where the host can read it: the app's own address), narrowed
   // by the lens in this browser, since the index never sees them. At its root, or in one of its own folders.
   | ({ kind: 'offline'; folder?: string } & Lensed);
@@ -120,6 +122,7 @@ export type ItemsView = Exclude<
       | 'gallery'
       | 'shape-libraries'
       | 'walkthroughs'
+      | 'brand'
       | 'offline'
       | 'usage'
       | 'dashboard'
@@ -161,6 +164,8 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
     case 'shape-libraries':
     case 'walkthroughs':
       return `${b}/${view.kind}${view.team ? `?team=${enc(view.team)}` : ''}`;
+    case 'brand':
+      return `${b}/brand`;
     case 'organisation': {
       const tab = view.tab && view.tab !== DEFAULT_ORGANISATION_TAB ? `&tab=${view.tab}` : '';
       return `${b}/organisation?id=${enc(view.id)}${tab}`;
@@ -222,6 +227,7 @@ export function viewFromLocation(
     case 'invites':
     case 'usage':
     case 'dashboard':
+    case 'brand':
       return { kind: section };
     case 'shape-libraries':
     case 'walkthroughs':
@@ -364,6 +370,7 @@ export const VIEW_TITLES: Record<Exclude<ExplorerViewKind, 'folder' | 'team'>, s
   inbox: SIDEBAR_LABELS.inbox,
   shared: SIDEBAR_LABELS.shared,
   all: SIDEBAR_LABELS.myWork,
+  brand: SIDEBAR_LABELS.myWork,
   dashboard: SIDEBAR_LABELS.myWork,
   // A tab of My Work's page, whose heading names the space.
   usage: SIDEBAR_LABELS.myWork,

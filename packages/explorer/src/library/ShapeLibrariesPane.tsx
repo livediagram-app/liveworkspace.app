@@ -31,11 +31,17 @@ export function ShapeLibrariesPane({
   host,
   compact = false,
   emptyAction,
+  onCount,
+  quietEmpty = false,
 }: {
   host: ShapeLibrariesHost;
   compact?: boolean;
   /** Under the empty state: the way to bring a library in (Import from draw.io). */
   emptyAction?: ReactNode;
+  /** Told how many libraries there are once read. */
+  onCount?: (count: number) => void;
+  /** Empty, draws nothing: the page shows its own empty state. */
+  quietEmpty?: boolean;
 }) {
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [version, setVersion] = useState(0);
@@ -51,6 +57,10 @@ export function ShapeLibrariesPane({
     return () => controller.abort();
   }, [host, version]);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  const count = loaded.status === 'ready' ? loaded.libraries.length : null;
+  useEffect(() => {
+    if (count !== null) onCount?.(count);
+  }, [count, onCount]);
   const replace = (id: string, next: ShapeLibrary | null) =>
     setLoaded((l) =>
       l.status === 'ready'
@@ -95,6 +105,7 @@ export function ShapeLibrariesPane({
     );
   }
   if (loaded.libraries.length === 0) {
+    if (quietEmpty) return null;
     return (
       <EmptyState
         compact={compact}

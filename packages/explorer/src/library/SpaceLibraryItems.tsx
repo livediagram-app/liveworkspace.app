@@ -48,12 +48,18 @@ export function SpaceLibraryItems({
   host,
   team,
   onMissing,
+  onCount,
+  quietEmpty = false,
 }: {
   host: SpaceLibraryHost;
   // The team whose items these are (its name in the empty state's words), or null for My Work's.
   team: { name: string } | null;
   // The Library door says the person is not in the team.
   onMissing?: () => void;
+  /** Told how many items there are once read: the page decides what an empty list shows (one empty state for all). */
+  onCount?: (count: number) => void;
+  /** Empty, draws nothing: the page shows its own empty state. */
+  quietEmpty?: boolean;
 }) {
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [version, setVersion] = useState(0);
@@ -74,6 +80,10 @@ export function SpaceLibraryItems({
     );
     return () => controller.abort();
   }, [host, version, onMissing]);
+  const count = loaded.status === 'ready' ? loaded.items.length : null;
+  useEffect(() => {
+    if (count !== null) onCount?.(count);
+  }, [count, onCount]);
   const groups = useMemo(
     () => (loaded.status === 'ready' ? itemsByFolder(loaded.items) : []),
     [loaded],
@@ -111,11 +121,10 @@ export function SpaceLibraryItems({
       </div>
     );
   if (loaded.items.length === 0)
-    return (
+    return quietEmpty ? null : (
       <EmptyState
-        compact
-        icon={<ShapesIcon size={24} />}
-        title="Nothing saved here yet"
+        icon={<ShapesIcon size={28} />}
+        title="No shapes saved yet"
         description={
           team
             ? `Select shapes in an editor and choose Save to Library, then ${team.name}, to share them with the team.`

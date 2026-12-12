@@ -96,6 +96,10 @@ export const WIDGET_NAMES = {
   cards: 'My Cards',
   folder: 'Folder',
   knowledge: 'Ask Knowledge',
+  changed: 'Recently Changed',
+  links: 'Shared by Link',
+  trash: 'Trash',
+  activity: 'Activity',
 } as const;
 
 /** A widget's name as its buttons and announcements say it: a folder's by its folder's name. */
@@ -116,7 +120,10 @@ export function widgetShown(
   if (id === 'inbox') return can.inbox;
   const added = addedWidgetOf(id);
   if (!added) return true;
-  return added.kind === 'folder' || can[added.kind];
+  if (added.kind === 'folder') return true;
+  if (added.kind === 'cards' || added.kind === 'knowledge') return can[added.kind];
+  // A space Dashboard's widget, across every space: wherever Home is.
+  return true;
 }
 
 const live = (i: ShownItem) => i.trashedAt === null;
@@ -198,6 +205,8 @@ export function HomeDashboard() {
       inbox: inboxShown,
       cards: inboxShown && viewerId !== null,
       knowledge: knowledgeShown,
+      // A space Dashboard's widgets, across every space you are in (one-explorer.md "One set of widgets").
+      spaces: true,
     }),
     [inboxShown, viewerId, knowledgeShown],
   );

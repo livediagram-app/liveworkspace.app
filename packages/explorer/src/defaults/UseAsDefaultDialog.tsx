@@ -28,6 +28,7 @@ export function UseAsDefaultDialog({
 }) {
   const { folders, defaults, defaultEntries, kind, openDialog } = useExplorer();
   const titleId = useId();
+  const groupId = useId();
   const folder = folderId === null ? null : folders.byId.get(folderId);
   if (folderId !== null && !folder) return null;
   const name = folder ? folder.name : SIDEBAR_LABELS.myWork;
@@ -40,31 +41,37 @@ export function UseAsDefaultDialog({
   return (
     <Dialog
       onClose={onClose}
+      // Named with the folder (the short visible title doesn't say which), so not by the heading.
       ariaLabel={`Use ${quoted(name)} as Default for`}
-      titleId={titleId}
       size="sm"
     >
       <HeroDialogHeader
         art={useAsDefaultHeroArt}
         titleId={titleId}
-        title={
-          <Tooltip label={`Use ${quoted(name)} as Default for`}>
-            <span>{`Use ${quoted(name)} as Default for`}</span>
-          </Tooltip>
+        title="Use as Default"
+        subtitle={
+          <>
+            New {kind.lowerMany} you make without choosing a place go to{' '}
+            <Tooltip label={name}>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
+                {quoted(name)}
+              </span>
+            </Tooltip>
+            .
+          </>
         }
-        subtitle={`New ${kind.lowerMany} you make without choosing a place are saved in your default folder.`}
         onClose={onClose}
       />
-      <fieldset className="px-6 py-4">
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          New {kind.lowerMany} that open as
-        </legend>
+      <div role="group" aria-labelledby={groupId} className="flex flex-col gap-2.5 px-6 pt-5 pb-5">
+        <span id={groupId} className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+          Save Here by Default
+        </span>
         {defaults.status === 'failed' ? (
           <Callout tone="error" role="alert">
             Couldn’t load your default folders.
           </Callout>
         ) : null}
-        <ul className="flex flex-col gap-1">
+        <ul className="m-0 flex list-none flex-col divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 p-0 dark:divide-slate-700 dark:border-slate-700">
           {defaultEntries.map((entry) => {
             const checked = folder
               ? defaults.defaults.get(entry.key) === folder.id
@@ -73,9 +80,32 @@ export function UseAsDefaultDialog({
             const locked = !folder && checked;
             return (
               <li key={entry.key}>
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800">
+                <label
+                  className={`relative flex min-h-12 items-center gap-3 px-3.5 py-2.5 text-sm transition-colors ${
+                    locked
+                      ? 'cursor-default'
+                      : 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                  }`}
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium text-slate-800 dark:text-slate-100">
+                      {entry.label}
+                    </span>
+                    {locked ? (
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        Saved here now. Choose another folder to change it.
+                      </span>
+                    ) : null}
+                  </span>
+                  {locked ? (
+                    <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11.5px] font-semibold text-brand-700 ring-1 ring-brand-200 dark:bg-brand-500/15 dark:text-brand-200 dark:ring-brand-500/30">
+                      <span className="text-optical-centre">Default</span>
+                    </span>
+                  ) : null}
                   <input
                     type="checkbox"
+                    // Named by the kind alone: the locked row's note and pill would otherwise join its name.
+                    aria-label={entry.label}
                     disabled={!ready || locked}
                     checked={checked}
                     onChange={() =>
@@ -83,15 +113,18 @@ export function UseAsDefaultDialog({
                         ? defaults.clear(entry.key)
                         : defaults.set(entry.key, folder.id))
                     }
-                    className="h-4 w-4 accent-brand-600"
+                    className={
+                      locked
+                        ? 'sr-only'
+                        : 'size-[18px] shrink-0 cursor-pointer rounded accent-brand-600 disabled:cursor-not-allowed'
+                    }
                   />
-                  {entry.label}
                 </label>
               </li>
             );
           })}
         </ul>
-      </fieldset>
+      </div>
       <DialogFooter>
         <Button
           variant="secondary"

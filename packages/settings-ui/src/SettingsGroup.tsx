@@ -19,9 +19,10 @@ export const SETTINGS_CARD =
   'rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800';
 
 // A cell's slot in the card: the hairline above every cell but the first, and the card's
-// corners on the first and last, so a cell's hover tint follows the card's outline.
+// corners on the first and last, so a cell's hover tint follows the card's outline. A cell that continues the one above
+// it (Time Zone under Name and Colour, owner 2026-12-12) carries `data-settings-joined` and has no hairline.
 export const SETTINGS_CARD_SLOT =
-  'border-t border-slate-100 first:rounded-t-xl first:border-t-0 last:rounded-b-xl dark:border-slate-700/70';
+  'border-t border-slate-100 first:rounded-t-xl first:border-t-0 last:rounded-b-xl has-[[data-settings-joined]]:border-t-0 dark:border-slate-700/70';
 
 // A small label's type: a pane's section heading and a rail's group heading, so the two read as the same kind of
 // label.

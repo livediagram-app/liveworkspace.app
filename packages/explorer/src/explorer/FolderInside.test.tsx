@@ -282,15 +282,16 @@ describe('on the Explorer and its panel', () => {
     expect(tiles()).toBe(3);
     expect(lastPreviews()).toEqual({});
 
-    const which = screen.getByRole('group', { name: 'Which apps' });
-    fireEvent.click(within(which).getByRole('button', { name: 'liveplanner' }));
+    // The header's Which apps picker (owner, 2026-12-12): one app ticked narrows the counts.
+    fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'liveplanner' }));
     await waitFor(() => expect(count()).toBe('1 plan'));
     expect(badges()).toBe('liveplanner');
     expect(tiles()).toBe(1);
     // The same one request for the cards shown, asking for the app's.
     expect(lastPreviews()).toEqual({ app: 'liveplanner' });
 
-    fireEvent.click(within(which).getByRole('button', { name: 'All Apps' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /^All Apps/ }));
     await waitFor(() => expect(count()).toBe('3 files'));
     expect(badges()).toBe('liveplanner livediagram livedocuments');
     expect(index.calls.filter((c) => c.method === 'folderPreviews')).toHaveLength(3);
@@ -318,11 +319,8 @@ describe('on the Explorer and its panel', () => {
     const held = () =>
       document.querySelector('[data-folder-row="mix"] [data-folder-held]')?.textContent;
     await waitFor(() => expect(held()).toMatch(/^2 /));
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Which apps' })).getByRole('button', {
-        name: 'liveplanner',
-      }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'liveplanner' }));
     await waitFor(() => expect(held()).toBe('1 plan'));
     expect(
       document

@@ -3,12 +3,15 @@
 // One widget a person added (one-explorer.md "Widgets you add"), by its layout id: My Cards, a Folder or Ask
 // Knowledge. Its own chunk, so the three stay out of the Explorer's first load until one is on Home.
 
-import type { ReactNode } from 'react';
-import { addedWidgetOf, type HomeWidgetId } from '@liveworkspace/index-client';
+import { lazy, type ReactNode } from 'react';
+import { addedWidgetOf, isHomeSpaceWidget, type HomeWidgetId } from '@liveworkspace/index-client';
 import AskKnowledgeWidget from './AskKnowledgeWidget';
 import FolderWidget from './FolderWidget';
 import MyCardsWidget from './MyCardsWidget';
 import type { Look } from './RecentWidget';
+
+// A space Dashboard's widget across every space (one-explorer.md "One set of widgets"): its own chunk.
+const AllSpacesWidget = lazy(() => import('../space-dash/AllSpacesWidget'));
 
 export default function AddedWidget({
   id,
@@ -28,6 +31,10 @@ export default function AddedWidget({
   const added = addedWidgetOf(id);
   if (!added) return null;
   if (added.kind === 'cards') return <MyCardsWidget {...shared} />;
+  if (isHomeSpaceWidget(added.kind))
+    return (
+      <AllSpacesWidget id={added.kind} editBar={shared.editBar} className={shared.className} />
+    );
   const target = added.target!;
   return added.kind === 'folder' ? (
     <FolderWidget

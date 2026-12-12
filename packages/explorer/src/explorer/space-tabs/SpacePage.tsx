@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
 import { MyWorkIcon } from '../../ui/icons';
-import { SpaceProBadge } from '../../teams/TeamPlan';
+import { SpacePlanBadge } from '../../teams/TeamPlan';
 import { SIDEBAR_LABELS } from '../../views';
 import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
@@ -62,8 +62,12 @@ function OwnSpacePage({
       tab={tab}
       filesCount={filesCount}
       title={offline ? SIDEBAR_LABELS.thisBrowser : SIDEBAR_LABELS.myWork}
-      titleAfter={offline ? null : <SpaceProBadge teamId={null} size="md" />}
-      line={offline ? 'Kept in this browser only' : 'Only you, unless you share it'}
+      titleAfter={offline ? null : <SpacePlanBadge teamId={null} />}
+      line={
+        offline
+          ? 'Kept in this browser only'
+          : 'Your personal space, unless you share a pass to open a file'
+      }
       icon={offline ? <BrowserIcon /> : <MyWorkIcon />}
       tone={offline ? 'teal' : 'sky'}
     >

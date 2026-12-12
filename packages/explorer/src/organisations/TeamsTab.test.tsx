@@ -1,11 +1,13 @@
 // An organisation's Teams tab with Pro on (one-explorer.md "An organisation's page", Work Tracker 1540): each team's
 // Pro is the house Switch (packages/ui), named for its team, and a team that pays for itself shows "Pays itself".
 // Before the organisation subscribes (Work Tracker 1754) no team reads as Pro: each shows Free, with no switch.
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import type { OrganisationPage } from '../data/teams';
 import { TeamsTab } from './TeamsTab';
+
+import { setProForTests as forcePro } from '@liveworkspace/subscription-ui/testing';
 
 vi.mock('../explorer/context', () => ({ useExplorer: () => ({ navigate: vi.fn() }) }));
 
@@ -94,7 +96,7 @@ const unsubscribed = {
 } as unknown as OrganisationBilling;
 
 function renderTab(
-  onCoverage = vi.fn(async () => {}),
+  _unused: unknown = undefined,
   shown: OrganisationBilling = billing,
   onBilling = vi.fn(),
 ) {
@@ -103,31 +105,33 @@ function renderTab(
       page={page}
       billing={shown}
       onBilling={onBilling}
-      onCoverage={onCoverage}
       onAsk={vi.fn(async () => {})}
       onRename={vi.fn()}
       onDelete={vi.fn()}
     />,
   );
-  return onCoverage;
 }
 
-describe('TeamsTab Pro switches', () => {
-  it('draws each team’s Pro as the house switch, on for a covered team and off for one that is not', async () => {
-    renderTab();
-    const design = await screen.findByRole('switch', { name: 'Pro for Design' });
-    expect(design.getAttribute('aria-checked')).toBe('true');
-    expect(design.hasAttribute('data-switch')).toBe(true);
-    const engineering = screen.getByRole('switch', { name: 'Pro for Engineering' });
-    expect(engineering.getAttribute('aria-checked')).toBe('false');
+// The one Pro badge (owner, 2026-12-12), drawn only with Pro on.
+async function proBadge() {
+  return waitFor(() => {
+    const badge = document.querySelector('[data-pro-badge]');
+    expect(badge).toBeTruthy();
+    return badge!;
   });
+}
+beforeAll(() => forcePro(true));
+afterAll(() => forcePro(null));
 
-  it('turns one team’s Pro on or off through the coverage change', async () => {
-    const onCoverage = renderTab();
-    fireEvent.click(await screen.findByRole('switch', { name: 'Pro for Engineering' }));
-    expect(onCoverage).toHaveBeenCalledWith({ team: 't2', on: true });
-    fireEvent.click(screen.getByRole('switch', { name: 'Pro for Design' }));
-    expect(onCoverage).toHaveBeenCalledWith({ team: 't1', on: false });
+describe('TeamsTab Pro Tier (read only: Billing turns it on or off)', () => {
+  it('shows each team’s tier as a pill, Pro for a covered team and Free for one that is not, with no switch', async () => {
+    renderTab();
+    const design = (await proBadge()).closest('li');
+    expect(design?.getAttribute('data-organisation-team')).toBe('t1');
+    expect(screen.getByText('Free').closest('li')?.getAttribute('data-organisation-team')).toBe(
+      't2',
+    );
+    expect(screen.queryAllByRole('switch')).toHaveLength(0);
   });
 
   it('shows "Pays itself" in place of a switch for a team that pays for itself', async () => {
@@ -136,11 +140,19 @@ describe('TeamsTab Pro switches', () => {
     expect(screen.queryByRole('switch', { name: 'Pro for Marketing' })).toBeNull();
   });
 
-  it('positions the table’s scroller, so its sr-only Actions heading stays inside it on a phone', async () => {
+  it('lists the teams as rows in one card, counted in its header', async () => {
     renderTab();
-    const table = (await screen.findByRole('switch', { name: 'Pro for Design' })).closest('table');
-    expect(table?.parentElement?.className).toMatch(/\brelative\b/);
-    expect(table?.parentElement?.className).toMatch(/\boverflow-x-auto\b/);
+    const row = (
+      await waitFor(() => {
+        const badge = document.querySelector('[data-pro-badge]');
+        expect(badge).toBeTruthy();
+        return badge!;
+      })
+    ).closest('li');
+    expect(row?.getAttribute('data-organisation-team')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Teams' }).textContent).toMatch(
+      /\d+ teams? · \d+ on Pro/,
+    );
   });
 });
 
@@ -154,19 +166,17 @@ describe('TeamsTab before the organisation subscribes (Work Tracker 1754)', () =
     expect(screen.queryByText(/Pro seats? across/)).toBeNull();
   });
 
-  it('says there is no subscription yet and links to Billing', async () => {
+  it('advertises Pro with no subscription yet, See Plans opening Billing', async () => {
     const onBilling = vi.fn();
     renderTab(undefined, unsubscribed, onBilling);
-    const line = (await screen.findByText(/No subscription yet/)).closest('p');
-    expect(line?.textContent).toBe('No subscription yet. Choose Billing to cover your teams.');
-    fireEvent.click(screen.getByRole('button', { name: 'Billing' }));
+    expect(await screen.findByRole('heading', { name: 'Give Your Teams Pro' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'See Plans' }));
     expect(onBilling).toHaveBeenCalledTimes(1);
   });
 
-  it('shows "Pro for" and the seat line once it subscribes', async () => {
+  it('shows the seat line once it subscribes, and no "Pro for" (Billing’s)', async () => {
     renderTab();
-    expect(await screen.findByRole('radiogroup', { name: 'Pro for' })).toBeTruthy();
-    expect(screen.getByText(/2 Pro seats across 1 team\./)).toBeTruthy();
-    expect(screen.queryByText('Free')).toBeNull();
+    expect(await screen.findByText(/2 Pro seats across 1 team\./)).toBeTruthy();
+    expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 });

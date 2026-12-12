@@ -99,10 +99,10 @@ describe('a team’s Library toolbar', () => {
     phone(false);
     await library();
     expect(document.querySelector('[data-phone-toolbar]')).toBeNull();
-    // The page header holds the Which apps switch; the team's pane draws none of its own.
+    // The page header holds the Which apps picker; the team's pane draws none of its own.
     const pane = document.querySelector<HTMLElement>('[data-explorer-view="team"]')!;
-    expect(within(pane).queryByRole('group', { name: 'Which apps' })).toBeNull();
-    expect(screen.getAllByRole('group', { name: 'Which apps' })).toHaveLength(1);
+    expect(within(pane).queryByRole('button', { name: /^Which apps:/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Which apps:/ })).toHaveLength(1);
     expect(screen.getByRole('link', { name: /Help/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Web options' }));
     const menu = await screen.findByRole('menu');

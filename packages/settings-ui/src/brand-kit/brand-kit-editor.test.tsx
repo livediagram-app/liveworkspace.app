@@ -48,16 +48,11 @@ afterEach(() => {
 });
 
 describe('Settings › Brand Kit', () => {
-  it('is an Account category after AI, where the host draws it', () => {
-    const draw = () => null;
-    const ids = accountCategories({
-      all: {},
-      set: () => {},
-      renderAi: draw,
-      renderBrandKit: draw,
-    }).map((c) => c.id);
-    expect(ids.indexOf('brand')).toBe(ids.indexOf('ai') + 1);
-    expect(accountCategories({ all: {}, set: () => {} }).some((c) => c.id === 'brand')).toBe(false);
+  it('is no longer a Settings category: it is My Work’s Brand in the Explorer (owner, 2026-12-12)', () => {
+    const ids = accountCategories({ all: {}, set: () => {}, renderAi: () => null }).map(
+      (c) => c.id,
+    );
+    expect(ids).not.toContain('brand');
   });
 
   it('starts empty, and saves a named kit with a colour and its fonts', async () => {

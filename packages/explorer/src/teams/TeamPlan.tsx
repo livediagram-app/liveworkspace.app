@@ -36,6 +36,29 @@ function useSpacePro(teamId: string | null): boolean {
   return !!team && team.tier !== 'free';
 }
 
+/** Whether a space is on Free (My Work for `null`): false with Pro off or until the service answers. */
+export function useSpaceFree(teamId: string | null): boolean {
+  const load = useSubscription();
+  if (!proOn() || load.status !== 'ready') return false;
+  if (teamId === null) return load.me.personal.tier === 'free';
+  const team = load.me.teams.find((t) => t.teamId === teamId);
+  return !!team && team.tier === 'free';
+}
+
+/** A space page's header plan: the "Free Plan" pill on Free, the Pro badge on a paid tier, nothing with Pro off. */
+export function SpacePlanBadge({ teamId }: { teamId: string | null }) {
+  const free = useSpaceFree(teamId);
+  if (!free) return <SpaceProBadge teamId={teamId} size="md" />;
+  return (
+    <span
+      data-space-free-plan=""
+      className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600"
+    >
+      <span className="text-optical-line">Free Plan</span>
+    </span>
+  );
+}
+
 /** The Pro badge after a paid space's name (a team's page header, the sidebar, Home's Spaces); nothing otherwise. */
 export function SpaceProBadge({
   teamId,

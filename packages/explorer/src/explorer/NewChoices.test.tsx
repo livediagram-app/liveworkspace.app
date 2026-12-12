@@ -59,9 +59,15 @@ const rowsOf = (menu: HTMLElement) =>
     .getAllByRole('menuitem')
     .map((m) => [byIds(m, 'aria-labelledby'), byIds(m, 'aria-describedby')]);
 
+// Once the pane has settled: an empty place drops its chips' row as it loads (one-explorer.md, owner 2026-12-12), so
+// the toolbar is laid again and a button found during the load is no longer the one on the page.
 async function openCreate(name = 'Create') {
-  fireEvent.click(await screen.findByRole('button', { name }));
-  return screen.findByRole('menu', { name });
+  await waitFor(() => {
+    if (!screen.queryByRole('menu', { name: 'Create' }))
+      fireEvent.click(screen.getByRole('button', { name }));
+    expect(screen.getByRole('menu', { name: 'Create' })).toBeTruthy();
+  });
+  return screen.getByRole('menu', { name: 'Create' });
 }
 
 function stubPhone(phone: boolean) {

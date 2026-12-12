@@ -3,13 +3,15 @@
 // Change Organisation (liveworkspace/docs/specs/003-accounts/organisations.md "Changing a team's organisation"): a team's
 // admins move it into a new organisation they name, or ask an existing one, found by name, to take it in. Where the team
 // is now and any request waiting are said first; a taken name offers only Ask to Join, one the person runs Move Here.
-// The team stays where it is until an organisation's admins approve.
+// The team stays where it is until an organisation's admins approve. A team in one may also be removed from it, to stand
+// on its own; an organisation left with no team then closes.
 
 import { useEffect, useId, useState } from 'react';
 import { SegmentedToggle } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { organisationHeroArt } from '@liveworkspace/ui/dialog-hero-art/organisation';
 import { teamErrorMessage, type NamedOrganisation } from '../data/teams';
+import { useOptionalExplorer } from '../explorer/context';
 import { useTeams } from '../teams/context';
 import { useOrganisationNameCheck } from '../teams/organisation-name';
 import { ORGANISATION_MAX, ORGANISATION_TAKEN_HINT } from '../teams/rules';
@@ -22,7 +24,7 @@ import { PILL } from './styles';
 export const SEARCH_MIN = 3;
 const SEARCH_DELAY_MS = 300;
 
-type Path = 'create' | 'join';
+type Path = 'create' | 'join' | 'remove';
 
 const PATHS = [
   {
@@ -36,6 +38,12 @@ const PATHS = [
     description: 'Find an organisation by name and ask its admins to add the team',
   },
 ] as const;
+
+const REMOVE_PATH = {
+  value: 'remove',
+  label: 'Remove From Organisation',
+  description: 'Take the team out, so it stands on its own',
+} as const;
 
 export function ChangeOrganisationDialog({
   team,
@@ -53,6 +61,7 @@ export function ChangeOrganisationDialog({
   onDone: () => void;
 }) {
   const { host, organisations, teamsChanged } = useTeams();
+  const onWorkspace = useOptionalExplorer()?.onWorkspace;
   const toast = useToast();
   const runs = organisations.filter((o) => o.role === 'admin');
   const [path, setPath] = useState<Path>('create');
@@ -92,7 +101,34 @@ export function ChangeOrganisationDialog({
           ? 'Asking…'
           : 'Ask to Join';
   const disabled =
-    here || (path === 'create' ? !name.trim() || match.state === 'checking' : !chosen);
+    path === 'remove'
+      ? false
+      : here || (path === 'create' ? !name.trim() || match.state === 'checking' : !chosen);
+  const submitLabel =
+    path === 'remove'
+      ? busy
+        ? 'Removing…'
+        : `Remove From ${team.organisation ?? 'Organisation'}`
+      : submit;
+
+  const remove = async () => {
+    if (!host?.removeFromOrganisation) return;
+    setBusy(true);
+    setError(null);
+    const result = await host.removeFromOrganisation(team.id);
+    setBusy(false);
+    if (!result.ok) return setError(teamErrorMessage(result.error));
+    onWorkspace?.('Organisation.TeamRemoved');
+    toast.show(
+      result.value.deleted
+        ? `${team.name} is on its own now. ${team.organisation ?? 'Its organisation'} had no other team, so it was deleted.`
+        : `${team.name} is on its own now.`,
+      { tone: 'success' },
+    );
+    teamsChanged();
+    onDone();
+    onClose();
+  };
 
   const go = async () => {
     if (!host?.changeOrganisation) return;
@@ -129,12 +165,12 @@ export function ChangeOrganisationDialog({
           ? `${team.name} is in ${team.organisation}.`
           : `${team.name} is on its own, in no organisation.`
       }
-      submit={submit}
+      submit={submitLabel}
       busy={busy}
       disabled={disabled}
       error={error}
       onClose={onClose}
-      onSubmit={() => void go()}
+      onSubmit={() => void (path === 'remove' ? remove() : go())}
     >
       {team.pending ? (
         <Callout tone="warning">
@@ -149,10 +185,19 @@ export function ChangeOrganisationDialog({
           setPath(next);
           setError(null);
         }}
-        options={PATHS}
+        options={
+          team.organisationId && host?.removeFromOrganisation ? [...PATHS, REMOVE_PATH] : PATHS
+        }
         fill
       />
-      {path === 'create' ? (
+      {path === 'remove' ? (
+        <Callout tone="warning">
+          <bdi className="font-semibold">{team.name}</bdi> leaves{' '}
+          <bdi className="font-semibold">{team.organisation}</bdi> and stands on its own, listed
+          with My Work. Its admins no longer run it, and Pro paid by the organisation ends for it.
+          If it is the organisation’s last team, the organisation is deleted.
+        </Callout>
+      ) : path === 'create' ? (
         <div>
           <label
             htmlFor={nameField}

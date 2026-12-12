@@ -40,6 +40,23 @@ const byIds = (el: Element, attr: string) =>
 const accessibleName = (el: Element) => byIds(el, 'aria-labelledby');
 const describedBy = (el: Element) => byIds(el, 'aria-describedby');
 
+// Create, once the pane has settled: an empty place drops its chips' row as it loads (one-explorer.md, owner
+// 2026-12-12), so the toolbar is laid again and a button found during the load is no longer the one on the page.
+// The header's Which apps picker and one of its rows.
+function openWhichApps() {
+  fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
+}
+const appBox = (name: string | RegExp) =>
+  screen.getByRole<HTMLInputElement>('checkbox', { name: typeof name === 'string' ? name : name });
+
+async function openCreate() {
+  await waitFor(() => {
+    if (!screen.queryByRole('menu', { name: 'Create' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    expect(screen.getByRole('menu', { name: 'Create' })).toBeTruthy();
+  });
+}
+
 describe('<Explorer>', () => {
   // Most cases read rows; the card default has its own case.
   beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
@@ -149,7 +166,7 @@ describe('<Explorer>', () => {
   it('says the app’s kind: New Plan on liveplanner, New Canvas on livediagram', async () => {
     const index = createFakeIndex();
     const { onCreate, unmount } = renderExplorer(index, { kind: 'folder', id: 'f9' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    await openCreate();
     fireEvent.click(await screen.findByRole('menuitem', { name: 'New Plan' }));
     expect(onCreate).toHaveBeenCalledWith({ folderId: 'f9', teamId: null });
     unmount();
@@ -160,7 +177,7 @@ describe('<Explorer>', () => {
   it('offers each app’s New in no app, where the host passes newApps, and only the host’s in an app', async () => {
     const newApps = ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'] as const;
     const first = renderExplorer(createFakeIndex(), { kind: 'folder', id: 'f9' }, { newApps });
-    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    await openCreate();
     expect(screen.queryByRole('menuitem', { name: /New Canvas/ })).toBeNull();
     // The host's Create ends with New Project too, to liveworkspace's Start a Project.
     expect(screen.getByRole('menuitem', { name: /^New Project/ }).getAttribute('href')).toMatch(
@@ -174,7 +191,7 @@ describe('<Explorer>', () => {
       { kind: 'folder', id: 'f9' },
       { newApps, inApp: false },
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    await openCreate();
     await screen.findByRole('menu', { name: 'Create' });
     // One row each, named by its name, its line its description: every app keeps its own line in every place.
     const menuRows = screen
@@ -202,14 +219,11 @@ describe('<Explorer>', () => {
     expect(index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0]).not.toHaveProperty(
       'app',
     );
-    // The header's Which apps switch (Work Tracker 1671): on All Apps every time it opens.
-    const which = screen.getByRole('group', { name: 'Which apps' });
-    expect(
-      within(which).getByRole('button', { name: 'All Apps' }).getAttribute('aria-pressed'),
-    ).toBe('true');
-    expect(
-      within(which).getByRole('button', { name: 'liveplanner' }).getAttribute('aria-pressed'),
-    ).toBe('false');
+    // The header's Which apps picker (owner, 2026-12-12): on All Apps every time it opens.
+    expect(screen.getByRole('button', { name: 'Which apps: All Apps' })).toBeTruthy();
+    openWhichApps();
+    expect(appBox(/^All Apps/).checked).toBe(true);
+    expect(appBox('liveplanner').checked).toBe(false);
     const flow = screen.getByRole('link', { name: 'Flow' });
     expect(flow.getAttribute('href')).toBe('https://livediagram.app/open/item-2');
     // The app's mark is its logo, the prism, in the app's accent: no letter.
@@ -304,40 +318,59 @@ describe('<Explorer>', () => {
     );
   });
 
-  it('narrows every list to the app with the header’s switch, and All Apps lists every app’s again', async () => {
+  it('narrows every list to the app with the header’s picker, and All Apps lists every app’s again', async () => {
     const index = createFakeIndex({
       items: [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas', title: 'Flow' })],
     });
     renderExplorer(index, { kind: 'all' });
     await waitFor(() => expect(rows()).toHaveLength(2));
-    const which = screen.getByRole('group', { name: 'Which apps' });
     const lastList = () => index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0];
 
-    fireEvent.click(within(which).getByRole('button', { name: 'liveplanner' }));
+    openWhichApps();
+    fireEvent.click(appBox('liveplanner'));
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(lastList()).toMatchObject({ app: 'liveplanner' });
     expect(screen.queryByRole('link', { name: 'Flow' })).toBeNull();
-    expect(
-      within(which).getByRole('button', { name: 'liveplanner' }).getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(appBox('liveplanner').checked).toBe(true);
+    expect(window.location.search).toBe('?apps=liveplanner');
 
-    fireEvent.click(within(which).getByRole('button', { name: 'All Apps' }));
+    fireEvent.click(appBox(/^All Apps/));
     await waitFor(() => expect(rows()).toHaveLength(2));
     expect(lastList()).not.toHaveProperty('app');
+    expect(window.location.search).toBe('');
     expect(await screen.findByRole('link', { name: 'Flow' })).toBeTruthy();
   });
 
-  it('keeps the switch while moving between pages, and has none in no app', async () => {
+  it('shows several apps at once, asking the index for just those', async () => {
+    const index = createFakeIndex({
+      items: [
+        makeItem(1),
+        makeItem(2, { app: 'livediagram', kind: 'canvas', title: 'Flow' }),
+        makeItem(3, { app: 'livedocuments', kind: 'document', title: 'Brief' }),
+      ],
+    });
+    renderExplorer(index, { kind: 'all' });
+    await waitFor(() => expect(rows()).toHaveLength(3));
+    openWhichApps();
+    fireEvent.click(appBox('liveplanner'));
+    fireEvent.click(appBox('livediagram'));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    const last = index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0];
+    expect(last).not.toHaveProperty('app');
+    expect(last).toMatchObject({ apps: ['livediagram', 'liveplanner'] });
+    expect(screen.queryByRole('link', { name: 'Brief' })).toBeNull();
+    expect(window.location.search).toBe('?apps=livediagram%2Cliveplanner');
+    expect(screen.getByRole('button', { name: 'Which apps: 2 Apps' })).toBeTruthy();
+  });
+
+  it('keeps the choice while moving between pages, and offers the picker in no app too', async () => {
     const index = createFakeIndex({
       items: [makeItem(1), makeItem(2, { app: 'livediagram', kind: 'canvas', title: 'Flow' })],
     });
     const { rerender, onNavigate, onCreate, unmount } = renderExplorer(index, { kind: 'all' });
     await waitFor(() => expect(rows()).toHaveLength(2));
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Which apps' })).getByRole('button', {
-        name: 'liveplanner',
-      }),
-    );
+    openWhichApps();
+    fireEvent.click(appBox('liveplanner'));
     await waitFor(() => expect(rows()).toHaveLength(1));
     rerender(
       <Explorer
@@ -356,16 +389,16 @@ describe('<Explorer>', () => {
       }),
     );
     unmount();
-    // A new Explorer opens on All Apps again; in no app there is no switch at all.
+    // In no app the picker is there too (one Explorer, on liveworkspace.app), on All Apps when the address names none.
+    window.history.replaceState(null, '', '/');
     renderExplorer(index, { kind: 'all' }, { inApp: false });
     await waitFor(() => expect(rows()).toHaveLength(2));
-    expect(screen.queryByRole('group', { name: 'Which apps' })).toBeNull();
-    expect(document.querySelector('[data-header-scope]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Which apps: All Apps' })).toBeTruthy();
   });
 
   it('offers New Folder only where folders live, and New with New Project elsewhere', async () => {
     renderExplorer(createFakeIndex(), { kind: 'recent' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    await openCreate();
     const menu = await screen.findByRole('menu', { name: 'Create' });
     const items = within(menu).getAllByRole('menuitem');
     expect(items.map(accessibleName)).toEqual(['New Plan', 'New Project']);

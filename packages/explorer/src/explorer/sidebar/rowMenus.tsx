@@ -8,7 +8,7 @@
 import type { Folder } from '@liveworkspace/index-client';
 import { EllipsisTriggerButton, useRowMenu } from '../../ui/RowMenu';
 import { SIDEBAR_LABELS } from '../../views';
-import { FolderMenu, MyWorkMenu } from '../menus';
+import { FolderMenu, MyWorkMenu, TeamMenu } from '../menus';
 
 type RowMenuParts = {
   onContextMenu?: (e: React.MouseEvent) => void;
@@ -67,6 +67,36 @@ export function useMyWorkMenu({
         />
         {menu.open ? (
           <MyWorkMenu anchor={menu.triggerRef.current} onClose={menu.close} onRename={onRename} />
+        ) : null}
+      </>
+    ),
+  };
+}
+
+/** A team row's menu: Open, New Folder at its root, People, and the team's own actions by role (TeamMenu). */
+export function useTeamRowMenu(
+  team: { id: string; name: string },
+  { onRename }: { onRename: (folderId: string) => void },
+): RowMenuParts {
+  const menu = useRowMenu();
+  return {
+    onContextMenu: menu.onContextMenu,
+    trailing: (
+      <>
+        <EllipsisTriggerButton
+          {...menu.triggerProps}
+          size="md"
+          reveal
+          tabIndex={-1}
+          label={`Menu for ${team.name}`}
+        />
+        {menu.open ? (
+          <TeamMenu
+            team={team}
+            anchor={menu.triggerRef.current}
+            onClose={menu.close}
+            onRename={onRename}
+          />
         ) : null}
       </>
     ),

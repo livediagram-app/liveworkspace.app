@@ -5,7 +5,7 @@
 // in place: Accept opens the team, Decline takes the card away, each said in a toast. The list is the one the
 // sidebar's Invites count reads (useTeams().myTeams): no request of its own.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { teamErrorMessage, type PendingInvitation } from '../data/teams';
 import { useTeams } from '../teams/context';
 import { initialsOf } from '../teams/team-details';
@@ -57,6 +57,13 @@ export function InvitesPane() {
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const invites = myTeams?.invitations ?? null;
   const [newTeam, setNewTeam] = useState(false);
+  const { hasInbox } = useExplorer();
+  // Invitations wait in the Inbox now (owner, 2026-12-12): this address, an invitation email's link, goes there once
+  // signed in. Signed out it still asks to sign in.
+  const toInbox = canRun && signedIn && hasInbox;
+  useEffect(() => {
+    if (toInbox) navigate({ kind: 'inbox' }, { replace: true });
+  }, [toInbox, navigate]);
 
   async function reply(invite: PendingInvitation, accept: boolean) {
     setBusy((was) => new Set(was).add(invite.id));

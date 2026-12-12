@@ -39,9 +39,8 @@ import { Callout } from '@liveworkspace/ui/callout';
 // and a refused newest write puts back what the server last took, as the colour does. The list is built when first
 // asked for (time-zones.ts), warmed while the browser is idle once the row shows, so opening it costs no frame.
 
-export const TIME_ZONE_LABEL = 'Your Time Zone';
-export const TIME_ZONE_DESCRIPTION =
-  'Emails that can wait arrive in your daytime, weekdays 09:00 to 21:00 here.';
+export const TIME_ZONE_LABEL = 'Time Zone';
+export const TIME_ZONE_DESCRIPTION = 'Emails that can wait arrive during your daytime hours.';
 
 // What the row says while the profile is read, or when the read fails.
 type Loaded =
@@ -158,6 +157,15 @@ export function TimeZoneRow({ initial, host }: { initial: Profile | null; host: 
 
   useEffect(() => warmWhenIdle([initial?.timeZone ?? null, detected]), [initial, detected]);
   useClickOutside(wrapper, () => setOpen(false), open);
+  // The list opens inside the row, so a row low in the panel would open it behind the panel's footer: once open,
+  // the panel scrolls just enough to show all of it (owner, 2026-12-12).
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() =>
+      wrapper.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
 
   const close = useCallback((refocus: boolean) => {
     setOpen(false);
@@ -193,7 +201,7 @@ export function TimeZoneRow({ initial, host }: { initial: Profile | null; host: 
   const label = shownLabel(current, detected);
 
   return (
-    <div ref={wrapper} className="rounded-[inherit]" data-time-zone-row="">
+    <div ref={wrapper} className="rounded-[inherit]" data-time-zone-row="" data-settings-joined="">
       <SettingsRowShell
         row={{ key: 'timeZone', label: TIME_ZONE_LABEL, description: TIME_ZONE_DESCRIPTION }}
         control={

@@ -10,6 +10,13 @@ import { noticeWords, requestWords } from '../organisations/OrganisationInbox';
 import { organisationInboxCount } from '../organisations/inbox-count';
 import { askChangeOrganisation } from './change-organisation-ask';
 
+/** New Team's Organisation Name field, after turning Add to Organisation on. */
+function organisationField(form: HTMLElement) {
+  const toggle = within(form).getByRole('switch', { name: 'Add to Organisation' });
+  if (toggle.getAttribute('aria-checked') !== 'true') fireEvent.click(toggle);
+  return within(form).getByLabelText('Organisation Name');
+}
+
 // Unique organisation names in the Explorer (liveworkspace/docs/specs/003-accounts/organisations.md "Organisation
 // names are unique", "Changing a team's organisation", "Telling people"): New Team's Organisation field, a team's
 // Change Organisation, its request waiting, and the Inbox's Organisations.
@@ -138,14 +145,14 @@ describe('New Team’s Organisation field', () => {
     page({ kind: 'all' }, host);
     fireEvent.click(await screen.findByRole('button', { name: 'New Team' }));
     const form = await screen.findByRole('dialog', { name: 'New Team' });
-    fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Riders' } });
+    fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Riders' } });
     return form;
   }
 
   it('offers only Ask to Join for a name that is taken, and makes the team asking to join', async () => {
     const host = fakeHost();
     const form = await openNewTeam(host);
-    fireEvent.change(within(form).getByLabelText(/Organisation/), {
+    fireEvent.change(organisationField(form), {
       target: { value: '  just eat takeaway ' },
     });
     expect(
@@ -166,7 +173,7 @@ describe('New Team’s Organisation field', () => {
   it('makes the team in an organisation the person runs', async () => {
     const host = fakeHost();
     const form = await openNewTeam(host);
-    fireEvent.change(within(form).getByLabelText(/Organisation/), {
+    fireEvent.change(organisationField(form), {
       target: { value: 'northwind' },
     });
     expect(
@@ -191,7 +198,7 @@ describe('New Team’s Organisation field', () => {
         .mockResolvedValue({ ok: true, value: { id: 't-new', name: 'Riders' } }),
     });
     const form = await openNewTeam(host);
-    fireEvent.change(within(form).getByLabelText(/Organisation/), { target: { value: 'JET' } });
+    fireEvent.change(organisationField(form), { target: { value: 'JET' } });
     await waitFor(() => expect(host.searchOrganisations).toHaveBeenCalled());
     fireEvent.click(await within(form).findByRole('button', { name: 'Create Team' }));
     fireEvent.click(await within(form).findByRole('button', { name: 'Create and Ask to Join' }));

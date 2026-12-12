@@ -170,7 +170,15 @@ export type OrganisationRequest = {
 };
 
 export type OrganisationPage = {
-  organisation: { id: string; name: string; myRole: OrganisationRole; people: number };
+  organisation: {
+    id: string;
+    name: string;
+    myRole: OrganisationRole;
+    people: number;
+    /** Restrict Members: the email domains a person must have to join its teams; empty (or absent from an older
+     *  accounts) when anyone may. */
+    domains?: string[];
+  };
   teams: OrganisationTeam[];
   people: OrganisationPerson[];
   requests: OrganisationRequest[];
@@ -198,6 +206,8 @@ export type NewTeamInput = {
   organisationId?: string | null;
   /** Ask to Join: made on its own, with a request to this organisation's admins. */
   joinOrganisationId?: string | null;
+  /** With no organisation named: made on its own, no organisation made (the welcome's empty field). */
+  onItsOwn?: boolean;
 };
 
 export type TeamsHost = {
@@ -229,9 +239,18 @@ export type TeamsHost = {
   brandKit?: (teamId: string) => Promise<TeamResult<BrandKitAnswer>>;
   /** Saves the team's kit (admins), or removes it with null. */
   saveBrandKit?: (teamId: string, kit: BrandKit | null) => Promise<TeamResult<BrandKitAnswer>>;
+  /** The person's own kit, My Work's Brand (brand-kit.md "Where people edit it", owner 2026-12-12): read and saved
+   *  by its owner alone. A host without it has no Brand on My Work. */
+  ownBrandKit?: () => Promise<TeamResult<BrandKitAnswer>>;
+  saveOwnBrandKit?: (kit: BrandKit | null) => Promise<TeamResult<BrandKitAnswer>>;
   /** An organisation's page, or null when the reader is not in it (organisations.md "The API"). */
   organisation?: (organisationId: string, signal?: AbortSignal) => Promise<OrganisationPage | null>;
   renameOrganisation?: (organisationId: string, name: string) => Promise<TeamResult<null>>;
+  /** Restrict Members: the whole list of allowed email domains, empty to lift it (its admins only). */
+  setOrganisationDomains?: (
+    organisationId: string,
+    domains: string[],
+  ) => Promise<TeamResult<{ domains: string[] }>>;
   setOrganisationAdmin?: (
     organisationId: string,
     userId: string,
@@ -264,6 +283,10 @@ export type TeamsHost = {
     teamId: string,
     to: { name: string } | { organisationId: string },
   ) => Promise<TeamResult<{ moved: boolean; requestId: string | null }>>;
+  /** Remove From Organisation: the team on its own; `deleted` when that organisation had no other team and closed. */
+  removeFromOrganisation?: (
+    teamId: string,
+  ) => Promise<TeamResult<{ organisationId: string; deleted: boolean }>>;
   /** Dismisses one of the person's organisation notices. */
   dismissOrganisationNotice?: (noticeId: string) => Promise<TeamResult<null>>;
   /** Deletes an organisation left with no team, for its admins. */
@@ -282,6 +305,12 @@ const MESSAGES: Record<string, string> = {
   team_limit_reached: 'You can be in up to 50 teams.',
   last_admin: 'A team needs an admin. Make someone else an admin first.',
   admin_only: 'Only the team’s admins can do that.',
+  not_in_organisation: 'The team isn’t in an organisation now.',
+  email_domain_restricted:
+    'That address isn’t on one of this organisation’s email domains, so it can’t join its teams.',
+  domain_invalid: 'That isn’t an email domain. Use one like example.com.',
+  domains_invalid: 'Those domains couldn’t be read. Try again.',
+  too_many_domains: 'An organisation keeps 20 domains at most.',
   role_invalid: 'Choose Member or Admin.',
   email_unverified: 'Sign in with the invited address to answer this.',
   not_found: 'That’s no longer there. It may have changed elsewhere.',
@@ -436,6 +465,10 @@ export function createTeamsHost({
     },
     renameOrganisation: (organisationId, name) =>
       change(`/organisations/${id(organisationId)}`, 'PATCH', { name }, none),
+    setOrganisationDomains: (organisationId, domains) =>
+      change<{ domains: string[] }>(`/organisations/${id(organisationId)}/domains`, 'PUT', {
+        domains,
+      }),
     setOrganisationAdmin: (organisationId, userId, admin) =>
       admin
         ? change(`/organisations/${id(organisationId)}/admins`, 'POST', { userId }, none)
@@ -480,6 +513,14 @@ export function createTeamsHost({
           requestId: typeof r?.requestId === 'string' ? r.requestId : null,
         };
       }),
+    removeFromOrganisation: (teamId) =>
+      change(`/teams/${id(teamId)}/organisation`, 'DELETE', undefined, (raw) => {
+        const r = raw as { organisationId?: unknown; deleted?: unknown } | null;
+        return {
+          organisationId: typeof r?.organisationId === 'string' ? r.organisationId : '',
+          deleted: r?.deleted === true,
+        };
+      }),
     dismissOrganisationNotice: (noticeId) =>
       change(`/organisations/notices/${id(noticeId)}/dismiss`, 'POST', undefined, none),
     deleteOrganisation: (organisationId) =>
@@ -494,7 +535,7 @@ export function createTeamsHost({
         throw e;
       }
     },
-    create: ({ name, organisation, organisationId, joinOrganisationId }) =>
+    create: ({ name, organisation, organisationId, joinOrganisationId, onItsOwn }) =>
       change(
         '/teams',
         'POST',
@@ -503,6 +544,7 @@ export function createTeamsHost({
           organisation: organisation ?? null,
           ...(organisationId ? { organisationId } : {}),
           ...(joinOrganisationId ? { joinOrganisationId } : {}),
+          ...(onItsOwn ? { onItsOwn: true } : {}),
         },
         (raw) => {
           const t = raw as { id: string; name: string };
@@ -544,6 +586,11 @@ export function createTeamsHost({
       kit
         ? change(`/teams/${id(teamId)}/brand-kit`, 'PUT', { kit }, brandAnswer)
         : change(`/teams/${id(teamId)}/brand-kit`, 'DELETE', undefined, brandAnswer),
+    ownBrandKit: () => change('/brand-kit', 'GET', undefined, brandAnswer),
+    saveOwnBrandKit: (kit) =>
+      kit
+        ? change('/brand-kit', 'PUT', { kit }, brandAnswer)
+        : change('/brand-kit', 'DELETE', undefined, brandAnswer),
     onTeamsChanged,
   };
 }

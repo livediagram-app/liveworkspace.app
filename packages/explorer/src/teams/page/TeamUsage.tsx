@@ -21,5 +21,13 @@ export function useTeamSubscription(teamId: string) {
 export function TeamUsage({ teamId }: { teamId: string }) {
   const team = useTeamSubscription(teamId);
   if (!team) return null;
-  return <UsageCard summary={team} line={usageScopeLine(team)} space={team.tier} />;
+  return (
+    <UsageCard
+      summary={team}
+      line={usageScopeLine(team)}
+      space={team.tier}
+      // Paid by its organisation: nothing to buy here.
+      upgrade={team.paidBy ? null : team.role === 'admin' ? 'upgrade' : 'ask'}
+    />
+  );
 }

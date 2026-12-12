@@ -15,6 +15,13 @@ import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { memberFill } from './TeamCard';
 import { lastAdmin, memberName, orderMembers, removalCopy } from './rules';
 
+/** New Team's Organisation Name field, after turning Add to Organisation on. */
+function organisationField(form: HTMLElement) {
+  const toggle = within(form).getByRole('switch', { name: 'Add to Organisation' });
+  if (toggle.getAttribute('aria-checked') !== 'true') fireEvent.click(toggle);
+  return within(form).getByLabelText('Organisation Name');
+}
+
 const details = (over: Partial<TeamDetails['team']> = {}): TeamDetails => ({
   team: {
     id: 't1',
@@ -652,7 +659,7 @@ describe('a team’s view', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Design options' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Edit Team' }));
     const form = await screen.findByRole('dialog', { name: 'Edit Team' });
-    fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Product' } });
+    fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Product' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       // The organisation is renamed on its own page (Work Tracker 1540): Edit Team sends the name alone.
@@ -795,8 +802,8 @@ describe('New Team', () => {
     expect(screen.queryByRole('treeitem', { name: 'New Team' })).toBeNull();
     fireEvent.click(plus);
     const form = await screen.findByRole('dialog', { name: 'New Team' });
-    fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Ops' } });
-    fireEvent.change(within(form).getByLabelText(/Organisation/), { target: { value: 'Acme' } });
+    fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
+    fireEvent.change(organisationField(form), { target: { value: 'Acme' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
     await waitFor(() =>
       expect(host.create).toHaveBeenCalledWith({ name: 'Ops', organisation: 'Acme' }),
@@ -818,7 +825,7 @@ describe('New Team', () => {
     page({ kind: 'all' }, host);
     fireEvent.click(await screen.findByRole('button', { name: 'New Team' }));
     const form = await screen.findByRole('dialog', { name: 'New Team' });
-    fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Ops' } });
+    fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
     expect(await within(form).findByText('You can be in up to 50 teams.')).toBeTruthy();
   });
@@ -835,7 +842,7 @@ describe('New Team', () => {
       const onNavigate = page({ kind: 'all' }, host);
       fireEvent.click(await screen.findByRole('button', { name: 'New Team' }));
       const form = await screen.findByRole('dialog', { name: 'New Team' });
-      fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Ops' } });
+      fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
       fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
       const alert = await within(form).findByRole('alert');
       await waitFor(() => expect(alert.textContent).toContain(UNCONFIRMED));
@@ -969,7 +976,7 @@ describe('teams in the editor’s panel', () => {
     panel(host);
     fireEvent.click(rail().getByRole('button', { name: 'New Team' }));
     const form = await screen.findByRole('dialog', { name: 'New Team' });
-    fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Ops' } });
+    fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
     expect(await rail().findByRole('button', { name: 'Ops' })).toBeTruthy();
     expect(rail().getByRole('button', { name: 'Ops' }).getAttribute('aria-current')).toBe('true');
@@ -998,7 +1005,7 @@ describe('teams in the editor’s panel', () => {
       );
       fireEvent.click(rail().getByRole('button', { name: 'New Team' }));
       const form = await screen.findByRole('dialog', { name: 'New Team' });
-      fireEvent.change(within(form).getByLabelText('Team name'), { target: { value: 'Ops' } });
+      fireEvent.change(within(form).getByLabelText('Team Name'), { target: { value: 'Ops' } });
       fireEvent.click(within(form).getByRole('button', { name: 'Create Team' }));
       const alert = await within(form).findByRole('alert');
       await waitFor(() =>

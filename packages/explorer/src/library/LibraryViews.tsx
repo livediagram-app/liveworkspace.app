@@ -167,6 +167,9 @@ const ROOT = { folderId: null, teamId: null };
 export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
   const { kind, teams } = useExplorer();
   const page = useSpacePage(team);
+  // How many each section holds, once read (null until then).
+  const [saved, setSaved] = useState<number | null>(null);
+  const [imported, setImported] = useState<number | null>(null);
   if (!page.member) return <TeamNotFound />;
   const { shapeLibraries, library } = page.hosts;
   const space = team === null ? null : (teams.find((t) => t.id === team) ?? null);
@@ -187,7 +190,13 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
         )}
       </div>
     );
-  // My Work's: its Personal Library items, then the shape libraries imported from draw.io.
+  // My Work's: its Personal Library items, then the shape libraries imported from draw.io. Each section and its title
+  // shows only once it holds something; both empty, one empty state says how to fill either (progressive disclosure).
+  const both = items !== null && shapeLibraries !== undefined && shapeLibraries !== null;
+  const savedShown = items !== null && (!both || (saved ?? 1) > 0);
+  const importedShown = Boolean(shapeLibraries) && (!both || (imported ?? 1) > 0);
+  const titled = both && (saved ?? 0) > 0 && (imported ?? 0) > 0;
+  const nothing = both && saved === 0 && imported === 0;
   return (
     <div data-explorer-view="shape-libraries" data-space="personal">
       <PaneHeader
@@ -198,20 +207,43 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
           </>
         }
       />
+      {nothing ? (
+        <EmptyState
+          icon={<ShapesIcon size={28} />}
+          title="No shapes yet"
+          description="Select shapes in an editor and choose Save to Library, or import a draw.io library: they all collect here."
+        >
+          <ImportToolbar placement={ROOT} what="libraries" />
+        </EmptyState>
+      ) : null}
       {items ? (
-        <section aria-labelledby="space-library-saved" className="mb-8">
-          <h2
-            id="space-library-saved"
-            className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
-          >
-            Saved to Your Library
-          </h2>
-          {items}
+        <section
+          aria-labelledby={titled ? 'space-library-saved' : undefined}
+          className={savedShown && !nothing ? (importedShown ? 'mb-8' : '') : 'hidden'}
+        >
+          {titled ? (
+            <h2
+              id="space-library-saved"
+              className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
+            >
+              Saved to Your Library
+            </h2>
+          ) : null}
+          <SpaceLibraryItems
+            key="personal"
+            host={library!}
+            team={null}
+            onCount={setSaved}
+            quietEmpty={both}
+          />
         </section>
       ) : null}
       {shapeLibraries ? (
-        <section aria-labelledby={items ? 'space-library-imported' : undefined}>
-          {items ? (
+        <section
+          aria-labelledby={titled ? 'space-library-imported' : undefined}
+          className={importedShown && !nothing ? '' : 'hidden'}
+        >
+          {titled ? (
             <h2
               id="space-library-imported"
               className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
@@ -222,6 +254,8 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
           <ShapeLibrariesPane
             host={shapeLibraries}
             emptyAction={<ImportToolbar placement={ROOT} what="libraries" />}
+            onCount={setImported}
+            quietEmpty={both}
           />
         </section>
       ) : items ? null : (

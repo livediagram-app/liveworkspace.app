@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { automaticPresenceColour } from '@liveworkspace/settings/presence';
 import { resetPictureFailures } from '@liveworkspace/ui';
 import { accountCategories } from '../account-model';
 import type { SettingsRow } from '../model';
@@ -145,7 +144,7 @@ describe('the Profile header card', () => {
 });
 
 describe('the Profile category', () => {
-  it('on liveworkspace.app: the header, Name and Colour, Time Zone, Sign-in Methods, devices and Sign Out, in that order', () => {
+  it('on liveworkspace.app: the header, Your Profile, Sign-in Methods, Your Account, then Your Devices, in that order', () => {
     const rows = profileRows({
       ...base,
       identity: ada,
@@ -155,11 +154,11 @@ describe('the Profile category', () => {
     });
     expect(rows.map((r) => [r.key, r.section])).toEqual([
       ['identity', undefined],
-      ['profile', 'Name and Colour'],
-      ['timeZone', 'Time Zone'],
+      ['profile', 'Your Profile'],
+      ['timeZone', 'Your Profile'],
       ['signInMethods', 'Sign-in Methods'],
-      ['sessions', 'Where You’re Signed In'],
       ['signOut', 'Your Account'],
+      ['sessions', 'Your Devices'],
     ]);
   });
 
@@ -172,7 +171,8 @@ describe('the Profile category', () => {
     expect(screen.getByRole('radiogroup')).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(11);
     expect(screen.getByRole('radio', { name: 'Violet' }).getAttribute('aria-checked')).toBe('true');
-    expect(screen.getByText('How others see you')).toBeTruthy();
+    // No How Others See You: the profile card above shows it (owner, 2026-12-12).
+    expect(screen.queryByText('How others see you')).toBeNull();
     // Nothing in Name and Colour leaves the panel.
     expect(container.querySelector('a')).toBeNull();
     expect(profile.load).toHaveBeenCalledTimes(1);
@@ -333,7 +333,8 @@ describe('Set Up liveworkspace', () => {
     expect(rows[at]?.section).toBe('Your Account');
     expect(rows[at + 1]?.key).toBe('signOut');
     drawn(rows[at]);
-    const link = screen.getByRole('link', { name: /Open the Setup/ });
+    // The whole row is the link, named by the row.
+    const link = screen.getByRole('link', { name: 'Onboarding Screen' });
     expect(link.getAttribute('href')).toBe('https://liveworkspace.app/welcome?again=1');
   });
 
@@ -346,7 +347,7 @@ describe('Set Up liveworkspace', () => {
 // Work Tracker 1228 and 1758: the Explorer on an app's own address, and liveworkspace.app's own Settings, open their
 // host's Delete Account dialog from a Danger Zone after Your Account, as every editor's Settings has.
 describe('Delete Account, where the host opens its own dialog', () => {
-  it('ends the Profile with a Danger Zone after Sign Out, its button opening the host’s dialog', () => {
+  it('ends Your Account with Delete Account under Sign Out, its button opening the host’s dialog', () => {
     const deleteAccount = vi.fn();
     const rows = profileRows({
       ...base,
@@ -355,11 +356,13 @@ describe('Delete Account, where the host opens its own dialog', () => {
       onSignOut: vi.fn(),
       deleteAccount,
     });
-    expect(rows.slice(-2).map((r) => [r.key, r.section])).toEqual([
+    // Your Devices follows Your Account.
+    expect(rows.slice(-3).map((r) => [r.key, r.section])).toEqual([
       ['signOut', 'Your Account'],
-      ['deleteAccount', 'Danger Zone'],
+      ['deleteAccount', 'Your Account'],
+      ['sessions', 'Your Devices'],
     ]);
-    drawn(rows.at(-1));
+    drawn(rows.at(-2));
     expect(
       screen.getByText(
         'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.',
@@ -436,21 +439,6 @@ describe('Name and Colour, in place', () => {
     expect(screen.getByRole('radio', { name: 'Sky' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('radio', { name: 'Automatic: picked from your name' }));
     await waitFor(() => expect(profile.save).toHaveBeenLastCalledWith({ color: null }));
-  });
-
-  it('previews Automatic in the colour picked from the name, as collaborators see it', async () => {
-    const profile = fakeProfile();
-    await editor(profile);
-    const preview = screen.getByText('How others see you').closest('figure')!;
-    expect(within(preview).getByText('Your colour in every app')).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: 'Automatic: picked from your name' }));
-    await waitFor(() => expect(profile.save).toHaveBeenLastCalledWith({ color: null }));
-    expect(within(preview).getByText('Picked from your name, in every app')).toBeTruthy();
-    const painted = [...preview.querySelectorAll<HTMLElement | SVGElement>('[style]')].map((e) =>
-      e.style.getPropertyValue('--identity'),
-    );
-    expect(painted.length).toBeGreaterThan(0);
-    expect(new Set(painted)).toEqual(new Set([automaticPresenceColour('Ada Lovelace').value]));
   });
 
   it('puts a colour back when its write fails, and says why', async () => {
@@ -601,11 +589,9 @@ describe('the Google picture', () => {
     const toggle = await screen.findByRole('switch', { name: /Show My Google Picture/ });
     expect(toggle.getAttribute('aria-checked')).toBe('true');
     // The preview shows others' view: the picture while it is on.
-    expect(document.querySelector('[data-profile-editor] figure img')).toBeTruthy();
     fireEvent.click(toggle);
     expect(save).toHaveBeenCalledWith({ showPicture: false });
     await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('false'));
-    expect(document.querySelector('[data-profile-editor] figure img')).toBeNull();
   });
 
   it('puts the switch back to what the server took when two flips are refused', async () => {

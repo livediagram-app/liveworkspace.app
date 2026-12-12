@@ -59,7 +59,7 @@ describe('unreachablePage', () => {
 
 describe('the Explorer on an app’s address, liveworkspace down', () => {
   it('answers a page load with the styled page, on the router’s status', async () => {
-    const res = await routeToWorkspace(page('/explorer'), {
+    const res = await routeToWorkspace(page('/explorer/offline'), {
       app: 'livedesign',
       origin: 'http://localhost:3000',
       fetch: unreachable,
@@ -78,7 +78,9 @@ describe('the Explorer on an app’s address, liveworkspace down', () => {
         init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
       })) as typeof fetch;
     const pending = routeToWorkspace(
-      new Request('https://www.livedesign.app/explorer', { headers: { Accept: 'text/html' } }),
+      new Request('https://www.livedesign.app/explorer/offline', {
+        headers: { Accept: 'text/html' },
+      }),
       { app: 'livedesign', fetch: stalled },
     );
     await vi.advanceTimersByTimeAsync(FORWARD_DEADLINE_MS);

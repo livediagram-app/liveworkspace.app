@@ -169,10 +169,15 @@ export const CALLS_CATEGORY = {
 // Set Up liveworkspace link stands for it, opening /welcome again.
 export const ONBOARDING_SETTING_KEY = 'onboarding' satisfies AllSettingKey;
 
+// Each space Dashboard's layout as the person arranged it (liveworkspace/docs/specs/004-index/one-explorer.md "One set of
+// widgets"): not a switch; Edit Layout and Reset on each Dashboard stand for it.
+export const SPACE_LAYOUTS_SETTING_KEY = 'spaceLayouts' satisfies AllSettingKey;
+
 export const ACCOUNT_KEYS: ReadonlySet<string> = new Set([
   ...ACCOUNT_TOGGLES.map((row) => row.key),
   CALL_SPACE_KEY,
   ONBOARDING_SETTING_KEY,
+  SPACE_LAYOUTS_SETTING_KEY,
 ]);
 
 // Shared keys the Account section leaves to the apps: they only mean something inside an editor.

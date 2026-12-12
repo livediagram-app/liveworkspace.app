@@ -166,6 +166,9 @@ export function SignInMethodsRows({
       setFailed(true);
     }
   };
+  // With Google off, the emailed code is the only way in: nothing to choose, so the section hides itself, heading
+  // too (owner, 2026-12-12; SettingsCategoryPane's `data-settings-hide-section`). It shows once Google is offered.
+  if (google === 'off') return <span hidden data-settings-hide-section />;
   return (
     <>
       <SettingsRowShell
@@ -183,7 +186,7 @@ export function SignInMethodsRows({
         }
         control={<StatusPill on>On</StatusPill>}
       />
-      {google === 'off' ? null : (
+      {
         <SettingsRowShell
           row={{
             key: 'signInGoogle',
@@ -238,7 +241,7 @@ export function SignInMethodsRows({
             </Callout>
           ) : null}
         </SettingsRowShell>
-      )}
+      }
     </>
   );
 }
@@ -304,7 +307,7 @@ function signedInSince(iso: string): string {
   return `Signed in here since ${DAY_LONG_MONTH.format(at)}`;
 }
 
-/** Where You're Signed In: each session, this device first, signing out of any other. */
+/** Your Devices: each session, this device first, signing out of any other. */
 export function SessionsRows({ security }: { security: AccountSecurity }) {
   const [load, reload, retry] = useLoad(security.sessions);
   const [busy, setBusy] = useState<string | null>(null);
@@ -360,7 +363,7 @@ export function SessionsRows({ security }: { security: AccountSecurity }) {
   if (load.state !== 'ready') {
     return (
       <SettingsRowShell
-        row={{ key: 'sessions', label: 'Where You’re Signed In', description: '' }}
+        row={{ key: 'sessions', label: 'Your Devices', description: '' }}
         descriptionContent={
           load.state === 'error' ? (
             <span role="alert">

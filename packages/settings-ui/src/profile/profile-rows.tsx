@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Button } from '@liveworkspace/ui';
 import type { AccountSection } from '../account-model';
 import type { SettingsRow } from '../model';
-import { SETTINGS_ROW_BUTTON, SettingsRowShell } from '../SettingsRowShell';
+import { SettingsRowShell } from '../SettingsRowShell';
+import { NavChevron } from '../glyphs';
 import { ProfileHeaderCard, type AccountGuest } from './ProfileHeader';
 import { ProfileSection } from './ProfileEditor';
 import { SessionsRows, SignInMethodsRows } from './SecurityRows';
@@ -17,12 +17,12 @@ import { Callout } from '@liveworkspace/ui/callout';
 // liveworkspace.app's session's, link there from elsewhere.
 
 const PROFILE_SECTIONS = {
-  name: 'Name and Colour',
-  timeZone: 'Time Zone',
+  // Name, colour and time zone in one card (owner, 2026-12-12).
+  name: 'Your Profile',
+  timeZone: 'Your Profile',
   security: 'Sign-in Methods',
-  devices: 'Where You’re Signed In',
+  devices: 'Your Devices',
   account: 'Your Account',
-  danger: 'Danger Zone',
 } as const;
 
 const PROFILE_KEYWORDS = 'name display colour color cursor avatar presence profile';
@@ -37,6 +37,35 @@ function Cells({ children }: { children: ReactNode }) {
     <div className="flex flex-col divide-y divide-slate-100 rounded-[inherit] dark:divide-slate-700/70">
       {children}
     </div>
+  );
+}
+
+// A row that does one thing when pressed (owner, 2026-12-12): no button of its own, the whole row answers, with the
+// navigation chevron on its right, as Set Up liveworkspace has. Named by the row's label and description.
+const STRETCHED =
+  'absolute inset-0 rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500';
+function RowChevron() {
+  return <NavChevron className="text-slate-400 dark:text-slate-500" />;
+}
+function RowPress({
+  rowKey,
+  onPress,
+  busy,
+}: {
+  rowKey: string;
+  onPress: () => void;
+  busy?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-labelledby={`${rowKey}-label`}
+      aria-describedby={`${rowKey}-description`}
+      aria-busy={busy || undefined}
+      disabled={busy}
+      onClick={onPress}
+      className={`${STRETCHED} cursor-pointer disabled:cursor-wait`}
+    />
   );
 }
 
@@ -55,15 +84,16 @@ function SignOutRow({ onSignOut }: { onSignOut: NonNullable<AccountSection['onSi
         description:
           'Sign out of every liveworkspace app in this browser. Your work stays in your account.',
       }}
+      interactive
       control={
-        <Button
-          variant="none"
-          className={SETTINGS_ROW_BUTTON}
-          busy={state === 'busy'}
-          onClick={() => void signOut()}
-        >
-          {state === 'busy' ? 'Signing out…' : 'Sign Out'}
-        </Button>
+        <>
+          {state === 'busy' ? (
+            <span className="text-xs text-slate-500 dark:text-slate-400">Signing out…</span>
+          ) : (
+            <RowChevron />
+          )}
+          <RowPress rowKey="signOut" busy={state === 'busy'} onPress={() => void signOut()} />
+        </>
       }
     >
       {state === 'failed' ? (
@@ -116,34 +146,19 @@ export function profileRows(section: AccountSection): SettingsRow[] {
     });
   }
   if (security) {
-    rows.push(
-      {
-        kind: 'custom',
-        key: 'signInMethods',
-        label: 'Sign-in Methods',
-        description: 'An emailed code, and Google.',
-        keywords: SECURITY_KEYWORDS,
-        section: PROFILE_SECTIONS.security,
-        render: () => (
-          <Cells>
-            <SignInMethodsRows security={security} email={identity?.email ?? null} />
-          </Cells>
-        ),
-      },
-      {
-        kind: 'custom',
-        key: 'sessions',
-        label: 'Where You’re Signed In',
-        description: 'Each browser signed in to your account, and signing out of the others.',
-        keywords: SECURITY_KEYWORDS,
-        section: PROFILE_SECTIONS.devices,
-        render: () => (
-          <Cells>
-            <SessionsRows security={security} />
-          </Cells>
-        ),
-      },
-    );
+    rows.push({
+      kind: 'custom',
+      key: 'signInMethods',
+      label: 'Sign-in Methods',
+      description: 'An emailed code, and Google.',
+      keywords: SECURITY_KEYWORDS,
+      section: PROFILE_SECTIONS.security,
+      render: () => (
+        <Cells>
+          <SignInMethodsRows security={security} email={identity?.email ?? null} />
+        </Cells>
+      ),
+    });
   }
   if (setupHref && rows.length > 0) rows.push(setupRow(setupHref));
   if (onSignOut && rows.length > 0) {
@@ -158,6 +173,21 @@ export function profileRows(section: AccountSection): SettingsRow[] {
     });
   }
   if (deleteAccount && rows.length > 0) rows.push(deleteAccountRow(deleteAccount));
+  // Where You're Signed In last, below Your Account (owner, 2026-12-12).
+  if (security)
+    rows.push({
+      kind: 'custom',
+      key: 'sessions',
+      label: 'Where You’re Signed In',
+      description: 'Each browser signed in to your account, and signing out of the others.',
+      keywords: SECURITY_KEYWORDS,
+      section: PROFILE_SECTIONS.devices,
+      render: () => (
+        <Cells>
+          <SessionsRows security={security} />
+        </Cells>
+      ),
+    });
   return rows;
 }
 
@@ -166,17 +196,35 @@ export function profileRows(section: AccountSection): SettingsRow[] {
 function setupRow(href: string): SettingsRow {
   const row = {
     key: 'setUp',
-    label: 'Set Up liveworkspace',
-    description:
-      'Go through the welcome again: your profile, connections, AI, assistant and CLI, team, and a first piece of work.',
-    link: { href, label: 'Open the Setup' },
+    label: 'Onboarding Screen',
+    description: 'Go through the welcome again, from your profile to your first piece of work.',
   };
   return {
     kind: 'custom',
     ...row,
     keywords: 'set up setup welcome onboarding start again tour first run getting started',
     section: PROFILE_SECTIONS.account,
-    render: () => <SettingsRowShell row={row} />,
+    // It goes somewhere rather than setting something (owner, 2026-12-12): the whole row is the link, with the
+    // navigation chevron on its right, as a row that pushes a screen has.
+    render: () => (
+      <SettingsRowShell
+        row={row}
+        interactive
+        // The stretched link rides with the chevron, not in the row's children: children get a block of their own
+        // under the name, which left a gap at the foot of the row.
+        control={
+          <>
+            <RowChevron />
+            <a
+              href={href}
+              aria-labelledby={`${row.key}-label`}
+              aria-describedby={`${row.key}-description`}
+              className={STRETCHED}
+            />
+          </>
+        }
+      />
+    ),
   };
 }
 
@@ -197,15 +245,17 @@ function deleteAccountRow(open: () => void): SettingsRow {
     kind: 'custom',
     ...row,
     keywords: 'delete close remove erase account data leave danger',
-    section: PROFILE_SECTIONS.danger,
+    // Under Sign Out, in Your Account (owner, 2026-12-12), not a Danger Zone of its own.
+    section: PROFILE_SECTIONS.account,
     render: () => (
       <SettingsRowShell
         row={row}
+        interactive
         control={
-          // Sign Out's own button, in the row above.
-          <Button variant="none" className={SETTINGS_ROW_BUTTON} onClick={open}>
-            Delete Account
-          </Button>
+          <>
+            <RowChevron />
+            <RowPress rowKey={row.key} onPress={open} />
+          </>
         }
       />
     ),

@@ -24,10 +24,18 @@ import {
   FolderOpenIcon,
   TrashIcon,
   ArchiveIcon,
+  LinkIcon,
+  LogOutIcon,
+  OrganisationIcon,
+  TeamIcon,
 } from '../ui/icons';
 import { useExplorer } from './context';
 import { kindWords } from '../words';
-import { MY_WORK, rowsAbove } from './sidebar/expansion';
+import { MY_WORK, rowsAbove, teamKey } from './sidebar/expansion';
+import { useTeams } from '../teams/context';
+import { useTeamDetails } from '../teams/team-details';
+import { lastAdmin } from '../teams/rules';
+import { askTeamPage, type TeamPageAsk } from '../teams/change-organisation-ask';
 import { SIDEBAR_LABELS } from '../views';
 import { VisibilityBadge } from './badges';
 import { useExtras } from './extras';
@@ -343,5 +351,86 @@ function PinRow({ item, run }: { item: ShownItem; run: (fn: () => void) => () =>
       icon={pinned ? <UnpinIcon /> : <PinIcon />}
       onClick={run(() => (pinned ? pins.unpin(item) : pins.pin(item)))}
     />
+  );
+}
+
+/** A team's own menu in the sidebar: Open, New Folder at its root, People, and (as the team's page offers them) Edit
+ *  Team, Invite Link and Change Organisation for its admins, Leave Team, and Delete Team for its admins. The team's
+ *  dialogs open on its page (askTeamPage), so they behave as there. Its role is read as the menu opens. */
+export function TeamMenu({
+  team,
+  anchor,
+  onClose,
+  onRename,
+}: {
+  team: { id: string; name: string };
+  anchor: HTMLElement | null;
+  onClose: () => void;
+  onRename?: (folderId: string) => void;
+}) {
+  const { folders, navigate, expansion, setRenamingId } = useExplorer();
+  const { host: teamsHost } = useTeams();
+  const [load] = useTeamDetails(team.id);
+  const rename = onRename ?? setRenamingId;
+  const details = load.state === 'found' ? load.details : null;
+  const admin = details?.team.myRole === 'admin';
+  const canLeave =
+    !!details &&
+    details.team.myMemberId !== null &&
+    lastAdmin(details.members, details.team.myMemberId).canLeave;
+  const run = (fn: () => void) => () => {
+    onClose();
+    fn();
+  };
+  const open = (kind: TeamPageAsk) =>
+    run(() => {
+      askTeamPage(team.id, kind);
+      navigate({ kind: 'team', id: team.id });
+    });
+  return (
+    <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${team.name}`}>
+      <MenuHeader title={team.name} />
+      <MenuActionRow
+        label="Open"
+        icon={<OpenIcon />}
+        onClick={run(() => navigate({ kind: 'team', id: team.id }))}
+      />
+      <MenuActionRow
+        label="New Folder"
+        icon={<NewFolderIcon />}
+        onClick={run(() => {
+          expansion.expand(teamKey(team.id));
+          void folders
+            .create({ name: 'New Folder', parentId: null, teamId: team.id })
+            .then((made) => made && rename(made.id));
+        })}
+      />
+      <MenuActionRow
+        label="People"
+        icon={<TeamIcon />}
+        onClick={run(() => navigate({ kind: 'team', id: team.id, tab: 'people' }))}
+      />
+      {admin ? (
+        <>
+          <MenuGroupSeparator />
+          <MenuActionRow label="Edit Team" icon={<PencilIcon />} onClick={open('edit')} />
+          <MenuActionRow label="Invite Link" icon={<LinkIcon />} onClick={open('link')} />
+          {teamsHost?.changeOrganisation ? (
+            <MenuActionRow
+              label="Change Organisation"
+              icon={<OrganisationIcon />}
+              onClick={open('organisation')}
+            />
+          ) : null}
+        </>
+      ) : null}
+      {canLeave || admin ? <MenuGroupSeparator /> : null}
+      {canLeave ? (
+        <MenuActionRow label="Leave Team" icon={<LogOutIcon />} onClick={open('leave')} />
+      ) : null}
+      {admin ? (
+        <MenuActionRow label="Delete Team" icon={<TrashIcon />} onClick={open('delete')} />
+      ) : null}
+    </PortalMenu>
   );
 }

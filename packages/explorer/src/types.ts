@@ -71,6 +71,24 @@ export type DashboardPick =
 /** What Home reports: a failed read of Home retried (`Loaded`, `Retry`), and a pick from it (`Selected`): a card
  *  opened from Most Used (`MostUsed`) or Recent (`Recent`), or See More followed to the Recent view (`SeeMore`), or a
  *  pick from a space's Dashboard (`DashboardPick`). */
+/** The one Explorer's newer controls on liveworkspace.app, for the host's telemetry (one-explorer.md "Telemetry"):
+ *  by control only, never a team, a domain or a person. */
+export type WorkspaceTelemetryType =
+  | 'Apps.One'
+  | 'Apps.Several'
+  | 'Apps.All'
+  | 'Dashboard.Edited'
+  | 'Widget.Added'
+  | 'Widget.Removed'
+  | 'Pro.Upgrade'
+  | 'Invitation.Joined'
+  | 'Invitation.Declined'
+  | 'Organisation.Restricted'
+  | 'Organisation.Unrestricted'
+  | 'Organisation.TeamRemoved'
+  | 'Organisation.UpgradeTeam';
+export type WorkspaceTelemetry = (type: WorkspaceTelemetryType) => void;
+
 export type HomeTelemetry = (
   action: 'Loaded' | 'Selected',
   type: 'Retry' | 'MostUsed' | 'Recent' | 'SeeMore' | DashboardPick,

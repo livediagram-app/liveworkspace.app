@@ -386,7 +386,8 @@ describe('a team’s Dashboard', () => {
     // Named by the team's members, with no request of the people store's.
     const recent = await region('Recently Changed');
     expect(within(recent).getByText('Ada Kowal edited · 2 min ago')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /^People: 3, 1 editing now/ })).toBeTruthy();
+    // A team's Dashboard has no stats row (owner, 2026-12-12): its People card says it better.
+    expect(document.querySelector('[data-space-dash-stats]')).toBeNull();
     // The members were read once, by the team's page.
     expect(host.team).toHaveBeenCalledTimes(1);
     // An admin's Activity leads to the Audit Log.

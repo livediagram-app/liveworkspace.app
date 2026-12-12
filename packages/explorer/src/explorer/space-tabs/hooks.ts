@@ -16,6 +16,7 @@ import type { TrashSpace } from '../../drag/drag';
 import { useLibraryHost } from '../../library/context';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
+import { useTeams } from '../../teams/context';
 import { readDashForTabs } from '../space-dash/dash-cache';
 import { useHostExtras } from '../host';
 import {
@@ -33,9 +34,15 @@ import {
 /** The Assets kinds a space offers (none: no Assets tab). */
 export function useAssetKinds(space: TrashSpace): AssetKind[] {
   const host = useLibraryHost();
+  // My Work's Brand, last, where the host reads the person's own kit (owner, 2026-12-12); a team's adds its own.
+  const { host: teams } = useTeams();
+  const ownBrand = isMyWork(space) && Boolean(teams?.ownBrandKit && teams.saveOwnBrandKit);
   const key = 'offline' in space ? 'offline' : (space.team ?? '');
-  // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for `space`, a fresh object each render
-  return useMemo(() => assetKindsOf(host, space), [host, key]);
+  return useMemo(
+    () => [...assetKindsOf(host, space), ...(ownBrand ? (['brand'] as const) : [])],
+    // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for `space`, a fresh object each render
+    [host, key, ownBrand],
+  );
 }
 
 /** A space's Dashboard as a view, or null for Offline, which has none (one-explorer.md "A space's Dashboard"). Here,

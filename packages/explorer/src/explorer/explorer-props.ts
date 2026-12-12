@@ -1,5 +1,6 @@
 // What a host hands <Explorer> (Explorer.tsx), which re-exports the type.
 
+import type { SpaceLayoutsHost } from './space-dash/useSpaceLayout';
 import { type ReactNode } from 'react';
 import type { App, IndexClient, Item } from '@liveworkspace/index-client';
 import type { LibraryHostProps } from '../library/types';
@@ -17,6 +18,7 @@ import type {
   ShareUrl,
   TeamRef,
   HomeTelemetry,
+  WorkspaceTelemetry,
   OrganiseTelemetry,
 } from '../types';
 import type { LensOption, LensTelemetryType } from '../lens';
@@ -104,6 +106,9 @@ export type ExplorerProps = {
   heroHidden?: boolean;
   /** Called when the person hides the hero with its close. */
   onHideHero?: () => void;
+  /** The account's Dashboard layouts for its spaces (one-explorer.md "One set of widgets"): read and written through
+   *  the host's settings. Kept in this browser when omitted. */
+  spaceLayouts?: SpaceLayoutsHost;
   /** A view's help article; a Help button shows in its header (and Home's hero) when there is one. */
   helpHref?: HelpHref;
   /** An item the host trashed just before landing here (the plan open in its editor): the Explorer says so, once,
@@ -117,6 +122,8 @@ export type ExplorerProps = {
   arrivedItem?: string | null;
   /** Home's reports (a failed read retried, a card or See More followed), for the host's telemetry. */
   onHome?: HomeTelemetry;
+  /** The newer controls' reports (WorkspaceTelemetry), for the host's telemetry. */
+  onWorkspace?: WorkspaceTelemetry;
   /** Folders made, moved and deleted, default folders set and cleared, the Trash restored from, deleted from and
    *  emptied, and items moved into, within and out of a team (OrganiseTelemetry), for the host's telemetry. */
   onOrganise?: OrganiseTelemetry;

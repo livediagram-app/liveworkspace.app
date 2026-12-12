@@ -5,6 +5,7 @@
 // Reorder). It fills the height its place gives it, so panels side by side end level. While the layout is edited, a
 // movable widget's panel wears its move bar over the heading (`editBar`).
 
+import { DashArt as CardLight } from '../space-dash/dash-art';
 import type { MouseEvent, ReactNode } from 'react';
 import { FOCUS_RING, SECTION_LINK } from '../../ui/classes';
 import type { ExplorerView } from '../../views';
@@ -63,8 +64,9 @@ export function DashPanel({
             }
           : undefined
       }
-      className={`flex min-w-0 flex-col ${DASH_SURFACE} ${className}`}
+      className={`relative isolate flex min-w-0 flex-col ${DASH_SURFACE} ${className}`}
     >
+      <CardLight id={id} />
       {editBar}
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-2 pt-3.5">
         <h2 id={headingId} className={`flex min-w-0 items-center gap-2 ${HEADING}`}>

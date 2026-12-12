@@ -38,7 +38,15 @@ describe('normaliseHomeLayout', () => {
       main: ['recent', 'cards', 'folder:a', 'folder:b', 'folder:c', 'folder:d'],
       side: ['knowledge:k', 'live', 'used', 'inbox'],
     });
-    expect(addedCounts(out)).toEqual({ cards: 1, folder: 4, knowledge: 1 });
+    expect(addedCounts(out)).toEqual({
+      cards: 1,
+      folder: 4,
+      knowledge: 1,
+      changed: 0,
+      links: 0,
+      trash: 0,
+      activity: 0,
+    });
     expect(normaliseHomeLayout(null)).toEqual(HOME_LAYOUT_DEFAULT);
   });
 });

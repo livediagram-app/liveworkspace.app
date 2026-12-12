@@ -46,12 +46,16 @@ export type SpaceDashState = {
   retry: () => void;
 };
 
+/** The cache key of every space at once, never a team's id. */
+const ALL_SPACES = '*';
+
 const openable = (i: ShownItem) => !i.gone && i.trashedAt === null && !i.archivedAt;
 
-/** The space's dashboard: My Work's (`team` null) or a team's. */
-export function useSpaceDash(team: string | null): SpaceDashState {
+/** The space's dashboard: My Work's (`team` null) or a team's; `all`, every space the person is in (Home's widgets,
+ *  one-explorer.md "One set of widgets"). */
+export function useSpaceDash(team: string | null, all = false): SpaceDashState {
   const { client, overlay, epoch } = useExplorer();
-  const key = team ?? '';
+  const key = all ? ALL_SPACES : (team ?? '');
   const [attempt, setAttempt] = useState(0);
   const [quiet, setQuiet] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; dash: SpaceDash | null; error: boolean }>(
@@ -70,7 +74,7 @@ export function useSpaceDash(team: string | null): SpaceDashState {
     const controller = new AbortController();
     const startedAt = overlayRef.current.stamp();
     const stamps = dashStamps(client);
-    client.spaceDash({ team }, { signal: controller.signal }).then(
+    client.spaceDash(all ? { all: true } : { team }, { signal: controller.signal }).then(
       (dash) => {
         overlayRef.current.observe(
           [
@@ -96,7 +100,7 @@ export function useSpaceDash(team: string | null): SpaceDashState {
       },
     );
     return () => controller.abort();
-  }, [client, key, team, epoch, attempt, quiet, placed]);
+  }, [client, key, team, all, epoch, attempt, quiet, placed]);
   useReturnToTab(() => setQuiet((n) => n + 1), 30_000, true);
   // Another space's answer never shows here, even for the render before its effect runs.
   const raw = loaded.key === key ? loaded.dash : remembered(client, key);
