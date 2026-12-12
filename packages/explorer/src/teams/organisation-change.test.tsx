@@ -425,7 +425,7 @@ describe('declining in the Inbox', () => {
   it('says the person asking is told, and a refusal in words', async () => {
     const host = fakeHost();
     const read = host.myTeams;
-    host.myTeams = vi.fn(async (signal) => {
+    host.myTeams = vi.fn(async (signal?: AbortSignal) => {
       const mine = await read(signal);
       return {
         ...mine,
