@@ -39,6 +39,7 @@ describe("the header's session", () => {
       ok: true,
       data: {
         user: {
+          id: 'user_ada',
           givenName: 'Ada',
           name: 'Ada Lovelace',
           color: '#ef4444',
@@ -48,13 +49,15 @@ describe("the header's session", () => {
       },
     });
     const { shown } = await mount();
-    // With the address and when the account was made, for Settings' Profile header.
+    // With the address and when the account was made, for Settings' Profile header, and the id, for its Delete
+    // Account (Work Tracker 1758).
     expect(shown()).toEqual({
       state: 'in',
       name: 'Ada',
       fullName: 'Ada Lovelace',
       colour: '#ef4444',
       email: 'ada@example.com',
+      id: 'user_ada',
       joined: '2026-10-23T15:13:54.270Z',
       picture: null,
     });
