@@ -77,14 +77,20 @@ function workBar(
   };
   if (state === 'committed')
     return accentShape(k, 'square', x, y, w, h, { ...words, strokeWidth: 'none' });
+  // Exploring: the Outline preset's dashed accent edge over no fill of its own, so the page shows through (its paper
+  // fill, and the Soft preset's shade, are near black on a dark page).
   if (state === 'exploring') {
     return k.shape('square', x, y, w, h, {
       ...words,
       colorPreset: 'outline',
       strokeColor: undefined,
+      fillColor: 'transparent',
+      strokeStyle: 'dashed',
+      strokeWidth: 'medium',
     });
   }
-  return muted(outlined(k, 'square', x, y, w, h, words));
+  // Shipped: a grey outline at full strength, so its swatch in the key reads on a dark page too.
+  return outlined(k, 'square', x, y, w, h, { ...words, strokeWidth: 'medium' });
 }
 
 // ---------- The layouts
@@ -162,16 +168,20 @@ export function roadmapLanesSlide(k: Kit): Element[] {
   // Today's line through the lanes (clear of the quarters' names) under the bars, so it never runs through their words;
   // its pill at the lanes' foot.
   const tx = at(ROADMAP_TODAY);
-  els.push(hairline(k, 0, bottom, W), markerLine(k, tx, top - u * 2, bottom - top + u * 2));
+  // The launch's upright hairline goes under the bars too (clear of the quarters' names, like today's).
+  const lxAt = at(ROADMAP_LAUNCH);
+  els.push(
+    hairline(k, 0, bottom, W),
+    markerLine(k, tx, top - u * 2, bottom - top + u * 2),
+    uprightHairline(k, lxAt, top - u * 2, bottom - top + u * 4),
+  );
   for (const [lane, from, to, name, state] of WORK) {
     const y = top + lane * lh + (lh - barH) / 2;
     els.push(workBar(k, state, at(from) + u * 0.8, y, (to - from) * gw - u * 1.6, barH, name));
   }
-  // The launch: an upright hairline through the lanes to an accent diamond under them, named to its left.
-  const lxAt = at(ROADMAP_LAUNCH);
+  // The launch: its hairline (above) leads to an accent diamond under the lanes, named to its left.
   const nameW = u * 40;
   els.push(
-    uprightHairline(k, lxAt, qTop, bottom - qTop + u * 2),
     milestoneDiamond(k, lxAt, u * 93, u * 5, 'accent'),
     k.text(lxAt - u * 4 - nameW, u * 88, nameW, u * 5.4, 'Mid-market launch', {
       ...sized(k, 2.9, 2.6),
@@ -392,16 +402,16 @@ export function ganttPlanSlide(k: Kit): Element[] {
     );
     return y;
   };
+  // Today's line before the bars, so it runs under their fills (as Roadmap's does); its pill at the rows' foot.
+  const tx = at(PLAN_TODAY);
+  els.push(markerLine(k, tx, wTop + u * 5.2, bottom - wTop - u * 5.2));
   STREAMS.forEach(([name, owner, from, to, done, status], i) => {
     const y = row(i, name, owner);
     const mid = y + rh / 2;
     els.push(
-      // The span a hairline capsule, so the weeks still to do read on a light page and a dark one alike (the theme's
-      // own track sinks into a dark page); over it the theme's bar, filled in the accent to how far it has got, with no
-      // track and no percentage of its own: the status says how it stands.
-      outlined(k, 'square', at(from) + u * 0.6, mid - barH / 2, (to - from) * ww - u * 1.2, barH, {
-        borderRadius: 'full',
-      }),
+      // The span one progress bar, so it moves as one and a full fill reaches its end: its track in the Tinted preset
+      // (a tint of the accent on a light page, a shade of it on a dark one, where the plain track sinks), filled in
+      // the accent to how far it has got, with no percentage of its own: the status says how it stands.
       k.shape(
         'progress-bar',
         at(from) + u * 0.6,
@@ -411,7 +421,8 @@ export function ganttPlanSlide(k: Kit): Element[] {
         {
           progress: done,
           progressHidePercent: true,
-          fillColor: 'transparent',
+          colorPreset: 'tinted',
+          strokeWidth: 'none',
         },
       ),
       i === LATE
@@ -430,11 +441,7 @@ export function ganttPlanSlide(k: Kit): Element[] {
     hairline(k, 0, bottom, W),
     milestoneDiamond(k, at(PLAN_LAUNCH), ly + rh / 2, u * 5, 'accent'),
   );
-  const tx = at(PLAN_TODAY);
-  els.push(
-    markerLine(k, tx, wTop + u * 5.2, bottom - wTop - u * 5.2),
-    markerPill(k, tx, u * 94.6, u * 14, u * 5, 'TODAY'),
-  );
+  els.push(markerPill(k, tx, u * 94.6, u * 14, u * 5, 'TODAY'));
   return els;
 }
 
@@ -505,9 +512,11 @@ export function keyDatesSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const narrow = narrowSlide(k);
-  const tileTop = u * 35;
-  const tile = u * (narrow ? 24 : 26);
-  const nameTop = tileTop + tile + u * 5;
+  // On 16:9 each tile takes its column's full width and the row sits a little higher, so the dates fill the slide and
+  // its foot is not left empty; on 4:3 the tiles are square.
+  const tileTop = u * (narrow ? 35 : 31);
+  const th = u * (narrow ? 24 : 36);
+  const nameTop = tileTop + th + u * (narrow ? 5 : 6);
   return [
     ...head(
       k,
@@ -518,37 +527,31 @@ export function keyDatesSlide(k: Kit): Element[] {
       const [day, month, name, note] = DATES[i]!;
       const next = i === NEXT_DATE;
       const ink = next ? { textColor: ON_ACCENT } : {};
+      const tw = narrow ? th : size;
       return [
         next
-          ? accentShape(k, 'square', at, tileTop, tile, tile, {
+          ? accentShape(k, 'square', at, tileTop, tw, th, {
               borderRadius: 'lg',
               strokeWidth: 'none',
             })
-          : card(k, at, tileTop, tile, tile),
-        k.text(at, tileTop + u * 3, tile, u * 13, day, {
-          ...display(k, 10, 9),
+          : card(k, at, tileTop, tw, th),
+        k.text(at, tileTop + th * 0.04, tw, th * 0.6, day, {
+          ...display(k, 14, 9),
           textAlignX: 'center',
           textAlignY: 'bottom',
           ...ink,
         }),
         (next ? (el: Element) => el : muted)(
-          k.text(at, tileTop + u * 16.6, tile, u * 5, month, {
-            ...slideType(k, 2.8),
+          k.text(at, tileTop + th * 0.68, tw, u * 5, month, {
+            ...slideType(k, narrow ? 2.8 : 3.4),
             textBold: true,
             textAlignX: 'center',
             ...ink,
           }),
         ),
-        k.text(at, nameTop, size, u * 6.4, name, { ...sized(k, 3.8, 3), textBold: true }),
+        k.text(at, nameTop, size, u * 6.8, name, { ...sized(k, 4.4, 3), textBold: true }),
         muted(
-          k.text(
-            at,
-            nameTop + u * 7.4,
-            size - u * 2,
-            H - nameTop - u * 7.4,
-            note,
-            sized(k, 2.9, 2.6),
-          ),
+          k.text(at, nameTop + u * 8, size - u * 2, H - nameTop - u * 8, note, sized(k, 3.4, 2.6)),
         ),
       ];
     }),

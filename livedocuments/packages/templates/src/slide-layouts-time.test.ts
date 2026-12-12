@@ -94,9 +94,15 @@ describe('each Time slide', () => {
       ]);
       expect(
         shapes(els)
-          .filter((s) => s.colorPreset === 'outline' && s.label)
+          .filter((s) => s.strokeStyle === 'dashed' && s.fillColor === 'transparent' && s.label)
           .map((s) => s.label),
       ).toEqual(['Photo checks', 'Client portal']);
+      // Shipped work outlined at full strength, so it reads on a dark page (never faded).
+      const shipped = shapes(els).filter(
+        (s) => s.fillColor === 'transparent' && !s.colorPreset && s.label,
+      );
+      expect(shipped.map((s) => s.label)).toEqual(['Offline sync', 'SSO']);
+      for (const s of shipped) expect(s.opacity).toBeUndefined();
       // Today: one slate line and its pill, the line drawn under the bars so it never runs through their words.
       const line = shapes(els).find((s) => s.colorPreset === 'slate' && !s.label)!;
       const pill = labelled(els, 'TODAY')[0]!;
@@ -144,13 +150,16 @@ describe('each Time slide', () => {
       expect(bars.map((b) => b.progress)).toEqual([100, 80, 40, 30, 0]);
       for (const b of bars) {
         expect(b.progressHidePercent).toBe(true);
-        // Each over a hairline capsule of the same span, so the weeks to do read on a dark page.
-        const under = shapes(els).find(
-          (s) =>
-            s.shape === 'square' && s.x === b.x && s.width === b.width && s.borderRadius === 'full',
-        );
-        expect(under, b.id).toBeDefined();
+        // One element per span, so it moves as one: its track in the Tinted preset, which reads on a dark page.
+        expect(b.colorPreset).toBe('tinted');
+        expect(
+          shapes(els).filter((s) => s !== b && s.x === b.x && s.width === b.width),
+          b.id,
+        ).toEqual([]);
       }
+      // Today's line is drawn before every bar, so it runs under their fills.
+      const line = els.findIndex((el) => el.type === 'shape' && el.colorPreset === 'slate');
+      expect(line).toBeLessThan(els.indexOf(bars[0]!));
       // The bars start in week order.
       expect(bars.map((b) => b.x)).toEqual([...bars.map((b) => b.x)].sort((a, b) => a - b));
       const late = shapes(els).filter((s) => s.colorPreset === 'bold' && s.shape === 'square');
