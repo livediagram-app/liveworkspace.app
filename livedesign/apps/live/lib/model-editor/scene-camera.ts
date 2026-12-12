@@ -44,6 +44,26 @@ export function viewAim(
   return { to: target.clone().add(dir.normalize().multiplyScalar(dist)), target, dist };
 }
 
+// The opening view never frames less than this share of the plate's half-diagonal round the parts, so a small part
+// opens large with the plate still round it (docs/specs/032-model/model-pages.md "The viewport", Views).
+export const OPENING_PLATE_SHARE = 0.27;
+
+/** What a page's first view frames (Fit's framing of these bounds): the parts, grown about their centre until they
+ *  take in at least OPENING_PLATE_SHARE of the plate's half-diagonal; null for an empty plate (Home then). */
+export function openingBounds(
+  bounds: Bounds | null,
+  plate: { width: number; depth: number },
+): Bounds | null {
+  if (!bounds) return null;
+  const centre = bounds.min.clone().add(bounds.max).multiplyScalar(0.5);
+  const half = bounds.max.clone().sub(bounds.min).multiplyScalar(0.5);
+  const least = (Math.hypot(plate.width, plate.depth) / 2) * OPENING_PLATE_SHARE;
+  if (half.length() >= least) return bounds;
+  const grown =
+    half.length() > 0 ? half.multiplyScalar(least / half.length()) : new Vector3(least, least, 0);
+  return { min: centre.clone().sub(grown), max: centre.clone().add(grown) };
+}
+
 /** The camera and its orbit controls, moved as one. `draw` paints a frame now (a glide's); `render` asks for one. */
 export class CameraRig {
   // The glide under way, if any (its next frame).

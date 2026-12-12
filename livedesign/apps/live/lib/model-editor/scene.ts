@@ -38,6 +38,7 @@ import {
   boundsOnScreen,
   CameraRig,
   growBox,
+  openingBounds,
   spanOnScreen,
   toScreen,
   viewAim,
@@ -237,7 +238,7 @@ export class ModelScene {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     // The first view fits the screen it lands on (a phone's tall one), until someone moves it.
-    if (this.rig.untouched) this.view('home', false);
+    if (this.rig.untouched) this.viewOpening();
     this.render();
   }
 
@@ -285,6 +286,12 @@ export class ModelScene {
       view.ids = this.idsOf(view.unit);
     }
     this.drawPlate();
+    // The page's first model decides its opening view: framed on its parts, or Home for an empty plate. Decided once,
+    // so a part added later never moves a camera nobody has touched.
+    if (this.opensOnParts === null) {
+      this.opensOnParts = this.units.size > 0;
+      if (this.rig.untouched) this.viewOpening();
+    }
     this.setSelection(this.selection);
     // A gesture under way carries on over the rebuilt units (their meshes are new).
     if (this.gizmoStart) this.followGizmo();
@@ -647,6 +654,19 @@ export class ModelScene {
     const { fov, aspect } = this.camera;
     const { to, target, dist } = viewAim(name, plateOf(this.model), bounds, fov, aspect);
     this.rig.go(to, target, dist, draw);
+  }
+
+  // Whether the page opened with parts on its plate: null until its first model arrives.
+  private opensOnParts: boolean | null = null;
+
+  /** The first view (docs/specs/032-model/model-pages.md "The viewport", Views): the parts framed from Home's side, a
+   *  small part grown into a share of the plate round it; Home for an empty plate. Placed at once, never glided. */
+  viewOpening(): void {
+    const bounds = this.opensOnParts ? openingBounds(this.allBounds(), plateOf(this.model)) : null;
+    if (!bounds) return this.view('home', false);
+    const { fov, aspect } = this.camera;
+    const { to, target, dist } = viewAim('fit', plateOf(this.model), bounds, fov, aspect);
+    this.rig.go(to, target, dist, false);
   }
 
   // Review: a flyover round the whole model; Stop swings back to where it set off.
