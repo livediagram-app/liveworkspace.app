@@ -963,7 +963,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (122,000 since the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (BUDGETX since the Highlights slides say when to use each, when not and what to fill in, Work Tracker 1731; 122,000 since the Content slides' fuller when-to-use lines, Work Tracker 1730; 121,000 since each layout id carries when to use it, Work Tracker 1728; 107,000 until then, 105,000 until `style_document`); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 136,821 before
   the element format moved and output schemas went shallow (2026-11-21), 96,528 after.
 - **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document` and the tools that load a tab the same

@@ -1591,9 +1591,9 @@ built for a landscape slide's content box (16:9 or 4:3), in the tab's theme, wit
 be read across a room:
 
 The slide catalogue is its own (Work Tracker 1728): **no layout is in both catalogues**. The slide layouts that once
-reused an infographic layout (Agenda, Quote, Big Number, Key Stats, Chart Story, Comparison, KPI Dashboard, Market
-Share, Process, Timeline, Roadmap, Funnel, Cycle, Project Plan, Team) are copies the slides own, under ids of their own
-(`slide-agenda`, `slide-quote`, `slide-big-number` and so on), so rebuilding an infographic never moves a slide, and
+reused an infographic layout (Agenda, Key Stats, Chart Story, Comparison, KPI Dashboard, Market Share, Process,
+Timeline, Roadmap, Funnel, Cycle, Project Plan, Team) are copies the slides own, under ids of their own
+(`slide-agenda`, `slide-key-stats` and so on), so rebuilding an infographic never moves a slide, and
 each category's card rebuilds its copies for a slide. They are filed under the eleven categories of
 [Layouts](#layouts), in the same order; a category with none (Design, for now) is not offered.
 
@@ -1631,7 +1631,7 @@ light and dark, 16:9 and 4:3.
 - **Opening Question** (`slide-opening-question`). _Purpose_: open by asking the room something with three answers,
   to get hands up. _Leads the eye_: the question, set very large on the left. _Parts_: an eyebrow, the question, how
   to answer at the foot (quieter); down the right three soft cards, each a letter (A, B, C) in an accent disc and an
-  answer in bold. _When_: a question with answers to choose from; a question alone is a Statement (Highlights).
+  answer in bold. _When_: a question with answers to choose from; a question alone is set as a Key Takeaway (Highlights).
 - **Section Opener** (`slide-section-opener`). _Purpose_: open each part of a longer deck so the audience sees where
   they are. _Leads the eye_: the part's number, set huge, then its title. _Parts_: a header line (the deck, "Part 2
   of 4") over a hairline; the number; the part's title and a quiet line; along the foot every part, the current one
@@ -1672,7 +1672,7 @@ light and dark, 16:9 and 4:3.
   reasons. _Leads the eye_: the statement, set very large on the left. _Parts_: an eyebrow, the statement and its source
   at the foot (quieter); on the right a soft card holding three supports, each a small label (The evidence, The cause,
   The change) over a sentence, hairlines between. _When_: a claim the room should believe, with its evidence; a
-  sentence alone is a Statement (Highlights).
+  sentence alone is a Key Takeaway (Highlights).
 - **Questions and Answers** (`slide-questions-answers`). _Purpose_: answer the questions an audience asks, each in a
   sentence or two. _Leads the eye_: the title, then the questions. _Parts_: an eyebrow and a title; three rows under
   hairlines, each an accent dot and the question in bold on the left, its answer in the quieter ink on the right.
@@ -1699,6 +1699,61 @@ its elements as they are; Add Slide after it starts on Key Points, and an agent 
 refused (`layout_unknown`) naming the closest. The template decks that used Three Points (Product Launch) and Four
 Ideas (Workshop) use Three Ideas and Tips.
 
+### Highlights
+
+The slides that make one thing land (Work Tracker 1731): a figure, a quote, a customer's proof, the takeaway, news,
+who backs you, and a change from before to after. Each is led by one thing set as large as the slide takes, in the
+Intro slides' parts: the theme's ink, the quieter ink, hairlines doing a job, the accent carried by a shape (a pill, a
+disc), never by coloured words, which a theme cannot re-ink, and display type that steps down on a 4:3
+slide. A figure is set as large as one line of it fits its box, so a longer one is set smaller rather than broken
+across lines. No layout draws sample data as shapes a text fill cannot change (bars, rings): every figure is words. The
+sample words tell one story, Fieldwork's 2026 year and its customers. Picked from three directions each
+([design canvas](https://claude.ai/artifact/JwRYr2xqgEWadBEKQ433o4)); each scored 8/10 or more in the real
+renderer, light and dark, 16:9 and 4:3, on the Default scheme and Ocean.
+
+- **Big Number** (`slide-hero-number`). _Purpose_: one figure that must land, how it moved and why. _Leads the eye_:
+  the figure, set enormous at the top left. _Parts_: an eyebrow (what it counts and when, quieter); the figure; an
+  accent pill with how it moved, beside where it came from (quieter); on the right, under a small label (Why it
+  moved), the reason in bold and a line in the quieter ink; a hairline over the source at the foot. _When_: one
+  headline figure; not several of equal weight (Data).
+- **Quote** (`slide-pull-quote`). _Purpose_: someone else's words make the point. _Leads the eye_: the quote, set
+  large in regular weight over up to four lines. _Parts_: a large quote mark in the quieter ink; the quote; a hairline over
+  who said it (the name in bold over the role, quieter) and where it was said, set right (quieter).
+  _When_: one person's words; a customer's words with results are a Customer Story, a quote beside a photo is Quote
+  and Picture (Media).
+- **Customer Story** (`slide-customer-story`). _Purpose_: proof from one customer, their words and what they got.
+  _Leads the eye_: the two results, set large on a card, then the words. _Parts_: an eyebrow (Customer story and the
+  customer); their words; at the foot who said it (name in bold over the role); on the right a soft card holding two
+  results, each a figure in display type over a quiet caption, a hairline between. _When_: a testimonial with
+  outcomes; words alone are a Quote. Neither carries a portrait: a layout with a picture frame is not offered to a
+  drafted deck, and the words are what these slides are for.
+- **Key Takeaway** (`slide-key-takeaway`). _Purpose_: the one thing to remember from a section, a statement, and
+  what follows from it. _Leads the eye_: the takeaway, one sentence set very large across most of the slide.
+  _Parts_: an accent pill naming it (Key takeaway); the takeaway; a hairline over "So what" in bold, the consequence,
+  and where in the deck, set right (quieter). _When_: closing a part or making one sentence land; a statement with
+  three reasons is Statement and Support (Content).
+- **Announcement** (`slide-announcement`). _Purpose_: news (a launch, a change, a date), said once and loud. _Leads
+  the eye_: the news, set huge and centred. _Parts_: an accent pill (New) centred at the top; the news; one centred
+  line of what it is (quieter); a hairline over three centred facts (who it is for, the price, when), each a quiet
+  label over its value in bold. _When_: telling the room something new; not opening the deck (Cover).
+- **Trusted By** (`slide-trusted-by`). _Purpose_: social proof: how many use it, how they rate it, and who. _Leads
+  the eye_: the count, set huge on the left. _Parts_: an eyebrow (Trusted by); the count; what they do, in bold; the
+  rating in an accent pill and how many rated it (quieter) at the column's foot; on the right six customer names as
+  quiet bold wordmarks in two columns, each over a hairline. _When_: who backs you, by name; names are words, so an
+  agent writes them, and a picture can replace any.
+- **Before and After** (`slide-before-after`). _Purpose_: one change that lands, where it was and where it is now.
+  _Leads the eye_: the after figure on its card. _Parts_: an eyebrow and the change as a headline; then before (a
+  small label naming the unit, the figure as a bare number in display type in the quieter ink, a line of how) on the
+  left, an accent arrow disc, and after (the same, in full ink) on a soft card on the right. _When_: one measure that
+  moved; several are Data.
+
+They replace the Highlights slides that scored 4 to 6 out of 10 (Statement, Key Takeaway, Quote, Testimonials, Logo
+Strip, Big Number and Number and Picture, ids `slide-statement`, `slide-takeaway`, `slide-quote`, `slide-testimonial`,
+`slide-logos`, `slide-big-number`, `slide-stat-image`). A slide placed from one keeps its elements as they are; Add
+Slide after it starts on the title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an agent or
+a draft asking for one by id is refused (`layout_unknown`) naming the closest. Template decks that used Key Takeaway
+(Board Update, Workshop Kickoff and Class Lesson) now use the new Key Takeaway.
+
 ### The other categories
 
 Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
@@ -1706,11 +1761,6 @@ Until each category's card rebuilds it, the other categories hold the slide layo
 - **Agenda**: **Objectives** (three numbered cards, each a name and a note), **Agenda Grid** (four cards, two by two,
   each a large number, the part and its time), **Agenda and Image** (a picture down the left edge, full bleed, four
   numbered parts beside it) and **Agenda** (`slide-agenda`, six timed items, each with a note).
-- **Highlights**: **Statement** (one sentence set very large, centred, and a line under it), **Key Takeaway** (a card
-  holding the one thing to remember, set large, beside three supporting points), **Quote** (`slide-quote`),
-  **Testimonials** (two quote cards side by side, each a customer's words, their initial in a disc, their name and
-  role; see [quote.md](../009-elements/quote.md)) and **Logo Strip** (an eyebrow, a title and a line over six
-  greyscale logos evenly spaced, [Logo strip](../009-elements/logo-strip.md)).
 - **Media**: slides led by a picture, as a slide app lays them out. **Text and Picture** (an eyebrow, a two-line
   title, a lead and three points on the left half, a picture filling the right half to the slide's edges), **Picture
   and Text** (the same words on the right, a picture filling the left two-fifths), **Hero Picture** (a picture filling
@@ -1722,8 +1772,7 @@ Until each category's card rebuilds it, the other categories hold the slide layo
   right to the edges), **Two Pictures** and **Three Pictures** (a title over pictures side by side, a name and a
   caption under each) and **Picture Mosaic** (an eyebrow, a title and a line beside one large picture and two small
   ones stacked).
-- **Data**: **Big Number** (`slide-big-number`), **Number and Picture** (a picture down the left edge, full bleed, an
-  eyebrow, one large figure, what it counts, a note and a source beside it), **Three Big Numbers** (three figures
+- **Data**: **Three Big Numbers** (three figures
   across, fitted as the longest so all stand the same size, a caption and a note under each), **Key Stats**
   (`slide-key-stats`), **Chart Story** (`slide-chart-story`), **Big Chart** (a full-height bar chart and its headline
   figure on a card beside it), **Chart and Insights** (an area chart beside three numbered insights), **Goals
