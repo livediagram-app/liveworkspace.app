@@ -358,7 +358,8 @@ sets each):
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
   characters, the model following as they are typed (a moment after each pause), the whole run one step to undo,
   closed on Enter or leaving the field; the letters drawn in once the font is in are part of that step, never one of
-  their own. Enter and a double-click on the part focus the field
+  their own. New words or a new font resize the text part alone, never the rest of its group (a Name Tag's plate and
+  ring hole keep their size). Enter and a double-click on the part focus the field
   with its words selected.
 - **Name** (at most 60 characters; absent shows the shape's name). A text part has none: its words are its name, in
   the Parts list and everywhere a part is named.
