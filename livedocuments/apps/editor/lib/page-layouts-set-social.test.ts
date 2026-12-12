@@ -14,7 +14,6 @@ const ALL = [SQUARE, POST, STORY, LANDSCAPE, WIDESCREEN];
 
 const IDS = [
   'carousel-cover',
-  'tip-of-the-day',
   'milestone',
   'behind-the-scenes',
   'countdown',
@@ -41,7 +40,6 @@ describe('Social set layouts', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
       ['carousel-cover', 'intro'],
-      ['tip-of-the-day', 'content'],
       ['milestone', 'highlights'],
       ['behind-the-scenes', 'media'],
       ['countdown', 'highlights'],
@@ -82,17 +80,6 @@ describe('Social set layouts', () => {
     const wide = layout('carousel-cover').build(WIDESCREEN);
     expect(['7 habits of', 'calm, focused', 'teams'].every((l) => has(wide, l))).toBe(true);
     expect(shapes(wide, 'icon').some((i) => i.iconId === 'arrow-right')).toBe(true);
-  });
-
-  it('Tip of the Day: three reasons, on a card beside the tip when wide', () => {
-    const tall = layout('tip-of-the-day').build(POST);
-    expect(has(tall, '#12')).toBe(true);
-    expect(shapes(tall, 'icon')).toHaveLength(4); // three reasons and the bookmark
-    const wide = layout('tip-of-the-day').build(LANDSCAPE);
-    const card = shapes(wide, 'square').find((s) => s.borderRadius === 'lg');
-    expect(card).toBeDefined();
-    const tip = texts(wide).find((t) => t.label === 'Check email')!;
-    expect(card!.x).toBeGreaterThan(tip.x + tip.width - 1);
   });
 
   it('Milestone: the climb charted with its source where there is room, never on a square', () => {

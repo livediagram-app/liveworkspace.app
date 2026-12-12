@@ -84,100 +84,95 @@ rewrites it; prettier then lines up its columns).
 
 ## Infographics
 
-| Layout                   | Name                  | Slots                                       |
-| ------------------------ | --------------------- | ------------------------------------------- |
-| `title`                  | Title Page            | title, subtitle, body ×8                    |
-| `big-number`             | Big Number            | title, body ×2, figures ×1                  |
-| `key-stats`              | Key Stats             | title, subtitle, body ×7, figures ×6        |
-| `process`                | Process               | title, subtitle, body ×8, figures ×4        |
-| `timeline`               | Timeline              | title, subtitle, body ×10, figures ×5       |
-| `comparison`             | Comparison            | title, subtitle, body ×9                    |
-| `chart-story`            | Chart Story           | title, subtitle, body ×5, figures ×1        |
-| `top-tips`               | Top Tips              | title, subtitle, body ×4                    |
-| `quote`                  | Quote                 | title, body ×2, figures ×1                  |
-| `team`                   | Team                  | title, subtitle, body ×12                   |
-| `facts-grid`             | Facts Grid            | title, subtitle, body ×7, figures ×5        |
-| `checklist`              | Checklist             | title, subtitle, bullets ×3, body ×4        |
-| `event`                  | Event                 | title, subtitle, body ×4                    |
-| `section-divider`        | Section Divider       | title, subtitle, body ×7, figures ×9        |
-| `poster`                 | Poster                | title, subtitle, body ×1                    |
-| `survey-results`         | Survey Results        | title, subtitle, body ×4, figures ×3        |
-| `progress-report`        | Progress Report       | title, subtitle, body ×5, figures ×4        |
-| `roadmap`                | Roadmap               | title, subtitle, body ×12                   |
-| `questions`              | Questions and Answers | title, body ×8                              |
-| `profile`                | Profile               | title, subtitle, body ×4, figures ×3        |
-| `pros-cons`              | Pros and Cons         | title, subtitle, body ×11                   |
-| `before-after`           | Before and After      | title, subtitle, body ×9, figures ×1        |
-| `feature-matrix`         | Feature Matrix        | title, subtitle, body ×9                    |
-| `announcement`           | Announcement          | title, subtitle, body ×2                    |
-| `did-you-know`           | Did You Know?         | title, subtitle, body ×1                    |
-| `save-the-date`          | Save the Date         | title, body ×5, figures ×1                  |
-| `pictogram`              | Pictogram             | title, subtitle, body ×2, figures ×1        |
-| `ranking`                | Ranking               | title, subtitle, body ×6, figures ×10       |
-| `cycle`                  | Cycle                 | title, subtitle, body ×8                    |
-| `funnel`                 | Funnel                | title, subtitle, body ×8, figures ×4        |
-| `report-cover`           | Report Cover          | title, subtitle, body ×6, figures ×4        |
-| `magazine-cover`         | Magazine Cover        | title, body ×9, figures ×1                  |
-| `proposal-cover`         | Proposal Cover        | title, subtitle, body ×14, figures ×1       |
-| `certificate`            | Certificate           | title, subtitle, body ×7                    |
-| `question-cover`         | Big Question          | title, body ×9, figures ×3                  |
-| `foreword`               | Foreword              | title, subtitle, body ×3                    |
-| `programme-cover`        | Programme Cover       | title, subtitle, body ×17                   |
-| `agenda`                 | Agenda                | title, subtitle, body ×20, figures ×8       |
-| `contents`               | Contents              | title, subtitle, body ×14, figures ×12      |
-| `meeting-agenda`         | Meeting Agenda        | title, body ×34, figures ×16                |
-| `objectives`             | Objectives            | title, body ×13                             |
-| `course-outline`         | Course Outline        | title, subtitle, body ×19, figures ×7       |
-| `in-this-issue`          | In This Issue         | title, subtitle, body ×12, figures ×4       |
-| `event-schedule`         | Conference Schedule   | title, subtitle, body ×8, table             |
-| `gig-poster`             | Gig Poster            | title, body ×8, figures ×2                  |
-| `research-poster`        | Research Poster       | title, body ×17                             |
-| `coming-soon`            | Coming Soon           | title, body ×5, figures ×1                  |
-| `exhibition`             | Exhibition            | title, body ×13                             |
-| `travel-poster`          | Travel                | title, subtitle, body ×7, figures ×4        |
-| `hiring`                 | We're Hiring          | title, body ×13                             |
-| `big-sale`               | Big Sale              | title, body ×9, figures ×1                  |
-| `notice`                 | Notice                | title, body ×6                              |
-| `motivational`           | Motivational          | title, body ×6                              |
-| `kpi-dashboard`          | KPI Dashboard         | title, subtitle, body ×5, figures ×8        |
-| `trend-story`            | Trend Story           | title, subtitle, body ×11, figures ×1       |
-| `market-share`           | Market Share          | title, subtitle, body ×2, figures ×1, table |
-| `stat-mosaic`            | Stat Mosaic           | title, subtitle, body ×6, figures ×5        |
-| `staircase`              | Staircase             | title, subtitle, body ×10, figures ×5       |
-| `customer-journey`       | Customer Journey      | title, subtitle, body ×19                   |
-| `project-plan`           | Project Plan          | title, subtitle, body ×22, figures ×9       |
-| `decision-flow`          | Decision Flow         | title, subtitle, body ×8, figures ×3        |
-| `how-to`                 | How-To                | title, subtitle, body ×15, figures ×6       |
-| `versus`                 | Versus                | title, subtitle, body ×10                   |
-| `pricing-tiers`          | Pricing Tiers         | title, subtitle, body ×25, figures ×3       |
-| `swot`                   | SWOT                  | title, bullets ×12, body ×12                |
-| `effort-impact`          | Effort vs Impact      | title, subtitle, body ×17, figures ×14      |
-| `scorecard`              | Scorecard             | title, subtitle, body ×20, figures ×3       |
-| `spectrum`               | Spectrum              | title, subtitle, body ×22                   |
-| `venn`                   | Venn                  | title, subtitle, body ×12                   |
-| `three-options`          | Three Options         | title, subtitle, body ×19                   |
-| `org-chart`              | Org Chart             | title, subtitle, body ×20                   |
-| `testimonials`           | Testimonials          | title, subtitle, body ×10                   |
-| `meet-the-speakers`      | Meet the Speakers     | title, subtitle, body ×13, figures ×4       |
-| `employee-spotlight`     | Spotlight             | title, subtitle, body ×10                   |
-| `values`                 | Our Values            | title, subtitle, body ×12                   |
-| `idea-board`             | Idea Board            | title, subtitle, body ×7, figures ×6        |
-| `persona`                | Persona               | title, subtitle, body ×12                   |
-| `shout-outs`             | Shout-outs            | title, subtitle, body ×10                   |
-| `carousel-cover`         | Carousel Cover        | title, body ×7, figures ×1                  |
-| `tip-of-the-day`         | Tip of the Day        | title, body ×8, figures ×1                  |
-| `milestone`              | Milestone             | title, subtitle, body ×4, figures ×1        |
-| `behind-the-scenes`      | Behind the Scenes     | title, body ×8                              |
-| `countdown`              | Countdown             | title, body ×8, figures ×3                  |
-| `product-spotlight`      | Product Spotlight     | title, subtitle, body ×4, figures ×1        |
-| `giveaway`               | Giveaway              | title, subtitle, body ×6, figures ×3        |
-| `welcome`                | Welcome Aboard        | title, subtitle, body ×6                    |
-| `explain-how-it-works`   | How It Works          | title, subtitle, body ×10, figures ×9       |
-| `explain-anatomy`        | Anatomy               | title, subtitle, body ×12                   |
-| `explain-key-concepts`   | Key Concepts          | title, subtitle, body ×13                   |
-| `explain-cheat-sheet`    | Cheat Sheet           | title, subtitle, body ×37, figures ×1       |
-| `explain-glossary`       | Glossary              | title, subtitle, body ×24                   |
-| `explain-myths-facts`    | Myths and Facts       | title, subtitle, body ×11                   |
-| `explain-fact-file`      | Fact File             | title, subtitle, body ×2, table             |
-| `explain-lesson-summary` | Lesson Summary        | title, subtitle, body ×20, figures ×3       |
-| `explain-formula`        | Formula Explained     | title, body ×18, figures ×3                 |
+| Layout                 | Name                  | Slots                                       |
+| ---------------------- | --------------------- | ------------------------------------------- |
+| `title`                | Title Page            | title, subtitle, body ×8                    |
+| `big-number`           | Big Number            | title, body ×2, figures ×1                  |
+| `key-stats`            | Key Stats             | title, subtitle, body ×7, figures ×6        |
+| `process`              | Process               | title, subtitle, body ×8, figures ×4        |
+| `timeline`             | Timeline              | title, subtitle, body ×10, figures ×5       |
+| `comparison`           | Comparison            | title, subtitle, body ×9                    |
+| `chart-story`          | Chart Story           | title, subtitle, body ×5, figures ×1        |
+| `quote`                | Quote                 | title, body ×2, figures ×1                  |
+| `team`                 | Team                  | title, subtitle, body ×12                   |
+| `facts-grid`           | Facts Grid            | title, subtitle, body ×7, figures ×5        |
+| `checklist`            | Checklist             | title, subtitle, bullets ×3, body ×4        |
+| `event`                | Event                 | title, subtitle, body ×4                    |
+| `section-divider`      | Section Divider       | title, subtitle, body ×7, figures ×9        |
+| `poster`               | Poster                | title, subtitle, body ×1                    |
+| `survey-results`       | Survey Results        | title, subtitle, body ×4, figures ×3        |
+| `progress-report`      | Progress Report       | title, subtitle, body ×5, figures ×4        |
+| `roadmap`              | Roadmap               | title, subtitle, body ×12                   |
+| `profile`              | Profile               | title, subtitle, body ×4, figures ×3        |
+| `pros-cons`            | Pros and Cons         | title, subtitle, body ×11                   |
+| `before-after`         | Before and After      | title, subtitle, body ×9, figures ×1        |
+| `feature-matrix`       | Feature Matrix        | title, subtitle, body ×9                    |
+| `announcement`         | Announcement          | title, subtitle, body ×2                    |
+| `did-you-know`         | Did You Know?         | title, subtitle, body ×1                    |
+| `save-the-date`        | Save the Date         | title, body ×5, figures ×1                  |
+| `pictogram`            | Pictogram             | title, subtitle, body ×2, figures ×1        |
+| `ranking`              | Ranking               | title, subtitle, body ×6, figures ×10       |
+| `cycle`                | Cycle                 | title, subtitle, body ×8                    |
+| `funnel`               | Funnel                | title, subtitle, body ×8, figures ×4        |
+| `report-cover`         | Report Cover          | title, subtitle, body ×6, figures ×4        |
+| `magazine-cover`       | Magazine Cover        | title, body ×9, figures ×1                  |
+| `proposal-cover`       | Proposal Cover        | title, subtitle, body ×14, figures ×1       |
+| `certificate`          | Certificate           | title, subtitle, body ×7                    |
+| `question-cover`       | Big Question          | title, body ×9, figures ×3                  |
+| `foreword`             | Foreword              | title, subtitle, body ×3                    |
+| `programme-cover`      | Programme Cover       | title, subtitle, body ×17                   |
+| `agenda`               | Agenda                | title, subtitle, body ×20, figures ×8       |
+| `contents`             | Contents              | title, subtitle, body ×14, figures ×12      |
+| `meeting-agenda`       | Meeting Agenda        | title, body ×34, figures ×16                |
+| `objectives`           | Objectives            | title, body ×13                             |
+| `course-outline`       | Course Outline        | title, subtitle, body ×19, figures ×7       |
+| `in-this-issue`        | In This Issue         | title, subtitle, body ×12, figures ×4       |
+| `event-schedule`       | Conference Schedule   | title, subtitle, body ×8, table             |
+| `top-tips`             | Top Tips              | title, subtitle, body ×21, figures ×6       |
+| `questions`            | Questions and Answers | title, subtitle, body ×18, figures ×1       |
+| `explain-myths-facts`  | Myths and Facts       | title, subtitle, body ×15                   |
+| `explain-glossary`     | Glossary              | title, subtitle, body ×26                   |
+| `values`               | Our Values            | title, subtitle, body ×19, figures ×5       |
+| `key-ideas`            | Key Ideas             | title, subtitle, body ×9, figures ×3        |
+| `explainer`            | Explainer             | title, subtitle, body ×14                   |
+| `gig-poster`           | Gig Poster            | title, body ×8, figures ×2                  |
+| `research-poster`      | Research Poster       | title, body ×17                             |
+| `coming-soon`          | Coming Soon           | title, body ×5, figures ×1                  |
+| `exhibition`           | Exhibition            | title, body ×13                             |
+| `travel-poster`        | Travel                | title, subtitle, body ×7, figures ×4        |
+| `hiring`               | We're Hiring          | title, body ×13                             |
+| `big-sale`             | Big Sale              | title, body ×9, figures ×1                  |
+| `motivational`         | Motivational          | title, body ×6                              |
+| `kpi-dashboard`        | KPI Dashboard         | title, subtitle, body ×5, figures ×8        |
+| `trend-story`          | Trend Story           | title, subtitle, body ×11, figures ×1       |
+| `market-share`         | Market Share          | title, subtitle, body ×2, figures ×1, table |
+| `stat-mosaic`          | Stat Mosaic           | title, subtitle, body ×6, figures ×5        |
+| `staircase`            | Staircase             | title, subtitle, body ×10, figures ×5       |
+| `customer-journey`     | Customer Journey      | title, subtitle, body ×19                   |
+| `project-plan`         | Project Plan          | title, subtitle, body ×22, figures ×9       |
+| `decision-flow`        | Decision Flow         | title, subtitle, body ×8, figures ×3        |
+| `how-to`               | How-To                | title, subtitle, body ×15, figures ×6       |
+| `versus`               | Versus                | title, subtitle, body ×10                   |
+| `pricing-tiers`        | Pricing Tiers         | title, subtitle, body ×25, figures ×3       |
+| `swot`                 | SWOT                  | title, bullets ×12, body ×12                |
+| `effort-impact`        | Effort vs Impact      | title, subtitle, body ×17, figures ×14      |
+| `scorecard`            | Scorecard             | title, subtitle, body ×20, figures ×3       |
+| `spectrum`             | Spectrum              | title, subtitle, body ×22                   |
+| `venn`                 | Venn                  | title, subtitle, body ×12                   |
+| `three-options`        | Three Options         | title, subtitle, body ×19                   |
+| `org-chart`            | Org Chart             | title, subtitle, body ×20                   |
+| `testimonials`         | Testimonials          | title, subtitle, body ×10                   |
+| `meet-the-speakers`    | Meet the Speakers     | title, subtitle, body ×13, figures ×4       |
+| `employee-spotlight`   | Spotlight             | title, subtitle, body ×10                   |
+| `persona`              | Persona               | title, subtitle, body ×12                   |
+| `shout-outs`           | Shout-outs            | title, subtitle, body ×10                   |
+| `carousel-cover`       | Carousel Cover        | title, body ×7, figures ×1                  |
+| `milestone`            | Milestone             | title, subtitle, body ×4, figures ×1        |
+| `behind-the-scenes`    | Behind the Scenes     | title, body ×8                              |
+| `countdown`            | Countdown             | title, body ×8, figures ×3                  |
+| `product-spotlight`    | Product Spotlight     | title, subtitle, body ×4, figures ×1        |
+| `giveaway`             | Giveaway              | title, subtitle, body ×6, figures ×3        |
+| `welcome`              | Welcome Aboard        | title, subtitle, body ×6                    |
+| `explain-how-it-works` | How It Works          | title, subtitle, body ×10, figures ×9       |
+| `explain-anatomy`      | Anatomy               | title, subtitle, body ×12                   |
+| `explain-formula`      | Formula Explained     | title, body ×18, figures ×3                 |
