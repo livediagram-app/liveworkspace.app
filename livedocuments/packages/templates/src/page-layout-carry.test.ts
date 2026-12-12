@@ -207,6 +207,22 @@ describe('carryPageContent', () => {
     expect(labels(slide)).toContain('Q3 Results');
   });
 
+  it('keeps a written heading when switching into, and back out of, each rebuilt Intro layout', () => {
+    const page = relabel(build('poster'), 'Make it bold', 'Q3 Results');
+    for (const id of [
+      'title',
+      'section-divider',
+      'question-cover',
+      'foreword',
+      'programme-cover',
+    ] as const) {
+      const into = carryPageContent(page, build(id));
+      expect(labels(into), id).toContain('Q3 Results');
+      const back = carryPageContent(into, build('poster'));
+      expect(labels(back), id).toContain('Q3 Results');
+    }
+  });
+
   it('stays within budget: placeholders warm in under 400 ms, a carry in under 20 ms', () => {
     const t0 = cpuNowMs();
     warmLayoutPlaceholders();

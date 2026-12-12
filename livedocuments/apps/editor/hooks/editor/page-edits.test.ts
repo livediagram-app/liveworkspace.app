@@ -189,7 +189,9 @@ describe('Page edits', () => {
     const written = h
       .tab()
       .elements.map((e) =>
-        e.type === 'text' && e.label === 'Your big headline' ? { ...e, label: 'Q3 Results' } : e,
+        e.type === 'text' && e.label === 'Your first ninety days as a manager'
+          ? { ...e, label: 'Q3 Results' }
+          : e,
       );
     h.commitTabs((ts) => [{ ...ts[0]!, elements: written }]);
     await h.edits().applyLayout('page-1', 'poster');
