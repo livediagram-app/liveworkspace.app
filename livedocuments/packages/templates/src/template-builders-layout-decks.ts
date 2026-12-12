@@ -24,6 +24,7 @@ import type { PageLayoutId } from './page-layouts';
 import { themeGradientBackground, themeMotionBackground } from './template-backgrounds';
 import { templateSlidePage } from './template-page-kit';
 import { BOARD_UPDATE } from './template-board-update';
+import { chartHighlight } from './slide-layouts-data';
 
 export type LayoutDeckKind =
   | 'launch-keynote'
@@ -51,7 +52,7 @@ export type DeckSlide = {
   // across the slide, below its heading and above its source line.
   build?: number;
   chart?: DeckChart;
-  // Each progress ring's fill, in the order the layout draws them, so a ring shows the figure written on it.
+  // Each progress ring's or bar's fill, in the order the layout draws them, so it shows the figure written beside it.
   progress?: readonly number[];
   // Its picture frame drawn as a sample portrait (samplePortrait), so a slide about a person ships with one: a
   // template carries no picture bytes of its own.
@@ -134,18 +135,22 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
       },
       {
         name: 'The Beta',
-        layout: 'slide-three-stats',
+        layout: 'slide-three-numbers',
         labels: [
-          'Six months of beta, in three numbers',
+          'LUMEN 2.0 BETA · SIX MONTHS',
+          'Testers kept coming back to their notes',
           '41k',
           'beta testers',
-          'from 62 countries',
-          '3.1x',
+          '62 COUNTRIES',
+          'twice the Lumen 1 beta',
+          '3.1×',
           'more notes reopened',
-          'than in Lumen 1',
+          '▲ ON LUMEN 1',
+          'a week after they were written',
           '92%',
           'would miss it',
-          'if it went away tomorrow',
+          'IF IT WENT AWAY',
+          'asked at the end of the beta',
           'Source: Lumen beta analytics, September 2026 to February 2027.',
         ],
       },
@@ -228,20 +233,23 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
       },
       {
         name: 'The Quarter',
-        layout: 'slide-big-chart',
+        layout: 'slide-chart-headline',
         chart: {
-          pieSlices: [
-            { label: 'Apr', value: 1840 },
-            { label: 'May', value: 2010 },
-            { label: 'Jun', value: 2260 },
-            { label: 'Jul', value: 2390 },
-            { label: 'Aug', value: 2650 },
-            { label: 'Sep', value: 2980 },
-          ],
+          pieSlices: chartHighlight(
+            [
+              ['Apr', 1840],
+              ['May', 2010],
+              ['Jun', 2260],
+              ['Jul', 2390],
+              ['Aug', 2650],
+              ['Sep', 2980],
+            ],
+            5,
+          ),
         },
         labels: [
-          'Tickets solved each month',
-          'More solved every month since we moved to one queue.',
+          'TICKETS SOLVED · 2026',
+          'One queue means more solved every month',
           '+62%',
           'tickets solved in September than in April',
           'Source: help desk reports, April to September 2026.',
@@ -249,20 +257,32 @@ export const LAYOUT_DECKS: Record<LayoutDeckKind, LayoutDeck> = {
       },
       {
         name: 'Goals',
-        layout: 'slide-goals',
-        build: 3,
+        layout: 'slide-goal-scorecard',
+        // The goal behind goes last: its row holds the solid pill (Work Tracker 1733).
+        progress: [72, 90, 88, 45],
         labels: [
-          'Against our goals for the year',
-          '72%',
+          'SUPPORT GOALS · TO 30 SEPTEMBER',
+          'Three of four goals on track; self-serve is behind',
+          'Goal',
+          'So far',
+          'Against the year’s target',
+          'Status',
           'Reply in an hour',
-          '7,200 of 10,000 tickets',
-          '45%',
-          'Self-serve answers',
-          '450 of 1,000 articles',
-          '90%',
+          '7,200',
+          'out of 10,000',
+          'On track',
           'Satisfaction',
-          '4.5 of a 5.0 target',
-          'Source: support dashboard, figures to 30 September 2026.',
+          '4.5',
+          'out of 5.0',
+          'On track',
+          'Agents trained',
+          '14',
+          'out of 16',
+          'On track',
+          'Self-serve answers',
+          '450',
+          'out of 1,000',
+          'Behind',
         ],
       },
       {
@@ -676,7 +696,11 @@ export function buildLayoutDeck(kind: LayoutDeckKind): Element[] {
         out = { ...out, ...slide.chart };
         charted = true;
       }
-      if (slide.progress && out.type === 'shape' && out.shape === 'progress-ring') {
+      if (
+        slide.progress &&
+        out.type === 'shape' &&
+        (out.shape === 'progress-ring' || out.shape === 'progress-bar')
+      ) {
         const progress = slide.progress[ring++];
         if (progress !== undefined) out = { ...out, progress };
       }

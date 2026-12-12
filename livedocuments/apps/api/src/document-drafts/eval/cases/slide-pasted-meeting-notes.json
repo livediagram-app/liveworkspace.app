@@ -15,8 +15,8 @@
         "{\"title\": \"Marketing Sync\", \"subtitle\": \"Numbers, plan and actions\", \"body[0]\": \"3 November\", \"notes\": \"This is the summary of the third of November sync, for anyone who missed it.\"}"
       ],
       [
-        "{\"layout\": \"key-stats\"}",
-        "{\"title\": \"The numbers\", \"subtitle\": \"October, six numbers.\", \"cards\": [{\"figure\": \"48k\", \"caption\": \"Site visits\"}, {\"figure\": \"3.1k\", \"caption\": \"Sign-ups\"}, {\"figure\": \"21%\", \"caption\": \"Trial to paid\"}, {\"figure\": \"38%\", \"caption\": \"Email opens\"}, {\"figure\": \"420\", \"caption\": \"Webinar attendees\"}, {\"figure\": \"£41\", \"caption\": \"CAC\"}], \"body[6]\": \"Site visits were up 12% on September.\", \"notes\": \"Visits grew twelve percent. Trial to paid held at twenty-one percent.\"}"
+        "{\"layout\": \"three-numbers\"}",
+        "{\"title\": \"The numbers\", \"body[0]\": \"OCTOBER · MARKETING\", \"cards\": [{\"figure\": \"48k\", \"caption\": \"site visits\", \"detail\": \"UP 12% ON SEPT\"}, {\"figure\": \"3.1k\", \"caption\": \"sign-ups\", \"detail\": \"FROM EMAIL MOSTLY\"}, {\"figure\": \"21%\", \"caption\": \"trial to paid\", \"detail\": \"HELD STEADY\"}], \"body[3]\": \"visits grew from search and email\", \"body[6]\": \"webinar attendees were 420\", \"body[9]\": \"acquisition cost £41 a customer\", \"body[10]\": \"Source: web analytics and billing, October.\", \"notes\": \"Visits grew twelve percent. Trial to paid held at twenty-one percent.\"}"
       ],
       [
         "{\"layout\": \"roadmap\"}",

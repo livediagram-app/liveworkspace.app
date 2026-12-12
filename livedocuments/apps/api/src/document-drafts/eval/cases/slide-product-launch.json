@@ -23,8 +23,8 @@
         "{\"title\": \"Four ideas behind Jot\", \"body\": [\"Capture fast\", \"Open and type in under a second.\", \"Auto tags\", \"Jot files each note as you write.\", \"Search everything\", \"Find words, photos and links.\", \"Share a page\", \"Send one note, not the notebook.\"], \"notes\": \"Four ideas run through everything in Jot. Each one came from watching people take notes.\"}"
       ],
       [
-        "{\"layout\": \"slide-three-stats\"}",
-        "{\"title\": \"Eight weeks of beta\", \"cards\": [{\"figure\": \"12k\", \"caption\": \"beta users\", \"detail\": \"from 40 countries\"}, {\"figure\": \"4.8\", \"caption\": \"average rating\", \"detail\": \"from 900 reviews\"}, {\"figure\": \"3.2\", \"caption\": \"notes a day\", \"detail\": \"for each active user\"}], \"body[6]\": \"Source: Jot beta, September to October 2026.\", \"notes\": \"The beta ran for eight weeks. These numbers are why we are confident to launch today.\"}"
+        "{\"layout\": \"slide-three-numbers\"}",
+        "{\"title\": \"Eight weeks of beta\", \"cards\": [{\"figure\": \"12k\", \"caption\": \"beta users\", \"detail\": \"IN EIGHT WEEKS\"}, {\"figure\": \"4.8\", \"caption\": \"average rating\", \"detail\": \"OUT OF 5\"}, {\"figure\": \"3.2\", \"caption\": \"notes a day\", \"detail\": \"EVERY DAY\"}], \"notes\": \"The beta ran for eight weeks. These numbers are why we are confident to launch today.\", \"body[10]\": \"Source: Jot beta, September to October 2026.\", \"body[3]\": \"from 40 countries\", \"body[6]\": \"from 900 reviews\", \"body[9]\": \"for each active user\"}"
       ],
       [
         "{\"layout\": \"slide-process-flow\"}",

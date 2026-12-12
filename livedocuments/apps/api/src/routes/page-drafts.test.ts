@@ -137,7 +137,7 @@ describe('POST /api/page-drafts', () => {
     const fill = (...cards: { figure: string; caption: string }[]) =>
       JSON.stringify({ title: 'Our Year', cards });
     replies = [
-      '{"layout":"key-stats"}',
+      '{"layout":"three-numbers"}',
       fill(card('12k', 'Customers'), card('N/A', 'Rating'), card('TBD', 'Orders')),
       fill(
         card('12k', 'Customers'),
@@ -151,30 +151,30 @@ describe('POST /api/page-drafts', () => {
     expect(asked).toHaveLength(3);
     expect(asked[1]!.messages.at(-1)!.content).toContain('<cards>');
     expect(asked[2]!.messages.at(-1)!.content).toContain('Your last reply held placeholders');
-    // Four stats on two rows of three: two and two.
+    // Three Numbers holds three: the first three cards, in order.
     expect(answer.draft).toMatchObject({
       kind: 'layout',
       name: 'Our Year',
-      text: { figures: ['12k', '40', '', '4.8', '99%', ''] },
+      text: { figures: ['12k', '40', '4.8'] },
     });
     expect(stores.get(askCountName('user_a'))!.get('ask-ai')).toMatchObject({ count: 1 });
     // A worse second reply, or a failed one: the first is kept, its placeholders' cards dropped.
     asked = [];
     replies = [
-      '{"layout":"key-stats"}',
+      '{"layout":"three-numbers"}',
       fill(card('12k', 'Customers'), card('N/A', 'x')),
       'nonsense',
     ];
     expect((await (await draft()).json<PageDraftResponse>()).draft).toMatchObject({
-      text: { figures: ['12k', '', '', '', '', ''] },
+      text: { figures: ['12k', '', ''] },
     });
-    replies = ['{"layout":"key-stats"}', fill(card('12k', 'Customers'), card('N/A', 'x'))];
+    replies = ['{"layout":"three-numbers"}', fill(card('12k', 'Customers'), card('N/A', 'x'))];
     expect((await draft()).status).toBe(200);
   });
 
   it('asks once more when two cards show one number, keeping the reply that gives each its own', async () => {
     replies = [
-      '{"layout":"key-stats"}',
+      '{"layout":"three-numbers"}',
       JSON.stringify({
         title: 'Our Year',
         cards: [
@@ -193,19 +193,19 @@ describe('POST /api/page-drafts', () => {
     const answer = await (await draft()).json<PageDraftResponse>();
     expect(asked).toHaveLength(3);
     expect(asked[2]!.messages.at(-1)!.content).toContain('the same number on two cards');
-    expect(answer.draft).toMatchObject({ text: { figures: ['12k', '', '', '48', '', ''] } });
+    expect(answer.draft).toMatchObject({ text: { figures: ['12k', '48', ''] } });
   });
 
   it('offers a chart or a change layout only for a request with a trend', async () => {
     replies = ['{"layout":"agenda"}', '{"title":"Offsite"}'];
     await draft({ prompt: 'Our year in four figures: 12k customers, 48 countries' });
-    expect(asked[0]!.messages.at(-1)!.content).not.toContain('- slide-kpi-dashboard:');
+    expect(asked[0]!.messages.at(-1)!.content).not.toContain('- slide-trend-benchmark:');
     asked = [];
-    replies = ['{"layout":"kpi-dashboard"}', '{"title":"Q3"}'];
+    replies = ['{"layout":"trend-benchmark"}', '{"title":"Q3"}'];
     const res = await draft({ prompt: 'Q3 KPIs against Q2: revenue up 18%' });
-    expect(asked[0]!.messages.at(-1)!.content).toContain('- slide-kpi-dashboard:');
+    expect(asked[0]!.messages.at(-1)!.content).toContain('- slide-trend-benchmark:');
     expect((await res.json<PageDraftResponse>()).draft).toMatchObject({
-      layout: 'slide-kpi-dashboard',
+      layout: 'slide-trend-benchmark',
     });
   });
 

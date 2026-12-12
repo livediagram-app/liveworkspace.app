@@ -62,6 +62,12 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   smallest, zero always in it) and a faint gridline across the plot at each, the plot drawn in from the side the
   labels take. A column or line chart labels its left side; a bar chart its bottom. Numbers read as Show Values'
   do (120k, 1.5M), with as many decimals as a step under one needs, so no two ticks read the same (0.02, 0.04). The toggle fires `Element·Changed·ChartAxis`; the gating is Show Values'.
+  With the axis showing, a line, area or scatter chart sets its category names half a line further under the plot,
+  clear of the lowest tick's number beside the first name ("0" sat on "Jan").
+- **Axis from the data** (`chartAxisFromData`, a stored field with no menu control yet; a layout sets it, as the Data
+  slides' Trend and Benchmark does, Work Tracker 1733): a line or scatter chart's value range runs over its data alone,
+  widened to round steps, not from zero, so lines that move within a narrow band far from zero (churn between 2.1%
+  and 3.6%) fill the plot and the gap between them reads. An area chart keeps zero, its fill standing on it.
 - **A second axis**: a line, area or scatter series marked `axis: "right"` is drawn against a scale of its own,
   worked out from the right-hand series alone, so a series in the thousands and one in the tens both read (signups
   against paid). With Show Axis on, the right side carries that scale's tick labels in the chart's text colour,
@@ -172,6 +178,9 @@ the views in `../packages/workbench/src/components/canvas/charts/`):
   through, light or dark, where a white outline glared on a dark page; a sliver too thin to give up the gap keeps its
   width. A doughnut's hole is 60% of its radius.
 - **The key** marks each name with a round dot, as the Legend element does.
+- **The highlighted mark leads.** A column or bar chart of three marks or more whose marks all wear a colour of their
+  own but one, left in the theme's colour (a layout's highlight: `chartHighlight`), names that one in bold on its axis
+  (`highlightedMark`), so the mark the headline is about leads in its name as in its colour (Work Tracker 1733).
 - **Colours that tell apart.** A pie, a doughnut and a chart of several series take a categorical palette made for
   the theme's surface (`../packages/element-model/src/chart-categorical.ts`, see Chart palettes), where the theme's
   near-twin tints sat about 5 apart (ΔE) and could not be told apart.
@@ -189,6 +198,8 @@ groups all three (they're all in `isSelfDrawingShape` too).
 - Pie + bar: `ShapeElement.pieSlices?: PieSlice[]` (`{ label, value, color? }`).
 - `ShapeElement.chartValues?: boolean`: the numbers on the marks (Show Values); absent means off.
 - `ShapeElement.chartAxis?: boolean`: the value axis, its tick labels and gridlines (Show Axis); absent means off.
+- `ShapeElement.chartAxisFromData?: boolean`: a line or scatter chart's value range over its data alone, not from
+  zero (Axis from the data); absent means from zero.
   A `LineSeries` may carry `axis?: 'right'`, its own scale (a second axis); any other value reads as absent. The
   axes are laid out with the marks, in `../packages/element-model/src/chart-axis.ts` (`axisScale`, `axisLabelRoom`, `rightAxisSeries`) for both renderers.
 - Line: `ShapeElement.lineCategories?: string[]` + `lineSeries?: LineSeries[]`

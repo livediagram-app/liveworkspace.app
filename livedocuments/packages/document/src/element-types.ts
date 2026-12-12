@@ -134,6 +134,9 @@ export type ShapeElement = {
   // (0–100, defaults to 50); `progressAnim` animates how the fill behaves.
   // Edited from the element's context menu.
   progress?: number;
+  // Drawn without its centred percentage (docs/specs/009-elements/progress.md "Hide the percentage"): the figure is
+  // written beside the bar, as a scorecard's are. Unset = the percentage shows.
+  progressHidePercent?: boolean;
   progressAnim?: ProgressAnim;
   // Loop speed for `progressAnim` (slow / normal / fast), same multiplier as
   // boxed-element animations. Undefined = normal.
@@ -249,6 +252,9 @@ export type ShapeElement = {
   chartValues?: boolean;
   // Show Axis (docs/specs/009-elements/pie-chart.md): the value axis, its tick labels and gridlines. Absent = off.
   chartAxis?: boolean;
+  // Axis From the Data (docs/specs/009-elements/pie-chart.md): a line or scatter chart's value range over its data
+  // alone, not from zero, so a line that moves within a narrow band far from zero fills the plot. Absent = from zero.
+  chartAxisFromData?: boolean;
   // Legend placement (docs/specs/009-elements/pie-chart.md); ignored when `chartLegend` is false. Missing /
   // undefined === 'right', the historical default.
   chartLegendPosition?: ChartLegendPosition;
@@ -580,6 +586,10 @@ export type TableElement = {
   // The recommended column of a comparison or pricing table (docs/specs/009-elements/comparison-tables.md): its index,
   // absent for none. Kept in step by the column helpers in table.ts.
   highlightColumn?: number;
+  // Which rules the table draws (docs/specs/008-canvas/canvas-and-palette.md "Table rules"): unset, the full grid;
+  // 'rows', a hairline between rows only (no column rules, no frame), the highlighted column a quiet wash with no
+  // frame and no accent header. A figures table on a slide reads as rows.
+  tableRules?: 'rows';
   // The table look this was painted with (docs/specs/010-palette/style-presets.md), if any: the id of a
   // `tableColorPresets` entry. Stored for the same reason a shape stores
   // `colorPreset` — the colours below are resolved values, so without the id a

@@ -158,7 +158,7 @@ describe('a layout written by slot', () => {
       {
         op: 'add',
         kind: 'slide',
-        layout: 'slide-three-stats',
+        layout: 'slide-three-numbers',
         text: { title: 'Traction', figures: ['120k', '4.9', '18m'] },
       },
     ]);

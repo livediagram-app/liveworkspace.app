@@ -12,6 +12,7 @@ They are `ShapeElement`s with the `ShapeKind`s `'progress-bar'` and `'progress-r
   - **Pulse** breathes the fill's opacity.
   - **Stripes** runs a barber-pole / marching pattern over the fill (bar: an animated `repeating-linear-gradient`; ring: a marching dashed arc masked to the progress sweep).
 - `progressAnimSpeed?: AnimationSpeed`: the shared `slowest | slow | normal | fast` set ([Canvas and palette](../008-canvas/canvas-and-palette.md)), the same duration multiplier (`ANIMATION_SPEED_FACTOR`) the boxed-element animations use, fed to the `lvd-prog-*` keyframes as `--lvd-prog-speed`. Undefined = slow (`DEFAULT_ANIMATION_SPEED`).
+- `progressHidePercent?: boolean`: draws the bar or ring with **no percentage** of its own (see "Hide the percentage"). Unset = the percentage shows.
 - `progressAnimRepeat?: boolean`: whether the animation loops. Undefined defaults per kind: **fill plays once**, **pulse / stripes loop** (they are continuous by nature). Exposed inline to the keyframes as `--lvd-prog-iter` (`1` or `infinite`).
 
 `createShape` (in `packages/document/src/shape-factory.ts`, re-exported from `factories.ts`) seeds both at `progress: 50` **and `progressAnim: 'fill'`**, so a freshly dropped bar / ring fills in on arrival; the ring is `aspectLocked` on create so it stays circular. Default sizes: bar 220×44 (a wide pill), ring 130×130.
@@ -25,6 +26,14 @@ They are `ShapeElement`s with the `ShapeKind`s `'progress-bar'` and `'progress-r
 - Both render a centred **percentage label** and therefore **suppress the standard editable element label**.
 
 Colours map to the existing controls: the **fill colour** is the track, the **stroke colour** is the filled portion. A track with no fill of its own follows the paper the element is drawn on: a pale slate (`#e2e8f0`) on light paper, the dark-ink shape fill on dark paper (a dark canvas, or a page with a dark fill), on the canvas and in every export alike.
+
+### On a dark page
+
+A filled portion with no stroke of its own keeps the **brand accent** (`#0ea5e9`, `DARK_INK.progress`) on dark paper, as it wears on light paper: the fill is the figure itself, and the slate other shapes' edges take on dark paper read as a disabled bar on the dark track (Work Tracker 1733). A theme's own stroke, or one set by hand, is drawn as set.
+
+### Hide the percentage
+
+With `progressHidePercent` set, the bar or ring draws its track and fill and **no percentage**: for a bar whose figure is written beside it, as the Goal Scorecard slide's are (its figure so far and its target sit either side of the bar, so a 14 px readout across it repeated them in small print). The canvas view and every export (`svgProgressBar`, `svgProgressRing`) draw the same.
 
 ### The percentage stays legible
 

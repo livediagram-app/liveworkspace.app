@@ -7899,6 +7899,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "chartAxis": {
         "type": "boolean"
       },
+      "chartAxisFromData": {
+        "type": "boolean"
+      },
       "chartLegend": {
         "type": "boolean"
       },
@@ -8151,6 +8154,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "progressAnimSpeed": {
         "$ref": "#/components/schemas/AnimationSpeed"
+      },
+      "progressHidePercent": {
+        "type": "boolean"
       },
       "pyramidVariant": {
         "$ref": "#/components/schemas/PyramidVariant"
@@ -9361,6 +9367,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/BorderStroke"
       },
       "tablePreset": {
+        "type": "string"
+      },
+      "tableRules": {
+        "const": "rows",
         "type": "string"
       },
       "textAlignX": {

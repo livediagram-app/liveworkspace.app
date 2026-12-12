@@ -90,6 +90,9 @@ export function svgTableShape(
       : -1;
   const highlight = hc >= 0 ? tableHighlightColours(stroke) : null;
   const paper = TABLE_HEADER_BASE[surface];
+  // Rules between rows only (livedocuments' canvas-and-palette.md "Table rules"): no column rules, no frame, and the
+  // highlighted column a quiet wash, its header cell too, with no frame or accent header.
+  const rowsOnly = el.tableRules === 'rows';
 
   const parts: string[] = [];
   // Table body fill (when set: the editor default is transparent).
@@ -118,7 +121,7 @@ export function svgTableShape(
         parts.push(
           `<rect x="${r2(cx0)}" y="${r2(cy0)}" width="${r2(cw)}" height="${r2(ch)}" fill="${xmlEscape(cs.bg)}"${CELL_FILL}/>`,
         );
-      } else if (highlight && c === hc && el.headerRow && r === 0) {
+      } else if (highlight && !rowsOnly && c === hc && el.headerRow && r === 0) {
         // The highlighted column's header cell is the accent itself.
         parts.push(
           `<rect x="${r2(cx0)}" y="${r2(cy0)}" width="${r2(cw)}" height="${r2(ch)}" fill="${xmlEscape(highlight.header)}"${CELL_FILL}/>`,
@@ -127,6 +130,11 @@ export function svgTableShape(
         if (header.fill !== 'transparent') {
           parts.push(
             `<rect x="${r2(cx0)}" y="${r2(cy0)}" width="${r2(cw)}" height="${r2(ch)}" fill="${xmlEscape(header.fill)}"${CELL_FILL}/>`,
+          );
+        }
+        if (highlight && rowsOnly && c === hc) {
+          parts.push(
+            `<rect x="${r2(cx0)}" y="${r2(cy0)}" width="${r2(cw)}" height="${r2(ch)}" fill="${xmlEscape(highlight.wash)}"${CELL_FILL}/>`,
           );
         }
       } else {
@@ -146,7 +154,7 @@ export function svgTableShape(
       const text = cells[r]?.[c] ?? '';
       if (!text) continue;
       const hlHeader =
-        highlight && c === hc && el.headerRow && r === 0 && !cs?.bg ? highlight : null;
+        highlight && !rowsOnly && c === hc && el.headerRow && r === 0 && !cs?.bg ? highlight : null;
       // A tick or a cross (docs/specs/009-elements/comparison-tables.md "Marks"): a coloured glyph on a soft disc.
       const mark = comparison ? tableCellMark(text) : null;
       if (mark) {
@@ -223,9 +231,9 @@ export function svgTableShape(
     }
   }
 
-  // Grid lines over the cell fills: internal dividers + the outer frame.
+  // Grid lines over the cell fills: internal dividers + the outer frame (rows only: the dividers between rows).
   if (borderW > 0) {
-    for (let c = 1; c < cols; c++) {
+    for (let c = 1; c < cols && !rowsOnly; c++) {
       parts.push(
         `<line x1="${r2(xs[c]!)}" y1="${r2(el.y)}" x2="${r2(xs[c]!)}" y2="${r2(el.y + el.height)}" fill="none"${lineAttrs}${GRID_RULE}/>`,
       );
@@ -235,12 +243,13 @@ export function svgTableShape(
         `<line x1="${r2(el.x)}" y1="${r2(ys[r]!)}" x2="${r2(el.x + el.width)}" y2="${r2(ys[r]!)}" fill="none"${lineAttrs}${GRID_RULE}/>`,
       );
     }
-    parts.push(
-      `<rect x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(el.width)}" height="${r2(el.height)}" fill="none"${lineAttrs}${BODY_FRAME}/>`,
-    );
+    if (!rowsOnly)
+      parts.push(
+        `<rect x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(el.width)}" height="${r2(el.height)}" fill="none"${lineAttrs}${BODY_FRAME}/>`,
+      );
   }
   // The highlighted column's frame, over the grid lines.
-  if (highlight) {
+  if (highlight && !rowsOnly) {
     const x0 = xs[hc]!;
     const w = xs[hc + 1]! - x0;
     parts.push(

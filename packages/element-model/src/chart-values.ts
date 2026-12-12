@@ -16,7 +16,18 @@ export type ChartValueLabel = {
   onMark?: number;
   // A column's name under its baseline, rather than a number.
   category?: boolean;
+  // The highlighted mark's name, set bold (pie-chart.md "The highlighted mark leads").
+  strong?: boolean;
 };
+
+/** The one mark a highlighted chart picks out (docs/specs/009-elements/pie-chart.md "The highlighted mark leads"):
+ *  of three marks or more, the only one left the theme's colour while every other carries a colour of its own. -1
+ *  for a chart with no such mark. */
+export function highlightedMark(data: readonly PieSlice[]): number {
+  if (data.length < 3) return -1;
+  const plain = data.flatMap((d, i) => (d.color ? [] : [i]));
+  return plain.length === 1 ? plain[0]! : -1;
+}
 
 // A value's size: a step under the key's, never under 9px.
 export const chartValueFontPx = (textSize: ShapeElement['textSize']) =>
@@ -101,6 +112,7 @@ export function barCategoryLabels(
   const hangs = data.some((d) => d.value < 0);
   const nameY = marks.floor + GAP + fontPx + (hangs ? GAP + fontPx * 1.2 : 0);
   const room = horizontal ? marks.nameRoom : marks.nameRoom - CATEGORY_AIR;
+  const lead = highlightedMark(data);
   marks.bars.forEach((bar, i) => {
     const d = data[i];
     if (!d) return;
@@ -114,8 +126,16 @@ export function barCategoryLabels(
             text: name,
             anchor: 'end',
             category: true,
+            ...(i === lead ? { strong: true } : {}),
           }
-        : { x: bar.tip.x, y: nameY, text: name, anchor: 'middle', category: true },
+        : {
+            x: bar.tip.x,
+            y: nameY,
+            text: name,
+            anchor: 'middle',
+            category: true,
+            ...(i === lead ? { strong: true } : {}),
+          },
     );
   });
   return out;
