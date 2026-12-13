@@ -29,6 +29,7 @@ import { HomeHero } from './HomeHero';
 import { HomePane } from './HomePane';
 import {
   GalleryView,
+  ItemsPane,
   OwnBrandPane,
   InboxPane,
   ThisBrowserPane,
@@ -42,7 +43,6 @@ import {
   SpaceDashboard,
   WalkthroughsView,
 } from './lazy-panes';
-import { ItemsPane } from './ItemsPane';
 import { SpacePage } from './space-tabs/SpacePage';
 import { useOwnUsage } from './space-tabs/own-usage';
 import { spaceTabOfView } from './space-tabs/space';
@@ -183,6 +183,7 @@ function ExplorerInner({
   );
   const openNav = useCallback(() => {
     void SectionsDrawer.preload();
+    void ItemsPane.preload();
     setNavOpenAt(viewKey);
   }, [viewKey]);
   const closeNav = useCallback(() => setNavOpenAt(null), []);
@@ -289,6 +290,10 @@ function ExplorerInner({
                     <aside
                       className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
                       aria-label="Sections"
+                      // A list's code, should the page not yet have been idle: a pointer or focus reaching the sections
+                      // fetches it before the press (lazy-panes.ts ItemsPane).
+                      onPointerEnter={preloadLists}
+                      onFocus={preloadLists}
                     >
                       <div className="px-1 py-1">
                         <Sidebar />
@@ -339,6 +344,11 @@ function ExplorerInner({
       </ExplorerProvider>
     </SpaceLayoutsContext.Provider>
   );
+}
+
+/** Fetches the lists' code (lazy-panes.ts ItemsPane). Never rejects. */
+function preloadLists() {
+  void ItemsPane.preload();
 }
 
 /** Moves a handed-over Sync to the place it was asked for, once the index has it (useSyncPlaces). */
