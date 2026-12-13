@@ -56,14 +56,38 @@ export type DriveConnectAnswer =
 
 export type DriveMarkState = 'synced' | 'waiting' | 'syncing' | 'failed';
 
-/** GET /api/drive/marks: one per mirrored item and folder of the person's own. */
+/** What the next pass will write for an item: made, its contents saved, renamed, moved, or to Drive's bin. */
+export type DrivePendingChange = 'new' | 'saved' | 'renamed' | 'moved' | 'trashed';
+
+export type DrivePendingItem = {
+  id: string;
+  app: AppName;
+  name: string;
+  change: DrivePendingChange;
+};
+
+/** The most pending items the marks answer lists (`pendingTotal` counts them all). */
+export const DRIVE_PENDING_LISTED_MAX = 50;
+
+/** GET /api/drive/marks: one per item and folder of the person's own the mirror holds or will write, what is pending,
+ *  and the pass's timing (liveworkspace/docs/specs/005-drive/drive.md "The Explorer shows each item's sync"). The
+ *  fields after `marks` and `uploadedAt` are absent from an older service. */
 export type DriveMarksAnswer = {
   marks: {
     id: string;
     kind: 'item' | 'folder';
     state: DriveMarkState;
     notice: DriveNotice | null;
+    // The item's `updatedAt` its contents were last written from; null before the first write.
+    uploadedAt?: number | null;
   }[];
+  // A pass is running now.
+  syncing?: boolean;
+  // When the next pass is due (the object's alarm), or null with none set.
+  nextPassAt?: number | null;
+  lastSyncedAt?: number | null;
+  pending?: DrivePendingItem[];
+  pendingTotal?: number;
 };
 
 /** POST /api/drive/picker-token. */
