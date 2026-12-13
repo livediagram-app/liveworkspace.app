@@ -33,6 +33,8 @@ export type TeamEventType =
   | 'team_ai_key_changed'
   // An admin turned AI off or back on in the team's work (ai-keys.md "No AI for a team or an organisation").
   | 'team_ai_off_changed'
+  // An admin set, replaced or removed the team's square logo (accounts.md "The team's logo").
+  | 'team_logo_changed'
   // An organisation's change (organisations.md "The audit log"), logged under the organisation's id.
   | 'organisation_changed';
 

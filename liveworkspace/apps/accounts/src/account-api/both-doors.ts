@@ -36,6 +36,7 @@ import { askToAddTeam, moveTeamToNewOrganisation, pendingMoveOf } from '../organ
 import { removeTeamFromOrganisation } from '../organisations/writes.ts';
 import { readOrganisationInbox } from '../organisations/notices.ts';
 import { organisationRoutes } from '../organisations/routes.ts';
+import { readLogoBody, readTeamLogo, setTeamLogo } from '../space-logos.ts';
 
 // Team·Removed's type for who went (removeMember), as the apps have always named it. Kept beside its one emit
 // site: the telemetry scan (liveworkspace/apps/site emitter-scan.ts) reads a lookup table only from the same file.
@@ -169,6 +170,10 @@ export async function teamRoutes(
         return answer(await askToAddTeam(db, actor, body.organisationId, id));
       }
       return answer(await moveTeamToNewOrganisation(db, actor, id, body.name), 201);
+    } else if (sub === 'logo' && !subId && (method === 'PUT' || method === 'DELETE')) {
+      // The team's square logo, its admins (and its organisation's) only (accounts.md "The team's logo").
+      const logo = method === 'DELETE' ? null : ((await readLogoBody(request)) ?? undefined);
+      return answer(await setTeamLogo(db, actor, id, logo));
     } else if (sub === 'invite-link' && !subId) {
       // The team's join link: on (or a new one, ending the old), and off. Admins only.
       if (method === 'POST') {
@@ -287,11 +292,13 @@ async function teamMembers(
   // A team's member, or an admin of its organisation who entered it (organisations.md).
   const me = await getTeamAuthority(db, id, actor.id);
   if (!me) return error(404, 'not_found');
-  const [members, inviteLink, pendingOrganisation] = await Promise.all([
+  const [members, inviteLink, pendingOrganisation, logo] = await Promise.all([
     listMembers(db, id),
     me.role === 'admin' ? currentInviteLink(db, id, env.BETTER_AUTH_SECRET, env.BASE_URL) : null,
     // The team's request to join an organisation, while it waits: shown on the team's page.
     pendingMoveOf(db, id),
+    // Its square logo, drawn at the top of its page (accounts.md "The team's logo").
+    readTeamLogo(db, id),
   ]);
   return json({
     team: {
@@ -304,6 +311,7 @@ async function teamMembers(
       // `organisation` when the reader is not in it and runs it as its organisation's admin.
       via: me.via,
       pendingOrganisation,
+      logo,
     },
     members,
     // The join link admits anyone signed in, so only the admins see it.

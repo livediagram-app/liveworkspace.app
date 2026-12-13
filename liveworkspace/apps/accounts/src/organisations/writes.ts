@@ -2,6 +2,7 @@
 // last), a team added directly or asked for, a member asking to join a team and the answers, an admin joining a team
 // they entered, merging two, and an account's admin rows when it closes. Every check is the database's word now.
 
+import { deleteOrganisationLogoStatement } from '../space-logos.ts';
 import {
   type Actor,
   BUMP,
@@ -112,6 +113,8 @@ export async function deleteOrganisation(
   // Checked in the same statement that deletes it, so a team moving in at that moment keeps its organisation.
   const [deleted] = await db.batch(closeIfEmptyStatements(db, organisationId, now));
   if (!deleted?.meta.changes) return fail(409, 'organisation_not_empty');
+  // Its logo goes with it (organisations.md "The organisation's logo").
+  await deleteOrganisationLogoStatement(db, organisationId).run();
   return DONE;
 }
 
@@ -722,6 +725,8 @@ export async function mergeOrganisations(
     ),
   ]);
   if (!closed?.meta.changes) return fail(404, 'not_found');
+  // The absorbed organisation's logo goes; the receiving one keeps its own.
+  await deleteOrganisationLogoStatement(db, fromId).run();
   return ok({ id: intoId, merged: fromId });
 }
 
