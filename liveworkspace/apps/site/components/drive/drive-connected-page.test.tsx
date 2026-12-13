@@ -80,6 +80,15 @@ describe('DriveConnectedPage, cancelled at Google', () => {
     expect(connect).not.toHaveBeenCalled();
   });
 
+  it('goes back once, when the session settles after the page opens', async () => {
+    session.state = 'checking';
+    await openWith('?error=access_denied&state=s-cancel-settling', WELCOME);
+    session.state = 'in';
+    await act(async () => root.render(<DriveConnectedPage />));
+    expect(replace).toHaveBeenCalledOnce();
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(WELCOME, 'cancelled'));
+  });
+
   it('goes back to Settings when it started there', async () => {
     await openWith('?error=access_denied&state=s-cancel-settings', SETTINGS);
     expect(replace).toHaveBeenCalledWith(withDriveOutcome(SETTINGS, 'cancelled'));

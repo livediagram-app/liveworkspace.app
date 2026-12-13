@@ -30,8 +30,10 @@ import {
 } from './DrivePage';
 import { DriveSwitchDialog } from './DriveSwitchDialog';
 
-// A code redeems once; React may run an effect twice in development.
-const redeemed = new Set<string>();
+// Google's way back is read once per address: React may run an effect twice in development, and the session settling
+// (checking, then in) runs it again. A second read would find the remembered return page already taken and send a
+// cancel to the Explorer over the first's way back (Work Tracker 1776); a code redeems once.
+const handled = new Set<string>();
 
 type Step = { kind: 'working' } | ConnectedView;
 
@@ -54,6 +56,8 @@ export function DriveConnectedPage() {
     const query = connectedQuery(here.search);
     // A cancel needs no one signed in: nothing is redeemed.
     if (!query.error && signedIn !== 'in') return;
+    if (handled.has(here.search)) return;
+    handled.add(here.search);
     const origin = workspaceOrigin();
     const remembered = takeConsent(() => sessionStorage, query.state);
     const plan = planConnected(query, remembered, origin);
@@ -64,8 +68,6 @@ export function DriveConnectedPage() {
     }
     // Nothing to redeem: drawn from the address below.
     if (plan.kind === 'invalid') return;
-    if (redeemed.has(plan.code)) return;
-    redeemed.add(plan.code);
     void driveClient.connect(plan.code, plan.state).then((result) => {
       // The welcome says a failure on its Connect step: back there, never stopping here.
       const view = connectedView(result, remembered ?? defaultReturn(origin), (to) =>
