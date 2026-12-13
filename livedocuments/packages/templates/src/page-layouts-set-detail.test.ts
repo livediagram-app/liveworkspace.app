@@ -42,8 +42,13 @@ const texts = (els: Element[]) => els.filter((el): el is TextElement => el.type 
 const overlap = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
   Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 2 &&
   Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 2;
-const build = (id: string, box: (typeof BOXES)[keyof typeof BOXES] = BOXES.a4) =>
-  pageLayoutById(id as never).build(box);
+// Each layout built once per page: a build is pure, and balancing its words is the slow part of the suite.
+const built = new Map<string, Element[]>();
+const build = (id: string, box: (typeof BOXES)[keyof typeof BOXES] = BOXES.a4) => {
+  const key = `${id} ${JSON.stringify(box)}`;
+  if (!built.has(key)) built.set(key, pageLayoutById(id as never).build(box));
+  return structuredClone(built.get(key)!);
+};
 const accents = (els: Element[]) =>
   els.filter((el): el is ShapeElement => el.type === 'shape' && el.colorPreset === 'bold');
 

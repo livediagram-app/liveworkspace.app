@@ -92,10 +92,22 @@ export const WRAP_SLACK = [1.15, 1.1, 1.05, 1, 0.95];
 // The width as drawn and a little either side: what a text holds to where no width clears the whole range.
 const NEAR_SLACK = [1.05, 1, 0.95];
 
+// The export's lines for a text, kept by everything that sets them but where the box sits: a layout tries the same text
+// at the same widths many times over (each width across the slack range, each size it fits), and a render is costly.
+const DRAWN = new Map<string, string[]>();
+const DRAWN_MAX = 20_000;
+
 /** The lines a text breaks into where it is drawn: the export's own word wrap, read off its rendering. */
 export function drawnLines(el: TextElement): string[] {
+  const { id: _id, x: _x, y: _y, ...look } = el;
+  const key = JSON.stringify(look);
+  const known = DRAWN.get(key);
+  if (known) return known;
   const svg = renderElementsToSvg({ id: 'measure', name: 'measure', elements: [el] }, {});
-  return [...svg.matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((m) => m[1]!);
+  const lines = [...svg.matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((m) => m[1]!);
+  if (DRAWN.size >= DRAWN_MAX) DRAWN.clear();
+  DRAWN.set(key, lines);
+  return lines;
 }
 
 /** The lines the editor's canvas sets a text in, `lw` wide: its words wrapped greedily in the box less its padding and a

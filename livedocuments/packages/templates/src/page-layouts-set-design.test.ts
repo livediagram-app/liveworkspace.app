@@ -40,8 +40,13 @@ const texts = (els: Element[]) => els.filter((el): el is TextElement => el.type 
 const overlap = (a: TextElement, b: TextElement) =>
   Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 2 &&
   Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 2;
-const build = (id: string, box: (typeof BOXES)[keyof typeof BOXES] = BOXES.a4) =>
-  pageLayoutById(id as never).build(box);
+// Each layout built once per page: a build is pure, and balancing its words is the slow part of the suite.
+const built = new Map<string, Element[]>();
+const build = (id: string, box: (typeof BOXES)[keyof typeof BOXES] = BOXES.a4) => {
+  const key = `${id} ${JSON.stringify(box)}`;
+  if (!built.has(key)) built.set(key, pageLayoutById(id as never).build(box));
+  return structuredClone(built.get(key)!);
+};
 const shapes = (els: Element[]) => els.filter((el): el is ShapeElement => el.type === 'shape');
 const accents = (els: Element[]) => shapes(els).filter((el) => el.colorPreset === 'bold');
 const label = (els: Element[], l: string) =>
@@ -248,13 +253,13 @@ describe('the Design infographic layouts', () => {
     for (const id of IDS) {
       for (const box of Object.values(BOXES)) {
         const k = kit(box);
-        const built = texts(build(id, box));
-        const heads = built.filter(
+        const drawn = texts(build(id, box));
+        const heads = drawn.filter(
           (t) =>
             t.y < box.y + k.u * 40 && t.textBold && !t.textCase && t.label!.split(' ').length > 2,
         );
         const captions = SWEET.circles.flat() as string[];
-        const aim = built.filter((t) => t.label === PILLARS.aim[1] || captions.includes(t.label!));
+        const aim = drawn.filter((t) => t.label === PILLARS.aim[1] || captions.includes(t.label!));
         for (const t of [...heads.slice(0, 1), ...aim]) {
           for (const f of WRAP_SLACK)
             if (endsAlone(t, t.width * f))
