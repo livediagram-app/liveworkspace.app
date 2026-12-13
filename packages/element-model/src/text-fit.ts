@@ -41,6 +41,7 @@ export type FitText = {
   letterSpacing?: number;
   textCase?: 'upper' | 'lower';
   textAlignX?: 'left' | 'center' | 'right';
+  textAlignY?: 'top' | 'middle' | 'bottom';
   rotation?: number;
   textArc?: number;
   richText?: unknown;
@@ -274,4 +275,49 @@ export function roomBoxesOf(elements: readonly object[]): TextRoomBox[] {
     if (boxed) out.push({ id, x: x!, y: y!, width: width!, height: height! });
   }
   return out;
+}
+
+/**
+ * A text in a column given words that wrap past its box (Work Tracker 1768, after the browser check): its box made
+ * taller first, as far as its free room allows (keepsToRoom's rule: never into an element it was clear of, never out
+ * of one it sat inside), so a long value name typed into a layout's row takes the room under it rather than shrinking
+ * to small print. A top-aligned text grows down, a bottom-aligned one up; a middle-aligned one, anything the estimate
+ * can't size, and words that already fit stay as they are. shrinkTextToColumn then shrinks only what the taller box
+ * still can't hold. Lines are counted with the canvas's measure where one is given (textLinesAt).
+ */
+export function growTextToRoom<E extends FitText & { y: number; height: number }>(
+  el: E,
+  around: readonly TextRoomBox[],
+  face?: TextFace,
+): E {
+  const align = el.textAlignY;
+  if (!fittable(el) || (align !== 'top' && align !== 'bottom')) return el;
+  const scale = el.textScale ?? 1;
+  const lineH = labelFontPx(readTextSize(el.textSize)) * scale * LABEL_LINE_HEIGHT;
+  const need = Math.ceil(
+    textLinesAt(el, scale, face) * lineH + 2 * PADDING_PX[el.padding ?? 'none'],
+  );
+  if (need <= el.height + 1) return el;
+  const down = align === 'top';
+  const top = el.y;
+  const bottom = el.y + el.height;
+  // How far the box may run: to the nearest box beside it in that direction it was clear of, or to the edge of one it
+  // sat inside.
+  let limit = down ? Infinity : -Infinity;
+  for (const box of around) {
+    if (!isBox(box) || (el.id !== undefined && box.id === el.id)) continue;
+    const self = { x: el.x, y: el.y, width: el.width, height: el.height };
+    const across = Math.min(el.x + el.width, box.x + box.width) - Math.max(el.x, box.x) > ROOM_EPS;
+    if (inside(self, box)) {
+      limit = down ? Math.min(limit, box.y + box.height) : Math.max(limit, box.y);
+    } else if (across && !overlaps(self, box)) {
+      if (down && box.y >= bottom - ROOM_EPS) limit = Math.min(limit, box.y);
+      if (!down && box.y + box.height <= top + ROOM_EPS)
+        limit = Math.max(limit, box.y + box.height);
+    }
+  }
+  const room = down ? limit - top : bottom - limit;
+  const height = Math.min(need, room);
+  if (!(height > el.height)) return el;
+  return { ...el, height, ...(down ? {} : { y: bottom - height }) };
 }
