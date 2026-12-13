@@ -327,6 +327,18 @@ describe('POST /api/projects/:id/file', () => {
     });
   });
 
+  it('makes the new plan the owner’s the grant names, never the importing Editor’s', async () => {
+    const res = await call('POST', 'B', {
+      body: await exported(),
+      owner: VISITOR,
+      grant: grant('B', { sub: VISITOR, owner: OWNER }),
+    });
+    expect(res.status).toBe(201);
+    expect(db.sql.prepare('SELECT owner_id FROM plan WHERE id = ?').get('B')).toEqual({
+      owner_id: OWNER,
+    });
+  });
+
   it('drops what the envelope does not know, at the top, on the plan and on a card', async () => {
     const envelope = JSON.parse(await exported()) as Record<string, unknown> & {
       project: Record<string, unknown> & { items: Record<string, unknown>[] };
