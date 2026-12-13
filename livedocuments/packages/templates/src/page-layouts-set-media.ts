@@ -155,7 +155,7 @@ function posterWords(k: Kit, x: number, w: number, bottom: number, max: number, 
   };
 }
 
-/** Poster: the picture to every edge of the page, a dark scrim across its foot (down the left on a landscape page)
+/** Poster: the picture to every edge of the page, a dark scrim card across its foot (down the left on a landscape page)
  *  holding a kicker, the headline set huge, a line and the web address. */
 export function posterPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -163,19 +163,23 @@ export function posterPage(k: Kit): Element[] {
   const shape = shapeOf(k);
   const pic = (clear: readonly [number, number, number, number]) =>
     faceClear(k, bleedImage(k, -b, -b, W + 2 * b, H + 2 * b), ...clear);
+  // The scrim is a card inside the page's margins, not a band to its edges: the page's Tidy pulls anything that fits
+  // inside the margins back in, and would pull a band to the edge up off the foot, leaving a strip of photo under it.
+  const pad = u * 5;
   if (shape === 'wide') {
     const colW = W * 0.36;
-    const words = posterWords(k, 0, colW, H, 9, 3);
+    const words = posterWords(k, pad, colW, H - pad, 9, 3);
+    const cardW = colW + 2 * pad;
     return [
-      pic([colW + u * 8, 0, W - colW - u * 8, H]),
-      scrim(k, -b, -b, colW + u * 6 + b, H + 2 * b, 'none'),
+      pic([cardW + u * 4, 0, W - cardW - u * 4, H]),
+      scrim(k, 0, 0, cardW, H, 'md'),
       ...words.els,
     ];
   }
   const square = shape === 'square';
-  const words = posterWords(k, 0, W, H, square ? 10 : 12.5, square ? 0 : 3.4);
-  const top = words.top - u * 7;
-  return [pic([0, 0, W, top]), scrim(k, -b, top, W + 2 * b, H - top + b, 'none'), ...words.els];
+  const words = posterWords(k, pad, W - 2 * pad, H - pad, square ? 10 : 12.5, square ? 0 : 3.4);
+  const top = words.top - pad;
+  return [pic([0, 0, W, top - u * 2]), scrim(k, 0, top, W, H - top, 'md'), ...words.els];
 }
 
 // ---------- Photo Story: what happened, in photos, in order.

@@ -1621,10 +1621,11 @@ button**, an accent disc holding a near-white triangle, set in the middle of a v
 
 - **Poster** (`poster`). _Purpose_: one photo carries the page, read across a room: a campaign, a cause, a season.
   _Leads the eye_: the photo, to the page's edges, then the headline. _Parts_: the picture to every edge of the page; a
-  dark scrim across its foot, edge to edge, holding a kicker (who), the headline set huge over up to two lines, a line
-  under it and, over a faint rule, the web address and a hashtag. A square sets the headline a step smaller and drops
-  the line; a landscape page sets the scrim down the left third, full height, and drops the hashtag, which the narrow
-  column has no room beside the address for. _When_: one picture and one message; not
+  dark scrim card across its foot, inside the page's margins (so the page's Tidy leaves it where it is), holding a
+  kicker (who), the headline set huge over up to two lines, a line under it and, over a faint rule, the web address
+  and a hashtag. A square sets the headline a step smaller and drops the line; a landscape page sets the card down the
+  left third, the margins' full height, and drops the hashtag, which the narrow column has no room beside the address
+  for. _When_: one picture and one message; not
   an event with a date and place (Event) or a picture explained (Captioned Photo).
 - **Photo Story** (`behind-the-scenes`). _Purpose_: what happened, in photos, in order: how something is made, a day,
   a build. _Leads the eye_: the opening photo, then the numbered steps. _Parts_: a header line (who, how many steps);
