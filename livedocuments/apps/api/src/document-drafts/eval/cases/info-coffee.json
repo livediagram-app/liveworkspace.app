@@ -11,9 +11,9 @@
     "outline": "{\"title\": \"The World of Coffee\", \"summary\": \"How we drink it, and what is true\", \"style\": \"editorial\", \"rows\": [{\"title\": \"Cups a day\", \"points\": [\"2 billion\"]}, {\"title\": \"Instant or filter?\", \"points\": [\"Compare\"]}, {\"title\": \"Coffee myths and facts\", \"points\": [\"Four myths\"]}]}",
     "pages": [
       [
-        "{\"category\":\"data\"}",
-        "{\"layout\": \"big-number\"}",
-        "{\"figures\": [\"2bn\"], \"title\": \"cups of coffee drunk around the world every day\", \"body\": [\"Coffee is the world’s favourite hot drink after tea.\", \"Source: international coffee trade figures, 2025.\"]}"
+        "{\"category\": \"highlights\"}",
+        "{\"layout\": \"did-you-know\"}",
+        "{\"body[0]\": \"The World of Coffee\", \"body[1]\": \"Fact 1 of 3\", \"body[2]\": \"Did you know?\", \"cards\": [{\"figure\": \"2bn\", \"caption\": \"cups of coffee are drunk around the world every day.\", \"detail\": \"After water and tea, it is the drink people reach for most.\"}], \"body[3]\": \"Around the world\", \"body[4]\": \"Most per person\", \"body[5]\": \"Finland\", \"body[6]\": \"Countries growing it\", \"body[7]\": \"More than 70\", \"body[8]\": \"People it employs\", \"body[9]\": \"125 million\", \"body[10]\": \"Source: international coffee trade figures, 2025.\"}"
       ],
       [
         "{\"category\":\"detail\"}",

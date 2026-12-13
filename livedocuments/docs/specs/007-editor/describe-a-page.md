@@ -53,8 +53,9 @@ it everywhere the feature shows:
   (a number with no caption, or a caption with no number) is dropped whole, and so is a card showing a number another
   card already shows, which also asks AI once more (as a placeholder does). On a layout of two stat rows the cards
   written are spread evenly (four stats are two and two, not three and one).
-- **Charts and changes only for trends.** A layout with a chart, or whose cards each carry a change ("+18%" against
-  last quarter, a KPI Dashboard), is offered to AI only when the request gives a trend: a change or a comparison
+- **Charts and changes only for trends.** A layout with a chart, a Data layout whose shapes draw a quantity (Pictogram's
+  people and progress bars, which keep their sample amount whatever a draft writes, Work Tracker 1744), or whose cards
+  each carry a change ("+18%" against last quarter, a KPI Dashboard), is offered to AI only when the request gives a trend: a change or a comparison
   with before ("grew", "vs last year", "+18%"), figures for two or more periods (Q2 and Q3, March and April, 2025 and
   2026), or a chart asked for. Otherwise it would keep its sample chart and invent changes; four plain figures land
   on a figures layout instead.

@@ -102,25 +102,17 @@ rewrites it; prettier then lines up its columns).
 | Layout                 | Name                  | Slots                                       |
 | ---------------------- | --------------------- | ------------------------------------------- |
 | `title`                | Title Page            | title, subtitle, body ×8                    |
-| `big-number`           | Big Number            | title, body ×2, figures ×1                  |
-| `key-stats`            | Key Stats             | title, subtitle, body ×7, figures ×6        |
 | `process`              | Process               | title, subtitle, body ×8, figures ×4        |
 | `timeline`             | Timeline              | title, subtitle, body ×10, figures ×5       |
 | `comparison`           | Comparison            | title, subtitle, body ×9                    |
-| `chart-story`          | Chart Story           | title, subtitle, body ×5, figures ×1        |
 | `team`                 | Team                  | title, subtitle, body ×12                   |
-| `facts-grid`           | Facts Grid            | title, subtitle, body ×7, figures ×5        |
 | `checklist`            | Checklist             | title, subtitle, bullets ×3, body ×4        |
 | `section-divider`      | Section Divider       | title, subtitle, body ×7, figures ×9        |
-| `survey-results`       | Survey Results        | title, subtitle, body ×4, figures ×3        |
-| `progress-report`      | Progress Report       | title, subtitle, body ×5, figures ×4        |
 | `roadmap`              | Roadmap               | title, subtitle, body ×12                   |
 | `profile`              | Profile               | title, subtitle, body ×4, figures ×3        |
 | `pros-cons`            | Pros and Cons         | title, subtitle, body ×11                   |
 | `before-after`         | Before and After      | title, subtitle, body ×9, figures ×1        |
 | `feature-matrix`       | Feature Matrix        | title, subtitle, body ×9                    |
-| `pictogram`            | Pictogram             | title, subtitle, body ×2, figures ×1        |
-| `ranking`              | Ranking               | title, subtitle, body ×6, figures ×10       |
 | `cycle`                | Cycle                 | title, subtitle, body ×8                    |
 | `funnel`               | Funnel                | title, subtitle, body ×8, figures ×4        |
 | `report-cover`         | Report Cover          | title, subtitle, body ×6, figures ×4        |
@@ -161,10 +153,13 @@ rewrites it; prettier then lines up its columns).
 | `research-poster`      | Research Poster       | title, body ×17                             |
 | `coming-soon`          | Coming Soon           | title, body ×5, figures ×1                  |
 | `travel-poster`        | Travel                | title, subtitle, body ×7, figures ×4        |
-| `kpi-dashboard`        | KPI Dashboard         | title, subtitle, body ×5, figures ×8        |
-| `trend-story`          | Trend Story           | title, subtitle, body ×11, figures ×1       |
-| `market-share`         | Market Share          | title, subtitle, body ×2, figures ×1, table |
-| `stat-mosaic`          | Stat Mosaic           | title, subtitle, body ×6, figures ×5        |
+| `big-number`           | Big Number            | title, body ×9, figures ×4                  |
+| `chart-story`          | Chart Story           | title, subtitle, body ×4, figures ×2        |
+| `trend-story`          | Trend Story           | title, subtitle, body ×13, figures ×2       |
+| `ranking`              | Ranking               | title, subtitle, body ×8, figures ×3        |
+| `market-share`         | Share of the Whole    | title, subtitle, body ×5, figures ×1, table |
+| `pictogram`            | Pictogram             | title, body ×8, figures ×4                  |
+| `kpi-dashboard`        | KPI Scorecard         | title, subtitle, body ×22, figures ×4       |
 | `staircase`            | Staircase             | title, subtitle, body ×10, figures ×5       |
 | `customer-journey`     | Customer Journey      | title, subtitle, body ×19                   |
 | `project-plan`         | Project Plan          | title, subtitle, body ×22, figures ×9       |

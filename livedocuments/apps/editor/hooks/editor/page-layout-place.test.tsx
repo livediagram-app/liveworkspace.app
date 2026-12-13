@@ -123,7 +123,7 @@ describe('layoutPlacedTab', () => {
 });
 
 describe('a hovered layout is what a press lands', () => {
-  for (const layout of ['title', 'key-stats', 'poster', 'top-tips'] as const) {
+  for (const layout of ['title', 'big-number', 'poster', 'top-tips'] as const) {
     it(`${layout}: the press commits exactly the elements the hover showed, ids and all`, async () => {
       const h = harness(tab());
       const board = h.tab().elements;
@@ -172,11 +172,11 @@ describe('a hovered layout is what a press lands', () => {
     vi.mocked(builtOnHover).mockClear();
     const sweep = [
       'poster',
-      'key-stats',
+      'big-number',
       'top-tips',
       'title',
       'poster',
-      'key-stats',
+      'big-number',
       'top-tips',
       'title',
     ] as const;
@@ -204,7 +204,7 @@ describe('a hovered layout is what a press lands', () => {
     );
     fireEvent.click(document.querySelector('button[aria-label="Layout"]')!);
     const tile = await vi.waitFor(() => {
-      const el = document.querySelector('[data-layout-tile="key-stats"]');
+      const el = document.querySelector('[data-layout-tile="big-number"]');
       if (!el) throw new Error('no tile yet');
       return el;
     });
@@ -260,9 +260,9 @@ describe('a hovered layout stays cheap on a long tab', () => {
       Array.from({ length: PER_PAGE }, (_, j) => box(`${p.id}-${j}`, p.rect.x + 40 + j * 15)),
     );
     const big = { id: 't', name: 'T', theme: 'ocean', elements, pages } as unknown as Tab;
-    layoutPlacedTab(big, 'p30', 'key-stats', buildPageLayoutOver);
+    layoutPlacedTab(big, 'p30', 'big-number', buildPageLayoutOver);
     const ms = cpuMsOf(() => {
-      for (let i = 0; i < 10; i++) layoutPlacedTab(big, 'p30', 'key-stats', buildPageLayoutOver);
+      for (let i = 0; i < 10; i++) layoutPlacedTab(big, 'p30', 'big-number', buildPageLayoutOver);
     });
     expect(ms / 10).toBeLessThan(cpuBudgetMs(PLACE_BUDGET_MS));
   });

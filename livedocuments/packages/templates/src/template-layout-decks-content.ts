@@ -1,7 +1,7 @@
 // The slide deck templates' own words (template-builders-layout-decks.ts builds them): for each deck its
 // backgrounds and, slide by slide, the layout and the text that replaces its sample, in the order the layout writes it.
 // Data only.
-import { chartHighlight } from './slide-layouts-data';
+import { chartHighlight } from './layout-chart-kit';
 import { BOARD_UPDATE } from './template-board-update';
 import type { LayoutDeck, LayoutDeckKind } from './template-layout-deck-types';
 

@@ -6,16 +6,11 @@
 // arrangement where a stack would be squashed.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, verticalSteps, type Kit, type LayoutBox } from './page-layout-kit';
-import { buildChecklist, buildFactsGrid, buildTeam } from './page-layouts-extra';
-import {
-  buildProfile,
-  buildProgressReport,
-  buildRoadmap,
-  buildSurveyResults,
-} from './page-layouts-more';
+import { buildChecklist, buildTeam } from './page-layouts-extra';
+import { buildProfile, buildRoadmap } from './page-layouts-more';
 
 import { buildBeforeAfter, buildFeatureMatrix, buildProsCons } from './page-layouts-compare';
-import { buildCycle, buildFunnel, buildPictogram, buildRanking } from './page-layouts-figures';
+import { buildCycle, buildFunnel } from './page-layouts-figures';
 
 import { COVERS_SET_LAYOUTS, type CoversSetLayoutId } from './page-layouts-set-covers';
 import {
@@ -32,7 +27,7 @@ import {
 } from './page-layouts-set-highlights-3';
 import { MEDIA_SET_LAYOUTS, type MediaSetLayoutId } from './page-layouts-set-media-3';
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
-import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data';
+import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data-3';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
 import { COMPARE_SET_LAYOUTS, type CompareSetLayoutId } from './page-layouts-set-compare';
 import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-people';
@@ -60,26 +55,18 @@ export type PageLayoutId =
   | SocialSetLayoutId
   | ExplainersSetLayoutId
   | 'title'
-  | 'big-number'
-  | 'key-stats'
   | 'process'
   | 'timeline'
   | 'comparison'
-  | 'chart-story'
   | 'team'
-  | 'facts-grid'
   | 'checklist'
   | 'section-divider'
-  | 'survey-results'
-  | 'progress-report'
   | 'roadmap'
   | 'agenda'
   | 'profile'
   | 'pros-cons'
   | 'before-after'
   | 'feature-matrix'
-  | 'pictogram'
-  | 'ranking'
   | 'cycle'
   | 'funnel';
 
@@ -88,85 +75,6 @@ export type PageLayoutId =
 export type PageLayoutCategoryId = LayoutCategoryId;
 
 export const PAGE_LAYOUT_CATEGORIES: readonly LayoutCategory[] = LAYOUT_CATEGORIES;
-
-function bigNumber(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const body = 'Show the one figure that matters, then say here what it means and why it moved.';
-  if (k.wide) {
-    return [
-      k.title(0, H * 0.18, W * 0.5, H * 0.42, '73%'),
-      k.text(0, H * 0.64, W * 0.45, u * 10, 'of teams now ship every week', {
-        textSize: 'lg',
-        textBold: true,
-      }),
-      k.text(W * 0.55, H * 0.22, W * 0.45, H * 0.42, body, { textSize: 'lg' }),
-      k.shape('progress-bar', W * 0.55, H * 0.7, W * 0.45, u * 5, { progress: 73 }),
-      source(k),
-    ];
-  }
-  return [
-    k.title(0, H * 0.14, W, H * 0.26, '73%'),
-    k.text(0, H * 0.43, W, u * 10, 'of teams now ship every week', {
-      textSize: 'lg',
-      textBold: true,
-    }),
-    k.text(0, H * 0.53, W * 0.85, H * 0.18, body, { textSize: 'lg' }),
-    k.shape('progress-bar', 0, H * 0.78, W, u * 5, { progress: 73 }),
-    source(k),
-  ];
-}
-
-// The line an infographic owes its numbers: where they came from, at the foot of the page.
-function source(k: Kit, label = 'Source: say where these numbers come from, and when.'): Element {
-  return k.text(0, k.box.height - k.u * 6, k.box.width, k.u * 6, label);
-}
-
-function keyStats(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'The year in numbers', 'Twelve months, six numbers.');
-  const rowH = u * 18;
-  const row = (y: number, stats: [string, string][]) =>
-    k.shape('stat-row', 0, y, W, rowH, {
-      borderRadius: 'md',
-      stats: stats.map(([value, caption]) => ({ value, caption })),
-    });
-  const calloutH = u * 20;
-  const rowsEnd = head.top + 2 * rowH + u * 4;
-  const chartRoom = H - calloutH - u * 8 - rowsEnd;
-  const els: Element[] = [
-    ...head.els,
-    row(head.top, [
-      ['12k', 'Customers'],
-      ['94%', 'Would recommend'],
-      ['3.2x', 'Growth'],
-    ]),
-    row(head.top + rowH + u * 4, [
-      ['48', 'Countries'],
-      ['1.4M', 'Orders'],
-      ['24/7', 'Support'],
-    ]),
-  ];
-  // A trend between the figures and the takeaway, where the page has room for one.
-  if (chartRoom > u * 24) {
-    els.push(
-      k.shape('line-chart', 0, rowsEnd + u * 4, W, chartRoom, {
-        lineCategories: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'],
-        lineSeries: [{ name: 'Customers', values: [3, 4.2, 5.8, 7.1, 9.6, 12] }],
-        chartLegend: false,
-      }),
-    );
-  }
-  els.push(
-    k.callout(0, H - calloutH, W, calloutH, {
-      pageTitle: 'Takeaway',
-      label: 'Say what the numbers mean in one or two sentences.',
-      textSize: 'md',
-    }),
-  );
-  return els;
-}
 
 const STEPS = [
   ['Plan', 'Agree the goal and who it is for.'],
@@ -290,73 +198,6 @@ function comparison(k: Kit): Element[] {
   ];
 }
 
-function chartStory(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'What the data says', 'Four quarters of steady growth.');
-  const bars = (w: number, h: number, x: number, y: number) =>
-    k.shape('bar-chart', x, y, w, h, {
-      pieSlices: [
-        { label: 'Q1', value: 32 },
-        { label: 'Q2', value: 45 },
-        { label: 'Q3', value: 51 },
-        { label: 'Q4', value: 68 },
-      ],
-      chartLegend: false,
-      // Values name each column under its baseline, which the legend would otherwise do.
-      chartValues: true,
-    });
-  const ring = (side: number, x: number, y: number) =>
-    k.shape('progress-ring', x, y, side, side, { progress: 68, label: '68%', textSize: 'lg' });
-  const takeaways = [
-    ['trending-up', 'Revenue grew every quarter.'],
-    ['users', 'Most growth came from referrals.'],
-    ['target', 'Next: hit 80% by Q2.'],
-  ] as const;
-  const rows = (x: number, y: number, w: number, h: number) => {
-    const rowH = h / takeaways.length;
-    const icon = Math.min(u * 8, rowH * 0.7);
-    return takeaways.flatMap(([iconId, line], i) => {
-      const ry = y + i * rowH;
-      return [
-        k.shape('icon', x, ry, icon, icon, { iconId }),
-        k.text(x + icon + u * 3, ry, w - icon - u * 3, rowH, line),
-      ];
-    });
-  };
-  // A caption names the chart; the source line sits at the foot.
-  const capH = u * 8;
-  const foot = u * 9;
-  const caption = (x: number, y: number, w: number) =>
-    k.text(x, y, w, capH, 'Revenue by quarter, £k', { textBold: true });
-  const avail = H - head.top - foot;
-  if (k.wide) {
-    const chartW = W * 0.58;
-    const sideW = W - chartW - u * 6;
-    const side = Math.min(sideW, avail * 0.45);
-    const restY = head.top + side + u * 6;
-    return [
-      ...head.els,
-      caption(0, head.top, chartW),
-      bars(chartW, avail - capH, 0, head.top + capH),
-      ring(side, chartW + u * 6, head.top),
-      ...rows(chartW + u * 6, restY, sideW, head.top + avail - restY),
-      source(k),
-    ];
-  }
-  const chartH = (avail - capH) * 0.55;
-  const lowerY = head.top + capH + chartH + u * 6;
-  const side = Math.min(W * 0.38, head.top + avail - lowerY);
-  return [
-    ...head.els,
-    caption(0, head.top, W),
-    bars(W, chartH, 0, head.top + capH),
-    ring(side, 0, lowerY),
-    ...rows(side + u * 6, lowerY, W - side - u * 6, side),
-    source(k),
-  ];
-}
-
 export type PageLayout = {
   id: PageLayoutId;
   label: string;
@@ -378,23 +219,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'A guide or handout front. Not a yearly report (Report Cover). Fill title (under 8 words), lead, header, three facts.',
     build: buildTitlePage,
-  },
-  {
-    id: 'big-number',
-    category: 'data',
-    label: 'Big Number',
-    description: 'One huge figure, its caption and a short paragraph',
-    whenToUse:
-      'One figure that matters, set huge, with what it means; use for a single headline number.',
-    build: (b) => bigNumber(kit(b)),
-  },
-  {
-    id: 'key-stats',
-    category: 'data',
-    label: 'Key Stats',
-    description: 'Two rows of three figures and a takeaway',
-    whenToUse: 'Six figures in two rows and a takeaway; use for a summary of results.',
-    build: (b) => keyStats(kit(b)),
   },
   {
     id: 'process',
@@ -422,30 +246,12 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: (b) => comparison(kit(b)),
   },
   {
-    id: 'chart-story',
-    category: 'data',
-    label: 'Chart Story',
-    description: 'A bar chart, a progress ring and three takeaways',
-    whenToUse:
-      'A bar chart with its headline percentage and three takeaways; use when a trend tells the story.',
-    build: (b) => chartStory(kit(b)),
-  },
-  {
     id: 'team',
     category: 'closing',
     label: 'Team',
     description: 'Six people, a photo, name and role each',
     whenToUse: 'The people behind the work: six faces, names and roles.',
     build: buildTeam,
-  },
-  {
-    id: 'facts-grid',
-    category: 'data',
-    label: 'Facts Grid',
-    description: 'Six cards, each an icon, a figure and a caption',
-    whenToUse:
-      'Six figures on cards, each with an icon and a caption; use for a broad set of numbers.',
-    build: buildFactsGrid,
   },
   {
     id: 'checklist',
@@ -463,22 +269,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'Opens each part of a document. Not the front (Title Page). Fill number, title, a line, Part 2 of 4, the parts.',
     build: buildSectionDivider,
-  },
-  {
-    id: 'survey-results',
-    category: 'data',
-    label: 'Survey Results',
-    description: 'A pie chart of the answers and three headline figures',
-    whenToUse: 'Survey answers as a pie chart with three headline figures.',
-    build: buildSurveyResults,
-  },
-  {
-    id: 'progress-report',
-    category: 'data',
-    label: 'Progress Report',
-    description: 'Four goals, each with a progress bar',
-    whenToUse: 'Progress against four goals as bars; use for a status update.',
-    build: buildProgressReport,
   },
   {
     id: 'roadmap',
@@ -519,22 +309,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     description: 'Three options against five features, ticks and dashes, one recommended',
     whenToUse: 'Three options against five features, ticks and crosses, one recommended.',
     build: buildFeatureMatrix,
-  },
-  {
-    id: 'pictogram',
-    category: 'data',
-    label: 'Pictogram',
-    description: 'A figure like 7 in 10, shown as ten people, seven filled',
-    whenToUse: 'A ratio such as 7 in 10 shown as people; use to make one share feel human.',
-    build: buildPictogram,
-  },
-  {
-    id: 'ranking',
-    category: 'data',
-    label: 'Ranking',
-    description: 'Five ranked rows, each with a bar sized to its value',
-    whenToUse: 'Five things ranked with bars sized to their values; use for a top five.',
-    build: buildRanking,
   },
   {
     id: 'cycle',

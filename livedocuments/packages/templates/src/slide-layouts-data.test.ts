@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, ShapeElement } from '@livedocuments/document';
 import { kit } from './page-layout-kit';
-import {
-  CHART_CONTEXT,
-  chartHighlight,
-  chartTextPx,
-  DATA_SLIDE_LAYOUTS,
-} from './slide-layouts-data';
+import { CHART_CONTEXT, chartHighlight, chartTextPx } from './layout-chart-kit';
+import { DATA_SLIDE_LAYOUTS } from './slide-layouts-data';
 
 // docs/specs/007-editor/pages-mode.md "Slide layouts", Data (Work Tracker 1733): charts are real chart elements, the
 // mark the headline is about in the theme's chart colour and the rest in the context slate, their text sized for the

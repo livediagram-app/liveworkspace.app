@@ -1,86 +1,8 @@
-// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a poster, survey results,
-// a progress report, a roadmap and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
+// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a roadmap and a
+// profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
 // tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
-
-const ANSWERS = [
-  { label: 'Every day', value: 46 },
-  { label: 'Weekly', value: 31 },
-  { label: 'Monthly', value: 15 },
-  { label: 'Rarely', value: 8 },
-];
-
-function surveyResults(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'What people told us', 'Answers from 1,200 people.');
-  const foot = u * 9;
-  const avail = H - head.top - foot;
-  const pie = (x: number, y: number, w: number, h: number) =>
-    k.shape('pie-chart', x, y, w, h, {
-      pieSlices: ANSWERS.map((a) => ({ ...a })),
-      chartLegend: true,
-      chartLegendPosition: 'right',
-    });
-  const source = k.text(0, H - u * 6, W, u * 6, 'Source: say who you asked, and when.');
-  const figures: [string, string][] = [
-    ['77%', 'weekly users'],
-    ['1,200', 'people answered'],
-    ['4.6', 'average rating'],
-  ];
-  if (k.wide) {
-    const pieW = W * 0.56;
-    const colX = pieW + u * 6;
-    const rowH = avail / figures.length;
-    return [
-      ...head.els,
-      pie(0, head.top, pieW, avail),
-      ...figures.flatMap(([figure, caption], i) => [
-        k.title(colX, head.top + i * rowH, W - colX, rowH * 0.55, figure),
-        k.text(colX, head.top + i * rowH + rowH * 0.58, W - colX, u * 7, caption),
-      ]),
-      source,
-    ];
-  }
-  const pieH = avail * 0.58;
-  return [
-    ...head.els,
-    pie(0, head.top, W, pieH),
-    k.shape('stat-row', 0, head.top + pieH + u * 6, W, Math.min(u * 20, avail - pieH - u * 6), {
-      borderRadius: 'md',
-      stats: figures.map(([value, caption]) => ({ value, caption })),
-    }),
-    source,
-  ];
-}
-
-const GOALS = [
-  ['New customers', 82],
-  ['Revenue target', 64],
-  ['Support response', 91],
-  ['Product launches', 40],
-] as const;
-
-function progressReport(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Where we are', "Progress against this year's goals.");
-  const foot = u * 9;
-  const rowH = Math.min(u * 26, (H - head.top - foot) / GOALS.length);
-  return [
-    ...head.els,
-    ...GOALS.flatMap(([goal, pct], i) => {
-      const y = head.top + i * rowH;
-      return [
-        k.text(0, y, W * 0.7, u * 8, goal, { textSize: 'lg', textBold: true }),
-        k.text(W * 0.7, y, W * 0.3, u * 8, `${pct}%`, { textSize: 'lg', textAlignX: 'right' }),
-        k.shape('progress-bar', 0, y + u * 10, W, u * 5, { progress: pct }),
-      ];
-    }),
-    k.text(0, H - u * 6, W, u * 6, 'Updated every Monday.'),
-  ];
-}
 
 const ROADMAP = [
   ['Now', ['Faster sign-up', 'Dark mode', 'Team billing']],
@@ -152,7 +74,5 @@ function profile(k: Kit): Element[] {
   ] as Element[];
 }
 
-export const buildSurveyResults = (b: LayoutBox) => surveyResults(kit(b));
-export const buildProgressReport = (b: LayoutBox) => progressReport(kit(b));
 export const buildRoadmap = (b: LayoutBox) => roadmap(kit(b));
 export const buildProfile = (b: LayoutBox) => profile(kit(b));

@@ -53,42 +53,39 @@ describe('dropped slots', () => {
     expect(markDropped({})).toEqual({});
   });
 
-  // The infographic Key Stats: the stat-row layout left (its slide copy went with Work Tracker 1733).
-  it('takes four figures of six off a stat layout: its last stats go, never "N/A" or a sample', () => {
-    const tab = laid('infographic', 'key-stats', {
-      title: 'Our Year',
-      subtitle: '',
-      figures: ['1.2M', '99.9%', '40', '4.8', '', ''],
-      body: ['Users', 'Uptime', 'Countries', 'Rating', '', '', ''],
+  // The Profile's stat row (Key Stats left the catalogue, Work Tracker 1744).
+  it('takes one figure of three off a stat row: its last stat goes, never "N/A" or a sample', () => {
+    const tab = laid('infographic', 'profile', {
+      title: 'Sam Patel',
+      subtitle: 'Head of Research',
+      figures: ['9', '120', ''],
+      body: ['Leads the team that talks to our customers.', 'Years here', 'Interviews run', ''],
     });
     const stats = on(tab)
       .filter((el) => Array.isArray(el.stats))
       .flatMap((el) => el.stats as { value: string; caption: string }[]);
-    expect(stats.map((s) => s.value)).toEqual(['1.2M', '99.9%', '40', '4.8']);
-    expect(stats.map((s) => s.caption)).toEqual(['Users', 'Uptime', 'Countries', 'Rating']);
+    expect(stats.map((s) => s.value)).toEqual(['9', '120']);
+    expect(stats.map((s) => s.caption)).toEqual(['Years here', 'Interviews run']);
     const all = words(tab).join(' ');
-    expect(all).toContain('Our Year');
-    expect(all).not.toContain('Twelve months');
+    expect(all).toContain('Sam Patel');
+    expect(all).not.toContain('Countries');
     expect(all).not.toContain(DROPPED_SLOT);
-    // The card of words under the stats was left empty: it goes too.
-    expect(all).not.toContain('Say what the numbers mean');
   });
 
-  it('takes a facts grid’s unused cards off with their icons, and keeps the heading', () => {
-    const tab = laid('infographic', 'facts-grid', {
-      body: ['Honey Bees', 'Small and busy', '', '', '', '', '', ''],
-      title: '',
-      subtitle: '',
-      figures: ['50k', '6 mi', '', '', '', ''],
+  // The Report Cover's figures (Facts Grid left the catalogue, Work Tracker 1744).
+  it('takes a report cover’s unused figures off with their captions, and keeps the heading', () => {
+    const tab = laid('infographic', 'report-cover', {
+      body: ['Hartley Bee Trust', 'Annual review', 'bee species', '', '', 'hartleybees.org'],
+      title: 'A year for the bees',
+      subtitle: 'What forty new hives did for the valley.',
+      figures: ['2027', '20,000', '', ''],
     });
     const all = words(tab);
-    expect(all).toContain('Honey Bees');
-    expect(all).not.toContain('Awards won');
+    expect(all).toContain('Hartley Bee Trust');
+    expect(all).toContain('20,000');
+    expect(all).not.toContain('communities supported');
+    expect(all).not.toContain('12,400');
     expect(all.join(' ')).not.toContain(DROPPED_SLOT);
-    const squares = on(tab).filter((el) => el.type === 'shape' && el.shape === 'square');
-    const icons = on(tab).filter((el) => el.type === 'shape' && el.shape === 'icon');
-    expect(squares.length).toBe(icons.length);
-    expect(squares.length).toBeLessThan(6);
   });
 
   it('drops a bullet with its dot, and leaves a tab with no marks as it is', () => {
@@ -102,6 +99,47 @@ describe('dropped slots', () => {
     expect(bullets(6)).toBeLessThanOrEqual(2);
     const plain = tabOf('slide');
     expect(withoutDroppedSlots(plain)).toBe(plain);
+  });
+
+  // A card a dropped figure sat in (Facts Grid's, before it left in Work Tracker 1744): emptied of words, it goes with
+  // the icon drawn inside it; a card still holding words stays.
+  it('takes off a card left without words, with what is drawn inside it', () => {
+    const box = (id: string, x: number, extra: Record<string, unknown> = {}) => ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x,
+      y: 0,
+      width: 100,
+      height: 100,
+      ...extra,
+    });
+    const text = (id: string, x: number, label: string) => ({
+      id,
+      type: 'text',
+      x: x + 10,
+      y: 40,
+      width: 80,
+      height: 20,
+      label,
+    });
+    const tab = {
+      ...tabOf('infographic'),
+      elements: [
+        box('card1', 0),
+        box('icon1', 10, { shape: 'icon', width: 20, height: 20 }),
+        text('fig1', 0, DROPPED_SLOT),
+        box('card2', 200),
+        text('fig2', 200, DROPPED_SLOT),
+        text('cap2', 200, 'Kept'),
+        box('card3', 400),
+      ],
+    } as unknown as Tab;
+    expect(withoutDroppedSlots(tab).elements.map((el) => el.id)).toEqual([
+      'card2',
+      'cap2',
+      'card3',
+    ]);
   });
 
   it('clears a half-marked row and keeps a compound with rows left', () => {
