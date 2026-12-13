@@ -3,7 +3,6 @@
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import type { PageLayout } from './page-layouts';
-import { CROSS_ROSE, TICK_GREEN } from './page-layout-parts';
 import { chartTextPx } from './layout-chart-kit';
 import { hairline, labelPx, muted, tagPill } from './slide-layout-kit';
 import { bold, header, shapeOf, type } from './page-layout-tall-kit';
@@ -79,10 +78,8 @@ function measureRows(k: Kit, y: number, end: number, units: number) {
       const n = block(k, 0, ry + pad, nameW, name, bold(k, units));
       const t = muted(block(k, 0, below(k, n), nameW, target, type(k, units * 0.8)));
       const fig = figure(k, figX, ry + pad, figW, value, units * (statusCol ? 1.9 : 2.1));
-      const m = block(k, figX, below(k, fig), figW, move, {
-        ...bold(k, units * 0.86),
-        textColor: good ? TICK_GREEN : CROSS_ROSE,
-      });
+      // The move in the page's ink, its ▲ or ▼ saying which way, so it reads on a light page and a dark one.
+      const m = block(k, figX, below(k, fig), figW, move, bold(k, units * 0.86));
       const sparkH = rowH - pad * 2;
       return [
         hairline(k, 0, ry, W),

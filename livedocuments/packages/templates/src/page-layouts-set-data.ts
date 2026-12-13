@@ -264,7 +264,7 @@ export function chartStoryPage(k: Kit): Element[] {
 
 export const TREND = {
   header: ['Riverside Energy · Customer report', '2027'] as const,
-  title: 'Complaints fell every month after the new app',
+  title: 'Complaints fell all year long',
   lead: 'Complaints per 1,000 customers, 2027 against the same months of 2026.',
   tag: 'Since January',
   figure: '−41%',

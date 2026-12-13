@@ -1707,9 +1707,10 @@ Letter).
 - **Share of the Whole** (`market-share`). _Purpose_: up to five parts of one whole, and how each moved. _Leads the
   eye_: the doughnut, the leading share in the theme's colour and its figure in the hole. _Parts_: a header line; an
   accent pill naming the leader ("Best seller"); the headline in bold; a quiet lead; a doughnut with its key at its
-  right, the leader's share and its name in the hole; a table of each part, its share and its change on last year (green
-  up, rose down, the leader's row bold); the source. A square sets the doughnut and table side by side and drops the
-  lead; a landscape page sets the doughnut down the left and the headline, table and source down the right. _When_: a
+  right, the leader's share and its name in the hole; a table of each part, its share and its change on last year (signed,
+  in the page's ink so it reads on a light page and a dark one, the leader's row bold); the source. A square sets the
+  doughnut, its key under it so the ring takes its column's width, and the table side by side straight under the
+  headline, and drops the lead; a landscape page sets the doughnut down the left and the headline, table and source down the right. _When_: a
   whole in up to five parts; not more parts (Ranking).
 - **Pictogram** (`pictogram`). _Purpose_: a share of people made human: "7 in 10". _Leads the eye_: the ratio, set as
   wide as the page, then ten people, the share of them in the accent. _Parts_: a header line; a kicker naming the
@@ -1721,7 +1722,7 @@ Letter).
   eye_: the headline saying how many are on track, then the one Behind status in the accent. _Parts_: a header line; the
   headline in bold; a quiet lead (what against what); column heads (Measure, Now, Last six months); four rows under
   hairlines, each the measure in bold, its target quieter, its status in a pill (On track tinted, Behind in the accent),
-  the figure in bold, its move (green up, rose down) and a sparkline of six months read over its own range; the source.
+  the figure in bold, its move (its ▲ or ▼ in the page's ink, so it reads on a dark page too) and a sparkline of six months read over its own range; the source.
   A square drops the lead; a landscape page sets each status in a column of its own at the right. _When_: four measures
   with targets; not one KPI (Big Number).
 

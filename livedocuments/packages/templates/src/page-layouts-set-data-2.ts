@@ -3,10 +3,10 @@
 // colour, one accent pill, the source at the foot.
 import { createTable, type Element, type TableElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
-import { CROSS_ROSE, TICK_GREEN } from './page-layout-parts';
 import {
   CHART_CONTEXT,
   chartHighlight,
+  chartKeyHeight,
   chartKeyWidth,
   chartTextPx,
   doughnutHole,
@@ -150,8 +150,8 @@ export const SHARE = {
 // The slates the parts after the leader step through, lighter as they get smaller, one each.
 const PART_SLATES = [CHART_CONTEXT, '#a5b1c0', '#bfc8d4', '#d7dde5'] as const;
 
-/** The doughnut, the leading part in the theme's chart colour and the rest in stepping slates, its key beside it, and
- *  the leader's share set large in the hole over what it is. */
+/** The doughnut, the leading part in the theme's chart colour and the rest in stepping slates, its key beside it (or
+ *  under it, where the doughnut has no width to spare), and the leader's share set large in the hole over what it is. */
 function shareDoughnut(
   k: Kit,
   x: number,
@@ -159,15 +159,19 @@ function shareDoughnut(
   w: number,
   h: number,
   keyUnits = 2,
+  key: 'right' | 'bottom' = 'right',
 ): Element[] {
-  // The key's type is held to what fits its column: the longest name, its swatch and the gap beside it.
+  // A key beside it is held to what fits its column: the longest name, its swatch and the gap beside it.
   const keyW = chartKeyWidth(w, h);
   const longest = Math.max(...SHARE.parts.map(([name]) => name.length));
-  const textSize = Math.min(
-    chartTextPx(k, w, h, keyUnits),
-    Math.floor(keyW / (longest * 0.58 + 2)),
-  );
-  const { cx, cy, r } = doughnutHole(x, y, w - keyW, h);
+  const textSize =
+    key === 'right'
+      ? Math.min(chartTextPx(k, w, h, keyUnits), Math.floor(keyW / (longest * 0.58 + 2)))
+      : chartTextPx(k, w, h, keyUnits);
+  const { cx, cy, r } =
+    key === 'right'
+      ? doughnutHole(x, y, w - keyW, h)
+      : doughnutHole(x, y, w, h - chartKeyHeight(w, h, textSize));
   const holeW = r * 1.5;
   const fig = figure(k, cx - holeW / 2, 0, holeW, SHARE.share, (r / k.u) * 0.62);
   const cap = muted(
@@ -183,7 +187,7 @@ function shareDoughnut(
         PART_SLATES,
       ),
       chartLegend: true,
-      chartLegendPosition: 'right',
+      chartLegendPosition: key,
       textSize,
     }),
     { ...at(k, fig, fy), textAlignX: 'center' },
@@ -192,7 +196,7 @@ function shareDoughnut(
 }
 
 /** The parts as a real table read as rows (a hairline between rows, no frame), a quiet header row, the leader's row in
- *  bold and each move green where it grew and rose where it shrank. */
+ *  bold and each move signed, in the page's ink so it reads on a light page and a dark one. */
 function shareTable(k: Kit, x: number, y: number, w: number, rowH: number): TableElement {
   const rows = [
     ['Product', 'Share', 'On 2026'],
@@ -213,11 +217,10 @@ function shareTable(k: Kit, x: number, y: number, w: number, rowH: number): Tabl
     zebra: false,
     textSize: labelPx(k, 2.9),
     cellStyles: rows.map((row, r) =>
-      row.map((cell, c) => ({
+      row.map((_, c) => ({
         alignX: c === 0 ? ('left' as const) : ('right' as const),
         ...(r === 0 ? { textSize: labelPx(k, 2.4) } : {}),
         ...(r === 1 ? { bold: true } : {}),
-        ...(r > 0 && c === 2 ? { textColor: cell.startsWith('+') ? TICK_GREEN : CROSS_ROSE } : {}),
       })),
     ),
   };
@@ -251,17 +254,26 @@ export function marketSharePage(k: Kit): Element[] {
   const roomy = H / u >= 140;
   const src = dataSource(k, 0, W, SHARE.source);
   if (square) {
-    // The doughnut and the table side by side under the headline; the lead gives way.
+    // The doughnut, its key under it so the ring takes the column's width, beside the table, the two set straight under
+    // the headline; the lead gives way.
     const head = pillHead(k, 0, u * 12, W, SHARE.tag, SHARE.title, SHARE.lead, 5.6, 0);
-    const y = head.bottom + u * 6;
+    const y = head.bottom + u * 5;
     const end = above(k, src) - u * 4;
-    const chartW = W * 0.5;
-    const rowH = Math.min(u * 7, (end - y) / rows);
+    const chartW = W * 0.52;
+    const chartH = end - y;
+    const ring = doughnutHole(
+      0,
+      y,
+      chartW,
+      chartH - chartKeyHeight(chartW, chartH, chartTextPx(k, chartW, chartH, 2)),
+    );
+    const rowH = Math.min(u * 7, chartH / rows);
+    const tableY = Math.max(y, ring.cy - (rowH * rows) / 2);
     return [
       ...top,
       ...head.els,
-      ...shareDoughnut(k, 0, y, chartW, end - y),
-      shareTable(k, chartW + u * 6, y + (end - y - rowH * rows) / 2, W - chartW - u * 6, rowH),
+      ...shareDoughnut(k, 0, y, chartW, chartH, 2, 'bottom'),
+      shareTable(k, chartW + u * 5, tableY, W - chartW - u * 5, rowH),
       src,
     ];
   }

@@ -191,4 +191,27 @@ describe('the Data infographic layouts', () => {
     expect(chartKeyWidth(200, 200)).toBe(80);
     expect(doughnutHole(10, 20, 300, 200)).toEqual({ cx: 160, cy: 120, r: 200 * 0.43 * 0.6 });
   });
+
+  // A fixed green or rose read under 4.5:1 on a dark page: the moves take the page's ink, their ▲ ▼ or sign the way.
+  it('set every change in the page’s ink, so it reads on a dark page as on a light one', () => {
+    const moves = texts(build('kpi-dashboard')).filter((t) => /^[▲▼]/.test(t.label ?? ''));
+    expect(moves).toHaveLength(4);
+    for (const t of moves) expect(t.textColor, t.label).toBeUndefined();
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      const table = build('market-share', box).find((el) => el.type === 'table')!;
+      expect(table.type === 'table' && table.cellStyles?.flat().some((c) => c?.textColor)).toBe(
+        false,
+      );
+    }
+  });
+
+  it('set a square’s doughnut with its key under it, the ring wider than the table beside it, under the headline', () => {
+    const els = build('market-share', BOXES.square);
+    const chart = charts(els)[0]!;
+    const table = els.find((el) => el.type === 'table')!;
+    expect(chart.chartLegendPosition).toBe('bottom');
+    expect(chart.width).toBeGreaterThan(table.width);
+    const title = texts(els).find((t) => t.label?.startsWith('Sourdough'))!;
+    expect(chart.y - (title.y + title.height)).toBeLessThan(BOXES.square.height * 0.08);
+  });
 });
