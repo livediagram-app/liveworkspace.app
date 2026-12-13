@@ -37,8 +37,8 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-cta\"}",
-        "{\"title\": \"Every team plans one volunteering day in 2027.\", \"body[0]\": \"NEXT YEAR\", \"body[1]\": \"Plan your day\", \"body[2]\": \"Aim: 7,000 hours\", \"notes\": \"Our goal is seven thousand hours. It starts with one day for every team.\"}"
+        "{\"layout\": \"slide-the-ask\"}",
+        "{\"title\": \"Every team plans one volunteering day in 2027\", \"subtitle\": \"One day each adds up to our biggest year of giving yet.\", \"body\": [\"NEXT YEAR\", \"THE AIM\", \"EACH TEAM\", \"One day\", \"PLAN IT BY\", \"March 2027\", \"PLAN YOUR DAY\"], \"figures\": [\"7,000 hours\"], \"notes\": \"Our goal is seven thousand hours. It starts with one day for every team.\"}"
       ]
     ]
   }

@@ -609,10 +609,25 @@ describe('a removed Time layout', () => {
   });
 });
 
-// docs/specs/007-editor/pages-mode.md "Slide layouts", Detail (Work Tracker 1737): a slide placed from a Detail layout
-// since removed keeps its elements as they are, and asking for one by id is refused naming the closest.
-describe('a removed Detail layout', () => {
-  const removed = ['slide-comparison', 'slide-compare-cards', 'slide-pricing-table'];
+// docs/specs/007-editor/pages-mode.md "Slide layouts", Detail and Closing (Work Tracker 1737, 1738): a slide placed from
+// a Detail or Closing layout since removed keeps its elements as they are, and asking for one by id is refused naming
+// the closest.
+describe('a removed Detail or Closing layout', () => {
+  const removed = [
+    'slide-comparison',
+    'slide-compare-cards',
+    'slide-pricing-table',
+    'slide-summary',
+    'slide-cta',
+    'slide-next-steps',
+    'slide-team',
+    'slide-team-three',
+    'slide-contact',
+    'slide-questions',
+    'slide-closing',
+    'slide-thanks-image',
+    'slide-resources',
+  ];
 
   it('is refused by id, naming the closest layout in the catalogue', () => {
     for (const id of removed) {

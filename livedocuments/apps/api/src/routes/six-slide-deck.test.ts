@@ -46,7 +46,7 @@ const DECK = [
     layout: 'slide-key-takeaway',
     text: { title: 'Small teams win', body: ['KEY TAKEAWAY', 'So what', 'Each owns one customer'] },
   },
-  { layout: 'slide-thanks-image', text: { title: 'Thank you', subtitle: 'ada@acme.example' } },
+  { layout: 'slide-thank-you', text: { title: 'Thank you', subtitle: 'ada@acme.example' } },
 ];
 
 afterEach(() => vi.restoreAllMocks());

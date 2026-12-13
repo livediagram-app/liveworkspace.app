@@ -42,8 +42,8 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-cta\"}",
-        "{\"title\": \"Raising £2M to reach ten cities by 2028.\", \"body[0]\": \"THE ASK\", \"body[1]\": \"Talk to us\", \"body[2]\": \"invest@example.com\", \"notes\": \"We are raising two million pounds to reach ten cities. We would love you to join us.\"}"
+        "{\"layout\": \"slide-the-ask\"}",
+        "{\"title\": \"Raising £2M to reach ten cities by 2028\", \"subtitle\": \"We would love you to join us in this round.\", \"body\": [\"THE ASK\", \"THE ROUND\", \"CITIES BY 2028\", \"Ten\", \"TALK TO US\", \"invest@example.com\", \"SEED ROUND\"], \"figures\": [\"£2M\"], \"notes\": \"We are raising two million pounds to reach ten cities. We would love you to join us.\"}"
       ]
     ]
   }

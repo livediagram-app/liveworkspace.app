@@ -21,8 +21,10 @@ import { isIconId } from '@liveworkspace/icons/search';
 // layout fitting a 16:9 and a 4:3 slide inside its margins, save a full-bleed picture or panel,
 // which runs to the slide's own edges and no further.
 describe('slide layouts', () => {
-  it('are the eighty of the spec, each unique, filed under the eleven categories', () => {
-    expect(SLIDE_LAYOUTS).toHaveLength(80);
+  it('are the seventy-seven of the spec, each unique, filed under the eleven categories', () => {
+    expect(SLIDE_LAYOUTS).toHaveLength(77);
+    // Work Tracker 1738 rebuilt the Closing slides: seven in place of ten.
+    expect(SLIDE_LAYOUTS.filter((l) => l.category === 'closing').length).toBeGreaterThanOrEqual(6);
     expect(new Set(SLIDE_LAYOUTS.map((l) => l.id)).size).toBe(SLIDE_LAYOUTS.length);
     expect(SLIDE_LAYOUT_CATEGORIES.map((c) => c.label)).toEqual([
       'Intro',

@@ -27,13 +27,13 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-next-steps\"}",
-        "{\"title\": \"Actions\", \"subtitle\": \"Quarantine the flaky tests\", \"body\": [\"Dana\", \"18 Nov\", \"Review within one day\", \"Everyone\", \"20 Nov\", \"Cut one meeting a week\", \"Lee\", \"21 Nov\", \"Check these at the next retro\", \"Team\", \"28 Nov\"], \"notes\": \"Three actions, each with one owner. We check them at the next retro.\"}"
+        "{\"layout\": \"slide-actions-owners\"}",
+        "{\"title\": \"Four changes we try next sprint\", \"body\": [\"SPRINT 42 · ACTIONS\", \"ACTION\", \"OWNER\", \"BY\", \"Quarantine the flaky tests\", \"Dana\", \"Review within one day\", \"Everyone\", \"Cut one meeting a week\", \"Lee\", \"Check these at the next retro\", \"Team\", \"18 NOV\", \"20 NOV\", \"21 NOV\", \"28 NOV\"], \"figures\": [\"01\", \"02\", \"03\", \"04\"], \"notes\": \"Three actions, each with one owner. We check them at the next retro.\"}"
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-closing\"}",
-        "{\"title\": \"Thanks, team\", \"body[0]\": \"See you at planning\", \"body[1]\": \"Notes in #eng-retro\", \"notes\": \"Thank you. See you at planning on Monday.\"}"
+        "{\"layout\": \"slide-thank-you\"}",
+        "{\"title\": \"Thanks, team\", \"subtitle\": \"See you at planning.\", \"body\": [\"Engineering\", \"Sprint 42 retro\", \"Notes\", \"#eng-retro\", \"Next\", \"Planning, Monday\", \"EN\"], \"notes\": \"Thank you. See you at planning on Monday.\"}"
       ]
     ]
   }

@@ -52,13 +52,13 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-next-steps\"}",
-        "{\"title\": \"What we need from you\", \"subtitle\": \"Book a customer call each month\", \"body\": [\"Everyone\", \"30 Nov\", \"Try the mobile beta\", \"Product\", \"14 Nov\", \"Share one customer story\", \"Sales\", \"21 Nov\", \"Review the plan with your team\", \"Leads\", \"28 Nov\"], \"notes\": \"Each action has one owner and a date. Owners, please confirm yours in the channel today.\"}"
+        "{\"layout\": \"slide-actions-owners\"}",
+        "{\"title\": \"What we need from you before the end of November\", \"body\": [\"ALL HANDS · Q4\", \"ACTION\", \"OWNER\", \"BY\", \"Book a customer call each month\", \"Everyone\", \"Try the mobile beta\", \"Product\", \"Share one customer story\", \"Sales\", \"Review the plan with your team\", \"Leads\", \"30 NOV\", \"14 NOV\", \"21 NOV\", \"28 NOV\"], \"figures\": [\"01\", \"02\", \"03\", \"04\"], \"notes\": \"Each action has one owner and a date. Owners, please confirm yours in the channel today.\"}"
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-closing\"}",
-        "{\"title\": \"Thank you\", \"body[0]\": \"Questions?\", \"body[1]\": \"all-hands@example.com\", \"notes\": \"Thank you all for a strong quarter. We have fifteen minutes for questions now.\"}"
+        "{\"layout\": \"slide-thank-you\"}",
+        "{\"title\": \"Thank you\", \"subtitle\": \"Fifteen minutes for questions now.\", \"body\": [\"The leadership team\", \"All hands, Q4\", \"Email\", \"all-hands@example.com\", \"Slides\", \"example.com/all-hands\", \"LT\"], \"notes\": \"Thank you all for a strong quarter. We have fifteen minutes for questions now.\"}"
       ]
     ],
     "rows": [
