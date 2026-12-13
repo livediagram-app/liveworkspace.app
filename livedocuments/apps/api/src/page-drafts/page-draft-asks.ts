@@ -107,13 +107,13 @@ function referencePage(kind: LaidKind) {
 // Built once per kind for the Worker's life: the catalogue does not change while it runs.
 const catalogues = new Map<LaidKind, readonly CatalogueEntry[]>();
 
-/** The kind's layouts, each with its slots and their samples, read from the layout as built. */
 // Shapes that draw a quantity as fixed data, as a chart does: a bar or ring filled to its share, stars to a score. A
 // draft writes only words, so these keep the sample's amount (a pictogram's 7 in 10 people and its bars stay as they
 // are whatever ratio is written). On a Data layout, where the quantity is the page's content, such a layout is data
 // too, offered only for a request that carries it (Work Tracker 1744); elsewhere (a checklist's progress) it stays.
 const QUANTITY_SHAPES: ReadonlySet<string> = new Set(['progress-bar', 'progress-ring', 'rating']);
 
+/** The kind's layouts, each with its slots and their samples, read from the layout as built. */
 export function draftCatalogue(kind: LaidKind): readonly CatalogueEntry[] {
   const known = catalogues.get(kind);
   if (known) return known;
