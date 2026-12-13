@@ -1,5 +1,5 @@
-// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a poster, survey results,
-// a progress report, a roadmap and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
+// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): survey results,
+// a progress report and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
 // tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -82,43 +82,6 @@ function progressReport(k: Kit): Element[] {
   ];
 }
 
-const ROADMAP = [
-  ['Now', ['Faster sign-up', 'Dark mode', 'Team billing']],
-  ['Next', ['Mobile app', 'Templates library', 'Single sign-on']],
-  ['Later', ['Offline mode', 'Public API', 'Integrations']],
-] as const;
-
-function roadmap(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Roadmap', 'What we are working on, and what comes after.');
-  const gap = u * 4;
-  const colW = (W - gap * 2) / 3;
-  const headerH = u * 12;
-  const cardsTop = head.top + headerH + u * 4;
-  const cardH = Math.min(u * 22, (H - cardsTop) / 3 - u * 4);
-  return [
-    ...head.els,
-    ...ROADMAP.flatMap(([stage, items], c) => {
-      const x = c * (colW + gap);
-      return [
-        k.shape('square', x, head.top, colW, headerH, {
-          label: stage,
-          textBold: true,
-          textSize: 'lg',
-          borderRadius: 'md',
-        }),
-        ...items.map((item, r) =>
-          k.shape('square', x, cardsTop + r * (cardH + u * 4), colW, cardH, {
-            label: item,
-            borderRadius: 'md',
-          }),
-        ),
-      ];
-    }),
-  ];
-}
-
 function profile(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -154,5 +117,4 @@ function profile(k: Kit): Element[] {
 
 export const buildSurveyResults = (b: LayoutBox) => surveyResults(kit(b));
 export const buildProgressReport = (b: LayoutBox) => progressReport(kit(b));
-export const buildRoadmap = (b: LayoutBox) => roadmap(kit(b));
 export const buildProfile = (b: LayoutBox) => profile(kit(b));
