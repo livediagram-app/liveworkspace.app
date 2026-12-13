@@ -5,6 +5,7 @@
 // app's address and in an editor through the app's router (`/api/workspace/account`) by the app's access token.
 
 import {
+  isBrandLogo,
   parseBrandKit,
   type BrandKit,
   type BrandKitAnswer,
@@ -200,6 +201,23 @@ export type NewTeamInput = {
   joinOrganisationId?: string | null;
 };
 
+/** A team's brand kit logos, for light pages and for dark ones, either of them null. */
+export type TeamLogos = { light: string | null; dark: string | null };
+
+/** Accounts' team logos read through the kit's logo check: a team with neither logo left is dropped. */
+export function readTeamLogos(raw: unknown): Record<string, TeamLogos> {
+  const logos = (raw as { logos?: unknown } | null)?.logos;
+  const out: Record<string, TeamLogos> = {};
+  if (!logos || typeof logos !== 'object') return out;
+  for (const [teamId, value] of Object.entries(logos as Record<string, unknown>)) {
+    const v = (value ?? {}) as { light?: unknown; dark?: unknown };
+    const light = isBrandLogo(v.light) ? v.light : null;
+    const dark = isBrandLogo(v.dark) ? v.dark : null;
+    if (light || dark) out[teamId] = { light, dark };
+  }
+  return out;
+}
+
 export type TeamsHost = {
   /** The person's teams with their member counts, and the invitations waiting for them. */
   myTeams: (signal?: AbortSignal) => Promise<MyTeams>;
@@ -229,6 +247,9 @@ export type TeamsHost = {
   brandKit?: (teamId: string) => Promise<TeamResult<BrandKitAnswer>>;
   /** Saves the team's kit (admins), or removes it with null. */
   saveBrandKit?: (teamId: string, kit: BrandKit | null) => Promise<TeamResult<BrandKitAnswer>>;
+  /** The logos of every team the person has joined whose kit has one, by team id, in one request (brand-kit.md "A
+   *  team's logo is its icon"); a host without it draws every team with the team glyph. */
+  teamLogos?: (signal?: AbortSignal) => Promise<Record<string, TeamLogos>>;
   /** An organisation's page, or null when the reader is not in it (organisations.md "The API"). */
   organisation?: (organisationId: string, signal?: AbortSignal) => Promise<OrganisationPage | null>;
   renameOrganisation?: (organisationId: string, name: string) => Promise<TeamResult<null>>;
@@ -544,6 +565,7 @@ export function createTeamsHost({
       kit
         ? change(`/teams/${id(teamId)}/brand-kit`, 'PUT', { kit }, brandAnswer)
         : change(`/teams/${id(teamId)}/brand-kit`, 'DELETE', undefined, brandAnswer),
+    teamLogos: async (signal) => readTeamLogos(await read('/brand-kit/team-logos', signal)),
     onTeamsChanged,
   };
 }

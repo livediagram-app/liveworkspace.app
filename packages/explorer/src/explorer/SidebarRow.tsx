@@ -58,10 +58,14 @@ export function SidebarRow({
   trailing,
   onContextMenu,
   renaming = null,
+  picture,
   children,
 }: {
   icon: ReactNode;
   tone?: Tone;
+  // Drawn in place of the toned tile, the tile's size, given the tile to fall back on (a team's brand kit logo,
+  // teams/lazy-team-logo).
+  picture?: (tile: ReactNode) => ReactNode;
   label: string;
   selected: boolean;
   onActivate: () => void;
@@ -99,6 +103,9 @@ export function SidebarRow({
     onLongHover: expandable && !expanded ? onToggleExpand : undefined,
   });
   const drag = useFolderDrag(renaming ? null : dragFolder);
+  const tile = tone ? (
+    <span className={`${TILE} ${selected ? TILE_CURRENT : TONES[tone]}`}>{icon}</span>
+  ) : null;
   return (
     <li
       role="treeitem"
@@ -178,8 +185,8 @@ export function SidebarRow({
                 : 'font-medium text-slate-700 dark:text-slate-200'
             }`}
           >
-            {tone ? (
-              <span className={`${TILE} ${selected ? TILE_CURRENT : TONES[tone]}`}>{icon}</span>
+            {tile ? (
+              (picture?.(tile) ?? tile)
             ) : (
               <span
                 className={`shrink-0 pointer-coarse:[&_svg]:size-[17px] ${selected ? 'text-brand-600 dark:text-brand-300' : 'text-slate-400'}`}

@@ -179,4 +179,26 @@ describe('a team’s Brand, in its Assets folder', () => {
     expect(teamsHost.saveBrandKit).toHaveBeenCalledWith('t1', { ...KIT, startBranded: true });
     expect(await screen.findByText('Saved')).toBeTruthy();
   });
+
+  it('shows a saved logo as the team’s sidebar icon at once (Work Tracker 1766)', async () => {
+    const LOGO = `data:image/png;base64,${'A'.repeat(40)}`;
+    const teamsHost = host('admin');
+    const teamLogos = vi.fn(async () => ({}));
+    Object.assign(teamsHost, { teamLogos });
+    // The tab hands the save the kit it holds; this host's save answers it with a logo, as a fresh upload would.
+    teamsHost.saveBrandKit = vi.fn(async (_t: string, kit: BrandKit | null) => ({
+      ok: true as const,
+      value: { kit: kit && { ...kit, logos: { light: LOGO, dark: null } }, canEdit: true },
+    }));
+    page({ kind: 'team', id: 't1', tab: 'brand' }, teamsHost);
+    const row = await screen.findByRole('treeitem', { name: 'Design' });
+    await waitFor(() => expect(teamLogos).toHaveBeenCalledTimes(1));
+    expect(row.querySelector('img')).toBeNull();
+    fireEvent.click(
+      await screen.findByRole('switch', { name: /Start New Team Documents Branded/ }),
+    );
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save Kit' })));
+    await waitFor(() => expect(row.querySelector('img')?.getAttribute('src')).toBe(LOGO));
+    expect(teamLogos).toHaveBeenCalledTimes(1);
+  });
 });

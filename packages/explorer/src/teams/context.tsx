@@ -180,6 +180,12 @@ export function TeamsProvider({
       .then(() => refreshSubscription())
       .catch(() => {});
     if (eager) refresh();
+    // A team made or joined may wear a logo (brand-kit.md "A team's logo is its icon"): read them again, if read.
+    // The store sits in the logo's own chunk, off the first load: no team icon has drawn while it isn't in.
+    void import('./team-logos').then(
+      (m) => m.teamLogoStore(live)?.refresh(),
+      () => {},
+    );
   }, [live, eager, refresh, refreshSubscription]);
 
   const value = useMemo<TeamsContext>(() => {

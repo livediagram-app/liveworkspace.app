@@ -763,6 +763,11 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
   in November 2026; an old `/explorer/timeline` address opens Home.)
 - **No member counts.** A team's row carries no count of its members (Work Tracker 1554). Home's Spaces and the
   team's People tab still says how many are in it.
+- **A team's icon is its logo** (owner, 2026-12-12, Work Tracker 1766). A team whose brand kit has a logo wears it in
+  its row's tile in place of the team glyph, fitted whole on the logo's own ground (white for a light-page logo,
+  near-black for a dark-page one), the dark logo in dark mode when it has one; the current team's tile gets a brand
+  ring instead of the brand fill. The editor panel's rail entry and its phone chips do the same. A team with no logo
+  keeps the glyph ([brand-kit.md](../003-accounts/brand-kit.md#a-teams-logo-is-its-icon)).
 
 **A space opens and folds only when the person does it** (owner 2026-11-24, Work Tracker 1420: spaces opened on
 their own, so the sidebar changed shape unasked and a space folded away came back open). A space's row (My Work,
