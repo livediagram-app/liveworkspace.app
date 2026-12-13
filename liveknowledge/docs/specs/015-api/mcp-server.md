@@ -116,6 +116,10 @@ exchange with a message naming the one MCP.
 > longer this server's; they stay until this spec is rewritten around pages. `create_document` takes `pages` (each
 > a title and Markdown) or a `template`; `rename_document` and `delete_document` take `page` where they took
 > `tabId`.
+>
+> The page tools' Markdown takes pictures, `![alt](src)` with `src` a gallery id or a public `https` URL the tool
+> fetches into the caller's gallery first, and `read_page` writes each picture back that way: [Pictures in a page's
+> Markdown](../024-agents/knowledgebase-for-agents.md#pictures-in-a-pages-markdown).
 
 Seventeen tools: fifteen for documents and their gallery and two for pages and articles ([§4.9d](#49d-the-pages-tools)), besides the deprecated names ([§4.18](#418-deprecated-tool-names)). The search/view capability is two tools (find, then read); create,
 add_tab, and update are separate because their inputs and intent differ;
