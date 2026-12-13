@@ -186,6 +186,7 @@ describe('a page placed from a removed Media layout', () => {
       );
       expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
       if ('refusal' in out) {
+        expect(out.refusal.message, gone).toContain('An infographic page takes the layouts');
         for (const id of ['poster', 'product-shot', 'video-feature']) {
           expect(out.refusal.message, gone).toContain(id);
         }

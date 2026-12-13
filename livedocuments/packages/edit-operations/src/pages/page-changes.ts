@@ -212,7 +212,7 @@ export function applyPageChanges(
               : kind === 'flashcard'
                 ? 'A flashcard takes no layout: write it with write_article.'
                 : `No ${kind} layout "${layout}".${named.closest.length ? ` Closest: ${named.closest.join(', ')}.` : ''} ` +
-                  `A ${kind} page takes the layouts ${offered.map((l) => l.id).join(', ')}.`,
+                  `${/^[aeiou]/.test(kind) ? 'An' : 'A'} ${kind} page takes the layouts ${offered.map((l) => l.id).join(', ')}.`,
           );
         const laid = layOutPages(pages()).find((p) => p.id === page.id)!;
         const replaced = onPage(page.id);
