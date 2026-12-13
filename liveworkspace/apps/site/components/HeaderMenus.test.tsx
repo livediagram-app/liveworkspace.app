@@ -51,6 +51,15 @@ describe('HeaderMenus', () => {
     expect(host.querySelector('[role=menu]')).toBeNull();
   });
 
+  it('marks each chevron for a crowded header, and drops it under 340px (Work Tracker 1786)', () => {
+    act(() => root.render(<HeaderMenus />));
+    for (const name of ['Product', 'Support']) {
+      const chevron = trigger(name).querySelector('svg[data-chevron]');
+      expect(chevron).toBeTruthy();
+      expect(chevron!.getAttribute('class')!.split(' ')).toContain('max-[340px]:hidden');
+    }
+  });
+
   it('opens Product with Pricing among its pages, marking the current one', () => {
     act(() => root.render(<HeaderMenus />));
     const rows = open('Product');
