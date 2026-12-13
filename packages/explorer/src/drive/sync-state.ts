@@ -1,12 +1,12 @@
 // Where the person's work stands with Google Drive, as the Explorer draws it (liveworkspace/docs/specs/005-drive/drive.md
 // "The Explorer shows each item's sync", "The Explorer's sync indicator"): one state, read by every item's mark, the
-// sidebar's sync row and My Work's Sync Enabled pill. Pure, so each rule is tested on its own; useDriveMarks.ts reads
+// bottom bar's sync icon and My Work's Sync Enabled pill. Pure, so each rule is tested on its own; useDriveMarks.ts reads
 // the service into it.
 //
 // The service answers what it knows: a mark per row it holds, what its next pass will write as of the last picture it
 // read, and when that pass is due. The Explorer adds what only it can know yet: an own item it holds that the service
 // has no mark for (just made), or whose updatedAt is past the one its mark says was last uploaded (saved since). Those
-// are "seen" here (DriveSeen) as their marks draw, so the sidebar's list holds them too, without a request per item.
+// are "seen" here (DriveSeen) as their marks draw, so the sync icon's list holds them too, without a request per item.
 
 import type { Item } from '@liveworkspace/index-client';
 import type {
@@ -21,7 +21,7 @@ export type DriveMark = DriveMarksAnswer['marks'][number];
 
 /** The Explorer's whole view of the person's mirror. */
 export type DriveSyncState = {
-  // Connected: marks, the sidebar's row and My Work's pill show. False for someone not connected (or not yet known).
+  // Connected: marks, the bottom bar's sync icon and My Work's pill show. False for someone not connected (or not yet known).
   on: boolean;
   // By item or folder id.
   byId: ReadonlyMap<string, DriveMark>;

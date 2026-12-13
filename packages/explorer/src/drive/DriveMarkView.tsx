@@ -36,20 +36,22 @@ const ACCENT: Record<DriveMarkState, string> = {
   synced: 'text-emerald-600 dark:text-emerald-400',
   waiting: 'text-blue-600 dark:text-blue-400',
   syncing: 'text-blue-600 dark:text-blue-400',
-  failed: 'text-amber-600 dark:text-amber-400',
+  failed: 'text-red-600 dark:text-red-400',
 };
 
-/** The cloud alone, for a mark and the sidebar's sync row: the ring turning on it while a change waits (slowly) or a
- *  pass runs (smoothly), the check (drawn in once when `settling`), or the alert. Still under reduced motion
- *  (explorer.css). */
+/** The cloud alone, for a mark and the bottom bar's sync icon: the ring turning on it while a change waits (slowly) or
+ *  a pass runs (smoothly; slowly too when `calm`, as in the bar), the check (drawn in once when `settling`), or the
+ *  alert. Still under reduced motion (explorer.css). */
 export function DriveCloud({
   state,
   size = 16,
   settling = false,
+  calm = false,
 }: {
   state: DriveMarkState;
   size?: number;
   settling?: boolean;
+  calm?: boolean;
 }) {
   const mask = useId();
   if (state === 'waiting' || state === 'syncing') {
@@ -64,7 +66,7 @@ export function DriveCloud({
           className={`lw-drive-ring ${ACCENT[state]}`}
           // A touch finer than the cloud's line, so the small ring reads as a ring and not a dot.
           strokeWidth={2}
-          data-pace={state === 'waiting' ? 'slow' : 'quick'}
+          data-pace={state === 'waiting' || calm ? 'slow' : 'quick'}
         >
           <circle cx={RING.cx} cy={RING.cy} r={RING.r} opacity={0.25} />
           <circle
@@ -114,7 +116,7 @@ export function DriveSyncMark({
 }) {
   const label = DRIVE_MARK_LABEL[state];
   const settling = useSettling(state);
-  // An item on its way that the service doesn't list yet: the sidebar's list holds it too.
+  // An item on its way that the service doesn't list yet: the sync icon's list holds it too.
   useEffect(() => {
     if (seen && store) store.note(seen);
   }, [seen?.id, seen?.updatedAt, seen?.change, seen?.name, store]); // oxlint-disable-line react/exhaustive-deps -- by value

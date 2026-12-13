@@ -1,7 +1,8 @@
 'use client';
 
 // The Explorer's bottom bar (liveworkspace/docs/specs/010-site/site.md "The Explorer", The bottom bar): stuck to the foot of the
-// page, as the apps' own Explorers had it, its controls on the right: Search, Settings (a guest's too, on an app's
+// page, as the apps' own Explorers had it, its controls on the right: Search, Google Drive's sync icon (while the
+// person's Drive is connected; drive.md "The Explorer's sync indicator"), Settings (a guest's too, on an app's
 // address), Notifications (the bell) and Appearance. Search and Appearance have their names beside their icons on a
 // wide screen, icons alone on a narrow one; Settings and the bell are icons alone at every width (Work Tracker 1674),
 // named in their hover cards. Its hints are portalled and open upward.
@@ -11,6 +12,7 @@ import { SearchIcon, SettingsIcon } from '@livediagram/ui';
 import { SiteAppearanceToggle } from '@/lib/appearance/appearance-hooks';
 import { HoverCard } from '@liveworkspace/ui';
 import { ToastBell } from '@liveworkspace/ui/toast';
+import type { ReactNode } from 'react';
 
 /** The bar's height, which the page hands the Explorer as `--explorer-floor`. */
 export const EXPLORER_FLOOR = '3rem';
@@ -30,6 +32,7 @@ export function ExplorerBottomBar({
   onOpenSettings,
   onPrepareSettings,
   settingsKept = 'account',
+  sync,
 }: {
   // The app's name, for Settings' hover card; null for none.
   appName: string | null;
@@ -44,6 +47,9 @@ export function ExplorerBottomBar({
   onPrepareSettings?: () => void;
   // Where the settings are kept: the account's, or (a guest on an app's address) this browser.
   settingsKept?: 'account' | 'browser';
+  // Google Drive's sync icon, drawn in the bar's control chrome left of Settings: the Explorer hands it over (its
+  // `footer`), and it draws nothing while Drive isn't connected.
+  sync?: (className: string) => ReactNode;
 }) {
   const settingsLabel = appName ? `${appName} Settings` : 'Settings';
   return (
@@ -67,6 +73,7 @@ export function ExplorerBottomBar({
           <span className={LABEL}>Search</span>
         </button>
       </HoverCard>
+      {sync ? sync(BTN) : null}
       {onOpenSettings || settingsHref ? (
         <HoverCard
           title={settingsLabel}

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactNode } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
@@ -125,7 +126,7 @@ describe('<Explorer>', () => {
     );
   });
 
-  it('with Google Drive connected, marks every own item, shows the sidebar’s sync row and My Work’s pill', async () => {
+  it('with Google Drive connected, marks every own item, hands the bottom bar its sync icon and shows My Work’s pill', async () => {
     const index = createFakeIndex({ items: [makeItem(1), makeItem(2)] });
     const client = {
       config: vi.fn(async () => ({
@@ -170,7 +171,18 @@ describe('<Explorer>', () => {
     });
     const openCloudSync = vi.fn();
     const drive = { client, workspaceOrigin: 'https://lw.test', openCloudSync };
-    const { unmount } = renderExplorer(index, { kind: 'all' }, { drive, viewerId: 'user_me' });
+    // The host's bar, drawn by the Explorer under the page, with the icon in the bar's chrome.
+    const footer = ({ sync }: { sync: (className: string) => ReactNode }) => (
+      <div data-host-bar="">
+        {sync('bar-chrome')}
+        <button type="button">Settings</button>
+      </div>
+    );
+    const { unmount } = renderExplorer(
+      index,
+      { kind: 'all' },
+      { drive, viewerId: 'user_me', footer },
+    );
     await waitFor(() =>
       expect(
         document.querySelector(`[data-item-row="${makeItem(1).id}"] [data-drive-mark="synced"]`),
@@ -180,19 +192,22 @@ describe('<Explorer>', () => {
     expect(
       document.querySelector(`[data-item-row="${makeItem(2).id}"] [data-drive-mark="waiting"]`),
     ).toBeTruthy();
-    // The sidebar's row counts it.
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Google Drive: Waiting to sync. 1 change' }),
-      ).toBeTruthy(),
-    );
+    // The bar's icon counts it, left of Settings; the sidebar carries nothing of Drive's.
+    const icon = await screen.findByRole('button', {
+      name: 'Google Drive: Waiting to sync. 1 change',
+    });
+    expect(icon.closest('[data-host-bar]')).toBeTruthy();
+    const settings = screen.getByRole('button', { name: 'Settings' });
+    expect(icon.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(icon.className).toBe('bar-chrome');
+    expect(document.querySelector('aside [data-drive-sync]')).toBeNull();
     unmount();
     renderExplorer(index, { kind: 'dashboard' }, { drive, viewerId: 'user_me' });
     fireEvent.click(await screen.findByRole('button', { name: /^Sync Enabled: Google Drive/ }));
     expect(openCloudSync).toHaveBeenCalledOnce();
   });
 
-  it('shows no Drive marks, row or pill for someone not connected', async () => {
+  it('shows no Drive marks, sync icon or pill for someone not connected', async () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
     const client = {
       config: vi.fn(async () => ({
@@ -203,10 +218,15 @@ describe('<Explorer>', () => {
       connection: vi.fn(),
     };
     const drive = { client: client as never, workspaceOrigin: 'https://lw.test' };
-    renderExplorer(index, { kind: 'dashboard' }, { drive, viewerId: 'user_me' });
+    renderExplorer(
+      index,
+      { kind: 'dashboard' },
+      { drive, viewerId: 'user_me', footer: ({ sync }) => <div data-host-bar="">{sync('c')}</div> },
+    );
     await waitFor(() => expect(client.config).toHaveBeenCalled());
     expect(await screen.findByRole('heading', { name: 'My Work' })).toBeTruthy();
-    expect(document.querySelector('[data-drive-sync-foot]')).toBeNull();
+    expect(document.querySelector('[data-host-bar]')).toBeTruthy();
+    expect(document.querySelector('[data-drive-sync]')).toBeNull();
     expect(document.querySelector('[data-drive-sync-pill]')).toBeNull();
     expect(client.marks).not.toHaveBeenCalled();
   });

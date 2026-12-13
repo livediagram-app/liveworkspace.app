@@ -1,13 +1,13 @@
 'use client';
 
-// The sidebar's Google Drive row (liveworkspace/docs/specs/005-drive/drive.md "The Explorer's sync indicator"): at the
-// foot of the sidebar (and of the phone's sections drawer), for a connected person only, the cloud and one line on where
-// their whole mirror stands. Pressed, it opens a small panel in place above it: what is on its way and what changed,
-// when the next sync runs, Sync Now and Cloud Sync Settings. It reads the Explorer's one Drive state (drive-context.tsx)
-// and asks nothing of its own.
+// Google Drive's sync icon in the Explorer's bottom bar (liveworkspace/docs/specs/005-drive/drive.md "The Explorer's sync
+// indicator"): left of Settings, for a connected person only, the marks' cloud saying where their whole mirror stands
+// (the check, the slowly turning ring, or a red cloud when something failed). Pressed, it opens a popover above it (a
+// sheet on a phone): what is on its way and what changed, when the next sync runs, Sync Now and Cloud Sync Settings.
+// It reads the Explorer's one Drive state (drive-context.tsx) and asks nothing of its own.
 
-import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
-import { Button, useClickOutside } from '@liveworkspace/ui';
+import { useCallback, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { Button, HoverCard, ResponsivePopover } from '@liveworkspace/ui';
 import type { DriveMarkState, DrivePendingChange } from '@liveworkspace/drive';
 import { relativeSince, useNow } from '../time';
 import { useOptionalExplorer } from '../explorer/context';
@@ -39,7 +39,7 @@ export const CHANGE_WORDS: Record<DrivePendingChange, string> = {
 
 const changes = (n: number) => (n === 1 ? '1 change' : `${n} changes`);
 
-/** The row's two lines: what it is, and the detail under it. */
+/** The icon's name and hover card: what it is, and the detail. */
 export function syncWords(
   phase: DriveSyncPhase,
   sync: DriveSyncState,
@@ -84,14 +84,21 @@ export function whenWords(sync: DriveSyncState, now: number): string | null {
 
 // The panel lists this many, then "and n more".
 const LISTED = 50;
+// The popover's width from `sm` up.
+const PANEL_WIDTH = 320;
 
-export function DriveSyncFoot() {
+/** The bar's sync icon, while Drive is connected; `className` is the bar's own control chrome. */
+export function DriveSyncButton({ className = '' }: { className?: string }) {
   const drive = useDriveSync();
   if (!drive) return null;
-  return <Foot {...drive} />;
+  return <SyncButton {...drive} className={className} />;
 }
 
-function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSync>>) {
+function SyncButton({
+  marks,
+  openCloudSync,
+  className,
+}: NonNullable<ReturnType<typeof useDriveSync>> & { className: string }) {
   const now = useNow();
   const seen = useSyncExternalStore(marks.seen.subscribe, marks.seen.snapshot, marks.seen.snapshot);
   const rows = pendingRows(marks, seen);
@@ -100,23 +107,17 @@ function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSy
   const words = syncWords(phase, marks, count, now);
   const [open, setOpen] = useState(false);
   const [checking, setChecking] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const button = useRef<HTMLButtonElement | null>(null);
+  const attach = useCallback((el: HTMLButtonElement | null) => {
+    button.current = el;
+    setAnchor(el);
+  }, []);
   const headingId = useId();
-  useClickOutside(box, () => setOpen(false), open);
-  const close = () => {
+  const close = useCallback(() => {
     setOpen(false);
     button.current?.focus();
-  };
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || !open) return;
-    // Only the panel: the phone's drawer around it stays open. The drawer's Escape (useEscape) listens on the
-    // document, where the App Router's React root listens too, so stopping the bubble alone doesn't reach it.
-    e.stopPropagation();
-    e.nativeEvent.stopImmediatePropagation();
-    close();
-  };
+  }, []);
   const syncNow = async () => {
     setChecking(true);
     try {
@@ -127,21 +128,40 @@ function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSy
   };
   const when = whenWords(marks, now);
   const warn = phase === 'attention';
+  const name = `Google Drive: ${words.title}. ${words.detail}`;
   return (
-    <div
-      ref={box}
-      data-drive-sync-foot={phase}
-      onKeyDown={onKeyDown}
-      className="sticky bottom-0 mt-3 bg-slate-50 pt-2 pb-1 dark:bg-slate-950"
-    >
-      {open ? (
-        <section
-          id={panelId}
-          aria-labelledby={headingId}
-          data-drive-sync-panel=""
-          className="mb-2 flex max-h-[min(22rem,60dvh)] flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700"
+    <>
+      <HoverCard title={words.title} description={words.detail} disabled={open}>
+        <button
+          ref={attach}
+          type="button"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-label={name}
+          data-drive-sync={phase}
+          onClick={() => setOpen((o) => !o)}
+          className={className}
         >
-          <header className="flex flex-col gap-0.5 px-3 pt-3 pb-2">
+          {/* The whole cloud red when a sync failed (the owner, 2026-12-13); else the bar's own quiet colour. */}
+          <span
+            aria-hidden
+            className={`inline-flex ${warn ? 'text-red-600 dark:text-red-400' : ''}`}
+          >
+            <DriveCloud state={CLOUD_OF[phase]} size={18} calm />
+          </span>
+        </button>
+      </HoverCard>
+      <ResponsivePopover
+        open={open}
+        onClose={close}
+        anchor={anchor}
+        titleId={headingId}
+        width={PANEL_WIDTH}
+        align="end"
+        bare
+      >
+        <section data-drive-sync-panel="" className="flex flex-col">
+          <header className="flex flex-col gap-0.5 px-4 pt-3.5 pb-2">
             <h2
               id={headingId}
               className="m-0 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
@@ -155,7 +175,7 @@ function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSy
             ) : null}
           </header>
           {rows.length > 0 ? (
-            <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto px-1.5 pb-1 [scrollbar-width:thin]">
+            <ul className="m-0 max-h-[min(18rem,50dvh)] list-none overflow-y-auto px-2.5 pb-1 [scrollbar-width:thin]">
               {rows.slice(0, LISTED).map((row) => (
                 <PendingRow key={row.id} row={row} />
               ))}
@@ -166,11 +186,15 @@ function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSy
               ) : null}
             </ul>
           ) : (
-            <p className="m-0 px-3 pb-2 text-[12px] text-slate-600 dark:text-slate-300">
+            <p
+              className={`m-0 px-4 pb-2.5 text-[12px] ${
+                warn ? 'text-red-700 dark:text-red-300' : 'text-slate-600 dark:text-slate-300'
+              }`}
+            >
               {warn ? words.title : 'Everything is synced.'}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-3 py-2.5 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-4 py-2.5 dark:border-slate-800">
             <Button
               variant="secondary"
               size="xs"
@@ -185,54 +209,8 @@ function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSy
             </Button>
           </div>
         </section>
-      ) : null}
-      <button
-        ref={button}
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        aria-label={`Google Drive: ${words.title}. ${words.detail}`}
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-slate-200/60 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800/70"
-      >
-        <span
-          aria-hidden
-          className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ${
-            warn
-              ? 'bg-amber-50 text-amber-600 ring-amber-200 dark:bg-amber-400/10 dark:text-amber-400 dark:ring-amber-400/25'
-              : 'bg-white text-slate-500 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-700'
-          }`}
-        >
-          <DriveCloud state={CLOUD_OF[phase]} size={18} />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span
-            className={`truncate text-[13px] font-medium ${
-              warn ? 'text-amber-700 dark:text-amber-300' : 'text-slate-700 dark:text-slate-200'
-            }`}
-          >
-            {words.title}
-          </span>
-          <span className="truncate text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
-            {words.detail}
-          </span>
-        </span>
-        <svg
-          aria-hidden
-          viewBox="0 0 16 16"
-          className={`size-3.5 shrink-0 text-slate-400 transition-transform motion-reduce:transition-none ${
-            open ? '' : 'rotate-180'
-          }`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m4 10 4-4 4 4" />
-        </svg>
-      </button>
-    </div>
+      </ResponsivePopover>
+    </>
   );
 }
 
@@ -254,7 +232,7 @@ function PendingRow({ row }: { row: DrivePendingRow }) {
       <span
         className={`shrink-0 rounded-full px-1.5 py-px text-[11px] font-medium ${
           row.failed
-            ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/25'
+            ? 'bg-red-50 text-red-700 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/25'
             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
         }`}
       >

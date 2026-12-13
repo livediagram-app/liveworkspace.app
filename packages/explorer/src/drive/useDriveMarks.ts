@@ -1,4 +1,4 @@
-// Where each of the person's items stands with Google Drive, for the Explorer's marks, the sidebar's sync row and My
+// Where each of the person's items stands with Google Drive, for the Explorer's marks, the bottom bar's sync icon and My
 // Work's pill (liveworkspace/docs/specs/005-drive/drive.md "The Explorer shows each item's sync"). The config answer says
 // first whether the person is connected; only then are the marks (and the connection, for the banner and the status)
 // asked for, so someone who never connected costs one cheap read per Explorer and nothing more. Read once per mount,
@@ -30,7 +30,7 @@ export type ExplorerDriveHost = {
 };
 
 /** The own items the Explorer saw on their way to Drive before the service listed them (sync-state.ts), kept while
- *  they are, for the sidebar's list. Noted by the marks as they draw. */
+ *  they are, for the sync icon's list. Noted by the marks as they draw. */
 export class DriveSeen {
   private items = new Map<string, DriveSeenItem>();
   private list: DriveSeenItem[] = [];

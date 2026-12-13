@@ -76,8 +76,7 @@ const DriveReconnectBanner = lazy(() =>
   import('../drive/DriveReconnectBanner').then((m) => ({ default: m.DriveReconnectBanner })),
 );
 import { useDriveMarks } from '../drive/useDriveMarks';
-import { DriveSyncProvider } from '../drive/drive-context';
-import { LazyDriveSyncFoot as DriveSyncFoot } from '../drive/drive-context';
+import { DriveSyncProvider, LazyDriveSyncButton } from '../drive/drive-context';
 import { quoted } from '../quoted';
 import { useHeroHidden } from './explorer-prefs';
 import type { ExplorerProps } from './explorer-props';
@@ -141,6 +140,7 @@ function ExplorerInner({
   inbox: inboxHost,
   toolbar,
   header,
+  footer,
   onOpenSearch,
   onPrepareSearch,
   startHref,
@@ -309,9 +309,6 @@ function ExplorerInner({
                       >
                         <div className="px-1 py-1">
                           <Sidebar />
-                          {/* Where the person's Google Drive mirror stands, at the sidebar's foot (drive.md "The
-                        Explorer's sync indicator"). */}
-                          <DriveSyncFoot />
                         </div>
                       </aside>
                       {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
@@ -343,6 +340,9 @@ function ExplorerInner({
                       </Suspense>
                     ) : null}
                   </div>
+                  {/* The host's bottom bar, with Google Drive's sync icon left of its Settings (drive.md "The
+                      Explorer's sync indicator"): inside the Drive state, so the icon reads it. */}
+                  {footer ? footer({ sync: syncIcon }) : null}
                 </ContainingFolderProvider>
               </WelcomeProvider>
               {/* Inside the host's extras: Offline's dialogs run its verbs. */}
@@ -363,6 +363,9 @@ function ExplorerInner({
     </SpaceLayoutsContext.Provider>
   );
 }
+
+/** Google Drive's sync icon for the host's bottom bar, in the bar's control chrome. */
+const syncIcon = (className: string) => <LazyDriveSyncButton className={className} />;
 
 /** Moves a handed-over Sync to the place it was asked for, once the index has it (useSyncPlaces). */
 function SyncPlaces() {

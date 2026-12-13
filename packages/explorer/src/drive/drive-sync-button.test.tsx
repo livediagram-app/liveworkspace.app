@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import { DriveSyncProvider, openCloudSyncByAddress } from './drive-context';
-import { DriveSyncFoot, syncWords, whenWords } from './DriveSyncFoot';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DriveSyncProvider, LazyDriveSyncButton, openCloudSyncByAddress } from './drive-context';
+import { DriveSyncButton, syncWords, whenWords } from './DriveSyncButton';
 import { DriveSyncPill, SYNC_PILL_NAME } from './DriveSyncPill';
 import { DRIVE_OFF, type DriveSyncState } from './sync-state';
 import { DriveSeen, type DriveMarks } from './useDriveMarks';
@@ -22,46 +22,76 @@ const host = (openCloudSync = vi.fn()) => ({
   openCloudSync,
 });
 
-function renderFoot(m: DriveMarks, openCloudSync = vi.fn()) {
+// The popover from `sm` up, the sheet below it.
+const realMatchMedia = window.matchMedia;
+function screenIs(wide: boolean) {
+  window.matchMedia = vi.fn(
+    (query: string) =>
+      ({
+        media: query,
+        matches: wide,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  );
+}
+afterEach(() => {
+  window.matchMedia = realMatchMedia;
+});
+
+function renderIcon(m: DriveMarks, openCloudSync = vi.fn()) {
   render(
     <DriveSyncProvider host={host(openCloudSync)} marks={m}>
-      <DriveSyncFoot />
+      <DriveSyncButton className="bar-chrome" />
       <DriveSyncPill />
     </DriveSyncProvider>,
   );
   return openCloudSync;
 }
 
-const row = () => screen.getByRole('button', { name: /^Google Drive:/ });
+const icon = () => screen.getByRole('button', { name: /^Google Drive:/ });
 
-describe('DriveSyncFoot', () => {
+describe('DriveSyncButton', () => {
   it('shows nothing, and no pill, while Drive isn’t connected', () => {
     render(
       <DriveSyncProvider host={host()} marks={marks({ on: false })}>
-        <DriveSyncFoot />
+        <DriveSyncButton />
+        <LazyDriveSyncButton />
         <DriveSyncPill />
       </DriveSyncProvider>,
     );
-    expect(document.querySelector('[data-drive-sync-foot]')).toBeNull();
+    expect(document.querySelector('[data-drive-sync]')).toBeNull();
     expect(document.querySelector('[data-drive-sync-pill]')).toBeNull();
     render(
       <DriveSyncProvider host={null} marks={marks()}>
-        <DriveSyncFoot />
+        <DriveSyncButton />
       </DriveSyncProvider>,
     );
-    expect(document.querySelector('[data-drive-sync-foot]')).toBeNull();
+    expect(document.querySelector('[data-drive-sync]')).toBeNull();
   });
 
-  it('says synced quietly when nothing is on its way', () => {
-    renderFoot(marks());
-    expect(row().getAttribute('aria-label')).toMatch(/^Google Drive: Synced to Google Drive\./);
-    expect(
-      document.querySelector('[data-drive-sync-foot]')!.getAttribute('data-drive-sync-foot'),
-    ).toBe('synced');
-    expect(row().querySelector('[data-pace]')).toBeNull();
+  it('loads from its own chunk once Drive is connected, in the bar’s chrome', async () => {
+    render(
+      <DriveSyncProvider host={host()} marks={marks()}>
+        <LazyDriveSyncButton className="bar-chrome" />
+      </DriveSyncProvider>,
+    );
+    const button = await screen.findByRole('button', { name: /^Google Drive:/ });
+    expect(button.className).toBe('bar-chrome');
   });
 
-  it('turns while changes wait, and opens a panel listing them with what changed', async () => {
+  it('says synced quietly when nothing is on its way: the check, no ring, no red', () => {
+    renderIcon(marks());
+    expect(icon().getAttribute('aria-label')).toMatch(/^Google Drive: Synced to Google Drive\./);
+    expect(icon().getAttribute('data-drive-sync')).toBe('synced');
+    expect(icon().className).toBe('bar-chrome');
+    expect(icon().getAttribute('aria-haspopup')).toBe('dialog');
+    expect(icon().querySelector('[data-pace]')).toBeNull();
+    expect(icon().querySelector('.text-red-600')).toBeNull();
+  });
+
+  it('turns slowly while changes wait, and opens a popover listing them with what changed', async () => {
+    screenIs(true);
     const m = marks({
       pending: [
         { id: 'a', app: 'livediagram', name: 'Flow', change: 'saved' },
@@ -70,14 +100,15 @@ describe('DriveSyncFoot', () => {
       pendingTotal: 2,
       nextPassAt: Date.now() + 20_000,
     });
-    const openCloudSync = renderFoot(m);
-    expect(row().getAttribute('aria-label')).toBe('Google Drive: Waiting to sync. 2 changes');
-    expect(row().querySelector('[data-pace="slow"]')).not.toBeNull();
-    expect(row().getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(row());
-    const panel = await screen.findByRole('region', { name: 'Waiting for Google Drive' });
-    expect(row().getAttribute('aria-expanded')).toBe('true');
-    expect(row().getAttribute('aria-controls')).toBe(panel.id);
+    const openCloudSync = renderIcon(m);
+    expect(icon().getAttribute('aria-label')).toBe('Google Drive: Waiting to sync. 2 changes');
+    expect(icon().getAttribute('data-drive-sync')).toBe('waiting');
+    expect(icon().querySelector('[data-pace="slow"]')).not.toBeNull();
+    expect(icon().getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(icon());
+    const panel = await screen.findByRole('dialog', { name: 'Waiting for Google Drive' });
+    expect(panel.hasAttribute('data-responsive-popover')).toBe(true);
+    expect(icon().getAttribute('aria-expanded')).toBe('true');
     expect(panel.textContent).toContain('Flow');
     expect(panel.textContent).toContain('Saved');
     expect(panel.textContent).toContain('In the Trash');
@@ -86,50 +117,95 @@ describe('DriveSyncFoot', () => {
     await waitFor(() => expect(m.checkNow).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole('button', { name: 'Cloud Sync Settings' }));
     expect(openCloudSync).toHaveBeenCalledOnce();
-    // Escape closes the panel alone, focus back on the row.
+    // Escape closes it, focus back on the icon.
     fireEvent.keyDown(panel, { key: 'Escape' });
-    await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
-    expect(document.activeElement).toBe(row());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(icon());
+    expect(icon().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('adds what the Explorer saw on its way, and says syncing while a pass runs', async () => {
+  it('pressed again, closes its popover', async () => {
+    screenIs(true);
+    renderIcon(marks());
+    fireEvent.click(icon());
+    await screen.findByRole('dialog', { name: 'Google Drive' });
+    fireEvent.click(icon());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('adds what the Explorer saw on its way, and turns calmly while a pass runs', async () => {
+    screenIs(true);
     const m = marks({ syncing: true });
     m.seen.note({ id: 'n', app: 'livediagram', name: 'Fresh', change: 'new', updatedAt: 1 });
-    renderFoot(m);
+    renderIcon(m);
     await waitFor(() =>
-      expect(row().getAttribute('aria-label')).toBe('Google Drive: Syncing…. 1 change'),
+      expect(icon().getAttribute('aria-label')).toBe('Google Drive: Syncing…. 1 change'),
     );
-    expect(row().querySelector('[data-pace="quick"]')).not.toBeNull();
-    fireEvent.click(row());
-    const panel = await screen.findByRole('region');
+    // The bar's ring is slow in every phase; the arc alone tells syncing from waiting.
+    expect(icon().querySelector('[data-pace="slow"]')).not.toBeNull();
+    expect(icon().querySelector('[stroke-dasharray="72 100"]')).not.toBeNull();
+    fireEvent.click(icon());
+    const panel = await screen.findByRole('dialog');
     expect(panel.textContent).toContain('Fresh');
     expect(panel.textContent).toContain('New');
     expect(panel.textContent).toContain('Syncing now');
   });
 
-  it('warns when an item failed, listing it first', async () => {
-    renderFoot(
+  it('goes red when an item failed, listing it first', async () => {
+    screenIs(true);
+    renderIcon(
       marks({
         byId: new Map([['a', { id: 'a', kind: 'item', state: 'failed', notice: null }]]),
         pending: [{ id: 'a', app: 'livediagram', name: 'Flow', change: 'saved' }],
         pendingTotal: 1,
       }),
     );
-    expect(row().getAttribute('aria-label')).toBe(
+    expect(icon().getAttribute('aria-label')).toBe(
       'Google Drive: Some changes couldn’t sync. Trying again automatically',
     );
-    fireEvent.click(row());
-    expect((await screen.findByRole('region')).textContent).toContain('Couldn’t sync');
+    expect(icon().getAttribute('data-drive-sync')).toBe('attention');
+    expect(icon().querySelector('.text-red-600')).not.toBeNull();
+    fireEvent.click(icon());
+    expect((await screen.findByRole('dialog')).textContent).toContain('Couldn’t sync');
   });
 
-  it('says everything is synced in an empty panel, and closes on a press outside', async () => {
-    renderFoot(marks());
-    fireEvent.click(row());
-    expect((await screen.findByRole('region')).textContent).toContain('Everything is synced.');
+  it('needing reconnecting, says so in red and holds Sync Now', async () => {
+    screenIs(true);
+    renderIcon(marks({ needsReconnect: true }));
+    expect(icon().getAttribute('aria-label')).toBe(
+      'Google Drive: Google Drive needs reconnecting. Reconnect in Cloud Sync',
+    );
+    fireEvent.click(icon());
+    const panel = await screen.findByRole('dialog', { name: 'Google Drive' });
+    expect(panel.textContent).toContain('Google Drive needs reconnecting');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sync Now' }).disabled).toBe(true);
+  });
+
+  it('says everything is synced in an empty popover, and closes on a press outside', async () => {
+    screenIs(true);
+    renderIcon(marks());
+    fireEvent.click(icon());
+    expect((await screen.findByRole('dialog')).textContent).toContain('Everything is synced.');
     act(() => {
       document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     });
-    await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('on a phone, opens the same content as a sheet', async () => {
+    screenIs(false);
+    renderIcon(
+      marks({
+        pending: [{ id: 'a', app: 'livediagram', name: 'Flow', change: 'new' }],
+        pendingTotal: 1,
+      }),
+    );
+    fireEvent.click(icon());
+    const sheet = await screen.findByRole('dialog', { name: 'Waiting for Google Drive' });
+    expect(sheet.hasAttribute('data-responsive-popover')).toBe(false);
+    expect(sheet.textContent).toContain('Flow');
+    expect(await screen.findByRole('button', { name: 'Sync Now' })).toBeTruthy();
   });
 });
 
@@ -165,7 +241,7 @@ describe('syncWords and whenWords', () => {
 
 describe('DriveSyncPill', () => {
   it('opens Cloud Sync, named for what it is', () => {
-    const openCloudSync = renderFoot(marks());
+    const openCloudSync = renderIcon(marks());
     const pill = screen.getByRole('button', { name: SYNC_PILL_NAME });
     expect(pill.textContent).toBe('Sync Enabled');
     expect(pill.querySelectorAll('svg path')).toHaveLength(6);

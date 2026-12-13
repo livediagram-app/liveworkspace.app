@@ -1,6 +1,6 @@
 'use client';
 
-// The Explorer page's one Drive state (useDriveMarks), for the parts drawn away from the items: the sidebar's sync row
+// The Explorer page's one Drive state (useDriveMarks), for the parts drawn away from the items: the bottom bar's sync icon
 // and My Work's Sync Enabled pill (liveworkspace/docs/specs/005-drive/drive.md "The Explorer's sync indicator", "My
 // Work's Sync Enabled pill"). Null outside the page, and for a guest.
 
@@ -42,18 +42,18 @@ export function useDriveSync(): DriveSyncValue | null {
   return useContext(DriveSyncContext);
 }
 
-// The sidebar's row and My Work's pill, from their own chunks: only someone connected draws them, so their code (the
-// row's panel, its words and buttons, the Drive logo) stays out of the Explorer's first load (site.md "Performance and
-// limits"). The context says yes first; only then does the chunk load.
-const Foot = lazy(() => import('./DriveSyncFoot').then((m) => ({ default: m.DriveSyncFoot })));
+// The bottom bar's sync icon and My Work's pill, from their own chunks: only someone connected draws them, so their
+// code (the icon's popover, its words and buttons, the Drive logo) stays out of the Explorer's first load (site.md
+// "Performance and limits"). The context says yes first; only then does the chunk load.
+const Sync = lazy(() => import('./DriveSyncButton').then((m) => ({ default: m.DriveSyncButton })));
 const Pill = lazy(() => import('./DriveSyncPill').then((m) => ({ default: m.DriveSyncPill })));
 
-/** The sidebar's sync row, while Drive is connected. */
-export function LazyDriveSyncFoot() {
+/** The bottom bar's sync icon, while Drive is connected; `className` is the bar's control chrome. */
+export function LazyDriveSyncButton({ className }: { className?: string }) {
   if (!useDriveSync()) return null;
   return (
     <Suspense fallback={null}>
-      <Foot />
+      <Sync {...(className ? { className } : {})} />
     </Suspense>
   );
 }

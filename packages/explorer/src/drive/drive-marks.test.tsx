@@ -270,7 +270,7 @@ describe('withDriveMarks', () => {
     expect(withDriveMarks(own, { on: false, byId: new Map() })).toBe(own);
   });
 
-  it('marks a new own item waiting before the service knows it, and notes it for the sidebar', async () => {
+  it('marks a new own item waiting before the service knows it, and notes it for the sync icon', async () => {
     const client = fake();
     const { result } = renderHook(() => useDriveMarks(host(client)));
     await waitFor(() => expect(result.current.byId.size).toBe(3));

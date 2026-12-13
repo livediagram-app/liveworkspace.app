@@ -1,12 +1,12 @@
-// The sidebar's sync row's sums (liveworkspace/docs/specs/005-drive/drive.md "The Explorer's sync indicator"): what its
-// panel lists, its phase and its count. Apart from sync-state.ts, so only the row's own chunk carries them.
+// The bottom bar's sync icon's sums (liveworkspace/docs/specs/005-drive/drive.md "The Explorer's sync indicator"): what its
+// panel lists, its phase and its count. Apart from sync-state.ts, so only the icon's own chunk carries them.
 
 import type { DrivePendingItem } from '@liveworkspace/drive';
 import { stillSeen, type DriveSeenItem, type DriveSyncState } from './sync-state';
 
 export type DrivePendingRow = DrivePendingItem & { failed: boolean };
 
-/** What the sidebar's panel lists: the service's pending list (failed items first), then what the Explorer saw on its
+/** What the sync icon's panel lists: the service's pending list (failed items first), then what the Explorer saw on its
  *  way that the service doesn't list yet. One row per item. */
 export function pendingRows(
   sync: DriveSyncState,
@@ -26,7 +26,7 @@ export function pendingRows(
 
 export type DriveSyncPhase = 'synced' | 'waiting' | 'syncing' | 'attention';
 
-/** The sidebar row's phase. */
+/** The sync icon's phase. */
 export function syncPhase(sync: DriveSyncState, pendingCount: number): DriveSyncPhase {
   if (sync.needsReconnect || sync.status === 'error') return 'attention';
   for (const mark of sync.byId.values()) if (mark.state === 'failed') return 'attention';

@@ -55,4 +55,34 @@ describe('ExplorerBottomBar', () => {
     fireEvent.pointerEnter(button, { pointerType: 'mouse' });
     expect((await screen.findByRole('tooltip')).textContent).toContain('liveplanner Settings');
   });
+
+  // drive.md "The Explorer's sync indicator": Google Drive's sync icon, handed over by the Explorer, sits immediately
+  // left of Settings in the bar's own control chrome; without it, nothing.
+  it('sets the Drive sync icon immediately left of Settings, in the bar’s chrome', () => {
+    const sync = vi.fn((className: string) => (
+      <button type="button" className={className}>
+        Google Drive
+      </button>
+    ));
+    render(
+      <ExplorerBottomBar
+        appName={null}
+        onOpenSearch={vi.fn()}
+        onPrepareSearch={vi.fn()}
+        settingsHref={null}
+        onOpenSettings={vi.fn()}
+        sync={sync}
+      />,
+    );
+    const icon = screen.getByRole('button', { name: 'Google Drive' });
+    const settings = screen.getByRole('button', { name: 'Settings' });
+    const search = screen.getByRole('button', { name: 'Search' });
+    expect(icon.className).toBe(search.className);
+    expect(search.compareDocumentPosition(icon) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(icon.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Nothing else sits between them: the icon is Settings' neighbour.
+    expect(icon.nextElementSibling ?? icon.parentElement?.nextElementSibling).toBe(
+      settings.closest('[data-explorer-bottom-bar] > *'),
+    );
+  });
 });

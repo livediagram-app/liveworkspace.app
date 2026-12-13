@@ -18,7 +18,8 @@
 // there alike, over liveworkspace's account API (createTeamsHost with accountFetch).
 //
 // Under it all, the bottom bar the apps' Explorers had (ExplorerBottomBar.tsx): Search, which opens the Search panel
-// (loaded only when first wanted), Settings and Appearance. The header's and Home's hero's search boxes open the same
+// (loaded only when first wanted), Google Drive's sync icon (the Explorer draws the bar through its `footer`, handing it
+// the icon), Settings and Appearance. The header's and Home's hero's search boxes open the same
 // panel (Work Tracker 1574).
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -136,6 +137,8 @@ const ExplorerSearch = lazy(loadSearch);
 const SiteSettingsDialog = lazy(loadSettings);
 // The toasts and the Drive reconnect notice stand on the bottom bar.
 const FLOOR = { '--explorer-floor': EXPLORER_FLOOR } as CSSProperties;
+// Before the Explorer is up there is no Drive state, so no sync icon.
+const noSync = () => null;
 
 // The apps' logos: each app's prism in its accent, and liveworkspace's own (the Wordmark's) for the switch's All Apps.
 const renderAppLogo: RenderAppLogo = (app) => (
@@ -290,7 +293,7 @@ export function ExplorerShell() {
     );
   }, [app, inNoApp]);
   const signedIn = identity?.kind === 'account';
-  // Google Drive's marks, sync row, Sync Enabled pill and reconnect banner, for an account (a guest has no Drive to sync
+  // Google Drive's marks, the bottom bar's sync icon, Sync Enabled pill and reconnect banner, for an account (a guest has no Drive to sync
   // with). Cloud Sync opens in place: the address names it (`?settings=profile&section=cloud-sync`) and the Settings
   // panel opens on it (useExplorerSettingsPanel).
   const drive = useMemo(
@@ -445,6 +448,25 @@ export function ExplorerShell() {
     };
   }, [colourApp]);
 
+  // The bottom bar, drawn by the Explorer once it is up (with Google Drive's sync icon) and by this page before.
+  const explorerUp = Boolean(identity && !itemArrival.pending);
+  const appName = arrived.app ? siteOfApp(arrived.app).name : null;
+  const bottomBar = useCallback(
+    ({ sync }: { sync: (className: string) => ReactNode }) => (
+      <ExplorerBottomBar
+        appName={appName}
+        onOpenSearch={tapSearch}
+        onPrepareSearch={prepareSearch}
+        settingsHref={null}
+        onOpenSettings={hasSettings ? openSettings : undefined}
+        onPrepareSettings={hasSettings ? prepareSettings : undefined}
+        settingsKept={signedIn ? 'account' : 'browser'}
+        sync={sync}
+      />
+    ),
+    [appName, tapSearch, prepareSearch, hasSettings, openSettings, prepareSettings, signedIn],
+  );
+
   if (!ready) return null;
   return (
     // Pro around the whole page (site.md "The Explorer"): the Library's usage and limit notices know the tier too, not
@@ -455,7 +477,7 @@ export function ExplorerShell() {
         className="flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-950"
         style={FLOOR}
       >
-        {identity && !itemArrival.pending ? (
+        {identity && explorerUp ? (
           <Explorer
             key={identity.sub}
             app={app}
@@ -521,6 +543,7 @@ export function ExplorerShell() {
             defaultFolderOptions={defaultFolderOptionsFor(app)}
             onLensSelected={trackLens}
             onViewToggled={trackViewToggled}
+            footer={bottomBar}
           />
         ) : (
           <>
@@ -529,15 +552,8 @@ export function ExplorerShell() {
             {failed ? <ExplorerUnreachable onRetry={retryIdentity} /> : <ExplorerSkeleton />}
           </>
         )}
-        <ExplorerBottomBar
-          appName={arrived.app ? siteOfApp(arrived.app).name : null}
-          onOpenSearch={tapSearch}
-          onPrepareSearch={prepareSearch}
-          settingsHref={null}
-          onOpenSettings={hasSettings ? openSettings : undefined}
-          onPrepareSettings={hasSettings ? prepareSettings : undefined}
-          settingsKept={signedIn ? 'account' : 'browser'}
-        />
+        {/* While the Explorer is up it draws the bar itself (its footer), handing it Google Drive's sync icon. */}
+        {explorerUp ? null : bottomBar({ sync: noSync })}
         {shownSettings && signedIn ? (
           <Suspense fallback={null}>
             <SiteSettingsDialog
