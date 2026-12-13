@@ -25,6 +25,9 @@ const PROFILE_SECTIONS = {
   account: 'Your Account',
 } as const;
 
+/** Your Account's heading: Onboarding Screen, Sign Out and Delete Account, one group (Cloud Sync goes after it). */
+export const PROFILE_ACCOUNT_SECTION = PROFILE_SECTIONS.account;
+
 const PROFILE_KEYWORDS = 'name display colour color cursor avatar presence profile';
 const TIME_ZONE_KEYWORDS =
   'time zone timezone zone clock city offset gmt utc email emails daytime weekdays send window automatic';

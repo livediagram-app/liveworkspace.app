@@ -30,7 +30,7 @@ import type { SubscriptionAccess } from './account-panels/host';
 import { subscriptionRows, SUBSCRIPTION_SECTION_NOTES } from './account-panels/subscription/rows';
 import { SubscriptionTierHint } from './account-panels/subscription/TierHint';
 import { SettingsCategoryTile, type SettingsTileId } from './glyphs';
-import { profileRows } from './profile/profile-rows';
+import { PROFILE_ACCOUNT_SECTION, profileRows } from './profile/profile-rows';
 import type { AccountIdentity } from './profile/ProfileHeader';
 import type { ProfileHost } from './profile/profile-host';
 import type { AccountSecurity } from './profile/SecurityRows';
@@ -164,9 +164,15 @@ export function accountCategories(section: AccountSection): SettingsCategory[] {
 
   const profile = profileRows(section);
   if (section.cloudSync && profile.length > 0) {
-    // Before Your Account (Sign Out), which closes the Profile.
-    const at = profile.findIndex((row) => row.key === 'signOut');
-    profile.splice(at < 0 ? profile.length : at, 0, ...cloudSyncRows(section.cloudSync));
+    // Right after Your Account, whole (Work Tracker 1772: placed before Sign Out it split Onboarding Screen from Sign Out
+    // and Delete Account, Your Account's heading drawn twice), and before Your Devices, which closes the Profile.
+    let lastAccount = -1;
+    profile.forEach((row, i) => {
+      if (row.section === PROFILE_ACCOUNT_SECTION) lastAccount = i;
+    });
+    const devices = profile.findIndex((row) => row.key === 'sessions');
+    const at = lastAccount >= 0 ? lastAccount + 1 : devices >= 0 ? devices : profile.length;
+    profile.splice(at, 0, ...cloudSyncRows(section.cloudSync));
   }
 
   const categories: SettingsCategory[] = [];
