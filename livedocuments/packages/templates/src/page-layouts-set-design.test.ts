@@ -243,7 +243,7 @@ describe('the Design infographic layouts', () => {
     }
   });
 
-  it('never end a title, or the Pillars aim, on a word alone on its last line, as it is drawn', () => {
+  it('never end a title, the Pillars aim or a Sweet Spot caption on a word alone on its last line, as it is drawn', () => {
     const alone: string[] = [];
     for (const id of IDS) {
       for (const box of Object.values(BOXES)) {
@@ -252,7 +252,10 @@ describe('the Design infographic layouts', () => {
           (t) =>
             t.y < box.y + k.u * 40 && t.textBold && !t.textCase && t.label!.split(' ').length > 2,
         );
-        const aim = texts(build(id, box)).filter((t) => t.label === PILLARS.aim[1]);
+        const captions = SWEET.circles.flat() as string[];
+        const aim = texts(build(id, box)).filter(
+          (t) => t.label === PILLARS.aim[1] || captions.includes(t.label!),
+        );
         for (const t of [...heads.slice(0, 1), ...aim]) {
           for (const f of WRAP_SLACK)
             if (endsAlone(t, t.width * f))

@@ -268,8 +268,8 @@ export const SWEET = {
   lead: 'Where what you enjoy, what you are good at and what people will pay for all meet.',
   // Top left, top right, bottom: each quality and a line on it.
   circles: [
-    ['What you love', 'Time flies when you do it'],
-    ['What you do well', 'Friends ask you for help with it'],
+    ['What you love doing', 'Time flies when you do it'],
+    ['What you are good at', 'Friends ask you for help with it'],
     ['What people pay for', 'Jobs posted near you this month'],
   ] as const,
   spot: 'YOUR NEXT JOB',
@@ -301,8 +301,14 @@ function centredPair(
   units: number,
 ) {
   const centre = { textAlignX: 'center' as const };
-  const n = block(k, cx - w / 2, 0, w, name, { ...bold(k, units), ...centre });
-  const l = block(k, cx - w / 2, 0, w, line, { ...type(k, units * 0.78), ...centre });
+  // Neither the name nor the quiet line ends on a word alone: each box narrows, still centred, until its last line
+  // keeps two.
+  const nameProps = { ...bold(k, units), ...centre };
+  const nw = balancedWidth(k, w, name, nameProps);
+  const n = block(k, cx - nw / 2, 0, nw, name, nameProps);
+  const lineProps = { ...type(k, units * 0.78), ...centre };
+  const lw = balancedWidth(k, w, line, lineProps);
+  const l = block(k, cx - lw / 2, 0, lw, line, lineProps);
   const top = cy - (n.height + l.height) / 2;
   return {
     els: [placed(k, n, top), muted(placed(k, l, top + n.height))] as Element[],

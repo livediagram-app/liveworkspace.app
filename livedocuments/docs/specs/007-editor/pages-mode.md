@@ -1841,7 +1841,7 @@ words near white (`#fbfcfd`). A framework's parts are drawn three ways: solid in
 about), tinted in the Soft colour, or outlined by a hairline (the part to avoid, or the ground under the rest). Where
 We Sit Here marks a place it is the Time slides' slate marker pill, which reads on a light page and a dark one alike.
 The words are sized to their lines (`block`), each layout sets its type as large as its parts allow with every word
-whole on its line, a title (with Pillars' aim and Pyramid's lines) never ends on a word alone as the export wraps it,
+whole on its line, a title (with Pillars' aim, Pyramid's lines and Sweet Spot's names and lines) never ends on a word alone as the export wraps it,
 from 95% to 115% of its width (its box narrows until the last line keeps two), and spreads what is left of the page between its parts. Picked from three designs each
 ([design options](https://claude.ai/artifact/17BHXhg61HNSbYSEUUPZWm)); each scored 8/10 or more in the real renderer,
 light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape.
