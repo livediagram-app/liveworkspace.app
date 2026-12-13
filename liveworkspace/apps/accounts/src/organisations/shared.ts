@@ -28,7 +28,8 @@ export type OrganisationChange =
   | 'merged'
   | 'billing_changed'
   | 'domains_changed'
-  | 'ai_off_changed';
+  | 'ai_off_changed'
+  | 'people_imported';
 
 /** A new organisation's id. The ones the migration made are `org_<teamId>`. */
 export const newOrganisationId = () => `org_${crypto.randomUUID()}`;
