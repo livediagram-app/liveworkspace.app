@@ -1,19 +1,11 @@
 // The Covers set's print fronts (docs/specs/007-editor/pages-mode.md "Layouts"): a magazine
-// cover and a certificate. Same contract as
+// cover. Same contract as
 // page-layouts.ts: the page's content box in, uncoloured elements out, a tall page stacking and a
 // wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { iconDisc } from './page-layout-parts';
 import { slideType } from './slide-layout-kit';
-import {
-  doubleFrame,
-  fitted,
-  hairline,
-  headline,
-  kicker,
-  KICKER_H,
-} from './page-layouts-set-covers-parts';
+import { fitted, hairline, headline, kicker } from './page-layouts-set-covers-parts';
 
 // A masthead's tracking, in em.
 const MASTHEAD_TRACKING = 0.12;
@@ -110,76 +102,4 @@ function magazineCover(k: Kit): Element[] {
   ];
 }
 
-// A certificate taller than this many times its width stacks its seal over its signatures.
-const CERT_TALL_RATIO = 1.3;
-
-function certificate(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  // Set as a landscape certificate unless the page is clearly taller than wide.
-  const wide = k.wide || H < W * CERT_TALL_RATIO;
-  const pad = u * 10;
-  const innerW = W - 2 * pad;
-  const cx = W / 2;
-  const centred = { textAlignX: 'center' } as const;
-  const reason =
-    'For leading the Riverside clean-up and planting 1,200 trees with forty volunteers in 2026.';
-  const seal = Math.min(u * 20, H * 0.16);
-  // Wide: the two signatures either side of the seal. Tall: the seal on its own, the signatures
-  // side by side under it.
-  const sigW = wide ? Math.min(innerW * 0.34, u * 50) : (innerW - u * 6) / 2;
-  const sigH = u * 16;
-  const sigY = H - pad - sigH;
-  const sealY = wide ? H - pad - seal : sigY - u * 4 - seal;
-  // The heading: one tracked line when wide; "Certificate" set large over "of achievement" when tall.
-  const headH = wide ? u * 7 : Math.min(u * 14, H * 0.1) + u * 7;
-  const nameH = Math.min(u * 20, H * 0.15);
-  const reasonH = wide ? u * 14 : u * 20;
-  const blockH = headH + u * 4 + u * 7 + u * 3 + nameH + u * 6 + reasonH;
-  const room = sealY - pad - u * 4;
-  const y = pad + Math.max(0, (room - blockH) / 2);
-  const presentedY = y + headH + u * 4;
-  const nameY = presentedY + u * 10;
-  const heading: Element[] = wide
-    ? [kicker(k, pad, y, innerW, 'Certificate of achievement', { ...centred, textSize: 'lg' })]
-    : [
-        fitted(k, pad, y, innerW, headH - u * 7, 'CERTIFICATE', 'center', 0.08),
-        kicker(k, pad, y + headH - u * KICKER_H, innerW, 'of achievement', centred),
-      ];
-  const signature = (x: number, name: string, role: string): Element[] => [
-    k.text(x, sigY, sigW, u * 7, name, {
-      textSize: 'lg',
-      textItalic: true,
-      ...centred,
-      textAlignY: 'bottom',
-    }),
-    hairline(k, x, sigY + u * 8.5, sigW),
-    k.text(x, sigY + u * 10, sigW, u * 6, role, { ...centred, textAlignY: 'middle' }),
-  ];
-  const sigInset = wide ? u * 4 : 0;
-  return [
-    ...doubleFrame(k),
-    ...heading,
-    k.text(pad, presentedY, innerW, u * 7, 'This is proudly presented to', {
-      textSize: 'lg',
-      textItalic: true,
-      ...centred,
-      textAlignY: 'middle',
-    }),
-    fitted(k, pad, nameY, innerW, nameH, 'Amara Okafor', 'center'),
-    k.text(
-      pad + (wide ? innerW * 0.08 : 0),
-      nameY + nameH + u * 6,
-      wide ? innerW * 0.84 : innerW,
-      reasonH,
-      reason,
-      { textSize: 'lg', ...centred },
-    ),
-    ...signature(pad + sigInset, 'Sam Patel', 'Programme director'),
-    ...iconDisc(k, cx - seal / 2, sealY, seal, 'award').els,
-    ...signature(W - pad - sigInset - sigW, '14 Nov 2026', 'Date'),
-  ];
-}
-
 export const buildMagazineCover = (b: LayoutBox) => magazineCover(kit(b));
-export const buildCertificate = (b: LayoutBox) => certificate(kit(b));
