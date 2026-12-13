@@ -6,12 +6,7 @@
 // the mark that proves the headline takes the theme's chart colour, the rest a quiet slate of their own (the chart's
 // per-datum colour, chartHighlight). Every slide cites its source at the foot. Sample figures tell one story: Fieldwork's
 // second quarter of 2027.
-import {
-  createTable,
-  type Element,
-  type PieSlice,
-  type TableElement,
-} from '@livedocuments/document';
+import { createTable, type Element, type TableElement } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import {
   columns,
@@ -29,6 +24,14 @@ import {
   tagPill,
 } from './slide-layout-kit';
 import type { LayoutCategoryId } from './layout-categories';
+import {
+  CHART_CONTEXT,
+  chartHighlight,
+  chartKeyHeight,
+  chartTextPx,
+  doughnutHole,
+  SHARE_SLATES,
+} from './layout-chart-kit';
 
 export type DataSlideLayoutId =
   | 'slide-chart-headline'
@@ -40,32 +43,6 @@ export type DataSlideLayoutId =
   | 'slide-figures-table';
 
 // ---------- The Data slides' parts
-
-/** The quiet slate the marks that are context take, so the one the headline is about leads: a mid slate reads as
- *  recessive on a light page and a dark one alike, and differs from every theme's chart colour in lightness. */
-export const CHART_CONTEXT = '#8a98ac';
-// The lighter slates a share's smaller parts step through after CHART_CONTEXT, so the chart's key tells them apart.
-const SHARE_SLATES = [CHART_CONTEXT, '#b4bfcd', '#d5dce5'] as const;
-
-/** A chart's own text size (an exact px, the Text Size a chart stores): its axis and category labels drawn `units` of
- *  the slide tall once the chart grows them with its size (chart-style.ts chartTickPx, chartTextScale). */
-export function chartTextPx(k: Kit, w: number, h: number, units: number): number {
-  const grow = Math.max(1, (Math.min(w, h) / 240) ** 0.6);
-  return Math.min(48, Math.max(6, Math.round((k.u * units) / (0.8 * grow))));
-}
-
-/** A chart's data with one mark highlighted: every slice but `highlight` given the context slate, `highlight` left to
- *  the theme's chart colour, so the mark the headline is about leads and a theme change re-colours it. */
-export function chartHighlight(
-  data: readonly (readonly [string, number])[],
-  highlight: number,
-  slates: readonly string[] = [CHART_CONTEXT],
-): PieSlice[] {
-  let n = 0;
-  return data.map(([label, value], i) =>
-    i === highlight ? { label, value } : { label, value, color: slates[n++ % slates.length]! },
-  );
-}
 
 /** An eyebrow in the quieter ink over the headline, which states the insight over up to two lines: the head most Data
  *  slides share, `w` wide. */
@@ -387,12 +364,6 @@ const PLANS = [
   ['Enterprise', 10],
 ] as const;
 
-// How tall a chart's key below it stands (chart-frame.ts: a third of the chart at most, 72 px grown with the chart).
-function keyHeight(w: number, h: number, legendPx: number): number {
-  const grow = Math.max(1, (Math.min(w, h) / 240) ** 0.6);
-  return Math.min(h * 0.32, 72 * grow * Math.max(1, legendPx / 18));
-}
-
 /** Share of Total: a doughnut down the left, the part that matters in the theme's chart colour and the rest in slates,
  *  its share set large in the hole and the chart's own key under it; down the right an eyebrow, the headline, a lead
  *  and, over a hairline at the foot, three labelled facts and the source. */
@@ -403,11 +374,8 @@ export function shareOfTotalSlide(k: Kit): Element[] {
   const x = chartW + u * 9;
   const w = W - x;
   const textSize = chartTextPx(k, chartW, H, 3);
-  const grow = Math.max(1, (Math.min(chartW, H) / 240) ** 0.6);
-  // The ring's area: the chart less its key, the hole 0.6 of a radius 0.43 of the area's short side (chart-marks.ts).
-  const areaH = H - keyHeight(chartW, H, textSize * grow);
-  const hole = Math.min(chartW, areaH) * 0.43 * 0.6;
-  const cy = areaH / 2;
+  // The ring's hole: the chart less its key, the hole 0.6 of a radius 0.43 of the area's short side (chart-marks.ts).
+  const { cy, r: hole } = doughnutHole(0, 0, chartW, H - chartKeyHeight(chartW, H, textSize));
   const holeW = hole * 1.6;
   const factsTop = H - u * 25;
   const facts = [

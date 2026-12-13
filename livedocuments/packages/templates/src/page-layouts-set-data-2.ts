@@ -1,368 +1,444 @@
-// More Data layouts, continued (docs/specs/007-editor/pages-mode.md "Layouts"): a market
-// share breakdown and a stat mosaic. Same contract as page-layouts-set-data.ts: the page's
-// content box in, uncoloured elements out (a change's green or rose aside), each ending in the
-// source line its numbers owe.
+// More Data infographic layouts (Work Tracker 1744): a ranking, the parts of a whole and a ratio made human. Same
+// contract as page-layouts-set-data.ts: the page's content box in, themed elements out, real charts highlighted by
+// colour, one accent pill, the source at the foot.
+import { createTable, type Element, type TableElement } from '@livedocuments/document';
+import type { Kit } from './page-layout-kit';
 import {
-  createTable,
-  type Element,
-  type TableCellStyle,
-  type TextElement,
-} from '@livedocuments/document';
-import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { CROSS_ROSE, SOURCE_H, sourceLine, TICK_GREEN } from './page-layout-parts';
+  CHART_CONTEXT,
+  chartHighlight,
+  chartKeyHeight,
+  chartKeyWidth,
+  chartTextPx,
+  doughnutHole,
+} from './layout-chart-kit';
+import { accentShape, hairline, labelPx, muted } from './slide-layout-kit';
+import { bold, facts, header, kicker, shapeOf, type } from './page-layout-tall-kit';
+import { below, block, fitRows, intro } from './page-layouts-set-content';
+import { accentPill, figure } from './page-layouts-set-highlights';
+import { above, at, dataSource } from './page-layouts-set-data';
 
-// The room a source line takes at the page's foot, with the gap above it.
-const FOOT = SOURCE_H + 4;
-
-// Each slice: its name, its share and how many points it moved on last year.
-const SHARES = [
-  ['Oat', 41, 6],
-  ['Almond', 24, -2],
-  ['Soy', 17, -3],
-  ['Coconut', 11, -1],
-  ['Other', 7, 0],
-] as const;
-
-// The chart's own geometry (chart-frame.ts, chart-marks.ts): a bottom legend takes up to a
-// third of the box's height, capped at 72px, and the ring's hole is 0.55 of a radius that is
-// 0.43 of the plot's short side. The figure in the hole is placed from these.
-const LEGEND_SHARE = 0.32;
-const LEGEND_MAX_PX = 72;
-const RING_RADIUS = 0.43;
-const RING_HOLE = 0.55;
-
-function shareTable(k: Kit, x: number, y: number, w: number, h: number): Element {
-  const points = (n: number) =>
-    n === 0 ? 'No change' : `${n > 0 ? '+' : ''}${n} ${Math.abs(n) === 1 ? 'pt' : 'pts'}`;
-  const cells = [
-    ['Milk', 'Share', 'vs 2025'],
-    ...SHARES.map(([name, share, moved]) => [name, `${share}%`, points(moved)]),
-  ];
-  // The leader's row bold, and each change green when it grew and rose when it shrank.
-  const cellStyles: (TableCellStyle | null)[][] = cells.map((row, r) =>
-    row.map((_, c) => {
-      if (r === 0) return { bold: true };
-      const moved = SHARES[r - 1]![2];
-      if (c === 2 && moved !== 0) {
-        return { textColor: moved > 0 ? TICK_GREEN : CROSS_ROSE, bold: true };
-      }
-      return r === 1 ? { bold: true } : null;
-    }),
-  );
-  return {
-    ...createTable(0, 0),
-    x: Math.round(k.box.x + x),
-    y: Math.round(k.box.y + y),
-    width: Math.round(w),
-    height: Math.round(h),
-    cells,
-    cellStyles,
-    // The header bold by cell style rather than a header band, which a dark page inks unreadably.
-    headerRow: false,
-    zebra: true,
-    textSize: 'lg',
-  };
+/** The accent pill and, under it, the headline and lead (the headline alone where `lead` is 0). Returns them and where
+ *  they end. */
+function pillHead(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  tag: string,
+  title: string,
+  lead: string,
+  titleUnits: number,
+  leadUnits: number,
+) {
+  const pill = accentPill(k, x, y, tag);
+  const ty = y + pill.height + k.u * 3;
+  if (!leadUnits) {
+    const t = block(k, x, ty, w, title, bold(k, titleUnits));
+    return { els: [pill, t] as Element[], bottom: below(k, t) };
+  }
+  const head = intro(k, x, ty, w, title, titleUnits, lead, leadUnits);
+  return { els: [pill, ...head.els], bottom: head.bottom };
 }
 
-function marketShare(k: Kit): Element[] {
+// ---------- Ranking: things ranked by one measure, the leader named.
+
+export const RANK = {
+  header: ['West Yorkshire councils · Recycling', '2026 to 2027'] as const,
+  tag: 'League table',
+  title: 'Calderdale recycles more of its waste than anyone',
+  lead: 'Food waste has been collected every week from every home there since 2024.',
+  kicker: 'Household waste recycled, %',
+  councils: [
+    ['Calderdale', 54],
+    ['Kirklees', 49],
+    ['Leeds', 46],
+    ['Wakefield', 44],
+    ['Bradford', 41],
+    ['York', 39],
+    ['Harrogate', 37],
+    ['Selby', 35],
+  ] as const,
+  facts: [
+    ['Average', '43%'],
+    ['2030 goal', '55%'],
+    ['Best mover', 'York'],
+  ] as const,
+  source: 'Source: council waste returns, April 2026 to March 2027.',
+};
+
+/** The measure as a kicker over the ranked bars, the leader in the theme's chart colour and the rest in the slate,
+ *  each named on its axis and its value at its end, from `y` to `end`. */
+function rankChart(k: Kit, x: number, y: number, w: number, end: number): Element[] {
+  const top = y + k.u * 6.5;
+  const h = end - top;
+  return [
+    kicker(k, x, y, w, RANK.kicker),
+    k.shape('bar-chart', x, top, w, h, {
+      chartVariant: 'horizontal',
+      pieSlices: chartHighlight(RANK.councils, 0),
+      chartLegend: false,
+      chartValues: true,
+      textSize: chartTextPx(k, w, h, 2.8),
+    }),
+  ];
+}
+
+/** Ranking: a header line, an accent pill, the headline naming the leader and a lead saying why, the ranked bars under
+ *  the measure, three facts and the source. */
+export function rankingPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
-  const head = heading(k, 'Oat rules the milk aisle', 'UK plant milk sales by volume, 2026.');
-  const bottom = H - u * FOOT;
-  const source = sourceLine(k, 'Source: retail sales panel, 52 weeks to September 2026.');
-  // The doughnut and its key, the leader's share set in the hole.
-  const doughnut = (x: number, y: number, w: number, h: number): Element[] => {
-    const plotH = h - Math.min(h * LEGEND_SHARE, LEGEND_MAX_PX);
-    const hole = Math.min(w, plotH) * RING_RADIUS * RING_HOLE;
-    const cx = x + w / 2;
-    const cy = y + plotH / 2;
-    const figW = hole * 1.3;
-    const figH = hole * 0.62;
-    const capH = Math.min(u * 7, hole * 0.4);
+  const shape = shapeOf(k);
+  const top = header(k, ...RANK.header);
+  if (shape === 'wide') {
+    const colW = W * 0.42;
+    const rx = W * 0.48;
+    const head = pillHead(k, 0, u * 14, colW, RANK.tag, RANK.title, RANK.lead, 6.2, 3);
+    const src = dataSource(k, 0, colW, RANK.source);
     return [
-      k.shape('pie-chart', x, y, w, h, {
-        chartVariant: 'doughnut',
-        pieSlices: SHARES.map(([label, value]) => ({ label, value })),
-        chartLegend: true,
-        chartLegendPosition: 'bottom',
-      }),
-      {
-        ...figureTitle(k, cx - figW / 2, cy - (figH + capH) / 2, figW, figH, '41%'),
-        textAlignX: 'center',
-      },
-      k.text(cx - figW / 2, cy - (figH + capH) / 2 + figH, figW, capH, 'is oat', {
-        textAlignX: 'center',
-        textAlignY: 'middle',
-      }),
-    ];
-  };
-  const insight = (x: number, y: number, w: number, h: number) =>
-    k.callout(x, y, w, h, {
-      pageTitle: 'The story',
-      label: 'Oat took six points in a year, most of them from soy.',
-      textSize: 'md',
-    });
-  if (k.wide) {
-    // The doughnut on the left; the table and the story share the right, foot to foot.
-    const chartW = W * 0.46;
-    const colX = chartW + u * 8;
-    const colW = W - colX;
-    const calloutH = u * 24;
-    const tableH = bottom - head.top - calloutH - u * 5;
-    return [
+      ...top,
       ...head.els,
-      ...doughnut(0, head.top, chartW, bottom - head.top),
-      shareTable(k, colX, head.top, colW, tableH),
-      insight(colX, bottom - calloutH, colW, calloutH),
-      source,
+      ...facts(k, 0, above(k, src) - u * 15, colW, RANK.facts, 2.6),
+      src,
+      ...rankChart(k, rx, u * 14, W - rx, H),
     ];
   }
-  // Tall: the doughnut over the table, the story under it where the page has the room.
-  const tableH = u * 8 * (SHARES.length + 1);
-  const calloutH = u * 22;
-  const room = bottom - head.top;
-  const withCallout = room - tableH - calloutH - u * 10 > room * 0.38;
-  const chartH = room - tableH - u * 5 - (withCallout ? calloutH + u * 5 : 0);
-  const els: Element[] = [
+  const square = shape === 'square';
+  const roomy = H / u >= 140;
+  const src = dataSource(k, 0, W, RANK.source);
+  // A square drops the lead and the facts: the headline and the bars.
+  const head = square
+    ? pillHead(k, 0, u * 12, W, RANK.tag, RANK.title, RANK.lead, 5.6, 0)
+    : pillHead(k, 0, u * 14, W, RANK.tag, RANK.title, RANK.lead, roomy ? 7 : 6.6, 3.2);
+  if (square) {
+    return [
+      ...top,
+      ...head.els,
+      ...rankChart(k, 0, head.bottom + u * 6, W, above(k, src) - u * 3),
+      src,
+    ];
+  }
+  const factsY = above(k, src) - u * 14;
+  return [
+    ...top,
     ...head.els,
-    ...doughnut(0, head.top, W, chartH),
-    shareTable(k, 0, head.top + chartH + u * 5, W, tableH),
+    ...rankChart(k, 0, head.bottom + u * 7, W, factsY - u * 8),
+    ...facts(k, 0, factsY, W, RANK.facts),
+    src,
   ];
-  if (withCallout) els.push(insight(0, bottom - calloutH, W, calloutH));
-  els.push(source);
-  return els;
 }
 
-// A figure fitted to its box with room to spare: the headline's fit reckons on a mean glyph,
-// and a figure's wide digits and capitals (£2.4M) need more, so it is fitted to a narrower box.
-const FIGURE_FIT = 0.8;
-export function figureTitle(
+// ---------- Share of the Whole: the parts of one whole, the leading part named, and how each moved.
+
+export const SHARE = {
+  header: ['Fernway Bakery · Sales', 'January to October 2027'] as const,
+  tag: 'Best seller',
+  title: 'Sourdough is now half our sales',
+  lead: 'Loaves and pastries sold, by product, against the same months of 2026.',
+  parts: [
+    ['Sourdough', 48, '+9 pts'],
+    ['Croissants', 21, '−3 pts'],
+    ['Rye', 14, '−2 pts'],
+    ['Buns', 10, '−3 pts'],
+    ['Other', 7, '−1 pt'],
+  ] as const,
+  share: '48%',
+  hole: 'sourdough',
+  source: 'Source: Fernway till sales, January to October 2027.',
+};
+
+// The slates the parts after the leader step through, lighter as they get smaller, one each.
+const PART_SLATES = [CHART_CONTEXT, '#a5b1c0', '#bfc8d4', '#d7dde5'] as const;
+
+/** The doughnut, the leading part in the theme's chart colour and the rest in stepping slates, its key beside it (or
+ *  under it, where the doughnut has no width to spare), and the leader's share set large in the hole over what it is. */
+function shareDoughnut(
   k: Kit,
   x: number,
   y: number,
   w: number,
   h: number,
-  label: string,
-): TextElement {
-  return { ...k.title(x, y, w * FIGURE_FIT, h, label), width: Math.round(w) };
+  keyUnits = 2,
+  key: 'right' | 'bottom' = 'right',
+): Element[] {
+  // A key beside it is held to what fits its column: the longest name, its swatch and the gap beside it.
+  const keyW = chartKeyWidth(w, h);
+  const longest = Math.max(...SHARE.parts.map(([name]) => name.length));
+  const textSize =
+    key === 'right'
+      ? Math.min(chartTextPx(k, w, h, keyUnits), Math.floor(keyW / (longest * 0.58 + 2)))
+      : chartTextPx(k, w, h, keyUnits);
+  const { cx, cy, r } =
+    key === 'right'
+      ? doughnutHole(x, y, w - keyW, h)
+      : doughnutHole(x, y, w, h - chartKeyHeight(w, h, textSize));
+  const holeW = r * 1.5;
+  const fig = figure(k, cx - holeW / 2, 0, holeW, SHARE.share, (r / k.u) * 0.62);
+  const cap = muted(
+    block(k, cx - holeW / 2, 0, holeW, SHARE.hole, type(k, Math.min(3, (r / k.u) * 0.2))),
+  );
+  const fy = cy - (fig.height + cap.height) / 2;
+  return [
+    k.shape('pie-chart', x, y, w, h, {
+      chartVariant: 'doughnut',
+      pieSlices: chartHighlight(
+        SHARE.parts.map(([name, share]) => [name, share] as const),
+        0,
+        PART_SLATES,
+      ),
+      chartLegend: true,
+      chartLegendPosition: key,
+      textSize,
+    }),
+    { ...at(k, fig, fy), textAlignX: 'center' },
+    { ...at(k, cap, fy + fig.height), textAlignX: 'center' },
+  ];
 }
 
-// A tile's place on the mosaic's grid: column, row, and how many of each it spans.
-type Cell = readonly [col: number, row: number, cols: number, rows: number];
-// The tiles, in the order of the arrangement's cells: the hero, an icon figure, the stars,
-// a ring, a day-by-day chart and a second icon figure.
-type Grid = { cols: number; rows: number; cells: readonly Cell[] };
+/** The parts as a real table read as rows (a hairline between rows, no frame), a quiet header row, the leader's row in
+ *  bold and each move signed, in the page's ink so it reads on a light page and a dark one. */
+function shareTable(k: Kit, x: number, y: number, w: number, rowH: number): TableElement {
+  const rows = [
+    ['Product', 'Share', 'On 2026'],
+    ...SHARE.parts.map(([n, s, m]) => [n, `${s}%`, m]),
+  ];
+  return {
+    ...createTable(0, 0),
+    x: Math.round(k.box.x + x),
+    y: Math.round(k.box.y + y),
+    width: Math.round(w),
+    height: Math.round(rowH * rows.length),
+    cells: rows,
+    colWidths: [Math.round(w * 0.46), null, null],
+    headerRow: true,
+    headerColumn: false,
+    headerFill: 'transparent',
+    tableRules: 'rows',
+    zebra: false,
+    textSize: labelPx(k, 2.9),
+    cellStyles: rows.map((row, r) =>
+      row.map((_, c) => ({
+        alignX: c === 0 ? ('left' as const) : ('right' as const),
+        ...(r === 0 ? { textSize: labelPx(k, 2.4) } : {}),
+        ...(r === 1 ? { bold: true } : {}),
+      })),
+    ),
+  };
+}
 
-// Wide: four by three, the hero and the chart two by two each.
-const GRID_WIDE: Grid = {
-  cols: 4,
-  rows: 3,
-  cells: [
-    [0, 0, 2, 2],
-    [2, 0, 1, 1],
-    [3, 0, 1, 1],
-    [0, 2, 1, 1],
-    [2, 1, 2, 2],
-    [1, 2, 1, 1],
-  ],
-};
-// Tall: three by four, the hero top left and the chart under it.
-const GRID_TALL: Grid = {
-  cols: 3,
-  rows: 4,
-  cells: [
-    [0, 0, 2, 2],
-    [2, 0, 1, 1],
-    [2, 1, 1, 1],
-    [2, 2, 1, 1],
-    [0, 2, 2, 2],
-    [2, 3, 1, 1],
-  ],
-};
-// Long (a story): two by six, the hero and the chart across the page.
-const GRID_LONG: Grid = {
-  cols: 2,
-  rows: 6,
-  cells: [
-    [0, 0, 2, 2],
-    [0, 2, 1, 1],
-    [1, 2, 1, 1],
-    [0, 5, 1, 1],
-    [0, 3, 2, 2],
-    [1, 5, 1, 1],
-  ],
-};
-
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const BOARDS_BY_DAY = [62, 88, 79, 71, 54, 23, 19];
-const FINISHED = 87;
-// Narrower than this many units, a tile's caption is set a size down.
-const NARROW_TILE = 36;
-
-type Rect = { x: number; y: number; w: number; h: number };
-
-function statMosaic(k: Kit): Element[] {
+/** Share of the Whole: a header line, an accent pill naming the leader, the headline and a lead, the doughnut with the
+ *  leader's share in its hole, a table of every part and how it moved, and the source. */
+export function marketSharePage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
-  // A page not much taller than wide keeps the height for the tiles.
-  const roomy = H > W * 1.2;
-  const head = roomy
-    ? heading(k, '2026, wrapped', 'A year of our community, in six numbers.')
-    : heading(k, '2026, wrapped');
-  const grid = k.wide || !roomy ? GRID_WIDE : H > W * 1.6 ? GRID_LONG : GRID_TALL;
-  const gap = u * 3;
-  const bottom = H - u * FOOT;
-  const colW = (W - gap * (grid.cols - 1)) / grid.cols;
-  const rowH = (bottom - head.top - gap * (grid.rows - 1)) / grid.rows;
-  const rect = ([c, r, cs, rs]: Cell): Rect => ({
-    x: c * (colW + gap),
-    y: head.top + r * (rowH + gap),
-    w: cs * colW + (cs - 1) * gap,
-    h: rs * rowH + (rs - 1) * gap,
-  });
-  const tile = ({ x, y, w, h }: Rect) =>
-    k.shape('square', x, y, w, h, { borderRadius: 'lg', label: '' });
-  const capH = u * 7;
-  // A figure over its one-line caption, filling the room it is given.
-  // A narrow tile sets its caption a size down, so it stays on one line; `figW` leaves room
-  // beside the figure for a corner mark.
-  const figure = (r: Rect, value: string, caption: string, maxFig: number, figW = r.w) => {
-    const figH = Math.min(maxFig, r.h - capH);
-    const fy = r.y + (r.h - capH - figH) / 2;
+  const shape = shapeOf(k);
+  const top = header(k, ...SHARE.header);
+  const rows = SHARE.parts.length + 1;
+  if (shape === 'wide') {
+    // The doughnut down the left; the headline, lead, table and source down the right.
+    const chartW = W * 0.44;
+    const rx = W * 0.5;
+    const rw = W - rx;
+    const head = pillHead(k, rx, u * 14, rw, SHARE.tag, SHARE.title, SHARE.lead, 6.2, 3);
+    const src = dataSource(k, rx, rw, SHARE.source);
+    const rowH = Math.min(u * 6.5, (above(k, src) - u * 4 - head.bottom - u * 6) / rows);
     return [
-      figureTitle(k, r.x, fy, figW, figH, value),
-      k.text(r.x, fy + figH, r.w, capH, caption, {
-        textSize: r.w < u * NARROW_TILE ? 'md' : 'lg',
-        textAlignY: 'middle',
-      }),
+      ...top,
+      ...shareDoughnut(k, 0, u * 12, chartW, H - u * 12),
+      ...head.els,
+      shareTable(k, rx, above(k, src) - u * 4 - rowH * rows, rw, rowH),
+      src,
     ];
-  };
-  // A small tile: its mark (an icon) beside the figure on a tile much wider than tall, else in
-  // the top right corner with the figure under it.
-  const markTile = (r: Rect, iconId: string, value: string, caption: string) => {
-    const pad = Math.min(u * 4, r.h * 0.14);
-    const inner = { x: r.x + pad, y: r.y + pad, w: r.w - 2 * pad, h: r.h - 2 * pad };
-    if (r.w > r.h * 1.6) {
-      const side = Math.min(inner.h * 0.7, u * 14);
-      return [
-        tile(r),
-        k.shape('icon', inner.x, inner.y + (inner.h - side) / 2, side, side, { iconId }),
-        ...figure(
-          { ...inner, x: inner.x + side + u * 4, w: inner.w - side - u * 4 },
-          value,
-          caption,
-          u * 16,
-        ),
-      ];
-    }
-    const side = Math.min(u * 8, inner.h * 0.3);
+  }
+  const square = shape === 'square';
+  const roomy = H / u >= 140;
+  const src = dataSource(k, 0, W, SHARE.source);
+  if (square) {
+    // The doughnut, its key under it so the ring takes the column's width, beside the table, the two set straight under
+    // the headline; the lead gives way.
+    const head = pillHead(k, 0, u * 12, W, SHARE.tag, SHARE.title, SHARE.lead, 5.6, 0);
+    const y = head.bottom + u * 5;
+    const end = above(k, src) - u * 4;
+    const chartW = W * 0.52;
+    const chartH = end - y;
+    const ring = doughnutHole(
+      0,
+      y,
+      chartW,
+      chartH - chartKeyHeight(chartW, chartH, chartTextPx(k, chartW, chartH, 2)),
+    );
+    const rowH = Math.min(u * 7, chartH / rows);
+    const tableY = Math.max(y, ring.cy - (rowH * rows) / 2);
     return [
-      tile(r),
-      k.shape('icon', inner.x + inner.w - side, inner.y, side, side, { iconId }),
-      ...figure(inner, value, caption, u * 16, inner.w - side - u * 2),
+      ...top,
+      ...head.els,
+      ...shareDoughnut(k, 0, y, chartW, chartH, 2, 'bottom'),
+      shareTable(k, chartW + u * 5, tableY, W - chartW - u * 5, rowH),
+      src,
     ];
-  };
-  const [hero, globe, stars, ring, chart, notes] = grid.cells.map(rect);
-  const els: Element[] = [...head.els];
-  // The hero: an icon, the year's biggest number and what it counts.
-  {
-    const r = hero!;
-    const pad = u * 5;
-    const icon = Math.min(u * 12, r.h * 0.2);
-    els.push(
-      tile(r),
-      k.shape('icon', r.x + pad, r.y + pad, icon, icon, { iconId: 'layers' }),
-      ...figure(
-        { x: r.x + pad, y: r.y + pad + icon, w: r.w - 2 * pad, h: r.h - 2 * pad - icon },
-        '1.2M',
-        'boards made',
-        u * 34,
-      ),
-    );
   }
-  els.push(...markTile(globe!, 'globe', '143', 'countries'));
-  els.push(...markTile(notes!, 'edit', '9.6M', 'sticky notes'));
-  // The stars: the average review, its stars standing in for a caption.
-  {
-    const r = stars!;
-    const pad = Math.min(u * 4, r.h * 0.14);
-    const starH = Math.min(u * 6, r.h * 0.22);
-    const figH = Math.min(u * 16, r.h - 2 * pad - starH - u * 2);
-    const fy = r.y + (r.h - figH - starH - u * 2) / 2;
-    els.push(
-      tile(r),
-      figureTitle(k, r.x + pad, fy, r.w - 2 * pad, figH, '4.8'),
-      k.shape('rating', r.x + pad, fy + figH + u * 2, Math.min(r.w - 2 * pad, starH * 5), starH, {
-        rating: 5,
-      }),
-    );
-  }
-  // A ring: the share that finished, its caption beside it on a wide tile, under it otherwise.
-  {
-    const r = ring!;
-    const pad = Math.min(u * 4, r.h * 0.14);
-    const caption = 'finish their board';
-    els.push(tile(r));
-    if (r.w > r.h * 1.6) {
-      const side = r.h - 2 * pad;
-      els.push(
-        k.shape('progress-ring', r.x + pad, r.y + pad, side, side, {
-          progress: FINISHED,
-          label: `${FINISHED}%`,
-          textSize: 'lg',
-          textBold: true,
-        }),
-        k.text(r.x + side + pad + u * 4, r.y + pad, r.w - side - 2 * pad - u * 4, side, caption, {
-          textSize: 'lg',
-          textAlignY: 'middle',
-        }),
-      );
-    } else {
-      const side = Math.min(r.w - 2 * pad, r.h - 2 * pad - capH);
-      els.push(
-        k.shape('progress-ring', r.x + (r.w - side) / 2, r.y + pad, side, side, {
-          progress: FINISHED,
-          label: `${FINISHED}%`,
-          textSize: 'lg',
-          textBold: true,
-        }),
-        k.text(r.x + pad, r.y + pad + side, r.w - 2 * pad, capH, caption, {
-          textAlignX: 'center',
-          textAlignY: 'middle',
-        }),
-      );
-    }
-  }
-  // The week: boards made by day, Tuesday the peak.
-  {
-    const r = chart!;
-    const pad = u * 5;
-    const titleH = u * 8;
-    els.push(
-      tile(r),
-      k.text(r.x + pad, r.y + pad, r.w - 2 * pad, titleH, 'Busiest day: Tuesday', {
-        textSize: 'lg',
-        textBold: true,
-        textAlignY: 'middle',
-      }),
-      k.shape(
-        'line-chart',
-        r.x + pad,
-        r.y + pad + titleH + u * 2,
-        r.w - 2 * pad,
-        r.h - 2 * pad - titleH - u * 2,
-        {
-          chartVariant: 'area',
-          chartLegend: false,
-          lineCategories: [...WEEKDAYS],
-          lineSeries: [{ name: 'Boards made, thousands', values: [...BOARDS_BY_DAY] }],
-        },
-      ),
-    );
-  }
-  els.push(sourceLine(k, 'Source: product analytics and app store reviews, 2026.'));
-  return els;
+  const head = pillHead(k, 0, u * 14, W, SHARE.tag, SHARE.title, SHARE.lead, roomy ? 7 : 6.6, 3.2);
+  const rowH = u * (roomy ? 6.2 : 5.6);
+  const tableY = above(k, src) - u * 5 - rowH * rows;
+  return [
+    ...top,
+    ...head.els,
+    ...shareDoughnut(
+      k,
+      0,
+      head.bottom + u * 4,
+      W,
+      tableY - u * 5 - head.bottom - u * 4,
+      roomy ? 2.4 : 2,
+    ),
+    shareTable(k, 0, tableY, W, rowH),
+    src,
+  ];
 }
 
-export const buildMarketShare = (b: LayoutBox) => marketShare(kit(b));
-export const buildStatMosaic = (b: LayoutBox) => statMosaic(kit(b));
+// ---------- Pictogram: a ratio made human, and how it differs from group to group.
+
+export const PICTO = {
+  header: ['Hartley Schools · Pupil survey', 'Summer 2027'] as const,
+  tag: 'Active travel',
+  figure: '7 in 10',
+  what: 'pupils walk, scoot or cycle to school at least three days a week.',
+  filled: 7,
+  kicker: 'By year group',
+  groups: [
+    ['Year 7', 82],
+    ['Year 9', 71],
+    ['Year 11', 58],
+  ] as const,
+  source: 'Source: travel survey of 3,400 pupils at 12 schools, May 2027.',
+};
+
+/** One person `cell` across from (x, y): a round head over a rounded body, both in the accent (the Bold preset) when
+ *  they are in the share, tinted (the Soft one) when not. */
+function person(k: Kit, x: number, y: number, cell: number, inShare: boolean): Element[] {
+  const head = cell * 0.36;
+  const bodyW = cell * 0.66;
+  const paint = (kind: 'circle' | 'square', px: number, py: number, w: number, h: number) =>
+    inShare
+      ? accentShape(k, kind, px, py, w, h, { strokeWidth: 'none', borderRadius: 'full' })
+      : k.shape(kind, px, py, w, h, {
+          label: '',
+          colorPreset: 'soft',
+          strokeColor: undefined,
+          borderRadius: 'full',
+        });
+  return [
+    paint('circle', x + (cell - head) / 2, y, head, head),
+    paint('square', x + (cell - bodyW) / 2, y + head + cell * 0.05, bodyW, cell * 0.5),
+  ];
+}
+
+/** Ten people `cols` across from (x, y), `w` wide, the first PICTO.filled in the accent and the rest tinted, each as
+ *  large as the room allows up to `max`. Returns them and where they end. */
+function people(k: Kit, x: number, y: number, w: number, cols: number, max: number) {
+  const cell = Math.min(max, w / cols);
+  const figure = cell * 0.82;
+  const rows = Math.ceil(10 / cols);
+  return {
+    els: Array.from({ length: 10 }, (_, i) =>
+      person(
+        k,
+        x + (i % cols) * cell + (cell - figure) / 2,
+        y + Math.floor(i / cols) * cell,
+        figure,
+        i < PICTO.filled,
+      ),
+    ).flat(),
+    bottom: y + (rows - 1) * cell + figure * 0.91,
+  };
+}
+
+/** The groups from `y` to `end`: a kicker, then each under a hairline, its name in bold, a bar filled to its share
+ *  (the theme's own, its percentage hidden) and the figure in bold, set right. */
+function groupRows(k: Kit, x: number, y: number, w: number, end: number, units: number) {
+  const { u } = k;
+  const rowsTop = y + u * 6.5;
+  const rowH = Math.min(u * 11, (end - rowsTop) / PICTO.groups.length);
+  const nameW = w * 0.24;
+  const valueW = w * 0.16;
+  const barW = w - nameW - valueW - u * 4;
+  return [
+    kicker(k, x, y, w, PICTO.kicker),
+    ...fitRows(k, rowsTop, rowH, units, (size) =>
+      PICTO.groups.map(([name, share], i) => {
+        const ry = rowsTop + i * rowH;
+        const n = block(k, x, 0, nameW - u * 2, name, bold(k, size));
+        const ty = ry + (rowH - n.height) / 2;
+        const barH = Math.max(u * 2.4, size * u * 0.7);
+        return [
+          hairline(k, x, ry, w),
+          at(k, n, ty),
+          k.shape('progress-bar', x + nameW, ry + (rowH - barH) / 2, barW, barH, {
+            progress: share,
+            progressHidePercent: true,
+          }),
+          {
+            ...at(k, block(k, x + w - valueW, 0, valueW, `${share}%`, bold(k, size)), ty),
+            textAlignX: 'right' as const,
+          },
+        ];
+      }),
+    ),
+  ];
+}
+
+/** The kicker, the ratio set as wide as `w` allows (up to `figUnits`) and what it counts in bold. */
+function pictoStack(k: Kit, x: number, y: number, w: number, figUnits: number, units: number) {
+  const fig = figure(k, x, y + k.u * 6, w, PICTO.figure, figUnits);
+  const what = block(k, x, below(k, fig), w, PICTO.what, bold(k, units));
+  return { els: [kicker(k, x, y, w, PICTO.tag), fig, what] as Element[], bottom: below(k, what) };
+}
+
+/** Pictogram: a header line, a kicker, the ratio set huge, what it counts, ten people with the share in the accent, the share group by group as bars, and the source. */
+export function pictogramPage(k: Kit): Element[] {
+  const { width: W, height: H } = k.box;
+  const { u } = k;
+  const shape = shapeOf(k);
+  const top = header(k, ...PICTO.header);
+  if (shape === 'wide') {
+    const colW = W * 0.4;
+    const rx = W * 0.48;
+    const rw = W - rx;
+    const stack = pictoStack(k, 0, u * 14, colW, 22, 4.2);
+    const folk = people(k, rx, u * 14, rw, 5, u * 16);
+    return [
+      ...top,
+      ...stack.els,
+      dataSource(k, 0, colW, PICTO.source),
+      ...folk.els,
+      ...groupRows(k, rx, folk.bottom + u * 8, rw, H, 3.2),
+    ];
+  }
+  const src = dataSource(k, 0, W, PICTO.source);
+  const end = above(k, src) - u * 4;
+  if (shape === 'square') {
+    // The ten people in one row, so the groups keep their room.
+    const stack = pictoStack(k, 0, u * 12, W, 18, 4);
+    const folk = people(k, 0, stack.bottom + u * 5, W, 10, u * 10);
+    return [
+      ...top,
+      ...stack.els,
+      ...folk.els,
+      ...groupRows(k, 0, folk.bottom + u * 6, W, end, 3),
+      src,
+    ];
+  }
+  const roomy = H / u >= 140;
+  const stack = pictoStack(k, 0, u * 14, W, roomy ? 26 : 22, roomy ? 4.8 : 4.4);
+  const rowsY = end - u * 6.5 - u * (roomy ? 33 : 25);
+  // The people fill the room between the words and the groups, five across.
+  const room = rowsY - u * 7 - (stack.bottom + u * 6);
+  const folk = people(k, 0, stack.bottom + u * 6, W, 5, Math.min(u * 20, room / 2));
+  return [
+    ...top,
+    ...stack.els,
+    ...folk.els,
+    ...groupRows(k, 0, rowsY, W, end, roomy ? 3.6 : 3.2),
+    src,
+  ];
+}

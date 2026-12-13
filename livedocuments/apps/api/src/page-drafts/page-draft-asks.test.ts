@@ -268,7 +268,7 @@ describe('figures, never numbered parts', () => {
     expect(entry('slide', 'slide-cycle-ring').numbered).toBe(true);
     expect(entry('slide', 'slide-three-numbers').numbered).toBe(false);
     expect(entry('slide', 'slide-hero-number').numbered).toBe(false);
-    expect(entry('infographic', 'facts-grid').numbered).toBe(false);
+    expect(entry('infographic', 'report-cover').numbered).toBe(false);
     const steps = userText(chooseLayoutRequest('slide', 'Offsite agenda in four parts', 'steps'));
     expect(steps).toMatch(
       /- slide-cycle-ring: [^\n]* Step markers, not figures\. Slots: [^\n]*step markers ×8/,
@@ -321,8 +321,23 @@ describe('charts and changes only for a trend', () => {
     expect(entry('infographic', 'kpi-dashboard').trend).toBe(true);
     expect(entry('slide', 'slide-chart-headline').trend).toBe(true);
     expect(entry('slide', 'slide-three-numbers').trend).toBe(false);
-    expect(entry('infographic', 'facts-grid').trend).toBe(false);
+    expect(entry('infographic', 'report-cover').trend).toBe(false);
     expect(entry('slide', 'slide-agenda').trend).toBe(false);
+  });
+
+  // Work Tracker 1744: a Data layout whose shapes draw a quantity (Pictogram's people and progress bars) keeps the
+  // sample's amount whatever a draft writes, so it is data like a chart; a checklist's progress elsewhere is not.
+  it('marks a Data layout whose shapes draw a quantity as data, offered only with the data', () => {
+    expect(entry('infographic', 'pictogram').trend).toBe(true);
+    expect(entry('infographic', 'checklist').trend).toBe(false);
+    const plain = 'A page on how many pupils walk to school: 3 in 10 do.';
+    const offered = ids('infographic', plain);
+    expect(offered).not.toContain('pictogram');
+    expect(offered).toContain('did-you-know');
+    expect(offered).toContain('key-takeaway');
+    expect(
+      ids('infographic', 'Pupils walking to school rose from 5 in 10 to 7 in 10 since 2024'),
+    ).toContain('pictogram');
   });
 
   it('offers them only when the request gives a trend, and lists and reads only what it offers', () => {

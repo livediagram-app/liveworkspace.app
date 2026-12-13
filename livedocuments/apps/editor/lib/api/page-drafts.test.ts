@@ -80,8 +80,8 @@ describe('the toast once a page is made', () => {
   it('names the kind, and the layout where it has one', () => {
     expect(DESCRIBE_PAGE_WORDS.slide.made('Agenda')).toBe('Added a slide from the Agenda layout');
     expect(DESCRIBE_PAGE_WORDS.slide.made(null)).toBe('Added a slide');
-    expect(DESCRIBE_PAGE_WORDS.infographic.made('Key Stats')).toBe(
-      'Added a page from the Key Stats layout',
+    expect(DESCRIBE_PAGE_WORDS.infographic.made('Big Number')).toBe(
+      'Added a page from the Big Number layout',
     );
     expect(DESCRIBE_PAGE_WORDS.infographic.made(null)).toBe('Added a page');
     expect(DESCRIBE_PAGE_WORDS.article.made(null)).toBe('Added an article');

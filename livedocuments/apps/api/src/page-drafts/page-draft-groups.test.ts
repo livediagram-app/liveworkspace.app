@@ -15,33 +15,44 @@ const groupsOf = (kind: 'slide' | 'infographic', id: string) =>
 const shape = (g: SlotGroup) => g.members.map((m) => `${m.key}=${m.slot}`).join(' ');
 
 describe('finding the groups', () => {
-  it('a facts grid: six cards of a figure and its caption, the third on the title and subtitle slots', () => {
-    const groups = groupsOf('infographic', 'facts-grid');
+  it('a report cover: its year over the title and line under it, then three figures and their captions', () => {
+    // Facts Grid left the catalogue (Work Tracker 1744); the Report Cover's first card is on the title and subtitle.
+    const groups = groupsOf('infographic', 'report-cover');
     expect(groups.map(shape)).toEqual([
-      'figure=figures[0] caption=body[2]',
-      'figure=figures[1] caption=body[3]',
-      'figure=title caption=subtitle',
-      'figure=figures[2] caption=body[4]',
-      'figure=figures[3] caption=body[5]',
-      'figure=figures[4] caption=body[6]',
+      'figure=figures[0] caption=title detail=subtitle',
+      'figure=figures[1] caption=body[2]',
+      'figure=figures[2] caption=body[3]',
+      'figure=figures[3] caption=body[4]',
     ]);
     expect(groups.every((g) => g.required.join() === 'figure,caption' && g.row === null)).toBe(
       true,
     );
   });
 
-  it('a KPI card: its label above, its value, and the change under it', () => {
-    const [first] = groupsOf('infographic', 'kpi-dashboard');
-    expect(shape(first!)).toBe('label=body[0] value=figures[0] delta=figures[1]');
-    expect(first!.required).toEqual(['value', 'label']);
-    expect(first!.figure).toBe('value');
+  it('a plan: its label above, its value, and the lines under it', () => {
+    const [, , business] = groupsOf('infographic', 'pricing-tiers');
+    expect(shape(business!)).toBe(
+      'label=body[17] value=figures[2] caption=body[19] detail=body[20] detail2=body[21]',
+    );
+    expect(business!.required).toEqual(['value', 'label']);
+    expect(business!.figure).toBe('value');
+  });
+
+  it('a KPI Scorecard row: its figure and the move under it', () => {
+    const rows = groupsOf('infographic', 'kpi-dashboard');
+    expect(rows.map(shape)).toEqual([
+      'figure=figures[0] caption=body[8]',
+      'figure=figures[1] caption=body[12]',
+      'figure=figures[2] caption=body[16]',
+      'figure=figures[3] caption=body[20]',
+    ]);
   });
 
   it('a stat row’s stats, each on its row; a free figure and the lines in its column', () => {
-    const stats = groupsOf('infographic', 'key-stats');
-    expect(stats).toHaveLength(6);
-    expect(new Set(stats.map((g) => g.row)).size).toBe(2);
-    expect(shape(stats[0]!)).toBe('figure=figures[0] caption=body[0]');
+    const stats = groupsOf('infographic', 'profile');
+    expect(stats).toHaveLength(3);
+    expect(new Set(stats.map((g) => g.row)).size).toBe(1);
+    expect(shape(stats[0]!)).toBe('figure=figures[0] caption=body[1]');
     // Three Numbers (Work Tracker 1733): each figure, what it counts and the move in its pill; the note under them is
     // a loose line.
     expect(groupsOf('slide', 'slide-three-numbers').map(shape)).toEqual([
@@ -134,6 +145,41 @@ describe('reading the groups', () => {
   });
   const words = (t: unknown) => (typeof t === 'string' ? t.trim() : '');
 
+  it('fills a KPI’s label, value and change, a missing change left for the page to drop', () => {
+    const kpi = (n: number): SlotGroup => ({
+      members: [
+        { key: 'label', slot: `l${n}` },
+        { key: 'value', slot: `v${n}` },
+        { key: 'delta', slot: `d${n}` },
+      ],
+      required: ['value', 'label'],
+      figure: 'value',
+      figureMax: null,
+      row: null,
+    });
+    const read = readGroups(
+      [kpi(0), kpi(1), kpi(2)],
+      [
+        { label: 'Revenue', value: '£3.1M', delta: '+12%' },
+        { label: 'Users', figure: '91k' },
+        { value: '4%', delta: '+1' },
+      ],
+      words,
+    );
+    // The third had no label: dropped, its group left for the page to drop.
+    expect(Object.fromEntries(read.words)).toEqual({
+      l0: 'Revenue',
+      v0: '£3.1M',
+      d0: '+12%',
+      l1: 'Users',
+      v1: '91k',
+      d1: '',
+      l2: '',
+      v2: '',
+      d2: '',
+    });
+  });
+
   it('fills groups in order, leaves the rest "", and stops at the layout’s count', () => {
     const read = readGroups(
       [pair(0), pair(1)],
@@ -175,8 +221,8 @@ describe('reading the groups', () => {
     const [part] = groupsOf('slide', 'slide-contents');
     expect(part!.figureMax).toBe(3);
     expect(groupsOf('slide', 'slide-three-numbers')[0]!.figureMax).toBeNull();
-    // A facts grid's "7" is a figure like its other cards'.
-    expect(groupsOf('infographic', 'facts-grid').every((g) => g.figureMax === null)).toBe(true);
+    // A report cover's "38" is a figure like its other cards'.
+    expect(groupsOf('infographic', 'report-cover').every((g) => g.figureMax === null)).toBe(true);
     // A chapter of Contents: its number, its name and its line (Work Tracker 1729).
     const item = (figure: string, name: string) =>
       Object.fromEntries(part!.members.map((m) => [m.key, m.key === part!.figure ? figure : name]));

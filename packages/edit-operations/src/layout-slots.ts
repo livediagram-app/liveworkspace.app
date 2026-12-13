@@ -7,7 +7,7 @@
 // no letter, or a number with a unit or two: a time, "73%", "3.2M", a quote mark) is one of `figures`, in the same
 // order, so a stat slide's big numbers are written in the same change as its words. A compound element's own words (a
 // stat row's values and captions, a process's steps, a checklist's rows, a concept graphic's or timeline's rows and
-// notes) are slots too, each part in its place in that order (`<id>#<n>`), so a Key Stats or Process layout is
+// notes) are slots too, each part in its place in that order (`<id>#<n>`), so a Profile or Process layout is
 // written in the one change rather than left holding its sample numbers.
 
 /** The fields of an element the slots are read from: any product's element has them. */

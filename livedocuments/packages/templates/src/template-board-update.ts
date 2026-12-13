@@ -4,7 +4,7 @@
 // three numbers, revenue against plan on a real chart, the year's goals on a scorecard, the one risk and the ask. Its points
 // come in one at a time when presented (builds), and its chart and bars carry the figures its words say.
 // Pure data.
-import { CHART_CONTEXT } from './slide-layouts-data';
+import { CHART_CONTEXT } from './layout-chart-kit';
 import type { LayoutDeck } from './template-layout-deck-types';
 
 export const BOARD_UPDATE: LayoutDeck = {

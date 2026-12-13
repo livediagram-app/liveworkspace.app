@@ -11,14 +11,14 @@
     "outline": "{\"title\": \"Staff Survey 2026\", \"summary\": \"What 87% of us told us\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"78% would recommend us\", \"points\": [\"Up from 71%\"]}, {\"title\": \"The results\", \"points\": [\"Six measures\"]}, {\"title\": \"Liked and want changed\", \"points\": [\"Four each\"]}]}",
     "pages": [
       [
-        "{\"category\":\"data\"}",
-        "{\"layout\": \"big-number\"}",
-        "{\"figures\": [\"78%\"], \"title\": \"would recommend us as a place to work\", \"body\": [\"Up from 71% last year, with 87% of staff answering.\", \"Source: staff survey, October 2026.\"]}"
+        "{\"category\": \"highlights\"}",
+        "{\"layout\": \"did-you-know\"}",
+        "{\"body[0]\": \"Staff survey · Results\", \"body[1]\": \"October 2026\", \"body[2]\": \"Would recommend us\", \"cards\": [{\"figure\": \"78%\", \"caption\": \"of us would recommend working here, up from 71% last year.\", \"detail\": \"87% of staff answered, the most we have heard from.\"}], \"body[3]\": \"What else we said\", \"body[4]\": \"My work matters\", \"body[5]\": \"91%\", \"body[6]\": \"Hours suit me\", \"body[7]\": \"84%\", \"body[8]\": \"I know our goals\", \"body[9]\": \"66%\", \"body[10]\": \"Source: staff survey, October 2026.\"}"
       ],
       [
-        "{\"category\":\"data\"}",
-        "{\"layout\": \"facts-grid\"}",
-        "{\"body\": [\"The results\", \"Six measures from this year’s survey.\"], \"cards\": [{\"figure\": \"87%\", \"caption\": \"Answered\"}, {\"figure\": \"91%\", \"caption\": \"Work matters\"}, {\"figure\": \"84%\", \"caption\": \"Happy with hours\"}, {\"figure\": \"66%\", \"caption\": \"Know our goals\"}, {\"figure\": \"72%\", \"caption\": \"Have the tools\"}, {\"figure\": \"58%\", \"caption\": \"Get feedback\"}]}"
+        "{\"category\": \"highlights\"}",
+        "{\"layout\": \"key-takeaway\"}",
+        "{\"body[0]\": \"Staff survey · Results\", \"figures[0]\": \"2026\", \"body[1]\": \"The results\", \"title\": \"Our work matters to us; feedback is where we fall short.\", \"body[2]\": \"So what\", \"body[3]\": \"Every team lead will hold a feedback chat each month from January.\", \"body[4]\": \"The evidence\", \"cards\": [{\"figure\": \"91%\", \"caption\": \"feel their work matters\"}, {\"figure\": \"72%\", \"caption\": \"have the tools they need\"}, {\"figure\": \"58%\", \"caption\": \"get useful feedback\"}], \"body[8]\": \"Source: staff survey, October 2026.\"}"
       ],
       [
         "{\"category\":\"detail\"}",
