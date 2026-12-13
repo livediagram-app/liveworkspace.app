@@ -18,6 +18,7 @@ import type { Env } from '../env.ts';
 import { rangeOf } from '../rate-limit.ts';
 import { getTeamAuthority } from '../teams.ts';
 import { readAiOff, writeAiOff } from './ai-off.ts';
+import { readMemberTeamAiOff, readTeamsAiOff, setTeamAiOff } from './no-ai-scopes.ts';
 import { sendAiKeyChanged, teamAiKeyEvent, type AiKeyChange } from './notify.ts';
 import { aiKeyHint, aiKeySecrets, isAiKeyShaped, sealAiKey, type AiKeyOwner } from './seal.ts';
 import {
@@ -59,16 +60,17 @@ const MAX_AI_KEY_BODY_BYTES = 4096;
 /** Whether `parts` is an AI route (`['ai-key']`, `['ai-off']`, `['teams', id, 'ai-key']`). */
 export const isAiKeyPath = (parts: string[]): boolean =>
   (parts.length === 1 && (parts[0] === 'ai-key' || parts[0] === 'ai-off')) ||
-  (parts.length === 3 && parts[0] === 'teams' && parts[2] === 'ai-key');
+  (parts.length === 3 && parts[0] === 'teams' && (parts[2] === 'ai-key' || parts[2] === 'ai-off'));
 
 type Owner = { kind: AiKeyOwnerKind; id: string; teamName?: string };
 
 async function readState(env: Env, userId: string) {
   const db = env.AUTH_DB;
-  const [own, teams, off] = await Promise.all([
+  const [own, teams, off, teamsOff] = await Promise.all([
     readAiKey(db, 'account', userId),
     readTeamAiKeys(db, userId),
     readAiOff(db, userId),
+    readTeamsAiOff(db, userId),
   ]);
   return {
     available: aiKeySecrets(env) !== null,
@@ -84,6 +86,10 @@ async function readState(env: Env, userId: string) {
         name: team.name,
         canManage,
         key: state && !canManage ? { ...state, hint: '' } : state,
+        // No AI for the team's work: its own switch, and its organisation's over it (ai-keys.md "No AI for a team or
+        // an organisation").
+        noAi: teamsOff.get(team.id)?.team ?? false,
+        organisationNoAi: teamsOff.get(team.id)?.organisation ?? false,
       };
     }),
     providers: AI_PROVIDERS,
@@ -94,7 +100,7 @@ async function readState(env: Env, userId: string) {
 export async function aiKeyRoutes(
   request: Request,
   env: Env,
-  actor: { id: string },
+  actor: { id: string; email?: string | null; name?: string | null },
   parts: string[],
   waitUntil: WaitUntil,
   deps: AiKeyDeps = {},
@@ -103,7 +109,14 @@ export async function aiKeyRoutes(
   // No AI (ai-keys.md "No AI"): read by every app's page as it loads, so its own small answer; set by Settings › AI
   // and the welcome's Your AI step, answering the whole state. No key is needed, so no secret and no write limit.
   if (parts[0] === 'ai-off') {
-    if (request.method === 'GET') return json({ off: await readAiOff(env.AUTH_DB, actor.id) });
+    if (request.method === 'GET') {
+      // With `?team=`, the team's work: off by the person's own choice, or the team's or its organisation's.
+      const team = new URL(request.url).searchParams.get('team');
+      const own = await readAiOff(env.AUTH_DB, actor.id);
+      if (own || !team) return json({ off: own, by: own ? 'account' : null });
+      const by = await readMemberTeamAiOff(env.AUTH_DB, actor.id, team.slice(0, 100));
+      return json({ off: by !== null, by });
+    }
     if (request.method !== 'PUT') return error(405, 'method_not_allowed');
     const { off } = await readBody(request);
     if (typeof off !== 'boolean') return error(400, 'invalid_off');
@@ -111,6 +124,19 @@ export async function aiKeyRoutes(
       return error(404, 'unknown_owner');
     }
     console.info('[ai-keys] no-ai', { off });
+    return json(await readState(env, actor.id));
+  }
+  // A team's switch (ai-keys.md "No AI for a team or an organisation"): its admins only, answering the whole state.
+  if (parts[2] === 'ai-off') {
+    if (request.method !== 'PUT') return error(405, 'method_not_allowed');
+    const done = await setTeamAiOff(
+      env.AUTH_DB,
+      { id: actor.id, email: actor.email ?? null, name: actor.name ?? null },
+      parts[1]!,
+      (await readBody(request)).off,
+      (deps.now ?? Date.now)(),
+    );
+    if (!done.ok) return error(done.status, done.error);
     return json(await readState(env, actor.id));
   }
   const personal = parts.length === 1;

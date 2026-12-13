@@ -82,6 +82,8 @@ export interface OrganisationPage {
     people: number;
     /** Restrict Members: the email domains a person must have to join its teams; empty when anyone may. */
     domains: string[];
+    /** AI in Teams turned off: no AI in any of its teams' work (organisations.md "AI in Teams"). */
+    noAi: boolean;
   };
   teams: OrganisationTeam[];
   // Admins only: everyone in it. A member gets an empty list.
@@ -198,6 +200,13 @@ export async function readOrganisation(
       myRole: standing.role,
       people: ((count?.results ?? [])[0] as { n?: number } | undefined)?.n ?? 0,
       domains: await readDomains(db, organisationId),
+      noAi:
+        (
+          await db
+            .prepare('SELECT noAi FROM organisation WHERE id = ?')
+            .bind(organisationId)
+            .first<{ noAi: number }>()
+        )?.noAi === 1,
     },
     teams: ((teams?.results ?? []) as unknown as TeamRow[]).map((row) => ({
       id: row.id,

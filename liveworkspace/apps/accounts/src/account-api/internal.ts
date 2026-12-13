@@ -53,6 +53,7 @@ import {
   liveApiTokenIds,
 } from '../tokens.ts';
 import { readAiOff } from '../ai-keys/ai-off.ts';
+import { readMemberTeamAiOff, readTeamAiOff } from '../ai-keys/no-ai-scopes.ts';
 import { pushInternal } from '../push/routes.ts';
 import { handleWorkbenchInternal } from '../workbench/internal.ts';
 import { tokenBySecret, endTokenWorkbench } from '../workbench/revoke.ts';
@@ -242,10 +243,22 @@ export async function handleInternal(
   // Whether an account has No AI on (ai-keys.md "No AI"), for an app serving it through an API token, a workbench
   // session or its MCP, where there is no access token for the AI key door to read it from. The app vouches for the
   // account, as for its settings below: an id it has already verified. A boolean only, so any app may ask.
+  // With `teamId`, the team's work too (ai-keys.md "No AI for a team or an organisation"): off by the team's admins or
+  // its organisation's, `by` saying which. `teamId` alone is work no person's request is behind (an Automation's AI
+  // steps), the team's setting only.
   if (route === 'POST ai-off') {
-    const { owner } = await readBody(request);
+    const { owner, teamId } = await readBody(request);
+    const team =
+      typeof teamId === 'string' && teamId.length > 0 && teamId.length <= 100 ? teamId : null;
+    if (teamId !== undefined && teamId !== null && !team) return error(400, 'invalid_team');
+    if (owner === undefined && team) {
+      const by = await readTeamAiOff(db, team);
+      return json({ off: by !== null, by });
+    }
     if (typeof owner !== 'string' || !USER_ID.test(owner)) return error(400, 'invalid_owner');
-    return json({ off: await readAiOff(db, owner) });
+    if (await readAiOff(db, owner)) return json({ off: true, by: 'account' });
+    const by = team ? await readMemberTeamAiOff(db, owner, team) : null;
+    return json({ off: by !== null, by });
   }
 
   // Someone's settings for one app. The app vouches for the owner, as it does for the teams it

@@ -442,7 +442,7 @@ describe('the account API, for the apps', () => {
   it("says whether an account has No AI on, and refuses a guest's id or a stranger's write of it", async () => {
     const owner = 'user_noai';
     addUser(sql, { id: owner, email: 'noai@example.com', name: 'No AI' });
-    expect(await (await internal('/ai-off', { owner })).json()).toEqual({ off: false });
+    expect(await (await internal('/ai-off', { owner })).json()).toEqual({ off: false, by: null });
     const refused = await internal('/settings/write', {
       owner,
       app: 'liveplanner.app',
@@ -457,7 +457,10 @@ describe('the account API, for the apps', () => {
         `INSERT INTO settings (owner_id, scope, prefs, updated_at) VALUES (?, 'all', '{"noAi":true}', 1)`,
       )
       .run(owner);
-    expect(await (await internal('/ai-off', { owner })).json()).toEqual({ off: true });
+    expect(await (await internal('/ai-off', { owner })).json()).toEqual({
+      off: true,
+      by: 'account',
+    });
     expect(
       (await internal('/ai-off', { owner: 'guest_0b0e8c9a-6d7e-4f3b-9a51-2c1d0e9f8a7b' })).status,
     ).toBe(400);

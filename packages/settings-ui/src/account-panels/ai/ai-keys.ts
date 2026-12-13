@@ -13,7 +13,20 @@ export type AiProviderChoice = {
   models: { id: string; label: string }[];
 };
 
-export type AiTeamKey = { id: string; name: string; canManage: boolean; key: AiKeyState | null };
+export type AiTeamKey = {
+  id: string;
+  name: string;
+  canManage: boolean;
+  key: AiKeyState | null;
+  // AI off in the team's work by its admins, or its organisation's (ai-keys.md "No AI for a team or an organisation").
+  // Absent from an older server: on.
+  noAi?: boolean;
+  organisationNoAi?: boolean;
+};
+
+/** Where a team's AI switch is set on the account API (`PUT { off }` answers the whole state). */
+export const teamAiOffPath = (teamId: string): string =>
+  `/teams/${encodeURIComponent(teamId)}/ai-off`;
 
 export type AiKeysAnswer = {
   available: boolean;

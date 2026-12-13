@@ -1,12 +1,14 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { SwitchRow } from '@liveworkspace/ui';
 import { setAiOff } from '../../ai-enabled';
 import { announceAiKeyChanged } from '../../ai-source/ai-source-model';
 import { ErrorNote, Panel } from '../account-ui';
 import { accountErrorMessage } from '../errors';
 import { useAccountData } from '../useAccountData';
-import { providerLabel, type AiKeysAnswer, type AiTeamKey } from './ai-keys';
+import { providerLabel, teamAiOffPath, type AiKeysAnswer, type AiTeamKey } from './ai-keys';
+import { useAccountPanelsHost } from '../host';
 import { AiKeyEditor } from './AiKeyEditor';
 
 // Settings › AI (liveworkspace/docs/specs/003-accounts/ai-keys.md "Settings"): the person's own AI key and, for each
@@ -84,12 +86,14 @@ function TeamKey({
   answer: AiKeysAnswer;
   onChanged: (next: AiKeysAnswer) => void;
 }) {
+  const off = team.noAi === true || team.organisationNoAi === true;
   return (
     <Panel>
       <h3 className="font-semibold text-slate-900 dark:text-white">
         <bdi>{team.name}</bdi>
       </h3>
-      {team.canManage ? (
+      <TeamAiSwitch team={team} onChanged={onChanged} />
+      {off ? null : team.canManage ? (
         <div className="mt-4">
           <AiKeyEditor
             teamId={team.id}
@@ -107,5 +111,63 @@ function TeamKey({
         </p>
       )}
     </Panel>
+  );
+}
+
+/** AI in the team's work (ai-keys.md "No AI for a team or an organisation"): its admins' switch, saved at once; held off
+ *  by its organisation's, which only that organisation's admins change. A member reads which. */
+function TeamAiSwitch({
+  team,
+  onChanged,
+}: {
+  team: AiTeamKey;
+  onChanged: (next: AiKeysAnswer) => void;
+}) {
+  const { request } = useAccountPanelsHost();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const byOrganisation = team.organisationNoAi === true;
+  const on = !byOrganisation && team.noAi !== true;
+  if (!team.canManage) {
+    return on ? null : (
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400" data-ai-team-off="">
+        {byOrganisation
+          ? 'AI is off in this team’s work: its organisation turned it off in its teams.'
+          : 'AI is off in this team’s work. Only its admins can change it.'}
+      </p>
+    );
+  }
+  const change = async (next: boolean) => {
+    setBusy(true);
+    setError(null);
+    const result = await request<AiKeysAnswer>(teamAiOffPath(team.id), 'PUT', { off: !next });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    onChanged(result.data);
+  };
+  return (
+    <div className="mt-3">
+      <SwitchRow
+        checked={on}
+        disabled={busy || byOrganisation}
+        onChange={(next) => void change(next)}
+        className="py-1"
+      >
+        <span className="block text-sm font-medium text-slate-900 dark:text-white">
+          AI in This Team’s Work
+        </span>
+        <span className="mt-0.5 block text-sm text-slate-500 dark:text-slate-400">
+          {byOrganisation
+            ? 'Its organisation turned AI off in its teams. Only that organisation’s admins can turn it back on.'
+            : on
+              ? 'Everyone in the team can use AI in its work.'
+              : 'No AI feature shows in the team’s work, for anyone, and no AI runs there.'}
+        </span>
+      </SwitchRow>
+      {error ? <ErrorNote error={error}>{accountErrorMessage(error)}</ErrorNote> : null}
+    </div>
   );
 }
