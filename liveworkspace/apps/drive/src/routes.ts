@@ -22,6 +22,7 @@ import { driveConfigured, setting, type Env } from './env';
 import { fail, json, noContent, notFound, readObject } from './http';
 import type { IndexApi } from './index-api';
 import { driveLog, driveWarn, errorKind } from './log';
+import type { SignalChange } from './mirror/mirror';
 import type { OpenTarget } from './open';
 
 type Refusal = { refused: DriveErrorCode };
@@ -41,7 +42,7 @@ export interface MirrorApi {
   confirmSwitch(personId: string): Promise<boolean>;
   cancelSwitch(personId: string): Promise<boolean>;
   disconnect(personId: string): Promise<boolean>;
-  signal(personId: string): Promise<void>;
+  signal(personId: string, change?: SignalChange): Promise<void>;
   check(personId: string): Promise<DriveConnectionAnswer | Refusal>;
   marks(personId: string): Promise<DriveMarksAnswer>;
   pickerToken(personId: string): Promise<DrivePickerTokenAnswer | Refusal>;

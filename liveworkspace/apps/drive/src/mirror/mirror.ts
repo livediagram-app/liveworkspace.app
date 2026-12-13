@@ -34,10 +34,14 @@ import { PassAborted, type MirrorDeps, type Runtime } from './context';
 import { meteredDoors, meteredFetch, SubrequestMeter } from './meter';
 import { nextPassAt, runPass } from './pass';
 import { PassState } from './pass-state';
-import { drivePicturePagesPerPass, pictureIndex } from './picture';
+import { DRIVE_PICTURE_RECHECKS_MAX, drivePicturePagesPerPass, pictureIndex } from './picture';
 import { NeedsReconnect, NotConnected, TokenSource } from './tokens';
 
 type Refusal = { refused: DriveErrorCode };
+
+/** What the index's signal says changed, beyond "something": the items it moved or deleted for good (which a read
+ *  of what changed can't see), or that the next read must be whole. */
+export type SignalChange = { itemIds?: readonly string[]; full?: boolean };
 
 const MINUTE = 60_000;
 
@@ -126,11 +130,16 @@ export class Mirror {
   }
 
   /** Something changed (the index's signal, Google's push): a pass DRIVE_PASS_DEBOUNCE_MS from now, unless one is
-   *  already due sooner. */
-  async signal(personId: string): Promise<void> {
+   *  already due sooner. The items the index names are kept for that pass's read (one over the most it reads one by
+   *  one is enough to say "read whole"), so a burst of moves is one pass that reads each, or reads whole once. */
+  async signal(personId: string, change: SignalChange = {}): Promise<void> {
     const connection = this.connection(personId);
     if (!connection || connection.status === 'needs_reconnect') return;
-    const at = this.deps.now() + DRIVE_PASS_DEBOUNCE_MS;
+    const now = this.deps.now();
+    if (change.full) this.deps.store.stalePicture();
+    else if (change.itemIds?.length)
+      this.deps.store.addPictureRechecks(change.itemIds, now, DRIVE_PICTURE_RECHECKS_MAX + 1);
+    const at = now + DRIVE_PASS_DEBOUNCE_MS;
     const existing = await this.deps.scheduler.getAlarm();
     if (existing === null || existing > at) await this.deps.scheduler.setAlarm(at);
   }

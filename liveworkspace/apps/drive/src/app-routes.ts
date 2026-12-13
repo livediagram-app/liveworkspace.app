@@ -1,6 +1,6 @@
 // The routes no browser calls (liveworkspace/docs/specs/005-drive/drive.md "The service"):
 //   POST   /api/drive/push        Google's change notifications: the channel token names the person
-//   POST   /app/changes           the index's change signal, `{ personId, at }`, with DRIVE_KEY_INDEX
+//   POST   /app/changes           the index's change signal, `{ personId, at, itemIds?, full? }`, with DRIVE_KEY_INDEX
 //   DELETE /app/people/<id>       accounts' account deletion, with DRIVE_KEY_ACCOUNTS
 // The /app routes are reached over service bindings only; the zone and the routers forward /api/drive alone.
 
@@ -10,10 +10,21 @@ import { channelPerson } from './channel-token';
 import { driveConfigured, type Env } from './env';
 import { fail, noContent, notFound, readObject } from './http';
 import { driveLog, driveWarn, errorKind } from './log';
+import type { SignalChange } from './mirror/mirror';
+import { DRIVE_PICTURE_RECHECKS_MAX } from './mirror/picture';
 import type { RouteDeps } from './routes';
 
 const isPersonId = (value: unknown): value is string =>
   typeof value === 'string' && isDriveId(value) && !value.startsWith('guest_');
+
+/** What the index's signal says changed: `full`, or the ids it names (ids of another shape ignored). One over the
+ *  most a read takes one by one is all the mirror keeps, so no more are read from the body. */
+function signalChange(body: Record<string, unknown>): SignalChange {
+  if (body.full === true) return { full: true };
+  if (!Array.isArray(body.itemIds)) return {};
+  const itemIds = body.itemIds.slice(0, DRIVE_PICTURE_RECHECKS_MAX + 1).filter(isDriveId);
+  return itemIds.length > 0 ? { itemIds } : {};
+}
 
 /** Google's notification: always 200 at once (Google backs off a slow or failing address), the signal after it. */
 export async function handlePush(request: Request, env: Env, deps: RouteDeps): Promise<Response> {
@@ -56,7 +67,7 @@ export async function handleApp(
     if (!(await carriesKey(request, env, 'DRIVE_KEY_INDEX'))) return fail('unauthorised');
     const body = await readObject(request);
     if (!body || !isPersonId(body.personId)) return fail('invalid_request');
-    await deps.mirrors(body.personId).signal(body.personId);
+    await deps.mirrors(body.personId).signal(body.personId, signalChange(body));
     return noContent();
   }
   if (segments[1] === 'people' && segments.length === 3 && request.method === 'DELETE') {

@@ -2,7 +2,7 @@
 // whole reads, merged over the kept one, and each kind of change reaching Drive under it, with the index's own rules
 // (a move and the Trash leave updatedAt alone, a rename and a save move it on).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DRIVE_ITEM_MIN_WRITE_INTERVAL_MS } from '@liveworkspace/drive';
+import { DRIVE_ITEM_MIN_WRITE_INTERVAL_MS, DRIVE_PASS_DEBOUNCE_MS } from '@liveworkspace/drive';
 import { harness, nodeSql, PERSON, type Harness } from '../test-support';
 import { BudgetSpent } from './meter';
 import { MirrorStore } from './store';
@@ -35,6 +35,15 @@ async function settle() {
 
 async function connected() {
   expect(await h.connect()).toEqual({ outcome: 'connected' });
+  await h.runDue();
+}
+
+// The index's signal for changes that leave updatedAt alone, naming the items, then the pass it schedules (the
+// debounce after it, about 30 s), never a whole read's 10 minutes.
+async function signalled(itemIds: string[]) {
+  await h.mirror.signal(PERSON, { itemIds });
+  expect(h.alarm.at).toBe(h.clock.now() + DRIVE_PASS_DEBOUNCE_MS);
+  h.clock.advance(DRIVE_PASS_DEBOUNCE_MS);
   await h.runDue();
 }
 
@@ -111,21 +120,119 @@ describe('between whole reads', () => {
     expect(h.index.wholeReads).toBe(whole);
   });
 
-  it('sees a move at the next whole read, at most DRIVE_PICTURE_FULL_MS on', async () => {
+  // Work Tracker 1779: a move reached Drive only at the next whole read, up to 10 minutes on.
+  it('moves an item between folders on the pass after its signal, reading only it', async () => {
     const work = h.index.addFolder('Work');
     const a = h.index.addItem({ name: 'Flow' });
+    const b = h.index.addItem({ name: 'Other', folderId: work.id });
     await connected();
     const root = h.files().find((f) => f.appProperties.lwRoot)!;
+    const whole = h.index.wholeReads;
 
     await settle();
-    quietly.move(a.id, work.id);
-    await h.pass();
-    // A move leaves updatedAt alone: a read of what changed can't see it yet.
-    expect(h.fileOf(a.id)!.parents).toEqual([root.id]);
+    // A folder made and an item moved into it (the card's "Testing"), and one moved out to the top.
+    const testing = h.index.addFolder('Testing');
+    quietly.move(a.id, testing.id);
+    quietly.move(b.id, null);
+    const requests = h.index.requests;
+    await signalled([a.id, b.id]);
+    expect(h.fileOf(a.id)!.parents).toEqual([h.folderFileOf(testing.id)!.id]);
+    expect(h.fileOf(b.id)!.parents).toEqual([root.id]);
+    // What changed (3 pages) and the two named items, no whole read.
+    expect(h.index.wholeReads).toBe(whole);
+    expect(h.index.requests - requests).toBeLessThanOrEqual(3 + 2 + 2 * 2);
+    // Taken in: the next pass reads neither again.
+    expect(h.store.pictureRechecks()).toEqual([]);
+  });
 
+  it('bins the file of an item moved into a team, or deleted for good from the live list, on the next pass', async () => {
+    const a = h.index.addItem({ name: 'Flow' });
+    const b = h.index.addItem({ name: 'Other' });
+    await connected();
+    const whole = h.index.wholeReads;
+
+    await settle();
+    // Into a team: the index answers it as not theirs. Deleted for good: gone. Both leave the person's lists.
+    h.index.items.delete(a.id);
+    h.index.items.delete(b.id);
+    await signalled([a.id, b.id]);
+    expect(h.fileOf(a.id)!.trashed).toBe(true);
+    expect(h.fileOf(b.id)!.trashed).toBe(true);
+    expect(h.google.requests.some((r) => r.method === 'DELETE')).toBe(false);
+    expect(h.index.wholeReads).toBe(whole);
+  });
+
+  it('makes the file of an item moved out of a team, its updatedAt untouched, on the next pass', async () => {
+    await connected();
+    await settle();
+    const whole = h.index.wholeReads;
+    // A team's item, last saved long ago, moved into the person's own work.
+    const a = h.index.addItem({ name: 'From the team', updatedAt: 1 });
+    await signalled([a.id]);
+    expect(h.fileOf(a.id)).toMatchObject({ name: 'From the team.livediagram', trashed: false });
+    expect(h.index.wholeReads).toBe(whole);
+  });
+
+  it('takes a burst of moves in one pass: each read on its own up to the cap, past it one whole read', async () => {
+    const work = h.index.addFolder('Work');
+    const ids = Array.from(
+      { length: DRIVE_PICTURE_RECHECKS_MAX + 5 },
+      (_, i) => h.index.addItem({ name: `Item ${i}` }).id,
+    );
+    await connected();
+    await settle();
+    const few = ids.slice(0, DRIVE_PICTURE_RECHECKS_MAX);
+    let whole = h.index.wholeReads;
+    h.resetAlarmStats();
+    // One signal per move, as the Explorer moves each item in its own request: the debounce gathers them.
+    for (const id of few) {
+      quietly.move(id, work.id);
+      await h.mirror.signal(PERSON, { itemIds: [id] });
+      h.clock.advance(1000);
+    }
+    h.clock.advance(DRIVE_PASS_DEBOUNCE_MS);
+    await h.runDue();
+    expect(h.alarmStats().alarms).toBe(1);
+    expect(h.index.wholeReads).toBe(whole);
+    for (const id of few) expect(h.fileOf(id)!.parents).toEqual([h.folderFileOf(work.id)!.id]);
+
+    // More than the cap: one whole read, not one per move, and the store never holds more than one past the cap.
+    await settle();
+    whole = h.index.wholeReads;
+    for (const id of ids) quietly.move(id, null);
+    await h.mirror.signal(PERSON, { itemIds: ids });
+    expect(h.store.pictureRechecks()).toHaveLength(DRIVE_PICTURE_RECHECKS_MAX + 1);
+    h.clock.advance(DRIVE_PASS_DEBOUNCE_MS);
+    await h.runDue();
+    expect(h.index.wholeReads).toBe(whole + 1);
+    const root = h.files().find((f) => f.appProperties.lwRoot)!;
+    for (const id of ids) expect(h.fileOf(id)!.parents).toEqual([root.id]);
+    expect(h.store.pictureRechecks()).toEqual([]);
+  });
+
+  it('reads whole on a signal that asks for it (a guest’s work merged in)', async () => {
+    await connected();
+    await settle();
+    const whole = h.index.wholeReads;
+    const merged = h.index.addItem({ name: 'From the guest', updatedAt: 1 });
+    await h.mirror.signal(PERSON, { full: true });
+    h.clock.advance(DRIVE_PASS_DEBOUNCE_MS);
+    await h.runDue();
+    expect(h.index.wholeReads).toBe(whole + 1);
+    expect(h.fileOf(merged.id)).toBeDefined();
+  });
+
+  it('a save whose push came late still waits for the whole read, at most DRIVE_PICTURE_FULL_MS on', async () => {
+    const a = h.index.addItem({ name: 'Flow' });
+    await connected();
+    await settle();
+    // Renamed with an updatedAt from before the slack: what changed can't see it, and nothing names it.
+    h.index.edit(a.id, { name: 'Late', updatedAt: 1 });
+    await h.pass();
+    expect(h.fileOf(a.id)!.name).toBe('Flow.livediagram');
     h.clock.advance(DRIVE_PICTURE_FULL_MS);
     await h.pass();
-    expect(h.fileOf(a.id)!.parents).toEqual([h.folderFileOf(work.id)!.id]);
+    expect(h.fileOf(a.id)!.name).toBe('Late.livediagram');
   });
 
   it('reads whole when a folder an item was in is gone', async () => {
@@ -314,6 +421,78 @@ describe('what a pass reads', () => {
     const picture = await pictureIndex(h.index.forPerson(PERSON), store, h.clock.now).picture();
     expect(picture.items.every((i) => i.folderId === null)).toBe(true);
     expect(h.index.wholeReads).toBe(2);
+  });
+
+  it('reads each named item once, only when what changed did not bring it, and keeps one named again meanwhile', async () => {
+    const store = new MirrorStore(nodeSql());
+    const work = h.index.addFolder('Work').id;
+    // Saved long ago, so only what is done to them below can bring them into a read of what changed.
+    const [a, b, c] = ['A', 'B', 'C'].map((name) => h.index.addItem({ name, updatedAt: 1 }).id);
+    const index = pictureIndex(h.index.forPerson(PERSON), store, h.clock.now);
+    await index.picture();
+    h.clock.advance(PAST_SLACK);
+    // a moved; b moved and renamed (what changed brings it); c moved, then trashed (the Trash says so).
+    quietly.move(a!, work);
+    h.index.edit(b!, { name: 'B2', folderId: work });
+    quietly.trash(c!);
+    store.addPictureRechecks([a!, b!, c!], h.clock.now(), DRIVE_PICTURE_RECHECKS_MAX + 1);
+    const [requests, rows] = [h.index.requests, h.index.rowsRead];
+    const picture = await index.picture();
+    // The three lists and a alone.
+    expect(h.index.requests - requests).toBe(4);
+    expect(h.index.rowsRead - rows).toBe(1 + 1 + 1 + 1);
+    const live = new Map(picture.items.map((i) => [i.id, i]));
+    expect(live.get(a!)!.folderId).toBe(work);
+    expect(live.get(b!)).toMatchObject({ name: 'B2', folderId: work });
+    expect(live.has(c!)).toBe(false);
+    expect(store.pictureRechecks()).toEqual([]);
+
+    // Named again while a read is on its way: that later signal stays for the next read.
+    const raw = h.index.forPerson(PERSON);
+    const racing = {
+      ...raw,
+      readItem: async (id: string) => {
+        const item = await raw.readItem(id);
+        store.addPictureRechecks([id], h.clock.now() + 1, DRIVE_PICTURE_RECHECKS_MAX + 1);
+        return item;
+      },
+    };
+    h.clock.advance(1000);
+    quietly.move(a!, null);
+    store.addPictureRechecks([a!], h.clock.now(), DRIVE_PICTURE_RECHECKS_MAX + 1);
+    await pictureIndex(racing, store, h.clock.now).picture();
+    expect(store.pictureRechecks()).toEqual([{ id: a!, at: h.clock.now() + 1 }]);
+  });
+
+  it('takes in an item moved during a whole read over several passes, and drops those named before it began', async () => {
+    const store = new MirrorStore(nodeSql());
+    h.index.pageSize = 10;
+    const work = h.index.addFolder('Work').id;
+    for (let i = 0; i < 30; i++) h.index.addItem({ name: `Item ${i}`, updatedAt: 1000 + i });
+    const first = [...h.index.items.keys()].at(-1)!;
+    // Named before the read begins: the read itself sees where it went.
+    store.addPictureRechecks([first], h.clock.now(), DRIVE_PICTURE_RECHECKS_MAX + 1);
+    h.clock.advance(1000);
+    const pass = () => pictureIndex(h.index.forPerson(PERSON), store, h.clock.now, 2);
+    await expect(pass().picture()).rejects.toThrow(BudgetSpent);
+    expect(store.pictureRechecks()).toEqual([]);
+    // Moved after its page was read (the newest items page first), and named.
+    h.clock.advance(1000);
+    quietly.move(first, work);
+    store.addPictureRechecks([first], h.clock.now(), DRIVE_PICTURE_RECHECKS_MAX + 1);
+    let picture;
+    for (let i = 0; i < 5 && !picture; i++) {
+      h.clock.advance(1000);
+      picture = await pass()
+        .picture()
+        .catch((err: unknown) => {
+          if (err instanceof BudgetSpent) return undefined;
+          throw err;
+        });
+    }
+    expect(picture!.items.find((i) => i.id === first)!.folderId).toBe(work);
+    expect(h.index.wholeReads).toBe(1);
+    expect(store.pictureRechecks()).toEqual([]);
   });
 
   it('reads whole with nothing kept, and keeps only what differs', async () => {
