@@ -42,6 +42,7 @@ const KNOWN_ERRORS = new Set<string>([
   'invalid_state',
   'rate_limited',
   'not_found',
+  'file_too_large',
   'google_failed',
 ] satisfies DriveErrorCode[]);
 
