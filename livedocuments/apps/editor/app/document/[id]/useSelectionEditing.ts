@@ -14,6 +14,7 @@ import {
   type TablePatch,
   withTablePatch,
   growTextToLabel,
+  textRoomOf,
   shrinkTextToColumn,
   textWordsWidth,
 } from '@livedocuments/document';
@@ -194,7 +195,7 @@ export function useSelectionEditing(opts: {
           // one in a column (a layout's) keeps its box and shrinks its type to hold them ("Text in a column"), as does
           // one that widened as far as it may and still can't hold a word (a Big Number's £14,250,000).
           if (!hugsText(next)) {
-            const grown = growTextToLabel(el, next);
+            const grown = growTextToLabel(el, next, textRoomOf(activeTab, els));
             const short = grown === next || textWordsWidth(grown) > grown.width;
             return [short && next.type === 'text' ? shrinkTextToColumn(grown) : grown];
           }

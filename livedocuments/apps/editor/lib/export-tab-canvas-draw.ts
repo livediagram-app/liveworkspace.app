@@ -25,6 +25,7 @@ import {
   EXPORT_IMAGE_FILL,
   EXPORT_IMAGE_STROKE,
   LABEL_LINE_HEIGHT,
+  labelCssFont,
   wrapExportRuns,
   MUTED_RUN_OPACITY,
   wrapLabel,
@@ -174,7 +175,13 @@ export function drawBoxed(
       }
     } else {
       ctx.fillStyle = label.color;
-      ctx.font = `${label.bold ? '600' : '400'} ${label.italic ? 'italic ' : ''}${label.size}px ${labelFont}`;
+      // At the canvas's weight, as the SVG sets it (export-fidelity.md "A label is set at the canvas's weight").
+      ctx.font = labelCssFont({
+        weight: label.weight ?? (label.bold ? 600 : 400),
+        italic: label.italic,
+        px: label.size,
+        family: labelFont,
+      });
       ctx.textAlign =
         label.anchor === 'end' ? 'right' : label.anchor === 'start' ? 'left' : 'center';
       // Wrap to the element width so long labels stay inside the box, then

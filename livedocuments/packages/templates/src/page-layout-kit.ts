@@ -13,11 +13,21 @@ import {
   type ShapeElement,
   type ShapeKind,
   type TextElement,
+  type TextFace,
 } from '@livedocuments/document';
 
 // `bleed`: how far the page runs past the box on every side (its margin), for a picture or a
 // panel set to the page's edges (a full-bleed slide layout); none where the box is all there is.
-export type LayoutBox = { x: number; y: number; width: number; height: number; bleed?: number };
+// `face`: the canvas's own measure, where the layout is placed in the editor, so a part as tall as its words holds
+// the lines the canvas sets (pages-mode.md "Stacks measured as the canvas sets them"); absent, the estimate.
+export type LayoutBox = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  bleed?: number;
+  face?: TextFace;
+};
 
 export type Kit = {
   box: LayoutBox;
@@ -26,6 +36,8 @@ export type Kit = {
   wide: boolean;
   // How far the page runs past the box on every side (LayoutBox.bleed), 0 when unknown.
   bleed: number;
+  // The canvas's measure, where there is one (LayoutBox.face).
+  face?: TextFace;
   shape: (
     kind: ShapeKind,
     x: number,
@@ -92,6 +104,7 @@ export function kit(box: LayoutBox): Kit {
     u: Math.min(box.width, box.height) / 100,
     wide: box.width > box.height * WIDE_RATIO,
     bleed: box.bleed ?? 0,
+    ...(box.face ? { face: box.face } : {}),
     shape: (kind, x, y, w, h, extra = {}) => ({
       ...createShape(kind, r(box.x + x), r(box.y + y)),
       width: r(w),

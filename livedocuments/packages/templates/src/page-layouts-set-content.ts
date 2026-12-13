@@ -29,7 +29,8 @@ const LINE = 1.25;
 const BLOCK_PAD = 2;
 
 /** A text at (x, y), `w` wide, its box as tall as its words wrap to (at least `minLines`), so the next part can sit
- *  straight under it. `props` is its type (type, bold or display). */
+ *  straight under it. `props` is its type (type, bold or display). The lines are the canvas's own where the kit has its
+ *  measure (Kit.face), so no spare line sits under the words; else the cautious estimate. */
 export function block(
   k: Kit,
   x: number,
@@ -41,7 +42,7 @@ export function block(
 ): TextElement {
   const el = k.text(x, y, w, 1, label, props);
   const scale = el.textScale ?? 1;
-  const lines = Math.max(minLines, textLinesAt(el, scale));
+  const lines = Math.max(minLines, textLinesAt(el, scale, k.face));
   return { ...el, height: Math.ceil(lines * LABEL_FONT_PX.lg * scale * LINE) + BLOCK_PAD };
 }
 
@@ -100,7 +101,7 @@ export function intro(
   // A step smaller (to 85%) where that holds the title to two lines, so a three-line box never leaves a gap.
   const lines = (units: number) => {
     const el = k.text(x, y, w, 1, title, bold(k, units));
-    return textLinesAt(el, el.textScale ?? 1);
+    return textLinesAt(el, el.textScale ?? 1, k.face);
   };
   let at = titleUnits;
   while (lines(at) > 2 && at > titleUnits * 0.85) at *= 0.97;

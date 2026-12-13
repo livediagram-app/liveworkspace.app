@@ -4,7 +4,7 @@
 // not touched, so it is never normalised (E1, I2).
 
 import type { EditRejection } from '@livedocuments/api-schema';
-import type { ArrowElement, Element } from '@livedocuments/document';
+import { textRoomOf, type ArrowElement, type Element } from '@livedocuments/document';
 import { sameValue } from '@liveworkspace/edit-operations/equality';
 import { writeFieldsOnto } from '../fields';
 import { fitToLabel } from '../labels';
@@ -52,7 +52,7 @@ function setOne(
   const written = writeFieldsOnto(el, fields, state.theme, refsOf(state).refOf(el.id), operation);
   if ('code' in written) return written;
   const fitted = Object.keys(fields).some((key) => FIT_KEYS.has(key))
-    ? fitToLabel(el, written.next)
+    ? fitToLabel(el, written.next, textRoomOf(state.tab, currentElements(state)))
     : { el: written.next, fit: {} };
   // An arrow given new ends drops the route it had between the old ones (EO31), as connect and rewire do: kept, its
   // bends were drawn from the new anchor through boxes and along their edges. A route the same set writes stays.

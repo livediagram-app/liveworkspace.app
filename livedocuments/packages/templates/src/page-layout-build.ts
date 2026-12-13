@@ -7,6 +7,7 @@ import {
   settleChips,
   type Element,
   type LaidOutPage,
+  type TextFace,
 } from '@livedocuments/document';
 import { pageLayoutById } from './layout-catalogue';
 import { softenLayoutBoxes } from './layout-soft-boxes';
@@ -15,12 +16,18 @@ import type { PageLayoutId } from './page-layouts';
 
 type LayoutPage = Pick<LaidOutPage, 'rect' | 'orientation' | 'size'>;
 
-export function buildPageLayout(layout: PageLayoutId, page: LayoutPage): Element[] {
+export function buildPageLayout(
+  layout: PageLayoutId,
+  page: LayoutPage,
+  // The canvas's measure, where the editor places it (pages-mode.md "Stacks measured as the canvas sets them").
+  face?: TextFace,
+): Element[] {
   // Settled as a template is (build-template.ts): a layout's steps are sized after they're made.
   // A slide's picture or panel may run to the page's own edge (a full bleed): the margin is how far.
   const built = pageLayoutById(layout).build({
     ...pageContentBox(page),
     bleed: pageMargin(page),
+    ...(face ? { face } : {}),
   });
   // Its boxes soft panels in the theme's Soft look (layout-soft-boxes.ts).
   const soft = softenLayoutBoxes(built, Math.min(page.rect.width, page.rect.height));
@@ -33,8 +40,9 @@ export function buildPageLayoutOver(
   layout: PageLayoutId,
   page: LayoutPage,
   previous: readonly Element[],
+  face?: TextFace,
 ): Element[] {
-  const placed = buildPageLayout(layout, page);
+  const placed = buildPageLayout(layout, page, face);
   return previous.length ? carryPageContent(previous, placed) : placed;
 }
 

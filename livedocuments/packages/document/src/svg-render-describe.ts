@@ -34,6 +34,7 @@ import { hasRichFormatting } from '@liveworkspace/model-core/rich-text';
 import { iconCaptionBand } from '@liveworkspace/model-core/icon-size';
 import { fontSizeFor, labelMaxWidth } from '@liveworkspace/element-model/svg-render-primitives';
 import { labelTextScale } from './label-text-scale';
+import { labelWeight } from '@liveworkspace/element-model/label-weight';
 import { isSelfDrawingShape } from '@liveworkspace/element-model/data-shapes';
 import { isWebComponentShape } from './web-components';
 import type { ExportLabel, ExportRun } from '@liveworkspace/element-model/svg-render-labels';
@@ -337,6 +338,9 @@ export function describeBoxedExport(
         italic: !!el.textItalic,
         fontFamily,
         runs,
+        // Set and wrapped at the canvas's weight: a box's one-line label in its medium, a bold one at 700, a sticky's
+        // writing at the regular weight (export-fidelity.md "A label is set at the canvas's weight").
+        weight: labelWeight(el, multiline),
       }
     : null;
   return { opacity, shape, label };
