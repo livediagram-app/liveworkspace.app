@@ -233,8 +233,9 @@ export function textLinesAt(el: FitText, scale: number, face?: TextFace): number
 
 /**
  * A text in a fixed box (a layout's column heading, a card's line) given longer words: its type scaled down, in steps,
- * until the wrapped words fit the box's height, never below TEXT_SHRINK_FLOOR of its size. A text whose words already
- * fit, and anything the estimate can't size, as it is.
+ * until the wrapped words fit the box's height, never below TEXT_SHRINK_FLOOR of its size, then rounded down to two
+ * decimals so the scale set still fits (textScaleHundredths). A text whose words already fit, and anything the estimate can't
+ * size, as it is.
  */
 export function shrinkTextToBox<E extends FitText & { height: number }>(el: E): E {
   if (!fittable(el)) return el;
@@ -246,8 +247,15 @@ export function shrinkTextToBox<E extends FitText & { height: number }>(el: E): 
   let scale = start;
   while (scale > start * TEXT_SHRINK_FLOOR + 1e-6 && !fits(scale))
     scale = Math.max(start * TEXT_SHRINK_FLOOR, scale * 0.92);
-  return { ...el, textScale: Math.round(scale * 100) / 100 };
+  return { ...el, textScale: textScaleHundredths(scale, fits(scale)) };
 }
+
+// A shrunk scale kept to two decimals (Work Tracker 1771). One whose words fit is rounded down, never up: rounding up
+// could land back above the size that fits (0.956 fits, 0.96 wraps). One at the floor whose words fit at no size it
+// allows is rounded up, so it never drops below the floor. The 1e-9 keeps a scale already at a hundredth (0.96, whose
+// product is 95.99999...) where it is.
+export const textScaleHundredths = (scale: number, fits: boolean): number =>
+  fits ? Math.floor(scale * 100 + 1e-9) / 100 : Math.ceil(scale * 100 - 1e-9) / 100;
 
 // Whether a word is a figure (`5,500,000,000`, `£14.2m`, `98%`): a digit in it and no run of three letters. The canvas
 // would break one between its characters, so it shrinks to fit across its column whatever its length.
