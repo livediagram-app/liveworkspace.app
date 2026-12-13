@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { preloadExplorerPanesWhenIdle } from './lazy-panes';
+import { ItemsPane, preloadExplorerPanesWhenIdle, preloadExplorerView } from './lazy-panes';
 
 const read = (path: string) => readFileSync(join(__dirname, path), 'utf8');
 const staticImports = (src: string) =>
@@ -129,9 +129,38 @@ describe('Offline, Details and the lens’s chips', () => {
     expect(read('lazy-panes.ts')).toContain("import('./space-tabs/MyWorkUsage')");
   });
 
+  // Every list and Home's cards left the first load (Work Tracker 1791): /explorer opens on Home, which draws neither
+  // up front; Home's widgets, already their own chunks, bring the cards, rows and ⋯ menus with them.
+  it('no module imports the list pane, and Home’s dashboard takes only Live Now’s words of its cards', () => {
+    expect(importsOf('explorer/ItemsPane')).toEqual([]);
+    expect(read('lazy-panes.ts')).toContain("import('./ItemsPane')");
+    expect(read('lazy-panes.ts')).toContain('ItemsPane,');
+    const dashboard = staticImports(read('home/HomeDashboard.tsx'));
+    expect(dashboard).toContain('./live-info');
+    expect(dashboard).not.toContain('./HomeItem');
+    for (const file of ['home/live-info.ts', 'HomePane.tsx', 'HomeHero.tsx', 'Sidebar.tsx']) {
+      const imports = staticImports(read(file));
+      for (const module of ['./HomeItem', './home/HomeItem', './rows', './ItemsPane'])
+        expect(imports, `${file} ${module}`).not.toContain(module);
+    }
+  });
+
   it('the guard sees a static import', () => {
     // It would pass on an empty tree: ItemsPane's own static import of the lazy lens is found.
     expect(importsOf('explorer/lazy-lens')).toContain(join(src, 'explorer/ItemsPane.tsx'));
+  });
+});
+
+describe('preloadExplorerView', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('fetches a list’s code for any view but Home, and nothing for Home', () => {
+    const preload = vi.spyOn(ItemsPane, 'preload').mockResolvedValue();
+    preloadExplorerView({ kind: 'home' });
+    expect(preload).not.toHaveBeenCalled();
+    preloadExplorerView({ kind: 'recent' });
+    preloadExplorerView({ kind: 'trash' });
+    expect(preload).toHaveBeenCalledTimes(2);
   });
 });
 
