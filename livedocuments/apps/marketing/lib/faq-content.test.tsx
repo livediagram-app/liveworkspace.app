@@ -90,7 +90,7 @@ describe('slide layout counts in marketing copy', () => {
 
   it('matches the infographic catalogue on the landing page', () => {
     // Written as words in the cards; a catalogue change fails here until the copy follows it.
-    const WORD: Record<number, string> = { 85: 'Eighty-five' };
+    const WORD: Record<number, string> = { 80: 'Eighty' };
     const copy = JSON.stringify(LANDING_SECTIONS.map((s) => s.items.map((i) => i.description)));
     expect(copy).toContain(`${WORD[PAGE_LAYOUTS.length]} ready-made pages`);
   });
