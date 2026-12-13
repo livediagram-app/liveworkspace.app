@@ -21,15 +21,16 @@ import {
   factsColumnTop,
   partInk,
   partPanel,
+  balancedWidth,
   placed,
+  wordsFitSafely as wordsFit,
 } from './page-layouts-set-design-2';
-import { wordsFitSafely as wordsFit } from './page-layouts-set-design-3';
 
 // ---------- Hub and Spokes: one thing at the centre and what relies on it.
 
 export const HUB = {
   header: ['Ashby Library', 'Annual report 2026'] as const,
-  title: 'Everything in Ashby runs through the library',
+  title: 'One library, six partners, one town',
   lead: 'Six partners rely on us every week, and each one sends people our way.',
   hub: ['The library', 'Ashby, since 1906'] as const,
   // Down the left, then down the right: each partner and what it does with the hub.
@@ -150,9 +151,9 @@ export function hubSpokesPage(k: Kit): Element[] {
 
 export const PILLARS = {
   header: ['Hartley Green School', 'Plan 2027 to 2030'] as const,
-  title: 'How we will get every child reading',
+  title: 'Our three-year reading plan',
   lead: 'Three things we will do every week, resting on one thing we never let slip.',
-  aim: ['Our aim by 2030', 'Every child reads well by the age of nine'] as const,
+  aim: ['Our aim by 2030', 'Every child reads well by nine'] as const,
   pillars: [
     ['Great teaching', 'Phonics every morning', 'Coaching for every teacher'],
     ['Time to read', 'Twenty minutes every day', 'A library visit each week'],
@@ -177,10 +178,10 @@ function roof(k: Kit, x: number, y: number, w: number, units: number, compact: b
     ...centre,
   });
   const aimY = compact ? by + pad * 0.8 : below(k, kick) + u * 0.6;
-  const aim = block(k, x + pad, aimY, w - pad * 2, PILLARS.aim[1], {
-    ...bold(k, units),
-    ...centre,
-  });
+  // The aim never ends on a word alone: its box narrows, centred on the roof, until its last line keeps two.
+  const aimProps = { ...bold(k, units), ...centre };
+  const aw = balancedWidth(k, w - pad * 2, PILLARS.aim[1], aimProps);
+  const aim = block(k, x + (w - aw) / 2, aimY, aw, PILLARS.aim[1], aimProps);
   const end = below(k, aim) + pad * 0.8;
   const pediment = k.shape('triangle', x, y, w, peak + u * 0.4, {
     label: '',
@@ -224,8 +225,8 @@ function foundation(k: Kit, x: number, end: number, w: number, units: number) {
   };
 }
 
-/** A pillar at (x, y), `w` by `h` (`compact`: its first point only): a tinted column, its name in bold at the top, its two points in bold held to its
- *  foot over hairlines, the shaft between. Whether they fit. */
+/** A pillar at (x, y), `w` by `h` (`compact`: its first point only): a tinted column, its name in bold at the top and
+ *  its points in bold over hairlines, spread evenly down the shaft so the column reads full. Whether they fit. */
 function pillar(
   k: Kit,
   i: number,
@@ -243,18 +244,22 @@ function pillar(
   const pad = u * 2.6;
   const tw = w - pad * 2;
   const n = block(k, x + pad, y + pad, tw, name, bold(k, units * 1.25));
-  let end = y + h - pad;
+  const texts = points.map((p) => block(k, x + pad, 0, tw, p, bold(k, units)));
+  // Each point sits under its hairline; the room left is shared equally above each point and under the last.
+  const step = u * 1.4;
+  const top = below(k, n);
+  const used = texts.reduce((sum, t) => sum + t.height + step, 0);
+  const gap = (y + h - pad - top - used) / (texts.length + 1);
   const rows: Element[] = [];
-  for (const p of [...points].reverse()) {
-    const el = block(k, x + pad, 0, tw, p, bold(k, units));
-    end -= el.height;
-    rows.unshift(hairline(k, x + pad, end - u * 1.4, tw), placed(k, el, end));
-    end -= u * 3;
+  let at = top + gap;
+  for (const t of texts) {
+    rows.push(hairline(k, x + pad, at, tw), placed(k, t, at + step));
+    at += step + t.height + gap;
   }
   return {
     els: [partPanel(k, 'tint', x, y, w, h), n, ...rows] as Element[],
-    // The points end under the name, at the least, never over it.
-    fits: end + u * 3 >= below(k, n) + u * 1.5 && wordsFit(n),
+    // The points keep at least a step clear of the name and of each other.
+    fits: gap >= u * 1.5 && wordsFit(n),
   };
 }
 
@@ -271,7 +276,7 @@ function building(k: Kit, x: number, y: number, w: number, end: number): Element
   const py = r.end + u * 2;
   const ph = base.top - u * 2 - py;
   const at = (i: number) => x + inset + i * (pw + gap);
-  const units = largest(4, 2.4, (a) =>
+  const units = largest(4.6, 2.4, (a) =>
     PILLARS.pillars.every((_, i) => pillar(k, i, at(i), py, pw, ph, a, compact).fits),
   );
   return [
@@ -290,7 +295,7 @@ export function pillarsPage(k: Kit): Element[] {
   const shape = shapeOf(k);
   const els: Element[] = [...header(k, ...PILLARS.header)];
   if (shape === 'wide') {
-    const cw = W * 0.3;
+    const cw = W * 0.33;
     const bx = cw + u * 7;
     return [
       ...els,
@@ -313,7 +318,7 @@ export function pillarsPage(k: Kit): Element[] {
 
 export const PYRAMID = {
   header: ['Northfield Council · People team', 'Team health guide'] as const,
-  title: 'What makes a team work, from the ground up',
+  title: 'What great teams are built on',
   lead: 'Five things the best teams have, each resting on the one below it.',
   // Peak first: each level's name and what it means.
   tiers: [
@@ -351,8 +356,11 @@ function pyramid(k: Kit, x: number, y: number, pw: number, h: number, kx: number
     }),
   );
   const kw = W - kx;
-  const keyUnits = largest(3.6, 2.4, (a) =>
-    PYRAMID.tiers.every((t) => block(k, kx, 0, kw, t[1], bold(k, a)).height <= th - u * 2),
+  // A level's line at `a`, its box narrowed so its last line never holds a word alone.
+  const keyLine = (what: string, a: number) =>
+    block(k, kx, 0, balancedWidth(k, kw, what, bold(k, a)), what, bold(k, a));
+  const keyUnits = largest(3.6, 2.2, (a) =>
+    PYRAMID.tiers.every((t) => keyLine(t[1], a).height <= th - u * 2),
   );
   const els: Element[] = [];
   PYRAMID.tiers.forEach(([, what], i) => {
@@ -361,7 +369,7 @@ function pyramid(k: Kit, x: number, y: number, pw: number, h: number, kx: number
     const tx = x + (pw - tw) / 2;
     const tone = i === 0 ? 'accent' : 'tint';
     const nm = tierName(k, i, tx + pad, tw - pad * 2, names);
-    const key = block(k, kx, 0, kw, what, bold(k, keyUnits));
+    const key = keyLine(what, keyUnits);
     els.push(
       partPanel(k, tone, tx, ty, tw, th),
       partInk(tone, placed(k, nm, ty + (th - nm.height) / 2)),

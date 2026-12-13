@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   shrinkTextToBox,
+  textWordsWidth,
   type Element,
   type ShapeElement,
   type TextElement,
 } from '@livedocuments/document';
 import { pageLayoutById } from './layout-catalogue';
 import { kit } from './page-layout-kit';
+import { PILLARS } from './page-layouts-set-design-4';
 import { PAGE_LAYOUTS } from './page-layouts';
-import { partPanel } from './page-layouts-set-design-2';
-import { wordsFitSafely } from './page-layouts-set-design-3';
+import {
+  endsAlone,
+  partPanel,
+  SWEET,
+  WRAP_SLACK,
+  wordsFitSafely,
+} from './page-layouts-set-design-2';
 import { ON_ACCENT } from './slide-layout-kit';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 
@@ -145,6 +152,30 @@ describe('the Design infographic layouts', () => {
     }
   });
 
+  it('keeps each Sweet Spot quality’s words inside its own circle, clear of the other two', () => {
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      const els = build('venn', box);
+      const circles = shapes(els).filter((s) => s.shape === 'circle');
+      SWEET.circles.flat().forEach((words, n) => {
+        const t = label(els, words);
+        const i = Math.floor(n / 2);
+        const ink = Math.min(t.width, textWordsWidth(t));
+        for (const px of [t.x + (t.width - ink) / 2, t.x + (t.width + ink) / 2]) {
+          for (const py of [t.y, t.y + t.height]) {
+            circles.forEach((c, j) => {
+              const r = c.width / 2;
+              const d = Math.hypot(px - (c.x + r), py - (c.y + r));
+              expect(
+                j === i ? d < r : d > r,
+                `${box.width}x${box.height} "${words}" / circle ${j}`,
+              ).toBe(true);
+            });
+          }
+        }
+      });
+    }
+  });
+
   it('runs the Spectrum down the page on every shape, ours marked', () => {
     for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
       const d = shapes(build('spectrum', box)).filter((s) => s.shape === 'circle');
@@ -184,7 +215,7 @@ describe('the Design infographic layouts', () => {
       expect(pillars).toHaveLength(3);
       const roof = accents(els).find((s) => s.shape === 'square')!;
       for (const p of pillars) expect(p.y).toBeGreaterThanOrEqual(roof.y + roof.height);
-      expect(label(els, 'Every child reads well by the age of nine')).toBeDefined();
+      expect(label(els, PILLARS.aim[1])).toBeDefined();
     }
   });
 
@@ -210,6 +241,26 @@ describe('the Design infographic layouts', () => {
           expect(wordsFitSafely(t), `${id} ${box.width}x${box.height} "${t.label}"`).toBe(true);
       }
     }
+  });
+
+  it('never end a title, or the Pillars aim, on a word alone on its last line, as it is drawn', () => {
+    const alone: string[] = [];
+    for (const id of IDS) {
+      for (const box of Object.values(BOXES)) {
+        const k = kit(box);
+        const heads = texts(build(id, box)).filter(
+          (t) =>
+            t.y < box.y + k.u * 40 && t.textBold && !t.textCase && t.label!.split(' ').length > 2,
+        );
+        const aim = texts(build(id, box)).filter((t) => t.label === PILLARS.aim[1]);
+        for (const t of [...heads.slice(0, 1), ...aim]) {
+          for (const f of WRAP_SLACK)
+            if (endsAlone(t, t.width * f))
+              alone.push(`${id} ${box.width}x${box.height} at ${f}: "${t.label}"`);
+        }
+      }
+    }
+    expect(alone).toEqual([]);
   });
 
   it('keep the same texts on every tall page, so words written for one fit another; a square drops at most a few', () => {

@@ -1841,7 +1841,8 @@ words near white (`#fbfcfd`). A framework's parts are drawn three ways: solid in
 about), tinted in the Soft colour, or outlined by a hairline (the part to avoid, or the ground under the rest). Where
 We Sit Here marks a place it is the Time slides' slate marker pill, which reads on a light page and a dark one alike.
 The words are sized to their lines (`block`), each layout sets its type as large as its parts allow with every word
-whole on its line, and spreads what is left of the page between its parts. Picked from three designs each
+whole on its line, a title (with Pillars' aim and Pyramid's lines) never ends on a word alone as the export wraps it,
+from 95% to 115% of its width (its box narrows until the last line keeps two), and spreads what is left of the page between its parts. Picked from three designs each
 ([design options](https://claude.ai/artifact/17BHXhg61HNSbYSEUUPZWm)); each scored 8/10 or more in the real renderer,
 light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape.
 
@@ -1857,7 +1858,9 @@ light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscap
 - **Sweet Spot** (`venn`). _Purpose_: where three qualities meet: the work, the product or the place that has all three.
   _Leads the eye_: the accent pill where the three circles cross. _Parts_: a header line; the title and a quiet lead;
   three tinted circles that overlap, two above and one below, each its quality in bold and a quiet line set in the
-  part of the circle no other covers; the accent pill naming what has all three at their meeting point; a
+  part of the circle no other covers, every corner of their box a margin clear of the other outlines (the circles'
+  centres 1.2 radii apart, so each such part is wide enough for words at a readable size); the accent pill naming
+  what has all three at their meeting point; a
   hairline over one figure set large beside its line. A square drops the lead and the figure so the circles keep their
   size; a landscape page sets the title, lead and figure down the left and the circles beside them. _When_: three
   qualities that only together make the thing; two options compared side by side are Versus or Pros and Cons.
@@ -1886,7 +1889,7 @@ light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscap
 - **Pillars** (`pillars`, new). _Purpose_: a strategy: the aim, the few pillars that hold it up and the ground they
   stand on. _Leads the eye_: the roof, a pediment and band solid in the accent with the aim set large in near white.
   _Parts_: a header line; the title and a quiet lead; the roof (the aim's kicker in tracked capitals and the aim);
-  three tinted pillars, each its name in bold at the top and two points held to its foot over hairlines; the
+  three tinted pillars, each its name in bold at the top and two points over hairlines spread evenly down its shaft; the
   foundation on an outlined band (its label in tracked capitals over what it all rests on, in bold). A square drops
   the lead, the roof's kicker and each pillar's second point; a landscape page sets the title and lead down the left
   and the building beside them. _When_: an aim and the few things that carry it; a list of ideas with no aim is Key

@@ -1,6 +1,6 @@
 // The Design infographic layouts, part two (Work Tracker 1747; docs/specs/007-editor/pages-mode.md "Design
 // infographics"): Spectrum, where options sit on one scale and where we sit, and Org Chart, who sits under whom.
-import type { Element, ShapeElement, TextElement } from '@livedocuments/document';
+import type { Element, ShapeElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import {
   accentShape,
@@ -15,18 +15,19 @@ import {
 import { bold, facts, header, kicker, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, stackedFacts } from './page-layouts-set-content';
 import { largest } from './page-layouts-set-highlights';
-import { spread, wordsFit } from './page-layouts-set-time-2';
-
-/** Whether each word of a text fits its box with a tenth to spare: the canvas keeps a little room inside a box, so a
- *  word measured right at its width may still break between its letters. */
-export const wordsFitSafely = (el: TextElement) => wordsFit({ ...el, width: el.width * 0.9 });
-import { designIntro, designTitle, factsColumnTop } from './page-layouts-set-design-2';
+import { spread } from './page-layouts-set-time-2';
+import {
+  designIntro,
+  designTitle,
+  factsColumnTop,
+  wordsFitSafely,
+} from './page-layouts-set-design-2';
 
 // ---------- Spectrum: where options sit on one scale between two poles, and where we sit.
 
 export const SCALE = {
   header: ['Hertford Housing Co-op', 'How we decide'] as const,
-  title: 'Members and the board now decide together',
+  title: 'Members now decide with us',
   lead: 'Five ways a co-op can make its decisions, from telling members to giving every household a vote.',
   poles: ['The board decides', 'Members decide'] as const,
   stops: [
@@ -57,7 +58,7 @@ function stopMark(k: Kit, i: number, cx: number, cy: number): ShapeElement {
 }
 
 /** The tinted track down the page, centred on `x`, from `y`, `len` long. */
-function track(k: Kit, x: number, y: number, len: number) {
+function trackBar(k: Kit, x: number, y: number, len: number) {
   const t = k.u * TRACK_UNITS;
   return tinted(k, 'square', x - t / 2, y, t, len, { borderRadius: 'full' });
 }
@@ -112,7 +113,7 @@ function scaleDown(k: Kit, x: number, y: number, W: number, end: number): Elemen
     kicker(k, x, y, W, SCALE.poles[0]),
     kicker(k, x, end - u * 4.5, W, SCALE.poles[1]),
   ];
-  const marks: Element[] = [track(k, trackX, t0, t1 - t0)];
+  const marks: Element[] = [trackBar(k, trackX, t0, t1 - t0)];
   SCALE.stops.forEach((_, i) => {
     const cy = t0 + i * step;
     const words = stopWords(k, i, tx, 0, tw, units, nameW(i));
@@ -320,7 +321,7 @@ export function orgChartPage(k: Kit): Element[] {
   const shape = shapeOf(k);
   const els: Element[] = [...header(k, ...ORG.header)];
   if (shape === 'wide') {
-    const cw = W * 0.28;
+    const cw = W * 0.33;
     const head = designIntro(k, cw, ORG.title, ORG.lead);
     const gx = cw + u * 7;
     return [
