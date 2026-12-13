@@ -1841,8 +1841,14 @@ words near white (`#fbfcfd`). A framework's parts are drawn three ways: solid in
 about), tinted in the Soft colour, or outlined by a hairline (the part to avoid, or the ground under the rest). Where
 We Sit Here marks a place it is the Time slides' slate marker pill, which reads on a light page and a dark one alike.
 The words are sized to their lines (`block`), each layout sets its type as large as its parts allow with every word
-whole on its line, a title (with Pillars' aim, Pyramid's lines and Sweet Spot's names and lines) never ends on a word alone as the export wraps it,
-from 95% to 115% of its width (its box narrows until the last line keeps two), and spreads what is left of the page between its parts. Picked from three designs each
+whole on its line, a title, its lead and its captions (with Pillars' aim, Pyramid's lines, Sweet Spot's names, lines
+and figure) never end on a word alone, as the export wraps them and as the editor's canvas does (with the canvas's own
+measure where the editor places the layout, else Inter's advances, the face it sets them in), from 95% to 115% of its
+width where a width holds that, else as drawn: its box narrows until the last line keeps two (a lead or caption into no
+more lines, so what sits around it keeps its place), a square's title a step smaller (to 75%) where narrowing alone
+cannot, and Sweet Spot's circles take the largest names and lines that keep two words on each last line. A guard in
+the editor's tests (`layout-lone-words.test.ts`) checks every Design and Detail title, lead and caption on A4, a
+square and A4 landscape, in both wraps. It spreads what is left of the page between its parts. Picked from three designs each
 ([design options](https://claude.ai/artifact/17BHXhg61HNSbYSEUUPZWm)); each scored 8/10 or more in the real renderer,
 light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape.
 
@@ -1924,7 +1930,9 @@ author edits; the feature grid is one real table (`featureTable`, `layout-table-
 slide sets too) an author edits cell by cell; a persona's numbers are one stat row. Words over the solid accent are near
 white (`#fbfcfd`), so a dark page never re-inks them. Each layout sets its type as large as its rows allow and spreads
 its rows over the room left. A square drops the lead so the detail keeps its size (SWOT's square also its Helpful and Harmful); every tall page
-holds the same texts.
+holds the same texts. The title and lead are the Design set's (`designIntro`, `designTitle`), so neither ends on a word
+alone in the export or the editor, and nor do the Spec Sheet's figure line or the persona's role (`balancedBlock`), as
+the Design infographics above describe.
 Picked from three designs each ([design options](https://claude.ai/artifact/7KRxdtqHcfSy1iNM37J9Bk)); each scored
 8/10 or more in the real renderer, light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape.
 

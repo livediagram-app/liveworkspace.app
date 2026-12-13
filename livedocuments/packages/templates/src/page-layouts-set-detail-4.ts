@@ -8,6 +8,7 @@ import { below, block } from './page-layouts-set-content';
 import { accentPill, figure, largest } from './page-layouts-set-highlights';
 import { spread } from './page-layouts-set-time-2';
 import { detailIntro, placeAt } from './page-layouts-set-detail-2';
+import { balancedBlock } from './page-layouts-set-design-2';
 
 // ---------- Persona: the one person a product is for.
 
@@ -86,7 +87,7 @@ function personaWho(k: Kit, x: number, y: number, w: number, d: number, units: n
   const { u } = k;
   const tx = x + d + u * 5;
   const nm = block(k, tx, 0, w - (tx - x), PERSONA.name, bold(k, units));
-  const role = muted(block(k, tx, 0, w - (tx - x), PERSONA.role, type(k, units * 0.42)));
+  const role = muted(balancedBlock(k, tx, 0, w - (tx - x), PERSONA.role, type(k, units * 0.42)));
   const top = y + Math.max(0, (d - nm.height - role.height) / 2);
   return {
     els: [
@@ -112,7 +113,7 @@ export function personaPage(k: Kit): Element[] {
     const lw = W * (shape === 'square' ? 0.34 : 0.32);
     const d = lw * 0.62;
     const name = block(k, 0, u * 11 + d + u * 5, lw, PERSONA.name, bold(k, 7.4));
-    const role = muted(block(k, 0, below(k, name), lw, PERSONA.role, type(k, 3.1)));
+    const role = muted(balancedBlock(k, 0, below(k, name), lw, PERSONA.role, type(k, 3.1)));
     const rx = lw + u * 7;
     const rw = W - rx;
     // Their numbers across the foot, under the lists, so each keeps its words whole.
@@ -196,7 +197,7 @@ function specFigure(k: Kit, x: number, y: number, w: number, units: number, unde
   const fw = under ? w : w * 0.55;
   const fig = figure(k, x, fy, fw, SPEC.figure, units);
   const wx = under ? x : x + Math.min(fw, fig.width) + u * 4;
-  const what = muted(block(k, wx, 0, x + w - wx, SPEC.what, type(k, 3.3)));
+  const what = muted(balancedBlock(k, wx, 0, x + w - wx, SPEC.what, type(k, 3.3)));
   const wy = under ? below(k, fig) : below(k, fig) - what.height - u * 1.5;
   return {
     els: [pill, fig, placeAt(k, what, wy)] as TextElement[],

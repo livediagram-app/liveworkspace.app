@@ -36,11 +36,11 @@ export const HUB = {
   // Down the left, then down the right: each partner and what it does with the hub.
   spokes: [
     ['Schools', 'Class visits every week'],
-    ['Job club', 'CVs and interviews on Tuesdays'],
+    ['Job club', 'CVs checked on Tuesdays'],
     ['Care homes', 'Books delivered every month'],
-    ['Food bank', 'A collection point in the foyer'],
-    ['Book groups', 'Nine groups, for every age'],
-    ['The council', 'An advice desk on Fridays'],
+    ['Food bank', 'Collecting in the foyer'],
+    ['Book groups', 'Nine groups, all ages'],
+    ['The council', 'Advice desk on Fridays'],
   ] as const,
   facts: [
     ['Visits a year', '212,000'],
@@ -59,7 +59,10 @@ function spokeWords(k: Kit, i: number, x: number, w: number, units: number, left
   const [name, what] = HUB.spokes[i]!;
   const align = left ? { textAlignX: 'right' as const } : {};
   const n = block(k, x, 0, w, name, { ...bold(k, units), ...align });
-  const l = muted(block(k, x, 0, w, what, { ...type(k, units * 0.8), ...align }));
+  // The line kept from ending on a word alone, narrowed toward the spoke (a left one is set to its right edge).
+  const lineProps = { ...type(k, units * 0.8), ...align };
+  const lw = balancedWidth(k, w, what, lineProps);
+  const l = muted(block(k, left ? x + w - lw : x, 0, lw, what, lineProps));
   return { n, l, h: n.height + l.height };
 }
 

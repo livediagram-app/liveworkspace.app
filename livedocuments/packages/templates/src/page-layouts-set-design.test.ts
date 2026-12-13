@@ -248,14 +248,13 @@ describe('the Design infographic layouts', () => {
     for (const id of IDS) {
       for (const box of Object.values(BOXES)) {
         const k = kit(box);
-        const heads = texts(build(id, box)).filter(
+        const built = texts(build(id, box));
+        const heads = built.filter(
           (t) =>
             t.y < box.y + k.u * 40 && t.textBold && !t.textCase && t.label!.split(' ').length > 2,
         );
         const captions = SWEET.circles.flat() as string[];
-        const aim = texts(build(id, box)).filter(
-          (t) => t.label === PILLARS.aim[1] || captions.includes(t.label!),
-        );
+        const aim = built.filter((t) => t.label === PILLARS.aim[1] || captions.includes(t.label!));
         for (const t of [...heads.slice(0, 1), ...aim]) {
           for (const f of WRAP_SLACK)
             if (endsAlone(t, t.width * f))
@@ -264,7 +263,8 @@ describe('the Design infographic layouts', () => {
       }
     }
     expect(alone).toEqual([]);
-  });
+    // Every layout on every page, each text balanced in two wraps: slower than one build.
+  }, 30_000);
 
   it('keep the same texts on every tall page, so words written for one fit another; a square drops at most a few', () => {
     const labels = (id: string, box: (typeof BOXES)[keyof typeof BOXES]) =>

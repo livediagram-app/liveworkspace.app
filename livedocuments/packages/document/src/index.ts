@@ -285,6 +285,8 @@ export * from '@liveworkspace/model-core/rich-text';
 export * from './factories';
 // A template's text sized to its words, one copy for every product.
 export * from '@liveworkspace/element-model/text-fit';
+// Inter's advances, for a layout to wrap as the canvas will where the editor gives it no measure (pages-mode.md).
+export { textAdvanceEm } from '@liveworkspace/model-core/text-advance';
 export * from '@liveworkspace/element-model/label-weight';
 export * from './text-presets';
 export * from '@liveworkspace/model-core/segment-geometry';

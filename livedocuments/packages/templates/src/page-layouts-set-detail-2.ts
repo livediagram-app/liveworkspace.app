@@ -21,7 +21,7 @@ import {
 import { bold, header, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, footBlock } from './page-layouts-set-content';
 import { accentPill, figure, largest } from './page-layouts-set-highlights';
-import { timeIntro } from './page-layouts-set-time-2';
+import { designIntro, designTitle } from './page-layouts-set-design-2';
 import { featureTable } from './layout-table-kit';
 
 /** A text moved to `y` in the box's terms. */
@@ -33,12 +33,9 @@ export const placeAt = <E extends Element>(k: Kit, el: E, y: number): E => ({
 /** The opening every Detail page has under its header line, and where it ends: the title and a quiet lead on a tall
  *  page (`w` wide), the title alone on a square, so the detail under it keeps its size. */
 export function detailIntro(k: Kit, w: number, title: string, lead: string) {
-  const { u } = k;
-  if (shapeOf(k) === 'square') {
-    const t = block(k, 0, u * 11, w, title, bold(k, 6.2));
-    return { els: [t] as Element[], bottom: below(k, t) };
-  }
-  return timeIntro(k, w, title, lead);
+  // The Design pages' intro, its title and lead each kept from ending on a word alone, a landscape title at 6 units.
+  if (shapeOf(k) === 'square') return designTitle(k, w, title);
+  return designIntro(k, w, title, lead, 0, 6);
 }
 
 /** A line at the page's foot over a hairline, quieter or in bold: the small print, a verdict. Returns them and where the
