@@ -1406,7 +1406,9 @@ every one is All Apps. The choice rides in the address (`?apps=livediagram,livep
 keep it, and it shows on liveworkspace.app reached from no app too. One app chosen narrows the lists at the index, as
 before; several are read as every app's and narrowed in the page. Counts and Home's widgets narrow for one app and
 show every app's for several. **Home's hero** follows it: one app chosen shows that app's hero (its backdrop, words and
-kinds); several or All show liveworkspace's (owner, 2026-12-12).
+kinds); several or All show liveworkspace's (owner, 2026-12-12). The button shows up to three logos, then a "+N" for
+the rest, and its chevron; on liveworkspace.app's header under 450px, where it shares the row with Product and Support,
+it is one logo and "+N" for the rest, with no chevron, in a round button (Work Tracker 1786).
 
 #### The Explorer on each app's address (before 2026-12-12)
 
