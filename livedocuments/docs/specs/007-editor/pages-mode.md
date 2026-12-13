@@ -1641,11 +1641,14 @@ button**, an accent disc holding a near-white triangle, set in the middle of a v
   right, the facts stacked and held to the foot over the reply. _When_: one event people should come to; not a programme of sessions (Agenda) or news
   (Announcement).
 - **Product Shot** (`product-shot`, new). _Purpose_: one product sold by its picture: a launch, a shop window, a
-  catalogue page. _Leads the eye_: the product, shown whole on a soft panel. _Parts_: a header line (the shop and the
-  range, "New in"); a soft panel holding the product's picture shown whole (`objectFit: 'contain'`, so a cut-out
-  product is never cropped); the product's name set large beside its price in an accent pill; a quiet line on it; a
-  hairline over three labelled specs; where to buy, in bold, at the foot. A square and a landscape page set the panel
-  down the left and the words down the right, the specs and where to buy held to the foot; a square drops the line.
+  catalogue page. _Leads the eye_: the product's photo. _Parts_: a header line (the shop and the range, "New in"); the
+  product's photo in a frame shaped to a product photo (about square, between 3:4 and 4:3), filling it (`cover`): a
+  normal photo fills the frame edge to edge with no white bands (the canvas draws white under any picture that is not
+  a cut-out, so `contain` would band it), and a cut-out (Remove Background) shows on the page's own surface; the
+  product's name set large beside its price in an accent pill; a quiet line on it; a hairline over three labelled
+  specs; where to buy, in bold, at the foot. A square sets the photo square at the top left with the name, price and
+  line beside it, and the specs across the page under them; a landscape page sets the photo down the left and the
+  words down the right, the specs and where to buy held to the foot, the line dropped where it would meet the specs.
   _When_: one thing for sale; not a sale across a shop or several products.
 - **Photo Gallery** (`photo-gallery`, new). _Purpose_: a set of photos of equal standing with one picked: competition
   winners, a portfolio, a year in pictures. _Leads the eye_: the picked photo, larger, with an accent pill on it.
@@ -1659,7 +1662,8 @@ button**, an accent disc holding a near-white triangle, set in the middle of a v
   large with three markers on it; the credit under it, quieter; the title; a caption; "What you are looking at" over
   three rows under hairlines, each its marker's number in an accent disc, the part in bold and a quiet line. The markers
   are ordinary shapes: the author moves each onto the part it names. A square and a landscape page set the photo down
-  the left and the words down the right, the key held to the foot; a square drops the caption. _When_: a photo with parts worth naming; not a poster read from across a room
+  the left and the words down the right, the key held to the foot; a square drops the caption and spreads the key's
+  rows over the room it leaves, so no gap opens under the title. _When_: a photo with parts worth naming; not a poster read from across a room
   (Poster).
 - **Watch the Video** (`video-feature`, new). _Purpose_: send people to a video: a how-to, a recorded talk, a film.
   _Leads the eye_: the still with a play button in the accent, then the chapters. _Parts_: a header line (who, how
@@ -1668,7 +1672,9 @@ button**, an accent disc holding a near-white triangle, set in the middle of a v
   sets the still across the top and, under it, the title and where to watch on the left and the chapters on the right,
   dropping the lead; a landscape page sets the still, title and lead down the left and the chapters and where to watch
   down the right. _When_: a video to watch; not a still photo (Poster) or a talk's agenda (Agenda).
-- **Travel** (`travel-poster`) and **Coming Soon** (`coming-soon`) (listed above) stay, re-rated at 8.
+- **Travel** (`travel-poster`) and **Coming Soon** (`coming-soon`) (listed above) stay, re-rated at 8. Coming Soon
+  sets its title as one block, its two lines at one size and tight together; Travel holds its empty picture's face
+  (No image yet, Select Image) above its fare stamp.
 
 They replace the old Poster (6: a framed placeholder and a small footer), Behind the Scenes (7: a mosaic with nothing
 leading and its handle line wrapping) and Event (6: icon rows under a placeholder), rebuilt under their ids, and Gig

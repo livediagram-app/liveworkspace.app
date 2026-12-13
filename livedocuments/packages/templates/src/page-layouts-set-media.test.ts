@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   shrinkTextToBox,
   type Element,
+  type ImageElement,
   type ShapeElement,
   type TextElement,
 } from '@livedocuments/document';
@@ -104,11 +105,32 @@ describe('the Media infographic layouts', () => {
         const els = build(id, box);
         const biggest = els.reduce((a, b) => (area(b) > area(a) ? b : a));
         const pic = images(els).reduce((a, b) => (area(b) > area(a) ? b : a));
-        // A product sits on its panel, the picture inside it.
-        if (id === 'product-shot') expect(area(pic) / area(biggest), id).toBeGreaterThan(0.5);
-        else expect(biggest, id).toBe(pic);
+        expect(biggest, id).toBe(pic);
         expect(area(pic) / (box.width * box.height), id).toBeGreaterThan(0.18);
       }
+    }
+  });
+
+  it('fill Product Shot’s frame with the photo, about square, never with bands round it', () => {
+    // The canvas draws white under a picture that is not a cut-out, so `contain` would band a normal photo in white.
+    for (const box of Object.values(BOXES)) {
+      const [pic] = images(build('product-shot', box));
+      expect(pic!.objectFit, box.width + 'x' + box.height).toBe('cover');
+      const aspect = pic!.width / pic!.height;
+      expect(aspect, box.width + 'x' + box.height).toBeGreaterThanOrEqual(0.75);
+      expect(aspect, box.width + 'x' + box.height).toBeLessThanOrEqual(1.4);
+    }
+  });
+
+  it('keep Travel’s empty picture face clear of its fare stamp', () => {
+    for (const box of Object.values(BOXES)) {
+      const els = build('travel-poster', box);
+      const pic = images(els)[0] as ImageElement;
+      const stamp = els.find((el) => el.type === 'shape' && el.shape === 'circle') as ShapeElement;
+      const f = pic.emptyFaceArea!;
+      expect(f, `${box.width}x${box.height}`).toBeDefined();
+      const faceBottom = pic.y + (f.y + f.height) * pic.height;
+      expect(faceBottom, `${box.width}x${box.height}`).toBeLessThanOrEqual(stamp.y);
     }
   });
 

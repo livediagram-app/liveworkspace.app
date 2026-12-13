@@ -1,10 +1,15 @@
-// Posters layouts, part one (docs/specs/007-editor/pages-mode.md "Layouts"): a gig poster, a
-// film's coming soon and an exhibition. Pure builders on the shared kit: the page's content box in,
-// uncoloured elements out. A page taller than SPLIT_RATIO times its width stacks; a squarer or wide
-// one sets the words beside the image.
+// Posters layouts, part one (docs/specs/007-editor/pages-mode.md "Layouts"): a film's coming soon. Pure builders on
+// the shared kit: the page's content box in, uncoloured elements out. A page taller than SPLIT_RATIO times its width
+// stacks; a squarer or wide one sets the words beside the image.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { centredTitle, column, eyebrow, isSplit } from './page-layouts-set-posters-kit';
+import {
+  centredTitle,
+  column,
+  eyebrow,
+  isSplit,
+  matchedTitles,
+} from './page-layouts-set-posters-kit';
 
 const centre = { textAlignX: 'center' } as const;
 
@@ -22,18 +27,26 @@ function comingSoon(k: Kit): Element[] {
     ...(split ? [] : [{ h: 0, grow: 5, draw: (y: number, h: number) => [k.image(0, y, W, h)] }]),
     { h: u * 6, gap: u * 5, draw: (y: number) => [eyebrow(k, x, y, w, 'THIS WINTER', centre)] },
     {
-      h: u * 11,
-      grow: 1,
-      max: u * 17,
+      // The title as one block: its two lines at one size, set tight together (the first held to the block's middle
+      // from above, the second from below), so a short line neither shouts nor drifts away from the long one.
+      h: u * 22,
+      grow: 2,
+      max: u * 34,
       gap: u * 1,
-      draw: (y: number, h: number) => [centredTitle(k, x, y, w, h, 'THE LAST')],
-    },
-    {
-      h: u * 11,
-      grow: 1,
-      max: u * 17,
-      gap: 0,
-      draw: (y: number, h: number) => [centredTitle(k, x, y, w, h, 'LIGHTHOUSE')],
+      draw: (y: number, h: number) => {
+        const [first, second] = matchedTitles(
+          k,
+          [
+            [x, y, w, h / 2, 'THE LAST'],
+            [x, y + h / 2, w, h / 2, 'LIGHTHOUSE'],
+          ],
+          centre,
+        );
+        return [
+          { ...first!, textAlignY: 'bottom' as const },
+          { ...second!, textAlignY: 'top' as const },
+        ];
+      },
     },
     {
       h: split ? u * 12 : u * 7,

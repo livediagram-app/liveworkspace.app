@@ -4,7 +4,7 @@ import type { Element } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import { accentNumber, hairline, labelledFact, labelPx, muted, tagPill } from './slide-layout-kit';
 import { bold, facts, header, kicker, shapeOf, type } from './page-layout-tall-kit';
-import { below, block, footBlock, panel } from './page-layouts-set-content';
+import { below, block, footBlock } from './page-layouts-set-content';
 import { accentPill } from './page-layouts-set-highlights';
 import { at, marker, photo, scrimChip } from './page-layouts-set-media';
 
@@ -23,18 +23,12 @@ export const PRODUCT = {
   buy: 'halden.co/kettle · Free delivery over £40',
 };
 
-/** The product's picture shown whole on a soft panel: the panel, and the frame inset in it (`objectFit: 'contain'`, so
- *  a cut-out product is never cropped). */
-function productPanel(k: Kit, x: number, y: number, w: number, h: number): Element[] {
-  const pad = Math.min(w, h) * 0.12;
-  return [
-    panel(k, x, y, w, h),
-    {
-      ...photo(k, x + pad, y + pad, w - 2 * pad, h - 2 * pad),
-      objectFit: 'contain',
-      borderRadius: 'none',
-    },
-  ];
+/** The product's photo, filling a frame shaped to a product photo (about square, `cover`, the kit's frame): a normal photo
+ *  fills it edge to edge with no bands, and a cut-out (Remove Background) shows on the page's own surface, as close to
+ *  whole as a frame that shape allows. Never `contain`: the canvas draws white under a picture that is not a cut-out, so
+ *  `contain` puts white bands round a normal photo, which read as broken on a dark page. */
+function productPhoto(k: Kit, x: number, y: number, w: number, h: number): Element {
+  return photo(k, x, y, w, h);
 }
 
 /** The price in an accent pill at (x, y), `units` tall type, wide enough for it. */
@@ -44,42 +38,62 @@ function pricePill(k: Kit, x: number, y: number, units: number) {
   return tagPill(k, 'accent', x, y, w, px * 1.9, PRODUCT.price, { textSize: px });
 }
 
-/** Product Shot: a header line, the product on a soft panel, its name set large beside its price in an accent pill, a
- *  line on it, three labelled specs and where to buy. */
+/** Product Shot: a header line, the product's photo, its name set large beside its price in an accent pill, a line on
+ *  it, three labelled specs and where to buy. */
 export function productShotPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const shape = shapeOf(k);
   const top = header(k, ...PRODUCT.header);
-  if (shape !== 'tall') {
-    // The panel down the left; the name, price, line, specs and where to buy down the right.
-    const square = shape === 'square';
-    const panelW = W * (square ? 0.5 : 0.52);
-    const rx = panelW + u * 6;
+  const photoTop = u * 12;
+  if (shape === 'wide') {
+    // The photo down the left, about square; the name, price, line, specs and where to buy down the right.
+    const side = Math.min(H - photoTop, W * 0.5);
+    const rx = side + u * 6;
     const rw = W - rx;
-    // The specs and where to buy from the foot up; a square drops the line so the name and price keep their room.
-    const name = block(k, rx, u * 12, rw, PRODUCT.name, bold(k, square ? 6 : 6.6));
+    const name = block(k, rx, photoTop, rw, PRODUCT.name, bold(k, 6.6));
     const price = pricePill(k, rx, below(k, name) + u * 3, 4);
-    const line = square
-      ? []
-      : [
-          muted(
-            block(k, rx, below(k, name) + u * 6 + price.height, rw, PRODUCT.line, type(k, 3.1)),
-          ),
-        ];
+    const line = muted(
+      block(k, rx, below(k, name) + u * 6 + price.height, rw, PRODUCT.line, type(k, 3.1)),
+    );
     const buy = footBlock(k, rx, rw, PRODUCT.buy, bold(k, 2.8));
     const pitch = u * 11.5;
     const specsY = buy.y - k.box.y - u * 5 - pitch * PRODUCT.specs.length + u * 1;
     return [
       ...top,
-      ...productPanel(k, 0, u * 12, panelW, H - u * 12),
+      productPhoto(k, 0, photoTop, side, H - photoTop),
       name,
       price,
-      ...line,
+      // The line only where it ends clear of the specs.
+      ...(below(k, line) + u * 3 <= specsY - u * 3.5 ? [line] : []),
       hairline(k, rx, specsY - u * 3.5, rw),
       ...PRODUCT.specs.flatMap(([label, value], i) =>
         labelledFact(k, rx, specsY + i * pitch, rw, label, value),
       ),
+      buy,
+    ];
+  }
+  if (shape === 'square') {
+    // The photo square at the top left with the name, price and line beside it; the specs across the page under them
+    // and where to buy at the foot.
+    const buy = footBlock(k, 0, W, PRODUCT.buy, bold(k, 2.8));
+    const specsY = buy.y - k.box.y - u * 13;
+    const side = Math.min(W * 0.56, specsY - u * 8 - photoTop);
+    const rx = side + u * 6;
+    const rw = W - rx;
+    const name = block(k, rx, photoTop, rw, PRODUCT.name, bold(k, 6));
+    const price = pricePill(k, rx, below(k, name) + u * 3, 3.8);
+    const lineY = below(k, name) + u * 6 + price.height;
+    const line = muted(block(k, rx, lineY, rw, PRODUCT.line, type(k, 3)));
+    // The line only where it ends beside the photo.
+    const fits = below(k, line) <= photoTop + side;
+    return [
+      ...top,
+      productPhoto(k, 0, photoTop, side, side),
+      name,
+      price,
+      ...(fits ? [line] : []),
+      ...facts(k, 0, specsY, W, PRODUCT.specs, 2.9),
       buy,
     ];
   }
@@ -91,10 +105,14 @@ export function productShotPage(k: Kit): Element[] {
   const pill = pricePill(k, 0, 0, 4.6);
   const name = block(k, 0, 0, W - pill.width - u * 6, PRODUCT.name, bold(k, roomy ? 7.6 : 7));
   const nameY = lineY - u * 3 - name.height;
-  const panelTop = u * 12;
+  // The photo about square: across the page where the room is that shape, else centred in it, no wider than 4:3 and
+  // no taller than square.
+  const room = nameY - u * 6 - photoTop;
+  const ph = Math.min(room, W);
+  const pw = Math.min(W, ph * (4 / 3));
   return [
     ...top,
-    ...productPanel(k, 0, panelTop, W, nameY - u * 6 - panelTop),
+    productPhoto(k, (W - pw) / 2, photoTop + (room - ph) / 2, pw, ph),
     at(k, name, nameY),
     {
       ...pill,
@@ -318,7 +336,11 @@ export function captionedPhotoPage(k: Kit): Element[] {
       ? []
       : [muted(block(k, rx, below(k, title) + u * 2.5, rw, CAPTIONED.caption, type(k, 3)))];
     const end = below(k, cap[0] ?? title);
-    const fit = keyFit(k, rw, units, Math.min(u * 15, (H - end - u * 13) / 3));
+    // The key spread over the room under the title, held to the foot: on a square, with no caption, its rows take the
+    // room the caption leaves (up to a looser pitch) so no gap opens between the title and the key.
+    const keyTop = end + u * 7;
+    const spread = (H - keyTop - u * 6.5 - u * 10) / 2;
+    const fit = keyFit(k, rw, units, Math.min(u * (square ? 20 : 15), spread));
     return [
       ...top,
       ...markedPhoto(k, 0, u * 11, picW, H - u * 11),
