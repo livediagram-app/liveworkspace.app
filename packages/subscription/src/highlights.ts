@@ -13,6 +13,10 @@ export type ProHighlight = {
   detail: string;
 };
 
+/** History's step up in words: unlimited, or a number of days. */
+export const historyTitle = (days: number | null): string =>
+  days === null ? 'Unlimited Version History' : `${days} Days of History`;
+
 export function proHighlights(tier: PaidTier): ProHighlight[] {
   const free = TIER_LIMITS.free;
   const paid = TIER_LIMITS[tier];
@@ -25,10 +29,7 @@ export function proHighlights(tier: PaidTier): ProHighlight[] {
   return [
     {
       key: 'history',
-      title:
-        paid.historyDays === null
-          ? 'Unlimited Version History'
-          : `${paid.historyDays} Days of History`,
+      title: historyTitle(paid.historyDays),
       detail: `Every snapshot kept, not just ${free.historyDays} days`,
     },
     {

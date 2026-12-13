@@ -113,7 +113,7 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
             <span className="flex items-center justify-between gap-2">
               <span className={`text-[15px] font-semibold ${INK}`}>Pro for Individuals</span>
               <span className="rounded-full bg-slate-950 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white dark:bg-white dark:text-slate-950">
-                Pro
+                <span className="text-optical-centre">Pro</span>
               </span>
             </span>
             <p className="m-0 flex items-baseline gap-1.5">

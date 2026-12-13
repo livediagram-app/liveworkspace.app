@@ -332,7 +332,7 @@ describe('No AI', () => {
     expect(offDoor).not.toHaveBeenCalled();
     const token = { ...person, accountUserId: null, bearer: null, token: { id: 't' } };
     expect(await personAi(env, token, 'kb', null, true, door, offDoor)).toBe('ai-off');
-    expect(offDoor).toHaveBeenLastCalledWith(expect.anything(), 'user_a');
+    expect(offDoor).toHaveBeenLastCalledWith(expect.anything(), 'user_a', undefined, null);
     const bench = { ...token, token: null, verifiedUserId: null, workbench: {} as never };
     expect(await personAi(env, bench, 'kb', null, true, door, offDoor)).toBe('ai-off');
     // A guest has no account choice: asked nothing.

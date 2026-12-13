@@ -85,7 +85,7 @@ export function ProArt({ phone }: { me: ArtState; phone: boolean }) {
                 phone ? 'h-6 w-11 text-[11px]' : 'h-8 w-[60px] text-[13px]'
               }`}
             >
-              Pro
+              <span className="text-optical-centre">Pro</span>
             </span>
           </At>
         </div>

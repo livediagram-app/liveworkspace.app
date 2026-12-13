@@ -4,10 +4,7 @@
 // card only draws it.
 
 import {
-  formatTierLimit,
-  limitRow,
   TIER_NAMES,
-  type LimitKey,
   type OwnerScope,
   type PaidTier,
   proHighlights,
