@@ -216,7 +216,8 @@ describe('<SquareLogoCropper>', () => {
 
   it('zooms with the wheel, the slider and its buttons, each off at its end', () => {
     const { onCrop, stage } = setup();
-    fireEvent.wheel(stage, { deltaY: -100, clientX: 0, clientY: 0 });
+    // The wheel only zooms: the page behind the dialog doesn't scroll with it.
+    expect(fireEvent.wheel(stage, { deltaY: -100, clientX: 0, clientY: 0 })).toBe(false);
     expect(onCrop.mock.lastCall![0].zoom).toBeCloseTo(1.08);
     fireEvent.wheel(stage, { deltaY: 100, clientX: 0, clientY: 0 });
     expect(onCrop.mock.lastCall![0].zoom).toBe(1);

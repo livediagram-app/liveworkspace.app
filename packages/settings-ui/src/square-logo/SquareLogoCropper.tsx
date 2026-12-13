@@ -6,7 +6,7 @@
 // shaded, so what shows is what the badge will show. CropPreview draws the same crop at any size, live, with no
 // encoding while the picture moves.
 
-import { useId, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   MAX_ZOOM,
   drawRect,
@@ -70,11 +70,26 @@ export function SquareLogoCropper({
   const endDrag = (e: PointerEvent<HTMLDivElement>) => {
     if (drag.current?.id === e.pointerId) drag.current = null;
   };
-  const onWheel = (e: WheelEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const at = { x: e.clientX - box.left, y: e.clientY - box.top };
-    onCrop(zoomCrop(picture, CROP_STAGE, crop, crop.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), at));
-  };
+  // The wheel zooms, and only zooms: React's wheel listener is passive, so it is added here, not passive, to keep the
+  // page behind the dialog from scrolling too. It reads the latest crop through a ref kept after each render, added once.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const latest = useRef({ picture, crop, onCrop });
+  useEffect(() => {
+    latest.current = { picture, crop, onCrop };
+  });
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const { picture, crop, onCrop } = latest.current;
+      const box = stage.getBoundingClientRect();
+      const at = { x: e.clientX - box.left, y: e.clientY - box.top };
+      onCrop(zoomCrop(picture, CROP_STAGE, crop, crop.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), at));
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', onWheel);
+  }, []);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.shiftKey ? NUDGE * 4 : NUDGE;
     const moves: Record<string, [number, number]> = {
@@ -103,13 +118,13 @@ export function SquareLogoCropper({
         aria-label={label}
         aria-roledescription="crop area"
         aria-describedby={hintId}
+        ref={stageRef}
         tabIndex={0}
         data-logo-crop-stage=""
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onWheel={onWheel}
         onKeyDown={onKeyDown}
         style={{ width: CROP_STAGE, height: CROP_STAGE }}
         className="relative shrink-0 cursor-grab touch-none select-none overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:cursor-grabbing dark:ring-slate-600"
