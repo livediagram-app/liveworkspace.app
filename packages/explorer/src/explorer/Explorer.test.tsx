@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ComponentType } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
@@ -123,6 +124,119 @@ describe('<Explorer>', () => {
         document.querySelector(`[data-item-card="${makeItem(1).id}"] [data-mark^="time:"]`),
       ).toBeTruthy(),
     );
+  });
+
+  it('with Google Drive connected, marks every own item, hands the bottom bar its sync icon and shows My Work’s pill', async () => {
+    const index = createFakeIndex({ items: [makeItem(1), makeItem(2)] });
+    const client = {
+      config: vi.fn(async () => ({
+        ok: true as const,
+        data: { enabled: true, connected: true, clientId: 'c' },
+      })),
+      marks: vi.fn(async () => ({
+        ok: true as const,
+        data: {
+          marks: [
+            {
+              id: makeItem(1).id,
+              kind: 'item' as const,
+              state: 'synced' as const,
+              notice: null,
+              uploadedAt: makeItem(1).updatedAt,
+            },
+          ],
+          syncing: false,
+          nextPassAt: null,
+          lastSyncedAt: 0,
+          pending: [],
+          pendingTotal: 0,
+        },
+      })),
+      connection: vi.fn(async () => ({ ok: true as const, data: { connected: false as const } })),
+    };
+    client.connection.mockResolvedValue({
+      ok: true as const,
+      data: {
+        connected: true,
+        status: 'ok',
+        rootFolderName: 'liveworkspace',
+        connectedAt: 0,
+        lastSyncedAt: 0,
+        syncing: false,
+        progress: null,
+        items: 1,
+        notices: [],
+        pendingSwitchUntil: null,
+      } as never,
+    });
+    const openCloudSync = vi.fn();
+    const drive = { client, workspaceOrigin: 'https://lw.test', openCloudSync };
+    // The host's bar, drawn by the Explorer under the page, with the icon in the bar's chrome.
+    const footer = ({ sync: Sync }: { sync: ComponentType<{ className: string }> }) => (
+      <div data-host-bar="">
+        <Sync className="bar-chrome" />
+        <button type="button">Settings</button>
+      </div>
+    );
+    const { unmount } = renderExplorer(
+      index,
+      { kind: 'all' },
+      { drive, viewerId: 'user_me', footer },
+    );
+    await waitFor(() =>
+      expect(
+        document.querySelector(`[data-item-row="${makeItem(1).id}"] [data-drive-mark="synced"]`),
+      ).toBeTruthy(),
+    );
+    // Not yet mirrored: waiting from the start, never blank.
+    expect(
+      document.querySelector(`[data-item-row="${makeItem(2).id}"] [data-drive-mark="waiting"]`),
+    ).toBeTruthy();
+    // The bar's icon counts it, left of Settings; the sidebar carries nothing of Drive's.
+    const icon = await screen.findByRole('button', {
+      name: 'Google Drive: Waiting to sync. 1 change',
+    });
+    expect(icon.closest('[data-host-bar]')).toBeTruthy();
+    const settings = screen.getByRole('button', { name: 'Settings' });
+    expect(icon.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(icon.className).toBe('bar-chrome');
+    expect(document.querySelector('aside [data-drive-sync]')).toBeNull();
+    unmount();
+    renderExplorer(index, { kind: 'dashboard' }, { drive, viewerId: 'user_me' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Sync Enabled: Google Drive/ }));
+    expect(openCloudSync).toHaveBeenCalledOnce();
+  });
+
+  it('shows no Drive marks, sync icon or pill for someone not connected', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)] });
+    const client = {
+      config: vi.fn(async () => ({
+        ok: true as const,
+        data: { enabled: true, connected: false, clientId: 'c' },
+      })),
+      marks: vi.fn(),
+      connection: vi.fn(),
+    };
+    const drive = { client: client as never, workspaceOrigin: 'https://lw.test' };
+    renderExplorer(
+      index,
+      { kind: 'dashboard' },
+      {
+        drive,
+        viewerId: 'user_me',
+        footer: ({ sync: Sync }) => (
+          <div data-host-bar="">
+            <Sync className="c" />
+          </div>
+        ),
+      },
+    );
+    await waitFor(() => expect(client.config).toHaveBeenCalled());
+    expect(await screen.findByRole('heading', { name: 'My Work' })).toBeTruthy();
+    expect(document.querySelector('[data-host-bar]')).toBeTruthy();
+    expect(document.querySelector('[data-drive-sync]')).toBeNull();
+    expect(document.querySelector('[data-drive-sync-pill]')).toBeNull();
+    expect(client.marks).not.toHaveBeenCalled();
   });
 
   it("moves a team folder's address onto its team's page in place, keeping its lens", async () => {

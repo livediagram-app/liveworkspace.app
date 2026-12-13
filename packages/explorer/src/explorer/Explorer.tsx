@@ -9,7 +9,17 @@
 // pane, Home's hero heading the pane beside the sidebar.
 
 import { SpaceLayoutsContext } from './space-dash/space-layouts-context';
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { APPS, type App } from '@liveworkspace/index-client';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
 import { useItemCount } from '../data/useItemCount';
@@ -60,8 +70,13 @@ import { WorkKinds, type StartHref } from '../hero/WorkKinds';
 import { ExtrasProvider } from './extras';
 import { useIntentPrefetch } from './use-intent-prefetch';
 import { TeamsProvider, useTeams } from '../teams/context';
-import { DriveReconnectBanner, withDriveMarks } from '../drive/DriveMarks';
+import { withDriveMarks } from '../drive/DriveMarks';
+// Only while Google refuses the stored grant, which a Drive read says after the page is up.
+const DriveReconnectBanner = lazy(() =>
+  import('../drive/DriveReconnectBanner').then((m) => ({ default: m.DriveReconnectBanner })),
+);
 import { useDriveMarks } from '../drive/useDriveMarks';
+import { DriveSyncProvider, LazyDriveSyncButton } from '../drive/drive-context';
 import { quoted } from '../quoted';
 import { useHeroHidden } from './explorer-prefs';
 import type { ExplorerProps } from './explorer-props';
@@ -125,6 +140,7 @@ function ExplorerInner({
   inbox: inboxHost,
   toolbar,
   header,
+  footer,
   onOpenSearch,
   onPrepareSearch,
   startHref,
@@ -202,8 +218,8 @@ function ExplorerInner({
     [viewKey],
   );
   const renderItemMark = useMemo(
-    () => withDriveMarks(hostItemMark, driveMarks),
-    [hostItemMark, driveMarks],
+    () => withDriveMarks(hostItemMark, driveMarks, viewerId ?? null),
+    [hostItemMark, driveMarks, viewerId],
   );
   const extras = useMemo(
     () => ({
@@ -249,98 +265,105 @@ function ExplorerInner({
         onFolderShown={onFolderShown}
         onLensSelected={onLensSelected}
       >
-        <ExtrasProvider
-          accounts={accounts}
-          signedIn={signedIn}
-          signInHref={signInHref}
-          signUpHref={signUpHref}
-          prefetchThumbnail={prefetchThumbnail}
-          onViewToggled={onViewToggled}
-        >
-          <HostExtrasProvider value={extras}>
-            <WelcomeProvider welcome={welcome} active={view.kind === 'home'}>
-              {/* The item an editor's door came from, or Open Containing Folder's, marked in its place. */}
-              <ContainingFolderProvider here={here} arrived={arrivedItem}>
-                <div ref={root} data-explorer="" className="flex min-w-0 flex-1 flex-col">
-                  {/* The header and, on a phone, the sections bar under it: one sticky block, so they stay at the top
+        <DriveSyncProvider host={drive} marks={driveMarks}>
+          <ExtrasProvider
+            accounts={accounts}
+            signedIn={signedIn}
+            signInHref={signInHref}
+            signUpHref={signUpHref}
+            prefetchThumbnail={prefetchThumbnail}
+            onViewToggled={onViewToggled}
+          >
+            <HostExtrasProvider value={extras}>
+              <WelcomeProvider welcome={welcome} active={view.kind === 'home'}>
+                {/* The item an editor's door came from, or Open Containing Folder's, marked in its place. */}
+                <ContainingFolderProvider here={here} arrived={arrivedItem}>
+                  <div ref={root} data-explorer="" className="flex min-w-0 flex-1 flex-col">
+                    {/* The header and, on a phone, the sections bar under it: one sticky block, so they stay at the top
                   together as the page scrolls, never overlapping, whatever the host's header measures. */}
-                  <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
-                    {header ? (
-                      header({
-                        search: heroOnHome ? null : <BarSearch toolbar={toolbar} />,
-                        scope: <HeaderScope />,
-                      })
-                    ) : heroOnHome && !inApp ? null : (
-                      // A banner landmark, as a host's header is: the Which apps switch beside the box is in one.
-                      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
-                        {/* A `search` container, as a host's slot is: the bar leaves it when its square won't fit. */}
-                        <div className="@container/search min-w-0 flex-1 sm:mx-auto sm:max-w-md">
-                          {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
-                        </div>
-                        <HeaderScope />
-                      </header>
-                    )}
-                    <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
-                  </div>
-                  <main className={EXPLORER_MAIN}>
-                    {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. It stays on screen
+                    <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
+                      {header ? (
+                        header({
+                          search: heroOnHome ? null : <BarSearch toolbar={toolbar} />,
+                          scope: <HeaderScope />,
+                        })
+                      ) : heroOnHome && !inApp ? null : (
+                        // A banner landmark, as a host's header is: the Which apps switch beside the box is in one.
+                        <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
+                          {/* A `search` container, as a host's slot is: the bar leaves it when its square won't fit. */}
+                          <div className="@container/search min-w-0 flex-1 sm:mx-auto sm:max-w-md">
+                            {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
+                          </div>
+                          <HeaderScope />
+                        </header>
+                      )}
+                      <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
+                    </div>
+                    <main className={EXPLORER_MAIN}>
+                      {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. It stays on screen
                     as the pane scrolls: the aside itself is sticky (a sticky child of an aside no taller than it never
                     sticks), just under the header, no taller than the screen less the header and the bottom bar, and
                     a long tree scrolls inside it. */}
-                    <aside
-                      className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
-                      aria-label="Sections"
-                      // A list's code, should the page not yet have been idle: a pointer or focus reaching the sections
-                      // fetches it before the press (lazy-panes.ts ItemsPane).
-                      onPointerEnter={preloadLists}
-                      onFocus={preloadLists}
-                    >
-                      <div className="px-1 py-1">
-                        <Sidebar />
-                      </div>
-                    </aside>
-                    {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
-                    <section ref={paneRef} className={EXPLORER_PANE}>
-                      {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
-                      phone, flush to the screen's edges, and a rounded panel from `sm`. */}
-                      {hero.mounted ? (
-                        <div
-                          data-home-hero-fold={hero.open ? 'open' : 'closed'}
-                          inert={!hero.open}
-                          aria-hidden={!hero.open || undefined}
-                          className={`grid transition-[grid-template-rows,opacity,margin] duration-long ease-out motion-reduce:transition-none ${
-                            hero.open
-                              ? '-mx-4 -mt-8 mb-6 grid-rows-[1fr] opacity-100 sm:mx-0 sm:mt-0 sm:mb-8'
-                              : 'grid-rows-[0fr] opacity-0'
-                          }`}
-                        >
-                          <div className="min-h-0 overflow-hidden">
-                            <HeroWithCount startHref={startHref} onHide={hideHero} />
-                          </div>
+                      <aside
+                        className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
+                        aria-label="Sections"
+                        // A list's code, should the page not yet have been idle: a pointer or focus reaching the sections
+                        // fetches it before the press (lazy-panes.ts ItemsPane).
+                        onPointerEnter={preloadLists}
+                        onFocus={preloadLists}
+                      >
+                        <div className="px-1 py-1">
+                          <Sidebar />
                         </div>
-                      ) : null}
-                      <Pane view={view} hero={heroOnHome} homeCard={homeCard} />
-                    </section>
-                  </main>
-                  {drive && driveMarks.needsReconnect ? (
-                    <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
-                  ) : null}
-                </div>
-              </ContainingFolderProvider>
-            </WelcomeProvider>
-            {/* Inside the host's extras: Offline's dialogs run its verbs. */}
-            <ExplorerDialogs />
-            <SyncPlaces />
-          </HostExtrasProvider>
-          {trashedOnArrival ? <ArrivalUndo trashed={trashedOnArrival} /> : null}
-          {archivedOnArrival ? (
-            <ArrivalNotice
-              text={`Moved ${quoted(archivedOnArrival.title || 'Untitled')} to Archived.`}
-              tone="success"
-            />
-          ) : null}
-          {arrivalNotice ? <ArrivalNotice text={arrivalNotice} tone="warning" /> : null}
-        </ExtrasProvider>
+                      </aside>
+                      {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
+                      <section ref={paneRef} className={EXPLORER_PANE}>
+                        {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
+                      phone, flush to the screen's edges, and a rounded panel from `sm`. */}
+                        {hero.mounted ? (
+                          <div
+                            data-home-hero-fold={hero.open ? 'open' : 'closed'}
+                            inert={!hero.open}
+                            aria-hidden={!hero.open || undefined}
+                            className={`grid transition-[grid-template-rows,opacity,margin] duration-long ease-out motion-reduce:transition-none ${
+                              hero.open
+                                ? '-mx-4 -mt-8 mb-6 grid-rows-[1fr] opacity-100 sm:mx-0 sm:mt-0 sm:mb-8'
+                                : 'grid-rows-[0fr] opacity-0'
+                            }`}
+                          >
+                            <div className="min-h-0 overflow-hidden">
+                              <HeroWithCount startHref={startHref} onHide={hideHero} />
+                            </div>
+                          </div>
+                        ) : null}
+                        <Pane view={view} hero={heroOnHome} homeCard={homeCard} />
+                      </section>
+                    </main>
+                    {drive && driveMarks.needsReconnect ? (
+                      <Suspense fallback={null}>
+                        <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
+                      </Suspense>
+                    ) : null}
+                  </div>
+                  {/* The host's bottom bar, with Google Drive's sync icon left of its Settings (drive.md "The
+                      Explorer's sync indicator"): inside the Drive state, so the icon reads it. */}
+                  {footer?.({ sync: LazyDriveSyncButton })}
+                </ContainingFolderProvider>
+              </WelcomeProvider>
+              {/* Inside the host's extras: Offline's dialogs run its verbs. */}
+              <ExplorerDialogs />
+              <SyncPlaces />
+            </HostExtrasProvider>
+            {trashedOnArrival ? <ArrivalUndo trashed={trashedOnArrival} /> : null}
+            {archivedOnArrival ? (
+              <ArrivalNotice
+                text={`Moved ${quoted(archivedOnArrival.title || 'Untitled')} to Archived.`}
+                tone="success"
+              />
+            ) : null}
+            {arrivalNotice ? <ArrivalNotice text={arrivalNotice} tone="warning" /> : null}
+          </ExtrasProvider>
+        </DriveSyncProvider>
       </ExplorerProvider>
     </SpaceLayoutsContext.Provider>
   );

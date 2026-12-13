@@ -150,8 +150,10 @@ export class Mirror {
     return connectionAnswer(this.deps.store, this.deps.environment, now);
   }
 
-  marks(personId: string): DriveMarksAnswer {
-    return this.connection(personId) ? marksAnswer(this.deps.store) : { marks: [] };
+  /** Each item's mark, what the next pass will write, and when it is due (the object's alarm). */
+  async marks(personId: string): Promise<DriveMarksAnswer> {
+    if (!this.connection(personId)) return { marks: [] };
+    return marksAnswer(this.deps.store, await this.deps.scheduler.getAlarm());
   }
 
   /** An hour-long access token for the Picker, DRIVE_PICKER_TOKENS_PER_MINUTE a minute. */

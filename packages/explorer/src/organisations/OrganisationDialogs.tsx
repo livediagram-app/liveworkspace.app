@@ -103,10 +103,13 @@ export function InvitePeopleDialog({
   page,
   onClose,
   onSent,
+  onImport,
 }: {
   page: OrganisationPage;
   onClose: () => void;
   onSent: () => void;
+  /** "Inviting a lot of people? Import From CSV": Import From CSV in this dialog's place. */
+  onImport?: () => void;
 }) {
   const { host } = useTeams();
   const toast = useToast();
@@ -188,6 +191,18 @@ export function InvitePeopleDialog({
           <option value="admin">Admin</option>
         </select>
       </div>
+      {onImport ? (
+        <p className="m-0 text-[12.5px] text-slate-500 dark:text-slate-400">
+          Inviting a lot of people?{' '}
+          <button
+            type="button"
+            onClick={onImport}
+            className="cursor-pointer rounded font-semibold text-brand-700 underline decoration-brand-700/35 underline-offset-[3px] hover:decoration-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-brand-300 dark:decoration-brand-300/35"
+          >
+            Import From CSV
+          </button>
+        </p>
+      ) : null}
     </FormDialog>
   );
 }

@@ -64,6 +64,34 @@ describe('auditSentence', () => {
     expect(org('merged', { from: 'Acme' })).toBe('Ann Lee merged in Acme');
     expect(org('billing_changed')).toBe('Ann Lee changed the organisation’s billing');
     expect(org('something_new')).toBe('Ann Lee changed the organisation');
+    expect(org('people_imported', { added: '41', teams: '5' })).toBe(
+      'Ann Lee imported 41 people into 5 teams from a CSV',
+    );
+    expect(org('people_imported', { added: '1', teams: '1' })).toBe(
+      'Ann Lee imported 1 person into 1 team from a CSV',
+    );
+    expect(
+      auditDetail(
+        ev('organisation_changed', {
+          detail: {
+            change: 'people_imported',
+            created: 'Partnerships',
+            skipped: '5',
+            emails: 'false',
+          },
+        }),
+      ),
+    ).toBe('Created Partnerships · 5 rows skipped · No emails');
+    expect(
+      auditDetail(
+        ev('organisation_changed', {
+          detail: { change: 'people_imported', skipped: '1', emails: 'true' },
+        }),
+      ),
+    ).toBe('1 row skipped · Invitations emailed');
+    expect(auditDetail(ev('organisation_changed', { detail: { change: 'people_imported' } }))).toBe(
+      'No emails',
+    );
     expect(
       auditDetail(
         ev('organisation_changed', { detail: { change: 'billing_changed', billing: 'all_teams' } }),

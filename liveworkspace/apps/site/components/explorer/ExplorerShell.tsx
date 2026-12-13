@@ -18,7 +18,8 @@
 // there alike, over liveworkspace's account API (createTeamsHost with accountFetch).
 //
 // Under it all, the bottom bar the apps' Explorers had (ExplorerBottomBar.tsx): Search, which opens the Search panel
-// (loaded only when first wanted), Settings and Appearance. The header's and Home's hero's search boxes open the same
+// (loaded only when first wanted), Google Drive's sync icon (the Explorer draws the bar through its `footer`, handing it
+// the icon), Settings and Appearance. The header's and Home's hero's search boxes open the same
 // panel (Work Tracker 1574).
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -30,6 +31,7 @@ import {
   useMemo,
   useState,
   useSyncExternalStore,
+  type ComponentType,
   type CSSProperties,
   type ReactNode,
 } from 'react';
@@ -61,7 +63,8 @@ import { useSession } from '@/lib/session';
 import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
 import { WELCOME_PATH, welcomeHref } from '@/lib/onboarding';
 import { SetupCard } from './SetupCard';
-import { explorerDrive } from '@/lib/drive/client';
+import { DRIVE_SETTINGS_PARAM, explorerDrive } from '@/lib/drive/client';
+import { withCloudSyncOpen } from '@liveworkspace/drive/client';
 import { appSignInHref, appSignUpHref } from '@/lib/explorer/app-session';
 import {
   ENDED_PARAM,
@@ -293,8 +296,22 @@ export function ExplorerShell() {
     );
   }, [app, inNoApp]);
   const signedIn = identity?.kind === 'account';
-  // Google Drive's marks and reconnect banner, for an account (a guest has no Drive to sync with).
-  const drive = useMemo(() => (signedIn ? explorerDrive() : null), [signedIn]);
+  // Google Drive's marks, the bottom bar's sync icon, Sync Enabled pill and reconnect banner, for an account (a guest has no Drive to sync
+  // with). Cloud Sync opens in place: the address names it (`?settings=profile&section=cloud-sync`) and the Settings
+  // panel opens on it (useExplorerSettingsPanel).
+  const drive = useMemo(
+    () =>
+      signedIn
+        ? {
+            ...explorerDrive(),
+            openCloudSync: () => {
+              const asked = new URL(withCloudSyncOpen(window.location.href, DRIVE_SETTINGS_PARAM));
+              router.replace(`${window.location.pathname}${asked.search}`, { scroll: false });
+            },
+          }
+        : null,
+    [signedIn, router],
+  );
   // Signing in comes back here: through the app's own sign-in on its address.
   const explorerSignInHref = host
     ? appSignInHref(pathname || '/explorer')
@@ -435,6 +452,20 @@ export function ExplorerShell() {
   }, [colourApp]);
 
   if (!ready) return null;
+  // The bottom bar, drawn by the Explorer once it is up (with Google Drive's sync icon, its `footer`) and by this page
+  // before. A plain function: the Explorer calls it as it renders.
+  const bottomBar = ({ sync }: { sync?: ComponentType<{ className: string }> }) => (
+    <ExplorerBottomBar
+      appName={arrived.app ? siteOfApp(arrived.app).name : null}
+      onOpenSearch={tapSearch}
+      onPrepareSearch={prepareSearch}
+      settingsHref={null}
+      onOpenSettings={hasSettings ? openSettings : undefined}
+      onPrepareSettings={hasSettings ? prepareSettings : undefined}
+      settingsKept={signedIn ? 'account' : 'browser'}
+      sync={sync}
+    />
+  );
   return (
     // Pro around the whole page (site.md "The Explorer"): the Library's usage and limit notices know the tier too, not
     // only the account menu. Nothing is asked until the person is known, and nothing for a guest.
@@ -510,6 +541,7 @@ export function ExplorerShell() {
             defaultFolderOptions={defaultFolderOptionsFor(app)}
             onLensSelected={trackLens}
             onViewToggled={trackViewToggled}
+            footer={bottomBar}
           />
         ) : (
           <>
@@ -518,15 +550,8 @@ export function ExplorerShell() {
             {failed ? <ExplorerUnreachable onRetry={retryIdentity} /> : <ExplorerSkeleton />}
           </>
         )}
-        <ExplorerBottomBar
-          appName={arrived.app ? siteOfApp(arrived.app).name : null}
-          onOpenSearch={tapSearch}
-          onPrepareSearch={prepareSearch}
-          settingsHref={null}
-          onOpenSettings={hasSettings ? openSettings : undefined}
-          onPrepareSettings={hasSettings ? prepareSettings : undefined}
-          settingsKept={signedIn ? 'account' : 'browser'}
-        />
+        {/* While the Explorer is up it draws the bar itself (its footer), handing it Google Drive's sync icon. */}
+        {identity && !itemArrival.pending ? null : bottomBar({})}
         {shownSettings && signedIn ? (
           <Suspense fallback={null}>
             <SiteSettingsDialog

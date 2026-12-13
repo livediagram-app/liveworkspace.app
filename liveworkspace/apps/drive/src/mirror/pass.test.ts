@@ -80,7 +80,9 @@ describe('the first mirror', () => {
       lwApp: 'livehuddle',
       lwOrigin: ORIGIN,
     });
-    expect(h.mirror.marks(PERSON).marks.find((m) => m.id === space.id)!.state).toBe('synced');
+    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === space.id)!.state).toBe(
+      'synced',
+    );
   });
 
   it('writes in batches, with progress, and finishes in the next alarms', async () => {
@@ -166,12 +168,12 @@ describe('outbound', () => {
     await h.pass();
     expect(h.doors.exports).toEqual([]);
     // Waiting for the interval, and scheduled for when it ends.
-    expect(h.mirror.marks(PERSON).marks.find((m) => m.id === a.id)!.state).toBe('waiting');
+    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.state).toBe('waiting');
     expect(h.alarm.at).toBeLessThanOrEqual(h.clock.now() + DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
     h.clock.advance(DRIVE_ITEM_MIN_WRITE_INTERVAL_MS);
     await h.runDue();
     expect(h.doors.exports).toEqual([a.id]);
-    expect(h.mirror.marks(PERSON).marks.find((m) => m.id === a.id)!.state).toBe('synced');
+    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.state).toBe('synced');
   });
 
   it('bins a purged item’s file, never deleting it', async () => {
@@ -208,11 +210,11 @@ describe('outbound', () => {
     h.google.fail({ status: 500, match: (r) => r.path.startsWith('/upload') });
     await connected();
     expect(h.fileOf(a.id)).toBeUndefined();
-    const marks = h.mirror.marks(PERSON).marks;
+    const marks = (await h.mirror.marks(PERSON)).marks;
     expect(marks.filter((m) => m.state === 'failed').map((m) => m.id)).toHaveLength(1);
     await h.pass();
     expect(h.fileOf(b.id)).toBeDefined();
-    expect(h.mirror.marks(PERSON).marks.find((m) => m.id === b.id)!.state).toBe('synced');
+    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === b.id)!.state).toBe('synced');
   });
 });
 
@@ -243,7 +245,9 @@ describe('inbound', () => {
     h.google.userMove(h.fileOf(a.id)!.id, unseen);
     await h.pass();
     expect(h.index.items.get(a.id)!.folderId).toBeNull();
-    expect(h.mirror.marks(PERSON).marks.find((m) => m.id === a.id)!.notice).toBe('unseen_folder');
+    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.notice).toBe(
+      'unseen_folder',
+    );
     expect(h.mirror.connectionSummary(PERSON)).toMatchObject({
       notices: [{ id: a.id, kind: 'item', name: 'Flow' }],
     });

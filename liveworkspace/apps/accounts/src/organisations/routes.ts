@@ -2,6 +2,9 @@
 // session's on liveworkspace.app and an app's bearer, as the team routes are.
 
 import { setDomains } from './domains.ts';
+import { sendTeamInviteEmail } from '../email.ts';
+import { signupAppOf } from '../lifecycle.ts';
+import { importPeople, readImportOptions, type ImportedInvitation } from './import.ts';
 import { setOrganisationAiOff } from '../ai-keys/no-ai-scopes.ts';
 import type { Env } from '../env.ts';
 import type { Actor } from '../teams.ts';
@@ -64,6 +67,16 @@ export async function organisationRoutes(
   if (sub === 'domains' && !subId && method === 'PUT') {
     return answer(await setDomains(db, actor, id, (await readBody(request)).domains));
   }
+  // Import From CSV: many people at once, checked first (organisations.md "Importing people from a CSV"), admins only.
+  if (sub === 'import' && !subId && method === 'POST') {
+    const body = await readBody(request);
+    const options = readImportOptions(body);
+    const result = await importPeople(db, actor, id, body.rows, options);
+    if (!result.ok || !('invitations' in result.value)) return answer(result);
+    const { invitations, ...done } = result.value;
+    const emailsFailed = options.sendEmails ? await sendImportEmails(env, actor, invitations) : 0;
+    return json({ ...done, emailsSent: options.sendEmails, emailsFailed });
+  }
   // AI in Teams: AI off in every one of its teams' work, its admins only (organisations.md "AI in Teams").
   if (sub === 'ai-off' && !subId && method === 'PUT') {
     return answer(await setOrganisationAiOff(db, actor, id, (await readBody(request)).off));
@@ -116,4 +129,38 @@ export async function organisationRoutes(
     return answer(await mergeOrganisations(db, actor, id, (await readBody(request)).from));
   }
   return null;
+}
+
+/** Emails sent at once by an import: a handful in flight, never a thousand, within the email service's limits. */
+export const IMPORT_EMAIL_GROUP = 10;
+
+/** Each imported invitation's email, IMPORT_EMAIL_GROUP at a time, as Invite People sends one. Answers how many failed:
+ *  the invitation stands either way, seen when the person signs in. */
+export async function sendImportEmails(
+  env: Env,
+  actor: Actor,
+  invitations: readonly ImportedInvitation[],
+): Promise<number> {
+  const app = await signupAppOf(env.AUTH_DB, actor.id);
+  let failed = 0;
+  for (let at = 0; at < invitations.length; at += IMPORT_EMAIL_GROUP) {
+    const sent = await Promise.allSettled(
+      invitations.slice(at, at + IMPORT_EMAIL_GROUP).map((invite) =>
+        sendTeamInviteEmail(env, {
+          to: invite.email,
+          teamName: invite.teamName,
+          inviterName: actor.name ?? '',
+          declineToken: invite.declineToken,
+          app,
+        }),
+      ),
+    );
+    for (const s of sent) {
+      if (s.status === 'rejected') {
+        failed++;
+        console.error('[organisations] import email failed', s.reason);
+      }
+    }
+  }
+  return failed;
 }

@@ -938,7 +938,9 @@ between them, the same on every space and in every app's Explorer:
   folders, a team's an item of that team, Offline's an item kept in this browser; a drop does what it did (an item
   through its Delete with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
 - **The header**: a team's is the team's ([A team's page](#a-teams-page)). My Work's is its sky disc, **My Work**
-  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
+  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), beside it a
+  "Sync Enabled" pill with Google Drive's logo while their Google Drive is connected, which opens Settings › Cloud Sync
+  ([drive.md](../005-drive/drive.md#my-works-sync-enabled-pill), Work Tracker 1782), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
   disc, **Offline** and "Kept in this browser only". Inside a folder the page is the folder's, with no tabs, as a
   team's folder always was.
 - **The toolbar**: under the tabs, one row: the lens's chips (Made by AI, Edited, People, ...) on the left and the
@@ -1408,7 +1410,8 @@ before; several are read as every app's and narrowed in the page. Counts and Hom
 show every app's for several. **Home's hero** follows it: one app chosen shows that app's hero (its backdrop, words and
 kinds); several or All show liveworkspace's (owner, 2026-12-12). The button shows up to three logos, then a "+N" for
 the rest, and its chevron; on liveworkspace.app's header under 450px, where it shares the row with Product and Support,
-it is one logo and "+N" for the rest, with no chevron, in a round button (Work Tracker 1786).
+it is the first chosen app's logo alone, with no chevron, in a round button; its name ("Which apps: 5 Apps")
+still says how many (Work Tracker 1786).
 
 #### The Explorer on each app's address (before 2026-12-12)
 
@@ -1894,6 +1897,9 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
   people of its teams), each a round coloured tile, name over email, with their teams (the first two as chips, the rest behind **+N**, which lists
   every team with the person's role in it, so 10+ teams never break the row) and their role,
   and **Make Admin** / **Remove Admin** (never the last).
+  **Import From CSV** sits beside **Find a person** (and Invite People links to it): many people at once from a
+  spreadsheet, checked and reported before anything is saved ([organisations.md "Importing people from a
+  CSV"](../003-accounts/organisations.md#importing-people-from-a-csv)).
 - **Billing**: the organisation's subscription ([subscription.md](../019-subscription/subscription.md#organisations)):
   its state, **Subscribe** or **Manage Billing** (the portal: payment method, invoices, cancelling), "Pro for" (read
   "Pro for, once you subscribe" before it subscribes), and the seats and cost of each covered team and in total.
