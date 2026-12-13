@@ -63,6 +63,13 @@ OAuth client (`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; without them the bu
 It takes Google's first and last name and leaves its picture behind, and an address that already
 has an account (made with a code) signs in to that same account. The page hands the signed OAuth
 request to `/sign-in/social`, and the provider finishes it when Google sends the browser back.
+Signing in with Google reaches an account only through the Google account with **the same email address**: under the
+button `/sign-in` says so (`/sign-up` doesn't: a new account takes Google's own address) ("Signing in with Google needs the Google account with the same email address as your
+liveworkspace account. Google Drive can use any Google account."), since a Google account of another address makes a
+new account instead. Google Drive's connection ([005-drive](../005-drive/drive.md#connecting)) is never a way to sign
+in. Both `callbackURL` and `errorCallbackURL` are the page itself, so a refusal comes back to it with
+`?error=<code>`, said in the words every Google refusal uses (`@liveworkspace/sites/google-refusals`), never as an
+expired link.
 From `/sign-up`, the provider sends the browser back to `/sign-up`, which sees it is signed in and
 finishes the registration as the email form does.
 
@@ -259,7 +266,16 @@ sign-in route shows a calm page instead:
   warning icon, a title and one calm line. Our side failing: **Signing In Hit a Problem**, nothing made was lost, try
   again in a moment. Too many tries (`429`): **Too Many Tries Just Now**, wait a minute. A request refused (`4xx`, or
   Better Auth's error page for anything but a server error): **This Sign-In Didn’t Work**, the link may have expired
-  or been opened twice. The status code stays the answer's own.
+  or been opened twice. The status code stays the answer's own. Better Auth's error page words each code it knows
+  for what it is, never as an expired link (Work Tracker 1776), from `@liveworkspace/sites/google-refusals`: another
+  email address (`email_does_not_match`) is **That Google Account Uses Another Email** ("Signing in with Google needs
+  the Google account with the same email address as your liveworkspace account. Google Drive can use any Google
+  account."); a Google account already on another account (`account_already_linked_to_different_user`), an address
+  Google hasn't verified (`email_not_verified`, `account_not_linked`), no address (`email_not_found`), a cancel at
+  Google (`access_denied`), a trip that went stale or started in another tab (`state_mismatch`, `state_not_found`,
+  `state_invalid`, `please_restart_the_process`, `invalid_code`, `no_code`) and a link that couldn't be saved
+  (`unable_to_link_account`) each have their own title and line. Only a code it doesn't know keeps the expired-link
+  words. Every flow we start passes its own `errorCallbackURL`, so this page is the last resort.
 - **The way back.** The button goes to the app the sign-in came from. An authorize that names an app's callback
   (`redirect_uri` on one of our apps' origins in this environment, path `/api/auth/callback`) with its `state` sends
   the button there with `error=server_error` (`temporarily_unavailable` for too many tries, `invalid_request` for a

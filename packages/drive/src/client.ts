@@ -129,7 +129,8 @@ export const DRIVE_RETURN_PARAM = 'return';
 /** Set by /drive/connected on the page it returns to, once: `connected` (a consent was taken) or `cancelled` (the
  *  person cancelled at Google). Cloud Sync's row reads it and takes it away. */
 export const DRIVE_OUTCOME_PARAM = 'drive';
-export type DriveReturnOutcome = 'connected' | 'cancelled';
+// `failed`: a connect the service refused, sent back only to a page that says so in place (the welcome's Connect step).
+export type DriveReturnOutcome = 'connected' | 'cancelled' | 'failed';
 
 /** `href` with the outcome set on it. */
 export function withDriveOutcome(href: string, outcome: DriveReturnOutcome): string {
@@ -141,7 +142,7 @@ export function withDriveOutcome(href: string, outcome: DriveReturnOutcome): str
 /** The outcome a page was returned to with, if any. */
 export function driveOutcomeOf(search: string): DriveReturnOutcome | null {
   const value = new URLSearchParams(search).get(DRIVE_OUTCOME_PARAM);
-  return value === 'connected' || value === 'cancelled' ? value : null;
+  return value === 'connected' || value === 'cancelled' || value === 'failed' ? value : null;
 }
 
 /** The Settings section Cloud Sync is, as a deep link's `section` names it (settingsSectionId("Cloud Sync")). */

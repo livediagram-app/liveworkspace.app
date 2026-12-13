@@ -125,22 +125,30 @@ export type ConnectedView =
     };
 
 /** What the service's answer to the code means for the page. `fallback` is the return page this tab remembered (or
- *  the Explorer), for an answer that names none. */
+ *  the Explorer), for an answer that names none. `inPlace` names a return page that says a failure itself (the
+ *  welcome's Connect step): a failure goes straight back there with `?drive=failed` rather than stopping here, so it
+ *  never leaves the welcome (drive.md "Connecting", Work Tracker 1776). */
 export function connectedView(
   result: DriveResult<DriveConnectAnswer>,
   fallback: string,
+  inPlace: (returnTo: string) => boolean = () => false,
 ): ConnectedView {
+  const failed = (
+    reason: Extract<ConnectedView, { kind: 'failed' }>['reason'],
+    returnTo: string,
+  ): ConnectedView =>
+    inPlace(returnTo)
+      ? { kind: 'leave', to: withDriveOutcome(returnTo, 'failed') }
+      : { kind: 'failed', reason, returnTo };
   if (!result.ok) {
-    return {
-      kind: 'failed',
-      reason:
-        result.error === 'invalid_state'
-          ? 'invalid_state'
-          : result.error === 'offline'
-            ? 'offline'
-            : 'refused',
-      returnTo: fallback,
-    };
+    return failed(
+      result.error === 'invalid_state'
+        ? 'invalid_state'
+        : result.error === 'offline'
+          ? 'offline'
+          : 'refused',
+      fallback,
+    );
   }
   const answer = result.data;
   switch (answer.outcome) {
@@ -149,7 +157,17 @@ export function connectedView(
     case 'switch_pending':
       return { kind: 'switch', returnTo: answer.returnTo, until: answer.until };
     case 'no_refresh_token':
-      return { kind: 'failed', reason: 'no_refresh_token', returnTo: answer.returnTo };
+      return failed('no_refresh_token', answer.returnTo);
+  }
+}
+
+/** Whether a return page is liveworkspace's welcome (`/welcome`, on any origin the service let through), which says a
+ *  Drive failure in place. */
+export function isWelcomeReturn(returnTo: string, welcomePath: string): boolean {
+  try {
+    return new URL(returnTo).pathname === welcomePath;
+  } catch {
+    return false;
   }
 }
 

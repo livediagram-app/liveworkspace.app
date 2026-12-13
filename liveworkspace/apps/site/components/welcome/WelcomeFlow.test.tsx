@@ -42,6 +42,7 @@ vi.mock('@/lib/drive/client', () => ({
 }));
 vi.mock('@/lib/account-security', () => ({
   accountSecurity: { signInMethods: async () => null, connectGoogle: async () => false },
+  connectGoogleToWelcome: async () => false,
 }));
 
 const { WelcomeFlow } = await import('./WelcomeFlow');
@@ -365,6 +366,24 @@ describe('a trip out to Google from Connect', () => {
     expect(screen.queryByText(/Welcome back/)).toBeNull();
     expect(assign).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(AWAY_KEY)).toBeNull();
+  });
+
+  // Work Tracker 1776: Google refused the link (another email address). The step comes back as it was, with the
+  // reason in place, never Better Auth's error page and never out of the welcome.
+  it('comes back to Connect from a refused Google link, restored, with the reason inline', async () => {
+    remember({ at: Date.now() - 60_000, screen: 'connect' });
+    setup({ status: 'open', step: 'connect', skipped: [], done: ['you'] });
+    sessionStorage.setItem(AWAY_KEY, '1');
+    window.history.replaceState(null, '', '/welcome?step=connect&error=email_does_not_match');
+    render(<WelcomeFlow />);
+    await heading('Connect what you already use.');
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/That Google account uses a different email address/);
+    expect(alert.textContent).toMatch(/Google Drive can use any Google account/);
+    expect(screen.queryByText(/Welcome back/)).toBeNull();
+    expect(assign).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('?step=connect');
   });
 });
 

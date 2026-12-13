@@ -1,0 +1,144 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withDriveOutcome, type DriveResult } from '@liveworkspace/drive/client';
+import { defaultReturn, rememberConsent } from '@/lib/drive/pages';
+import { DriveConnectedPage } from './DriveConnectedPage';
+
+// /drive/connected, Google's way back (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): a cancel goes back
+// where the connect started, and a failure goes back to the welcome's Connect step, which says it there, or stops on
+// this page from anywhere else (Work Tracker 1776).
+const ORIGIN = 'https://lw.test';
+const WELCOME = `${ORIGIN}/welcome?step=connect`;
+const SETTINGS = `${ORIGIN}/explorer?settings=profile`;
+
+const session = vi.hoisted(() => ({ state: 'in' as 'in' | 'out' | 'checking' }));
+vi.mock('@/lib/session', async (actual) => ({
+  ...(await actual<typeof import('@/lib/session')>()),
+  useSession: () =>
+    session.state === 'in'
+      ? { state: 'in', name: 'Ada', fullName: 'Ada Lovelace', colour: null, picture: null }
+      : { state: session.state },
+}));
+vi.mock('@/lib/explorer/page-app', async (actual) => ({
+  ...(await actual<typeof import('@/lib/explorer/page-app')>()),
+  workspaceOrigin: () => 'https://lw.test',
+}));
+const connect = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/drive/client', async (actual) => ({
+  ...(await actual<typeof import('@/lib/drive/client')>()),
+  driveClient: { connect },
+}));
+
+let root: Root;
+let host: HTMLDivElement;
+let replace: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  session.state = 'in';
+  connect.mockReset();
+  sessionStorage.clear();
+  replace = vi.fn();
+  const real = window.location;
+  const live = Object.create(null) as Location;
+  for (const key of ['href', 'origin', 'host', 'pathname', 'search', 'hash'] as const)
+    Object.defineProperty(live, key, { get: () => real[key] });
+  Object.defineProperty(live, 'replace', { get: () => replace });
+  vi.spyOn(window, 'location', 'get').mockReturnValue(live);
+  host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.restoreAllMocks();
+  window.history.replaceState(null, '', '/');
+});
+
+/** Google's way back to this page, with the consent this tab started from `returnTo` (if any) remembered. */
+async function openWith(search: string, returnTo?: string) {
+  const state = new URLSearchParams(search).get('state');
+  if (returnTo && state) rememberConsent(() => sessionStorage, state, returnTo);
+  window.history.replaceState(null, '', `/drive/connected${search}`);
+  await act(async () => root.render(<DriveConnectedPage />));
+  // The redeem's answer, then the view it draws.
+  await act(async () => {});
+}
+
+const answer = (result: DriveResult<unknown>) => connect.mockResolvedValueOnce(result);
+
+describe('DriveConnectedPage, cancelled at Google', () => {
+  it('goes back to the welcome’s Connect step, which says it wasn’t connected', async () => {
+    await openWith('?error=access_denied&state=s-cancel-welcome', WELCOME);
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(WELCOME, 'cancelled'));
+    expect(new URL(replace.mock.calls[0]![0] as string).searchParams.get('drive')).toBe(
+      'cancelled',
+    );
+    expect(connect).not.toHaveBeenCalled();
+  });
+
+  it('goes back once, when the session settles after the page opens', async () => {
+    session.state = 'checking';
+    await openWith('?error=access_denied&state=s-cancel-settling', WELCOME);
+    session.state = 'in';
+    await act(async () => root.render(<DriveConnectedPage />));
+    expect(replace).toHaveBeenCalledOnce();
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(WELCOME, 'cancelled'));
+  });
+
+  it('goes back to Settings when it started there', async () => {
+    await openWith('?error=access_denied&state=s-cancel-settings', SETTINGS);
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(SETTINGS, 'cancelled'));
+  });
+
+  it('needs no one signed in, and goes to the Explorer when no start was remembered', async () => {
+    session.state = 'out';
+    await openWith('?error=access_denied&state=s-unknown');
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(defaultReturn(ORIGIN), 'cancelled'));
+    expect(connect).not.toHaveBeenCalled();
+  });
+});
+
+describe('DriveConnectedPage, a failed connect', () => {
+  it('from the welcome goes back to its Connect step with drive=failed, never stopping here', async () => {
+    answer({ ok: false, status: 502, error: 'failed' });
+    await openWith('?code=c-welcome-refused&state=s-welcome-refused', WELCOME);
+    expect(connect).toHaveBeenCalledWith('c-welcome-refused', 's-welcome-refused');
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(WELCOME, 'failed'));
+    expect(document.body.textContent).not.toContain('Google Drive couldn’t be connected');
+  });
+
+  it('from the welcome without lasting access goes back there too', async () => {
+    answer({ ok: true, data: { outcome: 'no_refresh_token', returnTo: WELCOME } } as never);
+    await openWith('?code=c-welcome-token&state=s-welcome-token', WELCOME);
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(WELCOME, 'failed'));
+  });
+
+  it('from Settings stops here, says why, and links back to Cloud Sync', async () => {
+    answer({ ok: false, status: 400, error: 'invalid_state' });
+    await openWith('?code=c-settings-state&state=s-settings-state', SETTINGS);
+    expect(replace).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Google Drive couldn’t be connected');
+    expect(document.body.textContent).toContain('This connection wasn’t started here');
+    const back = [...document.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Back to Cloud Sync'),
+    );
+    expect(back?.getAttribute('href')).toBe(SETTINGS);
+  });
+
+  it('offline, from Settings, says to check the connection', async () => {
+    answer({ ok: false, status: 0, error: 'offline' });
+    await openWith('?code=c-settings-offline&state=s-settings-offline', SETTINGS);
+    expect(replace).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Couldn’t reach liveworkspace');
+  });
+
+  it('connected goes back where it started, saying so', async () => {
+    answer({ ok: true, data: { outcome: 'connected', returnTo: WELCOME } } as never);
+    await openWith('?code=c-welcome-ok&state=s-welcome-ok', WELCOME);
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(WELCOME, 'connected'));
+  });
+});

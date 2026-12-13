@@ -5,6 +5,7 @@ import { Button, Chip, usePageRestore } from '@liveworkspace/ui';
 import { DAY_LONG_MONTH, DAY_MONTH } from '@liveworkspace/ui/date-format';
 import { SETTINGS_ROW_BUTTON, SettingsRowShell } from '../SettingsRowShell';
 import { Callout } from '@liveworkspace/ui/callout';
+import { googleRefusal } from '@liveworkspace/sites/google-refusals';
 
 // The Profile's Sign-in and Security (liveworkspace/docs/specs/010-site/site.md "Settings", "Profile"): how the person signs in and
 // where they are signed in, from the accounts Worker: Better Auth's own session endpoints on liveworkspace.app, the
@@ -124,14 +125,9 @@ const GoogleGlyph = () => (
   </svg>
 );
 
-// Why linking Google was refused, as the browser comes back with `?error=<code>` (Settings open, `?settings=`).
-const LINK_REFUSALS: Record<string, string> = {
-  google_off: 'Google sign-in isn’t offered here just now.',
-  already_connected: 'Google is already connected to this account.',
-  session_ended: 'Your session ended before Google answered. Sign in again, then connect Google.',
-};
-
-/** The refusal Google's way back named, read once (and taken off the address, so a reload doesn't say it again). */
+/** The refusal Google's way back named (`?error=<code>`, Settings open, `?settings=`), in the words every screen
+ *  gives it (`email_does_not_match`: another email address), read once and taken off the address, so a reload doesn't
+ *  say it again. */
 function linkRefusalOnReturn(): string | null {
   if (typeof window === 'undefined') return null;
   const url = new URL(window.location.href);
@@ -139,7 +135,14 @@ function linkRefusalOnReturn(): string | null {
   if (!code || !url.searchParams.has('settings')) return null;
   url.searchParams.delete('error');
   window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-  return LINK_REFUSALS[code] ?? 'Google couldn’t be connected just now. Try again in a moment.';
+  return googleRefusal(code, 'link').body;
+}
+
+/** Google's line while it isn't connected: which Google account signs in, and that Drive can use any. */
+export function googleMethodLine(email?: string | null): string {
+  return email
+    ? `Sign in with one click, using the Google account with this same address, ${email}. Google Drive can use any Google account.`
+    : 'Sign in with one click, using the Google account with the same email address as this account. Google Drive can use any Google account.';
 }
 
 /** Sign-in Methods: an emailed code to the account's address, and Google. */
@@ -194,7 +197,7 @@ export function SignInMethodsRows({
             description:
               google === 'connected'
                 ? 'Connected. Continue with Google signs you in to this account.'
-                : 'Sign in with one click, using the Google account with this address.',
+                : googleMethodLine(email),
           }}
           leading={
             <MethodTile>

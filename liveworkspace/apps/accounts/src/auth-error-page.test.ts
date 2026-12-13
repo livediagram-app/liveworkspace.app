@@ -249,6 +249,39 @@ describe('betterAuthErrorPage', () => {
     );
   });
 
+  it('words email_does_not_match and the other known codes for what they are, never as an expired link', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const pageFor = (code: string) =>
+      betterAuthErrorPage(
+        new Request(`${WWW}/api/auth/error?error=${code}`, { headers: NAVIGATION }),
+        env,
+        'Get.Auth.Error',
+      );
+    const mismatch = pageFor('email_does_not_match');
+    expect(mismatch.status).toBe(400);
+    const text = await mismatch.text();
+    expect(text).toContain('That Google Account Uses Another Email');
+    expect(text).toContain('the same email as your liveworkspace account');
+    expect(text).toContain('Google Drive can use any Google account');
+    expect(text).not.toContain('expired');
+    for (const code of [
+      'account_already_linked_to_different_user',
+      'email_not_verified',
+      'account_not_linked',
+      'email_not_found',
+      'access_denied',
+      'state_mismatch',
+      'please_restart_the_process',
+      'unable_to_link_account',
+    ]) {
+      const body = await pageFor(code).text();
+      expect(body, code).not.toContain(AUTH_ERROR_COPY.refused.body);
+      expect(body, code).not.toContain('may have expired');
+    }
+    // A code it doesn't know keeps the refusal's general words.
+    expect(await pageFor('something_new').text()).toContain(AUTH_ERROR_COPY.refused.title);
+  });
+
   it('logs no code that is not a machine code', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const page = betterAuthErrorPage(

@@ -958,7 +958,18 @@ invalid_callback`), and that the access token's session is still live (`409 sess
    cookie reaches the browser (never a session cookie), and the browser goes on to Google.
 3. Google comes back to the Worker's own callback, which Better Auth runs as for any link: the state names the
    account, the session that started it must still be live, and Google's address must be verified and the account's
-   own. Then the browser goes to `callbackURL`; a refusal goes there with `?error=<code>`.
+   own. Then the browser goes to `callbackURL`; a refusal goes there with `?error=<code>`
+   (`email_does_not_match` for a Google account of another address), which Settings says in place.
+
+Linking Google is a **sign-in method**, so it needs the Google account with the same email address as the
+liveworkspace account (`account.accountLinking` stays on, with no `allowDifferentEmails`; owner, 2026-12-13, Work
+Tracker 1776). Every row that offers it says so. Google Drive's connection is not a sign-in method: it is the Drive
+service's own consent, whose sealed token lives in the person's Drive object and never in the `account` table, so it
+connects any Google account and that account can't sign in ([005-drive "Connecting"](../005-drive/drive.md#connecting)).
+On liveworkspace.app itself Settings links Google through Better Auth's own `/link-social`, with `callbackURL` and
+`errorCallbackURL` both the Explorer with Settings open on the Profile (`?settings=profile`), so a refusal comes back
+to Sign-in Methods, inline; the welcome's Connect step passes its own address
+([onboarding.md](onboarding.md)).
 
 The return address must be an absolute `http` or `https` address, with no user name or password, at most 2,000
 characters, on one of the apps' own origins in this environment or the accounts Worker's own (and its twin while the
