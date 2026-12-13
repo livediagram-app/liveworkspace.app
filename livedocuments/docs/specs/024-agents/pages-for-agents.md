@@ -288,7 +288,7 @@ Writes an article's text from **Markdown**.
 ## Pictures in an article's Markdown
 
 `write_article` (the CLI's `article set`) places a picture as Markdown writes one, `![alt](src)`, the same rules as a
-knowledgebase page's ([liveknowledge's spec](../../../../liveknowledge/docs/specs/024-agents/knowledgebase-for-agents.md#pictures-in-a-pages-markdown)),
+knowledgebase page's (liveknowledge's agents spec, "Pictures in a page's Markdown"),
 read and written by the shared `@liveworkspace/article` (`article-markdown-pictures.ts`, `article-pictures.ts`).
 
 - **`src` is a gallery image id** (`list_images`, `image ls`) **or a public `https` URL.** A picture is a block of its
