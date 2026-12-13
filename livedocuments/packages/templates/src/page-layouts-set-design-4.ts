@@ -155,12 +155,13 @@ export function hubSpokesPage(k: Kit): Element[] {
 export const PILLARS = {
   header: ['Hartley Green School', 'Plan 2027 to 2030'] as const,
   title: 'Our three-year reading plan',
-  lead: 'Three things we will do every week, resting on one thing we never let slip.',
+  lead: 'Three things we do every week, resting on the one we never let slip.',
   aim: ['Our aim by 2030', 'Every child reads well by nine'] as const,
+  // Each pillar's name one word, so it never breaks with a word alone on any page or in the export.
   pillars: [
-    ['Great teaching', 'Phonics every morning', 'Coaching for every teacher'],
-    ['Time to read', 'Twenty minutes every day', 'A library visit each week'],
-    ['Families in', 'Books home every Friday', 'Reading cafés for parents'],
+    ['Teaching', 'Phonics in every class', 'Coaching for every teacher'],
+    ['Reading', 'Twenty minutes every day', 'Library visits every week'],
+    ['Families', 'Books home every Friday', 'Reading cafés for parents'],
   ] as const,
   base: ['Built on', 'Safe, happy classrooms where every child is known'] as const,
 };
@@ -215,7 +216,10 @@ function foundation(k: Kit, x: number, end: number, w: number, units: number) {
     letterSpacing: 0.12,
     ...centre,
   });
-  const what = block(k, x + pad, 0, w - pad * 2, PILLARS.base[1], { ...bold(k, units), ...centre });
+  // Kept from ending on a word alone, in no more lines, still centred.
+  const baseProps = { ...bold(k, units), ...centre };
+  const bw = balancedWidth(k, w - pad * 2, PILLARS.base[1], baseProps, true);
+  const what = block(k, x + pad + (w - pad * 2 - bw) / 2, 0, bw, PILLARS.base[1], baseProps);
   const h = pad * 1.6 + kick.height + what.height;
   const top = end - h;
   return {
@@ -247,7 +251,10 @@ function pillar(
   const pad = u * 2.6;
   const tw = w - pad * 2;
   const n = block(k, x + pad, y + pad, tw, name, bold(k, units * 1.25));
-  const texts = points.map((p) => block(k, x + pad, 0, tw, p, bold(k, units)));
+  // Each point kept from ending on a word alone, in no more lines.
+  const texts = points.map((p) =>
+    block(k, x + pad, 0, balancedWidth(k, tw, p, bold(k, units), true), p, bold(k, units)),
+  );
   // Each point sits under its hairline; the room left is shared equally above each point and under the last.
   const step = u * 1.4;
   const top = below(k, n);

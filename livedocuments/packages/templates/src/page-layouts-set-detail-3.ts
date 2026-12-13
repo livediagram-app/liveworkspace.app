@@ -24,7 +24,7 @@ import { balancedBlock, balancedWidth } from './page-layouts-set-design-2';
 export const VERSUS = {
   header: ['Calder Energy Advice · Home heating', '2026 prices'] as const,
   title: 'The heat pump wins on all but the price',
-  lead: 'A three-bedroom semi, fitted this year, with the £7,500 grant off the heat pump.',
+  lead: 'A three-bedroom semi, fitted this year with a £7,500 grant.',
   names: ['Gas boiler', 'Heat pump'] as const,
   score: '1 : 4',
   // Each point: its name, the left side's value, the right side's, and which side wins it (0 left, 1 right).

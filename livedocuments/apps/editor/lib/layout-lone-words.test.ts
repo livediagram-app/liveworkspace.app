@@ -59,9 +59,16 @@ const exportLines = (el: TextElement) =>
 const endsAlone = (lines: readonly string[]) =>
   lines.length > 1 && !lines[lines.length - 1]!.trim().includes(' ');
 
-// The captions: the Detail pages' foot lines (footLine), Hub and Spokes' hub line and spoke lines (page-layouts-set-design-4.ts HUB), Sweet Spot's qualities and their lines and its figure's line (page-layouts-set-design-2.ts SWEET), the
+// The captions: Pillars' points and base (page-layouts-set-design-4.ts PILLARS), the Detail pages' foot lines (footLine), Hub and Spokes' hub line and spoke lines (page-layouts-set-design-4.ts HUB), Sweet Spot's qualities and their lines and its figure's line (page-layouts-set-design-2.ts SWEET), the
 // Spec Sheet's figure's line and the Persona's role (page-layouts-set-detail-4.ts SPEC and PERSONA).
 const CAPTIONS = new Set([
+  'Phonics in every class',
+  'Coaching for every teacher',
+  'Twenty minutes every day',
+  'Library visits every week',
+  'Books home every Friday',
+  'Reading cafés for parents',
+  'Safe, happy classrooms where every child is known',
   'harbourdesk.co.uk · no joining fee · leave with a month’s notice',
   'Prices a month for each club, VAT included. Cancel at any time.',
   'Over twelve years the heat pump saves about £4,000 and 25 tonnes of carbon.',
@@ -99,15 +106,19 @@ const fontPx = (el: TextElement) => labelFontPx(readTextSize(el.textSize)) * (el
 /** A layout's title (its largest words), the lead under it, and its captions. */
 function checked(els: readonly Element[]): TextElement[] {
   const texts = els.filter((e): e is TextElement => e.type === 'text' && !!e.label?.trim());
-  // The title is the largest words (a figure such as "£240" or a letter is not).
-  const words = texts.filter((t) => (t.label ?? '').trim().split(/\s+/).length > 1);
+  // The title is the largest words set at the page's left edge (a figure such as "£240" or a letter is not, nor a
+  // diagram's own words, such as Pillars' aim on its roof).
+  const left = Math.min(...texts.map((t) => t.x));
+  const words = texts.filter(
+    (t) => (t.label ?? '').trim().split(/\s+/).length > 1 && Math.abs(t.x - left) < 1,
+  );
   const title = words.reduce((a, b) => (fontPx(b) > fontPx(a) ? b : a));
   const lead = texts.find(
     (t) =>
       t !== title &&
       Math.abs(t.x - title.x) < 1 &&
       t.y >= title.y + title.height - 1 &&
-      t.y <= title.y + title.height + fontPx(title) &&
+      t.y <= title.y + title.height + fontPx(title) * 3 &&
       t.width >= title.width * 0.5,
   );
   return [title, ...(lead ? [lead] : []), ...texts.filter((t) => CAPTIONS.has(t.label ?? ''))];
@@ -118,6 +129,24 @@ describe('Design and Detail titles, leads and captions never end on a word alone
 
   it('covers both sets', () => {
     expect(layouts).toHaveLength(14);
+  });
+
+  it("sets each Pillars name on one line, in the editor's wrap and the export's, on every shape", () => {
+    const names = new Set(['Teaching', 'Reading', 'Families']);
+    const broken: string[] = [];
+    for (const [name, spec] of SHAPES) {
+      const [page] = layOutPages([spec as unknown as Page]);
+      for (const face of [interFace, undefined]) {
+        const found = buildPageLayout('pillars', page as never, face).filter(
+          (e): e is TextElement => e.type === 'text' && names.has(e.label ?? ''),
+        );
+        expect(found, name).toHaveLength(3);
+        for (const el of found)
+          if (exportLines(el).length > 1 || CANVAS_RANGE.some((f) => editorLines(el, f).length > 1))
+            broken.push(`${name}: ${el.label}`);
+      }
+    }
+    expect(broken).toEqual([]);
   });
 
   it('catches the lines the editor stranded a word on, which the measure alone set whole', () => {
