@@ -324,23 +324,77 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
 
 The shared Explorer (`@liveworkspace/explorer`) draws the cloud mark on every Explorer, liveworkspace.app's
 included, from `GET /api/drive/marks`: a small cloud at the right of an item's Updated time
-(on the same centre line as the visibility badge and the time), and the unseen-folder mark beside a name with a
-notice, instead of the cloud. The cloud is a vendored Lucide glyph at a 1px stroke in the quiet metadata colour; only
-its symbol takes a colour, and it is named on hover and focus:
+(on the same centre line as the visibility badge and the time), on cards and list rows alike, and the unseen-folder
+mark beside a name with a notice, instead of the cloud. **Every item Drive will mirror carries a mark from the
+moment it exists** (Work Tracker 1778): for a connected person, each of their own live items (no team, not shared
+with them, not in the Trash, not Offline) shows a cloud whether or not the service has a row for it yet. The cloud is
+drawn at a 1px stroke in the quiet metadata colour; only what sits on it takes a colour, and it is named on hover and
+focus (its tooltip and its accessible name are the same words):
 
-| State   | Glyph                                           | Symbol colour | Name                                                       |
-| ------- | ----------------------------------------------- | ------------- | ---------------------------------------------------------- |
-| Synced  | `cloud-check`                                   | green         | Synced to Google Drive                                     |
-| Waiting | `cloud-upload`                                  | blue          | Waiting to sync to Google Drive                            |
-| Syncing | `cloud-sync`, pulsing (not with reduced motion) | blue          | Syncing to Google Drive…                                   |
-| Failed  | `cloud-alert`                                   | amber         | Couldn't sync to Google Drive. Trying again automatically. |
+| State   | On the cloud                                                       | Colour | Name                                                       |
+| ------- | ------------------------------------------------------------------ | ------ | ---------------------------------------------------------- |
+| Waiting | a small ring, a quarter of it lit, turning slowly (2.4 s a turn)   | blue   | Waiting to sync to Google Drive                            |
+| Syncing | the same ring, three quarters lit, turning smoothly (0.9 s a turn) | blue   | Syncing to Google Drive…                                   |
+| Synced  | a check, which draws itself in once when a sync settles            | green  | Synced to Google Drive                                     |
+| Failed  | `cloud-alert`'s exclamation                                        | amber  | Couldn't sync to Google Drive. Trying again automatically. |
 
-**Synced** when the item's `updatedAt` last uploaded is at least its `updatedAt`; **Waiting** otherwise, or
-**Syncing** while a pass runs; **Failed** when that item's last upload failed on its own (not a network, rate-limit
-or sign-in failure, which stop the pass and show in Cloud Sync), cleared by the next success. Nothing shows for someone who isn't connected, and the marks
-request isn't made for them (the config answer says whether they are). A config answer that fails is asked again when
-the window next regains focus, not taken as "not connected"; and a read that finds the person no longer connected
-(disconnected in another tab) clears the marks.
+The motion is CSS only (one `transform` animation per mark, on the compositor), so a page of cards costs no script
+per frame. Under reduced motion the ring stands still at its state's arc and the check appears without drawing.
+
+**Which state.** The service's mark for a row it holds: **Synced** when the item's `updatedAt` last uploaded is at
+least the one it last read; **Waiting** otherwise, or **Syncing** while a pass runs; **Failed** when that item's last
+upload failed on its own (not a network, rate-limit or sign-in failure, which stop the pass and show in Cloud Sync),
+cleared by the next success. The Explorer then compares what it already holds, so no item costs a request of its own:
+an own item with no mark yet (just made) is **Waiting** (**Syncing** while a pass runs), and so is one whose
+`updatedAt` is later than the `updatedAt` its mark says was last uploaded (`uploadedAt`: saved or renamed since).
+Team items, items shared with the person, the Trash and Offline carry no cloud.
+
+Nothing shows for someone who isn't connected, and the marks request isn't made for them (the config answer says
+whether they are). A config answer that fails is asked again when the window next regains focus, not taken as "not
+connected"; and a read that finds the person no longer connected (disconnected in another tab) clears the marks.
+
+**When the marks are read again.** Once per Explorer mount, on window focus at most every `DRIVE_MARKS_MIN_GAP_MS`
+(30 s), and only when something is on its way: while anything is waiting the Explorer reads again just after the
+service's next pass is due (`nextPassAt` plus 4 s; the debounce plus 10 s when an item it has just seen change is not
+yet known to the service), and every 5 s while a pass runs (backing off to 30 s if a pass seems to run for more than
+5 minutes). Nothing is read while the tab is hidden, nor once everything is synced. There is no loop.
+
+### The Explorer's sync indicator
+
+At the foot of the Explorer's sidebar (Work Tracker 1780), for a connected person only, one quiet row says where their
+whole mirror stands, with the same cloud as the marks:
+
+| Phase     | The row                                                                    |
+| --------- | -------------------------------------------------------------------------- |
+| Pending   | the slow ring, "Waiting to sync" and the count ("3 changes")               |
+| Syncing   | the quick ring, "Syncing…" and the count                                   |
+| Synced    | the still check, "Synced to Google Drive", and "Last synced 2 min ago"     |
+| Attention | `cloud-alert` in the warning colour, "Sync needs attention" with the cause |
+
+Attention covers a failed item, a pass that failed (`error`) and a grant Google refused (Needs reconnecting); colour is
+never the only signal, the words say it. The row sits under the tree, sticky at the bottom of the sidebar while the
+tree scrolls, and on a phone at the foot of the sections drawer, so it never takes room from the pane.
+
+The row is a button (its accessible name the whole status, `aria-expanded`) that opens a small panel above it, a
+non-modal popover that Escape and a click outside close, focus going back to the row:
+
+- **What's pending**: each item, by its app's name for it and its own name, with what changed: **New**, **Saved**,
+  **Renamed**, **Moved**, **In the Trash** (to be binned in Drive) or **Couldn't sync**. At most 50 are listed, then
+  "and n more". Each row opens its item. Nothing pending says "Everything is synced."
+- **When**: "Syncing now", "Next sync in about 20 s" (from `nextPassAt`) or "Last synced 2 min ago".
+- **Sync Now**, the service's Check now (`POST /api/drive/check`, at most every 30 s), which then reads the marks again
+  as a pass does; and **Cloud Sync Settings**, which opens Settings › Account › Cloud Sync in place.
+
+It reads the same state as the marks (`GET /api/drive/marks` answers the service's pending list and the pass's timing),
+joined with the own items the Explorer has just seen change; it asks nothing of its own and nothing per item.
+
+### My Work's Sync Enabled pill
+
+With Drive connected, My Work's header carries a second pill beside its plan pill (Work Tracker 1782): Google Drive's
+own logo, unaltered (Google's brand rules), and "Sync Enabled", in the plan pill's shape, size and colours, light and
+dark. It is a button, named "Sync Enabled: Google Drive. Open Cloud Sync settings", and opens Settings › Account ›
+Cloud Sync in place. Not on a team's page or Offline's, and not when Drive isn't connected. It reads the Drive state
+the Explorer already holds, with no request of its own.
 
 ## Open with
 
@@ -392,10 +446,13 @@ What the browser draws, beyond what the sections above pin (`@liveworkspace/sett
 - **Show folder** (the Picker) is not in the shared row: Google's Picker loads `apis.google.com`, which no page's
   CSP or Trusted Types policy allows. The notice line says what happened, and moving
   the item again, from either side, clears it.
-- **The Explorer's marks** come from the service's answer alone (it names only the person's mirrored items), so an
-  item made since the last read shows nothing until the next. Config first; marks and the connection (for the banner)
-  only for someone connected; read once per Explorer mount and on window focus at most every 30 s
-  (`DRIVE_MARKS_MIN_GAP_MS`); no polling. The notice ("Google Drive sync is paused.", **Reconnect**) is a warning in the toast
+- **The Explorer's marks** come from the service's answer joined with the items the Explorer already holds, so an
+  item made since the last read shows Waiting at once ([above](#the-explorer-shows-each-items-sync)). Config first;
+  marks and the connection (for the banner, the pass and Cloud Sync's status) only for someone connected; read once
+  per Explorer mount, on window focus at most every 30 s (`DRIVE_MARKS_MIN_GAP_MS`), and once after each pass that is
+  due while anything waits; no polling. One state (`DriveSyncProvider`) feeds the marks, the sidebar's indicator and
+  My Work's pill. The host may pass `openCloudSync` to open Settings › Cloud Sync in place (the site does);
+  without it the page goes to its own address with `?settings=profile&section=cloud-sync`. The notice ("Google Drive sync is paused.", **Reconnect**) is a warning in the toast
   stack, bottom centre ([Toasts](../016-notifications/toasts.md) "One place for everything that pops up"), and closes
   for the tab's session. The page Explorer and the editors' Explorer panel both take the host
   (`drive`); the site's Explorer passes it, and so does every editor's panel, for an account holder only (it draws
@@ -418,7 +475,7 @@ exactly as the index does, the keys fetched through its `ACCOUNTS` service bindi
 | `POST` / `DELETE /api/drive/account-switch` | confirm / cancel a pending switch                                           |
 | `DELETE /api/drive/connection`              | disconnect                                                                  |
 | `POST /api/drive/check`                     | run a pass now (Cloud Sync open), at most every 30 s                        |
-| `GET /api/drive/marks`                      | each mirrored item's mark and notices                                       |
+| `GET /api/drive/marks`                      | each item's mark and notices, what is pending, and the pass's timing        |
 | `POST /api/drive/picker-token`              | an access token for the Picker                                              |
 | `POST /api/drive/adopt`                     | `{ folderId, itemId? }`: adopt a picked folder                              |
 | `POST /api/drive/open`                      | `{ fileId }`: what Open with should do                                      |
@@ -459,7 +516,11 @@ last uploaded, the liveworkspace name it mirrors, the notice). Its alarm runs pa
   client stops retrying, Google's token endpoint down, the index erroring, or a door timing out. Never a bare 500.
   The person's own mirror out of reach is no upstream's failure: any route answers it `503 storage_unavailable`
   ([When a request fails](../002-architecture/architecture.md#when-a-request-fails)).
-- Marks cover the mirrored rows and failed writes. An item not yet mirrored carries no mark until its first pass.
+- Marks cover the mirrored rows, failed writes, and the items of the kept picture that have no row yet (Waiting or
+  Syncing). Each item's mark carries `uploadedAt`, the `updatedAt` its contents were last written from. The answer
+  also carries the pass: `syncing`, `nextPassAt` (the object's alarm), `lastSyncedAt`, and `pending`, what the next
+  pass will write as the kept picture and the rows say (`new`, `saved`, `renamed`, `moved`, `trashed`; at most 50,
+  with `pendingTotal`). Answered from the object's own SQLite: no call to Google or the index.
 - The Durable Object's RPC for consent is `connectGoogle` (`connect` is the runtime's own name).
 - Locally the service runs on port 3011 (`corepack pnpm dev:drive`). The site's dev server and each router's
   `DRIVE_ORIGIN` forward `/api/drive` there.
