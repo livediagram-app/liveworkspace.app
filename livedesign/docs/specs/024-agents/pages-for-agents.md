@@ -113,8 +113,8 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
     column's width kept where they still fit;
   - a slot the change never named that still holds sample words is said in one line (`Still the layout's sample:
 body[0] "Presenter name · October 2026"`), so a page is not shared still reading its sample. A text given longer
-    words than its box holds shrinks its type to fit (to 60% at the least, `shrinkTextToBox`) rather than running
-    onto the line under it.
+    words than its box holds shrinks its type to fit (to 60% at the least, `shrinkTextToBox`, its scale rounded
+    down to two decimals so it still fits) rather than running onto the line under it.
 
   A **figure**, a text with no letter or a number with a unit or two (`9:41`, `$49.00`, `73%`, `3.2M`, `01`), is
   one of `figures`. Slots are read from the layout's sample before any words go in, so words written into a
