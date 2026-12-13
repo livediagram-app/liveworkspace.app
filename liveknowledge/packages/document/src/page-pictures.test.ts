@@ -2,12 +2,11 @@
 // page's Markdown").
 import { describe, expect, it } from 'vitest';
 import type { ArticleFlow } from '@liveworkspace/article/article-flow';
+import { articleMarkdownWithPictures, zonePictures } from './page-pictures';
 import {
-  articleMarkdownWithPictures,
   isGalleryPictureSrc,
   isPictureUrlSrc,
-  zonePictures,
-} from './page-pictures';
+} from '@liveworkspace/article/article-markdown-pictures';
 import { layOutPages, pagesOf } from './page';
 import type { Element, Page, Tab } from './index';
 

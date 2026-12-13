@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../person/profiles', () => import('../test-profiles'));
 import type { CreatePageResponse, KnowledgePageReadResponse } from '@liveknowledge/api-schema';
+import { clearImageGrantCachesForTests, documentMayServeImage } from '../db/image-grants';
 import { clearMediaOwnersForTests } from '../media';
+import { ACCOUNTS_ON, stubAccounts, type FakeAccounts } from '../test-accounts';
 import { mediaServiceFor } from '../test-media-service';
-import type { Env } from '../types';
+import type { DocumentEnv, Env } from '../types';
 import { handleImages } from './images';
 import { knowledgeKit, OWNER, type Kit, type Who } from './knowledge-test-kit';
 import { makeTestRouteContext } from './test-route-context';
@@ -18,20 +20,30 @@ const PNG = new Uint8Array([
 const UNKNOWN = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 
 let kit: Kit;
+let accounts: FakeAccounts;
 beforeEach(async () => {
-  kit = await knowledgeKit();
-  mediaServiceFor(kit.db.env);
+  accounts = stubAccounts();
+  kit = await knowledgeKit(ACCOUNTS_ON);
+  mediaServiceFor(kit.db.env, { passOn: true });
   clearMediaOwnersForTests();
+  clearImageGrantCachesForTests();
 });
 afterEach(() => vi.unstubAllGlobals());
 
 // A picture in `owner`'s gallery, uploaded as the editor's picker uploads one; `n` makes its bytes its own.
-async function uploaded(owner: string, n = 0): Promise<string> {
+// `team`: into that team's gallery, `owner` one of its joined people.
+async function uploaded(owner: string, n = 0, team?: string): Promise<string> {
   const bytes = new Uint8Array([...PNG, n]);
-  const ctx = makeTestRouteContext('POST', '/api/images', { owner, env: kit.db.env as Env });
+  const path = team ? `/api/images?team=${team}` : '/api/images';
+  const ctx = makeTestRouteContext('POST', path, {
+    owner,
+    accountUserId: owner,
+    env: kit.db.env as Env,
+    ...(team ? { teams: [{ id: team, name: 'Team', role: 'member' as const }] } : {}),
+  });
   const res = await handleImages({
     ...ctx,
-    request: new Request('https://api.test/api/images', {
+    request: new Request(`https://api.test${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'image/png',
@@ -94,6 +106,22 @@ describe('a picture on a new page', () => {
     const theirs = await uploaded('user_x');
     const res = await create(`![x](${theirs})`);
     expect((await errorOf(res)).error).toBe('picture_not_in_gallery');
+  });
+
+  it("places a teammate's picture from the team's gallery, through the agent's token", async () => {
+    accounts.teams.set('team_1', [
+      { userId: OWNER, status: 'joined', role: 'member' },
+      { userId: 'user_t', status: 'joined', role: 'admin' },
+    ] as never);
+    const teams = await uploaded('user_t', 3, 'team_1');
+    const res = await create(`![The team's logo](${teams})`);
+    expect(res.status).toBe(201);
+    const { page } = await res.json<CreatePageResponse>();
+    expect((await read(page.tab)).markdown).toContain(`![The team's logo](${teams})`);
+    // A team they are not in is someone else's gallery.
+    accounts.teams.set('team_2', [{ userId: 'user_t', status: 'joined', role: 'admin' }] as never);
+    const other = await uploaded('user_t', 4, 'team_2');
+    expect((await errorOf(await create(`![x](${other})`))).error).toBe('picture_not_in_gallery');
   });
 
   it('leaves an address the api does not fetch as the words it was written as', async () => {
@@ -159,5 +187,25 @@ describe('a picture in a suggestion', () => {
     );
     expect(accepted.status).toBe(200);
     expect((await read('holidays')).markdown).toContain(`![Calendar](${id})`);
+  });
+
+  // The Participant is no teammate and never writes to the page themselves: their suggestion claims their own
+  // pictures (images.md "Placement grants", a Participant's placement claim), so the page serves the picture to
+  // whoever reads it once accepted, not only to the Participant.
+  it('is served, once accepted, to everyone who reads the page', async () => {
+    const id = await uploaded('user_p', 5);
+    const made = await suggest(`![Calendar](${id})`);
+    expect(made.status).toBe(201);
+    const { suggestion } = await made.json<{ suggestion: { id: string } }>();
+    // Not placed yet: the claim alone serves nothing.
+    expect(imagesOn('holidays')).toBe(0);
+    await kit.call('editor', 'POST', `/api/documents/kb/suggestions/${suggestion.id}/accept`);
+    expect(await documentMayServeImage(kit.db.env as unknown as DocumentEnv, 'kb', id)).toBe(true);
+    for (const who of ['editor', 'participant', 'viewer'] as const) {
+      const res = await kit.call(who, 'GET', '/api/documents/kb/pages/holidays');
+      expect(res.status, who).toBe(200);
+      const { page } = await res.json<KnowledgePageReadResponse>();
+      expect(page.markdown, who).toContain(`![Calendar](${id})`);
+    }
   });
 });

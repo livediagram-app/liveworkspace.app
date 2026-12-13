@@ -27,6 +27,7 @@ import {
   type ArticleZoneBlock,
   type Tab,
   withPageLinksResolved,
+  pictureNotInGalleryMessage,
 } from '@liveknowledge/document';
 import { pictureReader, withPictureAlts, type PagePictureSizes } from './picture-reader';
 import { enterPages, type PagesIds } from './enter';
@@ -122,11 +123,8 @@ export function applyArticleWrite(
     doc,
     reading ? { picture: reading.reader } : {},
   );
-  if (reading?.missing())
-    return refuse(
-      'picture_not_in_gallery',
-      `imageId ${JSON.stringify(reading.missing())} is not in your image gallery: list_images lists the pictures you can place, or write the picture's https URL for the tool to upload.`,
-    );
+  const missing = reading?.missing();
+  if (missing) return refuse('picture_not_in_gallery', pictureNotInGalleryMessage(missing));
   if (reading) current = reading.tab();
   const read =
     links && 'blocks' in parsed
