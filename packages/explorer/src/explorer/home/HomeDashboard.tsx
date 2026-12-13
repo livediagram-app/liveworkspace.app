@@ -46,7 +46,7 @@ import {
   stepWidget,
 } from './dashboard';
 import { DashPanel } from './DashPanel';
-import { editorWords, type LiveInfo } from './HomeItem';
+import { editorWords, type LiveInfo } from './live-info';
 import { AddWidgetIcon, LayoutIcon, ResetIcon } from './home-icons';
 import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { usePins } from './pins';
