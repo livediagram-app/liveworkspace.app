@@ -7,7 +7,7 @@
 import type { Element } from '@livedocuments/document';
 import { heading, kit, verticalSteps, type Kit, type LayoutBox } from './page-layout-kit';
 import { buildChecklist, buildTeam } from './page-layouts-extra';
-import { buildProfile, buildRoadmap } from './page-layouts-more';
+import { buildProfile } from './page-layouts-more';
 
 import { buildBeforeAfter, buildFeatureMatrix, buildProsCons } from './page-layouts-compare';
 import { buildCycle, buildFunnel } from './page-layouts-figures';
@@ -29,6 +29,7 @@ import { MEDIA_SET_LAYOUTS, type MediaSetLayoutId } from './page-layouts-set-med
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data-3';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
+import { TIME_SET_LAYOUTS, type TimeSetLayoutId } from './page-layouts-set-time';
 import { COMPARE_SET_LAYOUTS, type CompareSetLayoutId } from './page-layouts-set-compare';
 import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-people';
 import { SOCIAL_SET_LAYOUTS, type SocialSetLayoutId } from './page-layouts-set-social';
@@ -50,18 +51,17 @@ export type PageLayoutId =
   | PostersSetLayoutId
   | DataSetLayoutId
   | StepsSetLayoutId
+  | TimeSetLayoutId
   | CompareSetLayoutId
   | PeopleSetLayoutId
   | SocialSetLayoutId
   | ExplainersSetLayoutId
   | 'title'
   | 'process'
-  | 'timeline'
   | 'comparison'
   | 'team'
   | 'checklist'
   | 'section-divider'
-  | 'roadmap'
   | 'agenda'
   | 'profile'
   | 'pros-cons'
@@ -102,49 +102,6 @@ function process(k: Kit): Element[] {
       pageTitle: 'Why it works',
       label: 'Small steps, real feedback, and a loop that never stops.',
       textSize: 'md',
-    }),
-  ];
-}
-
-const MILESTONES = [
-  ['2022', 'Founded', 'Two people and a spare room.'],
-  ['2023', 'First customer', 'A local bakery, still with us.'],
-  ['2024', 'Series A', 'Funding to build the team.'],
-  ['2025', 'Went global', 'Customers in 48 countries.'],
-  ['2026', 'What is next', 'Say where you are heading.'],
-] as const;
-
-function timeline(k: Kit): Element[] {
-  const { width: W } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Our journey', 'From a spare room to 48 countries.');
-  if (!k.wide) {
-    return [
-      ...head.els,
-      ...verticalSteps(
-        k,
-        head.top,
-        MILESTONES.map(([, name, note]) => [name, note] as const),
-        (i) => MILESTONES[i]![0],
-        'md',
-      ),
-    ];
-  }
-  // One Timeline (docs/specs/009-elements/concept-graphics.md "Timeline"): each milestone's name, and its year as its
-  // when, taking turns above and below the spine, in the room between the heading and the stats.
-  const statsTop = k.box.height - u * 20;
-  return [
-    ...head.els,
-    k.shape('timeline-rail', 0, head.top, W, Math.max(u * 30, statsTop - u * 4 - head.top), {
-      conceptRows: MILESTONES.map(([year, name]) => ({ label: name, note: year })),
-    }),
-    k.shape('stat-row', 0, k.box.height - u * 20, W, u * 20, {
-      borderRadius: 'md',
-      stats: [
-        { value: '4', caption: 'Years' },
-        { value: '48', caption: 'Countries' },
-        { value: '120', caption: 'People' },
-      ],
     }),
   ];
 }
@@ -229,14 +186,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: (b) => process(kit(b)),
   },
   {
-    id: 'timeline',
-    category: 'time',
-    label: 'Timeline',
-    description: 'Five dated milestones, each with a note',
-    whenToUse: 'Five dated milestones along a line; use for history or what happened when.',
-    build: (b) => timeline(kit(b)),
-  },
-  {
     id: 'comparison',
     category: 'detail',
     label: 'Comparison',
@@ -269,14 +218,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'Opens each part of a document. Not the front (Title Page). Fill number, title, a line, Part 2 of 4, the parts.',
     build: buildSectionDivider,
-  },
-  {
-    id: 'roadmap',
-    category: 'time',
-    label: 'Roadmap',
-    description: 'Now, Next and Later, three items each',
-    whenToUse: 'What comes now, next and later; use for a plan without fixed dates.',
-    build: buildRoadmap,
   },
   {
     id: 'profile',
@@ -341,6 +282,7 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...POSTERS_SET_LAYOUTS,
   ...DATA_SET_LAYOUTS,
   ...STEPS_SET_LAYOUTS,
+  ...TIME_SET_LAYOUTS,
   ...COMPARE_SET_LAYOUTS,
   ...PEOPLE_SET_LAYOUTS,
   ...SOCIAL_SET_LAYOUTS,

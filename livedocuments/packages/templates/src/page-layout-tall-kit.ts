@@ -4,7 +4,7 @@
 // quieter ink is the theme's own at MUTED_INK and the hairlines a neutral sliver (slide-layout-kit.ts).
 import { textWordsWidth, type Element, type TextElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
-import { hairline, muted, slideType } from './slide-layout-kit';
+import { accentShape, hairline, muted, onAccent, slideType, tinted } from './slide-layout-kit';
 
 // A page is tall once it is this many times taller than wide; wide is the kit's own (Kit.wide); square between.
 const TALL_RATIO = 1.15;
@@ -101,3 +101,38 @@ export const roundPhoto = (k: Kit, x: number, y: number, d: number): Element => 
   ...k.image(x, y, d, d),
   borderRadius: 'full',
 });
+
+/** How a date tile is drawn: solid in the accent with near-white words (the date that matters), or tinted in the Soft
+ *  colour in the theme's ink. */
+export type DateTileTone = 'accent' | 'tint';
+
+/** A date tile `d` wide at (x, y) (Work Tracker 1743, 1746): a rounded tile a little taller than wide, a short line over
+ *  the date set large over its month (SAT, 21, JUNE), each centred. Event and Key Dates set their dates in it. */
+export function dateTile(
+  k: Kit,
+  x: number,
+  y: number,
+  d: number,
+  [over, date, under]: readonly [string, string, string],
+  tone: DateTileTone = 'accent',
+): Element[] {
+  const h = d * 1.12;
+  const ink = <E extends Element>(el: E): E => (tone === 'accent' ? onAccent(el) : el);
+  const small = { ...bold(k, d / k.u / 6.2), textAlignX: 'center' as const, letterSpacing: 0.1 };
+  const tile =
+    tone === 'accent'
+      ? accentShape(k, 'square', x, y, d, h, { borderRadius: 'md', strokeWidth: 'none' })
+      : tinted(k, 'square', x, y, d, h, { borderRadius: 'md' });
+  return [
+    tile,
+    ink(k.text(x, y + h * 0.08, d, h * 0.2, over, { ...small, textAlignY: 'middle' })),
+    ink(
+      k.text(x, y + h * 0.25, d, h * 0.5, date, {
+        ...bold(k, d / k.u / 2.3),
+        textAlignX: 'center',
+        textAlignY: 'middle',
+      }),
+    ),
+    ink(k.text(x, y + h * 0.72, d, h * 0.2, under, { ...small, textAlignY: 'middle' })),
+  ];
+}

@@ -961,7 +961,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   tile) or the face has not loaded yet, the cautious estimate (`textLinesAt`, Inter's advances plus a tenth) sizes it
   as before, so the words never outgrow their box.
 
-- **Seventy-nine layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
+- **Eighty-three layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
   colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
   tab's built-in theme (`themedForTab`), keeping the colours it sets itself (a shape bound to a colour preset takes
   that preset's colours for the theme); on a dark page (a dark fill), from the theme's dark half, so its words are
@@ -972,9 +972,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   2. **Big Number**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
   3. **Process**: four steps. Tall: numbered discs down the page joined by arrows, a name and note
      beside each. Wide: a process strip, a note under each step and a "Why it works" callout.
-  4. **Timeline**: five dated milestones. Tall: year discs down the page joined by arrows. Wide: a
-     [Timeline](../009-elements/concept-graphics.md) of the five, each its name with its year as its when, and a stat
-     row.
+  4. **Timeline**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
   5. **Comparison**: two columns (Before / After), each a heading over three points with icons,
      and a "The verdict" callout.
   6. **Chart Story**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
@@ -987,7 +985,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   11. **Event**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
   12. **Section Divider**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
   13. **Poster**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
-  14. **Roadmap**: Now, Next and Later columns, three item cards each.
+  14. **Roadmap**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
   15. **Agenda**: rebuilt for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
   16. **Questions and Answers**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
   17. **Profile**: a round photo, a name, a role, a short bio and a stat row of three facts.
@@ -1058,11 +1056,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       their mood and joined by arrows. Taller: stages as rows (a stage card, what happens and
       where), and a Feeling column from Low to High where each face sits further right the better
       the stage feels, joined down the page by arrows; a long page adds each stage's fix.
-  44. **Project Plan**: six dated weeks across the top, five workstreams (a name and an owner each)
-      as progress bars spanning their weeks, a Launch row ending in a milestone diamond, a Today
-      line through the rows with a tag under it, and faint gridlines. Not clearly taller than wide:
-      a progress ring of how much is done, "Done so far" and two figures beside the chart. Taller: a
-      stat row of three figures under it.
+  44. **Project Plan**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
   45. **Decision Flow**: a New idea start, three numbered question diamonds and a Build it end,
       joined by arrows labelled Yes, each question's No arrow ending in its own outcome card. Not
       clearly taller than wide: the flow runs across the middle, each question above its diamond and
@@ -1157,6 +1151,10 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   77. **Photo Gallery**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
   78. **Captioned Photo**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
   79. **Watch the Video**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
+  80. **Countdown**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
+  81. **Key Dates**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
+  82. **Month Calendar**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
+  83. **Phases**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
 - **Categories** (Work Tracker 1728): both catalogues, the infographic layouts here and the slide layouts
   ([Slide layouts](#slide-layouts)), file their layouts under the same eleven categories, each named for the job its
   layouts do, in this order: **Intro** (open a document or a part of it: covers, title pages, dividers), **Agenda**
@@ -1166,7 +1164,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   another), **Time** (when things happen: timelines, roadmaps and plans), **Design** (how ideas relate: frameworks
   and diagrams such as a Venn or a matrix), **Detail** (detail to read up close: comparisons, tables and decisions)
   and **Closing** (end well: thanks, next steps, who to contact). The infographic layouts are filed:
-  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `did-you-know`, `testimonials`, `key-takeaway`, `announcement`, `trusted-by`, `employee-spotlight`); **Media** (`poster`, `behind-the-scenes`, `event`, `product-shot`, `photo-gallery`, `captioned-photo`, `video-feature`, `coming-soon`, `travel-poster`); **Data** (`big-number`, `chart-story`, `trend-story`, `ranking`, `market-share`, `pictogram`, `kpi-dashboard`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
+  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `did-you-know`, `testimonials`, `key-takeaway`, `announcement`, `trusted-by`, `employee-spotlight`); **Media** (`poster`, `behind-the-scenes`, `event`, `product-shot`, `photo-gallery`, `captioned-photo`, `video-feature`, `coming-soon`, `travel-poster`); **Data** (`big-number`, `chart-story`, `trend-story`, `ranking`, `market-share`, `pictogram`, `kpi-dashboard`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`, `days-to-go`, `key-dates`, `month-calendar`, `phases`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
   fill in, which an agent reads one category at a time (`list_layouts`) and the AI page draft reads for the one
   category it picked (Work Tracker 1767; [Pages for agents](../024-agents/pages-for-agents.md) "Layouts",
   [Describe a Page](./describe-a-page.md) "AI picks the layout"). Each category's **job** line
@@ -1735,6 +1733,87 @@ Report (5.5: four bars without targets, a scorecard's job) and Stat Mosaic (6.5:
 thing), whose ids are gone (`key-stats`, `facts-grid`, `survey-results`, `progress-report`, `stat-mosaic`). An
 infographic page stores no layout, so a page placed from a removed one keeps its elements as they are; an agent or a
 draft asking for one by id is refused (`layout_unknown`) with the layouts that remain.
+
+### Time infographics
+
+The pages that show when things happen (Work Tracker 1746): a history, a plan with no dates, a project week by week, a
+countdown to one date, dates for a diary, a month of events and a project's big stages. Each does one of those jobs,
+led by one thing, built for a tall page (A4, US Letter, A3, a 4:5 post, a story) and given its own arrangement on a
+square and on a page turned landscape, from the same parts as the other infographic sets (`page-layout-tall-kit.ts`
+and the Content set's stacking parts, imported, never shared with a slide builder or the Time slides): words in the
+theme's ink, a quieter second ink, hairlines doing a job, tints from the Soft colour and the accent from the Bold one.
+Every date, span and figure is something an author edits: dates are text, a span is a progress bar they drag or
+stretch, and how far a workstream has got is the bar's own figure. The words are sized to their lines (`block`), and
+each layout sets its type as large as its rows allow and spreads its rows over the room that is left, so no band of
+empty page opens on a square or a landscape page. Today's marker and We Are Here are the slate marker of the Time slides'
+kit, which reads on a light page and a dark one alike; a milestone is the kit's diamond. Words over the solid accent
+are near white (`#fbfcfd`). Picked from three designs each ([design options](https://claude.ai/artifact/XtUcDcziUqwLVVheWw2GiR)); each
+scored 8/10 or more in the real renderer, light and dark, on the Default scheme and Ocean, on A4, a square and A4
+landscape.
+
+One part is new to the tall kit: the **date tile** (`dateTile`), a rounded tile holding a short line over a date set
+large over its month, solid in the accent with near-white words, or tinted in the Soft colour in the theme's ink.
+Event (Media) and Key Dates set their dates in it.
+
+- **Timeline** (`timeline`). _Purpose_: a history: what happened when, up to now, for an anniversary, an about page or
+  a track record. _Leads the eye_: the years down a rail, set large, the latest in full ink on an accent disc. _Parts_:
+  a header line (who, the span of years); the title and a quiet lead; six milestones down an upright rail of hairline
+  segments between outlined rings, each its year in bold display type (quieter, the latest in full ink), its name in
+  bold and a quiet line. A square drops the lead so the rail keeps its size; a landscape page sets the title, lead and, over a
+  hairline at the foot, one figure that sums the story up down the left, and the rail down the right. _When_: a
+  history ending now; not plans (Roadmap, Phases) or photos in order (Photo Story).
+- **Roadmap** (`roadmap`). _Purpose_: a plan in horizons with no fixed dates: what is being built now, next and later.
+  _Leads the eye_: the Now horizon on a soft panel, its pill solid in the accent. _Parts_: a header line; the title
+  (the order of the plan in words) and a quiet lead; Now on a soft panel (an accent pill, when it means, three items
+  in bold with a quiet line each, over hairlines), Next (a tinted pill, items and lines) and Later (an outlined pill,
+  items only, in the quieter ink), so certainty fades down the page. A 4:5 post, a square and a landscape page set the
+  three horizons as columns side by side, Now on its panel to the foot (a square drops the lead). _When_: a plan whose later parts are not dated; dated work week by
+  week is a Project Plan, big dated stages Phases.
+- **Project Plan** (`project-plan`). _Purpose_: one project week by week: who owns each part, how far it has got,
+  today, the big date and what is late. _Leads the eye_: the workstreams' bars across the weeks, the late one flagged
+  in an accent pill. _Parts_: a header line; the title (where the plan stands) and a quiet lead; six weeks across,
+  each its date in quiet bold over an upright hairline; five workstreams between hairlines, each its name in bold over
+  its owner (quieter) and a progress bar spanning its weeks, filled to how far it has got with no percentage (the
+  Tinted preset's track); an accent pill after the late one's bar; an opening row with an accent diamond on its date;
+  today's slate line through the rows and its pill under them; a hairline over three labelled facts. A square drops
+  the lead and the facts so the chart keeps its rows; a landscape page drops the lead and sets the facts stacked down
+  the right of the chart. _When_: one project's weeks with owners and progress; quarters across teams or a plan with no dates is a
+  Roadmap.
+- **Countdown** (`days-to-go`, new). _Purpose_: how long is left until one date, and what must happen first. _Leads the
+  eye_: the number of days, set as large as the room and the page's width allow. _Parts_: a header line; the days in
+  display type; what they count down to in bold; the date and place, quieter; a hairline and a kicker over three
+  gates, each its date in a pill (the next one solid in the accent, the rest tinted), its name in bold and a quiet line;
+  where to sign up, in bold, at the foot. A square and a landscape page set the days, title, date and foot down the left half
+  and the gates down the right, a square's pill over its gate's name. _When_: one date days or weeks away; several dates of equal weight are Key
+  Dates.
+- **Key Dates** (`key-dates`, new). _Purpose_: dates to keep in a diary: a school term, a season, an event's key days.
+  _Leads the eye_: the next date's tile, solid in the accent. _Parts_: a header line; the title and a quiet lead; six
+  rows over hairlines, each a date tile (weekday, the day set large, the month) tinted in the Soft colour, the next
+  one's in the accent, beside the event in bold and a quiet line; where to find every date, in bold, at the foot. A
+  square sets the rows in two columns of three, a landscape page in three columns of two. _When_: a handful of dates spread over weeks or
+  months; one date to count down to is a Countdown, a month of events a Month Calendar, one day's times an Agenda.
+- **Month Calendar** (`month-calendar`, new). _Purpose_: what is on in one month, day by day: a library, a club, a
+  venue. _Leads the eye_: the month's grid, its big day solid in the accent. _Parts_: a header line; the title and a
+  quiet lead; the weekdays as quiet capitals over seven columns, each week a row over a hairline, each day its number
+  (the days with something on tinted in the Soft colour and their numbers bold, the big day's tile in the accent, its
+  number near white); five events over hairlines, each its date in bold, its name in bold and when, quieter. A square
+  and a landscape page set the grid down the left and the events down the right. The grid is drawn for its sample
+  month (June 2027, starting on a Tuesday): another month moves the numbers by hand. _When_: many events in one month;
+  dates across a term are Key Dates.
+- **Phases** (`phases`, new). _Purpose_: a project in four big stages: what is done, where we are, what is still to
+  come. _Leads the eye_: the current phase, solid in the accent with its We Are Here pill. _Parts_: a header line; the
+  title (where the project is) and a quiet lead; four phase blocks down the page, each "Phase n" over its name in bold
+  (the done ones tinted, the current one solid in the accent with near-white words, the one to come outlined), beside
+  each its dates in bold and a quiet line, and the slate We Are Here pill under the current one's; a diamond between
+  blocks (slate for a gate passed, outlined for one to come); a hairline over three labelled facts. Every phase's
+  name is set at one size, the largest at which each fits its block with its longest word on one line. A square and a
+  landscape page set the four blocks as a band across the page, the pill over the current one, each block's dates and
+  line under it; a square drops the lead. _When_: a project of a few big stages; weekly detail is a Project Plan, a plan with no dates a Roadmap.
+
+They replace the old Timeline (6: year discs and arrows, small notes), Roadmap (4: three columns of equal cards) and
+Project Plan (7: a dense chart with small type on A4), rebuilt under their ids. Countdown (8) and Save the Date (6)
+had already left in Highlights (Work Tracker 1742, ids `countdown` and `save-the-date`); Countdown returns here as a
+Time layout under a new id (`days-to-go`), its job now led by the number.
 
 ## Contents
 

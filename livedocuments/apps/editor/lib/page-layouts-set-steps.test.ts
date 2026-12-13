@@ -17,20 +17,18 @@ const layout = (id: string): PageLayout => {
 const shapes = (els: Element[], kind: string) =>
   els.filter((e): e is ShapeElement => e.type === 'shape' && e.shape === kind);
 const arrows = (els: Element[]) => els.filter((e) => e.type === 'arrow');
-const labelled = (els: Element[], label: string) =>
-  els.filter((e) => 'label' in e && e.label === label);
 
-describe('Steps and Time layouts', () => {
+describe('Steps layouts', () => {
   it('are filed under the category of their job', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(
-      (['staircase', 'customer-journey', 'project-plan', 'decision-flow', 'how-to'] as const).map(
-        (id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category],
-      ),
+      (['staircase', 'customer-journey', 'decision-flow', 'how-to'] as const).map((id) => [
+        id,
+        PAGE_LAYOUTS.find((l) => l.id === id)!.category,
+      ]),
     ).toEqual([
       ['staircase', 'steps'],
       ['customer-journey', 'steps'],
-      ['project-plan', 'time'],
       ['decision-flow', 'steps'],
       ['how-to', 'steps'],
     ]);
@@ -69,18 +67,6 @@ describe('Steps and Time layouts', () => {
     expect(Math.min(...across.map((f) => f.y))).toBe(across[4]!.y);
     const down = shapes(layout('customer-journey').build(TALL), 'sticker');
     expect(Math.max(...down.map((f) => f.x))).toBe(down[4]!.x);
-  });
-
-  it('Project Plan draws a progress bar per workstream, a launch diamond and today', () => {
-    for (const box of [WIDE, TALL]) {
-      const els = layout('project-plan').build(box);
-      expect(shapes(els, 'progress-bar')).toHaveLength(5);
-      expect(shapes(els, 'diamond')).toHaveLength(1);
-      expect(labelled(els, 'Today')).toHaveLength(1);
-    }
-    // The summary: a ring beside the chart on a wide page, a stat row under it on a tall one.
-    expect(shapes(layout('project-plan').build(WIDE), 'progress-ring')).toHaveLength(1);
-    expect(shapes(layout('project-plan').build(TALL), 'stat-row')).toHaveLength(1);
   });
 
   it('Decision Flow joins three questions with Yes arrows and sends each No to its outcome', () => {

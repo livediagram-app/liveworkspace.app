@@ -1,17 +1,16 @@
-// More Steps and Time layouts (docs/specs/007-editor/pages-mode.md "Layouts"), each
+// More Steps layouts (docs/specs/007-editor/pages-mode.md "Layouts"), each
 // filed by its job: pure builders on the shared kit (page-layout-kit.ts), laid out in proportions of the
 // page's content box so each fits every size and orientation, in the tab's theme. The how-to is
-// here; the staircase and customer journey are in part 2, the project plan and decision flow in
+// here; the staircase and customer journey are in part 2, the decision flow in
 // part 3.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit } from './page-layout-kit';
 import { iconRow } from './page-layout-parts';
 import type { PageLayout } from './page-layouts';
 import { customerJourney, staircase } from './page-layouts-set-steps-2';
-import { decisionFlow, projectPlan } from './page-layouts-set-steps-3';
+import { decisionFlow } from './page-layouts-set-steps-3';
 
-export type StepsSetLayoutId =
-  'staircase' | 'customer-journey' | 'project-plan' | 'decision-flow' | 'how-to';
+export type StepsSetLayoutId = 'staircase' | 'customer-journey' | 'decision-flow' | 'how-to';
 
 const HOW_TO = [
   ['Grind', '100 g of beans, as coarse as sea salt.'],
@@ -90,15 +89,6 @@ export const STEPS_SET_LAYOUTS: readonly PageLayout[] = [
     description: 'Five stages: what happens, where, how it feels and what to fix',
     whenToUse: 'Five stages a customer goes through: what happens, how it feels and what to fix.',
     build: (b) => customerJourney(kit(b)),
-  },
-  {
-    id: 'project-plan',
-    category: 'time',
-    label: 'Project Plan',
-    description: 'Workstreams as bars across six weeks, a launch milestone and today',
-    whenToUse:
-      'Workstreams as bars across six weeks with a launch milestone; use for a dated schedule.',
-    build: (b) => projectPlan(kit(b)),
   },
   {
     id: 'decision-flow',
