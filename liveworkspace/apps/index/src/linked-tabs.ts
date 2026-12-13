@@ -44,7 +44,9 @@ type Row = {
   linked: number;
 };
 
-type File = { row: ItemRow; canEdit: boolean };
+// `whole`: the person reads all of it (no one-tab link, no public link). Only such a file may be linked into another,
+// since a connected file's whole text can reach the host's readers (a knowledgebase's sources).
+type File = { row: ItemRow; canEdit: boolean; whole: boolean };
 
 const UNTITLED = 'Untitled';
 
@@ -55,8 +57,9 @@ async function fileOf(env: Env, person: Person, id: string): Promise<File | Resp
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
   if (row.trashed_at !== null || row.archived_at !== null) return notFound();
-  const canEdit = levelAtLeast(access.level, 'edit') && access.tabId === null && !access.public;
-  return { row, canEdit };
+  const whole = access.tabId === null && !access.public;
+  const canEdit = levelAtLeast(access.level, 'edit') && whole;
+  return { row, canEdit, whole };
 }
 
 // The rows between the two files, either way: at most a host's cap each way.
@@ -75,8 +78,9 @@ async function rowsBetween(env: Env, a: string, b: string): Promise<Row[]> {
 const holding = (rows: readonly Row[], host: string): Row | undefined =>
   rows.find((r) => r.host_item_id === host && (r.host_tab_id !== null || r.linked === 1));
 
-const sideOf = (rows: readonly Row[], file: File): LinkedTabSide =>
-  holding(rows, file.row.id) ? 'connected' : file.canEdit ? 'can' : 'cannot';
+// A file may take a tab for the other when the person edits all of it and reads all of the other.
+const sideOf = (rows: readonly Row[], file: File, other: File): LinkedTabSide =>
+  holding(rows, file.row.id) ? 'connected' : file.canEdit && other.whole ? 'can' : 'cannot';
 
 type Pair = { source: File; target: File; rows: Row[] };
 
@@ -168,7 +172,7 @@ export async function linkFiles(
   const pair = await pairOf(env, person, sourceId, targetId);
   if (pair instanceof Response) return pair;
   const { source, target, rows } = pair;
-  const sides = { source: sideOf(rows, source), target: sideOf(rows, target) };
+  const sides = { source: sideOf(rows, source, target), target: sideOf(rows, target, source) };
   const skipped = oneWay && sides.target === 'can';
   if (skipped) sides.target = 'cannot';
   const db = env.INDEX_DB;
@@ -236,8 +240,8 @@ export async function handleLinkedTabs(ctx: RouteContext, sourceId: string): Pro
     const pair = await pairOf(env, person, sourceId, targetId);
     if (pair instanceof Response) return pair;
     const read: LinkedTabsRead = {
-      source: sideOf(pair.rows, pair.source),
-      target: sideOf(pair.rows, pair.target),
+      source: sideOf(pair.rows, pair.source, pair.target),
+      target: sideOf(pair.rows, pair.target, pair.source),
     };
     return json(read, { headers: { 'Cache-Control': 'private, no-store' } });
   }

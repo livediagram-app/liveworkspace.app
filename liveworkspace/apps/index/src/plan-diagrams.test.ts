@@ -293,6 +293,16 @@ describe('View As Diagram', () => {
     });
   });
 
+  it('needs a read of the whole plan: a link to one tab never reaches liveplanner', async () => {
+    const { ada, plan } = await world();
+    const cara = await person('user_cara');
+    await visit(ada.auth, plan.id, cara.auth, 'view', 'tab1');
+    viewWorld();
+    expect((await view(cara.auth, plan.id, { board: 'b1', name: 'x' })).status).toBe(403);
+    expect(h.appCalls.filter(isDoor)).toEqual([]);
+    expect(drawCalls()).toEqual([]);
+  });
+
   it('needs a read of the plan, and says when the board or livediagram is out of reach', async () => {
     const { ada, ben, plan } = await world();
     viewWorld();
@@ -381,6 +391,18 @@ describe("liveplanner's redraws", () => {
     expect(views.filter((x) => x.status === 'gone')).toHaveLength(2);
     expect(drawCalls()).toHaveLength(1);
     expect(drawCalls()[0]!.body).toMatchObject({ owner: 'user_ada', itemId: doc.id, tabId: 'dt1' });
+  });
+
+  it('is gone once its maker reads only one tab of the plan', async () => {
+    const { ada, plan } = await world();
+    const cara = await person('user_cara');
+    const caras = await makeItem(cara.auth, { app: 'livediagram', title: 'Cara’s' });
+    await visit(ada.auth, plan.id, cara.auth, 'view', 'tab1');
+    h.appCalls = [];
+    expect(await body(await redraw(plan.id, [v(caras.id, 'user_cara')]))).toEqual({
+      views: [{ diagramId: caras.id, status: 'gone' }],
+    });
+    expect(drawCalls()).toEqual([]);
   });
 
   it('is gone when livediagram has no such tab, failed when it is out of reach', async () => {

@@ -54,8 +54,10 @@ an identifier of this feature.
   `403 publishing_unavailable` when it is false, the state read says `offered`, and the editor's menu row reads
   `offered`. How many an owner publishes is the tier's count (P28 to P30, P37 and P38), never this check.
 - **P2 Who.** The Editor's routes need `grant.role === 'edit'` on the whole knowledgebase (`tabScope === null`), an
-  account (`accountUserId`), and no API token (`403 needs_a_person`). Everyone else: `403 forbidden`. A Community
-  visit's grant is `view`, so it is refused too.
+  account (`accountUserId`), no API token (`403 needs_a_person`), and the caller's own access (`directlyHeld`): a
+  grant the index signed with no share link (`shareCode === null`), or the account is the owner of a personal
+  knowledgebase, or its token's teams hold the knowledgebase's team. Everyone else, an Editor's share link included:
+  `403 forbidden`. A Community visit's grant is `view`, so it is refused too.
 - **P3 States.** Not published (no `published_site` row) and Published (one row, id 1). Publish moves either to
   Published; Unpublish moves Published to Not published. There is no draft of a site.
 - **P4 What goes public** (`publishableScope(tabs, root)`): the pages under `root` (the root included; all pages for

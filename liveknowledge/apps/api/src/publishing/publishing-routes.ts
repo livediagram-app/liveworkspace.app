@@ -2,7 +2,8 @@
 //   GET    /api/documents/<id>/publishing[?root=]   the site as it stands, and what a publish of `root` would show
 //   PUT    /api/documents/<id>/publishing           publish, or change what is published
 //   DELETE /api/documents/<id>/publishing           unpublish
-// Only an Editor of the whole knowledgebase, in person and signed in. Every answer is a `PublishingState`. With Pro
+// Only an Editor of the whole knowledgebase who holds it directly (its owner or a member of its team, never through a
+// share link), in person and signed in. Every answer is a `PublishingState`. With Pro
 // on, a publish first claims a place of the owner's Public Knowledgebases (published-gauge.ts, spec "Tiers"). A write
 // names the public paths it changed in `X-Publish-Purge`, which the worker drops from its edge copy and strips
 // (public-site.ts purgePublished).
@@ -49,7 +50,7 @@ const refuse = (status: number, error: string, message: string, more: object = {
   json({ error, message, ...more }, { status });
 
 const MESSAGES = {
-  forbidden: 'Only an Editor of the whole knowledgebase can publish it.',
+  forbidden: "Only the knowledgebase's owner, or a member of its team, can publish it.",
   needs_a_person: 'A person publishes a knowledgebase, never an agent.',
   sign_in: 'Sign in to publish a knowledgebase.',
   publishing_unavailable: "Publishing isn't available for this knowledgebase.",
@@ -57,27 +58,36 @@ const MESSAGES = {
     'Every knowledgebase this owner may publish is published. Unpublish one to publish this.',
 } as const;
 
-// Who may: an Editor of the whole knowledgebase (no tab-scoped link), in person, with an account.
-function refusal({ ctx, grant }: KnowledgeRoute): Response | null {
+// Whether the caller holds the knowledgebase directly, as the index's access rule has it: a grant signed with no
+// share link, or the owner of a personal knowledgebase, or a member of its team by the token's teams. The site shows
+// pictures of files in the knowledgebase's own hands (published-embeds.ts), which only such a person can open, so a
+// share link's Editor may not decide what of them goes public.
+function directlyHeld({ ctx, grant, document }: KnowledgeRoute): boolean {
+  if (grant.shareCode === null) return true;
+  const person = ctx.accountUserId;
+  if (!person) return false;
+  if (!document.teamId) return document.ownerId === person;
+  return (ctx.teams ?? []).some((t) => t.id === document.teamId);
+}
+
+// Who may: an Editor of the whole knowledgebase (no tab-scoped link) who holds it directly, in person, with an account.
+function refusal(route: KnowledgeRoute): Response | null {
+  const { ctx, grant } = route;
   if (ctx.token) return refuse(403, 'needs_a_person', MESSAGES.needs_a_person);
-  if (grant.role !== 'edit' || grant.tabScope !== null)
+  if (grant.role !== 'edit' || grant.tabScope !== null || !directlyHeld(route))
     return refuse(403, 'forbidden', MESSAGES.forbidden);
   if (!ctx.accountUserId) return refuse(403, 'sign_in_required', MESSAGES.sign_in);
   return null;
 }
 
 /** What the state says of the tier, with Pro on (spec "Tiers"): the limit, what the owner holds when a claim
- *  answered, and the owner to offer an upgrade for (or `guest`). Nothing with Pro off. */
-function tierSaid(
-  tier: WorkerTier | null,
-  claim: GaugeResult | null,
-  served: boolean,
-): PublishingTierSaid {
-  if (!tier?.on || (!tier.owner && !tier.guest)) return {};
+ *  answered, and the owner to offer an upgrade for. Nothing with Pro off, or for a knowledgebase with no account
+ *  behind it, which no one here may publish (`refusal`). */
+function tierSaid(tier: WorkerTier | null, claim: GaugeResult | null): PublishingTierSaid {
+  if (!tier?.on || !tier.owner) return {};
   const limit = tier.limit(SITE_GAUGE, null);
-  if (tier.guest) return { usage: { used: served ? 1 : 0, limit }, guest: true };
   const used = claim && !claim.unmetered ? claim.used : undefined;
-  return { usage: { ...(used !== undefined ? { used } : {}), limit }, owner: tier.owner! };
+  return { usage: { ...(used !== undefined ? { used } : {}), limit }, owner: tier.owner };
 }
 
 /** The site's state and the preview of `root` (the site's own when none is asked). With Pro on, a site that holds
@@ -138,8 +148,7 @@ async function handleRead(route: KnowledgeRoute, asked: string | null | undefine
       : await readSite(route.ctx.env).then((site) =>
           site ? { claim: null, counted: site.counted } : null,
         );
-  const served = counted !== null && siteServes(tier, counted.counted);
-  return json(await stateOf(route, asked, tier, tierSaid(tier, counted?.claim ?? null, served)));
+  return json(await stateOf(route, asked, tier, tierSaid(tier, counted?.claim ?? null)));
 }
 
 /**
@@ -255,7 +264,7 @@ async function publishSite(
     section: body.root !== null,
     noindex: body.noindex,
   });
-  return withPurge(await stateOf(route, undefined, tier, tierSaid(tier, place.claim, true)), [
+  return withPurge(await stateOf(route, undefined, tier, tierSaid(tier, place.claim)), [
     ...before,
     ...(await publishedPaths(ctx.env)),
   ]);
@@ -265,7 +274,7 @@ async function handleUnpublish(route: KnowledgeRoute): Promise<Response> {
   const { ctx, document } = route;
   const site = await readSite(ctx.env);
   const tier = await workerTierOf(ctx.env, document);
-  const said = tierSaid(tier, null, false);
+  const said = tierSaid(tier, null);
   // Given back whether or not a site is there: taking off a key that is not there changes nothing.
   if (!site) {
     if (tier?.on) await releaseSite(tier, document.id);

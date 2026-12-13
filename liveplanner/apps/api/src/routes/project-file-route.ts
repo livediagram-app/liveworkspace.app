@@ -86,7 +86,9 @@ async function importFile(ctx: PlanRouteContext, id: string): Promise<Response> 
     await importProjectFile(ctx.env, id, {
       ...read.content,
       name: capStoredName(read.content.title, null, 'project') || 'Untitled',
-      ownerId: owner,
+      // The plan starts as the owner the index names in the grant, whoever imports it; a grant that names none
+      // starts it as the caller's.
+      ownerId: ctx.grant?.owner ?? owner,
       teamId: ctx.grant?.team ?? null,
     });
   } catch (err) {
