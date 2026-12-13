@@ -4,7 +4,9 @@
 // (DriveRow, plus the item's updatedAt last seen, for the Explorer's marks). `drive_failures` holds the items whose
 // last write failed. `drive_picture` and `drive_picture_state` keep the last picture read from the index, so most
 // passes read only what changed (picture.ts); `drive_picture_read` and `drive_picture_next` hold a whole read that
-// spans passes, its lists' cursors and the pages read so far. Over a minimal SQL interface, so the tests run it on node:sqlite.
+// spans passes, its lists' cursors and the pages read so far; `drive_picture_rechecks` the items the index's signal
+// named (moved, or deleted for good), which the next read takes in on its own. Over a minimal SQL interface, so the
+// tests run it on node:sqlite.
 //
 // A store that never held anything gets no schema from a read: reads check for the schema first, so a signal or a
 // marks request for someone not connected writes nothing.
@@ -140,6 +142,10 @@ CREATE TABLE IF NOT EXISTS drive_picture_next (
   row TEXT NOT NULL,
   PRIMARY KEY (list, id)
 );
+CREATE TABLE IF NOT EXISTS drive_picture_rechecks (
+  id TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
+);
 `;
 
 // How many picture rows one statement writes or drops: one bound JSON array, far inside a value's size limit.
@@ -149,6 +155,8 @@ const PICTURE_ROWS_PER_STATEMENT = 500;
 export type KeptPicture = { items: Map<string, MirrorItem>; trash: Map<string, MirrorTrashed> };
 /** When it was read, and when last read whole (0: stale, the next read is whole). */
 export type PictureState = { readAt: number; fullAt: number };
+/** An item the index's signal named (moved, or deleted for good), and when the signal came. */
+export type PictureRecheck = { id: string; at: number };
 /** A whole read in progress (picture.ts): when it began, and where each list stands. */
 export type PictureRead = {
   startedAt: number;
@@ -540,12 +548,52 @@ export class MirrorStore {
     return read ? JSON.stringify(read) : '';
   }
 
-  /** Begin a whole read at `at`, nothing read yet. */
+  /** Begin a whole read at `at`, nothing read yet. Every item named before it is dropped: each page it reads is
+   *  later than they are, so it sees where they went. */
   startPictureRead(at: number): PictureRead {
     const sql = this.writable();
     this.endPictureRead(sql);
+    sql.exec('DELETE FROM drive_picture_rechecks WHERE at <= ?', at);
     sql.exec('INSERT INTO drive_picture_read (id, started_at) VALUES (1, ?)', at);
     return this.pictureRead()!;
+  }
+
+  /** Items the index's signal named at `at`, kept until a read takes them in: at most `max` rows, as more than the
+   *  read takes one by one is a whole read whichever they are. Named again, an item takes the later time. */
+  addPictureRechecks(ids: readonly string[], at: number, max: number): void {
+    const sql = this.writable();
+    sql.exec(
+      `INSERT INTO drive_picture_rechecks (id, at) SELECT value, ? FROM json_each(?) WHERE true
+       ON CONFLICT (id) DO UPDATE SET at = excluded.at`,
+      at,
+      JSON.stringify(ids),
+    );
+    sql.exec(
+      `DELETE FROM drive_picture_rechecks WHERE id NOT IN
+         (SELECT id FROM drive_picture_rechecks ORDER BY at, id LIMIT ?)`,
+      max,
+    );
+  }
+
+  /** The items named and not yet read, oldest first. */
+  pictureRechecks(): PictureRecheck[] {
+    return (
+      this.readable()
+        ?.exec('SELECT id, at FROM drive_picture_rechecks ORDER BY at, id')
+        .toArray() ?? []
+    ).map((r) => ({ id: String(r.id), at: num(r.at) ?? 0 }));
+  }
+
+  /** Those a read took in: each only if not named again since (its time unchanged). */
+  dropPictureRechecks(read: readonly PictureRecheck[]): void {
+    const sql = this.readable();
+    if (!sql || read.length === 0) return;
+    sql.exec(
+      `DELETE FROM drive_picture_rechecks WHERE EXISTS (SELECT 1 FROM json_each(?) AS r
+         WHERE json_extract(r.value, '$.id') = drive_picture_rechecks.id
+           AND json_extract(r.value, '$.at') = drive_picture_rechecks.at)`,
+      JSON.stringify(read),
+    );
   }
 
   /** One page of `list` read by the whole read that began at `startedAt`: its rows staged and its cursor moved on,
@@ -598,6 +646,7 @@ export class MirrorStore {
   private forgetPicture(sql: Sql): void {
     sql.exec('DELETE FROM drive_picture');
     sql.exec('DELETE FROM drive_picture_state');
+    sql.exec('DELETE FROM drive_picture_rechecks');
     this.endPictureRead(sql);
   }
 

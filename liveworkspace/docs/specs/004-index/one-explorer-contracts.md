@@ -1245,7 +1245,10 @@ The index's half of [drive.md](../005-drive/drive.md) "Contracts > The index" (`
   Drive key opens no other `/app` route); a guest id is 403.
 - **The change signal.** After any request that changed a flagged person's personal item or folder, the index
   calls its `DRIVE` service binding after the response (`waitUntil`): `POST https://drive/app/changes`
-  `{ personId, at }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`, once per person per request. What counts: an
+  `{ personId, at, itemIds?, full? }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`, once per person per request.
+  `itemIds` names the items the request moved (between folders, into or out of a team, into Archived) or deleted
+  for good while live: a move leaves `updatedAt` alone, so the mirror reads each on its own; `full: true` asks it
+  for a whole read instead (a guest's work merged in, or more than `DRIVE_SIGNAL_ITEMS_MAX`, 100, ids). What counts: an
   item made, renamed, moved (between folders, or into or out of a team, which signals its personal owner),
   trashed, restored, copied or purged (one by one, the Trash emptied, or the daily sweep, which also signals for
   the empty items it trashes), a folder made, renamed, moved or deleted, a guest's work merged into the account,

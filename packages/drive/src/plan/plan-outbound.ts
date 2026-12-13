@@ -14,7 +14,14 @@ import type { DriveRow, MirrorFolder, MirrorItem } from './types';
 
 export type OutboundOp =
   | { op: 'create-folder'; folder: MirrorFolder }
-  | { op: 'update-folder'; folder: MirrorFolder; row: DriveRow; rename: boolean; move: boolean; untrash: boolean }
+  | {
+      op: 'update-folder';
+      folder: MirrorFolder;
+      row: DriveRow;
+      rename: boolean;
+      move: boolean;
+      untrash: boolean;
+    }
   | { op: 'create-file'; item: MirrorItem }
   | {
       op: 'update-file';
@@ -49,6 +56,15 @@ const namesDiffer = (localName: string, row: DriveRow) =>
 export function planOutbound(snapshot: MirrorSnapshot, opts: OutboundOptions): OutboundPlan {
   const ops: OutboundOp[] = [];
   let nextDueAt: number | null = null;
+  // A folder this pass creates (no row yet): a move into it is planned now and runs once it exists, since its Drive
+  // parent is resolved when the op runs. Left for the next pass, it waited for a pass nothing scheduled (Work
+  // Tracker 1779: a folder made and an item moved into it reached Drive minutes apart).
+  const createdThisPass = (folderId: string | null) =>
+    folderId !== null &&
+    snapshot.folders.has(folderId) &&
+    !snapshot.rows.has(rowKey('folder', folderId));
+  const moves = (parent: string | null, localParent: string | null, row: DriveRow) =>
+    parent === null ? createdThisPass(localParent) : parent !== row.parentId;
 
   for (const folder of foldersParentsFirst(snapshot)) {
     const row = snapshot.rows.get(rowKey('folder', folder.id));
@@ -58,11 +74,14 @@ export function planOutbound(snapshot: MirrorSnapshot, opts: OutboundOptions): O
     }
     const parent = expectedFolderParent(snapshot, folder, row);
     const rename = namesDiffer(folder.name, row);
-    const move = parent !== null && parent !== row.parentId;
-    if (rename || move || row.trashed) ops.push({ op: 'update-folder', folder, row, rename, move, untrash: row.trashed });
+    const move = moves(parent, folder.parentId, row);
+    if (rename || move || row.trashed)
+      ops.push({ op: 'update-folder', folder, row, rename, move, untrash: row.trashed });
   }
 
-  const live = [...snapshot.items.values()].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+  const live = [...snapshot.items.values()].sort(
+    (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
+  );
   for (const item of live) {
     const row = snapshot.rows.get(rowKey('item', item.id));
     if (!row) {
@@ -71,11 +90,13 @@ export function planOutbound(snapshot: MirrorSnapshot, opts: OutboundOptions): O
     }
     const parent = expectedItemParent(snapshot, item, row);
     const rename = namesDiffer(item.name, row);
-    const move = parent !== null && parent !== row.parentId;
+    const move = moves(parent, item.folderId, row);
     let content = false;
     if (item.updatedAt > (row.mirroredUpdatedAt ?? 0)) {
       const dueAt =
-        opts.flush || row.contentWrittenAt === null ? opts.now : row.contentWrittenAt + opts.writeIntervalMs;
+        opts.flush || row.contentWrittenAt === null
+          ? opts.now
+          : row.contentWrittenAt + opts.writeIntervalMs;
       if (dueAt <= opts.now) content = true;
       else nextDueAt = nextDueAt === null ? dueAt : Math.min(nextDueAt, dueAt);
     }
