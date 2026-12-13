@@ -2431,8 +2431,7 @@ light and dark, 16:9 and 4:3. A Closing slide is never a title slide for Add Sli
   near the end, to restate what the audience should keep; actions with owners are Actions and Owners.
 - **The Ask** (`slide-the-ask`). _Purpose_: end on one ask of the room: a decision or an action, what it costs and by
   when. _Leads the eye_: the ask, set in display type across the slide. _Parts_: a solid accent pill naming the kind of
-  ask (Decision needed) beside an eyebrow (who and when, quieter); the ask over up to three lines; a line of why
-  (quieter); over a hairline three labelled facts across (the cost, the payback, the date), each a small label in bold
+  ask (Decision needed) beside an eyebrow (who and when, quieter); the ask over up to three lines; a line of why (quieter), one gap under the ask on both page shapes; over a hairline three labelled facts across (the cost, the payback, the date), each a small label in bold
   capitals (quieter) over its value in bold display type. _When_: a pitch, a board paper or a talk that ends on a
   call to action; several actions are Actions and Owners.
 - **Actions and Owners** (`slide-actions-owners`). _Purpose_: end a meeting with what happens next: each action, who
@@ -2442,13 +2441,11 @@ light and dark, 16:9 and 4:3. A Closing slide is never a title slide for Add Sli
   owner and its date in a pill (the first solid in the accent, the rest outlined). _When_: the end of a meeting,
   a retro or a plan's next steps; one ask of the room is The Ask, a readiness check a Checklist (Steps).
 - **Team** (`slide-the-team`). _Purpose_: show who did the work and who to ask about what. _Leads the eye_: the
-  headline down the left, then the four faces. _Parts_: an eyebrow, the headline (what the team did) and a lead
-  (quieter) down the left; down the right four people two by two, each over a hairline a round photo frame and under it the name in bold, the role (quieter) and, under Ask about (small bold capitals, quieter), what to ask them in bold. _When_: a
+  headline down the left, then the four faces. _Parts_: an eyebrow, the headline (what the team did) and a lead (quieter, its first line level with the top of the second row's photos) down the left; down the right four people two by two, each over a hairline a round photo frame and under it the name in bold, the role (quieter) and, under Ask about (small bold capitals, quieter), what to ask them in bold. _When_: a
   team, the people behind a project or who to go to; one person a product is for is a Persona (Detail), the speaker
   alone is a Speaker Intro (Intro).
 - **Questions** (`slide-open-questions`). _Purpose_: open the floor, seeded with the questions the room is likely to
-  have. _Leads the eye_: Questions? set very large down the left, under a solid accent disc holding a question mark. _Parts_: the disc, the title, how and where to ask (quieter) and how long there is (quieter, at the
-  foot); down the right You might be wondering (small bold capitals, quieter) over three questions in bold, each over
+  have. _Leads the eye_: Questions? set very large down the left, under a solid accent disc holding a question mark. _Parts_: the disc, the title, how and where to ask (quieter) and, over a hairline at the foot, how long there is (quieter), so the column has a base; down the right You might be wondering (small bold capitals, quieter) over three questions in bold, each over
   a hairline. _When_: the Q&A after a talk; questions with their answers are Questions and Answers (Content).
 - **Resources** (`slide-resources-grid`). _Purpose_: where to go next: four things to read, watch, use or join.
   _Leads the eye_: the headline, then the first resource's solid accent pill. _Parts_: an eyebrow and the headline
