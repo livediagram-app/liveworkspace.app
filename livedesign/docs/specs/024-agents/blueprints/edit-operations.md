@@ -239,7 +239,9 @@ print (`STYLE_KEYS`; `font` is a stored name already), so a printed `key=value` 
   and its new ones do not, the box widens to hold them on one line (`textWordsWidth`, at most `TEXT_GROW_MAX`,
   1200 px), kept where its words sit (its left edge, centre or right edge, by its alignment), annotated
   `widened w→w'` (EO22a). It never narrows. So a template's title, sized to its sample words, takes an agent's longer
-  ones without wrapping onto the caption below it.
+  ones without wrapping onto the caption below it. A box that would widen into an element it was clear of, or out of
+  one it sat inside (a page's content box in livedocuments), keeps its width and its new words wrap
+  (`keepsToRoom`, Work Tracker 1768): a layout's column text beside the next column stays in it.
 
 ### Placement
 

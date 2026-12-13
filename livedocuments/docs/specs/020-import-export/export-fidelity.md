@@ -44,6 +44,15 @@ written down in two places is a rule that drifts. What moved there for this:
 | Label font sizes                    | `label-font.ts` (`LABEL_FONT_PX`, `NOTE_FONT_PX`) |
 | An arrow caption's size + footprint | `arrow-label.ts`                                  |
 | A chart's plot + legend rects       | `chart-frame.ts`                                  |
+| A label's weight and CSS font       | `label-weight.ts` (`labelWeight`, `labelCssFont`) |
+
+**A label is set at the canvas's weight** (Work Tracker 1769). The canvas sets a box's one-line label in its
+medium weight (500) and a bold one at 700; a sticky's writing is at the regular weight (400). Every export paints and
+wraps a plain label at that weight (`ExportLabel.weight`, from `labelWeight`): the SVG's `font-weight` and its wrap
+measure, and the PNG and PDF drawer's font. Measured at 400 and 600 it came out about 3% narrower and broke a line
+on other words than the canvas, so a layout stack sized to the canvas's lines showed a spare line in one and not the
+other. The layouts count their lines with the same weights and font (`labelCssFont`), so the canvas, the exports and
+the stack agree.
 
 The canvas re-exports each from the module its views already import, so a view
 keeps its existing import and there is still only one table.

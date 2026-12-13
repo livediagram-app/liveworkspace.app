@@ -950,6 +950,16 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   one (`apps/editor/lib/layout-soft-box-contrast.test.ts`). A box that says
   something by its own colour, icon, picture, opacity or border (a recommended option's heavy border, a frame's
   none) is left as it is. The preset is the element's own, so the person can restyle it like any other.
+- **Stacks measured as the canvas sets them** (Work Tracker 1769). A layout part whose box is as tall as its words
+  (a title, a lead, a paragraph, a row's note: `block` and `intro`, `page-layouts-set-content.ts`) counts its lines
+  with the editor's own measure when it is placed in the editor (`layoutTextFace`, its hover preview the same): the
+  canvas's 2D measure of the words, in the face, size and weight the canvas sets them in (`labelCssFont`,
+  `labelWeight`: 500, 700 when bold), across the room the canvas and every export wrap in (the box less its padding
+  and a pixel's reserve). So the stack holds the lines the canvas shows, with no spare blank line under a part on any
+  page (A4, a square, 16:9), and the PNG, PDF and SVG exports, which set and wrap a label at those same weights,
+  break it on the same words. Where nothing can measure (an agent's `change_pages`, the api's page drafts, a picker
+  tile) or the face has not loaded yet, the cautious estimate (`textLinesAt`, Inter's advances plus a tenth) sizes it
+  as before, so the words never outgrow their box.
 
 - **Ninety layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
   colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
