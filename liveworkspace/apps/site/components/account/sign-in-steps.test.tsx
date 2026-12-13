@@ -249,4 +249,18 @@ describe('signing in with Google', () => {
     );
     expect(screen.getByRole('alert').textContent).not.toMatch(/expired/);
   });
+
+  it('still says the refusal when the page’s first run is cut short', async () => {
+    answers['/sign-in-options'] = () => respond({ google: true });
+    answers['/get-session'] = () => respond(null);
+    sessionStorage.setItem(GOOGLE_MARK, '1');
+    window.history.replaceState(null, '', '/sign-in?error=email_does_not_match');
+    // As React's development double run does: mounted, unmounted before the session answers, mounted again.
+    render(<SignInFlow flow="sign-in" />).unmount();
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    await settle();
+    expect(screen.getByRole('alert').textContent).toMatch(/uses a different email address/);
+    expect(sessionStorage.getItem(GOOGLE_MARK)).toBeNull();
+  });
 });

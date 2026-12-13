@@ -369,9 +369,11 @@ export function SignInFlow({ flow }: { flow: Flow }) {
     handoffBind(window.location.search);
     // Back from Google: signed in, or with Google's refusal in the query.
     if (storage((st) => st.getItem(GOOGLE_MARK)) === '1') {
-      storage((st) => st.removeItem(GOOGLE_MARK));
       void call('/get-session', undefined, timeZoneHeader()).then((session) => {
         if (cancelled) return;
+        // Taken only once answered: a run cut short (React's development double run) leaves it for the next one,
+        // which would otherwise say nothing (Work Tracker 1776).
+        storage((st) => st.removeItem(GOOGLE_MARK));
         if (session.ok && session.data.user) void finish();
         else {
           // Google's refusal, worded for what it is (another address, a cancel, a stale trip), never as an
