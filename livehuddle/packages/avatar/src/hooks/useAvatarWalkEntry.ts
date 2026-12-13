@@ -220,6 +220,11 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
       seatedRef.current = null;
       claimRef.current = null;
       holdingRef.current = null;
+      // The state too, not only the refs: changing tab leaves the mode on (arriveOnNewTab), so the render-time reset
+      // above never runs, and a seat kept here drew the character seated on the new tab with no chair under it.
+      setSeatedOn(null);
+      setSeatClaim(null);
+      setDrink(null);
       return;
     }
     activeRef.current = true;
