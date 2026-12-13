@@ -122,7 +122,7 @@ export function checklistPage(k: Kit): Element[] {
   const shape = shapeOf(k);
   const top = header(k, ...CHECKLIST.header);
   const groups = CHECKLIST.groups.length;
-  const perGroup = CHECKLIST.groups[0]![1].length;
+  const perGroup = CHECKLIST.groups[0][1].length;
   if (shape !== 'tall') {
     // The title and lead across the top, the three groups side by side, each item's line under it; a square's
     // facts give way, a landscape page's sit at the foot.
@@ -196,7 +196,8 @@ function ring(k: Kit, cx: number, cy: number, D: number): Element[] {
     [cx, cy + r],
     [cx - r, cy],
   ] as const;
-  const iw = D * 0.62;
+  // The turn's length as wide as the ring's middle allows, so a longer one (One year) keeps its size.
+  const iw = D * 0.74;
   const fig = figure(k, cx - iw / 2, 0, iw, CYCLE.turn, D / u / 7);
   const note = muted(
     block(k, cx - iw / 2, 0, iw, CYCLE.turnNote, type(k, Math.max(2.6, D / u / 24))),

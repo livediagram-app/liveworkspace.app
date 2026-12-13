@@ -233,11 +233,18 @@ function photoSteps(
   const cellH = (end - y - rowGap * (rows - 1)) / rows;
   // The words take what the type needs (a name and a line of up to three lines); the photo the rest, within its shape.
   const textH = u * units * 1.25 * 4 + u * 3;
-  const photoH = Math.max(cw / PHOTO_WIDEST, Math.min(cw / PHOTO_TALLEST, cellH - textH));
+  // Where the cell is too short for a frame its full width (a short wide page), the frame narrows to keep its shape.
+  const photoH = Math.max(u * 4, Math.min(cw / PHOTO_TALLEST, cellH - textH));
+  const photoW = Math.min(cw, photoH * PHOTO_WIDEST);
   const numW = u * units * 1.6;
   return [
     ...HOW_TO.steps.map((_, i) =>
-      k.image(x + (i % cols) * (cw + gap), y + Math.floor(i / cols) * (cellH + rowGap), cw, photoH),
+      k.image(
+        x + (i % cols) * (cw + gap),
+        y + Math.floor(i / cols) * (cellH + rowGap),
+        photoW,
+        photoH,
+      ),
     ),
     ...fitRows(k, y, cellH + rowGap, units, (s) =>
       Array.from({ length: rows }, (_, r) =>
@@ -249,7 +256,8 @@ function photoSteps(
           return [
             muted(k.text(cx, ty, numW, t.height, String(i + 1), bold(k, s))),
             t,
-            muted(block(k, cx, below(k, t) + u * 0.5, cw, line, type(k, s * 0.82))),
+            // Two lines at least, so a longer line written in keeps its type.
+            muted(block(k, cx, below(k, t) + u * 0.5, cw, line, type(k, s * 0.82), 2)),
           ];
         }),
       ),

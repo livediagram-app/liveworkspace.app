@@ -83,6 +83,8 @@ function questionCard(k: Kit, i: number, x: number, y: number, w: number, s: num
     w - pad * 2,
     `${i + 1}. ${FLOW.questions[i]![0]}`,
     bold(k, s),
+    // Room for two lines, so a longer question written in keeps its type.
+    2,
   );
   const h = below(k, q) - y + pad;
   const box = outlined(k, 'square', x, y, w, h, { borderRadius: 'md', strokeWidth: 'medium' });
