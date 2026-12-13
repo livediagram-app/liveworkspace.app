@@ -215,12 +215,84 @@ describe('a layout written by slot', () => {
       expect(longer.textScale, size).toBeLessThan(own.textScale);
       expect(shrinkTextToBox(longer), size).toBe(longer);
     }
+    // A box where the step lands just under a hundredth that wraps (0.68 rounded up): the hundredth below.
+    const middle0 = {
+      ...createText(0, 0),
+      id: 'm',
+      label: '2 weeks',
+      textSize: 'lg',
+      textBold: true,
+      textScale: 1.13,
+      width: 144,
+      height: 48,
+    } as TextElement;
+    const head = {
+      ...createText(0, -200),
+      id: 'h',
+      label: 'Our sprint loop',
+      textSize: 'lg',
+      textScale: 2,
+    } as Element;
+    const filled = layoutTextOf([head, middle0], {
+      title: 'Our sprint loop',
+      subtitle: '12 months',
+      body: ['12 months'],
+    }).elements.find((el) => el.id === 'm') as TextElement;
+    expect(filled.label).toBe('12 months');
+    expect(filled.textScale).toBeLessThan(0.68);
+    expect(shrinkTextToBox(filled)).toBe(filled);
     // Words that fit at no size the floor allows keep the floor's size: no step below it.
     const long =
       'A very long stretch of words that no single line in the ring could ever hold at any size at all';
     const floor = middle('social', [...sample, long]);
     const built = middle('social', sample);
     expect(floor.textScale).toBe(shrinkTextToBox({ ...built, label: long }).textScale);
+  });
+
+  it('keeps a long step name or question close to its fellows’ size, with room for it to wrap', () => {
+    // Work Tracker 1745: a Process step's name and a Decision Flow question had room for the sample's lines only, so a
+    // longer one written in shrank to half or 70% of the rest; now two and three lines hold them at 80% or more.
+    const scales = (layout: string, body: string[], slots: string[]) => {
+      const out = run(fresh(), [
+        { op: 'add', kind: 'infographic', size: 'a4', layout, text: { body } },
+      ]);
+      return slots.map((slot) => {
+        const [id] = slotIds(out.laid, slot);
+        const el = out.tab.elements.find((e) => e.id === id) as TextElement & { textScale: number };
+        expect(shrinkTextToBox(el), slot).toBe(el);
+        return el.textScale;
+      });
+    };
+    const head = ['Hartley Council · Planning', 'Householder applications'];
+    const [long, other] = scales(
+      'process',
+      [
+        ...head,
+        'Apply online',
+        'Day 1',
+        'Send your plans.',
+        'We check your application is complete and valid',
+      ],
+      ['body[5]', 'body[2]'],
+    );
+    // Two lines at the estimate's measure (more cautious than the canvas's) hold it a step smaller, not half.
+    expect(long).toBeGreaterThanOrEqual(other! * 0.8);
+    const question =
+      'Is it paper, card, a food tin, a drinks can, a glass jar or bottle, or a plastic bottle or tub?';
+    expect(question.length).toBeGreaterThanOrEqual(95);
+    const [asked, first] = scales(
+      'decision-flow',
+      [
+        'Hartley Council · Recycling',
+        'Kitchen guide',
+        'Is it clean and dry?',
+        'Rinse it first.',
+        question,
+      ],
+      ['body[4]', 'body[2]'],
+    );
+    // Four lines at the estimate's measure; three hold it a step smaller (the canvas's own measure sets it narrower).
+    expect(asked).toBeGreaterThanOrEqual(first! * 0.8);
   });
 
   it('keeps The Change’s before and after at the layout’s size, and at one size, whatever is written in', () => {
