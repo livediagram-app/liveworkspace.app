@@ -111,9 +111,7 @@ rewrites it; prettier then lines up its columns).
 | `team`                 | Team                  | title, subtitle, body ×12                   |
 | `facts-grid`           | Facts Grid            | title, subtitle, body ×7, figures ×5        |
 | `checklist`            | Checklist             | title, subtitle, bullets ×3, body ×4        |
-| `event`                | Event                 | title, subtitle, body ×4                    |
 | `section-divider`      | Section Divider       | title, subtitle, body ×7, figures ×9        |
-| `poster`               | Poster                | title, subtitle, body ×1                    |
 | `survey-results`       | Survey Results        | title, subtitle, body ×4, figures ×3        |
 | `progress-report`      | Progress Report       | title, subtitle, body ×5, figures ×4        |
 | `roadmap`              | Roadmap               | title, subtitle, body ×12                   |
@@ -153,13 +151,16 @@ rewrites it; prettier then lines up its columns).
 | `announcement`         | Announcement          | title, subtitle, body ×16                   |
 | `trusted-by`           | Trusted By            | title, body ×16, figures ×3                 |
 | `employee-spotlight`   | Spotlight             | title, subtitle, body ×12                   |
-| `gig-poster`           | Gig Poster            | title, body ×8, figures ×2                  |
+| `poster`               | Poster                | title, subtitle, body ×3                    |
+| `behind-the-scenes`    | Photo Story           | title, subtitle, body ×9, figures ×3        |
+| `event`                | Event                 | title, subtitle, body ×10, figures ×1       |
+| `product-shot`         | Product Shot          | title, body ×10, figures ×1                 |
+| `photo-gallery`        | Photo Gallery         | title, body ×14                             |
+| `captioned-photo`      | Captioned Photo       | title, subtitle, body ×10, figures ×6       |
+| `video-feature`        | Watch the Video       | title, subtitle, body ×8, figures ×4        |
 | `research-poster`      | Research Poster       | title, body ×17                             |
 | `coming-soon`          | Coming Soon           | title, body ×5, figures ×1                  |
-| `exhibition`           | Exhibition            | title, body ×13                             |
 | `travel-poster`        | Travel                | title, subtitle, body ×7, figures ×4        |
-| `hiring`               | We're Hiring          | title, body ×13                             |
-| `big-sale`             | Big Sale              | title, body ×9, figures ×1                  |
 | `kpi-dashboard`        | KPI Dashboard         | title, subtitle, body ×5, figures ×8        |
 | `trend-story`          | Trend Story           | title, subtitle, body ×11, figures ×1       |
 | `market-share`         | Market Share          | title, subtitle, body ×2, figures ×1, table |
@@ -181,8 +182,6 @@ rewrites it; prettier then lines up its columns).
 | `meet-the-speakers`    | Meet the Speakers     | title, subtitle, body ×13, figures ×4       |
 | `persona`              | Persona               | title, subtitle, body ×12                   |
 | `carousel-cover`       | Carousel Cover        | title, body ×7, figures ×1                  |
-| `behind-the-scenes`    | Behind the Scenes     | title, body ×8                              |
-| `giveaway`             | Giveaway              | title, subtitle, body ×6, figures ×3        |
 | `explain-how-it-works` | How It Works          | title, subtitle, body ×10, figures ×9       |
 | `explain-anatomy`      | Anatomy               | title, subtitle, body ×12                   |
 | `explain-formula`      | Formula Explained     | title, body ×18, figures ×3                 |

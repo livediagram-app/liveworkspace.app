@@ -6,9 +6,8 @@
 // arrangement where a stack would be squashed.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, verticalSteps, type Kit, type LayoutBox } from './page-layout-kit';
-import { buildChecklist, buildEvent, buildFactsGrid, buildTeam } from './page-layouts-extra';
+import { buildChecklist, buildFactsGrid, buildTeam } from './page-layouts-extra';
 import {
-  buildPoster,
   buildProfile,
   buildProgressReport,
   buildRoadmap,
@@ -31,6 +30,7 @@ import {
   HIGHLIGHTS_SET_LAYOUTS,
   type HighlightsSetLayoutId,
 } from './page-layouts-set-highlights-3';
+import { MEDIA_SET_LAYOUTS, type MediaSetLayoutId } from './page-layouts-set-media-3';
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
@@ -51,6 +51,7 @@ export type PageLayoutId =
   | AgendaSetLayoutId
   | ContentSetLayoutId
   | HighlightsSetLayoutId
+  | MediaSetLayoutId
   | PostersSetLayoutId
   | DataSetLayoutId
   | StepsSetLayoutId
@@ -68,9 +69,7 @@ export type PageLayoutId =
   | 'team'
   | 'facts-grid'
   | 'checklist'
-  | 'event'
   | 'section-divider'
-  | 'poster'
   | 'survey-results'
   | 'progress-report'
   | 'roadmap'
@@ -457,14 +456,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: buildChecklist,
   },
   {
-    id: 'event',
-    category: 'media',
-    label: 'Event',
-    description: 'An invitation: title, image, when and where, and a call to action',
-    whenToUse: 'An invitation to an event: a picture, when and where, and how to come.',
-    build: buildEvent,
-  },
-  {
     id: 'section-divider',
     category: 'intro',
     label: 'Section Divider',
@@ -472,14 +463,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'Opens each part of a document. Not the front (Title Page). Fill number, title, a line, Part 2 of 4, the parts.',
     build: buildSectionDivider,
-  },
-  {
-    id: 'poster',
-    category: 'media',
-    label: 'Poster',
-    description: 'A large image, a bold headline and a footer',
-    whenToUse: 'A picture-led poster: a large image, a bold headline and one line of detail.',
-    build: buildPoster,
   },
   {
     id: 'survey-results',
@@ -580,6 +563,7 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...AGENDA_SET_LAYOUTS,
   ...CONTENT_SET_LAYOUTS,
   ...HIGHLIGHTS_SET_LAYOUTS,
+  ...MEDIA_SET_LAYOUTS,
   ...POSTERS_SET_LAYOUTS,
   ...DATA_SET_LAYOUTS,
   ...STEPS_SET_LAYOUTS,

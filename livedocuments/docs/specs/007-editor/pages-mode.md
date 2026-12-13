@@ -961,7 +961,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   tile) or the face has not loaded yet, the cautious estimate (`textLinesAt`, Inter's advances plus a tenth) sizes it
   as before, so the words never outgrow their box.
 
-- **Eighty-five layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
+- **Eighty-four layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
   colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
   tab's built-in theme (`themedForTab`), keeping the colours it sets itself (a shape bound to a colour preset takes
   that preset's colours for the theme); on a dark page (a dark fill), from the theme's dark half, so its words are
@@ -989,11 +989,9 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       page).
   12. **Checklist**: six items, a ticked circle for each done one and an empty ring for the rest,
       then "n of 6 done" and a progress bar.
-  13. **Event**: "You're invited", a title, an image, when and where (icon rows) and a "Save your
-      spot" banner.
+  13. **Event**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
   14. **Section Divider**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
-  15. **Poster**: a large image (top, or the left on a wide page), a bold headline, a line and a
-      footer.
+  15. **Poster**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
   16. **Survey Results**: a pie chart of the answers with its legend, three headline figures (a
       stat row, or stacked beside the chart on a wide page) and a source line.
   17. **Progress Report**: four goals, each a name, its percentage and a progress bar, and an
@@ -1041,169 +1039,151 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
       award seal. Pages up to 1.3 times taller than wide (including square) set one line of tracked
       capitals with the seal between the signatures. Taller pages set "CERTIFICATE" large over "of
       achievement", with the seal above the two signatures.
-  39. **Gig Poster**: a letter-spaced venue line, the band's name huge over two lines, the support
-      acts, a photo, a ticket-stub row (date, doors, price between hairlines) and a "Tickets on sale
-      now" banner. Tall: stacked and centred. Square or wide: the words down the left, the photo
-      full height on the right.
-  40. **Research Poster**: a two-line title set at one size, the authors and their school, a logo
+  39. **Research Poster**: a two-line title set at one size, the authors and their school, a logo
       slot and a rule. Under it are sections, each a tinted heading bar over its body: Introduction,
       Methods, Results (a captioned bar chart with its legend and a source line), a Key Finding card
       with its figure set large, Conclusions and References with a slot for a code. Three columns on
       a page about as wide as tall or wider, two on a tall one.
-  41. **Coming Soon**: a key image, "This winter", the title huge over two lines, a tagline in
+  40. **Coming Soon**: a key image, "This winter", the title huge over two lines, a tagline in
       italics, the release date set large, where to watch and a billing block of
       credits. Tall: the image on top. Square or wide: the image down the left, the words centred on
       the right.
-  42. **Exhibition**: the gallery and "Free entry" over a hairline, then "Form" and "Colour" set
-      huge with "and" inside a big disc between them, and a subtitle. Below come an artwork image
-      with its caption and a three-column grid of Dates, Open and Where, each under a hairline.
-      Square or wide: the title down the left, the image, caption and grid down the right.
-  43. **Travel**: "Visit", the destination set huge, a line on it, a big photo with a round "Fly
+  41. **Travel**: "Visit", the destination set huge, a line on it, a big photo with a round "Fly
       from" fare stamp over its corner, three facts (an icon beside a figure and a caption) and a
       foot of where and by when to book. Tall: stacked. Square or wide: the name across the top, the
       photo down the left, the facts stacked down the right.
-  44. **Meeting Agenda**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  45. **We're Hiring**: the company line, "We're hiring." set huge beside an icon disc, a lead,
-      three open-role cards (role, team and terms, an arrow), three perks with icons and an "Apply
-      by" banner. Tall: stacked. Square or wide: the pitch, perks and banner on the left, an "Open
-      roles" column of cards on the right.
-  46. **Big Sale**: "Summer sale", "Up to 50% off" set inside a big disc with two stars on its edge,
-      a headline, the dates, department pills and an "In store and online" banner. Tall: stacked and
-      centred. Square or wide: the disc on the left, the rest centred down the right, the pills two
-      by two in a narrow column.
-  47. **KPI Dashboard**: four metric cards, each a name, a big figure, its change against last
+  42. **Meeting Agenda**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+  43. **KPI Dashboard**: four metric cards, each a name, a big figure, its change against last
       quarter with a trend icon (green when good, rose when bad) and a six-month area sparkline,
       with a source line. A wide page sets the cards four across, a long page (a story) one per row,
       and other pages two by two. A card much wider than tall sets its figure beside the sparkline.
       Every card's figure is the same size.
-  48. **Trend Story**: a headline and lead on the left and the period's one figure set big on the
+  44. **Trend Story**: a headline and lead on the left and the period's one figure set big on the
       right, then a two-series line chart (this year against last) over twelve months, and three
       moments, each a disc holding its month, a name and a note, with a source line. A wide page
       sets the moments in a column beside the chart, a long page stacks them under it, and other
       pages run them three across under it.
-  49. **Market Share**: a doughnut of five shares with its key, the leader's share set in the hole,
+  45. **Market Share**: a doughnut of five shares with its key, the leader's share set in the hole,
       a table of each share and the points it moved (green up, rose down, the leader's row bold),
       and a source line. A wide page sets the doughnut on the left with the table and a "The story"
       callout on the right. A tall page stacks the doughnut over the table.
-  50. **Stat Mosaic**: six tiles of mixed sizes on a grid: a hero figure with an icon, an icon
+  46. **Stat Mosaic**: six tiles of mixed sizes on a grid: a hero figure with an icon, an icon
       figure, a score with five stars, a progress ring and its caption, a day-by-day area chart, and
       a second icon figure, with a source line. A wide page, or one not much taller than wide, uses
       a four by three grid with the hero and chart two by two each. A tall page uses three by four,
       and a long page two by six with the hero and chart across the page. A page that is not much
       taller than wide drops the lead line.
-  51. **Staircase**: five levels, each a number, a name and a note. Not clearly taller than wide:
+  47. **Staircase**: five levels, each a number, a name and a note. Not clearly taller than wide:
       five columns standing on the page's foot, each taller than the last, the level's number, name
       and note inside each, and the lead line in the room the low steps leave above them. Taller:
       five cards climbing from the bottom left to the top right, each a Step number, a name and a
       note, joined by arrows, with a pin beside the first and a flag beside the last.
-  52. **Customer Journey**: five stages, each an icon and a name, what the customer does, where it
+  48. **Customer Journey**: five stages, each an icon and a name, what the customer does, where it
       happens, how it feels as an emoji face, and what to fix next. Not clearly taller than wide:
       stages as columns and the journey's lanes (Doing, Touchpoints, Feeling, Fix next) as rows
       under them, a persona photo heading the lane names, and the faces plotted at the height of
       their mood and joined by arrows. Taller: stages as rows (a stage card, what happens and
       where), and a Feeling column from Low to High where each face sits further right the better
       the stage feels, joined down the page by arrows; a long page adds each stage's fix.
-  53. **Project Plan**: six dated weeks across the top, five workstreams (a name and an owner each)
+  49. **Project Plan**: six dated weeks across the top, five workstreams (a name and an owner each)
       as progress bars spanning their weeks, a Launch row ending in a milestone diamond, a Today
       line through the rows with a tag under it, and faint gridlines. Not clearly taller than wide:
       a progress ring of how much is done, "Done so far" and two figures beside the chart. Taller: a
       stat row of three figures under it.
-  54. **Decision Flow**: a New idea start, three numbered question diamonds and a Build it end,
+  50. **Decision Flow**: a New idea start, three numbered question diamonds and a Build it end,
       joined by arrows labelled Yes, each question's No arrow ending in its own outcome card. Not
       clearly taller than wide: the flow runs across the middle, each question above its diamond and
       its outcome below, with a line under each end. Taller: it runs down the middle, each question
       to the left of its diamond and its outcome to the right.
-  55. **How-To**: a title, three facts as icon rows (time, servings, difficulty), then six steps,
+  51. **How-To**: a title, three facts as icon rows (time, servings, difficulty), then six steps,
       each a photo with a Step number in its corner over the step's name and a note. One row of
       six on a clearly wide page, otherwise three across in two rows.
-  56. **Versus**: two contenders, each an icon in a large disc, a name and a line, with a VS badge
+  52. **Versus**: two contenders, each an icon in a large disc, a name and a line, with a VS badge
       between them; four stats, each a name over a pair of bars (left and right contender); and a
       source line. Tall: the contenders face to face across the top, the stats under them. Not
       clearly taller than wide: the contenders out at either side, the badge and stats between them,
       no lead line.
-  57. **Pricing Tiers**: three plan cards side by side, each a name, a line on who it is for
+  53. **Pricing Tiers**: three plan cards side by side, each a name, a line on who it is for
       (dropped where the card is short), the price set large, what it is per, a divider across the card, four
       ticked features and a button. The middle plan is drawn heavier and badged "Most popular". A
       wide page drops the lead line.
-  58. **SWOT**: Strengths, Weaknesses, Opportunities and Threats, each a card with its letter set
+  54. **SWOT**: Strengths, Weaknesses, Opportunities and Threats, each a card with its letter set
       large, its name at one shared size, an icon where there is room, and three points (at page type, each in a
       box two lines tall, so a point that wraps is never cut at its row's edge). Two
       by two with Helpful / Harmful column heads and a "Top row: inside the business" foot line.
       Four in a row under "Inside the business" / "Outside it" on a wide page. Stacked on a page
       over 1.6 times taller than wide. Lead line only when clearly taller than wide.
-  59. **Effort vs Impact**: four quadrants (Quick wins outlined, Big bets, Fill-ins, Money pits),
+  55. **Effort vs Impact**: four quadrants (Quick wins outlined, Big bets, Fill-ins, Money pits),
       each named with a hint at its outer edge, inside an Impact axis up the left and an Effort axis
       along the foot, each ending in an arrow. Seven numbered ideas sit at their effort and impact,
       kept clear of the quadrant names. A numbered key sits beside the plot, or under it in two
       columns on a page clearly taller than wide.
-  60. **Scorecard**: three options, each a card with its name, its overall score set large over "out
+  56. **Scorecard**: three options, each a card with its name, its overall score set large over "out
       of 5", and star ratings on four criteria. The top scorer is drawn heavier and badged "Top
       score". A source line ends the page. Three cards down the page (score at the left, a divider, the
       criteria two by two) where it is clearly taller than wide; three across otherwise (score over
       the criteria down the card).
-  61. **Spectrum**: a rail across the page with five options placed on it at their positions from
+  57. **Spectrum**: a rail across the page with five options placed on it at their positions from
       simple to powerful. Each option is an icon disc, with its name and note above and below the
       rail in turn. The pick is drawn heavier and badged "Our pick", and the two ends are named
       under the rail with arrows. A tall page with room adds three trade-off rows (what changes from
       one end to the other); with less room it closes on a "Why the middle" callout.
-  62. **Venn**: two overlapping translucent circles, side by side or one over the other (whichever
+  58. **Venn**: two overlapping translucent circles, side by side or one over the other (whichever
       lets them grow larger). Each set's name is set large over its three traits in its own part,
       and "Both" with the three shared traits sits in the overlap.
-  63. **Three Options**: three option cards, each a lettered disc, a name, its cost and time, an
+  59. **Three Options**: three option cards, each a lettered disc, a name, its cost and time, an
       image placeholder, two ticked points for (green) and one cross against (rose). One is drawn
       heavier and badged "Recommended". Three across where the page is at least 0.8 times as wide as
       tall; otherwise three cards down the page, each with the image and cost at the left and the
       letter, name and points beside them.
-  64. **Org Chart**: a lead's card (round photo, name, role) joined by thin lines to three crew
+  60. **Org Chart**: a lead's card (round photo, name, role) joined by thin lines to three crew
       cards. Each crew card has its lead's photo, name and role, and its members, one
       per line (two to a line in a wide card). A page much taller than wide closes on a stat row of
       the team's numbers.
-  65. **Testimonials**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  66. **Meet the Speakers**: the event in the lead line, four speakers each a photo with a time
+  61. **Testimonials**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+  62. **Meet the Speakers**: the event in the lead line, four speakers each a photo with a time
       badge, a name, a role and the talk's title, and a "Book your seat" banner. Four across on a
       wide page, two by two on a tall one; a cell much wider than tall puts the photo beside the
       words.
-  67. **Spotlight**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  68. **Our Values**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
-  69. **Persona**: a "User Persona" eyebrow, a round photo, a name and a line of facts, a quote in a
+  63. **Spotlight**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+  64. **Our Values**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
+  65. **Persona**: a "User Persona" eyebrow, a round photo, a name and a line of facts, a quote in a
       speech bubble, Goals (green ticks) and Frustrations (rose warnings) side by side, and two
       trait bars. Wide or not much taller than wide: the person and quote down the left, the lists
       and traits beside them. Tall: the photo beside who she is, then the quote, the lists and the
       traits.
-  70. **Carousel Cover**: the account's handle and a "1 / 7" slide count, a "Save this for later"
+  66. **Carousel Cover**: the account's handle and a "1 / 7" slide count, a "Save this for later"
       kicker, a hook stacked over four lines at one size (three lines on a page not much taller than
       wide), a teaser line and "Swipe for all 7" beside an arrow disc at the foot; a
       wide page sets the hook on the left and a large arrow disc with "Swipe" on the right.
-  71. **Behind the Scenes**: a "Behind the scenes" pill, a two-line title, a line, and a mosaic of
-      three photos (one across the top, two below), each with its step named on a chip, then the
-      handle row; a square page drops the line so the photos keep their room; a wide page sets the
-      title on the left and the mosaic on the right (one tall photo, two stacked).
-  72. **Giveaway**: "Giveaway" set across the page, the prize, its photo with a "WIN" star on it,
-      "How to enter" with three numbered steps across, and the small print; a wide page lists the
-      steps down the left and sets the photo on the right.
-  73. **Objectives**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  74. **How It Works**: an image with four numbered hotspots on it, a key giving each step's name
+  67. **Photo Story**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
+  68. **Objectives**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+  69. **How It Works**: an image with four numbered hotspots on it, a key giving each step's name
       and note, and the one figure that sells it ("3x") over its source line. Wide, square and 4:5
       pages set the image over the figure on the left and the key down the right; a taller page puts
       the image across the top, the key two by two under it, and the figure at the foot.
-  75. **Anatomy**: an image down the middle and six named parts, three either side, each joined to a
+  70. **Anatomy**: an image down the middle and six named parts, three either side, each joined to a
       spot on the image by a leader line with no arrowhead. Every page keeps the three columns; a
       wide page sets the image square-ish and the names in larger type, a tall page keeps the image
       narrow like a phone screen.
-  76. **Glossary**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
-  77. **Myths and Facts**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
-  78. **Formula Explained**: a rule set large across a band, each term on a tile and the exponent
+  71. **Glossary**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
+  72. **Myths and Facts**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
+  73. **Formula Explained**: a rule set large across a band, each term on a tile and the exponent
       raised, each term's meaning under a symbol disc, a worked example and a bar chart of the
       result over time. Wide, square and 4:5 pages set the four meanings in a row, each linked to
       its term, with the example beside the chart below; a taller page sets the meanings two by two
       with no lines, then the chart, then the example at the foot.
-  79. **Course Outline**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  80. **In This Issue**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  81. **Conference Schedule**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  82. **Key Ideas**: new for Work Tracker 1741, see [Content infographics](#content-infographics).
-  83. **Explainer**: new for Work Tracker 1741, see [Content infographics](#content-infographics).
-  84. **Key Takeaway**: new for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  85. **Trusted By**: new for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+  74. **Course Outline**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+  75. **In This Issue**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+  76. **Conference Schedule**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+  77. **Key Ideas**: new for Work Tracker 1741, see [Content infographics](#content-infographics).
+  78. **Explainer**: new for Work Tracker 1741, see [Content infographics](#content-infographics).
+  79. **Key Takeaway**: new for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+  80. **Trusted By**: new for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+  81. **Product Shot**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
+  82. **Photo Gallery**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
+  83. **Captioned Photo**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
+  84. **Watch the Video**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
 - **Categories** (Work Tracker 1728): both catalogues, the infographic layouts here and the slide layouts
   ([Slide layouts](#slide-layouts)), file their layouts under the same eleven categories, each named for the job its
   layouts do, in this order: **Intro** (open a document or a part of it: covers, title pages, dividers), **Agenda**
@@ -1213,7 +1193,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   another), **Time** (when things happen: timelines, roadmaps and plans), **Design** (how ideas relate: frameworks
   and diagrams such as a Venn or a matrix), **Detail** (detail to read up close: comparisons, tables and decisions)
   and **Closing** (end well: thanks, next steps, who to contact). The infographic layouts are filed:
-  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `did-you-know`, `testimonials`, `key-takeaway`, `announcement`, `trusted-by`, `employee-spotlight`); **Media** (`event`, `poster`, `gig-poster`, `coming-soon`, `exhibition`, `travel-poster`, `hiring`, `big-sale`, `behind-the-scenes`, `giveaway`); **Data** (`big-number`, `key-stats`, `chart-story`, `facts-grid`, `survey-results`, `progress-report`, `pictogram`, `ranking`, `kpi-dashboard`, `trend-story`, `market-share`, `stat-mosaic`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
+  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `did-you-know`, `testimonials`, `key-takeaway`, `announcement`, `trusted-by`, `employee-spotlight`); **Media** (`poster`, `behind-the-scenes`, `event`, `product-shot`, `photo-gallery`, `captioned-photo`, `video-feature`, `coming-soon`, `travel-poster`); **Data** (`big-number`, `key-stats`, `chart-story`, `facts-grid`, `survey-results`, `progress-report`, `pictogram`, `ranking`, `kpi-dashboard`, `trend-story`, `market-share`, `stat-mosaic`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
   fill in, which an agent reads one category at a time (`list_layouts`) and the AI page draft reads for the one
   category it picked (Work Tracker 1767; [Pages for agents](../024-agents/pages-for-agents.md) "Layouts",
   [Describe a Page](./describe-a-page.md) "AI picks the layout"). Each category's **job** line
@@ -1618,6 +1598,93 @@ Aboard (6) (social posts' jobs), whose ids are gone (`save-the-date`, `motivatio
 `countdown`, `product-spotlight`, `welcome`). An infographic page stores no layout, so a page placed from a removed one
 keeps its elements as they are; an agent or a draft asking for one by id is refused (`layout_unknown`) with the layouts
 that remain.
+
+### Media infographics
+
+The pages a picture or a video leads (Work Tracker 1743): a poster, a story told in photos, an invitation, a product, a
+gallery, a photo explained and a video. Each is built for a tall page (A4, US Letter, A3, a 4:5 post, a story) and given
+its own arrangement on a square and on a page turned landscape, from the same parts as the Intro, Agenda, Content and
+Highlights sets (`page-layout-tall-kit.ts` and the Content set's stacking parts, imported, never shared with a slide or
+with the Media slides' posters): words in the theme's ink, a quieter second ink, hairlines doing a job, tints from the
+Soft colour and the accent from the Bold one. The picture is the largest thing on the page, an image frame the author
+fills (the gallery tile draws its sample landscapes in it); the words are sized to their lines, laid out from the foot
+up, and the picture takes the room that is left, so a longer title written in takes room from the picture rather than
+running off the page. Words set over a picture carry their own near-white ink (`#fbfcfd`) on a dark scrim of their own,
+so they read on any photo in any theme, light or dark, and the frame's empty face (No image yet and Select Image) sits
+in the part of the frame the words leave clear. Every tall page holds the same texts; a square keeps the job and drops
+the least needed words. The new and rebuilt layouts were picked from three designs each
+([design options](https://claude.ai/artifact/XYT1HX223wbNLWu3E2dU41)); each scored 8/10 or more in the real renderer,
+light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape (checked on a 4:5 post, a story and
+US Letter).
+
+Two parts are new to the kit (`page-layouts-set-media.ts`): a **marker**, a numbered disc in the accent with a
+near-white ring, set on a picture to point at a part of it and keyed to a numbered list beside it; and a **play
+button**, an accent disc holding a near-white triangle, set in the middle of a video's still.
+
+- **Poster** (`poster`). _Purpose_: one photo carries the page, read across a room: a campaign, a cause, a season.
+  _Leads the eye_: the photo, to the page's edges, then the headline. _Parts_: the picture to every edge of the page; a
+  dark scrim card across its foot, inside the page's margins (so the page's Tidy leaves it where it is), holding a
+  kicker (who), the headline set huge over up to two lines, a line under it and, over a faint rule, the web address
+  and a hashtag. A square sets the headline a step smaller and drops the line; a landscape page sets the card down the
+  left third, the margins' full height, and drops the hashtag, which the narrow column has no room beside the address
+  for. _When_: one picture and one message; not
+  an event with a date and place (Event) or a picture explained (Captioned Photo).
+- **Photo Story** (`behind-the-scenes`). _Purpose_: what happened, in photos, in order: how something is made, a day,
+  a build. _Leads the eye_: the opening photo, then the numbered steps. _Parts_: a header line (who, how many steps);
+  the title; a quiet lead; the first step's photo large, its number and name on a scrim chip; three more steps in a
+  row, each a photo, its number in a tinted pill (the last one's in the accent: where the story ends), its name in bold
+  and a quiet line. A square drops the lead and each step's line; a landscape page sets the header, title, lead and
+  first photo down the left and the three steps down the right, a photo beside each. _When_: steps shown in photos; not
+  steps without pictures (Steps) or photos of equal standing (Photo Gallery).
+- **Event** (`event`). _Purpose_: an invitation to one event. _Leads the eye_: the picture, then the date, set in an
+  accent tile. _Parts_: the picture across the top; a date tile in the accent (day, date, month) beside a "You're
+  invited" kicker and the title; a quiet lead; a hairline over When, Where and Tickets as labelled facts; how to reply,
+  in bold, at the foot. A square and a landscape page set the picture down the left half and the words down the
+  right, the facts stacked and held to the foot over the reply. _When_: one event people should come to; not a programme of sessions (Agenda) or news
+  (Announcement).
+- **Product Shot** (`product-shot`, new). _Purpose_: one product sold by its picture: a launch, a shop window, a
+  catalogue page. _Leads the eye_: the product's photo. _Parts_: a header line (the shop and the range, "New in"); the
+  product's photo in a frame shaped to a product photo (about square, between 3:4 and 4:3), filling it (`cover`): a
+  normal photo fills the frame edge to edge with no white bands (the canvas draws white under any picture that is not
+  a cut-out, so `contain` would band it), and a cut-out (Remove Background) shows on the page's own surface; the
+  product's name set large beside its price in an accent pill; a quiet line on it; a hairline over three labelled
+  specs; where to buy, in bold, at the foot. A square sets the photo square at the top left with the name, price and
+  line beside it, and the specs across the page under them; a landscape page sets the photo down the left and the
+  words down the right, the specs and where to buy held to the foot, the line dropped where it would meet the specs.
+  _When_: one thing for sale; not a sale across a shop or several products.
+- **Photo Gallery** (`photo-gallery`, new). _Purpose_: a set of photos of equal standing with one picked: competition
+  winners, a portfolio, a year in pictures. _Leads the eye_: the picked photo, larger, with an accent pill on it.
+  _Parts_: a header line; the title; the picked photo across the page with its pill ("Overall winner"), its title in
+  bold and who took it, quieter; three more photos in a row, each its category on a scrim chip at its corner, its title
+  in bold and who took it under it. A square and a landscape page set the title and picked photo down the left and the
+  three down the right, each photo beside its category (a kicker), title and who took it. _When_: several photos that each matter; not photos in order
+  (Photo Story) or one photo explained (Captioned Photo).
+- **Captioned Photo** (`captioned-photo`, new). _Purpose_: one photo explained up close, as a magazine or a museum
+  label would. _Leads the eye_: the photo, its numbered markers keyed to the words. _Parts_: a header line; the photo
+  large with three markers on it; the credit under it, quieter; the title; a caption; "What you are looking at" over
+  three rows under hairlines, each its marker's number in an accent disc, the part in bold and a quiet line. The markers
+  are ordinary shapes: the author moves each onto the part it names. A square and a landscape page set the photo down
+  the left and the words down the right, the key held to the foot; a square drops the caption and spreads the key's
+  rows over the room it leaves, so no gap opens under the title. _When_: a photo with parts worth naming; not a poster read from across a room
+  (Poster).
+- **Watch the Video** (`video-feature`, new). _Purpose_: send people to a video: a how-to, a recorded talk, a film.
+  _Leads the eye_: the still with a play button in the accent, then the chapters. _Parts_: a header line (who, how
+  long); the still at 16:9 with the play button in its middle; the title; a quiet lead; "In this video" over four
+  chapters under hairlines, each its time in bold and what happens; a hairline over where to watch, in bold. A square
+  sets the still across the top and, under it, the title and where to watch on the left and the chapters on the right,
+  dropping the lead; a landscape page sets the still, title and lead down the left and the chapters and where to watch
+  down the right. _When_: a video to watch; not a still photo (Poster) or a talk's agenda (Agenda).
+- **Travel** (`travel-poster`) and **Coming Soon** (`coming-soon`) (listed above) stay, re-rated at 8. Coming Soon
+  sets its title as one block, its two lines at one size and tight together; Travel holds its empty picture's face
+  (No image yet, Select Image) above its fare stamp.
+
+They replace the old Poster (6: a framed placeholder and a small footer), Behind the Scenes (7: a mosaic with nothing
+leading and its handle line wrapping) and Event (6: icon rows under a placeholder), rebuilt under their ids, and Gig
+Poster (7.5: its stub row small and its photo a sliver on a square), Exhibition (7: "and" in a disc), We're Hiring (6:
+not a picture's job), Big Sale (6.5: small type on a square) and Giveaway (6: its lead overlapping the photo on a square;
+a social post's job), whose ids are gone (`gig-poster`, `exhibition`, `hiring`, `big-sale`, `giveaway`). An infographic
+page stores no layout, so a page placed from a removed one keeps its elements as they are; an agent or a draft asking
+for one by id is refused (`layout_unknown`) with the layouts that remain.
 
 ## Contents
 

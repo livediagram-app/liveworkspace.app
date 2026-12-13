@@ -3,6 +3,7 @@
 // box in, uncoloured elements out, a tall page stacking and a squarer or wide one side by side.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
+import { faceClear } from './slide-layout-kit';
 import {
   centredTitle,
   column,
@@ -37,7 +38,14 @@ function travelFacts(k: Kit, x: number, y: number, w: number, h: number, down = 
     return [
       k.shape('icon', cx, cy + (figH - icon) / 2, icon, icon, { iconId }),
       fitTitle(k, tx, cy, tw, figH, figure),
-      k.text(tx, cy + figH, tw, Math.max(u * 5, ch - figH), caption),
+      k.text(
+        tx,
+        cy + figH,
+        tw,
+        Math.max(u * 5, ch - figH),
+        caption,
+        down && ch >= u * 12 ? { textSize: 'lg' } : {},
+      ),
     ];
   });
 }
@@ -87,7 +95,8 @@ function travel(k: Kit): Element[] {
     return [
       eyebrow(k, 0, 0, W, 'VISIT'),
       fitTitle(k, 0, u * 6, W, titleH, 'LISBON'),
-      k.image(0, top, imgW, H - top),
+      // The empty frame's face (No image yet, Select Image) held above the stamp, so the stamp never covers it.
+      faceClear(k, k.image(0, top, imgW, H - top), 0, top, imgW, H - top - d - u * 5),
       ...fareStamp(k, imgW - d * 0.8, H - d - u * 3, d),
       ...column(
         top,
@@ -124,7 +133,7 @@ function travel(k: Kit): Element[] {
         grow: 1,
         draw: (y, h) => {
           stamp = fareStamp(k, W - d - u * 4, y + h - d * 0.6, d);
-          return [k.image(0, y, W, h)];
+          return [faceClear(k, k.image(0, y, W, h), 0, y, W, h - d * 0.6 - u * 2)];
         },
       },
       { h: u * 6, gap: u * 5, draw: (y) => [eyebrow(k, 0, y, W - d, 'VISIT')] },
