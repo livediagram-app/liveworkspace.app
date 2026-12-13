@@ -14,9 +14,8 @@ import {
   type TablePatch,
   withTablePatch,
   growTextToLabel,
-  growTextToRoom,
   textRoomOf,
-  shrinkTextToColumn,
+  fitTextToColumn,
   textWordsWidth,
 } from '@livedocuments/document';
 import { hugCommittedText, hugsText } from '@/lib/text-hug';
@@ -201,11 +200,7 @@ export function useSelectionEditing(opts: {
             const short = grown === next || textWordsWidth(grown) > grown.width;
             // Wrapped words take the free room under (or over) the box first, and only then shrink its type
             // ("Text in a column"): a long value name in a layout's row keeps a size that reads.
-            return [
-              short && next.type === 'text'
-                ? shrinkTextToColumn(growTextToRoom(grown, room))
-                : grown,
-            ];
+            return [short && next.type === 'text' ? fitTextToColumn(grown, room) : grown];
           }
           // An edit that changed nothing leaves the box as it was, so an existing box keeps its
           // size until it is edited.

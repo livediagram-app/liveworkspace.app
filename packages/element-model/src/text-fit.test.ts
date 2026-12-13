@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
+  fitTextToColumn,
   fitTextWidth,
   fitTextWidths,
   growTextToLabel,
@@ -208,6 +209,15 @@ describe('shrinkTextToColumn', () => {
     expect(textWordsWidth(long)).toBeLessThanOrEqual(300 + 12);
   });
 
+  it('shrinks a figure past the floor rather than break it between its digits; a word stops at the floor', () => {
+    // Work Tracker 1742: 5,500,000,000 needs well under the floor's share of its size to fit across.
+    const long = shrinkTextToColumn(figure('5,500,000,000,000,000'));
+    expect(long.textScale!).toBeLessThan(2 * TEXT_SHRINK_FLOOR);
+    expect(textWordsWidth(long)).toBeLessThanOrEqual(300);
+    const word = shrinkTextToColumn(figure('Supercalifragilisticexpialidocious'));
+    expect(word.textScale).toBe(2 * TEXT_SHRINK_FLOOR);
+  });
+
   it('shrinks words that wrap past the box’s height, as shrinkTextToBox does', () => {
     const note = {
       ...text({
@@ -368,5 +378,31 @@ describe('growTextToRoom', () => {
     expect(growTextToRoom(filled, [])).toBe(filled);
     const blocked = cell();
     expect(growTextToRoom(blocked, [{ x: 0, y: 130, width: 2000, height: 5 }])).toBe(blocked);
+  });
+});
+
+// Work Tracker 1742: a layout's figure typed over with a far longer one fits across on one line, and its box hugs that
+// line rather than keep the height its larger type, or wrapped lines, took.
+describe('fitTextToColumn', () => {
+  const fig = (label: string, textAlignY: 'top' | 'bottom' | 'middle' = 'top') => ({
+    ...text({ x: 0, width: 300, textSize: 'lg', textScale: 2, textBold: true, label, textAlignY }),
+    y: 100,
+    height: 80,
+  });
+
+  it('leaves a figure that fits as it is', () => {
+    const fits = fig('48k');
+    expect(fitTextToColumn(fits, [])).toBe(fits);
+  });
+
+  it('shrinks a long figure to one line across and hugs the line, keeping its top, foot or middle', () => {
+    const top = fitTextToColumn(fig('5,500,000,000,000'), []);
+    expect(textWordsWidth(top)).toBeLessThanOrEqual(300);
+    expect(top.height).toBeLessThan(80);
+    expect(top.y).toBe(100);
+    const foot = fitTextToColumn(fig('5,500,000,000,000', 'bottom'), []);
+    expect(foot.y + foot.height).toBe(180);
+    const middle = fitTextToColumn(fig('5,500,000,000,000', 'middle'), []);
+    expect(middle.y + middle.height / 2).toBeCloseTo(140, 0);
   });
 });
