@@ -23,13 +23,15 @@ const SIZES = {
   // Below `sm` (640px), beside the scope chip and the account menu, the bar is its glyph alone in a square: what room is
   // left showed only a clipped "Searc" on a phone, "Sea" in a 450px window (Work Tracker 1607), or at 320px squeezed the
   // box narrower than its glyph. The field still covers the
-  // square, unseen, so a tap lands on it and iOS raises its keyboard as before. Below 360px not even the square fits
-  // beside them, so the bar leaves the header there and the bottom bar's Search opens the panel.
+  // square, unseen, so a tap lands on it and iOS raises its keyboard as before. The bar is never wider than its slot
+  // (`max-w-full`), and the host's slot is a `search` container: narrower than the square, the bar leaves the header
+  // and the bottom bar's Search opens the panel. So it never lies over its neighbours, whatever they measure (Work
+  // Tracker 1786: fixed widths of 360px and 375px let it sit over Product once the Which apps switch joined the row).
   // A host header with more on its right (liveworkspace.app's Explorer in no app, with the site's Product and Support
   // menus) marks itself `data-compact-search`: there the square holds up to `lg` (1024px), as a 256px box at 640 to
-  // 1023px ran under the menus, and leaves the header below 375px, where the square no longer fits beside them.
+  // 1023px ran under the menus.
   bar: {
-    wrap: 'relative w-full max-sm:ml-auto max-sm:w-9 max-[359px]:hidden sm:w-64 lg:w-[22rem] [[data-compact-search]_&]:max-lg:ml-auto [[data-compact-search]_&]:max-lg:w-9 [[data-compact-search]_&]:max-[374px]:hidden',
+    wrap: 'relative w-full max-w-full max-sm:ml-auto max-sm:w-9 @max-[2.25rem]/search:hidden sm:w-64 lg:w-[22rem] [[data-compact-search]_&]:max-lg:ml-auto [[data-compact-search]_&]:max-lg:w-9',
     box: 'h-9 gap-1.5 rounded-lg border border-slate-300 bg-white pl-2.5 pr-1 text-sm max-sm:justify-center max-sm:gap-0 max-sm:px-0 [[data-compact-search]_&]:max-lg:justify-center [[data-compact-search]_&]:max-lg:gap-0 [[data-compact-search]_&]:max-lg:px-0 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/40 dark:border-slate-600 dark:bg-slate-900',
     glyph: 14,
     input:

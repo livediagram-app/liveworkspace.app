@@ -272,7 +272,8 @@ function ExplorerInner({
                     ) : heroOnHome && !inApp ? null : (
                       // A banner landmark, as a host's header is: the Which apps switch beside the box is in one.
                       <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
-                        <div className="min-w-0 flex-1 sm:mx-auto sm:max-w-md">
+                        {/* A `search` container, as a host's slot is: the bar leaves it when its square won't fit. */}
+                        <div className="@container/search min-w-0 flex-1 sm:mx-auto sm:max-w-md">
                           {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
                         </div>
                         <HeaderScope />
