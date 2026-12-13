@@ -16,9 +16,9 @@
         "{\"cards\": [{\"figure\": \"3 hours\", \"caption\": \"of TV run on the energy one recycled can saves.\", \"detail\": \"Rinse it, squash it and put it in the blue bin: that is all it takes.\"}], \"body\": [\"Hartley Council · Recycling week\", \"Fact 1 of 3\", \"Recycling fact\", \"What else it saves\", \"One glass bottle\", \"25 minutes of a computer\", \"One plastic bottle\", \"6 hours of a light bulb\", \"One newspaper\", \"Half an hour of radio\", \"Source: local council recycling guide, 2026.\"]}"
       ],
       [
-        "{\"category\":\"data\"}",
-        "{\"layout\": \"facts-grid\"}",
-        "{\"body\": [\"By the numbers\", \"Six facts about what we throw away.\"], \"cards\": [{\"figure\": \"45%\", \"caption\": \"Waste recycled\"}, {\"figure\": \"7\", \"caption\": \"Bins a week\"}, {\"figure\": \"60 days\", \"caption\": \"Can back on shelf\"}, {\"figure\": \"1 in 4\", \"caption\": \"Items in wrong bin\"}, {\"figure\": \"90%\", \"caption\": \"Glass reusable\"}, {\"figure\": \"300kg\", \"caption\": \"Waste a person\"}]}"
+        "{\"category\": \"highlights\"}",
+        "{\"layout\": \"key-takeaway\"}",
+        "{\"body[0]\": \"Hartley Council · Recycling week\", \"figures[0]\": \"2026\", \"body[1]\": \"By the numbers\", \"title\": \"Most of what we throw away could be recycled.\", \"body[2]\": \"So what\", \"body[3]\": \"Check the label and use the blue bin for cans, glass and card.\", \"body[4]\": \"The evidence\", \"cards\": [{\"figure\": \"45%\", \"caption\": \"of household waste is recycled today\"}, {\"figure\": \"1 in 4\", \"caption\": \"items in the blue bin belong in another\"}, {\"figure\": \"300kg\", \"caption\": \"of waste thrown away by each person a year\"}], \"body[8]\": \"Source: local council recycling guide, 2026.\"}"
       ],
       [
         "{\"category\":\"content\"}",

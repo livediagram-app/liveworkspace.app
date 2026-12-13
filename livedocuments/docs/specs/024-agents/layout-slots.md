@@ -152,13 +152,13 @@ rewrites it; prettier then lines up its columns).
 | `travel-poster`        | Travel                | title, subtitle, body ×7, figures ×4        |
 | `hiring`               | We're Hiring          | title, body ×13                             |
 | `big-sale`             | Big Sale              | title, body ×9, figures ×1                  |
-| `big-number`           | Big Number            | title, body ×8, figures ×5                  |
+| `big-number`           | Big Number            | title, body ×9, figures ×4                  |
 | `chart-story`          | Chart Story           | title, subtitle, body ×4, figures ×2        |
 | `trend-story`          | Trend Story           | title, subtitle, body ×13, figures ×2       |
 | `ranking`              | Ranking               | title, subtitle, body ×8, figures ×3        |
 | `market-share`         | Share of the Whole    | title, subtitle, body ×5, figures ×1, table |
 | `pictogram`            | Pictogram             | title, body ×8, figures ×4                  |
-| `kpi-dashboard`        | KPI Scorecard         | title, subtitle, body ×20, figures ×6       |
+| `kpi-dashboard`        | KPI Scorecard         | title, subtitle, body ×22, figures ×4       |
 | `staircase`            | Staircase             | title, subtitle, body ×10, figures ×5       |
 | `customer-journey`     | Customer Journey      | title, subtitle, body ×19                   |
 | `project-plan`         | Project Plan          | title, subtitle, body ×22, figures ×9       |
