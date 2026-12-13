@@ -45,6 +45,37 @@ export function clearOfPortals(
   return at;
 }
 
+/**
+ * The tabs with `created` added to the active tab, linked both ways with `sourceId`. Anything that used to point at
+ * the source is released on EVERY tab, not just the active one: the old partner of a cross-tab pair sits on another
+ * floor, and left pointing at the source it would still lead there (docs/specs/009-elements/portal-element.md
+ * "Linking": a portal leads to exactly one place).
+ */
+export function withLinkedPortal(
+  tabs: readonly Tab[],
+  activeId: string,
+  sourceId: string,
+  created: ShapeElement,
+): Tab[] {
+  return tabs.map((tab) => {
+    let changed = tab.id === activeId;
+    const elements = tab.elements.map((el) => {
+      if (el.type !== 'shape' || el.shape !== 'portal') return el;
+      if (el.id === sourceId) return { ...el, portalTarget: created.id };
+      if (el.portalTarget !== sourceId) return el;
+      changed = true;
+      return { ...el, portalTarget: undefined };
+    });
+    // A tab with nothing to release keeps its identity, so it is not saved again.
+    if (!changed) return tab;
+    return {
+      ...tab,
+      elements:
+        tab.id === activeId ? [...elements, { ...created, portalTarget: sourceId }] : elements,
+    };
+  });
+}
+
 export function usePortalSetters({
   currentSelectionIds,
   contextTargetId,
@@ -149,24 +180,7 @@ export function usePortalSetters({
     );
     // Both ends written at once, and anything that used to point at the source
     // released — same exclusivity rule as picking an existing portal.
-    commitTabs((ts) =>
-      ts.map((tab) =>
-        tab.id !== activeId
-          ? tab
-          : {
-              ...tab,
-              elements: [
-                ...tab.elements.map((el) => {
-                  if (el.type !== 'shape' || el.shape !== 'portal') return el;
-                  if (el.id === source.id) return { ...el, portalTarget: created.id };
-                  if (el.portalTarget === source.id) return { ...el, portalTarget: undefined };
-                  return el;
-                }),
-                { ...created, portalTarget: source.id },
-              ],
-            },
-      ),
-    );
+    commitTabs((ts) => withLinkedPortal(ts, activeId, source.id, created));
     // Select the new one: it's the thing you now want to drag into place.
     setSelectedId(created.id);
     track('Element', 'Added', 'Portal');
