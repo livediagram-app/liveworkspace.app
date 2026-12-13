@@ -188,7 +188,7 @@ export function switchOutcome(result: DriveResult<unknown>): 'done' | 'expired' 
 // ---------- /drive/open ------------------------------------------------------------------------------------------
 
 export type OpenView =
-  | { kind: 'go'; to: string }
+  | { kind: 'go'; to: string; app: AppName }
   | {
       kind: 'import';
       app: AppName;
@@ -211,7 +211,7 @@ export function openView(result: DriveResult<DriveOpenAnswer>): OpenView {
   const answer = result.data;
   switch (answer.action) {
     case 'open':
-      return { kind: 'go', to: answer.url };
+      return { kind: 'go', to: answer.url, app: answer.app };
     case 'import':
       return { kind: 'import', app: answer.app, name: answer.name, copy: answer.reason === 'copy' };
     case 'allow_access':
