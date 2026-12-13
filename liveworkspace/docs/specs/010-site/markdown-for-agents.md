@@ -15,11 +15,11 @@ the same on the Free plan, from the pages' own build.
 
 The pages each site lists in its sitemap, the public content it wants found:
 
-| Site                                   | Pages                                                                                                                                                                |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| liveworkspace.app ([site.md](site.md)) | `/`, `/compare`, `/pricing` (where Pro is on), `/privacy`, `/terms`, `/licences`. Not `/community`, `/status` or `/telemetry`: their content is drawn in the browser |
-| The help centre, every scope           | every page in the scope's sitemap: the home, each category and each article ([help-centre.md](../017-help/help-centre.md) "Markdown for agents")                     |
-| Each product's marketing site          | every page in its sitemap: the home, the FAQ, Build with AI, each feature page, the comparisons, the licences                                                        |
+| Site                                   | Pages                                                                                                                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| liveworkspace.app ([site.md](site.md)) | `/`, `/organisations`, `/compare`, `/pricing` (where Pro is on), `/ai`, `/cli`, `/extension`, `/privacy`, `/terms`, `/licences`. Not `/community`, `/status` or `/telemetry`: their content is drawn in the browser |
+| The help centre, every scope           | every page in the scope's sitemap: the home, each category and each article ([help-centre.md](../017-help/help-centre.md) "Markdown for agents")                                                                    |
+| Each product's marketing site          | every page in its sitemap: the home, the FAQ, Build with AI, each feature page, the comparisons, the licences                                                                                                       |
 
 Editors, the Explorer, account and sign-in pages, the APIs and every other app page are unchanged: they never
 answer Markdown, and their responses are exactly what they were.

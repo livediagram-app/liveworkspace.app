@@ -33,9 +33,9 @@ export function SignUpPromise() {
   return <>{signedIn(session.state) ? 'Free to start' : 'No sign-up needed'}</>;
 }
 
-const PRIMARY =
+export const CLOSING_PRIMARY =
   'relative touch-target-y inline-flex min-h-12 items-center rounded-full forced-edge bg-white px-6 text-sm font-semibold text-slate-900 shadow-lg transition hover:-translate-y-px hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
-const SECONDARY =
+export const CLOSING_SECONDARY =
   'relative touch-target-y inline-flex min-h-12 items-center rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 /** The closing banner's line and buttons, under its heading. */
@@ -50,10 +50,10 @@ export function ClosingActions() {
           : 'Or start your work as a guest without signing in at all.'}
       </p>
       <div className="mt-9 flex flex-wrap justify-center gap-3">
-        <a href={inside ? EXPLORER_HREF : SIGN_UP_HREF} className={PRIMARY}>
+        <a href={inside ? EXPLORER_HREF : SIGN_UP_HREF} className={CLOSING_PRIMARY}>
           {inside ? 'Open Explorer' : 'Create Your Free Account'}
         </a>
-        <a href="#apps" className={SECONDARY}>
+        <a href="#apps" className={CLOSING_SECONDARY}>
           Pick an App
         </a>
       </div>

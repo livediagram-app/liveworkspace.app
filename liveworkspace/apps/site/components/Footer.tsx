@@ -36,6 +36,10 @@ export function Footer({ base = '' }: { base?: string }) {
           ))}
         </FooterColumn>
         <FooterColumn title="Platform">
+          {/* For a company weighing liveworkspace up (liveworkspace/docs/specs/010-site/site.md "Organisations"). */}
+          <a href={`${base}/organisations`} className={linkClass}>
+            Organisations
+          </a>
           {/* Only where Pro is on in the build (liveworkspace/docs/specs/019-subscription/subscription.md). */}
           {proOn() ? (
             <a href={`${base}/pricing`} className={linkClass}>

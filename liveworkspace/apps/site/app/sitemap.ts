@@ -7,6 +7,12 @@ export const dynamic = 'force-static';
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: 'https://www.liveworkspace.app/', changeFrequency: 'monthly', priority: 1 },
+    // Organisations, for a company weighing liveworkspace up (liveworkspace/docs/specs/010-site/site.md "Organisations").
+    {
+      url: 'https://www.liveworkspace.app/organisations',
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
     // Comparison: points at each app's comparisons, which each app's sitemap lists.
     { url: 'https://www.liveworkspace.app/compare', changeFrequency: 'monthly', priority: 0.5 },
     // The Community, every app's posts together (each app's own gallery and posts are in that app's sitemap).

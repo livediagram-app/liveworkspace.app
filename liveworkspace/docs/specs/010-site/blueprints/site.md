@@ -533,6 +533,7 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 | `/join`                     | `liveworkspace/apps/site/app/join/page.tsx`                     |                                                                                                                                                                             |
 | `/kits`                     | `liveworkspace/apps/site/app/kits/page.tsx`                     | Start a Project: the kits, the setup and a run (components/kits/, [kits.md](../../004-index/kits.md)).                                                                      |
 | `/licences`                 | `liveworkspace/apps/site/app/licences/page.tsx`                 |                                                                                                                                                                             |
+| `/organisations`            | `liveworkspace/apps/site/app/organisations/page.tsx`            | Organisations: the page for a company, its capabilities and safeguards with real captures (components/organisations/); every claim linked to its help article.              |
 | `/`                         | `liveworkspace/apps/site/app/page.tsx`                          |                                                                                                                                                                             |
 | `/privacy`                  | `liveworkspace/apps/site/app/privacy/page.tsx`                  |                                                                                                                                                                             |
 | `/robots`                   | `liveworkspace/apps/site/app/robots.ts`                         |                                                                                                                                                                             |
@@ -682,18 +683,19 @@ The pages, their layout and their states are in [site.md](../site.md); the share
 
 `apps/site/components/`, by folder (file counts, tests left out):
 
-| Folder        | Files |
-| ------------- | ----- |
-| `(top level)` | 12    |
-| `account`     | 4     |
-| `drive`       | 5     |
-| `explorer`    | 6     |
-| `kits`        | 6     |
-| `landing`     | 10    |
-| `settings`    | 7     |
-| `status`      | 5     |
-| `teams`       | 3     |
-| `workbench`   | 1     |
+| Folder          | Files |
+| --------------- | ----- |
+| `(top level)`   | 12    |
+| `account`       | 4     |
+| `drive`         | 5     |
+| `explorer`      | 6     |
+| `kits`          | 6     |
+| `landing`       | 11    |
+| `organisations` | 5     |
+| `settings`      | 7     |
+| `status`        | 5     |
+| `teams`         | 3     |
+| `workbench`     | 1     |
 
 ## Data and persistence
 

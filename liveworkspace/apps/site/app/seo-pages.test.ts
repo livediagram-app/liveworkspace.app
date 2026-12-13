@@ -7,6 +7,7 @@ import { metadata as community } from './community/page';
 import { metadata as compare } from './compare/page';
 import { metadata as extension } from './extension/page';
 import { metadata as licences } from './licences/page';
+import { metadata as organisations } from './organisations/page';
 import { metadata as privacy } from './privacy/page';
 import { metadata as status } from './status/page';
 import { metadata as telemetry } from './telemetry/layout';
@@ -21,6 +22,7 @@ const PAGES: Record<string, Metadata> = {
   '/compare': compare,
   '/extension': extension,
   '/licences': licences,
+  '/organisations': organisations,
   '/privacy': privacy,
   '/status': status,
   '/telemetry': telemetry,

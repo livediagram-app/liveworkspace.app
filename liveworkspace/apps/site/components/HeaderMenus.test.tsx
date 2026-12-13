@@ -66,12 +66,30 @@ describe('HeaderMenus', () => {
     expect(trigger('Product').getAttribute('aria-expanded')).toBe('true');
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
       '/#apps',
+      '/organisations',
       '/pricing',
       '/compare',
       '/community',
     ]);
-    expect(rows.map((row) => row.getAttribute('aria-current'))).toEqual([null, 'page', null, null]);
+    expect(rows.map((row) => row.getAttribute('aria-current'))).toEqual([
+      null,
+      null,
+      'page',
+      null,
+      null,
+    ]);
     expect(rows.map((row) => row.textContent).join()).toContain('Our AppsEvery app, free to use');
+    expect(rows.map((row) => row.textContent).join()).toContain(
+      'OrganisationsEvery team, run in one place',
+    );
+  });
+
+  it('marks Organisations current on its own page', () => {
+    state.path = '/organisations';
+    act(() => root.render(<HeaderMenus />));
+    expect(trigger('Product').className).toContain('text-slate-900 dark:text-white');
+    const rows = open('Product');
+    expect(rows[1]!.getAttribute('aria-current')).toBe('page');
   });
 
   it('leaves Pricing out with Pro off', () => {
@@ -79,6 +97,7 @@ describe('HeaderMenus', () => {
     act(() => root.render(<HeaderMenus />));
     expect(open('Product').map((row) => row.getAttribute('href'))).toEqual([
       '/#apps',
+      '/organisations',
       '/compare',
       '/community',
     ]);
