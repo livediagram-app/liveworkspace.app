@@ -57,7 +57,7 @@ function stopMark(k: Kit, i: number, cx: number, cy: number): ShapeElement {
 }
 
 /** The tinted track down the page, centred on `x`, from `y`, `len` long. */
-function track(k: Kit, x: number, y: number, len: number) {
+function trackBar(k: Kit, x: number, y: number, len: number) {
   const t = k.u * TRACK_UNITS;
   return tinted(k, 'square', x - t / 2, y, t, len, { borderRadius: 'full' });
 }
@@ -112,7 +112,7 @@ function scaleDown(k: Kit, x: number, y: number, W: number, end: number): Elemen
     kicker(k, x, y, W, SCALE.poles[0]),
     kicker(k, x, end - u * 4.5, W, SCALE.poles[1]),
   ];
-  const marks: Element[] = [track(k, trackX, t0, t1 - t0)];
+  const marks: Element[] = [trackBar(k, trackX, t0, t1 - t0)];
   SCALE.stops.forEach((_, i) => {
     const cy = t0 + i * step;
     const words = stopWords(k, i, tx, 0, tw, units, nameW(i));
