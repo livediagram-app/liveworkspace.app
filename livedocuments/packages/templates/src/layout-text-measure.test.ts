@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   describeBoxedExport,
   growTextToLabel,
+  growTextToRoom,
   LABEL_FONT_PX,
   LABEL_LINE_HEIGHT,
   labelCssFont,
@@ -150,5 +151,91 @@ describe('a layout text typed over keeps to its column', () => {
     const free = { ...name, width: textWordsWidth(name) };
     const typed = { ...free, label: 'Dignity first, always' };
     expect(growTextToLabel(free, typed, [box]).width).toBe(textWordsWidth(typed));
+  });
+});
+
+// The browser check (Work Tracker 1768): a long name wrapped in its column takes the room under it before its type
+// shrinks, so it never drops to small print while its row has room.
+describe('a layout text typed over grows into its free room before shrinking', () => {
+  // What livedocuments' commit does with typed words (useSelectionEditing): keep to the room, grow taller, then shrink.
+  const commit = (els: readonly Element[], box: object, el: TextElement, label: string) => {
+    const room = [...roomBoxesOf(els), box as never];
+    const next = { ...el, label };
+    const grown = growTextToLabel(el, next, room);
+    return grown === next ? shrinkTextToColumn(growTextToRoom(grown, room)) : grown;
+  };
+
+  it('keeps Our Values long name at 90% of its size or more, inside its row, on A4, a square and 16:9', () => {
+    for (const [shape, box] of Object.entries(BOXES)) {
+      const els = pageLayoutById('values').build(box);
+      const name = texts(els).find((t) => t.label === 'Dignity first')!;
+      const nextName = texts(els).find((t) => t.label === 'Nothing wasted')!;
+      const typed = commit(els, box, name, 'Dignity first, always and for everyone');
+      expect(typed.width, shape).toBe(name.width);
+      expect((typed.textScale ?? 1) / (name.textScale ?? 1), shape).toBeGreaterThanOrEqual(0.9);
+      expect(typed.y + typed.height, shape).toBeLessThanOrEqual(nextName.y);
+    }
+  });
+
+  it('keeps the Top Tips footer and a slide column inside the page, shrinking no further than before', () => {
+    for (const [layout, box] of [
+      ['top-tips', BOXES.a4],
+      ['slide-key-points', BOXES.wide],
+    ] as const) {
+      const els = pageLayoutById(layout).build(box);
+      const room = [...roomBoxesOf(els), box];
+      const lowest = texts(els).reduce((a, b) => (b.y + b.height > a.y + a.height ? b : a));
+      const typed = { ...lowest, label: `${lowest.label} ${lowest.label} ${lowest.label}` };
+      const tall = growTextToRoom(typed, room);
+      // At the page's foot, nothing to grow into: the box stays inside the content box.
+      expect(tall.y + tall.height, layout).toBeLessThanOrEqual(box.y + box.height + 0.5);
+      expect(tall.y, layout).toBeGreaterThanOrEqual(box.y - 0.5);
+      // Its type then shrinks no further than the shrink alone took it before (no regression).
+      expect(shrinkTextToColumn(tall).textScale ?? 1, layout).toBeGreaterThanOrEqual(
+        shrinkTextToColumn(typed).textScale ?? 1,
+      );
+    }
+  });
+
+  it('never grows a typed-over layout text into a neighbour or out of its page', () => {
+    for (const layout of [...PAGE_LAYOUTS, ...SLIDE_LAYOUTS])
+      for (const box of Object.values(BOXES)) {
+        const els = layout.build(box);
+        const b = box.bleed;
+        const page = {
+          x: box.x - b,
+          y: box.y - b,
+          width: box.width + 2 * b,
+          height: box.height + 2 * b,
+        };
+        const room = [...roomBoxesOf(els), page, box];
+        for (const el of texts(els)) {
+          const tall = growTextToRoom(
+            { ...el, label: `${el.label} and a great many more words besides` },
+            room,
+          );
+          if (tall.height === el.height) continue;
+          // It stays in its page, and in the content box when it was set inside it.
+          const within = (
+            r: { x: number; y: number; width: number; height: number },
+            t: { x: number; y: number; width: number; height: number },
+          ) =>
+            t.x >= r.x - 0.5 &&
+            t.y >= r.y - 0.5 &&
+            t.x + t.width <= r.x + r.width + 0.5 &&
+            t.y + t.height <= r.y + r.height + 0.5;
+          if (within(page, el)) expect(within(page, tall), layout.id).toBe(true);
+          if (within(box, el)) expect(within(box, tall), layout.id).toBe(true);
+          for (const other of els) {
+            if (other.id === el.id || other.type === 'arrow') continue;
+            const o = other as TextElement;
+            const across = Math.min(el.x + el.width, o.x + o.width) - Math.max(el.x, o.x) > 0.5;
+            const meets = (y: number, h: number) =>
+              across && Math.min(y + h, o.y + o.height) - Math.max(y, o.y) > 0.5;
+            if (!meets(el.y, el.height))
+              expect(meets(tall.y, tall.height), `${layout.id} "${el.label}"`).toBe(false);
+          }
+        }
+      }
   });
 });
