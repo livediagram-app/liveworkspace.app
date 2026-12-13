@@ -749,7 +749,9 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
 - **Row menus.** A folder, My Work and each team carry a ⋯ menu (also a right-click, Shift+F10 or the Menu key on the
   row). A team's (owner, 2026-12-12): Open, New Folder at its root, People, then for its admins Edit Team, Invite Link
   and Change Organisation, then Leave Team (when the person may leave) and, for its admins, Delete Team. Its role is
-  read as the menu opens; each team action opens the team's page with that dialog open, so it behaves as there.
+  read as the menu opens; each team action opens the team's page with that dialog open, so it behaves as there,
+  and opens it just the same when that page is already open (Work Tracker 1783). An ask opens its dialog once: a
+  later visit to the page doesn't open it again.
 - **Each organisation** (owner, 2026-12-11, Work Tracker 1540): a group of its own after Spaces, headed by the
   organisation's name, listing the teams in it the person has joined and their folders, never a team they only
   entered as its admin ([organisations.md](../003-accounts/organisations.md#entering-a-team-you-are-not-in)). At the
