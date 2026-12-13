@@ -51,7 +51,7 @@ describe('the Trash tab (Work Tracker 1716)', () => {
     const index = createFakeIndex({ items: [binned(1), makeItem(2)] });
     page({ kind: 'dashboard' }, index);
     expect(await screen.findByRole('tab', { name: 'Trash' })).toBeTruthy();
-    // No read of its own: the Dashboard's answer said it. The one list read is the Files count's (Work Tracker 1756).
+    // No read of its own: the Dashboard's answer said it. The one list read is the Files count's.
     expect(index.count('spaceDash')).toBe(1);
     await waitFor(() => expect(index.count('listItems')).toBe(1));
     expect(index.count('listTrash')).toBe(0);

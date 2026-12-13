@@ -127,7 +127,7 @@ function renderDash(
 }
 
 const region = (name: string) => screen.findByRole('region', { name });
-// A space with one file: a space with none opens on Files instead (Work Tracker 1756).
+// A space with one file.
 const filled = () => createFakeIndex({ items: [makeItem(1, { title: 'Live', updatedAt: NOW })] });
 
 beforeEach(() => {
@@ -193,7 +193,7 @@ describe('My Work’s Dashboard', () => {
     expect(within(activity).queryByRole('link', { name: /Audit Log/ })).toBeNull();
 
     // One read of the index for all of it; the Files count's one read of the root comes after it, so the tab shows
-    // a count rather than an empty room (Work Tracker 1756).
+    // a count rather than an empty room.
     expect(index.count('spaceDash')).toBe(1);
     await waitFor(() => expect(index.count('listItems')).toBe(1));
     expect(index.calls.findIndex((c) => c.method === 'spaceDash')).toBeLessThan(
@@ -241,6 +241,27 @@ describe('My Work’s Dashboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(await within(await region('Recently Changed')).findByText('Plan')).toBeTruthy();
     expect(screen.queryByText('Couldn’t load this dashboard.')).toBeNull();
+  });
+
+  it('opens with no files on its Dashboard, every card in its zero state', async () => {
+    const onCreate = vi.fn();
+    const { onNavigate } = renderDash({ kind: 'dashboard' }, createFakeIndex({}), { onCreate });
+    const recent = await region('Recently Changed');
+    expect(await within(recent).findByText('Nothing here yet')).toBeTruthy();
+    expect(recent.querySelector('[data-empty-state]')).toBeTruthy();
+    fireEvent.click(within(recent).getByRole('button', { name: /^New / }));
+    expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: null });
+    const activity = await region('Activity');
+    expect(within(activity).getByText('No activity yet')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /^Files: 0, None new this week/ })).toBeTruthy();
+    expect(within(await region('Trash')).getByText('Trash is empty')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Dashboard', selected: true })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/NaN|undefined|Infinity/);
+    // It stays on its Dashboard: nothing sends an empty space to Files.
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: /^Files/ }).textContent).toBe('Files0'),
+    );
+    expect(onNavigate).not.toHaveBeenCalled();
   });
 
   it('uses the shared empty states where a card has nothing yet', async () => {
