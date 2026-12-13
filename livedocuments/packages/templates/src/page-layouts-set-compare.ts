@@ -4,19 +4,12 @@
 // page-layouts-set-compare-2.ts to -5.ts, two each; this file names and lists them.
 import type { PageLayout } from './page-layouts';
 import { buildPricingTiers, buildVersus } from './page-layouts-set-compare-2';
-import { buildSpectrum, buildThreeOptions } from './page-layouts-set-compare-3';
-import { buildEffortImpact, buildSwot } from './page-layouts-set-compare-4';
-import { buildScorecard, buildVenn } from './page-layouts-set-compare-5';
+import { buildThreeOptions } from './page-layouts-set-compare-3';
+import { buildSwot } from './page-layouts-set-compare-4';
+import { buildScorecard } from './page-layouts-set-compare-5';
 
 export type CompareSetLayoutId =
-  | 'versus'
-  | 'pricing-tiers'
-  | 'swot'
-  | 'effort-impact'
-  | 'scorecard'
-  | 'spectrum'
-  | 'venn'
-  | 'three-options';
+  'versus' | 'pricing-tiers' | 'swot' | 'scorecard' | 'three-options';
 
 export const COMPARE_SET_LAYOUTS: readonly PageLayout[] = [
   {
@@ -45,37 +38,12 @@ export const COMPARE_SET_LAYOUTS: readonly PageLayout[] = [
     build: buildSwot,
   },
   {
-    id: 'effort-impact',
-    category: 'design',
-    label: 'Effort vs Impact',
-    description:
-      'Seven numbered ideas plotted on a two by two of effort against impact, with a key',
-    whenToUse: 'Ideas plotted on a two by two of effort against impact; use to prioritise.',
-    build: buildEffortImpact,
-  },
-  {
     id: 'scorecard',
     category: 'detail',
     label: 'Scorecard',
     description: 'Three options, each an overall score in a ring and star ratings on four criteria',
     whenToUse: 'Three options scored overall and on four criteria; use to justify a choice.',
     build: buildScorecard,
-  },
-  {
-    id: 'spectrum',
-    category: 'design',
-    label: 'Spectrum',
-    description: 'Five options placed along a scale from simple to powerful, one picked',
-    whenToUse: 'Five options along a scale from one extreme to another, one picked.',
-    build: buildSpectrum,
-  },
-  {
-    id: 'venn',
-    category: 'design',
-    label: 'Venn',
-    description: 'Two overlapping circles: what sets each apart, and what they share',
-    whenToUse: 'Two overlapping circles: what each has alone and what they share.',
-    build: buildVenn,
   },
   {
     id: 'three-options',

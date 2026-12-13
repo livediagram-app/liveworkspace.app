@@ -5,10 +5,9 @@
 // fronts), on the parts in page-layouts-set-covers-parts.ts.
 import type { PageLayout } from './page-layouts';
 import { buildProposalCover, buildReportCover } from './page-layouts-set-covers-docs';
-import { buildCertificate, buildMagazineCover } from './page-layouts-set-covers-print';
+import { buildMagazineCover } from './page-layouts-set-covers-print';
 
-export type CoversSetLayoutId =
-  'report-cover' | 'magazine-cover' | 'proposal-cover' | 'certificate';
+export type CoversSetLayoutId = 'report-cover' | 'magazine-cover' | 'proposal-cover';
 
 export const COVERS_SET_LAYOUTS: readonly PageLayout[] = [
   {
@@ -37,13 +36,5 @@ export const COVERS_SET_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'The first page of a proposal, quote or bid: who it is for, from whom, when and its reference number.',
     build: buildProposalCover,
-  },
-  {
-    id: 'certificate',
-    category: 'design',
-    label: 'Certificate',
-    description: 'A framed award: who it is for, why, two signature lines and a seal',
-    whenToUse: 'A framed award with who it is for, why, signatures and a seal.',
-    build: buildCertificate,
   },
 ];

@@ -34,6 +34,7 @@ import { COMPARE_SET_LAYOUTS, type CompareSetLayoutId } from './page-layouts-set
 import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-people';
 import { SOCIAL_SET_LAYOUTS, type SocialSetLayoutId } from './page-layouts-set-social';
 import { EXPLAINERS_SET_LAYOUTS, type ExplainersSetLayoutId } from './page-layouts-set-explainers';
+import { DESIGN_SET_LAYOUTS, type DesignSetLayoutId } from './page-layouts-set-design';
 import type { SlideLayoutId } from './slide-layouts';
 import { LAYOUT_CATEGORIES, type LayoutCategory, type LayoutCategoryId } from './layout-categories';
 
@@ -56,6 +57,7 @@ export type PageLayoutId =
   | PeopleSetLayoutId
   | SocialSetLayoutId
   | ExplainersSetLayoutId
+  | DesignSetLayoutId
   | 'title'
   | 'process'
   | 'comparison'
@@ -283,6 +285,7 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...DATA_SET_LAYOUTS,
   ...STEPS_SET_LAYOUTS,
   ...TIME_SET_LAYOUTS,
+  ...DESIGN_SET_LAYOUTS,
   ...COMPARE_SET_LAYOUTS,
   ...PEOPLE_SET_LAYOUTS,
   ...SOCIAL_SET_LAYOUTS,
