@@ -4,21 +4,12 @@
 // and orientation, in the tab's theme. The builders live in two files: diagrams and
 // lessons. (The Content explainers moved to page-layouts-set-content*.ts, Work Tracker 1741.)
 import type { PageLayout } from './page-layouts';
-import { buildAnatomy, buildHowItWorks } from './page-layouts-set-explainers-diagrams';
+import { buildAnatomy } from './page-layouts-set-explainers-diagrams';
 import { buildFormula } from './page-layouts-set-explainers-lessons';
 
-export type ExplainersSetLayoutId = 'explain-how-it-works' | 'explain-anatomy' | 'explain-formula';
+export type ExplainersSetLayoutId = 'explain-anatomy' | 'explain-formula';
 
 export const EXPLAINERS_SET_LAYOUTS: readonly PageLayout[] = [
-  {
-    id: 'explain-how-it-works',
-    category: 'steps',
-    label: 'How It Works',
-    description: 'An image with numbered hotspots, a key to each step and the figure that sells it',
-    whenToUse:
-      'A picture with numbered hotspots and a key; use to explain how a product or system works.',
-    build: buildHowItWorks,
-  },
   {
     id: 'explain-anatomy',
     category: 'design',

@@ -1,119 +1,306 @@
-// More Steps and Time layouts (docs/specs/007-editor/pages-mode.md "Layouts"), each
-// filed by its job: pure builders on the shared kit (page-layout-kit.ts), laid out in proportions of the
-// page's content box so each fits every size and orientation, in the tab's theme. The how-to is
-// here; the staircase and customer journey are in part 2, the project plan and decision flow in
-// part 3.
-import type { Element } from '@livedocuments/document';
-import { heading, kit, type Kit } from './page-layout-kit';
-import { iconRow } from './page-layout-parts';
-import type { PageLayout } from './page-layouts';
-import { customerJourney, staircase } from './page-layouts-set-steps-2';
-import { decisionFlow, projectPlan } from './page-layouts-set-steps-3';
+// The Steps infographic layouts built for Work Tracker 1745 (docs/specs/007-editor/pages-mode.md "Layouts", Steps):
+// the page that shows how something is done (what happens after you apply, instructions to follow, a list to tick off,
+// a loop, where people drop out, a choice by yes or no, a ladder of skill), each led by one thing. Pure builders on the
+// page kit, the tall-page parts (page-layout-tall-kit.ts) and the Content set's stacking parts (each text's box as tall
+// as its words), laid out in units of the page's short side, so a tall page, a square and a landscape page each get
+// their own arrangement. The accent is on one thing only. This file holds the shared parts, Process and How-To;
+// -steps-2.ts holds Checklist, Cycle and Funnel, -steps-3.ts Decision Flow, Levels and the catalogue entries.
+import { textWordsWidth, type Element, type TextElement } from '@livedocuments/document';
+import type { Kit } from './page-layout-kit';
+import { accentNumber, labelPx, muted, tinted, uprightHairline } from './slide-layout-kit';
+import { bold, facts, header, shapeOf, type } from './page-layout-tall-kit';
+import { below, block, fitRows, intro, panel, stackedFacts } from './page-layouts-set-content';
+import { accentPill } from './page-layouts-set-highlights';
 
-export type StepsSetLayoutId =
-  'staircase' | 'customer-journey' | 'project-plan' | 'decision-flow' | 'how-to';
-
-const HOW_TO = [
-  ['Grind', '100 g of beans, as coarse as sea salt.'],
-  ['Combine', 'Stir into one litre of cold water.'],
-  ['Steep', 'Cover and leave for 12 hours.'],
-  ['Strain', 'Pour through a paper filter.'],
-  ['Dilute', 'One part brew to one part water.'],
-  ['Serve', 'Over ice, with milk if you like.'],
-] as const;
-const HOW_TO_META = [
-  ['clock', '12 hours'],
-  ['users', 'Serves 4'],
-  ['star', 'Easy'],
-] as const;
-
-// A how-to: what it takes in a line of icons, then six photo steps, each photo numbered in its
-// corner over the step's name and note. One row of six on a clearly wide page, three by two on a
-// page near square or tall.
-function howTo(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const tall = W < H * 0.85;
-  const head = tall
-    ? heading(k, 'Perfect cold brew', 'Smooth, strong and ready by morning.')
-    : heading(k, 'Perfect cold brew');
-  const metaH = u * 8;
-  const metaW = W / HOW_TO_META.length;
-  const els: Element[] = [
-    ...head.els,
-    ...HOW_TO_META.flatMap(([iconId, line], i) =>
-      iconRow(k, i * metaW, head.top, metaW - u * 3, metaH, iconId, line),
-    ),
-  ];
-  const gridTop = head.top + metaH + u * 7;
-  const cols = W >= H * 1.3 ? 6 : 3;
-  const rows = HOW_TO.length / cols;
-  const gap = u * (cols === 6 ? 3 : 5);
-  const cardW = (W - gap * (cols - 1)) / cols;
-  const cardH = (H - gridTop - gap * (rows - 1)) / rows;
-  // A narrow card's note wraps onto a third line.
-  const noteH = cols === 6 ? u * 15 : u * 11;
-  const textH = u * 9 + noteH;
-  const imgH = cardH - textH;
-  const d = Math.min(u * 11, imgH * 0.4, cardW * 0.3);
-  HOW_TO.forEach(([name, note], i) => {
-    const x = (i % cols) * (cardW + gap);
-    const y = gridTop + Math.floor(i / cols) * (cardH + gap);
-    els.push(
-      k.image(x, y, cardW, imgH),
-      // A Step number (docs/specs/009-elements/step-number.md) on the step's picture.
-      k.shape('step', x + u * 3, y + u * 3, d, d, {
-        label: `${i + 1}`,
-        textBold: true,
-        chipLook: 'solid',
-      }),
-      k.text(x, y + imgH + u * 2, cardW, u * 7, name, { textSize: 'lg', textBold: true }),
-      k.text(x, y + imgH + u * 9, cardW, noteH, note),
+/** Rows of a layout set at the largest type up to `units` (down to 70% of it) at which every row's words end above
+ *  that row's end: `build` lays the rows at a type and returns each row's elements with where it ends. Rows of uneven
+ *  height (a group's kicker between them) settle together, as `fitRows` does for even ones. */
+export function settle(
+  k: Kit,
+  units: number,
+  build: (units: number) => (readonly [Element[], number])[],
+): Element[] {
+  const floor = units * 0.7;
+  for (let at = units; ; at = Math.max(floor, at * 0.94)) {
+    const rows = build(at);
+    const fits = rows.every(([els, end]) =>
+      els.every((el) => el.type !== 'text' || below(k, el) <= end - k.u * 0.6 + 1),
     );
-  });
-  return els;
+    if (fits || at <= floor) return rows.flatMap(([els]) => els);
+  }
 }
 
-export const STEPS_SET_LAYOUTS: readonly PageLayout[] = [
-  {
-    id: 'staircase',
-    category: 'steps',
-    label: 'Staircase',
-    description: 'Five rising levels, each a number, a name and a note',
-    whenToUse: 'Five rising levels; use for a maturity model or a path of growing skill.',
-    build: (b) => staircase(kit(b)),
-  },
-  {
-    id: 'customer-journey',
-    category: 'steps',
-    label: 'Customer Journey',
-    description: 'Five stages: what happens, where, how it feels and what to fix',
-    whenToUse: 'Five stages a customer goes through: what happens, how it feels and what to fix.',
-    build: (b) => customerJourney(kit(b)),
-  },
-  {
-    id: 'project-plan',
-    category: 'time',
-    label: 'Project Plan',
-    description: 'Workstreams as bars across six weeks, a launch milestone and today',
-    whenToUse:
-      'Workstreams as bars across six weeks with a launch milestone; use for a dated schedule.',
-    build: (b) => projectPlan(kit(b)),
-  },
-  {
-    id: 'decision-flow',
-    category: 'steps',
-    label: 'Decision Flow',
-    description: 'Three yes or no questions, each No ending in its own outcome',
-    whenToUse: 'Three yes or no questions leading to outcomes; use to help someone choose.',
-    build: (b) => decisionFlow(kit(b)),
-  },
-  {
-    id: 'how-to',
-    category: 'steps',
-    label: 'How-To',
-    description: 'What it takes, then six numbered photo steps',
-    whenToUse: 'What it takes, then six numbered photo steps; use for instructions people follow.',
-    build: (b) => howTo(kit(b)),
-  },
-];
+/** A step's numbered disc `d` across: tinted (the Soft preset), or solid in the accent for the one that matters. */
+export function stepDisc(k: Kit, x: number, y: number, d: number, n: string, accent = false) {
+  if (accent) return accentNumber(k, x, y, d, n);
+  return tinted(k, 'circle', x, y, d, d, {
+    label: n,
+    textBold: true,
+    textSize: labelPx(k, d / k.u / 2.2),
+  });
+}
+
+/** The title over two lines and a quiet lead, for the page's shape: across a tall page or a square (a step smaller, the
+ *  lead dropped unless `squareLead`), or down a landscape page's left column `colW` wide. Returns them and where they
+ *  end. */
+export function opening(
+  k: Kit,
+  title: string,
+  lead: string,
+  colW = k.box.width * 0.34,
+  squareLead = true,
+) {
+  const { width: W, height: H } = k.box;
+  const { u } = k;
+  const shape = shapeOf(k);
+  if (shape === 'wide') return intro(k, 0, u * 12, colW, title, 6.6, lead, 3.1);
+  if (shape === 'square') {
+    if (squareLead) return intro(k, 0, u * 11, W, title, 6, lead, 3);
+    // The lead gives way: the title alone, as tall as its words.
+    const t = block(k, 0, u * 11, W, title, bold(k, 6));
+    return { els: [t] as Element[], bottom: below(k, t) };
+  }
+  const roomy = H / u >= 140;
+  return intro(k, 0, u * 10, W, title, roomy ? 8 : 7.2, lead, 3.2);
+}
+
+// ---------- Process: what happens, in order, and how long each part takes.
+
+export const PROCESS = {
+  header: ['Hartley Council · Planning', 'Householder applications'] as const,
+  title: 'Your planning decision in eight weeks',
+  lead: 'What happens after you apply to extend or alter your home, and how long each part takes.',
+  steps: [
+    [
+      'Apply online',
+      'Send your plans, photos and the £258 fee through the Planning Portal.',
+      'Day 1',
+    ],
+    [
+      'We check it',
+      'Missing papers are the main cause of delay, so we ask for them first.',
+      '5 days',
+    ],
+    [
+      'Neighbours have their say',
+      'A notice goes up near your home and letters go next door.',
+      '21 days',
+    ],
+    [
+      'An officer decides',
+      'Most homes are decided by an officer, without a committee.',
+      'Weeks 4 to 8',
+    ],
+    ['You hear from us', 'By email, with any conditions to meet before you build.', 'By week 8'],
+  ] as const,
+  facts: [
+    ['Fee', '£258'],
+    ['Decided in', '8 weeks'],
+    ['Ask a planner', '0300 123 4567'],
+  ] as const,
+};
+
+/** The steps down an upright rail from `y` to `end`: each a numbered disc on the rail (the last, where it ends, in the
+ *  accent), its name in bold, a quiet line on it and how long it takes in bold, set right. */
+function processRail(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  end: number,
+  units: number,
+  withLine = true,
+): Element[] {
+  const { u } = k;
+  const n = PROCESS.steps.length;
+  const rowH = (end - y) / n;
+  const d = Math.min(u * units * 2.3, rowH * 0.62);
+  const tx = x + d + u * 4.5;
+  // The times' column as wide as the widest, on one line.
+  const timeW = Math.min(
+    w * 0.36,
+    Math.max(
+      ...PROCESS.steps.map(([, , t]) =>
+        textWordsWidth({ ...k.text(0, 0, w, 10, t, bold(k, units)) }),
+      ),
+    ) *
+      1.15 +
+      u * 2,
+  );
+  const tw = x + w - tx - timeW - u * 3;
+  return [
+    // Behind the discs, from the first's middle to the last's.
+    uprightHairline(k, x + d / 2, y + d / 2, (n - 1) * rowH),
+    ...PROCESS.steps.map(([, ,], i) => stepDisc(k, x, y + i * rowH, d, String(i + 1), i === n - 1)),
+    ...fitRows(k, y, rowH, units, (s) =>
+      PROCESS.steps.map(([name, line, time], i) => {
+        // The name's first line level with its disc's middle.
+        const ty = y + i * rowH + Math.max(0, (d - u * s * 1.25) / 2);
+        const t = block(k, tx, ty, tw, name, bold(k, s));
+        return [
+          t,
+          block(k, x + w - timeW, ty, timeW, time, { ...bold(k, s), textAlignX: 'right' }),
+          ...(withLine
+            ? [muted(block(k, tx, below(k, t) + u * 0.5, x + w - tx, line, type(k, s * 0.8)))]
+            : []),
+        ];
+      }),
+    ),
+  ];
+}
+
+/** Process: a header line, the title and a lead, five steps down a rail with how long each takes, the last in the
+ *  accent, and three facts. */
+export function processPage(k: Kit): Element[] {
+  const { width: W, height: H } = k.box;
+  const { u } = k;
+  const shape = shapeOf(k);
+  const top = header(k, ...PROCESS.header);
+  const head = opening(k, PROCESS.title, PROCESS.lead);
+  if (shape === 'wide') {
+    // The title, lead and facts down the left; the rail down the right.
+    const colW = W * 0.34;
+    const rx = W * 0.4;
+    return [
+      ...top,
+      ...head.els,
+      ...stackedFacts(k, 0, head.bottom + u * 8, colW, PROCESS.facts, H),
+      ...processRail(k, rx, u * 13, W - rx, H, 3.4),
+    ];
+  }
+  const square = shape === 'square';
+  const roomy = H / u >= 140;
+  return [
+    ...top,
+    ...head.els,
+    ...processRail(
+      k,
+      0,
+      head.bottom + u * (square ? 6 : 9),
+      W,
+      H - u * 16,
+      square ? 3.4 : roomy ? 3.6 : 3.4,
+    ),
+    ...facts(k, 0, H - u * 10, W, PROCESS.facts),
+  ];
+}
+
+// ---------- How-To: instructions to follow with your hands.
+
+export const HOW_TO = {
+  header: ['Northside Coffee · Brew at home', 'Recipe card'] as const,
+  title: 'Cold brew at home',
+  lead: 'Smooth, strong and ready when you wake up: start it the night before.',
+  facts: [
+    ['Time', '12 hours'],
+    ['Makes', '1 litre'],
+    ['Skill', 'Easy'],
+  ] as const,
+  steps: [
+    ['Grind', '100 g, as coarse as sea salt.'],
+    ['Combine', 'Stir into cold water.'],
+    ['Steep', 'Cover for 12 hours.'],
+    ['Strain', 'Through a paper filter.'],
+    ['Dilute', 'Half brew, half water.'],
+    ['Serve', 'Over ice, milk if you like.'],
+  ] as const,
+  tipTag: 'Tip',
+  tip: 'Use coarse beans: fine ones turn it bitter and cloudy.',
+};
+
+// A step's photo frame: never wider than this many times its height, nor taller than its width over the other, so a
+// normal photo (3:2, 4:3) fills it without much cropped.
+const PHOTO_WIDEST = 1.7;
+const PHOTO_TALLEST = 1.2;
+
+/** The steps in a grid `cols` across from `y` to `end`: each a photo frame with nothing set over it, the number in
+ *  bold in the quieter ink beside the step's name in bold, and a quiet line. */
+function photoSteps(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  end: number,
+  cols: number,
+  units: number,
+): Element[] {
+  const { u } = k;
+  const n = HOW_TO.steps.length;
+  const rows = Math.ceil(n / cols);
+  const gap = u * 4;
+  const rowGap = u * 5;
+  const cw = (w - gap * (cols - 1)) / cols;
+  const cellH = (end - y - rowGap * (rows - 1)) / rows;
+  // The words take what the type needs (a name and a line of up to three lines); the photo the rest, within its shape.
+  const textH = u * units * 1.25 * 4 + u * 3;
+  const photoH = Math.max(cw / PHOTO_WIDEST, Math.min(cw / PHOTO_TALLEST, cellH - textH));
+  const numW = u * units * 1.6;
+  return [
+    ...HOW_TO.steps.map((_, i) =>
+      k.image(x + (i % cols) * (cw + gap), y + Math.floor(i / cols) * (cellH + rowGap), cw, photoH),
+    ),
+    ...fitRows(k, y, cellH + rowGap, units, (s) =>
+      Array.from({ length: rows }, (_, r) =>
+        HOW_TO.steps.slice(r * cols, r * cols + cols).flatMap(([name, line], c) => {
+          const i = r * cols + c;
+          const cx = x + c * (cw + gap);
+          const ty = y + r * (cellH + rowGap) + photoH + u * 2.5;
+          const t = block(k, cx + numW, ty, cw - numW, name, bold(k, s));
+          return [
+            muted(k.text(cx, ty, numW, t.height, String(i + 1), bold(k, s))),
+            t,
+            muted(block(k, cx, below(k, t) + u * 0.5, cw, line, type(k, s * 0.82))),
+          ];
+        }),
+      ),
+    ),
+  ];
+}
+
+/** The tip on a soft panel at `y`: an accent Tip pill and the tip in bold beside it. Returns them and its height. */
+function tipPanel(k: Kit, x: number, y: number, w: number, units: number, stacked = false) {
+  const { u } = k;
+  const pad = u * 3.5;
+  const pill = accentPill(k, x + pad, y + pad, HOW_TO.tipTag);
+  const tx = stacked ? x + pad : x + pad + pill.width + u * 3;
+  const ty = stacked ? y + pad + pill.height + u * 2 : y + pad;
+  const tip: TextElement = block(k, tx, ty, x + w - pad - tx, HOW_TO.tip, bold(k, units));
+  const h = Math.max(pill.y + pill.height - k.box.y, below(k, tip)) - y + pad;
+  return { els: [panel(k, x, y, w, h), pill, tip] as Element[], h };
+}
+
+/** How-To: a header line, the title and a lead, what it takes as three facts, six photo steps and a tip in the accent. */
+export function howToPage(k: Kit): Element[] {
+  const { width: W, height: H } = k.box;
+  const { u } = k;
+  const shape = shapeOf(k);
+  const top = header(k, ...HOW_TO.header);
+  if (shape !== 'tall') {
+    // The title, lead and tip down the left; what it takes and the steps three by two down the right.
+    const colW = W * 0.3;
+    const rx = W * 0.36;
+    const rw = W - rx;
+    const head = intro(k, 0, u * 12, colW, HOW_TO.title, 6.6, HOW_TO.lead, 3.2);
+    const tip = tipPanel(k, 0, 0, colW, shape === 'square' ? 2.8 : 3, true);
+    const factsY = u * 16;
+    return [
+      ...top,
+      ...head.els,
+      ...tipPanel(k, 0, H - tip.h, colW, shape === 'square' ? 2.8 : 3, true).els,
+      ...facts(k, rx, factsY, rw, HOW_TO.facts, 3),
+      ...photoSteps(k, rx, factsY + u * 15, rw, H, 3, 3.2),
+    ];
+  }
+  const roomy = H / u >= 140;
+  const head = opening(k, HOW_TO.title, HOW_TO.lead);
+  const factsY = head.bottom + u * 8;
+  const tip = tipPanel(k, 0, 0, W, 3.2);
+  const tipY = H - tip.h;
+  return [
+    ...top,
+    ...head.els,
+    ...facts(k, 0, factsY, W, HOW_TO.facts),
+    ...photoSteps(k, 0, factsY + u * 15, W, tipY - u * 6, 3, roomy ? 3.2 : 3),
+    ...tipPanel(k, 0, tipY, W, 3.2).els,
+  ];
+}

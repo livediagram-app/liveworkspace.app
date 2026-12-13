@@ -6,7 +6,7 @@
 // arrangement where a stack would be squashed.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, verticalSteps, type Kit, type LayoutBox } from './page-layout-kit';
-import { buildChecklist, buildEvent, buildFactsGrid, buildTeam } from './page-layouts-extra';
+import { buildEvent, buildFactsGrid, buildTeam } from './page-layouts-extra';
 import {
   buildPoster,
   buildProfile,
@@ -16,7 +16,7 @@ import {
 } from './page-layouts-more';
 
 import { buildBeforeAfter, buildFeatureMatrix, buildProsCons } from './page-layouts-compare';
-import { buildCycle, buildFunnel, buildPictogram, buildRanking } from './page-layouts-figures';
+import { buildPictogram, buildRanking } from './page-layouts-figures';
 
 import { COVERS_SET_LAYOUTS, type CoversSetLayoutId } from './page-layouts-set-covers';
 import {
@@ -33,7 +33,7 @@ import {
 } from './page-layouts-set-highlights-3';
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data';
-import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
+import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps-3';
 import { COMPARE_SET_LAYOUTS, type CompareSetLayoutId } from './page-layouts-set-compare';
 import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-people';
 import { SOCIAL_SET_LAYOUTS, type SocialSetLayoutId } from './page-layouts-set-social';
@@ -61,13 +61,11 @@ export type PageLayoutId =
   | 'title'
   | 'big-number'
   | 'key-stats'
-  | 'process'
   | 'timeline'
   | 'comparison'
   | 'chart-story'
   | 'team'
   | 'facts-grid'
-  | 'checklist'
   | 'event'
   | 'section-divider'
   | 'poster'
@@ -80,9 +78,7 @@ export type PageLayoutId =
   | 'before-after'
   | 'feature-matrix'
   | 'pictogram'
-  | 'ranking'
-  | 'cycle'
-  | 'funnel';
+  | 'ranking';
 
 // The layout picker's categories (docs/specs/007-editor/pages-mode.md "Layouts"), in order: the eleven both
 // catalogues share (layout-categories.ts).
@@ -167,36 +163,6 @@ function keyStats(k: Kit): Element[] {
     }),
   );
   return els;
-}
-
-const STEPS = [
-  ['Plan', 'Agree the goal and who it is for.'],
-  ['Build', 'Make the smallest thing that works.'],
-  ['Launch', 'Put it in front of real people.'],
-  ['Learn', 'Measure what happened, then go again.'],
-] as const;
-
-function process(k: Kit): Element[] {
-  const { width: W } = k.box;
-  const { u } = k;
-  const head = heading(k, 'How it works', 'Four steps from idea to impact.');
-  if (!k.wide) return [...head.els, ...verticalSteps(k, head.top, STEPS, (i) => `${i + 1}`)];
-  const procH = u * 22;
-  const colW = W / STEPS.length;
-  return [
-    ...head.els,
-    k.shape('process', 0, head.top, W, procH, { processSteps: STEPS.map(([name]) => name) }),
-    ...STEPS.map(([, note], i) =>
-      k.text(i * colW + u, head.top + procH + u * 4, colW - u * 2, u * 24, note, {
-        textAlignX: 'center',
-      }),
-    ),
-    k.callout(0, k.box.height - u * 20, W, u * 20, {
-      pageTitle: 'Why it works',
-      label: 'Small steps, real feedback, and a loop that never stops.',
-      textSize: 'md',
-    }),
-  ];
 }
 
 const MILESTONES = [
@@ -398,14 +364,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: (b) => keyStats(kit(b)),
   },
   {
-    id: 'process',
-    category: 'steps',
-    label: 'Process',
-    description: 'Four numbered steps, each with a note',
-    whenToUse: 'Four steps from start to finish, each with a note; use for a simple how it works.',
-    build: (b) => process(kit(b)),
-  },
-  {
     id: 'timeline',
     category: 'time',
     label: 'Timeline',
@@ -447,14 +405,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'Six figures on cards, each with an icon and a caption; use for a broad set of numbers.',
     build: buildFactsGrid,
-  },
-  {
-    id: 'checklist',
-    category: 'steps',
-    label: 'Checklist',
-    description: 'A checklist and how much of it is done',
-    whenToUse: 'A checklist with how much is done; use for a to-do list or readiness check.',
-    build: buildChecklist,
   },
   {
     id: 'event',
@@ -552,23 +502,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     description: 'Five ranked rows, each with a bar sized to its value',
     whenToUse: 'Five things ranked with bars sized to their values; use for a top five.',
     build: buildRanking,
-  },
-  {
-    id: 'cycle',
-    category: 'steps',
-    label: 'Cycle',
-    description: 'Four stages round a loop, each with an icon and a note',
-    whenToUse: 'Four stages that repeat in a loop; use when the end feeds back into the start.',
-    build: buildCycle,
-  },
-  {
-    id: 'funnel',
-    category: 'steps',
-    label: 'Funnel',
-    description: 'Four narrowing stages and the conversion between them',
-    whenToUse:
-      'Four narrowing stages and the conversion between them; use for a sales or sign-up funnel.',
-    build: buildFunnel,
   },
 ];
 
