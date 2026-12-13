@@ -83,6 +83,15 @@ export function whenWords(sync: DriveSyncState, now: number): string | null {
   return null;
 }
 
+/** The popover's heading, in the icon's own words: the cause when something needs attention, else what waits. */
+export function panelHeading(phase: DriveSyncPhase, title: string, pending: number): string {
+  if (phase === 'attention') return title;
+  return pending > 0 ? 'Waiting for Google Drive' : 'Google Drive';
+}
+
+/** Why Sync Now is disabled while Drive needs reconnecting. */
+export const SYNC_NOW_OFF = 'Sync Now is off until Google Drive is reconnected.';
+
 // The panel lists this many, then "and n more".
 const LISTED = 50;
 // The popover's width from `sm` up.
@@ -115,6 +124,7 @@ function SyncButton({
     setAnchor(el);
   }, []);
   const headingId = useId();
+  const reasonId = useId();
   const close = useCallback(() => {
     setOpen(false);
     button.current?.focus();
@@ -168,12 +178,28 @@ function SyncButton({
               id={headingId}
               className="m-0 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
             >
-              {rows.length > 0 ? 'Waiting for Google Drive' : 'Google Drive'}
+              {panelHeading(phase, words.title, rows.length)}
             </h2>
             {when ? (
               <span className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                 {when}
               </span>
+            ) : null}
+            {marks.needsReconnect ? (
+              <p
+                id={reasonId}
+                data-drive-sync-reason=""
+                className="m-0 pt-1 text-[12px] text-slate-600 dark:text-slate-300"
+              >
+                {SYNC_NOW_OFF}{' '}
+                <button
+                  type="button"
+                  onClick={cloudSyncOpener(openCloudSync)}
+                  className="font-medium text-slate-900 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-100"
+                >
+                  Reconnect
+                </button>
+              </p>
             ) : null}
           </header>
           {rows.length > 0 ? (
@@ -187,13 +213,13 @@ function SyncButton({
                 </li>
               ) : null}
             </ul>
-          ) : (
+          ) : marks.needsReconnect ? null : (
             <p
               className={`m-0 px-4 pb-2.5 text-[12px] ${
                 warn ? 'text-red-700 dark:text-red-300' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              {warn ? words.title : 'Everything is synced.'}
+              {warn ? words.detail : 'Everything is synced.'}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-4 py-2.5 dark:border-slate-800">
@@ -202,6 +228,7 @@ function SyncButton({
               size="xs"
               busy={checking}
               disabled={marks.needsReconnect}
+              aria-describedby={marks.needsReconnect ? reasonId : undefined}
               onClick={() => void syncNow()}
             >
               Sync Now

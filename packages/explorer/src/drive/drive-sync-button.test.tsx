@@ -1,8 +1,14 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DriveSyncProvider, LazyDriveSyncButton } from './drive-context';
 import { cloudSyncOpener, openCloudSyncByAddress } from './open-cloud-sync';
-import { DriveSyncButton, syncWords, whenWords } from './DriveSyncButton';
+import {
+  DriveSyncButton,
+  panelHeading,
+  SYNC_NOW_OFF,
+  syncWords,
+  whenWords,
+} from './DriveSyncButton';
 import { DriveSyncPill, SYNC_PILL_NAME } from './DriveSyncPill';
 import { DRIVE_OFF, type DriveSyncState } from './sync-state';
 import { DriveSeen, type DriveMarks } from './useDriveMarks';
@@ -51,6 +57,11 @@ function renderIcon(m: DriveMarks, openCloudSync = vi.fn()) {
 }
 
 const icon = () => screen.getByRole('button', { name: /^Google Drive:/ });
+
+async function openPanel(name: string) {
+  fireEvent.click(icon());
+  return screen.findByRole('dialog', { name });
+}
 
 describe('DriveSyncButton', () => {
   it('shows nothing, and no pill, while Drive isn’t connected', () => {
@@ -167,19 +178,49 @@ describe('DriveSyncButton', () => {
     expect(icon().getAttribute('data-drive-sync')).toBe('attention');
     expect(icon().querySelector('.text-red-600')).not.toBeNull();
     fireEvent.click(icon());
-    expect((await screen.findByRole('dialog')).textContent).toContain('Couldn’t sync');
+    // The heading says the cause, in the hover card's words, over the list.
+    const panel = await screen.findByRole('dialog', { name: 'Some changes couldn’t sync' });
+    expect(panel.textContent).toContain('Couldn’t sync');
+    expect(panel.querySelector('[data-drive-sync-reason]')).toBeNull();
   });
 
   it('needing reconnecting, says so in red and holds Sync Now', async () => {
     screenIs(true);
-    renderIcon(marks({ needsReconnect: true }));
+    const openCloudSync = renderIcon(marks({ needsReconnect: true }));
     expect(icon().getAttribute('aria-label')).toBe(
       'Google Drive: Google Drive needs reconnecting. Reconnect in Cloud Sync',
     );
     fireEvent.click(icon());
-    const panel = await screen.findByRole('dialog', { name: 'Google Drive' });
-    expect(panel.textContent).toContain('Google Drive needs reconnecting');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sync Now' }).disabled).toBe(true);
+    await screen.findByRole('dialog', { name: 'Google Drive needs reconnecting' });
+    // Sync Now is off, and the line saying why is its description, with the way to reconnect.
+    const syncNow = screen.getByRole<HTMLButtonElement>('button', { name: 'Sync Now' });
+    expect(syncNow.disabled).toBe(true);
+    const reason = document.getElementById(syncNow.getAttribute('aria-describedby')!)!;
+    expect(reason.textContent).toBe(`${SYNC_NOW_OFF} Reconnect`);
+    fireEvent.click(within(reason).getByRole('button', { name: 'Reconnect' }));
+    expect(openCloudSync).toHaveBeenCalledOnce();
+  });
+
+  it('a pass that failed heads the popover with the cause and says it tries again', async () => {
+    screenIs(true);
+    renderIcon(marks({ status: 'error' }));
+    const panel = await openPanel('Can’t reach Google Drive');
+    expect(panel.textContent).toContain('Trying again automatically');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Sync Now' }).disabled).toBe(
+      false,
+    );
+    expect(screen.getByRole('button', { name: 'Sync Now' }).hasAttribute('aria-describedby')).toBe(
+      false,
+    );
+  });
+
+  it('heads the popover by the phase', () => {
+    expect(panelHeading('attention', 'Some changes couldn’t sync', 2)).toBe(
+      'Some changes couldn’t sync',
+    );
+    expect(panelHeading('waiting', 'Waiting to sync', 2)).toBe('Waiting for Google Drive');
+    expect(panelHeading('syncing', 'Syncing…', 1)).toBe('Waiting for Google Drive');
+    expect(panelHeading('synced', 'Synced to Google Drive', 0)).toBe('Google Drive');
   });
 
   it('says everything is synced in an empty popover, and closes on a press outside', async () => {
