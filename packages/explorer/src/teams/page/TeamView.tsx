@@ -30,6 +30,7 @@ import { DEFAULT_TEAM_TAB, teamFilesView, viewLens, withLens } from '../../views
 import { FOCUS_RING, MUTED, READABLE } from '../../ui/classes';
 import {
   HelpMarkIcon,
+  ImageIcon,
   LinkIcon,
   OrganisationIcon,
   PencilIcon,
@@ -57,6 +58,7 @@ import {
 } from './people';
 import { InviteLinkCard, LeaveTeam, RolesCard } from './TeamSideCards';
 import { TeamBrandTab } from './TeamBrandTab';
+import { SpaceBadge } from '../SpaceBadge';
 import { useTeams } from '../context';
 import { teamErrorMessage } from '../../data/teams';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -294,6 +296,15 @@ function TeamHeader({
     ...(actions.admin
       ? [
           { label: 'Edit Team', icon: <PencilIcon />, run: actions.askEdit },
+          ...(actions.askLogo
+            ? [
+                {
+                  label: team.logo ? 'Team Logo · Set' : 'Team Logo',
+                  icon: <ImageIcon />,
+                  run: actions.askLogo,
+                },
+              ]
+            : []),
           { label: 'Invite Link', icon: <LinkIcon />, run: actions.askLink },
           ...(teamsHost?.changeOrganisation
             ? [
@@ -333,12 +344,13 @@ function TeamHeader({
       <div
         className={`flex min-w-0 items-center gap-4 ${buttons ? 'sm:min-w-[18rem] sm:flex-1' : 'flex-1'}`}
       >
-        <span
-          aria-hidden
-          className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-xl font-bold text-white shadow-sm max-sm:size-12 max-sm:text-lg"
-        >
-          {initialsOf(team.name)}
-        </span>
+        <SpaceBadge
+          logo={team.logo ?? null}
+          initials={initialsOf(team.name)}
+          tone="team"
+          onChange={actions.askLogo}
+          label={team.logo ? 'Change Team Logo' : 'Add a Team Logo'}
+        />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
             <h1 className="m-0 min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 max-sm:text-xl dark:text-slate-100">

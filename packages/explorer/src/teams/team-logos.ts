@@ -1,25 +1,38 @@
-// The team logos the Explorer keeps (liveworkspace/docs/specs/003-accounts/brand-kit.md "A team's logo is its icon"):
-// one store per teams host, read in one request the first time a team icon draws and shared by every icon after it,
-// never a request per team or per render. A change to the person's teams reads it again; a save in a team's Brand tab
-// lays the saved logos over it, so the new logo shows at once. The icon that reads it is TeamLogo.tsx.
+// The logos the Explorer keeps (liveworkspace/docs/specs/003-accounts/brand-kit.md "A team's logo is its icon",
+// accounts.md "The team's logo", organisations.md "The organisation's logo"): one store per teams host, read in one
+// request the first time a team icon or an organisation's logo draws and shared by every one after it, never a request
+// per team or per render. A change to the person's teams reads it again; a save in a team's Brand tab, or of a team's
+// or an organisation's logo, lays the saved logo over it, so it shows at once. The icon that reads it is TeamLogo.tsx.
 
-import type { TeamLogos, TeamsHost } from '../data/teams';
+import type { SpaceLogos, TeamLogos, TeamsHost } from '../data/teams';
+
+/** What the store holds: each team's logos and each organisation's, by id. */
+export type KeptLogos = {
+  teams: ReadonlyMap<string, TeamLogos>;
+  organisations: ReadonlyMap<string, string>;
+};
 
 export type TeamLogoStore = {
   subscribe: (listener: () => void) => () => void;
-  snapshot: () => ReadonlyMap<string, TeamLogos>;
+  snapshot: () => KeptLogos;
   /** Reads the logos, once: a call while the read runs, or after it was answered, does nothing. */
   load: () => void;
   /** Reads them again (the person's teams changed), when they were read before. */
   refresh: () => void;
-  /** A team's kit was saved: its logos, or none. */
-  set: (teamId: string, logos: TeamLogos | null) => void;
+  /** A team's kit was saved: its kit's logos, or none. Its own logo stays. */
+  set: (teamId: string, logos: { light: string | null; dark: string | null } | null) => void;
+  /** A team's own square logo was saved, or removed (null). Its kit's logos stay. */
+  setOwn: (teamId: string, logo: string | null) => void;
+  /** An organisation's logo was saved, or removed (null). */
+  setOrganisation: (organisationId: string, logo: string | null) => void;
 };
 
-export const NO_TEAM_LOGOS: ReadonlyMap<string, TeamLogos> = new Map();
+export const NO_TEAM_LOGOS: KeptLogos = { teams: new Map(), organisations: new Map() };
+
+const NONE: TeamLogos = { light: null, dark: null, own: null };
 
 export function createTeamLogoStore(
-  read: (signal?: AbortSignal) => Promise<Record<string, TeamLogos>>,
+  read: (signal?: AbortSignal) => Promise<SpaceLogos>,
 ): TeamLogoStore {
   let logos = NO_TEAM_LOGOS;
   // idle: never asked; reading; read (answered, or failed: a refresh tries again).
@@ -34,7 +47,10 @@ export function createTeamLogoStore(
       (answer) => {
         if (mine !== run) return;
         state = 'read';
-        logos = new Map(Object.entries(answer));
+        logos = {
+          teams: new Map(Object.entries(answer.teams)),
+          organisations: new Map(Object.entries(answer.organisations)),
+        };
         emit();
       },
       () => {
@@ -42,6 +58,13 @@ export function createTeamLogoStore(
         if (mine === run) state = 'read';
       },
     );
+  };
+  const putTeam = (teamId: string, next: TeamLogos) => {
+    const teams = new Map(logos.teams);
+    if (next.light || next.dark || next.own) teams.set(teamId, next);
+    else teams.delete(teamId);
+    logos = { ...logos, teams };
+    emit();
   };
   return {
     subscribe: (listener) => {
@@ -56,10 +79,17 @@ export function createTeamLogoStore(
       if (state !== 'idle') fetchLogos();
     },
     set: (teamId, next) => {
-      const map = new Map(logos);
-      if (next && (next.light || next.dark)) map.set(teamId, next);
-      else map.delete(teamId);
-      logos = map;
+      const was = logos.teams.get(teamId) ?? NONE;
+      putTeam(teamId, { ...was, light: next?.light ?? null, dark: next?.dark ?? null });
+    },
+    setOwn: (teamId, logo) => {
+      putTeam(teamId, { ...(logos.teams.get(teamId) ?? NONE), own: logo });
+    },
+    setOrganisation: (organisationId, logo) => {
+      const organisations = new Map(logos.organisations);
+      if (logo) organisations.set(organisationId, logo);
+      else organisations.delete(organisationId);
+      logos = { ...logos, organisations };
       emit();
     },
   };
@@ -79,8 +109,8 @@ export function teamLogoStore(host: TeamsHost | null | undefined): TeamLogoStore
   return store;
 }
 
-/** The logo to draw and the ground it was made for: in dark mode the dark-page logo when there is one, else the
- *  light; in light mode the light-page logo, else the dark. Null with neither. */
+/** The brand kit logo to draw and the ground it was made for: in dark mode the dark-page logo when there is one, else
+ *  the light; in light mode the light-page logo, else the dark. Null with neither. */
 export function teamLogoFor(
   logos: TeamLogos | null,
   dark: boolean,
