@@ -18,7 +18,6 @@ const PANEL_SURFACE =
 export const CARD_SURFACE = `${PANEL_SURFACE} transition duration-micro hover:border-brand-300 hover:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-brand-300)_25%,transparent),0_18px_36px_-16px_color-mix(in_oklab,var(--color-brand-600)_45%,transparent)] motion-safe:hover:-translate-y-0.5 dark:hover:border-brand-400/60`;
 export const THUMB_EDGE =
   'flex items-center justify-center overflow-hidden border border-slate-100 bg-white dark:border-slate-700 dark:bg-slate-900';
-export const CARD_NAME = 'block truncate font-semibold text-[#17153a] dark:text-slate-100';
 
 export function HomeSection({
   id,

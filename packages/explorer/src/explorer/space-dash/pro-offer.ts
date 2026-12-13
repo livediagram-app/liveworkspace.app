@@ -82,34 +82,6 @@ export function dashProFeatures(tier: PaidTier): DashProFeature[] {
   ];
 }
 
-/** The limits the card names: the ones this page shows (Image Storage, the Trash) and the one every app spends. */
-export const DASH_PRO_LIMITS: readonly LimitKey[] = [
-  'imageStorageBytes',
-  'trashDays',
-  'aiCreditsPerMonth',
-];
-
-export type DashProGain = {
-  key: LimitKey;
-  label: string;
-  /** Free's figure and the paid tier's, as the comparison on Pricing words them ("500 MB", "25 GB a member"). */
-  now: string;
-  then: string;
-};
-
-/** Each named limit, Free's figure beside the tier the space would move to. */
-export function dashProGains(tier: PaidTier): DashProGain[] {
-  return DASH_PRO_LIMITS.map((key) => {
-    const row = limitRow(key);
-    return {
-      key,
-      label: row.label,
-      now: formatTierLimit(row, 'free'),
-      then: formatTierLimit(row, tier),
-    };
-  });
-}
-
 /** The paid tier a space would move to: Pro for My Work, Pro for Teams for a team. */
 export const dashProTier = (offer: DashProOffer): PaidTier =>
   offer.kind === 'me' ? 'pro' : 'team';

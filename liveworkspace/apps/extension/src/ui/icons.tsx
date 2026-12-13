@@ -3,7 +3,6 @@ import {
   lucideArrowUpRight,
   lucideBell,
   lucideCheck,
-  lucideCrop,
   lucideDroplet,
   lucideExternalLink,
   lucideImage,
@@ -13,7 +12,6 @@ import {
   lucideMicOff,
   lucidePanelRight,
   lucidePhone,
-  lucidePhoneOff,
   lucidePlus,
   lucideScan,
   lucideSearch,
@@ -67,12 +65,10 @@ export const BoxIcon = lucideGlyph(lucideSquare, 16);
 export const ArrowIcon = lucideGlyph(lucideArrowUpRight, 16);
 export const TextIcon = lucideGlyph(lucideType, 16);
 export const BlurIcon = lucideGlyph(lucideDroplet, 16);
-export const CropIcon = lucideGlyph(lucideCrop, 16);
 export const ImageIcon = lucideGlyph(lucideImage, 16);
 export const MicIcon = lucideGlyph(lucideMic, 16);
 export const MicOffIcon = lucideGlyph(lucideMicOff, 16);
 export const PhoneIcon = lucideGlyph(lucidePhone, 16);
-export const LeaveIcon = lucideGlyph(lucidePhoneOff, 16);
 export const VideoIcon = lucideGlyph(lucideVideo, 16);
 export const ChevronDownIcon = lucideGlyph(lucideChevronDown, 14);
 export const PeopleIcon = lucideGlyph(lucideUsers, 14);

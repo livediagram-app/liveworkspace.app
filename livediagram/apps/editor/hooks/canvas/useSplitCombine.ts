@@ -8,8 +8,6 @@ import { splitShape, type Held } from '@/lib/split-combine/split-shape';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
 
-export type SplitCombine = ReturnType<typeof useSplitCombine>;
-
 export function useSplitCombine({
   elements,
   readSelection,

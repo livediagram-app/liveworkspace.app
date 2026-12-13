@@ -87,8 +87,7 @@ export type PaletteTileDef = {
   // theme's element fill; `noTint` tiles keep fixed colours.
   filled?: boolean;
   noTint?: boolean;
-  // Greyed out with its reason (no press, no drag, the reason in its hover card). A card tile no board on the tab
-  // takes gets one at render (usePlanCardTileDisabled, docs/specs/026-plan/plan-mode.md "The palette").
+  // Greyed out with its reason (no press, no drag, the reason in its hover card).
   disabled?: { reason: string };
   action: PaletteTileAction;
 };

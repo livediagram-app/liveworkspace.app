@@ -53,9 +53,6 @@ export const ACCENT_BUTTON =
 export const QUIET_BUTTON =
   'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 transition-colors hover:border-[color-mix(in_srgb,var(--form-accent)_55%,transparent)] hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--form-accent)] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-white';
 
-/** The accent as a soft wash, for a picked pill or a header band. */
-export const ACCENT_WASH = 'bg-[color-mix(in_srgb,var(--form-accent)_14%,transparent)]';
-
 /** A colour for a dot or bar: the column's own, else the accent. */
 export const dotColor = (color: string | null | undefined): string => color ?? 'var(--form-accent)';
 

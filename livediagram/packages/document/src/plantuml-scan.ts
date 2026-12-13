@@ -109,12 +109,6 @@ export function readAlias(
   return name ? { name: name.name, quoted: name.quoted, end: name.end } : null;
 }
 
-/** The label after the first ` : ` (or `:`) from `i`, or null when there is no colon. */
-export function labelAfterColon(s: string, i: number): string | null {
-  const colon = s.indexOf(':', i);
-  return colon === -1 ? null : plainText(s.slice(colon + 1));
-}
-
 /** PlantUML label text as livediagram keeps it: quotes off, `\n` and `<br>` as line breaks, trimmed. */
 export function plainText(raw: string): string {
   let t = raw.trim();

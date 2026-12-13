@@ -40,7 +40,6 @@ import {
   sessionStripTools,
   stripCanStart,
 } from '@/components/canvas/SessionClusterStrip';
-import { usePublishCardTypesTaken } from '@/hooks/plan/card-types-taken';
 import { usePlanVoting } from '@/hooks/plan/usePlanVoting';
 import { useCanvasCovered, usePlanTabKind } from '@/hooks/plan/plan-cover-store';
 
@@ -264,8 +263,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const aiEnabled = useAiEnabled();
   const aiFolds =
     aiEnabled && planStripFolded && tabShowsCards && !readOnly && !!tabPlanKind && !onSessionTab;
-  // The card types the tab's boards take, so the palette greys out a card tile none would take (plan-mode.md).
-  usePublishCardTypesTaken(elements);
   // Panel elements + their wiring live in useCanvasChromePanels.
   const {
     panelEls,

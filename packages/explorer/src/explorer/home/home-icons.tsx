@@ -39,22 +39,6 @@ export const MoveDownIcon = lucide(<path d="M12 5v14M19 12l-7 7-7-7" />, 14);
 export const MoveLeftIcon = lucide(<path d="m12 19-7-7 7-7M19 12H5" />, 14);
 export const MoveRightIcon = lucide(<path d="M5 12h14M12 5l7 7-7 7" />, 14);
 
-/** Move to Side (a panel opening on the right) and Move to Main (on the left). */
-export const ToSideIcon = lucide(
-  <>
-    <rect width="18" height="18" x="3" y="3" rx="2" />
-    <path d="M15 3v18M8 9l3 3-3 3" />
-  </>,
-  14,
-);
-export const ToMainIcon = lucide(
-  <>
-    <rect width="18" height="18" x="3" y="3" rx="2" />
-    <path d="M9 3v18M16 15l-3-3 3-3" />
-  </>,
-  14,
-);
-
 export const LayoutIcon = lucide(
   <>
     <rect width="7" height="9" x="3" y="3" rx="1" />
