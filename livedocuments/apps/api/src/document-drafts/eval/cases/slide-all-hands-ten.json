@@ -11,42 +11,52 @@
     "outline": "{\"title\": \"Quarter in Review\", \"summary\": \"Where we landed, what we heard and where we go next\", \"style\": \"strategy\", \"rows\": [{\"title\": \"Quarter in Review\", \"points\": [\"Quarterly all-hands\", \"For the whole company\"]}, {\"title\": \"One sentence on the quarter\", \"points\": [\"We grew faster than planned\", \"and kept customers happier\"]}, {\"title\": \"The quarter in numbers\", \"points\": [\"Revenue up 18%\", \"Churn down to 2.1%\", \"Two new markets\"]}, {\"title\": \"Before and after the new onboarding\", \"points\": [\"Setup took days, now minutes\", \"Support tickets halved\"]}, {\"title\": \"How we ship now\", \"points\": [\"Plan, build, launch, learn\", \"A release every week\"]}, {\"title\": \"What customers told us\", \"points\": [\"They want mobile editing\", \"Sharing must be simpler\", \"Price is rarely the issue\"]}, {\"title\": \"The plan for next quarter\", \"points\": [\"Now: mobile beta\", \"Next: team spaces\", \"Later: public API\"]}, {\"title\": \"Three things that matter most\", \"points\": [\"Focus\", \"Quality\", \"Speed\"]}, {\"title\": \"What we need from you\", \"points\": [\"Owners and dates for each action\"]}, {\"title\": \"Thank you\", \"points\": [\"Questions welcome\"]}]}",
     "pages": [
       [
+        "{\"category\":\"intro\"}",
         "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Quarter in Review\", \"subtitle\": \"Where we landed and where we go next\", \"body[0]\": \"All-hands · Q3 2026\", \"notes\": \"Welcome everyone. This is our review of the quarter, and it is short: ten slides, then questions. Hold your thoughts until the end.\"}"
       ],
       [
+        "{\"category\":\"highlights\"}",
         "{\"layout\": \"slide-key-takeaway\"}",
         "{\"title\": \"We grew faster than planned, and kept customers happier.\", \"body\": [\"THE ONE THING\", \"So what\", \"Both at once, for the first time.\", \"All-hands · Q3 2026\"], \"notes\": \"If you remember one thing today, remember this. The rest of the deck is the evidence behind it.\"}"
       ],
       [
+        "{\"category\":\"data\"}",
         "{\"layout\": \"three-numbers\"}",
         "{\"title\": \"The quarter in numbers\", \"body[0]\": \"Q3 · AGAINST Q2\", \"cards\": [{\"figure\": \"+18%\", \"caption\": \"revenue growth\", \"detail\": \"UP ON Q2\"}, {\"figure\": \"2.1%\", \"caption\": \"monthly churn\", \"detail\": \"DOWN 0.4 PTS\"}, {\"figure\": \"9k\", \"caption\": \"new teams\", \"detail\": \"BEST QUARTER YET\"}], \"body[3]\": \"most of it from teams that stayed\", \"body[6]\": \"the lowest since launch\", \"body[9]\": \"two new markets opened\", \"body[10]\": \"Source: finance and product analytics, Q3.\", \"notes\": \"Three numbers tell the story. Revenue and retention both moved the right way, and we opened two new markets.\"}"
       ],
       [
+        "{\"category\":\"detail\"}",
         "{\"layout\": \"slide-head-to-head\"}",
         "{\"title\": \"The new onboarding wins four of five, for six weeks of work\", \"body\": [\"ONBOARDING · BEFORE AND AFTER\", \"Before\", \"After\", \"1 win\", \"4 wins\", \"Three days\", \"Setup time\", \"Ten minutes\", \"Needed support\", \"Nothing\", \"Cost to build\", \"Six weeks of work\", \"Week two\", \"First value\", \"Day one\", \"Five emails\", \"Getting started\", \"One guided screen\"], \"figures\": [\"50%\", \"25%\"], \"notes\": \"The new onboarding was the biggest single change this quarter. Here is what it did for new customers.\"}"
       ],
       [
+        "{\"category\":\"steps\"}",
         "{\"layout\": \"slide-cycle-ring\"}",
         "{\"title\": \"Every team ships on the same weekly loop\", \"body\": [\"Every week\", \"one release, one lesson\", \"HOW WE SHIP NOW\", \"Plan\", \"Agree the goal and the customer.\", \"Build\", \"Make the smallest useful thing.\", \"Launch\", \"Release it to real people.\", \"Learn\", \"Measure, then plan again.\"], \"notes\": \"This is how every team ships now. The loop is short on purpose: we learn something every week.\"}"
       ],
       [
+        "{\"category\":\"content\"}",
         "{\"layout\": \"slide-key-points\"}",
         "{\"title\": \"What customers told us\", \"bullets\": [\"They want to edit on their phones\", \"Sharing outside the team must be simpler\", \"Templates save them the most time\", \"Comments should reach them by email\", \"Price is rarely the blocker\"], \"notes\": \"We spoke to forty customers this quarter. These are the five things we heard most often.\"}"
       ],
       [
+        "{\"category\":\"time\"}",
         "{\"layout\": \"roadmap\"}",
         "{\"title\": \"The plan for next quarter\", \"subtitle\": \"What we build now, and what follows.\", \"body\": [\"Now\", \"Mobile editing beta\", \"Simpler sharing\", \"Email comments\", \"Next\", \"Team spaces\", \"Template gallery\", \"Faster search\", \"Later\", \"Public API\", \"Offline mode\", \"Integrations\"], \"notes\": \"Here is the plan. Now is committed, Next is likely, and Later is where we are heading.\"}"
       ],
       [
+        "{\"category\":\"content\"}",
         "{\"layout\": \"slide-three-ideas\"}",
         "{\"title\": \"What matters most\", \"body\": [\"Focus\", \"Fewer projects, each one finished.\", \"Quality\", \"Nothing ships that we would not use.\", \"Speed\", \"Small releases, every single week.\"], \"notes\": \"Three words for the quarter ahead. Each one is a promise we make to customers and to each other.\"}"
       ],
       [
+        "{\"category\":\"closing\"}",
         "{\"layout\": \"slide-next-steps\"}",
         "{\"title\": \"What we need from you\", \"subtitle\": \"Book a customer call each month\", \"body\": [\"Everyone\", \"30 Nov\", \"Try the mobile beta\", \"Product\", \"14 Nov\", \"Share one customer story\", \"Sales\", \"21 Nov\", \"Review the plan with your team\", \"Leads\", \"28 Nov\"], \"notes\": \"Each action has one owner and a date. Owners, please confirm yours in the channel today.\"}"
       ],
       [
+        "{\"category\":\"closing\"}",
         "{\"layout\": \"slide-closing\"}",
         "{\"title\": \"Thank you\", \"body[0]\": \"Questions?\", \"body[1]\": \"all-hands@example.com\", \"notes\": \"Thank you all for a strong quarter. We have fifteen minutes for questions now.\"}"
       ]

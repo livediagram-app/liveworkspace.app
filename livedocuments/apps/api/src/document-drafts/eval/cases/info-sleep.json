@@ -12,10 +12,12 @@
     "outline": "{\"title\": \"Sleep Well\", \"summary\": \"Myths, facts and tips\", \"style\": \"nature\", \"rows\": [{\"title\": \"Sleep myths and facts\", \"points\": [\"Four myths\"]}, {\"title\": \"Five tips for better sleep\", \"points\": [\"Tips\"]}]}",
     "pages": [
       [
+        "{\"category\":\"content\"}",
         "{\"layout\": \"explain-myths-facts\"}",
         "{\"title\": \"Sleep: myths and facts\", \"subtitle\": \"What the research says about a good night.\", \"body\": [\"Sleep Well\", \"Myths and facts\", \"What people say\", \"What the research says\", \"Five hours is enough.\", \"Most adults need seven to nine.\", \"A nap ruins the night.\", \"A short nap before 3pm is fine.\", \"Screens help you unwind.\", \"Their light keeps you awake longer.\", \"You can get used to less.\", \"Tiredness builds up even if you feel fine.\", \"Snoring is harmless.\", \"Loud snoring can be a sign of sleep apnoea.\", \"Source: national sleep foundation guidance.\"]}"
       ],
       [
+        "{\"category\":\"content\"}",
         "{\"layout\": \"top-tips\"}",
         "{\"title\": \"Six tips for better sleep\", \"subtitle\": \"Start with one tonight, then add another each week.\", \"body\": [\"Sleep Well\", \"Six tips\", \"Keep the room cool\", \"Around 18°C, dark and quiet.\", \"Stop caffeine after lunch\", \"It stays in your body for hours.\", \"Put screens away\", \"Read a book for the last hour.\", \"Get daylight early\", \"A walk sets your body clock.\", \"Wind down slowly\", \"A warm bath an hour before bed.\", \"Start\", \"Tonight\", \"Track\", \"Hours slept\", \"Ask\", \"Your GP\"], \"figures\": [\"2\", \"3\", \"4\", \"5\", \"6\"], \"cards\": [{\"figure\": \"1\", \"caption\": \"If you do one thing\", \"detail\": \"Keep the same hours\", \"detail2\": \"Go to bed and wake at the same time, weekends too.\"}]}"
       ]

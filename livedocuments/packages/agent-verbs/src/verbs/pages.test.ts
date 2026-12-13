@@ -3,7 +3,8 @@ import type { PagesAnswer } from '@livedocuments/api-schema';
 import { VerbRefusal } from '../define';
 import { changePages, pagesTabOf, readArticle, writeArticle } from '../pages/pages-calls';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
-import { articleGet, articleSet, pageLs, pageSet, tabStyle } from './pages';
+import { articleGet, articleSet, pageLayouts, pageLs, pageSet, tabStyle } from './pages';
+import { layoutsInCategory } from '@livedocuments/templates';
 import { styleTabs } from '../pages/style-tabs';
 
 // The Pages verbs and calls (docs/specs/024-agents/pages-for-agents.md "The front doors",
@@ -674,5 +675,31 @@ describe('tab style and style_document', () => {
     });
     const done = await styleTabs(api, DOC_A, 'extra', { font: 'inter' }, 'cli');
     expect(done).toMatchObject({ ok: true, tabs: [{ tabId: 'extra', name: 'extra' }] });
+  });
+});
+
+// Work Tracker 1767: the CLI's list_layouts, one category of a kind's layouts with when to use each, no api call.
+describe('page layouts', () => {
+  it('lists one category of a kind, each layout with its id, name and when to use it', async () => {
+    const ctx = contextOf(fakeApi({}));
+    const out = await pageLayouts.run!(
+      ctx,
+      pageLayouts.input.parse({ kind: 'slide', category: 'data' }),
+    );
+    const expected = layoutsInCategory('slide', 'data')!.layouts;
+    expect(out.layouts.map((l) => l.id)).toEqual(expected.map((l) => l.id));
+    expect(out.job).toBe(layoutsInCategory('slide', 'data')!.category.job);
+    expect(pageLayouts.text!(out)[0]).toBe(
+      `${expected[0]!.id}  ${JSON.stringify(expected[0]!.label)}  ${expected[0]!.whenToUse}`,
+    );
+    expect(pageLayouts.quiet!(out)).toEqual(expected.map((l) => l.id));
+    expect(pageLayouts.text!({ ...out, layouts: [] })).toEqual([
+      'no layouts of this kind in this category',
+    ]);
+  });
+
+  it('takes only a laid-out kind and one of the eleven categories', () => {
+    expect(pageLayouts.input.safeParse({ kind: 'article', category: 'data' }).success).toBe(false);
+    expect(pageLayouts.input.safeParse({ kind: 'slide', category: 'charts' }).success).toBe(false);
   });
 });

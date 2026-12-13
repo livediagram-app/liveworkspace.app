@@ -100,7 +100,9 @@ The Describe with AI family's dialog, the size of Describe a Page's, in three st
   closing slide when the outline ends on one. An article's title and its subtitle are the outline's title and AI's
   one-line summary.
 - **Every layout fits its row.** Each page is made as Describe a Page makes one, from its row's title and key points:
-  AI picks the layout from the kind's catalogue ([describe-a-page.md](./describe-a-page.md) "AI picks the layout"),
+  AI picks a category for the row, then the layout from that category's layouts alone
+  ([describe-a-page.md](./describe-a-page.md) "AI picks the layout, a category first"; only the categories still
+  holding a layout the page is offered are named),
   then writes its slots, cards and figures, every rule there holding (never a placeholder, never an invented
   caption, charts and changes only for trends, figures never on numbered parts, a slot the words do not need taken
   off the page).
@@ -165,7 +167,9 @@ choice, build and lint and fails on any page that overflows, holds an empty text
 its notes (a slide) or fails the lint. CI never calls a model (no paid key in CI); a person re-records the replies
 against a real model with their own key (`corepack pnpm --filter @livedocuments/api eval:record`), and the recorded
 replies also drive the api in local development when `DRAFTS_RECORDED=1` is set on it, so the feature can be tried
-with no AI at all.
+with no AI at all. A laid-out page's replies run in the order asked: its category, its layout, its words. The
+recordings made before the category ask came in (Work Tracker 1767) had each page's category reply added: the
+category of the layout that recording chose, so every case's pages land on the layouts they did before.
 
 ## Telemetry
 

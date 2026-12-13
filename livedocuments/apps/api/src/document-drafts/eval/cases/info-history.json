@@ -12,14 +12,17 @@
     "outline": "{\"title\": \"The Printing Press\", \"summary\": \"How print changed the world\", \"style\": \"editorial\", \"rows\": [{\"title\": \"Part one: the press\", \"points\": [\"Section divider\"]}, {\"title\": \"A short history\", \"points\": [\"1040 to today\"]}, {\"title\": \"Did you know?\", \"points\": [\"A fact about Gutenberg\"]}]}",
     "pages": [
       [
+        "{\"category\":\"intro\"}",
         "{\"layout\": \"section-divider\"}",
         "{\"body[0]\": \"The Printing Press\", \"body[1]\": \"Part 1 of 3\", \"cards\": [{\"figure\": \"01\", \"caption\": \"The printing press\", \"detail\": \"How print changed the way we share ideas.\"}]}"
       ],
       [
+        "{\"category\":\"time\"}",
         "{\"layout\": \"timeline\"}",
         "{\"title\": \"A short history\", \"subtitle\": \"From clay letters to laser printers.\", \"figures\": [\"1040\", \"1440\", \"1605\", \"1814\", \"1938\"], \"body\": [\"Clay type\", \"Bi Sheng makes movable clay letters.\", \"Gutenberg\", \"Metal type and a press in Mainz.\", \"Newspapers\", \"The first weekly paper appears.\", \"Steam power\", \"Presses print a thousand pages an hour.\", \"Photocopier\", \"Copies without any type at all.\"]}"
       ],
       [
+        "{\"category\":\"highlights\"}",
         "{\"layout\": \"did-you-know\"}",
         "{\"title\": \"Did you know?\", \"subtitle\": \"Gutenberg’s Bible took about three years to print, around 180 copies.\", \"body[0]\": \"Source: museum of printing history.\"}"
       ]

@@ -1,23 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { layoutCatalogueFor } from '@livedocuments/templates';
-import { changePagesShape } from './pages-schema';
+import { LAYOUT_CATEGORIES, layoutCatalogueFor } from '@livedocuments/templates';
+import { changePagesShape, listLayoutsOutput, listLayoutsShape } from './pages-schema';
 
-// docs/specs/024-agents/pages-for-agents.md "Layouts" (Work Tracker 1728): the change_pages schema lists each layout
-// id with when to use it, so an agent picks a layout for the job its words do.
+// docs/specs/024-agents/pages-for-agents.md "Layouts" (Work Tracker 1767): the change_pages schema names the layout
+// categories, each with its job, and no layout; list_layouts gives one category's layouts with when to use each.
 describe('the pages schema’s layouts', () => {
   const described = JSON.stringify(z.toJSONSchema(z.object(changePagesShape)));
 
-  it('lists every slide and infographic layout with when to use it', () => {
+  it('names every category with its job, and points at list_layouts', () => {
+    for (const c of LAYOUT_CATEGORIES) expect(described, c.id).toContain(`- ${c.id}: ${c.job}`);
+    expect(described).toContain('list_layouts {kind, category}');
+  });
+
+  it('carries no layout’s when-to-use line, so a new layout never grows the tool list', () => {
     for (const kind of ['slide', 'infographic'] as const) {
       for (const l of layoutCatalogueFor(kind).layouts) {
-        expect(described, l.id).toContain(JSON.stringify(`- ${l.id}: ${l.whenToUse}`).slice(1, -1));
+        expect(described, l.id).not.toContain(JSON.stringify(l.whenToUse).slice(1, -1));
       }
     }
   });
 
-  it('names the Intro slides by what they open', () => {
-    expect(described).toContain('- slide-cover: The first slide of a talk');
-    expect(described).toContain('- slide-section-opener: Opens each part of a longer deck');
+  it('asks list_layouts for a kind and one of the eleven categories', () => {
+    const input = z.object(listLayoutsShape);
+    expect(input.safeParse({ kind: 'slide', category: 'intro' }).success).toBe(true);
+    expect(input.safeParse({ kind: 'article', category: 'intro' }).success).toBe(false);
+    expect(input.safeParse({ kind: 'slide', category: 'Intro' }).success).toBe(false);
+    expect(Object.keys(listLayoutsOutput)).toEqual(['kind', 'category', 'label', 'job', 'layouts']);
   });
 });

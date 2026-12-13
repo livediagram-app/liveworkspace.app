@@ -12,26 +12,32 @@
     "outline": "{\"title\": \"Stay Safe Online\", \"summary\": \"Ten minutes on phishing and passwords\", \"style\": \"teaching\", \"rows\": [{\"title\": \"Would you click this link?\", \"points\": [\"Opening question\"]}, {\"title\": \"Most breaches start with one email\", \"points\": [\"Phishing is the top cause\"]}, {\"title\": \"Four habits that protect you\", \"points\": [\"Check sender\", \"Long passwords\", \"Two-factor\", \"Report it\"]}, {\"title\": \"Real email or phishing?\", \"points\": [\"Signs of each\"]}, {\"title\": \"If in doubt, report it\", \"points\": [\"Why reporting matters\"]}, {\"title\": \"Questions?\", \"points\": [\"Security team contact\"]}]}",
     "pages": [
       [
+        "{\"category\":\"intro\"}",
         "{\"layout\": \"slide-opening-question\"}",
         "{\"title\": \"Would you click this link?\", \"subtitle\": \"Keep your answer in mind for the next ten minutes.\", \"body[0]\": \"BEFORE WE START\", \"notes\": \"Picture an email from your bank asking you to confirm a payment. Would you click? Most of us have.\"}"
       ],
       [
+        "{\"category\":\"highlights\"}",
         "{\"layout\": \"slide-hero-number\"}",
         "{\"title\": \"Attackers rarely break in through code; they ask someone to open the door.\", \"figures\": [\"9 in 10\"], \"subtitle\": \"And one person who clicked is all it takes.\", \"body\": [\"BREACHES THAT START WITH ONE EMAIL\", \"PHISHING · TOP CAUSE\", \"the most common way in\", \"WHY IT WORKS\", \"Source: company security team, 2026.\", \"Security basics\"], \"notes\": \"Attackers rarely break in through clever code. They ask someone to open the door for them.\"}"
       ],
       [
+        "{\"category\":\"content\"}",
         "{\"layout\": \"slide-tips\"}",
         "{\"title\": \"Four habits that protect you\", \"body\": [\"Check the sender\", \"Look at the address, not the name.\", \"Use long passwords\", \"Four random words beat symbols.\", \"Turn on two-factor\", \"A code on your phone stops thieves.\", \"Report it\", \"Forward anything odd to security.\"], \"notes\": \"Four habits cover most of the risk. None of them takes more than a minute.\"}"
       ],
       [
+        "{\"category\":\"detail\"}",
         "{\"layout\": \"slide-head-to-head\"}",
         "{\"title\": \"A phish can look the part, but it fails four checks\", \"body\": [\"PHISHING VS A REAL EMAIL\", \"Phishing\", \"Real email\", \"Looks the part\", \"Passes 4 checks\", \"Dear customer\", \"Greeting\", \"Uses your name\", \"Links to check\", \"Polished\", \"Design\", \"Plain\", \"Act now or lose access\", \"Tone\", \"No rush to act\", \"A look-alike address\", \"Sender\", \"Our own domain\"], \"figures\": [\"2\", \"0\"], \"notes\": \"Here are the signs side by side. Urgency and odd links are the biggest tells.\"}"
       ],
       [
+        "{\"category\":\"highlights\"}",
         "{\"layout\": \"slide-key-takeaway\"}",
         "{\"title\": \"If in doubt, report it.\", \"body\": [\"REMEMBER\", \"Why\", \"We block it for everyone, you are never blamed, and it takes ten seconds.\", \"Security basics\"], \"notes\": \"Reporting is never a nuisance. One report can protect the whole company within minutes.\"}"
       ],
       [
+        "{\"category\":\"closing\"}",
         "{\"layout\": \"slide-questions\"}",
         "{\"title\": \"Questions?\", \"subtitle\": \"Or ask later: security@example.com\", \"notes\": \"That is it. Ask now, or send questions to the security team any time.\"}"
       ]

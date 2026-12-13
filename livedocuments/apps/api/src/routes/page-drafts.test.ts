@@ -98,8 +98,12 @@ const draft = (
   );
 
 describe('POST /api/page-drafts', () => {
-  it('makes a slide in two asks: the layout, then its words, counted once on built-in AI', async () => {
-    replies = ['{"layout":"agenda"}', '{"title":"Offsite","body":["Welcome","Plans"]}'];
+  it('makes a slide in three asks: its category, its layout, then its words, counted once on built-in AI', async () => {
+    replies = [
+      '{"category":"agenda"}',
+      '{"layout":"agenda"}',
+      '{"title":"Offsite","body":["Welcome","Plans"]}',
+    ];
     const res = await draft({ teamId: 'team_1' });
     expect(res.status).toBe(200);
     const answer = await res.json<PageDraftResponse>();
@@ -112,9 +116,13 @@ describe('POST /api/page-drafts', () => {
         text: { title: 'Offsite' },
       },
     });
-    expect(asked).toHaveLength(2);
-    expect(asked[0]!.messages.at(-1)!.content).toContain('- slide-agenda: Agenda');
-    expect(asked[1]!.messages.at(-1)!.content).toContain('<slots>');
+    expect(asked).toHaveLength(3);
+    expect(asked[0]!.messages.at(-1)!.content).toContain('- agenda: Agenda.');
+    expect(asked[0]!.messages.at(-1)!.content).not.toContain('- slide-agenda:');
+    // The layouts of the Agenda category alone (Work Tracker 1767).
+    expect(asked[1]!.messages.at(-1)!.content).toContain('- slide-agenda: Agenda');
+    expect(asked[1]!.messages.at(-1)!.content).not.toContain('- slide-cover:');
+    expect(asked[2]!.messages.at(-1)!.content).toContain('<slots>');
     expect(keyFor.mock.calls[0]![2]).toBe('team_1');
     expect(stores.get(askCountName('user_a'))!.get('ask-ai')).toMatchObject({ count: 1 });
   });
@@ -137,6 +145,7 @@ describe('POST /api/page-drafts', () => {
     const fill = (...cards: { figure: string; caption: string }[]) =>
       JSON.stringify({ title: 'Our Year', cards });
     replies = [
+      '{"category":"data"}',
       '{"layout":"three-numbers"}',
       fill(card('12k', 'Customers'), card('N/A', 'Rating'), card('TBD', 'Orders')),
       fill(
@@ -148,9 +157,9 @@ describe('POST /api/page-drafts', () => {
     ];
     const res = await draft();
     const answer = await res.json<PageDraftResponse>();
-    expect(asked).toHaveLength(3);
-    expect(asked[1]!.messages.at(-1)!.content).toContain('<cards>');
-    expect(asked[2]!.messages.at(-1)!.content).toContain('Your last reply held placeholders');
+    expect(asked).toHaveLength(4);
+    expect(asked[2]!.messages.at(-1)!.content).toContain('<cards>');
+    expect(asked[3]!.messages.at(-1)!.content).toContain('Your last reply held placeholders');
     // Three Numbers holds three: the first three cards, in order.
     expect(answer.draft).toMatchObject({
       kind: 'layout',
@@ -161,6 +170,7 @@ describe('POST /api/page-drafts', () => {
     // A worse second reply, or a failed one: the first is kept, its placeholders' cards dropped.
     asked = [];
     replies = [
+      '{"category":"data"}',
       '{"layout":"three-numbers"}',
       fill(card('12k', 'Customers'), card('N/A', 'x')),
       'nonsense',
@@ -168,12 +178,17 @@ describe('POST /api/page-drafts', () => {
     expect((await (await draft()).json<PageDraftResponse>()).draft).toMatchObject({
       text: { figures: ['12k', '', ''] },
     });
-    replies = ['{"layout":"three-numbers"}', fill(card('12k', 'Customers'), card('N/A', 'x'))];
+    replies = [
+      '{"category":"data"}',
+      '{"layout":"three-numbers"}',
+      fill(card('12k', 'Customers'), card('N/A', 'x')),
+    ];
     expect((await draft()).status).toBe(200);
   });
 
   it('asks once more when two cards show one number, keeping the reply that gives each its own', async () => {
     replies = [
+      '{"category":"data"}',
       '{"layout":"three-numbers"}',
       JSON.stringify({
         title: 'Our Year',
@@ -191,19 +206,19 @@ describe('POST /api/page-drafts', () => {
       }),
     ];
     const answer = await (await draft()).json<PageDraftResponse>();
-    expect(asked).toHaveLength(3);
-    expect(asked[2]!.messages.at(-1)!.content).toContain('the same number on two cards');
+    expect(asked).toHaveLength(4);
+    expect(asked[3]!.messages.at(-1)!.content).toContain('the same number on two cards');
     expect(answer.draft).toMatchObject({ text: { figures: ['12k', '48', ''] } });
   });
 
   it('offers a chart or a change layout only for a request with a trend', async () => {
-    replies = ['{"layout":"agenda"}', '{"title":"Offsite"}'];
+    replies = ['{"category":"agenda"}', '{"layout":"agenda"}', '{"title":"Offsite"}'];
     await draft({ prompt: 'Our year in four figures: 12k customers, 48 countries' });
-    expect(asked[0]!.messages.at(-1)!.content).not.toContain('- slide-trend-benchmark:');
+    expect(asked[1]!.messages.at(-1)!.content).not.toContain('- slide-trend-benchmark:');
     asked = [];
-    replies = ['{"layout":"trend-benchmark"}', '{"title":"Q3"}'];
+    replies = ['{"category":"data"}', '{"layout":"trend-benchmark"}', '{"title":"Q3"}'];
     const res = await draft({ prompt: 'Q3 KPIs against Q2: revenue up 18%' });
-    expect(asked[0]!.messages.at(-1)!.content).toContain('- slide-trend-benchmark:');
+    expect(asked[1]!.messages.at(-1)!.content).toContain('- slide-trend-benchmark:');
     expect((await res.json<PageDraftResponse>()).draft).toMatchObject({
       layout: 'slide-trend-benchmark',
     });
@@ -227,16 +242,21 @@ describe('POST /api/page-drafts', () => {
   });
 
   it('says off topic, or a reply it cannot read, in its own words', async () => {
-    replies = ['{"layout":null}'];
+    replies = ['{"category":null}'];
     const off = await draft();
     expect(off.status).toBe(422);
     expect(await off.json()).toEqual({
       error: 'page_draft_off_topic',
       message: PAGE_DRAFT_WORDS.offTopic('slide'),
     });
+    // Off topic at the layout ask too, the category read.
+    replies = ['{"category":"agenda"}', '{"layout":null}'];
+    expect((await draft()).status).toBe(422);
     replies = ['nonsense'];
     expect(await (await draft()).json()).toMatchObject({ error: 'page_draft_unreadable' });
-    replies = ['{"layout":"agenda"}', '{"title": 3}'];
+    replies = ['{"category":"agenda"}', 'nonsense'];
+    expect(await (await draft()).json()).toMatchObject({ error: 'page_draft_unreadable' });
+    replies = ['{"category":"agenda"}', '{"layout":"agenda"}', '{"title": 3}'];
     expect(await (await draft()).json()).toMatchObject({ error: 'page_draft_unreadable' });
     replies = ['{"title":null}'];
     expect(await (await draft({ kind: 'article' })).json()).toMatchObject({
@@ -249,11 +269,13 @@ describe('POST /api/page-drafts', () => {
     });
   });
 
-  it('answers a failed model call in fixed words, at either ask', async () => {
+  it('answers a failed model call in fixed words, at any ask', async () => {
     const first = await draft();
     expect(first.status).toBe(502);
     expect(await first.json()).toMatchObject({ error: 'page_draft_failed' });
-    replies = ['{"layout":"agenda"}'];
+    replies = ['{"category":"agenda"}'];
+    expect((await draft()).status).toBe(502);
+    replies = ['{"category":"agenda"}', '{"layout":"agenda"}'];
     expect((await draft()).status).toBe(502);
     expect((await draft({ kind: 'article' })).status).toBe(502);
   });
@@ -284,11 +306,11 @@ describe('POST /api/page-drafts', () => {
       expect(await res.json()).toMatchObject({ error: 'page_draft_forbidden' });
     }
     granted.grant = { level: 'edit', tab: 't1' };
-    replies = ['{"layout":"agenda"}', '{"title":"Fine"}'];
+    replies = ['{"category":"agenda"}', '{"layout":"agenda"}', '{"title":"Fine"}'];
     expect((await draft()).status).toBe(200);
     granted.refusal = new Response(null, { status: 503 });
     expect((await draft()).status).toBe(503);
-    expect(asked).toHaveLength(2);
+    expect(asked).toHaveLength(3);
   });
 
   it('is one path and one verb, and reads a JSON body', async () => {
@@ -313,7 +335,7 @@ describe('POST /api/page-drafts', () => {
       model: null,
       key: 'sk-test',
     });
-    replies = ['{"layout":"agenda"}', '{"title":"Fine"}'];
+    replies = ['{"category":"agenda"}', '{"layout":"agenda"}', '{"title":"Fine"}'];
     const res = await draft({ ai: 'built-in' });
     expect((await res.json<PageDraftResponse>()).provider).toBe('built-in');
     expect(stores.get(askCountName('user_a'))!.get('ask-ai')).toMatchObject({ count: 1 });
@@ -341,16 +363,16 @@ describe('POST /api/page-drafts', () => {
       SUBSCRIPTION_URL: 'https://subscription.test/ask',
       SUBSCRIPTION: service.fetcher,
     } as Partial<Env>;
-    replies = ['{"layout":null}'];
+    replies = ['{"category":null}'];
     expect((await draft({}, { extra: pro })).status).toBe(422);
     expect(service.to('spend')).toHaveLength(0);
-    replies = ['{"layout":"agenda"}', '{"title":"Fine"}'];
+    replies = ['{"category":"agenda"}', '{"layout":"agenda"}', '{"title":"Fine"}'];
     expect((await draft({}, { extra: pro })).status).toBe(200);
     expect(service.to('spend').map((s) => [s.owner, s.meter, s.amount])).toEqual([
       ['p:user_owner', 'aiCredits', 1],
     ]);
     service.spent.set('p:user_owner:aiCredits', 50);
-    replies = ['{"layout":"agenda"}', '{"title":"Fine"}'];
+    replies = ['{"category":"agenda"}', '{"layout":"agenda"}', '{"title":"Fine"}'];
     const used = await draft({}, { extra: pro });
     expect(used.status).toBe(429);
     expect(await used.json()).toMatchObject({

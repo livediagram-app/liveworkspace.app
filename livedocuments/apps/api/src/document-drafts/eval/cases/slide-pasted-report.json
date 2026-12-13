@@ -11,26 +11,32 @@
     "outline": "{\"title\": \"Volunteering in 2026\", \"summary\": \"Our annual volunteering report\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"Volunteering in 2026\", \"points\": [\"Annual report\"]}, {\"title\": \"5,200 hours given\", \"points\": [\"Up from 3,100 hours\"]}, {\"title\": \"Where the hours went\", \"points\": [\"Schools 2,100\", \"Food banks 1,600\", \"Parks 1,500\"]}, {\"title\": \"2025 against 2026\", \"points\": [\"Volunteers 210 to 340\", \"Charities 8 to 14\", \"Satisfaction 81% to 93%\"]}, {\"title\": \"What volunteers said\", \"points\": [\"Cross-team work\", \"More weekend options\", \"Skills-based roles\"]}, {\"title\": \"Next year\", \"points\": [\"A volunteering day for every team\", \"Aim: 7,000 hours\"]}]}",
     "pages": [
       [
+        "{\"category\":\"intro\"}",
         "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"Volunteering in 2026\", \"subtitle\": \"Our annual volunteering report\", \"body[0]\": \"People team · December 2026\", \"notes\": \"This is our annual volunteering report. Thank you to everyone who took part.\"}"
       ],
       [
+        "{\"category\":\"highlights\"}",
         "{\"layout\": \"slide-hero-number\"}",
         "{\"title\": \"More of us gave time, and each gave more of it.\", \"figures\": [\"5,200\"], \"subtitle\": \"An average of 15 hours each, across every office.\", \"body\": [\"HOURS VOLUNTEERED BY 340 STAFF\", \"▲ 68% ON LAST YEAR\", \"from 3,100 hours in 2025\", \"WHY IT GREW\", \"Source: volunteering records, 2026.\", \"Volunteering report\"], \"notes\": \"The headline: five thousand two hundred hours, from three hundred and forty of us.\"}"
       ],
       [
+        "{\"category\":\"data\"}",
         "{\"layout\": \"slide-three-numbers\"}",
         "{\"title\": \"Where the hours went\", \"cards\": [{\"figure\": \"2,100\", \"caption\": \"hours in schools\", \"detail\": \"THE MOST\"}, {\"figure\": \"1,600\", \"caption\": \"hours at food banks\", \"detail\": \"SECOND\"}, {\"figure\": \"1,500\", \"caption\": \"hours in parks\", \"detail\": \"THIRD\"}], \"notes\": \"Schools took the most hours, but every cause grew.\", \"body[10]\": \"Source: volunteering records, January to November 2026.\", \"body[3]\": \"reading and mentoring\", \"body[6]\": \"sorting and delivery\", \"body[9]\": \"planting and clearing\"}"
       ],
       [
+        "{\"category\":\"data\"}",
         "{\"layout\": \"slide-figures-table\"}",
         "{\"title\": \"Every measure rose on 2025, satisfaction most of all\", \"body\": [\"From the annual volunteering report, 2025 and 2026.\", \"VOLUNTEERING · 2025 AGAINST 2026\"], \"table\": [[\"Measure\", \"2025\", \"2026\", \"Change\"], [\"Volunteers\", \"210\", \"340\", \"+130\"], [\"Hours given\", \"3,100\", \"5,200\", \"+2,100\"], [\"Partner charities\", \"8\", \"14\", \"+6\"], [\"Satisfied\", \"81%\", \"93%\", \"+12 pts\"]], \"notes\": \"Every measure rose on last year, and satisfaction most of all.\"}"
       ],
       [
+        "{\"category\":\"content\"}",
         "{\"layout\": \"slide-key-points\"}",
         "{\"title\": \"What volunteers said\", \"bullets\": [\"Working with other teams was the best part\", \"More weekend options, please\", \"Roles that use our skills\", \"Clearer sign-up, earlier\", \"Photos to share afterwards\"], \"notes\": \"These came from the survey and the comments. The weekend request was the most common.\"}"
       ],
       [
+        "{\"category\":\"closing\"}",
         "{\"layout\": \"slide-cta\"}",
         "{\"title\": \"Every team plans one volunteering day in 2027.\", \"body[0]\": \"NEXT YEAR\", \"body[1]\": \"Plan your day\", \"body[2]\": \"Aim: 7,000 hours\", \"notes\": \"Our goal is seven thousand hours. It starts with one day for every team.\"}"
       ]

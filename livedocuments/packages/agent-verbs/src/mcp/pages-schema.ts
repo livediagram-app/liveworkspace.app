@@ -1,7 +1,7 @@
 // The Pages tools' input and output shapes (docs/specs/024-agents/pages-for-agents.md,
-// docs/specs/015-api/mcp-server.md §4.9d): change_pages and write_article. Pages are named by id, place
-// or name; articles by flow id or title. The layout ids each kind offers come from the catalogue the
-// editor's page panel shows, so the two never disagree.
+// docs/specs/015-api/mcp-server.md §4.9d, §4.5e): change_pages, write_article and list_layouts. Pages are named by
+// id, place or name; articles by flow id or title. The layout categories and each one's layouts come from the
+// catalogue the editor's page panel shows, so the two never disagree.
 import { z } from 'zod';
 import {
   LAYOUT_SLOT_ITEMS_MAX,
@@ -18,17 +18,18 @@ import {
   PAGE_NAME_MAX,
   PAGE_SIZE_IDS,
   type ArticleLookId,
-  type PageKind,
   type PageSizeId,
 } from '@livedocuments/document';
-import { layoutCatalogueFor } from '@livedocuments/templates';
+import { LAYOUT_CATEGORIES, type LayoutCategoryId } from '@livedocuments/templates';
 
-// Each layout the kind offers, one to a line, with when to use it (pages-for-agents.md "Layouts", Work Tracker 1728):
-// an agent picks a layout for the job its words do, not by its name.
-const layoutIds = (kind: Exclude<PageKind, 'article'>) =>
-  layoutCatalogueFor(kind)
-    .layouts.map((l) => `\n- ${l.id}: ${l.whenToUse}`)
-    .join('');
+// The layout categories, one to a line with the job its layouts do (pages-for-agents.md "Layouts", Work Tracker
+// 1767): an agent picks a category for the job its words do, then list_layouts gives that category's ids with when
+// to use each. Eleven short lines however many layouts the catalogues hold.
+const categoryLines = LAYOUT_CATEGORIES.map((c) => `\n- ${c.id}: ${c.job}`).join('');
+const CATEGORY_IDS = LAYOUT_CATEGORIES.map((c) => c.id) as [
+  LayoutCategoryId,
+  ...LayoutCategoryId[],
+];
 
 const url = z.string().describe('Link that opens the document in the livedocuments editor.');
 const documentId = z.string().describe('The document (from find_documents).');
@@ -72,8 +73,9 @@ const background = z
 const layout = z
   .string()
   .describe(
-    'A ready-made arrangement put onto the page in place of what is on it, by its id and when to use it. Article ' +
-      `pages take none.\nInfographic:${layoutIds('infographic')}\nSlide:${layoutIds('slide')}`,
+    'A ready-made arrangement put onto the page in place of what is on it: a layout id of the page’s kind. ' +
+      'list_layouts {kind, category} gives a category’s ids with when to use each. Article pages take none. ' +
+      `Categories:${categoryLines}`,
   );
 // A layout's words by slot (docs/specs/024-agents/pages-for-agents.md "Text slots").
 const slotText = z.string().max(LAYOUT_TEXT_MAX);
@@ -391,6 +393,30 @@ const answerOut = {
 };
 
 export const changePagesOutput = answerOut;
+
+// list_layouts (docs/specs/015-api/mcp-server.md §4.5e): one category's layouts of a kind, each with when to use it.
+export const listLayoutsShape = {
+  kind: z.enum(['slide', 'infographic']).describe('The page kind the layouts are for.'),
+  category: z.enum(CATEGORY_IDS).describe('A layout category, as change_pages’ layout names them.'),
+};
+
+export const listLayoutsOutput = {
+  kind: z.string().describe('The page kind.'),
+  category: z.string().describe('The category id.'),
+  label: z.string().describe('Its name.'),
+  job: z.string().describe('The job its layouts do.'),
+  layouts: z
+    .array(
+      z.object({
+        id: z.string().describe('change_pages’ layout takes it.'),
+        label: z.string().describe('Its name.'),
+        whenToUse: z.string().describe('When to use it, when not to and what to fill in.'),
+      }),
+    )
+    .describe(
+      'The category’s layouts for the kind, in the catalogue’s order; none when it has none.',
+    ),
+};
 
 // style_document (docs/specs/024-agents/pages-for-agents.md "Restyling a tab"): tab_style over one tab or every tab.
 export const styleDocumentShape = {

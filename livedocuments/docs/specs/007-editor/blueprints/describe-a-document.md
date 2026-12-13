@@ -35,10 +35,11 @@ Tracker 1652) is here too, as both features share it.
     words (else the first). `{ "title": null }` is off topic. A reply with no row is unreadable.
   - `draftRow(ask, kind, input, outline, index)`: one ask (`rowRequest`): the outline with the row marked, asked for
     a new `{ title, points }` unlike the one there; `readRow` as a row of `readOutline`.
-  - `draftPage(ask, kind, outline, index, used)`: a slide or an infographic page is Describe a Page's two asks on a
+  - `draftPage(ask, kind, outline, index, used)`: a slide or an infographic page is Describe a Page's three asks on a
     prompt built from the row (`rowPrompt`: the document's title, "Slide 3 of 10", the place (opening, body,
-    closing), the row's title and points): `chooseLayoutRequest(kind, prompt, offer)` and `readLayoutChoice` over
-    `offeredCatalogue(kind, prompt, offer)`, where `offer` is `{ exclude: used, pictures: false, lists }`: no layout
+    closing), the row's title and points): `chooseCategoryRequest(kind, prompt, offer)` and `readCategoryChoice`, then
+    `chooseLayoutRequest(kind, prompt, category, offer)` and `readLayoutChoice` over
+    `offeredCatalogue(kind, prompt, offer)` in that category, where `offer` is `{ exclude: used, pictures: false, lists }`: no layout
     already used (unless every one is, then only not the last), no layout with a picture frame (`pictures`, an
     `image` element as built), and no bullet layout (`list`: it holds `bullets[...]` slots and no figures or cards)
     once a third of the pages before were lists. Then `fillLayoutRequest(kind, layout, prompt, { notes })`, a slide's
@@ -49,7 +50,7 @@ Tracker 1652) is here too, as both features share it.
 - **Recorded replies** (`apps/api/src/document-drafts/recorded.ts`): with `DRAFTS_RECORDED` = `1` on the Worker
   (set only by a person on `wrangler dev`, never in `wrangler.toml`), both Describe routes skip `openAiDraft` and
   answer from the eval cases: the case whose prompt the request's matches, else the kind's first, its reply for the
-  step and the ask (`outline`, `row`, `choose`, `fill`, `write`). Provider `recorded`, nothing spent.
+  step and the ask (`outline`, `row`, `category`, `choose`, `fill`, `write`). Provider `recorded`, nothing spent.
 - **Log**: `[document-draft] step` with the step, kind, index, layout, asks and time; never words or replies.
 - **Before an AI edit** (`apps/api/src/routes/versions.ts`, door `before-ai`): `POST
 /api/documents/:id/tabs/:tabId/versions/before-ai`, an Editor's (`gateEdit`) who is signed in, runs

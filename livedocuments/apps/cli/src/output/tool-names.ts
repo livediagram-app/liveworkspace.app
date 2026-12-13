@@ -9,6 +9,7 @@ export const COMMAND_OF_TOOL: Readonly<Record<string, string>> = {
   view_tab: 'tab render',
   view_live: 'watch',
   list_templates: 'template ls',
+  list_layouts: 'page layouts',
   search_icons: 'icon search',
   create_document: 'document create',
   add_tab: 'tab add',
