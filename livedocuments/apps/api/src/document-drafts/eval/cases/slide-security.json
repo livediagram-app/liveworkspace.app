@@ -38,8 +38,8 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-questions\"}",
-        "{\"title\": \"Questions?\", \"subtitle\": \"Or ask later: security@example.com\", \"notes\": \"That is it. Ask now, or send questions to the security team any time.\"}"
+        "{\"layout\": \"slide-open-questions\"}",
+        "{\"title\": \"Questions?\", \"subtitle\": \"Or ask later: security@example.com\", \"body\": [\"Q&A · 10 minutes\", \"YOU MIGHT BE WONDERING\", \"What do I do if I click a bad link?\", \"Is my password manager safe?\", \"Who do I tell about a lost laptop?\"], \"figures\": [\"?\"], \"notes\": \"That is it. Ask now, or send questions to the security team any time.\"}"
       ]
     ]
   }

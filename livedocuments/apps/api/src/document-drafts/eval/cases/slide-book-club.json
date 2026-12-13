@@ -27,8 +27,8 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-questions\"}",
-        "{\"title\": \"Over to you\", \"subtitle\": \"What will you remember from this book?\", \"notes\": \"Over to you. Who wants to start?\"}"
+        "{\"layout\": \"slide-open-questions\"}",
+        "{\"title\": \"Over to you\", \"subtitle\": \"What will you remember from this book?\", \"body\": [\"Discussion · 30 minutes\", \"TO GET US STARTED\", \"Which character changed the most?\", \"Did the ending feel earned?\", \"Would you give it to a friend?\"], \"figures\": [\"?\"], \"notes\": \"Over to you. Who wants to start?\"}"
       ]
     ]
   }

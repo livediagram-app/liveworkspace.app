@@ -33,8 +33,8 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-closing\"}",
-        "{\"title\": \"Well done!\", \"body[0]\": \"Next time: a cycle in a bag\", \"body[1]\": \"Science · Year 5\", \"notes\": \"Great work today. Next lesson we build a water cycle in a bag.\"}"
+        "{\"layout\": \"slide-thank-you\"}",
+        "{\"title\": \"Well done!\", \"subtitle\": \"Next time: a cycle in a bag.\", \"body\": [\"Mrs Patel\", \"Science · Year 5\", \"Next lesson\", \"A cycle in a bag\", \"Bring\", \"A clear zip bag\", \"SP\"], \"notes\": \"Great work today. Next lesson we build a water cycle in a bag.\"}"
       ]
     ]
   }

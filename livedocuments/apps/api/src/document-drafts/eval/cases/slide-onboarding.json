@@ -27,13 +27,13 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-resources\"}",
-        "{\"title\": \"Where to find help\", \"body\": [\"The support handbook\", \"example.com/handbook\", \"Your buddy\", \"Named in your welcome email\", \"The team channel\", \"#support-team\", \"Weekly clinic\", \"Thursdays at 2pm\"], \"notes\": \"Bookmark these four. The handbook answers most first-week questions.\"}"
+        "{\"layout\": \"slide-resources-grid\"}",
+        "{\"title\": \"Where to find help\", \"body\": [\"YOUR FIRST WEEK\", \"The support handbook\", \"example.com/handbook\", \"Your buddy\", \"Named in your welcome email\", \"The team channel\", \"#support-team\", \"Weekly clinic\", \"Thursdays at 2pm\", \"HANDBOOK\", \"PERSON\", \"CHANNEL\", \"CLINIC\"], \"notes\": \"Bookmark these four. The handbook answers most first-week questions.\"}"
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-questions\"}",
-        "{\"title\": \"Questions?\", \"subtitle\": \"Or ask in #support-team any time.\", \"notes\": \"That is the overview. Ask us anything now, or any time this week.\"}"
+        "{\"layout\": \"slide-open-questions\"}",
+        "{\"title\": \"Questions?\", \"subtitle\": \"Or ask in #support-team any time.\", \"body\": [\"Q&A · 10 minutes\", \"YOU MIGHT BE WONDERING\", \"When do I take my first ticket?\", \"Who checks my first replies?\", \"Where do I log my hours?\"], \"figures\": [\"?\"], \"notes\": \"That is the overview. Ask us anything now, or any time this week.\"}"
       ]
     ]
   }

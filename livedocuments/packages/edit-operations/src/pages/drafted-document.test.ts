@@ -59,7 +59,7 @@ const slides: DocumentPageDraft[] = [
   {
     draft: {
       kind: 'layout',
-      layout: 'slide-questions',
+      layout: 'slide-open-questions',
       label: 'Questions',
       text: { title: 'Thanks' },
     },
