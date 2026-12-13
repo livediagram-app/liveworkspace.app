@@ -37,4 +37,8 @@ export {
   type TreeRowFields,
   type TrustFields,
 } from './trust';
-export { PAGE_PICTURE_URLS_MAX, withPictureUrlsUploaded } from './page-pictures';
+// Picture URLs fetched into the gallery before a write (@liveworkspace/agent-verbs images/picture-urls.ts).
+export {
+  PICTURE_URLS_MAX as PAGE_PICTURE_URLS_MAX,
+  withPictureUrlsUploaded,
+} from '@liveworkspace/agent-verbs/images/picture-urls';

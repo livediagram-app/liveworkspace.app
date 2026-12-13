@@ -1,11 +1,20 @@
 // Pictures in an agent's Markdown (liveknowledge/docs/specs/024-agents/knowledgebase-for-agents.md "Pictures in a page's
-// Markdown"): `![alt](src)` found outside code, a picture written on a line of its own, one inside other writing moved
+// Markdown"; livedocuments/docs/specs/024-agents/pages-for-agents.md "Pictures in an article's Markdown"): `![alt](src)` found outside code, a picture written on a line of its own, one inside other writing moved
 // to follow its block, and the sources rewritten. Which sources are pictures is the caller's (`takes`): the reader
 // keeps every other `![alt](src)` as the words it was written as. Pure, and linear in the text: each `![` is looked at
 // once and each scan stops at the next `]`, `)` or white space.
 import { closesFence, fenceOpening } from './article-markdown';
 
 export type MarkdownPicture = { alt: string; src: string };
+
+// A gallery picture's id: the media service's UUID. Any other source (a path, an `http` address) is no gallery picture.
+const GALLERY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Whether a picture's source names a gallery picture by its id. */
+export const isGalleryPictureSrc = (src: string): boolean => GALLERY_ID.test(src);
+
+/** Whether a picture's source is a public address the agent tools fetch into the gallery. */
+export const isPictureUrlSrc = (src: string): boolean => /^https:\/\/[^\s]+$/i.test(src);
 
 /** Which sources a reader takes as pictures. */
 export type PictureSourceTest = (src: string) => boolean;

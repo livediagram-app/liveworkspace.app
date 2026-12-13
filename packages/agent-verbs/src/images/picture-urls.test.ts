@@ -1,9 +1,9 @@
-// Picture URLs in an agent's Markdown fetched into the gallery first (docs/specs/024-agents/
+// Picture URLs in an agent's Markdown fetched into the gallery first (liveknowledge/docs/specs/024-agents/
 // knowledgebase-for-agents.md "Pictures in a page's Markdown").
 import { describe, expect, it } from 'vitest';
 import { VerbRefusal } from '../define';
-import { fakeApi } from '../testing/fake-api';
-import { PAGE_PICTURE_URLS_MAX, withPictureUrlsUploaded } from './page-pictures';
+import { fakeApi } from '../testing/product';
+import { PICTURE_URLS_MAX, withPictureUrlsUploaded } from './picture-urls';
 
 const WORDS = { list: 'list_images', remove: 'delete_image' };
 const be32 = (n: number) => [(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff];
@@ -149,7 +149,7 @@ describe('withPictureUrlsUploaded', () => {
   it('fetches at most a bounded number of URLs a call', async () => {
     const { api } = gallery();
     const md = Array.from(
-      { length: PAGE_PICTURE_URLS_MAX + 1 },
+      { length: PICTURE_URLS_MAX + 1 },
       (_, i) => `![p](https://example.com/${i}.png)`,
     ).join('\n\n');
     expect(

@@ -1,20 +1,26 @@
-// The pictures an agent writes on a page by address (docs/specs/024-agents/knowledgebase-for-agents.md "Pictures in a
-// page's Markdown"): before create_page, write_page or suggest_edit (the CLI's `new`, `write` and `suggest`) sends its
-// Markdown, each `![alt](https://...)` outside code is fetched into the caller's gallery through upload_image's own
-// SSRF-safe fetch and upload (@liveworkspace/agent-verbs images/upload.ts), and its gallery id written in its place.
+// The pictures an agent writes by address (liveknowledge/docs/specs/024-agents/knowledgebase-for-agents.md "Pictures in
+// a page's Markdown"; livedocuments/docs/specs/024-agents/pages-for-agents.md "Pictures in an article's Markdown"):
+// before a tool that writes Markdown (liveknowledge's create_page, write_page and suggest_edit, livedocuments'
+// write_article, and their CLI commands) sends it, each `![alt](https://...)` outside code is fetched into the
+// caller's gallery through upload_image's own SSRF-safe fetch and upload (upload.ts), and its gallery id written in
+// its place.
 // The api then places gallery ids alone. One URL is fetched once a call, one at a time, so at most one picture's bytes
 // are held; a URL that fails refuses the call, naming it.
 import type { ApiClient } from '@liveworkspace/api-client';
-import { isPictureUrlSrc, markdownPictures, withPictureSources } from '@liveknowledge/document';
+import {
+  isPictureUrlSrc,
+  markdownPictures,
+  withPictureSources,
+} from '@liveworkspace/article/article-markdown-pictures';
 import { VerbRefusal } from '../define';
-import { addImage } from '../images';
+import { addImage } from './upload';
 
 // How the pictures are uploaded: as which tool, the gallery's tools in words, and the fetch's own options (a test's
 // resolver and fetch; the SSRF rules are fetchImageUrl's, never these).
 type UploadOptions = Pick<Parameters<typeof addImage>[2], 'source' | 'words' | 'fetch'>;
 
 /** The most picture URLs one call fetches. */
-export const PAGE_PICTURE_URLS_MAX = 20;
+export const PICTURE_URLS_MAX = 20;
 
 /** The Markdown with each picture URL outside code replaced by its picture's gallery id, uploaded as `options.source`. */
 export async function withPictureUrlsUploaded(
@@ -25,12 +31,12 @@ export async function withPictureUrlsUploaded(
   if (!markdown.includes('![')) return markdown;
   const urls = [...new Set(markdownPictures(markdown, isPictureUrlSrc).map((p) => p.src))];
   if (urls.length === 0) return markdown;
-  if (urls.length > PAGE_PICTURE_URLS_MAX)
+  if (urls.length > PICTURE_URLS_MAX)
     throw new VerbRefusal({
       status: 400,
       code: 'too_many_picture_urls',
-      message: `The Markdown names ${urls.length} picture URLs; one call fetches at most ${PAGE_PICTURE_URLS_MAX}.`,
-      hint: 'write the page in parts (append the rest), or upload_image the pictures first and write their ids',
+      message: `The Markdown names ${urls.length} picture URLs; one call fetches at most ${PICTURE_URLS_MAX}.`,
+      hint: 'write it in parts (append the rest), or upload_image the pictures first and write their ids',
     });
   const ids = new Map<string, string>();
   for (const url of urls) {
