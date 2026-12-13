@@ -13,7 +13,7 @@
       [
         "{\"category\":\"detail\"}",
         "{\"layout\": \"pros-cons\"}",
-        "{\"title\": \"Should we go remote-first?\", \"subtitle\": \"What we gain and what we give up.\", \"body\": [\"Pros\", \"No commute\", \"Hire from anywhere\", \"Quiet time to focus\", \"Lower office costs\", \"Cons\", \"Fewer chance chats\", \"Harder onboarding\", \"Time zones to juggle\", \"Home set-up costs\", \"The gains outweigh the costs if we meet in person each quarter.\"]}"
+        "{\"body[0]\": \"Remote-First?\", \"body[1]\": \"Weighing up the move\", \"title\": \"Should we go remote-first?\", \"subtitle\": \"What we gain and what we give up.\", \"body[2]\": \"Our call: yes, from spring\", \"body[3]\": \"The gains outweigh the costs if we meet in person each quarter.\", \"body[4]\": \"4 for\", \"body[5]\": \"No commute\", \"body[6]\": \"An hour a day back for everyone\", \"body[7]\": \"Hire from anywhere\", \"body[8]\": \"Twice the people to choose from\", \"body[9]\": \"Quiet time to focus\", \"body[10]\": \"Fewer interruptions in the day\", \"body[11]\": \"Lower office costs\", \"body[12]\": \"A smaller lease from next year\", \"body[13]\": \"3 against\", \"body[14]\": \"Fewer chance chats\", \"body[15]\": \"Ideas shared less often\", \"body[16]\": \"Harder onboarding\", \"body[17]\": \"New starters learn more slowly\", \"body[18]\": \"Time zones to juggle\", \"body[19]\": \"Meetings spread across the day\", \"body[20]\": \"We try it for six months, then review it together.\"}"
       ],
       [
         "{\"category\":\"content\"}",

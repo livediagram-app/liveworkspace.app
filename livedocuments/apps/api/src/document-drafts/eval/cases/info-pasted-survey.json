@@ -23,7 +23,7 @@
       [
         "{\"category\":\"detail\"}",
         "{\"layout\": \"pros-cons\"}",
-        "{\"title\": \"What you told us\", \"subtitle\": \"What to keep, and what to change.\", \"body\": [\"Liked\", \"Flexible hours\", \"Kind colleagues\", \"Interesting work\", \"Learning budget\", \"Change\", \"Clearer goals\", \"More feedback\", \"Better laptops\", \"Fewer meetings\", \"We start with goals and feedback in the new year.\"]}"
+        "{\"body[0]\": \"Staff Survey 2026\", \"body[1]\": \"Liked and want changed\", \"title\": \"What you told us\", \"subtitle\": \"What to keep, and what to change.\", \"body[2]\": \"Our call: keep the basics, fix goals\", \"body[3]\": \"Most of what you like stays; the year starts with clearer goals.\", \"body[4]\": \"4 liked\", \"body[5]\": \"Flexible hours\", \"body[6]\": \"Named by most of you\", \"body[7]\": \"Kind colleagues\", \"body[8]\": \"The team you work with\", \"body[9]\": \"Interesting work\", \"body[10]\": \"Projects worth doing\", \"body[11]\": \"Learning budget\", \"body[12]\": \"Used by two in three\", \"body[13]\": \"3 to change\", \"body[14]\": \"Clearer goals\", \"body[15]\": \"Know what good looks like\", \"body[16]\": \"More feedback\", \"body[17]\": \"Hear how you are doing\", \"body[18]\": \"Fewer meetings\", \"body[19]\": \"More time for the work\", \"body[20]\": \"We start with goals and feedback in the new year.\"}"
       ]
     ]
   }

@@ -17,8 +17,8 @@
       ],
       [
         "{\"category\":\"detail\"}",
-        "{\"layout\": \"comparison\"}",
-        "{\"title\": \"Instant or filter?\", \"subtitle\": \"Two ways to a morning cup.\", \"body\": [\"Instant\", \"Ready in seconds\", \"Lasts for months\", \"Milder taste\", \"Filter\", \"Takes five minutes\", \"Best within weeks\", \"Fuller taste\", \"Instant wins on speed; filter wins on flavour.\"]}"
+        "{\"layout\": \"versus\"}",
+        "{\"body[0]\": \"The World of Coffee\", \"body[1]\": \"Instant or filter?\", \"title\": \"Filter wins on all but speed\", \"subtitle\": \"Two ways to a morning cup.\", \"body[2]\": \"Instant\", \"body[3]\": \"Filter\", \"cards\": [{\"figure\": \"1 : 4\", \"caption\": \"Ready in\"}], \"figures[1]\": \"1 min\", \"figures[2]\": \"5 min\", \"figures[3]\": \"Milder\", \"body[5]\": \"Taste\", \"figures[4]\": \"Fuller\", \"body[6]\": \"20p\", \"body[7]\": \"Cost a cup\", \"body[8]\": \"15p\", \"body[9]\": \"Faint\", \"body[10]\": \"Aroma\", \"body[11]\": \"Rich\", \"body[12]\": \"60 mg\", \"body[13]\": \"Caffeine a cup\", \"body[14]\": \"95 mg\", \"body[15]\": \"Instant wins on speed; filter wins on flavour.\"}"
       ],
       [
         "{\"category\":\"content\"}",

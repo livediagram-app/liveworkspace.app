@@ -103,14 +103,9 @@ rewrites it; prettier then lines up its columns).
 | ---------------------- | --------------------- | ------------------------------------------- |
 | `title`                | Title Page            | title, subtitle, body ×8                    |
 | `process`              | Process               | title, subtitle, body ×8, figures ×4        |
-| `comparison`           | Comparison            | title, subtitle, body ×9                    |
 | `team`                 | Team                  | title, subtitle, body ×12                   |
 | `checklist`            | Checklist             | title, subtitle, bullets ×3, body ×4        |
 | `section-divider`      | Section Divider       | title, subtitle, body ×7, figures ×9        |
-| `profile`              | Profile               | title, subtitle, body ×4, figures ×3        |
-| `pros-cons`            | Pros and Cons         | title, subtitle, body ×11                   |
-| `before-after`         | Before and After      | title, subtitle, body ×9, figures ×1        |
-| `feature-matrix`       | Feature Matrix        | title, subtitle, body ×9                    |
 | `cycle`                | Cycle                 | title, subtitle, body ×8                    |
 | `funnel`               | Funnel                | title, subtitle, body ×8, figures ×4        |
 | `report-cover`         | Report Cover          | title, subtitle, body ×6, figures ×4        |
@@ -148,7 +143,6 @@ rewrites it; prettier then lines up its columns).
 | `photo-gallery`        | Photo Gallery         | title, body ×14                             |
 | `captioned-photo`      | Captioned Photo       | title, subtitle, body ×10, figures ×6       |
 | `video-feature`        | Watch the Video       | title, subtitle, body ×8, figures ×4        |
-| `research-poster`      | Research Poster       | title, body ×17                             |
 | `coming-soon`          | Coming Soon           | title, body ×5, figures ×1                  |
 | `travel-poster`        | Travel                | title, subtitle, body ×7, figures ×4        |
 | `big-number`           | Big Number            | title, body ×9, figures ×4                  |
@@ -169,18 +163,19 @@ rewrites it; prettier then lines up its columns).
 | `key-dates`            | Key Dates             | title, subtitle, body ×27, figures ×6       |
 | `month-calendar`       | Month Calendar        | title, subtitle, body ×24, figures ×30      |
 | `phases`               | Phases                | title, subtitle, body ×24, figures ×1       |
-| `versus`               | Versus                | title, subtitle, body ×10                   |
-| `pricing-tiers`        | Pricing Tiers         | title, subtitle, body ×25, figures ×3       |
-| `swot`                 | SWOT                  | title, bullets ×12, body ×12                |
 | `effort-impact`        | Effort vs Impact      | title, subtitle, body ×17, figures ×14      |
-| `scorecard`            | Scorecard             | title, subtitle, body ×20, figures ×3       |
 | `spectrum`             | Spectrum              | title, subtitle, body ×22                   |
 | `venn`                 | Venn                  | title, subtitle, body ×12                   |
-| `three-options`        | Three Options         | title, subtitle, body ×19                   |
 | `org-chart`            | Org Chart             | title, subtitle, body ×20                   |
 | `meet-the-speakers`    | Meet the Speakers     | title, subtitle, body ×13, figures ×4       |
-| `persona`              | Persona               | title, subtitle, body ×12                   |
 | `carousel-cover`       | Carousel Cover        | title, body ×7, figures ×1                  |
 | `explain-how-it-works` | How It Works          | title, subtitle, body ×10, figures ×9       |
 | `explain-anatomy`      | Anatomy               | title, subtitle, body ×12                   |
 | `explain-formula`      | Formula Explained     | title, body ×18, figures ×3                 |
+| `pricing-tiers`        | Pricing Plans         | title, subtitle, body ×19, figures ×3       |
+| `feature-matrix`       | Feature Matrix        | title, subtitle, body ×4, table             |
+| `versus`               | Versus                | title, subtitle, body ×16, figures ×5       |
+| `swot`                 | SWOT                  | title, subtitle, body ×28                   |
+| `persona`              | Persona               | title, subtitle, body ×15, figures ×3       |
+| `spec-sheet`           | Spec Sheet            | title, subtitle, body ×19, figures ×2       |
+| `pros-cons`            | Pros and Cons         | title, subtitle, body ×21                   |
