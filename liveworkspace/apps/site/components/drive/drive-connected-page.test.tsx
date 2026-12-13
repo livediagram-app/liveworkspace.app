@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withDriveOutcome, type DriveResult } from '@liveworkspace/drive/client';
 import { defaultReturn, rememberConsent } from '@/lib/drive/pages';
+import { DRIVE_SLOW_STEP_MS } from '@/lib/drive/progress';
 import { DriveConnectedPage } from './DriveConnectedPage';
 
 // /drive/connected, Google's way back (liveworkspace/docs/specs/005-drive/drive.md "Connecting"): a cancel goes back
@@ -52,6 +53,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   act(() => root.unmount());
   host.remove();
   vi.restoreAllMocks();
@@ -140,5 +142,127 @@ describe('DriveConnectedPage, a failed connect', () => {
     answer({ ok: true, data: { outcome: 'connected', returnTo: WELCOME } } as never);
     await openWith('?code=c-welcome-ok&state=s-welcome-ok', WELCOME);
     expect(replace).toHaveBeenCalledWith(withDriveOutcome(WELCOME, 'connected'));
+  });
+});
+
+/** Each step's name and state, as the checklist shows them. */
+const checklist = () =>
+  [...document.querySelectorAll('li[data-step-state]')].map(
+    (li) =>
+      `${li.querySelector('[data-step-name]')?.getAttribute('data-step-name')}: ${li.getAttribute('data-step-state')}`,
+  );
+const screen = () => document.querySelector('[data-drive-page]');
+const linkNamed = (name: string) =>
+  [...document.querySelectorAll('a, button')].find((el) => el.textContent === name);
+
+describe('DriveConnectedPage, the wait screen (drive.md "The wait screens")', () => {
+  it('shows the link and Google done and the save running while the code is redeemed', async () => {
+    connect.mockReturnValueOnce(new Promise(() => {}));
+    await openWith('?code=c-wait-save&state=s-wait-save', SETTINGS);
+    expect(screen()?.getAttribute('data-drive-page')).toBe('wait-connect');
+    expect(checklist()).toEqual([
+      'Get a secure link to Google: done',
+      'Choose your account and allow access: done',
+      'Save the connection: now',
+      'Back to Cloud Sync: next',
+    ]);
+    expect(document.querySelector('[aria-current="step"]')?.textContent).toContain(
+      'Save the connection',
+    );
+    expect(document.querySelector('[data-drive-page] [role="status"]')?.textContent).toBe(
+      'Saving the connection and checking which Google account it is.',
+    );
+    expect(document.querySelector('[data-disc="now"]')).not.toBeNull();
+    expect(document.querySelector('[data-link="done"]')).not.toBeNull();
+    expect(document.querySelector('[data-link="now"]')).not.toBeNull();
+  });
+
+  it('names the welcome as the last step when the connect started there', async () => {
+    connect.mockReturnValueOnce(new Promise(() => {}));
+    await openWith('?code=c-wait-welcome&state=s-wait-welcome', WELCOME);
+    expect(checklist().at(-1)).toBe('Back to the welcome: next');
+  });
+
+  it('says a slow save after 8 s, with a way back to Cloud Sync and never Try again', async () => {
+    vi.useFakeTimers();
+    connect.mockReturnValueOnce(new Promise(() => {}));
+    await openWith('?code=c-wait-slow&state=s-wait-slow', SETTINGS);
+    await act(async () => vi.advanceTimersByTime(DRIVE_SLOW_STEP_MS - 1));
+    expect(screen()?.getAttribute('data-drive-status')).toBe('run');
+    expect(linkNamed('Back to Cloud Sync')).toBeUndefined();
+    await act(async () => vi.advanceTimersByTime(1));
+    expect(screen()?.getAttribute('data-drive-status')).toBe('slow');
+    expect(checklist()[2]).toBe('Save the connection: slow');
+    expect(document.querySelector('[aria-current="step"]')?.textContent).toContain(
+      'Taking a while',
+    );
+    expect(document.querySelector('[data-drive-page] [role="status"]')?.textContent).toContain(
+      'This is taking longer than usual',
+    );
+    expect(linkNamed('Back to Cloud Sync')?.getAttribute('href')).toBe(SETTINGS);
+    expect(linkNamed('Try again')).toBeUndefined();
+    expect(document.querySelector('[data-disc="slow"]')).not.toBeNull();
+  });
+
+  it('marks the save failed, says why, and stops moving', async () => {
+    answer({ ok: false, status: 0, error: 'offline' });
+    await openWith('?code=c-wait-fail&state=s-wait-fail', SETTINGS);
+    expect(screen()?.getAttribute('data-drive-status')).toBe('fail');
+    expect(checklist()[2]).toBe('Save the connection: fail');
+    expect(document.querySelector('li[data-step-state="fail"]')?.textContent).toContain(
+      'Didn’t work',
+    );
+    expect(document.querySelector('h1')?.textContent).toBe('Google Drive couldn’t be connected');
+    expect(document.querySelector('[data-disc="fail"]')).not.toBeNull();
+  });
+
+  it('ticks every step and says it is connected as the page goes back', async () => {
+    answer({ ok: true, data: { outcome: 'connected', returnTo: SETTINGS } } as never);
+    await openWith('?code=c-wait-done&state=s-wait-done', SETTINGS);
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(SETTINGS, 'connected'));
+    expect(document.querySelector('h1')?.textContent).toBe('Google Drive is connected');
+    expect(document.querySelector('[data-drive-page] [role="status"]')?.textContent).toContain(
+      'where your first copy to Drive begins',
+    );
+    expect(checklist()).toEqual([
+      'Get a secure link to Google: done',
+      'Choose your account and allow access: done',
+      'Save the connection: done',
+      'Going back to Cloud Sync: leaving',
+    ]);
+  });
+
+  it('keeps the save running under the Switch Google Account? dialog, never slow', async () => {
+    vi.useFakeTimers();
+    answer({
+      ok: true,
+      data: { outcome: 'switch_pending', returnTo: SETTINGS, until: Date.now() + 60_000 },
+    } as never);
+    await openWith('?code=c-wait-switch&state=s-wait-switch', SETTINGS);
+    await act(async () => vi.advanceTimersByTime(DRIVE_SLOW_STEP_MS * 2));
+    expect(document.querySelector('[role="dialog"], dialog')).not.toBeNull();
+    expect(screen()?.getAttribute('data-drive-status')).toBe('run');
+    expect(checklist()[2]).toBe('Save the connection: now');
+  });
+
+  it('shows the Google step running while a cancel goes back', async () => {
+    session.state = 'checking';
+    await openWith('?error=access_denied&state=s-wait-cancel', SETTINGS);
+    expect(checklist()[1]).toBe('Choose your account and allow access: now');
+  });
+});
+
+describe('DriveConnectedPage, the message cards', () => {
+  it('says an address with nothing to redeem has nothing to connect', async () => {
+    await openWith('?state=s-only');
+    expect(screen()?.getAttribute('data-drive-page')).toBe('invalid');
+    expect(connect).not.toHaveBeenCalled();
+  });
+
+  it('asks someone signed out to sign in before redeeming', async () => {
+    session.state = 'out';
+    await openWith('?code=c-signed-out&state=s-signed-out');
+    expect(screen()?.getAttribute('data-drive-page')).toBe('sign-in');
+    expect(connect).not.toHaveBeenCalled();
   });
 });
