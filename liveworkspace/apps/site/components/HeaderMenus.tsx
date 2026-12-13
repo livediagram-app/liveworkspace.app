@@ -52,9 +52,12 @@ function HeaderMenu({ menu }: { menu: HeaderMenuName }) {
         className={`${TRIGGER} ${here ? 'text-slate-900 dark:text-white' : ''}`}
       >
         {menu}
+        {/* Under 340px the name alone, so the site header's row keeps its edge (Work Tracker 1786); the Explorer's
+            header drops it below 450px (AppPageHeader's `data-chevron`). */}
         <ChevronIcon
           aria-hidden
-          className={`size-4 shrink-0 text-slate-400 transition-transform motion-reduce:transition-none dark:text-slate-500 ${open ? 'rotate-180' : ''}`}
+          data-chevron=""
+          className={`size-4 shrink-0 max-[340px]:hidden text-slate-400 transition-transform motion-reduce:transition-none dark:text-slate-500 ${open ? 'rotate-180' : ''}`}
         />
       </button>
       {open && (

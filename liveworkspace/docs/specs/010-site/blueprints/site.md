@@ -316,6 +316,17 @@ alignment: 397,485 bytes (388.2 KiB), the same 23 scripts, 571 bytes over main: 
 header's class switches, 173 bytes past a budget main had kept 398 bytes under; `/` measured 219,442 bytes against main's 219,566. The budget is 390 KiB; the next addition to the
 Explorer's first load needs its own saving.
 
+**The Explorer header's room (Work Tracker 1786).** `components/AppPageHeader.tsx` makes its middle slot a named
+container (`@container/search`), and the bar's search box (`packages/explorer` `SearchField.tsx`) hides itself with
+`@max-[2.25rem]/search:hidden` and is never wider than the slot (`max-w-full`): the square shows only when the row
+leaves it room, whatever the widths beside it, where fixed breakpoints (360px, 375px) had let it sit over Product once
+the Which apps switch joined the row. With the menus, below 450px the right group hides every `data-chevron` (the
+menus', the switch's, the account trigger's) and gives each button holding one 4px either side; the menus' chevrons
+also hide below 340px on the site's own header. With the menus the wordmark is its mark alone below `md` and the
+account trigger hides its `data-account-label` below `lg`. CSS alone: no measuring script, no resize listener, nothing on the
+first load but the classes. `AppPageHeader.test.tsx` holds the classes; the browser check measured every width from
+320 to 1280px for overlap and overflow.
+
 **The Explorer's telemetry code loads with the first event (2026-12-10, a space's Dashboard).** The space Dashboard's
 tab, view and address code took `/explorer` past the size at which Turbopack cuts a shared chunk, so the first load
 gained a script and measured 399,359 bytes (390.0 KiB, 24 scripts) against the merge base's 398,270 (388.9 KiB, 23),

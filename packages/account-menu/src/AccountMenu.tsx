@@ -153,9 +153,13 @@ export function AccountMenu(props: Common & (SignedIn | Guest)) {
         className={`${ACCOUNT_TRIGGER_CLASS} ${open ? 'bg-(--account-raised)' : ''}`}
       >
         {avatar(false)}
-        <span className="truncate max-sm:hidden">{label}</span>
+        <span data-account-label="" className="truncate max-sm:hidden">
+          {label}
+        </span>
+        {/* `data-chevron`: a crowded host header (liveworkspace.app's Explorer, with its menus) hides it on a phone. */}
         <ChevronIcon
           aria-hidden
+          data-chevron=""
           className={`size-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
