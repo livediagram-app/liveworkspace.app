@@ -1872,7 +1872,9 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
   and **Audit Log**. A member sees **Teams** alone, as the directory, and a team's admin also **Join Requests** while
   someone asks to join their team.
 - **Teams**: **Find a team**, then one card of rows (owner, 2026-12-12: no tables on the organisation's page),
-  headed with the count ("8 teams · 3 on Pro"). Each row: a coloured tile, the name (which opens or enters the team)
+  headed with the count ("8 teams · 3 on Pro"). Each row: the team's 40 px tile (as in the sidebar, its own logo,
+  else its brand kit logo, else its initials on a coloured tile; the logos come from the one read the sidebar makes,
+  so a team the reader is not in shows its initials), the name (which opens or enters the team)
   over "N members · Run by A, B +N", the reader's role (Admin, Member, or "Not in it"), its Pro Tier with Pro on, and
   **Open** (a team you are in), **Enter** (one you are not) or for a member **Ask to Join** ("Requested"), with a ⋯
   menu for Members, Rename and Delete, and for a Free team **Upgrade Team**, which opens Billing (owner,

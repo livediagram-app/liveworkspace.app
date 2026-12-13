@@ -18,6 +18,7 @@ import { MUTED } from '../ui/classes';
 import { PencilIcon, SparkleIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import { SECONDARY_BUTTON } from './styles';
 import { namesLine, OrgList, OrgRow, StatusPill, Tile } from './org-list';
+import { LazyTeamPicture } from '../teams/lazy-team-logo';
 
 /** A team's Pro Tier, as its row's Pro column shows it: paying for itself, Pro through the organisation's live
  *  subscription, or Free (every team not paying for itself, before the organisation subscribes). */
@@ -85,7 +86,15 @@ export function TeamsTab({
               <OrgRow
                 key={team.id}
                 data-organisation-team={team.id}
-                tile={<Tile name={team.name} colourKey={team.id} />}
+                tile={
+                  // The team's logo where the person's logo read has it (its own, else its brand kit's), else its
+                  // initials (accounts.md "The team's logo").
+                  <LazyTeamPicture
+                    teamId={team.id}
+                    size="list"
+                    fallback={<Tile name={team.name} colourKey={team.id} />}
+                  />
+                }
                 title={
                   opens ? (
                     // The name opens it (or enters it, for its organisation's admin): on a phone the row's tap

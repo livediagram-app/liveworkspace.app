@@ -61,8 +61,8 @@ export function TeamLogo({
   current = false,
 }: {
   logos: TeamLogos;
-  /** `tile`: the sidebar's 24 px tile; `glyph`: the rail's 16 px icon. */
-  size: 'tile' | 'glyph';
+  /** `tile`: the sidebar's 24 px tile; `glyph`: the rail's 16 px icon; `list`: a list row's 40 px tile. */
+  size: 'tile' | 'glyph' | 'list';
   /** The team's row is the current one: a brand ring in place of the brand fill its glyph tile wears. */
   current?: boolean;
 }) {
@@ -70,7 +70,7 @@ export function TeamLogo({
     return (
       <SquareLogo
         src={logos.own}
-        size={size === 'tile' ? 24 : 16}
+        size={size === 'tile' ? 24 : size === 'list' ? 40 : 16}
         className={`${size === 'glyph' ? '-mx-[1.5px]' : ''} ${current ? CURRENT_RING : ''}`}
         data-team-logo="own"
       />
@@ -82,10 +82,12 @@ export function TeamLogo({
   const box =
     size === 'tile'
       ? 'size-6 rounded-lg p-0.5'
-      : // The rail's glyphs are 13 px in a 16 px line; the logo takes the line's square, hung 1.5 px either side so
-        // its centre and the label after it line up with the glyphs' (max-w-none: the img reset would cap it at its
-        // 13 px box).
-        'size-4 max-w-none -mx-[1.5px] rounded-[4px] p-px';
+      : size === 'list'
+        ? 'size-10 rounded-xl p-1'
+        : // The rail's glyphs are 13 px in a 16 px line; the logo takes the line's square, hung 1.5 px either side so
+          // its centre and the label after it line up with the glyphs' (max-w-none: the img reset would cap it at its
+          // 13 px box).
+          'size-4 max-w-none -mx-[1.5px] rounded-[4px] p-px';
   const img = (pick: { url: string; ground: 'light' | 'dark' }, theme: string) => (
     <img
       src={pick.url}

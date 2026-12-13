@@ -10,8 +10,8 @@ import { lazy, Suspense, type ReactNode } from 'react';
 
 export type TeamPictureProps = {
   teamId: string;
-  /** `tile`: the sidebar's 24 px tile; `glyph`: the rail's 16 px icon. */
-  size: 'tile' | 'glyph';
+  /** `tile`: the sidebar's 24 px tile; `glyph`: the rail's 16 px icon; `list`: a list row's 40 px tile. */
+  size: 'tile' | 'glyph' | 'list';
   current?: boolean;
   /** The team glyph, drawn while the code and logos load and for a team with no logo. */
   fallback: ReactNode;
