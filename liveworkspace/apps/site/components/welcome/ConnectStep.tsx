@@ -121,7 +121,9 @@ function Row({
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:col-span-2 lg:row-start-2">
           <span className={`text-[15px] font-semibold leading-tight ${INK}`}>{title}</span>
-          <span className={`text-[13px] leading-[18px] ${MUTED}`}>{description}</span>
+          <span className={`text-[13px] leading-[18px] [overflow-wrap:anywhere] ${MUTED}`}>
+            {description}
+          </span>
         </span>
         <span
           key={state}
@@ -348,6 +350,9 @@ export function ConnectStep({
       />
     );
 
+  // Google's refusal is what the alert says just now.
+  const showingRefusal = refused !== null && problem === refused;
+
   // As many columns as tiles shown on a desktop, so two never leave a gap where a third would be.
   const shown = [driveState, google, push].filter((state) => state !== 'hidden').length;
 
@@ -391,7 +396,8 @@ export function ConnectStep({
             state={google === 'busy' ? 'off' : google}
             description={
               email
-                ? `One-click sign-in with the Google account for ${email}`
+                ? // A no-break space keeps "for" with the address, never alone on a phone's line.
+                  `One-click sign-in with the Google account for\u00A0${email}`
                 : 'One-click sign-in with the Google account for your liveworkspace email'
             }
             control={
@@ -442,10 +448,15 @@ export function ConnectStep({
         </p>
       ) : driveState !== 'hidden' || google !== 'hidden' ? (
         <p className={`mt-4 px-1 text-[13px] lg:mt-5 ${FAINT}`}>
+          {/* While Google's refusal shows under it, the alert says the same-email rule: the note doesn't repeat it. */}
           {google !== 'hidden' && driveState !== 'hidden'
-            ? 'Drive and Google Sign-In open Google, then bring you back to this step. Signing in with Google needs the Google account with your liveworkspace email; Drive can use any.'
+            ? showingRefusal
+              ? 'Drive and Google Sign-In open Google, then bring you back to this step.'
+              : 'Drive and Google Sign-In open Google, then bring you back to this step. Signing in with Google needs the Google account with your liveworkspace email; Drive can use any.'
             : google !== 'hidden'
-              ? 'Google Sign-In opens Google, then brings you back to this step. It needs the Google account with your liveworkspace email.'
+              ? showingRefusal
+                ? 'Google Sign-In opens Google, then brings you back to this step.'
+                : 'Google Sign-In opens Google, then brings you back to this step. It needs the Google account with your liveworkspace email.'
               : 'Drive opens Google, then brings you back to this step. Any Google account works.'}
         </p>
       ) : null}

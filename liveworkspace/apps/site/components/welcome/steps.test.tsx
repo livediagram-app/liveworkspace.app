@@ -684,15 +684,37 @@ describe('Connect', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/That Google account uses a different email address/);
     expect(window.location.search).toBe('?step=connect');
+    // "for" stays with the address (a no-break space), never alone on a phone's line.
+    const tileLine = await screen.findByText(
+      'One-click sign-in with the Google account for ada@example.com',
+    );
+    expect(tileLine.textContent).toContain('for\u00A0ada@example.com');
+    // The alert says the same-email rule, so the note doesn't say it again.
     expect(
-      await screen.findByText('One-click sign-in with the Google account for ada@example.com'),
+      screen.getByText('Google Sign-In opens Google, then brings you back to this step.'),
     ).toBeTruthy();
     expect(
-      screen.getByText(
+      screen.queryByText(/It needs the Google account with your liveworkspace email/),
+    ).toBeNull();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('keeps the same-email rule in the note while no refusal shows', async () => {
+    inStep(
+      <ConnectStep
+        drive={null}
+        signInMethods={async () => ({ google: 'available' }) as never}
+        connectGoogle={async () => true}
+        phone={phone(null)}
+        support="unsupported"
+      />,
+    );
+    expect(
+      await screen.findByText(
         'Google Sign-In opens Google, then brings you back to this step. It needs the Google account with your liveworkspace email.',
       ),
     ).toBeTruthy();
-    window.history.replaceState(null, '', '/');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('says a Drive connect that was cancelled or failed, and takes it off the address', async () => {
