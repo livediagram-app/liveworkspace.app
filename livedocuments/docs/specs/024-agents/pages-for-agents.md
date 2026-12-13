@@ -159,6 +159,9 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
     figure) then its caption (body), a process's steps, a checklist's rows, a concept graphic's or timeline's rows
     and notes (a year a figure). The answer's texts name each by its element's ref and `part` (`stats[0].value`).
     The Key Stats, Process and Timeline layouts used to keep their sample numbers whatever the call gave;
+  - A layout that shapes itself by its words is built with them before they are written in: Month Calendar draws the
+    month the words name, its tinted days the dates its events are written on (Work Tracker 1746), so its `figures`
+    (the month's days) number 28 to 31.
   - `table`: the layout's first table, every row at once (header row first, any size), its cell styles and first
     column's width kept where they still fit;
   - a slot the change never named that still holds sample words is said in one line (`Still the layout's sample:

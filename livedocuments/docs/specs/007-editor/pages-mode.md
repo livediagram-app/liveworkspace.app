@@ -1766,15 +1766,17 @@ Event (Media) and Key Dates set their dates in it.
   _Leads the eye_: the Now horizon on a soft panel, its pill solid in the accent. _Parts_: a header line; the title
   (the order of the plan in words) and a quiet lead; Now on a soft panel (an accent pill, when it means, three items
   in bold with a quiet line each, over hairlines), Next (a tinted pill, items and lines) and Later (an outlined pill,
-  items only, in the quieter ink), so certainty fades down the page. A 4:5 post, a square and a landscape page set the
-  three horizons as columns side by side, Now on its panel to the foot (a square drops the lead). _When_: a plan whose later parts are not dated; dated work week by
+  items only, in the quieter ink), so certainty fades down the page. A 4:5 post and a landscape page set the three
+  horizons as columns side by side, Now on its panel to the foot; a square drops the lead and sets Now on its panel
+  beside Next, with Later across the foot, its pill and when on the left and its items in a row. _When_: a plan whose later parts are not dated; dated work week by
   week is a Project Plan, big dated stages Phases.
 - **Project Plan** (`project-plan`). _Purpose_: one project week by week: who owns each part, how far it has got,
   today, the big date and what is late. _Leads the eye_: the workstreams' bars across the weeks, the late one flagged
   in an accent pill. _Parts_: a header line; the title (where the plan stands) and a quiet lead; six weeks across,
   each its date in quiet bold over an upright hairline; five workstreams between hairlines, each its name in bold over
   its owner (quieter) and a progress bar spanning its weeks, filled to how far it has got with no percentage (the
-  Tinted preset's track); an accent pill after the late one's bar; an opening row with an accent diamond on its date;
+  Tinted preset's track, which the renderer holds off the page in every theme's light and dark halves: see
+  [Progress](../009-elements/progress.md)); an accent pill after the late one's bar; an opening row with an accent diamond on its date;
   today's slate line through the rows and its pill under them; a hairline over three labelled facts. A square drops
   the lead and the facts so the chart keeps its rows; a landscape page drops the lead and sets the facts stacked down
   the right of the chart. _When_: one project's weeks with owners and progress; quarters across teams or a plan with no dates is a
@@ -1789,7 +1791,8 @@ Event (Media) and Key Dates set their dates in it.
 - **Key Dates** (`key-dates`, new). _Purpose_: dates to keep in a diary: a school term, a season, an event's key days.
   _Leads the eye_: the next date's tile, solid in the accent. _Parts_: a header line; the title and a quiet lead; six
   rows over hairlines, each a date tile (weekday, the day set large, the month) tinted in the Soft colour, the next
-  one's in the accent, beside the event in bold and a quiet line; where to find every date, in bold, at the foot. A
+  one's in the accent, beside the event in bold (its box holds two lines, the words at its foot, so a longer name wraps into room of its
+  own) and a quiet line; where to find every date, in bold, at the foot. A
   square sets the rows in two columns of three, a landscape page in three columns of two. _When_: a handful of dates spread over weeks or
   months; one date to count down to is a Countdown, a month of events a Month Calendar, one day's times an Agenda.
 - **Month Calendar** (`month-calendar`, new). _Purpose_: what is on in one month, day by day: a library, a club, a
@@ -1797,9 +1800,14 @@ Event (Media) and Key Dates set their dates in it.
   quiet lead; the weekdays as quiet capitals over seven columns, each week a row over a hairline, each day its number
   (the days with something on tinted in the Soft colour and their numbers bold, the big day's tile in the accent, its
   number near white); five events over hairlines, each its date in bold, its name in bold and when, quieter. A square
-  and a landscape page set the grid down the left and the events down the right. The grid is drawn for its sample
-  month (June 2027, starting on a Tuesday): another month moves the numbers by hand. _When_: many events in one month;
-  dates across a term are Key Dates.
+  and a landscape page set the grid down the left and the events down the right. The grid is a real month: placed by
+  hand, the coming month (its sample events on their weekdays in it, the header and title naming it); placed by an AI
+  draft or an MCP fill whose words name a month (its full name or first three letters, with a year if one is written,
+  else its next turn), that month, its tinted days the dates the events are written on where they fall in it. Either
+  way it starts on the right weekday, has the right number of days (four to six rows, every one fitting A4, a square
+  and a landscape page) and keeps its accent on one real day. The grid does not re-flow as the title is retyped: for
+  another month the layout is placed again, as its whenToUse says. A grid that re-flows live needs a calendar element,
+  its own card. _When_: many events in one month; dates across a term are Key Dates.
 - **Phases** (`phases`, new). _Purpose_: a project in four big stages: what is done, where we are, what is still to
   come. _Leads the eye_: the current phase, solid in the accent with its We Are Here pill. _Parts_: a header line; the
   title (where the project is) and a quiet lead; four phase blocks down the page, each "Phase n" over its name in bold

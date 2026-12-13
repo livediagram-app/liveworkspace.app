@@ -38,6 +38,22 @@ describe('progressTrackColour', () => {
   it('keeps the element own fill on any paper', () => {
     expect(progressTrackColour(bar({ fillColor: '#fde68a' }), 'dark')).toBe('#fde68a');
   });
+
+  // Work Tracker 1746: a quiet tint of the accent sank into a dark page, so the part still to do vanished.
+  it('lifts a styled track that would sink into its paper', () => {
+    const sunk = bar({ fillColor: '#2a4c58', colorPreset: 'tinted' });
+    expect(contrastRatio(progressTrackColour(sunk, 'dark'), '#0f172a')).toBeGreaterThanOrEqual(2.6);
+    const pale = bar({ fillColor: '#f1f5f9', colorPreset: 'tinted' });
+    expect(contrastRatio(progressTrackColour(pale, 'light'), '#ffffff')).toBeGreaterThanOrEqual(
+      1.6,
+    );
+    // A preset with no fill of its own lifts the paper's default track too; a bare bar keeps it.
+    const preset = bar({ colorPreset: 'tinted' });
+    expect(contrastRatio(progressTrackColour(preset, 'dark'), '#0f172a')).toBeGreaterThanOrEqual(
+      2.6,
+    );
+    expect(progressTrackColour(bar(), 'light')).toBe(PROGRESS_TRACK_DEFAULT);
+  });
 });
 
 describe('progressLabelInks', () => {

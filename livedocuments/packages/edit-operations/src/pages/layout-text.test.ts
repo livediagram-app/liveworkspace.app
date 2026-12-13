@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { PageChange } from '@livedocuments/api-schema';
 import { slotsInWords } from '@liveworkspace/edit-operations/layout-slots';
 import {
@@ -40,6 +40,13 @@ const slotIds = (laid: Map<string, { id: string; slot: string | null }[]>, slot:
     .map((s) => s.id);
 
 describe('the layout slots table', () => {
+  // Month Calendar draws the coming month, its days as figures: the clock pinned (June 2027 coming), the table holds.
+  // Pinned as the suite is collected, since the table is built then.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2027, 4, 15, 12));
+  afterAll(() => {
+    vi.useRealTimers();
+  });
   // The table assistants read (docs/specs/024-agents/layout-slots.md) against the slots each layout builds: a layout
   // whose texts change shows here. UPDATE_LAYOUT_SLOTS=1 writes the table afresh.
   const file = fileURLToPath(
