@@ -11,9 +11,9 @@
     "outline": "{\"title\": \"Staff Survey 2026\", \"summary\": \"What 87% of us told us\", \"style\": \"formal-report\", \"rows\": [{\"title\": \"78% would recommend us\", \"points\": [\"Up from 71%\"]}, {\"title\": \"The results\", \"points\": [\"Six measures\"]}, {\"title\": \"Liked and want changed\", \"points\": [\"Four each\"]}]}",
     "pages": [
       [
-        "{\"category\": \"data\"}",
-        "{\"layout\": \"pictogram\"}",
-        "{\"body[0]\": \"Staff survey · Results\", \"body[1]\": \"October 2026\", \"body[2]\": \"Would recommend us\", \"cards\": [{\"figure\": \"8 in 10\", \"caption\": \"of us would recommend working here, up from 7 in 10 last year.\"}], \"body[3]\": \"How we feel\", \"body[4]\": \"Work matters\", \"figures[1]\": \"91%\", \"body[5]\": \"Hours suit\", \"figures[2]\": \"84%\", \"body[6]\": \"Our goals\", \"figures[3]\": \"66%\", \"body[7]\": \"Source: staff survey, October 2026.\"}"
+        "{\"category\": \"highlights\"}",
+        "{\"layout\": \"did-you-know\"}",
+        "{\"body[0]\": \"Staff survey · Results\", \"body[1]\": \"October 2026\", \"body[2]\": \"Would recommend us\", \"cards\": [{\"figure\": \"78%\", \"caption\": \"of us would recommend working here, up from 71% last year.\", \"detail\": \"87% of staff answered, the most we have heard from.\"}], \"body[3]\": \"What else we said\", \"body[4]\": \"My work matters\", \"body[5]\": \"91%\", \"body[6]\": \"Hours suit me\", \"body[7]\": \"84%\", \"body[8]\": \"I know our goals\", \"body[9]\": \"66%\", \"body[10]\": \"Source: staff survey, October 2026.\"}"
       ],
       [
         "{\"category\": \"highlights\"}",
