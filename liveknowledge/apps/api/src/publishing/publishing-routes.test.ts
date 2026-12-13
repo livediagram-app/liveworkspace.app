@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PublishingState } from '@liveknowledge/api-schema';
 import { knowledgeKit, OWNER, page, PAGES, type Kit, type Who } from '../routes/knowledge-test-kit';
 import { makeTestRouteContext } from '../routes/test-route-context';
+import { testShareLink } from '../test-sqlite-d1';
 import { handleDocuments } from '../routes/documents';
 import { handlePublicSite, purgePublished } from './public-site';
 import { PUBLISH_PURGE_HEADER } from './publishing-routes';
@@ -100,6 +101,29 @@ describe('who may publish', () => {
       expect(res.status).toBe(403);
       expect(await res.json()).toMatchObject({ error });
     }
+  });
+
+  it('refuses an Editor of the whole knowledgebase through a share link, and lets its owner through one', async () => {
+    const kit = await knowledgeKit();
+    testShareLink(kit.db, 'kb', 'EDIT', 'edit');
+    const as = (account: string, method: string) =>
+      handleDocuments(
+        makeTestRouteContext(method, PUBLISHING, {
+          env: kit.db.env,
+          owner: account,
+          accountUserId: account,
+          headers: { 'X-Share-Code': 'EDIT' },
+          ...(method === 'PUT'
+            ? { body: { address: 'handbook', root: null, noindex: false, showWriters: false } }
+            : {}),
+        }),
+      );
+    for (const method of ['GET', 'PUT', 'DELETE']) {
+      const res = await as('user_e', method);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: 'forbidden' });
+    }
+    expect((await as(OWNER, 'PUT')).status).toBe(200);
   });
 
   it('refuses a stranger, and the owner with no account', async () => {

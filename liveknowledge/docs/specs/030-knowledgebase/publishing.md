@@ -35,6 +35,11 @@ the interface says "Publish to the Web", "public site" and "Published", never "P
 - An Editor of the whole knowledgebase, in person, signed in, on a knowledgebase saved to the server. A
   knowledgebase kept Offline has no server to publish from; a guest has no account to publish as; an agent's token
   is refused (`needs_a_person`), as Verify is: a person decides what goes public (decided).
+- **Its own hands alone:** the Editor must hold the knowledgebase directly: its owner (a personal knowledgebase) or
+  a member of its team (a team's). An Editor who came in through a share link is refused (`forbidden`), whole
+  knowledgebase or not. A published site shows the pictures of files in the knowledgebase's own hands ("Embedded
+  files on the public site" below), so only someone who can already open every one of those files may publish,
+  update or unpublish it.
 - A Participant is an Editor minus the knowledgebase's settings, style and automations
   ([Share roles](knowledgebases-and-pages.md#share-roles)); what goes public is the knowledgebase's to decide, so it
   is an Editor's, like the style (decided). A Participant, a Viewer, a link visitor and an embed are never offered
@@ -108,7 +113,9 @@ on Free before keeps its place and keeps answering. It is a team's for a knowled
 - **A higher tier takes effect at once:** every Publish asks the service, which reads the owner's tier as it is now.
 - **A guest's knowledgebase** (its owner has no account) is held to Free's 1, counted in the knowledgebase itself,
   which its one site always fits. The subscription service is never asked about it, `owner` is absent and
-  `guest: true` is sent in its place. Nobody is offered an upgrade there.
+  `guest: true` is sent in its place. Nobody is offered an upgrade there. No one may publish or change it through the
+  routes (its owner has no account, and a share link's Editor is refused, "Who may publish"): the rule holds for a site
+  it already has, which its room's upkeep counts.
 - `GET` carries `usage` (`used` when known, and `limit`, null for unlimited) and `owner` (the owner's scope) so the
   dialog can say the limit and ask the subscription service which action to offer. All three are absent with Pro
   off.

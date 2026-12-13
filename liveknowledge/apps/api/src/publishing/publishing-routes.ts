@@ -2,7 +2,8 @@
 //   GET    /api/documents/<id>/publishing[?root=]   the site as it stands, and what a publish of `root` would show
 //   PUT    /api/documents/<id>/publishing           publish, or change what is published
 //   DELETE /api/documents/<id>/publishing           unpublish
-// Only an Editor of the whole knowledgebase, in person and signed in. Every answer is a `PublishingState`. With Pro
+// Only an Editor of the whole knowledgebase who holds it directly (its owner or a member of its team, never through a
+// share link), in person and signed in. Every answer is a `PublishingState`. With Pro
 // on, a publish first claims a place of the owner's Public Knowledgebases (published-gauge.ts, spec "Tiers"). A write
 // names the public paths it changed in `X-Publish-Purge`, which the worker drops from its edge copy and strips
 // (public-site.ts purgePublished).
@@ -49,7 +50,7 @@ const refuse = (status: number, error: string, message: string, more: object = {
   json({ error, message, ...more }, { status });
 
 const MESSAGES = {
-  forbidden: 'Only an Editor of the whole knowledgebase can publish it.',
+  forbidden: "Only the knowledgebase's owner, or a member of its team, can publish it.",
   needs_a_person: 'A person publishes a knowledgebase, never an agent.',
   sign_in: 'Sign in to publish a knowledgebase.',
   publishing_unavailable: "Publishing isn't available for this knowledgebase.",
@@ -57,10 +58,23 @@ const MESSAGES = {
     'Every knowledgebase this owner may publish is published. Unpublish one to publish this.',
 } as const;
 
-// Who may: an Editor of the whole knowledgebase (no tab-scoped link), in person, with an account.
-function refusal({ ctx, grant }: KnowledgeRoute): Response | null {
+// Whether the caller holds the knowledgebase directly, as the index's access rule has it: a grant signed with no
+// share link, or the owner of a personal knowledgebase, or a member of its team by the token's teams. The site shows
+// pictures of files in the knowledgebase's own hands (published-embeds.ts), which only such a person can open, so a
+// share link's Editor may not decide what of them goes public.
+function directlyHeld({ ctx, grant, document }: KnowledgeRoute): boolean {
+  if (grant.shareCode === null) return true;
+  const person = ctx.accountUserId;
+  if (!person) return false;
+  if (!document.teamId) return document.ownerId === person;
+  return (ctx.teams ?? []).some((t) => t.id === document.teamId);
+}
+
+// Who may: an Editor of the whole knowledgebase (no tab-scoped link) who holds it directly, in person, with an account.
+function refusal(route: KnowledgeRoute): Response | null {
+  const { ctx, grant } = route;
   if (ctx.token) return refuse(403, 'needs_a_person', MESSAGES.needs_a_person);
-  if (grant.role !== 'edit' || grant.tabScope !== null)
+  if (grant.role !== 'edit' || grant.tabScope !== null || !directlyHeld(route))
     return refuse(403, 'forbidden', MESSAGES.forbidden);
   if (!ctx.accountUserId) return refuse(403, 'sign_in_required', MESSAGES.sign_in);
   return null;
