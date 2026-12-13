@@ -143,8 +143,14 @@ export function drawBoxed(
       // Per-range label: wrap the runs to the element width with their own
       // styles (shared wrapExportRuns, so PNG breaks lines exactly where the
       // SVG does), then lay each line's spans from its anchor-derived start.
+      // Each run at its own weight where it carries one (the canvas's), as the SVG sets and wraps it.
       const fontFor = (r: ExportRun) =>
-        `${r.bold ? '600' : '400'} ${r.italic ? 'italic ' : ''}${r.size}px ${labelFont}`;
+        labelCssFont({
+          weight: r.weight ?? (r.bold ? 600 : 400),
+          italic: r.italic,
+          px: r.size,
+          family: labelFont,
+        });
       const lines = wrapExportRuns(label.runs, label.maxWidth, label.fontFamily);
       const lineH = LABEL_LINE_HEIGHT * Math.max(...label.runs.map((r) => r.size));
       let ly = firstY(lines.length, lineH);

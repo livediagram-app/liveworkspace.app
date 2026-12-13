@@ -52,7 +52,8 @@ wraps a plain label at that weight (`ExportLabel.weight`, from `labelWeight`): t
 measure, and the PNG and PDF drawer's font. Measured at 400 and 600 it came out about 3% narrower and broke a line
 on other words than the canvas, so a layout stack sized to the canvas's lines showed a spare line in one and not the
 other. The layouts count their lines with the same weights and font (`labelCssFont`), so the canvas, the exports and
-the stack agree.
+the stack agree. A rich label's runs carry the same weights (`ExportRun.weight`): a bold run at 700, any other at
+the label's own; a product that sets none (livediagram, bold staying 600) exports as before.
 
 The canvas re-exports each from the module its views already import, so a view
 keeps its existing import and there is still only one table.

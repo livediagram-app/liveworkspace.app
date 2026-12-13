@@ -44,7 +44,8 @@ describe('wordmark type in an export', () => {
         richText: [{ text: 'Brand ', bold: true }, { text: 'CO' }],
       }),
     );
-    expect(svg).toContain('font-weight="600">brand</tspan>');
+    // A bold run at the canvas's 700 (export-fidelity.md "A label is set at the canvas's weight").
+    expect(svg).toContain('font-weight="700">brand</tspan>');
     expect(svg).toContain('font-weight="500"> co</tspan>');
     expect(svg).toContain('letter-spacing="3.2"');
   });

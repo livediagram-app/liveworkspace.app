@@ -34,7 +34,7 @@ import { hasRichFormatting } from '@liveworkspace/model-core/rich-text';
 import { iconCaptionBand } from '@liveworkspace/model-core/icon-size';
 import { fontSizeFor, labelMaxWidth } from '@liveworkspace/element-model/svg-render-primitives';
 import { labelTextScale } from './label-text-scale';
-import { labelWeight } from '@liveworkspace/element-model/label-weight';
+import { LABEL_BOLD_WEIGHT, labelWeight } from '@liveworkspace/element-model/label-weight';
 import { isSelfDrawingShape } from '@liveworkspace/element-model/data-shapes';
 import { isWebComponentShape } from './web-components';
 import type { ExportLabel, ExportRun } from '@liveworkspace/element-model/svg-render-labels';
@@ -297,6 +297,12 @@ export function describeBoxedExport(
         size: run.size ? runFontPx(run.size, multiline) * textScale : baseSize,
         bold: run.bold ?? !!el.textBold,
         italic: run.italic ?? !!el.textItalic,
+        // At the canvas's weight: a bold run at 700, any other at the label's own (its wordmark weight, else the
+        // medium a box sets, the regular a sticky sets) (export-fidelity.md "A label is set at the canvas's weight").
+        weight:
+          (run.bold ?? el.textBold)
+            ? LABEL_BOLD_WEIGHT
+            : labelWeight({ ...el, textBold: false }, multiline),
         ...(run.muted ? { muted: true } : {}),
         // Highlight and gradient (docs/specs/008-canvas/text-effects.md), unknown values dropped.
         ...exportRunEffects(run),

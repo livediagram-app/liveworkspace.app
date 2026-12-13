@@ -293,6 +293,7 @@ export * from '@liveworkspace/model-core/rich-text';
 export * from './factories';
 // A template's text sized to its words, one copy for every product.
 export * from '@liveworkspace/element-model/text-fit';
+export * from '@liveworkspace/element-model/label-weight';
 export * from './text-presets';
 export * from '@liveworkspace/model-core/segment-geometry';
 export * from './duplicate';
