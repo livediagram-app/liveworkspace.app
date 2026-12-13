@@ -27,9 +27,11 @@ vi.mock('@/lib/explorer/page-app', async (actual) => ({
   workspaceOrigin: () => 'https://lw.test',
 }));
 const connect = vi.hoisted(() => vi.fn());
+const confirmSwitch = vi.hoisted(() => vi.fn());
+const cancelSwitch = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/drive/client', async (actual) => ({
   ...(await actual<typeof import('@/lib/drive/client')>()),
-  driveClient: { connect },
+  driveClient: { connect, confirmSwitch, cancelSwitch },
 }));
 
 let root: Root;
@@ -39,6 +41,8 @@ let replace: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   session.state = 'in';
   connect.mockReset();
+  confirmSwitch.mockReset();
+  cancelSwitch.mockReset();
   sessionStorage.clear();
   replace = vi.fn();
   const real = window.location;
@@ -264,5 +268,41 @@ describe('DriveConnectedPage, the message cards', () => {
     await openWith('?code=c-signed-out&state=s-signed-out');
     expect(screen()?.getAttribute('data-drive-page')).toBe('sign-in');
     expect(connect).not.toHaveBeenCalled();
+  });
+});
+
+describe('DriveConnectedPage, Switch Google Account? from the page', () => {
+  const pendingSwitch = () =>
+    answer({
+      ok: true,
+      data: { outcome: 'switch_pending', returnTo: SETTINGS, until: Date.now() + 60_000 },
+    } as never);
+  const press = async (name: string) => {
+    const button = [...document.querySelectorAll('button')].find((b) => b.textContent === name);
+    expect(button).toBeDefined();
+    await act(async () => button!.click());
+  };
+
+  it('Switch Account goes back to Cloud Sync as connected, every step ticked', async () => {
+    pendingSwitch();
+    confirmSwitch.mockResolvedValueOnce({ ok: true, data: {} });
+    await openWith('?code=c-switch-yes&state=s-switch-yes', SETTINGS);
+    await press('Switch Account');
+    expect(confirmSwitch).toHaveBeenCalledOnce();
+    expect(replace).toHaveBeenCalledOnce();
+    expect(replace).toHaveBeenCalledWith(withDriveOutcome(SETTINGS, 'connected'));
+    expect(document.querySelector('h1')?.textContent).toBe('Google Drive is connected');
+    expect(checklist().at(-1)).toBe('Going back to Cloud Sync: leaving');
+  });
+
+  it('Keep Current Account goes back to Cloud Sync as it was, with no outcome', async () => {
+    pendingSwitch();
+    cancelSwitch.mockResolvedValueOnce({ ok: true, data: {} });
+    await openWith('?code=c-switch-no&state=s-switch-no', SETTINGS);
+    await press('Keep Current Account');
+    expect(cancelSwitch).toHaveBeenCalledOnce();
+    expect(confirmSwitch).not.toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledOnce();
+    expect(replace).toHaveBeenCalledWith(SETTINGS);
   });
 });

@@ -41,6 +41,7 @@ import {
   Explorer,
   ExplorerSkeleton,
   holdSearchFocus,
+  preloadExplorerView,
   searchClosed,
   searchMoreFor,
   retiredAddressOf,
@@ -252,6 +253,9 @@ export function ExplorerShell() {
     () => viewFromLocation(pathname, searchParams.toString()),
     [pathname, searchParams],
   );
+  // A list's code is not in the page's first load (Home's is): landing on one fetches it now, beside the sign-in the
+  // skeleton waits on, so the list draws as soon as the person is known (Work Tracker 1791).
+  useEffect(() => preloadExplorerView(view), [view]);
   const onNavigate = useCallback(
     (next: ExplorerView, href: string, options?: NavigateOptions) => {
       const to = keepFrom(href, kept);

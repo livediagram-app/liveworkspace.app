@@ -348,6 +348,23 @@ server. Measured with the site's own export: `/explorer` 389.2 to 380.8 KiB (24 
 Which apps switch back in, 382.0 KiB; `/` 214.8 to 215.0 KiB. `app/first-load-lazy.test.ts` keeps the card on the
 static logo. The budget stays at 390 KiB.
 
+**Every list and Home's cards leave `/explorer`'s first load (2026-12-13, Work Tracker 1791).** Main sat at its
+budget: 389.5 KiB gzipped in 26 scripts (CI's build of `3f9fcb67c5`), so each Explorer change had to trim its own
+bytes to pass. `/explorer` opens on Home, which draws no list, yet the list pane (`packages/explorer/src/explorer/
+ItemsPane.tsx`, with its rows, cards, List layout, toolbar, Shared With Me's list, Archived's group, the folder header
+and the lens's parsing) was a static import of the Explorer, and Home's dashboard took Live Now's words from
+`home/HomeItem.tsx`, which put Home's cards, the rows and the ⋯ menus they draw with in the first load though only
+Home's widgets (each already a chunk) draw them. The list pane is now a `lazyPanel` (`lazy-panes.ts` `ItemsPane`, its
+skeleton rows standing in, a failed load thrown to the error card), and Live Now's words are `home/live-info.ts`.
+Nothing waits on them: landing on a list, the site's Explorer shell fetches its code as the page starts
+(`preloadExplorerView`), beside the sign-in the skeleton waits on; on Home it comes with the sections once the page is
+idle, or sooner as a pointer or focus reaches the sidebar or the phone's sections bar opens its drawer. Measured from
+the source maps of production builds, about 17 KiB of modules left the first load (the biggest: `rows.tsx`,
+`ItemsPane.tsx`, `HomeItem.tsx`, `menus.tsx`, `SharedList.tsx`, `FolderInside.tsx`, `ArchivedThisBrowser.tsx`,
+`LibraryToolbar.tsx`, `CardView.tsx`, `ListView.tsx`, `lens/parse.ts`). Measured with the site's own export: 380,935
+bytes (372.0 KiB) in 25 scripts, 18.0 KiB under the budget; `/` is unchanged at 216.8 KiB. The budget stays at 390
+KiB. `app/first-load-lazy.test.ts` and `packages/explorer/src/explorer/panes-lazy-load.test.ts` keep both out.
+
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
 stack and floor hook are in `/explorer`'s first load, and the first cut added 135 bytes gzipped (389,052 to 389,187,
