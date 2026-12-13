@@ -226,3 +226,35 @@ describe('a page placed from a removed Data layout', () => {
     }
   });
 });
+
+describe('a page placed from a removed Design layout', () => {
+  // Work Tracker 1747: Certificate, Anatomy and Formula Explained left; the other four were rebuilt under their ids.
+  const GONE = ['certificate', 'explain-anatomy', 'explain-formula'];
+
+  it('keeps its elements as they are when the document changes around it', () => {
+    const out = applyPageChanges(
+      tab(),
+      [{ op: 'add', kind: 'infographic', layout: 'pillars' }],
+      ids(),
+    );
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    const kept = out.tab.elements.filter((el) => el.id === 'author' || el.id === 'title');
+    expect(kept).toEqual(bookCover());
+  });
+
+  it('is refused by id, naming the Design layouts that remain', () => {
+    for (const gone of GONE) {
+      const out = applyPageChanges(
+        tab(),
+        [{ op: 'add', kind: 'infographic', layout: gone }],
+        ids(),
+      );
+      expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
+      if ('refusal' in out) {
+        for (const id of ['effort-impact', 'hub-spokes', 'pyramid']) {
+          expect(out.refusal.message, gone).toContain(id);
+        }
+      }
+    }
+  });
+});
