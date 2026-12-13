@@ -355,6 +355,54 @@ about the file (`POST /api/drive/open` `{ fileId }`), which reads its `appProper
 A signed-out visitor signs in first; someone with no usable Drive access is offered **Allow access**, which connects
 and comes back to the same file.
 
+## The wait screens
+
+Every moment the Drive pages wait on an answer is a **wait screen** (Work Tracker 1777, "The handshake"): Connecting
+(`/drive/connect`, then `/drive/connected`), Opening and Importing (`/drive/open`). Each is the page's card with a
+picture across its top, a heading, one status line and a checklist of the real steps.
+
+- **The picture** is drawn in the welcome's stage style (soft glow, glass discs, the brand's prisms from
+  `@liveworkspace/brand`, light and dark): Connecting shows liveworkspace's slate prism, then Google, then Drive, joined
+  by curved links; Opening and Importing show Drive, then the file travelling a dashed line, then the app's prism,
+  which stays the platform's slate until the open answer names the app and then takes the app's colour. A link
+  that is done is a lit beam; the one running carries flowing dashes; one not reached yet is a faint dotted line. A
+  disc carries a tick once its step is done, a clock while slow, a cross when it failed. The picture is decoration
+  (`aria-hidden`); the checklist says everything.
+- **The checklist** names every step of the whole connect or open: a tick for each done, a spinner on the one
+  running, an empty circle for each still to come. It moves only when a call answers, never on a timer, and shows
+  no percentage. Within a step only an endless motion runs.
+- **Connecting**, one set of steps across both pages:
+  1. **Get a secure link to Google**: ends when `POST /api/drive/state` answers.
+  2. **Choose your account and allow access**: runs while the browser leaves for Google; ends when
+     `/drive/connected` opens with a code.
+  3. **Save the connection**: ends when `POST /api/drive/connect` answers. The Switch Google Account? dialog opens
+     over this step.
+  4. **Back to Cloud Sync** (**Back to the welcome** when the connect started there): the page leaving. Done, the
+     heading reads "Google Drive is connected" and the line says Cloud Sync is where the first copy begins: setting
+     up the folders happens after, with its progress in Cloud Sync's row.
+- **Opening**: **Read the file from Google Drive** (ends when `POST /api/drive/open` answers), then **Open it in its
+  app** (named once the answer says which: "Open it in liveplanner"), which is the page leaving. An answer that asks
+  the person something (Allow access, Import as a copy, not ours) is a message card, not a wait screen.
+- **Importing**, after Import as a copy: **Read the file from Google Drive** (already done by the open answer),
+  **Make a copy in <app>** (ends when `POST /api/drive/import` answers), **Open the copy** (the page leaving).
+  The heading names the file ("Importing Q3 Launch Plan").
+- **Slow:** a step still running after **8 seconds** (`DRIVE_SLOW_STEP_MS`) says so in the warning colour, with a
+  clock glyph so colour is never the only signal, the step tagged "Taking a while", and a way back: **Back** on
+  `/drive/connect`, **Back to Cloud Sync** on `/drive/connected` (never Try again: a code redeems once), **Go to
+  Explorer** on Opening and Importing. An import the person leaves still finishes, since the copy is made by the
+  person's Drive object, which the page leaving doesn't stop; the slow line says the copy will be in the Explorer.
+- **Failed:** the step that failed shows a cross and "Didn't work", the heading and line say why (the wordings above),
+  and the buttons are the page's: Try again and Back on `/drive/connect`; Back to Cloud Sync on `/drive/connected`;
+  Try again and Cloud Sync on Opening; Go to Explorer on Importing. From the welcome a failed connect still goes
+  straight back there.
+- **Motion** is calm: the dashes flow, the running disc's ring breathes, the spinner turns. Under reduced motion all
+  of it holds still and the step states alone say where it is.
+- **A phone** (narrower than 640 px) draws the card as the page itself, the picture full width across its top and
+  the text left-aligned, with its buttons in a bar fixed at the foot.
+- **Focus and announcements:** each new heading takes focus, as the other Drive cards do; the status line is a polite
+  live region, and the running step is `aria-current="step"`.
+- **Light:** no data, no new requests; plain SVG and CSS on the three Drive pages, nothing loaded beyond the prism.
+
 ## Disconnecting and account deletion
 
 - **Disconnect** revokes the grant (and a pending switch's), deletes the token and every mirror row, closes the push
