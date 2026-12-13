@@ -434,6 +434,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M3.5 21h17M9 7h3M9 11h3M9 15h3" />
     </Glyph>
   ),
+  // A spreadsheet with a person arriving from it: many people imported at once.
+  'import-people': (
+    <Glyph>
+      <rect x="3" y="3.5" width="12" height="15" rx="1.5" />
+      <path d="M3 8h12M3 12.5h12M8 3.5v15" />
+      <circle cx="18" cy="14" r="2.2" />
+      <path d="M14.2 21a3.8 3.8 0 017.6 0" />
+    </Glyph>
+  ),
   // An envelope with the invitee on it, which is how a role reaches someone.
   'roles-and-invites': (
     <Glyph>

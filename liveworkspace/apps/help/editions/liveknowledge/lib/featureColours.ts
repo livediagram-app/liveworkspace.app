@@ -61,6 +61,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'team-shared-documents': '#0ea5e9',
   'audit-log': '#10b981',
   organisations: '#0ea5e9',
+  'import-people': '#0d9488',
   automations: '#7c3aed',
   'dark-mode': '#475569',
   'panel-layout': '#6366f1',

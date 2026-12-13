@@ -568,3 +568,48 @@ export const AskIcon = lucide(
   </>,
   12,
 );
+
+// Import From CSV's glyphs (organisations.md "Importing people from a CSV"), lucide's shapes.
+export const UploadIcon = lucide(
+  <path d="M12 3v12M17 8l-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />,
+  16,
+);
+export const DownloadIcon = lucide(
+  <path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />,
+  14,
+);
+export const ChevronLeftIcon = lucide(<path d="m15 18-6-6 6-6" />, 14);
+export const CircleCheckIcon = lucide(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="m9 12 2 2 4-4" />
+  </>,
+  16,
+);
+export const CircleAlertIcon = lucide(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 8v4M12 16h.01" />
+  </>,
+  16,
+);
+export const CircleMinusIcon = lucide(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M8 12h8" />
+  </>,
+  14,
+);
+export const TriangleAlertIcon = lucide(
+  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3ZM12 9v4M12 17h.01" />,
+  16,
+);
+export const UserPlusIcon = lucide(
+  <>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M19 8v6M22 11h-6" />
+  </>,
+  16,
+);
+export const ListIcon = lucide(<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13" />, 16);

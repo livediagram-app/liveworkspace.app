@@ -1892,6 +1892,9 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
   people of its teams), each a round coloured tile, name over email, with their teams (the first two as chips, the rest behind **+N**, which lists
   every team with the person's role in it, so 10+ teams never break the row) and their role,
   and **Make Admin** / **Remove Admin** (never the last).
+  **Import From CSV** sits beside **Find a person** (and Invite People links to it): many people at once from a
+  spreadsheet, checked and reported before anything is saved ([organisations.md "Importing people from a
+  CSV"](../003-accounts/organisations.md#importing-people-from-a-csv)).
 - **Billing**: the organisation's subscription ([subscription.md](../019-subscription/subscription.md#organisations)):
   its state, **Subscribe** or **Manage Billing** (the portal: payment method, invoices, cancelling), "Pro for" (read
   "Pro for, once you subscribe" before it subscribes), and the seats and cost of each covered team and in total.

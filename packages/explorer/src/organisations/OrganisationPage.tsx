@@ -52,6 +52,7 @@ import {
   RenameOrganisationDialog,
   teamsToBringIn,
 } from './OrganisationDialogs';
+import { ImportPeopleDialog } from './ImportPeopleDialog';
 import { PeopleTab } from './PeopleTab';
 import { RestrictMembersDialog } from './RestrictMembersDialog';
 import { AiInTeamsDialog } from './AiInTeamsDialog';
@@ -144,6 +145,7 @@ type Asking =
   | null
   | { kind: 'new-team' }
   | { kind: 'invite' }
+  | { kind: 'import' }
   | { kind: 'rename' }
   | { kind: 'restrict' }
   | { kind: 'ai' }
@@ -429,6 +431,7 @@ function OrganisationView({
         ) : shown === 'people' ? (
           <PeopleTab
             page={page}
+            onImport={teams.host?.importPeople ? () => setAsking({ kind: 'import' }) : undefined}
             onAdmin={async (person, makeAdmin) => {
               const result = await teams.host?.setOrganisationAdmin?.(
                 organisation.id,
@@ -486,7 +489,22 @@ function OrganisationView({
           }}
         />
       ) : asking?.kind === 'invite' ? (
-        <InvitePeopleDialog page={page} onClose={() => setAsking(null)} onSent={reload} />
+        <InvitePeopleDialog
+          page={page}
+          onClose={() => setAsking(null)}
+          onSent={reload}
+          onImport={teams.host?.importPeople ? () => setAsking({ kind: 'import' }) : undefined}
+        />
+      ) : asking?.kind === 'import' ? (
+        <ImportPeopleDialog
+          organisation={organisation}
+          onClose={() => setAsking(null)}
+          onImported={changed}
+          onAudit={() => {
+            setAsking(null);
+            go('audit');
+          }}
+        />
       ) : asking?.kind === 'rename' ? (
         <RenameOrganisationDialog
           organisation={organisation}
