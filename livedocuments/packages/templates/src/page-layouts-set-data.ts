@@ -144,12 +144,13 @@ export function bigNumberPage(k: Kit): Element[] {
     ];
   }
   const roomy = H / u >= 140;
-  const stack = bigStack(k, 0, u * 14, W, 30, roomy ? 5 : 4.6);
+  // A page not much taller than A4's content (a 4:5 post, Letter) sets the figure smaller, so the chart keeps its room.
+  const stack = bigStack(k, 0, u * 14, W, roomy ? 30 : 24, roomy ? 5 : 4.6, !roomy);
   const factsY = above(k, src) - u * 14;
   return [
     ...top,
     ...stack.els,
-    ...bigChart(k, 0, stack.bottom + u * 7, W, factsY - u * 9),
+    ...bigChart(k, 0, stack.bottom + u * (roomy ? 7 : 5), W, factsY - u * (roomy ? 9 : 7)),
     ...facts(k, 0, factsY, W, BIG.facts),
     src,
   ];
@@ -376,7 +377,7 @@ export function trendStoryPage(k: Kit): Element[] {
   const headW = W - figW - u * 6;
   const head = square
     ? { els: [block(k, 0, u * 12, headW, TREND.title, bold(k, 5))] as Element[], bottom: 0 }
-    : intro(k, 0, u * 14, headW, TREND.title, roomy ? 6.2 : 5.8, TREND.lead, 3.2);
+    : intro(k, 0, u * 14, headW, TREND.title, roomy ? 6.2 : 5.2, TREND.lead, roomy ? 3.2 : 2.9);
   const headEnd = square ? below(k, head.els[0] as TextElement) : head.bottom;
   const fig = trendFigure(k, W - figW, u * (square ? 12 : 14), figW, square ? 10 : 12, true);
   const src = dataSource(k, 0, W, TREND.source);
@@ -394,13 +395,13 @@ export function trendStoryPage(k: Kit): Element[] {
       src,
     ];
   }
-  const momentsY = above(k, src) - u * 5 - u * 42.5;
+  const momentsY = above(k, src) - u * 5 - u * (roomy ? 42.5 : 36);
   return [
     ...top,
     ...head.els,
     ...fig.els,
     trendChart(k, 0, chartY, W, momentsY - u * 5 - chartY),
-    ...moments(k, 0, momentsY, W, above(k, src) - u * 3, roomy ? 3.4 : 3.2, false),
+    ...moments(k, 0, momentsY, W, above(k, src) - u * 3, roomy ? 3.4 : 2.9, false),
     src,
   ];
 }

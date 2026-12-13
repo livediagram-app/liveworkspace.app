@@ -160,8 +160,14 @@ function shareDoughnut(
   h: number,
   keyUnits = 2,
 ): Element[] {
-  const textSize = chartTextPx(k, w, h, keyUnits);
-  const { cx, cy, r } = doughnutHole(x, y, w - chartKeyWidth(w, h), h);
+  // The key's type is held to what fits its column: the longest name, its swatch and the gap beside it.
+  const keyW = chartKeyWidth(w, h);
+  const longest = Math.max(...SHARE.parts.map(([name]) => name.length));
+  const textSize = Math.min(
+    chartTextPx(k, w, h, keyUnits),
+    Math.floor(keyW / (longest * 0.58 + 2)),
+  );
+  const { cx, cy, r } = doughnutHole(x, y, w - keyW, h);
   const holeW = r * 1.5;
   const fig = figure(k, cx - holeW / 2, 0, holeW, SHARE.share, (r / k.u) * 0.62);
   const cap = muted(
@@ -265,7 +271,14 @@ export function marketSharePage(k: Kit): Element[] {
   return [
     ...top,
     ...head.els,
-    ...shareDoughnut(k, 0, head.bottom + u * 4, W, tableY - u * 5 - head.bottom - u * 4, 2.4),
+    ...shareDoughnut(
+      k,
+      0,
+      head.bottom + u * 4,
+      W,
+      tableY - u * 5 - head.bottom - u * 4,
+      roomy ? 2.4 : 2,
+    ),
     shareTable(k, 0, tableY, W, rowH),
     src,
   ];
@@ -404,8 +417,8 @@ export function pictogramPage(k: Kit): Element[] {
     ];
   }
   const roomy = H / u >= 140;
-  const stack = pictoStack(k, 0, u * 14, W, 26, roomy ? 4.8 : 4.4);
-  const rowsY = end - u * 6.5 - u * 33;
+  const stack = pictoStack(k, 0, u * 14, W, roomy ? 26 : 22, roomy ? 4.8 : 4.4);
+  const rowsY = end - u * 6.5 - u * (roomy ? 33 : 25);
   // The people fill the room between the words and the groups, five across.
   const room = rowsY - u * 7 - (stack.bottom + u * 6);
   const folk = people(k, 0, stack.bottom + u * 6, W, 5, Math.min(u * 20, room / 2));
@@ -413,7 +426,7 @@ export function pictogramPage(k: Kit): Element[] {
     ...top,
     ...stack.els,
     ...folk.els,
-    ...groupRows(k, 0, rowsY, W, end, roomy ? 3.6 : 3.4),
+    ...groupRows(k, 0, rowsY, W, end, roomy ? 3.6 : 3.2),
     src,
   ];
 }
