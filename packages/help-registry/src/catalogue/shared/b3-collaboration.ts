@@ -457,6 +457,25 @@ export const articles: Article[] = [
     ],
   },
   {
+    slug: 'import-people',
+    title: 'Importing People From a CSV',
+    description:
+      'Add many people to an organisation’s teams from a spreadsheet: checked and reported before anything is saved.',
+    keywords:
+      'import csv spreadsheet bulk mass upload people users invite many template first name last name email team role create missing teams send email invitations report skipped rows organisation admin',
+    category: 'Collaboration',
+    categorySlug: 'collaboration/teams',
+    parentSlug: 'teams',
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ],
+  },
+  {
     slug: 'roles-and-invites',
     title: 'Roles and Invites',
     description: 'Admin and Member roles, and inviting people by email.',

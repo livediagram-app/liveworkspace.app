@@ -134,6 +134,7 @@ export const ORDER: readonly string[] = [
   'user-interface/themes/changing-theme',
   'collaboration/teams/audit-log',
   'collaboration/teams/organisations',
+  'collaboration/teams/import-people',
   'collaboration/teams/roles-and-invites',
   'collaboration/teams/team-shared-projects',
   'collaboration/sharing/finding-community-documents',
