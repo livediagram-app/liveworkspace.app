@@ -643,7 +643,7 @@ built once here. It is shown here and, through each switched-on app's router, at
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
   view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
-  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings**, **Notifications** (the bell) and
+  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Google Drive's sync icon** (only while the person's Drive is connected; [drive.md](../005-drive/drive.md#the-explorers-sync-indicator)), **Settings**, **Notifications** (the bell) and
   **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), Search and
   Appearance named beside their icons on a wide screen (`md` up) and icons alone on a narrow one, Settings and the bell icons alone at every width (Settings named in its hover card, Work Tracker 1674), each 4px from the next from `sm` up so the space after
   Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and

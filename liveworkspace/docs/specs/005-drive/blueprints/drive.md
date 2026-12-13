@@ -40,7 +40,7 @@ Scope, by file:
 | `packages/drive/src/backoff.ts`                         | `backoffHit`, `writeIntervalMs`, `fallbackCheckMs`                                                                           |
 | `packages/drive/src/wire.ts`                            | `DRIVE_API_PATH`, every answer type, `DriveErrorCode`                                                                        |
 | `packages/drive/src/client.ts`                          | `createDriveClient` for the browser, the connect URL, `parseDriveOpenState`                                                  |
-| `packages/explorer/src/drive/*`                         | The Explorer's side: `useDriveSync` (the one read), `itemDriveState`, the marks, `DriveSyncFoot`, `DriveSyncPill`            |
+| `packages/explorer/src/drive/*`                         | The Explorer's side: `useDriveSync` (the one read), `itemDriveState`, the marks, `DriveSyncButton`, `DriveSyncPill`          |
 | `packages/drive/src/plan/*`                             | `buildSnapshot`, `planInbound`, `planAdoption`, `orderChanges`, `planOutbound`: pure planners                                |
 | `packages/drive/src/server/*`                           | Google OAuth, the Drive REST client, sealing, the consent `state`                                                            |
 

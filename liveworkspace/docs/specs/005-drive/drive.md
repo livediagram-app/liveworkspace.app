@@ -245,7 +245,8 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
   where the deployment offers Drive (`GET /api/drive/config` says so) and only to a signed-in person. In the Profile
   it sits right after Your Account (Onboarding Screen, Sign Out, Delete Account), never between its rows, and before
   Your Devices (Work Tracker 1772).
-- **The row is one row:** the cloud and "Google Drive" on the left; on the right the status and one button:
+- **The row is one row:** "Google Drive" on the left, after the one mark every Profile row carries (liveworkspace's,
+  as Cloud Sync is the account's, for every app; no second mark of its own, the owner, 2026-12-13: "double logo bad"); on the right the status and one button:
   **Connect** when not connected (held, still reading Connect, while the status says Connecting…), the neutral grey
   **Disconnect** when connected (reversible; the Drive files stay). Connected, the quoted root folder name under the
   card is a link to that folder in Google Drive, in a new tab, once its id is known. On a narrow screen the status
@@ -336,7 +337,7 @@ focus (its tooltip and its accessible name are the same words):
 | Waiting | a small ring, a quarter of it lit, turning slowly (2.4 s a turn)   | blue   | Waiting to sync to Google Drive                            |
 | Syncing | the same ring, three quarters lit, turning smoothly (0.9 s a turn) | blue   | Syncing to Google Drive…                                   |
 | Synced  | a check, which draws itself in once when a sync settles            | green  | Synced to Google Drive                                     |
-| Failed  | `cloud-alert`'s exclamation                                        | amber  | Couldn't sync to Google Drive. Trying again automatically. |
+| Failed  | `cloud-alert`'s exclamation                                        | red    | Couldn't sync to Google Drive. Trying again automatically. |
 
 The motion is CSS only (one `transform` animation per mark, on the compositor), so a page of cards costs no script
 per frame. Under reduced motion the ring stands still at its state's arc and the check appears without drawing.
@@ -361,33 +362,41 @@ yet known to the service), and every 5 s while a pass runs (backing off to 30 s 
 
 ### The Explorer's sync indicator
 
-At the foot of the Explorer's sidebar (Work Tracker 1780), for a connected person only, one quiet row says where their
-whole mirror stands, with the same cloud as the marks:
+In the Explorer's bottom bar (Work Tracker 1780; the owner, 2026-12-13: "not in the sidebar, I want a sync icon in the
+footer to the left of settings"), for a connected person only, one icon button sits immediately left of **Settings**,
+in the same place on a phone. It is the marks' cloud at the bar's icon size, and says where the whole mirror stands:
 
-| Phase     | The row                                                                    |
-| --------- | -------------------------------------------------------------------------- |
-| Pending   | the slow ring, "Waiting to sync" and the count ("3 changes")               |
-| Syncing   | the quick ring, "Syncing…" and the count                                   |
-| Synced    | the still check, "Synced to Google Drive", and "Last synced 2 min ago"     |
-| Attention | `cloud-alert` in the warning colour, "Sync needs attention" with the cause |
+| Phase     | The icon                                                              | Its name                                             |
+| --------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
+| Synced    | the quiet cloud with its green check                                  | Synced to Google Drive (and "Last synced 2 min ago") |
+| Pending   | the cloud with the ring, a quarter lit, turning slowly (2.4 s a turn) | Waiting to sync (and the count, "3 changes")         |
+| Syncing   | the same slow ring, three quarters lit                                | Syncing… (and the count)                             |
+| Attention | the whole cloud red, with `cloud-alert`'s exclamation                 | the cause, below                                     |
 
-Attention covers a failed item, a pass that failed (`error`) and a grant Google refused (Needs reconnecting); colour is
-never the only signal, the words say it. The row sits under the tree, sticky at the bottom of the sidebar while the
-tree scrolls, and on a phone at the foot of the sections drawer, so it never takes room from the pane.
+Attention covers a failed item ("Some changes couldn't sync"), a pass that failed (`error`, "Can't reach Google
+Drive") and a grant Google refused ("Google Drive needs reconnecting"); colour is never the only signal, the name says
+it. The ring is calm in the bar at every phase (one slow turn, the arc alone telling waiting from syncing), CSS only,
+and still under reduced motion. Its hover card and its accessible name say the phase and the detail
+("Google Drive: Waiting to sync. 3 changes"). Nothing shows for someone not connected, a guest, or before the Drive
+read answers; its code is its own chunk, fetched only once the person is known to be connected, so the Explorer's
+first load carries none of it.
 
-The row is a button (its accessible name the whole status, `aria-expanded`) that opens a small panel in place just
-above it, inside the sidebar (no popover over the page); Escape and a press outside close it, focus going back to the
-row:
+Pressed, the icon (`aria-expanded`, `aria-haspopup="dialog"`) opens a popover above it, its right edge on the icon's
+(the shared `ResponsivePopover`); on a phone, where a popover over the bar has no room, the same content rises as a
+sheet from the bottom edge. Escape and a press outside close it, focus going back to the icon:
 
+- **The heading**: "Waiting for Google Drive" while anything is pending, else "Google Drive".
+- **When**: "Syncing now", "Next sync in about 20 sec" (from `nextPassAt`) or "Last synced 2 min ago".
 - **What's pending**: each item, with its app's logo and its own name, and what changed: **New**, **Saved**,
   **Renamed**, **Moved**, **In the Trash** (to be binned in Drive) or **Couldn't sync** (failed items first). At most 50
-  are listed, then "and n more". Nothing pending says "Everything is synced."
-- **When**: "Syncing now", "Next sync in about 20 sec" (from `nextPassAt`) or "Last synced 2 min ago".
+  are listed, then "and n more". Nothing pending says "Everything is synced." (or the cause, in Attention).
 - **Sync Now**, the service's Check now (`POST /api/drive/check`, at most every 30 s), which then reads the marks again
   as a pass does; and **Cloud Sync Settings**, which opens Settings › Account › Cloud Sync in place.
 
 It reads the same state as the marks (`GET /api/drive/marks` answers the service's pending list and the pass's timing),
-joined with the own items the Explorer has just seen change; it asks nothing of its own and nothing per item.
+joined with the own items the Explorer has just seen change; it asks nothing of its own and nothing per item. The
+Explorer draws the bar through its host's `footer` (as it draws the header through `header`), handing it the icon, so
+the icon reads the Explorer's one Drive state; the sidebar carries nothing of Drive's.
 
 ### My Work's Sync Enabled pill
 
@@ -451,7 +460,7 @@ What the browser draws, beyond what the sections above pin (`@liveworkspace/sett
   item made since the last read shows Waiting at once ([above](#the-explorer-shows-each-items-sync)). Config first;
   marks and the connection (for the banner, the pass and Cloud Sync's status) only for someone connected; read once
   per Explorer mount, on window focus at most every 30 s (`DRIVE_MARKS_MIN_GAP_MS`), and once after each pass that is
-  due while anything waits; no polling. One state (`DriveSyncProvider`) feeds the marks, the sidebar's indicator and
+  due while anything waits; no polling. One state (`DriveSyncProvider`) feeds the marks, the bottom bar's sync icon and
   My Work's pill. The host may pass `openCloudSync` to open Settings › Cloud Sync in place (the site does);
   without it the page goes to its own address with `?settings=profile&section=cloud-sync`. The notice ("Google Drive sync is paused.", **Reconnect**) is a warning in the toast
   stack, bottom centre ([Toasts](../016-notifications/toasts.md) "One place for everything that pops up"), and closes
