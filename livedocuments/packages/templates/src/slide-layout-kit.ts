@@ -6,9 +6,12 @@
 import {
   createPinnedArrow,
   LABEL_FONT_PX,
+  LABEL_LINE_HEIGHT,
   type Anchor,
   type Element,
   type ShapeElement,
+  type TextElement,
+  textWordsWidth,
 } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 
@@ -489,4 +492,95 @@ export function link(
     arrowEnds: 'none',
     ...(angled ? { arrowStyle: 'angled' as const } : {}),
   };
+}
+
+// ---------- The poster parts (Work Tracker 1765): display type past the slides' own, and the accent as a field.
+
+/** Poster type: display sizes for a slide whose type is the picture, each `[16:9, 4:3]` units tall, bold. A headline
+ *  that is the whole page, a figure that is the picture (capped so one line of it fits its column, `posterFigure`), a
+ *  name set colossal, and the smaller steps that sit beside them. */
+export const POSTER_TYPE = {
+  headline: [22, 17],
+  figure: [40, 30],
+  day: [44, 34],
+  name: [27, 20],
+  title: [12, 8.5],
+  event: [14, 11],
+  month: [12, 10],
+  quote: [13, 10],
+  mark: [24, 20],
+  post: [10, 10],
+  statement: [6.4, 5],
+} as const;
+
+export type PosterSize = keyof typeof POSTER_TYPE;
+
+/** Poster type of `size`, bold, a step smaller on a 4:3 slide. */
+export function posterType(k: Kit, size: PosterSize) {
+  const [wide, narrow] = POSTER_TYPE[size];
+  return display(k, wide, narrow);
+}
+
+/** The height of `lines` lines of poster type `size`, at the canvas's line spacing. */
+export function posterLines(k: Kit, size: PosterSize, lines: number): number {
+  const [wide, narrow] = POSTER_TYPE[size];
+  return k.u * (narrowSlide(k) ? narrow : wide) * LABEL_LINE_HEIGHT * lines;
+}
+
+// How much wider than its words a poster figure's box is: wider than the canvas's hug (a box within 1.15 of its words
+// grows with typing, text-fit.ts), so it stays a column and a longer figure written in shrinks rather than widening.
+const FIGURE_ROOM = 1.2;
+
+/** A figure or a name set as poster type, as large as `size` but never larger than one line of it fits `w` with room
+ *  to spare (FIGURE_ROOM, measured as the canvas measures its words; a figure the canvas would break between its
+ *  characters rather than wrap), its box one line tall, so a longer one written in shrinks rather than wrapping. */
+export function posterFigure(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  label: string,
+  size: PosterSize,
+  extra: Partial<TextElement> = {},
+): TextElement {
+  const type = posterType(k, size);
+  const words = textWordsWidth({ ...type, label, textAlignY: 'top' } as TextElement);
+  const room = w / FIGURE_ROOM;
+  const textScale =
+    words > room ? Math.floor(type.textScale * (room / words) * 100) / 100 : type.textScale;
+  return k.text(x, y, w, Math.ceil(LABEL_FONT_PX.lg * textScale * LABEL_LINE_HEIGHT), label, {
+    ...type,
+    textScale,
+    textAlignY: 'top',
+    ...extra,
+  });
+}
+
+/** An accent field: a panel in the theme's accent, solid (Bold), square-cornered and borderless, set to the page's
+ *  edges on the sides it touches (`x`, `y`, `w`, `h` may reach past the box by its bleed). It carries the accent where
+ *  a photo layout carries a picture; its words are near white (`onAccent`, `onAccentQuiet`). */
+export function accentField(k: Kit, x: number, y: number, w: number, h: number): ShapeElement {
+  return accentShape(k, 'square', x, y, w, h, { borderRadius: 'none', strokeWidth: 'none' });
+}
+
+// Secondary words over the solid accent: near white at this strength, which keeps them readable on every theme's
+// accent, where the page's quieter ink (MUTED_INK) would fade into it.
+export const ON_ACCENT_QUIET = 0.84;
+// A rule over the solid accent: near white this strong, a faint line on every theme's accent.
+const ON_ACCENT_RULE_OPACITY = 0.45;
+
+/** Secondary words over the solid accent: near white (ON_ACCENT), a little quieter (ON_ACCENT_QUIET). */
+export function onAccentQuiet<E extends Element>(el: E): E {
+  return { ...el, textColor: ON_ACCENT, opacity: ON_ACCENT_QUIET };
+}
+
+/** A rule over the solid accent: a hairline in near white, part see-through, doing a job (over who said it). */
+export function onAccentRule(k: Kit, x: number, y: number, w: number): Element {
+  return k.shape('square', x, y, w, Math.max(1, k.u * HAIRLINE_UNITS), {
+    label: '',
+    fillColor: ON_ACCENT,
+    strokeColor: 'transparent',
+    strokeWidth: 'none',
+    opacity: ON_ACCENT_RULE_OPACITY,
+  });
 }

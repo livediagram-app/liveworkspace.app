@@ -2,7 +2,7 @@
 // under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
 // also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
 // (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts,
-// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts, slide-layouts-design.ts, slide-layouts-detail.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts, slide-layouts-design.ts, slide-layouts-detail.ts, slide-layouts-posters.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
 // 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -19,6 +19,7 @@ import { DETAIL_SLIDE_LAYOUTS, type DetailSlideLayoutId } from './slide-layouts-
 import { slideTeam } from './slide-layouts-carried-plans';
 import type { LayoutCategoryId } from './layout-categories';
 import { MEDIA_SLIDE_LAYOUTS, type MediaSlideLayoutId } from './slide-layouts-media';
+import { POSTER_SLIDE_LAYOUTS, type PosterSlideLayoutId } from './slide-layouts-posters';
 import { teamThreeSlide } from './slide-layouts-designed';
 import {
   callToActionSlide,
@@ -37,6 +38,7 @@ export type SlideLayoutId =
   | IntroSlideLayoutId
   | AgendaSlideLayoutId
   | MediaSlideLayoutId
+  | PosterSlideLayoutId
   | ContentSlideLayoutId
   | HighlightsSlideLayoutId
   | DataSlideLayoutId
@@ -111,9 +113,11 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...INTRO_SLIDE_LAYOUTS,
   ...AGENDA_SLIDE_LAYOUTS,
   ...CONTENT_SLIDE_LAYOUTS,
-  // The Highlights ones (slide-layouts-highlights.ts), then the Media ones (slide-layouts-media.ts).
+  // The Highlights ones (slide-layouts-highlights.ts), then the Media ones: the photo slides (slide-layouts-media.ts),
+  // then the posters and social graphics (slide-layouts-posters.ts).
   ...HIGHLIGHTS_SLIDE_LAYOUTS,
   ...MEDIA_SLIDE_LAYOUTS,
+  ...POSTER_SLIDE_LAYOUTS,
   ...DATA_SLIDE_LAYOUTS,
   // The Steps ones (slide-layouts-steps.ts).
   ...STEPS_SLIDE_LAYOUTS,

@@ -432,55 +432,56 @@ const media = (
   build: (b) => build(kit(b)),
 });
 
-// Each description says what the layout is, its whenToUse when to reach for it, when not to, and what to fill in.
+// Each description says what the layout is; its whenToUse, one tight line (the draft's layout ask lists all of Media,
+// photos and posters, at once), when to reach for it, when not to, and what to fill in.
 export const MEDIA_SLIDE_LAYOUTS: readonly MediaLayout[] = [
   media(
     'slide-full-bleed-photo',
     'Full Bleed Photo',
     'One photo filling the slide to its edges, a headline and a line on a dark panel, and a credit',
-    'One strong photo makes the point: a place, a moment, a mood. Not when it needs explaining (Photo and Words). Fill the headline (under 8 words), a line, the place and date, and a short credit.',
+    'One photo makes the point. Not one to explain (Photo and Words). Fill headline, line, place and date, credit.',
     fullBleedPhotoSlide,
   ),
   media(
     'slide-photo-words',
     'Photo and Words',
     'A photo filling the left two-fifths, the title, a paragraph and three labelled facts beside it',
-    'Says what one photo shows, in a few sentences. Not for several photos (Photo Gallery). Fill the title (under 8 words), a paragraph of one or two sentences, the eyebrow, and three facts (where, when, who).',
+    'Says what one photo shows. Not several (Photo Gallery). Fill title, a short paragraph, where, when, who.',
     photoWordsSlide,
   ),
   media(
     'slide-photo-gallery',
     'Photo Gallery',
     'One large photo and two smaller beside it, each with a numbered caption, under a title',
-    'Three related photos of one subject, each named. Not for photos in time order (Photo Story) or a change (Before and After). Fill the title (one line), the eyebrow and three short captions.',
+    'Three photos of one subject. Not in time order (Photo Story). Fill title, eyebrow, three captions.',
     photoGallerySlide,
   ),
   media(
     'slide-product-shot',
     'Product Shot',
     "A product's name set huge, a pitch and three specs, its picture whole on a soft panel",
-    'One physical product to launch or sell. Not for a software screen (Screenshot). Fill the name (1 to 3 words), a one-sentence pitch, the pill, and three specs as a label and a short figure (14 h, £349).',
+    'A physical product. Not a software screen (Screenshot). Fill name, pitch, pill, three specs (14 h).',
     productShotSlide,
   ),
   media(
     'slide-screenshot',
     'Screenshot',
     'A centred title over a screenshot in a window frame rising from the foot of the slide',
-    'A software screen, a page or a feature in a release. Not for a physical product (Product Shot) or a screen whose parts need notes (Walkthrough). Fill the title (under 10 words) and the eyebrow.',
+    'A software screen or feature. Not one to annotate (Walkthrough). Fill title (under 10 words), eyebrow.',
     screenshotSlide,
   ),
   media(
     'slide-before-after',
     'Before and After',
     'Two photos side by side labelled Before and After, and three results under them',
-    'Two states of one place or thing: a repair, a redesign, a clean-up. Not for two options to choose between (Detail). Fill the title (one line), the eyebrow, the two labels, and three results as a figure and a caption naming its unit.',
+    'Two states of one thing. Not two options (Detail). Fill title, eyebrow, labels, three results with units.',
     beforeAfterSlide,
   ),
   media(
     'slide-photo-story',
     'Photo Story',
     'Three photos in a row along a rail, a time and a caption under each',
-    'What happened in order, one photo per moment: a day, a visit, a process. Not for photos with no order (Photo Gallery). Fill the title (one line), the eyebrow, three times, and a caption of under 10 words each.',
+    'Moments in order, a photo each. Not unordered (Photo Gallery). Fill title, eyebrow, three times, captions.',
     photoStorySlide,
   ),
 ];
