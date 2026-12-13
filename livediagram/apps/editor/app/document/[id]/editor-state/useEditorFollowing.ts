@@ -13,6 +13,7 @@ import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { boundsOfElements } from '@liveworkspace/workbench/lib/changeset-reveals';
 import { aiDrawPanelBox } from '@/lib/reveal-frame';
 import { fitPadding } from '@/lib/tab-fit-view';
+import { takeTemplateLanding } from '@/lib/template-landing';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorSelectionSlice } from './useEditorSelection';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
@@ -56,6 +57,7 @@ export function useEditorFollowing({
     isCentredOn,
     fitToScreen,
     landOnTab,
+    landOnTemplate,
     viewport,
   } = fromViewport;
 
@@ -171,7 +173,10 @@ export function useEditorFollowing({
     fitToScreen: () => {
       // An embed shows the whole canvas, fitted to its frame, never a phone's focus on one element: a narrow frame is
       // not a phone (liveworkspace/docs/specs/004-index/live-embeds.md "The frame", Work Tracker 1386).
+      // A template that has just landed opens on its own view (lib/template-landing.ts); the mark is spent here.
+      const template = takeTemplateLanding(activeId);
       if (embedMode) fitToScreen();
+      else if (template) landOnTemplate();
       else landOnTab();
       focusLanding.afterTabFit(activeId);
     },
