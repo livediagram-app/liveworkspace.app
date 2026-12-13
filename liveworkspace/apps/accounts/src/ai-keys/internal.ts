@@ -11,6 +11,7 @@ import type { Auth } from '../auth.ts';
 import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
 import { readAiOff } from './ai-off.ts';
+import { readMemberTeamAiOff } from './no-ai-scopes.ts';
 import { aiKeySecrets, AiKeySealError, openAiKey } from './seal.ts';
 import { ownerOf, readApplyingKeys, type AiKeyRow } from './store.ts';
 
@@ -80,7 +81,12 @@ export async function handleAiKeyInternal(
   ]);
   // No AI (ai-keys.md "No AI"): the person turned every AI feature off, so no app runs a model for them, on a key or
   // on built-in AI. Said before the secret's check, so it holds on a deployment that keeps no keys too.
-  if (off) return noStore({ error: 'ai_off' }, 403);
+  if (off) return noStore({ error: 'ai_off', by: 'account' }, 403);
+  // The team's work with AI turned off by its admins or its organisation's: refused the same way.
+  if (typeof teamId === 'string') {
+    const by = await readMemberTeamAiOff(env.AUTH_DB, person, teamId);
+    if (by) return noStore({ error: 'ai_off', by }, 403);
+  }
   const secrets = aiKeySecrets(env);
   if (!secrets) return error(503, 'ai_keys_unavailable');
   const row: AiKeyRow | null = keys.team ?? keys.account;

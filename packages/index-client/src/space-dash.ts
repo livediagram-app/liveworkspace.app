@@ -2,7 +2,7 @@
 // dashboard"): what `GET /space-dash` answers for My Work or one team, in one bounded read. Shared by the index (which
 // answers it) and the Explorer (which draws it).
 
-import type { ItemEditor } from './home-dash';
+import type { ItemEditor, ItemPresence, LiveNowItem } from './home-dash';
 import type { Item } from './types';
 
 /** How far a count goes: past it the answer says `more` ("999+"). */
@@ -22,6 +22,8 @@ export const SPACE_DASH_EVENTS_PER_ITEM = 3;
 export const SPACE_DASH_TRASH_MAX = 4;
 /** How many of a space's trashed items the due order and "leaving soon" walk, the longest there first. */
 export const SPACE_DASH_TRASH_SCAN = 2000;
+/** The most Most Used rows a space's Dashboard lists. */
+export const SPACE_DASH_USED_MAX = 6;
 
 /** The most items with a share link the Shared by Link card holds (five shown, the rest unfolded in place). */
 export const SPACE_DASH_LINKS_MAX = 20;
@@ -122,6 +124,14 @@ export type SpaceDash = {
   /** Absent from an index older than Work Tracker 1687. */
   trash?: SpaceDashTrash;
   links?: SpaceDashLinks;
+  /** Live Now on a space's Dashboard: its items changed in the past hour. Absent from an older index. */
+  live?: LiveNowItem[];
+  /** The person's pins in this space, in their order; absent from an older index. */
+  pins?: Item[];
+  /** The person's most opened items in this space over the past 14 days; absent from an older index. */
+  used?: { item: Item; opens: number }[];
+  /** The live calls on the answer's items, by item id; absent from an older index. */
+  calls?: Record<string, ItemPresence>;
 };
 
 /** A count read with one row past the cap, as the answer carries it. */

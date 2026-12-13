@@ -8,8 +8,7 @@ import {
   test,
 } from './fixtures';
 
-// The Files tab, named by its word and the count beside it once known ("Files 3"), which shows on every tab since
-// Work Tracker 1756.
+// The Files tab, named by its word and the count beside it once known ("Files 3"), which shows on every tab.
 const FILES_TAB = /^Files\s*[\d,]*$/;
 
 // What livediagram owns of the shared Explorer (@liveworkspace/explorer, liveworkspace/docs/specs/004-index/one-explorer.md): the
@@ -27,8 +26,7 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-// My Work opens on its Dashboard while it holds files, else on Files (one-explorer.md "A space's tabs", Work Tracker
-// 1756); its list is the Files tab.
+// My Work opens on its Dashboard (one-explorer.md "A space's Dashboard"), files or none; its list is the Files tab.
 async function showMyWorkFiles(page: Page): Promise<void> {
   await showView(page, 'My Work');
   await page.getByRole('tab', { name: FILES_TAB }).click();

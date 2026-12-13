@@ -378,11 +378,15 @@ export function createIndexClient({
     // person is not in answers 404.
     // `all`: every space the person is in, for Home's widgets (one-explorer.md "One set of widgets").
     spaceDash: (
-      query: { team?: string | null; all?: boolean } = {},
+      query: { team?: string | null; all?: boolean; app?: App | null } = {},
       options: RequestOptions = {},
     ) =>
       call<SpaceDash>('/space-dash', {
-        query: query.all ? { all: 1 } : { team: query.team ?? undefined },
+        query: {
+          ...(query.all ? { all: 1 } : { team: query.team ?? undefined }),
+          // One app's items only, as the Explorer's Which apps narrows to it.
+          ...(query.app ? { app: query.app } : {}),
+        },
         signal: options.signal,
       }),
 

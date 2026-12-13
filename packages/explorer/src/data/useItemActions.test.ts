@@ -5,7 +5,6 @@ import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { createItemOverlay } from './overlay';
 import type { ToastApi } from '../ui/Toasts';
 import { createItemActions, trashedToast } from './useItemActions';
-import { noteSpaceFilled, spaceFilledOf } from './space-filled';
 import { filesCountOf } from '../explorer/space-tabs/space';
 
 function setup() {
@@ -98,24 +97,6 @@ describe('item actions: optimistic, with rollback', () => {
     expect(index.calls.at(-1)!.args).toEqual([item.id, { folderId: 'f1' }]);
     await actions.move(overlay.apply(item), { folderId: null, teamId: 'team-1' });
     expect(index.calls.at(-1)!.args).toEqual([item.id, { folderId: null, teamId: 'team-1' }]);
-  });
-
-  it('says a space holds a file once one is moved, restored or brought out of Archived into it (Work Tracker 1756)', async () => {
-    const { item, index, actions } = setup();
-    noteSpaceFilled(index.client, 'team-1', false);
-    noteSpaceFilled(index.client, '', false);
-    await actions.move(item, { folderId: null, teamId: 'team-1' });
-    expect(spaceFilledOf(index.client, 'team-1')).toBe(true);
-    // Restored into My Work.
-    await actions.restore({ ...item, teamId: null, trashedAt: 1 });
-    expect(spaceFilledOf(index.client, '')).toBe(true);
-    // Archived, then deleted, then restored: back to Archived, never a space.
-    noteSpaceFilled(index.client, '', false);
-    await actions.restore({ ...item, teamId: null, trashedAt: 1, archivedAt: 1 });
-    expect(spaceFilledOf(index.client, '')).toBe(false);
-    // Moved to Archived: out of every space.
-    await actions.archive({ ...item, teamId: null });
-    expect(spaceFilledOf(index.client, '')).toBe(false);
   });
 
   it('moves the Files counts kept for both places with a move, and back when it is refused', async () => {

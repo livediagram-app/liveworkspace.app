@@ -18,7 +18,7 @@ import {
 import type { BrandApp } from '@liveworkspace/brand';
 import { AnimatedHeightBox } from '@liveworkspace/workbench/components/primitives/AnimatedHeightBox';
 import { APP_ITEMS } from '@liveworkspace/sites';
-import { ONBOARDING_STEPS, type OnboardingState } from '@liveworkspace/settings/onboarding';
+import type { OnboardingState } from '@liveworkspace/settings/onboarding';
 import { requestProfileHost, type Profile, type ProfileHost } from '@liveworkspace/settings-ui';
 import type { SettingsRequest } from '@liveworkspace/settings-ui/request';
 import { appImportHref } from '@liveworkspace/explorer/imports';
@@ -35,6 +35,7 @@ import { cloudSyncHost } from '@/lib/drive/client';
 import { appOrigin } from '@/lib/explorer/page-app';
 import { ONBOARDING_TELEMETRY, setExplorerConsent } from '@/lib/explorer/telemetry';
 import {
+  flowSteps,
   readOnboardingSetting,
   STEP_LABELS,
   STEP_TITLES,
@@ -89,6 +90,7 @@ import { TeamStep, type MadeTeam } from './TeamStep';
 import { ToolsStep } from './ToolsStep';
 import { FAINT, GLASS, INK, MUTED, Pill } from './ui';
 import { wornColour, YouStep } from './YouStep';
+import { ProStep } from './ProStep';
 import { forgetWelcome, moveDirection, recallWelcome, stepHref } from './welcome-memory';
 
 const request: SettingsRequest = accountApi;
@@ -243,6 +245,8 @@ export function Flow({
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [toolsLive, setToolsLive] = useState(false);
+  // Pro: whether it is on offer (the person on Free), so Continue says Not Now.
+  const [proOffered, setProOffered] = useState(true);
   const [startApp, setStartApp] = useState<BrandApp>(boot.startApp ?? 'livediagram');
   // The template chosen on Start once an app is (null: the app's own starting point), and the app whose templates show.
   const [startTemplate, setStartTemplate] = useState<StartTemplate | null>(null);
@@ -485,7 +489,7 @@ export function Flow({
     ? ''
     : startUnpicked
       ? 'Pick a Starting Point'
-      : primaryLabel(screen, { toolsConnected: toolsLive, startLabel });
+      : primaryLabel(screen, { toolsConnected: toolsLive, startLabel, proOffered });
 
   const stepBody = (() => {
     switch (screen) {
@@ -524,6 +528,24 @@ export function Flow({
         return <AiStep request={request} />;
       case 'tools':
         return <ToolsStep request={request} onLive={setToolsLive} />;
+      case 'pro':
+        return (
+          <ProStep
+            onOffered={setProOffered}
+            beforeCheckout={async () => {
+              // Pro done and the flow at Start, saved before the page leaves for the checkout, which comes back here
+              // to the address it left (subscription.md "Back from the checkout"): so the welcome opens at Start.
+              ONBOARDING_TELEMETRY.pick('Pro.Checkout');
+              apply([(s) => complete(s, 'pro'), (s) => arrive(s, 'start')]);
+              window.history.replaceState(
+                { welcome: 'start' },
+                '',
+                stepHref(window.location.href, 'start'),
+              );
+              if (!boot.quiet) await writeOnboarding(state.current);
+            }}
+          />
+        );
       case 'start':
         return (
           <StartStep
@@ -567,7 +589,7 @@ export function Flow({
                   key={`n-${stepNo}`}
                   className={`animate-fade-in text-[13px] font-semibold lg:hidden ${MUTED}`}
                 >
-                  {stepNo + 1} of {ONBOARDING_STEPS.length}
+                  {stepNo + 1} of {flowSteps().length}
                 </span>
               ) : null}
               {screen !== 'finish' ? (
@@ -688,7 +710,7 @@ export function Flow({
                         className="text-emerald-700 dark:text-emerald-400"
                       />
                       <span key={`saved-${stepNo}`} className="animate-fade-in">
-                        Saved as you go · {stepNo + 1} of {ONBOARDING_STEPS.length}
+                        Saved as you go · {stepNo + 1} of {flowSteps().length}
                       </span>
                     </span>
                     {stepNo > 0 ? (

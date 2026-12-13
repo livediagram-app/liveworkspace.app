@@ -140,7 +140,7 @@ describe('spaceHostsOf', () => {
 
 describe('a space’s tabs', () => {
   it('gives My Work its Dashboard, Files, Assets and Trash, Assets unfolding to Images', async () => {
-    // Something in the Trash: its tab shows (Work Tracker 1716). A live file: the Dashboard's does (Work Tracker 1756).
+    // Something in the Trash: its tab shows (Work Tracker 1716).
     const index = createFakeIndex({
       items: [makeItem(1, { trashedAt: Date.now() - 1000 }), makeItem(2)],
     });

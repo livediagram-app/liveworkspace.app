@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 // The resvg WASM renderer cannot load in plain node (see tools.test.ts); the Pages tools never render.
 vi.mock('./image-result', () => ({ imageResult: () => ({ content: [] }) }));
 
@@ -261,6 +261,15 @@ const texts = (els: Element[]) =>
 const TIME = PAGE_LAYOUTS.filter((l) => l.category === 'time');
 
 describe('the Time infographics filled through the MCP', () => {
+  // Month Calendar reads the clock for the month it draws when none is named.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 13, 12));
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   it('has realistic words for every Time layout', () => {
     expect(TIME.map((l) => l.id).sort()).toEqual(Object.keys(REAL).sort());
   });
@@ -298,4 +307,61 @@ describe('the Time infographics filled through the MCP', () => {
       }
     });
   }
+
+  // Work Tracker 1746 (the editor check): on a square, Key Dates sets two columns, so a longer event name takes two
+  // lines; its box holds them, over its line rather than into it.
+  it('key-dates: names of two lines on a square fit their room, clear of the lines under them', async () => {
+    const api = applyingApi();
+    const client = await connectTestClient(api.handler);
+    const text = { ...REAL['key-dates']!, body: [...REAL['key-dates']!.body!] };
+    text.body[4] = 'Parents’ consultation evening';
+    text.body[16] = 'Annual general meeting and committee elections';
+    const out = (await client.callTool({
+      name: 'change_pages',
+      arguments: {
+        documentId: 'd1',
+        changes: [{ op: 'add', kind: 'infographic', size: 'square', layout: 'key-dates', text }],
+      },
+    })) as { isError?: boolean; content: { text: string }[] };
+    expect(out.isError, out.content[0]?.text).toBeFalsy();
+    const ts = texts(api.tab().elements);
+    for (const name of [
+      'Parents’ consultation evening',
+      'Annual general meeting and committee elections',
+    ]) {
+      const el = ts.find((t) => t.label === name)!;
+      expect(el, name).toBeDefined();
+      expect(shrinkTextToBox(el), name).toBe(el);
+      // The line under the name starts where the name's box ends.
+      const under = ts.find((t) => t !== el && Math.abs(t.x - el.x) < 1 && t.y >= el.y + 1)!;
+      expect(under.y, name).toBeGreaterThanOrEqual(el.y + el.height - 1);
+    }
+  });
+
+  // Work Tracker 1746 (decided): a calendar filled for a month the words name draws that month's grid.
+  it('month-calendar: filled for September, draws September 2027 from its Wednesday', async () => {
+    const api = applyingApi();
+    const client = await connectTestClient(api.handler);
+    await client.callTool({
+      name: 'change_pages',
+      arguments: {
+        documentId: 'd1',
+        changes: [
+          {
+            op: 'add',
+            kind: 'infographic',
+            size: 'a4',
+            layout: 'month-calendar',
+            text: REAL['month-calendar'],
+          },
+        ],
+      },
+    });
+    const ts = texts(api.tab().elements);
+    const days = ts.filter((t) => /^\d{1,2}$/.test(t.label ?? ''));
+    expect(days.map((t) => t.label)).toEqual(Array.from({ length: 30 }, (_, i) => String(i + 1)));
+    // 1 September 2027 is a Wednesday: under WED.
+    const wed = ts.find((t) => t.label === 'WED')!;
+    expect(Math.abs(days[0]!.x - wed.x)).toBeLessThan(10);
+  });
 });

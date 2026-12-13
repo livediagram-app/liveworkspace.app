@@ -225,7 +225,7 @@ export const TIME_SET_LAYOUTS: readonly PageLayout[] = [
     label: 'Month Calendar',
     description: 'A month as a grid, the days with something on tinted, and the five events listed',
     whenToUse:
-      'Events across one month. Not dates over a term (Key Dates). Fill title, lead, 5 events, when.',
+      'A month of events. Not a term (Key Dates). Name the month; place again for another. Fill 5 events.',
     build: (b) => monthCalendarPage(kit(b)),
   },
   {

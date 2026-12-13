@@ -89,7 +89,8 @@ function planChart(k: Kit, w: number, y: number, bottom: number, labelW: number)
     els.push(
       hairline(k, 0, ry, w),
       ...rowWords(units, ry, name, owner),
-      // The span one progress bar, filled to how far it has got with no percentage: its track the Tinted preset.
+      // The span one progress bar, filled to how far it has got with no percentage: its track the Tinted preset, which the
+      // renderer holds off the page in every theme's light and dark halves (progressTrackColour).
       k.shape(
         'progress-bar',
         at(from) + u * 0.6,

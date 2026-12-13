@@ -46,6 +46,11 @@ describe('normaliseHomeLayout', () => {
       links: 0,
       trash: 0,
       activity: 0,
+      waiting: 0,
+      due: 0,
+      calls: 0,
+      forms: 0,
+      automations: 0,
     });
     expect(normaliseHomeLayout(null)).toEqual(HOME_LAYOUT_DEFAULT);
   });

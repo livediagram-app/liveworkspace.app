@@ -217,6 +217,7 @@ function horizon(
   units: number,
   gap: number,
   side = false,
+  row = false,
 ) {
   const { u } = k;
   const [name, when, items] = ROADMAP.horizons[i]!;
@@ -243,8 +244,8 @@ function horizon(
   }
   const ix = x + sideW;
   const iw = w - sideW;
-  if (side && i === 2) {
-    // Later, beside its pill: its names in a row, each over a hairline, quieter.
+  if ((side || row) && i === 2) {
+    // Later, beside its pill (or under it, `row`): its names in a row, each over a hairline, quieter.
     const cw = (iw - u * 4 * (items.length - 1)) / items.length;
     let end = iy;
     items.forEach(([item], c) => {
@@ -270,7 +271,8 @@ function horizon(
 }
 
 /** Roadmap: a header line, the title and a lead, then Now on a soft panel, Next and Later, certainty fading down the
- *  page; a square and a landscape page set the three as columns, Now on its panel. */
+ *  page; a 4:5 post and a landscape page set the three as columns, Now on its panel; a square sets Now and Next side by
+ *  side and Later across the foot. */
 export function roadmapPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -288,6 +290,25 @@ export function roadmapPage(k: Kit): Element[] {
   const stacked = shape === 'tall' && H >= W * STACK_FROM;
   const pad = u * (stacked ? 4 : 3);
   const minGap = u * 2.5;
+  if (shape === 'square') {
+    // Now on its panel down the left and Next down the right, then Later across the foot, its pill and when on the left
+    // and its names in a row, as on a tall page.
+    const colGap = u * 5;
+    const lw = (W - colGap) / 2;
+    const rx = lw + colGap;
+    const parts = (units: number, gap: number) => {
+      const now = horizon(k, 0, pad, y0 + pad, lw - 2 * pad, units, gap);
+      const next = horizon(k, 1, rx, y0 + pad, W - rx, units, gap);
+      const panelEnd = Math.max(now.end, next.end) + pad;
+      const later = horizon(k, 2, 0, panelEnd + gap * 2, W, units, gap, true);
+      return { els: [...now.els, ...next.els, ...later.els], panelEnd, end: later.end };
+    };
+    const units = largest(4.6, 2.4, (a) => parts(a, minGap).end <= H - 2);
+    // Five gaps: each column's head and the two between its items, and the two over Later.
+    const gap = spread(H - 2 - y0, parts(units, minGap).end - y0, 5, minGap);
+    const p = parts(units, gap);
+    return [...top, ...head.els, panel(k, 0, y0, lw, p.panelEnd - y0), ...p.els];
+  }
   if (!stacked) {
     // Three columns, Now's on a soft panel to the page's foot; one gap for all, so their rows line up.
     const colGap = u * 5;

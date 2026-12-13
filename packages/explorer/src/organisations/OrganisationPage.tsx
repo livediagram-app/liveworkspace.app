@@ -54,6 +54,7 @@ import {
 } from './OrganisationDialogs';
 import { PeopleTab } from './PeopleTab';
 import { RestrictMembersDialog } from './RestrictMembersDialog';
+import { AiInTeamsDialog } from './AiInTeamsDialog';
 import { ADMIN_PILL, PILL, PRIMARY_BUTTON, SECONDARY_BUTTON, TAB, TAB_OFF, TAB_ON } from './styles';
 import { TeamsTab } from './TeamsTab';
 
@@ -145,6 +146,7 @@ type Asking =
   | { kind: 'invite' }
   | { kind: 'rename' }
   | { kind: 'restrict' }
+  | { kind: 'ai' }
   | { kind: 'add-team' }
   | { kind: 'merge' }
   | { kind: 'delete-organisation' }
@@ -284,6 +286,11 @@ function OrganisationView({
                       : 'Restrict Members',
                   icon: <ShieldIcon />,
                   run: () => setAsking({ kind: 'restrict' }),
+                },
+                {
+                  label: organisation.noAi ? 'AI in Teams · Off' : 'AI in Teams',
+                  icon: <SparkleIcon />,
+                  run: () => setAsking({ kind: 'ai' }),
                 },
                 {
                   label: 'Add a Team',
@@ -482,6 +489,12 @@ function OrganisationView({
         <InvitePeopleDialog page={page} onClose={() => setAsking(null)} onSent={reload} />
       ) : asking?.kind === 'rename' ? (
         <RenameOrganisationDialog
+          organisation={organisation}
+          onClose={() => setAsking(null)}
+          onDone={changed}
+        />
+      ) : asking?.kind === 'ai' ? (
+        <AiInTeamsDialog
           organisation={organisation}
           onClose={() => setAsking(null)}
           onDone={changed}

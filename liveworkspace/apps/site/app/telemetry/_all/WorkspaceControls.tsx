@@ -26,6 +26,8 @@ const NAMES: Record<string, string> = {
   'Invitation.Joined': 'Team Invitation Joined',
   'Invitation.Declined': 'Team Invitation Declined',
   'Organisation.Restricted': 'Restrict Members On',
+  'Organisation.AiOff': 'AI in Teams Off',
+  'Organisation.AiOn': 'AI in Teams On',
   'Organisation.Unrestricted': 'Restrict Members Off',
   'Organisation.TeamRemoved': 'Removed From Organisation',
   'Organisation.UpgradeTeam': 'Upgrade Team',

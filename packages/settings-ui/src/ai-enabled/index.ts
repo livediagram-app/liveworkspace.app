@@ -45,10 +45,13 @@ const getEnabled = () => !current();
 // The server renders every AI entry point; the page's first render reads the kept answer.
 const getServerEnabled = () => true;
 
-/** Says the account's choice: every entry point on the page follows at once. Kept in the browser for the next load. */
-export function setAiOff(next: boolean): void {
+/** Says the account's choice: every entry point on the page follows at once. Kept in the browser for the next load,
+ *  unless `keep` is false: a team's work turned off by its admins is that page's alone, never the person's own. */
+export function setAiOff(next: boolean, keep = true): void {
   try {
-    if (next) window.localStorage.setItem(AI_OFF_STORAGE_KEY, '1');
+    if (!keep) {
+      // Not this person's choice: the browser's copy stays theirs.
+    } else if (next) window.localStorage.setItem(AI_OFF_STORAGE_KEY, '1');
     else window.localStorage.removeItem(AI_OFF_STORAGE_KEY);
   } catch {
     // A browser that keeps nothing reads the account again next load.
@@ -72,8 +75,13 @@ export function AiOnly({ children }: { children: ReactNode }) {
 }
 
 /** Starts reading the account's choice through `request` (its bearer or session door), and keeps reading it as above.
- *  Null `request`: no account (a guest, signed out), so AI is on. Answers the stop. */
-export function watchAiEnabled(request: SettingsRequest | null): () => void {
+ *  Null `request`: no account (a guest, signed out), so AI is on. With `teamId`, the page is that team's work: off too
+ *  while its admins or its organisation's turned AI off there (ai-keys.md "No AI for a team or an organisation").
+ *  Answers the stop. */
+export function watchAiEnabled(
+  request: SettingsRequest | null,
+  teamId: string | null = null,
+): () => void {
   if (!request) {
     setAiOff(false);
     return () => {};
@@ -84,11 +92,16 @@ export function watchAiEnabled(request: SettingsRequest | null): () => void {
   const read = async () => {
     const mine = ++latest;
     lastRead = Date.now();
-    const result = await request<{ off: unknown }>(AI_OFF_PATH);
+    const result = await request<{ off: unknown; by?: unknown }>(
+      teamId ? `${AI_OFF_PATH}?team=${encodeURIComponent(teamId)}` : AI_OFF_PATH,
+    );
     if (!live || mine !== latest) return;
     // A refusal for a guest or a signed-out page means no account choice; any other failure keeps what is known.
-    if (result.ok) setAiOff(result.data.off === true);
-    else if (result.status === 401) setAiOff(false);
+    // Off by the team or its organisation is this page's alone: the person's own copy is kept as it is.
+    if (result.ok) {
+      const byTeam = result.data.by === 'team' || result.data.by === 'organisation';
+      setAiOff(result.data.off === true, !byTeam);
+    } else if (result.status === 401) setAiOff(false);
   };
   const again = () => {
     if (Date.now() - lastRead >= REREAD_GAP_MS) void read();

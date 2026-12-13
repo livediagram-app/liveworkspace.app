@@ -83,6 +83,7 @@ type InboxNotice = {
   app: App;
   itemId: string;
   itemTitle: string;
+  itemTeamId: string | null;
   rule: string;
   text: string;
   at: number;
@@ -97,7 +98,7 @@ export function noticesQuery(
   reachArgs: readonly unknown[],
 ): { sql: string; args: unknown[] } {
   return {
-    sql: `SELECT n.id, n.app, n.item_id, i.title AS item_title, n.rule, n.text, n.at
+    sql: `SELECT n.id, n.app, n.item_id, i.title AS item_title, i.team_id AS item_team_id, n.rule, n.text, n.at
       FROM automation_notices n JOIN items i ON i.id = n.item_id
       WHERE n.person_id = ? AND n.at >= ? AND i.trashed_at IS NULL AND ${reachable}
       ORDER BY n.at DESC LIMIT ${AUTOMATION_NOTICES_READ_MAX}`,
@@ -110,6 +111,8 @@ export const noticeOf = (r: Record<string, unknown>): InboxNotice => ({
   app: r['app'] as App,
   itemId: String(r['item_id']),
   itemTitle: String(r['item_title'] ?? ''),
+  // The team whose library holds the item (null for a person's own), so a space's Dashboard lists its own.
+  itemTeamId: r['item_team_id'] == null ? null : String(r['item_team_id']),
   rule: String(r['rule']),
   text: String(r['text']),
   at: Number(r['at']),
