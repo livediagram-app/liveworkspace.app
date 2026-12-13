@@ -1,9 +1,7 @@
 // Model AI's conversations (docs/specs/032-model/model-ai.md "The panel"): one a tab, kept while the design is open
 // (never saved), so closing the panel, or going to another tab and back, finds the thread as it was. The store every
 // app's AI shares (@liveworkspace/ask/ai-turns, liveplanner's Plan AI too).
-import { createAiThreads, type AiTurnView } from '@liveworkspace/ask/ai-turns';
-
-export type ModelAiTurnView = AiTurnView;
+import { createAiThreads } from '@liveworkspace/ask/ai-turns';
 
 const store = createAiThreads();
 

@@ -19,7 +19,6 @@ export type Payload =
   | { kind: 'item'; item: Item }
   | { kind: 'folder'; folder: Folder }
   | { kind: 'local'; item: ThisBrowserItem };
-type DragKind = Payload['kind'];
 
 type DragStore = {
   get: () => Payload | null;
@@ -73,10 +72,4 @@ const NO_KIND = () => null;
 export function useDragPayload(): Payload | null {
   const store = useDragStore();
   return useSyncExternalStore(store.subscribe, store.get, NO_KIND);
-}
-
-/** What is being dragged in this Explorer right now, if anything. */
-export function useDragging(): DragKind | null {
-  const store = useDragStore();
-  return useSyncExternalStore(store.subscribe, () => store.get()?.kind ?? null, NO_KIND);
 }

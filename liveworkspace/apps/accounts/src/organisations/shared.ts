@@ -29,21 +29,6 @@ export type OrganisationChange =
   | 'billing_changed'
   | 'domains_changed';
 
-export const ORGANISATION_CHANGES: readonly OrganisationChange[] = [
-  'team_created',
-  'team_renamed',
-  'team_deleted',
-  'team_added',
-  'team_moved_out',
-  'admin_added',
-  'admin_removed',
-  'request_accepted',
-  'request_refused',
-  'renamed',
-  'merged',
-  'billing_changed',
-];
-
 /** A new organisation's id. The ones the migration made are `org_<teamId>`. */
 export const newOrganisationId = () => `org_${crypto.randomUUID()}`;
 

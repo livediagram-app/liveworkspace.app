@@ -163,5 +163,3 @@ export function useWelcomeDraft(session: WelcomeSession, doors: WelcomeDoors = W
     [steps, at, direction, visited, choices, busy, failure, go, choose, skip, finish],
   );
 }
-
-export type WelcomeDraft = ReturnType<typeof useWelcomeDraft>;

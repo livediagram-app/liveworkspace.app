@@ -36,11 +36,6 @@ const subscribe = (fn: () => void) => {
   return () => listeners.delete(fn);
 };
 
-/** For tests. */
-export function resetFolds(): void {
-  folds = null;
-}
-
 export function Section({
   title,
   fold,
