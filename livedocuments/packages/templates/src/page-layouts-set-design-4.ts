@@ -38,7 +38,7 @@ export const HUB = {
     ['Schools', 'Class visits every week'],
     ['Job club', 'CVs checked on Tuesdays'],
     ['Care homes', 'Books delivered every month'],
-    ['Food bank', 'Drop-offs in the foyer'],
+    ['Food bank', 'Donations'],
     ['Book groups', 'Nine groups, all ages'],
     ['The council', 'Advice desk on Fridays'],
   ] as const,

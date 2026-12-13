@@ -63,7 +63,7 @@ export function designIntro(
   };
   let at = units;
   while (lines(at) > 2 && at > units * 0.85) at *= 0.97;
-  const { props, bw } = balancedTitle(k, w, title, at, units * 0.85, { textAlignY: 'bottom' });
+  const { props, bw } = balancedTitle(k, w, title, at, units * 0.75, { textAlignY: 'bottom' });
   const t = block(k, x, u * 11, bw, title, props);
   const l = muted(
     balancedBlock(k, x, below(k, t) + u * 2, w * 0.88, lead, type(k, shape === 'tall' ? 3.5 : 3.2)),
@@ -109,10 +109,10 @@ function balancedTitle(
 export const WRAP_SLACK = [1.15, 1.1, 1.05, 1, 0.95];
 // The width as drawn and a little either side: what a text holds to where no width clears the whole range.
 const NEAR_SLACK = [1.05, 1, 0.95];
-// The canvas's wrap, from the width as measured to a twentieth wider: the browser sets Inter's display sizes tighter
-// than its advances or the 2D measure say (Hub and Spokes' "Collecting in the" fits 236px on the canvas, 246px
-// measured, 4% over), so a line the measure breaks may hold one more word there.
-export const CANVAS_SLACK = [1, 1.05];
+// The canvas's wrap, from the width as measured to a tenth wider: the browser sets Inter's display sizes tighter than
+// its advances or the 2D measure say (Hub and Spokes' "Drop-offs in the" fits a 169px A4 spoke line in the editor, where
+// the advances make it 184px, 9% over), so a line the measure breaks may hold one more word there.
+export const CANVAS_SLACK = [1, 1.05, 1.1];
 
 // The export's lines for a text, kept by everything that sets them but where the box sits: a layout tries the same text
 // at the same widths many times over (each width across the slack range, each size it fits), and a render is costly.

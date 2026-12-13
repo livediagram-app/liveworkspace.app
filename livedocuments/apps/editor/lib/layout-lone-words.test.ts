@@ -19,10 +19,11 @@ import { BOLD_EM, textAdvanceEm } from '@liveworkspace/model-core/text-advance';
 // title, lead or caption ends on a word alone, in the export's wrap or in the editor's. The editor wraps with the
 // canvas's 2D measure (layoutTextFace); this stands in Inter's own advances for it, the face the canvas sets them in,
 // and wraps as the canvas does: greedily, in the box less its padding and a pixel's reserve. The browser sets Inter's
-// display sizes tighter than its advances (Hub and Spokes' "Collecting in the" fits a square's 236px spoke line in the
-// browser, where the advances make it 246px, 4% over), so the editor's wrap is checked from the width as measured to a
-// twentieth wider, the range the layouts hold it to (CANVAS_SLACK); the export's wrap is its own and checked as drawn.
-const CANVAS_RANGE = [1, 1.05];
+// display sizes tighter than its advances: Hub and Spokes' "Drop-offs in the" fits a 169px A4 spoke line in the editor,
+// where the advances make it 184px (9% over), and "Collecting in the" a 236px square one at 246px (4% over). So the
+// editor's wrap is checked from the width as measured to a tenth wider, the range the layouts hold it to
+// (CANVAS_SLACK); the export's wrap is its own and checked as drawn. A caption of two words must keep to one line.
+const CANVAS_RANGE = [1, 1.05, 1.1];
 
 const interFace: TextFace = {
   measure: (s, font) => {
@@ -69,7 +70,11 @@ const CAPTIONS = new Set([
   'Class visits every week',
   'CVs checked on Tuesdays',
   'Books delivered every month',
-  'Drop-offs in the foyer',
+  'Ten days a month at any free desk',
+  'A lockable room for a team of four',
+  'Your own desk, open all hours',
+  'Running cost a year',
+  'A chain opening at the retail park',
   'Nine groups, all ages',
   'Advice desk on Fridays',
   'What you love doing',
@@ -115,6 +120,25 @@ describe('Design and Detail titles, leads and captions never end on a word alone
     expect(layouts).toHaveLength(14);
   });
 
+  it('catches the lines the editor stranded a word on, which the measure alone set whole', () => {
+    // Hub and Spokes' Food bank line as the editor placed it on A4 (169px at 24px) and on a square (236px at 31px):
+    // the measure breaks before the third word, the browser fitted it and left the last word alone.
+    const line = (label: string, width: number, px: number) =>
+      ({
+        type: 'text',
+        label,
+        width,
+        textScale: px / labelFontPx(readTextSize(undefined)),
+      }) as TextElement;
+    for (const el of [
+      line('Drop-offs in the foyer', 169, 24),
+      line('Collecting in the foyer', 236, 31.04),
+    ]) {
+      expect(endsAlone(editorLines(el))).toBe(false);
+      expect(CANVAS_RANGE.some((f) => endsAlone(editorLines(el, f)))).toBe(true);
+    }
+  });
+
   for (const [name, spec] of SHAPES) {
     for (const [how, face] of [
       ['in the editor', interFace],
@@ -125,7 +149,8 @@ describe('Design and Detail titles, leads and captions never end on a word alone
         const found: string[] = [];
         for (const l of layouts) {
           for (const el of checked(buildPageLayout(l.id, page as never, face))) {
-            if ((el.label ?? '').split(/\s+/).length < 3) continue;
+            const words = (el.label ?? '').trim().split(/\s+/).length;
+            if (words < 2 || (words === 2 && !CAPTIONS.has(el.label ?? ''))) continue;
             for (const f of CANVAS_RANGE)
               if (endsAlone(editorLines(el, f)))
                 found.push(`${l.id} editor at ${f}: ${editorLines(el, f).join(' / ')}`);

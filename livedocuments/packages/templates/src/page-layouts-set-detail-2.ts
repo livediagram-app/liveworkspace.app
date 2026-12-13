@@ -21,7 +21,12 @@ import {
 import { bold, header, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, footBlock } from './page-layouts-set-content';
 import { accentPill, figure, largest } from './page-layouts-set-highlights';
-import { balancedWidth, designIntro, designTitle } from './page-layouts-set-design-2';
+import {
+  balancedBlock,
+  balancedWidth,
+  designIntro,
+  designTitle,
+} from './page-layouts-set-design-2';
 import { featureTable } from './layout-table-kit';
 
 /** A text moved to `y` in the box's terms. */
@@ -74,7 +79,7 @@ export const PRICING = {
     [
       'Resident',
       '£240',
-      'A desk of your own, open all hours',
+      'Your own desk, open all hours',
       ['Your own desk, 24/7', 'Four hours of rooms', 'A locker and your post'],
     ],
     [
@@ -111,7 +116,10 @@ function planWords(
   const els: Element[] = [];
   const nm = ink(block(k, x, y, lw, name, bold(k, units * 1.15)));
   const pr = ink(figure(k, x, below(k, nm) + u * 0.5, lw, price, units * (split ? 4.2 : 3)));
-  const wh = quiet(block(k, x, below(k, pr) + u * 0.5, lw - u * 2, who, type(k, units * 0.85)));
+  // Who it suits, kept from ending on a word alone in no more lines.
+  const wh = quiet(
+    balancedBlock(k, x, below(k, pr) + u * 0.5, lw - u * 2, who, type(k, units * 0.85)),
+  );
   els.push(nm, pr, wh);
   const ix = split ? x + w * 0.52 : x;
   const iw = split ? w * 0.48 : w;

@@ -17,6 +17,7 @@ import { below, block } from './page-layouts-set-content';
 import { figure, largest } from './page-layouts-set-highlights';
 import { spread, wordsFit } from './page-layouts-set-time-2';
 import { detailIntro, footLine, placeAt } from './page-layouts-set-detail-2';
+import { balancedBlock, balancedWidth } from './page-layouts-set-design-2';
 
 // ---------- Versus: two things set against each other point by point.
 
@@ -84,12 +85,10 @@ function pointRows(k: Kit, x: number, y: number, w: number, units: number, gap: 
     };
     const l = value(left, x, winner === 0, true);
     const r = value(right, rx, winner === 1, false);
-    const p = muted(
-      block(k, x + side + u * 4, ry + u * 2, mid, point, {
-        ...bold(k, units * 0.8),
-        textAlignX: 'center',
-      }),
-    );
+    // The point's name kept from ending on a word alone, in no more lines, still centred in its column.
+    const pointProps = { ...bold(k, units * 0.8), textAlignX: 'center' as const };
+    const pw = balancedWidth(k, mid, point, pointProps, true);
+    const p = muted(block(k, x + side + u * 4 + (mid - pw) / 2, ry + u * 2, pw, point, pointProps));
     const h = Math.max(l.height, r.height, p.height);
     els.push(hairline(k, x, ry, w), l, p, r);
     // The winner's dot in the gap on its side of the spine, level with its value's first line.
@@ -230,7 +229,10 @@ function quadrantWords(
   const pw = inline ? w : cw;
   let py = start;
   points.slice(0, count).forEach((point, n, shown) => {
-    const p = quiet(block(k, px, py + u * (inline ? 0.8 : 1), pw, point, type(k, units * 0.9)));
+    // Kept from ending on a word alone, in no more lines.
+    const p = quiet(
+      balancedBlock(k, px, py + u * (inline ? 0.8 : 1), pw, point, type(k, units * 0.9)),
+    );
     if (!solid) els.push(hairline(k, px, py, pw));
     els.push(p);
     py = below(k, p) + (n < shown.length - 1 ? gap : 0);
