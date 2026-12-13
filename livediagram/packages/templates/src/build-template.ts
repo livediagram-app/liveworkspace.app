@@ -89,7 +89,7 @@ import { buildValueStreamMap } from './template-builders-value-stream';
 import { buildBoardGrid } from './template-builders-board-grid';
 import { buildConceptMap } from './template-builders-concept-map';
 import { buildNetworkDiagram } from './template-builders-network';
-import { withTemplateNote } from './template-session-kit';
+import { withSessionKit } from './template-session-kit';
 import { buildC4Container, buildC4Context } from './template-builders-c4';
 import { buildC4Component } from './template-builders-c4-component';
 import { buildArchitectureDecisionRecord } from './template-builders-adr';
@@ -103,12 +103,12 @@ import { buildUseCaseDiagram } from './template-builders-use-case';
 // point. Each template is intentionally small and editable; users grow them.
 // The output lands settled (docs/specs/009-elements/blueprints/badge.md "Settling"): a builder sizes a step
 // after making it, so its number is set to half the disc here, as a stored board reads back, and a
-// preview or an agent's create shows what the editor will. Every template then carries its note, and a Workshop
-// board missing them its session kit (docs/specs/008-canvas/canvas-and-palette.md "What a template shows"). Last,
+// preview or an agent's create shows what the editor will. A Workshop board missing them then gets its session kit,
+// and no template a note on its title (docs/specs/008-canvas/canvas-and-palette.md "What a template shows"). Last,
 // every title, caption and hint is as wide as its words ("Text sized to its words"), so Zoom to Fit frames the content.
 export function buildTemplate(kind: TemplateKind, cx: number, cy: number): Element[] {
   return fitTextWidths(
-    settleChips([], withTemplateNote(kind, buildUnsettled(kind, cx, cy)), { attachLoose: false }),
+    settleChips([], withSessionKit(kind, buildUnsettled(kind, cx, cy)), { attachLoose: false }),
   );
 }
 
