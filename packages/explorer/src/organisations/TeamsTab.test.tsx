@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import type { OrganisationPage } from '../data/teams';
-import { TeamsTab } from './TeamsTab';
+import { TeamsTab, teamTier } from './TeamsTab';
 
 import { setProForTests as forcePro } from '@liveworkspace/subscription-ui/testing';
 
@@ -178,5 +178,49 @@ describe('TeamsTab before the organisation subscribes (Work Tracker 1754)', () =
     renderTab();
     expect(await screen.findByText(/2 Pro seats across 1 team\./)).toBeTruthy();
     expect(screen.queryByRole('radiogroup')).toBeNull();
+  });
+});
+
+// Work Tracker 1773: the advert only while a team reads Free in the Pro column, by the same tier the column draws.
+describe('TeamsTab’s Give Your Teams Pro advert (Work Tracker 1773)', () => {
+  const advert = () => screen.queryByRole('heading', { name: 'Give Your Teams Pro' });
+  const each = (over: { covered: boolean; paysItself: boolean }): OrganisationBilling => ({
+    ...unsubscribed,
+    teams: unsubscribed.teams.map((t) => ({ ...t, ...over })),
+  });
+
+  it('is left out when every team is Pro (each paying for itself)', async () => {
+    renderTab(undefined, each({ covered: false, paysItself: true }));
+    expect(await screen.findAllByText('Pays itself')).toHaveLength(3);
+    expect(screen.queryByText('Free')).toBeNull();
+    expect(advert()).toBeNull();
+  });
+
+  it('shows while some teams are Pro and some Free', async () => {
+    renderTab(undefined, unsubscribed);
+    expect(await screen.findAllByText('Free')).toHaveLength(2);
+    expect(screen.getByText('Pays itself')).toBeTruthy();
+    expect(advert()).toBeTruthy();
+  });
+
+  it('shows when every team is Free', async () => {
+    renderTab(undefined, each({ covered: false, paysItself: false }));
+    expect(await screen.findAllByText('Free')).toHaveLength(3);
+    expect(advert()).toBeTruthy();
+  });
+
+  it('reads each team’s tier as the Pro column draws it', () => {
+    const row = (over: { covered: boolean; paysItself: boolean }) => ({
+      ...billing.teams[0]!,
+      ...over,
+    });
+    expect(teamTier(row({ covered: false, paysItself: true }), false)).toBe('pays-itself');
+    expect(teamTier(row({ covered: false, paysItself: true }), true)).toBe('pays-itself');
+    expect(teamTier(row({ covered: true, paysItself: true }), true)).toBe('pro');
+    expect(teamTier(row({ covered: true, paysItself: false }), true)).toBe('pro');
+    // Covered on paper but the organisation hasn't subscribed: Free (Work Tracker 1754).
+    expect(teamTier(row({ covered: true, paysItself: false }), false)).toBe('free');
+    expect(teamTier(row({ covered: false, paysItself: false }), true)).toBe('free');
+    expect(teamTier(undefined, true)).toBe('free');
   });
 });

@@ -12,6 +12,7 @@ import type { App } from '@liveworkspace/index-client';
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { CaretDownIcon, FolderOutlineIcon } from '../ui/icons';
 import { MenuGroupSeparator, PortalMenu } from '../ui/Menu';
+import type { Placement } from '../types';
 import { createPlace, kindWords, newFolderLine, newItemLine } from '../words';
 import { useExplorer } from './context';
 import { NewProjectItem } from './NewProjectItem';
@@ -191,9 +192,20 @@ export function CreateMenu({
   );
 }
 
+/** New at `placement`: the chosen app's kind where New offered a choice, else the host's (called with the placement
+ *  alone, as a one-press New always was). */
+export function createAt(
+  onCreate: (placement: Placement, app?: App) => void,
+  placement: Placement,
+): (app?: App) => void {
+  return (app) => (app ? onCreate(placement, app) : onCreate(placement));
+}
+
 /** A New button: it makes the host app's kind, or, where the list mixes every app (createChoices), opens the choice
  *  of app first. `label` is what it says for the host's kind alone ("New Plan"); with a choice it says "New". With
- *  `folder` (an empty folder's New Subfolder), it opens a menu of both, as the pane header's Create does. */
+ *  `folder` (an empty folder's New Subfolder), it opens a menu of both, as the pane header's Create does. With
+ *  `alwaysMenu` (every empty state's New, Work Tracker 1784) it is "New" with a chevron wherever it is, opening the
+ *  same rows as the header's Create: the host's kind (every app's in no app), `folder`, then New Project. */
 export function NewItemButton({
   label,
   onCreate,
@@ -202,6 +214,7 @@ export function NewItemButton({
   iconOnlyOnPhone = false,
   icon,
   onPressed,
+  alwaysMenu = false,
 }: {
   label: string;
   onCreate: (app?: App) => void;
@@ -211,11 +224,12 @@ export function NewItemButton({
   iconOnlyOnPhone?: boolean;
   icon: ReactNode;
   onPressed?: () => void;
+  alwaysMenu?: boolean;
 }) {
   const { createChoices } = useExplorer();
   const [open, setOpen] = useState(false);
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
-  const menu = Boolean(createChoices || folder);
+  const menu = Boolean(alwaysMenu || createChoices || folder);
   const shown = menu ? 'New' : label;
   return (
     <>

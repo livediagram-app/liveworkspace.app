@@ -63,7 +63,9 @@ describe.each(['list', 'card'] as const)('the Explorer in its %s layout', (mode)
       r.unmount();
     }
     const empty = page(createFakeIndex(), { kind: 'all' });
-    await screen.findByRole('button', { name: /^New / });
+    // Its New is the Create menu (Work Tracker 1784): the button, then the menu open, both clean.
+    fireEvent.click(await screen.findByRole('button', { name: 'New' }));
+    await screen.findByRole('menu', { name: 'New' });
     expect(await axeViolations()).toEqual([]);
     empty.unmount();
   });

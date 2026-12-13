@@ -5,14 +5,16 @@
 // the item as any card does; its ⋯ menu and right-click are the item's.
 
 import { memo } from 'react';
-import { Button, CompactEmptyState } from '@liveworkspace/ui';
+import type { App } from '@liveworkspace/index-client';
+import { buttonClassName, CompactEmptyState } from '@liveworkspace/ui';
 
 import { FOCUS_ROW } from '../../ui/classes';
-import { ItemIcon } from '../../ui/icons';
+import { ItemIcon, PlusIcon } from '../../ui/icons';
 import type { ExplorerView } from '../../views';
 import { AppMark } from '../badges';
 import { useExplorer } from '../context';
 import { HomeItemMenu, HomeItemName, useHomeItem } from '../home/HomeItem';
+import { NewItemButton } from '../NewChoices';
 import { useNow } from '../../time';
 import { CardLink } from './DashLink';
 import { DashCard, DashUnread } from './DashCard';
@@ -36,11 +38,12 @@ export function ChangedCard({
   failed?: boolean;
   /** The space's Files tab, where the heading leads. */
   files: ExplorerView;
-  /** New, from the empty card (absent where nothing can be made here). */
-  onCreate?: () => void;
+  /** New, from the empty card (absent where nothing can be made here): the header's Create's rows, the chosen app's
+   *  kind made (Work Tracker 1784). */
+  onCreate?: (app?: App) => void;
   className?: string;
 }) {
-  const { kind, words } = useExplorer();
+  const { words } = useExplorer();
   return (
     <DashCard
       id="recent"
@@ -65,9 +68,13 @@ export function ChangedCard({
               description={`${words.many} made or moved here show up as they change.`}
               action={
                 onCreate ? (
-                  <Button size="sm" className="mt-1" onClick={onCreate}>
-                    {`New ${kind.one}`}
-                  </Button>
+                  <NewItemButton
+                    label="New"
+                    alwaysMenu
+                    onCreate={onCreate}
+                    icon={<PlusIcon size={14} />}
+                    className={buttonClassName({ size: 'sm', className: 'mt-1' })}
+                  />
                 ) : undefined
               }
             />

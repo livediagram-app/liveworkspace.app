@@ -249,7 +249,17 @@ describe('My Work’s Dashboard', () => {
     const recent = await region('Recently Changed');
     expect(await within(recent).findByText('Nothing here yet')).toBeTruthy();
     expect(recent.querySelector('[data-empty-state]')).toBeTruthy();
-    fireEvent.click(within(recent).getByRole('button', { name: /^New / }));
+    // New is the Create menu's rows (Work Tracker 1784): the app's New, then New Project, never one press.
+    const newButton = within(recent).getByRole('button', { name: 'New' });
+    expect(newButton.getAttribute('aria-haspopup')).toBe('menu');
+    fireEvent.click(newButton);
+    const menu = await screen.findByRole('menu', { name: 'New' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((m) => m.getAttribute('data-create-row') ?? 'project'),
+    ).toEqual(['liveplanner', 'project']);
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'New Plan' }));
     expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: null });
     const activity = await region('Activity');
     expect(within(activity).getByText('No activity yet')).toBeTruthy();
@@ -262,6 +272,34 @@ describe('My Work’s Dashboard', () => {
       expect(screen.getByRole('tab', { name: /^Files/ }).textContent).toBe('Files0'),
     );
     expect(onNavigate).not.toHaveBeenCalled();
+  });
+
+  it('offers every app’s New from an empty Recently Changed in no app, then New Project (Work Tracker 1784)', async () => {
+    const onCreate = vi.fn();
+    renderDash({ kind: 'team', id: TEAM.id }, createFakeIndex({}), {
+      onCreate,
+      inApp: false,
+      newApps: ['livediagram', 'liveplanner', 'livedesign'],
+    });
+    const recent = await region('Recently Changed');
+    expect(await within(recent).findByText('Nothing here yet')).toBeTruthy();
+    const newButton = within(recent).getByRole('button', { name: 'New' });
+    // "New" with a chevron, never the default app's "New Canvas".
+    expect(newButton.textContent).toBe('New');
+    fireEvent.click(newButton);
+    const menu = await screen.findByRole('menu', { name: 'New' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((m) => m.textContent),
+    ).toEqual([
+      'New CanvasDiagrams, flows and whiteboards',
+      'New PlanBoards, sheets and forms',
+      'New DesignGraphics, photos and 3D',
+      expect.stringMatching(/^New Project/),
+    ]);
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'New Design' }));
+    expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: TEAM.id }, 'livedesign');
   });
 
   it('uses the shared empty states where a card has nothing yet', async () => {
@@ -287,7 +325,8 @@ describe('My Work’s Dashboard', () => {
     const room = recent.querySelector('[data-space-dash-room] > ul[aria-hidden]');
     expect(room?.className).toContain('invisible');
     expect(room?.children).toHaveLength(6);
-    fireEvent.click(within(recent).getByRole('button', { name: /^New / }));
+    fireEvent.click(within(recent).getByRole('button', { name: 'New' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'New Plan' }));
     expect(onCreate).toHaveBeenCalledWith({ folderId: null, teamId: null });
   });
 });

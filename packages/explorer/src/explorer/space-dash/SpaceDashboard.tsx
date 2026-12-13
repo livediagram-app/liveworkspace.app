@@ -36,6 +36,7 @@ import { useExplorer } from '../context';
 import { filesViewOf, trashViewOf } from '../space-tabs/space';
 import { ActivityCard, type ActivityFace } from './ActivityCard';
 import { ChangedCard } from './ChangedCard';
+import { createAt } from '../NewChoices';
 import {
   STACK_FIRST,
   STACK_SECOND,
@@ -263,7 +264,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     });
   }
 
-  const create = onCreate ? () => onCreate({ folderId: null, teamId: team }) : undefined;
+  const create = onCreate ? createAt(onCreate, { folderId: null, teamId: team }) : undefined;
   const showImages = gallery.status !== 'none';
   // Left out against an index older than them (no field in its answer).
   const showLinks = !dash || Boolean(dash.links);

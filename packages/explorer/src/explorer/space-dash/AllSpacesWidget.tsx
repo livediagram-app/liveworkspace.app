@@ -15,6 +15,7 @@ import { useClock } from '../../time';
 import { useExplorer } from '../context';
 import { ActivityCard, type ActivityFace } from './ActivityCard';
 import { ChangedCard } from './ChangedCard';
+import { createAt } from '../NewChoices';
 import { editorName } from './dash-model';
 import { LinksCard } from './LinksCard';
 import { AutomationsCard, CallsCard, DueSoonCard, FormsCard, WaitingCard } from './MoreCards';
@@ -25,6 +26,7 @@ const NONE: never[] = [];
 const NO_NAMES = new Map<string, string>();
 const ALL_SPACES = '*';
 const EVERY_SPACE = { all: true } as const;
+const MY_WORK_ROOT = { folderId: null, teamId: null };
 
 export default function AllSpacesWidget({
   id,
@@ -35,7 +37,7 @@ export default function AllSpacesWidget({
   editBar?: React.ReactNode;
   className?: string;
 }) {
-  const { viewerId, client } = useExplorer();
+  const { viewerId, client, onCreate } = useExplorer();
   const { dash, error } = useSpaceDash(null, true);
   const now = useClock();
   const loading = dash === null && !error;
@@ -61,7 +63,14 @@ export default function AllSpacesWidget({
   let card: React.ReactNode;
   if (id === 'changed')
     card = (
-      <ChangedCard rows={recent} loading={loading} failed={failed} files={{ kind: 'recent' }} />
+      <ChangedCard
+        rows={recent}
+        loading={loading}
+        failed={failed}
+        files={{ kind: 'recent' }}
+        // New from Home lands where Home's own New makes it, My Work's root (Work Tracker 1784).
+        onCreate={onCreate ? createAt(onCreate, MY_WORK_ROOT) : undefined}
+      />
     );
   else if (id === 'links')
     card = (

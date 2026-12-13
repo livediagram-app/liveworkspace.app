@@ -242,7 +242,9 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
 
 - **Where:** Settings > Account > **Cloud Sync**, in every app and on liveworkspace.app, from the shared settings
   (`@liveworkspace/settings-ui`). It is a catalogue of cloud providers, Google Drive its first row. It shows only
-  where the deployment offers Drive (`GET /api/drive/config` says so) and only to a signed-in person.
+  where the deployment offers Drive (`GET /api/drive/config` says so) and only to a signed-in person. In the Profile
+  it sits right after Your Account (Onboarding Screen, Sign Out, Delete Account), never between its rows, and before
+  Your Devices (Work Tracker 1772).
 - **The row is one row:** the cloud and "Google Drive" on the left; on the right the status and one button:
   **Connect** when not connected (held, still reading Connect, while the status says Connecting…), the neutral grey
   **Disconnect** when connected (reversible; the Drive files stay). Connected, the quoted root folder name under the

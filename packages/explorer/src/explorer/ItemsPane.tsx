@@ -245,8 +245,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       view={view}
       words={words}
       onCreate={createItem}
-      createLabel={`New ${ctx.kind.one}`}
-      onCreateFolder={inFolder || teamRoot ? createFolder : undefined}
+      // The header's Create's own rows (Work Tracker 1784): New Folder wherever the header offers it.
+      onCreateFolder={createFolder}
       folderLabel={folderLabel}
     />
   ) : view.kind === 'shared' ? (

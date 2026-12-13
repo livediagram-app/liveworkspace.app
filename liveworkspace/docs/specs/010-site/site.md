@@ -1080,8 +1080,8 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     - **Notifications**: In the Editor, Email, Phone. Under Email the emails about your work come first and the
       apps' own after them (Someone Joins My Canvas, Someone Fills In My Form); **Tips and Check-Ins** and
       **Milestones**, the emails from us, close the section (`closesSection`) however many apps add rows.
-    - **Profile**: Name and Colour, Time Zone, Sign-in Methods, Where You're Signed In, Cloud Sync, Your Account,
-      then an editor's Offline, and the Danger Zone last: Reset All Settings above Delete Account. Both apply to
+    - **Profile**: Name and Colour, Time Zone, Sign-in Methods, Your Account, Cloud Sync, Your Devices (Where You're
+      Signed In), then an editor's Offline, and the Danger Zone last: Reset All Settings above Delete Account. Both apply to
       every app, so under All they carry liveworkspace's mark (Reset only where it resets the account's settings).
     - **API Tokens**, **Your Data**: an app's own introduction to the panel (what a token lets your
       scripts and AI tools do, the guide to connecting one) comes first, above the panel (`fold-account.ts`).
@@ -1181,8 +1181,11 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     hours.", and opening its list scrolls the panel so the list shows whole. Sign-in Methods is left out, heading and all,
     while the emailed code is the only way in (Google off). **Your Account** holds **Onboarding Screen** ("Go through
     the welcome again, from your profile to your first piece of work."), **Sign Out** and **Delete Account**, each a
-    whole-row press with a chevron on its right, no button; there is no Danger Zone. **Your Devices** (was Where You're
-    Signed In) comes last, below Your Account. The profile card's dots run under the whole card, and the Joined chip
+    whole-row press with a chevron on its right, no button; there is no Danger Zone. Your Account is one group, its
+    three rows together under one heading; **Cloud Sync** (where the deployment offers Drive) comes right after it,
+    never inside it (Work Tracker 1772, owner 2026-12-13: "Cloud Sync should appear under Your Account not in the
+    middle"), and no section heading shows twice in a category. **Your Devices** (was Where You're
+    Signed In) comes last, below Your Account and Cloud Sync. The profile card's dots run under the whole card, and the Joined chip
     sits to the right of the name. Brand Kit is no longer a Settings category: it is My Work's **Brand**, in its Assets
     folder ([one-explorer.md](../004-index/one-explorer.md#a-spaces-tabs)). Subscription's Your Teams is left out for
     someone in no team.
