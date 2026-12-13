@@ -109,7 +109,7 @@ function checkGroup(
           y: Math.round(k.box.y + pillY),
         });
       }
-      return [els, ry + rowH - (pill && !beside ? pill.height + u : 0)] as const;
+      return [els, ry + rowH - (pill && !beside ? pill.height + u * 2 : 0)] as const;
     }),
   ];
 }

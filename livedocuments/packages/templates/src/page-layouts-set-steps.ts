@@ -236,7 +236,7 @@ function photoSteps(
   // Where the cell is too short for a frame its full width (a short wide page), the frame narrows to keep its shape.
   const photoH = Math.max(u * 4, Math.min(cw / PHOTO_TALLEST, cellH - textH));
   const photoW = Math.min(cw, photoH * PHOTO_WIDEST);
-  const numW = u * units * 1.6;
+  const numW = u * units * 1.25;
   return [
     ...HOW_TO.steps.map((_, i) =>
       k.image(
@@ -247,20 +247,26 @@ function photoSteps(
       ),
     ),
     ...fitRows(k, y, cellH + rowGap, units, (s) =>
-      Array.from({ length: rows }, (_, r) =>
-        HOW_TO.steps.slice(r * cols, r * cols + cols).flatMap(([name, line], c) => {
+      Array.from({ length: rows }, (_, r) => {
+        const row = HOW_TO.steps.slice(r * cols, r * cols + cols);
+        const ty = y + r * (cellH + rowGap) + photoH + u * 2.5;
+        const names = row.map(([name], c) =>
+          block(k, x + c * (cw + gap) + numW, ty, cw - numW, name, bold(k, s)),
+        );
+        // The lines start together under the row's tallest name, so a name that wraps doesn't drop its line alone.
+        const lineY = Math.max(...names.map((t) => below(k, t))) + u * 0.5;
+        return row.flatMap(([, line], c) => {
           const i = r * cols + c;
           const cx = x + c * (cw + gap);
-          const ty = y + r * (cellH + rowGap) + photoH + u * 2.5;
-          const t = block(k, cx + numW, ty, cw - numW, name, bold(k, s));
+          const t = names[c]!;
           return [
             muted(k.text(cx, ty, numW, t.height, String(i + 1), bold(k, s))),
             t,
             // Two lines at least, so a longer line written in keeps its type.
-            muted(block(k, cx, below(k, t) + u * 0.5, cw, line, type(k, s * 0.82), 2)),
+            muted(block(k, cx, lineY, cw, line, type(k, s * 0.82), 2)),
           ];
-        }),
-      ),
+        });
+      }),
     ),
   ];
 }
