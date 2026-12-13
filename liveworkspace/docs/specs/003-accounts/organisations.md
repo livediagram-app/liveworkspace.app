@@ -137,8 +137,8 @@ What an organisation's admins answer, and what happens to someone's request, rea
 - **Requests waiting** on an organisation they run: a team asking to join it, or someone asking to join one of its
   teams, with **Approve** and **Decline** in place and a link to the organisation's Join Requests.
 - **Notices** (`organisation_notice`): their request was declined (with **Change Organisation**, which opens the
-  team), or approved; a team moved out of an organisation they run; an organisation they run was renamed because its
-  name was taken. Each has **Dismiss**. A notice is kept 90 days, or until dismissed.
+  team's page with the dialog open, even when that page is already open), or approved; a team moved out of an
+  organisation they run; an organisation they run was renamed because its name was taken. Each has **Dismiss**. A notice is kept 90 days, or until dismissed.
 
 ## The directory and asking to join
 
@@ -183,6 +183,18 @@ Domains** field slides in, one domain at a time (Enter, a comma, a space or **Ad
 - Kept in `organisation_domain` (migration 0031); `PUT /api/account/organisations/:id/domains` `{ domains }` sets the
   whole list (admins only; `400 domain_invalid` with `domain`, `too_many_domains`), and the organisation's page read
   carries `organisation.domains`.
+
+## AI in Teams
+
+An organisation's admins can turn AI off in every one of its teams' work at once (owner, 2026-12-13). **AI in Teams**
+in the organisation's ⋯ menu ("AI in Teams · Off" while off) opens a dialog with one switch, **AI in This
+Organisation's Teams**, on by default. Off, no AI feature shows and no model runs in any of its teams' work, for anyone,
+and a team joining the organisation takes it on; a team leaving it gets its own switch back. Each team's own switch
+(Settings › AI) can turn AI off in a team the organisation leaves on, never on in one it turned off. Each change is in
+the organisation's audit log ("turned AI off in its teams", "turned AI back on in its teams"). Kept as
+`organisation.noAi` (migration 0032), set by `PUT /api/account/organisations/:id/ai-off { off }` (admins only), and
+the organisation's page read carries `organisation.noAi`. The rules are AI keys' ([ai-keys.md "No AI for a team or an
+organisation"](ai-keys.md#no-ai-for-a-team-or-an-organisation)).
 
 ## Merging organisations
 

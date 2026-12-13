@@ -12,7 +12,7 @@ import { ItemIcon } from '../../ui/icons';
 import type { ExplorerView } from '../../views';
 import { AppMark } from '../badges';
 import { useExplorer } from '../context';
-import { HomeItemMenu, useHomeItem } from '../home/HomeItem';
+import { HomeItemMenu, HomeItemName, useHomeItem } from '../home/HomeItem';
 import { useNow } from '../../time';
 import { CardLink } from './DashLink';
 import { DashCard, DashUnread } from './DashCard';
@@ -114,9 +114,12 @@ const ChangedRow = memo(function ChangedRow({ row }: { row: Change }) {
           <AppMark app={row.item.app} size={18} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[13.5px] font-medium leading-5 text-slate-900 dark:text-slate-100">
-            {title}
-          </span>
+          {/* The name, or the rename field while it is renamed from the ⋯ menu, as on every Home card. */}
+          <HomeItemName
+            handle={handle}
+            item={row.item}
+            className="text-[13.5px] font-medium leading-5 text-slate-900 dark:text-slate-100"
+          />
           <span className="truncate text-xs leading-[18px] text-slate-500 dark:text-slate-400">
             {line}
           </span>

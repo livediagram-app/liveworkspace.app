@@ -23,6 +23,13 @@ const CARD_APP: Record<string, BrandApp> = {
   'most-used': 'liveplanner',
   'my-cards': 'liveplanner',
   'live-now': 'livehuddle',
+  // The widgets added on 2026-12-13.
+  waiting: 'livediagram',
+  due: 'liveplanner',
+  calls: 'livehuddle',
+  forms: 'liveplanner',
+  automations: 'livedesign',
+  used: 'liveknowledge',
 };
 
 // Any other card (a folder or knowledgebase widget, named by its id): an app picked from its id, so it keeps its light.

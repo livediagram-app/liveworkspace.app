@@ -6,15 +6,14 @@
 // (library/gallery-cache.ts). The optimistic overlay is laid over the items as over every list, so a rename or a Trash
 // shows at once. Coming back to the tab after 30 seconds away reads again quietly, keeping what is on screen, and so
 // does a change of place the index has taken (a Trash, a Restore from the Trash card), so the Trash card fills again.
-// Each answer tells the space's Trash count (data/trash-count.ts), which the Trash tab shows or hides by, and whether
-// the space holds any files (data/space-filled.ts), which the Dashboard tab shows or hides by.
+// Each answer tells the space's Trash count (data/trash-count.ts), which the Trash tab shows or hides by.
 
+import type { ShownLive } from '../home/useHomeDash';
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { useSyncExternalStore } from 'react';
-import type { SpaceDash } from '@liveworkspace/index-client';
+import type { ItemPresence, SpaceDash } from '@liveworkspace/index-client';
 import { isAbort } from '../../data/errors';
-import { noteSpaceFilledFailed } from '../../data/space-filled';
-import { dashStamps, noteDash, remember, remembered } from './dash-cache';
+import { dashStamp, noteDash, noteDashSettled, remember, remembered } from './dash-cache';
 import type { ShownItem } from '../../data/overlay';
 import { useReturnToTab } from '../../data/useReturnToTab';
 import { useLibraryHost, useSpaceHosts } from '../../library/context';
@@ -26,11 +25,20 @@ type Links = NonNullable<SpaceDash['links']>;
 type Trash = NonNullable<SpaceDash['trash']>;
 
 /** The Dashboard's items with the overlay laid over them. */
-export type ShownDash = Omit<SpaceDash, 'recent' | 'activity' | 'trash' | 'links'> & {
+export type ShownDash = Omit<
+  SpaceDash,
+  'recent' | 'activity' | 'trash' | 'links' | 'live' | 'pins' | 'used' | 'calls'
+> & {
   recent: (Omit<SpaceDash['recent'][number], 'item'> & { item: ShownItem })[];
   activity: (Omit<SpaceDash['activity'][number], 'item'> & { item: ShownItem })[];
   /** Null from an index older than the Trash card. Its items are those still in the Trash. */
   trash: (Omit<Trash, 'items'> & { items: ShownItem[] }) | null;
+  /** Live Now's rows: empty from an index older than it. */
+  live: ShownLive[];
+  /** The reader's pins and most used here, and the live calls on the answer's items: empty from an older index. */
+  pins: ShownItem[];
+  used: { item: ShownItem; opens: number }[];
+  calls: { item: ShownItem; call: ItemPresence }[];
   links:
     | (Omit<Links, 'items'> & {
         items: (Omit<Links['items'][number], 'item'> & { item: ShownItem })[];
@@ -54,8 +62,11 @@ const openable = (i: ShownItem) => !i.gone && i.trashedAt === null && !i.archive
 /** The space's dashboard: My Work's (`team` null) or a team's; `all`, every space the person is in (Home's widgets,
  *  one-explorer.md "One set of widgets"). */
 export function useSpaceDash(team: string | null, all = false): SpaceDashState {
-  const { client, overlay, epoch } = useExplorer();
-  const key = all ? ALL_SPACES : (team ?? '');
+  const { client, overlay, epoch, apps, inScope } = useExplorer();
+  // The header's Which apps (one-explorer.md "One set of widgets"): one app chosen reads only its items, counts too;
+  // several narrow the rows on the page.
+  const app = apps?.length === 1 ? apps[0]! : null;
+  const key = `${all ? ALL_SPACES : (team ?? '')}${app ? `@${app}` : ''}`;
   const [attempt, setAttempt] = useState(0);
   const [quiet, setQuiet] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; dash: SpaceDash | null; error: boolean }>(
@@ -73,34 +84,38 @@ export function useSpaceDash(team: string | null, all = false): SpaceDashState {
   useEffect(() => {
     const controller = new AbortController();
     const startedAt = overlayRef.current.stamp();
-    const stamps = dashStamps(client);
-    client.spaceDash(all ? { all: true } : { team }, { signal: controller.signal }).then(
-      (dash) => {
-        overlayRef.current.observe(
-          [
-            ...dash.recent.map((r) => r.item),
-            ...dash.activity.map((a) => a.item),
-            ...(dash.trash?.items ?? []),
-            ...(dash.links?.items.map((l) => l.item) ?? []),
-          ],
-          startedAt,
-        );
-        noteDash(client, key, dash, stamps);
-        remember(client, key, dash);
-        setLoaded({ key, dash, error: false });
-      },
-      (error: unknown) => {
-        if (isAbort(error)) return;
-        // The Dashboard tab stays, with its error, rather than the tab row waiting for an answer.
-        noteSpaceFilledFailed(client, key);
-        // A quiet read again that fails keeps what is on screen.
-        setLoaded((had) =>
-          had.key === key && had.dash ? had : { key, dash: remembered(client, key), error: true },
-        );
-      },
-    );
+    const stamps = dashStamp(client);
+    client
+      .spaceDash(all ? { all: true, ...(app ? { app } : {}) } : { team, ...(app ? { app } : {}) }, {
+        signal: controller.signal,
+      })
+      .then(
+        (dash) => {
+          overlayRef.current.observe(
+            [
+              ...dash.recent.map((r) => r.item),
+              ...dash.activity.map((a) => a.item),
+              ...(dash.trash?.items ?? []),
+              ...(dash.links?.items.map((l) => l.item) ?? []),
+            ],
+            startedAt,
+          );
+          noteDash(client, key, dash, stamps);
+          remember(client, key, dash);
+          setLoaded({ key, dash, error: false });
+        },
+        (error: unknown) => {
+          if (isAbort(error)) return;
+          // The Files count waits for this read no longer.
+          noteDashSettled(client, key);
+          // A quiet read again that fails keeps what is on screen.
+          setLoaded((had) =>
+            had.key === key && had.dash ? had : { key, dash: remembered(client, key), error: true },
+          );
+        },
+      );
     return () => controller.abort();
-  }, [client, key, team, all, epoch, attempt, quiet, placed]);
+  }, [client, key, team, all, app, epoch, attempt, quiet, placed]);
   useReturnToTab(() => setQuiet((n) => n + 1), 30_000, true);
   // Another space's answer never shows here, even for the render before its effect runs.
   const raw = loaded.key === key ? loaded.dash : remembered(client, key);
@@ -110,7 +125,7 @@ export function useSpaceDash(team: string | null, all = false): SpaceDashState {
     const lay = <R extends { item: SpaceDash['recent'][number]['item'] }>(rows: readonly R[]) =>
       rows.flatMap((r) => {
         const item = overlay.apply(r.item);
-        return openable(item) ? [{ ...r, item }] : [];
+        return openable(item) && inScope(item.app) ? [{ ...r, item }] : [];
       });
     const binned = (item: ShownItem) => !item.gone && item.trashedAt !== null;
     return {
@@ -120,13 +135,19 @@ export function useSpaceDash(team: string | null, all = false): SpaceDashState {
       trash: raw.trash
         ? {
             ...raw.trash,
-            items: raw.trash.items.map((i) => overlay.apply(i)).filter(binned),
+            items: raw.trash.items
+              .map((i) => overlay.apply(i))
+              .filter((i) => binned(i) && inScope(i.app)),
           }
         : null,
       links: raw.links ? { ...raw.links, items: lay(raw.links.items) } : null,
+      live: lay(raw.live ?? []),
+      pins: lay((raw.pins ?? []).map((item) => ({ item }))).map((r) => r.item),
+      used: lay(raw.used ?? []),
+      calls: callsOf(raw, lay),
     };
     // oxlint-disable-next-line react/exhaustive-deps -- `version` re-runs the overlay when a patch lands: the overlay is a store that changes in place
-  }, [raw, overlay, version]);
+  }, [raw, overlay, version, inScope]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   return { dash, error: loaded.key === key && loaded.error && !raw, retry };
 }
@@ -178,4 +199,31 @@ export function useDashGallery(team: string | null): DashGallery {
   }, [owner, space, gallery]);
   if (!gallery) return { status: 'none' };
   return state.space === space ? state.value : (kept ?? { status: 'loading' });
+}
+
+/** The live calls the answer carries, each on its item as the page shows it; one per item, the busiest first. */
+function callsOf(
+  raw: SpaceDash,
+  lay: <R extends { item: SpaceDash['recent'][number]['item'] }>(
+    rows: readonly R[],
+  ) => (R & {
+    item: ShownItem;
+  })[],
+): { item: ShownItem; call: ItemPresence }[] {
+  const calls = raw.calls ?? {};
+  const ids = Object.keys(calls);
+  if (ids.length === 0) return [];
+  const seen = new Map<string, SpaceDash['recent'][number]['item']>();
+  for (const i of [
+    ...raw.recent.map((r) => r.item),
+    ...raw.activity.map((a) => a.item),
+    ...(raw.live ?? []).map((l) => l.item),
+    ...(raw.pins ?? []),
+    ...(raw.used ?? []).map((u) => u.item),
+    ...(raw.links?.items.map((l) => l.item) ?? []),
+  ])
+    if (calls[i.id] && !seen.has(i.id)) seen.set(i.id, i);
+  return lay([...seen.values()].map((item) => ({ item, call: calls[item.id]! }))).sort(
+    (x, y) => y.call.people - x.call.people,
+  );
 }

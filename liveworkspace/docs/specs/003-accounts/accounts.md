@@ -313,6 +313,7 @@ tells the index what happened to a team, marked as liveworkspace's:
 | `team_member_removed`  | An admin removes a member, or a member leaves                                                                                                                    |
 | `team_renamed`         | The team's name changes                                                                                                                                          |
 | `team_ai_key_changed`  | An admin sets, replaces or removes the team's AI key, or changes its model ([ai-keys.md](ai-keys.md))                                                            |
+| `team_ai_off_changed`  | An admin turns AI off or back on in the team's work ([ai-keys.md "No AI for a team or an organisation"](ai-keys.md#no-ai-for-a-team-or-an-organisation))         |
 | `organisation_changed` | An organisation's teams, admins, requests, name or billing change ([organisations.md](organisations.md#the-audit-log)); `detail.teamId` is the organisation's id |
 
 A team deleted, a withdrawn invitation, a cleared refusal, an account closing and anything about an API token

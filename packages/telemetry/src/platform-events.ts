@@ -22,7 +22,7 @@ export const KIT_TELEMETRY_ACTIONS = ['Started', 'Retried', 'Completed', 'Remove
 export type KitTelemetryAction = (typeof KIT_TELEMETRY_ACTIONS)[number];
 
 // The first-run setup's steps (liveworkspace/docs/specs/003-accounts/onboarding.md "Behaviour"), in order: the welcome,
-// then the six. Each is reached, skipped or completed; Left is Finish later pressed on that step.
+// then the seven. Each is reached, skipped or completed; Left is Finish later pressed on that step.
 export const ONBOARDING_TELEMETRY_STEPS = [
   'Welcome',
   'You',
@@ -30,6 +30,7 @@ export const ONBOARDING_TELEMETRY_STEPS = [
   'Ai',
   'Tools',
   'Team',
+  'Pro',
   'Start',
 ] as const;
 export type OnboardingTelemetryStep = (typeof ONBOARDING_TELEMETRY_STEPS)[number];
@@ -56,6 +57,7 @@ export const ONBOARDING_TELEMETRY_PICKS = [
   'Team.Created',
   'Team.Joined',
   'Team.Invited',
+  'Pro.Checkout',
 ] as const;
 export type OnboardingTelemetryPick = (typeof ONBOARDING_TELEMETRY_PICKS)[number];
 
@@ -74,6 +76,8 @@ export const WORKSPACE_TELEMETRY_PICKS = [
   'Invitation.Joined',
   'Invitation.Declined',
   'Organisation.Restricted',
+  'Organisation.AiOff',
+  'Organisation.AiOn',
   'Organisation.Unrestricted',
   'Organisation.TeamRemoved',
   'Organisation.UpgradeTeam',

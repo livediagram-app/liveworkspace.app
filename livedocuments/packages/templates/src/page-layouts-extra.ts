@@ -1,5 +1,4 @@
-// More page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a team, a
-// checklist and an event poster. Same contract as page-layouts.ts: the page's
+// More page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a team. Same contract as page-layouts.ts: the page's
 // content box in, uncoloured elements out, a tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
@@ -46,47 +45,5 @@ function teamPage(k: Kit): Element[] {
   ];
 }
 
-const CHECKS = [
-  ['Agree the date and the goal', true],
-  ['Write the announcement', true],
-  ['Design the page', true],
-  ['Test with five real people', false],
-  ['Brief the support team', false],
-  ['Hit publish', false],
-] as const;
-
-// Each item a row at page type size: a ticked circle when done, an empty ring when not.
-function checklistPage(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Launch checklist', 'Everything to tick off before the big day.');
-  const barH = u * 5;
-  const listH = H - head.top - barH - u * 14;
-  const rowH = Math.min(u * 20, listH / CHECKS.length);
-  const mark = Math.min(u * 9, rowH * 0.6);
-  const done = CHECKS.filter(([, d]) => d).length;
-  return [
-    ...head.els,
-    ...CHECKS.flatMap(([line, isDone], i) => {
-      const y = head.top + i * rowH;
-      return [
-        isDone
-          ? k.shape('icon', 0, y, mark, mark, { iconId: 'check-circle' })
-          : k.shape('circle', mark * 0.08, y + mark * 0.08, mark * 0.84, mark * 0.84, {
-              label: '',
-            }),
-        k.text(mark + u * 5, y, W - mark - u * 5, mark, line, {
-          textSize: 'lg',
-          textAlignY: 'middle',
-        }),
-      ];
-    }),
-    k.text(0, H - barH - u * 8, W, u * 6, `${done} of ${CHECKS.length} done`, { textBold: true }),
-    k.shape('progress-bar', 0, H - barH, W, barH, {
-      progress: Math.round((done / CHECKS.length) * 100),
-    }),
-  ];
-}
-
+// The builder by id, for the catalogue in page-layouts.ts.
 export const buildTeam = (b: LayoutBox) => teamPage(kit(b));
-export const buildChecklist = (b: LayoutBox) => checklistPage(kit(b));

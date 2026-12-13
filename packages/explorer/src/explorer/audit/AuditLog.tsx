@@ -31,6 +31,7 @@ import type { TeamMember } from '../../data/teams';
 import { memberName } from '../../teams/rules';
 import { auditIcon, ShieldIcon } from '../../library/event-icons';
 import { LIST_CARD, MUTED, SKELETON } from '../../ui/classes';
+
 import { HistoryIcon } from '../../ui/library-icons';
 import { useToast } from '../../ui/Toasts';
 import { siteOf } from '../../words';
@@ -48,6 +49,9 @@ import {
 } from './rows';
 import { pickCsvSink } from './csv-sink';
 import { exportAuditCsv, streamAuditCsv, useAuditLog, type AuditFilter } from './useAuditLog';
+
+/** An empty or refused log: on the list's own card, as the list would be. */
+const EMPTY_CARD = `${LIST_CARD} px-4 py-10`;
 
 const AUDIT_LOG_TITLE = 'Audit Log';
 
@@ -172,9 +176,11 @@ function AuditBody({
     }
   }
 
+  // Nothing logged yet and nothing filtered: no filters to offer (Progressive Disclosure), only the empty state.
+  const blank = !log.loading && log.error === null && log.events.length === 0 && !filtered;
   return (
     <div className="flex flex-col gap-4">
-      <div className={`${LIST_CARD} flex flex-col gap-3 p-4`}>
+      <div className={`${LIST_CARD} flex flex-col gap-3 p-4 ${blank ? 'hidden' : ''}`}>
         <div
           role="group"
           id={`${ids}-filters`}
@@ -317,43 +323,49 @@ function AuditBody({
       {log.loading ? (
         <AuditSkeleton />
       ) : log.error === 'not_admin' ? (
-        <EmptyState
-          compact
-          icon={<ShieldIcon size={28} />}
-          title="Admins Only"
-          description="Only the team’s admins can see its audit log."
-        />
-      ) : log.error ? (
-        <EmptyState
-          compact
-          icon={<HistoryIcon size={28} />}
-          title="Couldn’t load the audit log"
-          description="Something went wrong reading it. Try again in a moment."
-        >
-          <Button variant="secondary" size="xs" onClick={log.retry}>
-            Try Again
-          </Button>
-        </EmptyState>
-      ) : log.events.length === 0 ? (
-        filtered ? (
-          <EmptyState
-            compact
-            icon={<HistoryIcon size={28} />}
-            title="No events match"
-            description="Nothing in the last year matches these filters."
-          >
-            <Button variant="secondary" size="xs" onClick={() => setFilters(NO_FILTERS)}>
-              Clear Filters
-            </Button>
-          </EmptyState>
-        ) : (
+        <div className={EMPTY_CARD}>
           <EmptyState
             compact
             icon={<ShieldIcon size={28} />}
-            title="No audit events yet"
-            description="Who joins or leaves, shares, moves or deletes the team’s documents, and the team’s connections show here for a year."
+            title="Admins Only"
+            description="Only the team’s admins can see its audit log."
           />
-        )
+        </div>
+      ) : log.error ? (
+        <div className={EMPTY_CARD}>
+          <EmptyState
+            compact
+            icon={<HistoryIcon size={28} />}
+            title="Couldn’t load the audit log"
+            description="Something went wrong reading it. Try again in a moment."
+          >
+            <Button variant="secondary" size="xs" onClick={log.retry}>
+              Try Again
+            </Button>
+          </EmptyState>
+        </div>
+      ) : log.events.length === 0 ? (
+        <div className={EMPTY_CARD}>
+          {filtered ? (
+            <EmptyState
+              compact
+              icon={<HistoryIcon size={28} />}
+              title="No events match"
+              description="Nothing in the last year matches these filters."
+            >
+              <Button variant="secondary" size="xs" onClick={() => setFilters(NO_FILTERS)}>
+                Clear Filters
+              </Button>
+            </EmptyState>
+          ) : (
+            <EmptyState
+              compact
+              icon={<ShieldIcon size={28} />}
+              title="No audit events yet"
+              description="Who joins or leaves, shares, moves or deletes the team’s documents, and the team’s connections show here for a year."
+            />
+          )}
+        </div>
       ) : (
         <div className="flex flex-col gap-3">
           <div className={LIST_CARD}>

@@ -40,7 +40,9 @@ export function useAiSourceScope(teamId: string | null, signedIn: boolean): void
     setScope({ teamId, signedIn });
     return () => setScope(NONE);
   }, [teamId, signedIn]);
-  useEffect(() => watchAiEnabled(signedIn ? accountDoor() : null), [signedIn]);
+  // In a team's item, the team's switch and its organisation's count too (ai-keys.md "No AI for a team or an
+  // organisation").
+  useEffect(() => watchAiEnabled(signedIn ? accountDoor() : null, teamId), [signedIn, teamId]);
 }
 
 /** The scope the open editor said. */

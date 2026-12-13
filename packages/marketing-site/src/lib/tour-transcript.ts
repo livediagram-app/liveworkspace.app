@@ -13,7 +13,7 @@ import livedocuments from './tour-transcripts/livedocuments-intro-3.json';
 import livehuddle from './tour-transcripts/livehuddle-intro-3.json';
 import liveknowledge from './tour-transcripts/liveknowledge-intro-2.json';
 import liveplanner from './tour-transcripts/liveplanner-intro-2.json';
-import liveworkspace from './tour-transcripts/liveworkspace-intro-2.json';
+import liveworkspace from './tour-transcripts/liveworkspace-intro-3.json';
 
 /** Every transcript there is, by the cut it was read from. */
 export const TRANSCRIPT_FILES: Record<string, TranscriptFile> = Object.fromEntries(

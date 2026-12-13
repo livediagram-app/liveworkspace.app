@@ -70,23 +70,29 @@ function SpaceGallery({
   );
   return (
     <div data-explorer-view="gallery">
-      <PaneHeader actions={gallery?.helpHref ? <HelpButton href={gallery.helpHref} /> : null} />
-      {gallery && images > 0 ? (
-        <div
-          data-gallery-toolbar=""
-          className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3"
-        >
-          <FindField
-            label="Find an image"
-            value={query}
-            onChange={setQuery}
-            className="sm:w-64 sm:shrink-0"
-          />
-          {counts ? (
-            <GalleryChips value={filter} onChange={setFilter} total={images} counts={counts} />
-          ) : null}
-        </div>
-      ) : null}
+      {/* One row: Find and the Show chips on the left, Help on the right (or up in the tab bar on a wide screen), never
+          a row of Help alone above them (owner, 2026-12-13). */}
+      <PaneHeader
+        actions={gallery?.helpHref ? <HelpButton href={gallery.helpHref} /> : null}
+        chips={
+          gallery && images > 0 ? (
+            <div
+              data-gallery-toolbar=""
+              className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3"
+            >
+              <FindField
+                label="Find an image"
+                value={query}
+                onChange={setQuery}
+                className="sm:w-64 sm:shrink-0"
+              />
+              {counts ? (
+                <GalleryChips value={filter} onChange={setFilter} total={images} counts={counts} />
+              ) : null}
+            </div>
+          ) : undefined
+        }
+      />
       {gallery ? (
         <GalleryContent
           host={gallery}

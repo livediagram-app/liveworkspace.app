@@ -124,7 +124,7 @@ const ImageTile = memo(function ImageTile({
       view={view}
       pick="Dashboard.Images"
       label={`${name}, used in ${uses} ${uses === 1 ? words.lowerOne : words.lowerMany}`}
-      className="group/tile relative block overflow-hidden rounded-[10px] ring-1 ring-slate-200 transition duration-micro hover:ring-2 hover:ring-brand-400 dark:ring-slate-700 dark:hover:ring-brand-400/70"
+      className="group/tile relative block overflow-hidden rounded-[10px] ring-1 ring-slate-200 transition duration-micro hover:shadow-md hover:ring-2 hover:ring-brand-400 dark:ring-slate-700 dark:hover:ring-brand-400/70"
     >
       <span
         ref={ref}
@@ -132,12 +132,7 @@ const ImageTile = memo(function ImageTile({
         className="block aspect-[4/3] w-full bg-slate-100 dark:bg-slate-900"
       >
         {state.status === 'ready' ? (
-          <img
-            src={state.src}
-            alt=""
-            draggable={false}
-            className="h-full w-full object-cover transition duration-short motion-safe:group-hover/tile:scale-[1.04]"
-          />
+          <img src={state.src} alt="" draggable={false} className="h-full w-full object-cover" />
         ) : state.status === 'broken' ? (
           <span className="flex h-full w-full items-center justify-center text-slate-400 dark:text-slate-500">
             <ImageIcon />
@@ -146,6 +141,11 @@ const ImageTile = memo(function ImageTile({
           <span className="block h-full w-full bg-slate-200/70 motion-safe:animate-pulse dark:bg-slate-800" />
         )}
       </span>
+      {/* Hover is a wash of the brand's colour over the picture, never a zoom: a small thumbnail scaled up blurs. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-brand-500/0 transition-colors duration-micro group-hover/tile:bg-brand-500/10"
+      />
       <span
         aria-hidden
         className="absolute bottom-1.5 right-1.5 inline-flex h-5 items-center rounded-full bg-slate-900/75 px-[7px] text-[11px] font-semibold tabular-nums text-white backdrop-blur-sm"

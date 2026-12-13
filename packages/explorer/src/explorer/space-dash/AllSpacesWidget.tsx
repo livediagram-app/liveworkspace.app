@@ -17,12 +17,14 @@ import { ActivityCard, type ActivityFace } from './ActivityCard';
 import { ChangedCard } from './ChangedCard';
 import { editorName } from './dash-model';
 import { LinksCard } from './LinksCard';
+import { AutomationsCard, CallsCard, DueSoonCard, FormsCard, WaitingCard } from './MoreCards';
 import { TrashCard } from './TrashCard';
 import { useSpaceDash } from './useSpaceDash';
 
 const NONE: never[] = [];
 const NO_NAMES = new Map<string, string>();
 const ALL_SPACES = '*';
+const EVERY_SPACE = { all: true } as const;
 
 export default function AllSpacesWidget({
   id,
@@ -82,6 +84,14 @@ export default function AllSpacesWidget({
         days={TRASH_DAYS_MAX}
         to={{ kind: 'trash' }}
       />
+    );
+  else if (id === 'waiting') card = <WaitingCard space={EVERY_SPACE} />;
+  else if (id === 'due') card = <DueSoonCard space={EVERY_SPACE} />;
+  else if (id === 'forms') card = <FormsCard space={EVERY_SPACE} />;
+  else if (id === 'automations') card = <AutomationsCard space={EVERY_SPACE} />;
+  else if (id === 'calls')
+    card = (
+      <CallsCard space={EVERY_SPACE} live={dash?.calls ?? NONE} loading={loading} failed={failed} />
     );
   else
     card = (

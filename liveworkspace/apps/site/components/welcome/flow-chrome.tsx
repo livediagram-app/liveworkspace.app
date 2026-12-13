@@ -17,6 +17,7 @@ export const LEDES: Record<Exclude<Screen, 'welcome' | 'invited' | 'finish'>, st
   ai: 'Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off.',
   tools:
     'Connect your own AI Agents like Claude to create and edit documents for you, or connect the CLI to work from your terminal.',
+  pro: 'Higher limits for everything you make in your personal space (My Work). Get it now, or at any time from the Pricing page.',
   start: 'Pick a starting point, it opens the moment you finish.',
 };
 

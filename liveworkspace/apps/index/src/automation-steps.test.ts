@@ -243,6 +243,7 @@ describe('Notify', () => {
         app: 'liveplanner',
         itemId: plan.id,
         itemTitle: 'Launch',
+        itemTeamId: null,
         rule: 'Release Note',
         text: 'Release is out',
         at: expect.any(Number),

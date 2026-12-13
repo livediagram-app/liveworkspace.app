@@ -14,6 +14,17 @@ export const SPACE_CARDS = [
   'people',
   'trash',
   'activity',
+  // Live Now, as on Home: off by default, from Add Widget (owner, 2026-12-13).
+  'live',
+  // Added on 2026-12-13, each from Add Widget: what waits on the reader, their cards due this week, the calls on
+  // the space's work, their pins and most used here, new form responses and what its rules told them.
+  'waiting',
+  'due',
+  'calls',
+  'pinned',
+  'forms',
+  'automations',
+  'used',
   // A Free space's Upgrade to Pro: on by default, removable in Edit Layout, and back from Add Widget (owner,
   // 2026-12-12).
   'pro',
@@ -28,7 +39,8 @@ export type SpaceColumns = [string[], string[], string[]];
 const ADDED_MAX = { folder: 4, knowledge: 4 } as const;
 
 /** What each space shows before the person arranges it: the Dashboard as it always was. A team's Activity sits under
- *  Image Storage, or under its Trash when the space keeps no images, so no gap opens. */
+ *  Image Storage, or under its Trash when the space keeps no images, so no gap opens. A team's opens its right column
+ *  with Live Now (owner, 2026-12-13). */
 export function defaultSpaceColumns(team: boolean, images: boolean): SpaceColumns {
   if (!team)
     return [
@@ -40,12 +52,12 @@ export function defaultSpaceColumns(team: boolean, images: boolean): SpaceColumn
     ? [
         ['changed', 'links'],
         ['images', 'storage', 'activity'],
-        ['pro', 'people', 'trash'],
+        ['live', 'pro', 'people', 'trash'],
       ]
     : [
         ['changed', 'links'],
         ['images', 'storage'],
-        ['pro', 'people', 'trash', 'activity'],
+        ['live', 'pro', 'people', 'trash', 'activity'],
       ];
 }
 

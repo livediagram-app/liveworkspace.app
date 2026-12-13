@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createText, type Element, type Tab } from '@livedocuments/document';
 import { applyPageChanges } from './page-changes';
 
-// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content, Highlights, Media, Data and Detail (Work
-// Tracker 1739 to 1744, 1748): the Book Cover, Case Study and Newsletter infographics, then the Workshop and Webinar
-// ones, then seven Content ones, then seven Highlights ones, then five Media ones, then five Data ones, then six
-// Detail ones, left the catalogue. A layout only places elements, so a page placed from one keeps them as they are,
-// and an agent asking for one by id is refused, told the layouts that remain.
+// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content, Highlights, Media, Data, Steps and Detail
+// (Work Tracker 1739 to 1745, 1748): the Book Cover, Case Study and Newsletter infographics, then the Workshop and
+// Webinar ones, then seven Content ones, then seven Highlights ones, then five Media ones, then five Data ones, then
+// two Steps ones, then six Detail ones, left the catalogue. A layout only places elements, so a page placed from one
+// keeps them as they are, and an agent asking for one by id is refused, told the layouts that remain.
 const counter = (prefix: string) => {
   let n = 0;
   return () => `${prefix}-${++n}`;
@@ -219,6 +219,26 @@ describe('a page placed from a removed Data layout', () => {
       expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
       if ('refusal' in out) {
         for (const id of ['big-number', 'chart-story', 'kpi-dashboard']) {
+          expect(out.refusal.message, gone).toContain(id);
+        }
+      }
+    }
+  });
+});
+
+describe('a page placed from a removed Steps layout', () => {
+  const GONE = ['customer-journey', 'explain-how-it-works'];
+
+  it('is refused by id, naming the Steps layouts that remain', () => {
+    for (const gone of GONE) {
+      const out = applyPageChanges(
+        tab(),
+        [{ op: 'add', kind: 'infographic', layout: gone }],
+        ids(),
+      );
+      expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
+      if ('refusal' in out) {
+        for (const id of ['process', 'how-to', 'decision-flow', 'staircase']) {
           expect(out.refusal.message, gone).toContain(id);
         }
       }

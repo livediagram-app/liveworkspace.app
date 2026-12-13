@@ -30,8 +30,8 @@ A sign-up through an app always gets the welcome too (owner, 2026-12-12: "I want
 
 One stage, dark first, with a daybreak light mode that follows the page's appearance. The liveworkspace prism is
 the light source; each step lights one app's colour in it, and the step's controls sit in one glass dock under the
-moment that never moves. The top holds only the logo and **Finish Later** at the top right (a phone adds `n of 6`);
-there is no step trail, and progress is the dock's "Saved as you go · n of 6" line (the owner, 2026-12-12). The order puts what you connect, your AI, and your assistant and terminal before your team (the
+moment that never moves. The top holds only the logo and **Finish Later** at the top right (a phone adds `n of 7`);
+there is no step trail, and progress is the dock's "Saved as you go · n of 7" line (the owner, 2026-12-12). The order puts what you connect, your AI, and your assistant and terminal before your team (the
 owner, 2026-12-11).
 
 0. **Welcome.** "Welcome in, <first name>." Six beams leave the prism, one to each app. **Begin**, or **Skip to my
@@ -104,7 +104,15 @@ owner, 2026-12-11).
    New Team's is: one already taken says "An organisation with this name already exists. Ask its admins to add this
    team." and Continue asks to join it instead (the team is made on its own, waiting for that organisation's admins);
    one the person runs is made in directly ([organisations.md](organisations.md#organisation-names-are-unique)).
-6. **Start: "Create your first masterpiece."** (owner, 2026-12-12). The picture shows the six apps by name only, none
+6. **Pro: "Go further with Pro."** (owner, 2026-12-13). Pro for Individuals, before Start, lighting livedesign.
+   The picture shows the Pro badge in the prism with four tiles orbiting it, the four biggest steps up Pro gives over
+   Free (the same four as a space Dashboard's Upgrade to Pro, from the tiers' own table: version history, AI credits,
+   storage, publishing to the web). The dock lists them as four rows, each Free's figure beside Pro's, with Pro's
+   price in the person's currency and **Get Pro**, which saves the step as done, the flow at Start, and opens the
+   checkout. It comes back to the welcome at Start (subscription.md "Back from the checkout"). **Not Now** is
+   Continue, with nothing started. Someone already on Pro sees "You're on Pro" in its place, and Continue. With Pro
+   off in the build the step isn't there, and the flow is five steps.
+7. **Start: "Create your first masterpiece."** (owner, 2026-12-12). The picture shows the six apps by name only, none
    chosen at first; pressing one chooses it (raised and lit), pressing it again shows every app again. Nothing is
    picked for the person: the button reads **Pick a Starting Point** and waits until a tile is chosen, then reads
    **Open <template>**. Each tile is a start from that app's welcome manifest (`@<app>/templates/welcome.json`), opened
@@ -132,7 +140,7 @@ the Team step counts as done, and the invitation leaves the Team step's list. Jo
 same and moves on to the next step. The Team step's line for someone already in teams reads "You are already in <n>
 team(s), would you like to make another?".
 **Set up my profile first** carries on to You, and the Team step still lists the invitation first. The invitation
-is not one of the six steps, like Welcome.
+is not one of the seven steps, like Welcome.
 
 ### Back, Skip and Continue
 
@@ -185,7 +193,7 @@ Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile
     step's controls slide in over `short` (24 px, the shared `view-forward` and `view-back`). The background's glow
     eases to the next app's colour over `long`.
   - **The dock stays.** The glass dock and its actions never leave or re-enter between steps: only what changes in
-    them cross-fades (the main action's words, Back arriving on the second step, "n of 6"). On a desktop the
+    them cross-fades (the main action's words, Back arriving on the second step, "n of 7"). On a desktop the
     picture's box and the heading's height are the same on every step (the picture sized so the tallest step's dock
     fits under it, the heading kept to a one-line title and a two-line lede), so moving between steps shifts nothing:
     only the dock's own height eases to the new step's, over `short` (ease-out), below everything else. The picture is
@@ -213,9 +221,9 @@ Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile
   screen readers and can't be pressed while it fades; statuses (saved, connected, a refused key) are announced; Escape does nothing (Finish Later
   is the way out).
 - **Telemetry.** liveworkspace.app's own `Onboarding` events ([008-telemetry](../008-telemetry/telemetry.md)):
-  `Reached`, `Skipped` and `Completed` with the step (`Welcome`, `You`, `Connect`, `Ai`, `Tools`, `Team`, `Start`),
+  `Reached`, `Skipped` and `Completed` with the step (`Welcome`, `You`, `Connect`, `Ai`, `Tools`, `Team`, `Pro`, `Start`),
   and `Left` with the step Finish Later was pressed on. Never a name, an address, a key or a team. What people choose
   inside the steps (owner, 2026-12-12), `Onboarding·Selected` by kind: `Start.App`, `Start.Blank`, `Start.Template`,
   `Start.AllTemplates`, `Start.Import`; `Ai.BuiltIn`, `Ai.OwnKey`, `Ai.Off`; `Connect.Google`, `Connect.Drive`,
-  `Connect.Push`; `Tools.Mcp`, `Tools.Cli` (copied); `Team.Created`, `Team.Joined`, `Team.Invited`. Never which
+  `Connect.Push`; `Tools.Mcp`, `Tools.Cli` (copied); `Team.Created`, `Team.Joined`, `Team.Invited`; `Pro.Checkout` (Get Pro pressed). Never which
   template. The All Apps dashboard's Onboarding tab lists them under the steps.

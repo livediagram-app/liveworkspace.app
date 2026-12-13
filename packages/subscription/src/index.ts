@@ -14,3 +14,4 @@ export * from './tier-refusal';
 export * from './tiers';
 export * from './trash-retention';
 export * from './wire';
+export * from './highlights';

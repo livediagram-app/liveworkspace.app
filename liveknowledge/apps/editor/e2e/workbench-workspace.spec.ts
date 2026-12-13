@@ -12,8 +12,7 @@ import {
   type FakeWorkbench,
 } from './workbench-support';
 
-// The Files tab, named by its word and the count beside it once known ("Files 3"), which shows on every tab since
-// Work Tracker 1756.
+// The Files tab, named by its word and the count beside it once known ("Files 3"), which shows on every tab.
 const FILES_TAB = /^Files\s*[\d,]*$/;
 
 // The workspace scope end to end (docs/specs/013-workspace/blueprints/workbench-embeds.md "Testing"): a fake

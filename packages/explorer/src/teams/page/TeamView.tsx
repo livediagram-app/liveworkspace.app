@@ -8,13 +8,8 @@
 // Audit Log come in from the caller, which owns the lists and loads the log's code only when it is opened. The Dashboard
 // reads the team's members from here (DashTeamContext), so its People costs no second request.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-  useAssetKinds,
-  useDashboardTab,
-  useFilesCount,
-  useSpaceTabNav,
-} from '../../explorer/space-tabs/hooks';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useAssetKinds, useFilesCount, useSpaceTabNav } from '../../explorer/space-tabs/hooks';
 import { SPACE_PANEL_CLASS } from '../../explorer/space-tabs/steady';
 import { teamMemberSelector, useRingArrived } from '../../explorer/space-dash/ring-arrived';
 import { DashTeamContext } from '../../explorer/space-dash/team-context';
@@ -90,7 +85,7 @@ export function TeamView({
   content: ReactNode;
   audit: ReactNode;
 }) {
-  const actions = useTeamActions({ details, reload, viewerId, onGone });
+  const actions = useTeamActions({ details, reload, viewerId, onGone, takesAsks: true });
   const space = { team: details.team.id };
   const hostKinds = useAssetKinds(space);
   const goSpaceTab = useSpaceTabNav(space);
@@ -108,12 +103,10 @@ export function TeamView({
   );
   const { view, navigate } = useExplorer();
   const brandOpen = assetKindOfView(view) === 'brand';
-  const fellBack =
-    (tab === 'audit' && !actions.admin) || (tab === 'usage' && !usage) || (brandOpen && !brand);
-  const shown: SpaceTab = fellBack ? DEFAULT_TEAM_TAB : tab;
-  // A team with no files has no Dashboard (Work Tracker 1756): a tab that fell back to it lands on Files instead.
-  const noDashboard = useDashboardTab(space, shown) === false;
-  const teamFiles = fellBack && noDashboard;
+  const shown: SpaceTab =
+    (tab === 'audit' && !actions.admin) || (tab === 'usage' && !usage) || (brandOpen && !brand)
+      ? DEFAULT_TEAM_TAB
+      : tab;
   const files = useFilesCount(space, shown, filesCount);
   // The member People opens at (a press on the Dashboard's People): their row scrolled to and ringed.
   const at = view.kind === 'team' && view.tab === 'people' ? (view.at ?? null) : null;
@@ -121,9 +114,6 @@ export function TeamView({
   // The team view's own tabs are in its address (the Dashboard, the default, rides none); Assets and Trash are views of
   // their own (goSpaceTab). The Files lens stays with Files alone. Here, in the team view's chunk.
   const teamId = details.team.id;
-  useEffect(() => {
-    if (teamFiles) navigate(teamFilesView(teamId), { replace: true });
-  }, [teamFiles, navigate, teamId]);
   const go = (next: SpaceTab) => {
     if (next === shown) return;
     if (next === DEFAULT_TEAM_TAB) navigate({ kind: 'team', id: teamId });

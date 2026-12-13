@@ -171,16 +171,18 @@ describe('the Audit Log', () => {
     expect(reads(index)).toEqual([]);
   });
 
-  it('lands a member’s Audit Log link on Files in a team with no files, which has no Dashboard (Work Tracker 1756)', async () => {
+  it('lands a member’s Audit Log link on the Dashboard in a team with no files too', async () => {
     const index = createFakeIndex({ audit: [row(1, 'shared')] });
     const onNavigate = vi.fn();
     renderTeam(index, details('member'), undefined, 'audit', onNavigate);
-    await waitFor(() =>
-      expect(onNavigate).toHaveBeenCalledWith(
-        { kind: 'team', id: 't1', tab: 'files' },
-        '/explorer/team?id=t1&tab=files',
-        { replace: true },
-      ),
+    await screen.findByText(/2 members/);
+    expect(
+      (await screen.findByRole('tab', { name: /Dashboard/ })).getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(onNavigate).not.toHaveBeenCalledWith(
+      expect.objectContaining({ tab: 'files' }),
+      expect.anything(),
+      expect.anything(),
     );
     expect(reads(index)).toEqual([]);
   });

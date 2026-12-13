@@ -17,6 +17,7 @@ import { ConnectArt } from './art/connect';
 import { AiArt } from './art/ai';
 import { ToolsArt, ToolsPhone } from './art/tools';
 import { StartArt } from './art/start';
+import { ProArt } from './art/pro';
 
 export type { ArtItem, ArtItems, ArtState } from './art/frame';
 export { START_KINDS, startLabelFor } from './art/start';
@@ -49,6 +50,8 @@ export function StageArt({
       return <AiArt me={me} phone={phone} items={items} />;
     case 'tools':
       return phone ? <ToolsPhone me={me} /> : <ToolsArt me={me} />;
+    case 'pro':
+      return <ProArt me={me} phone={phone} />;
     case 'start':
       return <StartArt me={me} phone={phone} items={items} />;
     case 'finish':

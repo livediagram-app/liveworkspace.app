@@ -242,7 +242,7 @@ const TRANSCRIPTS: Record<TourSite, () => Promise<{ default: unknown }>> = {
   livedesign: () => import('../../lib/tour-transcripts/livedesign-intro-2.json'),
   livehuddle: () => import('../../lib/tour-transcripts/livehuddle-intro-3.json'),
   liveknowledge: () => import('../../lib/tour-transcripts/liveknowledge-intro-2.json'),
-  liveworkspace: () => import('../../lib/tour-transcripts/liveworkspace-intro-2.json'),
+  liveworkspace: () => import('../../lib/tour-transcripts/liveworkspace-intro-3.json'),
 };
 
 /** The tour's captions as a WebVTT file's address (an object URL, let go as the player closes); null until made. */

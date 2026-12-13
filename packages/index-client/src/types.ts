@@ -381,6 +381,8 @@ export type InboxAutomationNotice = {
   app: App;
   itemId: string;
   itemTitle: string;
+  // The team whose library holds the item, null for a person's own; absent from an index before it.
+  itemTeamId?: string | null;
   rule: string;
   text: string;
   at: number;

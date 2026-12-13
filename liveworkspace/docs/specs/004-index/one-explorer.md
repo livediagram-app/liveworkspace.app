@@ -749,7 +749,9 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
 - **Row menus.** A folder, My Work and each team carry a ⋯ menu (also a right-click, Shift+F10 or the Menu key on the
   row). A team's (owner, 2026-12-12): Open, New Folder at its root, People, then for its admins Edit Team, Invite Link
   and Change Organisation, then Leave Team (when the person may leave) and, for its admins, Delete Team. Its role is
-  read as the menu opens; each team action opens the team's page with that dialog open, so it behaves as there.
+  read as the menu opens; each team action opens the team's page with that dialog open, so it behaves as there,
+  and opens it just the same when that page is already open (Work Tracker 1783). An ask opens its dialog once: a
+  later visit to the page doesn't open it again.
 - **Each organisation** (owner, 2026-12-11, Work Tracker 1540): a group of its own after Spaces, headed by the
   organisation's name, listing the teams in it the person has joined and their folders, never a team they only
   entered as its admin ([organisations.md](../003-accounts/organisations.md#entering-a-team-you-are-not-in)). At the
@@ -846,25 +848,17 @@ between them, the same on every space and in every app's Explorer:
   kinds), then Trash, then a team's People, then Usage (My Work's and a team's, with Pro on) and a team's Audit Log (admins).
   **A space opens on its Dashboard** (owner, 2026-12-10, Work Tracker 1673): the sidebar's My Work and team rows, a
   team made or joined, and Search's team results open it; Offline, which has none, opens on Files.
-  **A space with no files has no Dashboard tab and opens on Files** (owner, 2026-12-12, Work Tracker 1756: "For a new
-  team, the dashboard is always going to be empty, if there are no files yet in the team, don't show the dashboard tab
-  at all and default to files, so they can easily make something", then "Same for my work please"). A team or My Work
-  whose live items number none (what is in its Trash or Archived doesn't count) shows Files first, and anything that
-  opens its Dashboard (a sidebar row, a link straight to it, a remembered address, an emptied Trash) lands on Files
-  instead, replacing the address, with Files' own empty state that offers New. As soon as the space has a first file
-  the Dashboard tab appears, with no reload, and the space opens on it from then on; if its last file goes, the tab
-  goes with it. Whether a space has files comes from reads the page already makes, never a request of its own on each
-  open (`data/space-filled.ts`): the Dashboard's answer (`items`), the Files list once loaded (any item at its root
-  says yes; none and no folders says no), and the Files count's own read on another tab. While no read has said yet,
-  the tab row keeps its place but draws no tabs, then draws them once, so the row never shows a Dashboard tab and
-  takes it away, or shifts the tabs to make room for one; a Dashboard read that fails shows the Dashboard tab, as before, until another read (the Files count's) says the space holds nothing. The Files count kept for the page is per index client, as the Trash count is.
-  Offline, with no Dashboard, is unchanged, and so is My Work's Usage tab. Files counts what its root lists once loaded whole (items and
+  **A space with no files still has its Dashboard** (owner, 2026-12-13): a new team and an empty My Work show the
+  Dashboard tab first and open on it like any other space, each card in its own zero state (Recently Changed's
+  make-something empty state with New, "No activity yet", Files 0, an empty Trash), never a blank or a broken figure.
+  Nothing reads whether a space holds files to decide its tabs.
+  Files counts what its root lists once loaded whole (items and
   folders, as the team's Library tab did); Assets and Trash read nothing to count. A page opened straight on another
   tab (`/explorer/trash`, `/explorer/images`, `/explorer/usage`, a team's) reads its root once to count Files, so
   the tabs read the same however the page was reached (`useFilesCount`); on Files the list's own read counts. The
-  Dashboard reads it too, once its own answer has landed (so its read goes first), and only while the page knows no
-  count for the space: the count shows on every tab once known (Work Tracker 1756: an unknown count's kept room after
-  Files stood as a wide empty gap on the Dashboard, where it never came). Every tab sits the same gap from the next.
+  Dashboard reads it too, once its own read has answered or failed (so its read goes first), and only while the page
+  knows no count for the space: the count shows on every tab once known (an unknown count's kept room after Files
+  stood as a wide empty gap on the Dashboard, where it never came). Every tab sits the same gap from the next.
 - **Each tab is its own address**, so Back, a new tab and an old link all land where they should. **Assets is a
   folder of tabs in the row** (owner, 2026-12-11, Work Tracker 1717: "it should work like tab folders in the footer of
   the editor"): on any other tab the row shows **Assets** alone, folded, as a folder chip (the editors' stacked folder
@@ -928,7 +922,7 @@ between them, the same on every space and in every app's Explorer:
   itself once loaded whole, and Offline's list in this browser; a page opened straight on Files, Assets or Usage
   that has neither asks for the Dashboard's answer once for the page's life (the same answer the Dashboard draws
   at once when opened). A link or a remembered `/explorer/trash` on an empty Trash lands on the space's first tab
-  (its Dashboard, or Files while the space has no files; Offline's Files), replacing the address, never a blank page; so does the Trash tab once its last
+  (its Dashboard; Offline's Files), replacing the address, never a blank page; so does the Trash tab once its last
   item goes. At rest it is text alone, as every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the
   space's drop target, **hidden or not**: while something of its space drags on the page it appears in its place in
   the row and wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
@@ -967,6 +961,28 @@ Home's widgets and a space's Dashboard cards are one set (owner, 2026-12-12). A 
 is shown: on **Home** across every space the person is in (My Work and each of their teams), on **My Work's**
 Dashboard from My Work, on a **team's** from that team.
 
+Seven more widgets join the set (owner, 2026-12-13), each off by default and offered by Add Widget:
+
+- **Waiting on Me**: open comments that mention the reader or an assistant's question to them, open actions on them
+  (not a card's), suggested edits on their pages and access requests, the newest first.
+- **Due Soon**: the reader's open cards due in the next seven days or already past, the soonest first.
+- **Calls**: the live calls on the work the Dashboard's read holds, the busiest first, then the reader's call invites.
+- **Pinned**: the reader's own pins in the space, in their order (`GET /space-dash` `pins`).
+- **Form Responses**: forms with responses the reader hasn't seen, the newest first.
+- **Automations**: what the space's rules' Notify steps told the reader, the newest first (a notice now carries its
+  item's `itemTeamId`).
+- **Most Used**: what the reader opened most in the space over 14 days (`GET /space-dash` `used`, at most 6).
+
+Waiting on Me, Due Soon, Form Responses and Automations narrow the Explorer's one Inbox read to the space (an
+item's team, or none for My Work); Calls, Pinned and Most Used ride in the Dashboard's one read (`calls`, one bounded
+statement over the answer's items). Each lists six rows at most and loads only when a layout holds it. Home offers
+Waiting on Me, Due Soon, Calls, Form Responses and Automations across every space; Pinned and Most Used are Home's
+own widgets already.
+
+They follow the header's **Which apps** too (owner, 2026-12-13): one app chosen reads only its items, its counts
+included (`GET /space-dash?app=`, which an app acting for a person can't widen past its own); several chosen narrow
+the rows on the page, the counts staying every app's.
+
 - **Where each is offered.** Recently Changed, Shared by Link, Trash and Activity are offered everywhere; on Home they
   read every space at once (`GET /space-dash?all=1`, one bounded union, contracts "[A space's
   dashboard](one-explorer-contracts.md#a-spaces-dashboard)"), their headings leading to Recent and the Trash. Folder
@@ -975,11 +991,12 @@ Dashboard from My Work, on a **team's** from that team.
   space's, as no read spans every space's gallery.
 - **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)): from two columns, a bar over the
   widgets with Edit Layout; editing gives each widget a bar naming its column with Move Up, Move Down, Move Left,
-  Move Right and Remove, all real buttons, each announced; A Free space's **Upgrade to Pro** card is one of the widgets: on by default at the top of the last column, removable like the rest, and offered again by Add Widget (owner, 2026-12-12); on Pro, or with Pro off, it is neither shown nor offered. **Add Widget** lists the space's own cards it left out,
-  then Folder and Ask Knowledge, landing at the top of the right column; **Reset** puts the default back; **Done**
+  Move Right and Remove, all real buttons, each announced; A Free space's **Upgrade to Pro** card is one of the widgets: on by default at the top of the last column, removable like the rest, and offered again by Add Widget (owner, 2026-12-12); on Pro, or with Pro off, it is neither shown nor offered. **Add Widget** lists the space's own cards it left out
+  (Live Now among them: off by default, it lists the space's items edited in the past hour, read with the Dashboard,
+  owner 2026-12-13), then Folder and Ask Knowledge, landing at the top of the right column; **Reset** puts the default back; **Done**
   saves; **Cancel** or Escape drops the changes. Upgrade to Pro moves and goes like any other widget. Each widget's bar has a grip to drag it by, as on Home: it follows the pointer, the columns make room, and the move is announced. The grip is the only move control on Home and the space dashboards alike (owner, 2026-12-12: no arrow buttons); focused, its arrow keys move the widget (Up and Down in its column, Left and Right across), and Remove stays beside it.
 - **The default** is the Dashboard as it always was: My Work's Recently Changed and Shared by Link, Most Used Images
-  and Image Storage, Trash and Activity; a team's the same with People over its Trash and Activity under Image
+  and Image Storage, Trash and Activity; a team's the same with Live Now at the top of its right column (owner, 2026-12-13), People over its Trash and Activity under Image
   Storage (under the Trash where the space keeps no images). While a space is on its default the phone stack keeps
   its order (Recently Changed, Trash, Shared by Link first, Activity last); an arranged one stacks in reading order.
 - **Each person's own.** Every person arranges their own view of My Work and of each team (owner, 2026-12-12). Kept

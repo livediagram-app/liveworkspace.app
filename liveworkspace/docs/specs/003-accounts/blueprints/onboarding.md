@@ -35,14 +35,15 @@ from the code. Paths are relative to the repository root.
 | `skipped` | step ids                               | Steps skipped                                    |
 | `done`    | step ids                               | Steps completed                                  |
 
-Step ids, in order: `you`, `connect`, `ai`, `tools`, `team`, `start`. `readOnboarding` takes any stored value and
+Step ids, in order: `you`, `connect`, `ai`, `tools`, `team`, `pro`, `start`. The site's flow leaves `pro` out
+when Pro is off in its build (`FLOW_STEPS` in `lib/onboarding.ts`), for its order, its count and Home's card. `readOnboarding` takes any stored value and
 answers a clean state or null (missing, not an object, an unknown status): null is not due. Unknown step ids are
-dropped, and each list is at most the six ids, so a stored value can never grow the row.
+dropped, and each list is at most the seven ids, so a stored value can never grow the row.
 
 - `isOnboardingDue(state)`: `status === 'due'`.
 - `showsSetupCard(state)`: `due` or `later` (an `open` flow left by closing the tab counts as `later` too, so Home
   never hides it).
-- `stepsLeft(state)`: the six less those done.
+- `stepsLeft(state)`: the seven less those done.
 
 The seed is written by `seedOnboarding(db, userId)` (one `json_patch` statement on the `all` row through
 `writeSettings`), only when `startLifecycle` made the account's series (so never for the client registrar's

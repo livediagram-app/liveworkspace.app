@@ -3,20 +3,7 @@
 The monorepo for the liveworkspace platform and its six products, livediagram, liveplanner, livedocuments,
 livedesign, livehuddle and liveknowledge, plus what they share.
 
-```
-packages/        shared by every product (@liveworkspace/*)
-liveworkspace/   the platform: the liveworkspace.app site, the one help centre every app's /help is (apps/help),
-                 its services (accounts, index, drive, export, media, community, subscription, telemetry, status), the migrate
-                 tool, and its specs (liveworkspace/docs/specs)
-livediagram/     livediagram.app
-liveplanner/     liveplanner.app
-livedocuments/   livedocuments.app: articles, slides and infographics
-livedesign/      livedesign.app: logos, wireframes, photos and 3D models
-livehuddle/      livehuddle.app: meeting in Spaces (avatars, rooms, calls), forked from livediagram in-tree
-liveknowledge/   liveknowledge.app: a team knowledgebase, for people and for AI, forked from livedocuments in-tree
-docs/            how this repo is laid out, CI and deploys, and the move from the historical livediagram.app
-scripts/         the root's git hooks, ts-source-hooks.mjs (Node type stripping for repo scripts), and the parts every product's e2e stack shares (scripts/e2e-stack)
-```
+![livediagram tab](https://www.livediagram.app/api/share/C2K8DCA6Z9CVLS/image.svg)
 
 Read [docs/structure.md](docs/structure.md) first: it covers what's shared, what each product keeps, and
 the order the sharing was done in.

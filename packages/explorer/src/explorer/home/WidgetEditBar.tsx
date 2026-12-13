@@ -1,13 +1,12 @@
 'use client';
 
-// A movable widget's bar while Home's layout is edited (one-explorer.md "Edit layout"): a grip to drag it by, its
-// name, and its moves as real buttons (Move Up, Move Down, Move to Main or Move to Side), each named and with a
-// tooltip, so keys and touch move it as a pointer does. An added widget has Remove beside its moves.
+// A widget's bar while a dashboard's layout is edited, Home's and every space's alike (one-explorer.md "Edit layout",
+// "One set of widgets"): a grip to drag it by (its arrow keys move it too), the column it sits in, and Remove where
+// the widget can go. One bar for every dashboard (owner, 2026-12-13).
 
 import { useId } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 import { FOCUS_RING } from '../../ui/classes';
-import type { WidgetPlace } from './dashboard';
 import { GripIcon, RemoveIcon } from './home-icons';
 
 const MOVE_BUTTON = `inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition duration-micro hover:bg-white hover:text-slate-900 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`;
@@ -17,15 +16,20 @@ export function WidgetEditBar({
   place,
   onGrab,
   onStep,
+  column,
   onCross,
   onRemove,
 }: {
   name: string;
-  place: WidgetPlace;
+  /** Where it sits in its column, for Up and Down. */
+  place: { index: number; size: number };
+  /** Its column's name ("Main column", "Left column"). */
+  column: string;
   onGrab: (e: React.PointerEvent) => void;
   onStep: (by: -1 | 1) => void;
-  onCross: () => void;
-  /** An added widget's Remove (one-explorer.md "Widgets you add"); the four movable widgets have none. */
+  /** Left (-1) or Right (1) to the next column. */
+  onCross: (by: -1 | 1) => void;
+  /** Remove, where the widget can go; Home's four movable widgets have none. */
   onRemove?: () => void;
 }) {
   const hintId = useId();
@@ -33,8 +37,9 @@ export function WidgetEditBar({
   // keys (Up and Down in the column, Left and Right to the other column).
   const onKey = (e: React.KeyboardEvent) => {
     const step = { ArrowUp: -1, ArrowDown: 1 }[e.key] as -1 | 1 | undefined;
+    const cross = { ArrowLeft: -1, ArrowRight: 1 }[e.key] as -1 | 1 | undefined;
     if (step && !(step === -1 ? place.index === 0 : place.index === place.size - 1)) onStep(step);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') onCross();
+    else if (cross) onCross(cross);
     else return;
     e.preventDefault();
   };
@@ -59,7 +64,7 @@ export function WidgetEditBar({
         </button>
       </Tooltip>
       <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-brand-800 dark:text-brand-200">
-        {place.column === 'main' ? 'Main column' : 'Side column'}
+        {column}
       </span>
       {onRemove ? (
         <Tooltip label={`Remove ${name}`}>

@@ -24,8 +24,14 @@ export type AiKeyAnswer =
   | { status: 'unreadable'; source: AiKeySource }
   // Accounts could not answer (no binding, a refusal, a limit, a timeout): the caller treats it as no key.
   | { status: 'unavailable' }
-  // The person has No AI on (ai-keys.md "No AI"): no model runs for them, on a key or on built-in AI.
-  | { status: 'off' };
+  // AI is off (ai-keys.md "No AI"): the person's own choice, or the team's work turned off by its admins or its
+  // organisation's ("No AI for a team or an organisation"). No model runs, on a key or on built-in AI.
+  | { status: 'off'; by?: AiOffBy };
+
+/** Who turned AI off: the person, the team's admins, or the team's organisation's. */
+export type AiOffBy = 'account' | 'team' | 'organisation';
+const isOffBy = (value: unknown): value is AiOffBy =>
+  value === 'account' || value === 'team' || value === 'organisation';
 
 const isProvider = (value: unknown): value is AiKeyProvider =>
   value === 'anthropic' || value === 'openai';
@@ -60,7 +66,9 @@ export async function aiKeyFor(
   }
   const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return { status: 'unavailable' };
-  if (response.status === 403 && body.error === 'ai_off') return { status: 'off' };
+  if (response.status === 403 && body.error === 'ai_off') {
+    return isOffBy(body.by) ? { status: 'off', by: body.by } : { status: 'off' };
+  }
   if (response.status === 409 && body.error === 'ai_key_unreadable' && isSource(body.source)) {
     return { status: 'unreadable', source: body.source };
   }
@@ -99,12 +107,18 @@ export async function aiOffFor(
   credentials: ClientCredentials,
   userId: string,
   fetcher: typeof fetch = fetch,
+  // The team whose work it is: off there too when its admins or its organisation's turned AI off.
+  teamId?: string | null,
 ): Promise<'off' | 'on' | 'unavailable'> {
   try {
     const response = await call(
       credentials,
       '/ai-off',
-      { method: 'POST', body: { owner: userId }, timeoutMs: AI_KEY_TIMEOUT_MS },
+      {
+        method: 'POST',
+        body: { owner: userId, ...(teamId ? { teamId } : {}) },
+        timeoutMs: AI_KEY_TIMEOUT_MS,
+      },
       fetcher,
     );
     if (!response.ok) return 'unavailable';
@@ -130,7 +144,7 @@ export async function personAiKey(
 ): Promise<AiKeyAnswer | null> {
   if (!credentials || !caller.accountUserId) return null;
   if (caller.token || caller.workbench || !caller.bearer) {
-    const off = await offDoor(credentials, caller.accountUserId);
+    const off = await offDoor(credentials, caller.accountUserId, undefined, teamId ?? null);
     if (off === 'off') return { status: 'off' };
     return off === 'unavailable' ? { status: 'unavailable' } : null;
   }
