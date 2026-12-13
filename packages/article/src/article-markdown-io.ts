@@ -12,6 +12,7 @@ import {
   type ArticleBlock,
   type ArticleFlow,
   type ArticleRun,
+  type ArticleZoneBlock,
 } from './article-flow';
 import {
   closesFence,
@@ -26,6 +27,12 @@ import {
   withFootnoteRefs,
 } from './article-markdown';
 import { articleRunsText } from './article-footnotes';
+import {
+  pictureOfLine,
+  withPicturesOnOwnLines,
+  type MarkdownPicture,
+  type PictureSourceTest,
+} from './article-markdown-pictures';
 import { articleTableText, type ArticleTableBlock } from './article-table';
 
 /** A page link as Markdown. Brackets and line breaks in a title would end the link early, so they read as spaces. */
@@ -105,11 +112,26 @@ function fenceTracker(): (line: string) => boolean {
 }
 
 /**
+ * How a reader places pictures (`![alt](src)`): the sources it takes, and the block each becomes, a zone of `current`
+ * (kept, as a `[zone <id>]` line keeps one) or a new block whose id `fresh` mints; null leaves the picture as its
+ * words. Without one, `![alt](src)` is read as any other text (livedocuments' articles).
+ */
+export type ArticlePictureReader = {
+  takes: PictureSourceTest;
+  block: (picture: MarkdownPicture, fresh: () => string) => ArticleBlock | null;
+};
+
+/**
  * Markdown as an article's blocks. `current` is the article being written over: a `[zone <id>]`
  * line keeps that zone there; a zone id it lacks answers `unknownZone`. Block ids are fresh (never
- * one of `current`'s) except a kept zone's.
+ * one of `current`'s) except a kept zone's. With `picture`, a picture is a block of its own: one on a line of its own
+ * is placed there, one inside other writing after its block.
  */
-export function articleFromMarkdown(text: string, current?: ArticleFlow): ArticleFromMarkdown {
+export function articleFromMarkdown(
+  text: string,
+  current?: ArticleFlow,
+  options: { picture?: ArticlePictureReader } = {},
+): ArticleFromMarkdown {
   const zones = new Map(
     (current?.blocks ?? []).flatMap((b) => (b.type === 'zone' ? [[b.id, b] as const] : [])),
   );
@@ -124,7 +146,10 @@ export function articleFromMarkdown(text: string, current?: ArticleFlow): Articl
   const blocks: ArticleBlock[] = [];
   // Footnote definitions may sit anywhere (after the last block, as written): read from the whole text first. A title's
   // footnote is read from its front matter line too.
-  const { lines, notes } = takeFootnoteDefinitions(body.split('\n'));
+  const defined = takeFootnoteDefinitions(body.split('\n'));
+  const { notes } = defined;
+  const reader = options.picture;
+  const lines = reader ? withPicturesOnOwnLines(defined.lines, reader.takes) : defined.lines;
   const heading = (style: 'title' | 'subtitle', value: string | undefined) => {
     if (value)
       blocks.push({
@@ -162,6 +187,19 @@ export function articleFromMarkdown(text: string, current?: ArticleFlow): Articl
         blocks.push(block);
         kept.push(block.id);
       }
+      continue;
+    }
+    const picture = fenced || !reader ? null : pictureOfLine(bare, reader.takes);
+    const placed = picture ? reader!.block(picture, fresh) : null;
+    if (placed) {
+      flush();
+      // A zone of the article's own is kept, once, as its `[zone <id>]` line keeps it.
+      if (zones.has(placed.id)) {
+        if (!kept.includes(placed.id)) {
+          blocks.push(placed);
+          kept.push(placed.id);
+        }
+      } else blocks.push(placed);
       continue;
     }
     if (!fenced && PAGE_BREAK_LINE.test(bare)) {
@@ -314,9 +352,16 @@ function textLength(line: string): number {
   return line.length - refs * (SPACE_REF.length - 1);
 }
 
+/** How a writer words a zone other than `[zone <id>]`: a picture's `![alt](src)` (article-markdown-pictures), or
+ *  null for the zone line. */
+export type ArticleZoneWriter = (zone: ArticleZoneBlock) => string | null;
+
 /** An article's writing as Markdown, in the form articleFromMarkdown reads. */
-export function articleToMarkdown(flow: ArticleFlow): string {
-  return articleMarkdownFrom(flow, 0).markdown;
+export function articleToMarkdown(
+  flow: ArticleFlow,
+  options: { zone?: ArticleZoneWriter } = {},
+): string {
+  return articleMarkdownFrom(flow, 0, options).markdown;
 }
 
 /** The footnotes' texts, numbered as their references are written (from one past `before`), the notes after the last
@@ -340,6 +385,7 @@ class NoteList {
 export function articleMarkdownFrom(
   flow: ArticleFlow,
   notesBefore: number,
+  options: { zone?: ArticleZoneWriter } = {},
 ): { markdown: string; notes: number } {
   const blocks = [...flow.blocks];
   const front: string[] = [];
@@ -418,7 +464,7 @@ export function articleMarkdownFrom(
         lines.push('\\pagebreak', '');
         break;
       case 'zone':
-        lines.push(`[zone ${b.id}]`, '');
+        lines.push(options.zone?.(b) ?? `[zone ${b.id}]`, '');
         break;
       case 'table':
         lines.push(...tableMarkdown(b, notes), '');

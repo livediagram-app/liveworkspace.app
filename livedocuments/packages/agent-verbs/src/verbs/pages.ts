@@ -10,6 +10,7 @@ import {
   changePages,
   pagesTabOf,
   readArticle,
+  withArticlePictures,
   writeArticle,
   type PagesDone,
   type PagesRefused,
@@ -453,7 +454,7 @@ export const articleGet = defineVerb({
   id: 'article.get',
   summary: 'Print an article as Markdown',
   description:
-    'Prints an article’s writing as the Markdown article set takes (front matter for the title, [zone <id>] lines for its zones), to edit and write back.',
+    'Prints an article’s writing as the Markdown article set takes (front matter for the title, [zone <id>] lines for its zones, ![alt](<id>) for its pictures), to edit and write back.',
   behaviour: 'read',
   input: z.object({
     doc: docArg,
@@ -488,7 +489,7 @@ export const articleSet = defineVerb({
   id: 'article.set',
   summary: 'Write an article from Markdown',
   description:
-    'Writes an article from a Markdown file (or - for stdin): a new one, or over or after (--append) one named by id or title. The editor flows it onto as many pages as it needs.',
+    'Writes an article from a Markdown file (or - for stdin): a new one, or over or after (--append) one named by id or title. The editor flows it onto as many pages as it needs. ![alt](src) places a picture: a gallery image id, or an https URL fetched into the gallery.',
   behaviour: 'destructive',
   input: z.object({
     doc: docArg,
@@ -516,8 +517,12 @@ export const articleSet = defineVerb({
   }),
   output: doneOutput.extend({ flow: z.string(), title: z.string(), created: z.boolean() }),
   run: async (ctx, input) => {
-    const markdown = await ctx.readInput(input.file);
     const at = await where(ctx, input.doc, input.tab);
+    // Its pictures' https URLs go into the gallery once, before the first try (pages-for-agents.md "Pictures in an
+    // article's Markdown").
+    const pictured = await withArticlePictures(ctx.api, await ctx.readInput(input.file), 'cli');
+    if (!pictured.ok) throw refusal(pictured);
+    const { markdown } = pictured;
     const write = () =>
       writeArticle(
         ctx.api,

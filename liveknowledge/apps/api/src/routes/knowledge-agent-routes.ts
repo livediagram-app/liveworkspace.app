@@ -95,6 +95,7 @@ import { refreshAfterRead } from './changesets';
 import { handleTabPages } from './tab-pages-route';
 import { requireOwner, writesPages } from './context';
 import { aiWriteFor } from './agent-write-gate';
+import { galleryPictures, newPictureIds } from '../knowledge/page-pictures';
 import { withAgentSentFrom } from './agent-sent-from';
 import { labelNamesOf, labelScopeOf, labelsParam } from '../knowledge/label-scope';
 import type { KnowledgeRoute } from './knowledge-routes';
@@ -428,9 +429,16 @@ async function handleCreate(route: KnowledgeRoute): Promise<Response> {
   const existing = pageByTitleIn(
     pagesOf(document).map((t) => ({ id: t.id, name: t.name, parent: t.parent })),
   );
+  // Its pictures, each one of the caller's gallery (knowledgebase-for-agents.md "Pictures in a page's Markdown").
+  const pictures = await galleryPictures(ctx, owner)(newPictureIds(markdown));
+  if ('refusal' in pictures) {
+    const { status, code, message } = pictures.refusal;
+    return json({ error: code, message }, { status });
+  }
   const made = newPageFromMarkdown(
     { id, title, markdown, ...(under ? { parent: under } : {}) },
     { pageByTitle: (title) => linked.get(linkKey(title)) ?? existing(title) },
+    pictures.sizes,
   );
   if ('refusal' in made) {
     const { code, ...rest } = made.refusal;

@@ -6,6 +6,7 @@ import { getDocument } from '../db';
 import { afterChangeset } from '../changesets/after';
 import { frontDoorOf } from '../changesets/front-door';
 import { submitPages } from '../changesets/pages';
+import { galleryPictures } from '../changesets/article-pictures';
 import { forbidden, json } from '../responses';
 import { authorOf, refreshAfterWrite } from './changesets';
 import { gateEdit, missingDocument, requireOwner, type DocumentRouteContext } from './context';
@@ -40,6 +41,7 @@ export async function handleTabPages(
     author,
     tokenId: ctx.token?.id ?? null,
     tokenName: ctx.token?.name ?? null,
+    pictures: galleryPictures(ctx, owner),
   });
   // An agent's write counts as one applied change, by its front door, as a changeset does.
   if (result.status === 200 && ctx.token)

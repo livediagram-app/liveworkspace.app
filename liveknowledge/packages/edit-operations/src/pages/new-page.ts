@@ -9,6 +9,7 @@ import {
 } from '@liveknowledge/document';
 import type { PagesRefusal } from '@liveknowledge/api-schema';
 import { applyArticleWrite } from './article-write';
+import type { PagePictureSizes } from './picture-reader';
 
 export type NewPage = {
   id: string;
@@ -28,11 +29,12 @@ export function withTitleFrontMatter(title: string, markdown: string): string {
   return `---\ntitle: ${value}\n---\n\n${markdown}`;
 }
 
-/** The page as a tab, each `[[Title]]` in its Markdown a link to the page `links` finds; or why the Markdown was
- *  refused. */
+/** The page as a tab, each `[[Title]]` in its Markdown a link to the page `links` finds and, given `pictures`, each
+ *  `![alt](<gallery id>)` a picture of that size; or why the Markdown was refused. */
 export function newPageFromMarkdown(
   page: NewPage,
   links?: { pageByTitle: (title: string) => string | undefined },
+  pictures?: PagePictureSizes,
 ): { tab: Tab } | { refusal: PagesRefusal } {
   const blank: Tab = {
     ...buildTab(page.id, page.title, [], undefined, undefined),
@@ -47,6 +49,7 @@ export function newPageFromMarkdown(
     { markdown: withTitleFrontMatter(page.title, page.markdown), mode: 'replace' },
     {},
     links,
+    pictures,
   );
   return 'refusal' in written ? { refusal: written.refusal } : { tab: written.tab };
 }

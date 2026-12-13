@@ -8359,6 +8359,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../api-schema
+      '@liveworkspace/article':
+        specifier: workspace:*
+        version: link:../article
       '@liveworkspace/automations':
         specifier: workspace:*
         version: link:../automations

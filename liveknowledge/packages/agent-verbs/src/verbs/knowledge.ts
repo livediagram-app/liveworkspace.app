@@ -32,6 +32,7 @@ import {
   treeRowOf,
   trustFieldsOf,
   trustLine,
+  withPictureUrlsUploaded,
 } from '../knowledge';
 import {
   createPageOutput,
@@ -76,6 +77,14 @@ export const aiEditingInCliWords = <T extends { ai_editing_allows: string }>(f: 
 
 // Each command answers its tool's output, without the line that names the next tool to call.
 const named = (p: { page: string; title: string }) => `"${p.title}" (${p.page})`;
+
+// The Markdown with its pictures' https URLs fetched into the caller's gallery and named by id, as `image add` uploads
+// one (knowledgebase-for-agents.md "Pictures in a page's Markdown").
+const withPictures = (ctx: VerbContext, markdown: string) =>
+  withPictureUrlsUploaded(ctx.api, markdown, {
+    source: 'cli',
+    words: { list: 'liveknowledge image ls', remove: 'liveknowledge image rm' },
+  });
 
 export const context = defineVerb({
   id: 'context',
@@ -353,7 +362,7 @@ export const newPage = defineVerb({
   id: 'new',
   summary: 'Add a page from Markdown',
   description:
-    'Adds a page to the knowledgebase from a Markdown file (or - for stdin), under --parent or at the top level. [[Title]] links to the page of that title. The page is live at once, its verification status never-verified until a person verifies it. Needs the suggest scope.',
+    'Adds a page to the knowledgebase from a Markdown file (or - for stdin), under --parent or at the top level. [[Title]] links to that page; ![alt](src) places a picture, src a gallery image id or an https URL fetched into the gallery. The page is live at once, its verification status never-verified until a person verifies it. Needs the suggest scope.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
@@ -374,8 +383,9 @@ export const newPage = defineVerb({
   output: z.object(createPageOutput).omit({ next: true, url: true }),
   run: async (ctx, input) => {
     const sentFrom = sentFromOf(input.sentFrom);
-    const markdown = input.file === undefined ? '' : await ctx.readInput(input.file);
     const id = await knowledgebaseOf(ctx, input.doc);
+    const markdown =
+      input.file === undefined ? '' : await withPictures(ctx, await ctx.readInput(input.file));
     const made = await ctx.api.json<CreatePageResponse & { sentFrom?: SentFromAnswer }>(
       knowledgePath(id, 'pages'),
       jsonBody('POST', {
@@ -440,8 +450,8 @@ export const suggest = defineVerb({
         message: 'suggest takes the new text once: --new <text> or --new-file <file>',
         hint: 'liveknowledge suggest <kb> <page> --reason "..." --old "..." --new "..."',
       });
-    const after = input.new ?? (await ctx.readInput(input.newFile!));
     const id = await knowledgebaseOf(ctx, input.doc);
+    const after = await withPictures(ctx, input.new ?? (await ctx.readInput(input.newFile!)));
     const made = await ctx.api.json<SuggestEditResponse>(
       knowledgePath(id, 'pages', input.page, 'suggestions'),
       jsonBody('POST', {
@@ -476,7 +486,7 @@ export const write = defineVerb({
   id: 'write',
   summary: 'Write a page directly',
   description:
-    'Replaces a page’s writing with a Markdown file (- for stdin), or adds it with --append (under a heading with --after), at once, with no review; the --cover flags set or remove its cover, with or without a file. Only for an Editor’s credential, as far as AI Editing allows (context prints it); else use suggest.',
+    'Replaces a page’s writing with a Markdown file (- for stdin), or adds it with --append (under a heading with --after), at once, with no review (![alt](src) as with new); the --cover flags set or remove its cover. Only for an Editor’s credential, as far as AI Editing allows (context prints it); else use suggest.',
   behaviour: 'destructive',
   input: z.object({
     doc: docArg,
@@ -505,8 +515,11 @@ export const write = defineVerb({
         message: '--after goes with --append',
         hint: 'liveknowledge write <kb> <page> more.md --append --after "When we deploy"',
       });
-    const markdown = input.file === undefined ? undefined : await ctx.readInput(input.file);
     const id = await knowledgebaseOf(ctx, input.doc);
+    const markdown =
+      input.file === undefined
+        ? undefined
+        : await withPictures(ctx, await ctx.readInput(input.file));
     const done = await ctx.api.json<PagesAnswer & { sentFrom?: SentFromAnswer }>(
       knowledgePath(id, 'pages', input.page),
       jsonBody('PUT', {

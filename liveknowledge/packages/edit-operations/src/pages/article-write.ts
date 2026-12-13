@@ -27,7 +27,9 @@ import {
   type ArticleZoneBlock,
   type Tab,
   withPageLinksResolved,
+  pictureNotInGalleryMessage,
 } from '@liveknowledge/document';
+import { pictureReader, withPictureAlts, type PagePictureSizes } from './picture-reader';
 import { enterPages, type PagesIds } from './enter';
 import { kindNotOffered } from './page-changes';
 import { isPictureMark, pictureZone, sectionEndOf, withPictureZonePlaced } from './section';
@@ -48,6 +50,10 @@ export function applyArticleWrite(
   // The knowledgebase's pages by title (`pageByTitleIn`, @liveknowledge/document): given, each `[[Title]]` in the
   // Markdown becomes a link to that page (docs/specs/030-knowledgebase/links-and-embeds.md "Page links").
   links?: { pageByTitle: (title: string) => string | undefined },
+  // The sizes of the gallery pictures the Markdown names that the page does not show yet, as the api found them in
+  // the caller's gallery: given, each `![alt](<gallery id>)` is a picture (docs/specs/024-agents/
+  // knowledgebase-for-agents.md "Pictures in a page's Markdown").
+  pictures?: PagePictureSizes,
 ): ArticleWriteOutcome {
   const locked = enterPages(tab);
   if (locked) return locked;
@@ -108,8 +114,18 @@ export function applyArticleWrite(
       'A page of that article is locked: unlock it first (change_pages set { locked: false }).',
     );
 
-  // The writing.
-  const parsed = articleFromMarkdown(write.markdown, doc);
+  // The writing, its pictures placed as it is read.
+  const reading = pictures
+    ? pictureReader(current, flow!, doc, pictures, { keep: write.mode !== 'append' })
+    : null;
+  const parsed = articleFromMarkdown(
+    write.markdown,
+    doc,
+    reading ? { picture: reading.reader } : {},
+  );
+  const missing = reading?.missing();
+  if (missing) return refuse('picture_not_in_gallery', pictureNotInGalleryMessage(missing));
+  if (reading) current = reading.tab();
   const read =
     links && 'blocks' in parsed
       ? { ...parsed, blocks: withPageLinksResolved(parsed.blocks, links.pageByTitle) }
@@ -150,7 +166,7 @@ export function applyArticleWrite(
     // The new blocks, and after them the picture's zone (section.ts), go at the end, or at the end of a heading's part.
     const body = added.slice(front);
     if (write.picture) {
-      const placed = pictureZone(current, flow!, doc, write.picture);
+      const placed = pictureZone(current, flow!, doc, write.picture, {}, reading?.nextSlot());
       current = placed.tab;
       pictureZoneId = placed.zone.id;
       // A `[picture]` line marks where it goes; without one it follows the words.
@@ -195,12 +211,18 @@ export function applyArticleWrite(
   // The continuous page as tall as the writing is estimated to need, so it reads whole before an editor lays it out
   // (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The continuous page").
   current = withArticleHeightEstimated(current, flow!);
-  if (pictureZoneId) current = withPictureZonePlaced(current, flow!, pictureZoneId);
+  const placedZones = [...(reading?.made ?? []), ...(pictureZoneId ? [pictureZoneId] : [])];
+  if (placedZones.length) current = withPictureZonePlaced(current, flow!, placedZones);
+  if (reading) current = withPictureAlts(current, reading.alts);
 
   const title = articleTitleOf(next);
   lines.push(
     `${created ? 'Started' : append ? 'Appended to' : 'Wrote'} the article "${title}" (${flow}): ${append ? `${read.blocks.length - read.keptZones.length - headsSet} blocks added, ` : ''}${blocks.length} blocks.`,
   );
+  if (reading?.made.length)
+    lines.push(
+      `Placed ${reading.made.length === 1 ? 'a picture' : `${reading.made.length} pictures`} from the gallery, each a block of its own.`,
+    );
   if (gone.length)
     lines.push(`Removed zones and what was in them: ${gone.map((z) => z.id).join(', ')}.`);
   if (markersGone) lines.push(`Removed margin notes whose text is gone (${markersGone}).`);

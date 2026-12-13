@@ -5,6 +5,7 @@ import { changePages, pagesTabOf, readArticle, writeArticle } from '../pages/pag
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { articleGet, articleSet, pageLayouts, pageLs, pageSet, tabStyle } from './pages';
 import { layoutsInCategory } from '@livedocuments/templates';
+import { layOutPages, pagesOf } from '@livedocuments/document';
 import { styleTabs } from '../pages/style-tabs';
 
 // The Pages verbs and calls (docs/specs/024-agents/pages-for-agents.md "The front doors",
@@ -496,6 +497,53 @@ describe('article get and article set', () => {
       articleSet.run!(once.ctx, articleSet.input.parse({ doc: DOC_A, file: '-' })),
     ).rejects.toMatchObject({ hint: 'wait for them to pause with: --wait-held <seconds>' });
     expect(once.sent).toHaveLength(1);
+  });
+
+  // docs/specs/024-agents/pages-for-agents.md "Pictures in an article's Markdown".
+  it('prints a picture as ![alt](<gallery id>), and refuses a picture URL it cannot fetch, sending nothing', async () => {
+    const id = '3f9c2a71-0b1d-4e5f-8a9b-0c1d2e3f4a5b';
+    const pictured = {
+      ...ARTICLE_TAB,
+      elements: [
+        {
+          id: 'img1',
+          type: 'image',
+          x: -2000,
+          y: 0,
+          width: 100,
+          height: 50,
+          imageId: id,
+          alt: 'The email',
+        },
+      ],
+      articles: {
+        'art-1': {
+          blocks: [
+            ...ARTICLE_TAB.articles['art-1'].blocks,
+            {
+              id: 'z1',
+              type: 'zone',
+              zone: 'object',
+              width: 100,
+              height: 50,
+              at: { page: 'a1', x: -2000, y: 0 },
+            },
+          ],
+        },
+      },
+    };
+    const page = layOutPages(pagesOf(pictured))[0]!.rect;
+    pictured.elements[0]!.x = page.x - 2000;
+    pictured.elements[0]!.y = page.y;
+    const { ctx } = setUp({ [TWO]: { id: TWO, elements: [] }, [ONE]: pictured });
+    const got = await articleGet.run!(ctx, articleGet.input.parse({ doc: DOC_A }));
+    expect(articleGet.text!(got)[0]).toContain(`![The email](${id})`);
+
+    const refused = setUp(undefined, undefined, '![x](https://127.0.0.1/x.png)');
+    await expect(
+      articleSet.run!(refused.ctx, articleSet.input.parse({ doc: DOC_A, file: '-' })),
+    ).rejects.toThrow('https://127.0.0.1/x.png');
+    expect(refused.sent).toEqual([]);
   });
 
   it('starts a new article, and refuses what the api refuses', async () => {

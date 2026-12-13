@@ -188,6 +188,11 @@ const PAGES_REFUSAL_CODES = [
   'article_too_large',
   'invalid_cover',
   'heading_unknown',
+  // A picture's gallery id the caller's gallery does not hold (knowledgebase-for-agents.md "Pictures in a page's
+  // Markdown").
+  'picture_not_in_gallery',
+  // The image store is off, or did not answer, so a picture could not be checked.
+  'images_unavailable',
 ] as const;
 
 export type PagesRefusalCode = (typeof PAGES_REFUSAL_CODES)[number];

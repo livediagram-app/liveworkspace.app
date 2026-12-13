@@ -144,6 +144,33 @@ which change 1 made the page it added; nothing deleted.`; otherwise `pageRemoved
 - Round trip: `articleFromMarkdown(articleToMarkdown(f))` keeps every block's type, style, list, level, checked
   and text for an article without the lossy marks.
 
+### Pictures in an article's Markdown
+
+The spec's [Pictures in an article's Markdown](../pages-for-agents.md#pictures-in-an-articles-markdown); the same
+shared code as liveknowledge's page tools.
+
+- **Shared** (`../packages/article/src/article-markdown-pictures.ts`, `article-pictures.ts`): the `![alt](src)`
+  scanner (`markdownPictures`, `withPicturesOnOwnLines`, `withPictureSources`, `isGalleryPictureSrc`,
+  `isPictureUrlSrc`); `newPictureIds(markdown, elements)`; `zonePicturesOf(flow, elements, membersOf)` and
+  `articleMarkdownWithZonePictures`; `parkedPictureZone` and `pictureZoneSize`; `articlePictureReader({ tab, doc,
+sizes, shown, place })` (the reader `articleFromMarkdown` takes, with `missing()`, `made`, `alts`);
+  `withPictureAlts`; `pictureNotInGalleryMessage`.
+- **This app's layout** (`packages/document/src/page-pictures.ts`): `zonePictures(tab, flow)` over
+  `zoneCanvasRect` and `zoneMemberIds`, and `articleMarkdownWithPictures(tab, flow)`, which `pagesView` and
+  `readArticle` print.
+- **The engine** (`packages/edit-operations/src/pages/picture-reader.ts`): `applyArticleWrite(tab, write, ids,
+pictures?)`. Given `pictures` (gallery id to `{ width, height }`) and not a stack, `pictureReader` reads gallery
+  ids: in a replace a zone already showing the picture is kept and its alt set (`withPictureAlts`), else a new zone
+  is parked beside the article's page (`parkedPictureZone`, slot after the article's zones) for the editor's first
+  layout to settle (`withZonesSettled`). An id with no size is refused `picture_not_in_gallery`.
+- **The api's check** (`apps/api/src/changesets/article-pictures.ts`): `galleryPictures(ctx, caller)`, the shared
+  `pictureLookup` and `callerGallery` (`@liveworkspace/media` `placeable-pictures.ts`) over this api's media client,
+  the caller's team membership read for a verified account or a token (`teamsOf`, `routes/images.ts`). `submitPages`
+  asks it, when given, for an article write's `newPictureIds` after reading the stored tab; `handleTabPages` gives it.
+- **URLs** (`withArticlePictures(api, markdown, door)`, `pages-calls.ts`): the shared `withPictureUrlsUploaded`
+  (`@liveworkspace/agent-verbs/images/picture-urls`, `addImage` underneath), run once by the MCP's `write_article`
+  and the CLI's `article set` before they send.
+
 ### The editor grows an article for an absent writer
 
 - `RoomOp` `article` gains `agent?: true`, set by the api relay only.
@@ -342,31 +369,37 @@ pageNumbers? }`, behaviour `destructive`, output as `change_pages` plus `article
 - `[pages-agent] refused` `{ documentId, tabId, code, change }`.
 - `[pages-agent] stale-retry` `{ documentId, tabId }`; `[pages-agent] busy`.
 - `[pages-agent] relay-missed` `{ documentId, tabId, op }`.
+- `[pages-agent] picture refused` `{ imageId }`; `[pages-agent] pictures not read` `{ count, err }`.
 - `[pages-agent] held` `{ documentId, tabId, held }`; `[pages-agent] holds-unreachable` `{ documentId, tabId, error }`.
 - Editor: `[article] grown for an absent writer` `{ tabId, flow, from, to }`.
 
 ## Testing
 
-| Spec rule                                       | Test                                                                                    |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Request read strictly, each refusal by name     | `packages/edit-operations/src/pages/parse.test.ts`                                      |
-| Which tab, switch, locked tab                   | `packages/edit-operations/src/pages/page-changes.test.ts` "which tab"                   |
-| Naming a page (id, place, name, order)          | `page-changes.test.ts` "naming a page", `summary.test.ts`                               |
-| Each change and each refusal, the fresh tab     | `page-changes.test.ts`                                                                  |
-| Pure edits match the editor                     | `packages/document/src/pages-edits.test.ts`, the editor's own page-edit tests           |
-| One kind a tab (`kind_not_offered`)             | `pages-edits.test.ts`, `page-changes.test.ts`, `article-write.test.ts` "one kind a tab" |
-| Article resolution, new, append, style, limits  | `packages/edit-operations/src/pages/article-write.test.ts`                              |
-| Front matter, zones, page breaks, escapes, trip | `../packages/article/src/article-markdown-io.test.ts`                                   |
-| Grow for an absent writer                       | `packages/document/src/article-pages.test.ts`, `room-op-apply.test.ts` (the agent mark) |
-| Route gate, write, changeset, relay, refusals   | `apps/api/src/routes/tab-pages-route.test.ts`                                           |
-| Held paragraphs: which writes meet which holds  | `apps/api/src/changesets/held-paragraphs.test.ts`                                       |
-| Held paragraphs: refused whole, token only      | `apps/api/src/routes/tab-pages-route.test.ts` "held paragraphs"                         |
-| `article set --wait-held`                       | `packages/agent-verbs/src/verbs/pages.test.ts` "wait-held"                              |
-| The `pages` view and header                     | `packages/document-views/src/pages.test.ts`, `render-view.test.ts`                      |
-| Tools, parity, output schema                    | `apps/mcp/src/pages-tools.test.ts`, `verb-parity.test.ts`, `output-schema.test.ts`      |
-| Which tab (verbs), CLI verbs                    | `packages/agent-verbs/src/verbs/pages.test.ts`                                          |
-| Icon ids                                        | `packages/edit-operations/src/fields.test.ts`, `../packages/icons/src/search.test.ts`   |
-| Performance                                     | `page-changes.test.ts` "worst case", `article-markdown-io.test.ts` "worst case"         |
+| Spec rule                                       | Test                                                                                                                                                              |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Request read strictly, each refusal by name     | `packages/edit-operations/src/pages/parse.test.ts`                                                                                                                |
+| Which tab, switch, locked tab                   | `packages/edit-operations/src/pages/page-changes.test.ts` "which tab"                                                                                             |
+| Naming a page (id, place, name, order)          | `page-changes.test.ts` "naming a page", `summary.test.ts`                                                                                                         |
+| Each change and each refusal, the fresh tab     | `page-changes.test.ts`                                                                                                                                            |
+| Pure edits match the editor                     | `packages/document/src/pages-edits.test.ts`, the editor's own page-edit tests                                                                                     |
+| One kind a tab (`kind_not_offered`)             | `pages-edits.test.ts`, `page-changes.test.ts`, `article-write.test.ts` "one kind a tab"                                                                           |
+| Article resolution, new, append, style, limits  | `packages/edit-operations/src/pages/article-write.test.ts`                                                                                                        |
+| Front matter, zones, page breaks, escapes, trip | `../packages/article/src/article-markdown-io.test.ts`                                                                                                             |
+| Grow for an absent writer                       | `packages/document/src/article-pages.test.ts`, `room-op-apply.test.ts` (the agent mark)                                                                           |
+| Route gate, write, changeset, relay, refusals   | `apps/api/src/routes/tab-pages-route.test.ts`                                                                                                                     |
+| Held paragraphs: which writes meet which holds  | `apps/api/src/changesets/held-paragraphs.test.ts`                                                                                                                 |
+| Held paragraphs: refused whole, token only      | `apps/api/src/routes/tab-pages-route.test.ts` "held paragraphs"                                                                                                   |
+| `article set --wait-held`                       | `packages/agent-verbs/src/verbs/pages.test.ts` "wait-held"                                                                                                        |
+| The `pages` view and header                     | `packages/document-views/src/pages.test.ts`, `render-view.test.ts`                                                                                                |
+| Tools, parity, output schema                    | `apps/mcp/src/pages-tools.test.ts`, `verb-parity.test.ts`, `output-schema.test.ts`                                                                                |
+| Which tab (verbs), CLI verbs                    | `packages/agent-verbs/src/verbs/pages.test.ts`                                                                                                                    |
+| Icon ids                                        | `packages/edit-operations/src/fields.test.ts`, `../packages/icons/src/search.test.ts`                                                                             |
+| Pictures: placed, kept, refused, stack, append  | `packages/edit-operations/src/pages/picture-reader.test.ts`                                                                                                       |
+| Pictures read back as `![alt](<id>)`            | `packages/document/src/page-pictures.test.ts`, `packages/agent-verbs/src/verbs/pages.test.ts`                                                                     |
+| Pictures through the route and the gallery      | `apps/api/src/routes/tab-pages-pictures.test.ts`                                                                                                                  |
+| A refused picture URL, nothing sent             | `apps/mcp/src/pages-tools.test.ts`, `packages/agent-verbs/src/verbs/pages.test.ts`                                                                                |
+| The shared reader, lookup and URL upload        | `../packages/article/src/article-pictures.test.ts`, `../packages/media/src/placeable-pictures.test.ts`, `../packages/agent-verbs/src/images/picture-urls.test.ts` |
+| Performance                                     | `page-changes.test.ts` "worst case", `article-markdown-io.test.ts` "worst case"                                                                                   |
 
 Not unit tested: the route's stale retry and `tab_busy` (they follow the changeset submit's own, tested there).
 
@@ -377,6 +410,8 @@ Not unit tested: the route's stale retry and `tab_busy` (they follow the changes
 | `PAGE_CHANGES_MAX`     | 50      | A batch large enough for a whole deck                               | 1 to 100     |
 | `ARTICLE_MARKDOWN_MAX` | 400,000 | 5,000 blocks of ~80 characters; well inside `MAX_TAB_BYTES` 1.99 MB | 100k to 1.5M |
 | `PAGES_REF_MAX`        | 64      | `isArticleId`'s cap                                                 | fixed        |
+| `PICTURE_URLS_MAX`     | 20      | One call's picture URLs, fetched one at a time (shared)             | 1 to 50      |
+| `PLACED_PICTURES_MAX`  | 100     | New pictures one write places, one media read each (shared)         | 1 to 200     |
 | `PAGE_GRADIENT_ANGLE`  | 160     | The page panel's gradients (moved to packages/document)             | 0 to 359     |
 
 ## Defaults ledger

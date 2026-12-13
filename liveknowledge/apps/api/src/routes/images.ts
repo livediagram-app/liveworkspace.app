@@ -36,7 +36,7 @@ import { accountCredentials } from '../auth/accounts';
 // places from it; its admins delete. The caller's teams are their token's claim, and accounts' answer when the claim
 // lacks the team in question (one joined since), remembered a moment (@liveworkspace/index-app createTeamAccess).
 const teamAccess = createTeamAccess();
-const teamsOf =
+export const teamsOf =
   (ctx: RouteContext, person: string): GalleryTeamsReader =>
   (need) =>
     teamAccess.teamsOf(

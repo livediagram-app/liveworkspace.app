@@ -3,7 +3,7 @@
 // a suggestion's passage is found in, so an agent's read and its suggested edit agree on the text.
 import {
   savedArticlesOf,
-  articleToMarkdown,
+  articleMarkdownWithPictures,
   pagesOf,
   pageTitleIn,
   withPageLinkTitles,
@@ -78,12 +78,13 @@ export function pageFlowOf(tab: Tab): string | undefined {
   return shown?.flow ?? Object.keys(flows)[0];
 }
 
-/** The page's writing as Markdown, page links by their pages' current titles ("Deleted Page" for one gone). */
+/** The page's writing as Markdown, page links by their pages' current titles ("Deleted Page" for one gone), and each
+ *  zone holding one picture as `![alt](<gallery id>)` (knowledgebase-for-agents.md "Pictures in a page's Markdown"). */
 export function pageMarkdownOf(tab: Tab, tabs: TabSummaries): string {
   const flow = pageFlowOf(tab);
   if (!flow) return '';
   const titleOf = pageTitleIn(tabs.map((t) => ({ id: t.id, name: t.name })));
-  return articleToMarkdown(withPageLinkTitles(savedArticlesOf(tab)[flow]!, titleOf));
+  return articleMarkdownWithPictures(tab, withPageLinkTitles(savedArticlesOf(tab)[flow]!, titleOf));
 }
 
 type ConflictRefs = {

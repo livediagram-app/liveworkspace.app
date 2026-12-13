@@ -34,6 +34,7 @@ import { readStoredTab } from './stored-tab';
 import { pagesRoomOps, writeTabAtRev } from './tab-fields';
 import { SUBMIT_ATTEMPTS, withServerRules } from './submit';
 import { writeChangeset, type Author } from './write';
+import { newPictureIds, type PictureLookup } from '../knowledge/page-pictures';
 
 type PagesArgs = {
   env: DocumentEnv;
@@ -44,6 +45,9 @@ type PagesArgs = {
   tokenId: string | null;
   // The token's name, for a rule's Who Did It (docs/specs/013-workspace/automations.md "Agent Made Changes").
   tokenName?: string | null;
+  // Where the gallery pictures an article write's Markdown places come from (knowledge/page-pictures.ts): the
+  // caller's gallery, or for an accepted suggestion the store. Without it, only pictures the page shows are placed.
+  pictures?: PictureLookup;
 };
 
 type PagesResult = {
@@ -105,8 +109,22 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     if ('pages' in request) out = applyPageChanges(stored.tab, request.pages);
     else if (!('article' in request)) out = { tab: stored.tab, lines: [] };
     else {
+      // Its pictures (docs/specs/024-agents/knowledgebase-for-agents.md "Pictures in a page's Markdown"): those the
+      // page does not show yet, checked and sized before anything is written.
+      const ids = newPictureIds(request.article.markdown, stored.tab);
+      const found = ids.length && args.pictures ? await args.pictures(ids) : { sizes: new Map() };
+      if ('refusal' in found) {
+        const { status, code, message } = found.refusal;
+        return { status, body: { error: code, message } };
+      }
       // `[[Title]]` links to the page of that title, the first in tree order (the document's tab summaries).
-      const w = applyArticleWrite(stored.tab, request.article, {}, pageLinksOf(document));
+      const w = applyArticleWrite(
+        stored.tab,
+        request.article,
+        {},
+        pageLinksOf(document),
+        found.sizes,
+      );
       out = w;
       if (!('refusal' in w)) wrote = { flow: w.flow, created: w.created };
     }

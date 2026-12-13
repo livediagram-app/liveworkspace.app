@@ -89,6 +89,19 @@ export async function documentMayServeImage(
   return (await servableImageIds(env, documentId, [imageId])).has(imageId);
 }
 
+// A Participant's placement claim (routes/knowledge-suggestion-routes.ts, which checked the pictures are theirs to
+// place): grant each of `ids` that `personId` uploaded, or that is a team gallery's they are a joined member of. A
+// suggestion is placed by the Editor who accepts it, so its pictures' person never writes to the page: without the
+// claim, the page would serve them to its readers only while that person is a teammate. Answers how many it granted.
+export async function grantOwnImages(
+  env: DocumentEnv,
+  ids: readonly string[],
+  personId: string,
+  now: number,
+): Promise<number> {
+  return grantsFor(env).grantOwn(sqlOf(env), ids, personId, now);
+}
+
 // As the document pushes the images it places (document-outbox.ts): grant each one whose owner is entitled to place
 // it here right now (a teammate, or someone who wrote to it since the last push: `editorKeys`).
 export async function grantPlacedImages(

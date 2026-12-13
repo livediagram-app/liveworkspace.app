@@ -640,7 +640,9 @@ Pages are named by id, place (`2`) or name; articles by flow id or title. Both t
 - **`write_article`** (destructive, as a replace drops the old text): an article's text from Markdown (front
   matter `title:` / `subtitle:`, headings, lists, to-dos, quotes, code, dividers, `\pagebreak`), `replace` or
   `append`, a new article or a named one, with an optional look, accent and page numbers. The editor flows it
-  onto as many pages as it needs.
+  onto as many pages as it needs. `![alt](src)` places a picture, `src` a gallery image id or a public `https` URL
+  the tool fetches into the caller's gallery first ([Pictures in an article's
+  Markdown](../024-agents/pages-for-agents.md#pictures-in-an-articles-markdown)).
 - **Reading**: `read_document` with `view: "pages"` lists the pages, the elements on each, the layouts on offer
   and each article as Markdown in the form `write_article` takes.
 

@@ -218,6 +218,8 @@ const PAGES_REFUSAL_CODES = [
   'zone_unknown',
   'article_too_large',
   'design_unknown',
+  'picture_not_in_gallery',
+  'images_unavailable',
 ] as const;
 
 export type PagesRefusalCode = (typeof PAGES_REFUSAL_CODES)[number];
