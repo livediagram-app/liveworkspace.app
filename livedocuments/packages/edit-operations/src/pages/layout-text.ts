@@ -24,17 +24,6 @@ export function textPxOf(el: SlotElement): number {
   return labelFontPx(textSize) * (typeof textScale === 'number' ? textScale : 1);
 }
 
-// shrinkTextToBox steps a text's type down until its words fit, then rounds the scale to two places, which can round
-// it back up past where they fit (1.13 stepped to 0.956 fits; 0.96 wraps again). The fill keeps a scale the same check
-// passes: where the rounded one would not fit, the hundredth below it (the floor's case, words that fit at no size it
-// allows, kept as shrinkTextToBox leaves it).
-function shrinkToBox<E extends Extract<Element, { type: 'text' }>>(el: E): E {
-  const out = shrinkTextToBox(el);
-  if (out === el || shrinkTextToBox(out) === out) return out;
-  const down = { ...out, textScale: Math.round(((out.textScale as number) - 0.01) * 100) / 100 };
-  return shrinkTextToBox(down) === down ? down : out;
-}
-
 // A headline the layout kit fitted to its box (large type, scaled, centred down its box): refitted to its new words,
 // never grown past the layout's own size. Any other text keeps its box and shrinks its type to hold longer words (a
 // column's heading that would wrap onto the line under it), never below the floor shrinkTextToBox keeps.
@@ -59,9 +48,9 @@ function relabel(el: Element, label: string, slot: string): Element {
   if (figure) {
     const across = (figureTextScale(el.width, label.trim()) * labelFontPx('lg')) / textPxOf(el);
     const fitted = Math.floor(Math.min(1, across) * (fields.textScale as number) * 100) / 100;
-    return shrinkToBox({ ...el, label, textScale: fitted });
+    return shrinkTextToBox({ ...el, label, textScale: fitted });
   }
-  if (!headline) return el.type === 'text' ? shrinkToBox({ ...el, label }) : { ...el, label };
+  if (!headline) return el.type === 'text' ? shrinkTextToBox({ ...el, label }) : { ...el, label };
   const fitted = headlineTextScale(el.width, el.height, label);
   return { ...el, label, textScale: Math.min(fields.textScale as number, fitted) };
 }
