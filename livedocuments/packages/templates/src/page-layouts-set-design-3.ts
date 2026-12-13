@@ -174,7 +174,7 @@ export function spectrumPage(k: Kit): Element[] {
 export const ORG = {
   header: ['Bramley Summer Fair', 'Committee 2027'] as const,
   title: 'Who runs the Summer Fair',
-  lead: 'One chair, three teams and eight volunteers. Ask any of us on the day.',
+  lead: 'One chair, three teams and eight volunteers to ask on the day.',
   chair: ['Hannah Brooks', 'Fair chair'] as const,
   teams: [
     [

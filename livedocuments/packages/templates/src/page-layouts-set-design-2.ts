@@ -63,8 +63,8 @@ export function designIntro(
   };
   let at = units;
   while (lines(at) > 2 && at > units * 0.85) at *= 0.97;
-  const props = { ...bold(k, at), textAlignY: 'bottom' as const };
-  const t = block(k, x, u * 11, balancedWidth(k, w, title, props), title, props);
+  const { props, bw } = balancedTitle(k, w, title, at, units * 0.85, { textAlignY: 'bottom' });
+  const t = block(k, x, u * 11, bw, title, props);
   const l = muted(
     balancedBlock(k, x, below(k, t) + u * 2, w * 0.88, lead, type(k, shape === 'tall' ? 3.5 : 3.2)),
   );
@@ -73,17 +73,35 @@ export function designIntro(
 
 /** The title alone, as a square sets it (it drops the lead so the diagram keeps its size). */
 export function designTitle(k: Kit, w: number, title: string) {
-  // At 6.2 units, or a step smaller (to 75%) where only that keeps its last line from holding a word alone.
-  const at = (a: number) => {
-    const props = bold(k, a);
-    const bw = balancedWidth(k, w, title, props);
-    return { props, bw, alone: endsAlone(k.text(0, 0, bw, 1, title, props), bw, k) };
-  };
-  let size = 6.2;
-  while (at(size).alone && size * 0.97 >= 6.2 * 0.75) size *= 0.97;
-  const { props, bw } = at(at(size).alone ? 6.2 : size);
+  const { props, bw } = balancedTitle(k, w, title, 6.2, 6.2 * 0.75);
   const t = block(k, 0, k.u * 11, bw, title, props);
   return { els: [t] as Element[], bottom: below(k, t) };
+}
+
+/** A title's type and balanced width: at `units`, or a step smaller (down to `least`) where only that keeps its last
+ *  line from holding a word alone across the whole range (the export's `WRAP_SLACK`, the canvas's `CANVAS_SLACK`);
+ *  failing that, the first size whose last line keeps two as drawn; failing that, `units`. */
+function balancedTitle(
+  k: Kit,
+  w: number,
+  title: string,
+  units: number,
+  least: number,
+  extra: Partial<TextElement> = {},
+) {
+  const at = (a: number) => {
+    const props = { ...bold(k, a), ...extra };
+    const bw = balancedWidth(k, w, title, props);
+    const el = k.text(0, 0, bw, 1, title, props);
+    const steady =
+      WRAP_SLACK.every((f) => !lone(drawnLines({ ...el, width: bw * f }))) &&
+      CANVAS_SLACK.every((f) => !lone(faceLines(k, el, bw * f)));
+    return { props, bw, steady, alone: endsAlone(el, bw, k) };
+  };
+  const sizes = [units];
+  for (let a = units * 0.97; a >= least; a *= 0.97) sizes.push(a);
+  const tried = sizes.map(at);
+  return tried.find((t) => t.steady) ?? tried.find((t) => !t.alone) ?? tried[0]!;
 }
 
 // A browser fits a little more on a line than an export does, and a font may run a touch wider: a width is checked
@@ -91,6 +109,10 @@ export function designTitle(k: Kit, w: number, title: string) {
 export const WRAP_SLACK = [1.15, 1.1, 1.05, 1, 0.95];
 // The width as drawn and a little either side: what a text holds to where no width clears the whole range.
 const NEAR_SLACK = [1.05, 1, 0.95];
+// The canvas's wrap, from the width as measured to a twentieth wider: the browser sets Inter's display sizes tighter
+// than its advances or the 2D measure say (Hub and Spokes' "Collecting in the" fits 236px on the canvas, 246px
+// measured, 4% over), so a line the measure breaks may hold one more word there.
+export const CANVAS_SLACK = [1, 1.05];
 
 // The export's lines for a text, kept by everything that sets them but where the box sits: a layout tries the same text
 // at the same widths many times over (each width across the slack range, each size it fits), and a render is costly.
@@ -138,9 +160,10 @@ const lone = (lines: readonly string[]) =>
   lines.length > 1 && !lines[lines.length - 1]!.trim().includes(' ');
 
 /** Whether a text, drawn `lw` wide, ends on a word alone on a line of its own: in the export's wrap, or, given the
- *  kit, in the canvas's (`faceLines`). */
+ *  kit, in the canvas's (`faceLines`) anywhere across the browser's tighter setting (`CANVAS_SLACK`). */
 export function endsAlone(el: TextElement, lw: number, k?: Kit) {
-  return lone(drawnLines({ ...el, width: lw })) || (k !== undefined && lone(faceLines(k, el, lw)));
+  if (lone(drawnLines({ ...el, width: lw }))) return true;
+  return k !== undefined && CANVAS_SLACK.some((f) => lone(faceLines(k, el, lw * f)));
 }
 
 /** The width, up to `w`, at which a text of `props` never ends on a word alone on its last line: narrowed a step at a
@@ -162,13 +185,25 @@ export function balancedWidth(
     return Math.max(drawnLines(el).length, faceLines(k, el, lw).length);
   };
   const most = lines(w) + (keepLines ? 0 : 1);
-  const fine = (lw: number, slack: readonly number[]) => {
+  const fine = (lw: number, drawn: readonly number[], shown: readonly number[]) => {
     const el = k.text(0, 0, lw, 1, label, props);
-    return slack.every((f) => !endsAlone(el, lw * f, k)) && wordsFitSafely(el) && lines(lw) <= most;
+    return (
+      drawn.every((f) => !lone(drawnLines({ ...el, width: lw * f }))) &&
+      shown.every((f) => !lone(faceLines(k, el, lw * f))) &&
+      wordsFitSafely(el) &&
+      lines(lw) <= most
+    );
   };
-  // The whole range first; failing that, the width as drawn and a little either side; failing that, as drawn.
-  for (const slack of [WRAP_SLACK, NEAR_SLACK, [1]])
-    for (let at = w; at >= w * 0.6; at *= 0.95) if (fine(at, slack)) return at;
+  // The whole range in both wraps first; then the export's whole range; then the export as drawn and a little either
+  // side; then as drawn. The canvas's wrap holds to CANVAS_SLACK throughout: the browser sets a display size tighter
+  // than any measure says.
+  for (const [drawn, shown] of [
+    [WRAP_SLACK, WRAP_SLACK],
+    [WRAP_SLACK, CANVAS_SLACK],
+    [NEAR_SLACK, CANVAS_SLACK],
+    [[1], CANVAS_SLACK],
+  ])
+    for (let at = w; at >= w * 0.6; at *= 0.95) if (fine(at, drawn!, shown!)) return at;
   return w;
 }
 

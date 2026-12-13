@@ -38,7 +38,7 @@ export const HUB = {
     ['Schools', 'Class visits every week'],
     ['Job club', 'CVs checked on Tuesdays'],
     ['Care homes', 'Books delivered every month'],
-    ['Food bank', 'Collecting in the foyer'],
+    ['Food bank', 'Drop-offs in the foyer'],
     ['Book groups', 'Nine groups, all ages'],
     ['The council', 'Advice desk on Fridays'],
   ] as const,
@@ -90,10 +90,10 @@ function hubAndSpokes(k: Kit, x: number, y: number, w: number, h: number): Eleme
   const hubName = (a: number) =>
     block(k, cx - inner / 2, 0, inner, HUB.hub[0], { ...bold(k, a), ...centre });
   const hn = hubName(largest(Math.min(6, D / u / 6), 2.4, (a) => wordsFit(hubName(a))));
-  const hl = block(k, cx - inner / 2, 0, inner, HUB.hub[1], {
-    ...type(k, Math.min(3.2, D / u / 10)),
-    ...centre,
-  });
+  // The hub's line kept from ending on a word alone, narrowed about the centre.
+  const lineProps = { ...type(k, Math.min(3.2, D / u / 10)), ...centre };
+  const hw = balancedWidth(k, inner, HUB.hub[1], lineProps);
+  const hl = block(k, cx - hw / 2, 0, hw, HUB.hub[1], lineProps);
   const hy = cy - (hn.height + hl.height) / 2;
   const els: Element[] = [
     hub,

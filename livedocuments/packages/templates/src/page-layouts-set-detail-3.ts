@@ -141,7 +141,7 @@ type Quadrant = readonly [string, string, string, readonly string[]];
 export const SWOT = {
   header: ['Hollins Bakery · A second shop?', 'Spring 2027'] as const,
   title: 'The new station is our chance; one baker is our risk',
-  lead: 'Where we stand before we sign a lease on Castle Street.',
+  lead: 'Where we stand before we sign the Castle Street lease.',
   columns: ['Helpful', 'Harmful'] as const,
   // Each quadrant: its letter, its name, inside or outside the business, and its points.
   quadrants: [

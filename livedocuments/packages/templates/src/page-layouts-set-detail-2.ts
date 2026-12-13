@@ -21,7 +21,7 @@ import {
 import { bold, header, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, footBlock } from './page-layouts-set-content';
 import { accentPill, figure, largest } from './page-layouts-set-highlights';
-import { designIntro, designTitle } from './page-layouts-set-design-2';
+import { balancedWidth, designIntro, designTitle } from './page-layouts-set-design-2';
 import { featureTable } from './layout-table-kit';
 
 /** A text moved to `y` in the box's terms. */
@@ -42,7 +42,9 @@ export function detailIntro(k: Kit, w: number, title: string, lead: string) {
  *  hairline sits. */
 export function footLine(k: Kit, x: number, w: number, label: string, strong = false) {
   const { u } = k;
-  const foot = footBlock(k, x, w, label, strong ? bold(k, 3.2) : type(k, 2.9));
+  const props = strong ? bold(k, 3.2) : type(k, 2.9);
+  // Kept from ending on a word alone, in no more lines (balancedWidth), the hairline still across `w`.
+  const foot = footBlock(k, x, balancedWidth(k, w, label, props, true), label, props);
   const top = foot.y - k.box.y - u * 3;
   return { els: [hairline(k, x, top, w), strong ? foot : muted(foot)] as Element[], top };
 }
@@ -85,7 +87,7 @@ export const PRICING = {
   // The plan most pick: solid in the accent, its badge over its name.
   pick: 1,
   badge: 'Most picked',
-  foot: 'No joining fee · leave with a month’s notice · harbourdesk.co.uk',
+  foot: 'harbourdesk.co.uk · no joining fee · leave with a month’s notice',
 };
 
 /** A plan's words from (x, y) across `w` at `units`: the name in bold, the price set

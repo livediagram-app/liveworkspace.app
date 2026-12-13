@@ -18,7 +18,12 @@ import { BOLD_EM, textAdvanceEm } from '@liveworkspace/model-core/text-advance';
 // docs/specs/007-editor/pages-mode.md "Design infographics" and "Detail infographics" (Work Tracker 1747, 1748): no
 // title, lead or caption ends on a word alone, in the export's wrap or in the editor's. The editor wraps with the
 // canvas's 2D measure (layoutTextFace); this stands in Inter's own advances for it, the face the canvas sets them in,
-// and wraps as the canvas does: greedily, in the box less its padding and a pixel's reserve.
+// and wraps as the canvas does: greedily, in the box less its padding and a pixel's reserve. The browser sets Inter's
+// display sizes tighter than its advances (Hub and Spokes' "Collecting in the" fits a square's 236px spoke line in the
+// browser, where the advances make it 246px, 4% over), so the editor's wrap is checked from the width as measured to a
+// twentieth wider, the range the layouts hold it to (CANVAS_SLACK); the export's wrap is its own and checked as drawn.
+const CANVAS_RANGE = [1, 1.05];
+
 const interFace: TextFace = {
   measure: (s, font) => {
     const px = Number(/(\d+(?:\.\d+)?)px/.exec(font)![1]);
@@ -28,10 +33,10 @@ const interFace: TextFace = {
   family: () => undefined,
 };
 
-function editorLines(el: TextElement): string[] {
+function editorLines(el: TextElement, slack = 1): string[] {
   const px = labelFontPx(readTextSize(el.textSize)) * (el.textScale ?? 1);
   const font = `${labelWeight(el)} ${px}px Inter`;
-  const room = el.width - 2 * PADDING_PX[el.padding ?? 'none'] - TEXT_MEASURE_RESERVE_PX;
+  const room = el.width * slack - 2 * PADDING_PX[el.padding ?? 'none'] - TEXT_MEASURE_RESERVE_PX;
   const lines: string[] = [];
   let line = '';
   for (const word of (el.label ?? '').split(/\s+/).filter(Boolean)) {
@@ -53,13 +58,18 @@ const exportLines = (el: TextElement) =>
 const endsAlone = (lines: readonly string[]) =>
   lines.length > 1 && !lines[lines.length - 1]!.trim().includes(' ');
 
-// The captions: Hub and Spokes' spoke lines (page-layouts-set-design-4.ts HUB), Sweet Spot's qualities and their lines and its figure's line (page-layouts-set-design-2.ts SWEET), the
+// The captions: the Detail pages' foot lines (footLine), Hub and Spokes' hub line and spoke lines (page-layouts-set-design-4.ts HUB), Sweet Spot's qualities and their lines and its figure's line (page-layouts-set-design-2.ts SWEET), the
 // Spec Sheet's figure's line and the Persona's role (page-layouts-set-detail-4.ts SPEC and PERSONA).
 const CAPTIONS = new Set([
+  'harbourdesk.co.uk · no joining fee · leave with a month’s notice',
+  'Prices a month for each club, VAT included. Cancel at any time.',
+  'Over twelve years the heat pump saves about £4,000 and 25 tonnes of carbon.',
+  'Trial from July · we review it together in December',
+  'Ashby, since 1906',
   'Class visits every week',
   'CVs checked on Tuesdays',
   'Books delivered every month',
-  'Collecting in the foyer',
+  'Drop-offs in the foyer',
   'Nine groups, all ages',
   'Advice desk on Fridays',
   'What you love doing',
@@ -116,8 +126,9 @@ describe('Design and Detail titles, leads and captions never end on a word alone
         for (const l of layouts) {
           for (const el of checked(buildPageLayout(l.id, page as never, face))) {
             if ((el.label ?? '').split(/\s+/).length < 3) continue;
-            if (endsAlone(editorLines(el)))
-              found.push(`${l.id} editor: ${editorLines(el).join(' / ')}`);
+            for (const f of CANVAS_RANGE)
+              if (endsAlone(editorLines(el, f)))
+                found.push(`${l.id} editor at ${f}: ${editorLines(el, f).join(' / ')}`);
             if (endsAlone(exportLines(el)))
               found.push(`${l.id} export: ${exportLines(el).join(' / ')}`);
           }

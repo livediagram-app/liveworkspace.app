@@ -1843,10 +1843,12 @@ We Sit Here marks a place it is the Time slides' slate marker pill, which reads 
 The words are sized to their lines (`block`), each layout sets its type as large as its parts allow with every word
 whole on its line, a title, its lead and its captions (with Pillars' aim, Pyramid's lines, Sweet Spot's names, lines
 and figure) never end on a word alone, as the export wraps them and as the editor's canvas does (with the canvas's own
-measure where the editor places the layout, else Inter's advances, the face it sets them in), from 95% to 115% of its
-width where a width holds that, else as drawn: its box narrows until the last line keeps two (a lead or caption into no
-more lines, so what sits around it keeps its place), a square's title a step smaller (to 75%) where narrowing alone
-cannot, and Sweet Spot's circles take the largest names and lines that keep two words on each last line. A guard in
+measure where the editor places the layout, else Inter's advances, the face it sets them in), the export's from 95% to
+115% of its width where a width holds that, else as drawn, and the canvas's always to 5% wider than measured too, as
+the browser sets display sizes a little tighter than any measure says: its box narrows until the last line keeps two
+(a lead or caption into no more lines, so what sits around it keeps its place), a title a step smaller (a square's to
+75%, a tall or landscape page's to 85%) where narrowing alone cannot, and Sweet Spot's circles take the largest words
+that keep two on each last line. A guard in
 the editor's tests (`layout-lone-words.test.ts`) checks every Design and Detail title, lead and caption on A4, a
 square and A4 landscape, in both wraps. It spreads what is left of the page between its parts. Picked from three designs each
 ([design options](https://claude.ai/artifact/17BHXhg61HNSbYSEUUPZWm)); each scored 8/10 or more in the real renderer,
