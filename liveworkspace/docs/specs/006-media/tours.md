@@ -20,7 +20,7 @@ chapters). The list is `TOURS` in `@liveworkspace/marketing-site/lib/tours`.
 | livedesign.app    | `livedesign-intro-2.mp4`    | 5:21   | Templates, Logos, Wireframes, Inspect, Photos, 3D models, Finishes, AI in 3D, 3D printing, Work together, Build with AI, Walkthroughs, Any device, Teams                                                 |
 | livehuddle.app    | `livehuddle-intro-3.mp4`    | 5:35   | Spaces, A living world, Your character, Walk and sit, Proximity audio, Plans on the wall, Take the stage, Knock first, Play together, Celebrate, Build, Wrap up, Automations, Any device, Teams          |
 | liveknowledge.app | `liveknowledge-intro-2.mp4` | 4:58   | Describe to set up, Import from Notion, Writing, Live embeds, Page health, Required reading, Ask, Ask across apps, Build with AI, Insights, Publish, Automations, Any device, Teams                      |
-| liveworkspace.app | `liveworkspace-intro-2.mp4` | 4:53   | livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, Work flows between them, Work together, live, One account, Build with AI, Build with CLI, Private by design, Open source |
+| liveworkspace.app | `liveworkspace-intro-3.mp4` | 4:56   | livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, Work flows between them, Work together, live, One account, Build with AI, Build with CLI, Private by design, Open source |
 
 A file's name carries its version (`-intro-<n>`), so a new cut is a new file and a new row, never a changed file
 under an old name: that is what lets the route cache them for a year.

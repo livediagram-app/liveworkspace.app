@@ -13,9 +13,9 @@ describe('the tour on the front door', () => {
   it('plays from its poster, and from each chapter at that chapter', () => {
     const html = renderToStaticMarkup(<TourBand />);
     expect(html).toContain('id="tour"');
-    expect(html).toMatch(/aria-label="Watch the liveworkspace tour, 4:53"/);
+    expect(html).toMatch(/aria-label="Watch the liveworkspace tour, 4:56"/);
     expect(html).toMatch(
-      /aria-label="Watch the liveworkspace tour, 4:53, from 0:47"[^>]*>.*livedocuments/s,
+      /aria-label="Watch the liveworkspace tour, 4:56, from 0:50"[^>]*>.*livedocuments/s,
     );
     expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(14);
     expect(html).toMatch(/<img [^>]*src="\/tour-poster\.webp"[^>]*loading="lazy"/);
@@ -32,7 +32,7 @@ describe('the tour on the front door', () => {
   // Work Tracker 1690: the tour in words, in the page, with its structured data.
   it('holds the tour in words, closed, and its VideoObject', () => {
     const html = renderToStaticMarkup(<TourBand />);
-    expect(html).toMatch(/<details[^>]*>.*Read the tour: what the 4:53 video shows/s);
+    expect(html).toMatch(/<details[^>]*>.*Read the tour: what the 4:56 video shows/s);
     expect(html).not.toMatch(/<details[^>]* open/);
     expect(html).toContain('Work flows between them');
     expect(html).toContain('[Music: &quot;Adventure Epic&quot; by atlasaudio]');
