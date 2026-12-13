@@ -1,12 +1,8 @@
 // Slide layouts (docs/specs/007-editor/pages-mode.md "Slide layouts"): the layouts a slide page starts from, filed
 // under the eleven categories both catalogues share (layout-categories.ts). The slide catalogue is its own: no id is
-// also an infographic layout's (Work Tracker 1728), and the layouts it began by reusing are slide-owned copies
-// (slide-layouts-carried-*.ts). A few are built here, the rest in the category files (slide-layouts-intro.ts,
-// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts, slide-layouts-design.ts, slide-layouts-detail.ts, slide-layouts-posters.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
+// also an infographic layout's (Work Tracker 1728). Each is built in its category's file (slide-layouts-intro.ts,
+// slide-layouts-agenda.ts, slide-layouts-explain.ts, slide-layouts-time.ts, slide-layouts-design.ts, slide-layouts-detail.ts, slide-layouts-posters.ts, slide-layouts-closing.ts and their siblings). Pure builders: the slide's content box in, ordinary themed elements out, in proportions of the box so a
 // 16:9 and a 4:3 slide both fit. Type is sized up for reading across a room.
-import type { Element } from '@livedocuments/document';
-import { kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { slideType } from './slide-layout-kit';
 import { DATA_SLIDE_LAYOUTS, type DataSlideLayoutId } from './slide-layouts-data';
 import { INTRO_SLIDE_LAYOUTS, type IntroSlideLayoutId } from './slide-layouts-intro';
 import { AGENDA_SLIDE_LAYOUTS, type AgendaSlideLayoutId } from './slide-layouts-agenda';
@@ -16,20 +12,10 @@ import { STEPS_SLIDE_LAYOUTS, type StepsSlideLayoutId } from './slide-layouts-st
 import { TIME_SLIDE_LAYOUTS, type TimeSlideLayoutId } from './slide-layouts-time';
 import { DESIGN_SLIDE_LAYOUTS, type DesignSlideLayoutId } from './slide-layouts-design';
 import { DETAIL_SLIDE_LAYOUTS, type DetailSlideLayoutId } from './slide-layouts-detail';
-import { slideTeam } from './slide-layouts-carried-plans';
+import { CLOSING_SLIDE_LAYOUTS, type ClosingSlideLayoutId } from './slide-layouts-closing';
 import type { LayoutCategoryId } from './layout-categories';
 import { MEDIA_SLIDE_LAYOUTS, type MediaSlideLayoutId } from './slide-layouts-media';
 import { POSTER_SLIDE_LAYOUTS, type PosterSlideLayoutId } from './slide-layouts-posters';
-import { teamThreeSlide } from './slide-layouts-designed';
-import {
-  callToActionSlide,
-  contactSlide,
-  nextStepsSlide,
-  questionsSlide,
-  resourcesSlide,
-  summarySlide,
-  thanksImageSlide,
-} from './slide-layouts-closers';
 
 export { slideType } from './slide-layout-kit';
 import { PAGE_LAYOUT_CATEGORIES, type PageLayout, type PageLayoutId } from './page-layouts';
@@ -46,65 +32,15 @@ export type SlideLayoutId =
   | TimeSlideLayoutId
   | DesignSlideLayoutId
   | DetailSlideLayoutId
-  | 'slide-closing'
-  | 'slide-summary'
-  | 'slide-cta'
-  | 'slide-next-steps'
-  | 'slide-contact'
-  | 'slide-questions'
-  | 'slide-thanks-image'
-  | 'slide-resources'
-  | 'slide-team-three'
-  // The slide-owned copies of what were infographic layouts (slide-layouts-carried-*.ts).
-  | 'slide-team';
+  | ClosingSlideLayoutId;
 
 // The slide catalogue's categories: the eleven both catalogues share, in order.
 export const SLIDE_LAYOUT_CATEGORIES = PAGE_LAYOUT_CATEGORIES;
-
-function closingSlide(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const top = H * 0.24;
-  return [
-    k.title(0, top, W * 0.7, u * 22, 'Thank you'),
-    k.text(0, top + u * 29, W * 0.7, u * 11, 'Questions?', { ...slideType(k, 6), textBold: true }),
-    k.text(0, H - u * 7, W * 0.7, u * 7, 'your.name@example.com · example.com', {
-      ...slideType(k, 3.2),
-      textAlignY: 'bottom',
-    }),
-  ];
-}
 
 type SlideLayout = Omit<PageLayout, 'id' | 'category'> & {
   id: PageLayoutId;
   category: LayoutCategoryId;
 };
-
-const own = (
-  id: SlideLayoutId,
-  category: LayoutCategoryId,
-  label: string,
-  description: string,
-  whenToUse: string,
-  build: (k: Kit) => Element[],
-): SlideLayout => ({
-  id,
-  category,
-  label,
-  description,
-  whenToUse,
-  build: (b: LayoutBox) => build(kit(b)),
-});
-
-// A slide-owned copy of what began as an infographic layout: its builder already takes the box.
-const copied = (
-  id: SlideLayoutId,
-  category: LayoutCategoryId,
-  label: string,
-  description: string,
-  whenToUse: string,
-  build: (b: LayoutBox) => Element[],
-): SlideLayout => ({ id, category, label, description, whenToUse, build });
 
 // Every slide layout, in category order: the Intro ones first (slide-layouts-intro.ts), the Agenda ones
 // (slide-layouts-agenda.ts), the Content ones (slide-layouts-explain.ts), the Media ones in their place
@@ -113,10 +49,10 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...INTRO_SLIDE_LAYOUTS,
   ...AGENDA_SLIDE_LAYOUTS,
   ...CONTENT_SLIDE_LAYOUTS,
-  // The Highlights ones (slide-layouts-highlights.ts), then the Media ones: the photo slides (slide-layouts-media.ts),
-  // then the posters and social graphics (slide-layouts-posters.ts).
+  // The Highlights ones (slide-layouts-highlights.ts), then the Media ones (slide-layouts-media.ts).
   ...HIGHLIGHTS_SLIDE_LAYOUTS,
   ...MEDIA_SLIDE_LAYOUTS,
+  // The posters and social graphics, filed under Media after the photo slides (slide-layouts-posters.ts).
   ...POSTER_SLIDE_LAYOUTS,
   ...DATA_SLIDE_LAYOUTS,
   // The Steps ones (slide-layouts-steps.ts).
@@ -127,84 +63,6 @@ export const SLIDE_LAYOUTS: readonly SlideLayout[] = [
   ...DESIGN_SLIDE_LAYOUTS,
   // The Detail ones (slide-layouts-detail.ts).
   ...DETAIL_SLIDE_LAYOUTS,
-  own(
-    'slide-summary',
-    'closing',
-    'Summary',
-    'Three numbered takeaways to end on',
-    'Use near the end to restate three takeaways.',
-    summarySlide,
-  ),
-  own(
-    'slide-cta',
-    'closing',
-    'Call to Action',
-    'One bold ask, a button and where to start',
-    'Use to end on one clear ask of the audience.',
-    callToActionSlide,
-  ),
-  own(
-    'slide-next-steps',
-    'closing',
-    'Next Steps',
-    'Four actions with who owns each and by when',
-    'Use to end a meeting with four actions, owners and dates.',
-    nextStepsSlide,
-  ),
-  copied(
-    'slide-team',
-    'closing',
-    'Team',
-    'Six people, a photo, name and role each',
-    'Use to show the six people behind the work.',
-    slideTeam,
-  ),
-  own(
-    'slide-team-three',
-    'closing',
-    'Team of Three',
-    'Three round photos, each a name, a role and a line',
-    'Use to introduce three people, each with a line.',
-    teamThreeSlide,
-  ),
-  own(
-    'slide-contact',
-    'closing',
-    'Contact',
-    'A round photo, name and where to find them',
-    'Use to say how to reach the speaker after the talk.',
-    contactSlide,
-  ),
-  own(
-    'slide-questions',
-    'closing',
-    'Questions',
-    'Questions set large under an icon',
-    'Use to open the floor to questions.',
-    questionsSlide,
-  ),
-  own(
-    'slide-closing',
-    'closing',
-    'Thank You',
-    'A thank you, a call for questions and a contact line',
-    'Use as the last slide: thanks, questions and a contact line.',
-    closingSlide,
-  ),
-  own(
-    'slide-thanks-image',
-    'closing',
-    'Thank You and Image',
-    'A thank you beside a full-height picture',
-    'Use as the last slide with a photo beside the thanks.',
-    thanksImageSlide,
-  ),
-  own(
-    'slide-resources',
-    'closing',
-    'Resources',
-    'Four links to read further, each with an icon',
-    'Use to end with four places to learn more.',
-    resourcesSlide,
-  ),
+  // The Closing ones (slide-layouts-closing.ts).
+  ...CLOSING_SLIDE_LAYOUTS,
 ];

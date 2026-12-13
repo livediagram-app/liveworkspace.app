@@ -37,8 +37,8 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-cta\"}",
-        "{\"title\": \"Take your next meeting notes in Jot.\", \"body[0]\": \"ONE THING TO DO TODAY\", \"body[1]\": \"Download Jot\", \"body[2]\": \"jot.example.com\", \"notes\": \"Jot is free today on every platform. Try it on your next meeting and tell us what you think.\"}"
+        "{\"layout\": \"slide-the-ask\"}",
+        "{\"title\": \"Take your next meeting notes in Jot\", \"subtitle\": \"Jot is free today on every platform.\", \"body\": [\"ONE THING TO DO TODAY\", \"GET IT AT\", \"PRICE\", \"Free\", \"WORKS ON\", \"Every device\", \"TRY IT TODAY\"], \"figures\": [\"jot.example.com\"], \"notes\": \"Jot is free today on every platform. Try it on your next meeting and tell us what you think.\"}"
       ]
     ]
   }

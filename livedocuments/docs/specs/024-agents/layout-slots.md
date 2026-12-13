@@ -89,16 +89,13 @@ rewrites it; prettier then lines up its columns).
 | `slide-swot`              | SWOT                  | title, body ×22                                   |
 | `slide-persona`           | Persona               | title, subtitle, body ×9                          |
 | `slide-spec-sheet`        | Spec Sheet            | title, subtitle, body ×18, figures ×1             |
-| `slide-summary`           | Summary               | title, body ×6, figures ×3                        |
-| `slide-cta`               | Call to Action        | title, body ×3                                    |
-| `slide-next-steps`        | Next Steps            | title, subtitle, body ×11                         |
-| `slide-team`              | Team                  | title, subtitle, body ×12                         |
-| `slide-team-three`        | Team of Three         | title, body ×9                                    |
-| `slide-contact`           | Contact               | title, subtitle, body ×3, figures ×1              |
-| `slide-questions`         | Questions             | title, subtitle                                   |
-| `slide-closing`           | Thank You             | title, body ×2                                    |
-| `slide-thanks-image`      | Thank You and Image   | title, subtitle, body ×1                          |
-| `slide-resources`         | Resources             | title, body ×8                                    |
+| `slide-takeaways`         | Takeaways             | title, subtitle, body ×7, figures ×3              |
+| `slide-the-ask`           | The Ask               | title, subtitle, body ×7, figures ×1              |
+| `slide-actions-owners`    | Actions and Owners    | title, body ×16, figures ×4                       |
+| `slide-the-team`          | Team                  | title, subtitle, body ×17                         |
+| `slide-open-questions`    | Questions             | title, subtitle, body ×5, figures ×1              |
+| `slide-resources-grid`    | Resources             | title, body ×13                                   |
+| `slide-thank-you`         | Thank You             | title, subtitle, body ×7                          |
 
 ## Infographics
 

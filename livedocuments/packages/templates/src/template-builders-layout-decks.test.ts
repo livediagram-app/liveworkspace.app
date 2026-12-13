@@ -7,6 +7,7 @@ import {
   slideBuildOrders,
   type Element,
   type ElementBuild,
+  type ShapeElement,
 } from '@livedocuments/document';
 import { buildPageLayout } from './page-layout-build';
 import { pageLayoutById } from './layout-catalogue';
@@ -84,6 +85,32 @@ describe('the slide deck templates built from layouts', () => {
       expect(b.y + b.height).toBeLessThanOrEqual(frame.y + frame.height + 1);
       const shown = on.find((o) => o.type === 'shape' && (o as typeof b).fillColor === b.fillColor);
       expect(shown, 'kept its own colours').toBeTruthy();
+    }
+  });
+
+  // Work Tracker 1738: Team Welcome's Who To Ask slide (Team) draws its four round frames as round portraits, the
+  // figure inside the disc.
+  it('draws a round frame as a round portrait, its figure inside the disc', () => {
+    const pages = layOutPages(layoutDeckPages('team-welcome'));
+    const at = LAYOUT_DECKS['team-welcome'].slides.findIndex((s) => s.layout === 'slide-the-team');
+    expect(LAYOUT_DECKS['team-welcome'].slides[at]!.portrait).toBe(true);
+    const frames = buildPageLayout('slide-the-team', pages[at]!).filter((e) => e.type === 'image');
+    expect(frames).toHaveLength(4);
+    for (const frame of frames) {
+      const [backdrop, ...figure] = samplePortrait(frame) as ShapeElement[];
+      expect(backdrop!.shape).toBe('circle');
+      const r = frame.width / 2;
+      const cx = frame.x + r;
+      const cy = frame.y + r;
+      for (const part of figure) {
+        // Every corner of the figure's parts lies inside the disc.
+        for (const [x, y] of [
+          [part.x, part.y + part.height],
+          [part.x + part.width, part.y + part.height],
+        ] as const) {
+          expect(Math.hypot(x - cx, y - cy)).toBeLessThanOrEqual(r + 1);
+        }
+      }
     }
   });
 

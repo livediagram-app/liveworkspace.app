@@ -27,13 +27,13 @@
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-next-steps\"}",
-        "{\"title\": \"Actions\", \"subtitle\": \"Webinar follow-ups\", \"body\": [\"All\", \"7 Nov\", \"Pricing page copy\", \"Priya\", \"10 Nov\", \"Acme case study draft\", \"Tom\", \"14 Nov\", \"Partner list\", \"Sam\", \"17 Nov\"], \"notes\": \"Four actions from the meeting, each with its owner and date.\"}"
+        "{\"layout\": \"slide-actions-owners\"}",
+        "{\"title\": \"Four actions before the next sync\", \"body\": [\"WEBINAR FOLLOW-UPS\", \"ACTION\", \"OWNER\", \"BY\", \"Send the webinar recording\", \"All\", \"Pricing page copy\", \"Priya\", \"Acme case study draft\", \"Tom\", \"Partner list\", \"Sam\", \"7 NOV\", \"10 NOV\", \"14 NOV\", \"17 NOV\"], \"figures\": [\"01\", \"02\", \"03\", \"04\"], \"notes\": \"Four actions from the meeting, each with its owner and date.\"}"
       ],
       [
         "{\"category\":\"closing\"}",
-        "{\"layout\": \"slide-closing\"}",
-        "{\"title\": \"Thank you\", \"body[0]\": \"Next sync in two weeks\", \"body[1]\": \"#marketing\", \"notes\": \"Thanks all. The next sync is in two weeks.\"}"
+        "{\"layout\": \"slide-thank-you\"}",
+        "{\"title\": \"Thank you\", \"subtitle\": \"Next sync in two weeks.\", \"body\": [\"The marketing team\", \"Webinar review\", \"Channel\", \"#marketing\", \"Notes\", \"example.com/webinar-notes\", \"MK\"], \"notes\": \"Thanks all. The next sync is in two weeks.\"}"
       ]
     ]
   }
