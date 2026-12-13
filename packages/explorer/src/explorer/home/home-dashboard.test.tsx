@@ -783,3 +783,44 @@ describe('widgets you add', () => {
     vi.unstubAllGlobals();
   });
 });
+
+// Work Tracker 1784: on Home in no app, Recently Changed's empty New and Home's own Create are the same menu, and each
+// makes the app picked, in My Work's root.
+describe('Home’s New in no app', () => {
+  const EVERY_APP = ['livediagram', 'liveplanner', 'livedocuments'] as const;
+  const labels = (menu: HTMLElement) =>
+    within(menu)
+      .getAllByRole('menuitem')
+      .map((m) => m.getAttribute('aria-labelledby'))
+      .map((id) => document.getElementById(id ?? '')?.textContent ?? 'New Project');
+
+  it('opens the header’s rows from an empty Recently Changed, the picked app made', async () => {
+    const onCreate = vi.fn();
+    // A team's file opened lately: Home has something, My Work's Recently Changed nothing.
+    home(
+      createFakeIndex({
+        items: opened(1, () => ({ teamId: 'team1' })),
+        layout: { main: ['changed', 'recent'], side: ['inbox', 'live', 'used'] },
+      }),
+      { onCreate, inApp: false, newApps: EVERY_APP },
+    );
+    // The widget's own card, once its chunk is in (the panel's skeleton is named the same before it).
+    const recent = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-all-spaces-widget="changed"]');
+      if (!el) throw new Error('no widget yet');
+      return el;
+    });
+    expect(await within(recent).findByText('Nothing here yet')).toBeTruthy();
+    fireEvent.click(within(recent).getByRole('button', { name: 'New' }));
+    const fromEmpty = labels(await screen.findByRole('menu', { name: 'New' }));
+    expect(fromEmpty).toEqual(['New Canvas', 'New Plan', 'New Document', 'New Project']);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'New Document' }));
+    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null }, 'livedocuments');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    // Home's own Create: the same rows, and the app picked is the one made (it once made the default app's).
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+    expect(labels(await screen.findByRole('menu', { name: 'Create' }))).toEqual(fromEmpty);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'New Plan' }));
+    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null }, 'liveplanner');
+  });
+});

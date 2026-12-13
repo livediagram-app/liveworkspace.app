@@ -173,7 +173,14 @@ describe('<Explorer>', () => {
     expect(onCreate).toHaveBeenCalledWith({ folderId: 'f9', teamId: null });
     unmount();
     renderExplorer(createFakeIndex(), { kind: 'all' }, { app: 'livediagram' });
-    expect(await screen.findAllByText('New Canvas')).not.toHaveLength(0);
+    // The empty state's New opens the Create menu's rows (Work Tracker 1784), livediagram's New Canvas among them.
+    const empty = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-empty-state]');
+      if (!el) throw new Error('no empty state yet');
+      return el;
+    });
+    fireEvent.click(within(empty).getByRole('button', { name: 'New' }));
+    expect(await screen.findByRole('menuitem', { name: 'New Canvas' })).toBeTruthy();
   });
 
   it('offers each app’s New in no app, where the host passes newApps, and only the host’s in an app', async () => {

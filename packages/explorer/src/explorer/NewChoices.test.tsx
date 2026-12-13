@@ -261,6 +261,96 @@ describe('the New menu’s rows', () => {
   });
 });
 
+// Work Tracker 1784: every empty state's New is the Create menu, "New" with a chevron, opening the header's Create's
+// own rows wherever it is, never one press that makes the default app's kind.
+const EVERY_APP = [
+  'livediagram',
+  'liveplanner',
+  'livedocuments',
+  'livedesign',
+  'livehuddle',
+  'liveknowledge',
+] as const;
+
+async function emptyNew() {
+  const empty = await waitFor(() => {
+    const el = document.querySelector<HTMLElement>('[data-empty-state]');
+    if (!el) throw new Error('no empty state yet');
+    return el;
+  });
+  return within(empty).getByRole('button', { name: 'New' });
+}
+
+async function rowsOfEmptyNew() {
+  const button = await emptyNew();
+  expect(button.getAttribute('aria-haspopup')).toBe('menu');
+  expect(button.textContent).toBe('New');
+  // The chevron says it opens a menu.
+  expect(button.querySelectorAll('svg')).toHaveLength(2);
+  fireEvent.click(button);
+  const menu = await screen.findByRole('menu', { name: 'New' });
+  const rows = rowsOf(menu);
+  fireEvent.keyDown(menu, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  return rows;
+}
+
+describe('an empty state’s New (Work Tracker 1784)', () => {
+  it('opens the Create menu’s every-app rows on an empty Files tab in no app, the same list, order and groups', async () => {
+    const { onCreate } = renderExplorer(
+      { kind: 'all' },
+      { newApps: EVERY_APP, inApp: false, client: createFakeIndex({}).client },
+    );
+    expect(await screen.findByText('No files yet')).toBeTruthy();
+    const fromEmpty = await rowsOfEmptyNew();
+    expect(fromEmpty).toEqual([
+      ['New Canvas', 'Diagrams, flows and whiteboards'],
+      ['New Plan', 'Boards, sheets and forms'],
+      ['New Document', 'Decks, articles and infographics'],
+      ['New Design', 'Graphics, photos and 3D'],
+      ['New Space', 'Rooms for calls and huddles'],
+      ['New Knowledgebase', 'Pages your team can search'],
+      ['New Folder', 'Keep files together'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+    expect(rowsOf(await openCreate())).toEqual(fromEmpty);
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    // Picking an app makes that app's kind, never the default one.
+    fireEvent.click(await emptyNew());
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'New Document' }));
+    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null }, 'livedocuments');
+  });
+
+  it('matches an app’s own Create menu in its Explorer, New Folder included', async () => {
+    const { onCreate } = renderExplorer({ kind: 'all' }, { client: createFakeIndex({}).client });
+    expect(await screen.findByText('No files yet')).toBeTruthy();
+    const fromEmpty = await rowsOfEmptyNew();
+    expect(fromEmpty).toEqual([
+      ['New Plan', 'Boards, sheets and forms'],
+      ['New Folder', 'Keep files together'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+    expect(rowsOf(await openCreate())).toEqual(fromEmpty);
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    fireEvent.click(await emptyNew());
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'New Plan' }));
+    expect(onCreate).toHaveBeenLastCalledWith({ folderId: null, teamId: null });
+  });
+
+  it('leaves New Folder out where the header’s Create does (Recent)', async () => {
+    renderExplorer({ kind: 'recent' });
+    expect(await screen.findByText('No recent files')).toBeTruthy();
+    const fromEmpty = await rowsOfEmptyNew();
+    expect(fromEmpty).toEqual([
+      ['New Plan', 'Saved to My Work'],
+      ['New Project', 'A file in every app, connected'],
+    ]);
+    expect(rowsOf(await openCreate())).toEqual(fromEmpty);
+  });
+});
+
 describe('tileTint', () => {
   it('tints an app’s tile 10% in light and 18% in dark', () => {
     const tint = tileTint('livediagram') as Record<string, string>;

@@ -30,6 +30,7 @@ import { appHasInbox } from '../../inbox-apps';
 import { SKELETON } from '../../ui/classes';
 import { useExplorer } from '../context';
 import { EmptyPane } from '../EmptyPane';
+import { createAt } from '../NewChoices';
 import { HomeFailed } from '../HomeSection';
 import { useHomeNew } from '../HomeNew';
 import { useThisBrowserItems } from '../ThisBrowser';
@@ -737,17 +738,12 @@ function WidgetSkeleton({ id, title }: { id: string; title: string }) {
   );
 }
 
-// Nothing on Home at all: the Explorer's one empty state for the whole view, with New where the header's New makes it.
+// Nothing on Home at all: the Explorer's one empty state for the whole view, its New the header's Create's rows.
 function HomeNothing() {
-  const { words, kind, onCreate } = useExplorer();
+  const { words, onCreate } = useExplorer();
   return (
     <div data-home-nothing="">
-      <EmptyPane
-        view={{ kind: 'home' }}
-        words={words}
-        onCreate={(a) => (a ? onCreate(HOME_PLACE, a) : onCreate(HOME_PLACE))}
-        createLabel={`New ${kind.one}`}
-      />
+      <EmptyPane view={{ kind: 'home' }} words={words} onCreate={createAt(onCreate, HOME_PLACE)} />
     </div>
   );
 }
