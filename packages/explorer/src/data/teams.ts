@@ -187,6 +187,65 @@ export type OrganisationPage = {
   requests: OrganisationRequest[];
 };
 
+/** One row of Import From CSV as the file has it (organisations.md "Importing people from a CSV"): `row` is its line in
+ *  the spreadsheet, the header being row 1. */
+export type ImportRowInput = {
+  row: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  team: string;
+  role: string;
+};
+
+/** Why accounts skips a row. */
+export type ImportSkipReason =
+  | 'email_invalid'
+  | 'team_missing'
+  | 'team_not_found'
+  | 'team_ambiguous'
+  | 'role_invalid'
+  | 'duplicate'
+  | 'already_in_team'
+  | 'email_domain_restricted'
+  | 'team_full'
+  | 'organisation_team_limit'
+  | 'team_failed';
+
+export type ImportRowOutcome = ImportRowInput & {
+  outcome: 'add' | 'skip';
+  /** The team as the organisation names it (or will), else the cell as typed. */
+  teamName: string;
+  newTeam: boolean;
+  roleValue: TeamRole | null;
+  reason?: ImportSkipReason;
+  duplicateOf?: number;
+  domain?: string;
+};
+
+/** The report, before anything is saved (`check`), and after (`done`, with each team's outcome). */
+export type ImportReport = {
+  rows: ImportRowOutcome[];
+  counts: { add: number; teamsCreated: number; skipped: number };
+  newTeams: string[];
+};
+
+export type ImportDone = ImportReport & {
+  teams: { name: string; added: number; created: boolean; admins: string[] }[];
+  failedTeams: string[];
+  emailsSent: boolean;
+  emailsFailed: number;
+};
+
+export type ImportPeopleInput = {
+  rows: ImportRowInput[];
+  createMissingTeams: boolean;
+  /** Teams made even with Create Missing Teams off (the report's "Create <Team>"). */
+  createTeams: string[];
+  sendEmails: boolean;
+  fileName: string;
+};
+
 /** A change's answer: what it made, or the account API's error code (teamErrorMessage words it). A taken organisation
  *  name names the organisation that holds it (`organisation_name_taken`), to ask it instead. */
 export type TeamResult<T> =
@@ -306,6 +365,16 @@ export type TeamsHost = {
     teamId: string,
     to: { name: string } | { organisationId: string },
   ) => Promise<TeamResult<{ moved: boolean; requestId: string | null }>>;
+  /** Import From CSV's check (its admins): what would happen to each row; nothing is saved. */
+  checkPeopleImport?: (
+    organisationId: string,
+    input: ImportPeopleInput,
+  ) => Promise<TeamResult<ImportReport>>;
+  /** Import From CSV: the rows that pass, checked again and applied a team at a time. */
+  importPeople?: (
+    organisationId: string,
+    input: ImportPeopleInput,
+  ) => Promise<TeamResult<ImportDone>>;
   /** AI in Teams: AI off in every one of its teams' work, or back on (its admins only). */
   setOrganisationAiOff?: (
     organisationId: string,
@@ -362,6 +431,8 @@ const MESSAGES: Record<string, string> = {
   organisation_name_taken:
     'An organisation with this name already exists. Ask its admins to add this team.',
   organisation_invalid: 'That organisation can’t be found. Search for it again.',
+  too_many_rows: 'Import up to 1,000 people at a time. Split the file and import each part.',
+  rows_invalid: 'That file couldn’t be read. Start from the template and try again.',
 };
 
 /** The error New Team answers when the outcome is unknown, the one that offers Refresh. */
@@ -540,6 +611,16 @@ export function createTeamsHost({
           moved: r?.moved === true || 'name' in to,
           requestId: typeof r?.requestId === 'string' ? r.requestId : null,
         };
+      }),
+    checkPeopleImport: (organisationId, input) =>
+      change<ImportReport>(`/organisations/${id(organisationId)}/import`, 'POST', {
+        ...input,
+        check: true,
+      }),
+    importPeople: (organisationId, input) =>
+      change<ImportDone>(`/organisations/${id(organisationId)}/import`, 'POST', {
+        ...input,
+        check: false,
       }),
     setOrganisationAiOff: (organisationId, off) =>
       change<{ off: boolean }>(`/organisations/${id(organisationId)}/ai-off`, 'PUT', { off }),
