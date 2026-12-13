@@ -13,6 +13,7 @@ import { relativeSince, useNow } from '../time';
 import { useOptionalExplorer } from '../explorer/context';
 import { DriveCloud } from './DriveMarkView';
 import { useDriveSync } from './drive-context';
+import { cloudSyncOpener } from './open-cloud-sync';
 import type { DriveSyncState } from './sync-state';
 import {
   pendingCount,
@@ -88,7 +89,7 @@ const LISTED = 50;
 const PANEL_WIDTH = 320;
 
 /** The bar's sync icon, while Drive is connected; `className` is the bar's own control chrome. */
-export function DriveSyncButton({ className = '' }: { className?: string }) {
+export function DriveSyncButton({ className }: { className: string }) {
   const drive = useDriveSync();
   if (!drive) return null;
   return <SyncButton {...drive} className={className} />;
@@ -204,7 +205,7 @@ function SyncButton({
             >
               Sync Now
             </Button>
-            <Button variant="ghost" size="xs" onClick={openCloudSync}>
+            <Button variant="ghost" size="xs" onClick={cloudSyncOpener(openCloudSync)}>
               Cloud Sync Settings
             </Button>
           </div>

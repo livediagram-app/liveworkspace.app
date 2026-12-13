@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ReactNode } from 'react';
+import type { ComponentType } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
@@ -172,9 +172,9 @@ describe('<Explorer>', () => {
     const openCloudSync = vi.fn();
     const drive = { client, workspaceOrigin: 'https://lw.test', openCloudSync };
     // The host's bar, drawn by the Explorer under the page, with the icon in the bar's chrome.
-    const footer = ({ sync }: { sync: (className: string) => ReactNode }) => (
+    const footer = ({ sync: Sync }: { sync: ComponentType<{ className: string }> }) => (
       <div data-host-bar="">
-        {sync('bar-chrome')}
+        <Sync className="bar-chrome" />
         <button type="button">Settings</button>
       </div>
     );
@@ -221,7 +221,15 @@ describe('<Explorer>', () => {
     renderExplorer(
       index,
       { kind: 'dashboard' },
-      { drive, viewerId: 'user_me', footer: ({ sync }) => <div data-host-bar="">{sync('c')}</div> },
+      {
+        drive,
+        viewerId: 'user_me',
+        footer: ({ sync: Sync }) => (
+          <div data-host-bar="">
+            <Sync className="c" />
+          </div>
+        ),
+      },
     );
     await waitFor(() => expect(client.config).toHaveBeenCalled());
     expect(await screen.findByRole('heading', { name: 'My Work' })).toBeTruthy();

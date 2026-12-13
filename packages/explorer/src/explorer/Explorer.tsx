@@ -342,7 +342,7 @@ function ExplorerInner({
                   </div>
                   {/* The host's bottom bar, with Google Drive's sync icon left of its Settings (drive.md "The
                       Explorer's sync indicator"): inside the Drive state, so the icon reads it. */}
-                  {footer ? footer({ sync: syncIcon }) : null}
+                  {footer?.({ sync: LazyDriveSyncButton })}
                 </ContainingFolderProvider>
               </WelcomeProvider>
               {/* Inside the host's extras: Offline's dialogs run its verbs. */}
@@ -363,9 +363,6 @@ function ExplorerInner({
     </SpaceLayoutsContext.Provider>
   );
 }
-
-/** Google Drive's sync icon for the host's bottom bar, in the bar's control chrome. */
-const syncIcon = (className: string) => <LazyDriveSyncButton className={className} />;
 
 /** Moves a handed-over Sync to the place it was asked for, once the index has it (useSyncPlaces). */
 function SyncPlaces() {

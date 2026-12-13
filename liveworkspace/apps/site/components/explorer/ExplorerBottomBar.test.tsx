@@ -59,11 +59,11 @@ describe('ExplorerBottomBar', () => {
   // drive.md "The Explorer's sync indicator": Google Drive's sync icon, handed over by the Explorer, sits immediately
   // left of Settings in the bar's own control chrome; without it, nothing.
   it('sets the Drive sync icon immediately left of Settings, in the bar’s chrome', () => {
-    const sync = vi.fn((className: string) => (
+    const sync = ({ className }: { className: string }) => (
       <button type="button" className={className}>
         Google Drive
       </button>
-    ));
+    );
     render(
       <ExplorerBottomBar
         appName={null}

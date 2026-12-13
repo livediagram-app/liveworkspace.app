@@ -12,7 +12,7 @@ import { SearchIcon, SettingsIcon } from '@livediagram/ui';
 import { SiteAppearanceToggle } from '@/lib/appearance/appearance-hooks';
 import { HoverCard } from '@liveworkspace/ui';
 import { ToastBell } from '@liveworkspace/ui/toast';
-import type { ReactNode } from 'react';
+import type { ComponentType } from 'react';
 
 /** The bar's height, which the page hands the Explorer as `--explorer-floor`. */
 export const EXPLORER_FLOOR = '3rem';
@@ -32,7 +32,7 @@ export function ExplorerBottomBar({
   onOpenSettings,
   onPrepareSettings,
   settingsKept = 'account',
-  sync,
+  sync: Sync,
 }: {
   // The app's name, for Settings' hover card; null for none.
   appName: string | null;
@@ -49,7 +49,7 @@ export function ExplorerBottomBar({
   settingsKept?: 'account' | 'browser';
   // Google Drive's sync icon, drawn in the bar's control chrome left of Settings: the Explorer hands it over (its
   // `footer`), and it draws nothing while Drive isn't connected.
-  sync?: (className: string) => ReactNode;
+  sync?: ComponentType<{ className: string }> | undefined;
 }) {
   const settingsLabel = appName ? `${appName} Settings` : 'Settings';
   return (
@@ -73,7 +73,7 @@ export function ExplorerBottomBar({
           <span className={LABEL}>Search</span>
         </button>
       </HoverCard>
-      {sync ? sync(BTN) : null}
+      {Sync ? <Sync className={BTN} /> : null}
       {onOpenSettings || settingsHref ? (
         <HoverCard
           title={settingsLabel}

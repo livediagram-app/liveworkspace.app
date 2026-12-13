@@ -6,6 +6,7 @@
 // of its own.
 
 import { useDriveSync } from './drive-context';
+import { cloudSyncOpener } from './open-cloud-sync';
 
 // Google Drive's product logo, unaltered (Google's brand rules: its own shape and colours, never recoloured or
 // redrawn), on its 87.3 × 78 grid.
@@ -51,7 +52,7 @@ export function DriveSyncPill() {
       type="button"
       data-drive-sync-pill=""
       aria-label={SYNC_PILL_NAME}
-      onClick={drive.openCloudSync}
+      onClick={cloudSyncOpener(drive.openCloudSync)}
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-200/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600 dark:hover:bg-slate-600"
     >
       <GoogleDriveLogo className="size-3 shrink-0" />

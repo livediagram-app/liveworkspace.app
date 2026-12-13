@@ -1,7 +1,7 @@
 // What a host hands <Explorer> (Explorer.tsx), which re-exports the type.
 
 import type { SpaceLayoutsHost } from './space-dash/space-layouts-context';
-import { type ReactNode } from 'react';
+import { type ComponentType, type ReactNode } from 'react';
 import type { App, IndexClient, Item } from '@liveworkspace/index-client';
 import type { LibraryHostProps } from '../library/types';
 import { type ExplorerView } from '../views';
@@ -91,9 +91,9 @@ export type ExplorerProps = {
    *  changes. Without it the Explorer draws a slim bar of its own with both. */
   header?: (parts: { search: ReactNode; scope: ReactNode }) => ReactNode;
   /** The host's bottom bar, drawn under the Explorer, given Google Drive's sync icon to set left of its Settings (drive.md
-   *  "The Explorer's sync indicator"): `sync(className)` draws it with the bar's control chrome, and nothing while
-   *  Drive isn't connected. Without it the Explorer draws no bar. */
-  footer?: (parts: { sync: (className: string) => ReactNode }) => ReactNode;
+   *  "The Explorer's sync indicator"): `sync` takes the bar's control chrome as its `className`, and draws nothing
+   *  while Drive isn't connected. Without it the Explorer draws no bar. */
+  footer?: (parts: { sync: ComponentType<{ className: string }> }) => ReactNode;
   /** Opens the host's Search panel: the header's and the hero's search boxes are launchers of it (Work Tracker 1574).
    *  Without it neither box is drawn. */
   onOpenSearch?: () => void;

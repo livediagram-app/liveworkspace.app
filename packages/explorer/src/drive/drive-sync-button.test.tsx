@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DriveSyncProvider, LazyDriveSyncButton, openCloudSyncByAddress } from './drive-context';
+import { DriveSyncProvider, LazyDriveSyncButton } from './drive-context';
+import { cloudSyncOpener, openCloudSyncByAddress } from './open-cloud-sync';
 import { DriveSyncButton, syncWords, whenWords } from './DriveSyncButton';
 import { DriveSyncPill, SYNC_PILL_NAME } from './DriveSyncPill';
 import { DRIVE_OFF, type DriveSyncState } from './sync-state';
@@ -55,8 +56,8 @@ describe('DriveSyncButton', () => {
   it('shows nothing, and no pill, while Drive isn’t connected', () => {
     render(
       <DriveSyncProvider host={host()} marks={marks({ on: false })}>
-        <DriveSyncButton />
-        <LazyDriveSyncButton />
+        <DriveSyncButton className="c" />
+        <LazyDriveSyncButton className="c" />
         <DriveSyncPill />
       </DriveSyncProvider>,
     );
@@ -64,7 +65,7 @@ describe('DriveSyncButton', () => {
     expect(document.querySelector('[data-drive-sync-pill]')).toBeNull();
     render(
       <DriveSyncProvider host={null} marks={marks()}>
-        <DriveSyncButton />
+        <DriveSyncButton className="c" />
       </DriveSyncProvider>,
     );
     expect(document.querySelector('[data-drive-sync]')).toBeNull();
@@ -279,6 +280,12 @@ describe('DriveSeen', () => {
 });
 
 describe('openCloudSyncByAddress', () => {
+  it('stands in only for a host with no way of its own', () => {
+    const own = vi.fn();
+    expect(cloudSyncOpener(own)).toBe(own);
+    expect(cloudSyncOpener(undefined)).toBe(openCloudSyncByAddress);
+  });
+
   it('goes to this page with Settings named on Cloud Sync', () => {
     const assign = vi.fn();
     const original = window.location;
