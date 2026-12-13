@@ -7,9 +7,27 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import { signInHref } from '@/lib/accounts';
 import { useSession } from '@/lib/session';
 import { ACCOUNT_BUTTON as BUTTON } from '@liveworkspace/settings-ui';
+import { Footer } from '../Footer';
+import { Header } from '../Header';
 import { JoinShell } from '../teams/JoinPage';
 
-export { JoinShell as DriveShell };
+/** The Drive pages' frame: the join pages' card for a message; for a wait screen (`wait`), a card whose picture runs
+ *  to its edges, which on a phone becomes the page itself, its buttons in a bar at the foot (drive.md "The wait
+ *  screens"). */
+export function DriveShell({ wait = false, children }: { wait?: boolean; children: ReactNode }) {
+  if (!wait) return <JoinShell>{children}</JoinShell>;
+  return (
+    <div data-join-shell="" className="flex min-h-dvh flex-col">
+      <Header />
+      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl flex-1 flex-col sm:min-h-0 sm:justify-center sm:px-6 sm:py-24">
+        <div className="flex flex-1 flex-col bg-white sm:flex-none sm:rounded-3xl sm:border sm:border-slate-200 sm:p-3 sm:pb-10 sm:shadow-xl sm:shadow-slate-900/5 dark:bg-slate-900 sm:dark:border-slate-800 sm:dark:shadow-black/30">
+          {children}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
 
 const noChange = () => () => {};
 
@@ -54,14 +72,6 @@ export function DriveMessage({
         </div>
       ) : null}
     </div>
-  );
-}
-
-export function DriveWorking({ text }: { text: string }) {
-  return (
-    <p aria-busy className="text-center text-slate-600 dark:text-slate-400" role="status">
-      {text}
-    </p>
   );
 }
 
