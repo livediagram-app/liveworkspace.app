@@ -6,13 +6,7 @@
 // arrangement where a stack would be squashed.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, verticalSteps, type Kit, type LayoutBox } from './page-layout-kit';
-import {
-  buildChecklist,
-  buildEvent,
-  buildFactsGrid,
-  buildQuote,
-  buildTeam,
-} from './page-layouts-extra';
+import { buildChecklist, buildEvent, buildFactsGrid, buildTeam } from './page-layouts-extra';
 import {
   buildPoster,
   buildProfile,
@@ -22,7 +16,6 @@ import {
 } from './page-layouts-more';
 
 import { buildBeforeAfter, buildFeatureMatrix, buildProsCons } from './page-layouts-compare';
-import { buildAnnouncement, buildDidYouKnow, buildSaveTheDate } from './page-layouts-social';
 import { buildCycle, buildFunnel, buildPictogram, buildRanking } from './page-layouts-figures';
 
 import { COVERS_SET_LAYOUTS, type CoversSetLayoutId } from './page-layouts-set-covers';
@@ -34,6 +27,10 @@ import {
 } from './page-layouts-set-intro';
 import { AGENDA_SET_LAYOUTS, type AgendaSetLayoutId } from './page-layouts-set-agenda-2';
 import { CONTENT_SET_LAYOUTS, type ContentSetLayoutId } from './page-layouts-set-content-3';
+import {
+  HIGHLIGHTS_SET_LAYOUTS,
+  type HighlightsSetLayoutId,
+} from './page-layouts-set-highlights-3';
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
@@ -53,6 +50,7 @@ export type PageLayoutId =
   | IntroSetLayoutId
   | AgendaSetLayoutId
   | ContentSetLayoutId
+  | HighlightsSetLayoutId
   | PostersSetLayoutId
   | DataSetLayoutId
   | StepsSetLayoutId
@@ -67,7 +65,6 @@ export type PageLayoutId =
   | 'timeline'
   | 'comparison'
   | 'chart-story'
-  | 'quote'
   | 'team'
   | 'facts-grid'
   | 'checklist'
@@ -82,9 +79,6 @@ export type PageLayoutId =
   | 'pros-cons'
   | 'before-after'
   | 'feature-matrix'
-  | 'announcement'
-  | 'did-you-know'
-  | 'save-the-date'
   | 'pictogram'
   | 'ranking'
   | 'cycle'
@@ -438,15 +432,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: (b) => chartStory(kit(b)),
   },
   {
-    id: 'quote',
-    category: 'highlights',
-    label: 'Quote',
-    description: 'A big quote and who said it',
-    whenToUse:
-      'One quotation that carries the message, and who said it; use when the words are the point.',
-    build: buildQuote,
-  },
-  {
     id: 'team',
     category: 'closing',
     label: 'Team',
@@ -553,31 +538,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: buildFeatureMatrix,
   },
   {
-    id: 'announcement',
-    category: 'highlights',
-    label: 'Announcement',
-    description: 'A New badge, a big headline, an image and a call to action',
-    whenToUse:
-      'News to share: a launch, a change or an opening, with a picture and what to do next.',
-    build: buildAnnouncement,
-  },
-  {
-    id: 'did-you-know',
-    category: 'highlights',
-    label: 'Did You Know?',
-    description: 'One surprising fact, set large under an icon, with its source',
-    whenToUse: 'One surprising fact with its source; use to make people stop and think.',
-    build: buildDidYouKnow,
-  },
-  {
-    id: 'save-the-date',
-    category: 'highlights',
-    label: 'Save the Date',
-    description: 'The date in a calendar tile, the event and where',
-    whenToUse: 'Announces a date to keep free, ahead of the full invitation.',
-    build: buildSaveTheDate,
-  },
-  {
     id: 'pictogram',
     category: 'data',
     label: 'Pictogram',
@@ -619,6 +579,7 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...INTRO_SET_LAYOUTS,
   ...AGENDA_SET_LAYOUTS,
   ...CONTENT_SET_LAYOUTS,
+  ...HIGHLIGHTS_SET_LAYOUTS,
   ...POSTERS_SET_LAYOUTS,
   ...DATA_SET_LAYOUTS,
   ...STEPS_SET_LAYOUTS,

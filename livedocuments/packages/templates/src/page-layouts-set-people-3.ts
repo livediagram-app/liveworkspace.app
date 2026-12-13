@@ -1,10 +1,10 @@
 // People and Ideas layouts, part two (docs/specs/007-editor/pages-mode.md "Layouts"): a user
-// persona and shout-outs. Pure builders on the shared kit, laid out in
+// persona. Pure builders on the shared kit, laid out in
 // proportions of the page's content box so each fits every size and orientation.
 import type { Element } from '@livedocuments/document';
-import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { CROSS_ROSE, iconDisc, iconRow, TICK_GREEN } from './page-layout-parts';
-import { avatar, card, clamp, eyebrow, rule } from './page-layouts-set-people-parts';
+import { kit, type Kit, type LayoutBox } from './page-layout-kit';
+import { CROSS_ROSE, iconRow, TICK_GREEN } from './page-layout-parts';
+import { avatar, clamp, eyebrow, rule } from './page-layouts-set-people-parts';
 
 const GOALS = [
   'See the whole week at a glance',
@@ -125,79 +125,4 @@ function persona(k: Kit): Element[] {
   ];
 }
 
-const KUDOS = [
-  ['To Grace, from Owen', 'Your bug write-ups are so clear they practically fix themselves.'],
-  ['To Kofi, from Ines', 'Thank you for covering my launch week. I owe you a cake.'],
-  ['To Night Ops, from Hannah', 'Two outages, zero drama. You are heroes.'],
-] as const;
-
-function shoutOuts(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Shout-outs', 'October’s thank-yous, from all of us.');
-  const avail = H - head.top;
-  const gap = u * 4;
-  const pad = u * 5;
-  const HERO_WORDS = u * 42;
-  const reason = 'Stayed late three nights to get the Leeds clinic live, and made it look easy.';
-  // The colleague of the month: a photo with an award disc on its corner, the name and why.
-  const hero = (x: number, y: number, w: number, h: number, beside: boolean) => {
-    // The words under (or beside) the photo: eyebrow, name, role and why, WORDS_H tall.
-    const d = beside
-      ? Math.min(h - pad * 2, w * 0.36)
-      : Math.min(w - pad * 2, h - pad * 2 - u * 4 - HERO_WORDS, u * 40);
-    const award = d * 0.36;
-    const px = beside ? x + pad : x + (w - d) / 2;
-    const py = beside ? y + (h - d) / 2 : y + pad;
-    const tx = beside ? px + d + u * 6 : x + pad;
-    const tw = beside ? x + w - pad - tx : w - pad * 2;
-    const ty = beside ? y + (h - HERO_WORDS) / 2 : py + d + u * 4;
-    const align = beside ? {} : ({ textAlignX: 'center' } as const);
-    return [
-      card(k, x, y, w, h),
-      avatar(k, px, py, d),
-      ...iconDisc(k, px + d - award * 0.8, py + d - award * 0.9, award, 'award').els,
-      { ...eyebrow(k, tx, ty, tw, 'COLLEAGUE OF THE MONTH'), ...align },
-      { ...k.title(tx, ty + u * 7, tw, u * 11, 'Femi Adebayo'), ...align },
-      k.text(tx, ty + u * 19, tw, u * 6, 'Support lead', align),
-      k.text(tx, ty + u * 26, tw, HERO_WORDS - u * 26, reason, align),
-    ];
-  };
-  // A thank-you on a card: a heart, who it is to and from, and what it says.
-  const notes = (x: number, y: number, w: number, h: number) => {
-    const noteH = (h - gap * (KUDOS.length - 1)) / KUDOS.length;
-    const icon = Math.min(u * 8, noteH * 0.4);
-    return KUDOS.flatMap(([who, line], i) => {
-      const ny = y + i * (noteH + gap);
-      const tx = x + pad + icon + u * 4;
-      const tw = x + w - pad - tx;
-      const top = ny + Math.max(u, (noteH - u * 16) / 2);
-      const lineH = Math.min(u * 10, ny + noteH - top - u * 7);
-      return [
-        card(k, x, ny, w, noteH),
-        k.shape('icon', x + pad, top, icon, icon, { iconId: 'heart' }),
-        k.text(tx, top, tw, u * 6, who, { textBold: true }),
-        k.text(tx, top + u * 6, tw, lineH, line),
-      ];
-    });
-  };
-  // Wide or not much taller than wide: the colleague of the month down the left, the notes beside.
-  if (k.wide || H < W * 1.3) {
-    const heroW = W * 0.46;
-    return [
-      ...head.els,
-      ...hero(0, head.top, heroW, avail, false),
-      ...notes(heroW + gap, head.top, W - heroW - gap, avail),
-    ];
-  }
-  const heroH = clamp(avail * 0.42, HERO_WORDS + pad * 2, u * 80);
-  const beside = heroH < W * 0.9;
-  return [
-    ...head.els,
-    ...hero(0, head.top, W, heroH, beside),
-    ...notes(0, head.top + heroH + gap, W, avail - heroH - gap),
-  ];
-}
-
 export const buildPersona = (b: LayoutBox) => persona(kit(b));
-export const buildShoutOuts = (b: LayoutBox) => shoutOuts(kit(b));
