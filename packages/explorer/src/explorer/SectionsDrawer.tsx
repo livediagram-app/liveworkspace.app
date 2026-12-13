@@ -7,6 +7,7 @@
 import { useEffect, useRef } from 'react';
 import { DialogCloseButton, safeInset, useEscape, useFocusTrap } from '@liveworkspace/ui';
 import { Sidebar } from './Sidebar';
+import { DriveSyncFoot } from '../drive/DriveSyncFoot';
 import { GUTTER, SECTIONS_COPY } from './PhoneSections';
 
 /** Stops the page scrolling behind an open drawer, and hands it back as it was when the drawer closes. */
@@ -54,6 +55,7 @@ export function SectionsDrawer({ id, onClose }: { id: string; onClose: () => voi
       </div>
       <div style={GUTTER} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-3">
         <Sidebar />
+        <DriveSyncFoot />
       </div>
     </div>
   );

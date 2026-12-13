@@ -375,13 +375,14 @@ Attention covers a failed item, a pass that failed (`error`) and a grant Google 
 never the only signal, the words say it. The row sits under the tree, sticky at the bottom of the sidebar while the
 tree scrolls, and on a phone at the foot of the sections drawer, so it never takes room from the pane.
 
-The row is a button (its accessible name the whole status, `aria-expanded`) that opens a small panel above it, a
-non-modal popover that Escape and a click outside close, focus going back to the row:
+The row is a button (its accessible name the whole status, `aria-expanded`) that opens a small panel in place just
+above it, inside the sidebar (no popover over the page); Escape and a press outside close it, focus going back to the
+row:
 
-- **What's pending**: each item, by its app's name for it and its own name, with what changed: **New**, **Saved**,
-  **Renamed**, **Moved**, **In the Trash** (to be binned in Drive) or **Couldn't sync**. At most 50 are listed, then
-  "and n more". Each row opens its item. Nothing pending says "Everything is synced."
-- **When**: "Syncing now", "Next sync in about 20 s" (from `nextPassAt`) or "Last synced 2 min ago".
+- **What's pending**: each item, with its app's logo and its own name, and what changed: **New**, **Saved**,
+  **Renamed**, **Moved**, **In the Trash** (to be binned in Drive) or **Couldn't sync** (failed items first). At most 50
+  are listed, then "and n more". Nothing pending says "Everything is synced."
+- **When**: "Syncing now", "Next sync in about 20 sec" (from `nextPassAt`) or "Last synced 2 min ago".
 - **Sync Now**, the service's Check now (`POST /api/drive/check`, at most every 30 s), which then reads the marks again
   as a pass does; and **Cloud Sync Settings**, which opens Settings › Account › Cloud Sync in place.
 

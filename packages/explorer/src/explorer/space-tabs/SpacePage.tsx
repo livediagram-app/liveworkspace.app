@@ -15,6 +15,7 @@ import { SIDEBAR_LABELS } from '../../views';
 import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
 import { useExplorer } from '../context';
+import { DriveSyncPill } from '../../drive/DriveSyncPill';
 import { filesCountOf, type SpaceTab } from './space';
 import { SpaceShell } from './SpaceShell';
 
@@ -67,9 +68,13 @@ function OwnSpacePage({
       title={offline ? SIDEBAR_LABELS.thisBrowser : SIDEBAR_LABELS.myWork}
       titleAfter={
         offline ? null : (
-          <Suspense fallback={null}>
-            <SpacePlanBadge teamId={null} />
-          </Suspense>
+          <>
+            <Suspense fallback={null}>
+              <SpacePlanBadge teamId={null} />
+            </Suspense>
+            {/* Beside the plan, while Google Drive is connected (drive.md "My Work's Sync Enabled pill"). */}
+            <DriveSyncPill />
+          </>
         )
       }
       line={

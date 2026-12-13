@@ -53,12 +53,8 @@ function itemState(row: StoredRow, failed: boolean, syncing: boolean): DriveMark
 
 /** What the next pass will write, as the kept picture (the index's work at the last read) and the rows say: an item
  *  with no row is new; a row behind its item's updatedAt is saved; a name or a Drive parent that differs is a rename
- *  or a move; a row whose item is now in the Trash goes to Drive's bin. Failed items carry their own mark instead. */
-export function pendingOf(
-  store: MirrorStore,
-  rootId: string | null,
-  failures: ReadonlySet<string> = store.failures(),
-): DrivePendingItem[] {
+ *  or a move; a row whose item is now in the Trash goes to Drive's bin. A failed item is listed too: its mark says it failed. */
+export function pendingOf(store: MirrorStore, rootId: string | null): DrivePendingItem[] {
   const picture = store.keptPicture();
   const rows = store.rows();
   // Only the folders matter for where a file belongs: a picture of items and rows answers the rest.
@@ -72,7 +68,6 @@ export function pendingOf(
   });
   const pending: DrivePendingItem[] = [];
   for (const item of picture.items.values()) {
-    if (failures.has(item.id)) continue;
     const row = snapshot.rows.get(rowKey('item', item.id)) as StoredRow | undefined;
     const entry = { id: item.id, app: item.app, name: item.name };
     if (!row || row.trashed || row.mirroredUpdatedAt === null) {
@@ -130,7 +125,7 @@ export function marksAnswer(
     marks.push({ id, kind: 'item', state: 'failed', notice: null, uploadedAt: null });
     seen.add(id);
   }
-  const pending = pendingOf(store, connection.rootId, failures);
+  const pending = pendingOf(store, connection.rootId);
   // An item the last read found that has no row yet: on its way, as the next pass will write it.
   for (const p of pending) {
     if (p.change !== 'new' || seen.has(p.id)) continue;

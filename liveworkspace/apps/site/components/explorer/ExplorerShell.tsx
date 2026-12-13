@@ -60,7 +60,8 @@ import { useSession } from '@/lib/session';
 import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
 import { WELCOME_PATH, welcomeHref } from '@/lib/onboarding';
 import { SetupCard } from './SetupCard';
-import { explorerDrive } from '@/lib/drive/client';
+import { DRIVE_SETTINGS_PARAM, explorerDrive } from '@/lib/drive/client';
+import { withCloudSyncOpen } from '@liveworkspace/drive/client';
 import { appSignInHref, appSignUpHref } from '@/lib/explorer/app-session';
 import {
   ENDED_PARAM,
@@ -289,8 +290,22 @@ export function ExplorerShell() {
     );
   }, [app, inNoApp]);
   const signedIn = identity?.kind === 'account';
-  // Google Drive's marks and reconnect banner, for an account (a guest has no Drive to sync with).
-  const drive = useMemo(() => (signedIn ? explorerDrive() : null), [signedIn]);
+  // Google Drive's marks, sync row, Sync Enabled pill and reconnect banner, for an account (a guest has no Drive to sync
+  // with). Cloud Sync opens in place: the address names it (`?settings=profile&section=cloud-sync`) and the Settings
+  // panel opens on it (useExplorerSettingsPanel).
+  const drive = useMemo(
+    () =>
+      signedIn
+        ? {
+            ...explorerDrive(),
+            openCloudSync: () => {
+              const asked = new URL(withCloudSyncOpen(window.location.href, DRIVE_SETTINGS_PARAM));
+              router.replace(`${window.location.pathname}${asked.search}`, { scroll: false });
+            },
+          }
+        : null,
+    [signedIn, router],
+  );
   // Signing in comes back here: through the app's own sign-in on its address.
   const explorerSignInHref = host
     ? appSignInHref(pathname || '/explorer')

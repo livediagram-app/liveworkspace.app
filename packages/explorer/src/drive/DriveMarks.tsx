@@ -2,20 +2,21 @@
 
 // The Explorer's Google Drive marks (liveworkspace/docs/specs/005-drive/drive.md "The Explorer shows each item's sync"): beside an
 // item's Updated time, a small cloud saying where it stands with Drive; beside its name, the unseen-folder mark when its file sits in a
-// Drive folder liveworkspace can't see (that mark instead of the cloud). Only items the service mirrors carry
-// either: it answers marks for the person's own work alone. And, while Google refuses the stored grant, a quiet
-// banner with Reconnect.
-import { useState, type ReactNode } from 'react';
+// Drive folder liveworkspace can't see (that mark instead of the cloud). Every own item Drive will mirror carries the
+// cloud from the moment it exists, from the service's marks joined with what the Explorer holds (sync-state.ts); team
+// and shared items carry none. And, while Google refuses the stored grant, a quiet banner with Reconnect.
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 import { ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
 import { driveConnectUrl, withCloudSyncOpen } from '@liveworkspace/drive/client';
 import type { DriveMarkState } from '@liveworkspace/drive';
 import type { RenderItemMark } from '../types';
 import { Glyph } from '../ui/icons';
-import type { DriveMarks } from './useDriveMarks';
+import type { DriveMarks, DriveSeen } from './useDriveMarks';
+import { itemDriveState, type DriveSeenNote } from './sync-state';
 import { useBrowserValue } from '../ui/useChanged';
 
-const DRIVE_MARK_LABEL: Record<DriveMarkState, string> = {
+export const DRIVE_MARK_LABEL: Record<DriveMarkState, string> = {
   synced: 'Synced to Google Drive',
   waiting: 'Waiting to sync to Google Drive',
   syncing: 'Syncing to Google Drive…',
@@ -23,41 +24,104 @@ const DRIVE_MARK_LABEL: Record<DriveMarkState, string> = {
 };
 const DRIVE_NOTICE_LABEL = 'Moved to a Drive folder liveworkspace can’t see.';
 
-// Lucide's cloud glyphs (cloud-check, cloud-upload, cloud-sync, cloud-alert), on their 24-unit grid, split into the
-// cloud, which stays as quiet as the metadata beside it, and the symbol on it, which alone takes a colour.
-const CLOUD: Record<DriveMarkState, string> = {
+// Lucide's cloud glyphs on their 24-unit grid: cloud-check and cloud-alert split into the cloud, which stays as quiet
+// as the metadata beside it, and the symbol on it, which alone takes a colour; and the whole cloud, for the ring.
+const CLOUD = {
   synced: 'M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327',
-  waiting: 'M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242',
-  syncing: 'M20.996 15.251A4.5 4.5 0 0 0 17.495 8h-1.79a7 7 0 1 0-12.709 5.607',
   failed: 'M8.128 16.949A7 7 0 1 1 15.71 8h1.79a1 1 0 0 1 0 9h-1.642',
-};
-const SYMBOL: Record<DriveMarkState, readonly string[]> = {
-  synced: ['m17 15-5.5 5.5L9 18'],
-  waiting: ['M12 13v8', 'm8 17 4-4 4 4'],
-  syncing: [
-    'm17 18-1.535 1.605a5 5 0 0 1-8-1.5',
-    'M17 22v-4h-4',
-    'M7 10v4h4',
-    'm7 14 1.535-1.605a5 5 0 0 1 8 1.5',
-  ],
-  failed: ['M12 12v4', 'M12 20h.01'],
-};
+  whole: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z',
+} as const;
+const CHECK = 'm17 15-5.5 5.5L9 18';
+const ALERT = ['M12 12v4', 'M12 20h.01'] as const;
+// The ring on the cloud's lower right, the cloud cut away around it so the two never touch, on any ground.
+const RING = { cx: 17.5, cy: 17.5, r: 4.25, gap: 6.25 } as const;
+// How much of the ring is lit (of 100): a quarter while it waits for a pass, three quarters while one runs.
+const RING_LIT: Record<'waiting' | 'syncing', number> = { waiting: 25, syncing: 72 };
+
 const ACCENT: Record<DriveMarkState, string> = {
   synced: 'text-emerald-600 dark:text-emerald-400',
   waiting: 'text-blue-600 dark:text-blue-400',
-  // Pulsing while it runs; still with reduced motion.
-  syncing: 'text-blue-600 dark:text-blue-400 animate-pulse motion-reduce:animate-none',
+  syncing: 'text-blue-600 dark:text-blue-400',
   failed: 'text-amber-600 dark:text-amber-400',
 };
 
-// Lucide's folder-lock.
-const FOLDER_LOCK = [
-  'M10 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v2.5',
-  'M20 17v-2a2 2 0 1 0-4 0v2',
-] as const;
+/** The cloud alone, for a mark and the sidebar's sync row: the ring turning on it while a change waits (slowly) or a
+ *  pass runs (smoothly), the check (drawn in once when `settling`), or the alert. Still under reduced motion
+ *  (explorer.css). */
+export function DriveCloud({
+  state,
+  size = 16,
+  settling = false,
+}: {
+  state: DriveMarkState;
+  size?: number;
+  settling?: boolean;
+}) {
+  const mask = useId();
+  if (state === 'waiting' || state === 'syncing') {
+    return (
+      <Glyph size={size} units={24}>
+        <mask id={mask} maskUnits="userSpaceOnUse" x={0} y={0} width={24} height={24}>
+          <rect width={24} height={24} fill="white" stroke="none" />
+          <circle cx={RING.cx} cy={RING.cy} r={RING.gap} fill="black" stroke="none" />
+        </mask>
+        <path d={CLOUD.whole} mask={`url(#${mask})`} />
+        <g
+          className={`lw-drive-ring ${ACCENT[state]}`}
+          data-pace={state === 'waiting' ? 'slow' : 'quick'}
+        >
+          <circle cx={RING.cx} cy={RING.cy} r={RING.r} opacity={0.25} />
+          <circle
+            cx={RING.cx}
+            cy={RING.cy}
+            r={RING.r}
+            pathLength={100}
+            strokeDasharray={`${RING_LIT[state]} 100`}
+          />
+        </g>
+      </Glyph>
+    );
+  }
+  return (
+    <Glyph size={size} units={24}>
+      <path d={CLOUD[state]} />
+      <g className={ACCENT[state]}>
+        {state === 'synced' ? (
+          <path d={CHECK} pathLength={1} className={settling ? 'lw-drive-check-in' : undefined} />
+        ) : (
+          ALERT.map((d) => <path key={d} d={d} />)
+        )}
+      </g>
+    </Glyph>
+  );
+}
 
-function DriveSyncMark({ state }: { state: DriveMarkState }) {
+/** Whether a mark just settled into synced from waiting or syncing (the check draws in once), as of this render. */
+function useSettling(state: DriveMarkState): boolean {
+  const [shown, setShown] = useState(state);
+  const [settling, setSettling] = useState(false);
+  if (shown !== state) {
+    setShown(state);
+    setSettling(state === 'synced' && (shown === 'waiting' || shown === 'syncing'));
+  }
+  return settling;
+}
+
+function DriveSyncMark({
+  state,
+  seen,
+  store,
+}: {
+  state: DriveMarkState;
+  seen: DriveSeenNote | null;
+  store: DriveSeen | null;
+}) {
   const label = DRIVE_MARK_LABEL[state];
+  const settling = useSettling(state);
+  // An item on its way that the service doesn't list yet: the sidebar's list holds it too.
+  useEffect(() => {
+    if (seen && store) store.note(seen);
+  }, [seen?.id, seen?.updatedAt, seen?.change, seen?.name, store]); // oxlint-disable-line react/exhaustive-deps -- by value
   return (
     <Tooltip label={label}>
       <span
@@ -67,14 +131,7 @@ function DriveSyncMark({ state }: { state: DriveMarkState }) {
         data-drive-mark={state}
         className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-slate-400 focus-visible:outline-2 focus-visible:outline-brand-500"
       >
-        <Glyph size={14} units={24}>
-          <path d={CLOUD[state]} />
-          <g className={ACCENT[state]}>
-            {SYMBOL[state].map((d) => (
-              <path key={d} d={d} />
-            ))}
-          </g>
-        </Glyph>
+        <DriveCloud state={state} size={15} settling={settling} />
       </span>
     </Tooltip>
   );
@@ -101,24 +158,31 @@ function DriveNoticeMark() {
   );
 }
 
-/** The host's own marks with Drive's after them: the notice beside the name, else the cloud beside the time. */
+// Lucide's folder-lock.
+const FOLDER_LOCK = [
+  'M10 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v2.5',
+  'M20 17v-2a2 2 0 1 0-4 0v2',
+] as const;
+
+/** The host's own marks with Drive's after them: the notice beside the name, else the cloud beside the time. Every own
+ *  item Drive will mirror carries the cloud from the moment it exists (sync-state.ts itemDriveState). */
 export function withDriveMarks(
   host: RenderItemMark | undefined,
-  marks: DriveMarks,
+  marks: Pick<DriveMarks, 'on' | 'byId'> & Partial<DriveMarks>,
+  viewerId: string | null = null,
 ): RenderItemMark | undefined {
-  if (marks.byId.size === 0) return host;
+  if (!marks.on && marks.byId.size === 0) return host;
+  const sync = { ...DRIVE_SYNC_DEFAULTS, ...marks };
   return (item, at) => {
     const own = host?.(item, at) ?? null;
-    const mark = marks.byId.get(item.id);
-    if (!mark) return own;
-    const drive: ReactNode =
-      at === 'title' ? (
-        mark.notice ? (
-          <DriveNoticeMark />
-        ) : null
-      ) : mark.notice ? null : (
-        <DriveSyncMark state={mark.state} />
-      );
+    let drive: ReactNode = null;
+    if (at === 'title') {
+      if (marks.byId.get(item.id)?.notice) drive = <DriveNoticeMark />;
+    } else {
+      const shown = itemDriveState(item, sync, viewerId);
+      if (shown)
+        drive = <DriveSyncMark state={shown.state} seen={shown.seen} store={marks.seen ?? null} />;
+    }
     if (!drive) return own;
     return own ? (
       <>
@@ -130,6 +194,16 @@ export function withDriveMarks(
     );
   };
 }
+
+const DRIVE_SYNC_DEFAULTS = {
+  needsReconnect: false,
+  status: null,
+  syncing: false,
+  nextPassAt: null,
+  lastSyncedAt: null,
+  pending: [],
+  pendingTotal: 0,
+} as const;
 
 // Closed for this browser tab's session: the connection still needs reconnecting, and Cloud Sync still says so.
 const DISMISS_KEY = 'liveworkspace:drive-reconnect-banner-dismissed';

@@ -198,3 +198,38 @@
 html:has([data-explorer]) {
   scrollbar-gutter: stable;
 }
+
+/* Google Drive's cloud (src/drive/DriveMarks.tsx DriveCloud): the ring on it turns while a change waits for a pass
+   (slowly) or a pass runs (smoothly), one transform on the compositor per mark; the check draws itself in once when a
+   sync settles. Still under reduced motion: the ring keeps its arc, the check is simply there. */
+@keyframes lw-drive-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lw-drive-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lw-drive-spin 0.9s linear infinite;
+}
+.lw-drive-ring[data-pace='slow'] {
+  animation-duration: 2.4s;
+}
+@keyframes lw-drive-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.lw-drive-check-in {
+  stroke-dasharray: 1;
+  animation: lw-drive-check 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-drive-ring,
+  .lw-drive-check-in {
+    animation: none;
+  }
+}
