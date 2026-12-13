@@ -1332,7 +1332,7 @@ and schema resource.
 A trust story for cautious users: the one MCP's consent screen offers a **"read-only
 access"** checkbox. When ticked, the minted `lwt_` token carries `read_only = 1`
 ([Public API and API tokens](public-api-and-tokens.md) §3.4), and the api worker rejects every write it
-presents (`POST`/`PUT`/`DELETE` → `403 read_only_token`) at a **single
+presents (`POST`/`PUT`/`PATCH`/`DELETE` → `403 read_only_token`) at a **single
 dispatch choke point** in `apps/api/src/index.ts`, so no write route can be
 reached, present or future, with no per-route changes. The read tools
 (find_documents, read_document, both GETs) still work; every write tool

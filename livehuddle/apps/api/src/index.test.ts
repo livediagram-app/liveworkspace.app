@@ -116,6 +116,19 @@ describe('read-only API token enforcement (docs/specs/015-api/public-api-and-tok
     expect(res.status).toBe(403);
   });
 
+  it('403s a PATCH from a read-only token', async () => {
+    const res = await worker.fetch(
+      new Request('https://api.test/api/preferences', {
+        method: 'PATCH',
+        headers: { ...RO, 'Content-Type': 'application/json' },
+        body: '{"title":"x"}',
+      }),
+      env(),
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'read_only_token' });
+  });
+
   it('403s the share-link list, which holds every code and the password', async () => {
     // A read-only token must not be able to lift an edit link.
     const res = await worker.fetch(
