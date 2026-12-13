@@ -2,12 +2,15 @@
 // "On a phone the opening view focuses on the main element"). Off a phone it is Fit to Screen. On a phone a
 // fit-all of a real diagram is too small to read, so unless the whole tab already fits at a readable zoom the view
 // centres on the tab's main element at that readable zoom, the most of the diagram that still reads, and the person
-// pans from there.
+// pans from there. A template's landing on a phone is the exception: it fits the whole template, its title included,
+// down to a zoom its text still reads at, and past that fits its width with its top-left (the title) in view
+// (`templateOpeningView`, "On a phone a template opens fitted", Work Tracker 1787).
 
 import { isBoxed, type BoxedElement, type Element } from '@livediagram/document';
 import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
 import type { ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
-import { fitPadding, tabFitView } from './tab-fit-view';
+import { fitSidePadding } from '@liveworkspace/workbench/lib/viewport';
+import { drawnBox, exampleTrayInsets, fitPadding, tabFitView } from './tab-fit-view';
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -126,5 +129,86 @@ export function tabOpeningView(
     main.content,
     main.element,
     fitPadding(box),
+  );
+}
+
+// The least a template opens at on a phone: under 50% its 14 px body text no longer reads
+// (docs/specs/008-canvas/template-quality.md "How a template is looked at").
+export const PHONE_TEMPLATE_MIN_ZOOM = 0.5;
+// A template never opens zoomed in past 100%, as Fit to Screen never does.
+const TEMPLATE_MAX_ZOOM = 1;
+
+// How far below the content's top a text element may start and still be the template's title.
+const TITLE_SLACK_PX = 8;
+
+/** Whether the tab opens with a title: a text element at the top of its boxed content. Linear in the element count. */
+export function hasTitleAtTop(elements: readonly Element[], content: Box): boolean {
+  return elements.some(
+    (el) => el.type === 'text' && isBoxed(el) && el.y <= content.y + TITLE_SLACK_PX,
+  );
+}
+
+/**
+ * A template too big to read fitted, fitted to its width instead: a zoom from PHONE_TEMPLATE_MIN_ZOOM to 100%. On each
+ * axis the content is centred when it fits; when it does not, it starts at the padded top (`padding.top` already
+ * clear of the Palette strip and the example tray) and, across, at the padded left edge, where its title is, or, for
+ * a template with no title (`focus` given), on that element, kept inside the content.
+ */
+export function titleFirstView(
+  size: { width: number; height: number },
+  content: Box,
+  padding: { x: number; top: number; bottom: number },
+  focus: Box | null = null,
+): ViewPose {
+  const room = Math.max(1, size.width - 2 * padding.x);
+  const zoom = Math.min(
+    TEMPLATE_MAX_ZOOM,
+    Math.max(PHONE_TEMPLATE_MIN_ZOOM, room / Math.max(1, content.width)),
+  );
+  // The canvas scales about its middle: a canvas point p shows at z * (p + offset) + (size / 2) * (1 - z), so the
+  // offset that shows canvas point `at` at screen point `screen` is:
+  const offsetFor = (screen: number, at: number, span: number) =>
+    (screen - (span / 2) * (1 - zoom)) / zoom - at;
+  let x: number;
+  if (content.width * zoom <= room) x = size.width / 2 - (content.x + content.width / 2);
+  else if (focus) {
+    const half = room / zoom / 2;
+    const at = focus.x + focus.width / 2;
+    x = size.width / 2 - Math.min(Math.max(at, content.x + half), content.x + content.width - half);
+  } else x = offsetFor(padding.x, content.x, size.width);
+  const band = size.height - padding.top - padding.bottom;
+  const y =
+    content.height * zoom <= band
+      ? offsetFor(
+          (padding.top + size.height - padding.bottom) / 2,
+          content.y + content.height / 2,
+          size.height,
+        )
+      : offsetFor(padding.top, content.y, size.height);
+  return { zoom, offset: { x, y } };
+}
+
+/** The view a template lands on: Fit to Screen, unless on a phone that fit is under PHONE_TEMPLATE_MIN_ZOOM, when
+ *  it fits the width, title first. Null when the canvas cannot be measured, as for tabFitView. */
+export function templateOpeningView(
+  canvas: HTMLElement | null,
+  elements: Element[],
+  phone: boolean = isMobileViewportSync(),
+): ViewPose | null {
+  const fit = tabFitView(canvas, elements);
+  if (!phone || !fit || !canvas || fit.zoom >= PHONE_TEMPLATE_MIN_ZOOM) return fit;
+  const main = pickMainElement(elements);
+  if (!main) return fit;
+  const box = canvas.getBoundingClientRect();
+  const edge = fitPadding(box);
+  return titleFirstView(
+    { width: box.width, height: box.height },
+    drawnBox(elements),
+    {
+      x: fitSidePadding(box.width, edge),
+      top: exampleTrayInsets(box, elements, edge).top + edge,
+      bottom: edge,
+    },
+    hasTitleAtTop(elements, main.content) ? null : main.element,
   );
 }

@@ -6,6 +6,7 @@ import type { TemplateKind } from '@livediagram/templates';
 import { templateTabName } from '@/lib/template-tab-name';
 import type { Participant } from '@/lib/identity';
 import { landTemplateOnTab, tabTakesTemplate } from './template-tab-set';
+import { markTemplateLanding } from '@/lib/template-landing';
 import {
   clearTabExamples,
   keepTabExamples,
@@ -165,6 +166,9 @@ export function useTemplateFlow(opts: {
     // It also turns the tab into one with content, which opens on the tool a mode starts with (Select, or Hand on a
     // touch-first screen): a pen picked up for the empty tab is put down, so its style panel doesn't sit over the board.
     if (elements.length > 0) {
+      // On a phone it opens fitted, title first, not on the focus view a reopened tab gets
+      // (docs/specs/008-canvas/canvas-and-palette.md "On a phone a template opens fitted").
+      markTemplateLanding(activeId);
       requestFit();
       putToolDown();
     }

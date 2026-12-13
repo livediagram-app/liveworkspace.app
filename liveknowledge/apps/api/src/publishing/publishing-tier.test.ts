@@ -269,51 +269,19 @@ describe('the owner’s public knowledgebases', () => {
 });
 
 describe('a knowledgebase with no account behind it', () => {
-  it('refuses a guest’s, held to Free’s none in itself, naming no owner and asking the service nothing', async () => {
+  // Publishing is its own owner's or team's (publishing.md "Who may publish"): a guest's, or one that is nobody's, has
+  // no one signed in who holds it, so its share link's Editor is refused and nothing is counted.
+  it.each([
+    ['a guest’s', 'guest_9'],
+    ['nobody’s', ''],
+  ])('refuses an Editor through a link on %s, asking the service nothing', async (_name, owner) => {
     await world({});
-    const as = ownedBy('guest_9');
-    const res = await as('PUT', body());
-    expect(res.status).toBe(409);
-    expect(await res.json()).toMatchObject({
-      error: 'publish_limit_reached',
-      limit: 'publicKnowledgebases',
-      used: 0,
-      max: 0,
-      guest: true,
-    });
-    const read = await (await as('GET')).json<PublishingState>();
-    expect(read).toMatchObject({ published: false, usage: { used: 0, limit: 0 }, guest: true });
-    expect(read.owner).toBeUndefined();
-    expect(await (await as('DELETE')).json()).toMatchObject({ usage: { used: 0, limit: 0 } });
-    expect(fake.to('gauge')).toEqual([]);
-  });
-
-  it('lets a guest’s site from before Pro answer until its first count, which takes it down', async () => {
-    await world();
-    const as = ownedBy('guest_9');
-    expect((await as('PUT', body())).status).toBe(200);
-    proEnv(kit.db.env, fake);
-    // A preview of a section counts nothing: the site from before still answers.
-    expect(await (await as('GET', undefined, '?root=deploys')).json()).toMatchObject({
-      published: true,
-      usage: { used: 1, limit: 0 },
-      guest: true,
-    });
-    // The dialog's first read counts it against Free's none: it comes down.
-    expect(await (await as('GET')).json()).toMatchObject({
-      published: false,
-      usage: { used: 0, limit: 0 },
-      guest: true,
-    });
-    expect(fake.to('gauge')).toEqual([]);
-  });
-
-  it('counts nothing for one that is nobody’s', async () => {
-    await world({});
-    const as = ownedBy('');
-    const res = await (await as('PUT', body())).json<PublishingState>();
-    expect(res.published).toBe(true);
-    expect(res.usage).toBeUndefined();
+    const as = ownedBy(owner);
+    for (const [method, payload] of [['GET'], ['PUT', body()], ['DELETE']] as const) {
+      const res = await as(method, payload);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: 'forbidden' });
+    }
     expect(fake.to('gauge')).toEqual([]);
   });
 });

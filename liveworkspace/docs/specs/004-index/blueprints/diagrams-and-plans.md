@@ -22,7 +22,7 @@ livediagram editor ── POST /api/index/items/:plan/plan-makes {board, column,
 
 View As Diagram
 liveplanner editor ── POST /api/index/items/:plan/plan-views {board, filter?, name} ─▶ index
-   account in person; limiter plan-view:<person>; plan loadItem(view)
+   account in person; limiter plan-view:<person>; plan loadItem(view), whole plan (a tab-scoped link 403)
    mintGrant(person, plan, level) ─▶ liveplanner plan-diagram {op: 'graph'} → PlanDiagramGraph
    ─▶ livediagram POST /api/internal/items/plan-diagram {owner, name, graph, caption, link} → {id, tabId}
    ─▶ liveplanner plan-diagram {op: 'watch', diagramId, tabId, board, filter} (the room's plan_views)
@@ -32,7 +32,7 @@ liveplanner editor ── connectFile(plan → diagram, Editor, one way) when th
 Live
 plan room: an `items` or `item-types` op while plan_views holds a row ── PLAN_VIEW_SETTLE_MS ─▶ each view's graph,
    hashed; changed ones ─▶ POST /app/items/:plan/plan-diagrams {views: [{diagramId, tabId, person, graph}]}
-   index: per view, the maker reads the plan and edits the diagram (neither trashed) ─▶ livediagram plan-diagram
+   index: per view, the maker reads the whole plan and edits the diagram (neither trashed) ─▶ livediagram plan-diagram
    {owner: maker, itemId, tabId, graph} (a `replace` changeset) ─▶ {views: [{diagramId, status: ok|gone|failed}]}
    room deletes the `gone` rows
 

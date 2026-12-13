@@ -161,6 +161,16 @@ is `import/shared`; another `lwOrigin` is `import/other_environment`; a row nami
 person's own live item with a URL is `open`, else `import/shared`. `importCopy` downloads at most 32 MiB, checks the
 envelope's `kind`, and calls the app's import door with `{ owner, folderId: null, name, file }`.
 
+### The wait screens (the site's `/drive/*` pages)
+
+`lib/drive/progress.ts` holds each wait screen's steps (`connectSteps`, `openSteps`, `importSteps`), what each step
+shows from where the screen is (`stepStates`: done, now, slow, fail, next, leaving) and `DRIVE_SLOW_STEP_MS`.
+`components/drive/DriveProgress.tsx` draws one: `DriveStage` (the picture, laid out in pixels from the card's
+measured width, an SVG of links under HTML discs and prisms) and `DriveSteps` (the checklist). Each page keeps a
+`WaitAt` (`{ at, status }`) that moves only in a call's `.then`; `useSlow` flips `run` to `slow` after 8 s on the same
+step and is reset by any move. `app/drive/drive-motion.css` (a content stylesheet in the motion budget) holds the
+flowing dashes and the breathing ring, still under `prefers-reduced-motion`.
+
 ## Interfaces and contracts
 
 Every answer is JSON with `Cache-Control: private, no-store`; errors are `{ error: DriveErrorCode }` with
@@ -278,18 +288,19 @@ Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `
 
 ## Testing
 
-| Test                                                                        | Pins                                                                                                                            |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/drive/src/routes.test.ts` (15)                                        | config off and on; who may call; connecting through the routes; Google's push; open and import; the index's and accounts' calls |
-| `apps/drive/src/mirror/mirror.test.ts` (19)                                 | connecting; another Google account; disconnecting; Check now; the Picker's token; marks; adopting a folder; Open with           |
-| `apps/drive/src/mirror/pass.test.ts` (21)                                   | the first mirror; the root; outbound; inbound; cadence                                                                          |
-| `apps/drive/src/mirror/budget.test.ts` (7)                                  | a burst of Drive-side changes stays in budget; the meter; a pass that makes no progress slows to the write interval             |
-| `apps/drive/src/consent.test.ts` (3)                                        | `safeReturnTo`; the channel token                                                                                               |
-| `packages/drive/src/plan/plan-inbound.test.ts` (53)                         | items, folders, unrecorded files, adoption, change order                                                                        |
-| `packages/drive/src/plan/plan-outbound.test.ts` (30)                        | first mirror, folders, items, contents and the write interval, items leaving, order                                             |
-| `packages/drive/src/plan/snapshot.test.ts` (6)                              | the snapshot                                                                                                                    |
-| `packages/drive/src/server/*.test.ts` (59)                                  | sealing, state, the Drive client and channels, OAuth calls and their timeout                                                    |
-| `packages/drive/src/{backoff,base64,client,constants,formats}.test.ts` (44) | back-off, base64, the browser client, the cadence, formats and names                                                            |
+| Test                                                                            | Pins                                                                                                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/drive/src/routes.test.ts` (15)                                            | config off and on; who may call; connecting through the routes; Google's push; open and import; the index's and accounts' calls |
+| `apps/drive/src/mirror/mirror.test.ts` (19)                                     | connecting; another Google account; disconnecting; Check now; the Picker's token; marks; adopting a folder; Open with           |
+| `apps/drive/src/mirror/pass.test.ts` (21)                                       | the first mirror; the root; outbound; inbound; cadence                                                                          |
+| `apps/drive/src/mirror/budget.test.ts` (7)                                      | a burst of Drive-side changes stays in budget; the meter; a pass that makes no progress slows to the write interval             |
+| `apps/drive/src/consent.test.ts` (3)                                            | `safeReturnTo`; the channel token                                                                                               |
+| `packages/drive/src/plan/plan-inbound.test.ts` (53)                             | items, folders, unrecorded files, adoption, change order                                                                        |
+| `packages/drive/src/plan/plan-outbound.test.ts` (30)                            | first mirror, folders, items, contents and the write interval, items leaving, order                                             |
+| `packages/drive/src/plan/snapshot.test.ts` (6)                                  | the snapshot                                                                                                                    |
+| `packages/drive/src/server/*.test.ts` (59)                                      | sealing, state, the Drive client and channels, OAuth calls and their timeout                                                    |
+| `packages/drive/src/{backoff,base64,client,constants,formats}.test.ts` (44)     | back-off, base64, the browser client, the cadence, formats and names                                                            |
+| `apps/site/lib/drive/progress.test.ts`, `apps/site/components/drive/*.test.tsx` | each wait screen's steps, their states, slow after 8 s, the way back, every answer's screen                                     |
 
 ## Constants and configuration
 
@@ -311,6 +322,7 @@ Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `
 | `DRIVE_CHANGES_PAGE_SIZE`                      | 1000             | `listChanges`                          |
 | `DRIVE_BACKOFF_CALM_MS` / `_MAX_LEVEL`         | 1 h / 5          | back-off                               |
 | `DRIVE_TOKEN_RENEW_BEFORE_MS`                  | 1 min            | `TokenSource`                          |
+| `DRIVE_SLOW_STEP_MS`                           | 8 s              | a wait screen's slow line              |
 | `DRIVE_CHANNEL_TTL_MS` / `_RENEW_BEFORE_MS`    | 7 d / 24 h       | the push channel                       |
 | `DRIVE_MULTIPART_MAX_BYTES`                    | 5 MiB            | uploads                                |
 | `DRIVE_IMPORT_MAX_BYTES`                       | 32 MiB           | import                                 |

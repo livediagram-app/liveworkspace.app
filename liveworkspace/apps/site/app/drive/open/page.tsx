@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DriveOpenPage } from '@/components/drive/DriveOpenPage';
+import '../drive-motion.css';
 
 // Google Drive's Open with, /drive/open?state=… (liveworkspace/docs/specs/005-drive/drive.md "Open with"), for every app's files.
 // Static; the page reads Drive's state from the address. No Referer, since the address names a file.

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DriveConnectedPage } from '@/components/drive/DriveConnectedPage';
+import '../drive-motion.css';
 
 // Google's redirect URI for Drive's consent, /drive/connected?code=…&state=… (liveworkspace/docs/specs/005-drive/drive.md
 // "Connecting"). Static; the page reads Google's answer from the address. No Referer, since the address carries a code.

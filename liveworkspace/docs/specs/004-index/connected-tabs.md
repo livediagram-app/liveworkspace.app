@@ -167,8 +167,10 @@ Plan Cards (livediagram), View As Diagram (liveplanner), and Send To's Slide Dec
   picture, address or code reaches them.
 - **Who may.** A signed-in person, in person (and liveplanner's agents for their person, [below](#agents-and-the-cli)),
   who can read both files. Each file gets its tab only when the person may change its tabs: Editor on the whole file
-  (its owner, a member of its team, or an Editor link they opened; never a tab-scoped link). The index checks both
-  sides on every link, whatever the picker showed.
+  (its owner, a member of its team, or an Editor link they opened; never a tab-scoped link), and the person reads the
+  whole of the other file (never through a tab-scoped or public link), since a connected file's text can reach the
+  host's readers (a knowledgebase's [sources](knowledge-sources.md)). The index checks both sides on every link,
+  whatever the picker showed.
 - **Never twice.** A file that already holds a connected tab to the other (made here, by Connect File, or by a Send to
   before) gets nothing more: sending again between the same two files reuses the connection.
 - **Removing it.** Removing a linked tab from either file removes its pair from the other file too: the index takes

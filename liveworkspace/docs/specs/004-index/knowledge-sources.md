@@ -55,7 +55,8 @@ with `APP_ORIGIN_<APP>` and `INDEX_KEY_<APP>`.
 ## The index's routes
 
 All with liveknowledge's own app key (`/app/...`), for a knowledgebase item that is liveknowledge's; anything else is
-`404`. Every answer is `Cache-Control: no-store`.
+`404`. A **live** item here is one neither in the Trash nor Archived: an Archived knowledgebase reads nothing, and an
+Archived item is no source. Every answer is `Cache-Control: no-store`.
 
 - `POST /app/items/:kb/knowledge-sources` `{folderId?}`: the knowledgebase's sources now, `{sources: [{itemId, app,
 title, updatedAt, origin}]}`, `origin` `connected` or `folder`. Connected: the targets of its confirmed connections
@@ -68,7 +69,8 @@ title, updatedAt, origin}]}`, `origin` `connected` or `folder`. Connected: the t
 - `POST /app/items/:kb/knowledge-reach` `{personId, teams, itemIds, folderId?}`: which of these items the person can
   open themselves, `{itemIds}`. Only sources of the knowledgebase are considered; each is kept by the access rule
   (`/items/lookup`'s: its owner, a joined member of its team, or a live link the person opened, never through a
-  password or a sign-in rule they have not passed), never in the Trash. A guest's id (`guest_…`) answers none. At most
+  password or a sign-in rule they have not passed), and only over the whole item: a link confined to one tab does not
+  count, since a source is read whole. Never in the Trash or Archived. A guest's id (`guest_…`) answers none. At most
   `ITEM_LOOKUP_IDS_MAX` (200) ids.
 - `POST /app/items/:kb/knowledge-likely` `{personId, teams, words, exclude}`: up to three items the person can open,
   in the knowledgebase's team (its owner's personal items for a personal knowledgebase), of a source app and not in
@@ -104,6 +106,8 @@ never the knowledgebase owner's and never a connected tab's pass.
   found, never cached across questions.
 - A guest, a link visitor and anyone without a signed-in account get the knowledgebase's pages alone.
 - A connected tab's pass is not counted: a reader who could open the item only through it has not opened it.
+- A link to one tab of an item is not counted either: the item's chunks span its tabs, so only a reader of the whole
+  item is served them.
 - An agent (an API token, the MCP) is filtered by the account it acts for, as a person is.
 
 ## Security

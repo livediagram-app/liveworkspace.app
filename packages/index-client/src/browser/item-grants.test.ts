@@ -132,12 +132,12 @@ describe('grant', () => {
     expect(await grants.passwordLink('d5')).toBeNull();
   });
 
-  // Work Tracker 1518: an editor address opened with no access, while the item has a live link, names its least link.
-  it('answers the link a not-found names for an item asked with no code, and none for a plain not-found', async () => {
-    index.grant.mockRejectedValueOnce(new IndexError(404, 'not_found', null, 'LEAST'));
-    expect(await grants.passwordLink('d1')).toBe('LEAST');
+  // Someone with no access is never sent through a link, even by a not-found that names one.
+  it('follows no link a not-found or an unauthorized names', async () => {
+    index.grant.mockRejectedValueOnce(new IndexError(404, 'not_found', null, 'CODE'));
+    expect(await grants.passwordLink('d1')).toBeNull();
     expect(grants.refusal('d1')).toBe('not_found');
-    index.grant.mockRejectedValueOnce(new IndexError(404, 'not_found'));
+    index.grant.mockRejectedValueOnce(new IndexError(401, 'unauthorized', null, 'CODE'));
     expect(await grants.passwordLink('d2')).toBeNull();
   });
 
