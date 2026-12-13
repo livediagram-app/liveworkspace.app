@@ -190,8 +190,8 @@ export const SWOT = {
 const LETTER_MAX = 5.6;
 
 /** A quadrant's words from (x, y) across `w` at `units`: its letter in display type with inside or outside level with
- *  it at the right, its name in bold and its points, quieter, each over a hairline (none on the accent). Returns them
- *  and where they end. */
+ *  it at the right, its name in bold and its first `count` points, quieter, each over a hairline (none on the accent).
+ *  Returns them and where they end. */
 function quadrantWords(
   k: Kit,
   i: number,
@@ -201,66 +201,41 @@ function quadrantWords(
   units: number,
   inline = false,
   gap = k.u * (inline ? 0.5 : 0.8),
+  count = 3,
 ) {
   const { u } = k;
   const [letter, name, where, points] = SWOT.quadrants[i]!;
   const solid = i === SWOT.lead_quadrant;
   const ink = <E extends Element>(el: E) => (solid ? onAccent(el) : el);
   const quiet = <E extends Element>(el: E) => (solid ? onAccentQuiet(el) : muted(el));
-  // Inline (a square, a landscape page): the letter in a column of its own at the left, and inside or outside, the name
-  // and the points beside it, so the quadrant's width carries the words its height can't.
+  // Inline (a square, a landscape page): the letter at the left with inside or outside over the name beside it, and the
+  // points under both across the quadrant, so the quadrant's width carries the words its height can't.
   // The letter stays under the page's title in size, so the title is the page's heading (its `title` slot).
   const letterUnits = Math.min(units * (inline ? 2.4 : 3), LETTER_MAX);
-  const lw = inline ? letterUnits * u * 1.6 : w * 0.5;
+  const lw = inline ? letterUnits * u * 1.4 : w * 0.5;
   const lt = ink(block(k, x, y, lw, letter, bold(k, letterUnits)));
-  const cx = inline ? x + lw + u * 1.5 : x;
+  const cx = inline ? x + lw + u * 1.2 : x;
   const cw = x + w - cx;
   // Inline, inside or outside over the name; otherwise at the quadrant's top right.
   const wh = (
     inline ? kicker(k, cx, y, cw, where) : kicker(k, x + w * 0.5, y + u * 1, w * 0.5, where, true)
   ) as TextElement;
   const nm = inline
-    ? ink(block(k, cx, below(k, wh), cw, name, bold(k, units * 1.1)))
+    ? ink(block(k, cx, below(k, wh), cw, name, bold(k, units)))
     : ink(block(k, x, below(k, lt), w, name, bold(k, units * 1.1)));
   const els: Element[] = [lt, solid ? onAccentQuiet(wh) : wh, nm];
-  const start = below(k, nm) + u * (inline ? 1.2 : 1.5);
+  // Inline, the points run the quadrant's full width under the letter and the name, so each keeps to a line or two.
+  const start = inline ? Math.max(below(k, nm), below(k, lt)) + u * 1.4 : below(k, nm) + u * 1.5;
+  const px = inline ? x : cx;
+  const pw = inline ? w : cw;
   let py = start;
-  points.forEach((point, n) => {
-    const p = quiet(block(k, cx, py + u * (inline ? 0.6 : 1), cw, point, type(k, units * 0.9)));
-    if (!solid) els.push(hairline(k, cx, py, cw));
+  points.slice(0, count).forEach((point, n, shown) => {
+    const p = quiet(block(k, px, py + u * (inline ? 0.8 : 1), pw, point, type(k, units * 0.9)));
+    if (!solid) els.push(hairline(k, px, py, pw));
     els.push(p);
-    py = below(k, p) + (n < points.length - 1 ? gap : 0);
+    py = below(k, p) + (n < shown.length - 1 ? gap : 0);
   });
   return { els, end: Math.max(py, below(k, lt)), start };
-}
-
-/** A quadrant as a band across the page (a square): its letter, then inside or outside over its name, then its three
- *  points side by side, each over a hairline (none on the accent). Returns them and where they end. */
-function bandWords(k: Kit, i: number, x: number, y: number, w: number, units: number) {
-  const { u } = k;
-  const [letter, name, where, points] = SWOT.quadrants[i]!;
-  const solid = i === SWOT.lead_quadrant;
-  const ink = <E extends Element>(el: E) => (solid ? onAccent(el) : el);
-  const quiet = <E extends Element>(el: E) => (solid ? onAccentQuiet(el) : muted(el));
-  const letterUnits = Math.min(units * 2.4, LETTER_MAX);
-  const lw = letterUnits * u * 1.4;
-  const nw = w * 0.22;
-  const lt = ink(block(k, x, y, lw, letter, bold(k, letterUnits)));
-  const wh = kicker(k, x + lw + u * 1.5, y, nw, where) as TextElement;
-  const nm = ink(block(k, x + lw + u * 1.5, below(k, wh), nw, name, bold(k, units * 1.1)));
-  const els: Element[] = [lt, solid ? onAccentQuiet(wh) : wh, nm];
-  const px = x + lw + u * 1.5 + nw + u * 3;
-  const colGap = u * 3;
-  const pw = (x + w - px - colGap * (points.length - 1)) / points.length;
-  let end = Math.max(below(k, lt), below(k, nm));
-  points.forEach((point, n) => {
-    const cx = px + n * (pw + colGap);
-    const p = quiet(block(k, cx, y + u * 1.2, pw, point, type(k, units * 0.9)));
-    if (!solid) els.push(hairline(k, cx, y, pw));
-    els.push(p);
-    end = Math.max(end, below(k, p));
-  });
-  return { els, end, start: end };
 }
 
 const QUADRANT_TONE = (k: Kit, i: number, x: number, y: number, w: number, h: number): Element =>
@@ -273,7 +248,7 @@ const QUADRANT_TONE = (k: Kit, i: number, x: number, y: number, w: number, h: nu
 /** SWOT: a header line, the title (the call the SWOT leads to) and a lead, Helpful and Harmful over two columns, and
  *  four quadrants, each its letter in display type, inside or outside, its name and three points; the quadrant the title
  *  names solid in the accent, Strengths tinted, the rest outlined. A landscape page sets the title and lead down the
- *  left and the quadrants down the right; a square sets the four as bands down the page. */
+ *  left and the quadrants down the right; a square keeps two points in each quadrant. */
 export function swotPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -285,41 +260,46 @@ export function swotPage(k: Kit): Element[] {
   const gx = wide ? lw + u * 6 : 0;
   const gw = W - gx;
   const square = shape === 'square';
-  const colsY = wide ? u * 11 : head.bottom + u * (square ? 4 : 5);
-  const gap = u * (square ? 1.8 : 3);
-  // A square sets the four as bands down the page, each its points side by side, and drops Helpful and Harmful over the
-  // columns it no longer has; inside or outside still names each.
-  const qw = square ? gw : (gw - gap) / 2;
+  // A square keeps the two by two with two points in each and drops Helpful and Harmful over the columns, so its type
+  // stays at the size a landscape page sets; inside or outside still names each.
+  const count = square ? 2 : 3;
+  const colsY = wide ? u * 11 : head.bottom + u * (square ? 1.5 : 5);
+  const gap = u * (square ? 2 : 3);
+  const qw = (gw - gap) / 2;
   const qy = colsY + (square ? 0 : u * 6);
-  const qh = square ? (H - qy - gap * 3) / 4 : (H - qy - gap) / 2;
-  const pad = u * (square ? 2 : shape === 'wide' ? 3 : 3.5);
-  const qx = (i: number) => (square ? 0 : gx + (i % 2) * (qw + gap));
-  const qTop = (i: number) => qy + (square ? i : Math.floor(i / 2)) * (qh + gap);
-  const at = (units: number, g?: number) =>
+  const qh = (H - qy - gap) / 2;
+  const pad = u * (shape === 'tall' ? 3.5 : 3);
+  const qx = (i: number) => gx + (i % 2) * (qw + gap);
+  const qTop = (i: number) => qy + Math.floor(i / 2) * (qh + gap);
+  const at = (units: number, gaps?: readonly number[]) =>
     SWOT.quadrants.map((_, i) =>
-      square
-        ? bandWords(k, i, qx(i) + pad, qTop(i) + pad, qw - pad * 2, units)
-        : quadrantWords(k, i, qx(i) + pad, qTop(i) + pad, qw - pad * 2, units, shape !== 'tall', g),
+      quadrantWords(
+        k,
+        i,
+        qx(i) + pad,
+        qTop(i) + pad,
+        qw - pad * 2,
+        units,
+        shape !== 'tall',
+        gaps?.[i],
+        count,
+      ),
     );
-  const max = shape === 'tall' ? (H / u >= 140 ? 4 : 3.7) : 3.5;
+  const max = shape === 'tall' ? (H / u >= 140 ? 4 : 3.7) : 3.8;
   const floor = (i: number) => qTop(i) + qh - pad;
   const units = largest(max, 1.6, (a) =>
     at(a).every(
       (q, i) => q.end <= floor(i) && q.els.every((el) => el.type !== 'text' || wordsFit(el)),
     ),
   );
-  // The points spread down each quadrant, the same gap in all four, so no quadrant ends in a hole.
+  // The points spread down each quadrant to its foot, so no quadrant ends in a hole.
   const minGap = u * (shape === 'tall' ? 0.8 : 0.5);
-  const laid = at(units, minGap);
-  const g = Math.min(
-    ...laid.map((q, i) =>
-      spread(floor(i) - q.start, q.end - q.start, SWOT.quadrants[i]![3].length - 1, minGap),
-    ),
-    u * 4,
+  const gaps = at(units, [minGap, minGap, minGap, minGap]).map((q, i) =>
+    Math.min(spread(floor(i) - q.start, q.end - q.start, count - 1, minGap), u * 5),
   );
   const shapes = SWOT.quadrants.map((_, i) => QUADRANT_TONE(k, i, qx(i), qTop(i), qw, qh));
   const heads = (square ? [] : SWOT.columns).map((c, i) =>
     kicker(k, gx + i * (qw + gap) + pad, colsY, qw - pad, c),
   );
-  return [...top, ...head.els, ...heads, ...shapes, ...at(units, g).flatMap((q) => q.els)];
+  return [...top, ...head.els, ...heads, ...shapes, ...at(units, gaps).flatMap((q) => q.els)];
 }

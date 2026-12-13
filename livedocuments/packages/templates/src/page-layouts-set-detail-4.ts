@@ -115,7 +115,7 @@ export function personaPage(k: Kit): Element[] {
     const role = muted(block(k, 0, below(k, name), lw, PERSONA.role, type(k, 3.1)));
     const rx = lw + u * 7;
     const rw = W - rx;
-    // Their numbers across the foot of the right side, under the lists, so each keeps its words whole.
+    // Their numbers across the foot, under the lists, so each keeps its words whole.
     const statsH = u * 15;
     const listEnd = H - statsH - u * 4;
     const fit = (a: number) => {
@@ -124,6 +124,9 @@ export function personaPage(k: Kit): Element[] {
     };
     const units = largest(3.8, 2.2, (a) => fit(a).l.end <= listEnd);
     const { q, l } = fit(units);
+    // Their numbers run the page's full width where the portrait, name and role end above them, so each caption keeps
+    // its words whole; otherwise under the right side.
+    const across = below(k, role) + u * 4 <= H - statsH;
     const lists = personaLists(
       k,
       rx,
@@ -139,7 +142,9 @@ export function personaPage(k: Kit): Element[] {
       role,
       ...q.els,
       ...lists.els,
-      ...personaStats(k, rx, H - statsH, rw, statsH),
+      ...(across
+        ? personaStats(k, 0, H - statsH, W, statsH)
+        : personaStats(k, rx, H - statsH, rw, statsH)),
     ];
   }
   const roomy = H / u >= 140;

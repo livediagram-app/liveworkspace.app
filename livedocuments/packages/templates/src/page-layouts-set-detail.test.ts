@@ -147,7 +147,7 @@ describe('the Detail infographic layouts', () => {
     });
   });
 
-  it('keep the same texts on every tall page, so words written for one fit another; a square drops at most the lead (SWOT also its Helpful and Harmful)', () => {
+  it('keep the same texts on every tall page, so words written for one fit another; a square drops at most the lead (SWOT also its Helpful and Harmful and the third point in each quadrant)', () => {
     const labels = (id: string, box: (typeof BOXES)[keyof typeof BOXES]) =>
       build(id, box).flatMap((el) => ('label' in el && el.label ? [el.label] : []));
     for (const id of IDS) {
@@ -157,7 +157,8 @@ describe('the Detail infographic layouts', () => {
       for (const box of [BOXES.square, BOXES.landscape]) {
         const some = labels(id, box);
         expect(a4, id).toEqual(expect.arrayContaining(some));
-        expect(some.length, id).toBeGreaterThanOrEqual(a4.length - (id === 'swot' ? 3 : 1));
+        const dropped = id === 'swot' && box === BOXES.square ? 3 + 4 : 1;
+        expect(some.length, id).toBeGreaterThanOrEqual(a4.length - dropped);
       }
     }
   });

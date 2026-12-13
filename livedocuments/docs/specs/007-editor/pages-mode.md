@@ -1955,17 +1955,20 @@ Picked from three designs each ([design options](https://claude.ai/artifact/7KRx
   (the call the SWOT leads to) and a quiet lead; Helpful and Harmful as kickers over the two columns; four quadrants,
   each its letter in display type with Inside or Outside level with it at the right, its name in bold and three points
   (quieter, over hairlines, spread down the quadrant); Strengths tinted, the named one solid with near-white words, the
-  other two outlined. A landscape page sets the title and lead down the left and the quadrants down the right, each
-  letter in a column of its own with Inside or Outside, the name and the points beside it; a square sets the four as
-  bands down the page, each its letter, Inside or Outside over its name, and its three points side by side. The letters
-  stay smaller than the title, so the title is the page's heading. _When_: a strategy review or a plan's starting
+  other two outlined. A landscape page sets the title and lead down the left and the quadrants down the right; there and
+  on a square each letter sits beside Inside or Outside over the name, and the points run the quadrant's full width
+  under them, each quadrant's spread to its foot. A square keeps the two by two with two points in each and drops the
+  lead and Helpful and Harmful, so its type stays as large as a landscape page's. The letters stay smaller than the
+  title, so the title is the page's heading. _When_: a strategy review or a plan's starting
   point; effort against impact is Effort vs Impact (Design).
 - **Persona** (`persona`). _Purpose_: the one person a product or service is for: who they are, in their own words,
   what they want and what gets in their way. _Leads the eye_: their words, set large beside the accent quote disc.
   _Parts_: a header line; a round portrait beside the name in display type and their role (quieter); the quote disc and
   their words in bold; Goals and Frustrations side by side, each a kicker over three items in bold over hairlines; a
   hairline over a stat row of their numbers (age, hours of admin, players), borderless in the theme's ink. A square and
-  a landscape page set the portrait, name and role down the left and the words, lists and numbers down the right.
+  a landscape page set the portrait, name and role down the left and the words and lists down the right, with the
+  numbers across the page's full width at the foot (under the right side only where the role runs down to them), so
+  every caption keeps its words whole.
   _When_: a user
   persona or a customer profile; a team of people is Team (Closing).
 - **Spec Sheet** (`spec-sheet`, new). _Purpose_: one product or thing read up close: what it is, the figure that sells
