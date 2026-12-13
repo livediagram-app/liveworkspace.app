@@ -149,7 +149,7 @@ describe('carryPageContent', () => {
   it('carries a shape data into the next shape of its kind, untouched ones not at all', () => {
     const stats = [{ value: '9', caption: 'Mine' }];
     const edited: ShapeElement = { ...createShape('stat-row', 0, 0), stats };
-    const untouched = build('profile').find(
+    const untouched = build('persona').find(
       (el): el is ShapeElement => el.type === 'shape' && el.shape === 'stat-row',
     )!;
     const slot: ShapeElement = { ...createShape('stat-row', 50, 400), width: 640 };
@@ -161,8 +161,8 @@ describe('carryPageContent', () => {
 
   // A shape's words go only into a shape that holds words, never onto Title Page's accent rule (a thin square).
   it('carries a shape words only into a shape that holds words', () => {
-    const page = build('comparison').map((el) =>
-      el.type === 'shape' && el.label === 'Before' ? { ...el, label: 'Old way' } : el,
+    const page = build('days-to-go').map((el) =>
+      el.type === 'shape' && el.label === '1 May' ? { ...el, label: 'Old way' } : el,
     );
     const out = carryPageContent(page, build('title'));
     expect(out.some((el) => el.type === 'shape' && el.label === 'Old way')).toBe(false);

@@ -7,9 +7,7 @@
 import type { Element } from '@livedocuments/document';
 import { heading, kit, verticalSteps, type Kit, type LayoutBox } from './page-layout-kit';
 import { buildChecklist, buildTeam } from './page-layouts-extra';
-import { buildProfile } from './page-layouts-more';
 
-import { buildBeforeAfter, buildFeatureMatrix, buildProsCons } from './page-layouts-compare';
 import { buildCycle, buildFunnel } from './page-layouts-figures';
 
 import { COVERS_SET_LAYOUTS, type CoversSetLayoutId } from './page-layouts-set-covers';
@@ -34,6 +32,7 @@ import { COMPARE_SET_LAYOUTS, type CompareSetLayoutId } from './page-layouts-set
 import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-people';
 import { SOCIAL_SET_LAYOUTS, type SocialSetLayoutId } from './page-layouts-set-social';
 import { EXPLAINERS_SET_LAYOUTS, type ExplainersSetLayoutId } from './page-layouts-set-explainers';
+import { DETAIL_SET_LAYOUTS, type DetailSetLayoutId } from './page-layouts-set-detail';
 import type { SlideLayoutId } from './slide-layouts';
 import { LAYOUT_CATEGORIES, type LayoutCategory, type LayoutCategoryId } from './layout-categories';
 
@@ -56,17 +55,13 @@ export type PageLayoutId =
   | PeopleSetLayoutId
   | SocialSetLayoutId
   | ExplainersSetLayoutId
+  | DetailSetLayoutId
   | 'title'
   | 'process'
-  | 'comparison'
   | 'team'
   | 'checklist'
   | 'section-divider'
   | 'agenda'
-  | 'profile'
-  | 'pros-cons'
-  | 'before-after'
-  | 'feature-matrix'
   | 'cycle'
   | 'funnel';
 
@@ -106,55 +101,6 @@ function process(k: Kit): Element[] {
   ];
 }
 
-function comparison(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Before and after', 'What changed when we switched.');
-  const gap = u * 6;
-  const colW = (W - gap) / 2;
-  const verdictH = u * 18;
-  const rowsTop = head.top + u * 18;
-  // The rows share the column down to the verdict, their type growing with the room.
-  const rowH = (H - verdictH - u * 6 - rowsTop) / 3;
-  const icon = Math.min(u * 10, rowH * 0.6);
-  const lineSize = rowH > u * 24 ? 'lg' : 'md';
-  const column = (x: number, title: string, iconId: string, lines: string[]) => [
-    k.shape('square', x, head.top, colW, u * 12, {
-      label: title,
-      textBold: true,
-      textSize: 'lg',
-      borderRadius: 'md',
-    }),
-    ...lines.flatMap((line, i) => {
-      const y = rowsTop + i * rowH;
-      return [
-        k.shape('icon', x, y, icon, icon, { iconId }),
-        k.text(x + icon + u * 4, y, colW - icon - u * 4, rowH - u * 2, line, {
-          textSize: lineSize,
-        }),
-      ];
-    }),
-  ];
-  return [
-    ...head.els,
-    ...column(0, 'Before', 'clock', [
-      'Hours of manual work',
-      'Data in five places',
-      'Answers next week',
-    ]),
-    ...column(colW + gap, 'After', 'check-circle', [
-      'Done in minutes',
-      'One source of truth',
-      'Answers right now',
-    ]),
-    k.callout(0, H - verdictH, W, verdictH, {
-      pageTitle: 'The verdict',
-      label: 'Sum up the difference in one sentence.',
-      textSize: 'md',
-    }),
-  ];
-}
-
 export type PageLayout = {
   id: PageLayoutId;
   label: string;
@@ -186,15 +132,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: (b) => process(kit(b)),
   },
   {
-    id: 'comparison',
-    category: 'detail',
-    label: 'Comparison',
-    description: 'Two columns of three points, side by side',
-    whenToUse:
-      'Two sides compared point by point with a verdict; use for before and after or this or that.',
-    build: (b) => comparison(kit(b)),
-  },
-  {
     id: 'team',
     category: 'closing',
     label: 'Team',
@@ -218,38 +155,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'Opens each part of a document. Not the front (Title Page). Fill number, title, a line, Part 2 of 4, the parts.',
     build: buildSectionDivider,
-  },
-  {
-    id: 'profile',
-    category: 'detail',
-    label: 'Profile',
-    description: 'A photo, a name, a short bio and three facts',
-    whenToUse: 'One person or thing in detail: a photo, a bio and three facts.',
-    build: buildProfile,
-  },
-  {
-    id: 'pros-cons',
-    category: 'detail',
-    label: 'Pros and Cons',
-    description: 'Four pros and four cons side by side, and a verdict',
-    whenToUse: 'Four pros and four cons and a verdict; use to weigh one decision.',
-    build: buildProsCons,
-  },
-  {
-    id: 'before-after',
-    category: 'detail',
-    label: 'Before and After',
-    description: 'Two panels, an image and three points each, and the change in one figure',
-    whenToUse: 'Two panels showing what changed, with the change in one figure.',
-    build: buildBeforeAfter,
-  },
-  {
-    id: 'feature-matrix',
-    category: 'detail',
-    label: 'Feature Matrix',
-    description: 'Three options against five features, ticks and dashes, one recommended',
-    whenToUse: 'Three options against five features, ticks and crosses, one recommended.',
-    build: buildFeatureMatrix,
   },
   {
     id: 'cycle',
@@ -287,4 +192,5 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...PEOPLE_SET_LAYOUTS,
   ...SOCIAL_SET_LAYOUTS,
   ...EXPLAINERS_SET_LAYOUTS,
+  ...DETAIL_SET_LAYOUTS,
 ];
