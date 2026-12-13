@@ -50,22 +50,23 @@ function dateRow(k: Kit, i: number, x: number, y: number, w: number, d: number, 
   };
 }
 
-/** The dates in `cols` columns from `y`, rows `gap` apart. Returns them and where the longest column ends. */
+/** The dates in `cols` columns from `y`, in date order across each row (as the eye reads), every row level and
+ *  starting `gap` under the tallest date of the row above. Returns them and where the last row ends. */
 function dateGrid(k: Kit, y: number, cols: number, units: number, gap: number) {
   const { u } = k;
   const colGap = u * 6;
   const cw = (k.box.width - colGap * (cols - 1)) / cols;
-  const perCol = Math.ceil(KEY_DATES.dates.length / cols);
+  const rows = Math.ceil(KEY_DATES.dates.length / cols);
   const els: Element[] = [];
+  let ry = y;
   let end = y;
-  for (let c = 0; c < cols; c += 1) {
-    let ry = y;
-    for (let r = 0; r < perCol; r += 1) {
-      const row = dateRow(k, c * perCol + r, c * (cw + colGap), ry, cw, u * units * 3.3, units);
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols && r * cols + c < KEY_DATES.dates.length; c += 1) {
+      const row = dateRow(k, r * cols + c, c * (cw + colGap), ry, cw, u * units * 3.3, units);
       els.push(...row.els);
-      ry = row.end + gap;
+      end = Math.max(end, row.end);
     }
-    end = Math.max(end, ry - gap);
+    ry = end + gap;
   }
   return { els, end };
 }
@@ -86,7 +87,13 @@ export function keyDatesPage(k: Kit): Element[] {
   const cols = tall ? 1 : shape === 'wide' ? 3 : 2;
   const rows = KEY_DATES.dates.length / cols;
   const minGap = u * 2;
-  const units = largest(tall ? 4.2 : 3.8, 2.6, (a) => dateGrid(k, y0, cols, a, minGap).end <= end);
+  // A landscape page's two rows set the dates larger rather than leave a band between them.
+  const most = tall ? 4.2 : shape === 'wide' ? 5 : 3.8;
+  const units = largest(
+    most,
+    2.6,
+    (a) => dateGrid(k, y0, cols, a, shape === 'wide' ? minGap * 4 : minGap).end <= end,
+  );
   const gap = spread(end - y0, dateGrid(k, y0, cols, units, minGap).end - y0, rows - 1, minGap);
   return [
     ...top,
