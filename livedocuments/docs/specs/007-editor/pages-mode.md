@@ -1724,7 +1724,7 @@ from the Bold one on one thing only: the step that ends the process, the tip, th
 the loop starts, the biggest drop, the answer the flow leads to and the level to aim for. Connectors are the canvas's
 pinned arrows, so they follow the cards they join when an author moves one. Rows share their room and shrink together
 (`fitRows`) until every line ends inside its row, so longer words written in are set smaller rather than spilling.
-Every tall page holds the same texts, so words written for an A4 page fit a 4:5 post; a square keeps the job and drops
+Each title's and lead's box holds two lines at least, so a longer one written in keeps its type. Every tall page holds the same texts, so words written for an A4 page fit a 4:5 post; a square keeps the job and drops
 the least needed words (a lead or the facts at the foot), its parts spread to fill the room they leave. Every part sits inside the page's margins. The layouts were
 picked from three designs each ([design options](https://claude.ai/artifact/ECwwL6nsLpXjMZAvA6wA2F)); each scored 8/10
 or more in the real renderer, light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape
@@ -1733,9 +1733,9 @@ or more in the real renderer, light and dark, on the Default scheme and Ocean, o
 - **Process** (`process`). _Purpose_: what happens, in order, and how long each part takes: an application, an
   onboarding, a complaint. _Leads the eye_: the title, then the numbered steps down their rail. _Parts_: a header line
   (who and what, the kind of case); the title over two lines; a quiet lead; five steps down an upright hairline, each a
-  numbered disc on the rail (tinted, the last one, where the process ends, in the accent), its name in bold, a quiet
-  line on it and how long it takes in bold, set right in a column as wide as the longest time; a hairline over three
-  labelled facts (the fee, how long in all, who to ask). A square sets the same, a step smaller; a landscape page sets
+  numbered disc on the rail (tinted, the last one, where the process ends, in the accent), its name in bold (room for two
+  lines, so a longer name keeps the others' type), a quiet line on it and how long it takes in bold, set right in a column as wide as the longest time; a hairline over three
+  labelled facts (the fee, how long in all, who to ask). A square drops the facts, so the steps keep their room; a landscape page sets
   the title, lead and facts down the left and the rail down the right. _When_: steps that happen in a set order, each
   with a time; not instructions with pictures (How-To) or a loop (Cycle).
 - **How-To** (`how-to`). _Purpose_: instructions to follow with your hands: a recipe, a repair, a craft. _Leads the
@@ -1753,7 +1753,7 @@ or more in the real renderer, light and dark, on the Default scheme and Ocean, o
   longest item) and a quiet line on it beside it, the item most often forgotten marked by an accent "Most forgotten"
   pill at its row's end; a hairline over three labelled facts. A square and a landscape page set the title and lead
   across the top and the three groups side by side, each item's line under it and the pill under the marked item's
-  line; a square drops the facts. _When_: a list people print and tick, grouped by when; not progress against goals (Data) or advice (Top Tips).
+  line, its row (and the rows level with it) taller to hold it; both drop the facts. _When_: a list people print and tick, grouped by when; not progress against goals (Data) or advice (Top Tips).
 - **Cycle** (`cycle`). _Purpose_: a loop that repeats, the end feeding the start: a sprint, a growing season, a review
   cycle. _Leads the eye_: the ring, with how long one turn takes set large in its middle. _Parts_: a header line; the
   title; a quiet lead; a ring (a hairline circle) with four numbered discs on it, clockwise from the top, the first (where
@@ -1767,16 +1767,16 @@ or more in the real renderer, light and dark, on the Default scheme and Ocean, o
   hires. _Leads the eye_: the bands narrowing down the page. _Parts_: a header line (who, the period); the title; a
   quiet lead saying the outcome in words; four bands centred on the page, each narrower than the last and tinted, each
   its stage's name in bold and its count in bold, set right; between the bands, the share that goes on, quieter, and at
-  the biggest drop an accent pill naming it; a hairline over three labelled facts. A square sets the same, a step
-  smaller; a landscape page sets the title, lead and facts down the left and the bands down the right. The bands' widths
+  the biggest drop an accent pill naming it (each gap at least the pill and a clear margin either side); a hairline over three labelled facts. A square drops the facts, so its
+  bands keep their height; a landscape page sets the title, lead and facts down the left and the bands down the right. The bands' widths
   are drawn for the sample (each 14% of the full width narrower than the last): they show order, not scale. _When_: counts that fall stage by
   stage; not figures that rise and fall (Data).
 - **Decision Flow** (`decision-flow`). _Purpose_: yes or no questions that lead someone to the right answer: can it be
   recycled, which form to fill in, who to call. _Leads the eye_: the first question, then the path down to the answer.
   _Parts_: a header line; the title (the question the page answers); a quiet lead; three numbered questions in bold on
-  outlined cards down the left, joined by arrows labelled Yes; from each, an arrow labelled No to its own outcome on a
+  outlined cards down the left (each room for three lines, the question in its middle, so a long question keeps close to the others' type), joined by arrows labelled Yes; from each, an arrow labelled No to its own outcome on a
   soft panel on the right; the answer the flow leads to on a card in the accent, its name in bold and a line in near
-  white; a hairline over three labelled facts. A square drops the lead and the facts, so the questions keep their type;
+  white (room for a line fewer than a question); a hairline over three labelled facts. A square drops the lead and the facts, so the questions keep their type;
   a landscape page sets the title, lead and facts down the left and the flow down the right. _When_: a choice made by a few yes or no
   questions; not options weighed side by side (Detail).
 - **Levels** (`staircase`). _Purpose_: a ladder of growing skill or maturity, so readers find where they are and what
