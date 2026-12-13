@@ -227,8 +227,10 @@ outside it).
 - **The report** (**Check File**, the dialog widening into it) changes nothing. Before anything happens every word is
   in the future tense: three counts, **Will Be Added**, **Team Will Be Created** (or Teams) and **Rows Will Be Skipped**
   (a press on it filters to the skipped rows); a filter of **All**, **Skipped** and **New Teams**; then every row in
-  file order with its row number, name, address, team (a new team marked) and role, and its outcome, **Will Be
-  Added**, **Will Be Created** (the first row of a new team) or **Will Be Skipped** with the reason under it. The
+  file order with its row number, name, address, team (a new team marked with its own chip) and role, and its
+  outcome, **Will Be Added** or **Will Be Skipped** with the reason under it. **New Teams** lists each team the import
+  makes, with its people, as **Will Be Created**. While checking, the file step shows "Checking 46 rows" over a
+  sweeping bar and "Nothing is saved until you confirm." (one request: no row count to show). The
   options are named above the rows ("Create Missing Teams off · Emails off"). With no row that can be imported it says
   so ("No row can be imported") and the button reads **Nothing to Import**. **Back** returns to the file with it and
   the options kept; **Cancel**, the close and Escape change nothing.
