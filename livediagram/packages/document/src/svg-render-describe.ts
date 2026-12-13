@@ -62,10 +62,11 @@ import { runFontPx } from '@liveworkspace/model-core/label-font';
 import { resolveStockColours } from '@liveworkspace/element-model/stock-colours';
 import { DEFAULT_BACKGROUND_COLOR } from '@liveworkspace/model-core/canvas-colors';
 import { labelBodyInset } from '@liveworkspace/element-model/label-body';
+import { LABEL_MEDIUM_WEIGHT } from '@liveworkspace/element-model/label-weight';
 
 export const EXPORT_PADDING = 32;
-// The weight the canvas sets a box's one-line label in (font-medium).
-export const LABEL_MEDIUM_WEIGHT = 500;
+// The weight the canvas sets a box's one-line label in (font-medium): the one shared definition (label-weight.ts).
+export { LABEL_MEDIUM_WEIGHT };
 // A tab that stores no canvas colour is on the Default theme: its light canvas.
 export const EXPORT_BG = DEFAULT_BACKGROUND_COLOR;
 export const EXPORT_IMAGE_FILL = '#f1f5f9'; // slate-100 placeholder body

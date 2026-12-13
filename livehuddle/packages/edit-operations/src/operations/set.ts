@@ -4,13 +4,18 @@
 // not touched, so it is never normalised (E1, I2).
 
 import type { EditRejection } from '@livehuddle/api-schema';
-import { isRetiredElement, retiredElementName, type Element } from '@livehuddle/document';
+import {
+  isRetiredElement,
+  retiredElementName,
+  roomBoxesOf,
+  type Element,
+} from '@livehuddle/document';
 import { sameValue } from '@liveworkspace/edit-operations/equality';
 import { writeFieldsOnto } from '../fields';
 import { fitToLabel } from '../labels';
 import { retiredElementRefusal } from '../rejections';
 import { resolveSome } from '../selectors';
-import { type EditState, refsOf, touch, writeFields } from '../state';
+import { currentElements, type EditState, refsOf, touch, writeFields } from '../state';
 import type { SetOperation } from '../types';
 
 // Fields whose change can leave a shape's label outgrowing its box.
@@ -49,7 +54,7 @@ function setOne(
   const written = writeFieldsOnto(el, fields, state.theme, refsOf(state).refOf(el.id), operation);
   if ('code' in written) return written;
   const fitted = Object.keys(fields).some((key) => FIT_KEYS.has(key))
-    ? fitToLabel(el, written.next)
+    ? fitToLabel(el, written.next, roomBoxesOf(currentElements(state)))
     : { el: written.next, fit: {} };
   const next = fitted.el;
   if (sameValue(next, el)) return null;

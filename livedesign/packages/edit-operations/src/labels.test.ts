@@ -120,4 +120,13 @@ describe('fitToLabel (EO22a): a text sized to its words', () => {
     const shorter = { ...title, label: 'Retro' } as Element;
     expect(fitToLabel(title, shorter)).toEqual({ el: shorter, fit: {} });
   });
+
+  // Work Tracker 1768: a text beside another keeps to its room, so its new words wrap rather than run over it.
+  it('keeps its width when widening would run into an element beside it, and grows in open room', () => {
+    const longer = { ...title, label: 'Sprint 14 retro, the platform team' } as Element;
+    const beside = { id: 'b', x: 340, y: 0, width: 200, height: 44 };
+    expect(fitToLabel(title, longer, [beside])).toEqual({ el: longer, fit: {} });
+    const below = { id: 'c', x: 0, y: 80, width: 600, height: 44 };
+    expect(fitToLabel(title, longer, [below, { ...beside, id: 't' }]).fit.widened?.[0]).toBe(320);
+  });
 });
