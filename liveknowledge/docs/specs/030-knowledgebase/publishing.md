@@ -112,8 +112,8 @@ on Free before keeps its place and keeps answering. It is a team's for a knowled
   the same rule. A move is never a way past a limit.
 - **A higher tier takes effect at once:** every Publish asks the service, which reads the owner's tier as it is now.
 - **A guest's knowledgebase** (its owner has no account) is held to Free's 1, counted in the knowledgebase itself,
-  which its one site always fits. The subscription service is never asked about it, `owner` is absent and
-  `guest: true` is sent in its place. Nobody is offered an upgrade there. No one may publish or change it through the
+  which its one site always fits. The subscription service is never asked about it. Nobody is offered an upgrade
+  there. No one may publish or change it through the
   routes (its owner has no account, and a share link's Editor is refused, "Who may publish"): the rule holds for a site
   it already has, which its room's upkeep counts.
 - `GET` carries `usage` (`used` when known, and `limit`, null for unlimited) and `owner` (the owner's scope) so the

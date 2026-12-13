@@ -126,6 +126,31 @@ describe('who may publish', () => {
     expect((await as(OWNER, 'PUT')).status).toBe(200);
   });
 
+  it("through a share link, lets a team knowledgebase's members publish it and refuses anyone else", async () => {
+    const kit = await knowledgeKit();
+    testShareLink(kit.db, 'kb', 'EDIT', 'edit');
+    kit.db.sql.exec("UPDATE document SET team_id = 'team_1'");
+    const as = (account: string | null, teams: string[] | null) =>
+      handleDocuments(
+        makeTestRouteContext('GET', PUBLISHING, {
+          env: kit.db.env,
+          owner: account ?? 'guest_e',
+          accountUserId: account,
+          teams: teams?.map((id) => ({ id, name: 'T', role: 'member' as const })) ?? null,
+          headers: { 'X-Share-Code': 'EDIT' },
+        }),
+      );
+    expect((await as('user_e', ['team_1'])).status).toBe(200);
+    for (const res of [
+      await as('user_e', ['team_2']),
+      await as('user_e', null),
+      await as(null, []),
+    ]) {
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: 'forbidden' });
+    }
+  });
+
   it('refuses a stranger, and the owner with no account', async () => {
     const kit = await knowledgeKit();
     expect((await kit.call('stranger', 'GET', PUBLISHING)).status).toBe(403);

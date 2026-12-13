@@ -81,17 +81,13 @@ function refusal(route: KnowledgeRoute): Response | null {
 }
 
 /** What the state says of the tier, with Pro on (spec "Tiers"): the limit, what the owner holds when a claim
- *  answered, and the owner to offer an upgrade for (or `guest`). Nothing with Pro off. */
-function tierSaid(
-  tier: WorkerTier | null,
-  claim: GaugeResult | null,
-  served: boolean,
-): PublishingTierSaid {
-  if (!tier?.on || (!tier.owner && !tier.guest)) return {};
+ *  answered, and the owner to offer an upgrade for. Nothing with Pro off, or for a knowledgebase with no account
+ *  behind it, which no one here may publish (`refusal`). */
+function tierSaid(tier: WorkerTier | null, claim: GaugeResult | null): PublishingTierSaid {
+  if (!tier?.on || !tier.owner) return {};
   const limit = tier.limit(SITE_GAUGE, null);
-  if (tier.guest) return { usage: { used: served ? 1 : 0, limit }, guest: true };
   const used = claim && !claim.unmetered ? claim.used : undefined;
-  return { usage: { ...(used !== undefined ? { used } : {}), limit }, owner: tier.owner! };
+  return { usage: { ...(used !== undefined ? { used } : {}), limit }, owner: tier.owner };
 }
 
 /** The site's state and the preview of `root` (the site's own when none is asked). With Pro on, a site that holds
@@ -152,8 +148,7 @@ async function handleRead(route: KnowledgeRoute, asked: string | null | undefine
       : await readSite(route.ctx.env).then((site) =>
           site ? { claim: null, counted: site.counted } : null,
         );
-  const served = counted !== null && siteServes(tier, counted.counted);
-  return json(await stateOf(route, asked, tier, tierSaid(tier, counted?.claim ?? null, served)));
+  return json(await stateOf(route, asked, tier, tierSaid(tier, counted?.claim ?? null)));
 }
 
 /**
@@ -269,7 +264,7 @@ async function publishSite(
     section: body.root !== null,
     noindex: body.noindex,
   });
-  return withPurge(await stateOf(route, undefined, tier, tierSaid(tier, place.claim, true)), [
+  return withPurge(await stateOf(route, undefined, tier, tierSaid(tier, place.claim)), [
     ...before,
     ...(await publishedPaths(ctx.env)),
   ]);
@@ -279,7 +274,7 @@ async function handleUnpublish(route: KnowledgeRoute): Promise<Response> {
   const { ctx, document } = route;
   const site = await readSite(ctx.env);
   const tier = await workerTierOf(ctx.env, document);
-  const said = tierSaid(tier, null, false);
+  const said = tierSaid(tier, null);
   // Given back whether or not a site is there: taking off a key that is not there changes nothing.
   if (!site) {
     if (tier?.on) await releaseSite(tier, document.id);
