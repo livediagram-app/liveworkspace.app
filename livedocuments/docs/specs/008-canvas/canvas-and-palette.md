@@ -673,7 +673,10 @@ edge. Text that wraps keeps its width, which is no wider than the content it hea
   box, so a long figure (`1,284,000`) is never cut between its characters; a word stops at 60% of its size, a figure (a
   digit and no run of three letters) does not, so `5,500,000,000` on Did You Know? or Big Number is set as small as its
   column needs rather than broken onto a second line (Work Tracker 1742); then until its wrapped words fit the box's
-  height (`shrinkTextToBox`). Last, a box whose type shrank is drawn back to the lines its words take at that size,
+  height (`shrinkTextToBox`). A shrunk scale is kept to two decimals rounded down, never up, so the size set is one
+  the words fit at (Work Tracker 1771: rounded to the nearest, "12 months" in Cycle's middle fitted at 0.956 but was
+  set at 0.96 and wrapped); only words that fit at no size it allows, held at the floor, round up, so the type never
+  drops below 60%. Last, a box whose type shrank is drawn back to the lines its words take at that size,
   keeping its top, foot or middle as it is aligned, and a box that only grew goes back no shorter than it was
   (`fitTextToColumn`, which runs the three in turn). A typed-over figure, label or note stays in its column. So does a
   text that re-hugged as far as 1,200 px and still can't hold its widest word (a Big Number typed over with
