@@ -1276,6 +1276,9 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
     **Figures** ("73%", "12k", "$4.2M", "2026") are a role of their own and land only in figures.
     Words left over once their role is full take the nearest role that still has room (a title
     then large then body; large then body then title; body then large then title).
+    A text that is only a mark, with no letter or digit (Quote Card's huge quote mark), is the layout's
+    ornament, not a place for words: it keeps its mark and takes no role, so a carried title never lands
+    in it.
   - **Pictures go to pictures**, the largest first into the largest place, taking that place's fit: filling it
     (cropped), or shown whole where the place shows its picture whole (Product Shot's frame, `objectFit: 'contain'`).
   - **The same element carries its data**: a stat row's stats, a chart's figures, a callout's

@@ -99,7 +99,10 @@ export function carryPageContent(
       (el): el is TextElement => el.type === 'text' && !marks.labels.has(labelOf(el)),
     ),
   );
-  const slots = readingOrder(placed.filter((el): el is TextElement => el.type === 'text'));
+  // A text that is only a mark (Quote Card's huge quote mark) is an ornament, not a place for words.
+  const slots = readingOrder(
+    placed.filter((el): el is TextElement => el.type === 'text' && !isMark(labelOf(el))),
+  );
   const from = byRole(
     previous.filter((el): el is TextElement => el.type === 'text'),
     written,
@@ -181,6 +184,10 @@ function labelOf(el: { label?: string }): string {
 // The px a text is set in: its size times its scale.
 function typePx(el: TextElement): number {
   return labelFontPx(el.textSize) * (el.textScale ?? 1);
+}
+
+function isMark(label: string): boolean {
+  return label !== '' && !/[\p{L}\p{N}]/u.test(label);
 }
 
 function isFigure(label: string): boolean {
