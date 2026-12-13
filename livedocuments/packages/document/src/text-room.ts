@@ -5,10 +5,12 @@ import { roomBoxesOf, type TextRoomBox } from '@liveworkspace/element-model/text
 import { layOutPages, pageContentBox } from './page-layout';
 import { pagesOf } from './page';
 
-/** Every element's box among `elements` and the content box of each of the tab's pages. */
+/** Every element's box among `elements`, and each of the tab's pages and its content box: a text set in the margin (a
+ *  layout's bleed) still never leaves its page. */
 export function textRoomOf(
   tab: { pages?: unknown; pageOrientation?: unknown },
   elements: readonly object[],
 ): TextRoomBox[] {
-  return [...roomBoxesOf(elements), ...layOutPages(pagesOf(tab)).map(pageContentBox)];
+  const pages = layOutPages(pagesOf(tab));
+  return [...roomBoxesOf(elements), ...pages.flatMap((page) => [page.rect, pageContentBox(page)])];
 }

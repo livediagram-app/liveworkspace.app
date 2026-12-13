@@ -4,6 +4,7 @@ import {
   fitTextWidth,
   fitTextWidths,
   growTextToLabel,
+  growTextToRoom,
   keepsToRoom,
   roomBoxesOf,
   shrinkTextToBox,
@@ -315,5 +316,57 @@ describe('textLinesAt with the canvas measure', () => {
     expect(textLinesAt(el, 1, { ...face, ready: () => true })).toBeLessThanOrEqual(
       textLinesAt(el, 1),
     );
+  });
+});
+
+// Work Tracker 1768, after the browser check: a column text whose words wrap past its box grows into its free room
+// before its type shrinks.
+describe('growTextToRoom', () => {
+  const cell = (fields: Partial<FitText> & { y?: number; height?: number } = {}) => ({
+    ...text({
+      id: 'name',
+      label: 'Dignity first, always and for everyone',
+      textSize: 'md',
+      width: 200,
+      textAlignY: 'top',
+    }),
+    y: 100,
+    height: 30,
+    ...fields,
+  });
+  const lines = (el: FitText) => textLinesAt(el, 1);
+
+  it('grows a top-aligned text down to hold its lines in open room', () => {
+    const el = cell();
+    const tall = growTextToRoom(el, []);
+    expect(tall.y).toBe(100);
+    expect(tall.height).toBeGreaterThanOrEqual(lines(el) * 22 * 1.25 - 1);
+  });
+
+  it('stops at the next box below and at the foot of a box it sits in, and passes others by', () => {
+    const el = cell();
+    expect(growTextToRoom(el, [{ x: 0, y: 150, width: 2000, height: 5 }]).height).toBe(50);
+    expect(growTextToRoom(el, [{ x: 0, y: 0, width: 2000, height: 160 }]).height).toBe(60);
+    const beside = { x: 400, y: 120, width: 100, height: 400 };
+    const straddled = { x: 50, y: 110, width: 100, height: 400 };
+    expect(growTextToRoom(el, [beside, straddled, { ...el, height: 30 }]).height).toBe(
+      growTextToRoom(el, []).height,
+    );
+  });
+
+  it('grows a bottom-aligned text up, and leaves a middle one, one that fits and one it cannot size', () => {
+    const up = growTextToRoom(cell({ textAlignY: 'bottom' }), [
+      { x: 0, y: 80, width: 2000, height: 5 },
+    ]);
+    expect(up.y).toBe(85);
+    expect(up.height).toBe(45);
+    const middle = cell({ textAlignY: 'middle' });
+    expect(growTextToRoom(middle, [])).toBe(middle);
+    const fits = cell({ label: 'Short', height: 40 });
+    expect(growTextToRoom(fits, [])).toBe(fits);
+    const filled = cell({ fillColor: '#fff' });
+    expect(growTextToRoom(filled, [])).toBe(filled);
+    const blocked = cell();
+    expect(growTextToRoom(blocked, [{ x: 0, y: 130, width: 2000, height: 5 }])).toBe(blocked);
   });
 });
