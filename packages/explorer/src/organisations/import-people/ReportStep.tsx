@@ -3,11 +3,12 @@
 // Import From CSV's report (organisations.md "Importing people from a CSV"): nothing is saved yet, so every word is in
 // the future tense (owner, 2026-12-13). The three counts, the All / Skipped / New Teams filter, and every row.
 
+import { Callout } from '@liveworkspace/ui/callout';
 import { useMemo, type ReactNode } from 'react';
 import { Button } from '@liveworkspace/ui';
 import type { ImportReport, ImportRowOutcome } from '../../data/teams';
 import { MUTED } from '../../ui/classes';
-import { CheckIcon, CircleMinusIcon, TriangleAlertIcon, UserPlusIcon } from '../../ui/icons';
+import { CheckIcon, CircleMinusIcon, UserPlusIcon } from '../../ui/icons';
 import { skipReason } from '../csv-import';
 import {
   ADD_PILL,
@@ -53,20 +54,9 @@ export function ReportStep({
       aria-busy={checking || undefined}
     >
       {none ? (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-3 text-[13px] leading-[19px] text-slate-700 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-slate-200 dark:ring-amber-500/30"
-        >
-          <span className={`mt-px shrink-0 ${AMBER_TEXT}`}>
-            <TriangleAlertIcon />
-          </span>
-          <span>
-            <b className="font-semibold text-slate-900 dark:text-slate-50">
-              No row can be imported.
-            </b>{' '}
-            Fix the rows below in your spreadsheet, then choose the file again. Nothing has changed.
-          </span>
-        </div>
+        <Callout tone="warning" size="md" role="alert" title="No row can be imported.">
+          Fix the rows below in your spreadsheet, then choose the file again. Nothing has changed.
+        </Callout>
       ) : null}
       <div className="grid grid-cols-3 gap-2.5 max-sm:gap-2" data-import-counts="">
         <Stat n={counts.add} label="Will Be Added" tone="green" />

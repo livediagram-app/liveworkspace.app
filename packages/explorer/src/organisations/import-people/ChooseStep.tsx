@@ -3,12 +3,12 @@
 // Import From CSV's first step (organisations.md "Importing people from a CSV"): the file (dropped or chosen), the
 // template, the progress while checking, and the two options, both off.
 
+import { Callout } from '@liveworkspace/ui/callout';
 import { useId, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { Button, LoadingSweep, Switch } from '@liveworkspace/ui';
 import { downloadBlob } from '@liveworkspace/ui/download-blob';
 import { MUTED } from '../../ui/classes';
 import {
-  CircleAlertIcon,
   DownloadIcon,
   FileTextIcon,
   MailIcon,
@@ -101,15 +101,9 @@ export function ChooseStep({
             </Button>
           </div>
           {file.problem ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-xl bg-rose-50 px-3.5 py-3 text-[13px] leading-[19px] text-slate-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-500/10 dark:text-slate-200 dark:ring-rose-500/30 [&_b]:font-semibold [&_b]:text-slate-900 dark:[&_b]:text-slate-50"
-            >
-              <span className="mt-px shrink-0 text-rose-600 dark:text-rose-300">
-                <CircleAlertIcon />
-              </span>
-              <span className="min-w-0">{file.problem}</span>
-            </div>
+            <Callout tone="error" size="md" role="alert">
+              {file.problem}
+            </Callout>
           ) : null}
         </>
       ) : (
