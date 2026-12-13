@@ -5,7 +5,7 @@
 // come in one at a time when presented (builds), and its chart and bars carry the figures its words say.
 // Pure data.
 import { CHART_CONTEXT } from './slide-layouts-data';
-import type { LayoutDeck } from './template-builders-layout-decks';
+import type { LayoutDeck } from './template-layout-deck-types';
 
 export const BOARD_UPDATE: LayoutDeck = {
   motion: 'mesh',
