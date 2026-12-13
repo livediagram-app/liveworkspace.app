@@ -359,12 +359,12 @@ describe('a person’s own key', () => {
 
 describe('No AI', () => {
   it('is off until chosen, set and cleared by its own route, and said in the AI state', async () => {
-    expect(await (await call('/ai-off')).json()).toEqual({ off: false });
+    expect(await (await call('/ai-off')).json()).toEqual({ off: false, by: null });
     expect(await (await call('/ai-key')).json()).toMatchObject({ off: false });
     const on = await call('/ai-off', { method: 'PUT', body: { off: true } });
     expect(on.status).toBe(200);
     expect(await on.json()).toMatchObject({ off: true, key: null, available: true });
-    expect(await (await call('/ai-off')).json()).toEqual({ off: true });
+    expect(await (await call('/ai-off')).json()).toEqual({ off: true, by: 'account' });
     const off = await call('/ai-off', { method: 'PUT', body: { off: false } });
     expect(await off.json()).toMatchObject({ off: false });
     // Off takes the key out, so the row is as it was before it was chosen.
@@ -403,7 +403,10 @@ describe('No AI', () => {
     await call('/ai-off', { method: 'PUT', body: { off: true } });
     for (const want of ['key', 'which']) {
       const refused = await door({ token: 'jwt-ada', want });
-      expect([refused.status, await refused.json()]).toEqual([403, { error: 'ai_off' }]);
+      expect([refused.status, await refused.json()]).toEqual([
+        403,
+        { error: 'ai_off', by: 'account' },
+      ]);
     }
     // Bea chose nothing: one person's No AI is theirs alone.
     expect(await (await door({ token: 'jwt-bea', want: 'key' })).json()).toEqual({ source: null });
@@ -411,6 +414,48 @@ describe('No AI', () => {
     expect((await door({ token: 'jwt-ada', want: 'key' })).status).toBe(403);
     expect((await door({ token: 'jwt-bea', want: 'key' })).status).toBe(503);
     expect(JSON.stringify(logged)).not.toContain(KEY);
+  });
+});
+
+describe('No AI for a team or an organisation', () => {
+  it('lets a team’s admin turn AI off in its work, refused at the door with who turned it off', async () => {
+    addTeam('team_1', [
+      ['user_ada', 'admin'],
+      ['user_bea', 'member'],
+    ]);
+    signedIn = BEA;
+    expect(
+      (await call('/teams/team_1/ai-off', { method: 'PUT', body: { off: true } })).status,
+    ).toBe(403);
+    signedIn = ADA;
+    const off = await call('/teams/team_1/ai-off', { method: 'PUT', body: { off: true } });
+    expect(off.status).toBe(200);
+    expect(await off.json()).toMatchObject({
+      teams: [expect.objectContaining({ id: 'team_1', noAi: true })],
+    });
+    expect(await (await call('/ai-off?team=team_1')).json()).toEqual({ off: true, by: 'team' });
+    // Only the team's work: the person's own stays on.
+    expect(await (await call('/ai-off')).json()).toEqual({ off: false, by: null });
+    const refused = await door({ token: 'jwt-bea', teamId: 'team_1', want: 'key' });
+    expect([refused.status, await refused.json()]).toEqual([403, { error: 'ai_off', by: 'team' }]);
+    expect(await (await door({ token: 'jwt-bea', want: 'key' })).json()).toEqual({ source: null });
+    await call('/teams/team_1/ai-off', { method: 'PUT', body: { off: false } });
+    expect(await (await call('/ai-off?team=team_1')).json()).toEqual({ off: false, by: null });
+  });
+
+  it('turns AI off in every team of an organisation that turned it off, said as its', async () => {
+    addTeam('team_1', [['user_bea', 'member']]);
+    sql
+      .prepare(
+        `INSERT INTO organisation (id, name, createdAt, updatedAt, noAi) VALUES ('org_1', 'Org', 1, 1, 1)`,
+      )
+      .run();
+    sql.prepare(`UPDATE team SET organisationId = 'org_1' WHERE id = 'team_1'`).run();
+    const refused = await door({ token: 'jwt-bea', teamId: 'team_1', want: 'which' });
+    expect([refused.status, await refused.json()]).toEqual([
+      403,
+      { error: 'ai_off', by: 'organisation' },
+    ]);
   });
 });
 

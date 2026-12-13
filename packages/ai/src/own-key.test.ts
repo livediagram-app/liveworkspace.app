@@ -4,6 +4,8 @@ import {
   AI_KEY_FAILED,
   AI_OFF,
   AI_OFF_WORDS,
+  ORGANISATION_AI_OFF_WORDS,
+  TEAM_AI_OFF_WORDS,
   AI_KEY_UNREACHABLE_WORDS,
   aiKeyFailureWords,
   isKeyFailureKind,
@@ -77,6 +79,14 @@ describe('which AI a person’s call runs on', () => {
     expect(builtInUnlessOff(off)).toBe(off);
     expect(builtInUnlessOff(ownKeyOf({ status: 'unavailable' }))).toEqual({ status: 'built-in' });
     expect(builtInUnlessOff({ status: 'built-in' })).toEqual({ status: 'built-in' });
+  });
+
+  it('says whose No AI refused it: the team’s admins or its organisation’s', () => {
+    expect(ownKeyOf({ status: 'off', by: 'team' })).toMatchObject({ words: TEAM_AI_OFF_WORDS });
+    expect(ownKeyOf({ status: 'off', by: 'organisation' })).toMatchObject({
+      words: ORGANISATION_AI_OFF_WORDS,
+    });
+    expect(ownKeyOf({ status: 'off', by: 'account' })).toMatchObject({ words: AI_OFF_WORDS });
   });
 });
 

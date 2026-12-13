@@ -61,7 +61,7 @@ describe('the onboarding setting', () => {
     state = skipStep(state, 'connect');
     state = completeStep(state, 'you');
     expect(state.skipped).toEqual(['connect']);
-    expect(stepsLeft(state)).toEqual(['connect', 'ai', 'tools', 'team', 'start']);
+    expect(stepsLeft(state)).toEqual(['connect', 'ai', 'tools', 'team', 'pro', 'start']);
     state = completeStep(state, 'connect');
     expect(state.skipped).toEqual([]);
     expect(state.done).toEqual(['you', 'connect']);

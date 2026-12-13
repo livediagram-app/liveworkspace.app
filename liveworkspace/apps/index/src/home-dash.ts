@@ -34,10 +34,17 @@ export type LiveNowRow = ItemRow & { editor: string | null };
  * items reached through a live link they opened), nothing in the Trash or Archived. `app` narrows to one app's (an app
  * acting for a person). Walks `pins_person` for the person's few rows and joins each item by its key.
  */
-export function buildPinsQuery(person: Person, now: number, app?: App | null): BuiltQuery {
+export function buildPinsQuery(
+  person: Person,
+  now: number,
+  app?: App | null,
+  // Only these scopes' pins: a space's Dashboard (one-explorer.md "One set of widgets").
+  scopes?: readonly string[],
+): BuiltQuery {
   const inApp = app ? ' AND i.app = ?' : '';
+  const inScopes = scopes ? ` AND i.scope ${IN_JSON}` : '';
   const sql = `SELECT ${ITEM_COLUMNS} FROM pins p INDEXED BY pins_person JOIN items i ON i.id = p.item_id
-    WHERE p.person_id = ? AND i.trashed_at IS NULL AND i.archived_at IS NULL${inApp}
+    WHERE p.person_id = ? AND i.trashed_at IS NULL AND i.archived_at IS NULL${inApp}${inScopes}
       AND ((i.owner_id = ? AND i.team_id IS NULL) OR i.scope ${IN_JSON} OR EXISTS (SELECT 1 FROM shared_with sw
         JOIN share_links sl ON sl.code = sw.share_code AND sl.item_id = sw.item_id
         WHERE sw.person_id = ? AND sw.item_id = i.id AND ${LIVE_LINK('sl')}))
@@ -47,6 +54,7 @@ export function buildPinsQuery(person: Person, now: number, app?: App | null): B
     args: [
       person.id,
       ...(app ? [app] : []),
+      ...(scopes ? [JSON.stringify(scopes)] : []),
       person.id,
       JSON.stringify(scopesOf(person)),
       person.id,
@@ -64,11 +72,13 @@ export function buildPinsQuery(person: Person, now: number, app?: App | null): B
  * that wrote it, if any, from that one event's detail.
  */
 export function buildLiveNowQuery(
-  person: Person,
+  // The person's every scope (Home), or the scopes of one space's Dashboard (one-explorer.md "One set of widgets").
+  who: Person | readonly string[],
   app: App | undefined,
   minutes: number,
   now: number,
 ): BuiltQuery {
+  const scopes = Array.isArray(who) ? who : scopesOf(who as Person);
   const index = app ? 'items_live_app' : 'items_live';
   const inApp = app ? ' AND x.app = ?' : '';
   const sql = `SELECT ${ITEM_COLUMNS}, (SELECT json_array(e.actor_id, e.actor_name, CASE WHEN json_valid(e.detail) THEN json_extract(e.detail, '$.agent') END) FROM events e
@@ -80,7 +90,7 @@ export function buildLiveNowQuery(
     ORDER BY i.updated_at DESC, i.id DESC LIMIT ${LIVE_NOW_MAX}`;
   return {
     sql,
-    args: [JSON.stringify(scopesOf(person)), ...(app ? [app] : []), now - minutes * MINUTE_MS],
+    args: [JSON.stringify(scopes), ...(app ? [app] : []), now - minutes * MINUTE_MS],
   };
 }
 

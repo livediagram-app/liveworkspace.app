@@ -91,7 +91,7 @@ export default function MyCardsWidget({
   );
 }
 
-const CardRow = memo(function CardRow({ card: c }: { card: MyCard }) {
+export const CardRow = memo(function CardRow({ card: c }: { card: MyCard }) {
   const { itemHref, Link, inboxHost } = useExplorer();
   const now = useNow();
   const card = c.card;

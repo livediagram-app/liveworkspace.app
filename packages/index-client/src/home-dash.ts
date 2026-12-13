@@ -42,7 +42,18 @@ export type HomeAddedWidgetId =
 
 /** A space Dashboard's widgets Home can show too, across every space the person is in (one-explorer.md "One set of
  *  widgets", owner 2026-12-12): one of each. */
-export const HOME_SPACE_WIDGETS = ['changed', 'links', 'trash', 'activity'] as const;
+export const HOME_SPACE_WIDGETS = [
+  'changed',
+  'links',
+  'trash',
+  'activity',
+  // Added on 2026-12-13 (Pinned and Most Used are Home's own already).
+  'waiting',
+  'due',
+  'calls',
+  'forms',
+  'automations',
+] as const;
 export type HomeSpaceWidgetId = (typeof HOME_SPACE_WIDGETS)[number];
 export const isHomeSpaceWidget = (value: unknown): value is HomeSpaceWidgetId =>
   typeof value === 'string' && (HOME_SPACE_WIDGETS as readonly string[]).includes(value);
@@ -57,6 +68,11 @@ export const HOME_ADDED_MAX = {
   links: 1,
   trash: 1,
   activity: 1,
+  waiting: 1,
+  due: 1,
+  calls: 1,
+  forms: 1,
+  automations: 1,
 } as const;
 export type HomeAddedKind = keyof typeof HOME_ADDED_MAX;
 

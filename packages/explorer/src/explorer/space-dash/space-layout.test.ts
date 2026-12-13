@@ -11,14 +11,20 @@ import {
 
 // A space's Dashboard layout (one-explorer.md "One set of widgets", owner 2026-12-12): the moves Edit Layout makes.
 describe('a space’s Dashboard layout', () => {
-  it('opens as it always was, Upgrade to Pro at the top of the last column', () => {
+  it('opens with Upgrade to Pro at the top of My Work’s last column, Live Now over it in a team’s', () => {
     expect(defaultSpaceColumns(false, true)).toEqual([
       ['changed', 'links'],
       ['images', 'storage'],
       ['pro', 'trash', 'activity'],
     ]);
-    expect(defaultSpaceColumns(true, true)[2]).toEqual(['pro', 'people', 'trash']);
-    expect(defaultSpaceColumns(true, false)[2]).toEqual(['pro', 'people', 'trash', 'activity']);
+    expect(defaultSpaceColumns(true, true)[2]).toEqual(['live', 'pro', 'people', 'trash']);
+    expect(defaultSpaceColumns(true, false)[2]).toEqual([
+      'live',
+      'pro',
+      'people',
+      'trash',
+      'activity',
+    ]);
   });
 
   it('lets Upgrade to Pro go and come back like any widget', () => {

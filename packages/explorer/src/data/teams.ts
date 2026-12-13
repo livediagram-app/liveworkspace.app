@@ -179,6 +179,8 @@ export type OrganisationPage = {
     /** Restrict Members: the email domains a person must have to join its teams; empty (or absent from an older
      *  accounts) when anyone may. */
     domains?: string[];
+    /** AI in Teams turned off: no AI in any of its teams' work (organisations.md "AI in Teams"). */
+    noAi?: boolean;
   };
   teams: OrganisationTeam[];
   people: OrganisationPerson[];
@@ -304,6 +306,11 @@ export type TeamsHost = {
     teamId: string,
     to: { name: string } | { organisationId: string },
   ) => Promise<TeamResult<{ moved: boolean; requestId: string | null }>>;
+  /** AI in Teams: AI off in every one of its teams' work, or back on (its admins only). */
+  setOrganisationAiOff?: (
+    organisationId: string,
+    off: boolean,
+  ) => Promise<TeamResult<{ off: boolean }>>;
   /** Remove From Organisation: the team on its own; `deleted` when that organisation had no other team and closed. */
   removeFromOrganisation?: (
     teamId: string,
@@ -534,6 +541,8 @@ export function createTeamsHost({
           requestId: typeof r?.requestId === 'string' ? r.requestId : null,
         };
       }),
+    setOrganisationAiOff: (organisationId, off) =>
+      change<{ off: boolean }>(`/organisations/${id(organisationId)}/ai-off`, 'PUT', { off }),
     removeFromOrganisation: (teamId) =>
       change(`/teams/${id(teamId)}/organisation`, 'DELETE', undefined, (raw) => {
         const r = raw as { organisationId?: unknown; deleted?: unknown } | null;

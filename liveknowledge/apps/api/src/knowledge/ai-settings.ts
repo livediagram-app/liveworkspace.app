@@ -249,7 +249,7 @@ export async function personAi(
   const account = accountWithoutBearer(ctx);
   const credentials = account ? accountCredentials(env) : null;
   if (account && credentials) {
-    const off = await offDoor(credentials, account);
+    const off = await offDoor(credentials, account, undefined, teamId ?? null);
     if (off === 'off') return 'ai-off';
     if (off === 'unavailable') return 'shared-unavailable';
   }

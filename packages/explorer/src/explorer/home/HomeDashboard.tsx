@@ -100,6 +100,11 @@ export const WIDGET_NAMES = {
   links: 'Shared by Link',
   trash: 'Trash',
   activity: 'Activity',
+  waiting: 'Waiting on Me',
+  due: 'Due Soon',
+  calls: 'Calls',
+  forms: 'Form Responses',
+  automations: 'Automations',
 } as const;
 
 /** A widget's name as its buttons and announcements say it: a folder's by its folder's name. */
@@ -402,6 +407,7 @@ export function HomeDashboard() {
             begin(e, el);
           }}
           onStep={(by) => move(id, stepWidget(layout, id, by))}
+          column={place.column === 'main' ? 'Main column' : 'Side column'}
           onCross={() => move(id, crossWidget(layout, id))}
           onRemove={addedWidgetOf(id) ? () => removeAdded(id) : undefined}
         />

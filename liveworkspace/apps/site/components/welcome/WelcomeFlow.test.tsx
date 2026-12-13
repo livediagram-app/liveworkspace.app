@@ -343,7 +343,8 @@ const aiRoute = {
 };
 
 describe('the top of the page', () => {
-  it('shows no step trail, only the logo, n of 6 and Finish later', async () => {
+  it('shows no step trail, only the logo, n of its steps and Finish later', async () => {
+    // Pro is off in tests, so the Pro step is left out: six steps.
     setup({ status: 'later', step: 'connect', skipped: [], done: ['you'] });
     render(<WelcomeFlow />);
     await heading('Connect what you already use.');

@@ -84,6 +84,8 @@ export type WorkspaceTelemetryType =
   | 'Invitation.Joined'
   | 'Invitation.Declined'
   | 'Organisation.Restricted'
+  | 'Organisation.AiOff'
+  | 'Organisation.AiOn'
   | 'Organisation.Unrestricted'
   | 'Organisation.TeamRemoved'
   | 'Organisation.UpgradeTeam';

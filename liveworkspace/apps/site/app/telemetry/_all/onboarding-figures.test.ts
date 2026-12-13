@@ -41,6 +41,7 @@ describe('onboardingFigures', () => {
       'Ai',
       'Tools',
       'Team',
+      'Pro',
       'Start',
     ]);
     expect(f.steps[1]).toEqual({ step: 'You', Reached: 8, Skipped: 2, Completed: 6, Left: 0 });

@@ -13,6 +13,7 @@
 
 import { trashLeavingSoon } from '@liveworkspace/api-schema/trash';
 import {
+  LIVE_NOW_MINUTES,
   SPACE_ACTIVITY_TYPES,
   SPACE_DASH_ACTIVITY_ITEMS,
   SPACE_DASH_ACTIVITY_MAX,
@@ -25,7 +26,9 @@ import {
   SPACE_DASH_RECENT_MAX,
   SPACE_DASH_TRASH_MAX,
   SPACE_DASH_TRASH_SCAN,
+  SPACE_DASH_USED_MAX,
   SPACE_DASH_WEEK_MS,
+  isApp,
   isSpaceActivityType,
   spaceDashCount,
   type App,
@@ -38,7 +41,15 @@ import { ownScopes, personalScope, teamScope, type Person } from './auth';
 import { isId } from './codec';
 import type { PersonContext } from './context';
 import { inTeamNow } from './fresh-teams';
-import { editorOf, type BuiltQuery } from './home-dash';
+import { buildMostUsedQuery } from './lists';
+import {
+  buildLiveNowQuery,
+  buildPinsQuery,
+  editorOf,
+  liveCallsOf,
+  type BuiltQuery,
+  type LiveNowRow,
+} from './home-dash';
 import { badRequest, json, notFound } from './http';
 import { decorate, ITEM_COLUMNS, LIVE_LINK, type ItemRow } from './rows';
 import { PURGE_DUE_SQL } from './trash-retention';
@@ -293,7 +304,12 @@ export async function handleSpaceDash(ctx: PersonContext): Promise<Response> {
   if (ctx.request.method !== 'GET' || ctx.segments.length !== 1) return notFound();
   const at = await scopeOfRequest(ctx);
   if ('refused' in at) return at.refused;
-  return json(await readSpaceDash(ctx, ctx.person, at.scope, Date.now(), at.trash));
+  // `app`: one app's items only, as the Explorer's Which apps narrows to it (one-explorer.md "One set of widgets").
+  // An app acting for a person is held to its own, whatever it asks.
+  const asked = new URL(ctx.request.url).searchParams.get('app');
+  if (asked !== null && !isApp(asked)) return badRequest('invalid_app');
+  const person = ctx.person.app || !asked ? ctx.person : { ...ctx.person, app: asked };
+  return json(await readSpaceDash(ctx, person, at.scope, Date.now(), at.trash));
 }
 
 /** The dashboard of one scope the person reaches, in one batch. */
@@ -307,6 +323,7 @@ export async function readSpaceDash(
   const db = ctx.env.INDEX_DB;
   const app = person.app;
   const week = now - SPACE_DASH_WEEK_MS;
+  const scopeList = typeof scope === 'string' ? [scope] : scope;
   const queries = [
     buildSpaceCountQuery(scope, app, null),
     buildSpaceCountQuery(scope, app, { column: 'created_at', at: week }),
@@ -319,6 +336,11 @@ export async function readSpaceDash(
     buildTrashNextQuery(trashScopes, app),
     buildLinkCountQuery(scope, app, now),
     buildLinkItemsQuery(scope, app, now),
+    // Live Now, offered on a space's Dashboard too (owner, 2026-12-13): this space's items changed in the past hour.
+    buildLiveNowQuery(scopeList, app, LIVE_NOW_MINUTES, now),
+    // Pinned and Most Used on a space's Dashboard (owner, 2026-12-13): the person's own, in this space's scopes.
+    buildPinsQuery(person, now, app, scopeList),
+    buildMostUsedQuery(person, { app, scopes: [...scopeList], limit: SPACE_DASH_USED_MAX }, now),
   ];
   const answers = await db.batch(queries.map((q) => db.prepare(q.sql).bind(...q.args)));
   const count = (i: number) =>
@@ -331,9 +353,20 @@ export async function readSpaceDash(
   const nextRows = (answers[8] as D1Result<ItemRow>).results;
   const linkCounts = (answers[9] as D1Result<{ k: keyof SpaceDashLinks; n: number }>).results;
   const linkRows = (answers[10] as D1Result<LinkRow>).results;
+  const liveRows = (answers[11] as D1Result<LiveNowRow>).results;
+  const pinRows = (answers[12] as D1Result<ItemRow>).results;
+  const usedRows = (answers[13] as D1Result<ItemRow & { use_opens: number }>).results;
   // Each item once, decorated as the lists' are: a row the person cannot reach is dropped.
   const rows = new Map<string, ItemRow>();
-  for (const r of [...recentRows, ...activityRows, ...nextRows, ...linkRows])
+  for (const r of [
+    ...recentRows,
+    ...activityRows,
+    ...nextRows,
+    ...linkRows,
+    ...liveRows,
+    ...pinRows,
+    ...usedRows,
+  ])
     if (!rows.has(r.id)) rows.set(r.id, r);
   const items = new Map(
     (await decorate(ctx.env, person, [...rows.values()])).map((i) => [i.id, i]),
@@ -355,6 +388,14 @@ export async function readSpaceDash(
     }),
     trash: trashOf(count(6), dueRows, nextRows, items, now),
     links: linksOf(linkCounts, linkRows, items),
+    live: await liveOf(ctx, liveRows, items, now),
+    pins: pinRows.flatMap((r) => items.get(r.id) ?? []),
+    used: usedRows.flatMap((r) => {
+      const item = items.get(r.id);
+      return item ? [{ item, opens: r.use_opens }] : [];
+    }),
+    // Calls (owner, 2026-12-13): the live calls on the items this answer holds, one bounded statement.
+    calls: await liveCallsOf(ctx.env, [...items.keys()], now),
   };
 }
 
@@ -419,4 +460,26 @@ export function linksOf(
       : [];
   });
   return links;
+}
+
+/** Live Now's rows, each with its live call: one statement, asked only when there is a row. */
+async function liveOf(
+  ctx: Pick<PersonContext, 'env'>,
+  rows: readonly LiveNowRow[],
+  items: ReadonlyMap<string, SpaceDash['recent'][number]['item']>,
+  now: number,
+): Promise<NonNullable<SpaceDash['live']>> {
+  const shown = rows.filter((r) => items.has(r.id));
+  if (shown.length === 0) return [];
+  const calls = await liveCallsOf(
+    ctx.env,
+    shown.map((r) => r.id),
+    now,
+  );
+  return shown.map((r) => ({
+    item: items.get(r.id)!,
+    editedAt: r.updated_at,
+    editor: editorOf(r.editor),
+    call: calls[r.id] ?? null,
+  }));
 }
