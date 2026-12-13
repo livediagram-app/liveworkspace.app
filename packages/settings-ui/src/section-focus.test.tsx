@@ -9,16 +9,15 @@ import { renderWithKit } from './test/kit';
 // heading takes focus for a screen reader, and draws no ring, light or dark (the owner, 2026-12-13: a ring round
 // "CLOUD SYNC" in dark mode).
 
-const row = (key: string, section: string): SettingsRow =>
-  ({
-    kind: 'toggle',
-    key,
-    label: key,
-    description: `${key} description.`,
-    value: false,
-    onChange: vi.fn(),
-    section,
-  }) as SettingsRow;
+const row = (key: string, section: string): SettingsRow => ({
+  kind: 'toggle',
+  key,
+  label: key,
+  description: `${key} description.`,
+  value: false,
+  onChange: vi.fn(),
+  section,
+});
 
 describe('a section Settings was opened on', () => {
   it('takes focus on its heading, a focus target with no ring', async () => {
