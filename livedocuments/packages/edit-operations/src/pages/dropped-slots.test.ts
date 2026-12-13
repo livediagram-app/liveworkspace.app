@@ -101,6 +101,47 @@ describe('dropped slots', () => {
     expect(withoutDroppedSlots(plain)).toBe(plain);
   });
 
+  // A card a dropped figure sat in (Facts Grid's, before it left in Work Tracker 1744): emptied of words, it goes with
+  // the icon drawn inside it; a card still holding words stays.
+  it('takes off a card left without words, with what is drawn inside it', () => {
+    const box = (id: string, x: number, extra: Record<string, unknown> = {}) => ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x,
+      y: 0,
+      width: 100,
+      height: 100,
+      ...extra,
+    });
+    const text = (id: string, x: number, label: string) => ({
+      id,
+      type: 'text',
+      x: x + 10,
+      y: 40,
+      width: 80,
+      height: 20,
+      label,
+    });
+    const tab = {
+      ...tabOf('infographic'),
+      elements: [
+        box('card1', 0),
+        box('icon1', 10, { shape: 'icon', width: 20, height: 20 }),
+        text('fig1', 0, DROPPED_SLOT),
+        box('card2', 200),
+        text('fig2', 200, DROPPED_SLOT),
+        text('cap2', 200, 'Kept'),
+        box('card3', 400),
+      ],
+    } as unknown as Tab;
+    expect(withoutDroppedSlots(tab).elements.map((el) => el.id)).toEqual([
+      'card2',
+      'cap2',
+      'card3',
+    ]);
+  });
+
   it('clears a half-marked row and keeps a compound with rows left', () => {
     const tab = {
       ...tabOf('slide'),
