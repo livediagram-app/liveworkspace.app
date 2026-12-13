@@ -6,6 +6,7 @@ import { slotsInWords } from '@liveworkspace/edit-operations/layout-slots';
 import {
   createShape,
   createText,
+  shrinkTextToBox,
   textLinesAt,
   type Element,
   type TextElement,
@@ -194,6 +195,32 @@ describe('a layout written by slot', () => {
     const words = figure(['1 in 4']);
     expect(words.textScale).toBeLessThan(own.textScale);
     expect(textLinesAt(words, words.textScale)).toBe(1);
+  });
+
+  it('shrinks longer words until they really fit, where rounding the type would bring them back over', () => {
+    // Work Tracker 1745: "12 months" in Cycle's middle on a 4:5 post stepped to a scale that fits, then rounded back up
+    // to one that wraps; the fill keeps the hundredth below, so the check a text fits its box passes.
+    const middle = (size: 'a4' | 'social', body: string[]) => {
+      const out = run(fresh(), [
+        { op: 'add', kind: 'infographic', size, layout: 'cycle', text: { body } },
+      ]);
+      const [id] = slotIds(out.laid, 'body[2]');
+      return out.tab.elements.find((el) => el.id === id) as TextElement & { textScale: number };
+    };
+    const sample = ['Brightpath Software · How we work', 'Team handbook'];
+    for (const size of ['a4', 'social'] as const) {
+      const own = middle(size, sample);
+      const longer = middle(size, [...sample, '12 months']);
+      expect(longer.label).toBe('12 months');
+      expect(longer.textScale, size).toBeLessThan(own.textScale);
+      expect(shrinkTextToBox(longer), size).toBe(longer);
+    }
+    // Words that fit at no size the floor allows keep the floor's size: no step below it.
+    const long =
+      'A very long stretch of words that no single line in the ring could ever hold at any size at all';
+    const floor = middle('social', [...sample, long]);
+    const built = middle('social', sample);
+    expect(floor.textScale).toBe(shrinkTextToBox({ ...built, label: long }).textScale);
   });
 
   it('keeps The Change’s before and after at the layout’s size, and at one size, whatever is written in', () => {

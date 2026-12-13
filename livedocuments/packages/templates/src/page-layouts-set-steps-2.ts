@@ -196,7 +196,7 @@ function ring(k: Kit, cx: number, cy: number, D: number): Element[] {
     [cx, cy + r],
     [cx - r, cy],
   ] as const;
-  // The turn's length as wide as the ring's middle allows, so a longer one (One year) keeps its size.
+  // The turn's length as wide as the ring's middle allows, so a longer one (12 months) keeps its size.
   const iw = D * 0.74;
   const fig = figure(k, cx - iw / 2, 0, iw, CYCLE.turn, D / u / 7);
   const note = muted(

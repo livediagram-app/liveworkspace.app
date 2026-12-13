@@ -123,7 +123,7 @@ const REAL: Record<string, Text> = {
     body: [
       'Marsh Lane Allotments · Growing guide',
       'New members',
-      'One year',
+      '12 months',
       'then round again',
       '1  Sow',
       'March to May',
