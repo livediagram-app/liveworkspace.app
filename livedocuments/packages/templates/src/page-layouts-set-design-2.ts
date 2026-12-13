@@ -7,7 +7,14 @@
 // get their own arrangement; never shared with a slide builder. The accent (the Bold preset) is on the one part only;
 // words over it are near white. This file holds the set's shared parts, Priority Matrix and Sweet Spot; -design-3.ts
 // and -design-4.ts the rest, -design.ts the catalogue.
-import type { Element, ShapeElement, TextElement } from '@livedocuments/document';
+import {
+  renderElementsToSvg,
+  textLinesAt,
+  textWordsWidth,
+  type Element,
+  type ShapeElement,
+  type TextElement,
+} from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import {
   accentShape,
@@ -19,8 +26,13 @@ import {
   tinted,
 } from './slide-layout-kit';
 import { bold, facts, header, shapeOf, type } from './page-layout-tall-kit';
-import { below, block, intro, stackedFacts } from './page-layouts-set-content';
+import { below, block, stackedFacts } from './page-layouts-set-content';
 import { accentPill, figure, largest } from './page-layouts-set-highlights';
+import { wordsFit } from './page-layouts-set-time-2';
+
+/** Whether each word of a text fits its box with a tenth to spare: the canvas keeps a little room inside a box, so a
+ *  word measured right at its width may still break between its letters. */
+export const wordsFitSafely = (el: TextElement) => wordsFit({ ...el, width: el.width * 0.9 });
 
 /** The title set large and the quiet lead under a page's header line, from (x, 11 units down), `w` wide. A square sets
  *  its title a step smaller; a page clearly taller than A4's content a step larger. */
@@ -28,14 +40,56 @@ export function designIntro(k: Kit, w: number, title: string, lead: string, x = 
   const { u } = k;
   const shape = shapeOf(k);
   const roomy = k.box.height / u >= 140;
-  const units = shape === 'tall' ? (roomy ? 7.6 : 7) : shape === 'square' ? 6.2 : 6;
-  return intro(k, x, u * 11, w, title, units, lead, shape === 'tall' ? 3.5 : 3.2);
+  const units = shape === 'tall' ? (roomy ? 7.6 : 7) : shape === 'square' ? 6.2 : 5.2;
+  // A step smaller (to 85%) where that holds the title to two lines, then balanced at that size.
+  const lines = (a: number) => {
+    const el = k.text(x, 0, w, 1, title, bold(k, a));
+    return textLinesAt(el, el.textScale ?? 1, k.face);
+  };
+  let at = units;
+  while (lines(at) > 2 && at > units * 0.85) at *= 0.97;
+  const props = { ...bold(k, at), textAlignY: 'bottom' as const };
+  const t = block(k, x, u * 11, balancedWidth(k, w, title, props), title, props);
+  const l = muted(
+    block(k, x, below(k, t) + u * 2, w * 0.88, lead, type(k, shape === 'tall' ? 3.5 : 3.2)),
+  );
+  return { els: [t, l] as Element[], bottom: below(k, l) };
 }
 
 /** The title alone, as a square sets it (it drops the lead so the diagram keeps its size). */
 export function designTitle(k: Kit, w: number, title: string) {
-  const t = block(k, 0, k.u * 11, w, title, bold(k, 6.2));
+  const props = bold(k, 6.2);
+  const t = block(k, 0, k.u * 11, balancedWidth(k, w, title, props), title, props);
   return { els: [t] as Element[], bottom: below(k, t) };
+}
+
+// A browser fits a little more on a line than an export does, and a font may run a touch wider: a width is checked
+// from 95% to 115% of itself.
+export const WRAP_SLACK = [1.15, 1.1, 1.05, 1, 0.95];
+
+/** The lines a text breaks into where it is drawn: the export's own word wrap, read off its rendering. */
+export function drawnLines(el: TextElement): string[] {
+  const svg = renderElementsToSvg({ id: 'measure', name: 'measure', elements: [el] }, {});
+  return [...svg.matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((m) => m[1]!);
+}
+
+/** Whether a text, drawn `lw` wide, ends on a word alone on a line of its own. */
+export function endsAlone(el: TextElement, lw: number) {
+  const lines = drawnLines({ ...el, width: lw });
+  return lines.length > 1 && !lines[lines.length - 1]!.trim().includes(' ');
+}
+
+/** The width, up to `w`, at which a text of `props` never ends on a word alone on its last line: narrowed a step at a
+ *  time until its last line keeps two words across the range a browser and an export wrap within (`WRAP_SLACK`),
+ *  every word still whole, never below 60% of `w`; `w` where no such width is found. */
+export function balancedWidth(k: Kit, w: number, label: string, props: Partial<TextElement>) {
+  if (label.split(/\s+/).length < 3) return w;
+  const fine = (lw: number) => {
+    const el = k.text(0, 0, lw, 1, label, props);
+    return WRAP_SLACK.every((f) => !endsAlone(el, lw * f)) && wordsFitSafely(el);
+  };
+  for (let at = w; at >= w * 0.6; at *= 0.95) if (fine(at)) return at;
+  return w;
 }
 
 /** A text moved so its box's top sits `y` down the box. */
@@ -77,7 +131,7 @@ export function partInk<E extends Element>(tone: PartTone, el: E, quiet = false)
 
 export const MATRIX = {
   header: ['Riverside Food Bank', 'Volunteer ideas'] as const,
-  title: 'Start with the two quick wins',
+  title: 'Where to start: two quick wins',
   lead: 'Forty-two ideas from the March meeting, sorted by the good they do and the work they take.',
   work: ['Less work', 'More work'] as const,
   good: ['More good', 'Less good'] as const,
@@ -180,7 +234,7 @@ export function matrixPage(k: Kit): Element[] {
   const shape = shapeOf(k);
   const els: Element[] = [...header(k, ...MATRIX.header)];
   if (shape === 'wide') {
-    const cw = W * 0.3;
+    const cw = W * 0.33;
     const head = designIntro(k, cw, MATRIX.title, MATRIX.lead);
     const gx = cw + u * 7;
     return [
@@ -210,12 +264,12 @@ export function matrixPage(k: Kit): Element[] {
 
 export const SWEET = {
   header: ['Ashby Careers Service', 'Finding your path'] as const,
-  title: 'Find the work only you can do',
+  title: 'Find the work you were made for',
   lead: 'Where what you enjoy, what you are good at and what people will pay for all meet.',
   // Top left, top right, bottom: each quality and a line on it.
   circles: [
-    ['What you enjoy', 'Time flies when you do it'],
-    ['What you are good at', 'Friends ask you for help with it'],
+    ['What you love', 'Time flies when you do it'],
+    ['What you do well', 'Friends ask you for help with it'],
     ['What people pay for', 'Jobs posted near you this month'],
   ] as const,
   spot: 'YOUR NEXT JOB',
@@ -226,11 +280,15 @@ export const SWEET = {
 };
 
 // How far apart the circles' centres sit, as a share of their radius, and the drawn set's size in radii.
-const VENN_SPACING = 1;
+const VENN_SPACING = 1.2;
 const VENN_W = 2 + VENN_SPACING;
 const VENN_H = 2 + VENN_SPACING * 0.866;
 // How far from its circle's centre each quality is set, away from the other two, as a share of the radius.
-const LABEL_REACH = 0.46;
+// How far out from the meeting point each quality's words may sit, and how wide, as shares of a circle's radius: the
+// layout takes the pair that sets the words largest while every corner of their box stays inside its own circle and
+// clear of the other two.
+const LABEL_REACHES = [0.42, 0.48, 0.54, 0.6, 0.66];
+const LABEL_WIDTHS = [0.56, 0.64, 0.72, 0.8, 0.9];
 
 /** A name in bold over a line in the quieter ink, centred on (cx, cy), `w` wide, at `units`. */
 function centredPair(
@@ -269,21 +327,51 @@ function venn(k: Kit, x: number, y: number, w: number, h: number): Element[] {
   const els: Element[] = centres.map(([px, py]) =>
     tinted(k, 'circle', px - r, py - r, r * 2, r * 2, { opacity: 0.8, strokeWidth: 'medium' }),
   );
-  const spots = centres.map(([px, py]) => {
-    const dx = px - cx;
-    const dy = py - gy;
-    const len = Math.hypot(dx, dy) || 1;
-    return [px + (dx / len) * r * LABEL_REACH, py + (dy / len) * r * LABEL_REACH] as const;
-  });
-  const lw = r * 0.98;
-  const units = largest(4.8, 2.6, (a) =>
-    SWEET.circles.every(
-      ([name, line], i) =>
-        centredPair(k, spots[i]![0], spots[i]![1], lw, name, line, a).height <= r * 0.72,
-    ),
-  );
+  const spotsAt = (reach: number) =>
+    centres.map(([px, py]) => {
+      const dx = px - cx;
+      const dy = py - gy;
+      const len = Math.hypot(dx, dy);
+      return [px + (dx / len) * r * reach, py + (dy / len) * r * reach] as const;
+    });
+  const margin = k.u * 1.5;
+  // Whether a centred text's ink (its box's height, as wide as its words run, a little over) sits in the part of circle
+  // `i` the other two leave, every corner a margin clear of every outline.
+  const inRegion = (i: number, el: TextElement) => {
+    const ink = Math.min(el.width, textWordsWidth(el) * 1.08);
+    const mid = el.x - k.box.x + el.width / 2;
+    const top = el.y - k.box.y;
+    return [-1, 1].every((ex) =>
+      [top, top + el.height].every((py) => {
+        const px = mid + (ex * ink) / 2;
+        return centres.every(([ox, oy], j) => {
+          const d = Math.hypot(px - ox, py - oy);
+          return j === i ? d <= r - margin : d >= r + margin;
+        });
+      }),
+    );
+  };
+  const fits = (reach: number, share: number, a: number) => {
+    const spots = spotsAt(reach);
+    const lw = r * share;
+    return SWEET.circles.every(([name, line], i) => {
+      const [sx, sy] = spots[i]!;
+      const [named, said] = centredPair(k, sx, sy, lw, name, line, a).els as TextElement[];
+      return inRegion(i, named!) && inRegion(i, said!) && wordsFitSafely(named!);
+    });
+  };
+  let best = { reach: LABEL_REACHES[0]!, share: LABEL_WIDTHS[0]!, units: 0 };
+  for (const reach of LABEL_REACHES) {
+    for (const share of LABEL_WIDTHS) {
+      const a = largest(4.8, 2.2, (n) => fits(reach, share, n));
+      if (fits(reach, share, a) && a > best.units) best = { reach, share, units: a };
+    }
+  }
+  const spots = spotsAt(best.reach);
   SWEET.circles.forEach(([name, line], i) =>
-    els.push(...centredPair(k, spots[i]![0], spots[i]![1], lw, name, line, units).els),
+    els.push(
+      ...centredPair(k, spots[i]![0], spots[i]![1], r * best.share, name, line, best.units).els,
+    ),
   );
   const pill = accentPill(k, 0, 0, SWEET.spot, Math.min(3.2, r / k.u / 9));
   els.push({
