@@ -416,8 +416,8 @@ home page's look in both modes:
    front door's sky-to-violet gradient), a lede (an organisation holds all of a company's teams, in every app; its
    admins see everyone in it, decide who can join, and pay for Pro only where it's needed), two buttons and three
    ticks (Free to start, Pro for the teams you choose (with Pro on), Open source). Beside it, the organisation's
-   **People** tab captured from the real Explorer in a window frame, with two notes on it ("Everyone, with their
-   teams", "Make Admin, Remove Admin"). On a phone the capture stands under the words, without the notes.
+   **People** tab captured from the real Explorer in a window frame, with no notes laid over it (Thomas, 2026-12-13).
+   On a phone the capture stands under the words.
 2. **What an organisation gives you**, "One place for every team": one card per capability, each its words beside a
    capture, alternating sides, each washed with its own tint from the side its words are on:
    - **Teams** (sky): the Teams tab; Enter any team as its organisation's admin; Add a Team, or approve one asking to

@@ -7,8 +7,6 @@ import {
   lucideGitFork,
   lucideHistory,
   lucideLogIn,
-  lucideShieldCheck,
-  lucideUsers,
   lucideUserX,
 } from '@liveworkspace/icons/lucide';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
@@ -54,8 +52,6 @@ export const metadata: Metadata = {
 
 const CheckIcon = lucideGlyph(lucideCheck, 14);
 const ArrowIcon = lucideGlyph(lucideArrowRight, 16);
-const UsersIcon = lucideGlyph(lucideUsers, 16);
-const ShieldIcon = lucideGlyph(lucideShieldCheck, 16);
 
 const EYEBROW =
   'text-sm font-semibold tracking-[.18em] text-slate-500 uppercase dark:text-slate-400';
@@ -133,30 +129,13 @@ export default function OrganisationsPage() {
                 ))}
               </ul>
             </div>
-            <div className="lw-rise relative [animation-delay:150ms] sm:pb-6">
+            <div className="lw-rise relative [animation-delay:150ms]">
               <Capture
                 name="people"
                 title="Harbour Studio · People"
                 alt="An organisation’s People tab: everyone in it with the teams they are in, its admins marked, and Make Admin or Remove Admin on each row."
                 eager
               />
-              <div
-                aria-hidden
-                className="absolute -bottom-1 left-4 hidden gap-3 sm:flex lg:-left-6"
-              >
-                <span className="flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-slate-800 shadow-lg ring-1 shadow-slate-900/10 ring-slate-900/10 dark:bg-slate-800 dark:text-slate-100 dark:ring-white/10">
-                  <span className="text-sky-600 dark:text-sky-400">
-                    <UsersIcon />
-                  </span>
-                  <span className="text-optical-line">Everyone, with their teams</span>
-                </span>
-                <span className="flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-slate-800 shadow-lg ring-1 shadow-slate-900/10 ring-slate-900/10 dark:bg-slate-800 dark:text-slate-100 dark:ring-white/10">
-                  <span className="text-sky-600 dark:text-sky-400">
-                    <ShieldIcon />
-                  </span>
-                  <span className="text-optical-line">Make Admin, Remove Admin</span>
-                </span>
-              </div>
             </div>
           </div>
         </section>
