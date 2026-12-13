@@ -395,7 +395,10 @@ export const readPageOutput = {
   rev: z.number().describe('The page’s revision.'),
   markdown: z
     .string()
-    .describe('The page, or the part asked for, as Markdown. [[Title]] is a link to that page.'),
+    .describe(
+      'The page, or the part asked for, as Markdown. [[Title]] is a link to that page; ![alt](<gallery id>) a ' +
+        'picture on it, kept when the line is written back.',
+    ),
   chars: z.number().describe('How long the whole page is.'),
   left_out: z
     .number()
@@ -422,8 +425,9 @@ const markdown = (what: string) =>
     .min(1)
     .max(ARTICLE_MARKDOWN_MAX)
     .describe(
-      `${what} as Markdown: headings (#, ##, ###), lists, tables, code fences, quotes, links, and [[Title]] ` +
-        'for a link to the page of that title.',
+      `${what} as Markdown: headings (#, ##, ###), lists, tables, code fences, quotes, links, [[Title]] ` +
+        'for a link to the page of that title, and ![alt](src) for a picture, src a gallery image id (list_images) ' +
+        'or a public https URL (PNG, JPEG, WebP or GIF, up to 10 MB), fetched into the gallery first.',
     );
 
 // Send to Knowledge Base from an agent (liveworkspace/docs/specs/004-index/send-to-knowledge.md "Agents"): the item
@@ -499,7 +503,8 @@ export const suggestEditShape = {
     .max(SUGGEST_MAX_CHARS)
     .describe(
       'The Markdown to put in place of old_text, or to add at the end of the page when old_text is left out. ' +
-        'Empty ("") with old_text suggests removing that passage; it cannot be empty without old_text.',
+        'Empty ("") with old_text suggests removing that passage; it cannot be empty without old_text. ' +
+        '![alt](src) is a picture, src a gallery image id or a public https URL, fetched into the gallery now.',
     ),
   old_text: z
     .string()

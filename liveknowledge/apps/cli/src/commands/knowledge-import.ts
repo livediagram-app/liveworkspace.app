@@ -4,8 +4,9 @@
 // twenty pages a batch, into a new knowledgebase or an existing one. `--dry-run` prints the plan and writes nothing.
 //
 // What this door does not do, and says: a Confluence export is HTML, read through an inert DOM the CLI's runtime
-// has none of, so it is imported in the app; and the article Markdown the api takes has no picture form, so a
-// picture is left as its caption (the app's Import stores them).
+// has none of, so it is imported in the app; and the article Markdown the api takes places only pictures already in
+// the gallery (`![alt](<gallery id>)`), which an archive's are not, so a picture is left as its caption (the app's
+// Import stores them).
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, join, relative, sep } from 'node:path';
 import { knowledgePath, resolveDocument, type VerbContext } from '@liveknowledge/agent-verbs';

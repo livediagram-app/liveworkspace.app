@@ -19,22 +19,36 @@ import {
   mcpWritePage,
 } from '@liveknowledge/agent-verbs/mcp';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import { jsonBody, knowledgePath, labelPage } from '@liveknowledge/agent-verbs';
+import {
+  jsonBody,
+  knowledgePath,
+  labelPage,
+  withPictureUrlsUploaded,
+} from '@liveknowledge/agent-verbs';
+import type { ApiClient } from '@liveworkspace/api-client';
+import { MCP_GALLERY_WORDS } from './image-tools';
 import { knowledgeApi } from './knowledge-client';
 import { registerTool } from './tool-annotations';
 import { deepLink, errorResult, textResult } from './tool-helpers';
 import { createdNext } from './change-next';
 
+// The Markdown with its pictures' https URLs fetched into the caller's gallery and named by id (knowledgebase-for-
+// agents.md "Pictures in a page's Markdown"); a URL that fails is the tool's error, naming it.
+const withPictures = (api: ApiClient, markdown: string) =>
+  withPictureUrlsUploaded(api, markdown, { source: 'mcp', words: MCP_GALLERY_WORDS });
+
 export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpCreatePage, async (args, extra) => {
     const api = await knowledgeApi(server, env, extra);
+    const markdown =
+      args.markdown === undefined ? undefined : await withPictures(api, args.markdown);
     const { page, trust, aiWrite, sentFrom } = await api.json<
       CreatePageResponse & { sentFrom?: 'recorded' | 'not recorded' }
     >(
       knowledgePath(args.documentId, 'pages'),
       jsonBody('POST', {
         title: args.title,
-        markdown: args.markdown,
+        markdown,
         ...(args.parent ? { parent: args.parent } : {}),
         ...(args.sentFrom ? { sentFrom: args.sentFrom } : {}),
       }),
@@ -71,11 +85,12 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
         `A suggestion is at most ${SUGGEST_MAX_CHARS} characters (reason, old_text and new_text together); this one is ${size}. Suggest a smaller passage, or several suggestions.`,
       );
     const api = await knowledgeApi(server, env, extra);
+    const after = await withPictures(api, args.new_text);
     const { suggestion, pending } = await api.json<SuggestEditResponse>(
       knowledgePath(args.documentId, 'pages', args.page, 'suggestions'),
       jsonBody('POST', {
         reason: args.reason,
-        after: args.new_text,
+        after,
         ...(args.old_text ? { before: args.old_text } : {}),
       }),
     );
@@ -107,10 +122,12 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
         next: 'read_page reads it back; label_page takes a label off.',
       });
     }
+    const markdown =
+      args.markdown === undefined ? undefined : await withPictures(api, args.markdown);
     const answer = await api.json<PagesAnswer & { sentFrom?: 'recorded' | 'not recorded' }>(
       knowledgePath(args.documentId, 'pages', args.page),
       jsonBody('PUT', {
-        ...(args.markdown !== undefined ? { markdown: args.markdown } : {}),
+        ...(markdown !== undefined ? { markdown } : {}),
         ...(args.mode ? { mode: args.mode } : {}),
         // Under one heading of the page, and from another app's item (send-to-knowledge.md "Agents").
         ...(args.after ? { after: args.after } : {}),

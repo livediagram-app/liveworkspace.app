@@ -37,3 +37,4 @@ export {
   type TreeRowFields,
   type TrustFields,
 } from './trust';
+export { PAGE_PICTURE_URLS_MAX, withPictureUrlsUploaded } from './page-pictures';
