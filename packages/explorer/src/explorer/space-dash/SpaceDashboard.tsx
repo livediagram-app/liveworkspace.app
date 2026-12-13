@@ -69,13 +69,27 @@ import {
   moveIn,
 } from './space-layout';
 import { useSpaceLayout } from './useSpaceLayout';
-import { SpaceEditBar } from './SpaceEditBar';
+import { WidgetEditBar } from '../home/WidgetEditBar';
+import type { DashSpace } from './more-cards-model';
 import { widgetName } from '../home/HomeDashboard';
 import type { AddStep, ExtraOffer } from '../home/AddWidgetDialog';
 import type { DashEmptyKind } from '../home/DashEmpty';
 import { AddWidgetIcon, LayoutIcon, ResetIcon } from '../home/home-icons';
 
+// The widgets added on 2026-12-13, each only when a layout holds it: one chunk, loaded on demand.
+const more = () => import('./MoreCards');
+const WaitingCard = lazy(() => more().then((m) => ({ default: m.WaitingCard })));
+const DueSoonCard = lazy(() => more().then((m) => ({ default: m.DueSoonCard })));
+const FormsCard = lazy(() => more().then((m) => ({ default: m.FormsCard })));
+const AutomationsCard = lazy(() => more().then((m) => ({ default: m.AutomationsCard })));
+const CallsCard = lazy(() => more().then((m) => ({ default: m.CallsCard })));
+const PinnedCard = lazy(() => more().then((m) => ({ default: m.PinnedCard })));
+const UsedCard = lazy(() => more().then((m) => ({ default: m.UsedCard })));
 const AddedWidget = lazy(() => import('../home/AddedWidget'));
+// Live Now, only when the space's layout holds it: Home's widget, loaded on demand.
+const LiveNowWidget = lazy(() =>
+  import('../home/LiveNowWidget').then((m) => ({ default: m.LiveNowWidget })),
+);
 const AddWidgetDialog = lazy(() =>
   import('../home/AddWidgetDialog').then((m) => ({ default: m.AddWidgetDialog })),
 );
@@ -84,6 +98,11 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   const { viewerId, onCreate, client, onWorkspace } = useExplorer();
   const dashTeam = useDashTeam();
   const { dash, error, retry } = useSpaceDash(team);
+  const { hasInbox } = useExplorer();
+  // Where this Dashboard's Inbox-based widgets narrow to: this space (owner, 2026-12-13).
+  const dashSpace = useMemo<DashSpace>(() => ({ all: false, team }), [team]);
+  // An answer is in: a widget its index sends nothing for is left out.
+  const rawShown = dash !== null;
   const gallery = useDashGallery(team);
   const { gallery: galleryHost } = useSpaceHosts(team);
   const now = useClock();
@@ -259,6 +278,16 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     people: Boolean(people && team),
     trash: showTrash,
     activity: true,
+    live: !dash || Boolean(dash.live),
+    // From the Inbox read: shown wherever the Explorer has an Inbox.
+    waiting: hasInbox,
+    due: hasInbox,
+    forms: hasInbox,
+    automations: hasInbox,
+    // From the Dashboard's read: left out against an index older than them.
+    calls: !rawShown || Boolean(dash?.calls),
+    pinned: !rawShown || Boolean(dash?.pins),
+    used: !rawShown || Boolean(dash?.used),
     // Only while the space is on Free, with Pro switched on: nothing to remove or add back otherwise.
     // A team's: its admins only (owner, 2026-12-12), so a member can neither see it nor add it back.
     pro: spaceFree && (!team || Boolean(dashTeam?.admin)),
@@ -362,6 +391,65 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             to={trashTo}
           />
         );
+      case 'live':
+        return (
+          <Suspense fallback={null}>
+            <LiveNowWidget
+              live={dash?.live ?? NONE_LIVE}
+              loading={loading}
+              look="narrow"
+              viewerId={viewerId}
+              twoLine
+            />
+          </Suspense>
+        );
+      case 'waiting':
+        return (
+          <Suspense fallback={null}>
+            <WaitingCard space={dashSpace} />
+          </Suspense>
+        );
+      case 'due':
+        return (
+          <Suspense fallback={null}>
+            <DueSoonCard space={dashSpace} />
+          </Suspense>
+        );
+      case 'forms':
+        return (
+          <Suspense fallback={null}>
+            <FormsCard space={dashSpace} />
+          </Suspense>
+        );
+      case 'automations':
+        return (
+          <Suspense fallback={null}>
+            <AutomationsCard space={dashSpace} />
+          </Suspense>
+        );
+      case 'calls':
+        return (
+          <Suspense fallback={null}>
+            <CallsCard
+              space={dashSpace}
+              live={dash?.calls ?? NONE_CALLS}
+              loading={loading}
+              failed={failed}
+            />
+          </Suspense>
+        );
+      case 'pinned':
+        return (
+          <Suspense fallback={null}>
+            <PinnedCard pins={dash?.pins ?? NONE_PINS} loading={loading} failed={failed} />
+          </Suspense>
+        );
+      case 'used':
+        return (
+          <Suspense fallback={null}>
+            <UsedCard used={dash?.used ?? NONE_USED} loading={loading} failed={failed} />
+          </Suspense>
+        );
       case 'activity':
         return (
           <ActivityCard
@@ -429,14 +517,16 @@ export function SpaceDashboard({ team }: { team: string | null }) {
         data-space-widget={id}
         className={`flex min-w-0 flex-col ${STACK[id] ?? ''} ${
           editing
-            ? 'rounded-2xl ring-2 ring-brand-200 ring-offset-2 ring-offset-transparent dark:ring-brand-400/30'
+            ? // One framed panel, the move bar its top strip, as on Home: no gap between the bar and the card.
+              'overflow-hidden rounded-2xl ring-2 ring-brand-200 dark:ring-brand-400/30 [&>*:last-child]:rounded-t-none [&>*:last-child]:border-t-0'
             : ''
         }`}
       >
         {editing ? (
-          <SpaceEditBar
+          <WidgetEditBar
             name={nameOf(id)}
             place={at}
+            column={COLUMN_NAMES[at.column] ?? 'Column'}
             onGrab={(e) => {
               const el = (e.currentTarget as HTMLElement).closest<HTMLElement>(
                 '[data-space-widget]',
@@ -601,6 +691,14 @@ const CARD_NAMES: Record<SpaceCardId, string> = {
   people: 'People',
   trash: 'Trash',
   activity: 'Activity',
+  live: 'Live Now',
+  waiting: 'Waiting on Me',
+  due: 'Due Soon',
+  calls: 'Calls',
+  pinned: 'Pinned',
+  forms: 'Form Responses',
+  automations: 'Automations',
+  used: 'Most Used',
   pro: 'Upgrade to Pro',
 };
 const CARD_LINES: Record<SpaceCardId, string> = {
@@ -611,6 +709,14 @@ const CARD_LINES: Record<SpaceCardId, string> = {
   people: 'Who is in the team, and what each is doing.',
   trash: 'What is in the Trash, and what leaves it soonest.',
   activity: 'The latest edits, comments and shares.',
+  live: 'What is being worked on right now, and who by.',
+  waiting: 'Mentions, questions, actions and requests that need you.',
+  due: 'Your cards due in the next seven days, and any past due.',
+  calls: 'Calls going on in this work, and the ones you’re invited to.',
+  pinned: 'Your pinned files here, in your order.',
+  forms: 'New responses to forms on your plans.',
+  automations: 'What your Automations told you lately.',
+  used: 'What you open most here over two weeks.',
   pro: 'What Pro adds here, and how to upgrade.',
 };
 const CARD_ART: Record<SpaceCardId, DashEmptyKind> = {
@@ -621,10 +727,22 @@ const CARD_ART: Record<SpaceCardId, DashEmptyKind> = {
   people: 'live',
   trash: 'gone',
   activity: 'live',
+  live: 'live',
+  waiting: 'inbox',
+  due: 'cards',
+  calls: 'live',
+  pinned: 'pinned',
+  forms: 'inbox',
+  automations: 'inbox',
+  used: 'used',
   pro: 'used',
 };
 
 const NONE_RECENT: never[] = [];
+const NONE_LIVE: never[] = [];
+const NONE_CALLS: never[] = [];
+const NONE_PINS: never[] = [];
+const NONE_USED: never[] = [];
 
 /** Faces the People stat shows before "+N". */
 const FACES_SHOWN = 4;

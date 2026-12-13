@@ -6,11 +6,12 @@
 import {
   formatTierLimit,
   limitRow,
-  TIER_LIMITS,
   TIER_NAMES,
   type LimitKey,
   type OwnerScope,
   type PaidTier,
+  proHighlights,
+  type ProHighlight,
 } from '@liveworkspace/subscription';
 import type { SubscriptionLoad } from '@liveworkspace/subscription-ui';
 
@@ -38,49 +39,9 @@ export function dashProOffer(load: SubscriptionLoad, team: string | null): DashP
   return { kind: row.role === 'admin' ? 'admin' : 'member', owner: row.owner };
 }
 
-/** One of the four things Pro adds that matter most (owner, 2026-12-12: the biggest steps up, not this page's own
- *  limits): a short title and its detail, each figure from the tiers' own table. */
-export type DashProFeature = {
-  key: 'history' | 'ai' | 'storage' | 'publish';
-  title: string;
-  detail: string;
-};
-
-export function dashProFeatures(tier: PaidTier): DashProFeature[] {
-  const free = TIER_LIMITS.free;
-  const paid = TIER_LIMITS[tier];
-  const figure = (key: LimitKey, t: 'free' | PaidTier) => formatTierLimit(limitRow(key), t);
-  const each = tier === 'team' ? ' a member' : '';
-  // The figure alone ("25 GB"), without the per-member words the comparison adds.
-  const storage = (t: 'free' | PaidTier) =>
-    figure('imageStorageBytes', t).replace(/ a member$/, '');
-  const times = Math.round(paid.aiCreditsPerMonth / free.aiCreditsPerMonth);
-  return [
-    {
-      key: 'history',
-      title:
-        paid.historyDays === null
-          ? 'Unlimited Version History'
-          : `${paid.historyDays} Days of History`,
-      detail: `Every snapshot kept, not just ${free.historyDays} days`,
-    },
-    {
-      key: 'ai',
-      title: `${times}× the AI`,
-      detail: `${paid.aiCreditsPerMonth} credits a month${each}, up from ${free.aiCreditsPerMonth}`,
-    },
-    {
-      key: 'storage',
-      title: `${storage(tier)} of Storage${tier === 'team' ? ' Each' : ''}`,
-      detail: `For images and files, up from ${storage('free')}`,
-    },
-    {
-      key: 'publish',
-      title: 'Publish to the Web',
-      detail: 'Public roadmaps and knowledgebases',
-    },
-  ];
-}
+/** One of the four things Pro adds that matter most: the shared list (@liveworkspace/subscription "highlights"). */
+export type DashProFeature = ProHighlight;
+export const dashProFeatures = proHighlights;
 
 /** The paid tier a space would move to: Pro for My Work, Pro for Teams for a team. */
 export const dashProTier = (offer: DashProOffer): PaidTier =>

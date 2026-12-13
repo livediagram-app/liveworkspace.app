@@ -252,7 +252,6 @@ function LocalContinueCard({
 
 /** One of Before That's runner-ups: a small thumbnail, the name and when. */
 function BeforeRow({ activity, now }: { activity: Activity<Candidate>; now: number | null }) {
-  const { Link, itemHref } = useExplorer();
   const { host } = useThisBrowserItems();
   const item = activity.item;
   const title = item.title || 'Untitled';
@@ -277,17 +276,48 @@ function BeforeRow({ activity, now }: { activity: Activity<Candidate>; now: numb
     </>
   );
   const cls = `flex min-h-12 min-w-0 items-center gap-2 rounded-xl p-1.5 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${FOCUS_RING}`;
+  // An indexed item gets the ⋯ menu, right-click, rename and drag every Home card has (owner, 2026-12-13).
+  if (index) return <IndexBeforeRow item={item} body={body} cls={cls} />;
   return (
     <Tooltip label={title}>
-      {index ? (
-        <Link href={itemHref(item)} aria-label={title} className={cls}>
-          {body}
-        </Link>
-      ) : (
-        <a href={host?.itemHref(item)} aria-label={title} className={cls}>
-          {body}
-        </a>
-      )}
+      <a href={host?.itemHref(item)} aria-label={title} className={cls}>
+        {body}
+      </a>
     </Tooltip>
+  );
+}
+
+/** A runner-up from the index: Home's item handle, so its ⋯ menu sits on the row's right and Rename renames in place. */
+function IndexBeforeRow({ item, body, cls }: { item: ShownItem; body: ReactNode; cls: string }) {
+  const handle = useHomeItem(item);
+  const { Link } = handle;
+  return (
+    <div
+      data-item-card={item.id}
+      className="group relative min-w-0"
+      onContextMenu={handle.menu.onContextMenu}
+      {...handle.drag}
+    >
+      {handle.renaming ? (
+        <div className={`${cls} pr-1.5`}>
+          <HomeItemName
+            handle={handle}
+            item={item}
+            className="text-[13px] font-semibold leading-5 text-[#17153a] dark:text-slate-100"
+          />
+        </div>
+      ) : (
+        <Tooltip label={handle.title}>
+          <Link href={handle.bits.href} aria-label={handle.title} className={`${cls} pr-9`}>
+            {body}
+          </Link>
+        </Tooltip>
+      )}
+      {handle.renaming ? null : (
+        <span className="absolute right-1 top-1/2 flex -translate-y-1/2">
+          <HomeItemMenu handle={handle} item={item} className="!size-7" />
+        </span>
+      )}
+    </div>
   );
 }

@@ -55,6 +55,14 @@ const ABOUT: Record<HomeAddedKind, { name: string; line: string }> = {
   },
   trash: { name: 'Trash', line: 'What is in the Trash, and what leaves it soonest.' },
   activity: { name: 'Activity', line: 'The latest edits, comments and shares.' },
+  waiting: {
+    name: 'Waiting on Me',
+    line: 'Mentions, questions, actions and requests that need you.',
+  },
+  due: { name: 'Due Soon', line: 'Your cards due in the next seven days, and any past due.' },
+  calls: { name: 'Calls', line: 'Calls going on in your work, and the ones you’re invited to.' },
+  forms: { name: 'Form Responses', line: 'New responses to forms on your plans.' },
+  automations: { name: 'Automations', line: 'What your Automations told you lately.' },
 };
 
 /** Each kind's picture in the list. */
@@ -66,6 +74,11 @@ const ART_OF: Record<HomeAddedKind, DashEmptyKind> = {
   links: 'pinned',
   trash: 'gone',
   activity: 'live',
+  waiting: 'inbox',
+  due: 'cards',
+  calls: 'live',
+  forms: 'inbox',
+  automations: 'inbox',
 };
 
 /** A widget a space's Dashboard offers beyond Home's kinds (one it left out of its layout), added as it is. */
