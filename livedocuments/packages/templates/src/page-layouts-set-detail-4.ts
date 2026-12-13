@@ -219,26 +219,55 @@ function specGrid(
   const colGap = u * 5;
   const cw = (w - colGap * (cols - 1)) / cols;
   const perCol = Math.ceil(SPEC.specs.length / cols);
+  const lineH = block(k, x, y, cw, 'X', bold(k, units)).height;
   const els: Element[] = [];
-  let end = y;
-  for (let c = 0; c < cols; c += 1) {
-    let ry = y;
-    SPEC.specs.slice(c * perCol, (c + 1) * perCol).forEach(([label, value], i, rows) => {
+  let oneLine = true;
+  let ry = y;
+  // Row by row, so the two columns' rules line up: each row as tall as its taller value.
+  for (let r = 0; r < perCol; r += 1) {
+    let rowEnd = ry;
+    for (let c = 0; c < cols; c += 1) {
+      const spec = SPEC.specs[c * perCol + r];
+      if (!spec) continue;
+      const [label, value] = spec;
       const cx = x + c * (cw + colGap);
       const lb = kicker(k, cx, ry + u * 1.5, cw, label);
       const v = block(k, cx, ry + u * 6.5, cw, value, bold(k, units));
+      if (v.height > lineH + 1) oneLine = false;
       els.push(hairline(k, cx, ry, cw), lb, v);
-      ry = below(k, v) + (i < rows.length - 1 ? gap : 0);
-    });
-    end = Math.max(end, ry);
+      rowEnd = Math.max(rowEnd, below(k, v));
+    }
+    ry = rowEnd + (r < perCol - 1 ? gap : 0);
   }
-  return { els, end };
+  return { els, end: ry, oneLine };
 }
 
 /** Spec Sheet: a header line, the name as the title and a lead, a picture of the thing, eight specifications in two
  *  columns, and at the foot the headline figure set large beside what it measures under an accent pill; a square sets
  *  the picture and figure down the left and the specs down the right, a landscape page the title, lead and figure down
  *  the left and the picture and specs down the right. */
+/** The specs as one list from (x, y) across `w` (a square), `gap` between rows: each over a hairline, its name as a
+ *  kicker at the left and its value in bold beside it, so every row lines up. Returns them, where they end and whether
+ *  each value kept to one line. */
+function specList(k: Kit, x: number, y: number, w: number, units: number, gap: number) {
+  const { u } = k;
+  const lw = w * 0.38;
+  const vx = x + lw + u * 2;
+  const vw = x + w - vx;
+  const lineH = block(k, vx, y, vw, 'X', bold(k, units)).height;
+  const els: Element[] = [];
+  let oneLine = true;
+  let ry = y;
+  SPEC.specs.forEach(([label, value], i) => {
+    const v = block(k, vx, ry + u * 1.6, vw, value, bold(k, units));
+    if (v.height > lineH + 1) oneLine = false;
+    const lb = kicker(k, x, 0, lw, label) as TextElement;
+    els.push(hairline(k, x, ry, w), placeAt(k, lb, ry + u * 1.6 + (lineH - lb.height) / 2), v);
+    ry = below(k, v) + (i < SPEC.specs.length - 1 ? gap : 0);
+  });
+  return { els, end: ry, oneLine };
+}
+
 export function specSheetPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -246,7 +275,14 @@ export function specSheetPage(k: Kit): Element[] {
   const top = header(k, ...SPEC.header);
   const minGap = u * 1.5;
   const fill = (x: number, y: number, w: number, cols: number, max: number) => {
-    const units = largest(max, 2.6, (a) => specGrid(k, x, y, w, cols, a, minGap).end <= H);
+    // As large as fits, each value kept to one line where any size can.
+    const fits = (a: number, whole: boolean) => {
+      const g = specGrid(k, x, y, w, cols, a, minGap);
+      return g.end <= H && (!whole || g.oneLine);
+    };
+    const units = fits(2.4, true)
+      ? largest(max, 2.4, (a) => fits(a, true))
+      : largest(max, 2.4, (a) => fits(a, false));
     const used = specGrid(k, x, y, w, cols, units, minGap).end;
     const rows = Math.ceil(SPEC.specs.length / cols);
     return specGrid(k, x, y, w, cols, units, spread(H - y, used - y, rows - 1, minGap)).els;
@@ -274,7 +310,20 @@ export function specSheetPage(k: Kit): Element[] {
   const specsAt = (x: number, w: number, units: number) =>
     specGrid(k, x, 0, w, 2, units, minGap).end;
   if (shape === 'square') {
-    const lw = W * 0.4;
+    // The specs as one list down the right, as large as keeps each value to a line, spread to the foot.
+    const list = (x: number, y: number, w: number) => {
+      const fits = (a: number, whole: boolean) => {
+        const l = specList(k, x, y, w, a, minGap);
+        return l.end <= H && (!whole || l.oneLine);
+      };
+      const units = fits(2.4, true)
+        ? largest(3.4, 2.4, (a) => fits(a, true))
+        : largest(3.4, 2.4, (a) => fits(a, false));
+      const used = specList(k, x, y, w, units, minGap).end;
+      const g = spread(H - y, used - y, SPEC.specs.length - 1, minGap);
+      return specList(k, x, y, w, units, Math.min(g, u * 4)).els;
+    };
+    const lw = W * 0.38;
     const f = specFigure(k, 0, 0, lw, 12, true);
     const fy = H - f.end;
     const rx = lw + u * 6;
@@ -283,7 +332,7 @@ export function specSheetPage(k: Kit): Element[] {
       ...head.els,
       k.image(0, y0, lw, fy - u * 5 - y0),
       ...f.els.map((el) => placeAt(k, el, el.y - k.box.y + fy)),
-      ...fill(rx, y0, W - rx, 2, 3.4),
+      ...list(rx, y0, W - rx),
     ];
   }
   const roomy = H / u >= 140;

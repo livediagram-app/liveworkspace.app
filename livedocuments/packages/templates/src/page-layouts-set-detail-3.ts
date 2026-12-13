@@ -101,16 +101,16 @@ function pointRows(k: Kit, x: number, y: number, w: number, units: number, gap: 
 }
 
 /** Versus: a header line, the title (who wins and the catch) and a lead, the two names either side of the score, five
- *  points down a spine and the verdict at the foot; a square and a landscape page set the title, lead and verdict down the
- *  left and the score and points down the right. */
+ *  points down a spine and the verdict at the foot; a landscape page sets the title, lead and verdict down the left and
+ *  the score and points down the right, a square stacks them like a tall page. */
 export function versusPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const shape = shapeOf(k);
   const top = header(k, ...VERSUS.header);
-  // A square sets its points beside the title too, so the rows keep their size.
-  const wide = shape !== 'tall';
-  const lw = wide ? W * (shape === 'square' ? 0.36 : 0.32) : W;
+  // A square stacks like a tall page, so each side's values and the names have the page's width and keep to a line.
+  const wide = shape === 'wide';
+  const lw = wide ? W * 0.32 : W;
   const head = detailIntro(k, lw, VERSUS.title, VERSUS.lead);
   const foot = footLine(k, 0, lw, VERSUS.verdict, true);
   const rx = wide ? lw + u * 7 : 0;

@@ -1950,8 +1950,9 @@ Picked from three designs each ([design options](https://claude.ai/artifact/7KRx
   ("1 : 4"); five points over hairlines, each named in the middle (bold, quieter), the left value set right and the right
   value set left, the winner's in bold with an accent dot on its side of the spine, the loser's quieter; the verdict in
   bold over a hairline at the foot. The winners are drawn, not read from the words: the left side wins point 1 and the
-  right side points 2 to 5, which the whenToUse says. A square and a landscape page set the title, lead and verdict down
-  the left and the score and points down the right. _When_: two products, options or ways of working on a few points; one decision's
+  right side points 2 to 5, which the whenToUse says. A landscape page sets the title, lead and verdict down the left
+  and the score and points down the right; a square stacks them like a tall page, so each value and name keeps to a
+  line. _When_: two products, options or ways of working on a few points; one decision's
   case for and against is Pros and Cons, three or more options a Feature Matrix.
 - **SWOT** (`swot`). _Purpose_: strengths, weaknesses, opportunities and threats: where a plan starts. _Leads the eye_:
   the quadrant the title names (Opportunities in the sample), solid in the accent. _Parts_: a header line; the title
@@ -1968,7 +1969,8 @@ Picked from three designs each ([design options](https://claude.ai/artifact/7KRx
   what they want and what gets in their way. _Leads the eye_: their words, set large beside the accent quote disc.
   _Parts_: a header line; a round portrait beside the name in display type and their role (quieter); the quote disc and
   their words in bold; Goals and Frustrations side by side, each a kicker over three items in bold over hairlines; a
-  hairline over a stat row of their numbers (age, hours of admin, players), borderless in the theme's ink. A square and
+  hairline over a stat row of their numbers (age, hours of admin, players), borderless in the theme's ink (the brand
+  accent on a dark page, [Stat row](../009-elements/stat-row.md) "On a dark page"). A square and
   a landscape page set the portrait, name and role down the left and the words and lists down the right, with the
   numbers across the page's full width at the foot (under the right side only where the role runs down to them), so
   every caption keeps its words whole.
@@ -1977,10 +1979,12 @@ Picked from three designs each ([design options](https://claude.ai/artifact/7KRx
 - **Spec Sheet** (`spec-sheet`, new). _Purpose_: one product or thing read up close: what it is, the figure that sells
   it and its specifications. _Leads the eye_: the headline figure set in display type under its accent pill. _Parts_: a
   header line (maker and product, model year); the name as the title and a quiet lead; a picture of the thing; eight
-  specifications in two columns, each over a hairline, its label in quiet capitals over its value in bold; and at the
+  specifications in two columns, row by row so the columns' rules line up, each over a hairline, its label in quiet
+  capitals over its value in bold, kept to a line where any size allows; and at the
   foot, over a hairline, the accent pill naming the figure (Range), the figure ("80 km") and what it measures beside it,
   quieter (at the foot, so no specification reads as the figure's caption). A square sets
-  the picture and the figure down the left and the specifications in two columns down the right; a landscape page sets
+  the picture and the figure down the left and the specifications as one list down the right, each row its label at the
+  left and its value beside it; a landscape page sets
   the title, lead and figure down the left and the picture and specifications down the right. _When_: a product, a
   vehicle, a venue or a plan's terms with up to eight facts; options compared are Versus or a Feature Matrix.
 - **Pros and Cons** (`pros-cons`). _Purpose_: one decision weighed: the case for, the case against and the call.
@@ -1988,7 +1992,9 @@ Picked from three designs each ([design options](https://claude.ai/artifact/7KRx
   when); the question as the title and a quiet lead; the call's pill and one bold line on why; the case for and the case
   against side by side, each its tally in bold display type ("4 for"; "3 against", quieter) over its points, each over a
   hairline with a tick or a cross beside its name in bold and a quiet line; what happens next over a hairline at the
-  foot. A square and a landscape page set the question, call and foot down the left and the two sides down the right.
+  foot. Each tally keeps to one line (a step smaller where its column is narrow), so both sides' points start level. A
+  landscape page sets the question, call and foot down the left and the two sides down the right; a square sets the
+  question and the call side by side across the top and the two sides under them across the page.
   _When_: one
   decision to make; two things compared point by point are Versus.
 

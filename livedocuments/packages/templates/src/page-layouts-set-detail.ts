@@ -51,17 +51,37 @@ export const PROS_CONS = {
   foot: 'Trial from July · we review it together in December',
 };
 
+/** The largest a side's tally is set at `units` that keeps it to one line across `w`. */
+function tallyUnits(k: Kit, s: number, w: number, units: number) {
+  const tally = PROS_CONS.sides[s]![0];
+  const one = (a: number) => block(k, 0, 0, w, 'X', bold(k, a)).height;
+  const fits = (a: number) => block(k, 0, 0, w, tally, bold(k, a)).height <= one(a) + 1;
+  return [1.9, 1.7, 1.5, 1.3].map((f) => units * f).find(fits) ?? units * 1.3;
+}
+
 /** One side's tally and its points from (x, y) across `w`, `gap` between points: the tally in bold display type (the
- *  case against quieter), then each point over a hairline, a tick or cross beside its name in bold and a quiet line.
- *  Returns them and where they end. */
-function side(k: Kit, s: number, x: number, y: number, w: number, units: number, gap: number) {
+ *  case against quieter) at `tallyAt`, then each point over a hairline, a tick or cross beside its name in bold and a
+ *  quiet line, each point `pitch` tall where given so the rows keep one rhythm. Returns them, where they end and its
+ *  tallest point. */
+function side(
+  k: Kit,
+  s: number,
+  x: number,
+  y: number,
+  w: number,
+  units: number,
+  gap: number,
+  tallyAt: number,
+  pitch?: number,
+) {
   const { u } = k;
   const [tally, icon, points] = PROS_CONS.sides[s]!;
-  const t = block(k, x, y, w, tally, bold(k, units * 1.9));
+  const t = block(k, x, y, w, tally, bold(k, tallyAt));
   const els: Element[] = [s === 0 ? t : muted(t)];
   let py = below(k, t) + u * 2;
   const d = u * units * 1.05;
   const tx = x + d + u * 2.5;
+  let tallest = 0;
   points.forEach(([name, line], i) => {
     const nm = block(k, tx, py + u * 1.8, x + w - tx, name, bold(k, units));
     const l = muted(block(k, tx, below(k, nm), x + w - tx, line, type(k, units * 0.85)));
@@ -71,9 +91,11 @@ function side(k: Kit, s: number, x: number, y: number, w: number, units: number,
       nm,
       l,
     );
-    py = below(k, l) + (i < points.length - 1 ? gap : 0);
+    tallest = Math.max(tallest, below(k, l) - py);
+    const next = pitch === undefined ? below(k, l) : Math.max(below(k, l), py + pitch);
+    py = next + (i < points.length - 1 ? gap : 0);
   });
-  return { els, end: py };
+  return { els, end: py, tallest };
 }
 
 /** The call in an accent pill and why in bold, from (x, y) across `w`. Returns them and where they end. */
@@ -89,28 +111,41 @@ function call(k: Kit, x: number, y: number, w: number, units: number) {
 
 /** Pros and Cons: a header line, the question as the title and a lead, the call in an accent pill and why in bold, the
  *  case for and the case against side by side, each its tally set large over its points, and what happens next at the
- *  foot; a square and a landscape page set the question, call and foot down the left and the two sides down the right. */
+ *  foot; a landscape page sets the question, call and foot down the left and the two sides down the right, a square the
+ *  question and the call across the top and the two sides under them. */
 export function prosConsPage(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
   const shape = shapeOf(k);
   const top = header(k, ...PROS_CONS.header);
-  // A square sets the two sides beside the question too, so their points keep their size.
-  const wide = shape !== 'tall';
-  const lw = wide ? W * (shape === 'square' ? 0.36 : 0.34) : W;
+  const square = shape === 'square';
+  const wide = shape === 'wide';
+  // A square sets the question and the call side by side across the top and the two sides under them across the page,
+  // so each point's name keeps to a line; a landscape page sets the question, call and foot down the left.
+  const lw = wide ? W * 0.34 : square ? W * 0.5 : W;
   const head = detailIntro(k, lw, PROS_CONS.title, PROS_CONS.lead);
-  const foot = footLine(k, 0, lw, PROS_CONS.foot);
-  const callAt = (a: number) => call(k, 0, head.bottom + u * 5, lw, a);
-  const c = callAt(wide ? largest(3.6, 2.4, (a) => callAt(a).end <= foot.top - u * 4) : 4);
+  const foot = footLine(k, 0, wide ? lw : W, PROS_CONS.foot);
+  const cx = square ? lw + u * 6 : 0;
+  const cw0 = square ? W - cx : lw;
+  const cy = square ? u * 12 : head.bottom + u * 5;
+  const callAt = (a: number) => call(k, cx, cy, cw0, a);
+  const c = wide
+    ? callAt(largest(3.6, 2.4, (a) => callAt(a).end <= foot.top - u * 4))
+    : callAt(square ? 3 : 4);
   const rx = wide ? lw + u * 7 : 0;
   const rw = W - rx;
-  const y0 = wide ? u * 11 : c.end + u * 7;
+  const y0 = wide ? u * 11 : square ? Math.max(head.bottom, c.end) + u * 2.5 : c.end + u * 7;
   const end = wide ? H : foot.top - u * 4;
   const colGap = u * 6;
   const cw = (rw - colGap) / 2;
-  const minGap = u * 1.5;
-  const both = (units: number, gap: number) =>
-    [0, 1].map((s) => side(k, s, rx + s * (cw + colGap), y0, cw, units, gap));
+  const minGap = u * (square ? 1 : 1.5);
+  // Both tallies at one size and every point at one pitch, so the two sides' rows start and run level.
+  const both = (units: number, gap: number) => {
+    const tallyAt = Math.min(tallyUnits(k, 0, cw, units), tallyUnits(k, 1, cw, units));
+    const at = (pitch?: number) =>
+      [0, 1].map((s) => side(k, s, rx + s * (cw + colGap), y0, cw, units, gap, tallyAt, pitch));
+    return at(Math.max(...at().map((sd) => sd.tallest)));
+  };
   const max = shape === 'tall' ? (H / u >= 140 ? 4.2 : 3.9) : 3.5;
   const units = largest(max, 2, (a) => both(a, minGap).every((sd) => sd.end <= end));
   const used = both(units, minGap)[0]!.end;
