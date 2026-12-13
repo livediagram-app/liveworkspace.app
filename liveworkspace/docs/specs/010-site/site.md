@@ -643,7 +643,7 @@ built once here. It is shown here and, through each switched-on app's router, at
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
   view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
-  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings**, **Notifications** (the bell) and
+  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Google Drive's sync icon** (only while the person's Drive is connected; [drive.md](../005-drive/drive.md#the-explorers-sync-indicator)), **Settings**, **Notifications** (the bell) and
   **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), Search and
   Appearance named beside their icons on a wide screen (`md` up) and icons alone on a narrow one, Settings and the bell icons alone at every width (Settings named in its hover card, Work Tracker 1674), each 4px from the next from `sm` up so the space after
   Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and
@@ -951,6 +951,10 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   account and every app, in one place". A pushed pane's name takes the title's place on a phone, and the pane opens
   under the shared back bar (`BackBar`, `@liveworkspace/ui`) to the screen that pushed it, the pane's name as its
   chip.
+- **Opened on a section.** Opened on a section (`?settings=…&section=<id>`, as Cloud Sync's way back from Google is), the
+  pane scrolls its heading to the top and moves focus to it, so a screen reader starts there. The
+  heading is a focus target only (`tabIndex -1`, never reached by Tab), so it draws no focus ring, light or dark: a
+  ring there read as a stray outline round "CLOUD SYNC" (owner's review of Work Tracker 1780, 2026-12-13).
 - **The switch.** Opened for an app, the header has the Explorer's switch: the app's logo and name, and **All** with
   liveworkspace's logo. The two sides are one panel and one set of categories (below): **All** shows every row, and
   the app's side, signed in, shows only the rows that apply to that app (each row's apps, below), and only the

@@ -33,13 +33,14 @@ Scope, by file:
 | `liveworkspace/apps/drive/src/mirror/inbound.ts`        | `readChanges`, `applyInbound`, `adoptExisting`                                                                               |
 | `liveworkspace/apps/drive/src/mirror/outbound.ts`       | `runOutbound`, `isRunFatal`                                                                                                  |
 | `liveworkspace/apps/drive/src/mirror/meter.ts`          | `SubrequestMeter`, `BudgetSpent`, `meteredFetch`, `meteredDoors`                                                             |
-| `liveworkspace/apps/drive/src/mirror/answers.ts`        | `connectionAnswer`, `marksAnswer`                                                                                            |
+| `liveworkspace/apps/drive/src/mirror/answers.ts`        | `connectionAnswer`, `marksAnswer`, `pendingOf` (what the next pass will write)                                               |
 | `liveworkspace/apps/drive/src/mirror/store.ts`          | `MirrorStore`: the object's SQLite                                                                                           |
 | `packages/drive/src/constants.ts`                       | Every timing and size; `appProperties` keys; `isDriveId`; `driveRootName`                                                    |
 | `packages/drive/src/formats.ts`                         | `APP_FILE_FORMATS`, `driveFileName`, `stripDriveName`, `formatOfMime`, `formatOfKind`                                        |
 | `packages/drive/src/backoff.ts`                         | `backoffHit`, `writeIntervalMs`, `fallbackCheckMs`                                                                           |
 | `packages/drive/src/wire.ts`                            | `DRIVE_API_PATH`, every answer type, `DriveErrorCode`                                                                        |
 | `packages/drive/src/client.ts`                          | `createDriveClient` for the browser, the connect URL, `parseDriveOpenState`                                                  |
+| `packages/explorer/src/drive/*`                         | The Explorer's side: `useDriveSync` (the one read), `itemDriveState`, the marks, `DriveSyncButton`, `DriveSyncPill`          |
 | `packages/drive/src/plan/*`                             | `buildSnapshot`, `planInbound`, `planAdoption`, `orderChanges`, `planOutbound`: pure planners                                |
 | `packages/drive/src/server/*`                           | Google OAuth, the Drive REST client, sealing, the consent `state`                                                            |
 
@@ -191,7 +192,7 @@ name an app door under Drive's path (`Delete.Drive.App.People`), never an id.
 | `POST account-switch`   |                            | the connection; `404` none or expired                                                                                                                                        |
 | `DELETE account-switch` |                            | `204`                                                                                                                                                                        |
 | `POST check`            |                            | the connection; `404 not_connected`                                                                                                                                          |
-| `GET marks`             |                            | `{ marks: [{ id, kind, state, notice }] }`                                                                                                                                   |
+| `GET marks`             |                            | `{ marks: [{ id, kind, state, notice, uploadedAt }], syncing, nextPassAt, lastSyncedAt, pending: [{ id, app, name, change }], pendingTotal }` (`pendingOf`)                  |
 | `POST picker-token`     |                            | `{ accessToken, expiresAt }`; `404`, `409`, `429` (10 a minute), `502`                                                                                                       |
 | `POST adopt`            | `{ folderId, itemId? }`    | `204`; `400` not a folder; `404`; `409`; `502`                                                                                                                               |
 | `POST open`             | `{ fileId, resourceKey? }` | `DriveOpenAnswer`: `open`, `import` (`copy`, `shared`, `other_environment`), `not_ours`, `allow_access`                                                                      |

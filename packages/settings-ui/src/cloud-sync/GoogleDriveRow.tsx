@@ -1,11 +1,13 @@
 'use client';
 
-// Google Drive's row in Settings > Account > Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting"). One row: the provider on the left, its status and one
-// button on the right; a second line only while something needs the person. The status keeps one width per phase
-// (Layout stability). Syncing is the service's and automatic, so there is no Sync now: opening the row asks for a
-// pass (`POST /api/drive/check`), and the row reads the connection again only while a pass or a first copy runs.
+// Google Drive's row in Settings > Account > Cloud Sync (liveworkspace/docs/specs/005-drive/drive.md "Connecting").
+// One row: the provider's name on the left, after the one mark every Profile row carries and no second of its own (the
+// owner, 2026-12-13: "double logo bad"); its status and one button on the right; a second line only while something
+// needs the person. The status keeps one width per phase (Layout stability). Syncing is the service's and automatic, so
+// there is no Sync now: opening the row asks for a pass (`POST /api/drive/check`), and the row reads the connection
+// again only while a pass or a first copy runs.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { lucideCloud, lucideTriangleAlert } from '@liveworkspace/icons/lucide';
+import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import { Button, ConfirmDialog, lucideGlyph } from '@liveworkspace/ui';
 import {
   driveConnectUrl,
@@ -35,7 +37,6 @@ const DRIVE_ROW_ARRIVAL_READS = 6;
 const SINCE_TICK_MS = 30_000;
 
 const WarningGlyph = lucideGlyph(lucideTriangleAlert, 12);
-const CloudGlyph = lucideGlyph(lucideCloud, 16);
 
 const DISCONNECT_FAILED = 'Couldn’t disconnect just now. Try again in a moment.';
 
@@ -227,11 +228,6 @@ export function GoogleDriveRow({ cloudSync }: { cloudSync: CloudSync }) {
               </a>
             </>
           ) : undefined
-        }
-        leading={
-          <span className="flex shrink-0 text-slate-500 dark:text-slate-400">
-            <CloudGlyph />
-          </span>
         }
         control={
           <span
