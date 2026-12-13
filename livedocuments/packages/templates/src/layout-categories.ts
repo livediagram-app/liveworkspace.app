@@ -40,7 +40,11 @@ export const LAYOUT_CATEGORIES: readonly LayoutCategory[] = [
     label: 'Highlights',
     job: 'Make one thing land: a statement, a quote, proof',
   },
-  { id: 'media', label: 'Media', job: 'Let a picture lead: photos with words beside or over them' },
+  {
+    id: 'media',
+    label: 'Media',
+    job: 'Let a picture lead: photos with words, and posters and social graphics',
+  },
   { id: 'data', label: 'Data', job: 'Show numbers: figures, charts and progress' },
   { id: 'steps', label: 'Steps', job: 'Show how something happens: a process, a funnel, a cycle' },
   { id: 'time', label: 'Time', job: 'Show when: timelines, roadmaps and plans' },

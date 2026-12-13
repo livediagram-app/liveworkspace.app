@@ -8,6 +8,7 @@ import { AGENDA_SLIDE_LAYOUTS } from './slide-layouts-agenda';
 import { CONTENT_SLIDE_LAYOUTS } from './slide-layouts-explain';
 import { HIGHLIGHTS_SLIDE_LAYOUTS } from './slide-layouts-highlights';
 import { MEDIA_SLIDE_LAYOUTS } from './slide-layouts-media';
+import { POSTER_SLIDE_LAYOUTS } from './slide-layouts-posters';
 import { DATA_SLIDE_LAYOUTS } from './slide-layouts-data';
 import { STEPS_SLIDE_LAYOUTS } from './slide-layouts-steps';
 import { DESIGN_SLIDE_LAYOUTS } from './slide-layouts-design';
@@ -138,15 +139,20 @@ describe('the layout catalogues', () => {
     }
   });
   // Work Tracker 1732: Media holds at least six picture-led slides, each a different job, none an infographic's.
-  it('let a picture lead with at least six Media slides, each a different job', () => {
+  it('let a picture lead with at least six Media slides, each a different job, then the posters', () => {
     const media = SLIDE_LAYOUTS.filter((l) => l.category === 'media');
-    expect(media.length).toBeGreaterThanOrEqual(6);
-    expect(media.map((l) => l.id)).toEqual(MEDIA_SLIDE_LAYOUTS.map((l) => l.id));
+    expect(media.length).toBeGreaterThanOrEqual(12);
+    // The photo slides, then the posters and social graphics (Work Tracker 1765), whose display type is the picture.
+    expect(media.map((l) => l.id)).toEqual(
+      [...MEDIA_SLIDE_LAYOUTS, ...POSTER_SLIDE_LAYOUTS].map((l) => l.id),
+    );
     for (const l of media) {
       // Each says when not to use it, naming the layout to use instead, and what to fill in.
       expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
       expect(l.whenToUse, l.id).toMatch(/\bFill\b/);
-      // And each is led by a picture.
+    }
+    for (const l of MEDIA_SLIDE_LAYOUTS) {
+      // And each photo slide is led by a picture.
       expect(
         l
           .build({ x: 0, y: 0, width: 1780, height: 1000, bleed: 60 })
