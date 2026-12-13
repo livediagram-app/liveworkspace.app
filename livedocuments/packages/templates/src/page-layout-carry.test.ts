@@ -149,7 +149,7 @@ describe('carryPageContent', () => {
   it('carries a shape data into the next shape of its kind, untouched ones not at all', () => {
     const stats = [{ value: '9', caption: 'Mine' }];
     const edited: ShapeElement = { ...createShape('stat-row', 0, 0), stats };
-    const untouched = build('key-stats').find(
+    const untouched = build('profile').find(
       (el): el is ShapeElement => el.type === 'shape' && el.shape === 'stat-row',
     )!;
     const slot: ShapeElement = { ...createShape('stat-row', 50, 400), width: 640 };

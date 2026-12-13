@@ -175,7 +175,7 @@ describe('Page edits', () => {
   it('replaces a page with a layout inside its margins, leaving other pages alone', async () => {
     const h = harness(twoPages());
     expect(h.edits().contentCount('page-1')).toBe(1);
-    await h.edits().applyLayout('page-1', 'key-stats');
+    await h.edits().applyLayout('page-1', 'big-number');
     const els = h.tab().elements;
     expect(els.some((e) => e.id === 'a')).toBe(false);
     expect(els.some((e) => e.id === 'b')).toBe(true);
