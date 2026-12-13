@@ -184,6 +184,71 @@ Domains** field slides in, one domain at a time (Enter, a comma, a space or **Ad
   whole list (admins only; `400 domain_invalid` with `domain`, `too_many_domains`), and the organisation's page read
   carries `organisation.domains`.
 
+## Importing people from a CSV
+
+An organisation's admins can add many people at once from a spreadsheet (Work Tracker 1788, owner 2026-12-13,
+Option 1 "One dialog, three steps"). Only its admins: an organisation member, or a team's admin who doesn't run the
+organisation, has no **Import From CSV** and is refused by the API (`403 admin_only`, `404 not_found` for someone
+outside it).
+
+- **Where.** **Import From CSV** sits beside **Find a person** on the People tab. **Invite People** says "Inviting a lot
+  of people? **Import From CSV**", which opens it in its place.
+- **The file.** One header row naming the columns **First Name**, **Last Name**, **Email Address**, **Team** and
+  **Role**, in any order and any case (spaces, `-` and `_` ignored, so `email address` and `EMAIL_ADDRESS` are the
+  same), then one person a row. **Email Address** and **Team** must be there; First Name, Last Name and Role may be
+  left out. Any other column is ignored, and the dialog shows it struck through. Comma separated, UTF-8 (a byte order
+  mark is dropped), fields quoted with `"` may hold commas, line breaks and doubled quotes (`""`), CRLF or LF line
+  ends, and blank lines are skipped. The parser reads left to right, one character at a time (never a backtracking
+  pattern), so no file can make it slow. **Download Template** saves `people-template.csv`: the header row alone.
+- **Refused files** (the first step says why, and nothing is checked): no header row it can read, or one without
+  Email Address or Team ("The columns don't match", naming the missing ones); a header and no rows ("There's no one
+  in this file"); more than **1,000** rows ("Too many rows", saying how many and asking to split it); a file over
+  1 MB, or one that isn't text. The API refuses more than 1,000 rows too (`413 too_many_rows`).
+- **Options**, two switch cards, both **off by default**:
+  - **Create Missing Teams:** a Team the organisation doesn't have yet is made in it, with that row's person in it.
+    Off, such rows are skipped ("Partnerships isn't a team in Harbour Studio"), and each such row offers
+    **Create Partnerships**, which makes that one team part of the import (the check runs again).
+  - **Send Email Invitations:** on, each person added gets the team invitation email, as from Invite People. Off, no
+    email is sent, now or as a reminder: each person sees the invitation in the Explorer's Invites when they sign in
+    (or sign up) with that address, and it closes after 28 days like any invitation.
+- **Checks**, made by accounts for every row before anything is saved, and made again on import:
+  - the Email Address is there and valid ("Email Address isn't valid");
+  - the Team is named, and is one of the organisation's teams by name, ignoring case and surrounding spaces ("No
+    team named" when empty; "Partnerships isn't a team in Harbour Studio"; "Two teams are named Design" when the name
+    is ambiguous);
+  - the Role is **Member** or **Admin** in any case, an empty Role meaning Member ("Owner isn't a team role. Use
+    Member or Admin.");
+  - the same address and team as an earlier row is skipped ("Same person and team as row 10");
+  - someone already in that team, or already invited to it, is skipped ("Already in Design");
+  - with Restrict Members on, an address off the organisation's domains is skipped ("gmail.com is outside Harbour
+    Studio's domains");
+  - a team that would pass 200 members and invitations skips the rows past it ("Design is full"), and new teams past
+    the organisation's 200 skip theirs ("Harbour Studio has 200 teams").
+- **The report** (**Check File**, the dialog widening into it) changes nothing. Before anything happens every word is
+  in the future tense: three counts, **Will Be Added**, **Team Will Be Created** (or Teams) and **Rows Will Be Skipped**
+  (a press on it filters to the skipped rows); a filter of **All**, **Skipped** and **New Teams**; then every row in
+  file order with its row number, name, address, team (a new team marked) and role, and its outcome, **Will Be
+  Added**, **Will Be Created** (the first row of a new team) or **Will Be Skipped** with the reason under it. The
+  options are named above the rows ("Create Missing Teams off · Emails off"). With no row that can be imported it says
+  so ("No row can be imported") and the button reads **Nothing to Import**. **Back** returns to the file with it and
+  the options kept; **Cancel**, the close and Escape change nothing.
+- **Import** (**Import 41 People**) applies only the rows that pass. Accounts checks the admin role and every row
+  again, so anything that changed since the report (someone joined, a team was made) is skipped then with its reason.
+  Each team's rows are written together in one batch, its creation included, so a team is never half imported: a team
+  whose batch fails is reported with its rows, and the other teams still go. Each person becomes an invited member of
+  their team (`team_member` with `status = 'invited'`, as an invitation is), seen when they sign in.
+- **Done.** "41 people added to 5 teams", what happened to the email ("Each sees their invitation when they sign in.
+  No emails were sent." or "An invitation email went to each."), then: people added with each team's count, each team
+  created (with its admins named, or "run by the organisation's admins"), the rows skipped with **Download Skipped
+  Rows** (the skipped rows as CSV, with a Reason column), and "Recorded in the Audit Log" with **View**.
+- **Names.** First and last names show in the report, the done step and the skipped rows file. An invitation keeps
+  the address alone, as one sent from Invite People does: once the person joins, their account's own name shows.
+- **Emails** go after the writes, ten at a time, the existing team invitation email unchanged. One that fails is
+  counted on the done step ("3 emails couldn't be sent. Each still sees the invitation when they sign in.").
+- **The audit log:** one `organisation_changed` event, `change: 'people_imported'` ("imported 41 people into 5 teams",
+  its detail naming the teams created, the rows skipped and whether emails went), and a `team_created` event for each
+  team made.
+
 ## AI in Teams
 
 An organisation's admins can turn AI off in every one of its teams' work at once (owner, 2026-12-13). **AI in Teams**
@@ -216,7 +281,7 @@ always go, and a team's Trash empties on its own schedule.
 An organisation's changes go to the team audit log the index keeps ([../004-index/team-audit-log.md](../004-index/team-audit-log.md)),
 under the organisation's own id, as one event kind, `organisation_changed`, its `detail.change` saying which: a team
 created, renamed, deleted, added or moved out; an admin added or removed; a join request accepted or refused; the
-organisation renamed or another merged into it; and billing or Pro coverage changed (written for the subscription
+organisation renamed or another merged into it; people imported from a CSV; and billing or Pro coverage changed (written for the subscription
 service, which tells accounts). The organisation's admins read it on its **Audit Log** tab; the index lets only an
 admin of the organisation now read it.
 
@@ -258,6 +323,7 @@ On both doors, as the team routes are ([accounts.md](accounts.md#the-api)):
 | `POST /api/account/organisations/:id/requests/:req/accept`                                | approves (admins; a team's own admins for `join_team`)                                                                                                                                                                                                                                                                                                                                                            |
 | `POST /api/account/organisations/:id/requests/:req/refuse`                                | declines (the same people), telling the person who asked                                                                                                                                                                                                                                                                                                                                                          |
 | `POST /api/account/organisations/:id/merge` `{ from }`                                    | absorbs `from` (an admin of both)                                                                                                                                                                                                                                                                                                                                                                                 |
+| `POST /api/account/organisations/:id/import` `{ rows, createMissingTeams, createTeams?, sendEmails, check, fileName? }` | Import From CSV (admins): `rows` (1,000 at most, each `{ row, firstName, lastName, email, team, role }`) checked, and with `check: true` only reported (`{ rows, counts, newTeams }`); without it applied, each team in one batch (`{ rows, counts, newTeams, teams, failedTeams, emailsFailed }`); `413 too_many_rows`, `400 rows_invalid` |
 
 For the subscription service, by its OAuth client credentials:
 
