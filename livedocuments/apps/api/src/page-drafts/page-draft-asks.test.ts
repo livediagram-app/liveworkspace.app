@@ -268,7 +268,7 @@ describe('figures, never numbered parts', () => {
     expect(entry('slide', 'slide-cycle-ring').numbered).toBe(true);
     expect(entry('slide', 'slide-three-numbers').numbered).toBe(false);
     expect(entry('slide', 'slide-hero-number').numbered).toBe(false);
-    expect(entry('infographic', 'facts-grid').numbered).toBe(false);
+    expect(entry('infographic', 'report-cover').numbered).toBe(false);
     const steps = userText(chooseLayoutRequest('slide', 'Offsite agenda in four parts', 'steps'));
     expect(steps).toMatch(
       /- slide-cycle-ring: [^\n]* Step markers, not figures\. Slots: [^\n]*step markers ×8/,
@@ -321,7 +321,7 @@ describe('charts and changes only for a trend', () => {
     expect(entry('infographic', 'kpi-dashboard').trend).toBe(true);
     expect(entry('slide', 'slide-chart-headline').trend).toBe(true);
     expect(entry('slide', 'slide-three-numbers').trend).toBe(false);
-    expect(entry('infographic', 'facts-grid').trend).toBe(false);
+    expect(entry('infographic', 'report-cover').trend).toBe(false);
     expect(entry('slide', 'slide-agenda').trend).toBe(false);
   });
 

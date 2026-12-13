@@ -8,11 +8,11 @@ const userText = (r: { messages: { content: unknown }[] }) => String(r.messages[
 const entry = (kind: 'slide' | 'infographic', id: string): CatalogueEntry =>
   draftCatalogue(kind).find((l) => l.id === id)!;
 const agenda = () => entry('slide', 'slide-agenda');
-const facts = () => entry('infographic', 'facts-grid');
-// Stat rows and KPI cards: the infographic Key Stats and KPI Dashboard (the slide ones left the catalogue, Work Tracker
-// 1733).
-const keyStats = () => entry('infographic', 'key-stats');
-const kpi = () => entry('infographic', 'kpi-dashboard');
+// Cards of a figure and its caption: the Report Cover's year over its title and its three figures (Facts Grid left the
+// catalogue, Work Tracker 1744). A stat row: the Profile's. Priced plans, each a label over its value: Pricing Tiers.
+const facts = () => entry('infographic', 'report-cover');
+const stats = () => entry('infographic', 'profile');
+const plans = () => entry('infographic', 'pricing-tiers');
 const tabled = () =>
   draftCatalogue('infographic').find((l) => l.samples.some((s) => s.slot === 'table'))!;
 
@@ -39,9 +39,9 @@ describe('the ask', () => {
     const r = fillLayoutRequest('infographic', facts(), 'Bees');
     const text = userText(r);
     expect(text).toContain("body[0] (the page's heading, at the top");
-    expect(text).toContain('Up to 6, in reading order');
+    expect(text).toContain('Up to 4, in reading order');
     expect(text).toContain(
-      '{&quot;figure&quot;:&quot;12k&quot;,&quot;caption&quot;:&quot;People reached&quot;}',
+      '{&quot;figure&quot;:&quot;£4.2m&quot;,&quot;caption&quot;:&quot;invested in local power&quot;}',
     );
     expect(text).toContain('"cards": [{...}, ...]');
     // A card's own slots are not listed alone.
@@ -49,9 +49,9 @@ describe('the ask', () => {
     expect(text).not.toContain('subtitle (');
     expect(r.system).toContain('Each card shows a different number');
     expect(r.system).toContain('never invent a caption');
-    // A KPI's card: its label, value and change.
-    expect(userText(fillLayoutRequest('infographic', kpi(), 'Q3 against Q2'))).toContain(
-      '{&quot;label&quot;:&quot;Revenue&quot;,&quot;value&quot;:&quot;£2.4M&quot;,&quot;delta&quot;:&quot;+18%&quot;}',
+    // A plan's card: its label over its value, and the lines under it.
+    expect(userText(fillLayoutRequest('infographic', plans(), 'Plans'))).toContain(
+      '{&quot;label&quot;:&quot;Business&quot;,&quot;value&quot;:&quot;£24&quot;,&quot;caption&quot;:&quot;per person, per month&quot;',
     );
   });
 });
@@ -123,11 +123,11 @@ describe('the reply', () => {
 describe('the sample copied back', () => {
   it('drops a loose slot holding its sample’s own words, but keeps the heading', () => {
     const read = readLayoutFill(
-      keyStats(),
-      JSON.stringify({ title: 'The year in numbers', subtitle: 'twelve months, six numbers.' }),
+      stats(),
+      JSON.stringify({ title: 'Sam Patel', subtitle: 'Head of Product, Acme' }),
       'p',
     )!;
-    expect(read.text.title).toBe('The year in numbers');
+    expect(read.text.title).toBe('Sam Patel');
     expect(read.text.subtitle).toBe('');
   });
 });
@@ -158,36 +158,33 @@ describe('a part’s number slot', () => {
 });
 
 describe('cards written whole', () => {
-  it('maps each card’s figure and caption back to that card’s slots, on a facts grid', () => {
+  it('maps each card’s figure and caption back to that card’s slots, on a report cover', () => {
     const read = readLayoutFill(
       facts(),
       JSON.stringify({
-        'body[0]': 'Honey Bees',
-        'body[1]': 'Small, busy, vital',
+        'body[0]': 'Hartley Bee Trust',
+        'body[1]': 'Spring review',
         cards: [
-          { figure: '20,000', caption: 'Bee species' },
-          { figure: '50k', caption: 'Bees in a hive' },
-          { figure: '6 weeks', caption: 'A worker’s life' },
-          { figure: '1/3', caption: 'Of food needs pollinators' },
+          { figure: '2027', caption: 'A year for the bees', detail: 'What 40 new hives did.' },
+          { figure: '20,000', caption: 'bee species' },
+          { figure: '50k', caption: 'bees in a hive' },
         ],
       }),
       'bees',
     )!;
-    // Card 3's figure and caption are the layout's title and subtitle slots.
-    expect(read.text.figures).toEqual(['20,000', '50k', '1/3', '', '']);
-    expect(read.text.title).toBe('6 weeks');
-    expect(read.text.subtitle).toBe('A worker’s life');
-    expect(read.text.body).toEqual([
-      'Honey Bees',
-      'Small, busy, vital',
-      'Bee species',
-      'Bees in a hive',
-      'Of food needs pollinators',
-      '',
+    // Card 1's caption and detail are the layout's title and subtitle slots.
+    expect(read.text.figures).toEqual(['2027', '20,000', '50k', '']);
+    expect(read.text.title).toBe('A year for the bees');
+    expect(read.text.subtitle).toBe('What 40 new hives did.');
+    expect(read.text.body!.slice(0, 5)).toEqual([
+      'Hartley Bee Trust',
+      'Spring review',
+      'bee species',
+      'bees in a hive',
       '',
     ]);
     // Named by its heading, never a card's number.
-    expect(read.name).toBe('Honey Bees');
+    expect(read.name).toBe('Hartley Bee Trust');
     expect(read.duplicates).toBe(0);
   });
 
@@ -209,9 +206,9 @@ describe('cards written whole', () => {
       }),
       'bees',
     )!;
-    expect(read.text.figures).toEqual(['50k', '6 weeks', '', '', '']);
-    expect(read.text.body!.slice(2)).toEqual(['Bees in a hive', 'A worker’s life', '', '', '']);
-    expect(read.text.title).toBe('');
+    expect(read.text.figures).toEqual(['50k', '6 weeks', '', '']);
+    expect(read.text.title).toBe('Bees in a hive');
+    expect(read.text.body!.slice(2, 5)).toEqual(['A worker’s life', '', '']);
     expect(read.duplicates).toBe(1);
     expect(read.placeholders).toBe(1);
     // No heading written: no name, never a card's number.
@@ -221,53 +218,43 @@ describe('cards written whole', () => {
     ).toBeNull();
   });
 
-  it('fills a KPI card’s label, value and change, a missing change left for the page to drop', () => {
+  it('fills a plan’s label and value, a plan with no label dropped', () => {
     const read = readLayoutFill(
-      kpi(),
+      plans(),
       JSON.stringify({
-        title: 'Q3',
+        title: 'Plans',
         cards: [
-          { label: 'Revenue', value: '£3.1M', delta: '+12%' },
-          { label: 'Users', figure: '91k' },
-          { value: '4%', delta: '+1' },
+          { label: 'Best value', value: '£9', caption: 'per seat' },
+          { value: '£30', caption: 'per seat' },
         ],
       }),
-      'Q3 against Q2',
+      'Plans',
     )!.text;
-    expect(read.body!.slice(0, 2)).toEqual(['Revenue', 'Users']);
-    expect(read.figures!.slice(0, 4)).toEqual(['£3.1M', '+12%', '91k', '']);
-    // The third card had no label: dropped with the fourth (whose change, a move in points, is a figure too).
-    expect(read.figures!.slice(4)).toEqual(['', '', '', '']);
+    expect(read.figures).toEqual(['£9', '', '']);
+    expect(read.body![0]).toBe('Best value');
+    expect(read.body![2]).toBe('per seat');
+    expect([read.body![16], read.body![17]]).toEqual(['', '']);
   });
 
-  it('spreads four stats evenly over a layout’s two stat rows', () => {
+  it('fills a stat row’s stats in order, the rest left for the page to drop', () => {
     const read = readLayoutFill(
-      keyStats(),
+      stats(),
       JSON.stringify({
-        title: 'Our Year',
+        title: 'Sam Patel',
         cards: [
           { figure: '12k', caption: 'Customers' },
           { figure: '94%', caption: 'Would recommend' },
-          { figure: '48', caption: 'Countries' },
-          { figure: '1.4M', caption: 'Orders' },
         ],
       }),
       'p',
     )!.text;
-    expect(read.figures).toEqual(['12k', '94%', '', '48', '1.4M', '']);
-    expect(read.body!.slice(0, 6)).toEqual([
-      'Customers',
-      'Would recommend',
-      '',
-      'Countries',
-      'Orders',
-      '',
-    ]);
+    expect(read.figures).toEqual(['12k', '94%', '']);
+    expect(read.body!.slice(1, 4)).toEqual(['Customers', 'Would recommend', '']);
   });
 
   it('drops bracket placeholders, N/A and TBD in the loose slots and the cards, and counts them', () => {
     const out = readLayoutFill(
-      keyStats(),
+      stats(),
       JSON.stringify({
         title: 'Key Metric: [Insert number here]',
         subtitle: 'TBD',
@@ -283,7 +270,7 @@ describe('cards written whole', () => {
     expect(out.text.figures![0]).toBe('12k');
     expect(out.placeholders).toBe(4);
     // Nothing but a title: the title names the page.
-    expect(readLayoutFill(keyStats(), JSON.stringify({ title: 'Our Year' }), 'p')!.name).toBe(
+    expect(readLayoutFill(stats(), JSON.stringify({ title: 'Our Year' }), 'p')!.name).toBe(
       'Our Year',
     );
   });
