@@ -1798,7 +1798,7 @@ light and dark, 16:9 and 4:3.
   should listen. _Leads the eye_: the speaker's face, then their name. _Parts_: a tall rounded portrait on the left
   third; an eyebrow, the name set large, the role (quieter), a bio of a sentence or two; a hairline over three
   credentials, each a figure in bold display type and a short quiet caption. _When_: early in a talk; not a team of
-  several (Closing has team layouts).
+  several (Team, Closing).
 - **Opening Question** (`slide-opening-question`). _Purpose_: open by asking the room something with three answers,
   to get hands up. _Leads the eye_: the question, set very large on the left. _Parts_: an eyebrow, the question, how
   to answer at the foot (quieter); down the right three soft cards, each a letter (A, B, C) in an accent disc and an
@@ -2172,7 +2172,7 @@ Slide.
   done in display type ("5 of 7") and a quiet line; down the right seven checks over hairlines, each done one an accent
   tick disc, its words and when it was done in the quieter ink, each open one an outlined circle, its words in bold
   and its due date in an accent pill. _When_: a launch, go-live or event readiness check; actions with owners after a
-  meeting are Next Steps (Closing).
+  meeting are Actions and Owners (Closing).
 - **Who Does What** (`slide-who-does-what`). _Purpose_: a process across the people or teams it passes between.
   _Leads the eye_: the cards stepping down through the lanes, joined by arrows. _Parts_: an eyebrow and the headline;
   four lanes across the slide between hairlines, each named on the left (the role in bold over where they work,
@@ -2331,8 +2331,8 @@ three directions each ([design canvas](https://claude.ai/artifact/A4rgnP7UBzxGDy
   _Leads the eye_: the lead, on a card in the solid accent at the top. _Parts_: an eyebrow and the headline; the lead's
   card centred, a name in bold and a role (near white, the role quieter); three team cards under it, each its name in bold
   and who leads it (quieter), joined to the lead by links from its foot; under each team its two parts in bold over
-  hairlines. _When_: an organisation, a programme and its workstreams, a product family; six people with photos are Team
-  (Closing).
+  hairlines. _When_: an organisation, a programme and its workstreams, a product family; the people behind a piece of work, with
+  photos, are Team (Closing).
 
 Every text of a Design slide sits in a box more than 15% wider than its sample's words, or wraps within it, so longer
 words typed in it wrap or shrink inside its column instead of widening across a neighbour, and each sample fits its box
@@ -2410,22 +2410,78 @@ headings that named a topic ("Two ways forward", "Choose your plan"), two equal 
 table of tiny print. A slide placed from one keeps its elements as they are; its stored layout names a layout no longer
 in the catalogue, so Add Slide after it starts on the title-and-content layout
 ([A new slide's layout](#a-new-slides-layout)), and an agent or a draft asking for one by id is refused
-(`layout_unknown`) naming the closest. No template deck used them. Team and Team of Three stay in Closing, whose job
-names the team, for its own card to rate.
+(`layout_unknown`) naming the closest. No template deck used them. Team and Team of Three stayed in Closing, whose job
+names the team, for its own card to rate (Work Tracker 1738 replaced them with Team).
 
-### The other categories
+### Closing
 
-Until each category's card rebuilds it, the other categories hold the slide layouts as they were, filed by job:
+The slides a deck ends on (Work Tracker 1738): the bottom line and what to remember, one ask of the room, what happens
+next and who owns it, the people behind the work, the floor opened for questions, where to go next, and the last
+thanks with who spoke and where to find them. Each does one of those jobs, led by one thing, in the Intro slides'
+parts: the theme's ink and its quieter ink, hairlines doing a job, the accent carried by a shape (a numbered disc, a
+pill, a disc with a question mark) and display type that steps down on a 4:3 slide; words over the solid accent are
+near white (`ON_ACCENT`). Every word is text an agent fills; a picture frame is used only where the job is a person
+(Team and Thank You), round, so an empty one shows its Select Image face. The sample words follow Fieldwork, the
+inspection app, at the end of its pilot review. Picked from three directions each
+([design canvas](https://claude.ai/artifact/1V3NoiiY3Fgnxkuee5YHLT)); each scored 8/10 or more in the real renderer,
+light and dark, 16:9 and 4:3. A Closing slide is never a title slide for Add Slide.
 
-- **Closing**: **Summary** (three numbered takeaways, each a bold line and a note), **Call to Action** (an eyebrow, one
-  bold ask centred, a button-like pill and a link), **Next Steps** (four actions, each with a tick, its owner and its
-  date, a hairline between), **Team** (`slide-team`), **Team of Three** (three round photos, each a name, a role and a
-  line), **Contact** (a round photo, an eyebrow, the name, the role and three ways to get in touch), **Questions** (an
-  icon in a disc over "Questions?" set large and how to ask later), **Thank You** (a large "Thank you", "Questions?",
-  and a contact line), **Thank You and Image** (a thank you beside a full-height picture) and **Resources** (four
-  links, each an icon in a disc, a title and where to find it).
+- **Takeaways** (`slide-takeaways`). _Purpose_: sum a talk up: the bottom line and three things to remember. _Leads
+  the eye_: the bottom line, set in display type down the left. _Parts_: an eyebrow (In summary) and the bottom line
+  over up to four lines; at the foot, over a hairline, where it was said (quieter); down the right three takeaways,
+  each over a hairline, a number in a solid accent disc, the takeaway in bold and a note under it (quieter). _When_:
+  near the end, to restate what the audience should keep; actions with owners are Actions and Owners.
+- **The Ask** (`slide-the-ask`). _Purpose_: end on one ask of the room: a decision or an action, what it costs and by
+  when. _Leads the eye_: the ask, set in display type across the slide. _Parts_: a solid accent pill naming the kind of
+  ask (Decision needed) beside an eyebrow (who and when, quieter); the ask over up to three lines; a line of why
+  (quieter); over a hairline three labelled facts across (the cost, the payback, the date), each a small label in bold
+  capitals (quieter) over its value in bold display type. _When_: a pitch, a board paper or a talk that ends on a
+  call to action; several actions are Actions and Owners.
+- **Actions and Owners** (`slide-actions-owners`). _Purpose_: end a meeting with what happens next: each action, who
+  owns it and by when. _Leads the eye_: the headline, then the first action's date in a solid accent pill. _Parts_: an
+  eyebrow (when they were agreed) and the headline (what the actions add up to); Action, Owner and By over the
+  columns (small bold capitals, quieter); four rows over hairlines, each its number (quieter), the action in bold, its
+  owner and its date in a pill (the first solid in the accent, the rest outlined). _When_: the end of a meeting,
+  a retro or a plan's next steps; one ask of the room is The Ask, a readiness check a Checklist (Steps).
+- **Team** (`slide-the-team`). _Purpose_: show who did the work and who to ask about what. _Leads the eye_: the
+  headline down the left, then the four faces. _Parts_: an eyebrow, the headline (what the team did) and a lead
+  (quieter) down the left; down the right four people two by two, each over a hairline a round photo frame, the name
+  in bold, the role (quieter) and, under Ask about (small bold capitals, quieter), what to ask them in bold. _When_: a
+  team, the people behind a project or who to go to; one person a product is for is a Persona (Detail), the speaker
+  alone is a Speaker Intro (Intro).
+- **Questions** (`slide-open-questions`). _Purpose_: open the floor, seeded with the questions the room is likely to
+  have. _Leads the eye_: Questions? set very large down the left, under a solid accent disc holding a question mark in
+  near white. _Parts_: the disc, the title, how and where to ask (quieter) and how long there is (quieter, at the
+  foot); down the right You might be wondering (small bold capitals, quieter) over three questions in bold, each over
+  a hairline. _When_: the Q&A after a talk; questions with their answers are Questions and Answers (Content).
+- **Resources** (`slide-resources-grid`). _Purpose_: where to go next: four things to read, watch, use or join.
+  _Leads the eye_: the headline, then the first resource's solid accent pill. _Parts_: an eyebrow and the headline
+  (what the resources let them do); four resources two by two, each over a hairline a pill naming its kind (Guide,
+  Video, Template, Community: the first solid in the accent, the rest outlined), its title in bold and its link
+  (quieter). _When_: the end of a training, an onboarding or a talk with further reading; one link to act on is The
+  Ask.
+- **Thank You** (`slide-thank-you`). _Purpose_: the last slide: thanks, who spoke and where to find them. _Leads the
+  eye_: Thank you, set huge across the top. _Parts_: the thanks and a line under it (quieter); over a hairline at the
+  foot the speaker's round photo frame, name in bold and role (quieter), and two labelled facts (Email, Slides), each
+  a small label in bold capitals (quieter) over its value in bold. _When_: the very last slide; open questions with
+  prompts are Questions.
 
-Eighty in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
+Every text of a Closing slide sits in a box more than 15% wider than its sample's words, or wraps within it, so longer
+words typed in it wrap or shrink inside its column instead of widening across a neighbour, and each sample fits its box
+at the layout's size on a 16:9 and a 4:3 slide.
+
+They replace the Closing slides that scored 4 to 5.5 out of 10 in the real renderer (Summary, Call to Action, Next
+Steps, Team, Team of Three, Contact, Questions, Thank You, Thank You and Image and Resources, ids `slide-summary`,
+`slide-cta`, `slide-next-steps`, `slide-team`, `slide-team-three`, `slide-contact`, `slide-questions`,
+`slide-closing`, `slide-thanks-image`, `slide-resources`): type too small to read across a room, headings that named a
+topic ("Next steps", "Further reading"), nothing leading the eye and much of the slide empty. A slide placed from one
+keeps its elements as they are; its stored layout names a layout no longer in the catalogue, so Add Slide after it
+starts on the title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an agent or a draft asking
+for one by id is refused (`layout_unknown`) naming the closest. The template decks that ended on one (Launch Keynote,
+Quarterly Review, Team Welcome, Workshop Kickoff, Class Lesson and Board Update) end on The Ask, Questions or Team
+with their own words.
+
+Seventy-seven in all. Every one fits a 16:9 and a 4:3 slide inside its margins, every icon is one the catalogue draws,
 and no two of its text boxes overlap on either shape.
 
 **Full bleed.** A layout is built in the page's content box, and is told how far the page runs
