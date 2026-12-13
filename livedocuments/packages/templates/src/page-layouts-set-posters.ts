@@ -3,21 +3,11 @@
 // content box so each fits every size and orientation, in the tab's theme.
 import type { PageLayout } from './page-layouts';
 import { buildComingSoon } from './page-layouts-set-posters-2';
-import { buildResearch } from './page-layouts-set-posters-3';
 import { buildTravel } from './page-layouts-set-posters-4';
 
-export type PostersSetLayoutId = 'coming-soon' | 'travel-poster' | 'research-poster';
+export type PostersSetLayoutId = 'coming-soon' | 'travel-poster';
 
 export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
-  {
-    id: 'research-poster',
-    category: 'detail',
-    label: 'Research Poster',
-    description:
-      'A conference poster: title and authors, sections, a results chart and the key finding',
-    whenToUse: 'A conference research poster: sections, a results chart and the key finding.',
-    build: buildResearch,
-  },
   {
     id: 'coming-soon',
     category: 'media',

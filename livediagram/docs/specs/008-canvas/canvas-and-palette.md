@@ -956,19 +956,19 @@ from how it opens.
 A template is most people's first look at livediagram, so it shows the features that fit its job, not only shapes
 and lines. The bar every template is held to (Work Tracker 1075), by what it is used for:
 
-- **Every template carries a note.** Its title (the largest, topmost text; else its first element) holds a
-  **note** ([Document structure](../006-document/document-structure.md)) written for the person who opened it,
-  in `template-notes.ts`: for a Workshop template a facilitator's **run sheet** (the steps, their times and what to
-  say), for a template people present a **talk track** (what to say over each part, in order), and for a diagram
-  how to read it and grow it with the editor's own tools. A note reads in the element's note popover and, while
-  presenting, in the read-only element popover ([Presentation mode](../012-collaboration/presentation-mode.md)), so
-  it is there when the board is run or shown and out of the way otherwise. The blanks carry none.
+- **A title is just the title.** No template puts a **note** ([Document structure](../006-document/document-structure.md))
+  on its title, or on any other element: a new board opens with no note indicator on it (Work Tracker 1774, which
+  dropped the run sheets, talk tracks and how-tos templates used to attach to their titles). The guidance a board
+  needs is on the board itself, where it is read: a format's one-line how-to under its heading, the muted line beside
+  each session button saying when to press it, and a presented template's talk track as its seeded slides' notes
+  (below). Boards made before then keep the notes they were given; only new ones change. A test places every
+  template and fails if any element, its title above all, carries a note (`template-title-notes.test.ts`).
 - **Workshop templates run on the session tools.** Every Workshop template carries a **Timer** session button
   ([Session button](../012-collaboration/session-button.md)) set to the format's timebox, and a **Vote** where the
   board ends in a choice. A board whose own rail already holds them keeps them where they are; the others get the
   **session kit**: a column to the right of the board, top-aligned with it, headed "Run the session", with each
   button beside one muted line saying when to press it (`template-session-kit.ts`, from the per-template minutes,
-  dots and lines in `template-notes.ts`). The quizzes and games run on their own tools (quiz cards, pickers,
+  dots and lines in `template-kits.ts`). The quizzes and games run on their own tools (quiz cards, pickers,
   polls), so they take no kit. The kit sits on the template's content layer where it has layers.
 - **Diagrams that show movement animate it.** Where a diagram's arrows carry something (data, an order, a request),
   the main path carries an arrow **flow** ([Element animations](../028-animation/element-animations.md)), so the

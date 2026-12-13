@@ -3,7 +3,13 @@
 // named by id, place or name, articles by id or title; a refusal is a tool error that says what is there.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { PageChange } from '@livedocuments/api-schema';
-import { changePages, styleTabs, writeArticle, type PagesDone } from '@livedocuments/agent-verbs';
+import {
+  changePages,
+  styleTabs,
+  withArticlePictures,
+  writeArticle,
+  type PagesDone,
+} from '@livedocuments/agent-verbs';
 import {
   mcpChangePages,
   mcpListLayouts,
@@ -62,6 +68,13 @@ export function registerPagesTools(server: McpServer, env: Env): void {
       const write = Object.fromEntries(
         Object.entries(given).filter(([, v]) => v !== undefined),
       ) as Parameters<typeof writeArticle>[2];
+      // Its pictures' https URLs go into the caller's gallery first (pages-for-agents.md "Pictures in an article's
+      // Markdown"). A call with no Markdown goes on to the api, whose reader refuses it by name.
+      if (typeof write.markdown === 'string') {
+        const pictured = await withArticlePictures(api, write.markdown, 'mcp');
+        if (!pictured.ok) return errorResult(refusalText(pictured));
+        write.markdown = pictured.markdown;
+      }
       const done = await writeArticle(api, documentId, write, 'mcp');
       if (!done.ok) return errorResult(refusalText(done));
       if (!done.article) return errorResult('The article was written but could not be read back.');

@@ -311,6 +311,11 @@ The rules are `@liveworkspace/index-app`'s placement grants ([packages/index-app
 - **Kept when the tie ends.** A grant outlives the membership or link that earned it, so a teammate who leaves, or a collaborator whose link is revoked, does not break the pictures they added for everyone else.
 - **Carried by a copy.** A copy (the index's copy door, `exportCopy` then `importCopy`: Copy to my files, a tab-scoped copy) grants the new document every image of the copied tabs that the source document may serve. A copy cannot launder an image its source could not serve.
 - **Carried by a shared tab.** A body sent to the other documents holding a shared tab ([Tab ↔ document many-to-many](../006-document/tab-document-many-to-many.md)) carries the images it places that the sending document may serve, and each holder taking it in is granted those it places. An id pasted into a shared tab reaches no image its sender could not serve.
+- **A Participant's claim.** A suggestion carrying pictures ([Pictures in a page's
+  Markdown](../024-agents/knowledgebase-for-agents.md#pictures-in-a-pages-markdown)) claims, as it is made, each
+  picture that is the suggesting person's own or a team's they are a joined member of (the kit's `grantOwn`). The
+  Editor who accepts it writes the change, so the person is never an editor since the push; the claim keeps their
+  pictures served to the page's readers once placed.
 - **Not earned by pasting an id.** Placing another owner's image in a document that owner has no tie to (a pasted element, an imported file) writes no grant, so that document serves the placeholder. To reuse someone else's picture, copy their document or upload the picture.
 - **Whose image it is** comes from the document's `image_owners` ([Storage](#storage)), as the media service names owners (a guest by a one-way hash of their id). An image the document has not asked about yet is looked up in the media service once and kept. A guest who becomes an account has their images moved to the account at the media service (the index's merge door, `personMerged`, `mergeOwner`).
 - **Readers.** The byte endpoint (`GET /api/images/:id?d=`, `documentMayServeImage`) and the server-rendered snapshots (preview, live image, tab render; `servableImageIds`) apply the rule; both answer it in the document's own SQLite. A read through a Community post's link also asks the document whether the post still opens it, and one hidden or off the Community serves nothing. The image's owner always reads their own image directly.
@@ -352,6 +357,10 @@ An assistant places the user's own pictures through the MCP and the CLI, and add
 your image gallery: list_images lists the pictures you can place`). That keeps the [placement
   grant](#placement-grants) rule honest: an id read from someone else's document would only draw a placeholder for
   everyone, so it is refused where it was typed rather than discovered later as a dashed box.
+- **On a knowledgebase page.** The page tools' Markdown places a picture as `![alt](src)`, `src` a gallery id or a
+  public `https` URL the tool fetches into the caller's gallery first; an id the caller's gallery does not hold is
+  refused (`picture_not_in_gallery`) by the same rule, except one the page already shows ([Pictures in a page's
+  Markdown](../024-agents/knowledgebase-for-agents.md#pictures-in-a-pages-markdown)).
 - **A placeholder on purpose.** An `image` element without `imageId` is the empty "pick an image" placeholder, which
   the user fills in the editor. An assistant laying out a page before the user has uploaded anything places
   captioned placeholders and says so.

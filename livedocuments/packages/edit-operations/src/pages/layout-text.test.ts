@@ -206,7 +206,7 @@ describe('a layout written by slot', () => {
 
   it('shrinks longer words until they really fit, where rounding the type would bring them back over', () => {
     // Work Tracker 1745: "12 months" in Cycle's middle on a 4:5 post stepped to a scale that fits, then rounded back up
-    // to one that wraps; the fill keeps the hundredth below, so the check a text fits its box passes.
+    // to one that wraps. shrinkTextToBox now rounds down (Work Tracker 1771), so the check a text fits its box passes.
     const middle = (size: 'a4' | 'social', body: string[]) => {
       const out = run(fresh(), [
         { op: 'add', kind: 'infographic', size, layout: 'cycle', text: { body } },

@@ -3,7 +3,7 @@ import type { Element } from '@livedocuments/document';
 import { PAGE_LAYOUTS } from '@livedocuments/templates';
 
 // docs/specs/007-editor/pages-mode.md "Layouts": the Covers set's openers and front pages.
-const IDS = ['report-cover', 'magazine-cover', 'proposal-cover', 'certificate'] as const;
+const IDS = ['report-cover', 'magazine-cover', 'proposal-cover'] as const;
 
 const TALL = { x: 0, y: 0, width: 680, height: 980 };
 const WIDE = { x: 0, y: 0, width: 980, height: 680 };
@@ -19,13 +19,12 @@ const xs = (els: Element[], label: string) =>
   els.find((e) => 'label' in e && e.label === label) as unknown as Box;
 
 describe('the Covers set', () => {
-  it('files the four covers under the category of their job', () => {
+  it('files the three covers under the category of their job', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
       ['report-cover', 'intro'],
       ['magazine-cover', 'intro'],
       ['proposal-cover', 'intro'],
-      ['certificate', 'design'],
     ]);
   });
 
@@ -72,18 +71,6 @@ describe('the Covers set', () => {
       expect.arrayContaining(['ORBIT', 'Cover story', 'The quiet revolution in how cities move']),
     );
     expect(kinds(els)).toContain('image');
-  });
-
-  it('frames the certificate in a double rule', () => {
-    const frames = layout('certificate')
-      .build(TALL)
-      .filter((e) => e.type === 'shape' && e.fillColor === 'transparent' && e.width > 300);
-    expect(frames.length).toBeGreaterThanOrEqual(2);
-    const cert = layout('certificate').build(WIDE);
-    expect(labels(cert)).toEqual(expect.arrayContaining(['Amara Okafor', 'Sam Patel', 'Date']));
-    expect(cert.some((e) => e.type === 'shape' && e.shape === 'icon' && e.iconId === 'award')).toBe(
-      true,
-    );
   });
 
   it('lists all four proposal details, keeping two on a square page', () => {

@@ -11,7 +11,13 @@ import {
   type PageChange,
   type TabResponse,
 } from '@livedocuments/api-schema';
-import { articlesOf, articleTitleOf, articleToMarkdown, type Tab } from '@livedocuments/document';
+import { withPictureUrlsUploaded } from '@liveworkspace/agent-verbs/images/picture-urls';
+import {
+  articleMarkdownWithPictures,
+  articlesOf,
+  articleTitleOf,
+  type Tab,
+} from '@livedocuments/document';
 import { apiRefusalOf } from '../api-refusal';
 import { tabPath } from '../verbs/shared';
 import { withSavedDesigns } from './saved-designs';
@@ -134,6 +140,35 @@ export async function changePages(
   return send(api, documentId, found.tabId, { pages: resolved.changes }, door);
 }
 
+// The gallery's tools in each door's words, for a picture refusal's hint.
+const GALLERY_WORDS: Record<PagesDoor, { list: string; remove: string }> = {
+  mcp: { list: 'list_images', remove: 'delete_image' },
+  cli: { list: 'livedocuments image ls', remove: 'livedocuments image rm' },
+};
+
+/**
+ * The Markdown with each picture's https URL fetched into the caller's gallery and named by its id (pages-for-agents.md
+ * "Pictures in an article's Markdown"), or why a URL was not placed. Run once before write_article or `article set`
+ * sends its request, so a retried write fetches nothing again.
+ */
+export async function withArticlePictures(
+  api: ApiClient,
+  markdown: string,
+  door: PagesDoor,
+): Promise<{ ok: true; markdown: string } | PagesRefused> {
+  try {
+    return {
+      ok: true,
+      markdown: await withPictureUrlsUploaded(api, markdown, {
+        source: door,
+        words: GALLERY_WORDS[door],
+      }),
+    };
+  } catch (err) {
+    return refusedBy(err);
+  }
+}
+
 /** write_article / `article set`: an article's text from Markdown. */
 export async function writeArticle(
   api: ApiClient,
@@ -183,6 +218,6 @@ export async function readArticle(
     tabId: found.tabId,
     flow,
     title: articleTitleOf(articles[flow]!),
-    markdown: articleToMarkdown(articles[flow]!),
+    markdown: articleMarkdownWithPictures(found.tab, articles[flow]!),
   };
 }

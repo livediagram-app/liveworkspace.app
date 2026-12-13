@@ -13,6 +13,7 @@ import {
   TEXT_GROW_MAX,
   TEXT_SHRINK_FLOOR,
   textLinesAt,
+  textScaleHundredths,
   textWordsWidth,
   type FitText,
   type TextFace,
@@ -184,6 +185,34 @@ describe('shrinkTextToBox', () => {
     expect(out.textScale).toBe(TEXT_SHRINK_FLOOR);
     const filled = { ...heading('Supermarket coffee is stale'), fillColor: '#fff' };
     expect(shrinkTextToBox(filled)).toBe(filled);
+  });
+
+  // Work Tracker 1771: in Cycle's middle on a 4:5 post, "12 months" stepped to 0.956, which fits, and was set at 0.96,
+  // which wraps again. The same here: two lines of it fit a box 54 px tall once 1.13 steps down to 0.6852, and
+  // rounded to the nearest hundredth (0.69) they no longer did. Rounded down, it is set at 0.68 and fits.
+  it('rounds a shrunk scale down, never back up past where the words fit', () => {
+    const el = { ...text({ label: '12 months', textScale: 1.13, width: 80 }), height: 54 };
+    const fitsAt = (scale: number) =>
+      shrinkTextToBox({ ...el, textScale: scale }).textScale === scale;
+    expect(fitsAt(0.685)).toBe(true);
+    expect(fitsAt(0.69)).toBe(false);
+    const out = shrinkTextToBox(el);
+    expect(out.textScale).toBe(0.68);
+    expect(shrinkTextToBox(out)).toBe(out);
+  });
+
+  it('keeps a scale already at a hundredth, and rounds the floor up so it never drops below it', () => {
+    // 0.96 * 100 is 95.99999...: a scale already at a hundredth stays there rather than dropping to the one below.
+    for (const scale of [0.6, 0.7, 0.96, 0.29, 1.13])
+      expect(textScaleHundredths(scale, true)).toBe(scale);
+    expect(textScaleHundredths(0.9569, true)).toBe(0.95);
+    expect(textScaleHundredths(0.678, false)).toBe(0.68);
+    // 1.13 * 0.6 is 0.678: words that fit at no size it allows stay at 0.68, above the floor.
+    const odd = shrinkTextToBox({
+      ...heading('A heading far too long for its box to ever hold on one line'),
+      textScale: 1.13,
+    });
+    expect(odd.textScale).toBe(0.68);
   });
 
   it('stays linear in long words (a worst case well inside budget)', () => {

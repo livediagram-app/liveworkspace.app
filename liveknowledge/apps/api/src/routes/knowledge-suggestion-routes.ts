@@ -22,6 +22,8 @@ import { submitPages } from '../changesets/pages';
 import { noteSuggestionsChanged } from '../knowledge/suggestions-changed';
 import { accountOf, readerOf } from '../knowledge/knowledge-caller';
 import { pageFlowOf, pageMarkdownOf } from '../knowledge/page-read';
+import { galleryPictures, newPictureIds, storedPictures } from '../knowledge/page-pictures';
+import { grantOwnImages } from '../db/image-grants';
 import {
   SUGGESTIONS_MAX_PENDING,
   SUGGESTION_MAX_CHARS,
@@ -118,10 +120,26 @@ export async function handleSuggest(route: KnowledgeRoute, tab: string): Promise
       `A suggestion is at most ${SUGGESTION_MAX_CHARS.toLocaleString('en')} characters: suggest a smaller passage, or several suggestions.`,
     );
   const now = Date.now();
+  // The page is read for a passage to replace, or for pictures to check against what it shows.
+  const pictured = newPictureIds(after).length > 0;
+  const stored = before || pictured ? await readStoredTab(ctx.env, document.id, tab) : null;
+  if ((before || pictured) && !stored) return notFound();
+  // Its pictures are the suggesting person's to place, checked now (knowledgebase-for-agents.md "Pictures in a page's
+  // Markdown"): accepting places them as they are.
+  // The suggesting person claims them as they suggest them (images.md "Placement grants"): accepted, the page serves
+  // them to everyone who reads it; never accepted, a claim on a picture the page does not place serves nothing.
+  let claim: { ids: string[]; person: string } | null = null;
+  if (pictured) {
+    const caller = ctx.resolveOwner();
+    if (caller === null) return forbidden();
+    const ids = newPictureIds(after, stored!.tab);
+    const found = await galleryPictures(ctx, caller)(ids);
+    if ('refusal' in found)
+      return refused(found.refusal.status, found.refusal.code, found.refusal.message);
+    claim = { ids, person: caller };
+  }
   if (before) {
-    const stored = await readStoredTab(ctx.env, document.id, tab);
-    if (!stored) return notFound();
-    const found = replacePassage(pageMarkdownOf(stored.tab, document.tabs), before, after);
+    const found = replacePassage(pageMarkdownOf(stored!.tab, document.tabs), before, after);
     if ('refusal' in found) return refused(400, found.refusal, PASSAGE_WORDS[found.refusal]);
     // A removal never empties a page: clearing one is a person's (its Trash), never one accepted suggestion.
     if (!after && emptied(found.markdown)) return refused(400, 'would_empty_page', WOULD_EMPTY);
@@ -147,6 +165,7 @@ export async function handleSuggest(route: KnowledgeRoute, tab: string): Promise
       'suggestions_full',
       `This knowledgebase already has ${SUGGESTIONS_MAX_PENDING} suggestions waiting for an Editor. Try again once some are accepted or dismissed.`,
     );
+  if (claim && claim.ids.length > 0) await grantOwnImages(ctx.env, claim.ids, claim.person, now);
   // Agent Suggested a Change (docs/specs/013-workspace/automations.md): an agent's suggestion alone.
   if (reader.kind === 'agent' && hearsKnowledge(ctx.env, SUGGESTION_ADDED_EVENT))
     queueSuggestion(ctx.env, {
@@ -231,6 +250,7 @@ async function handleAccept(route: KnowledgeRoute, id: string): Promise<Response
     request: { article },
     author: await authorOf(ctx, owner),
     tokenId: ctx.token?.id ?? null,
+    pictures: storedPictures(ctx.env),
   });
   if (result.status !== 200 || !('tab' in result.body))
     return json(result.body, { status: result.status });

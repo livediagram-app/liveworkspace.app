@@ -6,8 +6,6 @@
 // (withPictureZonePlaced), so a Viewer reads it in place before any Editor lays the page out. Pure.
 import type { ArticleWritePicture } from '@liveknowledge/api-schema';
 import {
-  ARTICLE_ZONE_MAX,
-  ARTICLE_ZONE_MIN,
   articleMarginPx,
   articlesOf,
   estimateArticle,
@@ -16,16 +14,20 @@ import {
   nextArticleBlockId,
   pageDimensions,
   pagesOf,
+  parkedPictureZone,
+  pictureZoneSize,
   withZonesSettled,
   type ArticleBlock,
   type ArticleFlow,
   type ArticleZoneBlock,
   type Element,
-  type ImageElement,
   type Tab,
 } from '@liveknowledge/document';
 
 const HEADING_LEVEL = { h1: 1, h2: 2, h3: 3 } as const;
+
+/** The zone a picture takes (@liveworkspace/article article-pictures). */
+export { pictureZoneSize };
 
 /** A block's heading level, 1 to 3; null for any other block. */
 export function headingLevel(block: ArticleBlock): 1 | 2 | 3 | null {
@@ -79,25 +81,9 @@ export function sectionEndOf(blocks: readonly ArticleBlock[], after: string): nu
   return blocks.length;
 }
 
-// Parking: clear of the page and of each other (a zone is at most ARTICLE_ZONE_MAX on a side), as an import parks.
-const PARK_X = -(ARTICLE_ZONE_MAX + 400);
-const PARK_PITCH = ARTICLE_ZONE_MAX + 200;
-
-const clampSide = (v: number) =>
-  Math.round(Math.min(ARTICLE_ZONE_MAX, Math.max(ARTICLE_ZONE_MIN, v)));
-
-/** The zone a picture takes: its own size, scaled down to the text's width and a zone's tallest, never grown. */
-export function pictureZoneSize(
-  picture: Pick<ArticleWritePicture, 'width' | 'height'>,
-  textWidth: number,
-): { width: number; height: number } {
-  const scale = Math.min(1, textWidth / picture.width, ARTICLE_ZONE_MAX / picture.height);
-  return { width: clampSide(picture.width * scale), height: clampSide(picture.height * scale) };
-}
-
 /**
  * The picture's zone block (to sit among the written blocks) and the tab with its image element added, parked beside
- * the article's first page in a slot no other zone of the article holds.
+ * the article's first page in a slot no other zone of the article holds (`slot`, when one write places several).
  */
 export function pictureZone(
   tab: Tab,
@@ -105,51 +91,48 @@ export function pictureZone(
   doc: ArticleFlow,
   picture: ArticleWritePicture,
   ids: { block?: () => string; element?: () => string } = {},
+  slot = doc.blocks.filter((b) => b.type === 'zone').length,
 ): { zone: ArticleZoneBlock; tab: Tab } {
   const laid = layOutPages(pagesOf(tab));
   const page = laid.find((p) => p.flow === flow) ?? laid[0]!;
   const textWidth = pageDimensions(page).width - 2 * articleMarginPx(doc.style);
-  const size = pictureZoneSize(picture, textWidth);
-  const slot = doc.blocks.filter((b) => b.type === 'zone').length;
-  const at = { page: page.id, x: PARK_X, y: slot * PARK_PITCH };
-  const zone: ArticleZoneBlock = {
-    id: ids.block?.() ?? nextArticleBlockId(),
-    type: 'zone',
-    zone: 'object',
-    align: 'left',
-    ...size,
-    at,
-  };
-  const image: ImageElement = {
-    id: ids.element?.() ?? crypto.randomUUID(),
-    type: 'image',
-    x: page.rect.x + at.x,
-    y: page.rect.y + at.y,
-    ...size,
-    imageId: picture.imageId,
-    naturalWidth: picture.width,
-    naturalHeight: picture.height,
-    ...(picture.alt ? { alt: picture.alt } : {}),
-    aspectLocked: true,
-  };
+  const { zone, image } = parkedPictureZone(
+    page,
+    textWidth,
+    picture,
+    {
+      block: ids.block?.() ?? nextArticleBlockId(),
+      element: ids.element?.() ?? crypto.randomUUID(),
+    },
+    slot,
+  );
   const elements: Element[] = [...tab.elements, image];
   return { zone, tab: { ...tab, elements } };
 }
 
 /**
- * The tab with the zone `zoneId` of the article `flow` (and the picture in it) moved from its parking place to where
+ * The tab with the zones `zoneIds` of the article `flow` (and the pictures in them) moved from their parking places to where
  * the writing puts it: the zone's top as the layout estimate sets it (estimateArticle's zoneTops, margins collapsing
  * as the stylesheet's do), at the column's left, on the editor's half-pixel grid, so the editor's first layout finds
  * it already settled. A paper page, or a zone the article does not hold, keeps its parking place for the editor's
  * first layout to settle.
  */
-export function withPictureZonePlaced(tab: Tab, flow: string, zoneId: string): Tab {
+export function withPictureZonePlaced(
+  tab: Tab,
+  flow: string,
+  zoneIds: string | readonly string[],
+): Tab {
+  const ids = typeof zoneIds === 'string' ? [zoneIds] : zoneIds;
   const doc = articlesOf(tab)[flow];
   const laid = layOutPages(pagesOf(tab));
   const page = laid.find((p) => p.flow === flow);
-  if (!doc || !page || !isContinuousPage(page)) return tab;
-  const top = estimateArticle(tab, flow, laid, '#000000').zoneTops?.get(zoneId);
-  if (top === undefined) return tab;
-  const y = Math.round(top * 2) / 2;
-  return withZonesSettled(tab, flow, [{ id: zoneId, index: 0, x: articleMarginPx(doc.style), y }]);
+  if (ids.length === 0 || !doc || !page || !isContinuousPage(page)) return tab;
+  // One estimate for them all: each zone's top is read from the same layout.
+  const tops = estimateArticle(tab, flow, laid, '#000000').zoneTops;
+  const x = articleMarginPx(doc.style);
+  const settled = ids.flatMap((id) => {
+    const top = tops?.get(id);
+    return top === undefined ? [] : [{ id, index: 0, x, y: Math.round(top * 2) / 2 }];
+  });
+  return settled.length ? withZonesSettled(tab, flow, settled) : tab;
 }

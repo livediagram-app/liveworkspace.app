@@ -10,7 +10,7 @@ import {
   type PagesRefusal,
   type PagesRequest,
 } from '@livedocuments/api-schema';
-import { diffToElementOps, plural } from '@livedocuments/document';
+import { diffToElementOps, newPictureIds, plural } from '@livedocuments/document';
 import {
   applyArticleWrite,
   applyPageChanges,
@@ -27,6 +27,7 @@ import { readStoredTab } from './stored-tab';
 import { pagesRoomOps, writeTabAtRev } from './tab-fields';
 import { SUBMIT_ATTEMPTS, withServerRules } from './submit';
 import { writeChangeset, type Author } from './write';
+import type { PictureLookup } from './article-pictures';
 
 type PagesArgs = {
   env: DocumentEnv;
@@ -37,6 +38,9 @@ type PagesArgs = {
   tokenId: string | null;
   // The token's name, for a rule's Who Did It (docs/specs/013-workspace/automations.md "Agent Made Changes").
   tokenName?: string | null;
+  // Who may place which gallery pictures, for an article write's `![alt](<gallery id>)` (pages-for-agents.md "Pictures
+  // in an article's Markdown"): absent, the Markdown's pictures stay the words they were written as.
+  pictures?: PictureLookup;
 };
 
 type PagesResult = {
@@ -70,7 +74,21 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     let wrote: { flow: string; created: boolean } | null = null;
     if ('pages' in request) out = applyPageChanges(stored.tab, request.pages);
     else {
-      const w = applyArticleWrite(stored.tab, request.article);
+      // The pictures it names that the tab does not show yet, checked against the caller's gallery: a refusal writes
+      // nothing.
+      let sizes: ReadonlyMap<string, { width: number; height: number }> | undefined;
+      if (args.pictures) {
+        const found = await args.pictures(
+          newPictureIds(request.article.markdown, stored.tab.elements),
+        );
+        if ('refusal' in found)
+          return {
+            status: found.refusal.status,
+            body: { error: found.refusal.code, message: found.refusal.message },
+          };
+        sizes = found.sizes;
+      }
+      const w = applyArticleWrite(stored.tab, request.article, {}, sizes);
       out = w;
       if (!('refusal' in w)) wrote = { flow: w.flow, created: w.created };
     }

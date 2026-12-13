@@ -4,6 +4,7 @@ export {
   changePages,
   pagesTabOf,
   readArticle,
+  withArticlePictures,
   writeArticle,
   type PagesDone,
   type PagesRefused,

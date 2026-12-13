@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AppPageHeader } from './AppPageHeader';
+import { AppPageHeader, COMPACT_RIGHT } from './AppPageHeader';
 
 // The bar's row (liveworkspace/docs/specs/004-index/one-explorer.md "The page's width"): the Explorer fills the window,
 // so its header runs edge to edge with the logo over the sidebar (Work Tracker 1568); the Community keeps the site's
@@ -44,9 +44,27 @@ describe('AppPageHeader', () => {
     expect(right.firstElementChild!.className).toBe('text-sm font-medium');
     expect(right.querySelector('[data-menus]')).toBeTruthy();
     expect(header.querySelector('[data-search]')!.parentElement!.className).toBe('w-full max-w-md');
-    // Below 375px the empty search slot leaves with its gap, as the site's header has no middle.
-    expect(header.querySelector('header > div > div:nth-child(2)')!.className).toContain(
-      'max-[374px]:hidden',
+    // The slot is the `search` container the box measures itself against (SearchField's
+    // `@max-[2.25rem]/search:hidden`), never a fixed width: those let the square lie over Product (Work Tracker 1786).
+    const slot = header.querySelector('header > div > div:nth-child(2)')!.className.split(' ');
+    expect(slot).toContain('@container/search');
+    expect(slot.join(' ')).not.toMatch(/max-\[\d+px\]:hidden/);
+    // The right gives way before the window's edge (no shrink-0), its controls compact on a phone.
+    expect(right.className.split(' ')).not.toContain('shrink-0');
+    expect(right.className).toContain(COMPACT_RIGHT);
+    // The mark alone up to `md` beside the menus, so a 640px window has the room.
+    const mark = header.querySelector('a[aria-label="liveworkspace home"]')!.innerHTML;
+    expect(mark).toContain('max-md:[&amp;_[data-logotype]]:hidden');
+  });
+
+  it('drops every chevron on the right below 450px, keeping 4px either side, with the menus', () => {
+    const tokens = COMPACT_RIGHT.split(' ');
+    expect(tokens).toEqual(
+      expect.arrayContaining([
+        'max-[450px]:[&_[data-chevron]]:hidden',
+        'max-[450px]:[&_:has(>[data-chevron])]:px-1',
+        'max-lg:[&_[data-account-label]]:hidden',
+      ]),
     );
   });
 
@@ -55,8 +73,11 @@ describe('AppPageHeader', () => {
     const header = container.querySelector('header')!;
     expect(header.hasAttribute('data-compact-search')).toBe(false);
     expect(row(container)).toContain('gap-3');
-    expect(header.querySelector('header > div > div:nth-child(2)')!.className).not.toContain(
-      'max-[374px]:hidden',
+    expect(header.querySelector('header > div > div:nth-child(2)')!.className).toContain(
+      '@container/search',
     );
+    const right = header.querySelector('header > div > div:last-child')!;
+    expect(right.className).not.toContain(COMPACT_RIGHT);
+    expect(right.className.split(' ')).toEqual(expect.arrayContaining(['gap-2', 'sm:gap-3']));
   });
 });

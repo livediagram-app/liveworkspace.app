@@ -1,7 +1,7 @@
 // Parts the Covers set shares (docs/specs/007-editor/pages-mode.md "Layouts"): the
 // typographic pieces a cover is made of (a tracked capitals line, a headline fitted over a number of
-// lines, an accent rule, a hairline, a double frame) and a labelled field. Every piece is theme
-// painted: an accent rule is a banner with no words, a hairline and a frame are strokes only.
+// lines, an accent rule, a hairline) and a labelled field. Every piece is theme painted: an accent
+// rule is a banner with no words, a hairline a stroke only.
 import { LABEL_FONT_PX, type Element, type TextElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 
@@ -105,31 +105,6 @@ export function vline(k: Kit, x: number, y: number, h: number): Element {
     strokeWidth: 'thin',
     borderRadius: 'none',
   });
-}
-
-// An open rectangle: a stroke round the box, nothing inside it painted.
-export function outline(
-  k: Kit,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  stroke: 'thin' | 'medium' | 'thick' = 'thin',
-): Element {
-  return k.shape('square', x, y, w, h, {
-    label: '',
-    fillColor: 'transparent',
-    strokeWidth: stroke,
-    borderRadius: 'none',
-  });
-}
-
-// The classic double rule round a certificate or a book's jacket: a heavier outer line and a fine
-// one inset from it.
-export function doubleFrame(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const inset = k.u * 2.4;
-  return [outline(k, 0, 0, W, H, 'thick'), outline(k, inset, inset, W - 2 * inset, H - 2 * inset)];
 }
 
 // A tinted panel behind a group: the theme's element fill, no stroke.

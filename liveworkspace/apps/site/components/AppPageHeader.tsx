@@ -24,6 +24,14 @@ import { listedApps } from '@/lib/apps';
 
 const noChange = () => () => {};
 
+// With the menus the right holds four controls (Product, Support, the Which apps switch, the account control). Below
+// 450px each drops its chevron (`data-chevron`) and keeps 4px either side, so the row fits a 320px phone inside its
+// 16px edges and leaves the search square room from about 330px up. Below `lg` the account control is its avatar
+// alone (`data-account-label`), as the switch is its logos, so a long name never pushes the row past the window's
+// edge (Work Tracker 1786).
+export const COMPACT_RIGHT =
+  'gap-0.5 sm:gap-1 max-[450px]:[&_[data-chevron]]:hidden max-[450px]:[&_:has(>[data-chevron])]:px-1 max-lg:[&_[data-account-label]]:hidden';
+
 export function AppPageHeader({
   app,
   center = null,
@@ -82,7 +90,12 @@ export function AppPageHeader({
               aria-label="liveworkspace home"
               className="relative touch-target-y inline-flex items-center"
             >
-              <Wordmark className="max-sm:[&_[data-logotype]]:hidden" />
+              {/* With the menus the mark alone up to `md` too, so the row fits a 640px window (Work Tracker 1786). */}
+              <Wordmark
+                className={
+                  menus ? 'max-md:[&_[data-logotype]]:hidden' : 'max-sm:[&_[data-logotype]]:hidden'
+                }
+              />
             </a>
           </SiteSwitcher>
           {listed ? (
@@ -104,14 +117,16 @@ export function AppPageHeader({
             </>
           ) : null}
         </div>
-        {/* Below 375px, beside the menus, the search square leaves the header (the bottom bar's Search stays), and
-            so does its empty slot's gap: the row is then the site header's own, logo, menus and account. */}
-        <div className={`flex min-w-0 flex-1 justify-center ${menus ? 'max-[374px]:hidden' : ''}`}>
+        {/* The middle takes only the room the row leaves. It is a container the search box measures itself against
+            (SearchField's `@max-[2.25rem]/search:hidden`): narrower than its square, the square leaves the header to
+            the bottom bar's Search, so it never sits over Product or the logo, whatever stands beside it (Work Tracker
+            1786: fixed widths let it lie over Product at 375 to 429px once the Which apps switch joined the row). */}
+        <div className="@container/search flex min-w-0 flex-1 justify-center">
           {center ? <div className="w-full max-w-md">{center}</div> : null}
         </div>
-        <div
-          className={`ml-auto flex min-w-0 shrink-0 items-center ${menus ? 'gap-0.5 sm:gap-1' : 'gap-2 sm:gap-3'}`}
-        >
+        {/* It gives way before it spills past the screen's edge, never below its controls' least widths: a long name
+            on the account control truncates (Work Tracker 1786). */}
+        <div className={`ml-auto flex items-center ${menus ? COMPACT_RIGHT : 'gap-2 sm:gap-3'}`}>
           {/* As the site's header sets them: its words and the gap to the account control. */}
           {menus ? <div className="text-sm font-medium">{menus}</div> : null}
           {end}

@@ -54,3 +54,13 @@ describe('a progress element on a dark page', () => {
     expect(contrastRatio(DARK_INK.progress, DARK_INK.fill)).toBeGreaterThanOrEqual(3);
   });
 });
+
+// livedocuments' docs/specs/009-elements/stat-row.md "On a dark page" (Work Tracker 1748): a stat row draws its values
+// in its stroke, so on a dark page it keeps the brand accent, readable on a dark navy page.
+describe('a stat row on a dark page', () => {
+  it('sets its values in the brand accent, not the slate edge', () => {
+    expect(defaultStrokeColor(shape('stat-row'), 'dark')).toBe(DARK_INK.progress);
+    expect(defaultStrokeColor(shape('stat-row'), 'light')).toBe('#0ea5e9');
+    expect(contrastRatio(DARK_INK.progress, '#0f172a')).toBeGreaterThanOrEqual(4.5);
+  });
+});

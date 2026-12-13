@@ -46,7 +46,8 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
 
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
 one-line hint, as the account menu's are; a row for the page you are on is marked as current. Only the two buttons
-load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Both menus show at every width (owner, 2026-12-06), closer together on a phone, where an open menu spans the
+load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Both menus show at every width (owner, 2026-12-06), closer together on a phone, and under 340px each is its name
+alone, without its chevron, so the bar's row keeps its 16px edge (Work Tracker 1786). On a phone an open menu spans the
 screen under the bar so it never runs off the edge; wider, a menu hangs from its button's right edge, as both stand at
 the bar's right. The Explorer's header carries the same two menus when it is
 liveworkspace's own, in no app ([The Explorer](#the-explorer-explorer), The header). The
@@ -622,15 +623,21 @@ built once here. It is shown here and, through each switched-on app's router, at
   in liveworkspace's own colours, with no Which apps switch (there is no app to narrow to). The last app used here (kept in this browser) only picks whose welcome Home shows.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
-  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for, and under 360px it leaves the header to the bottom bar's Search) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
+  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 640px wide (`sm`) it is its search glyph alone in a square, as a clipped "Sea" was all a 450px window had room for). Its slot takes only the room the rest of the row leaves, and the box is never wider than that slot: when the slot is narrower than the square, the square leaves the header to the bottom bar's Search, so it never sits over its neighbours whatever their width (Work Tracker 1786: at 375 to 429px it lay over Product) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo, and in its place on the right, just before the account control, the
   site header's **Product** and **Support** menus ([The header](#the-header)): the same buttons, rows and keys, their
   open menu still its own chunk fetched as a pointer or focus reaches a button. The buttons themselves load in a chunk
   of their own too, asked for as the page loads on liveworkspace.app's own address, so the Explorer's first load
   grows by the lazy wrapper alone. They are liveworkspace's own, so the Explorer opened for an app (its logo in that
   place) or on an app's own address shows neither. Beside them the header has less room, so the search box is
   its glyph square up to `lg` (1024px), not only under `sm`: the 256px box ran under the menus from 640 to 1023px.
-  Under 375px the square leaves the header to the bottom bar's Search, and the row is the site header's own: logo,
-  the two menus as close together as there, and the account control. On a phone the Explorer's sections bar sits right
+  Below 450px, where the row has the menus, the Which apps switch and the account control, each of those four on the right
+  drops its chevron and draws its name or logo with 4px either side (the switch and the account control a round
+  button around their logos), so the row fits a 320px phone without spilling past the screen's edge and the search
+  square still finds room from about 330px up (Work Tracker 1786). Narrower than that the row is the site header's
+  own: logo, the two menus as close together as there, the switch and the account control. With the menus the
+  liveworkspace logo is its mark alone up to `md` (768px), not only under `sm`, and the account control is its avatar
+  alone up to `lg`, as the switch is its logos, so a long name or several apps chosen never push the row past the
+  window's edge at 640 to 1023px. On a phone the Explorer's sections bar sits right
   under it, full width, and the two stay stuck to the top together as the page scrolls; the bar names the view on
   screen and opens the sidebar full screen ([one-explorer.md "The sidebar"](../004-index/one-explorer.md#the-sidebar), On a phone).
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same

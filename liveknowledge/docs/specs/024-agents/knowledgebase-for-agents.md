@@ -16,8 +16,8 @@ words). The page tools replace livedocuments' element and page-layout tools:
 | `get_context`          | The knowledgebase's Always in Context pages as Markdown, in tree order, within the budget, each with its trust fields and any `conflicts_with`, with its Review Period (`review_period`) and its AI Editing (`ai_editing`, `ai_edit_unverifies`, `ai_editing_allows`). Call it first.                                                                                                                                                                                                                                                                                                                                                                          |
 | `list_pages`           | The page tree: ids, titles, depth, verified state, owner, review date, any `conflicts_with`, and once for them all the knowledgebase's Review Period (`review_period`). A connected file in the sidebar is a row with `kind: "connected"` and its `app`, no trust; `read_page` does not read it.                                                                                                                                                                                                                                                                                                                                                               |
 | `search_pages`         | Passages matching a query, each with its page, heading, verified state and date, `stale` and any `conflicts_with`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `read_page`            | One page as Markdown with the same trust fields, its backlinks, its subpages and its cover.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `create_page`          | A new page from Markdown under a parent, with any `labels` by name. Never Verified.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `read_page`            | One page as Markdown with the same trust fields, its backlinks, its subpages and its cover; each picture as `![alt](<gallery id>)` ([Pictures](#pictures-in-a-pages-markdown)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `create_page`          | A new page from Markdown under a parent, with any `labels` by name, `![alt](src)` a picture ([Pictures](#pictures-in-a-pages-markdown)). Never Verified.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `suggest_edit`         | A change to a page (replace a passage, remove one, or append) with a reason. Lands as a suggestion for a person to accept. An empty `new_text` with `old_text` suggests removing that passage.                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `write_page`           | Replaces a page's writing directly, and sets or removes its cover. Only for an Editor's connection, and only as far as the knowledgebase's [AI Editing](../030-knowledgebase/ai-editing.md) allows: nothing under Suggest Edits Only (the default), Never Verified pages under Edit Unverified Pages, any page under Edit Any Page. `after` (a heading's words) appends under that heading; `labels` puts labels on the page by name, as `label_page` does; `sentFrom` (with `create_page` too) ends the writing with a Sent From line back to another app's item and records the send ([send-to-knowledge.md](../013-workspace/send-to-knowledge.md#agents)). |
 | `report_gap`           | Records a question the knowledgebase could not answer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -166,6 +166,46 @@ on "When do deploys go out?"`.
   whatever the number of pages, the same read the page refs came from.
 - **Settling stays a person's**: an agent fixes a passage (`suggest_edit`, or `write_page` where it may), and a
   conflict closes by itself when either passage changes; Not a Conflict and Ask Both Owners stay in Insights.
+
+## Pictures in a page's Markdown
+
+An agent puts a picture on a page the way Markdown writes one (owner 2026-12-13, Work Tracker 1785): a screenshot of
+each email on its page in a knowledgebase of the emails a product sends.
+
+- **`![alt](src)`** in the Markdown of `create_page`, `write_page` and `suggest_edit` (the CLI's `new`, `write` and
+  `suggest`) is a picture, where `src` is a picture of the caller's [image gallery](../009-elements/images.md#agents)
+  by its id (`list_images`, `upload_image`) or a public `https` URL. It lands as a picture zone holding the picture,
+  its alt text the image's description, as a [Markdown import](../020-import-export/knowledgebase-import.md) places
+  one: a picture is a block of its own, so one written on a line of its own sits there, and one inside other writing
+  (a sentence, a list item, a table row) follows that block. A picture in a code block is code. Any other `src`
+  (`http`, a path) stays the words it was written as, as before.
+- **An `https` URL is fetched into the caller's gallery** before the write, by the MCP tool or the CLI command,
+  through the same fetch as `upload_image` (https on port 443 only, no user name or password, no private, loopback,
+  link-local or internal address once resolved, at most 3 redirects each checked again, 10 seconds, 10 MB, PNG,
+  JPEG, WebP or GIF judged by the bytes, never SVG), and its gallery id is written in its place. The same URL twice in
+  one call is fetched once; one call fetches at most 20 URLs (`PICTURE_URLS_MAX`). A URL that fails refuses the
+  whole call, naming the URL and why, and nothing is written; a picture an earlier URL of that call put in the
+  gallery stays there, as any upload does.
+- **A gallery id must be the caller's**: one their own gallery holds, or their team's gallery as a joined member (an
+  agent's token counts its person's teams, as every team read does). Any other
+  is refused before anything is written, `400 picture_not_in_gallery` naming the id and `list_images`, as the
+  [placement rule](../009-elements/images.md#agents) refuses one on an element. A picture the page already shows
+  needs no such check, whoever added it, so a page read and written back keeps every picture on it.
+- **`read_page` writes a picture back as `![alt](<gallery id>)`**: each zone holding one picture and nothing else.
+  Written back, that line keeps the picture's zone (its size, crop and place) and sets its description to the alt
+  text; a zone left out goes with its picture, as a `[zone <id>]` line's does. A zone holding anything else is still
+  written `[zone <id>]`.
+- **A suggestion holds gallery ids.** `suggest_edit` fetches its URLs and checks its ids when the suggestion is made,
+  as the agent's person, so the suggestion's text holds only gallery ids. Making it claims them for the knowledgebase
+  (a Participant's [placement claim](../009-elements/images.md#placement-grants)): accepting it places them, through
+  the same write as any accepted suggestion, and the page then serves them to everyone who reads it, as it serves an
+  Editor's pictures. Without the claim the page would serve a Participant's picture only while they were a
+  teammate, since the Editor who accepts writes the change. A claim on a picture the page does not place serves
+  nothing. A suggestion that is dismissed, or never accepted, leaves its pictures in the
+  gallery like any other upload (the person removes them in the Image Gallery, or the agent with `delete_image`).
+- **Through the api alone** (a script, an import), `![alt](<gallery id>)` is placed by the same rules; an `https`
+  URL is not fetched by the api and stays the words it was written as. `POST tabs/<tab>/pages` (`write_article`)
+  reads pictures the same way.
 
 ## CLI
 

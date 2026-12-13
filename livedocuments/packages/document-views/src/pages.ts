@@ -11,7 +11,7 @@ import {
 } from '@livedocuments/api-schema';
 import {
   articlesOf,
-  articleToMarkdown,
+  articleMarkdownWithPictures,
   elementIdsOnPage,
   pagesOf,
   layOutPages,
@@ -96,7 +96,8 @@ export function pagesView(model: ViewModel, options: PagesOptions = {}): ViewRes
   const writing = articlesOf(tab);
   const articles = articleSummaries(tab).map((a) => ({
     ...a,
-    markdown: articleToMarkdown(writing[a.flow]!),
+    // A zone holding one gallery picture reads `![alt](<id>)`, as write_article takes it.
+    markdown: articleMarkdownWithPictures(tab, writing[a.flow]!),
   }));
   // Article pages and flashcards are written, never laid out.
   const kinds = KIND_ORDER.filter(

@@ -196,8 +196,7 @@ export const STICKY_NOTE = '[data-element-id][aria-label^="Sticky note"]';
 
 export async function startEventStormingRow(page: Page): Promise<void> {
   await startTemplateDocument(page, 'Software', /^Event storming/i);
-  // The seed note carries the template's run sheet as its note, so it shows a note indicator and takes the
-  // `group` role rather than `img` (lib/element-names.ts elementRole): find it by its wrapper's name instead.
+  // Find the seed by its wrapper's name, whichever role it takes (lib/element-names.ts elementRole).
   await page.locator('[data-canvas-a11y-root]').locator(STICKY_NOTE).first().waitFor();
   const notes = page.locator('[data-canvas-a11y-root]').getByRole('img', { name: /^Sticky note/ });
   const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
@@ -232,8 +231,6 @@ export async function startEventStormingRow(page: Page): Promise<void> {
         ...seed,
         id: crypto.randomUUID(),
         label,
-        // Events someone wrote on the board: the run sheet stays with the template's seed, which this row replaces.
-        note: undefined,
         x: seed.x + (i - 1) * step,
         rotation: i % 2 === 0 ? -1.1 : 1.1,
       }));

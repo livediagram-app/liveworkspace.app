@@ -23,3 +23,4 @@ export {
   pictureZoneSize,
   sectionEndOf,
 } from './section';
+export { pictureReader, withPictureAlts, type PagePictureSizes } from './picture-reader';

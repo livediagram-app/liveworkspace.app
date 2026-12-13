@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createText, type Element, type Tab } from '@livedocuments/document';
 import { applyPageChanges } from './page-changes';
 
-// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content, Highlights, Media and Data (Work Tracker 1739,
-// 1740, 1741, 1742, 1743, 1744): the Book Cover, Case Study and Newsletter infographics, then the Workshop and Webinar
-// ones, then seven Content ones, then seven Highlights ones, then five Media ones, then five Data ones, left the
-// catalogue. A layout only places elements, so
-// a page placed from one keeps them as they are, and an agent asking for one by id is refused, told the layouts that
-// remain.
+// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content, Highlights, Media, Data, Steps, Design and
+// Detail (Work Tracker 1739 to 1745, 1747, 1748): the Book Cover, Case Study and Newsletter infographics, then the
+// Workshop and Webinar ones, then seven Content ones, then seven Highlights ones, then five Media ones, then five Data
+// ones, then two Steps ones, three Design ones and six Detail ones, left the catalogue. A layout only places elements,
+// so a page placed from one keeps them as they are, and an agent asking for one by id is refused, told the layouts
+// that remain.
 const counter = (prefix: string) => {
   let n = 0;
   return () => `${prefix}-${++n}`;
@@ -227,6 +227,38 @@ describe('a page placed from a removed Data layout', () => {
   });
 });
 
+describe('a page placed from a removed Design layout', () => {
+  // Work Tracker 1747: Certificate, Anatomy and Formula Explained left; the other four were rebuilt under their ids.
+  const GONE = ['certificate', 'explain-anatomy', 'explain-formula'];
+
+  it('keeps its elements as they are when the document changes around it', () => {
+    const out = applyPageChanges(
+      tab(),
+      [{ op: 'add', kind: 'infographic', layout: 'pillars' }],
+      ids(),
+    );
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    const kept = out.tab.elements.filter((el) => el.id === 'author' || el.id === 'title');
+    expect(kept).toEqual(bookCover());
+  });
+
+  it('is refused by id, naming the Design layouts that remain', () => {
+    for (const gone of GONE) {
+      const out = applyPageChanges(
+        tab(),
+        [{ op: 'add', kind: 'infographic', layout: gone }],
+        ids(),
+      );
+      expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
+      if ('refusal' in out) {
+        for (const id of ['effort-impact', 'hub-spokes', 'pyramid']) {
+          expect(out.refusal.message, gone).toContain(id);
+        }
+      }
+    }
+  });
+});
+
 describe('a page placed from a removed Steps layout', () => {
   const GONE = ['customer-journey', 'explain-how-it-works'];
 
@@ -240,6 +272,45 @@ describe('a page placed from a removed Steps layout', () => {
       expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
       if ('refusal' in out) {
         for (const id of ['process', 'how-to', 'decision-flow', 'staircase']) {
+          expect(out.refusal.message, gone).toContain(id);
+        }
+      }
+    }
+  });
+});
+
+// Work Tracker 1748: six Detail infographics left the catalogue; the rest were rebuilt under their ids.
+describe('a page placed from a removed Detail layout', () => {
+  const GONE = [
+    'comparison',
+    'profile',
+    'before-after',
+    'scorecard',
+    'three-options',
+    'research-poster',
+  ];
+
+  it('keeps its elements as they are when the document changes around it', () => {
+    const out = applyPageChanges(
+      tab(),
+      [{ op: 'add', kind: 'infographic', layout: 'spec-sheet' }],
+      ids(),
+    );
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    const kept = out.tab.elements.filter((el) => el.id === 'author' || el.id === 'title');
+    expect(kept).toEqual(bookCover());
+  });
+
+  it('is refused by id, naming the Detail layouts that remain', () => {
+    for (const gone of GONE) {
+      const out = applyPageChanges(
+        tab(),
+        [{ op: 'add', kind: 'infographic', layout: gone }],
+        ids(),
+      );
+      expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
+      if ('refusal' in out) {
+        for (const id of ['pricing-tiers', 'versus', 'spec-sheet']) {
           expect(out.refusal.message, gone).toContain(id);
         }
       }

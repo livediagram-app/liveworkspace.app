@@ -265,7 +265,10 @@ export function defaultStrokeColor(
     if (element.type === 'shape' && element.shape === 'timeline-rail') return DARK_INK.timeline;
     if (
       element.type === 'shape' &&
-      (element.shape === 'progress-bar' || element.shape === 'progress-ring')
+      (element.shape === 'progress-bar' ||
+        element.shape === 'progress-ring' ||
+        // A stat row draws its values in its stroke: the slate edge sat near 3:1 on a dark page (Work Tracker 1748).
+        element.shape === 'stat-row')
     )
       return DARK_INK.progress;
     switch (element.type) {

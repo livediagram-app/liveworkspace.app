@@ -126,4 +126,4 @@ export function registerImageTools(server: McpServer, env: Env): void {
 }
 
 // How a refusal names the gallery's other tools.
-const MCP_GALLERY_WORDS = { list: 'list_images', remove: 'delete_image' };
+export const MCP_GALLERY_WORDS = { list: 'list_images', remove: 'delete_image' };
