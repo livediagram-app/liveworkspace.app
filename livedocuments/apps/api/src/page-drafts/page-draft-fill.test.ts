@@ -9,9 +9,10 @@ const entry = (kind: 'slide' | 'infographic', id: string): CatalogueEntry =>
   draftCatalogue(kind).find((l) => l.id === id)!;
 const agenda = () => entry('slide', 'slide-agenda');
 // Cards of a figure and its caption: the Report Cover's year over its title and its three figures (Facts Grid left the
-// catalogue, Work Tracker 1744). A stat row: the Profile's. Priced plans, each a label over its value: Pricing Tiers.
+// catalogue, Work Tracker 1744). A stat row: the Persona's. Priced plans, each a name over its price: Pricing Plans
+// (both rebuilt in Work Tracker 1748).
 const facts = () => entry('infographic', 'report-cover');
-const stats = () => entry('infographic', 'profile');
+const stats = () => entry('infographic', 'persona');
 const plans = () => entry('infographic', 'pricing-tiers');
 const tabled = () =>
   draftCatalogue('infographic').find((l) => l.samples.some((s) => s.slot === 'table'))!;
@@ -51,7 +52,7 @@ describe('the ask', () => {
     expect(r.system).toContain('never invent a caption');
     // A plan's card: its label over its value, and the lines under it.
     expect(userText(fillLayoutRequest('infographic', plans(), 'Plans'))).toContain(
-      '{&quot;label&quot;:&quot;Business&quot;,&quot;value&quot;:&quot;£24&quot;,&quot;caption&quot;:&quot;per person, per month&quot;',
+      '{&quot;label&quot;:&quot;Resident&quot;,&quot;value&quot;:&quot;£240&quot;,&quot;caption&quot;:&quot;A desk of your own, open all hours&quot;',
     );
   });
 });
@@ -124,7 +125,7 @@ describe('the sample copied back', () => {
   it('drops a loose slot holding its sample’s own words, but keeps the heading', () => {
     const read = readLayoutFill(
       stats(),
-      JSON.stringify({ title: 'Sam Patel', subtitle: 'Head of Product, Acme' }),
+      JSON.stringify({ title: 'Sam Patel', subtitle: 'Secretary, Calder Town FC under-12s' }),
       'p',
     )!;
     expect(read.text.title).toBe('Sam Patel');
@@ -231,9 +232,10 @@ describe('cards written whole', () => {
       'Plans',
     )!.text;
     expect(read.figures).toEqual(['£9', '', '']);
-    expect(read.body![0]).toBe('Best value');
-    expect(read.body![2]).toBe('per seat');
-    expect([read.body![16], read.body![17]]).toEqual(['', '']);
+    expect(read.body![2]).toBe('Best value');
+    expect(read.body![3]).toBe('per seat');
+    // The plan with no name is dropped whole: its name and who it suits.
+    expect([read.body![8], read.body![9]]).toEqual(['', '']);
   });
 
   it('fills a stat row’s stats in order, the rest left for the page to drop', () => {
@@ -248,8 +250,10 @@ describe('cards written whole', () => {
       }),
       'p',
     )!.text;
-    expect(read.figures).toEqual(['12k', '94%', '']);
-    expect(read.body!.slice(1, 4)).toEqual(['Customers', 'Would recommend', '']);
+    // The Persona's stats: figures[1], then body[12] ("5 hrs" reads as words), then figures[2]; figures[0] is the quote
+    // mark, never a stat.
+    expect(read.figures).toEqual(['', '12k', '']);
+    expect(read.body!.slice(11, 15)).toEqual(['Customers', '94%', 'Would recommend', '']);
   });
 
   it('drops bracket placeholders, N/A and TBD in the loose slots and the cards, and counts them', () => {
@@ -267,7 +271,7 @@ describe('cards written whole', () => {
     )!;
     expect(out.text.title).toBe('');
     expect(out.text.subtitle).toBe('');
-    expect(out.text.figures![0]).toBe('12k');
+    expect(out.text.figures![1]).toBe('12k');
     expect(out.placeholders).toBe(4);
     // Nothing but a title: the title names the page.
     expect(readLayoutFill(stats(), JSON.stringify({ title: 'Our Year' }), 'p')!.name).toBe(

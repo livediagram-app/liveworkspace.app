@@ -53,13 +53,29 @@ describe('dropped slots', () => {
     expect(markDropped({})).toEqual({});
   });
 
-  // The Profile's stat row (Key Stats left the catalogue, Work Tracker 1744).
+  // The Persona's stat row (Key Stats left the catalogue in Work Tracker 1744, Profile in 1748).
   it('takes one figure of three off a stat row: its last stat goes, never "N/A" or a sample', () => {
-    const tab = laid('infographic', 'profile', {
+    const tab = laid('infographic', 'persona', {
       title: 'Sam Patel',
       subtitle: 'Head of Research',
-      figures: ['9', '120', ''],
-      body: ['Leads the team that talks to our customers.', 'Years here', 'Interviews run', ''],
+      figures: ['“', '9', ''],
+      body: [
+        'Acme · Who we build for',
+        'Persona 2 of 3',
+        'I want one place for what customers tell us.',
+        'Goals',
+        'Hear every customer',
+        'Share what we learn',
+        'Plan with evidence',
+        'Frustrations',
+        'Notes in ten places',
+        'Calls with no summary',
+        'Findings lost by Friday',
+        'Years here',
+        '120',
+        'Interviews run',
+        '',
+      ],
     });
     const stats = on(tab)
       .filter((el) => Array.isArray(el.stats))

@@ -30,12 +30,17 @@ describe('finding the groups', () => {
   });
 
   it('a plan: its label above, its value, and the lines under it', () => {
-    const [, , business] = groupsOf('infographic', 'pricing-tiers');
-    expect(shape(business!)).toBe(
-      'label=body[17] value=figures[2] caption=body[19] detail=body[20] detail2=body[21]',
+    // Pricing Plans (Work Tracker 1748): the pick first, its name over its price and who it suits first under it (the
+    // Most Picked tab sits on the card's edge, outside it); then the others.
+    const [pick, , studio] = groupsOf('infographic', 'pricing-tiers');
+    expect(shape(pick!)).toBe(
+      'label=body[2] value=figures[0] caption=body[3] detail=body[4] detail2=body[5]',
     );
-    expect(business!.required).toEqual(['value', 'label']);
-    expect(business!.figure).toBe('value');
+    expect(shape(studio!)).toBe(
+      'label=body[13] value=figures[2] caption=body[14] detail=body[15] detail2=body[16]',
+    );
+    expect(studio!.required).toEqual(['value', 'label']);
+    expect(studio!.figure).toBe('value');
   });
 
   it('a KPI Scorecard row: its figure and the move under it', () => {
@@ -49,10 +54,11 @@ describe('finding the groups', () => {
   });
 
   it('a stat row’s stats, each on its row; a free figure and the lines in its column', () => {
-    const stats = groupsOf('infographic', 'profile');
+    // The Persona's numbers (Work Tracker 1748).
+    const stats = groupsOf('infographic', 'persona');
     expect(stats).toHaveLength(3);
     expect(new Set(stats.map((g) => g.row)).size).toBe(1);
-    expect(shape(stats[0]!)).toBe('figure=figures[0] caption=body[1]');
+    expect(shape(stats[0]!)).toBe('figure=figures[1] caption=body[11]');
     // Three Numbers (Work Tracker 1733): each figure, what it counts and the move in its pill; the note under them is
     // a loose line.
     expect(groupsOf('slide', 'slide-three-numbers').map(shape)).toEqual([

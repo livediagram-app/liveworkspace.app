@@ -11,7 +11,7 @@ const shapes = (els: Element[], kind: string) =>
   els.filter((e): e is ShapeElement => e.type === 'shape' && e.shape === kind);
 const labels = (els: Element[]) => els.map((e) => ('label' in e ? (e.label ?? '') : ''));
 
-const IDS = ['org-chart', 'meet-the-speakers', 'persona'];
+const IDS = ['org-chart', 'meet-the-speakers'];
 
 describe('People and Ideas layouts', () => {
   it('are filed under the category of their job, each with its own label', () => {
@@ -19,7 +19,6 @@ describe('People and Ideas layouts', () => {
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
       ['org-chart', 'design'],
       ['meet-the-speakers', 'closing'],
-      ['persona', 'detail'],
     ]);
     const people = PAGE_LAYOUTS.filter((l) => IDS.includes(l.id));
     expect(new Set(people.map((l) => l.label)).size).toBe(IDS.length);
@@ -46,14 +45,5 @@ describe('People and Ideas layouts', () => {
     expect(rows(TALL)).toBe(2);
     expect(shapes(build('meet-the-speakers'), 'stadium')).toHaveLength(4);
     expect(shapes(build('meet-the-speakers'), 'banner')).toHaveLength(1);
-  });
-
-  it('persona: a quote, goals and frustrations, and two traits', () => {
-    for (const box of [TALL, WIDE]) {
-      const els = build('persona', box);
-      expect(shapes(els, 'speech-bubble')).toHaveLength(1);
-      expect(labels(els)).toEqual(expect.arrayContaining(['Goals', 'Frustrations']));
-      expect(shapes(els, 'progress-bar')).toHaveLength(2);
-    }
   });
 });
