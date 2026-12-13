@@ -179,11 +179,12 @@ describe('planOutbound: folders', () => {
     expect(ops).toEqual([expect.objectContaining({ op: 'update-folder', rename: true })]);
   });
 
-  it('waits to move a folder whose new parent is not mirrored yet: it is created first this pass', () => {
+  it('moves a folder into a new parent in the pass that creates it, the parent first', () => {
     const a = folder('a', 'new');
     const { ops } = plan({ folders: [a, folder('new')], rows: [folderRow(a)] });
-    // The parent's create comes first; the move waits for the next pass, when its row exists.
-    expect(summary(ops)).toEqual(['create-folder:new']);
+    // The parent's create comes first; the move resolves its Drive parent when it runs.
+    expect(summary(ops)).toEqual(['create-folder:new', 'update-folder:a']);
+    expect(ops[1]).toMatchObject({ move: true, rename: false });
   });
 
   it('leaves a top-level folder where the person put it in an unseen Drive folder', () => {
@@ -291,10 +292,18 @@ describe('planOutbound: items', () => {
     ]);
   });
 
-  it('waits to move an item whose folder is not mirrored yet', () => {
+  // Work Tracker 1779: a folder made and an item moved into it, in one pass.
+  it('moves an item into a folder in the pass that creates it, after the create', () => {
     const it = item('i', { folderId: 'new' });
     const { ops } = plan({ items: [it], folders: [folder('new')], rows: [itemRow(it)] });
-    expect(summary(ops)).toEqual(['create-folder:new']);
+    expect(summary(ops)).toEqual(['create-folder:new', 'update-file:i']);
+    expect(ops[1]).toMatchObject({ move: true, rename: false, content: false });
+  });
+
+  it('plans no move into a folder that is not in the picture at all', () => {
+    const it = item('i', { folderId: 'gone' });
+    const { ops } = plan({ items: [it], rows: [itemRow(it)] });
+    expect(summary(ops)).toEqual([]);
   });
 });
 
