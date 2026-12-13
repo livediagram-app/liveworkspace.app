@@ -1,0 +1,229 @@
+import { describe, expect, it } from 'vitest';
+import {
+  shrinkTextToBox,
+  type Element,
+  type ShapeElement,
+  type TextElement,
+} from '@livedocuments/document';
+import { pageLayoutById } from './layout-catalogue';
+import { kit } from './page-layout-kit';
+import { PAGE_LAYOUTS } from './page-layouts';
+import { partPanel } from './page-layouts-set-design-2';
+import { wordsFitSafely } from './page-layouts-set-design-3';
+import { ON_ACCENT } from './slide-layout-kit';
+import { SLIDE_LAYOUTS } from './slide-layouts';
+
+// docs/specs/007-editor/pages-mode.md "Design infographics" (Work Tracker 1747): the pages that show how ideas relate,
+// at least six layouts, each a different job, none a slide's; each laid out for a tall page, a square and a landscape one.
+const DESIGN = PAGE_LAYOUTS.filter((l) => l.category === 'design');
+const IDS = ['effort-impact', 'venn', 'spectrum', 'org-chart', 'hub-spokes', 'pillars', 'pyramid'];
+
+// Content boxes (the page less its margins) of the shapes an infographic page offers: A4, Letter, a 4:5 post, a story,
+// a square and A4 turned landscape.
+const BOXES = {
+  a4: { x: 56, y: 56, width: 682, height: 1011, bleed: 56 },
+  letter: { x: 57, y: 57, width: 702, height: 942, bleed: 57 },
+  post: { x: 76, y: 76, width: 929, height: 1199, bleed: 76 },
+  story: { x: 76, y: 76, width: 929, height: 1769, bleed: 76 },
+  square: { x: 76, y: 76, width: 929, height: 929, bleed: 76 },
+  landscape: { x: 56, y: 56, width: 1011, height: 682, bleed: 56 },
+};
+
+const texts = (els: Element[]) => els.filter((el): el is TextElement => el.type === 'text');
+const overlap = (a: TextElement, b: TextElement) =>
+  Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 2 &&
+  Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 2;
+const build = (id: string, box: (typeof BOXES)[keyof typeof BOXES] = BOXES.a4) =>
+  pageLayoutById(id as never).build(box);
+const shapes = (els: Element[]) => els.filter((el): el is ShapeElement => el.type === 'shape');
+const accents = (els: Element[]) => shapes(els).filter((el) => el.colorPreset === 'bold');
+const label = (els: Element[], l: string) =>
+  els.find((el) => 'label' in el && el.label === l) as TextElement;
+
+describe('the Design infographic layouts', () => {
+  it('show how ideas relate with seven layouts, each a different job, none shared with slides', () => {
+    expect(DESIGN.map((l) => l.id)).toEqual(IDS);
+    expect(new Set(DESIGN.map((l) => l.label)).size).toBe(DESIGN.length);
+    const slideBuilds = new Set(SLIDE_LAYOUTS.map((l) => l.build));
+    for (const l of DESIGN) expect(slideBuilds.has(l.build), l.id).toBe(false);
+  });
+
+  it('say when to use each, when not to and what to fill in, in one tight line', () => {
+    for (const l of DESIGN) {
+      expect(l.whenToUse, l.id).toMatch(/\bNot\b/);
+      expect(l.whenToUse, l.id).toMatch(/\bFill\b/);
+      expect(l.whenToUse.length, l.id).toBeLessThanOrEqual(100);
+    }
+  });
+
+  for (const [shape, box] of Object.entries(BOXES)) {
+    it(`keeps every part inside the page on ${shape}, no words over others, every text fitting its box`, () => {
+      for (const id of IDS) {
+        const els = build(id, box);
+        expect(texts(els).length, id).toBeGreaterThan(5);
+        for (const el of els) {
+          if (el.type === 'arrow') continue;
+          expect(el.x, `${id} ${el.id}`).toBeGreaterThanOrEqual(box.x - 1);
+          expect(el.y, `${id} ${el.id}`).toBeGreaterThanOrEqual(box.y - 1);
+          expect(el.x + el.width, `${id} ${el.id}`).toBeLessThanOrEqual(box.x + box.width + 1);
+          expect(el.y + el.height, `${id} ${el.id}`).toBeLessThanOrEqual(box.y + box.height + 1);
+        }
+        const ts = texts(els);
+        for (const t of ts) expect(shrinkTextToBox(t), `${id} "${t.label}"`).toBe(t);
+        for (let i = 0; i < ts.length; i += 1) {
+          for (let j = i + 1; j < ts.length; j += 1) {
+            // A header line's two kickers share its band.
+            if (ts[i]!.textCase === 'upper' && ts[j]!.textCase === 'upper') continue;
+            expect(overlap(ts[i]!, ts[j]!), `${id}: "${ts[i]!.label}" / "${ts[j]!.label}"`).toBe(
+              false,
+            );
+          }
+        }
+      }
+    });
+  }
+
+  it('mark the one part each is about in the accent', () => {
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      // Pillars' roof is a pediment and a band, one shape to the eye.
+      const want: Record<string, number> = { pillars: 2 };
+      for (const id of IDS) expect(accents(build(id, box)), id).toHaveLength(want[id] ?? 1);
+    }
+    expect(accents(build('venn')).map((el) => el.label)).toEqual(['YOUR NEXT JOB']);
+  });
+
+  it('set the words on the accent in near white, and no other text in a colour of its own', () => {
+    for (const id of IDS) {
+      for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+        const els = build(id, box);
+        const [accent] = accents(els).filter((el) => el.shape !== 'triangle');
+        const inside = (t: TextElement) =>
+          !!accent &&
+          t.x >= accent.x - 1 &&
+          t.x + t.width <= accent.x + accent.width + 1 &&
+          t.y >= accent.y - 1 &&
+          t.y + t.height <= accent.y + accent.height + 1;
+        for (const t of texts(els)) {
+          expect(t.textColor, `${id} "${t.label}"`).toBe(inside(t) ? ON_ACCENT : undefined);
+        }
+      }
+    }
+  });
+
+  it('draws a part solid in the accent, tinted or outlined', () => {
+    const k = kit(BOXES.a4);
+    expect(partPanel(k, 'accent', 0, 0, 100, 100)).toMatchObject({ colorPreset: 'bold' });
+    expect(partPanel(k, 'tint', 0, 0, 100, 100)).toMatchObject({ colorPreset: 'soft' });
+    expect(partPanel(k, 'outline', 0, 0, 100, 100).colorPreset).toBeUndefined();
+  });
+
+  it('keeps Quick Wins at the top left, its two ideas inside it', () => {
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      const els = build('effort-impact', box);
+      const [wins] = accents(els);
+      const panels = shapes(els).filter((s) => s.shape === 'square' && s.height > 100);
+      expect(Math.min(...panels.map((p) => p.x))).toBe(wins!.x);
+      expect(Math.min(...panels.map((p) => p.y))).toBe(wins!.y);
+      for (const idea of ['Text reminders for collections', 'An online rota sign-up']) {
+        const t = label(els, idea);
+        expect(t.y + t.height).toBeLessThanOrEqual(wins!.y + wins!.height);
+      }
+    }
+  });
+
+  it('crosses Sweet Spot’s three circles with the pill where all three meet', () => {
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      const els = build('venn', box);
+      const circles = shapes(els).filter((s) => s.shape === 'circle');
+      expect(circles).toHaveLength(3);
+      const [pill] = accents(els);
+      const mid = { x: pill!.x + pill!.width / 2, y: pill!.y + pill!.height / 2 };
+      for (const c of circles) {
+        const r = c.width / 2;
+        expect(Math.hypot(mid.x - (c.x + r), mid.y - (c.y + r))).toBeLessThan(r);
+      }
+    }
+  });
+
+  it('runs the Spectrum down the page on every shape, ours marked', () => {
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      const d = shapes(build('spectrum', box)).filter((s) => s.shape === 'circle');
+      expect(d).toHaveLength(5);
+      const mids = d.map((c) => c.x + c.width / 2);
+      expect(Math.max(...mids) - Math.min(...mids)).toBeLessThanOrEqual(1);
+    }
+    expect(label(build('spectrum'), 'WE SIT HERE')).toBeDefined();
+  });
+
+  it('joins the Org Chart’s lead to its three teams, whose cards share one height', () => {
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      const els = build('org-chart', box);
+      const cards = shapes(els).filter((s) => s.colorPreset === 'soft');
+      expect(cards).toHaveLength(3);
+      expect(new Set(cards.map((c) => c.height)).size).toBe(1);
+      expect(label(els, 'Hannah Brooks')).toBeDefined();
+    }
+  });
+
+  it('rings the hub with six spokes, three either side', () => {
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      const els = build('hub-spokes', box);
+      const [hub] = accents(els);
+      const rings = shapes(els).filter((s) => s.shape === 'circle' && s !== hub);
+      expect(rings).toHaveLength(6);
+      const cx = hub!.x + hub!.width / 2;
+      expect(rings.filter((r) => r.x + r.width / 2 < cx)).toHaveLength(3);
+      expect(els.filter((el) => el.type === 'arrow')).toHaveLength(6);
+    }
+  });
+
+  it('stands three pillars between the roof and the foundation', () => {
+    for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
+      const els = build('pillars', box);
+      const pillars = shapes(els).filter((s) => s.colorPreset === 'soft');
+      expect(pillars).toHaveLength(3);
+      const roof = accents(els).find((s) => s.shape === 'square')!;
+      for (const p of pillars) expect(p.y).toBeGreaterThanOrEqual(roof.y + roof.height);
+      expect(label(els, 'Every child reads well by the age of nine')).toBeDefined();
+    }
+  });
+
+  it('steps the Pyramid wider to its base, every tier’s name at one size', () => {
+    for (const box of Object.values(BOXES)) {
+      const els = build('pyramid', box);
+      const tiers = shapes(els)
+        .filter((s) => s.shape === 'square' && s.height > 2)
+        .sort((a, b) => a.y - b.y);
+      expect(tiers).toHaveLength(5);
+      for (let i = 1; i < 5; i += 1) expect(tiers[i]!.width).toBeGreaterThan(tiers[i - 1]!.width);
+      const names = ['Impact', 'Meaning', 'Clarity', 'Dependability', 'Safety'].map((n) =>
+        label(els, n),
+      );
+      expect(new Set(names.map((n) => n.textScale)).size).toBe(1);
+    }
+  });
+
+  it('keeps every word whole on its line, with room to spare', () => {
+    for (const id of IDS) {
+      for (const box of Object.values(BOXES)) {
+        for (const t of texts(build(id, box)).filter((t) => t.textBold && !t.textCase))
+          expect(wordsFitSafely(t), `${id} ${box.width}x${box.height} "${t.label}"`).toBe(true);
+      }
+    }
+  });
+
+  it('keep the same texts on every tall page, so words written for one fit another; a square drops at most a few', () => {
+    const labels = (id: string, box: (typeof BOXES)[keyof typeof BOXES]) =>
+      build(id, box).flatMap((el) => ('label' in el && el.label ? [el.label] : []));
+    for (const id of IDS) {
+      const a4 = labels(id, BOXES.a4);
+      for (const box of [BOXES.letter, BOXES.post, BOXES.story])
+        expect(labels(id, box), id).toEqual(a4);
+      for (const box of [BOXES.square, BOXES.landscape]) {
+        const some = labels(id, box);
+        expect(a4, id).toEqual(expect.arrayContaining(some));
+        expect(some.length, id).toBeGreaterThanOrEqual(a4.length - 8);
+      }
+    }
+  });
+});

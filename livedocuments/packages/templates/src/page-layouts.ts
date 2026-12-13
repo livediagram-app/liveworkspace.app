@@ -26,10 +26,9 @@ import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data-3';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps-3';
 import { TIME_SET_LAYOUTS, type TimeSetLayoutId } from './page-layouts-set-time';
-import { COMPARE_SET_LAYOUTS, type CompareSetLayoutId } from './page-layouts-set-compare';
 import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-people';
 import { SOCIAL_SET_LAYOUTS, type SocialSetLayoutId } from './page-layouts-set-social';
-import { EXPLAINERS_SET_LAYOUTS, type ExplainersSetLayoutId } from './page-layouts-set-explainers';
+import { DESIGN_SET_LAYOUTS, type DesignSetLayoutId } from './page-layouts-set-design';
 import { DETAIL_SET_LAYOUTS, type DetailSetLayoutId } from './page-layouts-set-detail';
 import type { SlideLayoutId } from './slide-layouts';
 import { LAYOUT_CATEGORIES, type LayoutCategory, type LayoutCategoryId } from './layout-categories';
@@ -49,10 +48,9 @@ export type PageLayoutId =
   | DataSetLayoutId
   | StepsSetLayoutId
   | TimeSetLayoutId
-  | CompareSetLayoutId
   | PeopleSetLayoutId
   | SocialSetLayoutId
-  | ExplainersSetLayoutId
+  | DesignSetLayoutId
   | DetailSetLayoutId
   | 'title'
   | 'team'
@@ -119,9 +117,8 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...DATA_SET_LAYOUTS,
   ...STEPS_SET_LAYOUTS,
   ...TIME_SET_LAYOUTS,
-  ...COMPARE_SET_LAYOUTS,
+  ...DESIGN_SET_LAYOUTS,
   ...PEOPLE_SET_LAYOUTS,
   ...SOCIAL_SET_LAYOUTS,
-  ...EXPLAINERS_SET_LAYOUTS,
   ...DETAIL_SET_LAYOUTS,
 ];

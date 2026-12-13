@@ -1,21 +1,13 @@
 // More People layouts (docs/specs/007-editor/pages-mode.md "Layouts"), each filed by its job:
 // pure builders on the shared kit (page-layout-kit.ts), laid out in proportions of the page's
 // content box so each fits every size and orientation, in the tab's theme. The builders live in
-// page-layouts-set-people-2.ts and -3.ts, their shared parts in -parts.ts.
+// page-layouts-set-people-2.ts, their shared parts in -parts.ts.
 import type { PageLayout } from './page-layouts';
-import { buildOrgChart, buildSpeakers } from './page-layouts-set-people-2';
+import { buildSpeakers } from './page-layouts-set-people-2';
 
-export type PeopleSetLayoutId = 'org-chart' | 'meet-the-speakers';
+export type PeopleSetLayoutId = 'meet-the-speakers';
 
 export const PEOPLE_SET_LAYOUTS: readonly PageLayout[] = [
-  {
-    id: 'org-chart',
-    category: 'design',
-    label: 'Org Chart',
-    description: 'A lead, three crew leads under them and who is in each crew',
-    whenToUse: 'Who leads whom: a lead, three team leads and their teams.',
-    build: buildOrgChart,
-  },
   {
     id: 'meet-the-speakers',
     category: 'closing',

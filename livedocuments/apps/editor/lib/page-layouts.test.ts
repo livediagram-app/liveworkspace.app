@@ -85,15 +85,7 @@ const BY_CATEGORY: Record<string, string[]> = {
     'month-calendar',
     'phases',
   ],
-  design: [
-    'certificate',
-    'effort-impact',
-    'spectrum',
-    'venn',
-    'org-chart',
-    'explain-anatomy',
-    'explain-formula',
-  ],
+  design: ['effort-impact', 'venn', 'spectrum', 'org-chart', 'hub-spokes', 'pillars', 'pyramid'],
   detail: [
     'pricing-tiers',
     'feature-matrix',
