@@ -27,6 +27,7 @@ const STEP_NAMES: Record<string, string> = {
   Ai: 'Your AI',
   Tools: 'Assistant and CLI',
   Team: 'Team',
+  Pro: 'Pro',
   Start: 'Start',
 };
 
@@ -47,6 +48,7 @@ const PICK_NAMES: Record<string, string> = {
   'Team.Created': 'Team: Made',
   'Team.Joined': 'Team: Joined',
   'Team.Invited': 'Team: People Invited',
+  'Pro.Checkout': 'Pro: Get Pro Pressed',
 };
 
 export function Onboarding({

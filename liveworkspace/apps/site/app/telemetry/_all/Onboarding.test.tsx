@@ -55,7 +55,7 @@ describe('Onboarding', () => {
     expect(text).toContain('of those who reached it');
     const steps = host!.querySelector('table')!;
     const rows = [...steps.querySelectorAll('tbody tr')].map((r) => r.textContent);
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(8);
     expect(rows[1]).toBe('You8020');
     expect(rows[2]).toContain('Connect');
     expect(rows[3]).toContain('Your AI');

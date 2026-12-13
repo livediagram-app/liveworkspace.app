@@ -3,7 +3,6 @@
 // sends. The page (WelcomeFlow) runs them; the tests hold every path.
 import {
   completeStep,
-  ONBOARDING_STEPS,
   resumeStep,
   skipStep,
   type OnboardingState,
@@ -11,14 +10,15 @@ import {
 } from '@liveworkspace/settings/onboarding';
 import type { OnboardingTelemetryAction, OnboardingTelemetryStep } from '@liveworkspace/telemetry';
 import type { BrandApp } from '@liveworkspace/brand';
-import { joinWords, STEP_LABELS, STEP_TELEMETRY } from '@/lib/onboarding';
+import { flowSteps, joinWords, STEP_LABELS, STEP_TELEMETRY } from '@/lib/onboarding';
 
 /** A screen of the flow: the welcome, a step, the invitation (in the Team step's place) or the finish. */
 export type Screen = 'welcome' | OnboardingStep | 'invited' | 'finish';
 
-/** A step's position, 0 to 5, for "n of 6"; -1 for the screens off it (the welcome, the invitation, the finish). */
+/** A step's position, 0 to 6, for "n of 7"; -1 for the screens off it (the welcome, the invitation, the finish) and
+ *  for a step this build leaves out (Pro with Pro off). */
 export function stepIndex(screen: Screen): number {
-  return (ONBOARDING_STEPS as readonly string[]).indexOf(screen);
+  return (flowSteps() as readonly string[]).indexOf(screen);
 }
 
 /** The step a screen is, for progress and telemetry; null off the bar. */
@@ -32,13 +32,13 @@ export function nextScreen(screen: Screen, invited: boolean): Screen {
   if (screen === 'welcome') return invited ? 'invited' : 'you';
   if (screen === 'invited') return 'you';
   if (screen === 'finish') return 'finish';
-  return ONBOARDING_STEPS[stepIndex(screen) + 1] ?? 'finish';
+  return flowSteps()[stepIndex(screen) + 1] ?? 'finish';
 }
 
 /** The screen Back goes to; null on the first step and off the bar, which have no Back. */
 export function previousScreen(screen: Screen): Screen | null {
   const i = stepIndex(screen);
-  return i > 0 ? ONBOARDING_STEPS[i - 1]! : null;
+  return i > 0 ? flowSteps()[i - 1]! : null;
 }
 
 /** Where the flow opens: Welcome when due, opened again or never started, else the step it was left on. */
@@ -105,10 +105,12 @@ export function leave(state: OnboardingState, screen: Screen): Move {
 /** Dock's main action's words on each step. */
 export function primaryLabel(
   screen: Screen,
-  context: { toolsConnected: boolean; startLabel: string },
+  context: { toolsConnected: boolean; startLabel: string; proOffered?: boolean },
 ): string {
   if (screen === 'start') return `Open ${context.startLabel}`;
   if (screen === 'tools' && !context.toolsConnected) return 'No Thanks';
+  // Pro: Continue goes on with nothing started, so it says so while Pro is on offer.
+  if (screen === 'pro' && context.proOffered) return 'Not Now';
   return 'Continue';
 }
 
@@ -121,6 +123,7 @@ export const SCREEN_APP: Record<Screen, BrandApp | null> = {
   connect: 'livediagram',
   ai: 'liveknowledge',
   tools: null,
+  pro: 'livedesign',
   start: 'livedocuments',
   finish: null,
 };
@@ -136,7 +139,7 @@ const SKIPPED_NAMES: Record<OnboardingStep, string> = {
 /** The finish's line for the steps skipped, in step order, and where to finish them: "You skipped Team. Pick it up any
  *  time from Finish setting up on Home." (Home's card, SetupCard). Null when none was skipped. */
 export function skippedLine(skipped: readonly OnboardingStep[]): string | null {
-  const steps = ONBOARDING_STEPS.filter((step) => skipped.includes(step));
+  const steps = flowSteps().filter((step) => skipped.includes(step));
   if (!steps.length) return null;
   const names = joinWords(steps.map((step) => SKIPPED_NAMES[step]));
   return `You skipped ${names}. Pick ${steps.length === 1 ? 'it' : 'them'} up any time from Finish setting up on Home.`;

@@ -191,3 +191,24 @@ export function GoogleMark({ size = 24 }: { size?: number }) {
     </svg>
   );
 }
+export const HistoryIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+    <path d="M12 7v5l4 2" />
+  </Line>
+);
+export const ImageIcon = (p: IconProps) => (
+  <Line {...p}>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <circle cx="9" cy="9" r="2" />
+    <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" />
+  </Line>
+);
+export const GlobeIcon = (p: IconProps) => (
+  <Line {...p}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+    <path d="M2 12h20" />
+  </Line>
+);

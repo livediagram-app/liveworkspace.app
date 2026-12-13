@@ -343,13 +343,13 @@ const aiRoute = {
 };
 
 describe('the top of the page', () => {
-  it('shows no step trail, only the logo, n of 6 and Finish later', async () => {
+  it('shows no step trail, only the logo, n of 7 and Finish later', async () => {
     setup({ status: 'later', step: 'connect', skipped: [], done: ['you'] });
     render(<WelcomeFlow />);
     await heading('Connect what you already use.');
     expect(screen.queryByRole('list', { name: 'Setup steps' })).toBeNull();
-    expect(screen.getAllByText('2 of 6').length).toBeGreaterThan(0);
-    expect(screen.getByText(/Saved as you go · 2 of 6/)).toBeTruthy();
+    expect(screen.getAllByText('2 of 7').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Saved as you go · 2 of 7/)).toBeTruthy();
   });
 });
 

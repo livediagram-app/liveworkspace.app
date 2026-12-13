@@ -4,12 +4,14 @@
 // person goes where they were going.
 import {
   ONBOARDING_KEY,
+  ONBOARDING_STEPS,
   onboardingValue,
   readOnboarding,
   type OnboardingState,
   type OnboardingStep,
 } from '@liveworkspace/settings/onboarding';
 import type { OnboardingTelemetryStep } from '@liveworkspace/telemetry';
+import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { accountApi } from './account-api';
 import { sameOriginPath } from '@liveworkspace/auth-client/return-path';
 
@@ -91,6 +93,12 @@ export function welcomeAgain(search: string): boolean {
   return new URLSearchParams(search).has('again');
 }
 
+/** The steps this build's flow walks, in order: every one, less Pro while Pro is off in the build (onboarding.md
+ *  "The flow"). Its order, its "n of 7" and Home's card all count these. */
+export function flowSteps(): readonly OnboardingStep[] {
+  return proOn() ? ONBOARDING_STEPS : ONBOARDING_STEPS.filter((s) => s !== 'pro');
+}
+
 /** Each step's name in the step bar, the resume line and Home's card. */
 export const STEP_LABELS: Record<OnboardingStep, string> = {
   you: 'You',
@@ -98,6 +106,7 @@ export const STEP_LABELS: Record<OnboardingStep, string> = {
   ai: 'Your AI',
   tools: 'Assistant and CLI',
   team: 'Team',
+  pro: 'Pro',
   start: 'Start',
 };
 
@@ -108,6 +117,7 @@ export const STEP_TITLES: Record<OnboardingStep, string> = {
   ai: 'Choose your AI',
   tools: 'Work from your assistant or your terminal',
   team: 'Bring your people',
+  pro: 'Go further with Pro',
   start: 'Create your first masterpiece',
 };
 
@@ -119,6 +129,7 @@ export const STEP_TELEMETRY: Record<OnboardingStep | 'welcome', OnboardingTeleme
   ai: 'Ai',
   tools: 'Tools',
   team: 'Team',
+  pro: 'Pro',
   start: 'Start',
 };
 
