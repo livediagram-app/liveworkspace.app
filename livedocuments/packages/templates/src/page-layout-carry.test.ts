@@ -46,7 +46,7 @@ describe('carryPageContent', () => {
   });
 
   it('keeps the new layout ids, so its pinned arrows hold', () => {
-    const placed = build('process');
+    const placed = build('decision-flow');
     const out = carryPageContent(
       relabel(build('title'), 'Your first ninety days as a manager', 'Q3 Results'),
       placed,

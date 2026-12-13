@@ -23,7 +23,7 @@ const sizes = (id: string) => {
 describe('layout type sizes on an A4 page', () => {
   it.each([
     ['values', { lg: 26 }],
-    ['how-to', { 31: 6, lg: 8, md: 9 }],
+    ['how-to', { 18: 1, lg: 29 }],
   ])('%s keeps its sizes, none small', (id, expected) => {
     expect(sizes(id)).toEqual(expected);
   });

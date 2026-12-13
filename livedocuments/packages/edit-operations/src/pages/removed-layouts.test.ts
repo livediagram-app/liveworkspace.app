@@ -162,3 +162,23 @@ describe('a page placed from a removed Highlights layout', () => {
     }
   });
 });
+
+describe('a page placed from a removed Steps layout', () => {
+  const GONE = ['customer-journey', 'explain-how-it-works'];
+
+  it('is refused by id, naming the Steps layouts that remain', () => {
+    for (const gone of GONE) {
+      const out = applyPageChanges(
+        tab(),
+        [{ op: 'add', kind: 'infographic', layout: gone }],
+        ids(),
+      );
+      expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
+      if ('refusal' in out) {
+        for (const id of ['process', 'how-to', 'decision-flow', 'staircase']) {
+          expect(out.refusal.message, gone).toContain(id);
+        }
+      }
+    }
+  });
+});
