@@ -15,30 +15,30 @@ const LINE = 1.25;
 
 export const CHECKLIST = {
   header: ['Keyfield Removals · Moving guide', 'Print and tick'] as const,
-  title: 'Your moving week, ticked off',
-  lead: 'The nine things people most often wish they had done sooner.',
+  title: 'Moving day, sorted',
+  lead: 'Nine things people wish they had done sooner.',
   groups: [
     [
       'Two weeks before',
       [
-        ['Book the van and time off', 'Fridays go first.'],
-        ['Tell the bank and the GP', 'One form reaches most.'],
-        ['Redirect your post', 'Allow five working days.'],
+        ['Book the van', 'Fridays go first.'],
+        ['Tell your bank', 'One form does it.'],
+        ['Redirect your post', 'Allow five days.'],
       ],
     ],
     [
       'The day before',
       [
-        ['Defrost the freezer', 'A towel on the floor.'],
-        ['Pack an open-first box', 'Kettle, mugs, bedding.'],
-        ['Charge your phone', 'For the keys and the van.'],
+        ['Empty the freezer', 'A towel on the floor.'],
+        ['Pack a first box', 'Kettle and mugs.'],
+        ['Charge your phone', 'For keys and maps.'],
       ],
     ],
     [
       'On the day',
       [
         ['Read the meters', 'Take a photo.'],
-        ['Check every cupboard', 'And the loft and shed.'],
+        ['Check cupboards', 'Loft and shed too.'],
         ['Hand over the keys', 'Ask for a receipt.'],
       ],
     ],
@@ -65,6 +65,7 @@ function checkGroup(
   rowH: number,
   s: number,
   beside: boolean,
+  extra = 0,
 ): (readonly [Element[], number])[] {
   const { u } = k;
   const [when, items] = CHECKLIST.groups[g]!;
@@ -82,7 +83,8 @@ function checkGroup(
   return [
     [[kicker(k, x, y, w, when)], rowsTop],
     ...items.map(([item, line], i) => {
-      const ry = rowsTop + i * rowH;
+      // The row at the most forgotten's place, in every group so the rows stay level, `extra` taller for its pill.
+      const ry = rowsTop + i * rowH + (i > CHECKLIST.forgotten[1] ? extra : 0);
       const pad = Math.min(u * 2.5, rowH * 0.18);
       const marked = CHECKLIST.forgotten[0] === g && CHECKLIST.forgotten[1] === i;
       const pill = marked ? accentPill(k, 0, 0, CHECKLIST.forgottenTag, 2.4) : undefined;
@@ -92,7 +94,9 @@ function checkGroup(
       const ln = muted(block(k, lx, 0, x + w - lx - (beside ? pillW : 0), line, type(k, s * 0.85)));
       const ly = beside ? ry + pad + (lineH - u * s * 0.85 * LINE) / 2 : below(k, t) + u * 0.5;
       // In a column the pill sits under the item's line, and the row keeps room for it.
-      const pillY = beside ? ry + pad + (lineH - (pill?.height ?? 0)) / 2 : ly + ln.height + u;
+      const pillY = beside
+        ? ry + pad + (lineH - (pill?.height ?? 0)) / 2
+        : ly + ln.height + u * 0.6;
       const els: Element[] = [
         hairline(k, x, ry, w),
         outlined(k, 'square', x, ry + pad + (lineH - box) / 2, box, box, {
@@ -109,7 +113,8 @@ function checkGroup(
           y: Math.round(k.box.y + pillY),
         });
       }
-      return [els, ry + rowH - (pill && !beside ? pill.height + u * 2 : 0)] as const;
+      const rowEnd = ry + rowH + (i === CHECKLIST.forgotten[1] ? extra : 0);
+      return [els, rowEnd - (pill && !beside ? pill.height + u * 2.4 : 0)] as const;
     }),
   ];
 }
@@ -124,21 +129,23 @@ export function checklistPage(k: Kit): Element[] {
   const groups = CHECKLIST.groups.length;
   const perGroup = CHECKLIST.groups[0][1].length;
   if (shape !== 'tall') {
-    // The title and lead across the top, the three groups side by side, each item's line under it; a square's
-    // facts give way, a landscape page's sit at the foot.
-    const square = shape === 'square';
-    const head = intro(k, 0, u * 11, W, CHECKLIST.title, 6, CHECKLIST.lead, 3);
+    // The title and lead across the top, their boxes two lines at least, and the three groups side by side, each
+    // item's line under it; the facts give way, so each row keeps room for the most forgotten's pill under its line.
+    const head = intro(k, 0, u * 11, W, CHECKLIST.title, 6, CHECKLIST.lead, 3, W * 0.88, 2);
     const gap = u * 5;
     const cw = (W - gap * (groups - 1)) / groups;
-    const y = head.bottom + u * 7;
-    const rowH = (H - u * (square ? 0 : 16) - y - u * 6.5) / perGroup;
+    const y = head.bottom + u * 6;
+    // The most forgotten's row (and its fellows in the other groups) that much taller, room for its pill.
+    const extra = accentPill(k, 0, 0, CHECKLIST.forgottenTag, 2.4).height + u * 2.4;
+    const rowH = (H - y - u * 6.5 - extra) / perGroup;
     return [
       ...top,
       ...head.els,
-      ...settle(k, square ? 3.4 : 3.2, (s) =>
-        CHECKLIST.groups.flatMap((_, g) => checkGroup(k, g, g * (cw + gap), y, cw, rowH, s, false)),
+      ...settle(k, shape === 'square' ? 3.4 : 3.2, (s) =>
+        CHECKLIST.groups.flatMap((_, g) =>
+          checkGroup(k, g, g * (cw + gap), y, cw, rowH, s, false, extra),
+        ),
       ),
-      ...(square ? [] : facts(k, 0, H - u * 10, W, CHECKLIST.facts)),
     ];
   }
   // The groups one under another down the page, each line beside its item.
@@ -164,7 +171,7 @@ export function checklistPage(k: Kit): Element[] {
 
 export const CYCLE = {
   header: ['Brightpath Software · How we work', 'Team handbook'] as const,
-  title: 'Every two weeks, round again',
+  title: 'Our sprint loop',
   lead: 'The rhythm every product team at Brightpath keeps, from planning to looking back.',
   turn: '2 weeks',
   turnNote: 'then round again',
@@ -297,7 +304,7 @@ export function cyclePage(k: Kit): Element[] {
 
 export const FUNNEL = {
   header: ['Fernleaf Plants · Online shop', 'July to September 2027'] as const,
-  title: 'Where our shoppers drop off',
+  title: 'Where our shoppers go',
   lead: 'Of every hundred people who visit, six buy a plant. Most leave before the basket.',
   stages: [
     ['Visited the shop', '48,000'],
@@ -324,7 +331,9 @@ const FUNNEL_TAPER = 0.14;
 function bands(k: Kit, x: number, y: number, w: number, end: number, units: number): Element[] {
   const { u } = k;
   const n = FUNNEL.stages.length;
-  const bandH = Math.min(u * 20, (end - y) / (n + (n - 1) * 0.6));
+  // Each gap at least the drop's pill and a clear margin above and below it, so the pill never meets a band.
+  const minGap = u * 2.4 * 2.2 + u * 4;
+  const bandH = Math.min(u * 20, (end - y) / (n + (n - 1) * 0.6), (end - y - (n - 1) * minGap) / n);
   const gapH = (end - y - n * bandH) / (n - 1);
   const pad = u * 4;
   const shapes: Element[] = [];
@@ -408,7 +417,15 @@ export function funnelPage(k: Kit): Element[] {
   return [
     ...top,
     ...head.els,
-    ...bands(k, 0, head.bottom + u * 8, W, H - u * 16, square ? 3.3 : roomy ? 3.6 : 3.4),
-    ...facts(k, 0, H - u * 10, W, FUNNEL.facts),
+    // A square's facts give way, so its bands keep their height and the drop's pill its gap.
+    ...bands(
+      k,
+      0,
+      head.bottom + u * 8,
+      W,
+      H - u * (square ? 0 : 16),
+      square ? 3.3 : roomy ? 3.6 : 3.4,
+    ),
+    ...(square ? [] : facts(k, 0, H - u * 10, W, FUNNEL.facts)),
   ];
 }

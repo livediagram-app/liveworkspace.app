@@ -53,45 +53,30 @@ export function opening(
   const { width: W, height: H } = k.box;
   const { u } = k;
   const shape = shapeOf(k);
-  if (shape === 'wide') return intro(k, 0, u * 12, colW, title, 6.6, lead, 3.1);
+  // The title's and lead's boxes hold two lines at least, so a longer title or lead written in keeps its type.
+  if (shape === 'wide') return intro(k, 0, u * 12, colW, title, 6.6, lead, 3.1, colW * 0.88, 2);
   if (shape === 'square') {
-    if (squareLead) return intro(k, 0, u * 11, W, title, 6, lead, 3);
+    if (squareLead) return intro(k, 0, u * 11, W, title, 6, lead, 3, W * 0.88, 2);
     // The lead gives way: the title alone, as tall as its words.
-    const t = block(k, 0, u * 11, W, title, bold(k, 6));
+    const t = block(k, 0, u * 11, W, title, { ...bold(k, 6), textAlignY: 'bottom' }, 2);
     return { els: [t] as Element[], bottom: below(k, t) };
   }
   const roomy = H / u >= 140;
-  return intro(k, 0, u * 10, W, title, roomy ? 8 : 7.2, lead, 3.2);
+  return intro(k, 0, u * 10, W, title, roomy ? 8 : 7.2, lead, 3.2, W * 0.88, 2);
 }
 
 // ---------- Process: what happens, in order, and how long each part takes.
 
 export const PROCESS = {
   header: ['Hartley Council · Planning', 'Householder applications'] as const,
-  title: 'Your planning decision in eight weeks',
+  title: 'Planning, step by step',
   lead: 'What happens after you apply to extend or alter your home, and how long each part takes.',
   steps: [
-    [
-      'Apply online',
-      'Send your plans, photos and the £258 fee through the Planning Portal.',
-      'Day 1',
-    ],
-    [
-      'We check it',
-      'Missing papers are the main cause of delay, so we ask for them first.',
-      '5 days',
-    ],
-    [
-      'Neighbours have their say',
-      'A notice goes up near your home and letters go next door.',
-      '21 days',
-    ],
-    [
-      'An officer decides',
-      'Most homes are decided by an officer, without a committee.',
-      'Weeks 4 to 8',
-    ],
-    ['You hear from us', 'By email, with any conditions to meet before you build.', 'By week 8'],
+    ['Apply online', 'Send your plans, photos and the £258 fee.', 'Day 1'],
+    ['We check it', 'Missing papers cause most delays.', '5 days'],
+    ['Neighbours comment', 'A notice goes up, and letters next door.', '21 days'],
+    ['An officer decides', 'Most homes are decided by an officer.', 'Weeks 4 to 8'],
+    ['You hear from us', 'By email, with any conditions to meet.', 'By week 8'],
   ] as const,
   facts: [
     ['Fee', '£258'],
@@ -123,8 +108,7 @@ function processRail(
       ...PROCESS.steps.map(([, , t]) =>
         textWordsWidth({ ...k.text(0, 0, w, 10, t, bold(k, units)) }),
       ),
-    ) *
-      1.15 +
+    ) +
       u * 2,
   );
   const tw = x + w - tx - timeW - u * 3;
@@ -132,20 +116,36 @@ function processRail(
     // Behind the discs, from the first's middle to the last's.
     uprightHairline(k, x + d / 2, y + d / 2, (n - 1) * rowH),
     ...PROCESS.steps.map(([, ,], i) => stepDisc(k, x, y + i * rowH, d, String(i + 1), i === n - 1)),
-    ...fitRows(k, y, rowH, units, (s) =>
-      PROCESS.steps.map(([name, line, time], i) => {
-        // The name's first line level with its disc's middle.
-        const ty = y + i * rowH + Math.max(0, (d - u * s * 1.25) / 2);
-        const t = block(k, tx, ty, tw, name, bold(k, s));
-        return [
+    ...settle(k, units, (s) => {
+      // Room for two lines, so a longer name written in keeps the others' type: the box reaches a line above the
+      // disc's middle and sets its words at its foot, so a one-line name sits level with the disc and its line follows
+      // straight under it. Each row's words end above the next row's name box.
+      const lineH =
+        block(k, 0, 0, tw, 'x', bold(k, s), 2).height - block(k, 0, 0, tw, 'x', bold(k, s)).height;
+      // Where row i's name's first line sits (level with its disc's middle), and its box's top.
+      const firstLine = (i: number) => y + i * rowH + Math.max(0, (d - u * s * 1.25) / 2);
+      return PROCESS.steps.map(([name, line, time], i) => {
+        const ty = firstLine(i);
+        const t = block(k, tx, ty - lineH, tw, name, { ...bold(k, s), textAlignY: 'bottom' }, 2);
+        const els = [
           t,
-          block(k, x + w - timeW, ty, timeW, time, { ...bold(k, s), textAlignX: 'right' }),
+          // The time at the foot of a box as tall as the name's, so the two stay level.
+          block(
+            k,
+            x + w - timeW,
+            ty - lineH,
+            timeW,
+            time,
+            { ...bold(k, s), textAlignX: 'right', textAlignY: 'bottom' },
+            2,
+          ),
           ...(withLine
             ? [muted(block(k, tx, below(k, t) + u * 0.5, x + w - tx, line, type(k, s * 0.8)))]
             : []),
         ];
-      }),
-    ),
+        return [els, i < n - 1 ? firstLine(i + 1) - lineH : end] as const;
+      });
+    }),
   ];
 }
 
@@ -173,15 +173,16 @@ export function processPage(k: Kit): Element[] {
   return [
     ...top,
     ...head.els,
+    // A square's facts give way, so the steps keep their room.
     ...processRail(
       k,
       0,
       head.bottom + u * (square ? 6 : 9),
       W,
-      H - u * 16,
+      H - u * (square ? 0 : 16),
       square ? 3.4 : roomy ? 3.6 : 3.4,
     ),
-    ...facts(k, 0, H - u * 10, W, PROCESS.facts),
+    ...(square ? [] : facts(k, 0, H - u * 10, W, PROCESS.facts)),
   ];
 }
 
@@ -189,23 +190,23 @@ export function processPage(k: Kit): Element[] {
 
 export const HOW_TO = {
   header: ['Northside Coffee · Brew at home', 'Recipe card'] as const,
-  title: 'Cold brew at home',
-  lead: 'Smooth, strong and ready when you wake up: start it the night before.',
+  title: 'Cold brew made easy',
+  lead: 'Made the night before, smooth and strong.',
   facts: [
     ['Time', '12 hours'],
     ['Makes', '1 litre'],
     ['Skill', 'Easy'],
   ] as const,
   steps: [
-    ['Grind', '100 g, as coarse as sea salt.'],
-    ['Combine', 'Stir into cold water.'],
-    ['Steep', 'Cover for 12 hours.'],
-    ['Strain', 'Through a paper filter.'],
-    ['Dilute', 'Half brew, half water.'],
-    ['Serve', 'Over ice, milk if you like.'],
+    ['Grind', 'Use 100 g.'],
+    ['Combine', 'Add 1 litre.'],
+    ['Steep', '12 hours.'],
+    ['Strain', 'Filter it.'],
+    ['Dilute', 'Half water.'],
+    ['Serve', 'Over ice.'],
   ] as const,
   tipTag: 'Tip',
-  tip: 'Use coarse beans: fine ones turn it bitter and cloudy.',
+  tip: 'Grind coarse.',
 };
 
 // A step's photo frame: never wider than this many times its height, nor taller than its width over the other, so a
@@ -294,7 +295,7 @@ export function howToPage(k: Kit): Element[] {
     const colW = W * 0.3;
     const rx = W * 0.36;
     const rw = W - rx;
-    const head = intro(k, 0, u * 12, colW, HOW_TO.title, 6.6, HOW_TO.lead, 3.2);
+    const head = intro(k, 0, u * 12, colW, HOW_TO.title, 6.6, HOW_TO.lead, 3.2, colW * 0.88, 2);
     const tip = tipPanel(k, 0, 0, colW, shape === 'square' ? 2.8 : 3, true);
     const factsY = u * 16;
     return [

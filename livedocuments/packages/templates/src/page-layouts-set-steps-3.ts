@@ -34,17 +34,17 @@ export type StepsSetLayoutId =
 
 export const FLOW = {
   header: ['Hartley Council · Recycling', 'Kitchen guide'] as const,
-  title: 'Does it go in the blue bin?',
-  lead: 'Three questions, and you never have to guess again.',
+  title: 'Which bin?',
+  lead: 'Three questions, and no more guessing.',
   questions: [
     ['Is it clean and dry?', 'Rinse it first, or it goes in the black bin.'],
     [
       'Is it paper, card, a can, glass or a plastic bottle?',
       'Black bin, or look it up in the A to Z.',
     ],
-    ['Does it fit in the bin with the lid shut?', 'Flatten it, or take it to the tip.'],
+    ['Does it fit in the bin with the lid shut?', 'Flatten it, or try the tip.'],
   ] as const,
-  answer: ['Blue bin', 'Out by 7am on Tuesday, every other week.'] as const,
+  answer: ['Blue bin', 'Out by 7am every other Tuesday.'] as const,
   facts: [
     ['Not sure?', 'hartley.gov.uk/az'],
     ['Collections', 'Fortnightly'],
@@ -73,8 +73,17 @@ function path(
 
 type Card = { box: ShapeElement; els: Element[]; h: number };
 
-/** A question on an outlined card at (x, y): its number and the question in bold, the card as tall as its words. */
-function questionCard(k: Kit, i: number, x: number, y: number, w: number, s: number): Card {
+/** A question on an outlined card at (x, y): its number and the question in bold, the card as tall as its words or
+ *  `lines` lines, whichever is more. */
+function questionCard(
+  k: Kit,
+  i: number,
+  x: number,
+  y: number,
+  w: number,
+  s: number,
+  lines: number,
+): Card {
   const pad = k.u * 3;
   const q = block(
     k,
@@ -82,9 +91,9 @@ function questionCard(k: Kit, i: number, x: number, y: number, w: number, s: num
     y + pad,
     w - pad * 2,
     `${i + 1}. ${FLOW.questions[i]![0]}`,
-    bold(k, s),
-    // Room for two lines, so a longer question written in keeps its type.
-    2,
+    { ...bold(k, s), textAlignY: 'middle' },
+    // Room for `lines` lines, so a longer question written in keeps close to its type, set in the card's middle.
+    lines,
   );
   const h = below(k, q) - y + pad;
   const box = outlined(k, 'square', x, y, w, h, { borderRadius: 'md', strokeWidth: 'medium' });
@@ -100,12 +109,13 @@ function outcomeCard(k: Kit, i: number, x: number, y: number, w: number, s: numb
   return { box, els: [box, t], h };
 }
 
-/** The answer on a card in the accent: its name in bold and a line, in near white. */
-function answerCard(k: Kit, x: number, y: number, w: number, s: number): Card {
+/** The answer on a card in the accent: its name in bold and a line, in near white, with room for the line to take
+ *  `lines` lines (a line fewer than a question's, as its name takes one). */
+function answerCard(k: Kit, x: number, y: number, w: number, s: number, lines: number): Card {
   const pad = k.u * 3.5;
   const t = onAccent(block(k, x + pad, y + pad, w - pad * 2, FLOW.answer[0], bold(k, s * 1.3)));
   const l = onAccentQuiet(
-    block(k, x + pad, below(k, t) + k.u, w - pad * 2, FLOW.answer[1], type(k, s * 0.85)),
+    block(k, x + pad, below(k, t) + k.u, w - pad * 2, FLOW.answer[1], type(k, s * 0.85), lines),
   );
   const h = below(k, l) - y + pad;
   const box = accentShape(k, 'square', x, y, w, h, { borderRadius: 'md', strokeWidth: 'none' });
@@ -114,16 +124,24 @@ function answerCard(k: Kit, x: number, y: number, w: number, s: number): Card {
 
 /** The flow down the page from `y` to `end`: the questions down the left joined by Yes, each No to its outcome on
  *  the right, level with it, and the answer at the foot of the questions. */
-function flowDown(k: Kit, x: number, y: number, w: number, end: number, units: number): Element[] {
+function flowDown(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  end: number,
+  units: number,
+  lines = 3,
+): Element[] {
   const { u } = k;
-  const qw = w * 0.54;
-  const ox = x + w * 0.66;
+  const qw = w * 0.64;
+  const ox = x + w * 0.72;
   const ow = x + w - ox;
   const minGap = u * 9;
   const lay = (s: number) => {
-    const qs = FLOW.questions.map((_, i) => questionCard(k, i, x, 0, qw, s));
+    const qs = FLOW.questions.map((_, i) => questionCard(k, i, x, 0, qw, s, lines));
     const os = FLOW.questions.map((_, i) => outcomeCard(k, i, ox, 0, ow, s * 0.85));
-    const ans = answerCard(k, x, 0, qw, s);
+    const ans = answerCard(k, x, 0, qw, s, lines - 1);
     const rowH = qs.map((q, i) => Math.max(q.h, os[i]!.h));
     const used = rowH.reduce((a, b) => a + b, 0) + ans.h;
     return { qs, os, ans, rowH, used };
@@ -135,13 +153,13 @@ function flowDown(k: Kit, x: number, y: number, w: number, end: number, units: n
   const boxes: ShapeElement[] = [];
   let ry = y;
   FLOW.questions.forEach((_, i) => {
-    const q = questionCard(k, i, x, ry + (rowH[i]! - qs[i]!.h) / 2, qw, s);
+    const q = questionCard(k, i, x, ry + (rowH[i]! - qs[i]!.h) / 2, qw, s, lines);
     const placed = outcomeCard(k, i, ox, ry + (rowH[i]! - os[i]!.h) / 2, ow, s * 0.85);
     els.push(...q.els, ...placed.els, path(k, q.box, 'e', placed.box, 'w', 'No'));
     boxes.push(q.box);
     ry += rowH[i]! + gap;
   });
-  const ans = answerCard(k, x, ry, qw, s);
+  const ans = answerCard(k, x, ry, qw, s, lines - 1);
   els.push(...ans.els);
   boxes.push(ans.box);
   for (let i = 1; i < boxes.length; i += 1)
@@ -180,6 +198,8 @@ export function decisionFlowPage(k: Kit): Element[] {
       W,
       H - u * (square ? 0 : 17),
       square ? 4 : roomy ? 4.6 : 4.4,
+      // A square's short page keeps two lines a card, so the Yes arrows keep their room.
+      square ? 2 : 3,
     ),
     ...(square ? [] : facts(k, 0, H - u * 10, W, FLOW.facts)),
   ];
@@ -189,8 +209,8 @@ export function decisionFlowPage(k: Kit): Element[] {
 
 export const LEVELS = {
   header: ['Hartley College · Digital skills', 'Staff guide 2027'] as const,
-  title: 'Five levels of digital skill',
-  lead: 'Find the level that sounds like you, then aim for the one above it.',
+  title: 'Skill levels',
+  lead: 'Find your level, then aim for the next one.',
   levels: [
     ['Getting started', 'Email, files and the intranet.'],
     ['Confident', 'Shares, edits and books online.'],
