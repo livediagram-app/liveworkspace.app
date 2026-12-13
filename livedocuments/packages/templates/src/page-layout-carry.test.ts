@@ -207,6 +207,17 @@ describe('carryPageContent', () => {
     expect(labels(slide)).toContain('Q3 Results');
   });
 
+  it("leaves a layout's mark alone: a carried title goes into Quote Card's words, not its quote mark", () => {
+    const page = relabel(build('title'), 'Your first ninety days as a manager', 'Lumen 2.0');
+    const card = carryPageContent(page, pageLayoutById('slide-quote-card').build(TALL));
+    expect(labels(card)).toContain('“');
+    expect(labels(card)).toContain('Lumen 2.0');
+    // The words are the card's largest frame, bigger than the mark's column beside them.
+    const words = texts(card).find((el) => el.label === 'Lumen 2.0')!;
+    const mark = texts(card).find((el) => el.label === '“')!;
+    expect(words.width * words.height).toBeGreaterThan(mark.width * mark.height);
+  });
+
   it('keeps a written heading when switching into, and back out of, each rebuilt Intro layout', () => {
     const page = relabel(build('poster'), 'Make it bold', 'Q3 Results');
     for (const id of [

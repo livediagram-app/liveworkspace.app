@@ -128,6 +128,10 @@ export function numberPosterSlide(k: Kit): Element[] {
   ];
 }
 
+// The quote mark's column, in units on a 16:9 and a 4:3 slide: room for the mark at its poster size (POSTER_TYPE.mark)
+// with the fifth to spare posterFigure keeps, so it hangs at full size beside the words.
+const QUOTE_MARK_COLUMN = [60, 44] as const;
+
 const EVENT_FACTS = [
   ['When', '14 May, 9:00'],
   ['Where', 'Tetley, Leeds'],
@@ -158,23 +162,24 @@ export function picturePosterSlide(k: Kit): Element[] {
   ];
 }
 
-/** Quote Card: an accent field to every edge; a huge quote mark, the words in bold near white, and a near-white rule
- *  over who said it and where to find you. */
+/** Quote Card: an accent field to every edge; a huge quote mark hanging in a column of its own at the left, the words
+ *  in bold near white beside it, and a near-white rule over who said it and where to find you. */
 export function quoteCardSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u, bleed: b } = k;
-  const markH = posterLines(k, 'mark', 1);
+  const markW = u * (narrowSlide(k) ? QUOTE_MARK_COLUMN[1] : QUOTE_MARK_COLUMN[0]);
+  const mark = posterFigure(k, 0, 0, markW, '“', 'mark');
   const whoY = H - u * 13;
-  const quoteY = markH + u * 1;
+  const quoteX = markW + u * 3;
   return [
     accentField(k, -b, -b, W + 2 * b, H + 2 * b),
-    onAccent(k.text(0, 0, u * 24, markH, '“', { ...posterType(k, 'mark'), textAlignY: 'top' })),
+    onAccent(mark),
     onAccent(
       k.text(
-        0,
-        quoteY,
-        W * 0.88,
-        whoY - u * 5 - quoteY,
+        quoteX,
+        u * 3,
+        W * 0.92 - quoteX,
+        whoY - u * 8,
         'I finish the report before I’ve left the roof.',
         { ...posterType(k, 'quote'), textAlignY: 'top' },
       ),
