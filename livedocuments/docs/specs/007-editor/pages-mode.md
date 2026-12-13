@@ -2419,9 +2419,7 @@ The slides a deck ends on (Work Tracker 1738): the bottom line and what to remem
 next and who owns it, the people behind the work, the floor opened for questions, where to go next, and the last
 thanks with who spoke and where to find them. Each does one of those jobs, led by one thing, in the Intro slides'
 parts: the theme's ink and its quieter ink, hairlines doing a job, the accent carried by a shape (a numbered disc, a
-pill, a disc with a question mark) and display type that steps down on a 4:3 slide; words over the solid accent are
-near white (`ON_ACCENT`). Every word is text an agent fills; a picture frame is used only where the job is a person
-(Team and Thank You), round, so an empty one shows its Select Image face. The sample words follow Fieldwork, the
+pill, a disc with a question mark or the speaker's initials) and display type that steps down on a 4:3 slide; words on the solid accent are in the Bold preset's own ink (a colour of a shape's own would drop the preset's solid fill). Every word is text an agent fills; a picture frame is used only on Team, whose job is its people's faces, round, so an empty one shows its Select Image face. Thank You marks the speaker with their initials instead, so a whole deck an assistant drafts (which never offers a layout with an empty frame) can end on it. The sample words follow Fieldwork, the
 inspection app, at the end of its pilot review. Picked from three directions each
 ([design canvas](https://claude.ai/artifact/1V3NoiiY3Fgnxkuee5YHLT)); each scored 8/10 or more in the real renderer,
 light and dark, 16:9 and 4:3. A Closing slide is never a title slide for Add Slide.
@@ -2445,13 +2443,11 @@ light and dark, 16:9 and 4:3. A Closing slide is never a title slide for Add Sli
   a retro or a plan's next steps; one ask of the room is The Ask, a readiness check a Checklist (Steps).
 - **Team** (`slide-the-team`). _Purpose_: show who did the work and who to ask about what. _Leads the eye_: the
   headline down the left, then the four faces. _Parts_: an eyebrow, the headline (what the team did) and a lead
-  (quieter) down the left; down the right four people two by two, each over a hairline a round photo frame, the name
-  in bold, the role (quieter) and, under Ask about (small bold capitals, quieter), what to ask them in bold. _When_: a
+  (quieter) down the left; down the right four people two by two, each over a hairline a round photo frame and under it the name in bold, the role (quieter) and, under Ask about (small bold capitals, quieter), what to ask them in bold. _When_: a
   team, the people behind a project or who to go to; one person a product is for is a Persona (Detail), the speaker
   alone is a Speaker Intro (Intro).
 - **Questions** (`slide-open-questions`). _Purpose_: open the floor, seeded with the questions the room is likely to
-  have. _Leads the eye_: Questions? set very large down the left, under a solid accent disc holding a question mark in
-  near white. _Parts_: the disc, the title, how and where to ask (quieter) and how long there is (quieter, at the
+  have. _Leads the eye_: Questions? set very large down the left, under a solid accent disc holding a question mark. _Parts_: the disc, the title, how and where to ask (quieter) and how long there is (quieter, at the
   foot); down the right You might be wondering (small bold capitals, quieter) over three questions in bold, each over
   a hairline. _When_: the Q&A after a talk; questions with their answers are Questions and Answers (Content).
 - **Resources** (`slide-resources-grid`). _Purpose_: where to go next: four things to read, watch, use or join.
@@ -2462,8 +2458,7 @@ light and dark, 16:9 and 4:3. A Closing slide is never a title slide for Add Sli
   Ask.
 - **Thank You** (`slide-thank-you`). _Purpose_: the last slide: thanks, who spoke and where to find them. _Leads the
   eye_: Thank you, set huge across the top. _Parts_: the thanks and a line under it (quieter); over a hairline at the
-  foot the speaker's round photo frame, name in bold and role (quieter), and two labelled facts (Email, Slides), each
-  a small label in bold capitals (quieter) over its value in bold. _When_: the very last slide; open questions with
+  foot the speaker's initials in a solid accent disc, their name in bold and role (quieter), and two labelled facts (Email, Slides), each a small label (quieter) over its value in bold. _When_: the very last slide; open questions with
   prompts are Questions.
 
 Every text of a Closing slide sits in a box more than 15% wider than its sample's words, or wraps within it, so longer
