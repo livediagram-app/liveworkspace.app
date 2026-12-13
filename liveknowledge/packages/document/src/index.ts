@@ -167,6 +167,8 @@ export * from './article-intake';
 export * from './article-sent-embed';
 export * from '@liveworkspace/article/article-markdown';
 export * from '@liveworkspace/article/article-markdown-io';
+export * from '@liveworkspace/article/article-markdown-pictures';
+export * from './page-pictures';
 export * from './article-readability';
 export * from './article-markdown-export';
 export * from './page-paint';
