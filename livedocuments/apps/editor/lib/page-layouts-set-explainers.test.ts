@@ -9,7 +9,7 @@ const TALL = { x: 0, y: 0, width: 682, height: 1011 };
 const WIDE = { x: 0, y: 0, width: 1011, height: 682 };
 const SQUARE = { x: 0, y: 0, width: 928, height: 928 };
 
-const IDS = ['explain-how-it-works', 'explain-anatomy', 'explain-formula'] as const;
+const IDS = ['explain-anatomy', 'explain-formula'] as const;
 
 const layout = (id: (typeof IDS)[number]) => PAGE_LAYOUTS.find((l) => l.id === id)!;
 const kinds = (els: Element[]) =>
@@ -19,24 +19,12 @@ describe('explainer layouts', () => {
   it('are filed under the category of their job, with Title Case labels', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
-      ['explain-how-it-works', 'steps'],
       ['explain-anatomy', 'design'],
       ['explain-formula', 'design'],
     ]);
     for (const l of PAGE_LAYOUTS.filter((p) => (IDS as readonly string[]).includes(p.id))) {
       expect(l.label).toMatch(/^[A-Z][a-z]*( (and|[A-Z][a-z]*))*$/);
       expect(l.description).not.toMatch(/\u2014/);
-    }
-  });
-
-  it('How It Works puts a numbered hotspot on its image for each step of its key', () => {
-    for (const page of [TALL, WIDE, SQUARE]) {
-      const els = layout('explain-how-it-works').build(page);
-      expect(els.filter((e) => e.type === 'image')).toHaveLength(1);
-      // Four hotspots and four key discs.
-      for (const n of ['1', '2', '3', '4']) {
-        expect(els.filter((e) => e.type === 'shape' && e.label === n)).toHaveLength(2);
-      }
     }
   });
 

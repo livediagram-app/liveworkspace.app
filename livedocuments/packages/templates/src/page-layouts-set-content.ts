@@ -97,6 +97,9 @@ export function intro(
   lead: string,
   leadUnits: number,
   leadW = w * 0.88,
+  // The fewest lines the title's and the lead's boxes hold, so longer words written in keep their type.
+  roomLines = 1,
+  leadLines = roomLines,
 ): { els: Element[]; bottom: number } {
   // A step smaller (to 85%) where that holds the title to two lines, so a three-line box never leaves a gap.
   const lines = (units: number) => {
@@ -107,8 +110,8 @@ export function intro(
   while (lines(at) > 2 && at > titleUnits * 0.85) at *= 0.97;
   // Set to the foot of its box: where the canvas sets on one line a title the box holds two for (as an export may wrap
   // it), the spare line falls above it, under the header, not between the title and its lead.
-  const t = block(k, x, y, w, title, { ...bold(k, at), textAlignY: 'bottom' });
-  const l = muted(block(k, x, below(k, t) + k.u * 2, leadW, lead, type(k, leadUnits)));
+  const t = block(k, x, y, w, title, { ...bold(k, at), textAlignY: 'bottom' }, roomLines);
+  const l = muted(block(k, x, below(k, t) + k.u * 2, leadW, lead, type(k, leadUnits), leadLines));
   return { els: [t, l], bottom: below(k, l) };
 }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   shrinkTextToBox,
   type Element,
@@ -10,6 +10,7 @@ import { kit } from './page-layout-kit';
 import { dateTile } from './page-layout-tall-kit';
 import { PAGE_LAYOUTS } from './page-layouts';
 import { HISTORY, spread, wordsFit } from './page-layouts-set-time-2';
+import { calendarMonth, calendarMonthOf } from './page-layouts-set-time-4';
 import { ON_ACCENT } from './slide-layout-kit';
 import { SLIDE_LAYOUTS } from './slide-layouts';
 
@@ -45,6 +46,15 @@ const build = (id: string, box: (typeof BOXES)[keyof typeof BOXES] = BOXES.a4) =
   pageLayoutById(id as never).build(box);
 const accents = (els: Element[]) =>
   els.filter((el): el is ShapeElement => el.type === 'shape' && el.colorPreset === 'bold');
+
+// The clock pinned: Month Calendar draws the coming month (13 December 2026: January 2027).
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 13, 12));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 describe('the Time infographic layouts', () => {
   it('show when with seven layouts, each a different job, none shared with slides', () => {
@@ -110,7 +120,8 @@ describe('the Time infographic layouts', () => {
         .filter((t) => t.textColor === ON_ACCENT)
         .map((t) => t.label);
     expect(near('key-dates')).toEqual(['WED', '10', 'FEB']);
-    expect(near('month-calendar')).toEqual(['19']);
+    // The coming month's big day: the third Saturday of January 2027.
+    expect(near('month-calendar')).toEqual(['16']);
     expect(near('phases')).toEqual(['Phase 3', 'Build']);
     // No other text carries a colour of its own: the theme inks it, light or dark.
     for (const id of IDS) {
@@ -179,5 +190,127 @@ describe('the Time infographic layouts', () => {
         expect(some.length, id).toBeGreaterThanOrEqual(a4.length - 7);
       }
     }
+  });
+});
+
+describe('Key Dates names', () => {
+  // The editor check (Work Tracker 1746): on a square a longer name took two lines in room for one.
+  it('have room for two lines on every page, clear of the line under them', () => {
+    for (const box of Object.values(BOXES)) {
+      const ts = texts(build('key-dates', box));
+      for (const [, , , event] of [
+        ['', '', '', 'Term starts'],
+        ['', '', '', 'Parents’ evening'],
+      ]) {
+        const name = ts.find((t) => t.label === event)!;
+        const two = { ...name, label: 'Parents’\nevening' };
+        expect(shrinkTextToBox(two), `${box.width}x${box.height} ${event}`).toBe(two);
+        const under = ts.find((t) => t !== name && t.x === name.x && t.y > name.y)!;
+        expect(under.y).toBeGreaterThanOrEqual(name.y + name.height);
+      }
+    }
+  });
+});
+
+describe('Month Calendar', () => {
+  const grid = (els: Element[]) => {
+    const ts = texts(els);
+    const mon = ts.find((t) => t.label === 'MON')!;
+    const sun = ts.find((t) => t.label === 'SUN')!;
+    const cw = (sun.x - mon.x) / 6;
+    const numbers = ts.filter((t) => /^\d{1,2}$/.test(t.label ?? '') && t.y > mon.y);
+    return { numbers, col: (t: TextElement) => Math.round((t.x - mon.x) / cw) };
+  };
+  const words = (title: string, dates: string[] = []) => {
+    const body: string[] = [
+      'Ashby Library',
+      'What’s on',
+      'MON',
+      'TUE',
+      'WED',
+      'THU',
+      'FRI',
+      'SAT',
+      'SUN',
+    ];
+    dates.forEach((d) => body.push(d, 'An event', 'All day'));
+    return { title, body };
+  };
+  const drawn = (box: (typeof BOXES)[keyof typeof BOXES], w?: ReturnType<typeof words>) =>
+    pageLayoutById('month-calendar').build({ ...box, ...(w ? { words: w } : {}) });
+
+  it('placed by hand, draws the coming month, its events on their weekdays', () => {
+    const els = drawn(BOXES.a4);
+    const labels = texts(els).map((t) => t.label);
+    expect(labels).toContain('January at the library');
+    expect(labels).toContain('What’s on in January');
+    // 1 January 2027 is a Friday; the first Saturday is the 2nd.
+    const { numbers, col } = grid(els);
+    expect(numbers).toHaveLength(31);
+    expect(col(numbers[0]!)).toBe(4);
+    expect(labels).toContain('Sat 2');
+    expect(labels).toContain('Wed 13');
+    vi.setSystemTime(new Date(2027, 11, 20));
+    expect(texts(drawn(BOXES.a4)).map((t) => t.label)).toContain('January at the library');
+    expect(calendarMonthOf(undefined, new Date(2027, 11, 20))).toEqual({ year: 2028, month: 0 });
+    vi.setSystemTime(new Date(2026, 11, 13, 12));
+  });
+
+  const MONTHS = [
+    // February in a leap year: 29 days from a Tuesday.
+    { title: 'February 2028 at the library', days: 29, first: 1, weeks: 5 },
+    // A 31-day month from a Sunday, in six rows.
+    { title: 'Talks in March 2026', days: 31, first: 6, weeks: 6 },
+    // Named with no year: its next turn (June 2027), from a Tuesday.
+    { title: 'Jun at the library', days: 30, first: 1, weeks: 5 },
+  ];
+  for (const m of MONTHS) {
+    it(`"${m.title}" starts on its weekday, holds its days and fits every page`, () => {
+      for (const [shape, box] of Object.entries(BOXES)) {
+        const els = drawn(box, words(m.title, ['Sat 5', 'Wed 9', 'Sat 12', 'Sat 31', 'Sun 40']));
+        const { numbers, col } = grid(els);
+        expect(
+          numbers.map((t) => t.label),
+          shape,
+        ).toEqual(Array.from({ length: m.days }, (_, i) => String(i + 1)));
+        expect(col(numbers[0]!), shape).toBe(m.first);
+        expect(new Set(numbers.map((t) => t.y)).size, shape).toBe(m.weeks);
+        for (const el of els) {
+          if (el.type === 'arrow') continue;
+          expect(
+            el.y + el.height,
+            `${shape} ${'label' in el ? el.label : el.id}`,
+          ).toBeLessThanOrEqual(box.y + box.height + 1);
+          expect(el.x + el.width, shape).toBeLessThanOrEqual(box.x + box.width + 1);
+        }
+        for (const t of texts(els)) expect(shrinkTextToBox(t), `${shape} "${t.label}"`).toBe(t);
+        // One accent day, on a real date.
+        const accent = accents(els);
+        expect(accent, shape).toHaveLength(1);
+      }
+    });
+  }
+
+  it('tints the days the words date, in range, and keeps the big day on one of them', () => {
+    const m = calendarMonth(
+      words('February 2027', ['Sat 6', 'Wed 10', 'Sat 30', 'Sat 20', 'Sat 27']),
+      new Date(),
+    );
+    expect(m.days).toBe(28);
+    // "Sat 30" is not a date in February: that event keeps its sample day.
+    expect(m.events.map((e) => e.day)).toEqual([6, 10, 13, 20, 27]);
+    expect(m.big).toBe(20);
+    expect(m.events.every((e) => e.day >= 1 && e.day <= m.days)).toBe(true);
+  });
+
+  it('reads a month written short or long, with or without its year', () => {
+    const now = new Date(2026, 11, 13);
+    expect(calendarMonthOf({ title: 'Sept at the club' }, now)).toEqual({ year: 2027, month: 8 });
+    expect(calendarMonthOf({ body: ['Club', 'What’s on in December'] }, now)).toEqual({
+      year: 2026,
+      month: 11,
+    });
+    expect(calendarMonthOf({ subtitle: 'All of May 2031' }, now)).toEqual({ year: 2031, month: 4 });
+    expect(calendarMonthOf({ title: 'Our busy month' }, now)).toEqual({ year: 2027, month: 0 });
   });
 });
