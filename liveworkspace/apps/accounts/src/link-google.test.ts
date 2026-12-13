@@ -89,8 +89,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Signs in with an emailed code, as a browser on liveworkspace.app would: the account and its session.
-async function signIn(email = 'ada@example.com'): Promise<{ userId: string; sessionId: string }> {
+// Signs in with an emailed code, as a browser on liveworkspace.app would: the account, its session and the cookie.
+async function signIn(
+  email = 'ada@example.com',
+): Promise<{ userId: string; sessionId: string; cookie: string }> {
   const json = { 'content-type': 'application/json', origin: BASE };
   await auth.handler(
     new Request(`${BASE}/api/auth/email-otp/send-verification-otp`, {
@@ -112,7 +114,29 @@ async function signIn(email = 'ada@example.com'): Promise<{ userId: string; sess
       'SELECT s.id AS sessionId, s.userId FROM session s JOIN "user" u ON u.id = s.userId WHERE u.email = ?',
     )
     .get(email) as { sessionId: string; userId: string };
-  return row;
+  const cookie = response.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0]!)
+    .filter((c) => c.includes('session_token'))
+    .join('; ');
+  return { ...row, cookie };
+}
+
+const cookiesOf = (response: Response) =>
+  response.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0]!)
+    .join('; ');
+
+// Google's answer to a started flow (its URL), for the account `google` names: Better Auth's own callback.
+async function googleAnswers(started: URL, cookie: string): Promise<Response> {
+  google.nonce = started.searchParams.get('nonce') ?? undefined;
+  return auth.handler(
+    new Request(
+      `${BASE}/api/auth/callback/google?state=${started.searchParams.get('state')}&code=g-code`,
+      { headers: { cookie } },
+    ),
+  );
 }
 
 const start = (userId: string, sessionId: string | null, callbackURL: unknown = BACK) =>
@@ -179,7 +203,8 @@ describe('connecting Google from an app’s Settings', () => {
     );
     const location = new URL(callback.headers.get('location')!);
     expect(`${location.origin}${location.pathname}`).toBe('https://liveplanner.app/p/1');
-    expect(location.searchParams.get('error')).toBeTruthy();
+    expect(location.searchParams.get('settings')).toBe('profile');
+    expect(location.searchParams.get('error')).toBe('email_does_not_match');
     expect(sql.prepare("SELECT 1 FROM account WHERE providerId = 'google'").all()).toEqual([]);
   });
 
@@ -257,6 +282,93 @@ describe('connecting Google from an app’s Settings', () => {
     expect((await linkGoogleHop(new Request(url), env, empty)).headers.get('location')).toBe(
       `${BACK}&error=link_failed`,
     );
+  });
+});
+
+// liveworkspace.app's own Settings and the welcome's Connect step link Google through Better Auth's /link-social on
+// this origin, with the session cookie (apps/site lib/account-security.ts), naming where a refusal comes back
+// (accounts.md "Sign-in Methods", onboarding.md "Connect"; Work Tracker 1776).
+describe('linking Google on liveworkspace.app, and where a refusal comes back', () => {
+  const WELCOME = '/welcome?step=connect';
+
+  async function linkSocial(cookie: string, body: Record<string, unknown>) {
+    const res = await auth.handler(
+      new Request(`${BASE}/api/auth/link-social`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: BASE, cookie },
+        body: JSON.stringify({ provider: 'google', ...body }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    const { url } = (await res.json()) as { url: string };
+    return { to: new URL(url), cookie: [cookie, cookiesOf(res)].filter(Boolean).join('; ') };
+  }
+
+  it('sends another address back to the welcome’s Connect step as email_does_not_match, linking nothing', async () => {
+    const ada = await signIn();
+    const { to, cookie } = await linkSocial(ada.cookie, {
+      callbackURL: WELCOME,
+      errorCallbackURL: WELCOME,
+    });
+    google = { email: 'ada.personal@gmail.com', verified: true };
+    const back = await googleAnswers(to, cookie);
+    expect(back.status).toBe(302);
+    const location = new URL(back.headers.get('location')!, BASE);
+    expect(`${location.pathname}${location.search}`).toBe(`${WELCOME}&error=email_does_not_match`);
+    expect(sql.prepare("SELECT 1 FROM account WHERE providerId = 'google'").all()).toEqual([]);
+  });
+
+  it('without an errorCallbackURL lands on the error page instead: every flow passes one', async () => {
+    const ada = await signIn();
+    const { to, cookie } = await linkSocial(ada.cookie, { callbackURL: WELCOME });
+    google = { email: 'ada.personal@gmail.com', verified: true };
+    const back = await googleAnswers(to, cookie);
+    expect(new URL(back.headers.get('location')!).pathname).toBe('/api/auth/error');
+  });
+
+  it('links the Google account with the same address, back to where it started', async () => {
+    const ada = await signIn();
+    const settings = `${BASE}/explorer?settings=profile`;
+    const { to, cookie } = await linkSocial(ada.cookie, {
+      callbackURL: settings,
+      errorCallbackURL: settings,
+    });
+    const back = await googleAnswers(to, cookie);
+    expect(back.headers.get('location')).toBe(settings);
+    expect(sql.prepare("SELECT userId FROM account WHERE providerId = 'google'").all()).toEqual([
+      { userId: ada.userId },
+    ]);
+  });
+
+  it('signs nobody in to an account through a Google account of another address', async () => {
+    const ada = await signIn();
+    const res = await auth.handler(
+      new Request(`${BASE}/api/auth/sign-in/social`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: BASE },
+        body: JSON.stringify({
+          provider: 'google',
+          callbackURL: '/',
+          errorCallbackURL: '/sign-in',
+        }),
+      }),
+    );
+    const { url } = (await res.json()) as { url: string };
+    google = { email: 'ada.personal@gmail.com', verified: true };
+    const back = await googleAnswers(new URL(url), cookiesOf(res));
+    expect(back.status).toBe(302);
+    // A Google account of another address is never Ada's way in: it is a sign-in of its own, not Ada's session.
+    const sessions = sql
+      .prepare(
+        'SELECT u.email FROM session s JOIN "user" u ON u.id = s.userId JOIN account a ON a.userId = u.id WHERE a.providerId = \'google\'',
+      )
+      .all() as { email: string }[];
+    expect(sessions.map((s) => s.email)).not.toContain('ada@example.com');
+    expect(
+      sql
+        .prepare("SELECT 1 FROM account WHERE providerId = 'google' AND userId = ?")
+        .all(ada.userId),
+    ).toEqual([]);
   });
 });
 
