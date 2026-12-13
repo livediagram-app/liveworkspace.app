@@ -437,7 +437,7 @@ export function ConnectStep({
       {problem ? (
         <p
           role="alert"
-          className="mt-3 animate-fade-in text-sm font-medium text-red-700 dark:text-red-300"
+          className="mt-3 animate-fade-in px-1 text-sm font-medium text-red-700 dark:text-red-300"
         >
           {problem}
         </p>
