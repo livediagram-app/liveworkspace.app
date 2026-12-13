@@ -967,6 +967,28 @@ Home's widgets and a space's Dashboard cards are one set (owner, 2026-12-12). A 
 is shown: on **Home** across every space the person is in (My Work and each of their teams), on **My Work's**
 Dashboard from My Work, on a **team's** from that team.
 
+Seven more widgets join the set (owner, 2026-12-13), each off by default and offered by Add Widget:
+
+- **Waiting on Me**: open comments that mention the reader or an assistant's question to them, open actions on them
+  (not a card's), suggested edits on their pages and access requests, the newest first.
+- **Due Soon**: the reader's open cards due in the next seven days or already past, the soonest first.
+- **Calls**: the live calls on the work the Dashboard's read holds, the busiest first, then the reader's call invites.
+- **Pinned**: the reader's own pins in the space, in their order (`GET /space-dash` `pins`).
+- **Form Responses**: forms with responses the reader hasn't seen, the newest first.
+- **Automations**: what the space's rules' Notify steps told the reader, the newest first (a notice now carries its
+  item's `itemTeamId`).
+- **Most Used**: what the reader opened most in the space over 14 days (`GET /space-dash` `used`, at most 6).
+
+Waiting on Me, Due Soon, Form Responses and Automations narrow the Explorer's one Inbox read to the space (an
+item's team, or none for My Work); Calls, Pinned and Most Used ride in the Dashboard's one read (`calls`, one bounded
+statement over the answer's items). Each lists six rows at most and loads only when a layout holds it. Home offers
+Waiting on Me, Due Soon, Calls, Form Responses and Automations across every space; Pinned and Most Used are Home's
+own widgets already.
+
+They follow the header's **Which apps** too (owner, 2026-12-13): one app chosen reads only its items, its counts
+included (`GET /space-dash?app=`, which an app acting for a person can't widen past its own); several chosen narrow
+the rows on the page, the counts staying every app's.
+
 - **Where each is offered.** Recently Changed, Shared by Link, Trash and Activity are offered everywhere; on Home they
   read every space at once (`GET /space-dash?all=1`, one bounded union, contracts "[A space's
   dashboard](one-explorer-contracts.md#a-spaces-dashboard)"), their headings leading to Recent and the Trash. Folder
@@ -975,11 +997,12 @@ Dashboard from My Work, on a **team's** from that team.
   space's, as no read spans every space's gallery.
 - **Edit Layout on a space's Dashboard**, as Home's ([Edit layout](#edit-layout)): from two columns, a bar over the
   widgets with Edit Layout; editing gives each widget a bar naming its column with Move Up, Move Down, Move Left,
-  Move Right and Remove, all real buttons, each announced; A Free space's **Upgrade to Pro** card is one of the widgets: on by default at the top of the last column, removable like the rest, and offered again by Add Widget (owner, 2026-12-12); on Pro, or with Pro off, it is neither shown nor offered. **Add Widget** lists the space's own cards it left out,
-  then Folder and Ask Knowledge, landing at the top of the right column; **Reset** puts the default back; **Done**
+  Move Right and Remove, all real buttons, each announced; A Free space's **Upgrade to Pro** card is one of the widgets: on by default at the top of the last column, removable like the rest, and offered again by Add Widget (owner, 2026-12-12); on Pro, or with Pro off, it is neither shown nor offered. **Add Widget** lists the space's own cards it left out
+  (Live Now among them: off by default, it lists the space's items edited in the past hour, read with the Dashboard,
+  owner 2026-12-13), then Folder and Ask Knowledge, landing at the top of the right column; **Reset** puts the default back; **Done**
   saves; **Cancel** or Escape drops the changes. Upgrade to Pro moves and goes like any other widget. Each widget's bar has a grip to drag it by, as on Home: it follows the pointer, the columns make room, and the move is announced. The grip is the only move control on Home and the space dashboards alike (owner, 2026-12-12: no arrow buttons); focused, its arrow keys move the widget (Up and Down in its column, Left and Right across), and Remove stays beside it.
 - **The default** is the Dashboard as it always was: My Work's Recently Changed and Shared by Link, Most Used Images
-  and Image Storage, Trash and Activity; a team's the same with People over its Trash and Activity under Image
+  and Image Storage, Trash and Activity; a team's the same with Live Now at the top of its right column (owner, 2026-12-13), People over its Trash and Activity under Image
   Storage (under the Trash where the space keeps no images). While a space is on its default the phone stack keeps
   its order (Recently Changed, Trash, Shared by Link first, Activity last); an arranged one stacks in reading order.
 - **Each person's own.** Every person arranges their own view of My Work and of each team (owner, 2026-12-12). Kept

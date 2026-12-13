@@ -51,7 +51,7 @@ none).
   With no key saved it starts on Built-In AI; with one saved, on Your Own Key; with No AI on, on No AI. Picking No AI
   saves it at once and says "AI is off for you…" in its place; picking either other source while No AI is on turns
   AI back on first. Built-In AI picked with a key still saved says the key is used while it is saved, with **Remove
-  Key** (asking in place). A team's key has the two-way switch only: No AI is never a team's.
+  Key** (asking in place). A team's key has the two-way switch only; a team's AI is turned off by its own switch ([No AI for a team or an organisation](#no-ai-for-a-team-or-an-organisation)).
 - **Your Own Key** shows the **Provider** (the same switch: Anthropic (Claude) or OpenAI, the name as text, no
   company logo), a masked text field for the key (its placeholder the provider's prefix, `sk-ant-…`), in no form and never a
   password field, so no browser offers to save it, **Save Key**, and the **Model** (the provider's list, its most capable first chosen). Saving
@@ -206,6 +206,33 @@ source beside built-in AI and a key: the person's choice to have no AI at all.
   their team; their teammates' AI answers and drafts in a shared item stay. Work no person's request is behind (an
   Automation's AI steps, liveknowledge's conflict check) is the item's, and runs as before; a No AI person is not
   offered AI actions when building a rule.
+
+### No AI for a team or an organisation
+
+Owner, 2026-12-13: a team's admins, and an organisation's admins for all of its teams, can turn AI off in that work,
+beside each person's own No AI. A company that keeps AI off its shared work sets it once.
+
+- **Where it is set.** A team's admins: Settings › AI, on the team's row under Your Teams' Keys, the **AI in This
+  Team's Work** switch (on by default). An organisation's admins: the organisation page's menu, **AI in Teams**, a
+  dialog with one switch, **AI in This Organisation's Teams**, covering every team in it, now and as teams join. With
+  the organisation's switch off, each of its teams' rows says "Its organisation turned AI off" and its own switch
+  can't be turned on.
+- **Where it is kept.** `team.noAi` and `organisation.noAi` (0 or 1, 0 by default), written only by
+  `PUT /api/account/teams/:id/ai-off { off }` (the team's admins: `403 admin_only`; not a joined member `404 not_found`) and `PUT /api/account/organisations/:id/ai-off { off }` (its admins). A team's change goes to the team's audit log as `team_ai_off_changed` (`{ off }`); an organisation's to the
+  organisation's audit log (organisations.md "AI in Teams").
+- **What it covers.** Only the team's work: an item in the team, for every member and guest in it. AI in it is off
+  while the team's switch or its organisation's is off. Each person's own work (My Work) keeps their own choice. A
+  person's No AI still turns AI off everywhere for them.
+- **Hidden and refused, as a person's.** An editor opening a team's item reads the flag for that team
+  (`GET /api/account/ai-off?team=<id>`, `{ off, by }`, `by` one of `'account' | 'team' | 'organisation'`, null when on),
+  and every AI entry point hides as it does for a person's No AI. The key door answers a request with that `teamId`
+  `403 { error: 'ai_off', by }`, so no model runs on a key or built-in AI; `POST /api/account/internal/ai-off` takes
+  `teamId` beside `owner` for an API token, workbench session, MCP or CLI. Every AI run today has a person's request
+  behind it (an Automation's AI drafting, liveknowledge's checks), so each asks with that person and the `teamId`; a
+  future run with no person asks with the `teamId` alone. The refusal names who turned it off: "AI is turned off in this team's work by its admins." or "… by its
+  organisation's admins."
+- **What a member sees.** Settings › AI's team row: "AI is off in this team's work. Only its admins can change it."
+  (or "Its organisation turned AI off in its teams.").
 
 ## Sealing
 
