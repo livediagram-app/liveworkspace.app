@@ -105,8 +105,11 @@ answers `503`. `GET /jwks` answers `{ keys: [publicJwk] }`, `Cache-Control: publ
 
 ### The Drive flag and signal (`drive.ts`)
 
-`touchItem` collects the owner of any personal item or folder a request changed. After the answer, one read of
-`drive_people` for those ids (guests skipped), then `POST https://drive/app/changes { personId, at }` with
+`touchItem` collects the owner of any personal item or folder a request changed (`DriveTouched`, each owner with
+the ids of the items the request moved or deleted for good while live: `updateItem` on a folder or team change,
+`archiveItem`, `deleteItem` with `permanent=true` on a live item). After the answer, one read of
+`drive_people` for those ids (guests skipped), then `POST https://drive/app/changes { personId, at, itemIds? }`
+(`full: true` and no ids past `DRIVE_SIGNAL_ITEMS_MAX`, 100, ids, and for a merge) with
 `DRIVE_KEY_INDEX` through the `DRIVE` binding, 6 at a time; failures are logged, never thrown. Without the binding
 nothing is read. A summary push signals the owner when `updated_at` moved on. `/app/people/:id/drive` with
 `INDEX_KEY_DRIVE`: `PUT` sets the flag (`ON CONFLICT DO NOTHING`, keeping `since`), `DELETE` clears, `GET` answers `{

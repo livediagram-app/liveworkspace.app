@@ -198,18 +198,24 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
   Trash. The object keeps the last picture it read, and most passes read only what changed since: the live items whose
   `updatedAt` is at or after the last read less `DRIVE_PICTURE_SLACK_MS` (5 min, for a summary push that arrives a
   little late), every folder, and the whole Trash. An item now in the Trash leaves the live list; one that left the
-  Trash is read on its own (restored, it is live again; else it is gone), up to `DRIVE_PICTURE_RECHECKS_MAX` (10) of
-  them. The whole picture is read instead when there is none kept, on Check now, for a fresh root, after the mirror
-  itself changed anything in the index, when more than ten items left the Trash, when a folder an item was in is gone
-  (deleting a folder moves its items up without touching them), and whenever the last whole read is
-  `DRIVE_PICTURE_FULL_MS` (10 min) old. So while someone edits (a pass every 30 s or so), a pass reads a page or two of
-  the index rather than every page of their library. How soon each change in liveworkspace reaches Drive:
-  - An item made, saved or renamed, put in the Trash or restored, and any folder change: the next pass (the debounce
-    after the signal).
-  - An item moved between folders or into a team, an item deleted for good straight from the live list (not via the
-    Trash), and a save whose push arrives more than 5 minutes late: the next whole read, at most 10 minutes after the
-    last (a move leaves an item's `updatedAt` alone, so a read of what changed cannot see it). When the last whole read
-    is that old already, the change's own pass is a whole read.
+  Trash is read on its own (restored, it is live again; else it is gone). A move leaves an item's `updatedAt` alone,
+  so the change signal names the items it moved (between folders, into or out of a team, or into Archived) or
+  deleted for good straight from the live list, and the object keeps those ids (`drive_picture_rechecks`) until a
+  read takes them in: each is read on its own too (live and theirs, it takes its new place; else it leaves the
+  picture). Up to `DRIVE_PICTURE_RECHECKS_MAX` (10) items are read on their own in one pass, those out of the Trash
+  and those named together. The whole picture is read instead when there is none kept, on Check now, for a fresh
+  root, after the mirror itself changed anything in the index, when a signal says to (a guest's work merged into
+  the account, which moves every item at once), when more than ten items are to be read on their own, when a folder
+  an item was in is gone (deleting a folder moves its items up without touching them), and whenever the last whole
+  read is `DRIVE_PICTURE_FULL_MS` (10 min) old. So while someone edits (a pass every 30 s or so), a pass reads a page
+  or two of the index rather than every page of their library, and a burst of moves is one pass: the debounce
+  gathers their ids, and past ten that pass reads whole once rather than item by item. How soon each change in
+  liveworkspace reaches Drive:
+  - An item made, saved or renamed, moved between folders, moved into or out of a team, put in the Trash or
+    restored, deleted for good (from the Trash or straight from the live list), and any folder change: the next
+    pass (the debounce after the signal, about 30 s).
+  - A save whose push arrives more than 5 minutes late: the next whole read, at most 10 minutes after the last.
+    When the last whole read is that old already, the change's own pass is a whole read.
 - **A whole read over several passes.** A whole read goes page by page, the three lists side by side, and reads at
   most `drivePicturePagesPerPass` pages in one pass: a quarter of the pass's subrequest budget (200 pages, 40,000
   rows). Each page is kept in the object's SQLite as it lands, with the lists' cursors, so a library too large for one
@@ -219,8 +225,10 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
   limit. Pages read over several passes are not one moment's picture, so once the last page is in, the read is
   brought up to date by a read of what changed since it began (as above): an item made, saved, renamed, trashed or
   restored meanwhile is not lost, and the index's lists page by a key that a move or a delete does not shift, so no
-  item that stayed is skipped. When that read can't be trusted (more than ten items left the Trash, or a folder an
-  item was in is gone), the whole read starts again. Any write the mirror makes to the index drops a read in
+  item that stayed is skipped; an item moved or deleted for good meanwhile was named by its signal after the read
+  began, and is read on its own. Ids signalled before a whole read began are dropped as it begins: every page it
+  reads is later than they are. When that read can't be trusted (more than ten items to read on their own, or a
+  folder an item was in is gone), the whole read starts again. Any write the mirror makes to the index drops a read in
   progress, so the next one starts afresh.
 - **The gate.** Each pass first asks for `changes.getStartPageToken` and reads `changes.list` only when it moved.
 - **Batches.** A pass writes at most `DRIVE_PASS_MAX_WRITES` (40) files and continues in the next alarm straight
@@ -604,11 +612,16 @@ The service reaches the index through its `INDEX` service binding.
   `drive_mirrored` flag (`204`); `GET` answers `{ mirrored }`. Purging a person clears it.
 - **The change signal.** After any write that changes a flagged person's personal item or folder, the index calls
   its `DRIVE` service binding, after the response (`waitUntil`):
-  `POST /app/changes` `{ personId, at }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`. One call per person per
-  write request, whatever it changed: an item made, renamed, moved (between folders, or into or out of a team),
-  trashed, restored, copied or purged; a folder made, renamed, moved or deleted; a summary push that raised an
-  item's `updatedAt`. The signal names no item; a pass reads what changed (Cadence, "The picture"). A failed call is logged
-  (`index: drive-signal failed`) and dropped: the fallback check catches up. Without the binding nothing is sent.
+  `POST /app/changes` `{ personId, at, itemIds?, full? }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`. One call
+  per person per write request, whatever it changed: an item made, renamed, moved (between folders, or into or out
+  of a team), archived, trashed, restored, copied or purged; a folder made, renamed, moved or deleted; a summary
+  push that raised an item's `updatedAt`. A pass reads what changed (Cadence, "The picture"), which a change that
+  leaves `updatedAt` alone can't show, so `itemIds` names the items the request moved (between folders, into or
+  out of a team, into Archived) or deleted for good while live, and `full: true` (with no ids) asks for a whole
+  read instead: a guest's work merged into the account, or more than 100 ids (the index's `DRIVE_SIGNAL_ITEMS_MAX`). The
+  service keeps at most `DRIVE_PICTURE_RECHECKS_MAX + 1` ids; one more than ten is a whole read anyway. Ids that
+  aren't the service's id shape are ignored. A failed call is logged (`index: drive-signal failed`) and dropped:
+  the fallback check catches up. Without the binding nothing is sent.
 
 ### The apps
 
@@ -653,7 +666,8 @@ app name them from one place. The service makes these calls, and where an item o
 - **A very large library** (tens of thousands of items) spends much of the budget on a whole read of the index's
   picture, up to 3 lists × `DRIVE_LIST_PAGES_MAX` pages; a read of what changed costs a page of items plus the folders
   and the Trash. At 2,000 items, a whole read is 12 index requests and about 2,000 rows, a read of what changed 3 and
-  the rows that changed. A whole read takes at most a quarter of a pass's budget and continues in the next pass
+  the rows that changed, plus one request for each item moved or deleted for good since (at most 10: a burst of
+  moves costs at most 13 index requests, and past ten moves the pass reads whole once). A whole read takes at most a quarter of a pass's budget and continues in the next pass
   (Cadence, "A whole read over several passes"), so even a library whose picture alone is many budgets' worth catches
   up: 200,000 items take five passes to read, a second apart, before the mirror goes on. A read of what changed still
   reads every folder and the whole Trash in one pass, at most `DRIVE_LIST_PAGES_MAX` (100) pages of each.

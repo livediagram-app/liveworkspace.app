@@ -93,8 +93,10 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
   renamed, moved between folders or into or out of a team, trashed, restored, copied, purged, the Trash emptied,
   a folder made, renamed, moved or deleted, a guest's work merged in, or a summary push that raised `updatedAt`),
   and after the daily sweep for the personal items it trashed or purged, it sends `POST /app/changes`
-  `{ personId, at }` with `DRIVE_KEY_INDEX` through its `DRIVE` service binding, once per person per request,
-  after the response (`waitUntil`). The request collects the people it touched; one read of `drive_people` by
+  `{ personId, at, itemIds?, full? }` with `DRIVE_KEY_INDEX` through its `DRIVE` service binding, once per person
+  per request, after the response (`waitUntil`). `itemIds` names the items the request moved (between folders, into
+  or out of a team, into Archived) or deleted for good while live, which leave `updatedAt` alone; `full` asks for a
+  whole read (a guest's work merged in, or more than 100 ids). The request collects the people it touched; one read of `drive_people` by
   primary key picks the flagged ones. A failed call is logged (`index: drive-signal failed`) and dropped. Without
   the binding nothing is read or sent.
 

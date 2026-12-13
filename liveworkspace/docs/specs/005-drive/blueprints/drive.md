@@ -101,8 +101,12 @@ Scopes: `drive.file` and `drive.install`.
    the next one reads whole again. Otherwise, with a kept picture whose whole read is under `DRIVE_PICTURE_FULL_MS` (10 min) old and
    not marked stale, `changedSince(readAt - DRIVE_PICTURE_SLACK_MS)`: the live items changed since (`since`), every
    folder and the whole Trash, merged over the kept picture: items now in the Trash leave the live list, changed ones
-   replace theirs, each that left the Trash is `readItem` (live again, or gone). More than
-   `DRIVE_PICTURE_RECHECKS_MAX` (10) left the Trash, or a kept item's folder is gone: a whole read instead. Every
+   replace theirs, each that left the Trash is `readItem` (live again, or gone), and so is each id the index's signal
+   named (`drive_picture_rechecks`: moved, or deleted for good while live) and the read did not already bring (live
+   and theirs: its new place; else it leaves the picture). Those read are dropped once the picture is kept (by id
+   and signal time, so one signalled again meanwhile stays), and a whole read drops every id signalled before it
+   began. More than `DRIVE_PICTURE_RECHECKS_MAX` (10) to read on their own, or a kept item's folder is gone: a whole
+   read instead. Every
    picture read is kept (`drive_picture`, only the rows that differ written) with its `readAt` and `fullAt`
    (`drive_picture_state`); any write the mirror makes to the index marks it stale (`fullAt` 0) and drops a whole read
    in progress, so the next read, the re-read in step 9 among them, is whole and starts afresh. `runPass` notes the
@@ -127,7 +131,9 @@ The soonest of: `lastPassAt` + the fallback check (6 h with a live channel, 30 m
 up to 6 h); a failure's `retryAt`; `now + 1 s` for more, or `now` + the write interval for more after
 `DRIVE_PASS_STALLS_MAX` (3) stalled passes in a row; the plan's `nextDueAt`; the channel's renewal (expiry minus
 24 h) when still ahead, never sooner than a second from now (`roomAlarmAt`, `@liveworkspace/api-kit/room-alarm`). An
-earlier alarm already set stands. `signal` sets `now + 30 s` unless sooner is set; `check`
+earlier alarm already set stands. `signal` sets `now + 30 s` unless sooner is set, first keeping the signal's
+`itemIds` (`addPictureRechecks`, at most `DRIVE_PICTURE_RECHECKS_MAX + 1` rows) or, for `full`, marking the kept
+picture stale; `check`
 sets `now` with `flushNext` unless syncing or a pass ended within 30 s.
 
 A pass that ends with more to do is `stalled` when it moved nothing on: no row recorded or dropped (`PassState.writes`),
@@ -205,7 +211,7 @@ A route but `config` answers `503` when not configured, then `401` without an ac
 | Route                              | Caller   | Auth                        | Answers                                                                                    |
 | ---------------------------------- | -------- | --------------------------- | ------------------------------------------------------------------------------------------ |
 | `POST /api/drive/push`             | Google   | `X-Goog-Channel-Token`      | always `200` at once (unconfigured too); `sync` ignored; a bad token logged; else `signal` |
-| `POST /app/changes` `{ personId }` | index    | `Bearer DRIVE_KEY_INDEX`    | `204` after `signal`; `400`; `401`                                                         |
+| `POST /app/changes` `{ personId, itemIds?, full? }` | index    | `Bearer DRIVE_KEY_INDEX`    | `204` after `signal` (ids that aren't ids ignored); `400`; `401` |
 | `DELETE /app/people/:personId`     | accounts | `Bearer DRIVE_KEY_ACCOUNTS` | `204` disconnected; `404` none                                                             |
 
 ### Calls out
@@ -232,6 +238,7 @@ The object's SQLite (`new_sqlite_classes = ["DriveMirror"]`, migration `v1`), ma
 | `drive_picture_state` | `id = 1` (CHECK) | `read_at`, `full_at` (0: stale, the next read is whole)                                                                                                                                                                                                                                                                                                                                                                                      |
 | `drive_picture_read`  | `id = 1` (CHECK) | `started_at`, `items_cursor`, `items_done`, `folders_cursor`, `folders_done`, `trash_cursor`, `trash_done`: a whole read in progress (none: none)                                                                                                                                                                                                                                                                                            |
 | `drive_picture_next`  | `list`, `id`     | `row` (the row as JSON): the pages a whole read in progress has read so far, by list (`items`, `folders`, `trash`)                                                                                                                                                                                                                                                                                                                           |
+| `drive_picture_rechecks`| `id`             | `at` (when the signal came): an item the index's signal named, moved or deleted for good, which the next read takes in on its own (at most 11 rows)                                                                                                                                                                                                                                                                                          |
 
 `putRow` first deletes any other row naming the same Drive file. The alarm is the object's one alarm. The access token
 lives only in memory. Sealed tokens are `v1.<iv>.<ciphertext>`, AES-GCM under `DRIVE_TOKEN_KEY`, a 12-byte IV, the
