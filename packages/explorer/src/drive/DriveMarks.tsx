@@ -34,7 +34,7 @@ const CLOUD = {
 const CHECK = 'm17 15-5.5 5.5L9 18';
 const ALERT = ['M12 12v4', 'M12 20h.01'] as const;
 // The ring on the cloud's lower right, the cloud cut away around it so the two never touch, on any ground.
-const RING = { cx: 17.5, cy: 17.5, r: 4.25, gap: 6.25 } as const;
+const RING = { cx: 17.75, cy: 17.75, r: 4.5, gap: 6.5 } as const;
 // How much of the ring is lit (of 100): a quarter while it waits for a pass, three quarters while one runs.
 const RING_LIT: Record<'waiting' | 'syncing', number> = { waiting: 25, syncing: 72 };
 
@@ -68,6 +68,8 @@ export function DriveCloud({
         <path d={CLOUD.whole} mask={`url(#${mask})`} />
         <g
           className={`lw-drive-ring ${ACCENT[state]}`}
+          // A touch finer than the cloud's line, so the small ring reads as a ring and not a dot.
+          strokeWidth={2}
           data-pace={state === 'waiting' ? 'slow' : 'quick'}
         >
           <circle cx={RING.cx} cy={RING.cy} r={RING.r} opacity={0.25} />
@@ -131,7 +133,7 @@ function DriveSyncMark({
         data-drive-mark={state}
         className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-slate-400 focus-visible:outline-2 focus-visible:outline-brand-500"
       >
-        <DriveCloud state={state} size={15} settling={settling} />
+        <DriveCloud state={state} size={16} settling={settling} />
       </span>
     </Tooltip>
   );
