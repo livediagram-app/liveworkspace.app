@@ -111,8 +111,10 @@ function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSy
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !open) return;
-    // Only the panel: the phone's drawer around it stays open.
+    // Only the panel: the phone's drawer around it stays open. The drawer's Escape (useEscape) listens on the
+    // document, where the App Router's React root listens too, so stopping the bubble alone doesn't reach it.
     e.stopPropagation();
+    e.nativeEvent.stopImmediatePropagation();
     close();
   };
   const syncNow = async () => {
@@ -139,7 +141,7 @@ function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSy
           data-drive-sync-panel=""
           className="mb-2 flex max-h-[min(22rem,60dvh)] flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700"
         >
-          <header className="flex items-baseline justify-between gap-2 px-3 pt-3 pb-2">
+          <header className="flex flex-col gap-0.5 px-3 pt-3 pb-2">
             <h2
               id={headingId}
               className="m-0 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
@@ -147,7 +149,7 @@ function Foot({ marks, openCloudSync }: NonNullable<ReturnType<typeof useDriveSy
               {rows.length > 0 ? 'Waiting for Google Drive' : 'Google Drive'}
             </h2>
             {when ? (
-              <span className="shrink-0 text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+              <span className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                 {when}
               </span>
             ) : null}
