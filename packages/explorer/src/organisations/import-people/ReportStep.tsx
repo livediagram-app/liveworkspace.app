@@ -287,6 +287,17 @@ export function ReportRow({
             {skipReason(row, org)}
           </span>
         ) : null}
+        {canCreate ? (
+          <Button
+            variant="secondary"
+            size="xs"
+            onClick={() => onCreateTeam(team)}
+            className="mt-1.5 max-w-full self-start whitespace-nowrap"
+          >
+            <UserPlusIcon size={12} />
+            <span className="min-w-0 truncate">Create {team}</span>
+          </Button>
+        ) : null}
         <span className={`mt-1 flex flex-wrap items-center gap-1.5 text-xs sm:hidden ${MUTED}`}>
           <span className="tabular-nums">Row {row.row}</span>
           {where}
@@ -298,17 +309,6 @@ export function ReportRow({
           {skip ? <CircleMinusIcon size={12} /> : <CheckIcon size={12} />}
           {skip ? 'Will Be Skipped' : 'Will Be Added'}
         </span>
-        {canCreate ? (
-          <Button
-            variant="secondary"
-            size="xs"
-            onClick={() => onCreateTeam(team)}
-            className="whitespace-nowrap"
-          >
-            <UserPlusIcon size={12} />
-            <span className="max-w-[8rem] truncate">Create {team}</span>
-          </Button>
-        ) : null}
       </span>
     </li>
   );
