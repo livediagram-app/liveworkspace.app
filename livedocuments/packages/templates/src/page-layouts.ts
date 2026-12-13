@@ -5,12 +5,11 @@
 // them, and a dark page inks them light. A "wide" box (landscape, a slide) gets a side-by-side
 // arrangement where a stack would be squashed.
 import type { Element } from '@livedocuments/document';
-import { heading, kit, verticalSteps, type Kit, type LayoutBox } from './page-layout-kit';
-import { buildChecklist, buildTeam } from './page-layouts-extra';
+import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
+import { buildTeam } from './page-layouts-extra';
 import { buildProfile } from './page-layouts-more';
 
 import { buildBeforeAfter, buildFeatureMatrix, buildProsCons } from './page-layouts-compare';
-import { buildCycle, buildFunnel } from './page-layouts-figures';
 
 import { COVERS_SET_LAYOUTS, type CoversSetLayoutId } from './page-layouts-set-covers';
 import {
@@ -28,7 +27,7 @@ import {
 import { MEDIA_SET_LAYOUTS, type MediaSetLayoutId } from './page-layouts-set-media-3';
 import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set-posters';
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data-3';
-import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps';
+import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps-3';
 import { TIME_SET_LAYOUTS, type TimeSetLayoutId } from './page-layouts-set-time';
 import { COMPARE_SET_LAYOUTS, type CompareSetLayoutId } from './page-layouts-set-compare';
 import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-people';
@@ -57,54 +56,20 @@ export type PageLayoutId =
   | SocialSetLayoutId
   | ExplainersSetLayoutId
   | 'title'
-  | 'process'
   | 'comparison'
   | 'team'
-  | 'checklist'
   | 'section-divider'
   | 'agenda'
   | 'profile'
   | 'pros-cons'
   | 'before-after'
-  | 'feature-matrix'
-  | 'cycle'
-  | 'funnel';
+  | 'feature-matrix';
 
 // The layout picker's categories (docs/specs/007-editor/pages-mode.md "Layouts"), in order: the eleven both
 // catalogues share (layout-categories.ts).
 export type PageLayoutCategoryId = LayoutCategoryId;
 
 export const PAGE_LAYOUT_CATEGORIES: readonly LayoutCategory[] = LAYOUT_CATEGORIES;
-
-const STEPS = [
-  ['Plan', 'Agree the goal and who it is for.'],
-  ['Build', 'Make the smallest thing that works.'],
-  ['Launch', 'Put it in front of real people.'],
-  ['Learn', 'Measure what happened, then go again.'],
-] as const;
-
-function process(k: Kit): Element[] {
-  const { width: W } = k.box;
-  const { u } = k;
-  const head = heading(k, 'How it works', 'Four steps from idea to impact.');
-  if (!k.wide) return [...head.els, ...verticalSteps(k, head.top, STEPS, (i) => `${i + 1}`)];
-  const procH = u * 22;
-  const colW = W / STEPS.length;
-  return [
-    ...head.els,
-    k.shape('process', 0, head.top, W, procH, { processSteps: STEPS.map(([name]) => name) }),
-    ...STEPS.map(([, note], i) =>
-      k.text(i * colW + u, head.top + procH + u * 4, colW - u * 2, u * 24, note, {
-        textAlignX: 'center',
-      }),
-    ),
-    k.callout(0, k.box.height - u * 20, W, u * 20, {
-      pageTitle: 'Why it works',
-      label: 'Small steps, real feedback, and a loop that never stops.',
-      textSize: 'md',
-    }),
-  ];
-}
 
 function comparison(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -178,14 +143,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: buildTitlePage,
   },
   {
-    id: 'process',
-    category: 'steps',
-    label: 'Process',
-    description: 'Four numbered steps, each with a note',
-    whenToUse: 'Four steps from start to finish, each with a note; use for a simple how it works.',
-    build: (b) => process(kit(b)),
-  },
-  {
     id: 'comparison',
     category: 'detail',
     label: 'Comparison',
@@ -201,14 +158,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     description: 'Six people, a photo, name and role each',
     whenToUse: 'The people behind the work: six faces, names and roles.',
     build: buildTeam,
-  },
-  {
-    id: 'checklist',
-    category: 'steps',
-    label: 'Checklist',
-    description: 'A checklist and how much of it is done',
-    whenToUse: 'A checklist with how much is done; use for a to-do list or readiness check.',
-    build: buildChecklist,
   },
   {
     id: 'section-divider',
@@ -250,23 +199,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     description: 'Three options against five features, ticks and dashes, one recommended',
     whenToUse: 'Three options against five features, ticks and crosses, one recommended.',
     build: buildFeatureMatrix,
-  },
-  {
-    id: 'cycle',
-    category: 'steps',
-    label: 'Cycle',
-    description: 'Four stages round a loop, each with an icon and a note',
-    whenToUse: 'Four stages that repeat in a loop; use when the end feeds back into the start.',
-    build: buildCycle,
-  },
-  {
-    id: 'funnel',
-    category: 'steps',
-    label: 'Funnel',
-    description: 'Four narrowing stages and the conversion between them',
-    whenToUse:
-      'Four narrowing stages and the conversion between them; use for a sales or sign-up funnel.',
-    build: buildFunnel,
   },
 ];
 
