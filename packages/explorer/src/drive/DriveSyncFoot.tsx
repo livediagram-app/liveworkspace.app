@@ -11,16 +11,16 @@ import { Button, useClickOutside } from '@liveworkspace/ui';
 import type { DriveMarkState, DrivePendingChange } from '@liveworkspace/drive';
 import { relativeSince, useNow } from '../time';
 import { useOptionalExplorer } from '../explorer/context';
-import { DriveCloud } from './DriveMarks';
+import { DriveCloud } from './DriveMarkView';
 import { useDriveSync } from './drive-context';
+import type { DriveSyncState } from './sync-state';
 import {
   pendingCount,
   pendingRows,
   syncPhase,
   type DrivePendingRow,
   type DriveSyncPhase,
-  type DriveSyncState,
-} from './sync-state';
+} from './sync-summary';
 
 const CLOUD_OF: Record<DriveSyncPhase, DriveMarkState> = {
   synced: 'synced',

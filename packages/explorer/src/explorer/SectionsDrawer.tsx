@@ -7,7 +7,7 @@
 import { useEffect, useRef } from 'react';
 import { DialogCloseButton, safeInset, useEscape, useFocusTrap } from '@liveworkspace/ui';
 import { Sidebar } from './Sidebar';
-import { DriveSyncFoot } from '../drive/DriveSyncFoot';
+import { LazyDriveSyncFoot as DriveSyncFoot } from '../drive/drive-context';
 import { GUTTER, SECTIONS_COPY } from './PhoneSections';
 
 /** Stops the page scrolling behind an open drawer, and hands it back as it was when the drawer closes. */

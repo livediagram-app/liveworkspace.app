@@ -9,7 +9,17 @@
 // pane, Home's hero heading the pane beside the sidebar.
 
 import { SpaceLayoutsContext } from './space-dash/space-layouts-context';
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { APPS, type App } from '@liveworkspace/index-client';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
 import { useItemCount } from '../data/useItemCount';
@@ -60,10 +70,14 @@ import { WorkKinds, type StartHref } from '../hero/WorkKinds';
 import { ExtrasProvider } from './extras';
 import { useIntentPrefetch } from './use-intent-prefetch';
 import { TeamsProvider, useTeams } from '../teams/context';
-import { DriveReconnectBanner, withDriveMarks } from '../drive/DriveMarks';
+import { withDriveMarks } from '../drive/DriveMarks';
+// Only while Google refuses the stored grant, which a Drive read says after the page is up.
+const DriveReconnectBanner = lazy(() =>
+  import('../drive/DriveReconnectBanner').then((m) => ({ default: m.DriveReconnectBanner })),
+);
 import { useDriveMarks } from '../drive/useDriveMarks';
 import { DriveSyncProvider } from '../drive/drive-context';
-import { DriveSyncFoot } from '../drive/DriveSyncFoot';
+import { LazyDriveSyncFoot as DriveSyncFoot } from '../drive/drive-context';
 import { quoted } from '../quoted';
 import { useHeroHidden } from './explorer-prefs';
 import type { ExplorerProps } from './explorer-props';
@@ -323,7 +337,9 @@ function ExplorerInner({
                       </section>
                     </main>
                     {drive && driveMarks.needsReconnect ? (
-                      <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
+                      <Suspense fallback={null}>
+                        <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
+                      </Suspense>
                     ) : null}
                   </div>
                 </ContainingFolderProvider>

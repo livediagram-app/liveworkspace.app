@@ -12,14 +12,12 @@ import {
   itemDriveState,
   mirrorsItem,
   nextReadIn,
-  pendingCount,
-  pendingRows,
   stillSeen,
-  syncPhase,
   type DriveMark,
   type DriveSeenItem,
   type DriveSyncState,
 } from './sync-state';
+import { pendingCount, pendingRows, syncPhase } from './sync-summary';
 
 const ME = 'user_me';
 const item = (over: Partial<Item> = {}): Item =>

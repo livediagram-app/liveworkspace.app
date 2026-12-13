@@ -15,7 +15,7 @@ import { SIDEBAR_LABELS } from '../../views';
 import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
 import { useExplorer } from '../context';
-import { DriveSyncPill } from '../../drive/DriveSyncPill';
+import { LazyDriveSyncPill as DriveSyncPill } from '../../drive/drive-context';
 import { filesCountOf, type SpaceTab } from './space';
 import { SpaceShell } from './SpaceShell';
 

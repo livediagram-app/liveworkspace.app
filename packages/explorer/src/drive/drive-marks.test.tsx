@@ -6,7 +6,8 @@ import type {
   DriveConnectionAnswer,
   DriveMarksAnswer,
 } from '@liveworkspace/drive';
-import { DriveReconnectBanner, withDriveMarks } from './DriveMarks';
+import { withDriveMarks } from './DriveMarks';
+import { DriveReconnectBanner } from './DriveReconnectBanner';
 import { DRIVE_MARKS_MIN_GAP_MS, useDriveMarks, type DriveMarksClient } from './useDriveMarks';
 
 const CONFIG: DriveConfigAnswer = {
@@ -249,10 +250,17 @@ describe('withDriveMarks', () => {
         <span data-testid="z-time">{render2(item('z'), 'time')}</span>
       </div>,
     );
-    expect(screen.getByTestId('a-time').querySelector('[data-drive-mark="synced"]')).not.toBeNull();
+    // The glyphs load from their own chunk as the first mark shows.
+    await waitFor(() =>
+      expect(
+        screen.getByTestId('a-time').querySelector('[data-drive-mark="synced"]'),
+      ).not.toBeNull(),
+    );
     expect(screen.getByTestId('a-title').textContent).toBe('');
     expect(screen.getByTestId('c-time').querySelector('[data-drive-mark]')).toBeNull();
-    expect(screen.getByTestId('c-title').querySelector('[data-drive-notice]')).not.toBeNull();
+    await waitFor(() =>
+      expect(screen.getByTestId('c-title').querySelector('[data-drive-notice]')).not.toBeNull(),
+    );
     // An item the service doesn't mirror: nothing.
     expect(screen.getByTestId('z-time').innerHTML).toBe('');
   });
