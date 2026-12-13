@@ -20,6 +20,15 @@ import {
 // panel set to the page's edges (a full-bleed slide layout); none where the box is all there is.
 // `face`: the canvas's own measure, where the layout is placed in the editor, so a part as tall as its words holds
 // the lines the canvas sets (pages-mode.md "Stacks measured as the canvas sets them"); absent, the estimate.
+/** The words a change writes into a layout's slots (docs/specs/024-agents/pages-for-agents.md "Text slots"), for the
+ *  few layouts that shape themselves by them: Month Calendar draws the month they name. */
+export type LayoutWords = {
+  title?: string;
+  subtitle?: string;
+  body?: readonly string[];
+  figures?: readonly string[];
+};
+
 export type LayoutBox = {
   x: number;
   y: number;
@@ -27,6 +36,7 @@ export type LayoutBox = {
   height: number;
   bleed?: number;
   face?: TextFace;
+  words?: LayoutWords;
 };
 
 export type Kit = {

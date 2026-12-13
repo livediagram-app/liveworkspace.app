@@ -216,7 +216,7 @@ export function applyPageChanges(
           );
         const laid = layOutPages(pages()).find((p) => p.id === page.id)!;
         const replaced = onPage(page.id);
-        const filled = layoutTextOf(buildPageLayout(found!.id, laid), text);
+        const filled = layoutTextOf(buildPageLayout(found!.id, laid, undefined, text), text);
         current = take(
           pageLaidOut(
             current,

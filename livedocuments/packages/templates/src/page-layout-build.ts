@@ -13,6 +13,7 @@ import { pageLayoutById } from './layout-catalogue';
 import { softenLayoutBoxes } from './layout-soft-boxes';
 import { carryPageContent } from './page-layout-carry';
 import type { PageLayoutId } from './page-layouts';
+import type { LayoutWords } from './page-layout-kit';
 
 type LayoutPage = Pick<LaidOutPage, 'rect' | 'orientation' | 'size'>;
 
@@ -21,6 +22,8 @@ export function buildPageLayout(
   page: LayoutPage,
   // The canvas's measure, where the editor places it (pages-mode.md "Stacks measured as the canvas sets them").
   face?: TextFace,
+  // The words a change will write into it, for a layout that shapes itself by them (Month Calendar's month).
+  words?: LayoutWords,
 ): Element[] {
   // Settled as a template is (build-template.ts): a layout's steps are sized after they're made.
   // A slide's picture or panel may run to the page's own edge (a full bleed): the margin is how far.
@@ -28,6 +31,7 @@ export function buildPageLayout(
     ...pageContentBox(page),
     bleed: pageMargin(page),
     ...(face ? { face } : {}),
+    ...(words ? { words } : {}),
   });
   // Its boxes soft panels in the theme's Soft look (layout-soft-boxes.ts).
   const soft = softenLayoutBoxes(built, Math.min(page.rect.width, page.rect.height));

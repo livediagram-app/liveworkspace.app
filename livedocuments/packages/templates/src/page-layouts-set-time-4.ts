@@ -1,7 +1,7 @@
 // The Time infographic layouts, part three (Work Tracker 1746; docs/specs/007-editor/pages-mode.md "Time
 // infographics"): Key Dates, dates for a diary, and Month Calendar, a month of events at a glance.
 import type { Element } from '@livedocuments/document';
-import type { Kit } from './page-layout-kit';
+import type { Kit, LayoutBox } from './page-layout-kit';
 import { accentShape, hairline, muted, onAccent, tinted } from './slide-layout-kit';
 import { bold, dateTile, header, kicker, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, footBlock } from './page-layouts-set-content';
@@ -28,14 +28,16 @@ export const KEY_DATES = {
 };
 
 /** One date from (x, y) across `w`: a hairline, its tile `d` wide (tinted, the next one's in the accent) and beside it
- *  the event in bold over its line, level with the tile's middle. Returns them and where they end. */
+ *  the event in bold (room for two lines) over its line, level with the tile's middle. Returns them and where they end. */
 function dateRow(k: Kit, i: number, x: number, y: number, w: number, d: number, units: number) {
   const { u } = k;
   const [wd, day, mo, event, line] = KEY_DATES.dates[i]!;
   const tileY = y + u * 2.5;
   const tileH = d * 1.12;
   const tx = x + d + u * 4;
-  const ev = block(k, tx, 0, x + w - tx, event, bold(k, units));
+  // The event's box holds two lines, its words at the foot of it: a name written longer than the sample (a parents'
+  // consultation evening) wraps into room of its own rather than over the line under it.
+  const ev = block(k, tx, 0, x + w - tx, event, { ...bold(k, units), textAlignY: 'bottom' }, 2);
   const l = muted(block(k, tx, 0, x + w - tx, line, type(k, units * 0.85)));
   const words = ev.height + l.height;
   const wy = tileY + Math.max(0, (tileH - words) / 2);
@@ -107,44 +109,134 @@ export function keyDatesPage(k: Kit): Element[] {
 // ---------- Month Calendar: a month of events at a glance.
 
 export const MONTH = {
-  header: ['Ashby Library', 'What’s on in June'] as const,
-  title: 'June at the library',
+  place: 'Ashby Library',
   lead: 'Free events all month, for every age. Just turn up, or book at the desk.',
   weekdays: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const,
-  // The sample month: June 2027 starts on a Tuesday (0 is Monday) and has 30 days.
-  first: 1,
-  days: 30,
+  // The sample's events, each on a weekday's nth turn in the month (0 is Monday): a repair café on the first Saturday,
+  // an author talk on the second Wednesday and so on; the third (summer reading) is the big day.
   events: [
-    [5, 'Sat 5', 'Repair café', '10am to 1pm'],
-    [9, 'Wed 9', 'Author talk: Ruth Ozeki', '7pm, free'],
-    [12, 'Sat 12', 'Seed swap', 'All day in the garden'],
-    [19, 'Sat 19', 'Summer reading starts', 'Sign up at the desk'],
-    [26, 'Sat 26', 'Quiz night', '7.30pm, teams of four'],
+    [5, 1, 'Repair café', '10am to 1pm'],
+    [2, 2, 'Author talk: Ruth Ozeki', '7pm, free'],
+    [5, 2, 'Seed swap', 'All day in the garden'],
+    [5, 3, 'Summer reading starts', 'Sign up at the desk'],
+    [5, 4, 'Quiz night', '7.30pm, teams of four'],
   ] as const,
-  // The big day, its tile in the accent.
-  big: 19,
+  big: 3,
 };
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+// Where the words a change writes put each event's date (the slot order the page is built in): the header's two, the
+// seven weekdays, then each event's date, name and when.
+const EVENT_DATE_SLOT = 9;
+const EVENT_SLOTS = 3;
+
+/** A month as the grid draws it: its name, the weekday it starts on (0 is Monday), how many days it has, the days with
+ *  something on, each with its date as written, and the big day among them. */
+export type CalendarMonth = {
+  name: string;
+  year: number;
+  first: number;
+  days: number;
+  events: readonly { day: number; date: string; name: string; when: string }[];
+  big: number;
+};
+
+/** The month named in `words` (its full name, or the first three letters, with a year if one is written), else the
+ *  coming month; a month named without a year is its next turn from `now`. */
+export function calendarMonthOf(
+  words: LayoutBox['words'],
+  now: Date,
+): { year: number; month: number } {
+  const texts = [words?.title, words?.subtitle, ...(words?.body ?? [])].filter(
+    (t): t is string => typeof t === 'string',
+  );
+  const thisMonth = now.getMonth();
+  const thisYear = now.getFullYear();
+  for (const t of texts) {
+    const month = MONTH_NAMES.findIndex((m) =>
+      new RegExp(`\\b${m.slice(0, 3)}(${m.slice(3)}|t)?\\b`).test(t),
+    );
+    if (month < 0) continue;
+    const year = texts.map((x) => x.match(/\b(19|20)\d{2}\b/)).find(Boolean)?.[0];
+    return {
+      month,
+      year: year ? Number(year) : month >= thisMonth ? thisYear : thisYear + 1,
+    };
+  }
+  return thisMonth === 11
+    ? { month: 0, year: thisYear + 1 }
+    : { month: thisMonth + 1, year: thisYear };
+}
+
+/** The month the grid draws for `words` at `now`: the sample's events on their weekdays in it, or the days the words
+ *  date them (a date in range written in an event's date slot), the big day kept on one of them. */
+export function calendarMonth(words: LayoutBox['words'], now: Date): CalendarMonth {
+  const { year, month } = calendarMonthOf(words, now);
+  const first = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const sample = MONTH.events.map(([weekday, nth, name, when], i) => {
+    const day = ((weekday - first + 7) % 7) + 1 + (nth - 1) * 7;
+    return { day, date: `${DAY_NAMES[weekday]} ${day}`, name, when, big: i === MONTH.big };
+  });
+  const written = sample.map((e, i) => {
+    const date = words?.body?.[EVENT_DATE_SLOT + i * EVENT_SLOTS];
+    const day = Number(date?.match(/\b(\d{1,2})\b/)?.[1]);
+    return day >= 1 && day <= days ? { ...e, day } : e;
+  });
+  // The sample in date order, as a reader runs down the list; written dates keep the order they were written in, so
+  // each lands beside its own name. The big day stays the one it was.
+  const events = words ? written : [...sample].sort((p, q) => p.day - q.day);
+  return {
+    name: MONTH_NAMES[month]!,
+    year,
+    first,
+    days,
+    events,
+    big: events.find((e) => e.big)!.day,
+  };
+}
 
 /** The month's grid from (x, y), `w` wide, its weeks `cellH` tall: the weekdays as quiet capitals, each week over a
  *  hairline, each day its number (the days with something on tinted and bold, the big day's tile in the accent). */
-function monthGrid(k: Kit, x: number, y: number, w: number, cellH: number): Element[] {
+function monthGrid(
+  k: Kit,
+  m: CalendarMonth,
+  x: number,
+  y: number,
+  w: number,
+  cellH: number,
+): Element[] {
   const { u } = k;
   const cw = w / 7;
-  const weeks = Math.ceil((MONTH.first + MONTH.days) / 7);
+  const weeks = Math.ceil((m.first + m.days) / 7);
   const rowsTop = y + u * 6;
   const units = Math.min(3.4, cellH / u / 3.2, cw / u / 3.2);
-  const on = new Set<number>(MONTH.events.map(([d]) => d));
+  const on = new Set<number>(m.events.map((e) => e.day));
   const els: Element[] = MONTH.weekdays.map((d, i) =>
     kicker(k, x + i * cw + u * 1.2, y, cw - u * 1.2, d),
   );
   for (let r = 0; r < weeks; r += 1) els.push(hairline(k, x, rowsTop + r * cellH, w));
-  for (let day = 1; day <= MONTH.days; day += 1) {
-    const slot = MONTH.first + day - 1;
+  for (let day = 1; day <= m.days; day += 1) {
+    const slot = m.first + day - 1;
     const cx = x + (slot % 7) * cw;
     const cy = rowsTop + Math.floor(slot / 7) * cellH;
     const inset = u * 0.6;
     const num = block(k, cx + u * 1.6, cy + u * 1.4, cw - u * 2.4, String(day), bold(k, units));
-    if (day === MONTH.big) {
+    if (day === m.big) {
       els.push(
         accentShape(k, 'square', cx + inset, cy + inset * 2, cw - inset * 2, cellH - inset * 3, {
           borderRadius: 'md',
@@ -171,6 +263,7 @@ function monthGrid(k: Kit, x: number, y: number, w: number, cellH: number): Elem
  *  where they end. */
 function eventList(
   k: Kit,
+  m: CalendarMonth,
   x: number,
   y: number,
   w: number,
@@ -184,7 +277,7 @@ function eventList(
   const nw = inline ? (x + w - nx) * 0.54 : x + w - nx;
   const els: Element[] = [];
   let ey = y;
-  MONTH.events.forEach(([, date, name, when], i) => {
+  m.events.forEach(({ date, name, when }, i) => {
     const ty = ey + u * 1.8;
     const dt = block(k, x, ty, dateW, date, bold(k, units));
     const nm = block(k, nx, ty, nw, name, bold(k, units));
@@ -197,28 +290,29 @@ function eventList(
         : block(k, nx, below(k, nm), nw, when, type(k, units * 0.85)),
     );
     els.push(hairline(k, x, ey, w), dt, nm, wh);
-    ey =
-      Math.max(below(k, dt), below(k, nm), below(k, wh)) + (i < MONTH.events.length - 1 ? gap : 0);
+    ey = Math.max(below(k, dt), below(k, nm), below(k, wh)) + (i < m.events.length - 1 ? gap : 0);
   });
   return { els, end: ey };
 }
 
 /** Month Calendar: a header line, the title and a lead, the month's grid and the events under it (beside it on a square
- *  or landscape page). */
-export function monthCalendarPage(k: Kit): Element[] {
+ *  or landscape page). The month is the one the words written into it name, else the coming month (calendarMonth). */
+export function monthCalendarPage(k: Kit, now = new Date()): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
+  const m = calendarMonth(k.box.words, now);
   const tall = shapeOf(k) === 'tall';
-  const top = header(k, ...MONTH.header);
-  const head = timeIntro(k, tall ? W : W * 0.8, MONTH.title, MONTH.lead);
+  const top = header(k, MONTH.place, `What’s on in ${m.name}`);
+  // The title across the page, so a long month's name (September) keeps it to one line on a square.
+  const head = timeIntro(k, W, `${m.name} at the library`, MONTH.lead);
   const y0 = head.bottom + u * 5;
-  const weeks = Math.ceil((MONTH.first + MONTH.days) / 7);
+  const weeks = Math.ceil((m.first + m.days) / 7);
   const minGap = u * 2;
-  const n = MONTH.events.length;
+  const n = m.events.length;
   if (tall) {
     // The events from the foot up, at their own size; the grid takes the room left above them.
     const units = H / u >= 140 ? 3.4 : 3.2;
-    const list = eventList(k, 0, 0, W, units, minGap, true);
+    const list = eventList(k, m, 0, 0, W, units, minGap, true);
     const cw = W / 7;
     const cellH = Math.min(cw * 0.9, (H - list.end - u * 5 - y0 - u * 6) / weeks);
     const gridEnd = y0 + u * 6 + cellH * weeks;
@@ -226,8 +320,8 @@ export function monthCalendarPage(k: Kit): Element[] {
     return [
       ...top,
       ...head.els,
-      ...monthGrid(k, 0, y0, W, cellH),
-      ...eventList(k, 0, ly, W, units, spread(H - ly, list.end, n - 1, minGap), true).els,
+      ...monthGrid(k, m, 0, y0, W, cellH),
+      ...eventList(k, m, 0, ly, W, units, spread(H - ly, list.end, n - 1, minGap), true).els,
     ];
   }
   // The grid down the left to the page's foot, the events down the right.
@@ -235,12 +329,12 @@ export function monthCalendarPage(k: Kit): Element[] {
   const rx = gw + u * 6;
   const rw = W - rx;
   const cellH = Math.min((gw / 7) * 1.4, (H - y0 - u * 6) / weeks);
-  const units = largest(3.4, 2.4, (a) => eventList(k, rx, y0, rw, a, minGap, false).end <= H);
-  const list = eventList(k, rx, 0, rw, units, minGap, false);
+  const units = largest(3.4, 2.2, (a) => eventList(k, m, rx, y0, rw, a, minGap, false).end <= H);
+  const list = eventList(k, m, rx, 0, rw, units, minGap, false);
   return [
     ...top,
     ...head.els,
-    ...monthGrid(k, 0, y0, gw, cellH),
-    ...eventList(k, rx, y0, rw, units, spread(H - y0, list.end, n - 1, minGap), false).els,
+    ...monthGrid(k, m, 0, y0, gw, cellH),
+    ...eventList(k, m, rx, y0, rw, units, spread(H - y0, list.end, n - 1, minGap), false).els,
   ];
 }

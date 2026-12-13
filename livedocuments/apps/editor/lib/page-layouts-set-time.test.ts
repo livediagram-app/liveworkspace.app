@@ -5,7 +5,6 @@ import {
   progressTrackColour,
   themedForTab,
   THEMES,
-  type Page,
   type ShapeElement,
 } from '@livedocuments/document';
 import { buildPageLayout } from '@livedocuments/templates';
@@ -17,7 +16,7 @@ import { PAGE_PAPER_DARK } from '@/components/canvas/layout-render-thumb';
 // the Tinted preset. Placed as a press places them and drawn in each half of every theme, the part still to do stands
 // off the page (white, or the dark paper) and the part done stands off the track.
 describe('Project Plan spans in every theme', () => {
-  const [page] = layOutPages([{ id: 'p', size: 'a4', orientation: 'portrait' } as Page]);
+  const [page] = layOutPages([{ id: 'p', size: 'a4', orientation: 'portrait' }]);
   const built = buildPageLayout('project-plan', page!);
 
   for (const theme of THEMES) {
