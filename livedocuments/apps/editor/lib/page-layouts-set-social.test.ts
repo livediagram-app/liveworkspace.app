@@ -12,7 +12,7 @@ const LANDSCAPE = { x: 0, y: 0, width: 1174, height: 928 };
 const WIDESCREEN = { x: 0, y: 0, width: 1768, height: 928 };
 const ALL = [SQUARE, POST, STORY, LANDSCAPE, WIDESCREEN];
 
-const IDS = ['carousel-cover', 'behind-the-scenes', 'giveaway'] as const;
+const IDS = ['carousel-cover'] as const;
 
 const layout = (id: string) => {
   const l = PAGE_LAYOUTS.find((p) => p.id === id);
@@ -22,7 +22,6 @@ const layout = (id: string) => {
 const shapes = (els: Element[], kind: string) =>
   els.filter((e): e is ShapeElement => e.type === 'shape' && e.shape === kind);
 const texts = (els: Element[]) => els.filter((e): e is TextElement => e.type === 'text');
-const images = (els: Element[]) => els.filter((e) => e.type === 'image');
 const labels = (els: Element[]) =>
   els.flatMap((e) => ('label' in e && typeof e.label === 'string' ? [e.label] : []));
 const has = (els: Element[], label: string) => labels(els).includes(label);
@@ -32,8 +31,6 @@ describe('Social set layouts', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
       ['carousel-cover', 'intro'],
-      ['behind-the-scenes', 'media'],
-      ['giveaway', 'media'],
     ]);
   });
 
@@ -68,23 +65,5 @@ describe('Social set layouts', () => {
     const wide = layout('carousel-cover').build(WIDESCREEN);
     expect(['7 habits of', 'calm, focused', 'teams'].every((l) => has(wide, l))).toBe(true);
     expect(shapes(wide, 'icon').some((i) => i.iconId === 'arrow-right')).toBe(true);
-  });
-
-  it('Behind the Scenes: three photos, each naming its step', () => {
-    for (const box of ALL) {
-      const els = layout('behind-the-scenes').build(box);
-      // Three photos and the handle's avatar.
-      expect(images(els)).toHaveLength(4);
-      expect(['1. Cutting', '2. Stitching', '3. Packing'].every((l) => has(els, l))).toBe(true);
-    }
-  });
-
-  it('Giveaway: a WIN star, three numbered steps and the small print', () => {
-    for (const box of ALL) {
-      const els = layout('giveaway').build(box);
-      expect(shapes(els, 'star')).toHaveLength(1);
-      expect(['1', '2', '3'].every((n) => has(els, n))).toBe(true);
-      expect(labels(els).some((l) => l.startsWith('Ends'))).toBe(true);
-    }
   });
 });

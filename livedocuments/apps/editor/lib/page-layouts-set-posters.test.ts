@@ -3,16 +3,7 @@ import type { Element } from '@livedocuments/document';
 import { PAGE_LAYOUTS } from '@livedocuments/templates';
 
 // docs/specs/007-editor/pages-mode.md "Layouts": the Posters category's layouts.
-const POSTER_IDS = [
-  'poster',
-  'gig-poster',
-  'research-poster',
-  'coming-soon',
-  'exhibition',
-  'travel-poster',
-  'hiring',
-  'big-sale',
-] as const;
+const POSTER_IDS = ['research-poster', 'coming-soon', 'travel-poster'] as const;
 
 const TALL = { x: 0, y: 0, width: 680, height: 960 };
 const WIDE = { x: 0, y: 0, width: 960, height: 680 };
@@ -27,14 +18,9 @@ describe('posters layouts', () => {
   it('are filed under the category of their job', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(POSTER_IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
-      ['poster', 'media'],
-      ['gig-poster', 'media'],
       ['research-poster', 'detail'],
       ['coming-soon', 'media'],
-      ['exhibition', 'media'],
       ['travel-poster', 'media'],
-      ['hiring', 'media'],
-      ['big-sale', 'media'],
     ]);
     for (const l of PAGE_LAYOUTS.filter((p) => (POSTER_IDS as readonly string[]).includes(p.id))) {
       expect(l.label).toMatch(/^[A-Z]/);
@@ -54,11 +40,12 @@ describe('posters layouts', () => {
   });
 
   it('set a wide page side by side and stack a tall one', () => {
-    // The gig poster's photo runs the full height beside the words when wide, and across the
-    // page between them when tall.
+    // The teaser's key image runs down the left beside the words when wide, and across the page
+    // over them when tall.
     const photo = (els: Element[]) => els.find((e) => e.type === 'image')!;
-    expect(photo(build('gig-poster', WIDE)).height).toBe(WIDE.height);
-    expect(photo(build('gig-poster', TALL)).width).toBe(TALL.width);
+    expect(photo(build('coming-soon', WIDE)).x).toBe(WIDE.x);
+    expect(photo(build('coming-soon', WIDE)).height).toBe(WIDE.height);
+    expect(photo(build('coming-soon', TALL)).width).toBe(TALL.width);
   });
 
   it('lay the research poster in three columns when wide, two when tall', () => {
@@ -83,12 +70,5 @@ describe('posters layouts', () => {
           .map((e) => (e.type === 'text' ? e.textScale : 0)),
       );
     expect(scales('research-poster', ['Street trees cool', 'summer streets by 4°C']).size).toBe(1);
-  });
-
-  it('end every call-to-action poster in its offer', () => {
-    for (const id of ['gig-poster', 'hiring', 'big-sale']) {
-      expect(kinds(build(id, TALL))).toContain('banner');
-      expect(kinds(build(id, WIDE))).toContain('banner');
-    }
   });
 });

@@ -27,7 +27,7 @@ export const TEMPLATE_CATEGORY_COUNT = 10;
 // The slide layouts, pinned to the catalogue by faq-content.test.tsx like the template count.
 export const SLIDE_LAYOUT_COUNT = 84;
 // The infographic page layouts, pinned the same way.
-export const PAGE_LAYOUT_COUNT = 85;
+export const PAGE_LAYOUT_COUNT = 84;
 
 export const FAQ_CATEGORIES: FaqCategory[] = [
   {
