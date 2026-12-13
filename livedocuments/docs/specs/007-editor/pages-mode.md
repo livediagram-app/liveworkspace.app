@@ -1709,15 +1709,15 @@ Event (Media) and Key Dates set their dates in it.
   a track record. _Leads the eye_: the years down a rail, set large, the latest in full ink on an accent disc. _Parts_:
   a header line (who, the span of years); the title and a quiet lead; six milestones down an upright rail of hairline
   segments between outlined rings, each its year in bold display type (quieter, the latest in full ink), its name in
-  bold and a quiet line. A square keeps the same rail under a shorter intro; a landscape page sets the title, lead and,
-  over a hairline at the foot, one figure that sums the story up down the left, and the rail down the right. _When_: a
+  bold and a quiet line. A square drops the lead so the rail keeps its size; a landscape page sets the title, lead and, over a
+  hairline at the foot, one figure that sums the story up down the left, and the rail down the right. _When_: a
   history ending now; not plans (Roadmap, Phases) or photos in order (Photo Story).
 - **Roadmap** (`roadmap`). _Purpose_: a plan in horizons with no fixed dates: what is being built now, next and later.
   _Leads the eye_: the Now horizon on a soft panel, its pill solid in the accent. _Parts_: a header line; the title
   (the order of the plan in words) and a quiet lead; Now on a soft panel (an accent pill, when it means, three items
   in bold with a quiet line each, over hairlines), Next (a tinted pill, items and lines) and Later (an outlined pill,
-  items only, in the quieter ink), so certainty fades down the page. A square and a landscape page set the three
-  horizons as columns side by side, Now on its panel. _When_: a plan whose later parts are not dated; dated work week by
+  items only, in the quieter ink), so certainty fades down the page. A 4:5 post, a square and a landscape page set the
+  three horizons as columns side by side, Now on its panel to the foot (a square drops the lead). _When_: a plan whose later parts are not dated; dated work week by
   week is a Project Plan, big dated stages Phases.
 - **Project Plan** (`project-plan`). _Purpose_: one project week by week: who owns each part, how far it has got,
   today, the big date and what is late. _Leads the eye_: the workstreams' bars across the weeks, the late one flagged
@@ -1726,21 +1726,21 @@ Event (Media) and Key Dates set their dates in it.
   its owner (quieter) and a progress bar spanning its weeks, filled to how far it has got with no percentage (the
   Tinted preset's track); an accent pill after the late one's bar; an opening row with an accent diamond on its date;
   today's slate line through the rows and its pill under them; a hairline over three labelled facts. A square drops
-  the lead and the facts so the chart keeps its rows; a landscape page sets the facts stacked down the right of the
-  chart. _When_: one project's weeks with owners and progress; quarters across teams or a plan with no dates is a
+  the lead and the facts so the chart keeps its rows; a landscape page drops the lead and sets the facts stacked down
+  the right of the chart. _When_: one project's weeks with owners and progress; quarters across teams or a plan with no dates is a
   Roadmap.
 - **Countdown** (`days-to-go`, new). _Purpose_: how long is left until one date, and what must happen first. _Leads the
   eye_: the number of days, set as large as the room and the page's width allow. _Parts_: a header line; the days in
   display type; what they count down to in bold; the date and place, quieter; a hairline and a kicker over three
   gates, each its date in a pill (the next one solid in the accent, the rest tinted), its name in bold and a quiet line;
-  where to sign up, in bold, at the foot. A square and a landscape page set the days, title and date down the left half
-  and the gates and the foot down the right. _When_: one date days or weeks away; several dates of equal weight are Key
+  where to sign up, in bold, at the foot. A square and a landscape page set the days, title, date and foot down the left half
+  and the gates down the right, a square's pill over its gate's name. _When_: one date days or weeks away; several dates of equal weight are Key
   Dates.
 - **Key Dates** (`key-dates`, new). _Purpose_: dates to keep in a diary: a school term, a season, an event's key days.
   _Leads the eye_: the next date's tile, solid in the accent. _Parts_: a header line; the title and a quiet lead; six
   rows over hairlines, each a date tile (weekday, the day set large, the month) tinted in the Soft colour, the next
   one's in the accent, beside the event in bold and a quiet line; where to find every date, in bold, at the foot. A
-  square and a landscape page set the rows in two columns of three. _When_: a handful of dates spread over weeks or
+  square sets the rows in two columns of three, a landscape page in three columns of two. _When_: a handful of dates spread over weeks or
   months; one date to count down to is a Countdown, a month of events a Month Calendar, one day's times an Agenda.
 - **Month Calendar** (`month-calendar`, new). _Purpose_: what is on in one month, day by day: a library, a club, a
   venue. _Leads the eye_: the month's grid, its big day solid in the accent. _Parts_: a header line; the title and a
@@ -1755,9 +1755,10 @@ Event (Media) and Key Dates set their dates in it.
   title (where the project is) and a quiet lead; four phase blocks down the page, each "Phase n" over its name in bold
   (the done ones tinted, the current one solid in the accent with near-white words, the one to come outlined), beside
   each its dates in bold and a quiet line, and the slate We Are Here pill under the current one's; a diamond between
-  blocks (slate for a gate passed, outlined for one to come); a hairline over three labelled facts. A square and a
+  blocks (slate for a gate passed, outlined for one to come); a hairline over three labelled facts. Every phase's
+  name is set at one size, the largest at which each fits its block with its longest word on one line. A square and a
   landscape page set the four blocks as a band across the page, the pill over the current one, each block's dates and
-  line under it. _When_: a project of a few big stages; weekly detail is a Project Plan, a plan with no dates a Roadmap.
+  line under it; a square drops the lead. _When_: a project of a few big stages; weekly detail is a Project Plan, a plan with no dates a Roadmap.
 
 They replace the old Timeline (6: year discs and arrows, small notes), Roadmap (4: three columns of equal cards) and
 Project Plan (7: a dense chart with small type on A4), rebuilt under their ids. Countdown (8) and Save the Date (6)
