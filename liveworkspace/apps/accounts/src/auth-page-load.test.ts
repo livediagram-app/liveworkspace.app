@@ -7,6 +7,7 @@ import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
 import { makeSignature } from 'better-auth/crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { googleRefusal } from '@liveworkspace/sites/google-refusals';
 import { AUTH_ERROR_COPY } from './auth-error-page.ts';
 import type { Env } from './env.ts';
 import { GUEST_COOKIE, signGuestCookie } from './guests.ts';
@@ -324,7 +325,9 @@ describe('a sign-in route that fails on a page load', () => {
     );
     expect(response.status).toBe(400);
     const html = await response.text();
-    expect(html).toContain(AUTH_ERROR_COPY.refused.title);
+    // A code Better Auth is known to send is worded for what it is (Work Tracker 1776), never as an expired link.
+    expect(html).toContain(googleRefusal('invalid_code', 'sign-in').title);
+    expect(html).not.toContain(AUTH_ERROR_COPY.refused.title);
     expect(html).not.toContain('secret detail');
     expect(html).toContain(`href="${WWW}/">${AUTH_ERROR_COPY.home}</a>`);
     expect(warn).toHaveBeenCalledWith(
@@ -332,6 +335,22 @@ describe('a sign-in route that fails on a page load', () => {
         /^\[auth\] page refused route=Get\.Auth\.Error ref=\S+ code=invalid_code$/,
       ),
     );
+  });
+
+  it("keeps the generic words for a code it doesn't know, still never echoing its description", async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const response = await worker.fetch(
+      new Request(
+        `${WWW}/api/auth/error?error=something_new&error_description=${encodeURIComponent('<b>secret detail</b>')}`,
+        { headers: NAVIGATION },
+      ),
+      env,
+      ctx,
+    );
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).toContain(AUTH_ERROR_COPY.refused.title);
+    expect(html).not.toContain('secret detail');
   });
 
   it('leaves a successful page load untouched', async () => {

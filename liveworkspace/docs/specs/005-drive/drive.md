@@ -242,7 +242,9 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
 
 - **Where:** Settings > Account > **Cloud Sync**, in every app and on liveworkspace.app, from the shared settings
   (`@liveworkspace/settings-ui`). It is a catalogue of cloud providers, Google Drive its first row. It shows only
-  where the deployment offers Drive (`GET /api/drive/config` says so) and only to a signed-in person.
+  where the deployment offers Drive (`GET /api/drive/config` says so) and only to a signed-in person. In the Profile
+  it sits right after Your Account (Onboarding Screen, Sign Out, Delete Account), never between its rows, and before
+  Your Devices (Work Tracker 1772).
 - **The row is one row:** the cloud and "Google Drive" on the left; on the right the status and one button:
   **Connect** when not connected (held, still reading Connect, while the status says Connecting…), the neutral grey
   **Disconnect** when connected (reversible; the Drive files stay). Connected, the quoted root folder name under the
@@ -273,6 +275,15 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
   the code and state to the service and sends the browser back to `return` with Settings open on Account > Cloud
   Sync. `return` must be a page of liveworkspace or of an app in this environment (`appOfOrigin`); anything else
   returns to liveworkspace.app's Explorer. A cancel at Google comes back the same way, calmly.
+- **Any Google account, and never a sign-in.** Drive's consent asks only the mirror's scopes (`drive.file`,
+  `drive.install`: no `openid`, `email` or `profile`), so it reads no email address and compares none: any Google
+  account connects, whatever its address. Its sealed token lives in the person's Drive object, never in the accounts
+  Worker's `account` table, so that Google account never becomes a way to sign in to liveworkspace (owner,
+  2026-12-13, Work Tracker 1776). Google Sign-In is the separate link that needs the same address
+  ([accounts.md "Sign-in Methods"](../003-accounts/accounts.md)).
+- **From the welcome,** a failure comes back too: when `return` is the welcome (`/welcome`), a connect the service
+  refused goes straight back there with `?drive=failed` (a cancel with `?drive=cancelled`) instead of stopping on
+  `/drive/connected`, and the Connect step says so inline ([onboarding.md](../003-accounts/onboarding.md)).
 - **State** is signed with `DRIVE_TOKEN_KEY`, binding the person, the redirect URI, the return page and a 10-minute
   expiry.
 - **First mirror:** the service makes the root (or finds the one carrying `lwRoot`), the folder tree, then every item,

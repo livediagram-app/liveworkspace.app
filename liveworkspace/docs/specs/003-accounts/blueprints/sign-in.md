@@ -123,6 +123,9 @@ RETURNING`; then expiry, the nonce cookie's hash against `bindHash` (`sameSecret
 4. `GET /api/auth/error` on a page load (Better Auth's `${baseURL}/error`, where `authorizeRedirectOnError` sends a
    failure with no trusted `redirect_uri`, and its OAuth callbacks theirs) is answered before Better Auth:
    `betterAuthErrorPage`, `server` (500) when the code matches `/internal|server/i`, else `refused` (400), no retry.
+   A code `isKnownGoogleRefusal` knows (`@liveworkspace/sites/google-refusals`: `email_does_not_match`,
+   `account_already_linked_to_different_user`, the state and verification codes, ...) draws `googleRefusal(code,
+'sign-in')`'s title and line instead of the kind's (`AuthErrorPage.copy`), never the expired-link words.
    `error_description` is never read. A fetch of it still reaches Better Auth.
 5. `wayBack(request, env, kind)`: `redirect_uri` from the query through `appAddress` (parses, no credentials, origin
    `appOfOrigin` in `env.ENVIRONMENT`, an `APP_SITES` name). Its path `/api/auth/callback` with a `state` of at most

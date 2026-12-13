@@ -3,7 +3,8 @@
 // /drive/connected: Google's redirect URI (liveworkspace/docs/specs/005-drive/drive.md "Connecting"). The code and the state go to the
 // service, which checks the state, redeems the code and keeps the sealed refresh token; then the browser goes back to
 // the page the connect started from, with Settings open on Cloud Sync. A cancel at Google comes back the same way,
-// calmly. A consent from another Google account than the one Cloud Sync uses asks first (Switch Google Account?).
+// calmly. A consent from another Google account than the one Cloud Sync uses asks first (Switch Google Account?). A
+// connect started on the welcome goes back to its Connect step when it fails, which says so there.
 import { useEffect, useState } from 'react';
 import { withDriveOutcome } from '@liveworkspace/drive/client';
 import { driveClient } from '@/lib/drive/client';
@@ -11,11 +12,13 @@ import {
   connectedQuery,
   connectedView,
   defaultReturn,
+  isWelcomeReturn,
   planConnected,
   takeConsent,
   type ConnectedView,
 } from '@/lib/drive/pages';
 import { workspaceOrigin } from '@/lib/explorer/page-app';
+import { WELCOME_PATH } from '@/lib/onboarding';
 import {
   DriveMessage,
   DriveShell,
@@ -27,8 +30,10 @@ import {
 } from './DrivePage';
 import { DriveSwitchDialog } from './DriveSwitchDialog';
 
-// A code redeems once; React may run an effect twice in development.
-const redeemed = new Set<string>();
+// Google's way back is read once per address: React may run an effect twice in development, and the session settling
+// (checking, then in) runs it again. A second read would find the remembered return page already taken and send a
+// cancel to the Explorer over the first's way back (Work Tracker 1776); a code redeems once.
+const handled = new Set<string>();
 
 type Step = { kind: 'working' } | ConnectedView;
 
@@ -51,6 +56,8 @@ export function DriveConnectedPage() {
     const query = connectedQuery(here.search);
     // A cancel needs no one signed in: nothing is redeemed.
     if (!query.error && signedIn !== 'in') return;
+    if (handled.has(here.search)) return;
+    handled.add(here.search);
     const origin = workspaceOrigin();
     const remembered = takeConsent(() => sessionStorage, query.state);
     const plan = planConnected(query, remembered, origin);
@@ -61,10 +68,11 @@ export function DriveConnectedPage() {
     }
     // Nothing to redeem: drawn from the address below.
     if (plan.kind === 'invalid') return;
-    if (redeemed.has(plan.code)) return;
-    redeemed.add(plan.code);
     void driveClient.connect(plan.code, plan.state).then((result) => {
-      const view = connectedView(result, remembered ?? defaultReturn(origin));
+      // The welcome says a failure on its Connect step: back there, never stopping here.
+      const view = connectedView(result, remembered ?? defaultReturn(origin), (to) =>
+        isWelcomeReturn(to, WELCOME_PATH),
+      );
       if (view.kind === 'leave') window.location.replace(view.to);
       else setStep(view);
     });

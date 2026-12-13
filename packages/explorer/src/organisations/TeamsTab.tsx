@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Button } from '@liveworkspace/ui';
 import { ProBadge } from '@liveworkspace/subscription-ui';
 import { dashProFeatures } from '../explorer/space-dash/pro-offer';
-import type { OrganisationBilling } from '@liveworkspace/subscription';
+import type { OrganisationBilling, OrganisationTeamBilling } from '@liveworkspace/subscription';
 import type { OrganisationPage as Page, OrganisationTeam } from '../data/teams';
 import { useExplorer } from '../explorer/context';
 import { RowMenu } from '../teams/page/PeopleList';
@@ -18,6 +18,14 @@ import { MUTED } from '../ui/classes';
 import { PencilIcon, SparkleIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import { SECONDARY_BUTTON } from './styles';
 import { namesLine, OrgList, OrgRow, StatusPill, Tile } from './org-list';
+
+/** A team's Pro Tier, as its row's Pro column shows it: paying for itself, Pro through the organisation's live
+ *  subscription, or Free (every team not paying for itself, before the organisation subscribes). */
+export type TeamTier = 'pays-itself' | 'pro' | 'free';
+export function teamTier(row: OrganisationTeamBilling | undefined, subscribed: boolean): TeamTier {
+  if (row?.paysItself && !row.covered) return 'pays-itself';
+  return subscribed && row?.covered ? 'pro' : 'free';
+}
 
 export function TeamsTab({
   page,
@@ -43,6 +51,8 @@ export function TeamsTab({
   const coveredCount = billing?.teams.filter((t) => t.covered).length ?? 0;
   // Pro is the organisation's only while its subscription is live: before that the choice is Billing's to make.
   const subscribed = billing?.tier === 'team';
+  // The advert only while a team still reads Free in the Pro column (Work Tracker 1773): never over teams all on Pro.
+  const anyFree = page.teams.some((t) => teamTier(pro.get(t.id), subscribed) === 'free');
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -114,23 +124,9 @@ export function TeamsTab({
                   )
                 }
                 status={
-                  billing ? (
-                    row?.paysItself && !row.covered ? (
-                      <StatusPill tone="neutral">Pays itself</StatusPill>
-                    ) : !subscribed ? (
-                      <StatusPill tone="free" data-organisation-team-free="">
-                        Free
-                      </StatusPill>
-                    ) : // Read only here (owner, 2026-12-12): which teams are Pro is chosen on Billing.
-                    // Pro is the one Pro badge used everywhere (owner, 2026-12-12).
-                    row?.covered ? (
-                      <ProBadge size="md" />
-                    ) : (
-                      <StatusPill tone="free" data-organisation-team-free="">
-                        Free
-                      </StatusPill>
-                    )
-                  ) : null
+                  // Read only here (owner, 2026-12-12): which teams are Pro is chosen on Billing. Pro is the one Pro
+                  // badge used everywhere (owner, 2026-12-12).
+                  billing ? <TierPill tier={teamTier(row, subscribed)} /> : null
                 }
                 actions={
                   <>
@@ -185,14 +181,25 @@ export function TeamsTab({
           {coveredCount === 1 ? 'team' : 'teams'}. Someone in several Pro teams counts once.{' '}
           <BillingLink onClick={onBilling}>Billing</BillingLink>
         </p>
-      ) : billing ? (
+      ) : billing && anyFree ? (
         <ProAdvert onPlans={onBilling} />
       ) : null}
     </div>
   );
 }
 
-/** No subscription yet: what Pro for Teams brings, and the way to it (the organisation's Billing tab). */
+/** The Pro column's pill for a team's tier. */
+function TierPill({ tier }: { tier: TeamTier }) {
+  if (tier === 'pays-itself') return <StatusPill tone="neutral">Pays itself</StatusPill>;
+  if (tier === 'pro') return <ProBadge size="md" />;
+  return (
+    <StatusPill tone="free" data-organisation-team-free="">
+      Free
+    </StatusPill>
+  );
+}
+
+/** No subscription yet, and a team still Free: what Pro for Teams brings, and the way to it (the organisation's Billing tab). */
 function ProAdvert({ onPlans }: { onPlans: () => void }) {
   const features = dashProFeatures('team');
   return (

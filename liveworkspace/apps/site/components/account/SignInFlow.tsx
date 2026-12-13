@@ -46,6 +46,7 @@ import { NameFields, GoogleGlyph } from './SignInFlowParts';
 import { forgetInvitedAddress, invitedAddress } from '@/lib/invited-address';
 import { onboardingDetour, WELCOME_PATH } from '@/lib/onboarding';
 import { sameOriginPath } from '@liveworkspace/auth-client/return-path';
+import { GOOGLE_SAME_EMAIL, googleRefusal } from '@liveworkspace/sites/google-refusals';
 export { codeDayMessage } from './sign-in-flow-model';
 
 // Signing in and registering (liveworkspace/docs/specs/010-site/site.md "Accounts"): an email code, or Google, and
@@ -368,12 +369,18 @@ export function SignInFlow({ flow }: { flow: Flow }) {
     handoffBind(window.location.search);
     // Back from Google: signed in, or with Google's refusal in the query.
     if (storage((st) => st.getItem(GOOGLE_MARK)) === '1') {
-      storage((st) => st.removeItem(GOOGLE_MARK));
       void call('/get-session', undefined, timeZoneHeader()).then((session) => {
         if (cancelled) return;
+        // Taken only once answered: a run cut short (React's development double run) leaves it for the next one,
+        // which would otherwise say nothing (Work Tracker 1776).
+        storage((st) => st.removeItem(GOOGLE_MARK));
         if (session.ok && session.data.user) void finish();
-        else if (new URLSearchParams(window.location.search).has('error'))
-          setError('Signing in with Google did not finish. Try again, or use your email.');
+        else {
+          // Google's refusal, worded for what it is (another address, a cancel, a stale trip), never as an
+          // expired link (Work Tracker 1776).
+          const refused = new URLSearchParams(window.location.search).get('error');
+          if (refused !== null) setError(googleRefusal(refused, 'sign-in').body);
+        }
       });
     }
     return () => {
@@ -404,6 +411,15 @@ export function SignInFlow({ flow }: { flow: Flow }) {
               <GoogleGlyph />
               <span>{busy === 'google' ? 'Redirecting…' : 'Continue with Google'}</span>
             </button>
+            {/* Which Google account signs in (Work Tracker 1776): a new account takes Google's own address. */}
+            {!signingUp && (
+              <p
+                data-google-same-email=""
+                className="-mt-2 text-[13px] leading-[18px] text-slate-600 dark:text-slate-400"
+              >
+                {GOOGLE_SAME_EMAIL}
+              </p>
+            )}
             <div
               aria-hidden
               className="flex items-center gap-2 text-xs tracking-wider text-slate-600 uppercase before:flex-1 before:border-t before:border-slate-200 after:flex-1 after:border-t after:border-slate-200 dark:text-slate-400 dark:before:border-slate-700 dark:after:border-slate-700"

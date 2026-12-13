@@ -176,7 +176,6 @@ export function EmptyPane({
   view,
   words,
   onCreate,
-  createLabel,
   onCreateFolder,
   folderLabel = 'New Folder',
   children,
@@ -185,9 +184,9 @@ export function EmptyPane({
   view: ExplorerView;
   compact?: boolean;
   words: Words;
-  /** New, offered where the view's words call for it: the host's kind, or the chosen app's (NewItemButton). */
+  /** New, offered where the view's words call for it: always "New" with a chevron, opening the header's Create rows
+   *  (the host's kind, every app's in no app; Work Tracker 1784), the chosen app's made. */
   onCreate?: (app?: App) => void;
-  createLabel?: string;
   /** New Folder (New Subfolder inside a folder) beside New in one menu, as the header's Create offers them. */
   onCreateFolder?: () => void;
   folderLabel?: string;
@@ -203,7 +202,8 @@ export function EmptyPane({
     >
       {copy.cta && onCreate ? (
         <NewItemButton
-          label={createLabel ?? `New ${words.one}`}
+          label="New"
+          alwaysMenu
           onCreate={onCreate}
           folder={onCreateFolder ? { label: folderLabel, onCreate: onCreateFolder } : undefined}
           icon={<PlusIcon size={14} />}

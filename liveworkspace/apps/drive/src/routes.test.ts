@@ -1,7 +1,10 @@
 // The Worker's routes (liveworkspace/docs/specs/005-drive/drive.md "The service"): who may call what, the 503 when not configured,
 // config's cheap answer, the state and consent round trip, Google's push, and the index's and accounts' calls, over
 // the test harness's mirror standing in for the Durable Object.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
+import { DRIVE_SCOPES } from '@liveworkspace/drive';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { channelToken } from './channel-token';
 import type { Env } from './env';
@@ -250,6 +253,42 @@ describe('connecting through the routes', () => {
     expect(h.index.mirrored.has(PERSON)).toBe(true);
     const connection = await call('/api/drive/connection', { bearer });
     expect(await connection.json()).toMatchObject({ connected: true, status: 'ok' });
+  });
+
+  // Work Tracker 1776: Drive connects any Google account, whatever its email address, and that account never becomes
+  // a way to sign in (drive.md "Connecting"): the consent asks no sign-in scope, reads no address, and nothing of it
+  // reaches the accounts Worker, whose `account` table is the only place a Google sign-in is kept.
+  it('connects a Google account of another email address, without making it a sign-in method', async () => {
+    const fetched: string[] = [];
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      const url = String(input instanceof Request ? input.url : input);
+      fetched.push(url);
+      if (url === `${ISSUER}/jwks`) return Response.json({ keys: [jwk] });
+      throw new Error(`unexpected fetch ${url}`);
+    });
+    const bearer = await token(PERSON, { email: 'ada@example.com' });
+    const res = await call('/api/drive/state', { method: 'POST', bearer, body: {} });
+    const { state, authUrl } = (await res.json()) as { state: string; authUrl: string };
+    const scopes = new URL(authUrl).searchParams.get('scope')!.split(' ');
+    expect(scopes).toEqual([...DRIVE_SCOPES]);
+    for (const signIn of ['openid', 'email', 'profile']) expect(scopes).not.toContain(signIn);
+
+    const connect = await call('/api/drive/connect', {
+      method: 'POST',
+      bearer,
+      body: { code: h.google.consent('ada.personal@gmail.com'), state },
+    });
+    expect(await connect.json()).toMatchObject({ outcome: 'connected' });
+    const connection = await call('/api/drive/connection', { bearer });
+    expect(await connection.json()).toMatchObject({ connected: true, status: 'ok' });
+    // Only the accounts Worker's signing keys were asked for: no account, link or session was touched.
+    expect(fetched.every((url) => url === `${ISSUER}/jwks`)).toBe(true);
+    // The service has no binding to the accounts database at all.
+    const wrangler = readFileSync(
+      fileURLToPath(new URL('../wrangler.toml', import.meta.url).href),
+      'utf8',
+    );
+    expect(wrangler).not.toMatch(/d1_databases|AUTH_DB/);
   });
 
   it('sends returnTo elsewhere back to the Explorer, and refuses a state for someone else', async () => {
