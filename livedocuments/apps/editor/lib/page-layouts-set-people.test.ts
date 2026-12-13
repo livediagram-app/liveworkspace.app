@@ -11,25 +11,15 @@ const shapes = (els: Element[], kind: string) =>
   els.filter((e): e is ShapeElement => e.type === 'shape' && e.shape === kind);
 const labels = (els: Element[]) => els.map((e) => ('label' in e ? (e.label ?? '') : ''));
 
-const IDS = [
-  'org-chart',
-  'testimonials',
-  'meet-the-speakers',
-  'employee-spotlight',
-  'persona',
-  'shout-outs',
-];
+const IDS = ['org-chart', 'meet-the-speakers', 'persona'];
 
 describe('People and Ideas layouts', () => {
   it('are filed under the category of their job, each with its own label', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
       ['org-chart', 'design'],
-      ['testimonials', 'highlights'],
       ['meet-the-speakers', 'closing'],
-      ['employee-spotlight', 'highlights'],
       ['persona', 'detail'],
-      ['shout-outs', 'highlights'],
     ]);
     const people = PAGE_LAYOUTS.filter((l) => IDS.includes(l.id));
     expect(new Set(people.map((l) => l.label)).size).toBe(IDS.length);
@@ -45,21 +35,6 @@ describe('People and Ideas layouts', () => {
     expect(shapes(els, 'stat-row')).toHaveLength(0);
   });
 
-  it('testimonials: three star ratings and a source line', () => {
-    for (const box of [TALL, WIDE]) {
-      const els = build('testimonials', box);
-      expect(shapes(els, 'rating')).toHaveLength(3);
-      expect(labels(els).some((l) => l.startsWith('Source:'))).toBe(true);
-    }
-  });
-
-  it('testimonials: cards side by side on a wide page, stacked on a tall one', () => {
-    const ratingYs = (box: typeof TALL) =>
-      new Set(shapes(build('testimonials', box), 'rating').map((e) => e.y)).size;
-    expect(ratingYs(WIDE)).toBe(1);
-    expect(ratingYs(TALL)).toBe(3);
-  });
-
   it('speakers: four photos with times, four across when wide, two when tall', () => {
     const rows = (box: typeof TALL) =>
       new Set(
@@ -73,14 +48,6 @@ describe('People and Ideas layouts', () => {
     expect(shapes(build('meet-the-speakers'), 'banner')).toHaveLength(1);
   });
 
-  it('spotlight: one photo and three questions', () => {
-    for (const box of [TALL, WIDE, STORY]) {
-      const els = build('employee-spotlight', box);
-      expect(els.filter((e) => e.type === 'image')).toHaveLength(1);
-      expect(labels(els).filter((l) => l.endsWith('?'))).toHaveLength(3);
-    }
-  });
-
   it('persona: a quote, goals and frustrations, and two traits', () => {
     for (const box of [TALL, WIDE]) {
       const els = build('persona', box);
@@ -88,13 +55,5 @@ describe('People and Ideas layouts', () => {
       expect(labels(els)).toEqual(expect.arrayContaining(['Goals', 'Frustrations']));
       expect(shapes(els, 'progress-bar')).toHaveLength(2);
     }
-  });
-
-  it('shout-outs: a colleague of the month with an award, and three notes', () => {
-    const els = build('shout-outs');
-    expect(
-      shapes(els, 'icon').filter((e) => e.type === 'shape' && e.iconId === 'heart'),
-    ).toHaveLength(3);
-    expect(shapes(els, 'icon').some((e) => e.type === 'shape' && e.iconId === 'award')).toBe(true);
   });
 });

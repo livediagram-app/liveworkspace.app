@@ -13,7 +13,7 @@
       [
         "{\"category\":\"highlights\"}",
         "{\"layout\": \"did-you-know\"}",
-        "{\"title\": \"Did you know?\", \"subtitle\": \"One recycled can saves enough energy to run a TV for three hours.\", \"body[0]\": \"Source: local council recycling guide, 2026.\"}"
+        "{\"cards\": [{\"figure\": \"3 hours\", \"caption\": \"of TV run on the energy one recycled can saves.\", \"detail\": \"Rinse it, squash it and put it in the blue bin: that is all it takes.\"}], \"body\": [\"Hartley Council · Recycling week\", \"Fact 1 of 3\", \"Recycling fact\", \"What else it saves\", \"One glass bottle\", \"25 minutes of a computer\", \"One plastic bottle\", \"6 hours of a light bulb\", \"One newspaper\", \"Half an hour of radio\", \"Source: local council recycling guide, 2026.\"]}"
       ],
       [
         "{\"category\":\"data\"}",

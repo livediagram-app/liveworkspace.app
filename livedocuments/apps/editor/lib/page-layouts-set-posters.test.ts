@@ -12,7 +12,6 @@ const POSTER_IDS = [
   'travel-poster',
   'hiring',
   'big-sale',
-  'motivational',
 ] as const;
 
 const TALL = { x: 0, y: 0, width: 680, height: 960 };
@@ -36,7 +35,6 @@ describe('posters layouts', () => {
       ['travel-poster', 'media'],
       ['hiring', 'media'],
       ['big-sale', 'media'],
-      ['motivational', 'highlights'],
     ]);
     for (const l of PAGE_LAYOUTS.filter((p) => (POSTER_IDS as readonly string[]).includes(p.id))) {
       expect(l.label).toMatch(/^[A-Z]/);

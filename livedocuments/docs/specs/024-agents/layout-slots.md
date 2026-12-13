@@ -101,7 +101,6 @@ rewrites it; prettier then lines up its columns).
 | `timeline`             | Timeline              | title, subtitle, body ×10, figures ×5       |
 | `comparison`           | Comparison            | title, subtitle, body ×9                    |
 | `chart-story`          | Chart Story           | title, subtitle, body ×5, figures ×1        |
-| `quote`                | Quote                 | title, body ×2, figures ×1                  |
 | `team`                 | Team                  | title, subtitle, body ×12                   |
 | `facts-grid`           | Facts Grid            | title, subtitle, body ×7, figures ×5        |
 | `checklist`            | Checklist             | title, subtitle, bullets ×3, body ×4        |
@@ -115,9 +114,6 @@ rewrites it; prettier then lines up its columns).
 | `pros-cons`            | Pros and Cons         | title, subtitle, body ×11                   |
 | `before-after`         | Before and After      | title, subtitle, body ×9, figures ×1        |
 | `feature-matrix`       | Feature Matrix        | title, subtitle, body ×9                    |
-| `announcement`         | Announcement          | title, subtitle, body ×2                    |
-| `did-you-know`         | Did You Know?         | title, subtitle, body ×1                    |
-| `save-the-date`        | Save the Date         | title, body ×5, figures ×1                  |
 | `pictogram`            | Pictogram             | title, subtitle, body ×2, figures ×1        |
 | `ranking`              | Ranking               | title, subtitle, body ×6, figures ×10       |
 | `cycle`                | Cycle                 | title, subtitle, body ×8                    |
@@ -143,6 +139,13 @@ rewrites it; prettier then lines up its columns).
 | `values`               | Our Values            | title, subtitle, body ×19, figures ×5       |
 | `key-ideas`            | Key Ideas             | title, subtitle, body ×9, figures ×3        |
 | `explainer`            | Explainer             | title, subtitle, body ×14                   |
+| `quote`                | Quote                 | title, subtitle, body ×9, figures ×2        |
+| `did-you-know`         | Did You Know?         | title, subtitle, body ×11, figures ×1       |
+| `testimonials`         | Testimonials          | title, subtitle, body ×17, figures ×1       |
+| `key-takeaway`         | Key Takeaway          | title, body ×9, figures ×4                  |
+| `announcement`         | Announcement          | title, subtitle, body ×16                   |
+| `trusted-by`           | Trusted By            | title, body ×16, figures ×3                 |
+| `employee-spotlight`   | Spotlight             | title, subtitle, body ×12                   |
 | `gig-poster`           | Gig Poster            | title, body ×8, figures ×2                  |
 | `research-poster`      | Research Poster       | title, body ×17                             |
 | `coming-soon`          | Coming Soon           | title, body ×5, figures ×1                  |
@@ -150,7 +153,6 @@ rewrites it; prettier then lines up its columns).
 | `travel-poster`        | Travel                | title, subtitle, body ×7, figures ×4        |
 | `hiring`               | We're Hiring          | title, body ×13                             |
 | `big-sale`             | Big Sale              | title, body ×9, figures ×1                  |
-| `motivational`         | Motivational          | title, body ×6                              |
 | `kpi-dashboard`        | KPI Dashboard         | title, subtitle, body ×5, figures ×8        |
 | `trend-story`          | Trend Story           | title, subtitle, body ×11, figures ×1       |
 | `market-share`         | Market Share          | title, subtitle, body ×2, figures ×1, table |
@@ -169,18 +171,11 @@ rewrites it; prettier then lines up its columns).
 | `venn`                 | Venn                  | title, subtitle, body ×12                   |
 | `three-options`        | Three Options         | title, subtitle, body ×19                   |
 | `org-chart`            | Org Chart             | title, subtitle, body ×20                   |
-| `testimonials`         | Testimonials          | title, subtitle, body ×10                   |
 | `meet-the-speakers`    | Meet the Speakers     | title, subtitle, body ×13, figures ×4       |
-| `employee-spotlight`   | Spotlight             | title, subtitle, body ×10                   |
 | `persona`              | Persona               | title, subtitle, body ×12                   |
-| `shout-outs`           | Shout-outs            | title, subtitle, body ×10                   |
 | `carousel-cover`       | Carousel Cover        | title, body ×7, figures ×1                  |
-| `milestone`            | Milestone             | title, subtitle, body ×4, figures ×1        |
 | `behind-the-scenes`    | Behind the Scenes     | title, body ×8                              |
-| `countdown`            | Countdown             | title, body ×8, figures ×3                  |
-| `product-spotlight`    | Product Spotlight     | title, subtitle, body ×4, figures ×1        |
 | `giveaway`             | Giveaway              | title, subtitle, body ×6, figures ×3        |
-| `welcome`              | Welcome Aboard        | title, subtitle, body ×6                    |
 | `explain-how-it-works` | How It Works          | title, subtitle, body ×10, figures ×9       |
 | `explain-anatomy`      | Anatomy               | title, subtitle, body ×12                   |
 | `explain-formula`      | Formula Explained     | title, body ×18, figures ×3                 |

@@ -107,7 +107,7 @@ describe('the steps', () => {
         [
           '{"category":"highlights"}',
           '{"layout":"did-you-know"}',
-          '{"title":"Did you know?","subtitle":"Honey keeps.","notes":"x"}',
+          '{"cards":[{"figure":"3,000","caption":"years honey keeps in a sealed jar.","detail":"Honey keeps."}],"notes":"x"}',
         ],
         'm',
       ),
