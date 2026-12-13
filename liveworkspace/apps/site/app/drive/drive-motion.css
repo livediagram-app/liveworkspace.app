@@ -1,0 +1,47 @@
+/* The Drive pages' wait screens (liveworkspace/docs/specs/005-drive/drive.md "The wait screens"): the dashes flowing
+ * along the link that is running and the ring breathing round the disc whose step runs; both slower while a step is
+ * slow. Paced as content, not chrome (motion-budget.test.ts lists this file), and still for reduced motion: the
+ * step states alone then say where it is. */
+
+@keyframes dw-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes dw-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.35;
+  }
+}
+
+.dw-flow {
+  animation: dw-flow 1.6s linear infinite;
+}
+
+.dw-flow-slow {
+  animation: dw-flow 3.2s linear infinite;
+}
+
+.dw-breathe {
+  animation: dw-breathe 2.4s ease-in-out infinite;
+}
+
+.dw-breathe-slow {
+  animation: dw-breathe 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-flow,
+  .dw-flow-slow,
+  .dw-breathe,
+  .dw-breathe-slow {
+    animation: none;
+  }
+}

@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createShape, type Element, type Tab } from '@livediagram/document';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
+import { PHONE_TEMPLATE_MIN_ZOOM } from '@/lib/tab-opening-view';
 import { useEditorViewport } from './useEditorViewport';
 
 // On a phone, an element just added (and selected by the add) scrolls into view. The selection is read
@@ -159,5 +160,16 @@ describe('useEditorViewport landing on a tab', () => {
     const landed = result.current.viewport.get();
     act(() => result.current.fitToScreen());
     expect(result.current.viewport.get()).toEqual(landed);
+    act(() => result.current.landOnTemplate());
+    expect(result.current.viewport.get()).toEqual(landed);
+  });
+
+  // "On a phone a template opens fitted" (Work Tracker 1787): too wide to read fitted, so it opens title first.
+  it("lands a template on a phone at the template's floor, its top-left corner in view", () => {
+    const result = mount(true);
+    act(() => result.current.landOnTemplate());
+    expect(result.current.viewport.get().zoom).toBe(PHONE_TEMPLATE_MIN_ZOOM);
+    act(() => result.current.landOnTab());
+    expect(result.current.viewport.get().zoom).toBe(0.6);
   });
 });
