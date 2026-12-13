@@ -8,6 +8,7 @@ import { frontDoorOf } from '../changesets/front-door';
 import { submitPages } from '../changesets/pages';
 import { forbidden, json } from '../responses';
 import { clearAiEditedVerification } from '../knowledge/ai-edit-unverify';
+import { galleryPictures } from '../knowledge/page-pictures';
 import { agentWriteRefusal } from './agent-write-gate';
 import { authorOf, notePageWriteAfter, refreshAfterWrite } from './changesets';
 import { gateWrite, missingDocument, requireOwner, type DocumentRouteContext } from './context';
@@ -49,6 +50,8 @@ export async function handleTabPages(
     author,
     tokenId: ctx.token?.id ?? null,
     tokenName: ctx.token?.name ?? null,
+    // A picture the Markdown names is the caller's to place: one of their gallery's.
+    pictures: galleryPictures(ctx, owner),
   });
   // An agent's write counts as one applied change, by its front door, as a changeset does.
   if (result.status === 200 && ctx.token) {

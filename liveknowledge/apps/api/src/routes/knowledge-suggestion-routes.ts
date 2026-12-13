@@ -22,6 +22,7 @@ import { submitPages } from '../changesets/pages';
 import { noteSuggestionsChanged } from '../knowledge/suggestions-changed';
 import { accountOf, readerOf } from '../knowledge/knowledge-caller';
 import { pageFlowOf, pageMarkdownOf } from '../knowledge/page-read';
+import { galleryPictures, newPictureIds, storedPictures } from '../knowledge/page-pictures';
 import {
   SUGGESTIONS_MAX_PENDING,
   SUGGESTION_MAX_CHARS,
@@ -118,10 +119,21 @@ export async function handleSuggest(route: KnowledgeRoute, tab: string): Promise
       `A suggestion is at most ${SUGGESTION_MAX_CHARS.toLocaleString('en')} characters: suggest a smaller passage, or several suggestions.`,
     );
   const now = Date.now();
+  // The page is read for a passage to replace, or for pictures to check against what it shows.
+  const pictured = newPictureIds(after).length > 0;
+  const stored = before || pictured ? await readStoredTab(ctx.env, document.id, tab) : null;
+  if ((before || pictured) && !stored) return notFound();
+  // Its pictures are the suggesting person's to place, checked now (knowledgebase-for-agents.md "Pictures in a page's
+  // Markdown"): accepting places them as they are.
+  if (pictured) {
+    const caller = ctx.resolveOwner();
+    if (caller === null) return forbidden();
+    const found = await galleryPictures(ctx, caller)(newPictureIds(after, stored!.tab));
+    if ('refusal' in found)
+      return refused(found.refusal.status, found.refusal.code, found.refusal.message);
+  }
   if (before) {
-    const stored = await readStoredTab(ctx.env, document.id, tab);
-    if (!stored) return notFound();
-    const found = replacePassage(pageMarkdownOf(stored.tab, document.tabs), before, after);
+    const found = replacePassage(pageMarkdownOf(stored!.tab, document.tabs), before, after);
     if ('refusal' in found) return refused(400, found.refusal, PASSAGE_WORDS[found.refusal]);
     // A removal never empties a page: clearing one is a person's (its Trash), never one accepted suggestion.
     if (!after && emptied(found.markdown)) return refused(400, 'would_empty_page', WOULD_EMPTY);
@@ -231,6 +243,7 @@ async function handleAccept(route: KnowledgeRoute, id: string): Promise<Response
     request: { article },
     author: await authorOf(ctx, owner),
     tokenId: ctx.token?.id ?? null,
+    pictures: storedPictures(ctx.env),
   });
   if (result.status !== 200 || !('tab' in result.body))
     return json(result.body, { status: result.status });
