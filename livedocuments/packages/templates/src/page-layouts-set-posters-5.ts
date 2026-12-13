@@ -1,16 +1,9 @@
-// Posters layouts, part four (docs/specs/007-editor/pages-mode.md "Layouts"): a big sale and a
-// motivational poster. Pure builders on the shared kit: the page's content
+// Posters layouts, part four (docs/specs/007-editor/pages-mode.md "Layouts"): a big sale.
+// Pure builders on the shared kit: the page's content
 // box in, uncoloured elements out, a tall page stacking and a squarer or wide one side by side.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
-import {
-  centredTitle,
-  column,
-  eyebrow,
-  isSplit,
-  matchedTitles,
-  type Block,
-} from './page-layouts-set-posters-kit';
+import { centredTitle, column, eyebrow, isSplit, type Block } from './page-layouts-set-posters-kit';
 
 const centre = { textAlignX: 'center' } as const;
 
@@ -122,77 +115,4 @@ function bigSale(k: Kit): Element[] {
   );
 }
 
-const MANTRA = [
-  ['START', 'where you are.'],
-  ['USE', 'what you have.'],
-  ['DO', 'what you can.'],
-] as const;
-
-function motivational(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const pad = u * 8;
-  const iw = W - pad * 2;
-  const frame = k.shape('square', 0, 0, W, H, { label: '', borderRadius: 'none' });
-  const sign: Block[] = [
-    { h: u * 6, gap: u * 4, draw: (y) => [eyebrow(k, pad, y, iw, 'ARTHUR ASHE', centre)] },
-  ];
-  if (k.wide) {
-    // The three lines side by side, each a word set huge over its phrase.
-    const gap = u * 4;
-    const cw = (iw - gap * 2) / 3;
-    // The words share one size, fitted with room to spare so the widest never wraps.
-    const wordH = u * 36;
-    const phraseH = u * 9;
-    const pairs = (y: number): Element[] => {
-      const xs = MANTRA.map((_, i) => pad + i * (cw + gap));
-      const fit = (row: 0 | 1, ty: number, th: number) =>
-        matchedTitles(
-          k,
-          MANTRA.map((m, i) => [xs[i]!, ty, cw, th, m[row]] as const),
-          centre,
-        );
-      return [...fit(0, y, wordH), ...fit(1, y + wordH + u * 2, phraseH)];
-    };
-    return [
-      frame,
-      ...column(
-        pad,
-        H - pad * 2,
-        [{ h: wordH + u * 2 + phraseH, draw: pairs }, ...sign],
-        u * 4,
-        true,
-      ),
-    ];
-  }
-  return [
-    frame,
-    ...column(
-      pad,
-      H - pad * 2,
-      [
-        ...MANTRA.flatMap(([word, phrase], i): Block[] => [
-          {
-            h: u * 12,
-            grow: 1,
-            max: u * 26,
-            gap: i === 0 ? 0 : u * 4,
-            draw: (y, h) => [centredTitle(k, pad, y, iw, h, word)],
-          },
-          {
-            h: u * 7,
-            grow: 0.2,
-            max: u * 10,
-            gap: 0,
-            draw: (y, h) => [centredTitle(k, pad, y, iw, h, phrase)],
-          },
-        ]),
-        ...sign,
-      ],
-      u * 4,
-    ),
-  ];
-}
-
 export const buildBigSale = (b: LayoutBox) => bigSale(kit(b));
-export const buildMotivational = (b: LayoutBox) => motivational(kit(b));

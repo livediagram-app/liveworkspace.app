@@ -5,7 +5,7 @@ import type { PageLayout } from './page-layouts';
 import { buildComingSoon, buildExhibition, buildGigPoster } from './page-layouts-set-posters-2';
 import { buildHiring, buildResearch } from './page-layouts-set-posters-3';
 import { buildTravel } from './page-layouts-set-posters-4';
-import { buildBigSale, buildMotivational } from './page-layouts-set-posters-5';
+import { buildBigSale } from './page-layouts-set-posters-5';
 
 export type PostersSetLayoutId =
   | 'gig-poster'
@@ -14,8 +14,7 @@ export type PostersSetLayoutId =
   | 'travel-poster'
   | 'research-poster'
   | 'hiring'
-  | 'big-sale'
-  | 'motivational';
+  | 'big-sale';
 
 export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
   {
@@ -76,14 +75,5 @@ export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
     description: 'Up to 50% off set in a big disc, the dates, the departments and where to shop',
     whenToUse: 'A shop sale: the discount set huge, the dates and where to shop.',
     build: buildBigSale,
-  },
-  {
-    id: 'motivational',
-    category: 'highlights',
-    label: 'Motivational',
-    description: 'A framed, type-only poster: three short lines set huge and who said them',
-    whenToUse:
-      'A type-only poster of three short lines and who said them; use for a rallying message.',
-    build: buildMotivational,
   },
 ];

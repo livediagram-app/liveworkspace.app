@@ -1,4 +1,4 @@
-// More page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a quote, a team, a
+// More page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a team, a
 // facts grid, a checklist and an event poster. Same contract as page-layouts.ts: the page's
 // content box in, uncoloured elements out, a tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
@@ -7,36 +7,6 @@ import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
 // An avatar: a round image placeholder.
 function avatar(k: Kit, x: number, y: number, d: number): Element {
   return { ...k.image(x, y, d, d), borderRadius: 'full', aspectLocked: true };
-}
-
-function quotePage(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const markH = u * 24;
-  const quoteH = H * (k.wide ? 0.4 : 0.34);
-  const d = u * 16;
-  // The quote, its mark and its attribution, as one block centred down the page.
-  const blockH = markH + quoteH + u * 8 + d;
-  const top = Math.max(0, (H - blockH) / 2);
-  const attrY = top + markH + quoteH + u * 8;
-  const textX = d + u * 5;
-  return [
-    k.title(0, top, u * 20, markH, '“'),
-    k.text(
-      0,
-      top + markH,
-      k.wide ? W * 0.85 : W,
-      quoteH,
-      'Put the one line people should remember here, in the words of someone who said it.',
-      { textSize: 'lg', textScale: k.wide ? 1.5 : 1.8 },
-    ),
-    avatar(k, 0, attrY, d),
-    k.text(textX, attrY + u * 2, W - textX, u * 7, 'Alex Morgan', {
-      textSize: 'lg',
-      textBold: true,
-    }),
-    k.text(textX, attrY + u * 9, W - textX, u * 7, 'Head of Product, Acme'),
-  ];
 }
 
 const TEAM = [
@@ -207,7 +177,6 @@ function eventPage(k: Kit): Element[] {
 }
 
 // The builders by id, for the catalogue in page-layouts.ts.
-export const buildQuote = (b: LayoutBox) => quotePage(kit(b));
 export const buildTeam = (b: LayoutBox) => teamPage(kit(b));
 export const buildFactsGrid = (b: LayoutBox) => factsGridPage(kit(b));
 export const buildChecklist = (b: LayoutBox) => checklistPage(kit(b));

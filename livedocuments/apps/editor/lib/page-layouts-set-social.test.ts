@@ -12,15 +12,7 @@ const LANDSCAPE = { x: 0, y: 0, width: 1174, height: 928 };
 const WIDESCREEN = { x: 0, y: 0, width: 1768, height: 928 };
 const ALL = [SQUARE, POST, STORY, LANDSCAPE, WIDESCREEN];
 
-const IDS = [
-  'carousel-cover',
-  'milestone',
-  'behind-the-scenes',
-  'countdown',
-  'product-spotlight',
-  'giveaway',
-  'welcome',
-] as const;
+const IDS = ['carousel-cover', 'behind-the-scenes', 'giveaway'] as const;
 
 const layout = (id: string) => {
   const l = PAGE_LAYOUTS.find((p) => p.id === id);
@@ -40,12 +32,8 @@ describe('Social set layouts', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
       ['carousel-cover', 'intro'],
-      ['milestone', 'highlights'],
       ['behind-the-scenes', 'media'],
-      ['countdown', 'highlights'],
-      ['product-spotlight', 'highlights'],
       ['giveaway', 'media'],
-      ['welcome', 'highlights'],
     ]);
   });
 
@@ -82,15 +70,6 @@ describe('Social set layouts', () => {
     expect(shapes(wide, 'icon').some((i) => i.iconId === 'arrow-right')).toBe(true);
   });
 
-  it('Milestone: the climb charted with its source where there is room, never on a square', () => {
-    for (const box of [STORY, LANDSCAPE, WIDESCREEN]) {
-      const els = layout('milestone').build(box);
-      expect(shapes(els, 'line-chart')).toHaveLength(1);
-      expect(labels(els).some((l) => l.includes('Source:'))).toBe(true);
-    }
-    expect(shapes(layout('milestone').build(SQUARE), 'line-chart')).toHaveLength(0);
-  });
-
   it('Behind the Scenes: three photos, each naming its step', () => {
     for (const box of ALL) {
       const els = layout('behind-the-scenes').build(box);
@@ -100,41 +79,12 @@ describe('Social set layouts', () => {
     }
   });
 
-  it('Countdown: three tiles, in a row under the title or beside it when wide', () => {
-    const tall = layout('countdown').build(STORY);
-    const tiles = (els: Element[]) => shapes(els, 'square').filter((s) => s.borderRadius === 'lg');
-    expect(tiles(tall)).toHaveLength(3);
-    expect(new Set(tiles(tall).map((t) => t.y)).size).toBe(1);
-    const wide = layout('countdown').build(WIDESCREEN);
-    expect(Math.min(...tiles(wide).map((t) => t.x))).toBeGreaterThan(WIDESCREEN.width * 0.4);
-  });
-
-  it('Product Spotlight: a price badge over the photo, a rating and Shop now', () => {
-    for (const box of ALL) {
-      const els = layout('product-spotlight').build(box);
-      expect(has(els, '£48')).toBe(true);
-      expect(shapes(els, 'rating')).toHaveLength(1);
-      expect(has(els, 'Shop now')).toBe(true);
-    }
-  });
-
   it('Giveaway: a WIN star, three numbered steps and the small print', () => {
     for (const box of ALL) {
       const els = layout('giveaway').build(box);
       expect(shapes(els, 'star')).toHaveLength(1);
       expect(['1', '2', '3'].every((n) => has(els, n))).toBe(true);
       expect(labels(els).some((l) => l.startsWith('Ends'))).toBe(true);
-    }
-  });
-
-  it('Welcome Aboard: a round photo, a name, a role and three facts', () => {
-    for (const box of ALL) {
-      const els = layout('welcome').build(box);
-      expect(images(els).some((i) => 'borderRadius' in i && i.borderRadius === 'full')).toBe(true);
-      expect(has(els, 'Priya Shah')).toBe(true);
-      expect(['From Leeds', 'Loves bouldering', 'Kerning nerd'].every((l) => has(els, l))).toBe(
-        true,
-      );
     }
   });
 });

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createText, type Element, type Tab } from '@livedocuments/document';
 import { applyPageChanges } from './page-changes';
 
-// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda and Content (Work Tracker 1739, 1740, 1741): the Book
-// Cover, Case Study and Newsletter infographics, then the Workshop and Webinar ones, then seven Content ones, left the
-// catalogue. A layout only places elements, so
+// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content and Highlights (Work Tracker 1739, 1740, 1741,
+// 1742): the Book Cover, Case Study and Newsletter infographics, then the Workshop and Webinar ones, then seven Content
+// ones, then seven Highlights ones, left the catalogue. A layout only places elements, so
 // a page placed from one keeps them as they are, and an agent asking for one by id is refused, told the layouts that
 // remain.
 const counter = (prefix: string) => {
@@ -117,6 +117,45 @@ describe('a page placed from a removed Content layout', () => {
       expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
       if ('refusal' in out) {
         for (const id of ['top-tips', 'key-ideas', 'explainer']) {
+          expect(out.refusal.message, gone).toContain(id);
+        }
+      }
+    }
+  });
+});
+
+describe('a page placed from a removed Highlights layout', () => {
+  const GONE = [
+    'save-the-date',
+    'motivational',
+    'shout-outs',
+    'milestone',
+    'countdown',
+    'product-spotlight',
+    'welcome',
+  ];
+
+  it('keeps its elements as they are when the document changes around it', () => {
+    const out = applyPageChanges(
+      tab(),
+      [{ op: 'add', kind: 'infographic', layout: 'trusted-by' }],
+      ids(),
+    );
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    const kept = out.tab.elements.filter((el) => el.id === 'author' || el.id === 'title');
+    expect(kept).toEqual(bookCover());
+  });
+
+  it('is refused by id, naming the Highlights layouts that remain', () => {
+    for (const gone of GONE) {
+      const out = applyPageChanges(
+        tab(),
+        [{ op: 'add', kind: 'infographic', layout: gone }],
+        ids(),
+      );
+      expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
+      if ('refusal' in out) {
+        for (const id of ['quote', 'key-takeaway', 'trusted-by']) {
           expect(out.refusal.message, gone).toContain(id);
         }
       }

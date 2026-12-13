@@ -1,5 +1,5 @@
-// Social posts, part two (docs/specs/007-editor/pages-mode.md "Layouts"): a product
-// spotlight, a behind-the-scenes mosaic, and a giveaway. Same contract as page-layouts.ts:
+// Social posts, part two (docs/specs/007-editor/pages-mode.md "Layouts"): a
+// behind-the-scenes mosaic and a giveaway. Same contract as page-layouts.ts:
 // the page's content box in, uncoloured elements out, built first for Square, Portrait post (4:5)
 // and Story (9:16) pages, a tall page stacking and a wide one setting the picture beside the words.
 import type { Element } from '@livedocuments/document';
@@ -30,78 +30,6 @@ function badge(k: Kit, kind: 'circle' | 'star', x: number, y: number, d: number,
   return [
     k.shape(kind, x, y, d, d, { label: '' }),
     ...titleStack(k, x + (d - inner) / 2, y + (d - h) / 2, inner, h, [word], 'center').els,
-  ];
-}
-
-// --- Product Spotlight ----------------------------------------------------------------------
-
-const PRODUCT_LINE = 'Recycled canvas, a padded laptop sleeve and a pocket for everything.';
-
-function productSpotlight(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const gap = u * GAP;
-  const kickerH = bigH(k, 4.2);
-  const rateH = u * 7;
-  const ctaH = u * 11;
-  const rating = (x: number, y: number, w: number) => [
-    k.shape('rating', x, y, u * 32, rateH, { rating: 5 }),
-    k.text(x + u * 35, y, w - u * 35, rateH, '4.9 from 1,200 reviews', {
-      ...big(k, 3.8),
-      textAlignY: 'middle',
-    }),
-  ];
-  const ctaW = pillW(k, 'Shop now', 'lg') + u * 6;
-  const cta = (x: number, y: number, w: number) => [
-    pill(k, x, y, ctaW, ctaH, 'Shop now', 'lg'),
-    k.text(x + ctaW + u * 5, y, w - ctaW - u * 5, ctaH, 'Link in bio', {
-      ...big(k, 4.2),
-      textBold: true,
-      textAlignY: 'middle',
-    }),
-  ];
-  const kicker = (x: number, y: number, w: number) =>
-    k.text(x, y, w, kickerH, 'NEW IN', { ...big(k, 4.2), textBold: true });
-  if (k.wide) {
-    // The product filling the left, its price on the image's edge, the words on the right.
-    const imgW = W * 0.47;
-    const d = Math.min(imgW * 0.36, H * 0.3);
-    const x = imgW + u * 10;
-    const colW = W - x;
-    const lineH = bigH(k, 4.2, 3);
-    const name = titleStack(k, 0, 0, colW, H * 0.34, ['The Everyday', 'Tote']);
-    // One block centred down the column, the kicker tight over the name, the rest a gap apart.
-    const stackYs = [kickerH, name.h, rateH, lineH].reduce<number[]>(
-      (acc, h, i) => [...acc, acc[i]! + h + (i === 0 ? u * 2 : gap)],
-      [Math.max(0, (H - (kickerH + name.h + rateH + lineH + ctaH + u * 2 + gap * 3)) / 2)],
-    );
-    return [
-      k.image(0, 0, imgW, H),
-      ...badge(k, 'circle', imgW - d * 0.6, H - d - u * 8, d, '£48'),
-      kicker(x, stackYs[0]!, colW),
-      ...titleStack(k, x, stackYs[1]!, colW, H * 0.34, ['The Everyday', 'Tote']).els,
-      ...rating(x, stackYs[2]!, colW),
-      k.text(x, stackYs[3]!, colW, lineH, PRODUCT_LINE, big(k, 4.2)),
-      ...cta(x, stackYs[4]!, colW),
-    ];
-  }
-  // Tall: the product as large as the page allows, the price on its lower edge, then what it is,
-  // how people rate it, one line, and the button.
-  const lineH = bigH(k, 4.4, 2);
-  const name = titleStack(k, 0, 0, W * 0.92, u * 15, ['The Everyday Tote']);
-  const imgH = H - kickerH - name.h - rateH - lineH - ctaH - gap * 4 - u * 2;
-  const d = Math.min(W * 0.28, u * 30, imgH * 0.5);
-  const ys = [imgH + gap];
-  for (const h of [kickerH - gap + u * 3, name.h, rateH, lineH])
-    ys.push(ys[ys.length - 1]! + h + gap);
-  return [
-    k.image(0, 0, W, imgH),
-    ...badge(k, 'circle', W - d - u * 5, imgH - d * 0.62, d, '£48'),
-    kicker(0, ys[0]!, W - d - u * 8),
-    ...titleStack(k, 0, ys[1]! - u * 2, W * 0.92, u * 15, ['The Everyday Tote']).els,
-    ...rating(0, ys[2]! - u * 2, W),
-    k.text(0, ys[3]! - u * 2, W, lineH, PRODUCT_LINE, big(k, 4.4)),
-    ...cta(0, H - ctaH, W),
   ];
 }
 
@@ -253,6 +181,5 @@ function giveaway(k: Kit): Element[] {
   ];
 }
 
-export const buildProductSpotlight = (b: LayoutBox) => productSpotlight(socialKit(b));
 export const buildBehindTheScenes = (b: LayoutBox) => behindTheScenes(socialKit(b));
 export const buildGiveaway = (b: LayoutBox) => giveaway(socialKit(b));

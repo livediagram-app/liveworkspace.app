@@ -4,26 +4,10 @@
 // LinkedIn, X and stories: one clear message each, in big type, built first for Square, Portrait
 // post (4:5) and Story (9:16) pages.
 import type { PageLayout } from './page-layouts';
-import {
-  buildCarouselCover,
-  buildCountdown,
-  buildMilestone,
-  buildWelcome,
-} from './page-layouts-set-social-2';
-import {
-  buildBehindTheScenes,
-  buildGiveaway,
-  buildProductSpotlight,
-} from './page-layouts-set-social-3';
+import { buildCarouselCover } from './page-layouts-set-social-2';
+import { buildBehindTheScenes, buildGiveaway } from './page-layouts-set-social-3';
 
-export type SocialSetLayoutId =
-  | 'milestone'
-  | 'countdown'
-  | 'welcome'
-  | 'carousel-cover'
-  | 'product-spotlight'
-  | 'behind-the-scenes'
-  | 'giveaway';
+export type SocialSetLayoutId = 'carousel-cover' | 'behind-the-scenes' | 'giveaway';
 
 export const SOCIAL_SET_LAYOUTS: readonly PageLayout[] = [
   {
@@ -36,14 +20,6 @@ export const SOCIAL_SET_LAYOUTS: readonly PageLayout[] = [
     build: buildCarouselCover,
   },
   {
-    id: 'milestone',
-    category: 'highlights',
-    label: 'Milestone',
-    description: 'A follower milestone set huge, a thank-you and the climb as a chart',
-    whenToUse: 'Celebrates a number reached (followers, customers, years) and how you got there.',
-    build: buildMilestone,
-  },
-  {
     id: 'behind-the-scenes',
     category: 'media',
     label: 'Behind the Scenes',
@@ -52,35 +28,11 @@ export const SOCIAL_SET_LAYOUTS: readonly PageLayout[] = [
     build: buildBehindTheScenes,
   },
   {
-    id: 'countdown',
-    category: 'highlights',
-    label: 'Countdown',
-    description: 'Days, hours and minutes to go in tiles, the date and a reminder button',
-    whenToUse: 'Counts down to a launch or event in days, hours and minutes, with a reminder.',
-    build: buildCountdown,
-  },
-  {
-    id: 'product-spotlight',
-    category: 'highlights',
-    label: 'Product Spotlight',
-    description: 'A product photo with its price badge, a rating and a Shop now button',
-    whenToUse: 'Shows off one product with its price, rating and a button to buy.',
-    build: buildProductSpotlight,
-  },
-  {
     id: 'giveaway',
     category: 'media',
     label: 'Giveaway',
     description: 'The prize with a WIN star, three steps to enter and the small print',
     whenToUse: 'A competition: the prize, three steps to enter and the small print.',
     build: buildGiveaway,
-  },
-  {
-    id: 'welcome',
-    category: 'highlights',
-    label: 'Welcome Aboard',
-    description: 'A new hire: a round photo, name, role and three fun facts',
-    whenToUse: 'Welcomes a new joiner: their photo, role and three fun facts.',
-    build: buildWelcome,
   },
 ];

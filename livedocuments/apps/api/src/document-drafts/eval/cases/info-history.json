@@ -24,7 +24,7 @@
       [
         "{\"category\":\"highlights\"}",
         "{\"layout\": \"did-you-know\"}",
-        "{\"title\": \"Did you know?\", \"subtitle\": \"Gutenberg’s Bible took about three years to print, around 180 copies.\", \"body[0]\": \"Source: museum of printing history.\"}"
+        "{\"cards\": [{\"figure\": \"180\", \"caption\": \"copies of the Bible, printed by Gutenberg in about three years.\", \"detail\": \"Before the press, one scribe could take a year or more to copy a single Bible by hand.\"}], \"body\": [\"Museum of Printing · The first books\", \"Fact 2 of 4\", \"Printing fact\", \"Then and now\", \"A scribe, by hand\", \"One Bible a year\", \"Gutenberg’s press\", \"180 in three years\", \"A modern press\", \"Thousands an hour\", \"Source: museum of printing history.\"]}"
       ]
     ]
   }
