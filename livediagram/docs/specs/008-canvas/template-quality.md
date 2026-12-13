@@ -58,7 +58,8 @@ manager, every line leaving the same exact point, so the run reads as a bracket 
 
 - `template-text-widths.test.ts`: every text box is fitted, and a wrapping one is no wider than the template.
 - `diagram-lint` `templates.test.ts`: no template has a lint warning (a line through a box, text over text).
-- `template-notes.test.ts`: the session kit only adds missing tools, and stands beside or under the board by
+- `template-kits.test.ts`: the session kit only adds missing tools, and stands beside or under the board by
   `kitPlace`.
+- `template-title-notes.test.ts`: no template puts a note on its title, or on any other element.
 - `mind-map-spokes.test.ts`: the Bubble Map's spokes run centre to centre and end on each bubble.
 - A change to a template is rescored from a fresh screenshot against the guide before it ships.
