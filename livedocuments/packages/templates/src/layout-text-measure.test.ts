@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   describeBoxedExport,
+  fitTextToColumn,
   growTextToLabel,
   growTextToRoom,
   LABEL_FONT_PX,
@@ -237,5 +238,51 @@ describe('a layout text typed over grows into its free room before shrinking', (
           }
         }
       }
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Text in a column" (Work Tracker 1742): a figure typed over with one far
+// longer than its column holds is set smaller until it fits across on one line, never broken between its digits, and
+// its box ends under that line, clear of the words under it.
+describe('a long figure typed over a layout’s figure', () => {
+  const LONG = '5,500,000,000';
+  const cases = [
+    ['did-you-know', '5,500'],
+    ['big-number', null],
+  ] as const;
+  for (const [id, sample] of cases)
+    for (const [shape, box] of Object.entries({ a4: BOXES.a4, square: BOXES.square })) {
+      it(`${id} on ${shape}: stays on one whole line and never runs into the text under it`, () => {
+        const els = pageLayoutById(id).build(box);
+        const figures = texts(els).filter(
+          (t) => /\d/.test(t.label!) && !/\p{L}{3,}/u.test(t.label!),
+        );
+        const fig = sample
+          ? figures.find((t) => t.label === sample)!
+          : figures.reduce((a, b) => ((b.textScale ?? 0) > (a.textScale ?? 0) ? b : a));
+        const under = texts(els)
+          .filter((t) => t.id !== fig.id && t.y >= fig.y + fig.height - 1)
+          .filter((t) => Math.min(t.x + t.width, fig.x + fig.width) > Math.max(t.x, fig.x))
+          .reduce((a, b) => (b.y < a.y ? b : a));
+        const typed = { ...fig, label: LONG };
+        const fitted = fitTextToColumn(typed, roomBoxesOf(els));
+        // One whole line, as every export and the canvas break it.
+        expect(exportLines(fitted), `${fitted.textScale}`).toBe(1);
+        // Its box holds that line and ends clear of the text under it.
+        const lineH = LABEL_FONT_PX.lg * (fitted.textScale ?? 1) * LABEL_LINE_HEIGHT;
+        expect(fitted.height).toBeGreaterThanOrEqual(Math.floor(lineH));
+        expect(fitted.y + fitted.height).toBeLessThanOrEqual(under.y + 0.5);
+      });
+    }
+
+  it('draws its box back to the lines the shrunk figure takes, keeping no room for broken lines', () => {
+    const els = pageLayoutById('did-you-know').build(BOXES.a4);
+    const fig = texts(els).find((t) => t.label === '5,500')!;
+    for (const label of [LONG, `${LONG} litres`]) {
+      const fitted = fitTextToColumn({ ...fig, label }, roomBoxesOf(els));
+      const lineH = LABEL_FONT_PX.lg * (fitted.textScale ?? 1) * LABEL_LINE_HEIGHT;
+      expect(fitted.textScale!, label).toBeLessThan(fig.textScale!);
+      expect(fitted.height, label).toBeLessThanOrEqual(Math.ceil(exportLines(fitted) * lineH) + 1);
+    }
   });
 });
