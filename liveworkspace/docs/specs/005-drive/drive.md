@@ -120,6 +120,10 @@ The service never deletes a file outright. The index answers a purged item and o
 from the person's own work), so both go to Drive's bin, where a way back (out of the team) restores the file and
 Drive empties the rest after 30 days; the row is forgotten when Drive reports the file removed.
 
+A pass creates new folders before it touches files, parents first, so a folder made and an item or folder moved into
+it reach Drive in the same pass: the move is planned with the folder still to come and finds its Drive folder when
+it runs.
+
 ## Inbound: Drive to liveworkspace
 
 The service reads `changes.list` from the stored page token and applies each change whose file it recognises (by
