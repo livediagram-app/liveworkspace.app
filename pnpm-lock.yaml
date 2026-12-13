@@ -8360,7 +8360,7 @@ importers:
         specifier: workspace:*
         version: link:../api-schema
       '@liveworkspace/article':
-        specifier: workspace:^
+        specifier: workspace:*
         version: link:../article
       '@liveworkspace/automations':
         specifier: workspace:*
