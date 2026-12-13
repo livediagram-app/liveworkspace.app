@@ -508,7 +508,7 @@ export const POSTER_TYPE = {
   event: [14, 11],
   month: [12, 10],
   quote: [13, 10],
-  mark: [24, 20],
+  mark: [68, 50],
   post: [10, 10],
   statement: [6.4, 5],
 } as const;

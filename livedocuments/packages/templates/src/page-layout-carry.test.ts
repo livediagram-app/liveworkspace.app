@@ -212,9 +212,10 @@ describe('carryPageContent', () => {
     const card = carryPageContent(page, pageLayoutById('slide-quote-card').build(TALL));
     expect(labels(card)).toContain('“');
     expect(labels(card)).toContain('Lumen 2.0');
-    expect(texts(card).find((el) => el.label === 'Lumen 2.0')!.width).toBeGreaterThan(
-      TALL.width / 2,
-    );
+    // The words are the card's largest frame, bigger than the mark's column beside them.
+    const words = texts(card).find((el) => el.label === 'Lumen 2.0')!;
+    const mark = texts(card).find((el) => el.label === '“')!;
+    expect(words.width * words.height).toBeGreaterThan(mark.width * mark.height);
   });
 
   it('keeps a written heading when switching into, and back out of, each rebuilt Intro layout', () => {
