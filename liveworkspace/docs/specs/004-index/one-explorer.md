@@ -156,8 +156,15 @@ app) and **New Subfolder**, as the header's Create is. A team's empty Files tab 
 with **New Folder** (Work Tracker 1659), as its header's New menu does at every size, a phone's one-row toolbar
 included: the folder is made in the team's space, at its root, and shows in place with its name ready to type, so a
 team's folders are made from the team's own page. Both offer it to everyone who can add to the team (its admins and
-members); a team the person is not in shows its not-found card, with no New at all. Elsewhere the empty state's New
-makes the kind alone, in one press. The pane header's Create is a menu wherever it makes an item, even where folders don't apply (Recent, Search,
+members); a team the person is not in shows its not-found card, with no New at all. **Every empty state's New is the
+Create menu** (Work Tracker 1784, owner 2026-12-13: "this should have offered me the options in the Create Dropdown,
+not just default to livediagram"): it reads **New** with a plus and a chevron, never "New Canvas", and opens the very
+rows the pane header's Create opens in that place, in the same order and groups: every app's New on liveworkspace.app in
+no app, the app's own New in an app's Explorer (`?from=<app>`), New Folder or New Subfolder wherever the header offers
+it (My Work's Files, a folder, a team's Files), then New Project. It is drawn from the header's own source
+(`NewItemButton` with `alwaysMenu`, over `CreateMenu` and `NewChoices`), so the two lists can't drift. The same goes for
+Nothing on Home's New and for Recently Changed's empty card, on Home and on a space's Dashboard: New Folder is left out
+there, as on Home's header (what it makes lands in My Work's root, or the team's), the rest as the header's Create. The pane header's Create is a menu wherever it makes an item, even where folders don't apply (Recent, Search,
 Home's header): there it holds New <Kind> and New Project only. Where it makes only a folder (Offline), it is one
 button.
 
@@ -1121,7 +1128,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
 - **Loading** draws each card's skeleton in its own shape (rows, tiles, a bar), never a spinner; the stats draw
   placeholder numbers. A space opened again draws its last answer at once and reads again quietly.
 - **Empty** widgets use the shared compact empty state (`CompactEmptyState`): Recently Changed "Nothing here yet"
-  with **New**; Most Used Images "No pictures in use yet"; Activity "No activity yet"; Trash "Trash is empty"; Shared
+  with **New**, the Create menu's rows (the space's New, then New Project; Work Tracker 1784), on a space's Dashboard
+  and on Home alike; Most Used Images "No pictures in use yet"; Activity "No activity yet"; Trash "Trash is empty"; Shared
   by Link "No share links"; People never empty (the reader is in it). **A failed read** keeps the cards with "Couldn't load this dashboard." and
   **Try Again** over them: Recently Changed, Activity, Trash ("Couldn't load the Trash.") and Shared by Link ("Couldn't load share
   links.") say they couldn't load (never their empty states), and the Files, Changed This Week and Trash stats are
@@ -1872,7 +1880,10 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
   subscribed, "N Pro seats across M teams. Someone in several Pro teams counts once." and a link to Billing. Before
   the organisation subscribes, or once its subscription has ended, no team reads as Pro (Work Tracker 1754), and
   under the list an advert for Pro: "Give Your Teams Pro" with the Pro badge, a line on one subscription covering the
-  teams chosen, the four things Pro adds most, and **See Plans**, which opens Billing. While any team is on Free, the
+  teams chosen, the four things Pro adds most, and **See Plans**, which opens Billing. The advert shows only while at
+  least one team reads **Free** in the Pro column (Work Tracker 1773, owner 2026-12-13: "dont show the Give Your Teams
+  Pro advert on the organisation teams screen if they all are Pro"), judged by the same tier the column draws
+  (`teamTier`: Pays itself, Pro, or Free); with every team paying for itself, or no teams, it is left out. While any team is on Free, the
   organisation's ⋯ menu offers **Upgrade Team to Pro** ("Teams" for more than one), to Billing. **Add a Team** lists
   the teams the person runs in other organisations: added at once by an admin of both, else asked for.
 - **People**: one card of rows like Teams, headed "N people · N admins": everyone in it (its admins and the joined
