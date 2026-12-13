@@ -39,7 +39,6 @@ export type EditorSettingsBinding<C, P> = {
     AccountSection,
     | 'security'
     | 'renderAi'
-    | 'renderBrandKit'
     | 'renderTokens'
     | 'renderDataExport'
     | 'renderExtension'

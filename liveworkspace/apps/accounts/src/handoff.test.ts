@@ -280,6 +280,24 @@ describe('the hand-off', () => {
     ).toMatch(/Max-Age=0/);
   });
 
+  it('sends a new account through the welcome on liveworkspace.app first, then on to the app', async () => {
+    const flow = await signInOnApp();
+    const user = sql.prepare('SELECT id FROM user WHERE email = ?').get('ada@example.com') as {
+      id: string;
+    };
+    sql
+      .prepare(`INSERT INTO settings (owner_id, scope, prefs, updated_at) VALUES (?, 'all', ?, ?)`)
+      .run(user.id, JSON.stringify({ onboarding: { status: 'due' } }), Date.now());
+    const response = await hop(await token(flow), `${HANDOFF_NONCE_COOKIE}=${flow.nonce}`);
+    expect(response.status).toBe(302);
+    const to = new URL(response.headers.get('location')!);
+    expect(to.pathname).toBe('/welcome');
+    // On to the app's own address after it, never its callback: the code would expire during the welcome.
+    expect(to.searchParams.get('next')).toBe(`${new URL(flow.back).origin}/`);
+    // The session is set here first, so the welcome can open.
+    expect((await sessionOf(response))?.user.email).toBe('ada@example.com');
+  });
+
   it('keeps only the token’s hash', async () => {
     const value = await token(await signInOnApp());
     const rows = sql.prepare('SELECT * FROM sign_in_handoff').all() as Record<string, unknown>[];

@@ -15,7 +15,8 @@ export const LEDES: Record<Exclude<Screen, 'welcome' | 'invited' | 'finish'>, st
   team: 'A team shares everything it makes. Name it, invite who you work with, or skip and work solo.',
   connect: 'Each one is optional. Connect them now, or any time from Settings.',
   ai: 'Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off.',
-  tools: 'One MCP or CLI connection uses your one account to access every app.',
+  tools:
+    'Connect your own AI Agents like Claude to create and edit documents for you, or connect the CLI to work from your terminal.',
   start: 'Pick a starting point, it opens the moment you finish.',
 };
 
@@ -25,9 +26,6 @@ export const PHONE_BAR_PX = 73;
 
 /** The top bar's height from `lg`: the logo and Finish later, nothing between. */
 export const HEADER_LG_PX = 80;
-
-/** How long the finish waits before opening the chosen start. */
-export const FINISH_OPENS_MS = 2000;
 
 /** The stage's backdrop colours for a screen: its app's glow, or the platform's sky and violet. */
 export function backdrop(screen: Screen): CSSProperties {

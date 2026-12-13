@@ -76,6 +76,9 @@ export const ALL_SETTING_KEYS = [
   // The first-run setup's progress (liveworkspace/docs/specs/003-accounts/onboarding.md, ./onboarding.ts): seeded `due`
   // by the accounts Worker for a new account, moved on by liveworkspace.app's /welcome.
   'onboarding',
+  // Each space's Dashboard layout as the person arranged it (liveworkspace/docs/specs/004-index/one-explorer.md "One set
+  // of widgets", ./space-layouts.ts): My Work's and each team's, theirs alone.
+  'spaceLayouts',
   // The editor settings two or more apps have.
   ...COMMON_SETTING_KEYS,
 ] as const;

@@ -7,18 +7,20 @@
 // create call, so a team made here is the team Settings and the Explorer show, in the organisation the dialog would put
 // it in. The new organisation's name is checked as it is typed, as New Team's is (organisations.md "Organisation names
 // are unique"): a taken one makes the team on its own and asks that organisation's admins to add it.
+import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
 import {
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react';
 import {
   newTeamInput,
-  ORGANISATION_HINT,
   ORGANISATION_MAX,
   ORGANISATION_TAKEN_HINT,
   organisationRunsHint,
@@ -30,10 +32,22 @@ import {
   type TeamsHost,
 } from '@liveworkspace/explorer/new-team';
 import { useContinue, useStep } from './flow-context';
-import { inviteDaysLeft, looksLikeEmail, splitEmails } from './flow-model';
-import { ArrowIcon, MailIcon, UsersIcon } from './icons';
+import { inviteDaysLeft } from './flow-model';
+import { InviteEmailsField, takeEmails, takeProblem } from './InviteEmailsField';
+import {
+  ArrowIcon,
+  BuildingIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ClockIcon,
+  LinkIcon,
+  MailIcon,
+  ShareIcon,
+  UserPlusIcon,
+  UsersIcon,
+} from './icons';
 import { appGlow, Disc, Prism, tint } from './stage-parts';
-import { CopyField, FAINT, FieldLabel, GlassField, INK, MUTED, Pill, Toggle } from './ui';
+import { CopyField, FAINT, FieldLabel, GlassField, INK, MUTED, Pill, TILE, Toggle } from './ui';
 
 /** "Maya Chen · Member · invite ends in 26 days". */
 export function invitationLine(invitation: PendingInvitation, now: number): string {
@@ -103,8 +117,8 @@ export type TeamProps = {
   teams: TeamsHost;
   invitations: readonly PendingInvitation[];
   memberOf: number;
-  /** Joined: leave for the team's space. */
-  onJoined: (teamId: string) => void;
+  /** Joined: the welcome carries on to its next step. */
+  onJoined: (joined: { invitationId: string; teamName: string }) => void;
   /** The organisations the person is in; the ones they run are offered to make the team in. */
   organisations?: readonly OrganisationRef[];
   /** A team already made on this step (kept by the flow), shown again on coming back. */
@@ -124,8 +138,192 @@ export type MadeTeam = {
   asked?: string | null;
 };
 
+/** The new organisation field's hint here: left empty, the team stands on its own (organisations.md). */
+export const ON_ITS_OWN_HINT =
+  'Leave it empty to keep the team on its own, under My Work. Give it an organisation any time.';
+
 /** The organisation choice's value for a new organisation (else an organisation's id). */
 const NEW_ORGANISATION = 'new';
+
+/** A tile's heading: an emerald icon chip, its title and a line under it. */
+function TileHead({ icon, title, line }: { icon: ReactNode; title: string; line: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span
+        aria-hidden
+        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-700 ring-1 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20"
+      >
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className={`text-[15px] font-semibold leading-tight ${INK}`}>{title}</span>
+        <span className={`text-[13px] leading-[18px] ${MUTED}`}>{line}</span>
+      </span>
+    </div>
+  );
+}
+
+/** The made team's first tile: a check that pops in, its name, and what was sent or asked. */
+function MadeHeader({ made }: { made: MadeTeam }) {
+  const sent = made.invited.length;
+  return (
+    <div className={`flex items-center gap-4 ${TILE}`}>
+      <span
+        aria-hidden
+        className="wl-pop flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-[0_10px_28px_-10px_rgba(5,150,105,0.8)] dark:bg-emerald-500"
+      >
+        <CheckIcon size={24} strokeWidth={2.6} />
+      </span>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p role="status" className={`truncate text-lg font-semibold leading-tight ${INK}`}>
+          {made.name} is ready
+          {sent ? (
+            <span className={`text-[15px] font-medium ${MUTED}`}>
+              {' '}
+              · {sent} {sent === 1 ? 'invite' : 'invites'} sent
+            </span>
+          ) : null}
+        </p>
+        {made.asked ? (
+          <p data-team-asked="" className="text-sm font-medium text-amber-800 dark:text-amber-300">
+            Waiting for {made.asked} to approve. It works on its own until then.
+          </p>
+        ) : (
+          <p className={`text-sm ${MUTED}`}>You’re its admin. Bring people in below.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The join link to copy, with a share (where the device has one) and an email to send it in. */
+function JoinLinkTile({ team, url }: { team: string; url: string }) {
+  // Whether the device has a share sheet: read from the browser, false while prerendered.
+  const canShare = useSyncExternalStore(
+    NO_SUBSCRIBE,
+    () => 'share' in navigator,
+    () => false,
+  );
+  const subject = `Join ${team} on liveworkspace`;
+  const mail = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+    `Join ${team} on liveworkspace: ${url}`,
+  )}`;
+  const action = `flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold ring-1 ring-slate-900/10 transition-colors duration-micro hover:bg-slate-900/[0.04] sm:h-9 dark:ring-white/15 dark:hover:bg-white/[0.06] ${INK}`;
+  return (
+    <section aria-label="Join Link" className={`flex min-w-0 flex-col gap-3.5 ${TILE}`}>
+      <TileHead
+        icon={<LinkIcon size={18} />}
+        title="Join Link"
+        line="Anyone signed in who opens it joins as a member"
+      />
+      <CopyField text={url} label="Copy the Join Link" />
+      <div className="flex flex-wrap items-center gap-2">
+        {canShare ? (
+          <button
+            type="button"
+            className={action}
+            onClick={() => void navigator.share({ title: subject, url }).catch(() => {})}
+          >
+            <ShareIcon size={16} />
+            Share
+          </button>
+        ) : null}
+        <a href={mail} className={action}>
+          <MailIcon size={16} />
+          Send by Email
+        </a>
+        <span className={`ml-auto inline-flex items-center gap-1.5 text-[13px] ${FAINT}`}>
+          <ClockIcon size={14} />
+          Works for 7 days
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/** Who was invited by email, each with their initial. */
+function InvitedTile({ emails }: { emails: readonly string[] }) {
+  return (
+    <section aria-label="Invites Sent" className={`flex min-w-0 flex-col gap-3 ${TILE}`}>
+      <TileHead
+        icon={<MailIcon size={18} />}
+        title="Invites Sent"
+        line="Each gets an email to join, good for 28 days"
+      />
+      <ul className="flex flex-wrap gap-2">
+        {emails.map((email) => (
+          <li
+            key={email}
+            className={`flex min-w-0 max-w-full items-center gap-2 rounded-full bg-slate-900/[0.04] py-1 pl-1 pr-3 text-[13px] font-medium ring-1 ring-slate-900/10 dark:bg-white/[0.05] dark:ring-white/10 ${INK}`}
+          >
+            <span
+              aria-hidden
+              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold uppercase text-white"
+            >
+              <span className="text-optical-centre">{email[0]}</span>
+            </span>
+            <span className="truncate">{email}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The help beside the made team: what to do with the link, what happens for the people it reaches, and where it lives later. */
+function NextSteps({ made }: { made: MadeTeam }) {
+  const steps: { title: string; body: string }[] = [
+    made.link
+      ? {
+          title: 'Share the link',
+          body: 'Copy it into a chat, a message or an email to anyone you want in the team.',
+        }
+      : {
+          title: 'Bring people in',
+          body: 'Invite people by email or turn on a join link from the team’s People tab.',
+        },
+    {
+      title: 'They join in one click',
+      body: 'Someone signed out signs in or makes a free account first, then comes straight back to join.',
+    },
+    {
+      title: 'Work together live',
+      body: 'Everything made in the team is shared with everyone in it, as they work.',
+    },
+    {
+      title: 'Change it any time',
+      body: 'Turn the link off, make a new one or invite more people from the team’s People tab.',
+    },
+  ];
+  return (
+    <aside
+      aria-label="What happens next"
+      className="relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-50 to-white p-4 ring-1 ring-emerald-600/15 lg:p-5 dark:from-emerald-500/[0.08] dark:to-white/[0.02] dark:ring-emerald-400/15"
+    >
+      <h3 className={`text-[15px] font-semibold ${INK}`}>What Happens Next</h3>
+      <ol className="relative flex flex-col gap-4">
+        <span
+          aria-hidden
+          className="absolute bottom-3 left-[13px] top-3 w-px bg-emerald-600/20 dark:bg-emerald-400/20"
+        />
+        {steps.map((step, i) => (
+          <li key={step.title} className="relative flex gap-3">
+            <span
+              aria-hidden
+              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-[13px] font-bold text-emerald-700 ring-1 ring-emerald-600/30 dark:bg-[#10161f] dark:text-emerald-300 dark:ring-emerald-400/30"
+            >
+              <span className="text-optical-centre">{i + 1}</span>
+            </span>
+            <span className="flex min-w-0 flex-col gap-0.5 pt-0.5">
+              <span className={`text-sm font-semibold leading-tight ${INK}`}>{step.title}</span>
+              <span className={`text-[13px] leading-[18px] ${MUTED}`}>{step.body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  );
+}
 
 /** The question's two answers, each a large tile with its own small picture. */
 function TeamChoice({
@@ -225,7 +423,9 @@ export function TeamStep({
   const { setArt, announce } = useStep();
   const askId = useId();
   const [name, setName] = useState('');
-  const [emails, setEmails] = useState('');
+  const [addresses, setAddresses] = useState<string[]>([]);
+  const [draft, setDraft] = useState('');
+  const [inviteProblem, setInviteProblem] = useState<string | null>(null);
   const [link, setLink] = useState(true);
   const [made, setMade] = useState<MadeTeam | null>(madeBefore);
   const [error, setError] = useState<string | null>(null);
@@ -258,8 +458,6 @@ export function TeamStep({
     e.preventDefault();
     (e.currentTarget === yesRef.current ? noRef.current : yesRef.current)?.focus();
   };
-  const addresses = useMemo(() => splitEmails(emails), [emails]);
-  const bad = addresses.find((e) => !looksLikeEmail(e)) ?? null;
 
   useEffect(() => {
     setArt({ teamName: made?.name ?? name.trim(), invitees: made?.invited ?? addresses });
@@ -273,24 +471,38 @@ export function TeamStep({
       return words;
     }
     announce(`Joined ${invitation.teamName}.`);
-    onJoined(result.value.teamId);
+    onJoined({ invitationId: invitation.id, teamName: invitation.teamName });
     return null;
   };
 
   useContinue(async () => {
     if (made || !name.trim()) return true;
-    if (bad) {
-      setError(`“${bad}” doesn’t look like an email address.`);
-      return false;
+    // An address still in the field is added first; one that doesn't look right stops here.
+    let invitees = addresses;
+    if (draft.trim()) {
+      const taken = takeEmails(draft, addresses);
+      const problem = takeProblem(taken);
+      setAddresses(taken.emails);
+      setDraft(taken.rest);
+      setInviteProblem(problem);
+      if (problem) {
+        announce(problem);
+        return false;
+      }
+      invitees = taken.emails;
     }
     setError(null);
     const typedOrg = orgChoice === NEW_ORGANISATION ? orgName.trim() || null : null;
+    // A new organisation's field left empty: the team stands on its own, with no organisation (organisations.md).
+    const onItsOwn = orgChoice === NEW_ORGANISATION && !typedOrg;
     const created = await teams.create(
-      newTeamInput(
-        { name: name.trim(), organisation: typedOrg },
-        orgChoice === NEW_ORGANISATION ? null : { id: orgChoice },
-        match,
-      ),
+      onItsOwn
+        ? { name: name.trim(), onItsOwn: true }
+        : newTeamInput(
+            { name: name.trim(), organisation: typedOrg },
+            orgChoice === NEW_ORGANISATION ? null : { id: orgChoice },
+            match,
+          ),
     );
     if (!created.ok) {
       // Taken since it was checked: the field says so, and Continue now asks to join it.
@@ -304,12 +516,14 @@ export function TeamStep({
       announce(words);
       return false;
     }
+    ONBOARDING_TELEMETRY.pick('Team.Created');
     const invited: string[] = [];
     const refused: string[] = [];
-    for (const email of addresses) {
+    for (const email of invitees) {
       const sent = await teams.invite(created.value.id, { email, role: 'member' });
       (sent.ok ? invited : refused).push(email);
     }
+    if (invited.length > 0) ONBOARDING_TELEMETRY.pick('Team.Invited');
     const joinLink = link ? await teams.resetInviteLink(created.value.id) : null;
     const next: MadeTeam = {
       id: created.value.id,
@@ -333,23 +547,15 @@ export function TeamStep({
 
   if (made) {
     return (
-      <div className="flex animate-fade-in flex-col gap-4">
-        <p role="status" className={`flex items-center gap-2 text-[15px] font-semibold ${INK}`}>
-          <UsersIcon size={18} className="text-emerald-700 dark:text-emerald-400" />
-          {made.name} is ready
-          {made.invited.length ? (
-            <span className={`font-medium ${MUTED}`}>
-              {' '}
-              · {made.invited.length} {made.invited.length === 1 ? 'invite' : 'invites'} sent
-            </span>
-          ) : null}
-        </p>
-        {made.asked ? (
-          <p data-team-asked="" className={`-mt-2 text-sm ${MUTED}`}>
-            Waiting for {made.asked} to approve. It works on its own until then.
-          </p>
-        ) : null}
-        {made.link ? <CopyField text={made.link} label="Copy the Join Link" /> : null}
+      <div className="flex flex-col gap-3">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-4">
+          <div className="flex min-w-0 flex-col gap-3">
+            <MadeHeader made={made} />
+            {made.link ? <JoinLinkTile team={made.name} url={made.link} /> : null}
+            {made.invited.length ? <InvitedTile emails={made.invited} /> : null}
+          </div>
+          <NextSteps made={made} />
+        </div>
         {error ? (
           <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">
             {error}
@@ -380,8 +586,8 @@ export function TeamStep({
         </div>
         {memberOf > 0 ? (
           <p className={`text-center text-sm ${MUTED}`}>
-            You’re already in {memberOf} {memberOf === 1 ? 'team' : 'teams'}. Make another, or go
-            on.
+            You are already in {memberOf} {memberOf === 1 ? 'team' : 'teams'}, would you like to
+            make another?
           </p>
         ) : null}
       </div>
@@ -417,42 +623,56 @@ export function TeamStep({
           </ul>
         </section>
       ) : null}
-      <div className="grid gap-5 lg:grid-cols-6 lg:items-start">
-        <div className="lg:col-span-3">
+      <div className="grid gap-3 lg:grid-cols-2 lg:items-stretch lg:gap-4">
+        <section aria-label="Team" className={`flex min-w-0 flex-col gap-4 ${TILE}`}>
+          <TileHead
+            icon={<UsersIcon size={18} />}
+            title={invitations.length ? 'Or Make Your Own Team' : 'Team'}
+            line="What it’s called and the organisation it’s in"
+          />
           <GlassField
-            label={invitations.length ? 'Or make your own team' : 'Team name'}
+            label="Team Name"
             value={name}
             onChange={setName}
             placeholder="Product Design"
             maxLength={TEAM_NAME_MAX}
           />
-        </div>
-        <div className="flex min-w-0 flex-col gap-3 lg:col-span-3">
           {runs.length ? (
             <div className="flex min-w-0 flex-col gap-[7px]">
               <FieldLabel htmlFor={`${askId}-org`}>Organisation</FieldLabel>
-              <select
-                id={`${askId}-org`}
-                value={orgChoice}
-                onChange={(e) => setOrgChoice(e.target.value)}
-                className={`h-12 w-full rounded-[14px] bg-white px-3 text-base font-medium ring-1 ring-slate-300 sm:text-[15px] dark:bg-[#151a24] dark:ring-white/15 ${INK}`}
-              >
-                <option value={NEW_ORGANISATION}>A new organisation</option>
-                {runs.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <BuildingIcon
+                  size={16}
+                  className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${FAINT}`}
+                />
+                <select
+                  id={`${askId}-org`}
+                  value={orgChoice}
+                  onChange={(e) => setOrgChoice(e.target.value)}
+                  className={`h-12 w-full cursor-pointer appearance-none truncate rounded-[14px] bg-white pl-10 pr-10 text-base font-medium outline-none ring-1 ring-slate-300 transition-shadow hover:ring-slate-400 focus-visible:ring-2 focus-visible:ring-sky-600 sm:text-[15px] dark:bg-white/[0.06] dark:[color-scheme:dark] dark:ring-white/15 dark:hover:ring-white/25 dark:focus-visible:ring-sky-300 ${INK}`}
+                >
+                  <option value={NEW_ORGANISATION}>A New Organisation</option>
+                  {runs.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDownIcon
+                  size={16}
+                  className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 ${FAINT}`}
+                />
+              </div>
             </div>
           ) : null}
           {orgChoice === NEW_ORGANISATION ? (
             <GlassField
-              label={runs.length ? 'New organisation’s name (optional)' : 'Organisation (optional)'}
+              label={runs.length ? 'New Organisation’s Name (Optional)' : 'Organisation (Optional)'}
               value={orgName}
               onChange={setOrgName}
-              placeholder={name.trim() || 'Northwind Ltd'}
+              placeholder="Northwind Ltd"
               maxLength={ORGANISATION_MAX}
+              lead={runs.length ? undefined : <BuildingIcon size={16} />}
               hint={
                 <span
                   data-organisation-match={match.state}
@@ -467,31 +687,42 @@ export function TeamStep({
                     ? `${ORGANISATION_TAKEN_HINT} Continue asks to join it.`
                     : match.state === 'runs'
                       ? organisationRunsHint(match.organisation.name)
-                      : ORGANISATION_HINT}
+                      : ON_ITS_OWN_HINT}
                 </span>
               }
             />
           ) : null}
-        </div>
-        <div className="lg:col-span-4">
-          <GlassField
-            label="Invite by Email"
-            inputMode="email"
-            value={emails}
-            onChange={setEmails}
-            placeholder="maya@example.com, jo@example.com"
-            lead={<MailIcon size={16} />}
-            invalid={bad !== null && emails.trim().length > 0 && !emails.trim().endsWith(bad)}
-            hint="Separate with commas or spaces. Up to 20."
+        </section>
+        <section aria-label="People" className={`flex min-w-0 flex-col gap-4 ${TILE}`}>
+          <TileHead
+            icon={<UserPlusIcon size={18} />}
+            title="People"
+            line="Who works in it with you"
           />
-        </div>
-        <div className="flex flex-col gap-[7px] lg:col-span-2">
-          <span className={`text-[13px] font-semibold leading-[18px] ${MUTED}`}>Join Link</span>
-          <span className="flex h-12 items-center gap-3">
+          <InviteEmailsField
+            emails={addresses}
+            onEmails={setAddresses}
+            draft={draft}
+            onDraft={setDraft}
+            problem={inviteProblem}
+            onProblem={setInviteProblem}
+          />
+          <div className="mt-auto flex items-center gap-3 border-t border-slate-900/10 pt-4 dark:border-white/10">
+            <span
+              aria-hidden
+              className={`flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-900/[0.05] dark:bg-white/[0.06] ${MUTED}`}
+            >
+              <LinkIcon size={17} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className={`text-[15px] font-semibold leading-tight ${INK}`}>Join Link</span>
+              <span className={`text-[13px] leading-[18px] ${MUTED}`}>
+                Anyone with the unique invitation link can join
+              </span>
+            </span>
             <Toggle label="Make a Join Link" on={link} onChange={setLink} />
-            <span className={`text-sm ${MUTED}`}>Anyone with it can join</span>
-          </span>
-        </div>
+          </div>
+        </section>
       </div>
       {error ? (
         <p
@@ -504,3 +735,5 @@ export function TeamStep({
     </div>
   );
 }
+
+const NO_SUBSCRIBE = () => () => {};

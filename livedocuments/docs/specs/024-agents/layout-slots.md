@@ -102,11 +102,9 @@ rewrites it; prettier then lines up its columns).
 | Layout                | Name                  | Slots                                       |
 | --------------------- | --------------------- | ------------------------------------------- |
 | `title`               | Title Page            | title, subtitle, body ×8                    |
-| `timeline`            | Timeline              | title, subtitle, body ×10, figures ×5       |
 | `comparison`          | Comparison            | title, subtitle, body ×9                    |
 | `team`                | Team                  | title, subtitle, body ×12                   |
 | `section-divider`     | Section Divider       | title, subtitle, body ×7, figures ×9        |
-| `roadmap`             | Roadmap               | title, subtitle, body ×12                   |
 | `profile`             | Profile               | title, subtitle, body ×4, figures ×3        |
 | `pros-cons`           | Pros and Cons         | title, subtitle, body ×11                   |
 | `before-after`        | Before and After      | title, subtitle, body ×9, figures ×1        |
@@ -163,7 +161,13 @@ rewrites it; prettier then lines up its columns).
 | `funnel`              | Funnel                | title, subtitle, body ×13, figures ×7       |
 | `decision-flow`       | Decision Flow         | title, subtitle, body ×15, figures ×1       |
 | `staircase`           | Levels                | title, subtitle, body ×19, figures ×5       |
-| `project-plan`        | Project Plan          | title, subtitle, body ×22, figures ×9       |
+| `timeline`            | Timeline              | title, subtitle, body ×13, figures ×7       |
+| `roadmap`             | Roadmap               | title, subtitle, body ×23                   |
+| `project-plan`        | Project Plan          | title, subtitle, body ×26, figures ×2       |
+| `days-to-go`          | Countdown             | title, subtitle, body ×13, figures ×1       |
+| `key-dates`           | Key Dates             | title, subtitle, body ×27, figures ×6       |
+| `month-calendar`      | Month Calendar        | title, subtitle, body ×24, figures ×30      |
+| `phases`              | Phases                | title, subtitle, body ×24, figures ×1       |
 | `versus`              | Versus                | title, subtitle, body ×10                   |
 | `pricing-tiers`       | Pricing Tiers         | title, subtitle, body ×25, figures ×3       |
 | `swot`                | SWOT                  | title, bullets ×12, body ×12                |

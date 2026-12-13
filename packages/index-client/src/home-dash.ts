@@ -37,11 +37,27 @@ export type HomeCoreWidgetId = (typeof HOME_WIDGETS)[number];
 
 /** A widget the person added from Add Widget (one-explorer.md "Widgets you add"): My Cards, a folder's, or a
  *  knowledgebase's search, named by its folder or knowledgebase. Never in the layout until added. */
-export type HomeAddedWidgetId = 'cards' | `folder:${string}` | `knowledge:${string}`;
+export type HomeAddedWidgetId =
+  'cards' | HomeSpaceWidgetId | `folder:${string}` | `knowledge:${string}`;
+
+/** A space Dashboard's widgets Home can show too, across every space the person is in (one-explorer.md "One set of
+ *  widgets", owner 2026-12-12): one of each. */
+export const HOME_SPACE_WIDGETS = ['changed', 'links', 'trash', 'activity'] as const;
+export type HomeSpaceWidgetId = (typeof HOME_SPACE_WIDGETS)[number];
+export const isHomeSpaceWidget = (value: unknown): value is HomeSpaceWidgetId =>
+  typeof value === 'string' && (HOME_SPACE_WIDGETS as readonly string[]).includes(value);
 export type HomeWidgetId = HomeCoreWidgetId | HomeAddedWidgetId;
 
 /** The most of each kind a person adds: one My Cards, four folders, four knowledgebases. */
-export const HOME_ADDED_MAX = { cards: 1, folder: 4, knowledge: 4 } as const;
+export const HOME_ADDED_MAX = {
+  cards: 1,
+  folder: 4,
+  knowledge: 4,
+  changed: 1,
+  links: 1,
+  trash: 1,
+  activity: 1,
+} as const;
 export type HomeAddedKind = keyof typeof HOME_ADDED_MAX;
 
 /** The longest widget id a layout keeps ("folder:" or "knowledge:" and a 54-character id at most). */
@@ -52,6 +68,7 @@ const TARGET_RE = /^[A-Za-z0-9_-]+$/;
  *  widget or anything that is no widget. */
 export function addedWidgetOf(id: string): { kind: HomeAddedKind; target: string | null } | null {
   if (id === 'cards') return { kind: 'cards', target: null };
+  if (isHomeSpaceWidget(id)) return { kind: id, target: null };
   if (id.length > HOME_WIDGET_ID_MAX) return null;
   const colon = id.indexOf(':');
   if (colon < 0) return null;
@@ -83,7 +100,7 @@ export const HOME_LAYOUT_DEFAULT: HomeLayout = {
 
 /** How many of each added kind a layout holds. */
 export function addedCounts(layout: HomeLayout): Record<HomeAddedKind, number> {
-  const counts = { cards: 0, folder: 0, knowledge: 0 };
+  const counts = noneAdded();
   for (const w of [...layout.main, ...layout.side]) {
     const added = addedWidgetOf(w);
     if (added) counts[added.kind] += 1;
@@ -102,7 +119,7 @@ export function normaliseHomeLayout(value: unknown): HomeLayout {
   const raw = value as { main?: unknown; side?: unknown };
   if (!Array.isArray(raw.main) || !Array.isArray(raw.side)) return cloneLayout(HOME_LAYOUT_DEFAULT);
   const seen = new Set<HomeWidgetId>();
-  const counts = { cards: 0, folder: 0, knowledge: 0 };
+  const counts = noneAdded();
   const take = (list: unknown[]) =>
     list.filter((w): w is HomeWidgetId => {
       if (!isWidget(w) || seen.has(w)) return false;
@@ -135,6 +152,12 @@ export function isHomeLayout(value: unknown): value is HomeLayout {
     (kind) => counts[kind] <= HOME_ADDED_MAX[kind],
   );
 }
+
+const noneAdded = (): Record<HomeAddedKind, number> =>
+  Object.fromEntries(Object.keys(HOME_ADDED_MAX).map((k) => [k, 0])) as Record<
+    HomeAddedKind,
+    number
+  >;
 
 const cloneLayout = (layout: HomeLayout): HomeLayout => ({
   main: [...layout.main],

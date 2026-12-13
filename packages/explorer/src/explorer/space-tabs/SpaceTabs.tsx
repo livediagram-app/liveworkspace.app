@@ -5,9 +5,10 @@
 // (the WAI-ARIA tabs pattern, activating as they move).
 //
 // Assets is a folder of tabs, as the editors' footer tab folders are (Work Tracker 1717, the shared parts in
-// @liveworkspace/ui/tab-folder): folded, its chip alone on its tinted shelf; on an Assets page its kinds (Images, Shapes,
+// @liveworkspace/ui/tab-folder): folded, its chip alone on its tinted shelf; unfolded, its kinds (Images, Shapes,
 // Walkthroughs, and a team's Brand, Work Tracker 1720) slide out beside the chip in the same row, each a tab, the open
-// one selected.
+// one selected. The chip only folds and unfolds: nothing opens until a kind is chosen (owner, 2026-12-12). An Assets
+// page opens unfolded.
 //
 // The row never moves when a tab is chosen (Work Tracker 1719): a tab whose count is still unknown keeps a badge's
 // room, so the count landing never pushes the tabs after it.
@@ -22,7 +23,7 @@
 // My Work opens on Files. Until a read has said, the row keeps its place but draws no tabs, then draws them once (a
 // short fade), so it never shows a Dashboard tab and takes it away, nor shifts the tabs to make room for one.
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   COLLAPSE_WIDTH_MS,
   CollapseWidth,
@@ -39,6 +40,7 @@ import {
   type TrashSpace,
 } from '../../drag/drag';
 import { TrashIcon } from '../../ui/icons';
+import { registerControlsSlot } from './controls-slot';
 import { useExplorer } from '../context';
 import { dashboardViewOf, useAssetKinds, useDashboardTab, useTrashTabCount } from './hooks';
 import {
@@ -54,6 +56,8 @@ import {
 
 const TAB =
   '-mb-px inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3 text-sm max-sm:gap-1.5 max-sm:px-2 font-semibold transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500';
+/** The tabs that run the space rather than hold its work: drawn after a rule. */
+const MANAGE_TABS: ReadonlySet<SpaceTab> = new Set(['people', 'usage', 'audit']);
 const TAB_ON = 'border-brand-600 text-slate-900 dark:border-brand-400 dark:text-white';
 const BADGE = 'min-w-[1.625rem] rounded-full px-1.5 py-px text-center text-[11px] tabular-nums';
 const TAB_OFF =
@@ -117,7 +121,15 @@ export function SpaceTabs({
   const hostKinds = useAssetKinds(space);
   const kinds = given ?? hostKinds;
   const kind = current === 'assets' ? assetKindOfView(view) : null;
-  const open = kind !== null;
+  // Unfolded by the chip, or folded by it; null follows the page (unfolded on an Assets page). Any page move hands it
+  // back to the page: choosing a kind keeps it unfolded, leaving for another tab folds it.
+  const [unfolded, setUnfolded] = useState<boolean | null>(null);
+  const [unfoldedFor, setUnfoldedFor] = useState<string | null>(kind);
+  if (unfoldedFor !== kind) {
+    setUnfoldedFor(kind);
+    setUnfolded(null);
+  }
+  const open = unfolded ?? kind !== null;
 
   // An emptied Trash, or a Trash page opened on one that holds nothing, lands on the space's first tab: never a blank
   // page.
@@ -141,13 +153,14 @@ export function SpaceTabs({
     .flatMap((t): Key[] =>
       t === 'assets' && open ? ['assets', ...kinds.map((k) => `kind:${k}` as const)] : [t],
     );
-  const currentKey: Key = kind ? `kind:${kind}` : current;
-  const go = (key: Key) => {
+  const currentKey: Key = kind && open ? `kind:${kind}` : current;
+  const go = (key: Key, arrowed = false) => {
     if (key.startsWith('kind:')) {
       const next = key.slice(5) as AssetKind;
       if (next !== kind) navigate(assetViewOf(next, team));
-    } else if (key === 'assets' && open) {
-      // The chip of the open folder: its kinds are beside it; the open one keeps the page.
+    } else if (key === 'assets') {
+      // The chip folds and unfolds the folder and opens nothing; arrowed onto, it only unfolds.
+      setUnfolded(arrowed ? true : !open);
     } else onTab(key as SpaceTab);
   };
 
@@ -201,9 +214,8 @@ export function SpaceTabs({
   }, [currentKey]);
   const step = (from: Key, by: number) => {
     const next = keys[(keys.indexOf(from) + by + keys.length) % keys.length]!;
-    // The chip folded under focus opens the folder at its first kind: the arrows land there.
-    noteArrowed(next === 'assets' && !open && kinds[0] ? `kind:${kinds[0]}` : next);
-    go(next);
+    noteArrowed(next);
+    go(next, true);
     refs.current[next]?.focus();
   };
   const keyDown = (key: Key) => (e: KeyboardEvent) => {
@@ -236,141 +248,167 @@ export function SpaceTabs({
     ) : null;
 
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      data-space-tabs=""
-      data-more={more ? '' : undefined}
-      data-tabs-pending={pending ? '' : undefined}
-      aria-busy={pending || undefined}
-      ref={list}
-      onScroll={measure}
-      // Drawn once it is known whether the Dashboard tab shows; a row that waited fades in rather than popping.
-      // The row's line stays; only its tabs wait.
-      className={`${pending ? '[&>*]:invisible' : waited ? 'motion-safe:[&>*]:animate-fade-in' : ''} relative isolate -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] max-sm:data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700`}
-    >
-      {tabs.map((t) => {
-        if (t === 'assets') {
+    // The bar: the tabs, and on a wide screen the list's controls at its right end (controls-slot.ts), the row's line
+    // running under both.
+    <div className="-mx-1 flex min-w-0" data-space-tabs-bar="">
+      <div
+        role="tablist"
+        aria-label={label}
+        data-space-tabs=""
+        data-more={more ? '' : undefined}
+        data-tabs-pending={pending ? '' : undefined}
+        aria-busy={pending || undefined}
+        ref={list}
+        onScroll={measure}
+        // Drawn once it is known whether the Dashboard tab shows; a row that waited fades in rather than popping.
+        // The row's line stays; only its tabs wait.
+        className={`${pending ? '[&>*]:invisible' : waited ? 'motion-safe:[&>*]:animate-fade-in' : ''} relative isolate flex min-w-0 flex-1 gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] max-sm:data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700`}
+      >
+        {tabs.map((t) => {
+          if (t === 'assets') {
+            return (
+              <div
+                key={t}
+                ref={shelf}
+                data-assets-folder=""
+                data-expanded={open ? '' : undefined}
+                style={ASSETS_INKS}
+                // The shelf stands on the row's line as the tabs do; its tint rounds on top like a tab.
+                className={`${FOLDER_SHELF_CLASS} -mb-px flex h-11 shrink-0 items-end pr-0.5 max-sm:mx-0.5 ${
+                  // Shut, the shelf's tint is dimmed, so it never reads as the selected tab.
+                  open
+                    ? ''
+                    : 'before:!bg-[color-mix(in_srgb,var(--tf)_4%,transparent)] dark:before:!bg-[color-mix(in_srgb,var(--tfd)_3%,transparent)]'
+                }`}
+              >
+                <button
+                  ref={ref('assets')}
+                  type="button"
+                  role="tab"
+                  id="space-tab-assets"
+                  // The open folder's selected tab is its open kind; the chip says the folder is open.
+                  aria-selected={kind !== null && !open}
+                  aria-expanded={open}
+                  aria-controls="space-panel-assets"
+                  aria-description={
+                    open
+                      ? `A folder of ${kinds.length === 1 ? '1 kind' : `${kinds.length} kinds`}, open: its kinds are beside it.`
+                      : `A folder of ${kinds.length === 1 ? '1 kind' : `${kinds.length} kinds`}: shows them beside it.`
+                  }
+                  tabIndex={current === 'assets' && !open ? 0 : -1}
+                  data-space-tab="assets"
+                  data-team-tab="assets"
+                  data-folder-chip=""
+                  onClick={() => go('assets')}
+                  onKeyDown={keyDown('assets')}
+                  className={`${FOLDER_CHIP_CLASS} !h-11 max-sm:!pl-2.5 ${open ? 'after:hidden' : ''}`}
+                >
+                  <span aria-hidden className="flex shrink-0 opacity-85">
+                    <FolderStackGlyph count={kinds.length} />
+                  </span>
+                  <span className="text-optical-line">{SPACE_TAB_LABELS.assets}</span>
+                </button>
+                {kinds.map((k) => {
+                  const on = k === kind;
+                  return (
+                    <CollapseWidth key={k} open={open}>
+                      <button
+                        ref={ref(`kind:${k}`)}
+                        type="button"
+                        role="tab"
+                        id={`space-tab-assets-${k}`}
+                        aria-selected={on}
+                        aria-controls="space-panel-assets"
+                        tabIndex={on ? 0 : -1}
+                        data-asset-kind={k}
+                        onClick={() => go(`kind:${k}`)}
+                        onKeyDown={keyDown(`kind:${k}`)}
+                        // The shelf already stands on the row's line: a kind's own -mb-px would drop its underline under the
+                        // row's edge, where the scroller clips it. On a phone the kinds take the chip's 13 px and a tighter pad,
+                        // so the chip and the open kind both fit.
+                        className={`${TAB} !mb-0 max-sm:!px-1.5 max-sm:text-[13px] ${on ? TAB_ON : TAB_OFF}`}
+                      >
+                        {ASSET_LABELS[k]}
+                      </button>
+                    </CollapseWidth>
+                  );
+                })}
+              </div>
+            );
+          }
+          const on = t === current;
+          const count = counts[t];
+          const target = t === 'trash' && trash.state !== 'rest';
+          // The space's running (People, Usage, Audit Log) stands apart from its work, after a quiet rule.
+          const firstManage =
+            MANAGE_TABS.has(t) && !tabs.slice(0, tabs.indexOf(t)).some((x) => MANAGE_TABS.has(x));
           return (
-            <div
-              key={t}
-              ref={shelf}
-              data-assets-folder=""
-              data-expanded={open ? '' : undefined}
-              style={ASSETS_INKS}
-              // The shelf stands on the row's line as the tabs do; its tint rounds on top like a tab.
-              className={`${FOLDER_SHELF_CLASS} -mb-px flex h-11 shrink-0 items-end pr-0.5 max-sm:mx-0.5`}
-            >
+            <Fragment key={t}>
+              {firstManage && tabs.some((x) => !MANAGE_TABS.has(x)) ? (
+                <span
+                  aria-hidden
+                  data-space-tabs-rule=""
+                  className="mx-2 mb-2.5 mt-auto h-5 w-px shrink-0 self-end bg-slate-200 max-sm:mx-1 dark:bg-slate-700"
+                />
+              ) : null}
               <button
-                ref={ref('assets')}
+                key={t}
+                ref={ref(t)}
                 type="button"
                 role="tab"
-                id="space-tab-assets"
-                // The open folder's selected tab is its open kind; the chip says the folder is open.
-                aria-selected={false}
-                aria-expanded={open}
-                aria-controls="space-panel-assets"
-                aria-description={
-                  open
-                    ? `A folder of ${kinds.length === 1 ? '1 kind' : `${kinds.length} kinds`}, open: its kinds are beside it.`
-                    : `A folder of ${kinds.length === 1 ? '1 kind' : `${kinds.length} kinds`}: opens ${ASSET_LABELS[kinds[0] ?? 'gallery']}.`
-                }
-                tabIndex={current === 'assets' && !open ? 0 : -1}
-                data-space-tab="assets"
-                data-team-tab="assets"
-                data-folder-chip=""
-                onClick={() => go('assets')}
-                onKeyDown={keyDown('assets')}
-                className={`${FOLDER_CHIP_CLASS} !h-11 max-sm:!pl-2.5 ${open ? 'cursor-default after:hidden' : ''}`}
+                id={`space-tab-${t}`}
+                aria-selected={on}
+                aria-controls={`space-panel-${t}`}
+                tabIndex={on ? 0 : -1}
+                data-space-tab={t}
+                // The team page's tests and styles still find its tabs by their old name.
+                data-team-tab={t}
+                onClick={() => onTab(t)}
+                onKeyDown={keyDown(t)}
+                {...(t === 'trash' ? trash.handlers : {})}
+                data-trash-bin={t === 'trash' ? trash.state : undefined}
+                hidden={!shown(t) || undefined}
+                // Mid-drag the Trash tab shows what it takes; its name stays Trash.
+                aria-label={target ? SPACE_TAB_LABELS[t] : undefined}
+                className={`${TAB} ${
+                  target
+                    ? `rounded-t-lg border border-b-2 ${
+                        trash.state === 'over'
+                          ? `${TRASH_OVER} text-white`
+                          : `${TRASH_WAITING} text-brand-800 dark:text-brand-200`
+                      }`
+                    : on
+                      ? TAB_ON
+                      : TAB_OFF
+                }`}
               >
-                <span aria-hidden className="flex shrink-0 opacity-85">
-                  <FolderStackGlyph count={kinds.length} />
-                </span>
-                <span className="text-optical-line">{SPACE_TAB_LABELS.assets}</span>
+                {target ? (
+                  <span
+                    aria-hidden
+                    // The bin shows only while the tab is a drop target: at rest Trash is text, as every other tab is.
+                    className={`flex transition-transform duration-short ease-out [&_svg]:size-4 ${TRASH_BIN[trash.state]}`}
+                  >
+                    <TrashIcon />
+                  </span>
+                ) : null}
+                {target ? (trash.words ?? SPACE_TAB_LABELS[t]) : SPACE_TAB_LABELS[t]}
+                {t === 'trash' ? (
+                  // The target's words for assistive technology, as they change; the tab keeps its name, Trash.
+                  <span role="status" aria-live="polite" className="sr-only">
+                    {trash.words ?? ''}
+                  </span>
+                ) : null}
+                {!target ? badge(count, on) : null}
               </button>
-              {kinds.map((k) => {
-                const on = k === kind;
-                return (
-                  <CollapseWidth key={k} open={open}>
-                    <button
-                      ref={ref(`kind:${k}`)}
-                      type="button"
-                      role="tab"
-                      id={`space-tab-assets-${k}`}
-                      aria-selected={on}
-                      aria-controls="space-panel-assets"
-                      tabIndex={on ? 0 : -1}
-                      data-asset-kind={k}
-                      onClick={() => go(`kind:${k}`)}
-                      onKeyDown={keyDown(`kind:${k}`)}
-                      // The shelf already stands on the row's line: a kind's own -mb-px would drop its underline under the
-                      // row's edge, where the scroller clips it. On a phone the kinds take the chip's 13 px and a tighter pad,
-                      // so the chip and the open kind both fit.
-                      className={`${TAB} !mb-0 max-sm:!px-1.5 max-sm:text-[13px] ${on ? TAB_ON : TAB_OFF}`}
-                    >
-                      {ASSET_LABELS[k]}
-                    </button>
-                  </CollapseWidth>
-                );
-              })}
-            </div>
+            </Fragment>
           );
-        }
-        const on = t === current;
-        const count = counts[t];
-        const target = t === 'trash' && trash.state !== 'rest';
-        return (
-          <button
-            key={t}
-            ref={ref(t)}
-            type="button"
-            role="tab"
-            id={`space-tab-${t}`}
-            aria-selected={on}
-            aria-controls={`space-panel-${t}`}
-            tabIndex={on ? 0 : -1}
-            data-space-tab={t}
-            // The team page's tests and styles still find its tabs by their old name.
-            data-team-tab={t}
-            onClick={() => onTab(t)}
-            onKeyDown={keyDown(t)}
-            {...(t === 'trash' ? trash.handlers : {})}
-            data-trash-bin={t === 'trash' ? trash.state : undefined}
-            hidden={!shown(t) || undefined}
-            // Mid-drag the Trash tab shows what it takes; its name stays Trash.
-            aria-label={target ? SPACE_TAB_LABELS[t] : undefined}
-            className={`${TAB} ${
-              target
-                ? `rounded-t-lg border border-b-2 ${
-                    trash.state === 'over'
-                      ? `${TRASH_OVER} text-white`
-                      : `${TRASH_WAITING} text-brand-800 dark:text-brand-200`
-                  }`
-                : on
-                  ? TAB_ON
-                  : TAB_OFF
-            }`}
-          >
-            {target ? (
-              <span
-                aria-hidden
-                // The bin shows only while the tab is a drop target: at rest Trash is text, as every other tab is.
-                className={`flex transition-transform duration-short ease-out [&_svg]:size-4 ${TRASH_BIN[trash.state]}`}
-              >
-                <TrashIcon />
-              </span>
-            ) : null}
-            {target ? (trash.words ?? SPACE_TAB_LABELS[t]) : SPACE_TAB_LABELS[t]}
-            {t === 'trash' ? (
-              // The target's words for assistive technology, as they change; the tab keeps its name, Trash.
-              <span role="status" aria-live="polite" className="sr-only">
-                {trash.words ?? ''}
-              </span>
-            ) : null}
-            {!target ? badge(count, on) : null}
-          </button>
-        );
-      })}
+        })}
+      </div>
+      <div
+        ref={registerControlsSlot}
+        data-space-tabs-controls=""
+        className="hidden shrink-0 items-center gap-2 border-b border-slate-200 pb-1 pl-3 pr-1 pt-1 empty:pl-0 lg:flex dark:border-slate-700"
+      />
     </div>
   );
 }

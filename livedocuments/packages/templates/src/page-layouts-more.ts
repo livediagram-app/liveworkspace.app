@@ -1,45 +1,7 @@
-// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a roadmap and a
-// profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
-// tall page stacking and a wide one setting side by side.
+// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a profile. Same contract as page-layouts.ts:
+// the page's content box in, uncoloured elements out, a tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
-import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
-
-const ROADMAP = [
-  ['Now', ['Faster sign-up', 'Dark mode', 'Team billing']],
-  ['Next', ['Mobile app', 'Templates library', 'Single sign-on']],
-  ['Later', ['Offline mode', 'Public API', 'Integrations']],
-] as const;
-
-function roadmap(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const head = heading(k, 'Roadmap', 'What we are working on, and what comes after.');
-  const gap = u * 4;
-  const colW = (W - gap * 2) / 3;
-  const headerH = u * 12;
-  const cardsTop = head.top + headerH + u * 4;
-  const cardH = Math.min(u * 22, (H - cardsTop) / 3 - u * 4);
-  return [
-    ...head.els,
-    ...ROADMAP.flatMap(([stage, items], c) => {
-      const x = c * (colW + gap);
-      return [
-        k.shape('square', x, head.top, colW, headerH, {
-          label: stage,
-          textBold: true,
-          textSize: 'lg',
-          borderRadius: 'md',
-        }),
-        ...items.map((item, r) =>
-          k.shape('square', x, cardsTop + r * (cardH + u * 4), colW, cardH, {
-            label: item,
-            borderRadius: 'md',
-          }),
-        ),
-      ];
-    }),
-  ];
-}
+import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 
 function profile(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
@@ -74,5 +36,4 @@ function profile(k: Kit): Element[] {
   ] as Element[];
 }
 
-export const buildRoadmap = (b: LayoutBox) => roadmap(kit(b));
 export const buildProfile = (b: LayoutBox) => profile(kit(b));

@@ -6,39 +6,35 @@
 // reader may take, with Not Now beside it. It reads the subscription the page already holds (pro-offer.ts); the only
 // request of its own is an organisation's billing, for a Free team's admin who also runs its organisation.
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
-import {
-  ProBadge,
-  proOn,
-  useBilling,
-  useSubscription,
-  useUpgrade,
-} from '@liveworkspace/subscription-ui';
-import { Button, buttonClassName } from '@liveworkspace/ui';
+import { proOn, useBilling, useSubscription, useUpgrade } from '@liveworkspace/subscription-ui';
 import { useTeams } from '../../teams/context';
-import { readStored, writeStored } from '../../ui/storage';
-import { useBrowserValue } from '../../ui/useChanged';
 import type { ExplorerView } from '../../views';
 import { useExplorer } from '../context';
-import { DASH_CARD } from './DashCard';
 import {
   DASH_PRO_PLAN,
-  DASH_PRO_SNOOZE_DAYS,
-  dashProGains,
-  dashProKey,
+  dashProFeatures,
   dashProLine,
   dashProOffer,
-  dashProSnoozed,
   dashProTier,
+  type DashProFeature,
   type DashProOffer,
 } from './pro-offer';
+import { GlobeIcon, SparkleIcon } from '../../ui/icons';
+import { HistoryIcon, ImageIcon } from '../../ui/library-icons';
 
 export function ProCard({
   team,
   organisationId,
   now,
+  className = '',
+  myRole = null,
 }: {
+  /** The reader's role in the team, from its page's own read (null for My Work or before it). */
+  myRole?: 'admin' | 'member' | null;
+  /** Where it sits in the widgets' grid. */
+  className?: string;
   /** The team, or null for My Work. */
   team: string | null;
   /** The team's organisation (its page's read), for an admin who also runs it. */
@@ -47,23 +43,23 @@ export function ProCard({
   now: number;
 }) {
   const load = useSubscription();
-  const offer = proOn() ? dashProOffer(load, team) : null;
-  const key = dashProKey(team);
-  const stored = useBrowserValue(() => readStored(key), null);
-  const [dismissed, setDismissed] = useState<string | null>(null);
+  // `/me` takes a team's role from the sign-in's token, which can be older than the role (a team made or an admin
+  // made since): the team's own page read, live, wins when it says admin.
+  const read = proOn() ? dashProOffer(load, team) : null;
+  const offer =
+    read?.kind === 'member' && myRole === 'admin' ? { ...read, kind: 'admin' as const } : read;
   const orgBilling = useOrganisationOffer(offer, organisationId);
-  if (!offer || !now || dismissed === key || dashProSnoozed(stored, now)) return null;
+  // Always there while the space is on Free (owner, 2026-12-12: no Not Now).
+  if (!offer || !now) return null;
+  // A team's member who isn't its admin sees no advert (owner, 2026-12-12): only an admin can act on it.
+  if (offer.kind === 'member') return null;
   // A Free team's admin who runs its organisation: nothing until its billing has answered, so the card never swaps.
   if (orgBilling === 'loading') return null;
-  const dismiss = () => {
-    writeStored(key, String(Date.now()));
-    setDismissed(key);
-  };
   return (
     <ProCardBody
       offer={offer}
       organisation={orgBilling === 'none' ? null : orgBilling}
-      onDismiss={dismiss}
+      className={className}
     />
   );
 }
@@ -101,21 +97,29 @@ function useOrganisationOffer(
   return answer.billing?.tier === 'team' ? answer.billing : 'none';
 }
 
-const GAIN_NOW = 'text-slate-500 dark:text-slate-400';
+/** The card's main action: white on its brand ground. */
+const ON_BRAND_BUTTON =
+  'inline-flex h-9 flex-1 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-white px-4 text-[13px] font-semibold text-brand-800 shadow-sm transition duration-micro hover:bg-brand-50 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+
+const FEATURE_ICONS: Record<DashProFeature['key'], ReactNode> = {
+  history: <HistoryIcon />,
+  ai: <SparkleIcon />,
+  storage: <ImageIcon />,
+  publish: <GlobeIcon />,
+};
 
 function ProCardBody({
   offer,
   organisation,
-  onDismiss,
+  className,
 }: {
   offer: DashProOffer;
   organisation: OrganisationBilling | null;
-  onDismiss: () => void;
+  className: string;
 }) {
   const upgrade = useUpgrade();
-  const { viewHref, navigate } = useExplorer();
+  const { viewHref, navigate, onWorkspace } = useExplorer();
   const tier = dashProTier(offer);
-  const gains = dashProGains(tier);
   const target = { owner: offer.owner };
   const teamsView: ExplorerView | null = organisation
     ? { kind: 'organisation', id: organisation.organisationId }
@@ -131,83 +135,82 @@ function ProCardBody({
         e.preventDefault();
         navigate(teamsView);
       }}
-      className={buttonClassName({ size: 'sm', className: 'shrink-0' })}
+      className={ON_BRAND_BUTTON}
     >
       Open Teams
     </a>
   ) : offer.kind === 'member' ? (
-    <Button
-      variant="secondary"
-      size="sm"
-      className="shrink-0"
-      onClick={() => upgrade.openAskAdmin(target)}
-    >
+    <button type="button" className={ON_BRAND_BUTTON} onClick={() => upgrade.openAskAdmin(target)}>
       Ask an Admin
-    </Button>
+    </button>
   ) : (
-    <Button size="sm" className="shrink-0" onClick={() => upgrade.openUpgrade(target)}>
+    <button
+      type="button"
+      className={ON_BRAND_BUTTON}
+      onClick={() => {
+        onWorkspace?.('Pro.Upgrade');
+        upgrade.openUpgrade(target);
+      }}
+    >
       {offer.kind === 'me' ? 'Upgrade to Pro' : 'Upgrade Team'}
-    </Button>
+    </button>
   );
+  const features = dashProFeatures(tier);
   return (
     <section
       aria-label={offer.kind === 'me' ? 'Upgrade to Pro' : 'Upgrade to Pro for Teams'}
       data-space-dash-pro={organisation ? 'organisation' : offer.kind}
-      className={`${DASH_CARD} grid gap-3 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-center @2xl:gap-x-6 @7xl:grid-cols-[minmax(0,1fr)_auto_auto]`}
+      className={`relative isolate flex flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 p-5 text-white shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--color-brand-700)_70%,transparent)] ring-1 ring-white/10 ${className}`}
     >
-      <div className="flex min-w-0 items-start gap-3 @2xl:row-start-1 @2xl:items-center">
-        <span className="mt-0.5 flex shrink-0 @2xl:mt-0">
-          <ProBadge form="outline" size="sm" decorative />
+      {/* Light behind it: two soft glows and a faint grid, so it reads as the one card that offers something. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-20 -top-24 -z-10 size-64 rounded-full bg-fuchsia-400/30 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-28 -left-16 -z-10 size-64 rounded-full bg-sky-400/20 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"
+      />
+      <div className="flex items-center gap-2">
+        <span className="inline-flex h-6 items-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-semibold uppercase tracking-wider ring-1 ring-white/25 backdrop-blur">
+          <SparkleIcon />
+          <span className="text-optical-centre">{tier === 'team' ? 'Pro for Teams' : 'Pro'}</span>
         </span>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="m-0 text-[14px] font-semibold leading-5 text-slate-900 dark:text-slate-100">
-            {DASH_PRO_PLAN}
-          </h2>
-          <p className="m-0 text-pretty text-[13px] leading-[18px] text-slate-600 dark:text-slate-300">
-            <bdi>{line}</bdi>
-          </p>
-        </div>
+        <span className="ml-auto text-[11.5px] font-medium text-white/70">
+          You’re on the {DASH_PRO_PLAN}
+        </span>
       </div>
-      {/* Free's figure beside the paid tier's: a list on a phone, a row of three from 42rem of pane. */}
-      <dl
-        data-space-dash-pro-gains=""
-        className="m-0 flex flex-col divide-y divide-slate-100 rounded-xl bg-slate-50 px-3 @2xl:col-span-2 @2xl:row-start-2 @2xl:flex-row @2xl:gap-x-4 @2xl:divide-y-0 @2xl:bg-transparent @2xl:px-0 @7xl:col-span-1 @7xl:col-start-2 @7xl:row-start-1 @7xl:justify-center dark:divide-slate-700/60 dark:bg-slate-900/40 @2xl:dark:bg-transparent"
-      >
-        {gains.map((gain) => (
-          <div
-            key={gain.key}
-            data-space-dash-pro-gain={gain.key}
-            className="flex min-w-0 items-baseline justify-between gap-3 py-2 @2xl:flex-1 @2xl:flex-col @2xl:items-start @2xl:justify-start @2xl:gap-0.5 @2xl:border-l @2xl:border-slate-200 @2xl:py-0 @2xl:pl-4 @2xl:first:border-l-0 @2xl:first:pl-0 @7xl:flex-none @7xl:first:border-l @7xl:first:pl-4 @2xl:dark:border-slate-700"
+      <h2 className="m-0 mt-4 text-[19px] font-semibold leading-6 tracking-tight">
+        {offer.kind === 'me' ? 'Do more with Pro' : 'Take this team further'}
+      </h2>
+      <p className="m-0 mt-1 text-pretty text-[13px] leading-[18px] text-white/75">
+        <bdi>{line}</bdi>
+      </p>
+      <ul data-space-dash-pro-gains="" className="m-0 mt-4 flex list-none flex-col gap-2.5 p-0">
+        {features.map((f) => (
+          <li
+            key={f.key}
+            data-space-dash-pro-gain={f.key}
+            className="flex min-w-0 items-center gap-3"
           >
-            <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{gain.label}</dt>
-            <dd className="m-0 flex items-baseline gap-1.5 whitespace-nowrap text-[13px] tabular-nums">
-              <span className={GAIN_NOW}>
-                <span className="sr-only">Free: </span>
-                {gain.now}
-              </span>
-              <span aria-hidden className="text-slate-400 dark:text-slate-500">
-                →
-              </span>
-              <span className="font-semibold text-slate-900 dark:text-slate-100">
-                <span className="sr-only">, {tier === 'team' ? 'Pro for Teams' : 'Pro'}: </span>
-                {gain.then}
-              </span>
-            </dd>
-          </div>
+            <span
+              aria-hidden
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/20 [&_svg]:size-4"
+            >
+              {FEATURE_ICONS[f.key]}
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-[13.5px] font-semibold leading-5">{f.title}</span>
+              <span className="truncate text-[12px] leading-4 text-white/70">{f.detail}</span>
+            </span>
+          </li>
         ))}
-      </dl>
-      <div className="flex items-center justify-end gap-1.5 @2xl:col-start-2 @2xl:row-start-1 @7xl:col-start-3 @max-2xl:[&>*]:flex-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="shrink-0"
-          aria-label={`Not Now: hide for ${DASH_PRO_SNOOZE_DAYS} days`}
-          onClick={onDismiss}
-        >
-          Not Now
-        </Button>
-        {action}
-      </div>
+      </ul>
+      <div className="mt-5 flex items-center gap-2 pt-1">{action}</div>
     </section>
   );
 }

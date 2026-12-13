@@ -26,7 +26,8 @@ export type OrganisationChange =
   | 'request_refused'
   | 'renamed'
   | 'merged'
-  | 'billing_changed';
+  | 'billing_changed'
+  | 'domains_changed';
 
 export const ORGANISATION_CHANGES: readonly OrganisationChange[] = [
   'team_created',
@@ -117,3 +118,88 @@ export async function organisationStanding(
 
 /** SQL: the live teams of the organisation bound as `?`, for the cap checked inside a write. */
 export const ORGANISATION_TEAMS = `(SELECT COUNT(*) FROM team ot WHERE ot.organisationId = ? AND ot.deletedAt IS NULL)`;
+
+/** As `closeIfEmptyStatements`, for the organisation a team (deleted in the same batch) was in. */
+export function closeTeamsOrganisationIfEmptyStatements(
+  db: D1Database,
+  teamId: string,
+  now: number,
+): D1PreparedStatement[] {
+  const of = '(SELECT organisationId FROM team WHERE id = ?2)';
+  return [
+    db
+      .prepare(
+        `UPDATE organisation SET deletedAt = ?1, updatedAt = ?1
+         WHERE id = ${of} AND deletedAt IS NULL AND ${ORGANISATION_TEAMS.replace('?', 'organisation.id')} = 0`,
+      )
+      .bind(now, teamId),
+    db
+      .prepare(
+        `UPDATE organisation_request SET status = 'refused'
+         WHERE organisationId = ${of} AND status = 'open'
+           AND EXISTS (SELECT 1 FROM organisation WHERE id = ${of} AND deletedAt = ?1)`,
+      )
+      .bind(now, teamId),
+  ];
+}
+
+/** How long an organisation may stand with no team before the sweep closes it (never one being made). */
+export const EMPTY_ORGANISATION_GRACE_MS = 10 * 60_000;
+
+/**
+ * The sweep (the frequent cron): organisations with no team, older than the grace, close with their open requests:
+ * one left empty before the last team's leaving closed it, or by any path that missed it. Up to `limit` a run.
+ */
+export async function closeEmptyOrganisations(
+  db: D1Database,
+  now = Date.now(),
+  limit = 100,
+): Promise<number> {
+  const [closed] = await db.batch([
+    db
+      .prepare(
+        `UPDATE organisation SET deletedAt = ?1, updatedAt = ?1
+         WHERE id IN (
+           SELECT o.id FROM organisation o
+           WHERE o.deletedAt IS NULL AND o.createdAt < ?2
+             AND NOT EXISTS (SELECT 1 FROM team t WHERE t.organisationId = o.id AND t.deletedAt IS NULL)
+           LIMIT ?3)`,
+      )
+      .bind(now, now - EMPTY_ORGANISATION_GRACE_MS, limit),
+    db
+      .prepare(
+        `UPDATE organisation_request SET status = 'refused'
+         WHERE status = 'open'
+           AND organisationId IN (SELECT id FROM organisation WHERE deletedAt = ?1)`,
+      )
+      .bind(now),
+  ]);
+  return closed?.meta.changes ?? 0;
+}
+
+/**
+ * The statements that close an organisation left with no team (organisations.md "An organisation with no team is
+ * deleted"), for the end of the batch that took its last team (moved out, removed or deleted): checked inside the
+ * update, so a team moving in at that moment keeps it. Its open requests close with it.
+ */
+export function closeIfEmptyStatements(
+  db: D1Database,
+  organisationId: string,
+  now: number,
+): D1PreparedStatement[] {
+  return [
+    db
+      .prepare(
+        `UPDATE organisation SET deletedAt = ?1, updatedAt = ?1
+         WHERE id = ?2 AND deletedAt IS NULL AND ${ORGANISATION_TEAMS.replace('?', '?2')} = 0`,
+      )
+      .bind(now, organisationId),
+    db
+      .prepare(
+        `UPDATE organisation_request SET status = 'refused'
+         WHERE organisationId = ?1 AND status = 'open'
+           AND EXISTS (SELECT 1 FROM organisation WHERE id = ?1 AND deletedAt = ?2)`,
+      )
+      .bind(organisationId, now),
+  ];
+}

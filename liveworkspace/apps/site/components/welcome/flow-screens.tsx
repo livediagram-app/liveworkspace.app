@@ -8,7 +8,7 @@ import type { CSSProperties, Ref } from 'react';
 import type { BrandApp } from '@liveworkspace/brand';
 import type { PendingInvitation } from '@liveworkspace/explorer/new-team';
 import { STEP_TITLES } from '@/lib/onboarding';
-import { START_KINDS, StageArt, type ArtItems, type ArtState } from './art';
+import { StageArt, type ArtItems, type ArtState } from './art';
 import { ARROW, LEDES, STEP_HEAD_LG_PX } from './flow-chrome';
 import { stepIndex, type Screen } from './flow-model';
 import { invitationLine } from './TeamStep';
@@ -32,7 +32,7 @@ export function headingFor(
 export function ledeFor(
   s: Screen,
   invitation: PendingInvitation | null,
-  opens: BrandApp | null,
+  opens: { app: BrandApp; label: string } | null,
 ): string {
   if (s === 'welcome')
     return 'Access every app in liveworkspace from one account, create a team to work together in realtime or just share a link. Want to take two minutes to make it yours?';
@@ -44,7 +44,7 @@ export function ledeFor(
       : '';
   if (s === 'finish')
     return opens
-      ? `Every app is lit and ready. ${START_KINDS[opens].label} is opening in ${opens}.`
+      ? `Every app is lit and ready. ${opens.label} is ready in ${opens.app} when you are.`
       : 'Every app is lit and ready. Your Home is next.';
   return stepIndex(s) >= 0 ? LEDES[s] : '';
 }
@@ -100,7 +100,7 @@ export type FlowHeadProps = {
   invitation: PendingInvitation | null;
   openedAt: number;
   /** The Start pick the finish opens, or null when it goes Home. */
-  opens: BrandApp | null;
+  opens: { app: BrandApp; label: string } | null;
   startHref: string;
   next: string;
   skipped: string | null;
@@ -181,7 +181,7 @@ export function FlowHead(p: FlowHeadProps) {
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             {opens ? (
               <Pill href={p.startHref} after={ARROW}>
-                Open {START_KINDS[opens].label}
+                Open {opens.label}
               </Pill>
             ) : null}
             <Pill

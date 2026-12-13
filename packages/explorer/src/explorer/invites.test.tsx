@@ -126,12 +126,10 @@ describe('Invites', () => {
     expect(await screen.findByText('No pending invites')).toBeTruthy();
   });
 
-  it('says so when none wait, and keeps its sidebar row while open', async () => {
+  it('says so when none wait; with an Inbox there is no Invites row (owner, 2026-12-12)', async () => {
     page({ kind: 'invites' }, []);
     expect(await screen.findByText('No pending invites')).toBeTruthy();
-    expect(screen.getByRole('treeitem', { name: 'Invites' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(screen.queryByRole('treeitem', { name: /^Invites/ })).toBeNull();
   });
 
   // Work Tracker 1006: someone opening the invitation email signed out was told they had none.
@@ -189,10 +187,10 @@ describe('Invites', () => {
     expect([...card.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Sign In']);
   });
 
-  it('opens from the sidebar row', async () => {
-    const { onNavigate } = page({ kind: 'all' }, [invite()]);
-    const row = await screen.findByRole('treeitem', { name: 'Invites (1 waiting)' });
-    fireEvent.click(row.querySelector('[data-tree-activate]')!);
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'invites' }, '/explorer/invites');
+  it('waits in the Inbox instead: counted on its row, listed above its rows', async () => {
+    page({ kind: 'inbox' }, [invite()]);
+    expect(await screen.findByRole('region', { name: 'Team Invitations' })).toBeTruthy();
+    expect(screen.queryByRole('treeitem', { name: /^Invites/ })).toBeNull();
+    expect(screen.getByRole('treeitem', { name: /^Inbox/ }).textContent).toMatch(/1/);
   });
 });

@@ -204,6 +204,46 @@ const link = (
       extra.public ? 1 : 0,
     );
 
+describe('GET /space-dash?all=1: every space (Home, owner 2026-12-12)', () => {
+  it('reads My Work and every team the person is in together, and nothing of a team they are not in', async () => {
+    const ada = await person('user_sd_all', { teams: [{ id: 'team_sd_all' }] });
+    const now = Date.now();
+    const mine = await makeItem(ada.auth, { title: 'Mine' });
+    const theirs = await makeItem(ada.auth, { title: 'The team’s', teamId: 'team_sd_all' });
+    setTimes(mine.id, now - DAY, now - DAY);
+    setTimes(theirs.id, now - MINUTE);
+    const other = await person('user_sd_other', { teams: [{ id: 'team_sd_else' }] });
+    await makeItem(other.auth, { title: 'Elsewhere', teamId: 'team_sd_else' });
+    event(theirs.id, 'edited', 'user_sd_all', now - MINUTE);
+
+    const got = await body<SpaceDash>(await call('/space-dash?all=1', { auth: ada.auth }));
+    expect(got.items).toEqual({ count: 2, more: false });
+    expect(got.added.count).toBeGreaterThanOrEqual(1);
+    expect(got.changed).toEqual({ count: 2, more: false });
+    expect(got.today).toEqual({ count: 1, more: false });
+    expect(got.recent.map((r) => r.item.title)).toEqual(['The team’s', 'Mine']);
+    expect(got.recent[0]!.editor?.id).toBe('user_sd_all');
+    expect(got.activity.map((a) => a.item.title)).toContain('The team’s');
+    expect(got.trash?.count).toEqual({ count: 0, more: false });
+  });
+
+  it('builds one capped arm a space, filtered by app when an app reads it', () => {
+    const scopes = ['p:a', 't:b'];
+    const count = buildSpaceCountQuery(scopes, 'livediagram', { column: 'created_at', at: 1 });
+    expect(count.sql).toContain('UNION ALL');
+    expect(count.sql).toContain('items_new_app');
+    expect(count.args).toEqual(['p:a', 'livediagram', 1, 't:b', 'livediagram', 1]);
+    const recent = buildSpaceRecentQuery(scopes, 'livediagram');
+    expect(recent.sql).toContain('items_live_app');
+    expect(recent.args).toEqual(['p:a', 'livediagram', 't:b', 'livediagram']);
+    expect(buildSpaceRecentQuery(scopes, undefined).args).toEqual(['p:a', 't:b']);
+    expect(buildSpaceActivityQuery(scopes, 'livediagram').args.length).toBeGreaterThan(0);
+    expect(buildSpaceActivityQuery(scopes, undefined).args.length).toBeGreaterThan(0);
+    expect(buildLinkCountQuery(scopes, 'livediagram', 5).sql).toContain('?');
+    expect(buildLinkItemsQuery(scopes, undefined, 5).sql).toContain('?');
+  });
+});
+
 describe('GET /space-dash: the Trash (Work Tracker 1687)', () => {
   it('counts the Trash, the next to go soonest first, and how many leave soon by the real dates', async () => {
     const ada = await person('user_sd_t');

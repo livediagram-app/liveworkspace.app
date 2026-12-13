@@ -208,6 +208,7 @@ export async function handleInternal(
         body.organisation,
         body.organisationId,
         body.joinOrganisationId,
+        body.onItsOwn,
       ),
       201,
     );

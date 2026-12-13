@@ -9,7 +9,12 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
-import { billingErrorMessage, proOn, useBilling } from '@liveworkspace/subscription-ui';
+import {
+  billingErrorMessage,
+  proOn,
+  useBilling,
+  useRefreshSubscription,
+} from '@liveworkspace/subscription-ui';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import {
   teamErrorMessage,
@@ -26,7 +31,15 @@ import { deleteCopy } from '../teams/rules';
 import { TeamFormDialog } from '../teams/TeamFormDialog';
 import { RowMenu } from '../teams/page/PeopleList';
 import { MUTED, SKELETON } from '../ui/classes';
-import { OrganisationIcon, PencilIcon, PlusIcon, TeamIcon, TrashIcon } from '../ui/icons';
+import {
+  OrganisationIcon,
+  PencilIcon,
+  PlusIcon,
+  ShieldIcon,
+  SparkleIcon,
+  TeamIcon,
+  TrashIcon,
+} from '../ui/icons';
 import { useToast } from '../ui/Toasts';
 import { DEFAULT_ORGANISATION_TAB, type OrganisationTab } from '../views';
 import { AuditTab } from './AuditTab';
@@ -40,6 +53,7 @@ import {
   teamsToBringIn,
 } from './OrganisationDialogs';
 import { PeopleTab } from './PeopleTab';
+import { RestrictMembersDialog } from './RestrictMembersDialog';
 import { ADMIN_PILL, PILL, PRIMARY_BUTTON, SECONDARY_BUTTON, TAB, TAB_OFF, TAB_ON } from './styles';
 import { TeamsTab } from './TeamsTab';
 
@@ -130,6 +144,7 @@ type Asking =
   | { kind: 'new-team' }
   | { kind: 'invite' }
   | { kind: 'rename' }
+  | { kind: 'restrict' }
   | { kind: 'add-team' }
   | { kind: 'merge' }
   | { kind: 'delete-organisation' }
@@ -145,14 +160,24 @@ function OrganisationView({
   tab: OrganisationTab;
   reload: () => void;
 }) {
-  const { navigate } = useExplorer();
+  const { navigate, onWorkspace } = useExplorer();
   const teams = useTeams();
   const toast = useToast();
+  const refreshSubscription = useRefreshSubscription();
   const { organisation } = page;
   const admin = organisation.myRole === 'admin';
   const org = useOrganisationBilling(organisation.id, admin);
   const [asking, setAsking] = useState<Asking>(null);
   const pro = proOn() && admin && Boolean(org.reader);
+  // Teams on Free (not covered by the subscription, not paying for themselves): the menu offers Upgrade Team to Pro,
+  // to the Teams tab's switches once subscribed, else to Billing.
+  const subscribed = org.billing?.tier === 'team';
+  const freeTeams = org.billing
+    ? page.teams.filter((t) => {
+        const row = org.billing!.teams.find((b) => b.teamId === t.id);
+        return !row?.covered && !row?.paysItself;
+      }).length
+    : 0;
   const tabs: OrganisationTab[] = [
     'teams',
     ...(admin ? (['people'] as const) : []),
@@ -253,12 +278,32 @@ function OrganisationView({
                   run: () => setAsking({ kind: 'rename' }),
                 },
                 {
+                  label:
+                    (organisation.domains?.length ?? 0) > 0
+                      ? 'Restrict Members · On'
+                      : 'Restrict Members',
+                  icon: <ShieldIcon />,
+                  run: () => setAsking({ kind: 'restrict' }),
+                },
+                {
                   label: 'Add a Team',
                   icon: <TeamIcon />,
                   run: () => setAsking({ kind: 'add-team' }),
                 },
+                ...(pro && freeTeams > 0
+                  ? [
+                      {
+                        label: freeTeams === 1 ? 'Upgrade Team to Pro' : 'Upgrade Teams to Pro',
+                        icon: <SparkleIcon />,
+                        run: () => {
+                          onWorkspace?.('Organisation.UpgradeTeam');
+                          go(subscribed ? 'teams' : 'billing');
+                        },
+                      },
+                    ]
+                  : []),
                 {
-                  label: 'Merge Into This Organisation',
+                  label: 'Merge Organisations',
                   icon: <OrganisationIcon />,
                   run: () => setAsking({ kind: 'merge' }),
                 },
@@ -358,14 +403,6 @@ function OrganisationView({
             page={page}
             billing={pro ? org.billing : null}
             onBilling={() => go('billing')}
-            onCoverage={async (change) => {
-              if (!org.reader) return;
-              try {
-                org.setBilling(await org.reader.organisationCoverage(organisation.id, change));
-              } catch (failure) {
-                toast.error(billingErrorMessage(failure));
-              }
-            }}
             onAsk={async (team) => {
               const result = await teams.host?.requestForOrganisation?.(
                 organisation.id,
@@ -404,6 +441,9 @@ function OrganisationView({
               if (!org.reader) return;
               try {
                 org.setBilling(await org.reader.organisationCoverage(organisation.id, change));
+                // Every Free and Pro mark on the page reads the person's subscription: read it again, so a team just
+                // moved shows its new tier without a reload (owner, 2026-12-12).
+                void refreshSubscription();
               } catch (failure) {
                 toast.error(billingErrorMessage(failure));
               }
@@ -442,6 +482,12 @@ function OrganisationView({
         <InvitePeopleDialog page={page} onClose={() => setAsking(null)} onSent={reload} />
       ) : asking?.kind === 'rename' ? (
         <RenameOrganisationDialog
+          organisation={organisation}
+          onClose={() => setAsking(null)}
+          onDone={changed}
+        />
+      ) : asking?.kind === 'restrict' ? (
+        <RestrictMembersDialog
           organisation={organisation}
           onClose={() => setAsking(null)}
           onDone={changed}

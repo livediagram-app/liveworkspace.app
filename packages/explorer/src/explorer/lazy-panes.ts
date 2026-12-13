@@ -22,6 +22,9 @@ export const InvitesPane = lazyPanel('invites', () =>
 export const OrganisationPane = lazyPanel('organisation', () =>
   import('../organisations/OrganisationPage').then((m) => m.OrganisationPane),
 );
+export const OwnBrandPane = lazyPanel('brand', () =>
+  import('./OwnBrandPane').then((m) => m.OwnBrandPane),
+);
 export const GalleryView = lazyPanel('gallery', () =>
   import('../library/LibraryViews').then((m) => m.GalleryView),
 );

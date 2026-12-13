@@ -1,6 +1,7 @@
 // Reading organisations (liveworkspace/docs/specs/003-accounts/organisations.md): an account's organisations for the
 // sidebar, one organisation's page by role, and its teams, admins and seats for the subscription service.
 
+import { readDomains } from './domains.ts';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 import type { TeamRole } from '../teams/shared.ts';
 import {
@@ -74,7 +75,14 @@ export interface OrganisationRequest {
 }
 
 export interface OrganisationPage {
-  organisation: { id: string; name: string; myRole: OrganisationRole; people: number };
+  organisation: {
+    id: string;
+    name: string;
+    myRole: OrganisationRole;
+    people: number;
+    /** Restrict Members: the email domains a person must have to join its teams; empty when anyone may. */
+    domains: string[];
+  };
   teams: OrganisationTeam[];
   // Admins only: everyone in it. A member gets an empty list.
   people: OrganisationPerson[];
@@ -189,6 +197,7 @@ export async function readOrganisation(
       name: standing.name,
       myRole: standing.role,
       people: ((count?.results ?? [])[0] as { n?: number } | undefined)?.n ?? 0,
+      domains: await readDomains(db, organisationId),
     },
     teams: ((teams?.results ?? []) as unknown as TeamRow[]).map((row) => ({
       id: row.id,

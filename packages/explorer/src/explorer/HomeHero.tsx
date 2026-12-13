@@ -114,7 +114,7 @@ export function HomeHero({
 }) {
   const {
     app,
-    inApp,
+    only,
     kind,
     words,
     inbox,
@@ -126,7 +126,8 @@ export function HomeHero({
     heroWords,
     teams,
   } = useExplorer();
-  const backdrop = heroBackdropOf(app, inApp);
+  // One app chosen: that app's hero; several or All: liveworkspace's (owner, 2026-12-12).
+  const backdrop = heroBackdropOf(only ?? app, only !== null);
   const hour = useHour();
   const { heroFirstRun, welcome } = useFirstRun();
   // A first run greets rather than asks what the person is doing today, and searches templates, not their work.

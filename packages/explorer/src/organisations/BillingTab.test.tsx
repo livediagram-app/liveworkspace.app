@@ -74,8 +74,9 @@ describe('BillingTab', () => {
     expect(onCoverage).toHaveBeenCalledWith({ team: 't2', on: true });
   });
 
-  it('once subscribed: "Pro for", and only the teams it pays for, with no switches', async () => {
-    renderTab({
+  // Billing is the one place a team moves to or from Pro (owner, 2026-12-12): its switches stay once subscribed.
+  it('once subscribed: "Pro for", the teams it pays for in the table, and every team’s switch under Chosen Teams', async () => {
+    const onCoverage = renderTab({
       allTeams: false,
       tier: 'team',
       state: 'active',
@@ -84,7 +85,16 @@ describe('BillingTab', () => {
       teams: [team('t1', 'Design', true, true), team('t2', 'Engineering', false, false)],
     });
     expect(await screen.findByRole('radiogroup', { name: 'Pro for' })).toBeTruthy();
-    expect(rows()).toEqual(['t1']);
-    expect(screen.queryAllByRole('switch')).toHaveLength(0);
+    expect(rows()).toEqual(['t1', 't2']);
+    expect(document.querySelector('[data-organisation-billing-team="t2"]')!.textContent).toContain(
+      'Not included',
+    );
+    expect(
+      screen.getByRole('switch', { name: 'Include Design' }).getAttribute('aria-checked'),
+    ).toBe('true');
+    const engineering = screen.getByRole('switch', { name: 'Include Engineering' });
+    expect(engineering.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(engineering);
+    expect(onCoverage).toHaveBeenCalledWith({ team: 't2', on: true });
   });
 });

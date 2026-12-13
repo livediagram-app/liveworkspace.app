@@ -15,10 +15,17 @@ import {
   REV,
   teamEvent,
 } from '../teams/shared.ts';
-import { getMembership, JOINED_TEAMS, joinedTeamCount, OPEN_MEMBERS } from '../teams/reads.ts';
+import {
+  getMembership,
+  getTeamAuthority,
+  JOINED_TEAMS,
+  joinedTeamCount,
+  OPEN_MEMBERS,
+} from '../teams/reads.ts';
 import {
   cleanOrganisationName,
   MAX_TEAMS_PER_ORGANISATION,
+  closeIfEmptyStatements,
   ORGANISATION_TEAMS,
   organisationEvent,
   organisationStanding,
@@ -30,6 +37,7 @@ import {
   organisationNameKey,
 } from './names.ts';
 import { noticeTo, noticeToAdmins } from './notices.ts';
+import { domainRefusal } from './domains.ts';
 
 type Done = Result<{ ok: true }>;
 const DONE: Done = ok({ ok: true });
@@ -89,8 +97,9 @@ export async function renameOrganisation(
 }
 
 /**
- * Deletes an organisation left with no team (the last moved out or was deleted), for its admins: it leaves their
- * sidebars, and its open requests close. One with a team is refused (`organisation_not_empty`): every team is in one.
+ * Deletes an organisation with no team, for its admins: it leaves their sidebars, and its open requests close. One
+ * with a team is refused (`organisation_not_empty`). The last team leaving closes one by itself
+ * (`closeIfEmptyStatements`); this is for one left empty before that.
  */
 export async function deleteOrganisation(
   db: D1Database,
@@ -101,21 +110,7 @@ export async function deleteOrganisation(
   const org = await asAdmin(db, organisationId, actor);
   if (!org.ok) return org;
   // Checked in the same statement that deletes it, so a team moving in at that moment keeps its organisation.
-  const [deleted] = await db.batch([
-    db
-      .prepare(
-        `UPDATE organisation SET deletedAt = ?1, updatedAt = ?1
-         WHERE id = ?2 AND deletedAt IS NULL AND ${ORGANISATION_TEAMS.replace('?', '?2')} = 0`,
-      )
-      .bind(now, organisationId),
-    db
-      .prepare(
-        `UPDATE organisation_request SET status = 'refused'
-         WHERE organisationId = ?1 AND status = 'open'
-           AND EXISTS (SELECT 1 FROM organisation WHERE id = ?1 AND deletedAt = ?2)`,
-      )
-      .bind(organisationId, now),
-  ]);
+  const [deleted] = await db.batch(closeIfEmptyStatements(db, organisationId, now));
   if (!deleted?.meta.changes) return fail(409, 'organisation_not_empty');
   return DONE;
 }
@@ -288,9 +283,77 @@ export function moveTeamStatements(
             except: actor.id,
             guard: moved,
           }),
+          // The one it left, its last team gone, closes.
+          ...closeIfEmptyStatements(db, team.organisationId, now),
         ]
       : []),
   ];
+}
+
+/**
+ * Takes a team out of its organisation (Change Organisation's Remove From Organisation, a team's admins, its own or its
+ * organisation's): it stands on its own, its requests in that organisation close, the organisation's log and its other
+ * admins hear of it, and an organisation left with no team closes.
+ */
+export async function removeTeamFromOrganisation(
+  db: D1Database,
+  actor: Actor,
+  teamId: unknown,
+  now = Date.now(),
+): Promise<Result<{ organisationId: string; deleted: boolean }>> {
+  if (typeof teamId !== 'string' || !teamId) return fail(400, 'team_invalid');
+  const me = await getTeamAuthority(db, teamId, actor.id);
+  if (!me) return fail(404, 'not_found');
+  if (me.role !== 'admin') return fail(403, 'admin_only');
+  const team = await teamToMove(db, teamId);
+  if (!team) return fail(404, 'not_found');
+  if (!team.organisationId || team.fromName === null) return fail(409, 'not_in_organisation');
+  const from = team.organisationId;
+  const removed = {
+    sql: 'EXISTS (SELECT 1 FROM team WHERE id = ? AND organisationId IS NULL AND updatedAt = ?)',
+    args: [team.id, now],
+  };
+  const results = await db.batch([
+    db.prepare(BUMP),
+    db
+      .prepare(
+        `UPDATE team SET organisationId = NULL, updatedAt = ?, rev = ${REV}
+         WHERE id = ? AND organisationId = ? AND deletedAt IS NULL`,
+      )
+      .bind(now, team.id, from),
+    db
+      .prepare(
+        `UPDATE organisation_request SET status = 'refused', answeredAt = ?, answeredBy = NULL
+         WHERE teamId = ? AND status = 'open' AND organisationId = ?`,
+      )
+      .bind(now, team.id, from),
+    organisationEvent(
+      db,
+      {
+        organisationId: from,
+        organisationName: team.fromName,
+        change: 'team_moved_out',
+        actor,
+        at: now,
+        detail: { targetTeamId: team.id, targetTeamName: team.name, to: null },
+      },
+      removed,
+    ),
+    ...noticeToAdmins(db, {
+      kind: 'team_moved_out',
+      organisationId: from,
+      organisationName: team.fromName,
+      teamId: team.id,
+      teamName: team.name,
+      at: now,
+      except: actor.id,
+      guard: removed,
+    }),
+    ...closeIfEmptyStatements(db, from, now),
+  ]);
+  if (!results[1]?.meta.changes) return fail(409, 'not_in_organisation');
+  const closed = results[results.length - 2];
+  return ok({ organisationId: from, deleted: Boolean(closed?.meta.changes) });
 }
 
 /** An admin of both moves their team into the organisation at once (organisations.md "A team joining"). An admin of
@@ -337,6 +400,9 @@ export async function requestForOrganisation(
   if (kind === 'join_team') {
     if (team.organisationId !== organisationId) return fail(404, 'not_found');
     if (await getMembership(db, teamId, actor.id)) return fail(409, 'already_member');
+    // Restrict Members: asking to join is refused up front for an address off the domains.
+    const offDomain = await domainRefusal(db, teamId, actor.email);
+    if (offDomain) return offDomain;
   } else {
     if (team.organisationId === organisationId) return fail(409, 'already_in_organisation');
     const me = await getMembership(db, teamId, actor.id);
@@ -470,6 +536,9 @@ export async function answerOrganisationRequest(
       : fail(409, 'organisation_team_limit');
   }
   if (team.organisationId !== organisationId) return fail(404, 'not_found');
+  // Restrict Members: domains set since they asked still hold.
+  const offDomain = await domainRefusal(db, team.id, request.email);
+  if (offDomain) return offDomain;
   const joined = await addJoinedMember(
     db,
     { id: team.id, name: team.name },

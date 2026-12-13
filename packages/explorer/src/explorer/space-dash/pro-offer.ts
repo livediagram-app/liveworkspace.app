@@ -1,11 +1,12 @@
 // What a Free space's Dashboard offers (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard",
 // Upgrade to Pro, Work Tracker 1757): whose plan it is, who is looking and what they may do, the limits Pro raises on
-// this page, and how long Not Now keeps the card away. Plain data from the subscription the page already holds, so the
+// this page. Plain data from the subscription the page already holds, so the
 // card only draws it.
 
 import {
   formatTierLimit,
   limitRow,
+  TIER_LIMITS,
   TIER_NAMES,
   type LimitKey,
   type OwnerScope,
@@ -35,6 +36,50 @@ export function dashProOffer(load: SubscriptionLoad, team: string | null): DashP
   const row = load.me.teams.find((t) => t.teamId === team);
   if (!row || row.tier !== 'free' || row.paidBy) return null;
   return { kind: row.role === 'admin' ? 'admin' : 'member', owner: row.owner };
+}
+
+/** One of the four things Pro adds that matter most (owner, 2026-12-12: the biggest steps up, not this page's own
+ *  limits): a short title and its detail, each figure from the tiers' own table. */
+export type DashProFeature = {
+  key: 'history' | 'ai' | 'storage' | 'publish';
+  title: string;
+  detail: string;
+};
+
+export function dashProFeatures(tier: PaidTier): DashProFeature[] {
+  const free = TIER_LIMITS.free;
+  const paid = TIER_LIMITS[tier];
+  const figure = (key: LimitKey, t: 'free' | PaidTier) => formatTierLimit(limitRow(key), t);
+  const each = tier === 'team' ? ' a member' : '';
+  // The figure alone ("25 GB"), without the per-member words the comparison adds.
+  const storage = (t: 'free' | PaidTier) =>
+    figure('imageStorageBytes', t).replace(/ a member$/, '');
+  const times = Math.round(paid.aiCreditsPerMonth / free.aiCreditsPerMonth);
+  return [
+    {
+      key: 'history',
+      title:
+        paid.historyDays === null
+          ? 'Unlimited Version History'
+          : `${paid.historyDays} Days of History`,
+      detail: `Every snapshot kept, not just ${free.historyDays} days`,
+    },
+    {
+      key: 'ai',
+      title: `${times}× the AI`,
+      detail: `${paid.aiCreditsPerMonth} credits a month${each}, up from ${free.aiCreditsPerMonth}`,
+    },
+    {
+      key: 'storage',
+      title: `${storage(tier)} of Storage${tier === 'team' ? ' Each' : ''}`,
+      detail: `For images and files, up from ${storage('free')}`,
+    },
+    {
+      key: 'publish',
+      title: 'Publish to the Web',
+      detail: 'Public roadmaps and knowledgebases',
+    },
+  ];
 }
 
 /** The limits the card names: the ones this page shows (Image Storage, the Trash) and the one every app spends. */
@@ -78,22 +123,3 @@ export function dashProLine(offer: DashProOffer): string {
 
 /** The plan the space is on, as the card names it. */
 export const DASH_PRO_PLAN = `${TIER_NAMES.free} Plan`;
-
-// ---------- Not Now ----------
-
-/** How long Not Now keeps the card away from a space in this browser. */
-export const DASH_PRO_SNOOZE_DAYS = 14;
-const SNOOZE_MS = DASH_PRO_SNOOZE_DAYS * 24 * 60 * 60 * 1000;
-
-/** The localStorage key for a space's Not Now: its team's id, or `personal` for My Work. */
-export const dashProKey = (team: string | null): string =>
-  `liveworkspace:explorer-dash-pro-hidden:${team ?? 'personal'}`;
-
-/** Whether a Not Now stored as `stored` (ms, as text) still holds at `now`. A value that isn't a time holds nothing;
- *  one in the future (a clock set back) holds only until the snooze from now would end. */
-export function dashProSnoozed(stored: string | null, now: number): boolean {
-  if (stored === null) return false;
-  const at = Number(stored);
-  if (!Number.isFinite(at) || at <= 0) return false;
-  return now - at < SNOOZE_MS && at - now < SNOOZE_MS;
-}

@@ -23,11 +23,10 @@ import {
   labelPx,
   muted,
   ON_SCRIM,
-  onAccent,
   scrim,
   tagPill,
 } from './slide-layout-kit';
-import { bold, facts, header, kicker, shapeOf, type } from './page-layout-tall-kit';
+import { bold, dateTile, facts, header, kicker, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, footBlock, intro } from './page-layouts-set-content';
 import { largest } from './page-layouts-set-highlights';
 
@@ -330,24 +329,6 @@ export const EVENT = {
   reply: 'Reply by 6 June: ashcombegarden.org/supper',
 };
 
-/** The date tile in the accent (day, date, month) at (x, y), `d` wide: the date set large in near white. */
-function dateTile(k: Kit, x: number, y: number, d: number): Element[] {
-  const h = d * 1.12;
-  const small = { ...bold(k, d / k.u / 6.2), textAlignX: 'center' as const, letterSpacing: 0.1 };
-  return [
-    accentShape(k, 'square', x, y, d, h, { borderRadius: 'md', strokeWidth: 'none' }),
-    onAccent(k.text(x, y + h * 0.08, d, h * 0.2, EVENT.day, { ...small, textAlignY: 'middle' })),
-    onAccent(
-      k.text(x, y + h * 0.25, d, h * 0.5, EVENT.date, {
-        ...bold(k, d / k.u / 2.3),
-        textAlignX: 'center',
-        textAlignY: 'middle',
-      }),
-    ),
-    onAccent(k.text(x, y + h * 0.72, d, h * 0.2, EVENT.month, { ...small, textAlignY: 'middle' })),
-  ];
-}
-
 /** The tile beside the kicker and title, from (x, y) across `w`. Returns them and where they end. */
 function eventHead(k: Kit, x: number, y: number, w: number, d: number, units: number) {
   const { u } = k;
@@ -355,7 +336,7 @@ function eventHead(k: Kit, x: number, y: number, w: number, d: number, units: nu
   const kick = kicker(k, tx, y, x + w - tx, EVENT.kicker);
   const title = block(k, tx, y + u * 5.5, x + w - tx, EVENT.title, bold(k, units));
   return {
-    els: [...dateTile(k, x, y, d), kick, title],
+    els: [...dateTile(k, x, y, d, [EVENT.day, EVENT.date, EVENT.month]), kick, title],
     end: Math.max(y + d * 1.12, below(k, title)),
   };
 }

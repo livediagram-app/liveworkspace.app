@@ -1,17 +1,15 @@
 'use client';
 
 import { TeamTile } from '@liveworkspace/account-menu/team-tile';
-import { lucideUsers } from '@liveworkspace/icons/lucide';
+
 import type { TeamSubscription } from '@liveworkspace/subscription';
 import { ProBadge, useSubscription, useUpgrade } from '@liveworkspace/subscription-ui';
-import { Button, CompactEmptyState, lucideGlyph, Spinner } from '@liveworkspace/ui';
+import { Button, Spinner } from '@liveworkspace/ui';
 import { SETTINGS_CARD_SLOT } from '../../SettingsGroup';
 import { ErrorNote } from '../error-note';
 import { askedLine, requestLine, requestsLine, teamLine } from './copy';
 import { CellFallback, CellSkeleton } from './states';
 import { usePortal } from './usePortal';
-
-const TeamsIcon = lucideGlyph(lucideUsers, 18);
 
 /**
  * Your Teams (subscription.md "Settings, Subscription"): each team with its tier and the one action this person may
@@ -26,14 +24,9 @@ export function SubscriptionTeamsCell() {
     return <CellFallback load={load} skeleton={<CellSkeleton rows={2} />} />;
 
   const { teams } = load.me;
-  if (teams.length === 0)
-    return (
-      <CompactEmptyState
-        icon={<TeamsIcon />}
-        title="No Teams Yet"
-        description="A team shares one library. Create one in the Explorer, then subscribe it here."
-      />
-    );
+  // In no team, the section has nothing to say (owner, 2026-12-12): it hides itself, heading and note too
+  // (SettingsCategoryPane's `data-settings-hide-section`).
+  if (teams.length === 0) return <span hidden data-settings-hide-section />;
 
   return (
     <div className="flex flex-col">

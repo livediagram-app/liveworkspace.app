@@ -1,6 +1,7 @@
 // `/api/account/organisations/…` on both doors (liveworkspace/docs/specs/003-accounts/organisations.md "The API"): the
 // session's on liveworkspace.app and an app's bearer, as the team routes are.
 
+import { setDomains } from './domains.ts';
 import type { Env } from '../env.ts';
 import type { Actor } from '../teams.ts';
 import { answer, error, json, readBody } from '../account-api/http.ts';
@@ -56,6 +57,10 @@ export async function organisationRoutes(
     }
     if (method === 'DELETE') return answer(await deleteOrganisation(db, actor, id));
     return null;
+  }
+  // Restrict Members: the whole list of domains, its admins only (organisations.md).
+  if (sub === 'domains' && !subId && method === 'PUT') {
+    return answer(await setDomains(db, actor, id, (await readBody(request)).domains));
   }
   if (sub === 'admins') {
     if (!subId && method === 'POST') {

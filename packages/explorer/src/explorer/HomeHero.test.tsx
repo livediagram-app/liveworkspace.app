@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IndexError, LIST_LIMIT_MAX } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
@@ -91,8 +91,15 @@ describe('heroPills', () => {
   });
 });
 
+// One app chosen in the header's Which apps (its `?apps=`): the hero is that app's; several or All, liveworkspace's
+// (one-explorer.md "One Explorer, on liveworkspace.app", owner 2026-12-12).
+const chooseApp = (app: string) => window.history.replaceState(null, '', `/?apps=${app}`);
+
 describe('Home’s hero', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
   it('greets the reader in a level-one heading that names the band', async () => {
+    chooseApp('liveplanner');
     renderHome(createFakeIndex());
     const heading = await screen.findByRole('heading', {
       level: 1,
@@ -214,6 +221,7 @@ describe('Home’s hero', () => {
 
   // Work Tracker 1617: the Board tile opens Start Planning on Boards, making nothing until a pick.
   it('shows what the app makes, each kind opening its start on its category through the host', async () => {
+    chooseApp('liveplanner');
     renderHome(createFakeIndex(), {
       startHref: (app, query) => `https://${app}.test/new?${query}`,
     });
@@ -225,6 +233,7 @@ describe('Home’s hero', () => {
   });
 
   it('shows the same set on a first run', async () => {
+    chooseApp('liveplanner');
     renderHome(createFakeIndex(), {
       welcome: {
         manifest: {
@@ -254,14 +263,33 @@ describe('Home’s hero', () => {
     ['livedesign', 'shapes'],
     ['livehuddle', 'huddle'],
     ['liveknowledge', 'tree'],
-  ] as const)('draws %s’s own backdrop behind the band', async (app, backdrop) => {
-    renderHome(createFakeIndex(), { app });
-    const heading = await screen.findByRole('heading', { level: 1 });
-    const layer = document.querySelector('[data-home-hero] [data-hero-backdrop]');
-    expect(layer?.getAttribute('data-hero-backdrop')).toBe(backdrop);
-    expect(layer?.getAttribute('aria-hidden')).toBe('true');
-    // Only the Typesetter sets the heading in serif.
-    expect(heading.className.includes('font-serif')).toBe(backdrop === 'typesetter');
+  ] as const)(
+    'draws %s’s own backdrop behind the band, with that app chosen',
+    async (app, backdrop) => {
+      chooseApp(app);
+      renderHome(createFakeIndex(), { app });
+      const heading = await screen.findByRole('heading', { level: 1 });
+      const layer = document.querySelector('[data-home-hero] [data-hero-backdrop]');
+      expect(layer?.getAttribute('data-hero-backdrop')).toBe(backdrop);
+      expect(layer?.getAttribute('aria-hidden')).toBe('true');
+      // Only the Typesetter sets the heading in serif.
+      expect(heading.className.includes('font-serif')).toBe(backdrop === 'typesetter');
+    },
+  );
+
+  it('shows liveworkspace’s hero on All Apps and with several apps chosen, whichever app it came from', async () => {
+    renderHome(createFakeIndex(), { app: 'livedocuments' });
+    await screen.findByRole('heading', { level: 1 });
+    expect(document.querySelector('[data-hero-backdrop]')?.getAttribute('data-hero-backdrop')).toBe(
+      'dots',
+    );
+    cleanup();
+    window.history.replaceState(null, '', '/?apps=livedocuments,liveplanner');
+    renderHome(createFakeIndex(), { app: 'livedocuments' });
+    await screen.findByRole('heading', { level: 1 });
+    expect(document.querySelector('[data-hero-backdrop]')?.getAttribute('data-hero-backdrop')).toBe(
+      'dots',
+    );
   });
 
   it('keeps the dots in no app, whichever app is its fallback', async () => {

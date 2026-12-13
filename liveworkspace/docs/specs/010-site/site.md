@@ -248,7 +248,7 @@ moves between them, and the one account that joins them.
    is slate-950), and its two glows (sky toward the lower left, violet toward the upper right) are gradients that
    each reach transparent at their own box's nearest side within the card, so neither shows a cut edge. The
    headline balances its lines, so no word is left alone on the last one.
-6. **Footer**: Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
+6. **Footer** (Platform split in two, owner 2026-12-12: **Platform** keeps Pricing, Comparison, Community, Help, Status and Telemetry; **Developers** has Build with AI, Build with CLI and Web Extension): Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
    comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI, Build with CLI, Web Extension and Status)
    and Legal (the
    privacy policy, Terms of Use, Report a Vulnerability and Licences). Report a Vulnerability opens the repository's
@@ -1174,6 +1174,18 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     app's address the app's session, an editor its signed-in user. Where the panel edits the profile, the card's
     display name and colour come from the profile itself (the same read as Name and Colour, one request for both)
     and follow each save at once, so a colour picked below shows in the header straight away.
+  - **Changes on 2026-12-12 (owner), over what follows:** Name and Colour and Time Zone are one section, **Your
+    Profile**, with no hairline between them. The display name's label sits to its left on one row, with "Leave empty
+    to use the name you signed up with." under it. There is no How Others See You preview: the profile card above shows
+    the name, colour and picture. The time zone row is **Time Zone**, "Emails that can wait arrive during your daytime
+    hours.", and opening its list scrolls the panel so the list shows whole. Sign-in Methods is left out, heading and all,
+    while the emailed code is the only way in (Google off). **Your Account** holds **Onboarding Screen** ("Go through
+    the welcome again, from your profile to your first piece of work."), **Sign Out** and **Delete Account**, each a
+    whole-row press with a chevron on its right, no button; there is no Danger Zone. **Your Devices** (was Where You're
+    Signed In) comes last, below Your Account. The profile card's dots run under the whole card, and the Joined chip
+    sits to the right of the name. Brand Kit is no longer a Settings category: it is My Work's **Brand**, in its Assets
+    folder ([one-explorer.md](../004-index/one-explorer.md#a-spaces-tabs)). Subscription's Your Teams is left out for
+    someone in no team.
   - **Name and Colour**: the display name and presence colour with the preview of their cursor and avatar, edited
     in place wherever the panel opens, never a link away: one editor (`ProfileEditor`,
     `packages/settings-ui/src/profile/ProfileEditor.tsx`) fed by the host's `AccountHost.profile`, which loads the

@@ -7,7 +7,7 @@
 //
 // Kept dependency-free and Worker-safe (fetch, URL, Headers only): it runs inside each app's router.
 
-import type { AppName } from './index';
+import { explorerUrl, PLATFORM_SITE, type AppName } from './index';
 import { isPageLoad, unreachablePage } from './unreachable-page';
 import { sameSiteOrigin } from './www';
 
@@ -492,7 +492,35 @@ export function routeToWorkspace(
   const routes = options.routes ?? workspaceRoutes(options.app);
   const route = workspaceRouteFor(url.pathname, routes, url);
   if (!route) return null;
+  if (route === EXPLORER_ROUTE) {
+    const moved = explorerRedirect(url, options.app, options.origin);
+    if (moved) return Promise.resolve(moved);
+  }
   return forwardToWorkspace(request, url, route, routes, options);
+}
+
+/** Offline's pages stay on the app's address: what it lists is kept in this browser, under the app's own origin, where
+ *  liveworkspace.app can't read it. */
+export const OFFLINE_EXPLORER_PATH = '/explorer/offline';
+
+/**
+ * The Explorer lives on liveworkspace.app alone (one-explorer.md "One Explorer, on liveworkspace.app", owner
+ * 2026-12-12): an app's `/explorer/…` is a redirect to the same place there, opened for the app (`?from=<app>`), its
+ * query kept (the browser keeps the hash). A 302, so the move can be undone. Offline's pages are the exception and
+ * are still forwarded; null for those.
+ */
+export function explorerRedirect(url: URL, app: AppName, origin?: string): Response | null {
+  const path = url.pathname;
+  if (path === OFFLINE_EXPLORER_PATH || path.startsWith(`${OFFLINE_EXPLORER_PATH}/`)) return null;
+  // A page's payload (`/explorer/recent.txt`, `…/__next._tree.txt`) is asked for only by a page already open on this
+  // address (Offline's): still forwarded.
+  if (path.endsWith('.txt')) return null;
+  const page = path.replace(/^\/explorer\/?/, '');
+  const to = explorerUrl(app, page, url.search, '', origin ?? PLATFORM_SITE.url);
+  return new Response(null, {
+    status: 302,
+    headers: { Location: to, 'Cache-Control': 'no-store' },
+  });
 }
 
 async function forwardToWorkspace(

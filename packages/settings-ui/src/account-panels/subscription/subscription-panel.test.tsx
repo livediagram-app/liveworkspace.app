@@ -572,11 +572,11 @@ describe('Settings › Subscription, your teams', () => {
     expect(north.querySelector('button')).toBeNull();
   });
 
-  it('no teams: an empty state that says where teams are made', async () => {
+  it('no teams: the section hides itself, heading and note too', async () => {
     const { tier, teams } = await panel();
     await ready(tier);
-    expect(teams.textContent).toContain('No Teams Yet');
-    expect(teams.textContent).toContain('Create one in the Explorer');
+    expect(teams.textContent).not.toContain('No Teams Yet');
+    expect(teams.querySelector('[data-settings-hide-section]')).not.toBeNull();
   });
 });
 

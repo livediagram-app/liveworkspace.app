@@ -5,7 +5,7 @@
 
 import { PRESENCE_COLOURS } from '@liveworkspace/settings/presence';
 import { CheckIcon } from '../icons';
-import { At, Cursor, Halo, Orbit, tint } from '../stage-parts';
+import { At, Halo, Orbit, tint } from '../stage-parts';
 import { type ArtItems, type ArtState, W, H, CX, CY, PW, PH, PCX, ArtButton, Frame } from './frame';
 import { OrbitField, Orbiter, type Hub, type Ring } from './orbit';
 
@@ -136,21 +136,6 @@ export function YouArt({
             <span className="text-optical-centre">{me.initials}</span>
           </span>
         </At>
-        <At aria-hidden x={cx + (phone ? 40 : 70)} y={cy + (phone ? 40 : 50)} style={{ zIndex: 4 }}>
-          <span
-            className="wl-drift block"
-            style={{ '--wl-reach': phone ? 0.6 : 1 } as React.CSSProperties}
-          >
-            <Cursor fill={me.colour.deep} name={me.displayName} size={phone ? 24 : 30} />
-          </span>
-        </At>
-        {me.timeLabel && !phone ? (
-          <At aria-hidden x={cx - 250} y={cy + 150} className="flex w-[500px] justify-center">
-            <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-white px-3 text-xs font-semibold text-slate-950 ring-1 ring-slate-900/10 dark:bg-white/[0.07] dark:text-slate-200 dark:ring-white/10">
-              <span className="text-optical-centre">{me.timeLabel}</span>
-            </span>
-          </At>
-        ) : null}
       </Frame>
     </OrbitField>
   );

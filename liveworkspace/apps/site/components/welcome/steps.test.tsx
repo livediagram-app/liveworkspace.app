@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiToken } from '@liveworkspace/api-schema/api-tokens';
@@ -270,25 +270,59 @@ describe('Assistant and CLI’s links', () => {
 });
 
 describe('Start', () => {
-  it('picks an app, shows its starting point and offers each import', async () => {
+  it('with no app chosen: two of each app’s templates, none picked, and every import', async () => {
     const onPick = vi.fn();
+    const onFilter = vi.fn();
     inStep(
       <StartStep
         app="livediagram"
+        template={null}
         onPick={onPick}
+        filter={null}
+        onFilter={onFilter}
+        onAllTemplates={vi.fn()}
         importHref={(s) => (s.id === 'confluence' ? null : `/import/${s.id}`)}
       />,
     );
-    const radios = await screen.findAllByRole('radio');
-    expect(radios).toHaveLength(6);
-    expect(radios[0]!.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(screen.getByRole('radio', { name: /in liveknowledge/ }));
-    expect(onPick).toHaveBeenCalledWith('liveknowledge');
+    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(12));
+    const radios = screen.getAllByRole('radio');
+    expect(radios.some((r) => r.getAttribute('aria-checked') === 'true')).toBe(false);
+    fireEvent.click(radios[1]!);
+    expect(onPick).toHaveBeenCalledWith(
+      'liveplanner',
+      expect.objectContaining({ href: expect.any(String) }),
+    );
+    expect(onFilter).not.toHaveBeenCalled();
     const notion = screen.getByRole('link', { name: /Notion/ });
     expect(notion.getAttribute('href')).toBe('/import/notion');
     expect(notion.getAttribute('target')).toBe('_blank');
     expect(notion.getAttribute('rel')).toBe('noopener noreferrer');
     expect(screen.queryByRole('link', { name: /Confluence/ })).toBeNull();
+  });
+
+  it('with an app chosen: its Blank then top templates, up to ten, none picked for the person, and only its own imports', async () => {
+    const onPick = vi.fn();
+    inStep(
+      <StartStep
+        app="livediagram"
+        template={null}
+        onPick={onPick}
+        filter="livediagram"
+        onFilter={vi.fn()}
+        onAllTemplates={vi.fn()}
+        importHref={(s) => `/import/${s.id}`}
+      />,
+    );
+    await waitFor(() => expect(screen.getAllByRole('radio').length).toBeGreaterThan(1));
+    const radios = screen.getAllByRole('radio');
+    expect(radios.length).toBeLessThanOrEqual(10);
+    // Its own Blank first.
+    expect(radios[0]!.textContent).toMatch(/^Blank /);
+    expect(screen.getByRole('button', { name: 'All Apps' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /All Templates/ })).toBeTruthy();
+    expect(onPick).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: /draw\.io/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Notion/ })).toBeNull();
   });
 
   it('opens every app making the named template at once, as each app’s /new reads it', () => {
@@ -300,16 +334,42 @@ describe('Start', () => {
     expect(startQuery('liveknowledge')).toBe('structure=company-knowledgebase');
   });
 
-  it('offers each app in the picture, picking it as its tile does', async () => {
-    const onPick = vi.fn();
-    inStep(<StartStep app="livediagram" onPick={onPick} importHref={() => null} />);
+  it('offers each app in the picture, none chosen at first; the chosen one again shows every app', async () => {
+    const onFilter = vi.fn();
+    const { rerender } = inStep(
+      <StartStep
+        app="livediagram"
+        template={null}
+        onPick={vi.fn()}
+        filter={null}
+        onFilter={onFilter}
+        onAllTemplates={vi.fn()}
+        importHref={() => null}
+      />,
+    );
     await screen.findAllByRole('radio');
     expect(ctx.items?.livediagram).toMatchObject({
-      label: 'Choose Flowchart in livediagram',
-      pressed: true,
+      label: "Show livediagram's templates",
+      pressed: false,
     });
     ctx.items!.livedocuments!.run();
-    expect(onPick).toHaveBeenCalledWith('livedocuments');
+    expect(onFilter).toHaveBeenCalledWith('livedocuments');
+    rerender(
+      <StepCtx.Provider value={ctx}>
+        <StartStep
+          app="livediagram"
+          template={null}
+          onPick={vi.fn()}
+          filter="livedocuments"
+          onFilter={onFilter}
+          onAllTemplates={vi.fn()}
+          importHref={() => null}
+        />
+      </StepCtx.Provider>,
+    );
+    await waitFor(() => expect(ctx.items?.livedocuments?.pressed).toBe(true));
+    ctx.items!.livedocuments!.run();
+    expect(onFilter).toHaveBeenLastCalledWith(null);
   });
 });
 
@@ -348,10 +408,10 @@ describe('Team', () => {
       await screen.findByRole('group', { name: 'Do you want to create a team?' }),
     ).toBeTruthy();
     expect(screen.getByText(/already in 2 teams/)).toBeTruthy();
-    expect(screen.queryByLabelText('Team name')).toBeNull();
+    expect(screen.queryByLabelText('Team Name')).toBeNull();
     expect(await press()).toBe(true);
     await yes();
-    expect(await screen.findByLabelText('Team name')).toBeTruthy();
+    expect(await screen.findByLabelText('Team Name')).toBeTruthy();
     expect(await press()).toBe(true);
     expect(teams.create).not.toHaveBeenCalled();
   });
@@ -373,7 +433,7 @@ describe('Team', () => {
     fireEvent.click(noTile);
     expect(onNo).toHaveBeenCalledTimes(1);
     fireEvent.click(yesTile);
-    const field = await screen.findByLabelText('Team name');
+    const field = await screen.findByLabelText('Team Name');
     expect(document.activeElement).toBe(field);
     fireEvent.click(screen.getByRole('button', { name: 'Not Now' }));
     expect(await screen.findByRole('button', { name: /Yes, make a team/ })).toBe(
@@ -385,10 +445,13 @@ describe('Team', () => {
     const teams = host();
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
     await yes();
-    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
+    fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: 'Ops' } });
     fireEvent.change(screen.getByLabelText('Invite by Email'), { target: { value: 'maya' } });
     expect(await press()).toBe(false);
-    expect((await screen.findByRole('alert')).textContent).toMatch(/“maya” doesn’t look/);
+    const field = screen.getByLabelText('Invite by Email');
+    await waitFor(() => expect(field.getAttribute('aria-invalid')).toBe('true'));
+    expect(screen.getByText(/“maya” doesn’t look/)).toBeTruthy();
+    expect((field as HTMLInputElement).value).toBe('maya');
     expect(teams.create).not.toHaveBeenCalled();
   });
 
@@ -399,16 +462,16 @@ describe('Team', () => {
       <TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} onMade={onMade} />,
     );
     await yes();
-    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: ' Ops ' } });
-    expect(screen.getByLabelText('Organisation (optional)')).toBeTruthy();
+    fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: ' Ops ' } });
+    expect(screen.getByLabelText('Organisation (Optional)')).toBeTruthy();
     expect(
-      screen.getByText(/starts a new organisation, named this or after the team/),
+      screen.getByText(/Leave it empty to keep the team on its own, under My Work/),
     ).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Invite by Email'), {
       target: { value: 'maya@example.com, no@example.com' },
     });
     expect(await press()).toBe(false);
-    expect(teams.create).toHaveBeenCalledWith({ name: 'Ops', organisation: null });
+    expect(teams.create).toHaveBeenCalledWith({ name: 'Ops', onItsOwn: true });
     expect(await screen.findByText(/1 invite sent/)).toBeTruthy();
     expect(screen.getByText('https://x/join/abc')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toMatch(/Couldn’t invite no@example.com/);
@@ -432,13 +495,13 @@ describe('Team', () => {
       />,
     );
     await yes();
-    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
+    fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: 'Ops' } });
     const choice = screen.getByLabelText<HTMLSelectElement>('Organisation');
     expect([...choice.options].map((o) => o.textContent)).toEqual([
-      'A new organisation',
+      'A New Organisation',
       'Harbour Lane',
     ]);
-    fireEvent.change(screen.getByLabelText('New organisation’s name (optional)'), {
+    fireEvent.change(screen.getByLabelText('New Organisation’s Name (Optional)'), {
       target: { value: ' Northwind ' },
     });
     fireEvent.click(screen.getByRole('switch', { name: 'Make a Join Link' }));
@@ -456,9 +519,9 @@ describe('Team', () => {
       />,
     );
     await yes();
-    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
+    fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: 'Ops' } });
     fireEvent.change(screen.getByLabelText('Organisation'), { target: { value: 'o1' } });
-    expect(screen.queryByLabelText('New organisation’s name (optional)')).toBeNull();
+    expect(screen.queryByLabelText('New Organisation’s Name (Optional)')).toBeNull();
     fireEvent.click(screen.getByRole('switch', { name: 'Make a Join Link' }));
     expect(await press()).toBe(true);
     expect(inside.create).toHaveBeenLastCalledWith({ name: 'Ops', organisationId: 'o1' });
@@ -474,8 +537,8 @@ describe('Team', () => {
     });
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
     await yes();
-    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Riders' } });
-    fireEvent.change(screen.getByLabelText('Organisation (optional)'), {
+    fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: 'Riders' } });
+    fireEvent.change(screen.getByLabelText('Organisation (Optional)'), {
       target: { value: 'just eat takeaway' },
     });
     expect(
@@ -498,8 +561,8 @@ describe('Team', () => {
     });
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
     await yes();
-    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Riders' } });
-    fireEvent.change(screen.getByLabelText('Organisation (optional)'), {
+    fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: 'Riders' } });
+    fireEvent.change(screen.getByLabelText('Organisation (Optional)'), {
       target: { value: 'JET' },
     });
     expect(await press()).toBe(false);
@@ -525,7 +588,7 @@ describe('Team', () => {
     const teams = host();
     inStep(<TeamStep teams={teams} invitations={[]} memberOf={0} onJoined={() => {}} />);
     await yes();
-    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
+    fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: 'Ops' } });
     fireEvent.click(screen.getByRole('switch', { name: 'Make a Join Link' }));
     expect(await press()).toBe(true);
     expect(teams.resetInviteLink).not.toHaveBeenCalled();
@@ -535,7 +598,7 @@ describe('Team', () => {
     });
     inStep(<TeamStep teams={refused} invitations={[]} memberOf={0} onJoined={() => {}} />);
     await yes();
-    fireEvent.change(await screen.findByLabelText('Team name'), { target: { value: 'Ops' } });
+    fireEvent.change(await screen.findByLabelText('Team Name'), { target: { value: 'Ops' } });
     expect(await press()).toBe(false);
     expect(await screen.findByRole('alert')).toBeTruthy();
   });
@@ -552,13 +615,14 @@ describe('Team', () => {
         now={0}
       />,
     );
-    expect(await screen.findByLabelText('Or make your own team')).toBeTruthy();
+    expect(await screen.findByText('Or Make Your Own Team')).toBeTruthy();
     // Invitations keep today's path: no question first.
     expect(screen.queryByRole('button', { name: /Yes, make a team/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Join Product Design' }));
     await act(async () => {});
     expect(teams.answer).toHaveBeenCalledWith('i1', true);
-    expect(onJoined).toHaveBeenCalledWith('t1');
+    // Joined in the welcome: it carries on, told which invitation and team (no leaving for the team).
+    expect(onJoined).toHaveBeenCalledWith({ invitationId: 'i1', teamName: 'Product Design' });
   });
 });
 

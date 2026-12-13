@@ -325,9 +325,34 @@ export function handoffPlugin(config: HandoffPluginConfig): BetterAuthPlugin {
           }
           ctx.setHeader('cache-control', 'no-store');
           ctx.setHeader('referrer-policy', 'no-referrer');
+          // A new account takes the welcome on liveworkspace.app first, wherever it signed up (onboarding.md "Who sees
+          // it", owner 2026-12-12), and goes on to the app after it. Now the session is here, the welcome can open.
+          // `next` is the app's own address, not its callback: the callback's one-time code would expire while the
+          // welcome is open, and the app signs in again at once from the session set here.
+          if (await onboardingDue(config.db, row.userId)) {
+            const welcome = new URL('/welcome', new URL(ctx.context.baseURL).origin);
+            welcome.searchParams.set('next', `${new URL(row.returnUrl).origin}/`);
+            throw ctx.redirect(welcome.toString());
+          }
           throw ctx.redirect(row.returnUrl);
         },
       ),
     },
   } satisfies BetterAuthPlugin;
+}
+
+/** Whether an account's first-run setup is still due: its `all` settings say `onboarding: { status: 'due' }`. */
+async function onboardingDue(db: D1Database, userId: string): Promise<boolean> {
+  const prefs = await db
+    .prepare(`SELECT prefs FROM settings WHERE owner_id = ? AND scope = 'all'`)
+    .bind(userId)
+    .first<string>('prefs')
+    .catch(() => null);
+  if (!prefs) return false;
+  try {
+    const parsed = JSON.parse(prefs) as { onboarding?: { status?: unknown } } | null;
+    return parsed?.onboarding?.status === 'due';
+  } catch {
+    return false;
+  }
 }

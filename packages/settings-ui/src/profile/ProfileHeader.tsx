@@ -78,7 +78,16 @@ export function ProfileHeaderCard({
   const colour = live ? live.color : (identity?.colour ?? guest?.colour ?? null);
   const joined = joinedText(identity?.joined);
   return (
-    <div data-profile-header="" className="rounded-[inherit]">
+    <div data-profile-header="" className="relative isolate overflow-hidden rounded-[inherit]">
+      {/* The banner's ground and dots run under the whole card, not only the banner (owner, 2026-12-12). */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-gradient-to-br from-brand-50 via-white to-brand-100 dark:from-slate-900 dark:via-slate-900 dark:to-brand-500/25"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[radial-gradient(circle,rgb(100_116_139/0.28)_1px,transparent_1px)] bg-[length:14px_14px] dark:bg-[radial-gradient(circle,rgb(148_163_184/0.18)_1px,transparent_1px)]"
+      />
       <ProfileBanner name={name} colour={colour} />
       <div className="relative px-5 pb-5">
         <div className="-mt-9 flex flex-wrap items-end gap-x-4 gap-y-3">
@@ -105,13 +114,14 @@ export function ProfileHeaderCard({
               <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">Not signed in</p>
             ) : null}
           </div>
+          {/* On the right of the name, not a row of its own (owner, 2026-12-12); a narrow card wraps them under it. */}
+          {isGuest || joined ? (
+            <ul aria-label="About this account" className="flex flex-wrap gap-2 pb-1">
+              {isGuest ? <Chip>Guest · This browser only</Chip> : null}
+              {joined ? <Chip>Joined {joined}</Chip> : null}
+            </ul>
+          ) : null}
         </div>
-        {isGuest || joined ? (
-          <ul aria-label="About this account" className="mt-4 flex flex-wrap gap-2">
-            {isGuest ? <Chip>Guest · This browser only</Chip> : null}
-            {joined ? <Chip>Joined {joined}</Chip> : null}
-          </ul>
-        ) : null}
         {isGuest && guest ? <GuestInvitation guest={guest} /> : null}
       </div>
     </div>
@@ -172,9 +182,8 @@ function ProfileBanner({ name, colour }: { name: string; colour: string | null }
     <div
       aria-hidden
       data-profile-banner=""
-      className="relative h-28 overflow-hidden rounded-t-[inherit] bg-gradient-to-br from-brand-50 via-white to-brand-100 dark:from-slate-900 dark:via-slate-900 dark:to-brand-500/25"
+      className="relative h-28 overflow-hidden rounded-t-[inherit]"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle,rgb(100_116_139/0.28)_1px,transparent_1px)] bg-[length:14px_14px] dark:bg-[radial-gradient(circle,rgb(148_163_184/0.18)_1px,transparent_1px)]" />
       {/* The app's own work across the whole banner, in the brand's tint, and a collaborator at work. Sliced from the
           middle, so any width fills edge to edge and the scene stays centred; the left end stays quiet where the
           avatar overlaps it. */}

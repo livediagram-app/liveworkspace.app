@@ -550,7 +550,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   tier is past Free it goes at once, though the item has not been read again (an upgrade from the line itself, or in
   another tab).
 - **Settings, Subscription:** your tier with its price and renewal date, your teams (Manage Billing, Upgrade Team or
-  Ask an Admin), and your usage of every limit. A team's member who is not one of its admins sees its tier, state,
+  Ask an Admin; the section is left out, heading and note too, for someone in no team, owner 2026-12-12), and your usage of every limit. A team's member who is not one of its admins sees its tier, state,
   seats, limits and how much is used: what the team pays, when it renews or lapses and the names of its items are
   its admins' to see. The rail's Subscription row names your tier at its right (Free or Pro) once the service has
   answered. A team on Free is counted in members, as accounts has them at most 30 seconds ago, so someone who just

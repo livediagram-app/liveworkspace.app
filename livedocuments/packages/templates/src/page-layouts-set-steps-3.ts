@@ -18,17 +18,9 @@ import { below, block, panel, stackedFacts } from './page-layouts-set-content';
 import { accentPill, largest } from './page-layouts-set-highlights';
 import { howToPage, opening, processPage, settle } from './page-layouts-set-steps';
 import { checklistPage, cyclePage, funnelPage } from './page-layouts-set-steps-2';
-import { projectPlan } from './page-layouts-project-plan';
 
 export type StepsSetLayoutId =
-  | 'process'
-  | 'how-to'
-  | 'checklist'
-  | 'cycle'
-  | 'funnel'
-  | 'decision-flow'
-  | 'staircase'
-  | 'project-plan';
+  'process' | 'how-to' | 'checklist' | 'cycle' | 'funnel' | 'decision-flow' | 'staircase';
 
 // ---------- Decision Flow: yes or no questions that lead to the right answer.
 
@@ -379,14 +371,5 @@ export const STEPS_SET_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'Levels of skill or maturity. Not steps in order (Process). Fill title, lead, 5 levels, the goal.',
     build: (b: LayoutBox) => levelsPage(kit(b)),
-  },
-  {
-    id: 'project-plan',
-    category: 'time',
-    label: 'Project Plan',
-    description: 'Workstreams as bars across six weeks, a launch milestone and today',
-    whenToUse:
-      'Workstreams as bars across six weeks with a launch milestone; use for a dated schedule.',
-    build: (b: LayoutBox) => projectPlan(kit(b)),
   },
 ];

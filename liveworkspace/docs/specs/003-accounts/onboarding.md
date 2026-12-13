@@ -14,12 +14,17 @@ The engineering detail is in [blueprints/onboarding.md](blueprints/onboarding.md
   onboarding emails). An existing account has no `onboarding` key and never sees the flow.
 - **Shown once.** Signing up on liveworkspace.app's own pages ends at `/welcome` when the account's `onboarding` is
   `due`, instead of the Explorer's Home ([site.md "Accounts"](../010-site/site.md#accounts-sign-in-sign-up-consent)). The
-  check is made after sign-in has finished, never inside it. A sign-up through an app goes back to that app as it
-  always has; its Explorer Home then shows the **Finish setting up** card (below).
+  check is made after sign-in has finished, never inside it. A sign-up through an app goes back to that app, and the first
+  time its Explorer opens with the setup still `due` it sends the person to the welcome once (owner, 2026-12-12), on
+  liveworkspace.app, coming back to that page after (the welcome's `next` may be one of the products' own addresses);
+  once a tab, so a welcome that fails open never loops. Left part way, Home shows the **Finish setting up** card
+  (below).
 - **Fails open.** A read that fails, or takes longer than 1.5 seconds, means the person goes where they were going.
   The page itself shows the flow only after a read has succeeded and said it is due or under way; a failed read on
   the page goes on to the destination. It never shows a spinner that does not end.
 - **A missing key means not due.** Reset All Settings removes it, so a reset never brings the flow back.
+
+A sign-up through an app always gets the welcome too (owner, 2026-12-12: "I want it to always use the welcome screen"): when the sign-in's one-time hop sets the session on liveworkspace.app, a new account whose welcome is due goes to `/welcome?next=<the app's own address>` before the app (its address, not its callback: the callback's one-time code would expire while the welcome is open, and the app signs in again at once from the session), and a sign-in on liveworkspace.app's own page for an app does the same. Finishing, or Finish Later, carries on to the app.
 
 ## The flow
 
@@ -34,7 +39,7 @@ owner, 2026-12-11).
 1. **You.** Display name, the ten presence colours (the swatch row, the colour named), Show My Google Picture (only
    when the account has a Google picture), and the time zone the emails keep to, confirmed from the browser
    (one picker field, the clock in it and the zone in words, picked in place). Each sits on a tile of its own, the
-   tile Connect's services sit on. A live avatar: the initials in the colour, the cursor label with the name.
+   tile Connect's services sit on. A live avatar: the initials in the colour. The picture has no cursor and no time zone badge under the orbit (owner, 2026-12-12: visual noise).
    Saved through the profile API, the same as Settings › Profile. The ten colours orbit the avatar in the picture, and
    pressing one there picks it, as its swatch does.
 2. **Connect.** Google Drive (keep a copy of everything in your Drive,
@@ -46,7 +51,7 @@ owner, 2026-12-11).
    under them ("Drive and Google Sign-In open Google…") sits apart from the tiles. In the picture the three orbit the
    prism, and pressing one there does what its tile's action does (Connect, or turning notifications on).
 3. **Your AI.** Its line: "Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off."
-   Built-In AI (included, a daily allowance, no key), Your Own Key (Anthropic or OpenAI, billed by the
+   Built-In AI, titled **Built-In AI (Recommended)** for anyone unsure what a key is (owner, 2026-12-12) (included, a daily allowance, no key), Your Own Key (Anthropic or OpenAI, billed by the
    provider, no daily limit), or, under Your Own Key, **No AI** ("No AI features in any app, and nothing runs AI for
    you"; [ai-keys.md "No AI"](ai-keys.md#no-ai)), saved as the step is left (`PUT /api/account/ai-off`), and turned
    back off when the step is left on another choice. A step opened with No AI on starts on it. A key goes through the existing AI keys flow and nothing else
@@ -78,34 +83,54 @@ owner, 2026-12-11).
    together on shared files") and **No** ("Just me for now"). They are a radio pair (arrow keys move, Enter or Space
    presses); on a phone they stack full width. **No** moves on exactly as Skip does (the step is skipped). **Yes**
    slides into the team's fields (the same motion as a step change), with **Not now** to go back to the question.
-   Coming back to the step asks again, unless a team was made here, which it then shows. The fields: a team name, its organisation, emails to
-   invite (comma or space separated, up to 20), and a join-link switch (made when the team is made). Or skip and work
+   Coming back to the step asks again, unless a team was made here, which it then shows. The made team: on the left a
+   tile with a check that pops in, "<team> is ready" and the invites sent (or the organisation it waits for); a **Join
+   Link** tile (the link to copy, **Share** where the device has a share sheet, **Send by Email**, and "Works for 7
+   days"); and an **Invites Sent** tile of the addresses invited. On the right, stacked under them on a phone, **What
+   Happens Next**: four numbered steps (share the link, they join in one click, signing in or making an account first,
+   work together live, and change it any time from the team's People tab). The fields: a team name, its organisation, emails to
+   invite (up to 20, one at a time: Enter or **Add** takes the typed address out of the field into a list, and a
+   pasted list is taken whole; the list sits behind a people button at the field's right end, its badge the count, and
+   opens below the field, each address with its own remove and **Remove All** above them), and a join-link switch (made when the team is made). They sit in two
+   tiles, as the You step's fields do, side by side on a wide screen and stacked on a phone, each headed by an icon chip,
+   a title and a line: **Team** (its name and organisation, each field with its icon) and **People** (the emails, then
+   a **Join Link** row ("Anyone with the unique invitation link can join"), its link icon and words on the left and its switch on the right). Or skip and work
    solo. The organisation is the New Team dialog's own choice ([organisations.md](organisations.md)), through the same
-   teams client call: an optional **Organisation** field naming a new organisation the person runs ("Left empty, it is
-   named after the team"); and when the person already runs one or more organisations, an **Organisation** choice of
-   **A new organisation** (the default, its name field shown only then) or one of those, so the team is made inside
+   teams client call: an optional **Organisation** field naming a new organisation the person runs ("Leave it empty to
+   keep the team on its own, under My Work. Give it an organisation any time."), and left empty the team is made on
+   its own, with no organisation (organisations.md "What an organisation is"); and when the person already runs one or more organisations, an **Organisation** choice of
+   **A New Organisation** (the default, its name field shown only then) or one of those, so the team is made inside
    the one picked. Each is a field of its own on a phone. The new organisation's name is checked as it is typed, as
    New Team's is: one already taken says "An organisation with this name already exists. Ask its admins to add this
    team." and Continue asks to join it instead (the team is made on its own, waiting for that organisation's admins);
    one the person runs is made in directly ([organisations.md](organisations.md#organisation-names-are-unique)).
-6. **Start.** Each app shown with its own picture and a template to start from; the chosen one opens when the flow
-   finishes, as a new item already made from that template: Flowchart (livediagram), Kanban Board (liveplanner), Slide
-   Deck (livedocuments), Logo Design (livedesign), Virtual Office (livehuddle) and the Company Wiki structure
-   (liveknowledge). Each app's own `/new` link opens it (`?template=<kind>`, liveknowledge's `?structure=<id>`), never
-   the start's picker. Pressing an app's prism in the picture picks it. Under it, as a secondary row, **Or Bring Work In**: Notion, Confluence and a Markdown folder (a new
-   knowledgebase in liveknowledge, whose start offers Import from each) and draw.io (livediagram's own import page).
+6. **Start: "Create your first masterpiece."** (owner, 2026-12-12). The picture shows the six apps by name only, none
+   chosen at first; pressing one chooses it (raised and lit), pressing it again shows every app again. Nothing is
+   picked for the person: the button reads **Pick a Starting Point** and waits until a tile is chosen, then reads
+   **Open <template>**. Each tile is a start from that app's welcome manifest (`@<app>/templates/welcome.json`), opened
+   by its own `/new` link as a new item already made from it.
+   - **No app chosen:** two rows, a column per app: each app's own Blank (Blank Diagram, Blank Plan, Blank Slide Deck,
+     Blank Logo, Blank Space, Blank Knowledgebase), then its most popular template, each naming its app.
+   - **One app chosen:** its own Blank first, then its Popular templates, up to ten, five larger tiles a row with the
+     description over two lines; an **All Apps** link above goes back, and its last tile, **All Templates** (its previews fanned behind an arrow), opens the app's New
+     on its start-with screen (its `allTemplatesHref`), marking Start done.
+   - **Or Bring Work In**, one panel with its label beside its sources (each opening in a new tab), follows the chosen app: Notion, Confluence and a Markdown folder (each a new
+     knowledgebase in liveknowledge that opens Import straight on that source,
+     `/new?blank=1&import=notion|confluence|markdown-folder`) with no app or liveknowledge chosen; draw.io (livediagram's
+     own import page) with no app or livediagram chosen; none for an app without sources.
 
-**Finish.** "You are all set, <first name>." Every beam turns inward. After Start's **Open <template>** the chosen
-start opens by itself two seconds later (the lede says so), with **Open <template>** to go at once and **Go to Home**
-for the Explorer; after Start's Skip nothing opens by itself. Steps that were skipped are named in one plain line,
-with where to finish them: "You skipped Team." / "You skipped Team and Start." / "You skipped Connect, Team and
-Start.", then "Pick them up any time from Finish setting up on Home." ("it" for one). Nothing skipped, no line.
+**No finish screen** (owner, 2026-12-12: "once they select a template on the previous screen just take them to it right
+away"). Start's **Open <template>** marks the setup done and opens the chosen start in its app at once; Start's Skip
+marks it done and goes where the welcome was headed (`next`, else Home). Steps that were skipped stay on Home's
+Finish setting up card. An old `?step=finish` address still shows the finish's last words, with **Go to Home**.
 
 ### Invited
 
 When an invitation is waiting, **Begin** opens it before the steps: "<team> is waiting for you.", who invited the
-person, the team's members and when it ends. **Join <team>** joins and goes straight to the team's space in the
-Explorer; the Team step counts as done, the setup is left for later, and Home shows the Finish setting up card.
+person, the team's members and when it ends. **Join <team>** joins and the welcome carries on to You (owner, 2026-12-12):
+the Team step counts as done, and the invitation leaves the Team step's list. Joining one from the Team step does the
+same and moves on to the next step. The Team step's line for someone already in teams reads "You are already in <n>
+team(s), would you like to make another?".
 **Set up my profile first** carries on to You, and the Team step still lists the invitation first. The invitation
 is not one of the six steps, like Welcome.
 
@@ -139,7 +164,7 @@ once the flow finishes. Every app's Explorer shows it, since the Explorer is bui
 
 ### Reopening
 
-Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile's **Set Up liveworkspace** link open
+Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile's **Set Up liveworkspace** row (the whole row is the link, with a navigation chevron on its right) open
 `/welcome` at the first step, whatever the state; finishing it again changes nothing else.
 
 ## Behaviour
@@ -189,4 +214,8 @@ Help's "Set Up liveworkspace" article (Getting Started) and Settings › Profile
   is the way out).
 - **Telemetry.** liveworkspace.app's own `Onboarding` events ([008-telemetry](../008-telemetry/telemetry.md)):
   `Reached`, `Skipped` and `Completed` with the step (`Welcome`, `You`, `Connect`, `Ai`, `Tools`, `Team`, `Start`),
-  and `Left` with the step Finish Later was pressed on. Never a name, an address, a key or a team.
+  and `Left` with the step Finish Later was pressed on. Never a name, an address, a key or a team. What people choose
+  inside the steps (owner, 2026-12-12), `Onboarding·Selected` by kind: `Start.App`, `Start.Blank`, `Start.Template`,
+  `Start.AllTemplates`, `Start.Import`; `Ai.BuiltIn`, `Ai.OwnKey`, `Ai.Off`; `Connect.Google`, `Connect.Drive`,
+  `Connect.Push`; `Tools.Mcp`, `Tools.Cli` (copied); `Team.Created`, `Team.Joined`, `Team.Invited`. Never which
+  template. The All Apps dashboard's Onboarding tab lists them under the steps.

@@ -140,6 +140,7 @@ test('a draw.io library becomes a shape library, placed from My shapes', async (
     .getByRole('button', { name: 'Delete House shapes' })
     .click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('No shape libraries yet')).toBeVisible();
+  // Nothing left in My Work's Shapes: one empty state for both sections (owner, 2026-12-12).
+  await expect(page.getByText('No shapes yet')).toBeVisible();
   expectNoPageErrors(pageErrors);
 });

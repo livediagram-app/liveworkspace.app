@@ -270,6 +270,7 @@ export const EllipsisIcon = lucide(
 );
 export const ChevronDownIcon = lucide(<path d="m6 9 6 6 6-6" />, 12);
 export const ChevronRightIcon = lucide(<path d="m9 18 6-6-6-6" />, 12);
+export const ArrowRightIcon = lucide(<path d="M5 12h14M13 6l6 6-6 6" />, 14);
 export const LinkIcon = lucide(
   <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />,
   13,

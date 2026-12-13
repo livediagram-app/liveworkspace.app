@@ -16,7 +16,7 @@ const linkClass =
 export function Footer({ base = '' }: { base?: string }) {
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr_1fr] sm:px-6">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr] sm:px-6">
         <div>
           <Wordmark />
           <p className="mt-3 max-w-xs text-sm text-slate-500 dark:text-slate-400">
@@ -49,12 +49,18 @@ export function Footer({ base = '' }: { base?: string }) {
           <a href={`${base}/community`} className={linkClass}>
             Community
           </a>
-          <a href={`${base}/telemetry`} className={linkClass}>
-            Telemetry
-          </a>
           <a href={`${base}/help`} className={linkClass}>
             Help
           </a>
+          <a href={`${base}/status`} className={linkClass}>
+            Status
+          </a>
+          <a href={`${base}/telemetry`} className={linkClass}>
+            Telemetry
+          </a>
+        </FooterColumn>
+        {/* Platform split in two (owner, 2026-12-12): what the platform is, and the ways to build on it. */}
+        <FooterColumn title="Developers">
           {/* The one MCP, for every app (liveworkspace/docs/specs/010-site/site.md "Build with AI"). */}
           <a href={`${base}/ai`} className={linkClass}>
             Build with AI
@@ -66,9 +72,6 @@ export function Footer({ base = '' }: { base?: string }) {
           </a>
           <a href={`${base}/extension`} className={linkClass}>
             Web Extension
-          </a>
-          <a href={`${base}/status`} className={linkClass}>
-            Status
           </a>
         </FooterColumn>
         <FooterColumn title="Legal">

@@ -78,8 +78,7 @@ export function assetKindsOf(host: LibraryHostProps, space: TrashSpace): AssetKi
 
 /** An Assets kind of a space, as a view. Brand is a team's page's own (My Work has none: its Images stand in). */
 export function assetViewOf(kind: AssetKind, team: string | null): ExplorerView {
-  if (kind === 'brand')
-    return team ? { kind: 'team', id: team, tab: 'brand' } : { kind: 'gallery' };
+  if (kind === 'brand') return team ? { kind: 'team', id: team, tab: 'brand' } : { kind: 'brand' };
   return team ? { kind, team } : { kind };
 }
 
@@ -94,6 +93,8 @@ export function spaceTabOfView(view: ExplorerView): { space: TrashSpace; tab: Sp
       return { space: { team: null }, tab: 'files' };
     case 'usage':
       return { space: { team: null }, tab: 'usage' };
+    case 'brand':
+      return { space: { team: null }, tab: 'assets' };
     case 'team':
       if (view.folderId) return null;
       return {
@@ -129,6 +130,7 @@ export function assetsViewOf(
 /** The Assets kind a view is, or null for any other view: a team's Brand is its team view at `tab: 'brand'`. */
 export function assetKindOfView(view: ExplorerView): AssetKind | null {
   if (view.kind === 'team') return !view.folderId && view.tab === 'brand' ? 'brand' : null;
+  if (view.kind === 'brand') return 'brand';
   return view.kind === 'gallery' || view.kind === 'shape-libraries' || view.kind === 'walkthroughs'
     ? view.kind
     : null;

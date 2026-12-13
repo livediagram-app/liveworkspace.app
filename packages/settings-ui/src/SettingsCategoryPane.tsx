@@ -107,7 +107,9 @@ export function SettingsCategoryPane({
         return (
           <section
             key={group.section ?? groupIndex}
-            className="flex flex-col gap-2"
+            // A row with nothing to show for this person leaves `data-settings-hide-section` in its cell, and the whole
+            // section goes, heading and note too (Your Teams with no teams, owner 2026-12-12).
+            className="flex flex-col gap-2 has-[[data-settings-hide-section]]:hidden"
             {...(sectionId ? { 'data-settings-section': sectionId } : {})}
           >
             {group.section ? (

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   ACCOUNT_ROUTE,
   explorerHomeHref,
+  explorerRedirect,
   EXPLORER_ROUTE,
   locationOnApp,
   PRODUCTION_WORKSPACE_ORIGIN,
@@ -141,12 +142,12 @@ describe('forwarding', () => {
   it('keeps the path and the query, and asks production when no origin is named', async () => {
     const doFetch = upstream();
     const res = await routeToWorkspace(
-      new Request('https://liveplanner.app/explorer/team?id=t1&folder=f2#x'),
+      new Request('https://liveplanner.app/explorer/offline?folder=f2#x'),
       { app: 'liveplanner', fetch: doFetch },
     );
     expect(res?.status).toBe(200);
     const sent = doFetch.mock.calls[0]![0] as Request;
-    expect(sent.url).toBe(`${PRODUCTION_WORKSPACE_ORIGIN}/explorer/team?id=t1&folder=f2`);
+    expect(sent.url).toBe(`${PRODUCTION_WORKSPACE_ORIGIN}/explorer/offline?folder=f2`);
     expect(sent.headers.get(WORKSPACE_PROXY_HEADER)).toBe('liveplanner');
     expect(sent.headers.get('X-Forwarded-Host')).toBe('liveplanner.app');
     expect(sent.redirect).toBe('manual');
@@ -258,16 +259,16 @@ describe('redirects stay on the app', () => {
       new Response(null, {
         status: 307,
         headers: {
-          Location: 'https://liveworkspace.app/explorer/recent',
+          Location: 'https://liveworkspace.app/explorer/offline',
         },
       }),
     );
-    const res = await routeToWorkspace(new Request('https://liveplanner.app/explorer/recent/'), {
+    const res = await routeToWorkspace(new Request('https://liveplanner.app/explorer/offline/'), {
       app: 'liveplanner',
       fetch: doFetch,
     });
     expect(res?.status).toBe(307);
-    expect(res?.headers.get('Location')).toBe('/explorer/recent');
+    expect(res?.headers.get('Location')).toBe('/explorer/offline');
   });
 });
 
@@ -275,7 +276,7 @@ describe('no loops', () => {
   it('refuses a request already forwarded once', async () => {
     const doFetch = upstream();
     const res = await routeToWorkspace(
-      new Request('https://liveplanner.app/explorer', {
+      new Request('https://liveplanner.app/explorer/offline', {
         headers: { [WORKSPACE_PROXY_HEADER]: 'liveplanner' },
       }),
       { app: 'liveplanner', fetch: doFetch },
@@ -286,7 +287,7 @@ describe('no loops', () => {
 
   it('refuses when the origin named is the router itself', async () => {
     const doFetch = upstream();
-    const res = await routeToWorkspace(new Request('http://localhost:3200/explorer'), {
+    const res = await routeToWorkspace(new Request('http://localhost:3200/explorer/offline'), {
       app: 'liveplanner',
       origin: 'http://localhost:3200',
       fetch: doFetch,
@@ -557,5 +558,34 @@ describe('forwardToDrive', () => {
     expect(isDrivePath('/api/drive')).toBe(true);
     expect(isDrivePath('/api/drive/marks')).toBe(true);
     expect(isDrivePath('/api/drivex')).toBe(false);
+  });
+});
+
+describe('the Explorer lives on liveworkspace.app', () => {
+  it('sends an app’s /explorer there, opened for the app, path and query kept', async () => {
+    const doFetch = upstream();
+    const res = await routeToWorkspace(
+      new Request('https://liveplanner.app/explorer/team?id=t1&folder=f2'),
+      { app: 'liveplanner', fetch: doFetch },
+    );
+    expect(res?.status).toBe(302);
+    expect(res?.headers.get('Location')).toBe(
+      `${PRODUCTION_WORKSPACE_ORIGIN}/explorer/team?id=t1&folder=f2&from=liveplanner`,
+    );
+    expect(doFetch).not.toHaveBeenCalled();
+  });
+
+  it('sends Home there from the bare address, to the router’s own liveworkspace', () => {
+    const res = explorerRedirect(
+      new URL('http://localhost:3200/explorer'),
+      'liveplanner',
+      'http://localhost:3000',
+    );
+    expect(res?.headers.get('Location')).toBe('http://localhost:3000/explorer?from=liveplanner');
+  });
+
+  it('keeps Offline and a page’s payloads on the app’s address', () => {
+    for (const path of ['/explorer/offline', '/explorer/offline/f1', '/explorer/recent.txt'])
+      expect(explorerRedirect(new URL(`https://liveplanner.app${path}`), 'liveplanner')).toBeNull();
   });
 });

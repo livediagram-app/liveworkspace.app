@@ -2,7 +2,7 @@
 // Upgrade to Pro on a Free space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard",
 // Work Tracker 1757): My Work on Free offers Upgrade to Pro, a Free team's admin Upgrade Team (or its organisation's
 // Teams tab, when the organisation already pays), its member Ask an Admin; nothing on a paid space, with Pro off or
-// while the plan loads; Not Now hides it on that space for 14 days.
+// while the plan loads.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
@@ -21,20 +21,13 @@ import type { TeamDetails, TeamsHost } from '../../data/teams';
 import { createFakeIndex, makeItem } from '../../test/fakeClient';
 import type { ExplorerView } from '../../views';
 import { Explorer } from '../Explorer';
-import {
-  DASH_PRO_SNOOZE_DAYS,
-  dashProGains,
-  dashProKey,
-  dashProOffer,
-  dashProSnoozed,
-} from './pro-offer';
+import { dashProFeatures, dashProOffer } from './pro-offer';
 
 proOnForTests();
 afterEach(cleanup);
 
 const TEAM_ID = GARDEN.slice(2);
 const ORG = 'org_north';
-const DAY = 24 * 60 * 60 * 1000;
 
 function details(myRole: 'admin' | 'member'): TeamDetails {
   return {
@@ -103,9 +96,9 @@ function open(
 const MY_WORK: ExplorerView = { kind: 'dashboard' };
 const GARDEN_DASH: ExplorerView = { kind: 'team', id: TEAM_ID };
 const card = () => document.querySelector<HTMLElement>('[data-space-dash-pro]');
-// The Dashboard has drawn (its stats row), so a card that isn't there won't come.
+// The Dashboard has drawn (its widgets: a team's has no stats row), so a card that isn't there won't come.
 const dashDrawn = () =>
-  waitFor(() => expect(document.querySelector('[data-space-dash-stats]')).toBeTruthy());
+  waitFor(() => expect(document.querySelector('[data-space-widget="changed"]')).toBeTruthy());
 
 function billing(tier: 'free' | 'team'): OrganisationBilling {
   return {
@@ -129,13 +122,14 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     open(MY_WORK, { me: meResponse() });
     const section = await screen.findByRole('region', { name: 'Upgrade to Pro' });
     expect(section.getAttribute('data-space-dash-pro')).toBe('me');
-    expect(within(section).getByText('Free Plan')).toBeTruthy();
+    expect(within(section).getByText('You’re on the Free Plan')).toBeTruthy();
     expect(within(section).getByText('Pro raises your limits in every app.')).toBeTruthy();
-    // Free's figure beside Pro's, from the comparison's own table.
-    const storage = section.querySelector('[data-space-dash-pro-gain="imageStorageBytes"]');
-    expect(storage?.textContent).toBe('Image StorageFree: 500 MB→, Pro: 25 GB');
-    expect(section.querySelector('[data-space-dash-pro-gain="trashDays"]')?.textContent).toContain(
-      '30 days',
+    // The four biggest steps up, figures from the tiers' own table.
+    expect(section.querySelector('[data-space-dash-pro-gain="storage"]')?.textContent).toContain(
+      '25 GB of Storage',
+    );
+    expect(section.querySelector('[data-space-dash-pro-gain="history"]')?.textContent).toContain(
+      'Unlimited Version History',
     );
     fireEvent.click(within(section).getByRole('button', { name: 'Upgrade to Pro' }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
@@ -152,24 +146,21 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     expect(
       within(section).getByText('Pro for Teams raises the team’s limits in every app.'),
     ).toBeTruthy();
-    expect(
-      section.querySelector('[data-space-dash-pro-gain="imageStorageBytes"]')?.textContent,
-    ).toContain('25 GB a member');
+    expect(section.querySelector('[data-space-dash-pro-gain="storage"]')?.textContent).toContain(
+      '25 GB of Storage Each',
+    );
     fireEvent.click(within(section).getByRole('button', { name: 'Upgrade Team' }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
-  it('offers a Free team’s member Ask an Admin', async () => {
+  it('shows a Free team’s member who isn’t its admin no advert (owner, 2026-12-12)', async () => {
     open(
       GARDEN_DASH,
       { me: meResponse({ teams: [team(GARDEN, 'Garden', 'member')] }) },
       teamsHost('member'),
     );
-    const section = await screen.findByRole('region', { name: 'Upgrade to Pro for Teams' });
-    expect(section.getAttribute('data-space-dash-pro')).toBe('member');
-    expect(within(section).queryByRole('button', { name: 'Upgrade Team' })).toBeNull();
-    fireEvent.click(within(section).getByRole('button', { name: 'Ask an Admin' }));
-    expect(await screen.findByRole('dialog')).toBeTruthy();
+    await screen.findAllByRole('region');
+    expect(screen.queryByRole('region', { name: 'Upgrade to Pro for Teams' })).toBeNull();
   });
 
   it('sends an admin who runs a paying organisation to its Billing, to include the team', async () => {
@@ -254,27 +245,10 @@ describe('The Dashboard’s Upgrade to Pro', () => {
     expect(card()).toBeNull();
   });
 
-  it('Not Now hides it on this space for 14 days, and it comes back after', async () => {
+  it('has no Not Now: it stays while the space is on Free', async () => {
     open(MY_WORK, { me: meResponse() });
     const section = await screen.findByRole('region', { name: 'Upgrade to Pro' });
-    fireEvent.click(
-      within(section).getByRole('button', {
-        name: `Not Now: hide for ${DASH_PRO_SNOOZE_DAYS} days`,
-      }),
-    );
-    await waitFor(() => expect(card()).toBeNull());
-    const stored = localStorage.getItem(dashProKey(null));
-    expect(Number(stored)).toBeGreaterThan(0);
-    // Opened again: still hidden.
-    cleanup();
-    open(MY_WORK, { me: meResponse() });
-    await dashDrawn();
-    expect(card()).toBeNull();
-    // Fifteen days on, it is back.
-    cleanup();
-    localStorage.setItem(dashProKey(null), String(Date.now() - 15 * DAY));
-    open(MY_WORK, { me: meResponse() });
-    expect(await screen.findByRole('region', { name: 'Upgrade to Pro' })).toBeTruthy();
+    expect(within(section).queryByRole('button', { name: /Not Now/ })).toBeNull();
   });
 });
 
@@ -285,28 +259,13 @@ describe('pro-offer', () => {
     expect(dashProOffer({ status: 'error' }, null)).toBeNull();
   });
 
-  it('keys Not Now per space', () => {
-    expect(dashProKey(null)).toBe('liveworkspace:explorer-dash-pro-hidden:personal');
-    expect(dashProKey('t1')).toBe('liveworkspace:explorer-dash-pro-hidden:t1');
-  });
-
-  it('holds Not Now for 14 days, and never for a value that isn’t a time or one far ahead', () => {
-    const now = Date.UTC(2026, 11, 12);
-    expect(dashProSnoozed(null, now)).toBe(false);
-    expect(dashProSnoozed('soon', now)).toBe(false);
-    expect(dashProSnoozed('0', now)).toBe(false);
-    expect(dashProSnoozed(String(now - 13 * DAY), now)).toBe(true);
-    expect(dashProSnoozed(String(now - 14 * DAY), now)).toBe(false);
-    expect(dashProSnoozed(String(now + DAY), now)).toBe(true);
-    expect(dashProSnoozed(String(now + 30 * DAY), now)).toBe(false);
-  });
-
-  it('words the gains from the comparison’s table', () => {
-    expect(dashProGains('pro').map((g) => `${g.label}: ${g.now} → ${g.then}`)).toEqual([
-      'Image Storage: 500 MB → 25 GB',
-      'Trash: 7 days → 30 days',
-      'AI Credits: 50 a month → 500 a month',
+  it('names the four biggest steps up from the tiers’ table', () => {
+    expect(dashProFeatures('pro').map((f) => f.title)).toEqual([
+      'Unlimited Version History',
+      '10× the AI',
+      '25 GB of Storage',
+      'Publish to the Web',
     ]);
-    expect(dashProGains('team')[2]?.then).toBe('500 a member');
+    expect(dashProFeatures('team')[2]?.title).toBe('25 GB of Storage Each');
   });
 });

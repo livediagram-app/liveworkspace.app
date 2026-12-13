@@ -4,7 +4,7 @@
 // a new pick rises and grows into place over `long`. Part of the welcome's stage (../art.tsx).
 
 import type { BrandApp } from '@liveworkspace/brand';
-import { appGlow, At, Beams, Cursor, Halo, Prism, StageLabel, WELCOME_APPS } from '../stage-parts';
+import { appGlow, At, Beams, Halo, Prism, StageLabel, WELCOME_APPS } from '../stage-parts';
 import { type ArtItems, type ArtState, W, H, CY, PW, PH, PCX, ArtButton, Frame } from './frame';
 
 const START_XS = [70, 240, 410, 590, 760, 930];
@@ -20,29 +20,41 @@ export function StartArt({
   phone: boolean;
   items?: ArtItems;
 }) {
-  const chosen = me.start.app;
+  // The app chosen at the top, or none (owner, 2026-12-12): nothing is raised until one is.
+  const chosen = me.start.focus ?? null;
   const interactive = WELCOME_APPS.some((a) => items[a]);
   const label = interactive ? 'Where to start, in the picture' : undefined;
   if (phone) {
-    const others = WELCOME_APPS.filter((a) => a !== chosen);
+    // A row of the six apps, the chosen one lit.
     return (
       <Frame width={PW} height={PH} label={label}>
-        <div aria-hidden>
-          <Halo x={PCX} y={84} r={120} color={appGlow(chosen)} alpha={0.3} darkAlpha={0.45} />
-          <At key={chosen} x={PCX - 56} y={18} className="wl-pop">
-            <Prism app={chosen} size={112} />
+        {chosen ? (
+          <div aria-hidden>
+            <Halo x={PCX} y={110} r={120} color={appGlow(chosen)} alpha={0.3} darkAlpha={0.45} />
+          </div>
+        ) : null}
+        {WELCOME_APPS.map((app, k) => {
+          const x = PCX - 150 + k * 60;
+          const picked = app === chosen;
+          return (
+            <div key={app}>
+              <At x={x - 26} y={84} className="wl-ease">
+                <ArtButton item={items[app]} size={52}>
+                  <Prism
+                    app={app}
+                    size={picked ? 48 : 38}
+                    className={picked || !chosen ? '' : 'opacity-60'}
+                  />
+                </ArtButton>
+              </At>
+            </div>
+          );
+        })}
+        {chosen ? (
+          <At x={PCX - 120} y={150} className="flex w-[240px] justify-center" aria-hidden>
+            <StageLabel title={chosen} />
           </At>
-          <At x={PCX - 120} y={140} className="flex w-[240px] justify-center">
-            <StageLabel title={me.start.label} sub={chosen} />
-          </At>
-        </div>
-        {others.map((app, k) => (
-          <At key={app} x={PCX - 120 + k * 60 - 22} y={214 - 22} className="wl-ease">
-            <ArtButton item={items[app]} size={44}>
-              <Prism app={app} size={34} className="opacity-70" />
-            </ArtButton>
-          </At>
-        ))}
+        ) : null}
       </Frame>
     );
   }
@@ -94,7 +106,8 @@ export function StartArt({
                 y={picked ? top + BIG + 14 : CY + 30 + SMALL + 14}
                 className="wl-ease flex w-40 justify-center"
               >
-                <StageLabel title={startLabelFor(app)} sub={app} />
+                {/* The app's name alone (owner, 2026-12-12): its templates are below. */}
+                <StageLabel title={app} />
               </At>
             </div>
             <At x={x - BIG / 2} y={top} className="wl-ease" style={{ transform }}>
@@ -105,15 +118,6 @@ export function StartArt({
           </div>
         );
       })}
-      <At
-        aria-hidden
-        x={START_XS[WELCOME_APPS.indexOf(chosen)]! + 36}
-        y={CY + 14}
-        className="wl-ease"
-        style={{ zIndex: 4 }}
-      >
-        <Cursor fill={me.colour.deep} size={24} />
-      </At>
     </Frame>
   );
 }
