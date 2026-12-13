@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MyTeams, TeamDetails, TeamsHost } from '../data/teams';
 import { teamChanges } from '../data/teamChanges';
@@ -8,7 +8,12 @@ import { Explorer } from '../explorer/Explorer';
 import { matchOf } from './organisation-name';
 import { noticeWords, requestWords } from '../organisations/OrganisationInbox';
 import { organisationInboxCount } from '../organisations/inbox-count';
-import { askChangeOrganisation } from './change-organisation-ask';
+import {
+  askChangeOrganisation,
+  askTeamPage,
+  clearTeamPageAsk,
+  teamPageAsked,
+} from './change-organisation-ask';
 
 /** New Team's Organisation Name field, after turning Add to Organisation on. */
 function organisationField(form: HTMLElement) {
@@ -130,7 +135,10 @@ beforeEach(() => {
   localStorage.clear();
   search.mockClear();
 });
-afterEach(() => teamChanges.reset());
+afterEach(() => {
+  teamChanges.reset();
+  clearTeamPageAsk('t1');
+});
 
 describe('matchOf', () => {
   it('tells a free name, another’s and one the person runs apart', () => {
@@ -239,7 +247,9 @@ describe('a team’s organisation', () => {
     cleanup();
     page({ kind: 'team', id: 't1' }, fakeHost(details({})));
     const dialog = await screen.findByRole('dialog', { name: 'Change Organisation' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    // Once it has settled (the keyboard in it), so Cancel reaches the dialog on show.
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Cancel' }));
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Change Organisation' })).toBeNull(),
     );
@@ -247,6 +257,13 @@ describe('a team’s organisation', () => {
     page({ kind: 'team', id: 't1' }, fakeHost(details({})));
     expect(await screen.findByRole('button', { name: 'Design options' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Change Organisation' })).toBeNull();
+  });
+
+  it('opens Change Organisation asked for by the Inbox while the team’s page is already open', async () => {
+    page({ kind: 'team', id: 't1' }, fakeHost(details({})));
+    expect(await screen.findByRole('button', { name: 'Design options' })).toBeTruthy();
+    act(() => askChangeOrganisation('t1'));
+    expect(await screen.findByRole('dialog', { name: 'Change Organisation' })).toBeTruthy();
   });
 
   async function openChange(host: TeamsHost) {
@@ -324,6 +341,86 @@ describe('a team’s organisation', () => {
     fireEvent.click(options);
     await screen.findByRole('menu');
     expect(screen.queryByRole('menuitem', { name: 'Change Organisation' })).toBeNull();
+  });
+});
+
+// The sidebar's team menu (one-explorer.md "Row menus"): each team action opens the team's page with its dialog open,
+// whether that page is open already or not (Work Tracker 1783: opening a page that is open doesn't mount it again).
+describe('the sidebar’s team menu', () => {
+  const actions = [
+    ['Edit Team', 'Edit Team'],
+    ['Invite Link', /Invite by Link/],
+    ['Change Organisation', 'Change Organisation'],
+    ['Leave Team', 'Leave Team?'],
+    ['Delete Team', 'Delete Team?'],
+  ] as const;
+
+  async function choose(action: string) {
+    // The row is drawn again as the person's teams load: open its menu once it has settled.
+    await screen.findByRole('treeitem', { name: /Design/ });
+    await waitFor(() => {
+      const trigger = screen.getByRole('button', { name: 'Menu for Design' });
+      if (trigger.getAttribute('aria-expanded') !== 'true') fireEvent.click(trigger);
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    });
+    const menu = await screen.findByRole('menu', { name: 'Actions for Design' });
+    fireEvent.click(await within(menu).findByRole('menuitem', { name: action }));
+  }
+
+  // Escape once the dialog has taken the keyboard (it closes the dialog on top, read as it settles).
+  async function escape(dialog: string | RegExp) {
+    const open = await screen.findByRole('dialog', { name: dialog });
+    await waitFor(() => expect(open.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(open, { key: 'Escape' });
+  }
+
+  it.each(actions)('opens %s with the team’s page already open', async (action, dialog) => {
+    const onNavigate = page({ kind: 'team', id: 't1' }, fakeHost());
+    expect(await screen.findByRole('button', { name: 'Design options' })).toBeTruthy();
+    await choose(action);
+    expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't1' }, expect.any(String));
+    // Taken once its dialog closes: the page opening again opens nothing.
+    await escape(dialog);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: dialog })).toBeNull());
+    expect(teamPageAsked('t1')).toBeNull();
+    cleanup();
+    page({ kind: 'team', id: 't1' }, fakeHost());
+    expect(await screen.findByRole('button', { name: 'Design options' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: dialog })).toBeNull();
+  });
+
+  it.each(actions)('opens %s from another page, with the team’s page', async (action, dialog) => {
+    const onNavigate = page({ kind: 'all' }, fakeHost());
+    await choose(action);
+    expect(onNavigate).toHaveBeenCalledWith({ kind: 'team', id: 't1' }, expect.any(String));
+    cleanup();
+    page({ kind: 'team', id: 't1' }, fakeHost());
+    await escape(dialog);
+    await waitFor(() => expect(teamPageAsked('t1')).toBeNull());
+  });
+
+  it('opens nothing for an ask the person may not act on, and drops it', async () => {
+    page({ kind: 'team', id: 't1' }, fakeHost(details({ myRole: 'member' })));
+    expect(await screen.findByRole('button', { name: 'Design options' })).toBeTruthy();
+    act(() => askTeamPage('t1', 'delete'));
+    await waitFor(() => expect(teamPageAsked('t1')).toBeNull());
+    expect(screen.queryByRole('dialog', { name: 'Delete Team?' })).toBeNull();
+  });
+  it('opens no Leave Team for the last admin of a team with others in it, and drops the ask', async () => {
+    const team = details();
+    team.members.push({
+      id: 'm2',
+      userId: 'user_two',
+      email: 'two@x.test',
+      name: 'Jo Roe',
+      role: 'member',
+      status: 'joined',
+    });
+    page({ kind: 'team', id: 't1' }, fakeHost(team));
+    expect(await screen.findByRole('button', { name: 'Design options' })).toBeTruthy();
+    act(() => askTeamPage('t1', 'leave'));
+    await waitFor(() => expect(teamPageAsked('t1')).toBeNull());
+    expect(screen.queryByRole('dialog', { name: 'Leave Team?' })).toBeNull();
   });
 });
 

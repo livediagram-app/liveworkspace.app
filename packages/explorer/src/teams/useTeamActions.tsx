@@ -6,7 +6,16 @@
 // hook, so the team's page (teams/page/) and the panel's Members card (TeamCard.tsx) act and word every question the
 // same way.
 
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import {
   teamErrorMessage,
@@ -21,9 +30,10 @@ import { InviteLinkDialog } from './InviteLinkDialog';
 import { deleteCopy, lastAdmin, memberName, removalCopy, removalOf } from './rules';
 import { TeamFormDialog } from './TeamFormDialog';
 import {
-  clearChangeOrganisationAsk,
   clearTeamPageAsk,
+  subscribeTeamPageAsk,
   teamPageAsked,
+  type TeamPageAsk,
 } from './change-organisation-ask';
 
 // Change Organisation's dialog, loaded only when it opens (organisations.md "Changing a team's organisation").
@@ -69,34 +79,58 @@ export function useTeamActions({
   reload,
   viewerId,
   onGone,
+  takesAsks = false,
 }: {
   details: TeamDetails;
   reload: () => void;
   viewerId?: string | null;
   onGone: () => void;
+  /** The team's page: it opens the dialog the sidebar's team menu or the Inbox asked for (change-organisation-ask). */
+  takesAsks?: boolean;
 }): TeamActions {
   const teams = useTeams();
   const toast = useToast();
   const { team } = details;
   const admin = team.myRole === 'admin';
   const rule = lastAdmin(details.members, team.myMemberId);
-  // Opened from the Inbox's "Change Organisation" on a declined request: the dialog opens with the team's page.
   const me = details.members.find((m) => m.id === team.myMemberId);
-  // Opened from the sidebar's team menu, or the Inbox's "Change Organisation": that dialog opens with the page.
-  const [asking, setAsking] = useState<Asking>(() => {
-    const ask = teamPageAsked(team.id);
+  // The dialog an ask opens, if the person may: Leave Team when they may leave, the rest for its admins.
+  const fromAsk = (ask: TeamPageAsk | null): Asking => {
     if (!ask) return null;
-    if (ask === 'leave') {
-      return me && lastAdmin(details.members, team.myMemberId).canLeave
-        ? { kind: 'remove', member: me, self: true }
-        : null;
-    }
+    if (ask === 'leave')
+      return me && rule.canLeave ? { kind: 'remove', member: me, self: true } : null;
     return admin ? { kind: ask } : null;
-  });
-  // Taken once its dialog closes (or at once when it opened none), not as the page mounts: the page can mount twice.
+  };
+  const fromAskNow = useRef(fromAsk);
   useEffect(() => {
-    if (asking === null) clearTeamPageAsk(team.id);
-  }, [asking, team.id]);
+    fromAskNow.current = fromAsk;
+  });
+  // Opened from the sidebar's team menu, or the Inbox's "Change Organisation": that dialog opens with the page, and
+  // when the page is already open, as the ask arrives (opening it again doesn't mount it again: Work Tracker 1783).
+  const pending = useSyncExternalStore(
+    subscribeTeamPageAsk,
+    () => (takesAsks ? teamPageAsked(team.id) : null),
+    () => null,
+  );
+  const [asking, setAsking] = useState<Asking>(() =>
+    takesAsks ? fromAsk(teamPageAsked(team.id)) : null,
+  );
+  useEffect(() => {
+    if (!pending) return;
+    const next = fromAskNow.current(pending);
+    if (!next) clearTeamPageAsk(team.id);
+    else setAsking((now) => (now?.kind === next.kind ? now : next));
+  }, [pending, team.id]);
+  // Taken once its dialog closes, not as the page mounts: the page can mount twice as it opens, and the second mount
+  // must still open it. A later visit then opens nothing.
+  const wasAsking = useRef(asking !== null);
+  useEffect(() => {
+    if (asking) wasAsking.current = true;
+    else if (wasAsking.current) {
+      wasAsking.current = false;
+      if (takesAsks) clearTeamPageAsk(team.id);
+    }
+  }, [asking, team.id, takesAsks]);
   const homeRef = useRef<HTMLButtonElement | null>(null);
   const isSelf = (m: TeamMember) =>
     (team.myMemberId !== null && m.id === team.myMemberId) ||
@@ -252,12 +286,7 @@ export function useTeamActions({
               organisation: organisationName,
               pending: team.pendingOrganisation ?? null,
             }}
-            onClose={() => {
-              // The Inbox's ask is taken once the dialog closes, not as the page mounts: the team's page can mount
-              // twice as it opens, and the second mount must still open the dialog.
-              clearChangeOrganisationAsk(team.id);
-              setAsking(null);
-            }}
+            onClose={() => setAsking(null)}
             onDone={reload}
           />
         </Suspense>

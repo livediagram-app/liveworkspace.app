@@ -85,7 +85,7 @@ export function TeamView({
   content: ReactNode;
   audit: ReactNode;
 }) {
-  const actions = useTeamActions({ details, reload, viewerId, onGone });
+  const actions = useTeamActions({ details, reload, viewerId, onGone, takesAsks: true });
   const space = { team: details.team.id };
   const hostKinds = useAssetKinds(space);
   const goSpaceTab = useSpaceTabNav(space);

@@ -137,8 +137,8 @@ What an organisation's admins answer, and what happens to someone's request, rea
 - **Requests waiting** on an organisation they run: a team asking to join it, or someone asking to join one of its
   teams, with **Approve** and **Decline** in place and a link to the organisation's Join Requests.
 - **Notices** (`organisation_notice`): their request was declined (with **Change Organisation**, which opens the
-  team), or approved; a team moved out of an organisation they run; an organisation they run was renamed because its
-  name was taken. Each has **Dismiss**. A notice is kept 90 days, or until dismissed.
+  team's page with the dialog open, even when that page is already open), or approved; a team moved out of an
+  organisation they run; an organisation they run was renamed because its name was taken. Each has **Dismiss**. A notice is kept 90 days, or until dismissed.
 
 ## The directory and asking to join
 

@@ -20,7 +20,7 @@ TOURS=(
   livedesign-intro-2
   livehuddle-intro-3
   liveknowledge-intro-2
-  liveworkspace-intro-2
+  liveworkspace-intro-3
 )
 
 # The files a tour puts: its cut, and an app's muted copy (the platform's own tour has none: nothing previews it).
