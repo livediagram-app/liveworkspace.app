@@ -385,11 +385,16 @@ Pressed, the icon (`aria-expanded`, `aria-haspopup="dialog"`) opens a popover ab
 (the shared `ResponsivePopover`); on a phone, where a popover over the bar has no room, the same content rises as a
 sheet from the bottom edge. Escape and a press outside close it, focus going back to the icon:
 
-- **The heading**: "Waiting for Google Drive" while anything is pending, else "Google Drive".
+- **The heading** follows the state, in the icon's own words (its hover card's title): in Attention the cause ("Some
+  changes couldn't sync", "Can't reach Google Drive", "Google Drive needs reconnecting"); else "Waiting for Google
+  Drive" while anything is pending, and "Google Drive" when nothing is.
+- **Why Sync Now is off**: needing reconnecting, Sync Now is disabled and one line under the heading says why, "Sync
+  Now is off until Google Drive is reconnected.", with a **Reconnect** link that opens Cloud Sync, where Reconnect is
+  (Sync Now names that line as its description).
 - **When**: "Syncing now", "Next sync in about 20 sec" (from `nextPassAt`) or "Last synced 2 min ago".
 - **What's pending**: each item, with its app's logo and its own name, and what changed: **New**, **Saved**,
   **Renamed**, **Moved**, **In the Trash** (to be binned in Drive) or **Couldn't sync** (failed items first). At most 50
-  are listed, then "and n more". Nothing pending says "Everything is synced." (or the cause, in Attention).
+  are listed, then "and n more". Nothing pending says "Everything is synced." (in Attention, the detail: "Trying again automatically").
 - **Sync Now**, the service's Check now (`POST /api/drive/check`, at most every 30 s), which then reads the marks again
   as a pass does; and **Cloud Sync Settings**, which opens Settings › Account › Cloud Sync in place.
 
