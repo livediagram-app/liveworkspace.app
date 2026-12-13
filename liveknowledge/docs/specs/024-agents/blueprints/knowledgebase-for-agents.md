@@ -121,36 +121,45 @@ The spec's [Pictures in a page's Markdown](../knowledgebase-for-agents.md#pictur
 - **Read**: `articleFromMarkdown(text, current, { picture: { takes, block } })`. With a reader, the lines go through
   `withPicturesOnOwnLines`, and a picture line asks `block(picture, fresh)`: a zone of `current` is kept as a
   `[zone <id>]` line keeps one (once), any other block is placed, null leaves the line as words. Without one
-  (livedocuments, the editor's paste and import) nothing changes.
+  (the editor's paste and import) nothing changes. livedocuments' `write_article` takes the same reader
+  (its pages-for-agents blueprint, "Pictures in an article's Markdown").
+- **Shared with livedocuments** (`@liveworkspace/article` `article-pictures.ts`): `newPictureIds(markdown,
+elements)`, `zonePicturesOf(flow, elements, membersOf)`, `articleMarkdownWithZonePictures`, `parkedPictureZone`,
+  `pictureZoneSize`, `articlePictureReader`, `withPictureAlts`, `pictureNotInGalleryMessage`; each app supplies its
+  layout (which elements a zone holds, where a page stands).
 - **Write**: `articleToMarkdown(flow, { zone })` words a zone as `zone(block)` says, else `[zone <id>]`.
   `articleMarkdownWithPictures(tab, flow)` (`@liveknowledge/document` `page-pictures.ts`) words each zone that holds
-  one image element and nothing else (`zonePictures`: `zoneCanvasRect`, `zoneMemberIds`), whose `imageId` is a
+  one image element and nothing else (`zonePictures`: the shared `zonePicturesOf` over `zoneCanvasRect` and
+  `zoneMemberIds`), whose `imageId` is a
   gallery id (`isGalleryPictureSrc`, a UUID), as `![<alt>](<imageId>)`. `pageMarkdownOf` (read, context, a
   suggestion's passage) writes it.
 - **Placed** (`@liveknowledge/edit-operations` `picture-reader.ts`): `applyArticleWrite(tab, write, ids, links,
-pictures)`, `pictures` a map of gallery id to `{ width, height }`. Given it, `pictureReader` reads gallery ids
+pictures)`, `pictures` a map of gallery id to `{ width, height }`. Given it, `pictureReader` (the shared `articlePictureReader`) reads gallery ids
   (`takes: isGalleryPictureSrc`): in a rewrite, an id a zone of the page shows alone (`zonePictures`) keeps that zone,
   in the Markdown's order, its element's `alt` set from the line (`withPictureAlts`, an empty alt removing it); an
-  append's pictures are always new. A new one is `pictureZone` (an object zone aligned left, sized by
+  append's pictures are always new. A new one is `pictureZone` (the shared `parkedPictureZone`: an object zone aligned left, sized by
   `pictureZoneSize`, its image element with `naturalWidth`, `naturalHeight` and `alt`), parked in a slot after the
   article's zones (an append's `picture` takes the next), its size from `pictures` or from an image element of the
   page showing that id. After the write, `withPictureZonePlaced(tab, flow, ids)` settles every new zone from one
   layout estimate. An id with no size refuses the write, `picture_not_in_gallery`. The answer's lines say "Placed
   <n> pictures from the gallery".
-- **The api's check** (`apps/api/src/knowledge/page-pictures.ts`): `newPictureIds(markdown, tab?)` is the gallery
-  ids outside code that no image element of the page shows, each once. `galleryPictures(ctx, caller)` reads each
-  from the media service (`media.get`, in parallel; at most `PAGE_NEW_PICTURES_MAX`, 100, else `400 invalid_value`):
+- **The api's check** (`apps/api/src/knowledge/page-pictures.ts`, over `@liveworkspace/media`'s `pictureLookup` and
+  `callerGallery`, `placeable-pictures.ts`, which livedocuments' api shares): `newPictureIds(markdown, tab?)` is the
+  gallery ids outside code that no image element of the page shows, each once. `galleryPictures(ctx, caller)` reads
+  each from the media service (`media.get`, in parallel; at most `PAGE_NEW_PICTURES_MAX`, 100, else `400 invalid_value`):
   one it does not hold, or whose owner is neither `mediaOwner(caller)` nor a team gallery the caller reads
-  (`readsTeamPicture`, an account only), is `400 picture_not_in_gallery` naming the id and `list_images`; no media
+  (`readsTeamPicture`, the verified account's teams, a token's included), is `400 picture_not_in_gallery` naming the id and `list_images`; no media
   service, or a read that throws, is `503 images_unavailable`. `storedPictures(env)` asks only that the store holds
   each. `POST pages` checks before `newPageFromMarkdown`; `submitPages` checks inside its read (after the stored
   tab, so a picture the page shows is never asked about) with the lookup its caller gives: the Pages route
   (`PUT pages/<page>`, `POST tabs/<tab>/pages`) the caller's gallery, an accept the store. `POST
 pages/<page>/suggestions` checks `after`'s new ids against the suggesting caller's gallery, reading the page when
-  `after` names any.
-- **URLs** (`@liveknowledge/agent-verbs` `knowledge/page-pictures.ts`): `withPictureUrlsUploaded(api, markdown,
+  `after` names any, and once the suggestion is stored claims them as the suggesting person's (`grantOwnImages`,
+  `db/image-grants.ts`, the kit's `grantOwn`), so the page serves them to its readers once accepted.
+- **URLs** (`@liveworkspace/agent-verbs` `images/picture-urls.ts`, shared with livedocuments' `write_article`,
+  re-exported by `@liveknowledge/agent-verbs`): `withPictureUrlsUploaded(api, markdown,
 { source, words, fetch? })` takes `https://` sources (`isPictureUrlSrc`) outside code, each once, at most
-  `PAGE_PICTURE_URLS_MAX` (20, else `too_many_picture_urls`), one at a time through `addImage` (upload_image's
+  `PICTURE_URLS_MAX` (20, `PAGE_PICTURE_URLS_MAX` here; else `too_many_picture_urls`), one at a time through `addImage` (upload_image's
   `fetchImageUrl` and `POST /images`), and renames them to the ids. A refusal that does not name the URL (the bytes'
   own: `unsupported_type`, `file_too_large`, `unreadable_image`) is worded `The picture at "<url>" was not placed:
 ...`. The MCP's `create_page`, `write_page` and `suggest_edit` (source `mcp`) and the CLI's `new`, `write` and
@@ -302,27 +311,27 @@ every tool does.
 
 ## Testing
 
-| Rule                                                                                                 | Test                                                                                       |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Scopes by token kind and role alone                                                                  | `packages/api-schema/src/agent-scopes.test.ts`                                             |
-| An Editor's agent under each AI Editing level; Viewer, read-only                                     | `apps/api/src/routes/agent-writes.test.ts`                                                 |
-| Suggest, accept, dismiss by role; stale; the cap; the prune                                          | `apps/api/src/routes/knowledge-suggestion-routes.test.ts`                                  |
-| A removal: suggested, shown, accepted, the last passage, never empty                                 | `knowledge-suggestion-routes.test.ts`, `knowledge-tools.test.ts`, `SuggestionRow.test.tsx` |
-| The agent routes by role and scope; a page by title; `page_verified`                                 | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
-| `page_review_due`; Connected Agents per role; the hourly write                                       | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
-| The card's chips under each level, no menu, the AI Editing line                                      | `apps/editor/components/insights/InsightsView.test.tsx`, `overview-words.test.ts`          |
-| Sections, cuts and passages                                                                          | `packages/knowledge/src/page-markdown.test.ts`                                             |
-| One request a tool, the name sent, trust fields, sizes, refusals                                     | `apps/mcp/src/knowledge-tools.test.ts`                                                     |
-| `review_period` said once; no tool takes a review interval                                           | `apps/mcp/src/knowledge-tools.test.ts`, `packages/agent-verbs/src/verbs/knowledge.test.ts` |
-| The client's name                                                                                    | `packages/mcp-kit/src/agent-name.test.ts`                                                  |
-| `aiWrite` under each AI Editing level and role; agrees with the write                                | `apps/api/src/routes/ai-write-answer.test.ts`                                              |
-| Answers and next steps under each AI Editing level                                                   | `apps/mcp/src/ai-editing-answers.test.ts`                                                  |
-| The page Trash tools; no delete forever                                                              | `apps/mcp/src/page-trash-tools.test.ts`, `apps/api/src/routes/page-trash-routes.test.ts`   |
-| The tools' words and shapes                                                                          | `packages/agent-verbs/src/verbs/mcp-tools.test.ts`, `mcp/schema.test.ts`                   |
-| The CLI's commands                                                                                   | `packages/agent-verbs/src/verbs/knowledge.test.ts`                                         |
-| Export, import, the zip reader                                                                       | `apps/cli/src/commands/knowledge-files.test.ts`, `zip-reader.test.ts`                      |
-| Pictures read, moved after their block, renamed; linear scans                                        | `packages/article/src/article-markdown-pictures.test.ts` (the monorepo's)                  |
-| A picture zone written `![alt](<id>)`, any other zone as its line                                    | `packages/document/src/page-pictures.test.ts`                                              |
-| Placed, kept on a rewrite, alt set, removed, appended; no size refused                               | `packages/edit-operations/src/pages/picture-reader.test.ts`                                |
-| A gallery id placed, read back and kept; unknown or another's refused; suggest then accept; no store | `apps/api/src/routes/knowledge-page-pictures.test.ts`                                      |
-| URLs uploaded once each, code left alone; a refused URL named; the cap                               | `packages/agent-verbs/src/knowledge/page-pictures.test.ts`                                 |
+| Rule                                                                                                                                                        | Test                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Scopes by token kind and role alone                                                                                                                         | `packages/api-schema/src/agent-scopes.test.ts`                                                    |
+| An Editor's agent under each AI Editing level; Viewer, read-only                                                                                            | `apps/api/src/routes/agent-writes.test.ts`                                                        |
+| Suggest, accept, dismiss by role; stale; the cap; the prune                                                                                                 | `apps/api/src/routes/knowledge-suggestion-routes.test.ts`                                         |
+| A removal: suggested, shown, accepted, the last passage, never empty                                                                                        | `knowledge-suggestion-routes.test.ts`, `knowledge-tools.test.ts`, `SuggestionRow.test.tsx`        |
+| The agent routes by role and scope; a page by title; `page_verified`                                                                                        | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                              |
+| `page_review_due`; Connected Agents per role; the hourly write                                                                                              | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                              |
+| The card's chips under each level, no menu, the AI Editing line                                                                                             | `apps/editor/components/insights/InsightsView.test.tsx`, `overview-words.test.ts`                 |
+| Sections, cuts and passages                                                                                                                                 | `packages/knowledge/src/page-markdown.test.ts`                                                    |
+| One request a tool, the name sent, trust fields, sizes, refusals                                                                                            | `apps/mcp/src/knowledge-tools.test.ts`                                                            |
+| `review_period` said once; no tool takes a review interval                                                                                                  | `apps/mcp/src/knowledge-tools.test.ts`, `packages/agent-verbs/src/verbs/knowledge.test.ts`        |
+| The client's name                                                                                                                                           | `packages/mcp-kit/src/agent-name.test.ts`                                                         |
+| `aiWrite` under each AI Editing level and role; agrees with the write                                                                                       | `apps/api/src/routes/ai-write-answer.test.ts`                                                     |
+| Answers and next steps under each AI Editing level                                                                                                          | `apps/mcp/src/ai-editing-answers.test.ts`                                                         |
+| The page Trash tools; no delete forever                                                                                                                     | `apps/mcp/src/page-trash-tools.test.ts`, `apps/api/src/routes/page-trash-routes.test.ts`          |
+| The tools' words and shapes                                                                                                                                 | `packages/agent-verbs/src/verbs/mcp-tools.test.ts`, `mcp/schema.test.ts`                          |
+| The CLI's commands                                                                                                                                          | `packages/agent-verbs/src/verbs/knowledge.test.ts`                                                |
+| Export, import, the zip reader                                                                                                                              | `apps/cli/src/commands/knowledge-files.test.ts`, `zip-reader.test.ts`                             |
+| Pictures read, moved after their block, renamed; linear scans                                                                                               | `packages/article/src/article-markdown-pictures.test.ts` (the monorepo's)                         |
+| A picture zone written `![alt](<id>)`, any other zone as its line                                                                                           | `packages/document/src/page-pictures.test.ts`, `../packages/article/src/article-pictures.test.ts` |
+| Placed, kept on a rewrite, alt set, removed, appended; no size refused                                                                                      | `packages/edit-operations/src/pages/picture-reader.test.ts`                                       |
+| A gallery id placed, read back and kept; a teammate's through the team; unknown or another's refused; suggest then accept, served to every reader; no store | `apps/api/src/routes/knowledge-page-pictures.test.ts`                                             |
+| URLs uploaded once each, code left alone; a refused URL named; the cap                                                                                      | `../packages/agent-verbs/src/images/picture-urls.test.ts`                                         |

@@ -414,6 +414,11 @@ An assistant places the user's own pictures through the MCP and the CLI, and add
 your image gallery: list_images lists the pictures you can place`). That keeps the [placement
   grant](#placement-grants) rule honest: an id read from someone else's document would only draw a placeholder for
   everyone, so it is refused where it was typed rather than discovered later as a dashed box.
+- **In an article's Markdown.** `write_article` and `article set` place a picture as `![alt](src)`, `src` a gallery
+  id or a public `https` URL the tool fetches into the caller's gallery first; an id the caller's gallery does not hold
+  is refused (`picture_not_in_gallery`) by the same rule, except one the tab already shows ([Pictures in an article's
+  Markdown](../024-agents/pages-for-agents.md#pictures-in-an-articles-markdown)). An Editor's agent writes the tab, so
+  its pictures are granted on the push as any editor's are.
 - **A placeholder on purpose.** An `image` element without `imageId` is the empty "pick an image" placeholder, which
   the user fills in the editor. An assistant laying out a page before the user has uploaded anything places
   captioned placeholders and says so.

@@ -183,10 +183,11 @@ each email on its page in a knowledgebase of the emails a product sends.
   through the same fetch as `upload_image` (https on port 443 only, no user name or password, no private, loopback,
   link-local or internal address once resolved, at most 3 redirects each checked again, 10 seconds, 10 MB, PNG,
   JPEG, WebP or GIF judged by the bytes, never SVG), and its gallery id is written in its place. The same URL twice in
-  one call is fetched once; one call fetches at most 20 URLs (`PAGE_PICTURE_URLS_MAX`). A URL that fails refuses the
+  one call is fetched once; one call fetches at most 20 URLs (`PICTURE_URLS_MAX`). A URL that fails refuses the
   whole call, naming the URL and why, and nothing is written; a picture an earlier URL of that call put in the
   gallery stays there, as any upload does.
-- **A gallery id must be the caller's**: one their own gallery holds, or their team's gallery as a member. Any other
+- **A gallery id must be the caller's**: one their own gallery holds, or their team's gallery as a joined member (an
+  agent's token counts its person's teams, as every team read does). Any other
   is refused before anything is written, `400 picture_not_in_gallery` naming the id and `list_images`, as the
   [placement rule](../009-elements/images.md#agents) refuses one on an element. A picture the page already shows
   needs no such check, whoever added it, so a page read and written back keeps every picture on it.
@@ -195,8 +196,12 @@ each email on its page in a knowledgebase of the emails a product sends.
   text; a zone left out goes with its picture, as a `[zone <id>]` line's does. A zone holding anything else is still
   written `[zone <id>]`.
 - **A suggestion holds gallery ids.** `suggest_edit` fetches its URLs and checks its ids when the suggestion is made,
-  as the agent's person, so the suggestion's text holds only gallery ids. Accepting it places them, through the same
-  write as any accepted suggestion. A suggestion that is dismissed, or never accepted, leaves its pictures in the
+  as the agent's person, so the suggestion's text holds only gallery ids. Making it claims them for the knowledgebase
+  (a Participant's [placement claim](../009-elements/images.md#placement-grants)): accepting it places them, through
+  the same write as any accepted suggestion, and the page then serves them to everyone who reads it, as it serves an
+  Editor's pictures. Without the claim the page would serve a Participant's picture only while they were a
+  teammate, since the Editor who accepts writes the change. A claim on a picture the page does not place serves
+  nothing. A suggestion that is dismissed, or never accepted, leaves its pictures in the
   gallery like any other upload (the person removes them in the Image Gallery, or the agent with `delete_image`).
 - **Through the api alone** (a script, an import), `![alt](<gallery id>)` is placed by the same rules; an `https`
   URL is not fetched by the api and stays the words it was written as. `POST tabs/<tab>/pages` (`write_article`)

@@ -261,7 +261,7 @@ Writes an article's text from **Markdown**.
 - **Zones** (objects and drawings in the text) are written as a line `[zone <id>]`, as the `pages` view prints them.
   A replace keeps a zone exactly where its line is (an append leaves a zone it names where it already is); a zone of the article whose line is missing is removed with the
   elements in it, and the answer says so ("Removed zone z-12 and 3 elements"). An unknown zone id is refused
-  (`zone_unknown`). New zones are made in the editor, not by agents.
+  (`zone_unknown`). New zones are made in the editor, not by agents, except a picture's (below).
 - **Margin notes** live on runs; a replace keeps none and removes their markers, saying how many; append keeps them.
 - **Style**: `look` (`clean`, `classic`, `report`, `notebook`, `bold`), `accent` (a hex) and `pageNumbers` set the
   article's style, the rest left as it is.
@@ -284,6 +284,35 @@ Writes an article's text from **Markdown**.
 - **The answer**: the article's flow id, title, pages, block count and words, and the page count it reaches is
   settled in the editor (below), said plainly: "Written: 42 blocks, 1,830 words. The article flows onto more pages
   as it is laid out in the editor."
+
+## Pictures in an article's Markdown
+
+`write_article` (the CLI's `article set`) places a picture as Markdown writes one, `![alt](src)`, the same rules as a
+knowledgebase page's ([liveknowledge's spec](../../../../liveknowledge/docs/specs/024-agents/knowledgebase-for-agents.md#pictures-in-a-pages-markdown)),
+read and written by the shared `@liveworkspace/article` (`article-markdown-pictures.ts`, `article-pictures.ts`).
+
+- **`src` is a gallery image id** (`list_images`, `image ls`) **or a public `https` URL.** A picture is a block of its
+  own, an object zone holding one image element whose `alt` is the alt text, sized to the picture (scaled down to the
+  text's width, never grown). It is parked beside the article's first page, as an import's pictures are, and the
+  editor's first layout settles it in place. A picture inside other writing (a sentence, a list item) follows its
+  block; one in a code fence is code; any other source stays the words it was written as.
+- **A URL is fetched first** by the MCP or the CLI, into the caller's gallery, through `upload_image`'s own SSRF-safe
+  fetch and upload ([images](../009-elements/images.md#agents)): PNG, JPEG, WebP or GIF up to 10 MB. Each URL is
+  fetched once a call, one at a time, at most 20 a call (`PICTURE_URLS_MAX`). A URL that fails refuses the whole call,
+  naming it and why, and nothing is written; a picture an earlier URL put in the gallery stays there. The CLI fetches
+  before its first try, so `--wait-held` retries fetch nothing again.
+- **A gallery id must be the caller's**: their own gallery's, or a team's they are a joined member of (a token
+  counts its person's teams). Any other is refused before anything is written, `400 picture_not_in_gallery` naming
+  the id and `list_images`, as the [placement rule](../009-elements/images.md#agents) refuses one on an element. A
+  picture the tab already shows needs no check. One write adds at most 100 pictures the tab does not show (`400
+invalid_value`); a server with no image store answers `503 images_unavailable`.
+- **Read back as `![alt](<gallery id>)`**: the `pages` view and `article get` write each zone that holds one gallery
+  picture and nothing else that way, every other zone `[zone <id>]`. Written back, the line keeps the picture's zone
+  (its size, crop and place) and sets its description from the alt; a picture left out goes with its zone. An append's
+  pictures are always new ones.
+- **On a stack of flashcards** a picture stays the words it was written as: a card holds text only.
+- **Through the api alone** (`POST tabs/<tab>/pages`), a gallery id is placed by the same rules; an `https` URL is not
+  fetched there and stays words. The answer adds "Placed 2 pictures from the gallery, each a block of its own."
 
 ## Held paragraphs
 
