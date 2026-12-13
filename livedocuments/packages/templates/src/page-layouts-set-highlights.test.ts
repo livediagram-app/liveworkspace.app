@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { shrinkTextToBox, type Element, type TextElement } from '@livedocuments/document';
+import {
+  LABEL_FONT_PX,
+  shrinkTextToBox,
+  type Element,
+  type ShapeElement,
+  type TextElement,
+} from '@livedocuments/document';
 import { pageLayoutById } from './layout-catalogue';
 import { kit } from './page-layout-kit';
 import { figure, largest } from './page-layouts-set-highlights';
@@ -95,9 +101,10 @@ describe('the Highlights infographic layouts', () => {
 
   it('lead each with its own one thing, set larger than anything else on the page', () => {
     const lead = (id: string, box = BOXES.a4) =>
-      texts(pageLayoutById(id as never).build(box)).reduce((a, b) =>
-        (b.textScale ?? 0) > (a.textScale ?? 0) ? b : a,
-      ).label;
+      // The quote mark is an ornament on its disc, not the page's words.
+      texts(pageLayoutById(id as never).build(box))
+        .filter((t) => t.label !== '“')
+        .reduce((a, b) => ((b.textScale ?? 0) > (a.textScale ?? 0) ? b : a)).label;
     for (const box of [BOXES.a4, BOXES.square, BOXES.landscape]) {
       expect(lead('quote', box)).toMatch(/^You don’t need special skills/);
       expect(lead('did-you-know', box)).toBe('5,500');
@@ -120,7 +127,16 @@ describe('the Highlights infographic layouts', () => {
     expect(pill('announcement').label).toBe('New');
     expect(pill('trusted-by').label).toBe('4.8 out of 5');
     expect(pill('employee-spotlight').label).toBe('Colleague of the month');
-    expect(pill('quote').label).toBe('“');
+    // The quote mark fills its disc: a text of its own, centred on it, larger than a shape's label can be.
+    for (const id of ['quote', 'testimonials']) {
+      for (const box of Object.values(BOXES)) {
+        const els = pageLayoutById(id as never).build(box);
+        const disc = accents(els)[0] as ShapeElement;
+        const mark = texts(els).find((t) => t.label === '“')!;
+        expect(mark.x + mark.width / 2, id).toBeCloseTo(disc.x + disc.width / 2, 0);
+        expect(mark.textScale! * LABEL_FONT_PX.lg, id).toBeGreaterThan(disc.width * 0.9);
+      }
+    }
   });
 
   it('set the one thing as large as the room allows, smaller rather than off the page', () => {

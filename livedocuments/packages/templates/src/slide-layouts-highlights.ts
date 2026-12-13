@@ -18,6 +18,7 @@ import {
   labelledFact,
   labelPx,
   muted,
+  quoteMarkDisc,
   slideType,
 } from './slide-layout-kit';
 import type { LayoutCategoryId } from './layout-categories';
@@ -180,8 +181,8 @@ export function pullQuoteSlide(k: Kit): Element[] {
   const { u } = k;
   const who = u * 12;
   return [
-    // The disc small and its mark as large as a label is stored (48 px), so the mark fills it and reads as a quote.
-    { ...markDisc(k, 0, 0, u * 6.5, '“'), textSize: labelPx(k, 6) },
+    // The disc small and its mark filling it, centred by eye, so it reads as a quote.
+    ...quoteMarkDisc(k, 0, 0, u * 6.5),
     k.text(
       0,
       u * 13,

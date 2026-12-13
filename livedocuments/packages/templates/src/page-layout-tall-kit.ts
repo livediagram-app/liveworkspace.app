@@ -2,7 +2,7 @@
 // Agenda; Work Tracker 1739, 1740): which shape the page is, type in units of its short side, tracked kickers, a header
 // line, display type held to the top of its box, a quiet lead and a row of labelled facts. Colours are the theme's: the
 // quieter ink is the theme's own at MUTED_INK and the hairlines a neutral sliver (slide-layout-kit.ts).
-import type { Element } from '@livedocuments/document';
+import { textWordsWidth, type Element, type TextElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import { hairline, muted, slideType } from './slide-layout-kit';
 
@@ -40,11 +40,13 @@ export function kicker(
 /** Who and what on the left, a second fact on the right, over a full-width hairline. */
 export function header(k: Kit, left: string, right: string): Element[] {
   const { width: W } = k.box;
-  return [
-    kicker(k, 0, 0, W * 0.62, left),
-    kicker(k, W * 0.5, 0, W * 0.5, right, true),
-    hairline(k, 0, k.u * 6.5, W),
-  ];
+  // The left-hand fact takes the line up to the right-hand one's words (a year, "Fact 3 of 5"), less a gap, and never
+  // less than it had (Work Tracker 1742): "Greenfield Schools · Attendance review" beside "2026" holds one line. The
+  // right one keeps its half of the line, so longer words written into it still fit at its size.
+  const r = kicker(k, W * 0.5, 0, W * 0.5, right, true) as TextElement;
+  const rw = Math.min(W * 0.5, Math.ceil(textWordsWidth({ ...r, width: W }) + k.u * 2));
+  const lw = Math.max(W * 0.62, W - rw - k.u * 4);
+  return [kicker(k, 0, 0, lw, left), r, hairline(k, 0, k.u * 6.5, W)];
 }
 
 /** Display type held to the top of its box, so longer words wrap and then shrink rather than spill. */
