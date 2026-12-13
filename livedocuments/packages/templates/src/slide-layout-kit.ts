@@ -229,6 +229,30 @@ export function labelPx(k: Kit, units: number): number {
   return Math.min(LABEL_PX_MAX, Math.max(LABEL_PX_MIN, Math.round(k.u * units)));
 }
 
+// A quote mark in an accent disc (Work Tracker 1742): set this share of the disc across, and placed so the glyph's
+// middle, which sits this share of its size below the top of its line, lands on the disc's middle. A shape's own label
+// stops at 48 px and centres the whole line, which leaves the mark small and high; the mark is a text of its own.
+const QUOTE_MARK_FILL = 0.95;
+const QUOTE_MARK_MIDDLE = 0.4;
+
+/** A quote mark filling an accent disc `d` across: the disc, and over it the mark in near white, centred by eye. */
+export function quoteMarkDisc(k: Kit, x: number, y: number, d: number): Element[] {
+  const px = d * QUOTE_MARK_FILL;
+  const top = y + d / 2 - px * QUOTE_MARK_MIDDLE;
+  return [
+    accentShape(k, 'circle', x, y, d, d, { strokeWidth: 'none' }),
+    onAccent(
+      k.text(x, top, d, Math.ceil(px * LABEL_LINE_HEIGHT), '“', {
+        textSize: 'lg',
+        textScale: Math.round((px / LABEL_FONT_PX.lg) * 100) / 100,
+        textBold: true,
+        textAlignX: 'center',
+        textAlignY: 'top',
+      }),
+    ),
+  ];
+}
+
 /** A shape in the theme's accent, solid (the Bold colour preset), its words if any in the preset's own ink. */
 export function accentShape(
   k: Kit,

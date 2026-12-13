@@ -249,20 +249,34 @@ export function shrinkTextToBox<E extends FitText & { height: number }>(el: E): 
   return { ...el, textScale: Math.round(scale * 100) / 100 };
 }
 
+// Whether a word is a figure (`5,500,000,000`, `£14.2m`, `98%`): a digit in it and no run of three letters. The canvas
+// would break one between its characters, so it shrinks to fit across its column whatever its length.
+const isFigureWord = (w: string) => /\d/.test(w) && !/\p{L}{3,}/u.test(w);
+
 /**
  * A text in a column given words that no longer fit it (a layout's figure, label or note typed over, Work Tracker
  * 1733): its type scaled down until its widest word fits the box's width, so a long figure (`1,284,000`) is never cut
  * between its characters, then until its wrapped words fit the box's height (shrinkTextToBox). The width step stops at
- * TEXT_SHRINK_FLOOR of its size. A text whose words fit, and anything the estimate can't size, as it is.
+ * TEXT_SHRINK_FLOOR of its size for words; for a figure it does not stop (Work Tracker 1742): a figure on a broken line
+ * misreads, so `5,500,000,000` is set as small as its column needs. A text whose words fit, and anything the estimate
+ * can't size, as it is.
  */
 export function shrinkTextToColumn<E extends FitText & { height: number }>(el: E): E {
   if (!fittable(el)) return el;
   const start = el.textScale ?? 1;
   const words = (el.label ?? '').split(/\s+/).filter(Boolean);
-  const widest = Math.max(0, ...words.map((w) => textWordsWidth({ ...el, label: w })));
-  const across = widest > el.width ? Math.max(TEXT_SHRINK_FLOOR, el.width / widest) : 1;
-  const narrowed = across < 1 ? { ...el, textScale: Math.floor(start * across * 100) / 100 } : el;
-  return shrinkTextToBox(narrowed);
+  const widths = words.map((w) => textWordsWidth({ ...el, label: w }));
+  const widest = Math.max(0, ...widths);
+  if (widest <= el.width) return shrinkTextToBox(el);
+  const word = words[widths.indexOf(widest)]!;
+  const floor = isFigureWord(word) ? 0.01 : TEXT_SHRINK_FLOOR;
+  const wideAt = (scale: number) => textWordsWidth({ ...el, label: word, textScale: scale });
+  // The width the estimate gives is not quite in proportion to the size (its padding is not), so the first guess is
+  // stepped down until the word fits across.
+  let scale = Math.max(start * floor, Math.floor(start * (el.width / widest) * 100) / 100);
+  while (scale > start * floor && wideAt(scale) > el.width)
+    scale = Math.max(start * floor, Math.floor(scale * 98) / 100);
+  return shrinkTextToBox({ ...el, textScale: scale });
 }
 
 /** The boxes among `elements` a text keeps to its room among (growTextToLabel): every element with a box of its own
@@ -320,4 +334,36 @@ export function growTextToRoom<E extends FitText & { y: number; height: number }
   const height = Math.min(need, room);
   if (!(height > el.height)) return el;
   return { ...el, height, ...(down ? {} : { y: bottom - height }) };
+}
+
+/**
+ * A text in a column given new words (a layout's text typed over, Work Tracker 1733, 1768, 1742): its box taller first
+ * as far as its free room allows (growTextToRoom), then its type shrunk for what that box still can't hold
+ * (shrinkTextToColumn), then its box drawn back to the lines its words take at the size they ended at: a figure that
+ * shrank to fit across its column hugs its one line, with no box left where its broken lines would have gone; a box
+ * that only grew goes back no shorter than it was. A bottom-aligned text keeps its foot, a middle-aligned one its
+ * middle. Lines are counted with the canvas's measure where one is given.
+ */
+export function fitTextToColumn<E extends FitText & { y: number; height: number }>(
+  el: E,
+  around: readonly TextRoomBox[],
+  face?: TextFace,
+): E {
+  const grown = growTextToRoom(el, around, face);
+  const fitted = shrinkTextToColumn(grown);
+  const shrank = (fitted.textScale ?? 1) < (el.textScale ?? 1);
+  if (!fittable(fitted) || (!shrank && !(fitted.height > el.height))) return fitted;
+  const scale = fitted.textScale ?? 1;
+  const lineH = labelFontPx(readTextSize(fitted.textSize)) * scale * LABEL_LINE_HEIGHT;
+  const need = Math.ceil(
+    textLinesAt(fitted, scale, face) * lineH + 2 * PADDING_PX[fitted.padding ?? 'none'],
+  );
+  // Shrunk type hugs its lines; a box that only grew goes back no shorter than it was.
+  const height = Math.min(fitted.height, shrank ? need : Math.max(el.height, need));
+  if (height === fitted.height) return fitted;
+  const align = fitted.textAlignY;
+  const drop = fitted.height - height;
+  const y =
+    align === 'bottom' ? fitted.y + drop : align === 'middle' ? fitted.y + drop / 2 : fitted.y;
+  return { ...fitted, height, y };
 }

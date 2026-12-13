@@ -49,7 +49,9 @@ describe('the Highlights slides', () => {
         for (const el of wide) {
           if ((el as { colorPreset?: string }).colorPreset === 'bold')
             expect(el.type).toBe('shape');
-          if (el.type === 'text') expect((el as { textColor?: string }).textColor).toBeUndefined();
+          // Words keep the theme's ink; only the quote mark over its accent disc is in near white (quoteMarkDisc).
+          if (el.type === 'text' && el.label !== '“')
+            expect((el as { textColor?: string }).textColor).toBeUndefined();
         }
       });
 

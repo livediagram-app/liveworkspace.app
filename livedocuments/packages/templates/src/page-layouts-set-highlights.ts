@@ -8,7 +8,7 @@
 // and -highlights-3.ts the rest.
 import type { Element, TextElement } from '@livedocuments/document';
 import { figureTextScale, type Kit } from './page-layout-kit';
-import { accentShape, hairline, labelPx, muted, tagPill } from './slide-layout-kit';
+import { hairline, labelPx, muted, quoteMarkDisc, tagPill } from './slide-layout-kit';
 import { bold, facts, header, kicker, roundPhoto, shapeOf, type } from './page-layout-tall-kit';
 import {
   below,
@@ -53,16 +53,6 @@ export function accentPill(k: Kit, x: number, y: number, label: string, units = 
   // Bold capitals and lower case average about 0.62 of the size; the pill's own padding either side.
   const w = Math.ceil(label.length * px * 0.62 + u * 6);
   return tagPill(k, 'accent', x, y, w, u * units * 2.2, label, { textSize: px });
-}
-
-/** A quote mark in an accent disc `d` across. */
-export function quoteDisc(k: Kit, x: number, y: number, d: number): Element {
-  return accentShape(k, 'circle', x, y, d, d, {
-    label: '“',
-    textBold: true,
-    textSize: labelPx(k, d / k.u / 1.5),
-    strokeWidth: 'none',
-  });
 }
 
 /** A signature: a round photo `d` across, the name in bold and who they are quieter beside it, level with its middle.
@@ -113,7 +103,11 @@ function quoteStack(k: Kit, x: number, y: number, w: number, end: number, max: n
   const qy = y + d + u * 4;
   const build = (at: number) => block(k, x, qy, w, QUOTE.quote, bold(k, at));
   const at = largest(max, max * 0.55, (units) => below(k, build(units)) <= end);
-  return [quoteDisc(k, x, y, d), build(at)];
+  // What room the quote leaves at its largest is shared above and below it, so the stack sits in the middle of its room
+  // rather than leave a gap under it.
+  const quote = build(at);
+  const drop = Math.max(0, (end - below(k, quote)) / 2);
+  return [...quoteMarkDisc(k, x, y + drop, d), { ...quote, y: Math.round(quote.y + drop) }];
 }
 
 /** Quote: a header line, a quote mark in an accent disc, the quote set huge, a lead, the signature and three facts. */
@@ -139,12 +133,15 @@ export function quotePage(k: Kit): Element[] {
     ];
   }
   if (shape === 'square') {
-    // The lead and facts give way: the words and who said them.
+    // The facts give way: the words, why they matter and who said them, the lead over the signature as on a tall page.
     const d = u * 13;
     const sigY = H - d;
+    const lead = muted(block(k, 0, 0, W * 0.9, QUOTE.lead, type(k, 3.2)));
+    const leadY = Math.round(k.box.y + sigY - u * 8 - lead.height);
     return [
       ...top,
-      ...quoteStack(k, 0, u * 12, W, sigY - u * 8, 8.5),
+      ...quoteStack(k, 0, u * 12, W, leadY - k.box.y - u * 5, 13),
+      { ...lead, y: leadY },
       hairline(k, 0, sigY - u * 4, W),
       ...signature(k, 0, sigY, W, d, QUOTE.name, QUOTE.role, 3.4).els,
     ];
@@ -329,7 +326,10 @@ function topReview(k: Kit, x: number, y: number, w: number, units: number) {
     units * 0.72,
   );
   const h = sig.bottom - y + pad;
-  return { els: [panel(k, x, y, w, h), quoteDisc(k, x + pad, y + pad, d), q, ...sig.els], h };
+  return {
+    els: [panel(k, x, y, w, h), ...quoteMarkDisc(k, x + pad, y + pad, d), q, ...sig.els],
+    h,
+  };
 }
 
 /** A shorter quote: its words, then the name in bold and who they are, quieter, under them. */
@@ -375,23 +375,23 @@ export function testimonialsPage(k: Kit): Element[] {
     ];
   }
   if (shape === 'square') {
-    // The lead and facts give way; the two shorter quotes sit side by side.
+    // The lead and facts give way; the two shorter quotes sit side by side, the quotes set large enough to fill it.
     const title = block(k, 0, u * 11, W, REVIEWS.title, bold(k, 5.2));
-    const first = topReview(k, 0, below(k, title) + u * 4, W, 3.2);
+    const first = topReview(k, 0, below(k, title) + u * 4, W, 3.6);
     const gridTop = below(k, title) + u * 8 + first.h;
     const gap = u * 6;
     const cw = (W - gap) / 2;
-    return [
-      ...top,
-      title,
-      ...first.els,
-      ...fitRows(k, gridTop, H - gridTop, 3, (at) => [
-        REVIEWS.more.flatMap((_, i) => [
-          hairline(k, i * (cw + gap), gridTop, cw),
-          ...review(k, i * (cw + gap), gridTop + u * 3, cw, i, at),
-        ]),
+    const grid = fitRows(k, gridTop, H - gridTop, 3.4, (at) => [
+      REVIEWS.more.flatMap((_, i) => [
+        hairline(k, i * (cw + gap), gridTop, cw),
+        ...review(k, i * (cw + gap), gridTop + u * 3, cw, i, at),
       ]),
-    ];
+    ]);
+    // The room the two quotes leave is shared above and below them, so the foot is not left empty.
+    const end = Math.max(...grid.filter((el) => el.type === 'text').map((el) => below(k, el)));
+    const drop = Math.floor(Math.max(0, (H - end) / 2 - 1));
+    const lowered = grid.map((el) => ('y' in el ? { ...el, y: el.y + drop } : el)) as Element[];
+    return [...top, title, ...first.els, ...lowered];
   }
   const roomy = H / u >= 140;
   const head = intro(k, 0, u * 10, W, REVIEWS.title, roomy ? 7.4 : 6.8, REVIEWS.lead, 3.2);

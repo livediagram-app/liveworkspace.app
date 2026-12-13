@@ -1518,8 +1518,8 @@ are; an agent or a draft asking for one by id is refused (`layout_unknown`) with
 
 ### Highlights infographics
 
-The pages that make one thing stand out (Work Tracker 1742): someone's words, a surprising figure, customers' words,
-the takeaway from a review, news, who backs you and a colleague worth thanking. Each is built for a tall page (A4, US
+The pages that make one thing stand out (Work Tracker 1742): someone's words, a surprising figure, customers' words, the
+takeaway from a review, news, who backs you and a colleague worth thanking. Each is built for a tall page (A4, US
 Letter, A3, a 4:5 post, a story) and given its own arrangement on a square and on a page turned landscape, from the same
 parts as the Intro, Agenda and Content sets (`page-layout-tall-kit.ts` and the Content set's stacking parts, imported,
 never shared with a slide): words in the theme's ink, a quieter second ink, hairlines doing a job, tints from the Soft
@@ -1527,18 +1527,20 @@ colour and the accent from the Bold one, on one shape only (a quote disc or a pi
 thing is set as large as the page allows: a figure as large as one line of it fits the width (`figureTextScale`), a
 quote, statement or headline at the largest size at which everything under it still ends above the parts held to the
 page's foot, so a longer one written in is set smaller rather than pushed off the page. Every tall page holds the same
-texts, so words written for an A4 page fit a 4:5 post; a square keeps the job and drops the least needed words (a
-lead, the facts at the foot). The layouts were picked from three designs each
-([design options](https://claude.ai/artifact/GzeeXq8oBj7tQAfdb7X19N)); each scored 8/10 or more in the real renderer,
-light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape (checked on a 4:5 post, a story and
-US Letter).
+texts, so words written for an A4 page fit a 4:5 post; a square keeps the job and drops the least needed words (a lead,
+the facts at the foot). A quote mark fills its accent disc, centred on it by eye: a text of its own over the disc, since
+a shape's own label stops at 48 px (`quoteMarkDisc`, shared with the Quote slide). The header line's right-hand fact is
+as wide as its words, so the left one takes the rest of the line and holds one line beside a year. The layouts were
+picked from three designs each ([design options](https://claude.ai/artifact/GzeeXq8oBj7tQAfdb7X19N)); each scored 8/10
+or more in the real renderer, light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape (checked
+on a 4:5 post, a story and US Letter).
 
 - **Quote** (`quote`). _Purpose_: someone's words carry the message: a volunteer, a founder, a patient. _Leads the eye_:
   the words, set huge over up to five lines. _Parts_: a header line (who and the occasion, when); a quote mark in an
   accent disc; the quote in bold; a quiet lead on why it matters; a hairline over the signature (a round photo, the name
-  in bold, the role quieter); a hairline over three labelled facts. A square drops the lead and the facts; a landscape
-  page sets the disc and quote down the left and the lead, signature and facts down the right. _When_: one person's
-  words; not customers' reviews (Testimonials) or a quote beside a large photo (Media).
+  in bold, the role quieter); a hairline over three labelled facts. A square drops the facts, its quote centred in the
+  room over the lead; a landscape page sets the disc and quote down the left and the lead, signature and facts down the
+  right. _When_: one person's words; not customers' reviews (Testimonials) or a quote beside a large photo (Media).
 - **Did You Know?** (`did-you-know`). _Purpose_: one surprising figure that makes people stop and think. _Leads the
   eye_: the figure, set as wide as the page. _Parts_: a header line; an accent "Did you know?" pill; the figure; what it
   means in bold, straight under it; a quiet lead on what to do about it; "Around your home" (a kicker) over three rows
@@ -1551,8 +1553,8 @@ US Letter).
   quote on a panel: a quote mark in an accent disc, the words in bold, a round photo, the name in bold and who they are
   quieter; two shorter quotes under hairlines, each its words, the name in bold and who they are; a hairline over three
   labelled facts (the rating, an inspection, how to visit). A square drops the lead and the facts and sets the two
-  quotes side by side; a landscape page sets the title, lead and facts down the left. _When_: customers' words; not one
-  person's quote (Quote) or numbers and names (Trusted By).
+  quotes side by side, sharing the room left above and below them; a landscape page sets the title, lead and facts down
+  the left. _When_: customers' words; not one person's quote (Quote) or numbers and names (Trusted By).
 - **Key Takeaway** (`key-takeaway`). _Purpose_: the one thing to remember from a report or a review, and what follows
   from it. _Leads the eye_: the statement, set huge. _Parts_: a header line; an accent "Key takeaway" pill; the
   statement in bold; "So what" (a kicker) over the consequence in bold; at the foot, "The evidence" over a hairline and
