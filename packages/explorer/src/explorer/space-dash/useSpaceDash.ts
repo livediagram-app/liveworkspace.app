@@ -6,15 +6,13 @@
 // (library/gallery-cache.ts). The optimistic overlay is laid over the items as over every list, so a rename or a Trash
 // shows at once. Coming back to the tab after 30 seconds away reads again quietly, keeping what is on screen, and so
 // does a change of place the index has taken (a Trash, a Restore from the Trash card), so the Trash card fills again.
-// Each answer tells the space's Trash count (data/trash-count.ts), which the Trash tab shows or hides by, and whether
-// the space holds any files (data/space-filled.ts), which the Dashboard tab shows or hides by.
+// Each answer tells the space's Trash count (data/trash-count.ts), which the Trash tab shows or hides by.
 
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import { useSyncExternalStore } from 'react';
 import type { SpaceDash } from '@liveworkspace/index-client';
 import { isAbort } from '../../data/errors';
-import { noteSpaceFilledFailed } from '../../data/space-filled';
-import { dashStamps, noteDash, remember, remembered } from './dash-cache';
+import { dashStamp, noteDash, noteDashSettled, remember, remembered } from './dash-cache';
 import type { ShownItem } from '../../data/overlay';
 import { useReturnToTab } from '../../data/useReturnToTab';
 import { useLibraryHost, useSpaceHosts } from '../../library/context';
@@ -73,7 +71,7 @@ export function useSpaceDash(team: string | null, all = false): SpaceDashState {
   useEffect(() => {
     const controller = new AbortController();
     const startedAt = overlayRef.current.stamp();
-    const stamps = dashStamps(client);
+    const stamps = dashStamp(client);
     client.spaceDash(all ? { all: true } : { team }, { signal: controller.signal }).then(
       (dash) => {
         overlayRef.current.observe(
@@ -91,8 +89,8 @@ export function useSpaceDash(team: string | null, all = false): SpaceDashState {
       },
       (error: unknown) => {
         if (isAbort(error)) return;
-        // The Dashboard tab stays, with its error, rather than the tab row waiting for an answer.
-        noteSpaceFilledFailed(client, key);
+        // The Files count waits for this read no longer.
+        noteDashSettled(client, key);
         // A quiet read again that fails keeps what is on screen.
         setLoaded((had) =>
           had.key === key && had.dash ? had : { key, dash: remembered(client, key), error: true },
