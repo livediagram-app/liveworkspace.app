@@ -37,7 +37,14 @@ function travelFacts(k: Kit, x: number, y: number, w: number, h: number, down = 
     return [
       k.shape('icon', cx, cy + (figH - icon) / 2, icon, icon, { iconId }),
       fitTitle(k, tx, cy, tw, figH, figure),
-      k.text(tx, cy + figH, tw, Math.max(u * 5, ch - figH), caption),
+      k.text(
+        tx,
+        cy + figH,
+        tw,
+        Math.max(u * 5, ch - figH),
+        caption,
+        down && ch >= u * 12 ? { textSize: 'lg' } : {},
+      ),
     ];
   });
 }

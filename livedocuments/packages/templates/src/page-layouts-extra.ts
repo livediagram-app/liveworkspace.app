@@ -125,59 +125,6 @@ function checklistPage(k: Kit): Element[] {
   ];
 }
 
-const DETAILS = [
-  ['calendar', 'Saturday 14 November'],
-  ['clock', '6pm until late'],
-  ['flag', 'The Old Library, Market Street'],
-] as const;
-
-function eventPage(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const ctaH = u * 20;
-  const titleW = k.wide ? W * 0.52 : W;
-  const intro = [
-    k.text(0, 0, titleW, u * 6, "YOU'RE INVITED", { textBold: true }),
-    k.title(0, u * 7, titleW, u * 18, 'Summer Meetup'),
-  ];
-  const rows = (x: number, y: number, w: number, rowH: number) =>
-    DETAILS.flatMap(([iconId, line], i) => {
-      const ry = y + i * rowH;
-      const icon = Math.min(u * 9, rowH * 0.7);
-      return [
-        k.shape('icon', x, ry, icon, icon, { iconId }),
-        k.text(x + icon + u * 4, ry, w - icon - u * 4, icon, line, {
-          textSize: 'lg',
-          textAlignY: 'middle',
-        }),
-      ];
-    });
-  const cta = k.shape('banner', 0, H - ctaH, W, ctaH, {
-    label: 'Save your spot',
-    pageSubtitle: 'Reply by 1 November',
-  });
-  if (k.wide) {
-    const imgX = W * 0.56;
-    return [
-      ...intro,
-      ...rows(0, u * 30, titleW, (H - ctaH - u * 34) / DETAILS.length),
-      k.image(imgX, 0, W - imgX, H - ctaH - u * 5),
-      cta,
-    ];
-  }
-  const imgY = u * 28;
-  const imgH = (H - ctaH - imgY) * 0.5;
-  const rowsY = imgY + imgH + u * 6;
-  return [
-    ...intro,
-    k.image(0, imgY, W, imgH),
-    ...rows(0, rowsY, W, (H - ctaH - u * 5 - rowsY) / DETAILS.length),
-    cta,
-  ];
-}
-
-// The builders by id, for the catalogue in page-layouts.ts.
 export const buildTeam = (b: LayoutBox) => teamPage(kit(b));
 export const buildFactsGrid = (b: LayoutBox) => factsGridPage(kit(b));
 export const buildChecklist = (b: LayoutBox) => checklistPage(kit(b));
-export const buildEvent = (b: LayoutBox) => eventPage(kit(b));

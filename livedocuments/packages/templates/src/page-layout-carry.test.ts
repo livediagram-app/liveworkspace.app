@@ -69,7 +69,7 @@ describe('carryPageContent', () => {
     const out = carryPageContent(page, placed);
     const title = texts(out).find((el) => el.label === 'Q3 Results')!;
     // In the poster's headline place, with its look.
-    const headline = texts(placed).find((el) => el.label === 'Make it bold')!;
+    const headline = texts(placed).find((el) => el.label === 'Leave only footprints.')!;
     expect(title.id).toBe(headline.id);
     expect(title.y).toBe(headline.y);
     expect(labels(out)).toContain('Revenue grew in every region.');
@@ -219,7 +219,7 @@ describe('carryPageContent', () => {
   });
 
   it('keeps a written heading when switching into, and back out of, each rebuilt Intro layout', () => {
-    const page = relabel(build('poster'), 'Make it bold', 'Q3 Results');
+    const page = relabel(build('poster'), 'Leave only footprints.', 'Q3 Results');
     for (const id of [
       'title',
       'section-divider',

@@ -584,3 +584,30 @@ export function onAccentRule(k: Kit, x: number, y: number, w: number): Element {
     opacity: ON_ACCENT_RULE_OPACITY,
   });
 }
+
+// ---------- Words over a picture (Work Tracker 1732, shared by the Media slides and the Media infographics, 1743).
+
+// The scrim under words set over a picture, and their ink: near white, not white, since a view re-inks a colour equal
+// to one its theme painted (a theme's white paper) into the dark half, which would sink the words into the scrim.
+const SCRIM = '#0b1220';
+const SCRIM_OPACITY = 0.72;
+export const ON_SCRIM = '#fbfcfd';
+
+/** A dark scrim: a shape of its own colour, part see-through, nothing on it (the words are set over it). */
+export function scrim(
+  k: Kit,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  borderRadius: ShapeElement['borderRadius'],
+): Element {
+  return k.shape('square', x, y, w, h, {
+    label: '',
+    fillColor: SCRIM,
+    strokeColor: 'transparent',
+    strokeWidth: 'none',
+    opacity: SCRIM_OPACITY,
+    borderRadius,
+  });
+}
