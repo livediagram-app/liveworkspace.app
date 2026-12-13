@@ -723,6 +723,29 @@ describe('Connect', () => {
     window.history.replaceState(null, '', '/');
   });
 
+  it('still says a failed Drive connect when its effect runs again as the step opens', async () => {
+    // As React's development double run does (the welcome on next dev said nothing, Work Tracker 1776): the second
+    // run must not find the address already cleaned and drop the words.
+    window.history.replaceState(null, '', '/welcome?step=connect&drive=failed');
+    const step = () => (
+      <ConnectStep
+        drive={drive(false)}
+        signInMethods={async () => null}
+        connectGoogle={async () => true}
+        phone={phone(null)}
+        support="unsupported"
+        here={() => 'https://www.liveworkspace.app/welcome?step=connect'}
+      />
+    );
+    const { rerender } = inStep(step());
+    rerender(<StepCtx.Provider value={ctx}>{step()}</StepCtx.Provider>);
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Google Drive couldn’t be connected. Try again in a moment.',
+    );
+    expect(window.location.search).toBe('?step=connect');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('gives each its own tile, the note apart, and offers each in the picture as its tile’s action', async () => {
     const connectGoogle = vi.fn(async () => true);
     const assign = vi.fn();

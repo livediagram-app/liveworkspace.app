@@ -9,7 +9,12 @@
 // the picture too, doing what its tile does.
 import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
 import { useEffect, useState, type ReactNode } from 'react';
-import { driveConnectUrl, driveOutcomeOf, DRIVE_OUTCOME_PARAM } from '@liveworkspace/drive/client';
+import {
+  driveConnectUrl,
+  driveOutcomeOf,
+  DRIVE_OUTCOME_PARAM,
+  type DriveReturnOutcome,
+} from '@liveworkspace/drive/client';
 import { googleRefusal } from '@liveworkspace/sites/google-refusals';
 import type { CloudSyncHost } from '@liveworkspace/settings-ui';
 import type { AccountSignInMethods } from '@liveworkspace/settings-ui';
@@ -57,6 +62,20 @@ function refusalOnReturn(): string | null {
   url.searchParams.delete('error');
   window.history.replaceState(null, '', url.toString());
   return googleRefusal(code, 'link').body;
+}
+
+/** Drive's way back (`?drive=connected|cancelled|failed`), read once as the step opens and taken off the address. Read
+ *  in the state's initialiser, not the config effect: an effect that runs again (React's development double run)
+ *  would find the address already cleaned and say nothing. */
+function driveOutcomeOnReturn(): DriveReturnOutcome | null {
+  if (typeof window === 'undefined') return null;
+  const outcome = driveOutcomeOf(window.location.search);
+  if (outcome) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete(DRIVE_OUTCOME_PARAM);
+    window.history.replaceState(null, '', url.toString());
+  }
+  return outcome;
 }
 
 export type ConnectProps = {
@@ -160,6 +179,7 @@ export function ConnectStep({
   const [publicKey, setPublicKey] = useState<string | null>(null);
   // Back from Google Sign-In refused (another email address, a cancel, ...): said here, in place.
   const [refused] = useState(refusalOnReturn);
+  const [driveReturn] = useState(driveOutcomeOnReturn);
   const [problem, setProblem] = useState<string | null>(refused);
   const [guide, setGuide] = useState<HomeScreenSteps | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -168,12 +188,7 @@ export function ConnectStep({
   useEffect(() => {
     if (!drive) return;
     let live = true;
-    const outcome = driveOutcomeOf(window.location.search);
-    if (outcome) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete(DRIVE_OUTCOME_PARAM);
-      window.history.replaceState(null, '', url.toString());
-    }
+    const outcome = driveReturn;
     void drive.client.config().then((result) => {
       if (!live) return;
       if (!result.ok || !result.data.enabled) return setDriveState('hidden');
@@ -188,7 +203,7 @@ export function ConnectStep({
     return () => {
       live = false;
     };
-  }, [drive, announce]);
+  }, [drive, announce, driveReturn]);
 
   useEffect(() => {
     if (refused) announce(refused);
