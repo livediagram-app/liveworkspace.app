@@ -24,6 +24,9 @@ export type ExportRun = {
   italic: boolean;
   // Drawn at MUTED_RUN_OPACITY (a Title and Caption caption, docs/specs/009-elements/block-type-picker.md).
   muted?: boolean;
+  // The weight it is set and measured at, where a product sets runs at its canvas's weights (livedocuments: 500, 700
+  // bold, label-weight.ts). Unset is 600 bold, else the label's (400 or its wordmark weight), as before.
+  weight?: number;
 } & ExportRunEffects; // Highlight and gradient (docs/specs/008-canvas/text-effects.md).
 
 // The default face an export paints in when nothing else is asked for — the
@@ -80,6 +83,13 @@ function trackingAttr(attrs: WordmarkAttrs | undefined, size: number): string {
 
 function weightOf(bold: boolean, attrs: WordmarkAttrs | undefined): number {
   return attrs?.weight ?? (bold ? 600 : 400);
+}
+
+/** A run's measure: at its own weight where it carries one (ExportRun.weight), else 600 bold or 400. */
+export function exportRunMeasure(run: ExportRun, fontFamily?: string): (s: string) => number {
+  return run.weight === undefined
+    ? labelMeasure(run.size, run.bold, run.italic, fontFamily)
+    : labelMeasure(run.size, false, run.italic, fontFamily, run.weight);
 }
 
 // Where a wrapped block's FIRST line sits so the block hangs off `y` per
@@ -156,7 +166,7 @@ export function wrapExportRuns(
   // that word, with no space put in and no break there.
   let spaced = false;
   for (const run of runs) {
-    const plain = labelMeasure(run.size, run.bold, run.italic, fontFamily);
+    const plain = exportRunMeasure(run, fontFamily);
     const measure = trackingPx ? (s: string) => plain(s) + trackingPx * [...s].length : plain;
     const spaceW = Math.max(measure(' '), run.size * 0.25);
     run.text.split('\n').forEach((para, pi) => {
@@ -180,6 +190,7 @@ export function wrapExportRuns(
           last.size === run.size &&
           last.bold === run.bold &&
           last.italic === run.italic &&
+          last.weight === run.weight &&
           !!last.muted === !!run.muted &&
           sameEffects(last, run)
         ) {
@@ -214,7 +225,7 @@ export function clampExportRunLines(
     j === line.length - 1 ? { ...run, text: run.text.trimEnd() } : run,
   );
   const widthOf = (run: ExportRun, s: string) =>
-    labelMeasure(run.size, run.bold, run.italic, fontFamily)(s) + trackingPx * [...s].length;
+    exportRunMeasure(run, fontFamily)(s) + trackingPx * [...s].length;
   // A blank last line has no style to end in: it stays as it is.
   const styleRun = last[last.length - 1];
   if (!styleRun) return kept;
@@ -278,7 +289,7 @@ export function svgRichWrappedLabel(
         .map(
           (run, j) =>
             `<tspan fill="${xmlEscape(fills?.fills[j] ?? run.color)}"${run.muted ? ` fill-opacity="${MUTED_RUN_OPACITY}"` : ''} font-size="${run.size}"` +
-            ` font-weight="${run.bold ? 600 : weightOf(false, wordmark)}"${run.italic ? ' font-style="italic"' : ''}>` +
+            ` font-weight="${run.weight ?? (run.bold ? 600 : weightOf(false, wordmark))}"${run.italic ? ' font-style="italic"' : ''}>` +
             `${xmlEscape(run.text)}</tspan>`,
         )
         .join('');
@@ -308,7 +319,7 @@ function placeEffects(
   next: { n: number },
 ) {
   const widths = line.map((run) => {
-    const m = labelMeasure(run.size, run.bold, run.italic, fontFamily);
+    const m = exportRunMeasure(run, fontFamily);
     const w = (s: string) => m(s) + trackingPx * [...s].length;
     const lead = run.text.match(/^\s*/)![0];
     return { lead: lead ? w(lead) : 0, all: w(run.text) };

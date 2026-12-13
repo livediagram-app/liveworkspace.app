@@ -209,10 +209,11 @@ export function labelMeasure(
   bold: boolean,
   italic: boolean,
   fontFamily?: string,
-  // The weight when not bold (ExportLabel.weight): a box label's medium on the canvas.
+  // The weight when not bold (ExportLabel.weight): a box label's medium on the canvas. A bold label measures at 600,
+  // or at a heavier weight given here (livedocuments sets bold at the canvas's 700, label-weight.ts).
   weight = 400,
 ): (s: string) => number {
-  return measureAtWeight(size, bold ? 600 : weight, italic, fontFamily);
+  return measureAtWeight(size, bold ? Math.max(600, weight) : weight, italic, fontFamily);
 }
 
 // The page's measuring context, made once: a 2D canvas where there is a document, else null.

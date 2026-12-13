@@ -7,6 +7,7 @@
 import {
   capLabel,
   growTextToLabel,
+  type TextRoomBox,
   labelBoxSize,
   wordShortfall,
   type Element,
@@ -31,9 +32,15 @@ export type Fit = { widened?: [number, number]; taller?: [number, number] };
 // needs). A box with room beyond its old label's need grows only to the new need; a box smaller than its
 // old label's need grows by the difference between the two needs, so a label no longer than the last
 // leaves it be. Unchanged when fixed-size or scaling its text to the box; it never shrinks.
-export function fitToLabel(before: Element, el: Element): { el: Element; fit: Fit } {
+export function fitToLabel(
+  before: Element,
+  el: Element,
+  // The boxes a widening text keeps to its room among (growTextToLabel, EO22a): the tab's elements, and in
+  // livedocuments its pages' content boxes.
+  around: readonly TextRoomBox[] = [],
+): { el: Element; fit: Fit } {
   if (el.type === 'text') {
-    const grown = growTextToLabel(before, el);
+    const grown = growTextToLabel(before, el, around);
     return grown === el
       ? { el, fit: {} }
       : { el: grown, fit: { widened: [el.width, grown.width] } };

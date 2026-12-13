@@ -5,7 +5,13 @@
 // shape whose label no longer fits grows around its centre, never shrinking, and a text sized to its one
 // line of words widens to hold its new ones on one line (EO22a).
 
-import { capLabel, growTextToLabel, labelBoxSize, type Element } from '@liveknowledge/document';
+import {
+  capLabel,
+  growTextToLabel,
+  labelBoxSize,
+  type Element,
+  type TextRoomBox,
+} from '@liveknowledge/document';
 
 type LabelWrite = { label: string; capped: boolean };
 
@@ -22,9 +28,15 @@ export type Fit = { widened?: [number, number]; taller?: [number, number] };
 // needs). A box with room beyond its old label's need grows only to the new need; a box smaller than its
 // old label's need grows by the difference between the two needs, so a label no longer than the last
 // leaves it be. Unchanged when fixed-size or scaling its text to the box; it never shrinks.
-export function fitToLabel(before: Element, el: Element): { el: Element; fit: Fit } {
+export function fitToLabel(
+  before: Element,
+  el: Element,
+  // The boxes a widening text keeps to its room among (growTextToLabel, EO22a): the tab's elements, and in
+  // livedocuments its pages' content boxes.
+  around: readonly TextRoomBox[] = [],
+): { el: Element; fit: Fit } {
   if (el.type === 'text') {
-    const grown = growTextToLabel(before, el);
+    const grown = growTextToLabel(before, el, around);
     return grown === el
       ? { el, fit: {} }
       : { el: grown, fit: { widened: [el.width, grown.width] } };

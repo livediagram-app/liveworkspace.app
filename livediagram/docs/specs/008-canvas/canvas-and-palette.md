@@ -943,7 +943,8 @@ edge. Text that wraps keeps its width, which is no wider than the content it hea
 - **Typed words, too.** When a person commits longer words into a fixed text whose words sat on one line, the box
   re-hugs them on one line, up to 1,200 px, kept where its words sit (its left edge, centre or right edge), in
   every editor's `useSelectionEditing` through the shared `growTextToLabel`, as an agent's edit does (EO22a). Text
-  that already wrapped keeps its width.
+  that already wrapped keeps its width, and so does a text whose wider box would run into an element it was clear
+  of or out of one it sat inside (`keepsToRoom`, Work Tracker 1768): a text in a column beside others wraps in it.
 - A test holds every template to it (`template-text-widths.test.ts`): every text box is already fitted, and a
   wrapping one is no wider than the rest of the template.
 

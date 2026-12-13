@@ -659,6 +659,11 @@ edge. Text that wraps keeps its width, which is no wider than the content it hea
   edge, centre or right edge), in every editor's `useSelectionEditing` through the shared `growTextToLabel`, as an
   agent's edit does (EO22a). Text that already wrapped keeps its width, and so does a text in a box well wider than
   its words: a layout's column (Work Tracker 1733), whose new words wrap inside it.
+- **It keeps to its room.** A text whose wider box would run into an element it was clear of, or out of one it sat
+  inside (another element, or its page's content box), keeps its width too, however nearly its words filled it
+  (`keepsToRoom`, Work Tracker 1768). So a layout's column text whose sample words fill it (Our Values' "Dignity
+  first") wraps in its column when longer words are typed, rather than running across the next one; a free text in
+  open room still grows.
 - **Text in a column.** A fixed text that keeps its width when longer words are typed into it shrinks its type to
   hold them (`shrinkTextToColumn`, livedocuments' `useSelectionEditing`): first until its widest word fits across the
   box, so a long figure (`1,284,000`) is never cut between its characters, never below 60% of its size; then until its

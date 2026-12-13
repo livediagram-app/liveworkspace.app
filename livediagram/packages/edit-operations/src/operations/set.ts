@@ -4,7 +4,7 @@
 // not touched, so it is never normalised (E1, I2).
 
 import type { EditRejection } from '@livediagram/api-schema';
-import type { ArrowElement, Element } from '@livediagram/document';
+import { roomBoxesOf, type ArrowElement, type Element } from '@livediagram/document';
 import { sameValue } from '@liveworkspace/edit-operations/equality';
 import { writeFieldsOnto } from '../fields';
 import { fitToLabel } from '../labels';
@@ -56,7 +56,7 @@ function setOne(
   const named = new Set(written.written.flatMap((k) => [k, ...(ALIAS_FIELDS[k] ?? [])]));
   const reshaped = withShapeDefaults(el, written.next, named);
   const fitted = Object.keys(fields).some((key) => FIT_KEYS.has(key))
-    ? fitToLabel(el, reshaped)
+    ? fitToLabel(el, reshaped, roomBoxesOf(currentElements(state)))
     : { el: reshaped, fit: {} };
   // An arrow given new ends drops the route it had between the old ones (EO31), as connect and rewire do: kept, its
   // bends were drawn from the new anchor through boxes and along their edges. A route the same set writes stays.

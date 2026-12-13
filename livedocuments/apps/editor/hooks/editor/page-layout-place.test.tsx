@@ -112,6 +112,14 @@ describe('layoutPlacedTab', () => {
       layoutPlacedTab(locked as unknown as Tab, 'page-1', 'title', buildPageLayoutOver),
     ).toBeNull();
   });
+
+  // pages-mode.md "Stacks measured as the canvas sets them" (Work Tracker 1769).
+  it("hands the build the canvas's measure, so its stacks hold the lines the canvas sets", () => {
+    const build = vi.fn(buildPageLayoutOver);
+    const face = { measure: (s: string) => s.length * 8, family: () => undefined };
+    layoutPlacedTab(tab(), 'page-1', 'values', build, face);
+    expect(build.mock.calls[0]![3]).toBe(face);
+  });
 });
 
 describe('a hovered layout is what a press lands', () => {

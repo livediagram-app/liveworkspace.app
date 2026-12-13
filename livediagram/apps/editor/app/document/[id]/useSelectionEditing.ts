@@ -15,6 +15,7 @@ import {
   type Tab,
   type TextRun,
   growTextToLabel,
+  roomBoxesOf,
   lockedLayerElementIds,
 } from '@livediagram/document';
 import { whiteboardTakesTyping } from '@/lib/whiteboard-tool';
@@ -241,7 +242,7 @@ export function useSelectionEditing(opts: {
             const { richText: _prev, ...base } = el as typeof el & { richText?: TextRun[] };
             const next = keepRich ? { ...base, label, richText } : { ...base, label };
             // A fixed text sized to its one line of words widens to hold longer ones (canvas "Text sized to its words").
-            if (!hugsText(next)) return [growTextToLabel(el, next)];
+            if (!hugsText(next)) return [growTextToLabel(el, next, roomBoxesOf(els))];
             // An edit that changed nothing leaves the box as it was, so an existing box keeps its
             // size until it is edited.
             const unchanged =

@@ -19,9 +19,11 @@ import {
   type Element,
   type LaidOutPage,
   type Tab,
+  type TextFace,
 } from '@livedocuments/document';
 import type { PageLayoutId } from '@livedocuments/templates';
 import { createPageLayoutPreview } from '@liveworkspace/workbench/lib/page-layout-preview';
+import { layoutTextFace } from '@/lib/layout-text-face';
 import { track } from '@/lib/telemetry';
 
 /** The tab with slide `pageId` remembering `layout` as the layout last placed on it (pages-mode.md "A new slide's
@@ -37,20 +39,24 @@ type LayoutBuild = (
   layout: PageLayoutId,
   page: LaidOutPage,
   previous: readonly Element[],
+  face?: TextFace,
 ) => Element[];
 
-/** The tab with `layout` placed on page `pageId`, or null when the page is gone or locked. Pure. */
+/** The tab with `layout` placed on page `pageId`, or null when the page is gone or locked. Its stacks hold the lines
+ *  the canvas sets (`face`, the canvas's measure: pages-mode.md "Stacks measured as the canvas sets them"), the
+ *  hover's and the press's alike. Pure but for that measure. */
 export function layoutPlacedTab(
   tab: Tab,
   pageId: string,
   layout: PageLayoutId,
   build: LayoutBuild,
+  face: TextFace | undefined = layoutTextFace(tab),
 ): Tab | null {
   const pages = layOutPages(pagesOf(tab));
   const page = pages.find((p) => p.id === pageId);
   if (!page) return null;
   const previous = elementsOnPage(tab.elements, pages, pageId);
-  const placed = themedForTab(build(layout, page, previous), tab.theme, {
+  const placed = themedForTab(build(layout, page, previous, face), tab.theme, {
     dark: pageIsDark(page),
   });
   const out = pageLaidOut(tab, pageId, placed);

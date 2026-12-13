@@ -343,7 +343,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               wrapLabel(
                 label.text,
                 label.maxWidth,
-                labelMeasure(label.size, label.bold, label.italic, label.fontFamily),
+                labelMeasure(label.size, label.bold, label.italic, label.fontFamily, label.weight),
                 !(el.type === 'shape' && el.shape === 'icon'),
               ),
               label.x,
@@ -355,6 +355,8 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               label.italic,
               label.valign,
               label.fontFamily,
+              // At the canvas's weight (export-fidelity.md "A label is set at the canvas's weight").
+              label.weight ? { weight: label.weight } : undefined,
             );
   return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr}</g>`;
 }

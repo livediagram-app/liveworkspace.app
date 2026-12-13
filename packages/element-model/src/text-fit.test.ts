@@ -4,6 +4,8 @@ import {
   fitTextWidth,
   fitTextWidths,
   growTextToLabel,
+  keepsToRoom,
+  roomBoxesOf,
   shrinkTextToBox,
   shrinkTextToColumn,
   TEXT_GROW_MAX,
@@ -11,6 +13,7 @@ import {
   textLinesAt,
   textWordsWidth,
   type FitText,
+  type TextFace,
 } from './text-fit';
 
 const text = (fields: Partial<FitText> = {}): FitText => ({
@@ -214,5 +217,103 @@ describe('shrinkTextToColumn', () => {
       height: 24,
     };
     expect(shrinkTextToColumn(note).textScale).toBeLessThan(1);
+  });
+});
+
+// Work Tracker 1768: a text keeps to its room (keepsToRoom), so a column text whose words nearly fill it wraps there.
+describe('growTextToLabel keeps to its room', () => {
+  // Our Values: a value's name in its column, the We Do panel a little to its right.
+  const name = fitTextWidth(
+    text({ id: 'name', label: 'Dignity first', textAlignX: 'left', y: 300, height: 40 }),
+  );
+  const panel = { id: 'panel', x: name.x + name.width + 12, y: 280, width: 300, height: 400 };
+  const longer = { ...name, label: 'Dignity first, always and for everyone' };
+
+  it('leaves a column text whose wider box would run into the next column', () => {
+    expect(growTextToLabel(name, longer, [panel])).toBe(longer);
+  });
+
+  it('still grows a free text in open room, ignoring itself and what it already straddles', () => {
+    const far = { id: 'far', x: name.x, y: 900, width: 300, height: 40 };
+    const under = { id: 'under', x: name.x - 10, y: 310, width: 40, height: 10 };
+    const grown = growTextToLabel(name, longer, [far, under, { ...name, height: 40, y: 300 }]);
+    expect(grown.width).toBe(textWordsWidth(longer));
+  });
+
+  it('never grows out of a box it sat inside (a page content box), and grows within one', () => {
+    const tight = { x: name.x - 5, y: 0, width: name.width + 20, height: 1000 };
+    expect(growTextToLabel(name, longer, [tight])).toBe(longer);
+    const roomy = { ...tight, width: 2000 };
+    expect(growTextToLabel(name, longer, [roomy]).width).toBe(textWordsWidth(longer));
+  });
+
+  it('skips the check for a text with no height, and boxes with no size', () => {
+    const { y: _y, height: _h, ...flat } = longer;
+    void _y;
+    void _h;
+    expect(growTextToLabel(name, flat, [panel]).width).toBe(textWordsWidth(flat));
+    expect(growTextToLabel(name, longer, [{ x: 0, y: 0, width: 0, height: 0 }]).width).toBe(
+      textWordsWidth(longer),
+    );
+  });
+
+  it('keepsToRoom: clear of, straddling and inside', () => {
+    const was = { x: 0, y: 0, width: 100, height: 20 };
+    const grown = { ...was, width: 200 };
+    expect(keepsToRoom(was, grown, [{ x: 150, y: 0, width: 50, height: 20 }])).toBe(false);
+    expect(keepsToRoom(was, grown, [{ x: 50, y: 0, width: 200, height: 20 }])).toBe(true);
+    expect(keepsToRoom(was, grown, [{ x: 0, y: 20, width: 300, height: 20 }])).toBe(true);
+    expect(keepsToRoom(was, grown, [{ x: -10, y: -10, width: 150, height: 50 }])).toBe(false);
+  });
+
+  it('roomBoxesOf takes every element with a box and skips an arrow', () => {
+    expect(
+      roomBoxesOf([
+        { id: 'a', x: 1, y: 2, width: 3, height: 4 },
+        { id: 'arrow', type: 'arrow', points: [] },
+      ]),
+    ).toEqual([{ id: 'a', x: 1, y: 2, width: 3, height: 4 }]);
+  });
+});
+
+// Work Tracker 1769: lines counted as the canvas sets them, given its measure.
+describe('textLinesAt with the canvas measure', () => {
+  // A measure that reads the font it is asked for: 0.5 em a glyph, 0.55 at 700.
+  const fonts: string[] = [];
+  const measure = (s: string, font: string) => {
+    fonts.push(font);
+    const [weight, size] = font.split(' ');
+    return [...s].length * parseFloat(size!) * (weight === '700' ? 0.55 : 0.5);
+  };
+  const face: TextFace = { measure, family: (el) => (el.font === 'inter' ? 'Inter' : undefined) };
+  const para = (fields: Partial<FitText> = {}) =>
+    text({ label: 'aaaa bbbb cccc dddd', textSize: 'md', textBold: false, width: 200, ...fields });
+
+  it('wraps across the box less its padding in the canvas font', () => {
+    const px = 22;
+    // Each word 4 glyphs at 11 px = 44 px, a space 11: three words take 154 px, four 209.
+    expect(textLinesAt(para(), 1, face)).toBe(2);
+    expect(fonts.at(-1)).toBe(`500 ${px}px system-ui, sans-serif`);
+    expect(textLinesAt(para({ width: 230 }), 1, face)).toBe(1);
+    expect(textLinesAt(para({ width: 230, padding: 'md' }), 1, face)).toBe(2);
+    expect(textLinesAt(para({ width: 230, letterSpacing: 0.1 }), 1, face)).toBe(2);
+  });
+
+  it('measures bold at 700, italic, the face and its case, and counts each paragraph', () => {
+    textLinesAt(
+      para({ textBold: true, textItalic: true, font: 'inter', textCase: 'upper' }),
+      1,
+      face,
+    );
+    expect(fonts.at(-1)).toBe('700 italic 22px Inter');
+    expect(textLinesAt(para({ label: 'a\nb\n\nc', width: 400 }), 1, face)).toBe(4);
+  });
+
+  it('falls back to the cautious estimate while the face has not loaded', () => {
+    const el = para({ label: 'Serve every guest at a table, on a real plate', width: 300 });
+    expect(textLinesAt(el, 1, { ...face, ready: () => false })).toBe(textLinesAt(el, 1));
+    expect(textLinesAt(el, 1, { ...face, ready: () => true })).toBeLessThanOrEqual(
+      textLinesAt(el, 1),
+    );
   });
 });

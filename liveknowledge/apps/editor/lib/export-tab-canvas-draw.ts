@@ -25,6 +25,7 @@ import {
   EXPORT_IMAGE_FILL,
   EXPORT_IMAGE_STROKE,
   LABEL_LINE_HEIGHT,
+  labelCssFont,
   wrapExportRuns,
   MUTED_RUN_OPACITY,
   wrapLabel,
@@ -139,8 +140,14 @@ export function drawBoxed(
       // Per-range label: wrap the runs to the element width with their own
       // styles (shared wrapExportRuns, so PNG breaks lines exactly where the
       // SVG does), then lay each line's spans from its anchor-derived start.
+      // Each run at its own weight where it carries one (the canvas's), as the SVG sets and wraps it.
       const fontFor = (r: ExportRun) =>
-        `${r.bold ? '600' : '400'} ${r.italic ? 'italic ' : ''}${r.size}px ${labelFont}`;
+        labelCssFont({
+          weight: r.weight ?? (r.bold ? 600 : 400),
+          italic: r.italic,
+          px: r.size,
+          family: labelFont,
+        });
       const lines = wrapExportRuns(label.runs, label.maxWidth, label.fontFamily);
       const lineH = LABEL_LINE_HEIGHT * Math.max(...label.runs.map((r) => r.size));
       let ly = firstY(lines.length, lineH);
@@ -171,7 +178,13 @@ export function drawBoxed(
       }
     } else {
       ctx.fillStyle = label.color;
-      ctx.font = `${label.bold ? '600' : '400'} ${label.italic ? 'italic ' : ''}${label.size}px ${labelFont}`;
+      // At the canvas's weight, as the SVG sets it (export-fidelity.md "A label is set at the canvas's weight").
+      ctx.font = labelCssFont({
+        weight: label.weight ?? (label.bold ? 600 : 400),
+        italic: label.italic,
+        px: label.size,
+        family: labelFont,
+      });
       ctx.textAlign =
         label.anchor === 'end' ? 'right' : label.anchor === 'start' ? 'left' : 'center';
       // Wrap to the element width so long labels stay inside the box, then

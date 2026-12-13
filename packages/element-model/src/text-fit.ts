@@ -8,7 +8,8 @@
 import { labelFontPx, readTextSize } from '@liveworkspace/model-core/label-font';
 import { PADDING_PX, type Padding, type TextSize } from '@liveworkspace/model-core/basics';
 import { BOLD_EM, textAdvanceEm } from '@liveworkspace/model-core/text-advance';
-import { LABEL_ESTIMATE_CHAR_EM, LABEL_LINE_HEIGHT } from './svg-render-primitives';
+import { labelCssFont, labelWeight } from './label-weight';
+import { LABEL_ESTIMATE_CHAR_EM, LABEL_LINE_HEIGHT, wrapLabel } from './svg-render-primitives';
 
 // The estimate's margin: a share on top of the advances, and px beside them.
 const TEXT_FIT_MARGIN = 1.1;
@@ -24,12 +25,17 @@ const faceWidth = (font: string | undefined) => (font === undefined ? 1 : FACE_W
 
 export type FitText = {
   type: string;
+  id?: string;
   x: number;
   width: number;
+  // Where the box sits down the page, read by growTextToLabel's room check (keepsToRoom) when it is given the room.
+  y?: number;
+  height?: number;
   label?: string;
   textSize?: TextSize;
   textScale?: number;
   textBold?: boolean;
+  textItalic?: boolean;
   fontWeight?: number;
   font?: string;
   letterSpacing?: number;
@@ -54,19 +60,23 @@ function fittable(el: FitText): boolean {
   return !el.rotation || (el.textAlignX ?? 'center') === 'center';
 }
 
+// The words as they show: in capitals or small letters when the text sets them so.
+const shownLabel = (el: FitText) => {
+  const label = el.label ?? '';
+  return el.textCase === 'upper'
+    ? label.toUpperCase()
+    : el.textCase === 'lower'
+      ? label.toLowerCase()
+      : label;
+};
+
 /** The width a text's box needs for its words on one line each (its widest line, estimated generously, and the box's
  *  padding both sides), in canvas px. */
 export function textWordsWidth(el: FitText): number {
   const px = labelFontPx(readTextSize(el.textSize)) * (el.textScale ?? 1);
   const bold = el.textBold === true || (el.fontWeight ?? 0) >= 600 ? BOLD_EM : 1;
   const tracking = el.letterSpacing ?? 0;
-  const label = el.label ?? '';
-  const shown =
-    el.textCase === 'upper'
-      ? label.toUpperCase()
-      : el.textCase === 'lower'
-        ? label.toLowerCase()
-        : label;
+  const shown = shownLabel(el);
   // The wider of Inter's advances and the flat share a headless render wraps by (LABEL_ESTIMATE_CHAR_EM), so the
   // words sit on one line on the canvas, in an export and in an agent's preview alike.
   const lineEm = (line: string) => {
@@ -105,30 +115,105 @@ export function fitTextWidths<E extends { type: string }>(elements: readonly E[]
 // a column (a layout's, or one dragged wider by hand) whose new words wrap inside it.
 const TEXT_HUG_SLACK = 1.15;
 
+/** A box on the canvas: an element's, or a page's content box. */
+export type TextRoomBox = { id?: string; x: number; y: number; width: number; height: number };
+
+// How far two boxes must share each way to touch (a hairline's shared edge does not).
+const ROOM_EPS = 0.5;
+const overlaps = (a: TextRoomBox, b: TextRoomBox) =>
+  Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > ROOM_EPS &&
+  Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > ROOM_EPS;
+const inside = (a: TextRoomBox, b: TextRoomBox) =>
+  a.x >= b.x - ROOM_EPS &&
+  a.y >= b.y - ROOM_EPS &&
+  a.x + a.width <= b.x + b.width + ROOM_EPS &&
+  a.y + a.height <= b.y + b.height + ROOM_EPS;
+const isBox = (b: TextRoomBox) =>
+  Number.isFinite(b.x) && Number.isFinite(b.y) && b.width > 0 && b.height > 0;
+
+/** Whether `grown` keeps to the room `was` had among `around` (Work Tracker 1768): it runs into no box it was clear of
+ *  and out of none it sat inside. A box `was` already overlapped (a panel it straddles) is no bar. */
+export function keepsToRoom(
+  was: TextRoomBox,
+  grown: TextRoomBox,
+  around: readonly TextRoomBox[],
+): boolean {
+  for (const box of around) {
+    if (!isBox(box) || (was.id !== undefined && box.id === was.id)) continue;
+    if (inside(was, box) ? !inside(grown, box) : overlaps(grown, box) && !overlaps(was, box))
+      return false;
+  }
+  return true;
+}
+
 /** A text sized to its one line of words, widened to hold its new ones on one line too (up to TEXT_GROW_MAX), kept
- *  where its words sit; it never narrows. Anything else as it is: a text whose words already wrapped, and a text in a
- *  box well wider than its words (a layout's column), whose new words wrap within it (Work Tracker 1733). */
-export function growTextToLabel<E extends FitText>(before: { type: string }, el: E): E {
+ *  where its words sit; it never narrows. Anything else as it is: a text whose words already wrapped, a text in a box
+ *  well wider than its words (a layout's column), whose new words wrap within it (Work Tracker 1733), and, given the
+ *  boxes `around` it (every element, a page's content box), a text whose wider box would run into one it was clear of
+ *  or out of one it sat inside (Work Tracker 1768): a column text whose words nearly fill it wraps there too. */
+export function growTextToLabel<E extends FitText>(
+  before: { type: string },
+  el: E,
+  around: readonly TextRoomBox[] = [],
+): E {
   if (!fittable(el) || before.type !== 'text') return el;
   const was = before as FitText;
   const wasWords = textWordsWidth(was);
   if (wasWords > was.width || was.width > wasWords * TEXT_HUG_SLACK) return el;
   const need = Math.min(TEXT_GROW_MAX, textWordsWidth(el));
-  return need > el.width ? atWidth(el, need) : el;
+  if (need <= el.width) return el;
+  const grown = atWidth(el, need);
+  if (around.length && el.y !== undefined && el.height !== undefined) {
+    const { id, y, height } = el;
+    const wasBox = { id, x: was.x, y: was.y ?? y, width: was.width, height: was.height ?? height };
+    if (!keepsToRoom(wasBox, { id, x: grown.x, y, width: grown.width, height }, around)) return el;
+  }
+  return grown;
 }
 
 // The smallest share of its own size a text shrinks to so new words fit its box (shrinkTextToBox): below it the words
 // would read as small print, so they wrap past the box instead.
 export const TEXT_SHRINK_FLOOR = 0.6;
 
-/** How many lines a text's words wrap to across its box's width, estimated as textWordsWidth estimates a line. */
-export function textLinesAt(el: FitText, scale: number): number {
+/** What a text's lines are counted with where the canvas's measure is at hand (Work Tracker 1769): a run's advance in
+ *  a CSS font (the editor's 2D canvas measure), the face each text is set in (its own, else its tab's; undefined is the
+ *  UI sans), and whether that face has loaded (a width read before it loads is the fallback face's). */
+export type TextFace = {
+  measure: (text: string, font: string) => number;
+  family: (el: FitText) => string | undefined;
+  ready?: (font: string) => boolean;
+};
+
+// The pixel kept back from a measured line, so a rounding difference between the measure and the page never wraps a
+// line the count kept whole (the lane titles' reserve).
+export const TEXT_MEASURE_RESERVE_PX = 1;
+
+/** How many lines a text's words wrap to across its box's width at `scale` of its size. Given a face, as the canvas
+ *  and every export set them: measured in the face, size and weight the canvas paints (labelCssFont, labelWeight) and
+ *  wrapped greedily across the room every export wraps in, the box less its padding. Otherwise (no face, or one not
+ *  loaded) estimated as textWordsWidth estimates a line: generously, so the words never outgrow the count. */
+export function textLinesAt(el: FitText, scale: number, face?: TextFace): number {
   const px = labelFontPx(readTextSize(el.textSize)) * scale;
+  const pad = PADDING_PX[el.padding ?? 'none'];
+  if (face) {
+    const font = labelCssFont({
+      weight: labelWeight(el),
+      italic: el.textItalic,
+      px,
+      family: face.family(el),
+    });
+    if (face.ready?.(font) !== false) {
+      const tracking = (el.letterSpacing ?? 0) * px;
+      const measure = (s: string) => face.measure(s, font) + tracking * [...s].length;
+      const room = Math.max(1, el.width - 2 * pad - TEXT_MEASURE_RESERVE_PX);
+      return wrapLabel(shownLabel(el), room, measure, true).length;
+    }
+  }
   const bold = el.textBold === true || (el.fontWeight ?? 0) >= 600 ? BOLD_EM : 1;
-  const room = Math.max(1, el.width - TEXT_FIT_PAD - 2 * PADDING_PX[el.padding ?? 'none']);
-  const face = faceWidth(el.font) ?? 1;
+  const room = Math.max(1, el.width - TEXT_FIT_PAD - 2 * pad);
+  const faceScale = faceWidth(el.font) ?? 1;
   const wordEm = (w: string) =>
-    Math.max(textAdvanceEm(w) * bold, [...w].length * LABEL_ESTIMATE_CHAR_EM) * face;
+    Math.max(textAdvanceEm(w) * bold, [...w].length * LABEL_ESTIMATE_CHAR_EM) * faceScale;
   const space = wordEm(' ');
   let lines = 0;
   for (const paragraph of (el.label ?? '').split('\n')) {
@@ -177,4 +262,16 @@ export function shrinkTextToColumn<E extends FitText & { height: number }>(el: E
   const across = widest > el.width ? Math.max(TEXT_SHRINK_FLOOR, el.width / widest) : 1;
   const narrowed = across < 1 ? { ...el, textScale: Math.floor(start * across * 100) / 100 } : el;
   return shrinkTextToBox(narrowed);
+}
+
+/** The boxes among `elements` a text keeps to its room among (growTextToLabel): every element with a box of its own
+ *  (an arrow has none). */
+export function roomBoxesOf(elements: readonly object[]): TextRoomBox[] {
+  const out: TextRoomBox[] = [];
+  for (const el of elements) {
+    const { id, x, y, width, height } = el as Partial<TextRoomBox>;
+    const boxed = [x, y, width, height].every((n) => typeof n === 'number');
+    if (boxed) out.push({ id, x: x!, y: y!, width: width!, height: height! });
+  }
+  return out;
 }
