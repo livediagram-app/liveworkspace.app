@@ -10,6 +10,7 @@ import {
   type BrandKit,
   type BrandKitAnswer,
 } from '@liveworkspace/settings/brand-kit';
+import { isSquareLogo } from '@liveworkspace/settings/square-logo';
 import type { TeamRef } from '../types';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { errorCodeForStatus, ownErrorWords } from '@liveworkspace/ui/error-words';
@@ -54,6 +55,8 @@ export type TeamDetails = {
     /** The team's request to join an organisation, while its admins haven't answered (organisations.md "Changing a
      *  team's organisation"): the team stays where it is meanwhile. */
     pendingOrganisation?: PendingOrganisation | null;
+    /** The team's square logo (accounts.md "The team's logo"), or null; absent from an older accounts. */
+    logo?: string | null;
   };
   members: TeamMember[];
   // Only an admin is told it; null when it is off (or for a member).
@@ -181,6 +184,8 @@ export type OrganisationPage = {
     domains?: string[];
     /** AI in Teams turned off: no AI in any of its teams' work (organisations.md "AI in Teams"). */
     noAi?: boolean;
+    /** Its square logo (organisations.md "The organisation's logo"), or null; absent from an older accounts. */
+    logo?: string | null;
   };
   teams: OrganisationTeam[];
   people: OrganisationPerson[];
@@ -272,19 +277,34 @@ export type NewTeamInput = {
   onItsOwn?: boolean;
 };
 
-/** A team's brand kit logos, for light pages and for dark ones, either of them null. */
-export type TeamLogos = { light: string | null; dark: string | null };
+/** A team's logos: its brand kit's, for light pages and for dark ones, and its own square logo (`own`, accounts.md
+ *  "The team's logo"), any of them null. */
+export type TeamLogos = { light: string | null; dark: string | null; own: string | null };
 
-/** Accounts' team logos read through the kit's logo check: a team with neither logo left is dropped. */
-export function readTeamLogos(raw: unknown): Record<string, TeamLogos> {
-  const logos = (raw as { logos?: unknown } | null)?.logos;
-  const out: Record<string, TeamLogos> = {};
-  if (!logos || typeof logos !== 'object') return out;
-  for (const [teamId, value] of Object.entries(logos as Record<string, unknown>)) {
-    const v = (value ?? {}) as { light?: unknown; dark?: unknown };
-    const light = isBrandLogo(v.light) ? v.light : null;
-    const dark = isBrandLogo(v.dark) ? v.dark : null;
-    if (light || dark) out[teamId] = { light, dark };
+/** The logos the Explorer keeps, in its one request: each team's, and each organisation's square logo. */
+export type SpaceLogos = {
+  teams: Record<string, TeamLogos>;
+  organisations: Record<string, string>;
+};
+
+/** Accounts' logos read through each logo's check: a team with no logo left is dropped, and so is an organisation. */
+export function readTeamLogos(raw: unknown): SpaceLogos {
+  const answer = (raw ?? {}) as { logos?: unknown; organisations?: unknown };
+  const out: SpaceLogos = { teams: {}, organisations: {} };
+  const { logos, organisations } = answer;
+  if (logos && typeof logos === 'object') {
+    for (const [teamId, value] of Object.entries(logos as Record<string, unknown>)) {
+      const v = (value ?? {}) as { light?: unknown; dark?: unknown; own?: unknown };
+      const light = isBrandLogo(v.light) ? v.light : null;
+      const dark = isBrandLogo(v.dark) ? v.dark : null;
+      const own = isSquareLogo(v.own) ? v.own : null;
+      if (light || dark || own) out.teams[teamId] = { light, dark, own };
+    }
+  }
+  if (organisations && typeof organisations === 'object') {
+    for (const [id, url] of Object.entries(organisations as Record<string, unknown>)) {
+      if (isSquareLogo(url)) out.organisations[id] = url;
+    }
   }
   return out;
 }
@@ -322,9 +342,21 @@ export type TeamsHost = {
    *  by its owner alone. A host without it has no Brand on My Work. */
   ownBrandKit?: () => Promise<TeamResult<BrandKitAnswer>>;
   saveOwnBrandKit?: (kit: BrandKit | null) => Promise<TeamResult<BrandKitAnswer>>;
-  /** The logos of every team the person has joined whose kit has one, by team id, in one request (brand-kit.md "A
-   *  team's logo is its icon"); a host without it draws every team with the team glyph. */
-  teamLogos?: (signal?: AbortSignal) => Promise<Record<string, TeamLogos>>;
+  /** The logos of every team the person has joined that has one (its own, or its kit's), by team id, and the square
+   *  logos of the organisations they run or are in, in one request (brand-kit.md "A team's logo is its icon"); a host
+   *  without it draws every team with the team glyph and every organisation with its initials. */
+  teamLogos?: (signal?: AbortSignal) => Promise<SpaceLogos>;
+  /** Sets (a logo) or removes (null) a team's square logo: its admins and its organisation's (accounts.md "The team's
+   *  logo"). */
+  setTeamLogo?: (
+    teamId: string,
+    logo: string | null,
+  ) => Promise<TeamResult<{ logo: string | null }>>;
+  /** Sets or removes an organisation's square logo: its admins only. */
+  setOrganisationLogo?: (
+    organisationId: string,
+    logo: string | null,
+  ) => Promise<TeamResult<{ logo: string | null }>>;
   /** An organisation's page, or null when the reader is not in it (organisations.md "The API"). */
   organisation?: (organisationId: string, signal?: AbortSignal) => Promise<OrganisationPage | null>;
   renameOrganisation?: (organisationId: string, name: string) => Promise<TeamResult<null>>;
@@ -402,6 +434,10 @@ const MESSAGES: Record<string, string> = {
   team_limit_reached: 'You can be in up to 50 teams.',
   last_admin: 'A team needs an admin. Make someone else an admin first.',
   admin_only: 'Only the team’s admins can do that.',
+  logo_invalid:
+    'That logo isn’t a picture we can keep. Choose a PNG, JPEG, WebP or SVG picture and crop it again.',
+  logo_too_large:
+    'That logo is too detailed to keep. Try a simpler picture, or zoom in on part of it.',
   not_in_organisation: 'The team isn’t in an organisation now.',
   email_domain_restricted:
     'That address isn’t on one of this organisation’s email domains, so it can’t join its teams.',
@@ -703,9 +739,29 @@ export function createTeamsHost({
         ? change('/brand-kit', 'PUT', { kit }, brandAnswer)
         : change('/brand-kit', 'DELETE', undefined, brandAnswer),
     teamLogos: async (signal) => readTeamLogos(await read('/brand-kit/team-logos', signal)),
+    setTeamLogo: (teamId, logo) =>
+      change(
+        `/teams/${id(teamId)}/logo`,
+        logo ? 'PUT' : 'DELETE',
+        logo ? { logo } : undefined,
+        logoAnswer,
+      ),
+    setOrganisationLogo: (organisationId, logo) =>
+      change(
+        `/organisations/${id(organisationId)}/logo`,
+        logo ? 'PUT' : 'DELETE',
+        logo ? { logo } : undefined,
+        logoAnswer,
+      ),
     onTeamsChanged,
   };
 }
+
+// A logo save's answer: the logo now kept, or none.
+const logoAnswer = (raw: unknown): { logo: string | null } => {
+  const logo = (raw as { logo?: unknown } | null)?.logo;
+  return { logo: isSquareLogo(logo) ? logo : null };
+};
 
 // A kit as accounts answered it, read through the kit's parser: the tab holds a valid kit or none.
 const brandAnswer = (raw: unknown): BrandKitAnswer => {

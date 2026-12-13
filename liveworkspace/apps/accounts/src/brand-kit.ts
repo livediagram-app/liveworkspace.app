@@ -12,7 +12,9 @@ import {
   parseBrandKit,
   type BrandKit,
 } from '@liveworkspace/settings/brand-kit';
+import { isSquareLogo, TEAM_LOGO_SCOPE } from '@liveworkspace/settings/square-logo';
 import { error, json } from './account-api/http.ts';
+import { readOrganisationLogos } from './space-logos.ts';
 import { getTeamAuthority } from './teams/reads.ts';
 
 const SCOPES = [BRAND_KIT_SCOPE, BRAND_LOGO_SCOPES.light, BRAND_LOGO_SCOPES.dark] as const;
@@ -83,11 +85,13 @@ export function saveBrandKitStatements(
   return statements;
 }
 
-/** A team's logos, either of them null. */
-export type TeamLogos = { light: string | null; dark: string | null };
+/** A team's logos: its kit's for light and dark pages, and its own square logo (`own`, accounts.md "The team's
+ *  logo"), any of them null. */
+export type TeamLogos = { light: string | null; dark: string | null; own: string | null };
 
-/** The logos of every team `userId` has joined whose kit has one (brand-kit.md "A team's logo is its icon"), by team
- *  id: one statement, each team's logo rows found on the settings key, and a logo row with no kit row is no logo. */
+/** The logos of every team `userId` has joined whose kit has one, or that has its own square logo (brand-kit.md "A
+ *  team's logo is its icon"), by team id: one statement, each team's logo rows found on the settings key, and a kit
+ *  logo row with no kit row is no logo. */
 export async function readTeamLogos(
   db: D1Database,
   userId: string,
@@ -96,18 +100,19 @@ export async function readTeamLogos(
     .prepare(
       `SELECT m.teamId, s.scope, s.prefs
        FROM team_member m JOIN team t ON t.id = m.teamId AND t.deletedAt IS NULL
-       JOIN settings s ON s.owner_id = 'team:' || m.teamId AND s.scope IN (?2, ?3)
+       JOIN settings s ON s.owner_id = 'team:' || m.teamId AND s.scope IN (?2, ?3, ?5)
        WHERE m.userId = ?1 AND m.status = 'joined'
-         AND EXISTS (SELECT 1 FROM settings k WHERE k.owner_id = s.owner_id AND k.scope = ?4)`,
+         AND (s.scope = ?5 OR EXISTS (SELECT 1 FROM settings k WHERE k.owner_id = s.owner_id AND k.scope = ?4))`,
     )
-    .bind(userId, BRAND_LOGO_SCOPES.light, BRAND_LOGO_SCOPES.dark, BRAND_KIT_SCOPE)
+    .bind(userId, BRAND_LOGO_SCOPES.light, BRAND_LOGO_SCOPES.dark, BRAND_KIT_SCOPE, TEAM_LOGO_SCOPE)
     .all<{ teamId: string; scope: string; prefs: string }>();
   const logos: Record<string, TeamLogos> = {};
   for (const row of results) {
     const url = (readJson(row.prefs) as { url?: unknown } | null)?.url;
-    if (!isBrandLogo(url)) continue;
-    const team = (logos[row.teamId] ??= { light: null, dark: null });
-    team[row.scope === BRAND_LOGO_SCOPES.dark ? 'dark' : 'light'] = url;
+    const own = row.scope === TEAM_LOGO_SCOPE;
+    if (own ? !isSquareLogo(url) : !isBrandLogo(url)) continue;
+    const team = (logos[row.teamId] ??= { light: null, dark: null, own: null });
+    team[own ? 'own' : row.scope === BRAND_LOGO_SCOPES.dark ? 'dark' : 'light'] = url as string;
   }
   return logos;
 }
@@ -144,7 +149,13 @@ export async function brandKitRoutes(
   if (!isBrandKitPath(parts)) return null;
   const { method } = request;
   if (isTeamLogosPath(parts)) {
-    return method === 'GET' ? json({ logos: await readTeamLogos(db, actorId) }) : null;
+    if (method !== 'GET') return null;
+    // The organisations' square logos ride the same request (organisations.md "The organisation's logo").
+    const [logos, organisations] = await Promise.all([
+      readTeamLogos(db, actorId),
+      readOrganisationLogos(db, actorId),
+    ]);
+    return json({ logos, organisations });
   }
   const teamId = parts.length === 3 ? parts[1]! : null;
   let canEdit = true;

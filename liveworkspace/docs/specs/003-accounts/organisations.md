@@ -28,7 +28,7 @@ organisation in every app, kept by the accounts Worker beside its teams (`migrat
 - **An organisation never loses its last admin.** Removing the last one answers `409 last_admin`, checked inside the
   write. Closing the account of an organisation's only admin passes the role to the longest-standing admin of one of
   its teams (else its longest-standing member) before the account goes.
-- **Only admins change an organisation**: its name, its teams, its admins, its join requests and its billing. A
+- **Only admins change an organisation**: its name, its logo, its teams, its admins, its join requests and its billing. A
   member reads the directory of its teams and asks to join one.
 
 | Who may                                                     | Org admin | Org member | Team admin (not org admin) | Team member |
@@ -45,6 +45,7 @@ organisation in every app, kept by the accounts Worker beside its teams (`migrat
 | Search organisations by name (names only)                   | ✓         | ✓          | ✓                          | ✓           |
 | Approve or decline a team moving in                         | ✓         |            |                            |             |
 | Choose which teams get Pro, subscribe, manage billing       | ✓         |            |                            |             |
+| Upload, replace or remove its logo                          | ✓         |            |                            |             |
 
 Admin and Member above mean as the organisation has them now: every write asks the database, never a token. "Ask for
 their team to move" is a team's admin's (its own, or its organisation's): the person need not be in the organisation
@@ -263,6 +264,33 @@ the organisation's audit log ("turned AI off in its teams", "turned AI back on i
 the organisation's page read carries `organisation.noAi`. The rules are AI keys' ([ai-keys.md "No AI for a team or an
 organisation"](ai-keys.md#no-ai-for-a-team-or-an-organisation)).
 
+## The organisation's logo
+
+An organisation has an optional square logo (Work Tracker 1789; owner, 2026-12-13: "Organisation Admins to be able to
+upload a logo for the organisation, it should be square and reasonably proportioned to show in the org space and on
+the sidebar (if we choose to add it there later)"). It is the same square logo a team has, made and kept the same way
+([accounts.md "The team's logo"](accounts.md#teams)):
+
+- **Who sets it.** The organisation's admins only, from **Organisation Logo** in its ⋯ menu ("Organisation Logo ·
+  Set" once it has one), or by choosing its badge at the top of its page. A member, and a team's admin who is not
+  the organisation's admin, sees it and cannot change it (`403 admin_only`; `404 not_found` for anyone outside it).
+- **Upload, crop, store.** PNG, JPEG, WebP or SVG, up to 5 MB, cropped to a square (drag and zoom) with a live preview
+  at its page's size and the sidebar's 24 px, stored as a 256 by 256 PNG or WebP data URL of at most 15 000
+  characters (an SVG drawn to pixels at the crop). The server checks the role, the body's size (`413 logo_too_large`)
+  and that the logo is a square PNG or WebP of 64 to 256 pixels whose bytes match its type (`400 logo_invalid`).
+- **Where it is kept.** One `settings` row (owner `organisation:<id>`, scope `organisation-logo`): no new table, no
+  migration. Deleting or merging the organisation removes it, and the frequent cron's sweep removes any left on an
+  organisation that closed another way.
+- **Where it shows.** At the top of the organisation's page, in place of its initial tile, and beside its name in
+  its lists: the Inbox's Organisations rows and Merge Organisations. With none set, the initials and the organisation
+  glyph show as before. It is built as the shared square logo (`SquareLogo`), which also fits the sidebar's 20 to 24 px
+  slot, ready for the sidebar's organisation headings later; they keep their glyph for now. It reaches the Explorer
+  in its one logo request (`GET /api/account/brand-kit/team-logos`, `organisations: { [id]: url }`, the
+  organisations the person runs or is in) and on the organisation's page read (`organisation.logo`).
+- **Audited.** Each change is in the organisation's audit log (`logo_changed`, `detail.removed` `'true'` when
+  removed): "changed the organisation's logo", "removed the organisation's logo".
+- `PUT /api/account/organisations/:id/logo { logo }` sets or replaces it; `DELETE` the same removes it.
+
 ## Merging organisations
 
 An admin of two organisations can absorb one into the other (**Merge Organisations**, on the receiving
@@ -283,7 +311,7 @@ always go, and a team's Trash empties on its own schedule.
 An organisation's changes go to the team audit log the index keeps ([../004-index/team-audit-log.md](../004-index/team-audit-log.md)),
 under the organisation's own id, as one event kind, `organisation_changed`, its `detail.change` saying which: a team
 created, renamed, deleted, added or moved out; an admin added or removed; a join request accepted or refused; the
-organisation renamed or another merged into it; people imported from a CSV; and billing or Pro coverage changed (written for the subscription
+organisation renamed or another merged into it; its logo set, replaced or removed; people imported from a CSV; and billing or Pro coverage changed (written for the subscription
 service, which tells accounts). The organisation's admins read it on its **Audit Log** tab; the index lets only an
 admin of the organisation now read it.
 
@@ -316,6 +344,7 @@ On both doors, as the team routes are ([accounts.md](accounts.md#the-api)):
 | `POST /api/account/organisations/notices/:id/dismiss`                                                                   | dismisses one of the person's notices                                                                                                                                                                                                                                                                                                                                                                             |
 | `GET /api/account/organisations/:id`                                                                                    | the organisation, its teams, and for admins its people and open requests (members: theirs)                                                                                                                                                                                                                                                                                                                        |
 | `PATCH /api/account/organisations/:id` `{ name }`                                                                       | renames it (admins)                                                                                                                                                                                                                                                                                                                                                                                               |
+| `PUT /api/account/organisations/:id/logo` `{ logo }`                                                                    | sets or replaces its logo (admins); `DELETE` removes it                                                                                                                                                                                                                                                                                                                                                           |
 | `DELETE /api/account/organisations/:id`                                                                                 | deletes it once no team is left in it (admins; `409 organisation_not_empty` otherwise)                                                                                                                                                                                                                                                                                                                            |
 | `POST /api/account/organisations/:id/admins` `{ userId }`                                                               | makes a member an admin (admins)                                                                                                                                                                                                                                                                                                                                                                                  |
 | `DELETE /api/account/organisations/:id/admins/:userId`                                                                  | removes an admin, never the last (admins)                                                                                                                                                                                                                                                                                                                                                                         |

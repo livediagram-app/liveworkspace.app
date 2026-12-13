@@ -58,14 +58,14 @@ the `brand-kit` scopes alone.
 On both doors (the session on liveworkspace.app, an account's bearer through an app's router as
 `/api/workspace/account/…`):
 
-| Route                                   | Who        | Answer                                                                                                     |
-| --------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| `GET /api/account/brand-kit`            | the person | `{ kit: BrandKit \| null, canEdit: true }`                                                                 |
-| `PUT /api/account/brand-kit { kit }`    | the person | the saved kit as read back; `400 brand_kit_invalid` for a body that is no kit; `413 brand_kit_too_large`   |
-| `DELETE /api/account/brand-kit`         | the person | `{ kit: null }`                                                                                            |
-| `GET /api/account/teams/:id/brand-kit`  | a member   | `{ kit, canEdit }`, `canEdit` for an admin; `404 not_found` for anyone else                                |
-| `PUT` and `DELETE` the same             | an admin   | as the person's; `403 admin_only` for a member                                                             |
-| `GET /api/account/brand-kit/team-logos` | the person | `{ logos: { [teamId]: { light, dark } } }`: every team they have joined whose kit has a logo, nothing else |
+| Route                                   | Who        | Answer                                                                                                                                                                                                                                      |
+| --------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/account/brand-kit`            | the person | `{ kit: BrandKit \| null, canEdit: true }`                                                                                                                                                                                                  |
+| `PUT /api/account/brand-kit { kit }`    | the person | the saved kit as read back; `400 brand_kit_invalid` for a body that is no kit; `413 brand_kit_too_large`                                                                                                                                    |
+| `DELETE /api/account/brand-kit`         | the person | `{ kit: null }`                                                                                                                                                                                                                             |
+| `GET /api/account/teams/:id/brand-kit`  | a member   | `{ kit, canEdit }`, `canEdit` for an admin; `404 not_found` for anyone else                                                                                                                                                                 |
+| `PUT` and `DELETE` the same             | an admin   | as the person's; `403 admin_only` for a member                                                                                                                                                                                              |
+| `GET /api/account/brand-kit/team-logos` | the person | `{ logos: { [teamId]: { light, dark, own } }, organisations: { [id]: url } }`: every team they have joined whose kit has a logo or that has its own square logo, and the square logos of the organisations they run or are in, nothing else |
 
 A body over 48 KB is refused before it is read (`413 brand_kit_too_large`). A kit with nothing in it (no logo, no
 colour, the default faces, no name) saves as no kit.
@@ -94,6 +94,11 @@ people in several teams tell them apart at a glance (owner, 2026-12-12, Work Tra
 brand kit, use it in the sidebar for the team icon"). It shows wherever the team's sidebar icon does: the sidebar's
 team row (desktop and the phone's Menu drawer) and the editor panel's rail entry (its chips on a phone)
 ([one-explorer.md](../004-index/one-explorer.md#the-sidebar)). A team with no logo keeps the team glyph.
+
+A team's own square logo comes first (Work Tracker 1790, [accounts.md "The team's logo"](accounts.md#teams);
+coordinator, 2026-12-13): the sidebar's order is the team's logo, else its brand kit logo, else the team glyph. The
+same request carries both, each team's as `{ light, dark, own }` (`own` the square logo, or null), and the
+organisations' square logos the person runs or is in beside them (`organisations: { [id]: url }`).
 
 - **Which logo.** In dark mode the logo for dark pages when the kit has one, else the one for light pages; in light
   mode the one for light pages, else the dark one. Each sits on the ground it was made for, so it always reads: a

@@ -59,6 +59,12 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
         : { who, action: 'removed', target: about };
     case 'team_renamed':
       return { who, action: 'renamed the team to', target: title };
+    case 'team_logo_changed':
+      return {
+        who,
+        action: detail.removed === 'true' ? 'removed the team’s logo' : 'changed the team’s logo',
+        target: null,
+      };
     case 'team_ai_off_changed':
       return {
         who,
@@ -178,6 +184,15 @@ function organisationSentence(
       return detail.off === 'true'
         ? { who, action: 'turned AI off in its teams', target: null }
         : { who, action: 'turned AI back on in its teams', target: null };
+    case 'logo_changed':
+      return {
+        who,
+        action:
+          detail.removed === 'true'
+            ? 'removed the organisation’s logo'
+            : 'changed the organisation’s logo',
+        target: null,
+      };
     case 'domains_changed':
       return detail.domains
         ? { who, action: 'restricted members to', target: detail.domains }
@@ -273,6 +288,7 @@ export function auditPill(type: TeamAuditEventType): AuditPill {
     case 'team_ai_off_changed':
       return 'AI Key';
     case 'setting_changed':
+    case 'team_logo_changed':
       return 'Settings';
     case 'shared':
     case 'unshared':

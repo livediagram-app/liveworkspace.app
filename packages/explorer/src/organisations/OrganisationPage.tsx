@@ -1,13 +1,13 @@
 'use client';
 
 // An organisation's page (liveworkspace/docs/specs/004-index/one-explorer.md "An organisation's page", Thomas's
-// Option 1): its header (the organisation's badge, name, the reader's role, its teams, people and Pro, and for its
+// Option 1): its header (the organisation's badge, its logo when it has one, name, the reader's role, its teams, people and Pro, and for its
 // admins Invite People, New Team and a menu), then its tabs. Teams (the default) is everyone's: a directory of its
 // teams, each opened, entered or asked to join; for its admins, each with its Pro switch. People, Billing, Join
 // Requests and Audit Log are its admins' (Join Requests also for a team's admins, with the requests for their teams).
 // It loads in a chunk of its own, the first time an organisation is opened.
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import {
   billingErrorMessage,
@@ -27,11 +27,14 @@ import { NotFoundCard } from '../explorer/NotFoundCard';
 import { NewTeamDialog } from '../teams/NewTeamDialog';
 import { useTeams } from '../teams/context';
 import { initialsOf } from '../teams/team-details';
+import { SpaceBadge } from '../teams/SpaceBadge';
+import { teamLogoStore } from '../teams/team-logos';
 import { deleteCopy } from '../teams/rules';
 import { TeamFormDialog } from '../teams/TeamFormDialog';
 import { RowMenu } from '../teams/page/PeopleList';
 import { MUTED, SKELETON } from '../ui/classes';
 import {
+  ImageIcon,
   OrganisationIcon,
   PencilIcon,
   PlusIcon,
@@ -58,6 +61,11 @@ import { RestrictMembersDialog } from './RestrictMembersDialog';
 import { AiInTeamsDialog } from './AiInTeamsDialog';
 import { ADMIN_PILL, PILL, PRIMARY_BUTTON, SECONDARY_BUTTON, TAB, TAB_OFF, TAB_ON } from './styles';
 import { TeamsTab } from './TeamsTab';
+
+// Organisation Logo's dialog, loaded only when it opens.
+const SpaceLogoDialog = lazy(() =>
+  import('../teams/SpaceLogoDialog').then((m) => ({ default: m.SpaceLogoDialog })),
+);
 
 export const ORGANISATION_TAB_LABELS: Record<OrganisationTab, string> = {
   teams: 'Teams',
@@ -147,6 +155,7 @@ type Asking =
   | { kind: 'invite' }
   | { kind: 'import' }
   | { kind: 'rename' }
+  | { kind: 'logo' }
   | { kind: 'restrict' }
   | { kind: 'ai' }
   | { kind: 'add-team' }
@@ -173,6 +182,8 @@ function OrganisationView({
   const org = useOrganisationBilling(organisation.id, admin);
   const [asking, setAsking] = useState<Asking>(null);
   const pro = proOn() && admin && Boolean(org.reader);
+  // Organisation Logo: its admins only (organisations.md "The organisation's logo").
+  const canSetLogo = admin && Boolean(teams.host?.setOrganisationLogo);
   // Teams on Free (not covered by the subscription, not paying for themselves): the menu offers Upgrade Team to Pro,
   // to the Teams tab's switches once subscribed, else to Billing.
   const subscribed = org.billing?.tier === 'team';
@@ -235,12 +246,13 @@ function OrganisationView({
     <div className="flex flex-col gap-5" data-organisation-page={organisation.id}>
       <header className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4 sm:min-w-[18rem] sm:flex-1">
-          <span
-            aria-hidden
-            className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-600 to-slate-800 text-xl font-bold text-white shadow-sm max-sm:size-12 max-sm:text-lg dark:from-slate-500 dark:to-slate-700"
-          >
-            {initialsOf(organisation.name)}
-          </span>
+          <SpaceBadge
+            logo={organisation.logo ?? null}
+            initials={initialsOf(organisation.name)}
+            tone="organisation"
+            onChange={canSetLogo ? () => setAsking({ kind: 'logo' }) : null}
+            label={organisation.logo ? 'Change Organisation Logo' : 'Add an Organisation Logo'}
+          />
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
               <h1 className="m-0 min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 max-sm:text-xl dark:text-slate-100">
@@ -281,6 +293,15 @@ function OrganisationView({
                   icon: <PencilIcon />,
                   run: () => setAsking({ kind: 'rename' }),
                 },
+                ...(canSetLogo
+                  ? [
+                      {
+                        label: organisation.logo ? 'Organisation Logo · Set' : 'Organisation Logo',
+                        icon: <ImageIcon />,
+                        run: () => setAsking({ kind: 'logo' }),
+                      },
+                    ]
+                  : []),
                 {
                   label:
                     (organisation.domains?.length ?? 0) > 0
@@ -511,6 +532,24 @@ function OrganisationView({
           onClose={() => setAsking(null)}
           onDone={changed}
         />
+      ) : asking?.kind === 'logo' && teams.host?.setOrganisationLogo ? (
+        <Suspense fallback={null}>
+          <SpaceLogoDialog
+            kind="organisation"
+            name={organisation.name}
+            current={organisation.logo ?? null}
+            onSave={(logo) => teams.host!.setOrganisationLogo!(organisation.id, logo)}
+            onClose={() => setAsking(null)}
+            onSaved={(logo) => {
+              // Its lists wear it at once; the page reads it again.
+              teamLogoStore(teams.host)?.setOrganisation(organisation.id, logo);
+              toast.show(logo ? 'Organisation logo saved.' : 'Organisation logo removed.', {
+                tone: 'success',
+              });
+              reload();
+            }}
+          />
+        </Suspense>
       ) : asking?.kind === 'ai' ? (
         <AiInTeamsDialog
           organisation={organisation}

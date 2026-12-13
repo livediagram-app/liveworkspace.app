@@ -1864,9 +1864,9 @@ Old addresses keep working: `liveworkspace.app/account/teams` goes to `/explorer
 its sidebar heading, is built like [a team's page](#a-teams-page) (owner's design, Option 1,
 [organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open.
 
-- **Header**: the organisation's initial tile, its name, an **Organisation Admin** pill for its admins, and one
+- **Header**: the organisation's logo ([organisations.md "The organisation's logo"](../003-accounts/organisations.md#the-organisations-logo)), else its initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an
-  address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation**,
+  address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation**, **Organisation Logo**,
   **Add a Team**, **Merge Organisations** (another organisation they run) and, once it has no team left,
   **Delete Organisation** (after a confirm; refused while it still pays, until its subscription is cancelled on
   Billing). A member who runs a team elsewhere has **Add a
@@ -1875,7 +1875,9 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
   and **Audit Log**. A member sees **Teams** alone, as the directory, and a team's admin also **Join Requests** while
   someone asks to join their team.
 - **Teams**: **Find a team**, then one card of rows (owner, 2026-12-12: no tables on the organisation's page),
-  headed with the count ("8 teams · 3 on Pro"). Each row: a coloured tile, the name (which opens or enters the team)
+  headed with the count ("8 teams · 3 on Pro"). Each row: the team's 40 px tile (as in the sidebar, its own logo,
+  else its brand kit logo, else its initials on a coloured tile; the logos come from the one read the sidebar makes,
+  so a team the reader is not in shows its initials), the name (which opens or enters the team)
   over "N members · Run by A, B +N", the reader's role (Admin, Member, or "Not in it"), its Pro Tier with Pro on, and
   **Open** (a team you are in), **Enter** (one you are not) or for a member **Ask to Join** ("Requested"), with a ⋯
   menu for Members, Rename and Delete, and for a Free team **Upgrade Team**, which opens Billing (owner,
@@ -1930,7 +1932,7 @@ which was called Library until then. A tab is part of the address, so Back retur
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
-- **Header**: the team's badge (its initials on the brand), its name, its plan ("Free Plan", or the Pro tier, with
+- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does), its name, its plan ("Free Plan", or the Pro tier, with
   Pro on), and one line: the organisation · how many members · how many invited · "You're an admin". At the right,
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the

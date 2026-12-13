@@ -13,6 +13,7 @@ import { askToAddTeam } from './moves.ts';
 import { searchOrganisations } from './names.ts';
 import { dismissNotice } from './notices.ts';
 import { readOrganisation } from './reads.ts';
+import { readLogoBody, setOrganisationLogo } from '../space-logos.ts';
 import { isOrganisationId } from './shared.ts';
 import {
   addOrganisationAdmin,
@@ -79,6 +80,12 @@ export async function organisationRoutes(
   // AI in Teams: AI off in every one of its teams' work, its admins only (organisations.md "AI in Teams").
   if (sub === 'ai-off' && !subId && method === 'PUT') {
     return answer(await setOrganisationAiOff(db, actor, id, (await readBody(request)).off));
+  }
+  // The organisation's square logo, its admins only (organisations.md "The organisation's logo").
+  if (sub === 'logo' && !subId && (method === 'PUT' || method === 'DELETE')) {
+    // A PUT always carries a logo: its `null` is no logo, never a removal.
+    const logo = method === 'DELETE' ? null : ((await readLogoBody(request)) ?? undefined);
+    return answer(await setOrganisationLogo(db, actor, id, logo));
   }
   if (sub === 'admins') {
     if (!subId && method === 'POST') {

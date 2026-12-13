@@ -225,6 +225,15 @@ export const PencilIcon = lucide(
   <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />,
   13,
 );
+/** A picture (lucide image): a team's or an organisation's logo. */
+export const ImageIcon = lucide(
+  <>
+    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+    <circle cx="9" cy="9" r="2" />
+    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+  </>,
+  13,
+);
 export const DuplicateIcon = lucide(
   <>
     <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />

@@ -2,6 +2,7 @@
 // roles, the organisation_changed event and the authority check every write starts from.
 
 import { eventStatement } from '../index-events.ts';
+import { deleteClosedOrganisationLogosStatement } from '../space-logos.ts';
 import { cleanTeamName } from '../teams/shared.ts';
 
 // Live teams one organisation holds at most (organisations.md "Limits").
@@ -29,6 +30,7 @@ export type OrganisationChange =
   | 'billing_changed'
   | 'domains_changed'
   | 'ai_off_changed'
+  | 'logo_changed'
   | 'people_imported';
 
 /** A new organisation's id. The ones the migration made are `org_<teamId>`. */
@@ -160,6 +162,8 @@ export async function closeEmptyOrganisations(
            AND organisationId IN (SELECT id FROM organisation WHERE deletedAt = ?1)`,
       )
       .bind(now),
+    // The logos of closed organisations, however they closed (organisations.md "The organisation's logo").
+    deleteClosedOrganisationLogosStatement(db),
   ]);
   return closed?.meta.changes ?? 0;
 }
