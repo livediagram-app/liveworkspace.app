@@ -226,6 +226,36 @@ describe('knowledge-reach', () => {
     expect((await post('kb', 'knowledge-reach', { personId: ADA, itemIds: 'x' })).status).toBe(400);
   });
 
+  it('reaches an item through a link only when the link opens all of it', async () => {
+    arrange();
+    const opened = (code: string, item: string, tab: string | null) => {
+      h.db.sql
+        .prepare(
+          `INSERT INTO share_links (code, item_id, level, tab_id, created_at) VALUES (?, ?, 'view', ?, 1)`,
+        )
+        .run(code, item, tab);
+      h.db.sql
+        .prepare(
+          `INSERT INTO shared_with (person_id, item_id, share_code, last_seen) VALUES (?, ?, ?, 1)`,
+        )
+        .run(BO, item, code);
+    };
+    opened('one-tab', 'diagram', 'tab-a');
+    opened('whole', 'plan', null);
+    expect(await reach(BO, ['diagram', 'plan'])).toEqual(['plan']);
+  });
+
+  it('leaves out a source in its Archived', async () => {
+    arrange();
+    h.db.sql.prepare(`UPDATE items SET archived_at = 1 WHERE id = 'diagram'`).run();
+    expect(await reach(ADA, ['diagram', 'plan'])).toEqual(['plan']);
+    expect((await post('kb', 'knowledge-text', { itemId: 'diagram' })).status).toBe(404);
+    const listed = await body<{ sources: KnowledgeSourceListing[] }>(
+      await post('kb', 'knowledge-sources', {}),
+    );
+    expect(listed.sources.map((x) => x.itemId)).not.toContain('diagram');
+  });
+
   it("reaches a team's items through the reader's own membership", async () => {
     addItem('kb', ADA, { app: 'liveknowledge', team: 'T' });
     addFolder('f', ADA, 'T');

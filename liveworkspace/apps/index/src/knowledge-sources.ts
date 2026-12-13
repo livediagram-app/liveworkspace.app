@@ -46,7 +46,8 @@ type SourceRow = { id: string; app: App; title: string; updated_at: number };
 async function knowledgebaseOf(env: Env, app: App, id: string): Promise<Knowledgebase | null> {
   if (app !== 'liveknowledge') return null;
   const row = await env.INDEX_DB.prepare(
-    `SELECT id, scope, team_id FROM items WHERE id = ? AND app = 'liveknowledge' AND trashed_at IS NULL`,
+    `SELECT id, scope, team_id FROM items
+      WHERE id = ? AND app = 'liveknowledge' AND trashed_at IS NULL AND archived_at IS NULL`,
   )
     .bind(id)
     .first<Knowledgebase>();
@@ -88,7 +89,7 @@ async function knowledgeSources(
       `SELECT DISTINCT i.id, i.app, i.title, i.updated_at FROM connections c
          JOIN items i ON i.id = c.target_item_id
         WHERE c.host_item_id = ? AND c.confirmed_at IS NOT NULL AND i.trashed_at IS NULL
-          AND i.app IN (SELECT value FROM json_each(?))
+          AND i.archived_at IS NULL AND i.app IN (SELECT value FROM json_each(?))
         ORDER BY i.updated_at DESC LIMIT ?`,
     )
     .bind(kb.id, SOURCE_APPS, KNOWLEDGE_SOURCES_MAX)
@@ -100,7 +101,7 @@ async function knowledgeSources(
         `${FOLDER_TREE}
          SELECT i.id, i.app, i.title, i.updated_at FROM items i
           WHERE i.folder_id IN (SELECT id FROM tree) AND i.scope = ? AND i.trashed_at IS NULL
-            AND i.app IN (SELECT value FROM json_each(?))
+            AND i.archived_at IS NULL AND i.app IN (SELECT value FROM json_each(?))
           ORDER BY i.updated_at DESC LIMIT ?`,
       )
       .bind(folderId, kb.scope, SOURCE_APPS, KNOWLEDGE_SOURCES_MAX)
@@ -134,7 +135,7 @@ async function sourceOf(
        EXISTS (SELECT 1 FROM connections c WHERE c.host_item_id = ?1 AND c.target_item_id = i.id
                 AND c.confirmed_at IS NOT NULL) AS connected,
        ${folderId ? `i.folder_id IN (${FOLDER_TREE.replace('SELECT ?, 0', 'SELECT ?3, 0')} SELECT id FROM tree)` : '0'} AS filed
-       FROM items i WHERE i.id = ?2 AND i.trashed_at IS NULL`,
+       FROM items i WHERE i.id = ?2 AND i.trashed_at IS NULL AND i.archived_at IS NULL`,
   )
     .bind(kb.id, itemId, ...(folderId ? [folderId] : []))
     .first<{ app: App; scope: string; connected: number; filed: number }>();
@@ -191,8 +192,9 @@ export async function handleKnowledgeSources(
   return notFound();
 }
 
-// Which of these items the person can open themselves (/items/lookup's rule), among the knowledgebase's sources and
-// the items of its own scope (an Unanswered note's), never one in the Trash.
+// Which of these items the person can open themselves (/items/lookup's rule), whole: a link confined to one tab does
+// not count, since a source is read whole. Among the knowledgebase's sources and the items of its own scope (an
+// Unanswered note's), never one in the Trash or Archived.
 async function reach(
   env: Env,
   kb: Knowledgebase,
@@ -205,7 +207,7 @@ async function reach(
   if (!person || itemIds.length === 0) return json({ itemIds: [] });
   const { results } = await env.INDEX_DB.prepare(
     `SELECT i.id FROM items i
-      WHERE i.id IN (SELECT value FROM json_each(?1)) AND i.trashed_at IS NULL
+      WHERE i.id IN (SELECT value FROM json_each(?1)) AND i.trashed_at IS NULL AND i.archived_at IS NULL
         AND i.app IN (SELECT value FROM json_each(?2))
         AND (i.scope = ?3 OR EXISTS (SELECT 1 FROM connections c WHERE c.host_item_id = ?4
               AND c.target_item_id = i.id AND c.confirmed_at IS NOT NULL)
@@ -215,7 +217,7 @@ async function reach(
     .all<{ id: string }>();
   const candidates = results.map((r) => r.id);
   if (candidates.length === 0) return json({ itemIds: [] });
-  const reached = await lookupItems(env, person, candidates);
+  const reached = await lookupItems(env, person, candidates, { wholeOnly: true });
   return json({ itemIds: reached.map((item) => item.id) });
 }
 
