@@ -1861,9 +1861,9 @@ Old addresses keep working: `liveworkspace.app/account/teams` goes to `/explorer
 its sidebar heading, is built like [a team's page](#a-teams-page) (owner's design, Option 1,
 [organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open.
 
-- **Header**: the organisation's initial tile, its name, an **Organisation Admin** pill for its admins, and one
+- **Header**: the organisation's logo ([organisations.md "The organisation's logo"](../003-accounts/organisations.md#the-organisations-logo)), else its initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an
-  address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation**,
+  address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation**, **Organisation Logo**,
   **Add a Team**, **Merge Organisations** (another organisation they run) and, once it has no team left,
   **Delete Organisation** (after a confirm; refused while it still pays, until its subscription is cancelled on
   Billing). A member who runs a team elsewhere has **Add a
@@ -1924,7 +1924,7 @@ which was called Library until then. A tab is part of the address, so Back retur
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
-- **Header**: the team's badge (its initials on the brand), its name, its plan ("Free Plan", or the Pro tier, with
+- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does), its name, its plan ("Free Plan", or the Pro tier, with
   Pro on), and one line: the organisation · how many members · how many invited · "You're an admin". At the right,
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the

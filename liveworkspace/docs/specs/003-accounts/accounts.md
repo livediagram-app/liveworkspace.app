@@ -58,7 +58,43 @@ a team only for its member.
 | Invite by email, resend an invitation, turn the join link on / off | ✓                                          |        |
 | Change a role, remove someone, withdraw or clear an invitation     | ✓                                          |        |
 | Rename it, delete it                                               | ✓                                          |        |
+| Upload, replace or remove its logo                                 | ✓                                          |        |
 | Leave                                                              | ✓ (not the last admin while others remain) | ✓      |
+
+**The team's logo** (Work Tracker 1790; owner, 2026-12-13: "a team logo, which shows at the top of the team space
+where the initials show, and on the sidebar"). A team has an optional square logo, apart from its brand kit's logos.
+
+- **Who sets it.** The team's admins and its organisation's admins (who act as its admins), from **Team Logo** in the
+  team page's ⋯ menu, or by choosing the team's badge at the top of its page. A member (Editor or Viewer alike: those
+  are a document's roles, never a team's) sees the logo and cannot change it: the server answers `403 admin_only`.
+- **What it is.** A picture the person picks (PNG, JPEG, WebP or SVG, up to 5 MB), cropped to a square in the browser
+  with a simple crop step (drag to move it, a slider or the wheel to zoom) and a live preview at the sidebar's size,
+  then stored as a 256 by 256 PNG or WebP data URL. An SVG is drawn to pixels at the crop, so no SVG (and no script
+  in one) ever reaches the server. The encoder lowers WebP quality until it fits 15 000 characters (about 11 KB),
+  then, for a very detailed picture, a smaller side (192, then 128): never under 128, twice the largest place it shows.
+- **What the server checks.** The admin role (`403 admin_only`, `404 not_found` for someone outside the team), that
+  the body is under 24 KB (`413 logo_too_large`), and that the logo is a PNG or WebP data URL of at most 15 000
+  characters whose bytes are that type, square, between 64 and 256 pixels a side (`400 logo_invalid` otherwise).
+  The Explorer refuses a wrong or oversized file before it is cropped, in words ("Choose a PNG, JPEG, WebP or SVG
+  picture.", "That picture is 7.2 MB. Choose one under 5 MB.").
+- **Where it is kept.** One row of accounts' `settings` table (owner `team:<teamId>`, scope `team-logo`,
+  `{ "url": "data:image/…" }`), like a brand kit's logos ([brand-kit.md](brand-kit.md#where-it-is-kept)): no new table,
+  no migration. It goes in the batch that deletes the team.
+- **Where it shows.** At the top of the team's page, in place of the initials (the page falls back to the initials
+  with none), and as the team's sidebar icon everywhere that icon appears: the sidebar's team row (desktop and the
+  phone's Menu drawer), the editor panel's rail entry and its chips on a phone. The sidebar's order is **the team's
+  logo, else its brand kit logo ([brand-kit.md](brand-kit.md#a-teams-logo-is-its-icon)), else the team glyph**
+  (coordinator, 2026-12-13). It is read with the brand kit logos in the Explorer's one logo request
+  (`GET /api/account/brand-kit/team-logos`), kept for the page's life, never a request per team or per render; a save
+  updates the kept logos at once.
+- **How it is drawn.** The shared square logo (`SquareLogo`, `@liveworkspace/settings-ui/square-logo`): the picture
+  filling a rounded square on a white ground with a hairline ring in both themes, at 20 or 24 px in the sidebar and
+  rail, 40 px in lists and 56 px (48 on a phone) at the top of a page. The team's name beside it names it, so the
+  picture is decorative (`alt=""`).
+- **Audited.** Setting, replacing or removing it writes `team_logo_changed` (`detail.removed` `'true'` when removed)
+  to the team's audit log ("changed the team's logo", "removed the team's logo").
+- `PUT /api/account/teams/:id/logo { logo }` sets or replaces it (`{ logo }`), `DELETE` the same removes it
+  (`{ logo: null }`); `GET /api/account/teams/:id/members` carries it as `team.logo`.
 
 **The team audit log.** A team's admins can look back on who joined, left or changed role, who shared a team document or
 made or revoked its links, which documents came in, went out or were deleted, and who added or removed its connections:
@@ -314,6 +350,7 @@ tells the index what happened to a team, marked as liveworkspace's:
 | `team_renamed`         | The team's name changes                                                                                                                                          |
 | `team_ai_key_changed`  | An admin sets, replaces or removes the team's AI key, or changes its model ([ai-keys.md](ai-keys.md))                                                            |
 | `team_ai_off_changed`  | An admin turns AI off or back on in the team's work ([ai-keys.md "No AI for a team or an organisation"](ai-keys.md#no-ai-for-a-team-or-an-organisation))         |
+| `team_logo_changed`    | An admin sets, replaces or removes the team's logo ([The team's logo](#teams)); `detail.removed` is `'true'` when it was removed                                 |
 | `organisation_changed` | An organisation's teams, admins, requests, name or billing change ([organisations.md](organisations.md#the-audit-log)); `detail.teamId` is the organisation's id |
 
 A team deleted, a withdrawn invitation, a cleared refusal, an account closing and anything about an API token
