@@ -2120,13 +2120,23 @@ walks the index, asks each item's app for an export of its content, and keeps Dr
   2026-11-09). `panes-lazy-load.test.ts` and `settings-panel-preload.test.ts` keep them out.
 - **What only some lists draw loads with them.** The lens's chip row and the filtered list's empty card, Offline's own
   view, the Trash's view, Archived's band and the Details layout are each their own chunk too, fetched with the sections once the page is idle. The
-  field, the lens's parsing and the filtering stay in the first load, so a lens in the address filters the list as it
-  loads; until the chips' code is in, their row keeps its place (the same height, empty and hidden from assistive
+  field stays in the first load, and the lens's parsing and the filtering come with the list's own code (below), so a
+  lens in the address filters the list as it loads; until the chips' code is in, their row keeps its place (the same height, empty and hidden from assistive
   tech), and a list that opens in Details fetches it while its items load, its skeleton rows standing in. Together
   about 6.2 KiB gzipped off `/explorer` (2026-11-25).
   The phone's sidebar drawer (`SectionsDrawer.tsx`, fetched with the sections and as the sections bar is pressed) and the
   Plan card glyphs an Inbox row draws (`lib/explorer/card-glyph.tsx`, a 16px blank holding the place while they land) are
   their own chunks too, about 3 KiB gzipped off `/explorer` (2026-11-27).
+- **Every list loads apart from Home (Work Tracker 1791).** `/explorer` opens on Home, which draws no list, so the
+  list pane (`ItemsPane.tsx`: My Work's and a team's Files, Recent, Favourites, Shared With Me, a folder, the Trash and
+  the other lists, with their rows, cards, layouts and toolbar) is a chunk of its own (`lazy-panes.ts` `ItemsPane`),
+  and so are Home's cards (`home/HomeItem.tsx`, with the rows and the ⋯ menus they draw with), which only Home's
+  widgets draw and which load with them: what Home's dashboard needs up front of them (Live Now's words) is
+  `home/live-info.ts`. Landing on a list, the page fetches the list's code as it starts (`preloadExplorerView`, from
+  the site's Explorer shell), beside the sign-in the skeleton waits on, so the list draws once the person is known;
+  the list's skeleton rows stand in if it is still on its way. On Home it comes with the sections once the page is
+  idle, so moving to a list draws it in the move's own commit. A list whose code cannot load throws to the page's
+  error card. `panes-lazy-load.test.ts` and the site's `first-load-lazy.test.ts` keep them out of the first load.
 - **Opening an item, ahead.** A pointer resting on an item's link for 80 ms (`INTENT_DELAY_MS`), or focus reaching
   one (a tile, a card, a row, a search result: any item link in the page), counts as intent, and the Explorer asks its
   host to fetch what that open will need (`prefetchItem`, `packages/explorer/src/explorer/intent-prefetch.ts`). It is
