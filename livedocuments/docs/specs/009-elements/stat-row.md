@@ -54,6 +54,13 @@ rounded, at the caption's size. A flat change has a wash of the ink. The layout 
 third line, so its values are a little smaller than a row without one at the same height, and every card in the row
 lines up whether or not its own stat has a change.
 
+### On a dark page
+
+A stat's value is drawn in the row's stroke. A row with no stroke of its own keeps the brand accent (`#0ea5e9`) it
+wears on light paper on dark paper too (a dark canvas, or a page with a dark fill such as a theme's Night), as a
+progress bar's fill does: the slate the other shapes' edges take there (`#64748b`) set the figures near 3:1 on a dark
+navy page, so they read as greyed out (Work Tracker 1748).
+
 ## Count-up when presented
 
 While the open tab is presented ([Presentation mode](../012-collaboration/presentation-mode.md)), each stat's value

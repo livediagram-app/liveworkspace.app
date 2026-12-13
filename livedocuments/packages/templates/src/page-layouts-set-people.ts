@@ -1,12 +1,11 @@
 // More People layouts (docs/specs/007-editor/pages-mode.md "Layouts"), each filed by its job:
 // pure builders on the shared kit (page-layout-kit.ts), laid out in proportions of the page's
 // content box so each fits every size and orientation, in the tab's theme. The builders live in
-// page-layouts-set-people-2.ts and -3.ts, their shared parts in -parts.ts.
+// page-layouts-set-people-2.ts, their shared parts in -parts.ts.
 import type { PageLayout } from './page-layouts';
 import { buildSpeakers } from './page-layouts-set-people-2';
-import { buildPersona } from './page-layouts-set-people-3';
 
-export type PeopleSetLayoutId = 'meet-the-speakers' | 'persona';
+export type PeopleSetLayoutId = 'meet-the-speakers';
 
 export const PEOPLE_SET_LAYOUTS: readonly PageLayout[] = [
   {
@@ -16,13 +15,5 @@ export const PEOPLE_SET_LAYOUTS: readonly PageLayout[] = [
     description: 'Four speakers, each a photo, a time, a name and their talk',
     whenToUse: 'The speakers at an event: photo, time, name and talk each.',
     build: buildSpeakers,
-  },
-  {
-    id: 'persona',
-    category: 'detail',
-    label: 'Persona',
-    description: 'A user persona: who they are, a quote, goals, frustrations and traits',
-    whenToUse: 'A user persona: who they are, a quote, goals, frustrations and traits.',
-    build: buildPersona,
   },
 ];

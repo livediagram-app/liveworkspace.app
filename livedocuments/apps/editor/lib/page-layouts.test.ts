@@ -15,7 +15,7 @@ const boxes = (els: Element[]) =>
     el.type === 'arrow' ? [] : [{ x: el.x, y: el.y, r: el.x + el.width, b: el.y + el.height }],
   );
 
-// The eighty-one of the spec, by category in the picker's order (the eleven categories, Work Tracker 1728).
+// The seventy-six of the spec, by category in the picker's order (the eleven categories, Work Tracker 1728).
 const BY_CATEGORY: Record<string, string[]> = {
   intro: [
     'title',
@@ -87,24 +87,19 @@ const BY_CATEGORY: Record<string, string[]> = {
   ],
   design: ['effort-impact', 'venn', 'spectrum', 'org-chart', 'hub-spokes', 'pillars', 'pyramid'],
   detail: [
-    'comparison',
-    'profile',
-    'pros-cons',
-    'before-after',
-    'feature-matrix',
-    'research-poster',
-    'versus',
     'pricing-tiers',
+    'feature-matrix',
+    'versus',
     'swot',
-    'scorecard',
-    'three-options',
     'persona',
+    'spec-sheet',
+    'pros-cons',
   ],
   closing: ['team', 'meet-the-speakers'],
 };
 
 describe('page layouts', () => {
-  it('are the eighty-one of the spec, by category, each unique', () => {
+  it('are the seventy-six of the spec, by category, each unique', () => {
     for (const c of PAGE_LAYOUT_CATEGORIES) {
       expect(
         PAGE_LAYOUTS.filter((l) => l.category === c.id).map((l) => l.id),
@@ -112,7 +107,7 @@ describe('page layouts', () => {
       ).toEqual(BY_CATEGORY[c.id]);
     }
     const ids = PAGE_LAYOUTS.map((l) => l.id);
-    expect(ids).toHaveLength(81);
+    expect(ids).toHaveLength(76);
     expect(new Set(ids).size).toBe(ids.length);
   });
 

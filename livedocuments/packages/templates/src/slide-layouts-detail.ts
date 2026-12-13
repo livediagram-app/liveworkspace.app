@@ -5,7 +5,8 @@
 // wide) and a 4:3 one (133) both fit; display type steps down on the narrower slide. Every value is text an agent fills,
 // the feature grid one real table an author edits cell by cell, and words over the solid accent are near white
 // (ON_ACCENT). The sample words follow Fieldwork, the inspection app.
-import { createTable, type Element, type TableElement } from '@livedocuments/document';
+import type { Element } from '@livedocuments/document';
+import { featureTable } from './layout-table-kit';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
 import {
   accentDot,
@@ -229,45 +230,6 @@ const FEATURES = [
   ['Price a month', '£0', '£12', '£9'],
 ] as const;
 const FEATURED = 2;
-
-/** One table of ticks and crosses filling a box: a quiet header row, features down the left, read as rows, the
- *  featured column in a soft wash with its words in bold, the last row (the price) in bold. */
-function featureTable(
-  k: Kit,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  rows: readonly (readonly string[])[],
-  featured: number,
-): TableElement {
-  const cols = rows[0]?.length ?? 1;
-  const last = rows.length - 1;
-  return {
-    ...createTable(0, 0),
-    x: Math.round(k.box.x + x),
-    y: Math.round(k.box.y + y),
-    width: Math.round(w),
-    height: Math.round(h),
-    cells: rows.map((r) => [...r]),
-    colWidths: [Math.round(w * 0.4), ...Array.from({ length: cols - 1 }, () => null)],
-    headerRow: true,
-    headerColumn: false,
-    headerFill: 'transparent',
-    tableRules: 'rows',
-    padding: 'lg',
-    zebra: false,
-    textSize: labelPx(k, 3.5),
-    cellStyles: rows.map((r, ri) =>
-      r.map((_, c) => ({
-        alignX: c === 0 ? ('left' as const) : ('center' as const),
-        ...(ri === 0 ? { textSize: labelPx(k, 2.7), bold: true } : {}),
-        ...(ri > 0 && (c === featured || ri === last) ? { bold: true } : {}),
-      })),
-    ),
-    highlightColumn: featured,
-  };
-}
 
 /** Feature Matrix: down the left an eyebrow, the headline, a lead and, over a hairline at the foot, a note on the prices;
  *  down the right one table of ticks and crosses, the featured plan's column washed. */

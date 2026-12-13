@@ -134,6 +134,9 @@ describe('words on a see-through soft box keep reading in every theme', () => {
             ),
       );
     });
-    expect(onBoxes.length).toBeGreaterThan(50);
+    // 47 words on soft boxes across twelve layouts (Agenda, Content, Highlights, Steps, Time). The Detail and Design
+    // rebuilds (Work Tracker 1747, 1748) draw their cards in chosen tones (tinted, outlined, solid in the accent), not as
+    // soft boxes, so they no longer add any; 40 still proves the check runs on real words.
+    expect(onBoxes.length).toBeGreaterThan(40);
   });
 });

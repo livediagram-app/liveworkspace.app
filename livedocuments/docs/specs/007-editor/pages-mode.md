@@ -961,154 +961,119 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   tile) or the face has not loaded yet, the cautious estimate (`textLinesAt`, Inter's advances plus a tenth) sizes it
   as before, so the words never outgrow their box.
 
-- **Eighty-one layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
-  colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
-  tab's built-in theme (`themedForTab`), keeping the colours it sets itself (a shape bound to a colour preset takes
-  that preset's colours for the theme); on a dark page (a dark fill), from the theme's dark half, so its words are
-  light there. Most open with
-  a title and a lead line. A **tall** page (not wider than 1.15 times its height) stacks; a
-  **wide** one sets things side by side:
-  1. **Title Page**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
-  2. **Big Number**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
-  3. **Process**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
-  4. **Timeline**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
-  5. **Comparison**: two columns (Before / After), each a heading over three points with icons,
-     and a "The verdict" callout.
-  6. **Chart Story**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
-  7. **Top Tips**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
-  8. **Quote**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  9. **Team**: six people, each a round photo, a name and a role, three across (two on a page
-     clearly taller than wide).
-  10. **Checklist**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
-  11. **Event**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
-  12. **Section Divider**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
-  13. **Poster**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
-  14. **Roadmap**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
-  15. **Agenda**: rebuilt for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  16. **Questions and Answers**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
-  17. **Profile**: a round photo, a name, a role, a short bio and a stat row of three facts.
-  18. **Pros and Cons**: a heading, then Pros (ticks, green) and Cons (crosses, rose) side by side,
-      four each, and a "Weighing it up" callout.
-  19. **Before and After**: Before and After panels, each an image placeholder over three points,
-      an arrow between them (down the page when tall), and the change in one figure.
-  20. **Feature Matrix**: three options across, five features down, a tick or a dash in each cell,
-      the recommended option's column highlighted.
-  21. **Announcement**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  22. **Did You Know?**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  23. **Pictogram**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
-  24. **Ranking**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
-  25. **Cycle**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
-  26. **Funnel**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
-  27. **Report Cover**: the organisation and "Annual report" in tracked capitals over an accent
-      rule, the year set huge, a title, a lead, a picture where the page has room, three headline
-      figures split by hairlines, and a footnote saying what period the figures cover. Tall:
-      everything stacks, the year above the title. Wide: the title, lead and figures on the left;
-      the year and picture on the right.
-  28. **Magazine Cover**: a tracked masthead, an issue strip between hairlines (issue and price),
-      cover lines (a bold lead with room for two lines, and a line each) and the cover story. Tall: three
-      cover lines beside the picture (two on a square), the cover story across the foot. Wide: the
-      cover story on the left, the picture in the middle, the cover lines on the right.
-  29. **Big Question**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
-  30. **Proposal Cover**: a logo placeholder, the studio's name and a Confidential badge; a
-      "Proposal" kicker, the title and a lead beside an accent bar; and labelled details (Prepared
-      for, Prepared by, Date, Reference), each a hairline, a label, a bold value and a note. Tall:
-      the title block centred above the details set two by two; a page not much taller than wide
-      keeps one row (Prepared for and Date). Wide: the title block on the left, the four details
-      stacked in a tinted panel on the right.
-  31. **Foreword**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
-  32. **Programme Cover**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
-  33. **Contents**: rebuilt for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  34. **Certificate**: removed for Work Tracker 1747, see [Design infographics](#design-infographics).
-  35. **Research Poster**: a two-line title set at one size, the authors and their school, a logo
-      slot and a rule. Under it are sections, each a tinted heading bar over its body: Introduction,
-      Methods, Results (a captioned bar chart with its legend and a source line), a Key Finding card
-      with its figure set large, Conclusions and References with a slot for a code. Three columns on
-      a page about as wide as tall or wider, two on a tall one.
-  36. **Coming Soon**: a key image, "This winter", the title huge over two lines, a tagline in
-      italics, the release date set large, where to watch and a billing block of
-      credits. Tall: the image on top. Square or wide: the image down the left, the words centred on
-      the right.
-  37. **Travel**: "Visit", the destination set huge, a line on it, a big photo with a round "Fly
-      from" fare stamp over its corner, three facts (an icon beside a figure and a caption) and a
-      foot of where and by when to book. Tall: stacked. Square or wide: the name across the top, the
-      photo down the left, the facts stacked down the right.
-  38. **Meeting Agenda**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  39. **KPI Scorecard** (was KPI Dashboard): rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
-  40. **Trend Story**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
-  41. **Share of the Whole** (was Market Share): rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
-  42. **Levels** (was Staircase): rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
-  43. **Project Plan**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
-  44. **Decision Flow**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
-  45. **How-To**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
-  46. **Versus**: two contenders, each an icon in a large disc, a name and a line, with a VS badge
-      between them; four stats, each a name over a pair of bars (left and right contender); and a
-      source line. Tall: the contenders face to face across the top, the stats under them. Not
-      clearly taller than wide: the contenders out at either side, the badge and stats between them,
-      no lead line.
-  47. **Pricing Tiers**: three plan cards side by side, each a name, a line on who it is for
-      (dropped where the card is short), the price set large, what it is per, a divider across the card, four
-      ticked features and a button. The middle plan is drawn heavier and badged "Most popular". A
-      wide page drops the lead line.
-  48. **SWOT**: Strengths, Weaknesses, Opportunities and Threats, each a card with its letter set
-      large, its name at one shared size, an icon where there is room, and three points (at page type, each in a
-      box two lines tall, so a point that wraps is never cut at its row's edge). Two
-      by two with Helpful / Harmful column heads and a "Top row: inside the business" foot line.
-      Four in a row under "Inside the business" / "Outside it" on a wide page. Stacked on a page
-      over 1.6 times taller than wide. Lead line only when clearly taller than wide.
-  49. **Priority Matrix** (`effort-impact`): rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
-  50. **Scorecard**: three options, each a card with its name, its overall score set large over "out
-      of 5", and star ratings on four criteria. The top scorer is drawn heavier and badged "Top
-      score". A source line ends the page. Three cards down the page (score at the left, a divider, the
-      criteria two by two) where it is clearly taller than wide; three across otherwise (score over
-      the criteria down the card).
-  51. **Spectrum**: rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
-  52. **Sweet Spot** (`venn`): rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
-  53. **Three Options**: three option cards, each a lettered disc, a name, its cost and time, an
-      image placeholder, two ticked points for (green) and one cross against (rose). One is drawn
-      heavier and badged "Recommended". Three across where the page is at least 0.8 times as wide as
-      tall; otherwise three cards down the page, each with the image and cost at the left and the
-      letter, name and points beside them.
-  54. **Org Chart**: rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
-  55. **Testimonials**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  56. **Meet the Speakers**: the event in the lead line, four speakers each a photo with a time
-      badge, a name, a role and the talk's title, and a "Book your seat" banner. Four across on a
-      wide page, two by two on a tall one; a cell much wider than tall puts the photo beside the
-      words.
-  57. **Spotlight**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  58. **Our Values**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
-  59. **Persona**: a "User Persona" eyebrow, a round photo, a name and a line of facts, a quote in a
-      speech bubble, Goals (green ticks) and Frustrations (rose warnings) side by side, and two
-      trait bars. Wide or not much taller than wide: the person and quote down the left, the lists
-      and traits beside them. Tall: the photo beside who she is, then the quote, the lists and the
-      traits.
-  60. **Carousel Cover**: the account's handle and a "1 / 7" slide count, a "Save this for later"
-      kicker, a hook stacked over four lines at one size (three lines on a page not much taller than
-      wide), a teaser line and "Swipe for all 7" beside an arrow disc at the foot; a
-      wide page sets the hook on the left and a large arrow disc with "Swipe" on the right.
-  61. **Photo Story**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
-  62. **Objectives**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  63. **Anatomy**: removed for Work Tracker 1747, see [Design infographics](#design-infographics).
-  64. **Glossary**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
-  65. **Myths and Facts**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
-  66. **Formula Explained**: removed for Work Tracker 1747, see [Design infographics](#design-infographics).
-  67. **Course Outline**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  68. **In This Issue**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  69. **Conference Schedule**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
-  70. **Key Ideas**: new for Work Tracker 1741, see [Content infographics](#content-infographics).
-  71. **Explainer**: new for Work Tracker 1741, see [Content infographics](#content-infographics).
-  72. **Key Takeaway**: new for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  73. **Trusted By**: new for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-  74. **Product Shot**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
-  75. **Photo Gallery**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
-  76. **Captioned Photo**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
-  77. **Watch the Video**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
-  78. **Countdown**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
-  79. **Key Dates**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
-  80. **Month Calendar**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
-  81. **Phases**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
-  82. **Hub and Spokes** (`hub-spokes`): new for Work Tracker 1747, see [Design infographics](#design-infographics).
-  83. **Pillars**: new for Work Tracker 1747, see [Design infographics](#design-infographics).
-  84. **Pyramid**: new for Work Tracker 1747, see [Design infographics](#design-infographics).
+layouts**, each a complete, editable starting point in the tab's theme: a layout is built without
+colours where it means the theme's, and placing it (in the editor or by an agent) fills each of those from the
+tab's built-in theme (`themedForTab`), keeping the colours it sets itself (a shape bound to a colour preset takes
+that preset's colours for the theme); on a dark page (a dark fill), from the theme's dark half, so its words are
+light there. Most open with
+a title and a lead line. A **tall** page (not wider than 1.15 times its height) stacks; a
+**wide** one sets things side by side:
+
+1. **Title Page**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
+2. **Big Number**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
+3. **Process**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
+4. **Timeline**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
+5. **Chart Story**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
+6. **Top Tips**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
+7. **Quote**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+8. **Team**: six people, each a round photo, a name and a role, three across (two on a page
+   clearly taller than wide).
+9. **Checklist**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
+10. **Event**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
+11. **Section Divider**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
+12. **Poster**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
+13. **Roadmap**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
+14. **Agenda**: rebuilt for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+15. **Questions and Answers**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
+16. **Pros and Cons**: rebuilt for Work Tracker 1748, see [Detail infographics](#detail-infographics).
+17. **Feature Matrix**: rebuilt for Work Tracker 1748, see [Detail infographics](#detail-infographics).
+18. **Announcement**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+19. **Did You Know?**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+20. **Pictogram**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
+21. **Ranking**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
+22. **Cycle**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
+23. **Funnel**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
+24. **Report Cover**: the organisation and "Annual report" in tracked capitals over an accent
+    rule, the year set huge, a title, a lead, a picture where the page has room, three headline
+    figures split by hairlines, and a footnote saying what period the figures cover. Tall:
+    everything stacks, the year above the title. Wide: the title, lead and figures on the left;
+    the year and picture on the right.
+25. **Magazine Cover**: a tracked masthead, an issue strip between hairlines (issue and price),
+    cover lines (a bold lead with room for two lines, and a line each) and the cover story. Tall: three
+    cover lines beside the picture (two on a square), the cover story across the foot. Wide: the
+    cover story on the left, the picture in the middle, the cover lines on the right.
+26. **Big Question**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
+27. **Proposal Cover**: a logo placeholder, the studio's name and a Confidential badge; a
+    "Proposal" kicker, the title and a lead beside an accent bar; and labelled details (Prepared
+    for, Prepared by, Date, Reference), each a hairline, a label, a bold value and a note. Tall:
+    the title block centred above the details set two by two; a page not much taller than wide
+    keeps one row (Prepared for and Date). Wide: the title block on the left, the four details
+    stacked in a tinted panel on the right.
+28. **Foreword**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
+29. **Programme Cover**: new for Work Tracker 1739, see [Intro infographics](#intro-infographics).
+30. **Contents**: rebuilt for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+31. **Certificate**: removed for Work Tracker 1747, see [Design infographics](#design-infographics).
+32. **Coming Soon**: a key image, "This winter", the title huge over two lines, a tagline in
+    italics, the release date set large, where to watch and a billing block of
+    credits. Tall: the image on top. Square or wide: the image down the left, the words centred on
+    the right.
+33. **Travel**: "Visit", the destination set huge, a line on it, a big photo with a round "Fly
+    from" fare stamp over its corner, three facts (an icon beside a figure and a caption) and a
+    foot of where and by when to book. Tall: stacked. Square or wide: the name across the top, the
+    photo down the left, the facts stacked down the right.
+34. **Meeting Agenda**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+35. **KPI Scorecard** (was KPI Dashboard): rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
+36. **Trend Story**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
+37. **Share of the Whole** (was Market Share): rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
+38. **Levels** (was Staircase): rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
+39. **Project Plan**: rebuilt for Work Tracker 1746, see [Time infographics](#time-infographics).
+40. **Decision Flow**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
+41. **How-To**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
+42. **Versus**: rebuilt for Work Tracker 1748, see [Detail infographics](#detail-infographics).
+43. **Pricing Plans** (was Pricing Tiers): rebuilt for Work Tracker 1748, see [Detail infographics](#detail-infographics).
+44. **SWOT**: rebuilt for Work Tracker 1748, see [Detail infographics](#detail-infographics).
+45. **Priority Matrix** (`effort-impact`): rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
+46. **Spectrum**: rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
+47. **Sweet Spot** (`venn`): rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
+48. **Org Chart**: rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
+49. **Testimonials**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+50. **Meet the Speakers**: the event in the lead line, four speakers each a photo with a time
+    badge, a name, a role and the talk's title, and a "Book your seat" banner. Four across on a
+    wide page, two by two on a tall one; a cell much wider than tall puts the photo beside the
+    words.
+51. **Spotlight**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+52. **Our Values**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
+53. **Persona**: rebuilt for Work Tracker 1748, see [Detail infographics](#detail-infographics).
+54. **Carousel Cover**: the account's handle and a "1 / 7" slide count, a "Save this for later"
+    kicker, a hook stacked over four lines at one size (three lines on a page not much taller than
+    wide), a teaser line and "Swipe for all 7" beside an arrow disc at the foot; a
+    wide page sets the hook on the left and a large arrow disc with "Swipe" on the right.
+55. **Photo Story**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
+56. **Objectives**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+57. **Anatomy**: removed for Work Tracker 1747, see [Design infographics](#design-infographics).
+58. **Glossary**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
+59. **Myths and Facts**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
+60. **Formula Explained**: removed for Work Tracker 1747, see [Design infographics](#design-infographics).
+61. **Course Outline**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+62. **In This Issue**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+63. **Conference Schedule**: new for Work Tracker 1740, see [Agenda infographics](#agenda-infographics).
+64. **Key Ideas**: new for Work Tracker 1741, see [Content infographics](#content-infographics).
+65. **Explainer**: new for Work Tracker 1741, see [Content infographics](#content-infographics).
+66. **Key Takeaway**: new for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+67. **Trusted By**: new for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
+68. **Product Shot**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
+69. **Photo Gallery**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
+70. **Captioned Photo**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
+71. **Watch the Video**: new for Work Tracker 1743, see [Media infographics](#media-infographics).
+72. **Countdown**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
+73. **Key Dates**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
+74. **Month Calendar**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
+75. **Phases**: new for Work Tracker 1746, see [Time infographics](#time-infographics).
+76. **Spec Sheet**: new for Work Tracker 1748, see [Detail infographics](#detail-infographics).
+77. **Hub and Spokes** (`hub-spokes`): new for Work Tracker 1747, see [Design infographics](#design-infographics).
+78. **Pillars**: new for Work Tracker 1747, see [Design infographics](#design-infographics).
+79. **Pyramid**: new for Work Tracker 1747, see [Design infographics](#design-infographics).
+
 - **Categories** (Work Tracker 1728): both catalogues, the infographic layouts here and the slide layouts
   ([Slide layouts](#slide-layouts)), file their layouts under the same eleven categories, each named for the job its
   layouts do, in this order: **Intro** (open a document or a part of it: covers, title pages, dividers), **Agenda**
@@ -1118,7 +1083,7 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   another), **Time** (when things happen: timelines, roadmaps and plans), **Design** (how ideas relate: frameworks
   and diagrams such as a Venn or a matrix), **Detail** (detail to read up close: comparisons, tables and decisions)
   and **Closing** (end well: thanks, next steps, who to contact). The infographic layouts are filed:
-  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `did-you-know`, `testimonials`, `key-takeaway`, `announcement`, `trusted-by`, `employee-spotlight`); **Media** (`poster`, `behind-the-scenes`, `event`, `product-shot`, `photo-gallery`, `captioned-photo`, `video-feature`, `coming-soon`, `travel-poster`); **Data** (`big-number`, `chart-story`, `trend-story`, `ranking`, `market-share`, `pictogram`, `kpi-dashboard`); **Steps** (`process`, `how-to`, `checklist`, `cycle`, `funnel`, `decision-flow`, `staircase`); **Time** (`timeline`, `roadmap`, `project-plan`, `days-to-go`, `key-dates`, `month-calendar`, `phases`); **Design** (`effort-impact`, `venn`, `spectrum`, `org-chart`, `hub-spokes`, `pillars`, `pyramid`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
+  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `did-you-know`, `testimonials`, `key-takeaway`, `announcement`, `trusted-by`, `employee-spotlight`); **Media** (`poster`, `behind-the-scenes`, `event`, `product-shot`, `photo-gallery`, `captioned-photo`, `video-feature`, `coming-soon`, `travel-poster`); **Data** (`big-number`, `chart-story`, `trend-story`, `ranking`, `market-share`, `pictogram`, `kpi-dashboard`); **Steps** (`process`, `how-to`, `checklist`, `cycle`, `funnel`, `decision-flow`, `staircase`); **Time** (`timeline`, `roadmap`, `project-plan`, `days-to-go`, `key-dates`, `month-calendar`, `phases`); **Design** (`effort-impact`, `venn`, `spectrum`, `org-chart`, `hub-spokes`, `pillars`, `pyramid`); **Detail** (`pricing-tiers`, `feature-matrix`, `versus`, `swot`, `persona`, `spec-sheet`, `pros-cons`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
   fill in, which an agent reads one category at a time (`list_layouts`) and the AI page draft reads for the one
   category it picked (Work Tracker 1767; [Pages for agents](../024-agents/pages-for-agents.md) "Layouts",
   [Describe a Page](./describe-a-page.md) "AI picks the layout"). Each category's **job** line
@@ -1129,8 +1094,8 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   every export.
 - **Numbers cite a source**: every Data layout ends in a source line at the page's foot, and each chart carries a
   line naming what it shows ([Data infographics](#data-infographics)).
-- **Nothing floats in empty space**: Quote sets its words as large as the room above its signature takes; Comparison's rows
-  share their column down to the verdict.
+- **Nothing floats in empty space**: Quote sets its words as large as the room above its signature takes; Versus
+  spreads its points down to the verdict.
 - **Fitted to the page**: a layout is laid out in proportions of the page's content box (the page
   less margins of 7% of its short side), so it fits any size and orientation.
 - **A press places the layout straight away**, never asking first, empty page or not: onto a page
@@ -1876,7 +1841,7 @@ words near white (`#fbfcfd`). A framework's parts are drawn three ways: solid in
 about), tinted in the Soft colour, or outlined by a hairline (the part to avoid, or the ground under the rest). Where
 We Sit Here marks a place it is the Time slides' slate marker pill, which reads on a light page and a dark one alike.
 The words are sized to their lines (`block`), each layout sets its type as large as its parts allow with every word
-whole on its line, a title (with Pillars' aim and Pyramid's lines) never ends on a word alone as the export wraps it,
+whole on its line, a title (with Pillars' aim, Pyramid's lines and Sweet Spot's names and lines) never ends on a word alone as the export wraps it,
 from 95% to 115% of its width (its box narrows until the last line keeps two), and spreads what is left of the page between its parts. Picked from three designs each
 ([design options](https://claude.ai/artifact/17BHXhg61HNSbYSEUUPZWm)); each scored 8/10 or more in the real renderer,
 light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape.
@@ -1945,6 +1910,103 @@ Captioned Photo's job) and Formula Explained (6, `explain-formula`) are removed;
 its page, and choosing one by id is refused as `layout_unknown`. With How It Works already gone to Steps (Work Tracker 1745),
 the old Explainers set's files (`page-layouts-set-explainers*.ts`) go with them. No Design infographic layout shares a builder with
 a slide.
+
+### Detail infographics
+
+The pages read up close (Work Tracker 1748): plans to choose from, features across plans, two things head to head, a
+SWOT, the one person a product is for, one product's specifications and one decision's case for and against. Each does
+one of those jobs, led by one thing, its title saying what the detail decides or shows (never only "Comparison"), built
+for a tall page (A4, US Letter, A3, a 4:5 post, a story) and given its own arrangement on a square and on a page turned
+landscape, from the same parts as the other infographic sets (`page-layout-tall-kit.ts`, the Content set's stacking
+parts and the Time set's spreading, imported, never shared with a slide builder): words in the theme's ink, a quieter
+second ink, hairlines doing a job, tints from the Soft colour and the accent from the Bold one. Every value is text an
+author edits; the feature grid is one real table (`featureTable`, `layout-table-kit.ts`, the part the Feature Matrix
+slide sets too) an author edits cell by cell; a persona's numbers are one stat row. Words over the solid accent are near
+white (`#fbfcfd`), so a dark page never re-inks them. Each layout sets its type as large as its rows allow and spreads
+its rows over the room left. A square drops the lead so the detail keeps its size (SWOT's square also its Helpful and Harmful); every tall page
+holds the same texts.
+Picked from three designs each ([design options](https://claude.ai/artifact/7KRxdtqHcfSy1iNM37J9Bk)); each scored
+8/10 or more in the real renderer, light and dark, on the Default scheme and Ocean, on A4, a square and A4 landscape.
+
+- **Pricing Plans** (`pricing-tiers`). _Purpose_: plans or packages to choose from, each a price, who it suits and what
+  it includes. _Leads the eye_: the plan most pick, a wide card solid in the accent across the page, its price in
+  display type. _Parts_: a header line (who, what the prices count); the title (the plan most pick) and a quiet lead;
+  the pick's card (its name in bold, the price set large, who it suits, and three things it includes beside ticks, down
+  the card's right half from who it suits), its words near white, with a tinted Most Picked tab on its top edge (outside
+  the card, so Describe a Page reads the card as the plan: its name over its price, who it suits under it); the other two plans side by side
+  under it, tinted, each the same parts stacked; a hairline over the small print at the foot. A square and a landscape
+  page set the three as columns, the pick in the middle, raised. _When_: two or three plans with prices; features in
+  ticks across plans are a Feature Matrix.
+- **Feature Matrix** (`feature-matrix`). _Purpose_: what each plan or product includes, feature by feature. _Leads the
+  eye_: the picked column's soft wash and the accent Our Pick pill over it. _Parts_: a header line; the title (which
+  plan and why) and a quiet lead; the pill centred over the picked column; one table: a quiet header row naming the
+  plans, six features down the left, tick and cross cells, the price row last in bold, read as rows, the picked column
+  washed with its words in bold; a hairline over the small print. A landscape page sets the title, lead and small print
+  down the left and the pill and table down the right. _When_: up to six features across three or four plans; plans
+  chosen by price and who they suit are Pricing Plans.
+- **Versus** (`versus`). _Purpose_: two things set against each other point by point, who wins each and the score.
+  _Leads the eye_: the score set large between the two names, then the accent dots down the winning side. _Parts_: a
+  header line; the title (who wins and the catch) and a quiet lead; the two names in bold either side of the score
+  ("1 : 4"); five points over hairlines, each named in the middle (bold, quieter), the left value set right and the right
+  value set left, the winner's in bold with an accent dot on its side of the spine, the loser's quieter; the verdict in
+  bold over a hairline at the foot. The winners are drawn, not read from the words: the left side wins point 1 and the
+  right side points 2 to 5, which the whenToUse says. A landscape page sets the title, lead and verdict down the left
+  and the score and points down the right; a square stacks them like a tall page, so each value and name keeps to a
+  line. _When_: two products, options or ways of working on a few points; one decision's
+  case for and against is Pros and Cons, three or more options a Feature Matrix.
+- **SWOT** (`swot`). _Purpose_: strengths, weaknesses, opportunities and threats: where a plan starts. _Leads the eye_:
+  the quadrant the title names (Opportunities in the sample), solid in the accent. _Parts_: a header line; the title
+  (the call the SWOT leads to) and a quiet lead; Helpful and Harmful as kickers over the two columns; four quadrants,
+  each its letter in display type with Inside or Outside level with it at the right, its name in bold and three points
+  (quieter, over hairlines, spread down the quadrant); Strengths tinted, the named one solid with near-white words, the
+  other two outlined. A landscape page sets the title and lead down the left and the quadrants down the right; there and
+  on a square each letter sits beside Inside or Outside over the name, and the points run the quadrant's full width
+  under them, each quadrant's spread to its foot. A square keeps the two by two with two points in each and drops the
+  lead and Helpful and Harmful, so its type stays as large as a landscape page's. The letters stay smaller than the
+  title, so the title is the page's heading. _When_: a strategy review or a plan's starting
+  point; effort against impact is Effort vs Impact (Design).
+- **Persona** (`persona`). _Purpose_: the one person a product or service is for: who they are, in their own words,
+  what they want and what gets in their way. _Leads the eye_: their words, set large beside the accent quote disc.
+  _Parts_: a header line; a round portrait beside the name in display type and their role (quieter); the quote disc and
+  their words in bold; Goals and Frustrations side by side, each a kicker over three items in bold over hairlines; a
+  hairline over a stat row of their numbers (age, hours of admin, players), borderless in the theme's ink (the brand
+  accent on a dark page, [Stat row](../009-elements/stat-row.md) "On a dark page"). A square and
+  a landscape page set the portrait, name and role down the left and the words and lists down the right, with the
+  numbers across the page's full width at the foot (under the right side only where the role runs down to them), so
+  every caption keeps its words whole.
+  _When_: a user
+  persona or a customer profile; a team of people is Team (Closing).
+- **Spec Sheet** (`spec-sheet`, new). _Purpose_: one product or thing read up close: what it is, the figure that sells
+  it and its specifications. _Leads the eye_: the headline figure set in display type under its accent pill. _Parts_: a
+  header line (maker and product, model year); the name as the title and a quiet lead; a picture of the thing; eight
+  specifications in two columns, row by row so the columns' rules line up, each over a hairline, its label in quiet
+  capitals over its value in bold, kept to a line where any size allows; and at the
+  foot, over a hairline, the accent pill naming the figure (Range), the figure ("80 km") and what it measures beside it,
+  quieter (at the foot, so no specification reads as the figure's caption). A square sets
+  the picture and the figure down the left and the specifications as one list down the right, each row its label at the
+  left and its value beside it; a landscape page sets
+  the title, lead and figure down the left and the picture and specifications down the right. _When_: a product, a
+  vehicle, a venue or a plan's terms with up to eight facts; options compared are Versus or a Feature Matrix.
+- **Pros and Cons** (`pros-cons`). _Purpose_: one decision weighed: the case for, the case against and the call.
+  _Leads the eye_: the call, in an accent pill under the question, with why in bold. _Parts_: a header line (who, by
+  when); the question as the title and a quiet lead; the call's pill and one bold line on why; the case for and the case
+  against side by side, each its tally in bold display type ("4 for"; "3 against", quieter) over its points, each over a
+  hairline with a tick or a cross beside its name in bold and a quiet line; what happens next over a hairline at the
+  foot. Each tally keeps to one line (a step smaller where its column is narrow), so both sides' points start level. A
+  landscape page sets the question, call and foot down the left and the two sides down the right; a square sets the
+  question and the call side by side across the top and the two sides under them across the page.
+  _When_: one
+  decision to make; two things compared point by point are Versus.
+
+They replace the Detail infographics that scored 5 to 7 out of 10 in the real renderer: Pricing Tiers (7: three narrow
+cards of equal weight), Feature Matrix (6: faint ticks in loose shapes), Versus (6: bars without a winner), SWOT (6:
+four boxes of small print), Persona (7: a speech bubble and two progress bars) and Pros and Cons (6: two lists and a
+verdict last), rebuilt under their ids; Spec Sheet is new. Comparison (5), Profile (6), Before and After (7), Scorecard
+(7, a Data job), Three Options (7) and Research Poster (6) left the catalogue (ids `comparison`, `profile`,
+`before-after`, `scorecard`, `three-options`, `research-poster`). An infographic page stores no layout, so a page
+placed from a removed one keeps its elements as they are; an agent or a draft asking for one by id is refused
+(`layout_unknown`) with the layouts that remain. Anatomy (`explain-anatomy`, 8) is filed under Design and is that
+card's (Work Tracker 1747).
 
 ## Contents
 

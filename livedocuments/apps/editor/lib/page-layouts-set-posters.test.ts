@@ -3,22 +3,18 @@ import type { Element } from '@livedocuments/document';
 import { PAGE_LAYOUTS } from '@livedocuments/templates';
 
 // docs/specs/007-editor/pages-mode.md "Layouts": the Posters category's layouts.
-const POSTER_IDS = ['research-poster', 'coming-soon', 'travel-poster'] as const;
+const POSTER_IDS = ['coming-soon', 'travel-poster'] as const;
 
 const TALL = { x: 0, y: 0, width: 680, height: 960 };
 const WIDE = { x: 0, y: 0, width: 960, height: 680 };
 const SQUARE = { x: 0, y: 0, width: 930, height: 930 };
 
 const build = (id: string, box: typeof TALL) => PAGE_LAYOUTS.find((l) => l.id === id)!.build(box);
-const kinds = (els: Element[]) => els.map((e) => (e.type === 'shape' ? e.shape : e.type)).sort();
-const labels = (els: Element[]) =>
-  els.flatMap((e) => ('label' in e && typeof e.label === 'string' ? [e.label] : []));
 
 describe('posters layouts', () => {
   it('are filed under the category of their job', () => {
     // Work Tracker 1728: the eleven categories file each by its job.
     expect(POSTER_IDS.map((id) => [id, PAGE_LAYOUTS.find((l) => l.id === id)!.category])).toEqual([
-      ['research-poster', 'detail'],
       ['coming-soon', 'media'],
       ['travel-poster', 'media'],
     ]);
@@ -46,29 +42,5 @@ describe('posters layouts', () => {
     expect(photo(build('coming-soon', WIDE)).x).toBe(WIDE.x);
     expect(photo(build('coming-soon', WIDE)).height).toBe(WIDE.height);
     expect(photo(build('coming-soon', TALL)).width).toBe(TALL.width);
-  });
-
-  it('lay the research poster in three columns when wide, two when tall', () => {
-    const xs = (els: Element[]) =>
-      new Set(
-        els.flatMap((e) =>
-          e.type === 'shape' && e.shape === 'square' && e.textBold && e.label ? [e.x] : [],
-        ),
-      );
-    expect(xs(build('research-poster', WIDE)).size).toBe(3);
-    expect(xs(build('research-poster', TALL)).size).toBe(2);
-    // Its numbers cite their source.
-    expect(labels(build('research-poster', TALL)).some((l) => l.startsWith('Source:'))).toBe(true);
-    expect(kinds(build('research-poster', TALL))).toContain('bar-chart');
-  });
-
-  it('set each headline line of a multi-line title at one size', () => {
-    const scales = (id: string, words: string[]) =>
-      new Set(
-        build(id, TALL)
-          .filter((e) => e.type === 'text' && words.includes(e.label ?? ''))
-          .map((e) => (e.type === 'text' ? e.textScale : 0)),
-      );
-    expect(scales('research-poster', ['Street trees cool', 'summer streets by 4°C']).size).toBe(1);
   });
 });
