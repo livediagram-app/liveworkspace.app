@@ -54,8 +54,11 @@ owner, 2026-12-11).
      own consent ([005-drive "Connecting"](../005-drive/drive.md#connecting)), and that account never becomes a way to
      sign in. Google Sign-In links only the Google account with the same email address as the liveworkspace account
      (Better Auth's account linking, which refuses any other with `email_does_not_match`). The tiles say so: Drive's
-     "Keep a copy of all your work in your Drive. Any Google account works.", Google Sign-In's "Sign in with one click.
-     Use the Google account with your liveworkspace email, <address>." (the address when the profile is read).
+     "Keep a copy of all your work in your Drive. Any Google account works.", Google Sign-In's "One-click sign-in with the Google account
+     for <address>" on a desktop (the address on a line of its own), and "One-click sign-in with the Google account for
+     your liveworkspace email" on a phone, whose tile is too narrow for an address beside Connect. The note under the
+     tiles says both rules, except while a Google refusal shows under it, which says them itself: then the note keeps
+     only "…open Google, then bring you back to this step", so the rule is said once.
    - **A failure never leaves the welcome** (owner, 2026-12-13, Work Tracker 1776). Google Sign-In passes the step's
      own address (`/welcome?step=connect`) as both `callbackURL` and `errorCallbackURL`, so a refusal comes back to
      this step with `?error=<code>`; Drive's way back brings `?drive=cancelled` or `?drive=failed` (its failures

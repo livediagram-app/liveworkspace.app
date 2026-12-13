@@ -46,6 +46,11 @@ const markAway = () => {
   }
 };
 
+/** Google Sign-In's tile line where the address isn't named (a phone, or no address known). A no-break space keeps
+ *  the last two words together, so neither is left alone on a line. */
+const GOOGLE_TILE_LINE =
+  'One-click sign-in with the Google account for your liveworkspace\u00A0email';
+
 /** What the step says when Drive's way back brings a cancel or a failure (`?drive=`). */
 export const DRIVE_RETURN_WORDS = {
   cancelled: 'Google Drive wasn’t connected. Connect whenever you’re ready.',
@@ -121,9 +126,7 @@ function Row({
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:col-span-2 lg:row-start-2">
           <span className={`text-[15px] font-semibold leading-tight ${INK}`}>{title}</span>
-          <span className={`text-[13px] leading-[18px] [overflow-wrap:anywhere] ${MUTED}`}>
-            {description}
-          </span>
+          <span className={`text-[13px] leading-[18px] ${MUTED}`}>{description}</span>
         </span>
         <span
           key={state}
@@ -395,10 +398,21 @@ export function ConnectStep({
             title="Google Sign-In"
             state={google === 'busy' ? 'off' : google}
             description={
-              email
-                ? // A no-break space keeps "for" with the address, never alone on a phone's line.
-                  `One-click sign-in with the Google account for\u00A0${email}`
-                : 'One-click sign-in with the Google account for your liveworkspace email'
+              email ? (
+                // A phone's tile is too narrow for an address beside Connect: it says which account in words, and
+                // the desktop's wider tile names the address, on a line of its own.
+                <>
+                  <span className="lg:hidden">{GOOGLE_TILE_LINE}</span>
+                  <span className="hidden lg:inline">
+                    One-click sign-in with the Google account for{' '}
+                    <span data-google-email="" className="block break-words">
+                      {email}
+                    </span>
+                  </span>
+                </>
+              ) : (
+                GOOGLE_TILE_LINE
+              )
             }
             control={
               google === 'on' ? (

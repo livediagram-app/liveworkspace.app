@@ -685,10 +685,18 @@ describe('Connect', () => {
     expect(alert.textContent).toMatch(/That Google account uses a different email address/);
     expect(window.location.search).toBe('?step=connect');
     // "for" stays with the address (a no-break space), never alone on a phone's line.
-    const tileLine = await screen.findByText(
+    // The address sits on a line of its own, so "for" is never left alone on a phone's line.
+    const address = await screen.findByText('ada@example.com');
+    expect(address.className).toContain('block');
+    expect(address.parentElement!.className).toContain('hidden lg:inline');
+    // A phone's narrower tile says which account in words.
+    expect(
+      screen.getByText('One-click sign-in with the Google account for your liveworkspace email')
+        .className,
+    ).toBe('lg:hidden');
+    expect(address.parentElement!.textContent).toBe(
       'One-click sign-in with the Google account for ada@example.com',
     );
-    expect(tileLine.textContent).toContain('for\u00A0ada@example.com');
     // The alert says the same-email rule, so the note doesn't say it again.
     expect(
       screen.getByText('Google Sign-In opens Google, then brings you back to this step.'),
