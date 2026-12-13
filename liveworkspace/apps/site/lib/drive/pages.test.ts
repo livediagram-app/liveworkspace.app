@@ -6,6 +6,7 @@ import {
   connectedView,
   defaultReturn,
   importFailedBody,
+  isWelcomeReturn,
   openView,
   planConnected,
   rememberConsent,
@@ -135,6 +136,27 @@ describe('/drive/connected', () => {
       reason: 'refused',
     });
     expect(connectedView(refused(0, 'offline'), EXPLORER)).toMatchObject({ reason: 'offline' });
+  });
+
+  it('sends a failure straight back to a page that says it in place (the welcome), never stopping here', () => {
+    const welcome = `${LW}/welcome?step=connect`;
+    const inPlace = (to: string) => isWelcomeReturn(to, '/welcome');
+    expect(connectedView(refused(502, 'google_failed'), welcome, inPlace)).toEqual({
+      kind: 'leave',
+      to: `${welcome}&drive=failed`,
+    });
+    expect(
+      connectedView(
+        ok<DriveConnectAnswer>({ outcome: 'no_refresh_token', returnTo: welcome }),
+        EXPLORER,
+        inPlace,
+      ),
+    ).toEqual({ kind: 'leave', to: `${welcome}&drive=failed` });
+    // Cloud Sync's own return page keeps the page and its way back.
+    expect(connectedView(refused(502, 'google_failed'), EXPLORER, inPlace)).toMatchObject({
+      kind: 'failed',
+    });
+    expect(isWelcomeReturn('not a url', '/welcome')).toBe(false);
   });
 
   it('reads a switch answered after its 30 minutes as expired', () => {

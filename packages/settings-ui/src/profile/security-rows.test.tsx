@@ -130,6 +130,21 @@ describe('Sign-in and Security over a host without every route', () => {
     window.history.replaceState(null, '', '/');
   });
 
+  it('says another email address plainly, back in Settings, and that Drive can use any Google account', async () => {
+    window.history.replaceState(null, '', '/explorer?settings=profile&error=email_does_not_match');
+    render(<SignInMethodsRows security={security({})} email="ada@example.com" />);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/That Google account uses a different email address/);
+    expect(alert.textContent).toMatch(/same email as your liveworkspace account/);
+    expect(window.location.search).toBe('?settings=profile');
+    expect(
+      screen.getByText(
+        'Sign in with one click, using the Google account with this same address, ada@example.com. Google Drive can use any Google account.',
+      ),
+    ).toBeTruthy();
+    window.history.replaceState(null, '', '/');
+  });
+
   it('says a general line for a refusal it has no words for, and nothing without Settings open', async () => {
     window.history.replaceState(null, '', '/?error=whatever');
     const first = render(<SignInMethodsRows security={security({})} />);

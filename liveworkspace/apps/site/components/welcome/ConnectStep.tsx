@@ -3,11 +3,14 @@
 // Step 3, Connect (liveworkspace/docs/specs/003-accounts/onboarding.md "The flow"): Google Drive's mirror, Google
 // sign-in, and notifications in this browser (Add to Home Screen first on an iPhone or iPad). Each is Settings' own
 // door: Drive's /drive/connect, Better Auth's link-social and the push registration Settings › Phone Notifications
-// makes. Drive and Google leave for Google and come back here. Each is a tile of its own, and each is a button in the
-// picture too, doing what its tile does.
+// makes. Drive and Google leave for Google and come back here, refused or not: a failure says so inline under the
+// tiles and never leaves the welcome (Work Tracker 1776). Drive connects any Google account; Google Sign-In only the
+// one with the account's own email address, and the tiles say so. Each is a tile of its own, and each is a button in
+// the picture too, doing what its tile does.
 import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
 import { useEffect, useState, type ReactNode } from 'react';
 import { driveConnectUrl, driveOutcomeOf, DRIVE_OUTCOME_PARAM } from '@liveworkspace/drive/client';
+import { googleRefusal } from '@liveworkspace/sites/google-refusals';
 import type { CloudSyncHost } from '@liveworkspace/settings-ui';
 import type { AccountSignInMethods } from '@liveworkspace/settings-ui';
 import {
@@ -38,8 +41,28 @@ const markAway = () => {
   }
 };
 
+/** What the step says when Drive's way back brings a cancel or a failure (`?drive=`). */
+export const DRIVE_RETURN_WORDS = {
+  cancelled: 'Google Drive wasn’t connected. Connect whenever you’re ready.',
+  failed: 'Google Drive couldn’t be connected. Try again in a moment.',
+} as const;
+
+/** The refusal Google's way back named (`?error=<code>`), read once and taken off the address, so a reload doesn't
+ *  say it again. */
+function refusalOnReturn(): string | null {
+  if (typeof window === 'undefined') return null;
+  const url = new URL(window.location.href);
+  const code = url.searchParams.get('error');
+  if (!code) return null;
+  url.searchParams.delete('error');
+  window.history.replaceState(null, '', url.toString());
+  return googleRefusal(code, 'link').body;
+}
+
 export type ConnectProps = {
   drive: CloudSyncHost | null;
+  /** The account's address, which Google Sign-In's tile names. */
+  email?: string | null;
   signInMethods: () => Promise<AccountSignInMethods | null>;
   connectGoogle: () => Promise<boolean>;
   phone: PhoneHost;
@@ -120,6 +143,7 @@ const TILE_COLUMNS: Record<number, string> = {
 
 export function ConnectStep({
   drive,
+  email,
   signInMethods,
   connectGoogle,
   phone,
@@ -134,7 +158,9 @@ export function ConnectStep({
   // A browser without push shows no Notifications row.
   const push: RowState = support === 'unsupported' ? 'hidden' : pushState;
   const [publicKey, setPublicKey] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  // Back from Google Sign-In refused (another email address, a cancel, ...): said here, in place.
+  const [refused] = useState(refusalOnReturn);
+  const [problem, setProblem] = useState<string | null>(refused);
   const [guide, setGuide] = useState<HomeScreenSteps | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
 
@@ -154,11 +180,19 @@ export function ConnectStep({
       const on = result.data.connected || outcome === 'connected';
       setDriveState(on ? 'on' : 'off');
       if (outcome === 'connected') announce('Google Drive connected.');
+      else if (outcome === 'cancelled' || outcome === 'failed') {
+        setProblem(DRIVE_RETURN_WORDS[outcome]);
+        announce(DRIVE_RETURN_WORDS[outcome]);
+      }
     });
     return () => {
       live = false;
     };
   }, [drive, announce]);
+
+  useEffect(() => {
+    if (refused) announce(refused);
+  }, [announce, refused]);
 
   // Google Sign-In: only for an account that can link it (none where the deployment has no Google).
   useEffect(() => {
@@ -313,7 +347,7 @@ export function ConnectStep({
             icon={<DriveMark size={22} />}
             title="Google Drive"
             state={driveState}
-            description="Keep a copy of all your work in your Drive"
+            description="Keep a copy of all your work in your Drive. Any Google account works."
             control={
               driveState === 'on' ? (
                 <StatusPill ok>Syncing</StatusPill>
@@ -340,7 +374,11 @@ export function ConnectStep({
             icon={<GoogleMark size={20} />}
             title="Google Sign-In"
             state={google === 'busy' ? 'off' : google}
-            description="Sign in with one click, bring your picture"
+            description={
+              email
+                ? `One-click sign-in with the Google account for ${email}`
+                : 'One-click sign-in with the Google account for your liveworkspace email'
+            }
             control={
               google === 'on' ? (
                 <StatusPill ok>Connected</StatusPill>
@@ -389,7 +427,11 @@ export function ConnectStep({
         </p>
       ) : driveState !== 'hidden' || google !== 'hidden' ? (
         <p className={`mt-4 px-1 text-[13px] lg:mt-5 ${FAINT}`}>
-          Drive and Google Sign-In open Google, then bring you back to this step.
+          {google !== 'hidden' && driveState !== 'hidden'
+            ? 'Drive and Google Sign-In open Google, then bring you back to this step. Signing in with Google needs the Google account with your liveworkspace email; Drive can use any.'
+            : google !== 'hidden'
+              ? 'Google Sign-In opens Google, then brings you back to this step. It needs the Google account with your liveworkspace email.'
+              : 'Drive opens Google, then brings you back to this step. Any Google account works.'}
         </p>
       ) : null}
       {problem ? (

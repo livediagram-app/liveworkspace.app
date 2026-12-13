@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INVITED_ADDRESS_KEY } from '@/lib/invited-address';
+import { GOOGLE_MARK } from './sign-in-flow-model';
 import { SignInFlow } from './SignInFlow';
 
 // The code step (Work Tracker 1001), the end of a sign-in with nowhere to go back to (Work Tracker 1063), and the
@@ -210,5 +211,42 @@ describe('an invited address', () => {
     render(<SignInFlow flow="sign-in" />);
     await settle();
     expect(screen.getByLabelText<HTMLInputElement>('Email').value).toBe('');
+  });
+});
+
+// Work Tracker 1776: which Google account signs in, said under Continue with Google, and Google's refusal worded for
+// what it is when the browser comes back, never as an expired link.
+describe('signing in with Google', () => {
+  it('says Google sign-in needs the same email address, and Drive can use any, on /sign-in only', async () => {
+    answers['/sign-in-options'] = () => respond({ google: true });
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    expect(
+      screen.getByText(
+        'Signing in with Google needs the Google account with the same email address as your liveworkspace account. Google Drive can use any Google account.',
+      ),
+    ).toBeTruthy();
+    cleanup();
+    render(<SignInFlow flow="sign-up" />);
+    await settle();
+    expect(screen.queryByText(/Signing in with Google needs/)).toBeNull();
+  });
+
+  it('words a refusal Google’s way back brought for what it is', async () => {
+    answers['/sign-in-options'] = () => respond({ google: true });
+    answers['/get-session'] = () => respond(null);
+    sessionStorage.setItem(GOOGLE_MARK, '1');
+    window.history.replaceState(
+      null,
+      '',
+      '/sign-in?error=account_already_linked_to_different_user',
+    );
+    render(<SignInFlow flow="sign-in" />);
+    await settle();
+    await settle();
+    expect(screen.getByRole('alert').textContent).toMatch(
+      /already signs in to another liveworkspace account/,
+    );
+    expect(screen.getByRole('alert').textContent).not.toMatch(/expired/);
   });
 });

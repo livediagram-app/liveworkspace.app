@@ -64,7 +64,7 @@ It takes Google's first and last name and leaves its picture behind, and an addr
 has an account (made with a code) signs in to that same account. The page hands the signed OAuth
 request to `/sign-in/social`, and the provider finishes it when Google sends the browser back.
 Signing in with Google reaches an account only through the Google account with **the same email address**: under the
-button the page says so ("Signing in with Google needs the Google account with the same email address as your
+button `/sign-in` says so (`/sign-up` doesn't: a new account takes Google's own address) ("Signing in with Google needs the Google account with the same email address as your
 liveworkspace account. Google Drive can use any Google account."), since a Google account of another address makes a
 new account instead. Google Drive's connection ([005-drive](../005-drive/drive.md#connecting)) is never a way to sign
 in. Both `callbackURL` and `errorCallbackURL` are the page itself, so a refusal comes back to it with

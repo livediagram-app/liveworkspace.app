@@ -30,7 +30,7 @@ import {
   type TeamsHost,
 } from '@liveworkspace/explorer/new-team';
 import { accountApi } from '@/lib/account-api';
-import { accountSecurity } from '@/lib/account-security';
+import { accountSecurity, connectGoogleToWelcome } from '@/lib/account-security';
 import { cloudSyncHost } from '@/lib/drive/client';
 import { appOrigin } from '@/lib/explorer/page-app';
 import { ONBOARDING_TELEMETRY, setExplorerConsent } from '@/lib/explorer/telemetry';
@@ -213,6 +213,7 @@ export function WelcomeFlow() {
       firstName={session.name ? firstNameOf(session.name) : firstNameOf(accountName)}
       picture={session.picture}
       sessionColour={session.colour}
+      email={email}
     />
   );
 }
@@ -226,6 +227,8 @@ type FlowProps = {
   firstName: string;
   picture: string | null;
   sessionColour: string | null;
+  /** The account's address, which the Connect step's Google Sign-In names. */
+  email?: string;
 };
 
 export function Flow({
@@ -237,6 +240,7 @@ export function Flow({
   firstName,
   picture,
   sessionColour,
+  email,
 }: FlowProps) {
   const [screen, setScreen] = useState<Screen>(boot.opening);
   const [progress, setProgress] = useState<OnboardingState>(boot.state);
@@ -519,8 +523,9 @@ export function Flow({
         return (
           <ConnectStep
             drive={driveHost}
+            email={email || null}
             signInMethods={accountSecurity.signInMethods}
-            connectGoogle={accountSecurity.connectGoogle}
+            connectGoogle={connectGoogleToWelcome}
             phone={phoneHost}
           />
         );

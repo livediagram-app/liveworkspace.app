@@ -655,8 +655,72 @@ describe('Connect', () => {
       await screen.findByRole('switch', { name: 'Notifications in This Browser' }),
     ).toBeTruthy();
     expect(
-      screen.getByText('Drive and Google Sign-In open Google, then bring you back to this step.'),
+      screen.getByText(
+        'Drive and Google Sign-In open Google, then bring you back to this step. Signing in with Google needs the Google account with your liveworkspace email; Drive can use any.',
+      ),
     ).toBeTruthy();
+    expect(
+      screen.getByText('Keep a copy of all your work in your Drive. Any Google account works.'),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('One-click sign-in with the Google account for your liveworkspace email'),
+    ).toBeTruthy();
+  });
+
+  // Work Tracker 1776: Google Sign-In needs the account's own address; Drive takes any Google account; a refusal or
+  // a Drive failure comes back here and is said in place.
+  it('names the address Google Sign-In needs, and says a refusal Google’s way back brought, once', async () => {
+    window.history.replaceState(null, '', '/welcome?step=connect&error=email_does_not_match');
+    inStep(
+      <ConnectStep
+        drive={null}
+        email="ada@example.com"
+        signInMethods={async () => ({ google: 'available' }) as never}
+        connectGoogle={async () => true}
+        phone={phone(null)}
+        support="unsupported"
+      />,
+    );
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/That Google account uses a different email address/);
+    expect(window.location.search).toBe('?step=connect');
+    expect(
+      await screen.findByText('One-click sign-in with the Google account for ada@example.com'),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Google Sign-In opens Google, then brings you back to this step. It needs the Google account with your liveworkspace email.',
+      ),
+    ).toBeTruthy();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('says a Drive connect that was cancelled or failed, and takes it off the address', async () => {
+    for (const [outcome, words] of [
+      ['cancelled', 'Google Drive wasn’t connected. Connect whenever you’re ready.'],
+      ['failed', 'Google Drive couldn’t be connected. Try again in a moment.'],
+    ] as const) {
+      window.history.replaceState(null, '', `/welcome?step=connect&drive=${outcome}`);
+      inStep(
+        <ConnectStep
+          drive={drive(false)}
+          signInMethods={async () => null}
+          connectGoogle={async () => true}
+          phone={phone(null)}
+          support="unsupported"
+          here={() => 'https://www.liveworkspace.app/welcome?step=connect'}
+        />,
+      );
+      expect((await screen.findByRole('alert')).textContent).toBe(words);
+      expect(window.location.search).toBe('?step=connect');
+      expect(
+        screen.getByText(
+          'Drive opens Google, then brings you back to this step. Any Google account works.',
+        ),
+      ).toBeTruthy();
+      cleanup();
+    }
+    window.history.replaceState(null, '', '/');
   });
 
   it('gives each its own tile, the note apart, and offers each in the picture as its tile’s action', async () => {
