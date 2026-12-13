@@ -14,7 +14,6 @@ import {
   zonePictures,
   type ArticleFlow,
   type Element,
-  type ImageElement,
   type PictureReading,
   type PictureSizes,
   type Tab,
@@ -44,7 +43,7 @@ export function pictureReader(
         { block, element: element?.() ?? crypto.randomUUID() },
         slot,
       );
-      const elements: Element[] = [...current.elements, image as ImageElement];
+      const elements: Element[] = [...current.elements, image];
       return { zone, tab: { ...current, elements } };
     },
   });

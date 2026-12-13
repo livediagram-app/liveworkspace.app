@@ -21,7 +21,6 @@ import {
   type ArticleFlow,
   type ArticleZoneBlock,
   type Element,
-  type ImageElement,
   type Tab,
 } from '@liveknowledge/document';
 
@@ -107,7 +106,7 @@ export function pictureZone(
     },
     slot,
   );
-  const elements: Element[] = [...tab.elements, image as ImageElement];
+  const elements: Element[] = [...tab.elements, image];
   return { zone, tab: { ...tab, elements } };
 }
 

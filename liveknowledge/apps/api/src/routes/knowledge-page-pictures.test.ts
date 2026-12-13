@@ -5,7 +5,7 @@ import { clearImageGrantCachesForTests, documentMayServeImage } from '../db/imag
 import { clearMediaOwnersForTests } from '../media';
 import { ACCOUNTS_ON, stubAccounts, type FakeAccounts } from '../test-accounts';
 import { mediaServiceFor } from '../test-media-service';
-import type { DocumentEnv, Env } from '../types';
+import type { Env } from '../types';
 import { handleImages } from './images';
 import { knowledgeKit, OWNER, type Kit, type Who } from './knowledge-test-kit';
 import { makeTestRouteContext } from './test-route-context';
@@ -200,7 +200,7 @@ describe('a picture in a suggestion', () => {
     // Not placed yet: the claim alone serves nothing.
     expect(imagesOn('holidays')).toBe(0);
     await kit.call('editor', 'POST', `/api/documents/kb/suggestions/${suggestion.id}/accept`);
-    expect(await documentMayServeImage(kit.db.env as unknown as DocumentEnv, 'kb', id)).toBe(true);
+    expect(await documentMayServeImage(kit.db.env, 'kb', id)).toBe(true);
     for (const who of ['editor', 'participant', 'viewer'] as const) {
       const res = await kit.call(who, 'GET', '/api/documents/kb/pages/holidays');
       expect(res.status, who).toBe(200);
