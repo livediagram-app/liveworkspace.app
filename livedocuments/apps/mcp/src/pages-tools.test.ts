@@ -145,6 +145,16 @@ describe('the Pages tools', () => {
     expect(out).toMatchObject({ isError: true, content: [{ text: 'Name one.' }] });
   });
 
+  // pages-for-agents.md "Pictures in an article's Markdown": a picture URL is fetched into the gallery first, and one
+  // that cannot be refuses the call, naming it, before anything is sent.
+  it('refuse a picture URL it cannot fetch, naming it, and send nothing', async () => {
+    const { handler, sent } = api(() => done({ article: ARTICLE }));
+    const out = await call(handler, 'write_article', { markdown: '![x](https://127.0.0.1/x.png)' });
+    expect(sent).toEqual([]);
+    expect(out.isError).toBe(true);
+    expect(out.content[0]!.text).toContain('https://127.0.0.1/x.png');
+  });
+
   // The over-long write reaches the request reader, whose refusal says how to write the rest (pages-for-agents.md
   // "write_article"): a schema cap in front of it answered with a bare length error.
   it('pass an over-long write to the api, which says to append the rest', async () => {

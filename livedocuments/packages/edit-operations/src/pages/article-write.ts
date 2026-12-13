@@ -36,8 +36,11 @@ import {
   tabPageKind,
   type PageEdit,
   type Tab,
+  pictureNotInGalleryMessage,
+  type PictureSizes,
 } from '@livedocuments/document';
 import { enterPages, type PagesIds } from './enter';
+import { pictureReader, withPictureAlts } from './picture-reader';
 import { kindNotOffered } from './page-changes';
 
 type ArticleWriteOutcome =
@@ -57,6 +60,10 @@ export function applyArticleWrite(
   tab: Tab,
   write: ArticleWrite,
   ids: PagesIds = {},
+  // The sizes of the gallery pictures the Markdown names that the tab does not show yet, as the api found them in the
+  // caller's gallery: given, each `![alt](<gallery id>)` is a picture (docs/specs/024-agents/pages-for-agents.md
+  // "Pictures in an article's Markdown"). A card holds text only, so a stack's pictures stay words.
+  pictures?: PictureSizes,
 ): ArticleWriteOutcome {
   const locked = enterPages(tab);
   if (locked) return locked;
@@ -149,8 +156,15 @@ export function applyArticleWrite(
       'A page of that article is locked: unlock it first (its locked set to false with change_pages).',
     );
 
-  // The writing.
-  const read = articleFromMarkdown(write.markdown, doc);
+  // The writing, its pictures placed as it is read.
+  const reading =
+    pictures && !stack
+      ? pictureReader(current, flow!, doc, pictures, { keep: write.mode !== 'append' })
+      : null;
+  const read = articleFromMarkdown(write.markdown, doc, reading ? { picture: reading.reader } : {});
+  const missing = reading?.missing();
+  if (missing) return refuse('picture_not_in_gallery', pictureNotInGalleryMessage(missing));
+  if (reading) current = reading.tab();
   if ('tooLong' in read)
     return refuse(
       'article_too_large',
@@ -222,11 +236,16 @@ export function applyArticleWrite(
   const before = current.elements.length;
   current = withNoteMarkersRemoved(current, lostNotes);
   const markersGone = before - current.elements.length;
+  if (reading) current = withPictureAlts(current, reading.alts);
 
   const title = articleTitleOf(next);
   lines.push(
     `${created ? 'Started' : append ? 'Appended to' : 'Wrote'} the ${noun} "${title}" (${flow}): ${append ? `${read.blocks.length - read.keptZones.length - headsSet - leftOut + fromTables} blocks added, ` : ''}${blocks.length} blocks.`,
   );
+  if (reading?.made.length)
+    lines.push(
+      `Placed ${reading.made.length === 1 ? 'a picture' : `${reading.made.length} pictures`} from the gallery, each a block of its own.`,
+    );
   if (cut.tables)
     lines.push(`Wrote Markdown tables as lists (${cut.tables}): a card holds text only.`);
   if (leftOut)
