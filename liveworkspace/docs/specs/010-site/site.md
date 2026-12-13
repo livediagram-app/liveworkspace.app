@@ -1213,7 +1213,9 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
     about 420, once), and the row's own label needs only the zone in force. The profile reads carry the browser's
     zone, so Automatic follows the browser wherever Settings opens.
   - **Sign-in Methods** and **Where You’re Signed In**, two sections (`AccountHost.security`): the methods (an emailed code to
-    the account's address, always; Google, **Connected** or **Connect**, when the deployment has Google), and
+    the account's address, always; Google, **Connected** or **Connect**, when the deployment has Google, its line
+    saying it needs the Google account with the account's own address and that Google Drive can use any; a refusal
+    that comes back, another address above all, is said under it in place), and
     **Where You're Signed In** (each session's browser and system, when it was last active, **This device** for the
     current one, **Sign Out** of any other and **Sign Out Everywhere Else**), from Better Auth's own
     `/list-sessions`, `/revoke-session`, `/revoke-other-sessions`, `/list-accounts` and `/link-social` on this origin.

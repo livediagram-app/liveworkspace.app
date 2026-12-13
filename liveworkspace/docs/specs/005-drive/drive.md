@@ -273,6 +273,15 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
   the code and state to the service and sends the browser back to `return` with Settings open on Account > Cloud
   Sync. `return` must be a page of liveworkspace or of an app in this environment (`appOfOrigin`); anything else
   returns to liveworkspace.app's Explorer. A cancel at Google comes back the same way, calmly.
+- **Any Google account, and never a sign-in.** Drive's consent asks only the mirror's scopes (`drive.file`,
+  `drive.install`: no `openid`, `email` or `profile`), so it reads no email address and compares none: any Google
+  account connects, whatever its address. Its sealed token lives in the person's Drive object, never in the accounts
+  Worker's `account` table, so that Google account never becomes a way to sign in to liveworkspace (owner,
+  2026-12-13, Work Tracker 1776). Google Sign-In is the separate link that needs the same address
+  ([accounts.md "Sign-in Methods"](../003-accounts/accounts.md)).
+- **From the welcome,** a failure comes back too: when `return` is the welcome (`/welcome`), a connect the service
+  refused goes straight back there with `?drive=failed` (a cancel with `?drive=cancelled`) instead of stopping on
+  `/drive/connected`, and the Connect step says so inline ([onboarding.md](../003-accounts/onboarding.md)).
 - **State** is signed with `DRIVE_TOKEN_KEY`, binding the person, the redirect URI, the return page and a 10-minute
   expiry.
 - **First mirror:** the service makes the root (or finds the one carrying `lwRoot`), the folder tree, then every item,

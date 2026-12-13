@@ -50,6 +50,20 @@ owner, 2026-12-11).
    its action inside it on the right): three side by side on a desktop, stacked full width on a phone, and the note
    under them ("Drive and Google Sign-In open Google…") sits apart from the tiles. In the picture the three orbit the
    prism, and pressing one there does what its tile's action does (Connect, or turning notifications on).
+   - **Which Google account.** Google Drive connects any Google account, whatever its email address, through Drive's
+     own consent ([005-drive "Connecting"](../005-drive/drive.md#connecting)), and that account never becomes a way to
+     sign in. Google Sign-In links only the Google account with the same email address as the liveworkspace account
+     (Better Auth's account linking, which refuses any other with `email_does_not_match`). The tiles say so: Drive's
+     "Keep a copy of all your work in your Drive. Any Google account works.", Google Sign-In's "Sign in with one click.
+     Use the Google account with your liveworkspace email, <address>." (the address when the profile is read).
+   - **A failure never leaves the welcome** (owner, 2026-12-13, Work Tracker 1776). Google Sign-In passes the step's
+     own address (`/welcome?step=connect`) as both `callbackURL` and `errorCallbackURL`, so a refusal comes back to
+     this step with `?error=<code>`; Drive's way back brings `?drive=cancelled` or `?drive=failed` (its failures
+     return here rather than stopping on `/drive/connected`). The step reopens as it was (the step's address, and the
+     10 minutes of "Saved as you go"), takes the parameter off the address, and says what happened inline under the
+     tiles, in the words every Google refusal uses (`@liveworkspace/sites/google-refusals`): another email address is
+     "That Google account uses a different email address. To sign in with Google, choose the Google account with the
+     same email as your liveworkspace account. Google Drive can use any Google account."
 3. **Your AI.** Its line: "Ask, summarise and draft in every app. Use ours, bring your own key, or turn AI off."
    Built-In AI, titled **Built-In AI (Recommended)** for anyone unsure what a key is (owner, 2026-12-12) (included, a daily allowance, no key), Your Own Key (Anthropic or OpenAI, billed by the
    provider, no daily limit), or, under Your Own Key, **No AI** ("No AI features in any app, and nothing runs AI for
