@@ -670,9 +670,13 @@ edge. Text that wraps keeps its width, which is no wider than the content it hea
   content box), so a long value name in Our Values takes the space under it in its row and keeps its size. A
   middle-aligned box keeps its height. Then it shrinks its type only as far as it still must to
   hold them (`shrinkTextToColumn`, livedocuments' `useSelectionEditing`): first until its widest word fits across the
-  box, so a long figure (`1,284,000`) is never cut between its characters, never below 60% of its size; then until its
-  wrapped words fit the box's height (`shrinkTextToBox`). A typed-over figure, label or note stays in its column.
-  So does a text that re-hugged as far as 1,200 px and still can't hold its widest word (a Big Number typed over with
+  box, so a long figure (`1,284,000`) is never cut between its characters; a word stops at 60% of its size, a figure (a
+  digit and no run of three letters) does not, so `5,500,000,000` on Did You Know? or Big Number is set as small as its
+  column needs rather than broken onto a second line (Work Tracker 1742); then until its wrapped words fit the box's
+  height (`shrinkTextToBox`). Last, a box whose type shrank is drawn back to the lines its words take at that size,
+  keeping its top, foot or middle as it is aligned, and a box that only grew goes back no shorter than it was
+  (`fitTextToColumn`, which runs the three in turn). A typed-over figure, label or note stays in its column. So does a
+  text that re-hugged as far as 1,200 px and still can't hold its widest word (a Big Number typed over with
   `£14,250,000`): its type shrinks the same way rather than wrapping the figure out of sight.
 - A test holds every template to it (`template-text-widths.test.ts`): every text box is already fitted, and a
   wrapping one is no wider than the rest of the template.
