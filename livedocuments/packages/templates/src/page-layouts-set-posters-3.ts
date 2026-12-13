@@ -3,13 +3,10 @@
 // uncoloured elements out, a tall page stacking and a squarer or wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { kit, type Kit, type LayoutBox } from './page-layout-kit';
-import { iconDisc, iconRow } from './page-layout-parts';
 import {
   column,
-  eyebrow,
   fitTitle,
   hairline,
-  isSplit,
   matchedTitles,
   type Block,
 } from './page-layouts-set-posters-kit';
@@ -166,133 +163,4 @@ function research(k: Kit): Element[] {
   ];
 }
 
-const ROLES = [
-  ['Robotics Engineer', 'Engineering · Full time · Hybrid'],
-  ['Product Designer', 'Design · Full time · Bristol'],
-  ['Field Technician', 'Operations · Full time · On site'],
-] as const;
-
-const PERKS = [
-  ['heart', 'Private healthcare'],
-  ['clock', 'Four-day week option'],
-  ['award', '£2k learning budget'],
-] as const;
-
-function hiring(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const split = isSplit(k);
-  const leftW = split ? W * 0.46 : W;
-  // The headline over two lines, a disc with a person-plus icon beside it.
-  const headline: Block = {
-    h: u * 26,
-    grow: 1,
-    max: u * 40,
-    draw: (y, h) => {
-      const d = Math.min(h * 0.9, leftW * 0.3);
-      const tw = leftW - d - u * 4;
-      return [
-        fitTitle(k, 0, y, tw, h / 2, "We're"),
-        fitTitle(k, 0, y + h / 2, tw, h / 2, 'hiring.'),
-        ...iconDisc(k, leftW - d, y + (h - d) / 2, d, 'user-plus').els,
-      ];
-    },
-  };
-  const lead = (w: number): Block => ({
-    h: u * 12,
-    gap: u * 2,
-    draw: (y, h) => [
-      k.text(0, y, w, h, 'Join 40 people building robots that sort recycling.', {
-        textSize: 'lg',
-      }),
-    ],
-  });
-  const role = (x: number, w: number, i: number): Block => ({
-    h: u * 13,
-    grow: 1,
-    max: u * 20,
-    gap: i === 0 ? undefined : u * 3,
-    draw: (y, h) => {
-      const icon = Math.min(u * 7, h * 0.5);
-      const [name, meta] = ROLES[i]!;
-      const ty = y + (h - u * 13) / 2;
-      return [
-        k.shape('square', x, y, w, h, { label: '', borderRadius: 'lg' }),
-        k.text(x + u * 4, ty + u * 1, w - icon - u * 12, u * 6, name, {
-          textBold: true,
-          // A narrow card takes the name a size down, so it stays on one line.
-          textSize: w > u * 60 ? 'lg' : 'md',
-        }),
-        k.text(x + u * 4, ty + u * 7, w - icon - u * 12, u * 6, meta),
-        k.shape('icon', x + w - icon - u * 4, y + (h - icon) / 2, icon, icon, {
-          iconId: 'arrow-right',
-        }),
-      ];
-    },
-  });
-  const perksAcross = (y: number, h: number): Element[] => {
-    const cw = W / PERKS.length;
-    const icon = u * 7;
-    return PERKS.flatMap(([iconId, line], i) =>
-      iconRow(k, i * cw, y + (h - icon) / 2, cw - u * 3, icon, iconId, line, { lineH: h }),
-    );
-  };
-  const perksDown = (y: number, h: number): Element[] => {
-    const rowH = h / PERKS.length;
-    const icon = Math.min(u * 7, rowH * 0.8);
-    return PERKS.flatMap(([iconId, line], i) =>
-      iconRow(k, 0, y + i * rowH + (rowH - icon) / 2, leftW, icon, iconId, line),
-    );
-  };
-  const cta = (w: number): Block => ({
-    h: u * 15,
-    draw: (y, h) => [
-      k.shape('banner', 0, y, w, h, {
-        label: 'Apply by 30 November',
-        pageSubtitle: 'acmerobotics.com/careers',
-        borderRadius: 'md',
-      }),
-    ],
-  });
-  const kicker: Block = {
-    h: u * 6,
-    draw: (y) => [eyebrow(k, 0, y, leftW, 'ACME ROBOTICS · BRISTOL')],
-  };
-  if (split) {
-    const rightX = leftW + u * 8;
-    const rightW = W - rightX;
-    return [
-      ...column(
-        0,
-        H,
-        [kicker, headline, lead(leftW), { h: u * 24, draw: perksDown }, cta(leftW)],
-        u * 4,
-      ),
-      ...column(
-        0,
-        H,
-        [
-          { h: u * 6, draw: (y) => [eyebrow(k, rightX, y, rightW, 'OPEN ROLES')] },
-          ...ROLES.map((_, i) => ({ ...role(rightX, rightW, i), max: u * 34 })),
-        ],
-        u * 4,
-      ),
-    ];
-  }
-  return column(
-    0,
-    H,
-    [
-      kicker,
-      headline,
-      lead(W * 0.9),
-      ...ROLES.map((_, i) => ({ ...role(0, W, i), gap: i === 0 ? u * 5 : u * 3 })),
-      { h: u * 12, gap: u * 5, draw: perksAcross },
-      { ...cta(W), gap: u * 5 },
-    ],
-    u * 4,
-  );
-}
-
 export const buildResearch = (b: LayoutBox) => research(kit(b));
-export const buildHiring = (b: LayoutBox) => hiring(kit(b));

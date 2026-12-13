@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createText, type Element, type Tab } from '@livedocuments/document';
 import { applyPageChanges } from './page-changes';
 
-// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content, Highlights and Data (Work Tracker 1739, 1740,
-// 1741, 1742, 1744): the Book Cover, Case Study and Newsletter infographics, then the Workshop and Webinar ones, then
-// seven Content ones, then seven Highlights ones, then five Data ones, left the catalogue. A layout only places elements, so
+// docs/specs/007-editor/pages-mode.md "Layouts", Intro, Agenda, Content, Highlights, Media and Data (Work Tracker 1739,
+// 1740, 1741, 1742, 1743, 1744): the Book Cover, Case Study and Newsletter infographics, then the Workshop and Webinar
+// ones, then seven Content ones, then seven Highlights ones, then five Media ones, then five Data ones, left the
+// catalogue. A layout only places elements, so
 // a page placed from one keeps them as they are, and an agent asking for one by id is refused, told the layouts that
 // remain.
 const counter = (prefix: string) => {
@@ -156,6 +157,38 @@ describe('a page placed from a removed Highlights layout', () => {
       expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
       if ('refusal' in out) {
         for (const id of ['quote', 'key-takeaway', 'trusted-by']) {
+          expect(out.refusal.message, gone).toContain(id);
+        }
+      }
+    }
+  });
+});
+
+describe('a page placed from a removed Media layout', () => {
+  const GONE = ['gig-poster', 'exhibition', 'hiring', 'big-sale', 'giveaway'];
+
+  it('keeps its elements as they are when the document changes around it', () => {
+    const out = applyPageChanges(
+      tab(),
+      [{ op: 'add', kind: 'infographic', layout: 'photo-gallery' }],
+      ids(),
+    );
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    const kept = out.tab.elements.filter((el) => el.id === 'author' || el.id === 'title');
+    expect(kept).toEqual(bookCover());
+  });
+
+  it('is refused by id, naming the Media layouts that remain', () => {
+    for (const gone of GONE) {
+      const out = applyPageChanges(
+        tab(),
+        [{ op: 'add', kind: 'infographic', layout: gone }],
+        ids(),
+      );
+      expect('refusal' in out && out.refusal.code, gone).toBe('layout_unknown');
+      if ('refusal' in out) {
+        expect(out.refusal.message, gone).toContain('An infographic page takes the layouts');
+        for (const id of ['poster', 'product-shot', 'video-feature']) {
           expect(out.refusal.message, gone).toContain(id);
         }
       }

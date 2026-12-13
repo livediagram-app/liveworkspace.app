@@ -185,6 +185,9 @@ describe('adding', () => {
     expect(r.code).toBe('layout_unknown');
     expect(r.message).toContain('No slide layout "top-tips".');
     expect(r.message).toContain('A slide page takes the layouts');
+    expect(
+      refusal(tabOf(), [{ op: 'add', kind: 'infographic', layout: 'no-such-layout' }]).message,
+    ).toContain('An infographic page takes the layouts');
     // A near miss names the closest (pages-for-agents.md "A layout by its plain name").
     expect(
       refusal(tabOf({ pages: [page('p1', { kind: 'slide' })] }), [

@@ -1,31 +1,8 @@
-// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a poster, a roadmap
-// and a profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
+// Further page layouts (docs/specs/007-editor/pages-mode.md "Layouts"): a roadmap and a
+// profile. Same contract as page-layouts.ts: the page's content box in, uncoloured elements out, a
 // tall page stacking and a wide one setting side by side.
 import type { Element } from '@livedocuments/document';
 import { heading, kit, type Kit, type LayoutBox } from './page-layout-kit';
-
-function poster(k: Kit): Element[] {
-  const { width: W, height: H } = k.box;
-  const { u } = k;
-  const lines = (x: number, y: number, w: number) => [
-    k.title(x, y, w, u * 16, 'Make it bold'),
-    // The lead takes the room left above the footer, so the two never meet.
-    k.text(
-      x,
-      y + u * 18,
-      w,
-      Math.max(u * 6, Math.min(u * 16, H - u * 8 - (y + u * 18))),
-      'One line that makes people stop and look twice.',
-      { textSize: 'lg' },
-    ),
-    k.text(x, H - u * 6, w, u * 6, 'livedocuments.app · 2026', { textBold: true }),
-  ];
-  if (k.wide) {
-    const imgW = W * 0.55;
-    return [k.image(0, 0, imgW, H), ...lines(imgW + u * 6, H * 0.3, W - imgW - u * 6)];
-  }
-  return [k.image(0, 0, W, H * 0.58), ...lines(0, H * 0.62, W)];
-}
 
 const ROADMAP = [
   ['Now', ['Faster sign-up', 'Dark mode', 'Team billing']],
@@ -97,6 +74,5 @@ function profile(k: Kit): Element[] {
   ] as Element[];
 }
 
-export const buildPoster = (b: LayoutBox) => poster(kit(b));
 export const buildRoadmap = (b: LayoutBox) => roadmap(kit(b));
 export const buildProfile = (b: LayoutBox) => profile(kit(b));

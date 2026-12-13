@@ -15,6 +15,8 @@ import {
   display,
   eyebrow,
   faceClear,
+  ON_SCRIM,
+  scrim,
   hairline,
   labelledFact,
   labelPx,
@@ -33,11 +35,6 @@ export type MediaSlideLayoutId =
   | 'slide-before-after'
   | 'slide-photo-story';
 
-// The scrim under words set over a picture, and their ink: near white, not white, since a view re-inks a colour equal
-// to one its theme painted (a theme's white paper) into the dark half, which would sink the words into the scrim.
-const SCRIM = '#0b1220';
-const SCRIM_OPACITY = 0.72;
-const ON_SCRIM = '#fbfcfd';
 // A screenshot's window frame and the dots in its bar: a device's own slate, the same on a light page and a dark one.
 const FRAME = '#1e293b';
 const FRAME_DOT = '#64748b';
@@ -54,25 +51,6 @@ function displayText(
   extra: Partial<TextElement> = {},
 ): Element {
   return k.text(x, y, w, h, label, { ...display(k, wide, narrow), textAlignY: 'top', ...extra });
-}
-
-/** A dark scrim: a shape of its own colour, part see-through, nothing on it (the words are set over it). */
-function scrim(
-  k: Kit,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  borderRadius: ShapeElement['borderRadius'],
-): Element {
-  return k.shape('square', x, y, w, h, {
-    label: '',
-    fillColor: SCRIM,
-    strokeColor: 'transparent',
-    strokeWidth: 'none',
-    opacity: SCRIM_OPACITY,
-    borderRadius,
-  });
 }
 
 /** Words on a scrim chip: the chip, then its words centred in the scrim's own ink. */

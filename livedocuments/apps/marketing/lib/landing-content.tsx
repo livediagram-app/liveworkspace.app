@@ -333,7 +333,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         href: '/help/pages/infographic-layouts/',
         title: 'Start a page from a layout',
         description:
-          'Eighty ready-made pages in eleven categories, from a magazine cover and a gig poster to a KPI dashboard, a SWOT and a glossary. Hover one to preview it on your page, press it to place it, then make it yours.',
+          'Seventy-nine ready-made pages in eleven categories, from a magazine cover and a photo gallery to a KPI scorecard, a SWOT and a glossary. Hover one to preview it on your page, press it to place it, then make it yours.',
       },
       {
         art: <TidyPageArt />,
