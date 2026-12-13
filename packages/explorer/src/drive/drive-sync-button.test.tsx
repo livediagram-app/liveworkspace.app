@@ -140,7 +140,7 @@ describe('DriveSyncButton', () => {
     m.seen.note({ id: 'n', app: 'livediagram', name: 'Fresh', change: 'new', updatedAt: 1 });
     renderIcon(m);
     await waitFor(() =>
-      expect(icon().getAttribute('aria-label')).toBe('Google Drive: Syncing…. 1 change'),
+      expect(icon().getAttribute('aria-label')).toBe('Google Drive: Syncing… 1 change'),
     );
     // The bar's ring is slow in every phase; the arc alone tells syncing from waiting.
     expect(icon().querySelector('[data-pace="slow"]')).not.toBeNull();

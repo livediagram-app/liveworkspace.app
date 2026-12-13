@@ -129,7 +129,8 @@ function SyncButton({
   };
   const when = whenWords(marks, now);
   const warn = phase === 'attention';
-  const name = `Google Drive: ${words.title}. ${words.detail}`;
+  // "Syncing…" already ends its sentence: no full stop after the ellipsis.
+  const name = `Google Drive: ${words.title}${words.title.endsWith('…') ? '' : '.'} ${words.detail}`;
   return (
     <>
       <HoverCard title={words.title} description={words.detail} disabled={open}>
