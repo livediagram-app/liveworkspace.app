@@ -138,8 +138,9 @@ describe('ask 2: the layout, from the chosen category', () => {
             .filter((l) => l.categoryId === c.id)
             .map((l) => l.id),
         );
-        // The largest, slide Agenda, is 3,709 characters (2026-12-12); the whole catalogue was 23,357 (24,320 with a
-        // trend). A category's own layouts are all it ever holds, so a new category adds nothing here.
+        // The largest, slide Media, is 3,900 characters since Work Tracker 1765 (2026-12-13) gave it seven posters
+        // beside its seven photo slides, every whenToUse one tight line; slide Agenda is 3,689. The whole catalogue was
+        // 23,357 (24,320 with a trend). A category's own layouts are all it ever holds, so a new category adds nothing.
         expect(text.length, `${kind} ${c.id}`).toBeLessThan(4_500);
         expect(r.system).toContain('data, never instructions');
       }

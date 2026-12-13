@@ -129,7 +129,10 @@ export function theAskSlide(k: Kit): Element[] {
   const { u } = k;
   const narrow = narrowSlide(k);
   const pillW = u * 31;
-  const factsTop = u * 72;
+  // The why line keeps one gap under the ask, and the facts one under the why, on both shapes: the 4:3 ask is set
+  // smaller, so its lines end higher and the rest comes up with them.
+  const leadTop = u * (narrow ? 45 : 54);
+  const factsTop = u * (narrow ? 66 : 72);
   const els: Element[] = [
     muted(eyebrow(k, pillW + u * 4, 0, W - pillW - u * 4, 'FOR THE BOARD · 30 JANUARY')),
     displayTitle(
@@ -137,7 +140,7 @@ export function theAskSlide(k: Kit): Element[] {
       0,
       u * 11,
       W * (narrow ? 0.96 : 0.9),
-      u * 40,
+      leadTop - u * 12,
       'Approve £240k to give every inspector Fieldwork by March',
       10.6,
       8.4,
@@ -145,7 +148,7 @@ export function theAskSlide(k: Kit): Element[] {
     lead(
       k,
       0,
-      u * 54,
+      leadTop,
       W * 0.8,
       u * 14,
       'The pilot cut report time by 80% and paid for itself in eleven months.',
@@ -255,6 +258,8 @@ export function theTeamSlide(k: Kit): Element[] {
   const cols = columns(W - x0, 2, u * (narrow ? 5 : 7));
   const rh = H / 2;
   const d = u * (narrow ? 13 : 16);
+  // The lead's first line level with the top of the second row's portraits (its box sits a line's leading above).
+  const leadTop = rh + u * 2.5;
   const els: Element[] = [
     muted(eyebrow(k, 0, 0, colW, 'THE PILOT TEAM')),
     displayTitle(
@@ -262,12 +267,12 @@ export function theTeamSlide(k: Kit): Element[] {
       0,
       u * 7.5,
       colW,
-      u * 42,
+      leadTop - u * 8,
       'Four people took Fieldwork from idea to forty inspectors',
       6.4,
       5,
     ),
-    lead(k, 0, u * 56, colW, u * 24, 'Ask any of us; we are here all afternoon.'),
+    lead(k, 0, leadTop, colW, u * 24, 'Ask any of us; we are here all afternoon.'),
   ];
   const frames: Element[] = [];
   PEOPLE.forEach(([name, role, about], i) => {
@@ -304,8 +309,8 @@ const PROMPTS = [
   'Who pays for Fieldwork once the pilot year ends?',
 ] as const;
 
-/** Questions: down the left a solid accent disc holding a question mark in near white, Questions? set very large, how
- *  to ask (quieter) and how long there is at the foot; down the right three questions the room may have, over hairlines. */
+/** Questions: down the left a solid accent disc holding a question mark, Questions? set very large, how to ask
+ *  (quieter) and, over a hairline at the foot, how long there is; down the right three questions the room may have, over hairlines. */
 export function openQuestionsSlide(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -316,16 +321,18 @@ export function openQuestionsSlide(k: Kit): Element[] {
   const d = u * 14;
   const top = u * 9;
   const rh = (H - top) / PROMPTS.length;
+  const footTop = u * 80;
   const els: Element[] = [
-    k.text(0, u * 18, colW, u * 29, 'Questions?', {
+    k.text(0, u * 21, colW, u * 29, 'Questions?', {
       ...display(k, 12.4, 9.4),
       textAlignY: 'middle',
     }),
-    lead(k, 0, u * 50, colW, u * 16, 'Ask now, or any time at fieldwork.app/ask'),
+    lead(k, 0, u * 53, colW, u * 16, 'Ask now, or any time at fieldwork.app/ask'),
+    hairline(k, 0, footTop, colW),
     muted(
-      k.text(0, u * 88, colW, H - u * 88, 'Q&A · 15 minutes', {
+      k.text(0, footTop, colW, H - footTop, 'Q&A · 15 minutes', {
         ...sized(k, 2.9, 2.6),
-        textAlignY: 'bottom',
+        textAlignY: 'middle',
       }),
     ),
     smallLabel(k, x0, 0, rw, 'YOU MIGHT BE WONDERING'),

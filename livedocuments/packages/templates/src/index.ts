@@ -19,6 +19,7 @@ export * from './slide-layouts-agenda';
 export * from './slide-layouts-explain';
 export * from './slide-layouts-highlights';
 export * from './slide-layouts-media';
+export * from './slide-layouts-posters';
 export * from './slide-layouts-data';
 export * from './slide-layouts-steps';
 export * from './slide-layouts-time';

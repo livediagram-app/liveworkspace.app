@@ -2091,6 +2091,63 @@ slide placed from one keeps its elements as they are; its stored layout names a 
 so Add Slide after it starts on the title-and-content layout ([A new slide's layout](#a-new-slides-layout)), and an
 agent or a draft asking for one by id is refused (`layout_unknown`) naming the closest.
 
+#### Posters and social graphics
+
+Media also holds the slides where display type is the picture (Work Tracker 1765): a slide made to be printed, posted
+or shown as one graphic rather than talked over. Each does a job no Highlights slide does: Highlights make one thing
+land inside a talk (a figure explained, a quote cited, news told to the room), a poster is the thing itself, a page to
+share. They follow the Media slides after the photo ones, in the same parts, plus two of their own from the slide kit:
+**poster type** (`posterType`, display sizes past the slides' own, named in `POSTER_TYPE`: a headline set at 22 units,
+a figure or a name as large as one line of it fits its column with a fifth to spare (`posterFigure`), each a step
+smaller on a 4:3 slide) and the **accent field** (`accentField`:
+a full-bleed panel in the theme's Bold colour, square-cornered, no border, its words in near white, `onAccent`), which
+carries the accent where a photo layout carries a picture (its quieter words near white at 84%, `onAccentQuiet`, and a
+rule over it near white, `onAccentRule`). No poster draws a word-less bar or sample data as shapes; every
+word is a text slot an agent can fill. Only Picture Poster has a picture frame, so the others are offered to a drafted
+deck. Slide pages come in 16:9 and 4:3 only, so there is no square or 4:5 slide: each poster is judged on 4:3 as the
+closest to a social post's shape, and Social Post lays its post in the square at the slide's middle, so a square crop
+of the slide is the post. Picked from three designs each
+([design canvas](https://claude.ai/artifact/Qk53rdogucbUNo7VaP9Fti)); each scored 8/10 or more in the real renderer,
+light and dark, 16:9 and 4:3, on the Default scheme and Ocean. The sample words follow Fieldwork's spring campaign,
+its tablet's launch and its Field Day.
+
+- **Headline Poster** (`slide-poster-headline`). _Purpose_: one line as the whole page: a campaign line, a manifesto,
+  a rallying cry. _Leads the eye_: the headline, set at poster size from edge to edge over up to three lines. _Parts_:
+  a header line (who and the campaign on the left, an issue on the right, quieter) over a hairline; the headline; a
+  hairline over a quiet sign-off line and where to find you in an accent pill. _When_: a line that needs no
+  explaining; one to explain to a room is a Key Takeaway (Highlights).
+- **Number Poster** (`slide-poster-number`). _Purpose_: one number and what it means, as a graphic. _Leads the eye_:
+  the figure, in near white on an accent field from the left edge across most of the slide. _Parts_: on the field what
+  it counts (quieter) and the figure, as large as one line of it fits; beside it, on the page, what it means in one
+  bold sentence, and a hairline over its source. _When_: a figure to share or print; one to explain (how it moved,
+  why) is a Big Number (Highlights).
+- **Picture Poster** (`slide-poster-picture`). _Purpose_: a poster for an exhibition, an event or a campaign, a
+  picture and display type together. _Leads the eye_: the picture across the top to the slide's edges, then the title
+  under it. _Parts_: the picture; the title at poster size; a column beside it of two labelled facts (When, Where);
+  a hairline over a quiet line. Empty, the frame's face sits in the picture's middle, clear of the words.
+  _When_: a picture and a name to put up; a photo that speaks with a caption is a Full Bleed Photo.
+- **Quote Card** (`slide-quote-card`). _Purpose_: someone's words as a graphic to share. _Leads the eye_: the words,
+  in near white on an accent field to every edge, under a huge quote mark. _Parts_: the field; the mark (a text, so a
+  theme's font draws it); the words in bold; a thin near-white rule over who said it (name in bold, role quieter) and
+  where to find you, set right. _When_: a quote to post or print; one cited inside a talk is a Quote (Highlights).
+- **Launch Poster** (`slide-poster-launch`). _Purpose_: say something is out, when, and where to get it. _Leads the
+  eye_: the name, set colossal at the foot. _Parts_: an Out Now accent pill, the date (quieter) and the address set
+  right across the top over a hairline; a line on what it is (quieter); the name, held to the foot with the room above
+  it open, two lines' room so a longer name wraps upward. _When_: a launch to post or print; news told to the room,
+  with its facts, is an Announcement (Highlights).
+- **Social Post** (`slide-social-post`). _Purpose_: one post of a series (a tip, a lesson, a fact) to share as a
+  square. _Leads the eye_: the post, on an accent field filling the square at the slide's middle, top to bottom
+  edge. _Parts_: in the square the series and its place (Tip 3 of 5, quieter), the post in bold display type and the
+  address; outside it, quieter, the series' name and the account at the left, the count and what comes next at the
+  right, so the slide reads as a post in context and a square crop is the post alone. On a 4:3 slide the sides hold
+  less room, so their words are set smaller. _When_: a carousel or a social series; one point to make in a talk is a
+  Key Takeaway.
+- **Event Card** (`slide-event-card`). _Purpose_: save the date: what the event is, when and where, and how to book.
+  _Leads the eye_: the day, set huge in near white on an accent field from the left edge, then the event's name.
+  _Parts_: on the field Save the Date (quieter), the day, the month, the weekday and year (quieter); beside it an
+  eyebrow, the event's name in poster type (two lines' room, the name and its year), two labelled facts (When, Where)
+  between hairlines, a quiet line and how to book in an accent pill. _When_: an event or a deadline to announce; a day's timetable is a Schedule (Agenda).
+
 ### Data
 
 The slides that show numbers (Work Tracker 1733): a chart that proves one point, a trend against its benchmark, three
@@ -2475,8 +2532,7 @@ light and dark, 16:9 and 4:3. A Closing slide is never a title slide for Add Sli
   near the end, to restate what the audience should keep; actions with owners are Actions and Owners.
 - **The Ask** (`slide-the-ask`). _Purpose_: end on one ask of the room: a decision or an action, what it costs and by
   when. _Leads the eye_: the ask, set in display type across the slide. _Parts_: a solid accent pill naming the kind of
-  ask (Decision needed) beside an eyebrow (who and when, quieter); the ask over up to three lines; a line of why
-  (quieter); over a hairline three labelled facts across (the cost, the payback, the date), each a small label in bold
+  ask (Decision needed) beside an eyebrow (who and when, quieter); the ask over up to three lines; a line of why (quieter), one gap under the ask on both page shapes; over a hairline three labelled facts across (the cost, the payback, the date), each a small label in bold
   capitals (quieter) over its value in bold display type. _When_: a pitch, a board paper or a talk that ends on a
   call to action; several actions are Actions and Owners.
 - **Actions and Owners** (`slide-actions-owners`). _Purpose_: end a meeting with what happens next: each action, who
@@ -2486,13 +2542,11 @@ light and dark, 16:9 and 4:3. A Closing slide is never a title slide for Add Sli
   owner and its date in a pill (the first solid in the accent, the rest outlined). _When_: the end of a meeting,
   a retro or a plan's next steps; one ask of the room is The Ask, a readiness check a Checklist (Steps).
 - **Team** (`slide-the-team`). _Purpose_: show who did the work and who to ask about what. _Leads the eye_: the
-  headline down the left, then the four faces. _Parts_: an eyebrow, the headline (what the team did) and a lead
-  (quieter) down the left; down the right four people two by two, each over a hairline a round photo frame and under it the name in bold, the role (quieter) and, under Ask about (small bold capitals, quieter), what to ask them in bold. _When_: a
+  headline down the left, then the four faces. _Parts_: an eyebrow, the headline (what the team did) and a lead (quieter, its first line level with the top of the second row's photos) down the left; down the right four people two by two, each over a hairline a round photo frame and under it the name in bold, the role (quieter) and, under Ask about (small bold capitals, quieter), what to ask them in bold. _When_: a
   team, the people behind a project or who to go to; one person a product is for is a Persona (Detail), the speaker
   alone is a Speaker Intro (Intro).
 - **Questions** (`slide-open-questions`). _Purpose_: open the floor, seeded with the questions the room is likely to
-  have. _Leads the eye_: Questions? set very large down the left, under a solid accent disc holding a question mark. _Parts_: the disc, the title, how and where to ask (quieter) and how long there is (quieter, at the
-  foot); down the right You might be wondering (small bold capitals, quieter) over three questions in bold, each over
+  have. _Leads the eye_: Questions? set very large down the left, under a solid accent disc holding a question mark. _Parts_: the disc, the title, how and where to ask (quieter) and, over a hairline at the foot, how long there is (quieter), so the column has a base; down the right You might be wondering (small bold capitals, quieter) over three questions in bold, each over
   a hairline. _When_: the Q&A after a talk; questions with their answers are Questions and Answers (Content).
 - **Resources** (`slide-resources-grid`). _Purpose_: where to go next: four things to read, watch, use or join.
   _Leads the eye_: the headline, then the first resource's solid accent pill. _Parts_: an eyebrow and the headline

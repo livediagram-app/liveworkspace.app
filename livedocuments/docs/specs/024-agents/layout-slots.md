@@ -47,6 +47,13 @@ rewrites it; prettier then lines up its columns).
 | `slide-screenshot`        | Screenshot            | title, body ×1                                    |
 | `slide-before-after`      | Before and After      | title, body ×6, figures ×3                        |
 | `slide-photo-story`       | Photo Story           | title, body ×4, figures ×3                        |
+| `slide-poster-headline`   | Headline Poster       | title, subtitle, body ×2, figures ×1              |
+| `slide-poster-number`     | Number Poster         | title, subtitle, body ×1, figures ×1              |
+| `slide-poster-picture`    | Picture Poster        | title, subtitle, body ×5                          |
+| `slide-quote-card`        | Quote Card            | title, body ×3, figures ×1                        |
+| `slide-poster-launch`     | Launch Poster         | title, body ×4                                    |
+| `slide-social-post`       | Social Post           | title, subtitle, body ×5, figures ×1              |
+| `slide-event-card`        | Event Card            | title, subtitle, body ×8, figures ×2              |
 | `slide-chart-headline`    | Chart and Headline    | title, body ×3, figures ×1                        |
 | `slide-trend-benchmark`   | Trend and Benchmark   | title, body ×5, figures ×3                        |
 | `slide-three-numbers`     | Three Numbers         | title, body ×11, figures ×3                       |
