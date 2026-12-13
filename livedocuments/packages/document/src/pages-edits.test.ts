@@ -243,6 +243,39 @@ describe('adding', () => {
       expect(out.map((p) => p.id)).toEqual(['p1', 'p2', 'n', 'p3']);
       expect(out[2]!.size).toBe('a3');
     });
+
+    // Insert Page Above / Below (pages-mode.md "Contents"): like the row's page, not the last page.
+    it("takes the source page's shape when it is not the last: a slide, an article, a Fit page", () => {
+      const deck = tabOf([
+        { id: 's1', kind: 'slide', orientation: 'landscape', size: 'slide-classic' },
+        { id: 's2', kind: 'slide', orientation: 'landscape', size: 'slide' },
+      ]);
+      expect(pagesAfter(pageAddedLike(deck, 's1', 'n', 'f', 's1'))[1]).toMatchObject({
+        id: 'n',
+        size: 'slide-classic',
+      });
+      let articles = withPageKindChosen(
+        tabOf([a4('a1', { size: 'letter', orientation: 'landscape' })]),
+        'a1',
+        'article',
+        'fa',
+      )!;
+      articles = ok(pageAdded(articles, 'article', 'b1', 'fb'));
+      articles = ok(pageResized(articles, 'b1', 'a4'));
+      articles = ok(pageTurned(articles, 'b1', 'portrait'));
+      const made = pagesAfter(pageAddedLike(articles, 'a1', 'n', 'fn', 'a1')).find(
+        (p) => p.id === 'n',
+      );
+      expect(made).toMatchObject({ size: 'letter', orientation: 'landscape', flow: 'fn' });
+      const fit = tabOf([
+        a4('f', { size: 'fit', orientation: 'landscape', fit: { width: 100, height: 100 } }),
+        a4('l', { size: 'a3', orientation: 'portrait' }),
+      ]);
+      const afterFit = pagesAfter(pageAddedLike(fit, 'f', 'n', 'x', 'f'))[1]!;
+      expect(afterFit.id).toBe('n');
+      expect(afterFit.orientation).toBe('landscape');
+      expect(afterFit.size ?? 'a4').toBe('a4');
+    });
   });
 
   it('adds an infographic page like the last one, A4 after Fit to Content', () => {
