@@ -24,7 +24,7 @@ The export renderer (`svg-render-body.ts`, colours from `progress-colours.ts`) d
 - **Ring**: an SVG track circle plus a progress arc (`pathLength={100}`, `stroke-dasharray="<pct> 100"`, round cap, starting at 12 o'clock).
 - Both render a centred **percentage label** and therefore **suppress the standard editable element label**.
 
-Colours map to the existing controls: the **fill colour** is the track, the **stroke colour** is the filled portion. A track with no fill of its own follows the paper the element is drawn on: a pale slate (`#e2e8f0`) on light paper, the dark-ink shape fill on dark paper (a dark canvas, or a page with a dark fill), in every export.
+Colours map to the existing controls: the **fill colour** is the track, the **stroke colour** is the filled portion. A track with no fill of its own follows the paper the element is drawn on: a pale slate (`#e2e8f0`) on light paper, the dark-ink shape fill on dark paper (a dark canvas, or a page with a dark fill), in every export. A styled track (its own fill, or a style preset's) is walked until it stands **1.6:1** off white paper and **2.6:1** off the dark paper (`#0f172a`), so the part still to do reads in every theme's light and dark halves: a theme's Tinted fill sank into a dark page at about 1.9:1 (Work Tracker 1746). A bare bar keeps the paper's default track.
 
 ### The percentage stays legible
 
