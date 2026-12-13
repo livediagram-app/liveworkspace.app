@@ -9,9 +9,9 @@ import { useState } from 'react';
 import { formatPrice, TIER_NAMES, type OrganisationBilling } from '@liveworkspace/subscription';
 import { billingErrorMessage, useBilling } from '@liveworkspace/subscription-ui';
 import { Button, Switch } from '@liveworkspace/ui';
-import { LIST_CARD, MUTED, SKELETON } from '../ui/classes';
+import { MUTED, SKELETON } from '../ui/classes';
 import { ProFor } from './TeamsTab';
-import { TD, TH } from './styles';
+import { OrgList, OrgRow, Tile } from './org-list';
 
 export function BillingTab({
   organisationId,
@@ -44,105 +44,136 @@ export function BillingTab({
     });
   };
   // Subscribed: the teams it pays for. Before that: the teams it will, and every team to choose from under Chosen.
-  const choosing = !subscribed && !billing.allTeams;
-  const listed = subscribed
-    ? billing.teams.filter((t) => t.covered)
-    : choosing
-      ? billing.teams
+  // Chosen teams: every team, each with its switch, before and after subscribing (owner, 2026-12-12: Pro is turned
+  // on or off for a team here only, never on the Teams tab).
+  const choosing = !billing.allTeams;
+  // Choosing teams, every team is listed with its switch, subscribed or not, so a team can be added after subscribing.
+  const listed = choosing
+    ? billing.teams
+    : subscribed
+      ? billing.teams.filter((t) => t.covered)
       : billing.teams.filter((t) => t.chosen);
   return (
     <div className="flex flex-col gap-4" data-organisation-billing={billing.tier}>
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="m-0 text-[15px] font-semibold text-slate-900 dark:text-slate-100">
-            {subscribed ? TIER_NAMES.team : 'Free Plan'}
-          </h2>
-          <p className={`m-0 text-[13px] ${MUTED}`}>
-            {subscribed
-              ? `${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} at ${money(billing.unitAmount)} a month: ${money(billing.amount)} a month in all.`
-              : `One subscription for the teams you choose: ${money(billing.unitAmount)} a seat a month, ${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} now.`}
-          </p>
-          {error ? (
-            <p role="alert" className="m-0 text-xs text-red-600 dark:text-red-400">
-              {error}
+      <section
+        className={`relative isolate overflow-hidden rounded-2xl p-5 ring-1 ${subscribed ? 'bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 text-white ring-white/10' : 'bg-gradient-to-br from-brand-50 via-white to-indigo-50 ring-brand-200/70 dark:from-brand-500/15 dark:via-slate-800 dark:to-indigo-500/10 dark:ring-brand-400/25'}`}
+      >
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute -right-16 -top-24 -z-10 size-60 rounded-full blur-3xl ${subscribed ? 'bg-fuchsia-400/30' : 'bg-brand-300/30 dark:bg-brand-500/20'}`}
+        />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h2
+              className={`m-0 text-[12px] font-semibold uppercase tracking-wider ${subscribed ? 'text-white/75' : 'text-brand-700 dark:text-brand-300'}`}
+            >
+              {subscribed ? TIER_NAMES.team : 'Free Plan'}
+            </h2>
+            <p className="m-0 flex items-baseline gap-2">
+              <span
+                className={`text-[32px] font-semibold leading-none tracking-tight tabular-nums ${subscribed ? '' : 'text-slate-900 dark:text-slate-100'}`}
+              >
+                {money(subscribed ? billing.amount : billing.unitAmount)}
+              </span>
+              <span className={`text-[13px] ${subscribed ? 'text-white/75' : MUTED}`}>
+                {subscribed ? 'a month' : 'a seat a month'}
+              </span>
             </p>
+            <p className={`m-0 text-[13px] ${subscribed ? 'text-white/80' : MUTED}`}>
+              {subscribed
+                ? `${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} at ${money(billing.unitAmount)} a month: ${money(billing.amount)} a month in all.`
+                : `One subscription for the teams you choose: ${money(billing.unitAmount)} a seat a month, ${billing.seats} ${billing.seats === 1 ? 'seat' : 'seats'} now.`}
+            </p>
+            {error ? (
+              <p
+                role="alert"
+                className={`m-0 text-xs ${subscribed ? 'text-red-200' : 'text-red-600 dark:text-red-400'}`}
+              >
+                {error}
+              </p>
+            ) : null}
+          </div>
+          {host ? (
+            subscribed ? (
+              <button
+                type="button"
+                disabled={opening}
+                onClick={() => leave('portal')}
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg bg-white px-4 text-[13px] font-semibold text-brand-800 shadow-sm transition duration-micro hover:bg-brand-50 disabled:opacity-60"
+              >
+                {opening ? 'Opening…' : 'Manage Billing'}
+              </button>
+            ) : (
+              <Button size="sm" busy={opening} onClick={() => leave('checkout')}>
+                Subscribe
+              </Button>
+            )
           ) : null}
         </div>
-        {host ? (
-          <Button
-            size="sm"
-            busy={opening}
-            onClick={() => leave(subscribed ? 'portal' : 'checkout')}
-          >
-            {subscribed ? 'Manage Billing' : 'Subscribe'}
-          </Button>
-        ) : null}
       </section>
       <ProFor
         allTeams={billing.allTeams}
         onChange={(all) => void onCoverage({ all })}
         later={!subscribed}
       />
-      <div className={`${LIST_CARD} relative overflow-x-auto`}>
-        <table className="w-full min-w-[28rem] border-collapse max-sm:min-w-0 text-sm">
-          <thead className="border-b border-slate-100 dark:border-slate-700/60">
-            <tr>
-              <th scope="col" className={TH}>
-                Team
-              </th>
-              <th scope="col" className={TH}>
-                Members
-              </th>
-              <th scope="col" className={TH}>
-                Seats
-              </th>
-              <th scope="col" className={`${TH} text-right`}>
-                A month
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
-            {listed.map((team) => (
-              <tr key={team.teamId} data-organisation-billing-team={team.teamId}>
-                <td className={`${TD} font-medium text-slate-900 dark:text-slate-100`}>
-                  {choosing ? (
-                    <span className="mr-2.5 inline-flex align-middle">
-                      <Switch
-                        size="sm"
-                        label={`Include ${team.name}`}
-                        checked={team.chosen}
-                        onChange={(on) => void onCoverage({ team: team.teamId, on })}
-                      />
-                    </span>
-                  ) : null}
-                  <bdi>{team.name}</bdi>
-                  {team.paysItself ? (
-                    <span className={`ml-2 text-xs ${MUTED}`}>
-                      Pays itself until its period ends
-                    </span>
-                  ) : null}
-                </td>
-                <td className={`${TD} tabular-nums ${MUTED}`}>{team.members}</td>
-                <td className={`${TD} tabular-nums ${MUTED}`}>{team.seats}</td>
-                <td className={`${TD} text-right tabular-nums`}>
+      <OrgList
+        label={subscribed ? 'Teams on Pro' : 'Teams it will cover'}
+        summary={
+          <>
+            {listed.length} {listed.length === 1 ? 'team' : 'teams'} · {billing.seats}{' '}
+            {billing.seats === 1 ? 'seat' : 'seats'}
+          </>
+        }
+        footer={
+          <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-slate-700 dark:bg-slate-900/30">
+            <span className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+              Total
+              <span className={`ml-2 font-normal tabular-nums ${MUTED}`}>
+                {billing.seats} {billing.seats === 1 ? 'seat' : 'seats'}
+              </span>
+            </span>
+            <span className="text-[15px] font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+              {money(billing.amount)}
+              <span className={`ml-1 text-[12px] font-normal ${MUTED}`}>a month</span>
+            </span>
+          </div>
+        }
+      >
+        {listed.map((team) => (
+          <OrgRow
+            key={team.teamId}
+            data-organisation-billing-team={team.teamId}
+            tile={<Tile name={team.name} colourKey={team.teamId} />}
+            title={<bdi>{team.name}</bdi>}
+            facts={
+              <span className="tabular-nums">
+                {team.members} {team.members === 1 ? 'member' : 'members'} · {team.seats}{' '}
+                {team.seats === 1 ? 'seat' : 'seats'}
+                {team.paysItself ? ' · Pays itself until its period ends' : ''}
+              </span>
+            }
+            status={
+              choosing && !team.chosen && !team.covered ? (
+                <span className={`text-[13px] ${MUTED}`}>Not included</span>
+              ) : (
+                <span className="text-[13.5px] font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                   {money(team.seats * billing.unitAmount)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot className="border-t border-slate-200 dark:border-slate-700">
-            <tr>
-              <th scope="row" className={`${TD} text-left font-semibold`} colSpan={2}>
-                Total
-              </th>
-              <td className={`${TD} font-semibold tabular-nums`}>{billing.seats}</td>
-              <td className={`${TD} text-right font-semibold tabular-nums`}>
-                {money(billing.amount)}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+                </span>
+              )
+            }
+            actions={
+              choosing ? (
+                <Switch
+                  size="sm"
+                  label={`Include ${team.name}`}
+                  checked={team.chosen}
+                  onChange={(on) => void onCoverage({ team: team.teamId, on })}
+                />
+              ) : null
+            }
+          />
+        ))}
+      </OrgList>
       <p className={`m-0 text-[13px] ${MUTED}`}>
         Someone in several Pro teams counts once. A team that pays for itself keeps what it paid
         for, and moves on to the organisation when that ends.

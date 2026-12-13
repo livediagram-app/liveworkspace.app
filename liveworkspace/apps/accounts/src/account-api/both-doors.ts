@@ -33,6 +33,7 @@ import { answer, error, json, readBody, type WaitUntil } from './http.ts';
 import { type Reader, tellAdmins } from './shared.ts';
 import { listMyOrganisations } from '../organisations/reads.ts';
 import { askToAddTeam, moveTeamToNewOrganisation, pendingMoveOf } from '../organisations/moves.ts';
+import { removeTeamFromOrganisation } from '../organisations/writes.ts';
 import { readOrganisationInbox } from '../organisations/notices.ts';
 import { organisationRoutes } from '../organisations/routes.ts';
 
@@ -138,6 +139,7 @@ export async function teamRoutes(
           body.organisation,
           body.organisationId,
           body.joinOrganisationId,
+          body.onItsOwn,
         );
         if (result.ok) reportServerEvent(env, 'Team', 'Created', null, home);
         return answer(result, 201);
@@ -157,6 +159,9 @@ export async function teamRoutes(
         if (result.ok) reportServerEvent(env, 'Team', 'Deleted', null, home);
         return answer(result);
       }
+    } else if (sub === 'organisation' && !subId && method === 'DELETE') {
+      // Remove From Organisation: the team stands on its own; an organisation left with no team closes.
+      return answer(await removeTeamFromOrganisation(db, actor, id));
     } else if (sub === 'organisation' && !subId && method === 'POST') {
       // Change Organisation (organisations.md "Changing a team's organisation"): a new one by name, or a request to one.
       const body = await readBody(request);

@@ -63,7 +63,7 @@ describe('forwardOr502', () => {
       'the Drive mirror',
     );
     await expect502(
-      await routeToWorkspace(at('/explorer'), {
+      await routeToWorkspace(at('/explorer/offline'), {
         app: 'livediagram',
         origin: 'http://localhost:3000',
         fetch: unreachable,

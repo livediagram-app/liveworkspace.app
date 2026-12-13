@@ -23,6 +23,7 @@ import {
   joinedTeamCount,
   OPEN_MEMBERS,
 } from './reads.ts';
+import { domainRefusal } from '../organisations/domains.ts';
 
 // --- The join link ---
 
@@ -185,6 +186,9 @@ export async function joinByInviteLink(
   if (await getMembership(db, team.id, actor.id)) {
     return ok({ ...result, alreadyMember: true, acceptedInvite: false });
   }
+  // Restrict Members: a join link opens the team only to an address on the organisation's domains.
+  const offDomain = await domainRefusal(db, team.id, actor.email);
+  if (offDomain) return offDomain;
   if ((await joinedTeamCount(db, actor.id)) >= MAX_TEAMS_PER_ACCOUNT) {
     return fail(409, 'team_limit_reached');
   }

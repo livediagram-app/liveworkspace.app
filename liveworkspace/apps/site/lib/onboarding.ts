@@ -74,10 +74,16 @@ export function welcomeHref(next: string | null, again = false): string {
   return query ? `${WELCOME_PATH}?${query}` : WELCOME_PATH;
 }
 
-/** Where the welcome goes after: `next` when it is a path on this site (never another origin), else the Explorer. */
-export function welcomeNext(search: string): string {
-  const next = sameOriginPath(new URLSearchParams(search).get('next'));
-  return next !== null && !next.startsWith(WELCOME_PATH) ? next : WELCOME_FALLBACK;
+/** Where the welcome goes after: `next` when it is a path on this site, or a full address `absolute` passes (one of
+ *  the products' own origins: an app the person signed up through), else the Explorer. */
+export function welcomeNext(
+  search: string,
+  absolute: (href: string) => string | null = () => null,
+): string {
+  const raw = new URLSearchParams(search).get('next');
+  const next = sameOriginPath(raw);
+  if (next !== null) return next.startsWith(WELCOME_PATH) ? WELCOME_FALLBACK : next;
+  return (raw && absolute(raw)) || WELCOME_FALLBACK;
 }
 
 /** Help and Settings open the flow again at its start, whatever its state (`?again`). */
@@ -102,7 +108,7 @@ export const STEP_TITLES: Record<OnboardingStep, string> = {
   ai: 'Choose your AI',
   tools: 'Work from your assistant or your terminal',
   team: 'Bring your people',
-  start: 'Make your first thing',
+  start: 'Create your first masterpiece',
 };
 
 /** A step as its telemetry type names it. */

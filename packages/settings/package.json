@@ -14,7 +14,8 @@
     "./push": "./src/push.ts",
     "./sections": "./src/sections.ts",
     "./brand-kit": "./src/brand-kit.ts",
-    "./onboarding": "./src/onboarding.ts"
+    "./onboarding": "./src/onboarding.ts",
+    "./space-layouts": "./src/space-layouts.ts"
   },
   "scripts": {
     "lint": "oxlint",

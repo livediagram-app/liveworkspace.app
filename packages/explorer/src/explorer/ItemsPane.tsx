@@ -56,7 +56,7 @@ import { noteSpaceFilled, rootSaysFilled } from '../data/space-filled';
 
 export function ItemsPane({ view }: { view: ItemsView }) {
   const ctx = useExplorer();
-  const { client, overlay, epoch, folders, words, onCreate, viewerId, only } = ctx;
+  const { client, overlay, epoch, folders, words, onCreate, viewerId, only, apps } = ctx;
   const [mode, setMode] = useViewMode();
   const phone = useIsPhone();
   // Details draws from its own chunk: a list that opens in it fetches the code while its items load.
@@ -76,9 +76,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // render keeps the same list.
   const viewKey = explorerPath(withLens(view, ''));
   const list = useMemo(
-    () => viewList(client, view, sharedMeta, listLens, only),
+    () => viewList(client, view, sharedMeta, listLens, only, apps),
     // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`: a host may build a new view object each render
-    [client, viewKey, listLens, sharedMeta, only],
+    [client, viewKey, listLens, sharedMeta, only, apps],
   );
   const state = useItemList({
     key: list?.key ?? 'none',
@@ -371,9 +371,15 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         folderLabel={folderLabel}
         viewMode={layouts && !teamGone ? mode : undefined}
         onSetViewMode={layouts && !teamGone ? setMode : undefined}
-        chips={lensKind !== null && !teamGone ? <LensBar parsed={parsed} /> : undefined}
+        // No filters over nothing: a place with no files (and no filter set) shows none; while it loads they keep
+        // their place, so the row never jumps.
+        chips={
+          lensKind !== null && !teamGone && !(empty && !lensOn && !state.error) ? (
+            <LensBar parsed={parsed} />
+          ) : undefined
+        }
         below={
-          lensKind !== null && !teamGone && !(empty && lensOn) ? (
+          lensKind !== null && !teamGone && !empty ? (
             <LensIssues issues={parsed.issues} words={ctx.kind} />
           ) : null
         }

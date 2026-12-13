@@ -71,14 +71,28 @@ export function viewList(
   sharedMeta?: Map<string, SharedMeta>,
   lens?: ListLens | null,
   only: App | null = null,
+  // Several apps chosen at once (owner, 2026-12-12): asked of the index as its `apps` filter, and kept in the page.
+  apps: readonly App[] | null = null,
 ): ViewList | null {
   const lensed = lens ? lens.matches : () => true;
-  const narrowed = only ? (i: ShownItem) => i.app === only && lensed(i) : lensed;
+  const several = !only && apps && apps.length > 1 ? apps : null;
+  // With the lens's Opens in as well, both must hold: the apps in both.
+  const allowed =
+    several && lens?.filters?.apps ? lens.filters.apps.filter((a) => several.includes(a)) : null;
+  const narrowed = only
+    ? (i: ShownItem) => i.app === only && lensed(i)
+    : several
+      ? (i: ShownItem) => several.includes(i.app) && lensed(i)
+      : lensed;
   const page = (cursor: string | null) => ({
     limit: LIST_PAGE,
     ...(cursor ? { cursor } : {}),
     ...(only ? { app: only } : {}),
     ...lens?.filters,
+    // With the lens's Opens in as well, both must hold: the apps in both.
+    // An empty overlap is still sent as the chosen apps (an empty list is no filter to the index), and the page
+    // keeps none of them below.
+    ...(several ? { apps: allowed && allowed.length > 0 ? allowed : several } : {}),
   });
   const inTree = (folder: string) => (i: ShownItem) =>
     i.folderId !== null && (lens?.subtree ?? new Set([folder])).has(i.folderId);
@@ -86,10 +100,13 @@ export function viewList(
     (query: Parameters<IndexClient['listItems']>[0]): ListLoader =>
     async (cursor, signal) => {
       const res = await client.listItems({ ...query, ...page(cursor) }, { signal });
-      return { items: res.items, nextCursor: res.nextCursor };
+      const kept = several
+        ? res.items.filter((i) => (allowed ?? several).includes(i.app))
+        : res.items;
+      return { items: kept, nextCursor: res.nextCursor };
     };
   const key = (...parts: (string | undefined)[]) =>
-    [only ?? 'all', ...parts, ...(lens ? ['lens', lens.key] : [])].join(':');
+    [only ?? several?.join('+') ?? 'all', ...parts, ...(lens ? ['lens', lens.key] : [])].join(':');
 
   switch (view.kind) {
     case 'home':
@@ -99,6 +116,7 @@ export function viewList(
     case 'gallery':
     case 'shape-libraries':
     case 'walkthroughs':
+    case 'brand':
     case 'offline':
     case 'usage':
     case 'dashboard':

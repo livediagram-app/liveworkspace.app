@@ -39,7 +39,7 @@ import {
   OrganisationIcon,
 } from '../ui/icons';
 import { inboxBadge } from './inbox/inbox-count';
-import { organisationInboxCount } from '../organisations/inbox-count';
+import { teamsInboxCount } from '../organisations/inbox-count';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { explorerPath, sameView, SIDEBAR_LABELS, withLens, type ExplorerView } from '../views';
 import { useExplorer } from './context';
@@ -55,7 +55,7 @@ import {
   type Expansion,
 } from './sidebar/expansion';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
-import { useFolderRowMenu, useMyWorkMenu } from './sidebar/rowMenus';
+import { useFolderRowMenu, useMyWorkMenu, useTeamRowMenu } from './sidebar/rowMenus';
 import { useTreeNavigation } from './sidebar/useTreeNavigation';
 import { useExtras } from './extras';
 import { useTeams } from '../teams/context';
@@ -251,6 +251,7 @@ function TeamRow({
   const { folders, navigate } = useExplorer();
   const roots = folders.childrenOf(null, team.id);
   const key = teamKey(team.id);
+  const menu = useTeamRowMenu(team, { onRename: rename.setRenamingId });
   const selected = lit(key);
   return (
     <SidebarRow
@@ -261,6 +262,8 @@ function TeamRow({
         <LazyTeamPicture teamId={team.id} size="tile" current={selected} fallback={tile} />
       )}
       label={team.name}
+      onContextMenu={menu.onContextMenu}
+      trailing={menu.trailing}
       selected={selected}
       onActivate={() => navigate({ kind: 'team', id: team.id })}
       depth={0}
@@ -334,8 +337,8 @@ export function Sidebar() {
             onActivate={() => navigate({ kind: 'inbox' })}
             depth={0}
             badge={
-              // With what waits from organisations (organisations.md "Telling people"), listed above the Inbox's rows.
-              (inboxBadge(inbox.data, viewerId) ?? 0) + organisationInboxCount(myTeams) || undefined
+              // With team invitations and what waits from organisations, listed above the Inbox's rows.
+              (inboxBadge(inbox.data, viewerId) ?? 0) + teamsInboxCount(myTeams) || undefined
             }
           />
         ) : null}
@@ -400,7 +403,8 @@ export function Sidebar() {
         {/* While this browser holds anything (one-explorer.md "Offline, a Space"). */}
         <ThisBrowserSpaceRow expanded={expanded} toggle={toggle} rename={rename} />
         {/* Shown while an invitation waits, or while its view is open, so the highlight never vanishes. */}
-        {signedIn && (invites > 0 || view.kind === 'invites') ? (
+        {/* With an Inbox, invitations wait there instead (owner, 2026-12-12). */}
+        {signedIn && !hasInbox && (invites > 0 || view.kind === 'invites') ? (
           <SidebarRow
             icon={<MailIcon />}
             tone="violet"

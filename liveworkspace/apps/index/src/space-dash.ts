@@ -1,6 +1,6 @@
 // A space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A space's dashboard"):
 //
-//   GET /space-dash?team=<id>   (no team: the person's own space)
+//   GET /space-dash?team=<id>   (no team: the person's own space; `all=1`: every space they are in, Home's)
 //     → {items, added, changed, today, recent, activity, trash, links}
 //
 // One batch of bounded statements over the space's one scope: four counts that stop one row past the cap, the last
@@ -45,13 +45,32 @@ import { PURGE_DUE_SQL } from './trash-retention';
 
 const ACTIVITY_TYPES = JSON.stringify(SPACE_ACTIVITY_TYPES);
 
+const scopeList = (s: string | readonly string[]): readonly string[] =>
+  typeof s === 'string' ? [s] : s;
+
+/** Several scopes' last changed live items (Home's "every space"): each scope's newest `limit` through its live
+ *  index, then the newest `limit` of them all, as `id, updated_at`. Bounded by the scopes' count times `limit`. */
+function liveScan(scopes: readonly string[], app: App | undefined, limit: number): BuiltQuery {
+  const index = app ? 'items_live_app' : 'items_live';
+  const inApp = app ? ' AND x.app = ?' : '';
+  const one = `SELECT * FROM (SELECT x.id AS id, x.updated_at AS updated_at FROM items x INDEXED BY ${index}
+        WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}
+        ORDER BY x.updated_at DESC, x.id DESC LIMIT ${limit})`;
+  return {
+    sql: `SELECT id, updated_at FROM (${scopes.map(() => one).join(' UNION ALL ')})
+        ORDER BY updated_at DESC, id DESC LIMIT ${limit}`,
+    args: scopes.flatMap((scope) => [scope, ...(app ? [app] : [])]),
+  };
+}
+
 /** The live items of `scope` (in `app` when asked) counted one past the cap, optionally only those changed or made
  *  since `since`: one range of the live index (or the newest index, for `made`) that stops at the cap. */
 export function buildSpaceCountQuery(
-  scope: string,
+  scopeOrScopes: string | readonly string[],
   app: App | undefined,
   since: { column: 'updated_at' | 'created_at'; at: number } | null,
 ): BuiltQuery {
+  const scopes = scopeList(scopeOrScopes);
   const made = since?.column === 'created_at';
   const index = made
     ? app
@@ -62,13 +81,37 @@ export function buildSpaceCountQuery(
       : 'items_live';
   const inApp = app ? ' AND x.app = ?' : '';
   const after = since ? ` AND x.${since.column} >= ?` : '';
-  const sql = `SELECT COUNT(*) AS n FROM (SELECT 1 FROM items x INDEXED BY ${index}
-    WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}${after} LIMIT ${SPACE_DASH_COUNT_CAP + 1})`;
-  return { sql, args: [scope, ...(app ? [app] : []), ...(since ? [since.at] : [])] };
+  const one = `SELECT 1 FROM items x INDEXED BY ${index}
+    WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}${after} LIMIT ${SPACE_DASH_COUNT_CAP + 1}`;
+  const args = scopes.flatMap((scope) => [
+    scope,
+    ...(app ? [app] : []),
+    ...(since ? [since.at] : []),
+  ]);
+  if (scopes.length === 1) return { sql: `SELECT COUNT(*) AS n FROM (${one})`, args };
+  // Every space the person is in (Home): each scope's own capped range, the whole capped again.
+  const arms = scopes.map(() => `SELECT * FROM (${one})`).join(' UNION ALL ');
+  return {
+    sql: `SELECT COUNT(*) AS n FROM (SELECT 1 FROM (${arms}) LIMIT ${SPACE_DASH_COUNT_CAP + 1})`,
+    args,
+  };
 }
 
 /** The space's last changed live items, with the actor of each one's newest `edited` event as `[id, name, agent]`. */
-export function buildSpaceRecentQuery(scope: string, app: App | undefined): BuiltQuery {
+export function buildSpaceRecentQuery(
+  scopeOrScopes: string | readonly string[],
+  app: App | undefined,
+): BuiltQuery {
+  const scopes = scopeList(scopeOrScopes);
+  if (scopes.length !== 1) {
+    const scan = liveScan(scopes, app, SPACE_DASH_RECENT_MAX);
+    const sql = `SELECT ${ITEM_COLUMNS}, (SELECT json_array(e.actor_id, e.actor_name, CASE WHEN json_valid(e.detail) THEN json_extract(e.detail, '$.agent') END) FROM events e INDEXED BY events_item
+        WHERE e.item_id = i.id AND e.type = 'edited' ORDER BY e.occurred_at DESC, e.id DESC LIMIT 1) AS editor
+    FROM (${scan.sql}) r JOIN items i ON i.id = r.id
+    ORDER BY i.updated_at DESC, i.id DESC LIMIT ${SPACE_DASH_RECENT_MAX}`;
+    return { sql, args: scan.args };
+  }
+  const scope = scopes[0]!;
   const index = app ? 'items_live_app' : 'items_live';
   const inApp = app ? ' AND i.app = ?' : '';
   const sql = `SELECT ${ITEM_COLUMNS}, (SELECT json_array(e.actor_id, e.actor_name, CASE WHEN json_valid(e.detail) THEN json_extract(e.detail, '$.agent') END) FROM events e INDEXED BY events_item
@@ -81,20 +124,31 @@ export function buildSpaceRecentQuery(scope: string, app: App | undefined): Buil
 
 /** The newest events every member may read on the space's last changed few items: a few per item through
  *  `events_item`, the newest first, at most SPACE_DASH_ACTIVITY_MAX. */
-export function buildSpaceActivityQuery(scope: string, app: App | undefined): BuiltQuery {
+export function buildSpaceActivityQuery(
+  scopeOrScopes: string | readonly string[],
+  app: App | undefined,
+): BuiltQuery {
+  const scopes = scopeList(scopeOrScopes);
   const index = app ? 'items_live_app' : 'items_live';
   const inApp = app ? ' AND x.app = ?' : '';
+  const scan =
+    scopes.length === 1
+      ? {
+          sql: `SELECT x.id FROM items x INDEXED BY ${index}
+        WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}
+        ORDER BY x.updated_at DESC, x.id DESC LIMIT ${SPACE_DASH_ACTIVITY_ITEMS}`,
+          args: [scopes[0]!, ...(app ? [app] : [])],
+        }
+      : liveScan(scopes, app, SPACE_DASH_ACTIVITY_ITEMS);
   const sql = `SELECT ${ITEM_COLUMNS}, e.id AS event_id, e.type AS event_type, e.occurred_at AS event_at,
       json_array(e.actor_id, e.actor_name, CASE WHEN json_valid(e.detail) THEN json_extract(e.detail, '$.agent') END) AS editor
-    FROM (SELECT x.id FROM items x INDEXED BY ${index}
-        WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}
-        ORDER BY x.updated_at DESC, x.id DESC LIMIT ${SPACE_DASH_ACTIVITY_ITEMS}) r
+    FROM (${scan.sql}) r
     JOIN items i ON i.id = r.id
     JOIN events e ON e.id IN (SELECT y.id FROM events y INDEXED BY events_item
         WHERE y.item_id = r.id AND y.type IN (SELECT value FROM json_each(?))
         ORDER BY y.occurred_at DESC, y.id DESC LIMIT ${SPACE_DASH_EVENTS_PER_ITEM})
     ORDER BY e.occurred_at DESC, e.id DESC LIMIT ${SPACE_DASH_ACTIVITY_MAX}`;
-  return { sql, args: [scope, ...(app ? [app] : []), ACTIVITY_TYPES] };
+  return { sql, args: [...scan.args, ACTIVITY_TYPES] };
 }
 
 /** The Trash's scopes (its Trash tab's: a person's own and Archived, a team's) counted one past the cap through
@@ -138,23 +192,35 @@ export function buildTrashNextQuery(scopes: readonly string[], app: App | undefi
 
 /** The space's live items with a live share link, each once by its most open link: the last changed
  *  SPACE_DASH_LINK_SCAN of them through `items_live`, each item's links through `share_links_item`. */
-function linkedItems(scope: string, app: App | undefined, now: number) {
+function linkedItems(scopeOrScopes: string | readonly string[], app: App | undefined, now: number) {
+  const scopes = scopeList(scopeOrScopes);
   const index = app ? 'items_live_app' : 'items_live';
   const inApp = app ? ' AND x.app = ?' : '';
+  const scan =
+    scopes.length === 1
+      ? {
+          sql: `SELECT x.id, x.updated_at FROM items x INDEXED BY ${index}
+        WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}
+        ORDER BY x.updated_at DESC, x.id DESC LIMIT ${SPACE_DASH_LINK_SCAN}`,
+          args: [scopes[0]!, ...(app ? [app] : [])],
+        }
+      : liveScan(scopes, app, SPACE_DASH_LINK_SCAN);
   const sql = `SELECT r.id, r.updated_at, MAX(sl.public) AS pub,
       MAX(CASE sl.level WHEN 'edit' THEN 3 WHEN 'participate' THEN 2 ELSE 1 END) AS rank,
       MIN(sl.expires_at) AS expires_at
-    FROM (SELECT x.id, x.updated_at FROM items x INDEXED BY ${index}
-        WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}
-        ORDER BY x.updated_at DESC, x.id DESC LIMIT ${SPACE_DASH_LINK_SCAN}) r
+    FROM (${scan.sql}) r
     JOIN share_links sl INDEXED BY share_links_item ON sl.item_id = r.id
     WHERE ${LIVE_LINK('sl')}
     GROUP BY r.id`;
-  return { sql, args: [scope, ...(app ? [app] : []), now] };
+  return { sql, args: [...scan.args, now] };
 }
 
 /** How many of the space's items are open by link, by each one's most open link. */
-export function buildLinkCountQuery(scope: string, app: App | undefined, now: number): BuiltQuery {
+export function buildLinkCountQuery(
+  scope: string | readonly string[],
+  app: App | undefined,
+  now: number,
+): BuiltQuery {
   const linked = linkedItems(scope, app, now);
   const sql = `SELECT CASE WHEN pub = 1 THEN 'public' WHEN rank = 3 THEN 'edit' WHEN rank = 2 THEN 'participate' ELSE 'view' END AS k,
       COUNT(*) AS n FROM (${linked.sql}) GROUP BY k`;
@@ -163,7 +229,11 @@ export function buildLinkCountQuery(scope: string, app: App | undefined, now: nu
 
 /** The items open by link to look at first (an Editor or public link, or one expiring within the week), then the last
  *  changed, whole. */
-export function buildLinkItemsQuery(scope: string, app: App | undefined, now: number): BuiltQuery {
+export function buildLinkItemsQuery(
+  scope: string | readonly string[],
+  app: App | undefined,
+  now: number,
+): BuiltQuery {
   const linked = linkedItems(scope, app, now);
   const sql = `SELECT ${ITEM_COLUMNS}, l.pub AS link_public, l.rank AS link_rank, l.expires_at AS link_expires_at
     FROM (${linked.sql}) l JOIN items i ON i.id = l.id
@@ -196,11 +266,20 @@ type ActivityRow = ItemRow & {
 /** The space a request names: the person's own scope, a team's they are in now, or why not. */
 async function scopeOfRequest(
   ctx: PersonContext,
-): Promise<{ scope: string; trash: string[] } | { refused: Response }> {
+): Promise<{ scope: string | string[]; trash: string[] } | { refused: Response }> {
   const { person, url, env } = ctx;
   // The Drive mirror and the data export read no dashboards; a grant-only caller never gets this far.
   if (person.drive || person.export) return { refused: notFound() };
   const team = url.searchParams.get('team');
+  // Home's widgets (one-explorer.md "One set of widgets"): every space the person is in, their own and each team
+  // their token names.
+  if (url.searchParams.get('all') === '1') {
+    const teams = person.kind === 'account' && !person.app ? person.teams.filter(isId) : [];
+    return {
+      scope: [personalScope(person.id), ...teams.map(teamScope)],
+      trash: [...ownScopes(person.id), ...teams.map(teamScope)],
+    };
+  }
   // A person's own Trash holds what they archived and then deleted too, as GET /trash lists it.
   if (team === null || team === '')
     return { scope: personalScope(person.id), trash: ownScopes(person.id) };
@@ -221,9 +300,9 @@ export async function handleSpaceDash(ctx: PersonContext): Promise<Response> {
 export async function readSpaceDash(
   ctx: Pick<PersonContext, 'env'>,
   person: Person,
-  scope: string,
+  scope: string | readonly string[],
   now: number,
-  trashScopes: readonly string[] = [scope],
+  trashScopes: readonly string[] = typeof scope === 'string' ? [scope] : scope,
 ): Promise<SpaceDash> {
   const db = ctx.env.INDEX_DB;
   const app = person.app;

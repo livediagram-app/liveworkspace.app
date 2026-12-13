@@ -131,6 +131,13 @@ export function emptyCopy(
         description: `Every image you add to a ${w.lowerOne} collects here, ready to reuse in any of them.`,
         cta: false,
       };
+    case 'brand':
+      return {
+        icon: <ImageIcon />,
+        title: 'No brand kit yet',
+        description: `Add your logos, colours and fonts for any ${w.lowerOne} to wear.`,
+        cta: false,
+      };
     case 'walkthroughs':
       return {
         icon: <WalkthroughIcon />,

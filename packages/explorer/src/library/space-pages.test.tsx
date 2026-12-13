@@ -139,7 +139,7 @@ describe('spaceHostsOf', () => {
 });
 
 describe('a space’s tabs', () => {
-  it('gives My Work its Dashboard, Files, Assets and Trash, Assets opening Images', async () => {
+  it('gives My Work its Dashboard, Files, Assets and Trash, Assets unfolding to Images', async () => {
     // Something in the Trash: its tab shows (Work Tracker 1716). A live file: the Dashboard's does (Work Tracker 1756).
     const index = createFakeIndex({
       items: [makeItem(1, { trashedAt: Date.now() - 1000 }), makeItem(2)],
@@ -156,7 +156,10 @@ describe('a space’s tabs', () => {
     ]);
     expect(screen.getByRole('heading', { level: 1, name: 'My Work' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
+    // The chip unfolds the folder (owner, 2026-12-12); the kind opens its page.
     fireEvent.click(screen.getByRole('tab', { name: 'Assets' }));
+    expect(onNavigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Images' }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'gallery' }, '/explorer/images');
     fireEvent.click(screen.getByRole('tab', { name: 'Trash' }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'trash' }, '/explorer/trash');
@@ -264,8 +267,9 @@ describe("a space's Shape Libraries and Walkthroughs", () => {
     page({ kind: 'shape-libraries' }, (team) =>
       team ? {} : { library: libraryHost({ items: [], canTidy: true }) },
     );
-    expect(await screen.findByText('Saved to Your Library')).toBeTruthy();
-    expect(await screen.findByText('Nothing saved here yet')).toBeTruthy();
+    // One section, so no title over it; empty, the page's one empty state.
+    expect(await screen.findByText('No shapes saved yet')).toBeTruthy();
+    expect(screen.queryByText('Saved to Your Library')).toBeNull();
     cleanup();
     page({ kind: 'shape-libraries', team: 't1' }, () => ({
       library: libraryHost(null),

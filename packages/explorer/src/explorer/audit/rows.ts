@@ -165,6 +165,10 @@ function organisationSentence(
       return { who, action: 'merged in', target: detail.from?.trim() || 'an organisation' };
     case 'billing_changed':
       return { who, action: 'changed the organisation’s billing', target: null };
+    case 'domains_changed':
+      return detail.domains
+        ? { who, action: 'restricted members to', target: detail.domains }
+        : { who, action: 'lifted the restriction on members', target: null };
     default:
       return { who, action: 'changed the organisation', target: null };
   }

@@ -51,6 +51,11 @@ export const FOCUS_RING =
 export const FOCUS_RING_INSET =
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500';
 
+/** A list row's focus: a soft rounded ring inside the row and its hover tint, never a box around it (the Dashboard's
+ *  rows, where the browser also shows focus on the row you came back to). */
+export const FOCUS_ROW =
+  'focus-visible:outline-none focus-visible:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/60 dark:focus-visible:bg-slate-700/50 dark:focus-visible:ring-brand-400/60';
+
 export const MUTED = 'text-slate-500 dark:text-slate-400';
 
 /** A phone toolbar's quiet control (a team's Library: the scope chip, Sort): 36px tall (44px to a thumb), bordered,

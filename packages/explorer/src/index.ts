@@ -84,6 +84,8 @@ export type {
   ShareUrl,
   TeamRef,
   HomeTelemetry,
+  WorkspaceTelemetry,
+  WorkspaceTelemetryType,
   OrganiseEvent,
   OrganiseTelemetry,
 } from './types';

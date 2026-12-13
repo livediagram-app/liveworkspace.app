@@ -11,15 +11,13 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { initials } from '@liveworkspace/account-menu/initials';
 import { contrastRatio, shade } from '@liveworkspace/brand/colour';
 import {
-  automaticPresenceColour,
   cleanProfileName,
   PRESENCE_COLOURS,
   PROFILE_NAME_MAX,
 } from '@liveworkspace/settings/presence';
-import { PictureDisc, SwitchRow } from '@liveworkspace/ui';
+import { SwitchRow } from '@liveworkspace/ui';
 import { createIdentityFill, IDENTITY_FILL } from '@liveworkspace/ui/identity-fill';
 import { settingsApiErrorMessage } from '../store';
 import { useSavedFlash } from '../useSavedFlash';
@@ -191,37 +189,43 @@ export function ProfileEditor({ initial, host }: { initial: Profile | null; host
     }
   }
 
-  const shown = cleanProfileName(name) ?? (accountName || 'You');
-
   return (
     <div
       data-profile-editor=""
-      className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_15rem] md:items-start"
+      // No How Others See You beside it: the profile card above already shows the name, colour and picture
+      // (owner, 2026-12-12).
+      className="min-w-0 pb-3"
     >
       <div className="min-w-0 space-y-6">
         <div>
-          <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor={nameId} className="text-sm font-medium text-slate-900 dark:text-white">
+          {/* The label to the left of the field, on one row (owner, 2026-12-12); stacked on a narrow screen. */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <label
+              htmlFor={nameId}
+              className="shrink-0 text-sm font-medium text-slate-900 dark:text-white"
+            >
               Display name
             </label>
+            <input
+              id={nameId}
+              aria-describedby={hintId}
+              className={`${SETTINGS_INPUT} min-w-0 flex-1`}
+              autoComplete="name"
+              maxLength={PROFILE_NAME_MAX}
+              placeholder={accountName || 'Your name'}
+              value={name}
+              onChange={(event) => typed(event.target.value)}
+              onBlur={() => {
+                if (pending.current !== null) void saveName(pending.current);
+              }}
+            />
+          </div>
+          <div className="mt-1.5 flex items-baseline justify-between gap-3">
+            <p id={hintId} className="text-sm text-slate-500 dark:text-slate-400">
+              Leave empty to use the name you signed up with.
+            </p>
             <NameStatusNote status={nameStatus} />
           </div>
-          <input
-            id={nameId}
-            aria-describedby={hintId}
-            className={`${SETTINGS_INPUT} mt-2`}
-            autoComplete="name"
-            maxLength={PROFILE_NAME_MAX}
-            placeholder={accountName || 'Your name'}
-            value={name}
-            onChange={(event) => typed(event.target.value)}
-            onBlur={() => {
-              if (pending.current !== null) void saveName(pending.current);
-            }}
-          />
-          <p id={hintId} className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-            Leave it empty to show the name you signed up with.
-          </p>
         </div>
 
         <ColourPicker color={color} onPick={(next) => void pick(next)} saved={colourSaved} />
@@ -234,8 +238,6 @@ export function ProfileEditor({ initial, host }: { initial: Profile | null; host
         )}
         {error && <ErrorNote>{message(error)}</ErrorNote>}
       </div>
-
-      <Preview name={shown} color={color} picture={showPicture ? googlePicture : null} />
     </div>
   );
 }
@@ -454,70 +456,5 @@ function PictureSwitch({
         {saved ? 'Saved' : ''}
       </span>
     </div>
-  );
-}
-
-// What collaborators see: a cursor with the name beside it, and the avatar in the presence list (their Google picture
-// while Show My Google Picture is on).
-function Preview({
-  name,
-  color,
-  picture,
-}: {
-  name: string;
-  color: string | null;
-  picture: string | null;
-}) {
-  // Automatic shows the colour picked from the name: the one rule every app's cursors, author dots and avatars use
-  // (liveworkspace/docs/specs/003-accounts/accounts.md "Profiles"), so the preview is what collaborators really see.
-  const fill = IDENTITY_FILL;
-  const style = presenceVars(color ?? automaticPresenceColour(name).value);
-  return (
-    <figure className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950/60">
-      <figcaption className="text-xs font-semibold tracking-[.14em] text-slate-500 uppercase dark:text-slate-400">
-        How others see you
-      </figcaption>
-      <div
-        aria-hidden
-        className="relative mt-3 h-24 overflow-hidden rounded-xl border border-slate-200 bg-white bg-[radial-gradient(circle,rgb(148_163_184/0.35)_1px,transparent_1px)] bg-[length:14px_14px] dark:border-slate-700 dark:bg-slate-900"
-      >
-        <div className="absolute top-5 left-8 flex items-start">
-          <svg viewBox="0 0 16 16" className="size-5 drop-shadow-sm" style={style}>
-            <path
-              d="M2 1.5 14 7.2l-5.4 1.4L6 14z"
-              className="fill-(--identity) stroke-white dark:fill-(--identity-deep) dark:stroke-slate-900"
-              strokeWidth={1.25}
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span
-            className={`mt-4 -ml-1 inline-flex h-6 max-w-36 items-center rounded-full px-2.5 text-xs font-semibold shadow-sm ${fill} text-white`}
-            style={style}
-          >
-            <span className="text-optical-line min-w-0 truncate">{name}</span>
-          </span>
-        </div>
-      </div>
-      <div className="mt-3 flex items-center gap-2.5">
-        <PictureDisc
-          aria-hidden
-          pictureUrl={picture}
-          name={name}
-          size={36}
-          className={`flex text-xs font-semibold text-white ring-2 ring-white dark:ring-slate-900 ${fill}`}
-          style={style}
-        >
-          {initials(name)}
-        </PictureDisc>
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-medium text-slate-900 dark:text-white">
-            {name}
-          </span>
-          <span className="block text-xs text-slate-500 dark:text-slate-400">
-            {color ? 'Your colour in every app' : 'Picked from your name, in every app'}
-          </span>
-        </span>
-      </div>
-    </figure>
   );
 }

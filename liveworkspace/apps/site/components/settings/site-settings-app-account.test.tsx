@@ -105,6 +105,9 @@ async function until(present: () => unknown) {
 const cell = (key: string) => document.querySelector(`[data-settings-cell="${key}"]`);
 const buttonIn = (el: Element | null, name: string) =>
   [...(el?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === name);
+// A whole-row press (Sign Out, Delete Account; owner 2026-12-12): the row's own button, named by its label.
+const rowPress = (el: Element | null) =>
+  el?.querySelector<HTMLButtonElement>('button[aria-labelledby$="-label"]') ?? undefined;
 
 async function openSignedIn() {
   act(() =>
@@ -128,7 +131,7 @@ describe('the Explorer’s Settings on an app’s address, signed in', () => {
     expect(cell('signOut')?.textContent).toContain(
       'Sign out of every liveworkspace app in this browser.',
     );
-    act(() => buttonIn(cell('signOut'), 'Sign Out')!.click());
+    act(() => rowPress(cell('signOut'))!.click());
     await until(() => app.signOut.mock.calls.length > 0);
     expect(app.signOut).toHaveBeenCalledTimes(1);
   });
@@ -137,7 +140,7 @@ describe('the Explorer’s Settings on an app’s address, signed in', () => {
     await openSignedIn();
     // Nothing is asked of the app until the person goes through the dialog.
     const before = fetchMock.mock.calls.length;
-    act(() => buttonIn(cell('deleteAccount'), 'Delete Account')!.click());
+    act(() => rowPress(cell('deleteAccount'))!.click());
     const dialog = () =>
       document.querySelector('[role="dialog"][aria-labelledby="delete-account-title"]');
     await until(dialog);
@@ -173,7 +176,7 @@ describe('the Explorer’s Settings on an app’s address, once the account is d
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign, replace: vi.fn() });
     await openSignedIn();
-    act(() => buttonIn(cell('deleteAccount'), 'Delete Account')!.click());
+    act(() => rowPress(cell('deleteAccount'))!.click());
     const dialog = () =>
       document.querySelector('[role="dialog"][aria-labelledby="delete-account-title"]');
     await until(dialog);

@@ -17,11 +17,11 @@ Every team belongs to one **organisation**, your company, school or club, or sta
 
 The Explorer sidebar keeps **Spaces** for your own **My Work** and **Offline**. Each organisation you're in has a section of its own below, headed by its name, listing the teams in it that you belong to. On the heading, **Organisation** opens the organisation's page, and its admins also have **New Team** there, which makes a team inside it.
 
-**New Team** on the Spaces heading makes a team in a new organisation of its own, named by its **Organisation** field or after the team, and you become that organisation's admin. You can rename it later.
+**New Team** on the Spaces heading makes a team on its own, listed with **My Work**, unless you turn on **Add to Organisation**. Turned on, it asks for the organisation's name, makes the team in that new organisation, and you become its admin. You can rename it later. The welcome's Team step works the same way: leave its Organisation field empty and the team stands on its own.
 
 ## Organisation Names Are Unique
 
-No two organisations share a name. Names are compared ignoring capitals, accents and extra spaces, so "Just Eat Takeaway" and "just  eat TAKEAWAY" are the same name. The first organisation to use a name keeps it.
+No two organisations share a name. Names are compared ignoring capitals, accents and extra spaces, so "Just Eat Takeaway" and "just eat TAKEAWAY" are the same name. The first organisation to use a name keeps it.
 
 When you type a name that's already taken, in **New Team**, the welcome's Team step or **Change Organisation**, the field says "An organisation with this name already exists. Ask its admins to add this team." The only way on is to ask to join it: in New Team the button reads **Create and Ask to Join**. Your team is made straight away and works like any team, on its own, until one of that organisation's admins approves. Its page says **Waiting for** the organisation **to approve** meanwhile. If the name belongs to an organisation you run, the team is simply made in it.
 
@@ -40,7 +40,7 @@ Being an organisation admin doesn't put you in every team. You can **Enter** any
 
 ## The Organisation's Page
 
-At the top are the organisation's name, your role, and how many teams and people it has. Its admins also have **Invite People** (to one of its teams), **New Team** and a **⋯** menu with **Rename Organisation**, **Add a Team** and **Merge Into This Organisation**. Below are its tabs:
+At the top are the organisation's name, your role, and how many teams and people it has. Its admins also have **Invite People** (to one of its teams), **New Team** and a **⋯** menu with **Rename Organisation**, **Add a Team**, **Restrict Members**, **Merge Organisations** and, while any team is on Free, **Upgrade Team to Pro**. Below are its tabs:
 
 - **Teams:** every team in the organisation, with how many members and who its admins are. **Open** a team you're in, **Enter** one you run as its organisation admin, or **Ask to Join** one you're not in. The team's name opens or enters it too, which is how it works on a phone. Admins rename and delete a team from its row's **⋯**; deleting goes through the team's own delete, so its work goes to the Trash as usual.
 - **People** (admins): everyone in the organisation, with the teams each is in. **Make Admin** and **Remove Admin** change who runs it.
@@ -48,20 +48,27 @@ At the top are the organisation's name, your role, and how many teams and people
 - **Join Requests:** people asking to join a team, and team admins asking to bring a team in. Organisation admins **Approve** or **Decline** them all; a team's admins see and answer the requests to join their own team. The same requests wait in your **Inbox**, under **Organisations**, where you can answer them in place.
 - **Audit Log** (admins): every change to the organisation, kept for a year like a team's [Audit Log](/help/collaboration/teams/audit-log/).
 
+## Restrict Members
+
+A company can keep outsiders out. In the organisation's **⋯** menu, admins choose **Restrict Members**, turn on **Restrict to Email Domains** and add one or more domains, such as `example.com`. From then on, anyone joining any team in the organisation must have an address on one of those domains, whether by an invitation, a join link or a request to join. An invitation to another address is refused when you send it, with the reason.
+
+People already in who don't match stay in, and so do the people in a team that moves in later; the **People** tab marks them **Outside your domains**. Domains match exactly: `mail.example.com` isn't `example.com`. Turning the switch off, or removing every domain, lifts the restriction. Every change is in the organisation's Audit Log.
+
 ## Changing a Team's Organisation
 
-A team's admins find **Change Organisation** in the team page's **⋯** menu, and in **Edit Team**. It says where the team is now and any request waiting, and offers two ways on:
+A team's admins find **Change Organisation** in the team page's **⋯** menu, and in **Edit Team**. It says where the team is now and any request waiting, and offers these ways on:
 
 - **Create New Organisation:** name a new organisation, which you run, and the team moves into it at once. A name that's taken only offers **Ask to Join**.
 - **Join an Existing One:** search by name (type at least 3 letters; only names are shown) and **Ask to Join** the one you choose. If you run it, **Move Here** moves the team at once.
+- **Remove From Organisation** (for a team in one): the team leaves and stands on its own. The organisation's admins no longer run it, and Pro paid by the organisation ends for it.
 
-Until that organisation's admins approve, the team stays where it is. A team asks one organisation at a time: asking another replaces the request. When a team moves out, the admins of the organisation it left are told in their Inbox. An organisation left with no teams isn't deleted.
+Until that organisation's admins approve, the team stays where it is. A team asks one organisation at a time: asking another replaces the request. When a team moves out, the admins of the organisation it left are told in their Inbox. An organisation left with no teams is deleted at once, and its name is free to use again.
 
 ## Bringing a Team In
 
 A team moves from one organisation to another in one of two ways. If you're an admin of both the team and the organisation, **Add a Team** moves it at once. Otherwise, a team's admin asks, from the organisation's page or with **Change Organisation**, and an organisation admin approves on **Join Requests** or in their Inbox. The team keeps its people and its work.
 
-If you run two organisations, **Merge Into This Organisation** moves one into the other: its teams, its admins and its billing, and the merged one closes.
+If you run two organisations, **Merge Organisations** moves one into the other: its teams, its admins and its billing, and the merged one closes.
 
 When the last team moves out of an organisation, it leaves the sidebar of everyone who isn't its admin. Its admins still see it, and can remove it with **Delete Organisation** in its page's **⋯** menu. An organisation that still pays for Pro needs its subscription cancelled on **Billing** first.
 

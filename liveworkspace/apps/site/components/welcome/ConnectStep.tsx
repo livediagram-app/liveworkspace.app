@@ -5,6 +5,7 @@
 // door: Drive's /drive/connect, Better Auth's link-social and the push registration Settings › Phone Notifications
 // makes. Drive and Google leave for Google and come back here. Each is a tile of its own, and each is a button in the
 // picture too, doing what its tile does.
+import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
 import { useEffect, useState, type ReactNode } from 'react';
 import { driveConnectUrl, driveOutcomeOf, DRIVE_OUTCOME_PARAM } from '@liveworkspace/drive/client';
 import type { CloudSyncHost } from '@liveworkspace/settings-ui';
@@ -204,6 +205,7 @@ export function ConnectStep({
     setProblem(null);
     const result = await registerThisBrowser(phone, publicKey);
     if (result.ok) {
+      ONBOARDING_TELEMETRY.pick('Connect.Push');
       setPush('on');
       announce('Notifications on in this browser.');
       return;
@@ -221,6 +223,7 @@ export function ConnectStep({
   };
 
   const connectGoogleNow = () => {
+    ONBOARDING_TELEMETRY.pick('Connect.Google');
     setGoogle('busy');
     markAway();
     void connectGoogle().then((left) => {
@@ -242,6 +245,7 @@ export function ConnectStep({
           drive: {
             label: 'Connect Google Drive',
             run: () => {
+              ONBOARDING_TELEMETRY.pick('Connect.Drive');
               markAway();
               window.location.assign(safeDestination(driveUrl));
             },
@@ -316,7 +320,15 @@ export function ConnectStep({
               ) : driveState === 'loading' ? (
                 <StatusPill ok={false}>Checking</StatusPill>
               ) : (
-                <Pill kind="glass" small href={driveUrl ?? undefined} onClick={markAway}>
+                <Pill
+                  kind="glass"
+                  small
+                  href={driveUrl ?? undefined}
+                  onClick={() => {
+                    ONBOARDING_TELEMETRY.pick('Connect.Drive');
+                    markAway();
+                  }}
+                >
                   Connect
                 </Pill>
               )

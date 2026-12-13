@@ -33,6 +33,8 @@ export function viewTitle(
     case 'shape-libraries':
     case 'walkthroughs':
     case 'trash':
+    case 'brand':
+      if (view.kind === 'brand') return VIEW_TITLES.all;
       if (view.kind === 'trash' && view.offline) return VIEW_TITLES.offline;
       return view.team ? (teamName(view.team) ?? 'Team') : VIEW_TITLES.all;
     default:

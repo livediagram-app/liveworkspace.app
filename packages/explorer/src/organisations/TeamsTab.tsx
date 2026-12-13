@@ -6,22 +6,23 @@
 // (or "Pays itself"), with no switch, and the line under the table points to Billing (Work Tracker 1754).
 
 import { useState } from 'react';
-import { Switch } from '@liveworkspace/ui';
+import { Button } from '@liveworkspace/ui';
+import { ProBadge } from '@liveworkspace/subscription-ui';
+import { dashProFeatures } from '../explorer/space-dash/pro-offer';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import type { OrganisationPage as Page, OrganisationTeam } from '../data/teams';
 import { useExplorer } from '../explorer/context';
-import { initialsOf } from '../teams/team-details';
 import { RowMenu } from '../teams/page/PeopleList';
 import { FindField } from '../ui/FindField';
-import { LIST_CARD, MUTED } from '../ui/classes';
-import { PencilIcon, TeamIcon, TrashIcon } from '../ui/icons';
-import { ADMIN_PILL, PILL, SECONDARY_BUTTON, TD, TH } from './styles';
+import { MUTED } from '../ui/classes';
+import { PencilIcon, SparkleIcon, TeamIcon, TrashIcon } from '../ui/icons';
+import { SECONDARY_BUTTON } from './styles';
+import { namesLine, OrgList, OrgRow, StatusPill, Tile } from './org-list';
 
 export function TeamsTab({
   page,
   billing,
   onBilling,
-  onCoverage,
   onAsk,
   onRename,
   onDelete,
@@ -29,12 +30,11 @@ export function TeamsTab({
   page: Page;
   billing: OrganisationBilling | null;
   onBilling: () => void;
-  onCoverage: (change: { all: boolean } | { team: string; on: boolean }) => Promise<void>;
   onAsk: (team: OrganisationTeam) => Promise<void>;
   onRename: (team: OrganisationTeam) => void;
   onDelete: (team: OrganisationTeam) => void;
 }) {
-  const { navigate } = useExplorer();
+  const { navigate, onWorkspace } = useExplorer();
   const [find, setFind] = useState('');
   const admin = page.organisation.myRole === 'admin';
   const needle = find.trim().toLowerCase();
@@ -52,145 +52,132 @@ export function TeamsTab({
           onChange={setFind}
           className="w-64 max-sm:w-full"
         />
-        {billing && subscribed ? (
-          <ProFor allTeams={billing.allTeams} onChange={(all) => void onCoverage({ all })} />
-        ) : null}
       </div>
       {page.teams.length === 0 ? (
         <p className={`m-0 text-sm ${MUTED}`}>No teams yet. Make one with New Team.</p>
       ) : (
-        // `relative`, so the sr-only Actions heading (absolute) is placed inside the scroller: with no positioned
-        // ancestor it sat at the table's far edge outside it, and widened a phone's whole page.
-        <div className={`${LIST_CARD} relative overflow-x-auto`}>
-          <table
-            className="w-full min-w-[36rem] border-collapse max-sm:min-w-0 text-sm"
-            data-organisation-teams=""
-          >
-            <thead className="border-b border-slate-100 dark:border-slate-700/60">
-              <tr>
-                <th scope="col" className={TH}>
-                  Team
-                </th>
-                <th scope="col" className={`${TH} max-sm:hidden`}>
-                  Members
-                </th>
-                <th scope="col" className={`${TH} max-md:hidden`}>
-                  Admins
-                </th>
-                <th scope="col" className={TH}>
-                  You
-                </th>
-                {billing ? (
-                  <th scope="col" className={TH}>
-                    Pro
-                  </th>
-                ) : null}
-                <th scope="col" className={TH}>
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
-              {shown.map((team) => {
-                const row = pro.get(team.id);
-                return (
-                  <tr key={team.id} data-organisation-team={team.id}>
-                    <td
-                      className={`${TD} w-full max-w-0 font-medium text-slate-900 dark:text-slate-100`}
+        <OrgList
+          label="Teams"
+          data-organisation-teams=""
+          summary={
+            <>
+              {page.teams.length} {page.teams.length === 1 ? 'team' : 'teams'}
+              {billing && subscribed ? ` · ${coveredCount} on Pro` : ''}
+              {needle ? ` · ${shown.length} shown` : ''}
+            </>
+          }
+        >
+          {shown.map((team) => {
+            const row = pro.get(team.id);
+            const opens = Boolean(team.myRole || admin);
+            const open = () => navigate({ kind: 'team', id: team.id });
+            return (
+              <OrgRow
+                key={team.id}
+                data-organisation-team={team.id}
+                tile={<Tile name={team.name} colourKey={team.id} />}
+                title={
+                  opens ? (
+                    // The name opens it (or enters it, for its organisation's admin): on a phone the row's tap
+                    // target, the separate Open or Enter button folded away.
+                    <button
+                      type="button"
+                      onClick={open}
+                      className="relative touch-target-y max-w-full cursor-pointer truncate rounded-sm text-left hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:hover:text-brand-300"
                     >
-                      {/* The team's name opens it (or enters it, for its organisation's admin): on a phone this is
-                          the row's tap target, and the separate Open or Enter button is folded away. */}
-                      {team.myRole || admin ? (
-                        <button
-                          type="button"
-                          onClick={() => navigate({ kind: 'team', id: team.id })}
-                          className="relative touch-target-y flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md text-left hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:hover:text-brand-300"
-                        >
-                          <TeamName name={team.name} />
-                        </button>
-                      ) : (
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <TeamName name={team.name} />
-                        </span>
-                      )}
-                    </td>
-                    <td className={`${TD} tabular-nums ${MUTED} max-sm:hidden`}>
-                      {team.memberCount}
-                    </td>
-                    <td className={`${TD} whitespace-nowrap ${MUTED} max-md:hidden`}>
-                      <bdi>{team.admins.join(', ') || 'None'}</bdi>
-                    </td>
-                    <td className={TD}>
-                      <span className={team.myRole === 'admin' ? ADMIN_PILL : PILL}>
-                        <span className="text-optical-line">
-                          {team.myRole === 'admin'
-                            ? 'Admin'
-                            : team.myRole === 'member'
-                              ? 'Member'
-                              : 'Not in it'}
-                        </span>
-                      </span>
-                    </td>
-                    {billing ? (
-                      <td className={TD}>
-                        {row?.paysItself && !row.covered ? (
-                          <span className={PILL}>
-                            <span className="text-optical-line">Pays itself</span>
-                          </span>
-                        ) : !subscribed ? (
-                          <span className={PILL} data-organisation-team-free="">
-                            <span className="text-optical-line">Free</span>
-                          </span>
-                        ) : (
-                          <Switch
-                            size="sm"
-                            label={`Pro for ${team.name}`}
-                            checked={Boolean(row?.covered)}
-                            onChange={(on) => void onCoverage({ team: team.id, on })}
-                          />
-                        )}
-                      </td>
+                      <bdi>{team.name}</bdi>
+                    </button>
+                  ) : (
+                    <bdi>{team.name}</bdi>
+                  )
+                }
+                facts={
+                  <>
+                    <span className="tabular-nums">
+                      {team.memberCount} {team.memberCount === 1 ? 'member' : 'members'}
+                    </span>
+                    {team.admins.length > 0 ? (
+                      <>
+                        {' · Run by '}
+                        <bdi>{namesLine(team.admins)}</bdi>
+                      </>
                     ) : null}
-                    <td className={`${TD} text-right`}>
-                      <span className="inline-flex items-center gap-1">
-                        <span className={team.myRole || admin ? 'max-sm:hidden' : ''}>
-                          <TeamAction
-                            team={team}
-                            admin={admin}
-                            onAsk={onAsk}
-                            onOpen={() => navigate({ kind: 'team', id: team.id })}
-                          />
-                        </span>
-                        {admin ? (
-                          <RowMenu
-                            label={`${team.name} options`}
-                            rows={[
-                              {
-                                label: 'Members',
-                                icon: <TeamIcon />,
-                                run: () => navigate({ kind: 'team', id: team.id, tab: 'people' }),
-                              },
-                              {
-                                label: 'Rename Team',
-                                icon: <PencilIcon />,
-                                run: () => onRename(team),
-                              },
-                              {
-                                label: 'Delete Team',
-                                icon: <TrashIcon />,
-                                run: () => onDelete(team),
-                              },
-                            ]}
-                          />
-                        ) : null}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                  </>
+                }
+                chips={
+                  team.myRole ? (
+                    <StatusPill tone={team.myRole === 'admin' ? 'admin' : 'neutral'}>
+                      {team.myRole === 'admin' ? 'Admin' : 'Member'}
+                    </StatusPill>
+                  ) : (
+                    <span className={`text-xs ${MUTED}`}>Not in it</span>
+                  )
+                }
+                status={
+                  billing ? (
+                    row?.paysItself && !row.covered ? (
+                      <StatusPill tone="neutral">Pays itself</StatusPill>
+                    ) : !subscribed ? (
+                      <StatusPill tone="free" data-organisation-team-free="">
+                        Free
+                      </StatusPill>
+                    ) : // Read only here (owner, 2026-12-12): which teams are Pro is chosen on Billing.
+                    // Pro is the one Pro badge used everywhere (owner, 2026-12-12).
+                    row?.covered ? (
+                      <ProBadge size="md" />
+                    ) : (
+                      <StatusPill tone="free" data-organisation-team-free="">
+                        Free
+                      </StatusPill>
+                    )
+                  ) : null
+                }
+                actions={
+                  <>
+                    <span className={opens ? 'max-sm:hidden' : ''}>
+                      <TeamAction team={team} admin={admin} onAsk={onAsk} onOpen={open} />
+                    </span>
+                    {admin ? (
+                      <RowMenu
+                        label={`${team.name} options`}
+                        rows={[
+                          {
+                            label: 'Members',
+                            icon: <TeamIcon />,
+                            run: () => navigate({ kind: 'team', id: team.id, tab: 'people' }),
+                          },
+                          // A Free team: straight to Billing, where Pro is chosen (owner, 2026-12-12).
+                          ...(billing && !row?.covered && !row?.paysItself
+                            ? [
+                                {
+                                  label: 'Upgrade Team',
+                                  icon: <SparkleIcon />,
+                                  run: () => {
+                                    onWorkspace?.('Organisation.UpgradeTeam');
+                                    onBilling();
+                                  },
+                                },
+                              ]
+                            : []),
+                          {
+                            label: 'Rename Team',
+                            icon: <PencilIcon />,
+                            run: () => onRename(team),
+                          },
+                          {
+                            label: 'Delete Team',
+                            icon: <TrashIcon />,
+                            run: () => onDelete(team),
+                          },
+                        ]}
+                      />
+                    ) : null}
+                  </>
+                }
+              />
+            );
+          })}
+        </OrgList>
       )}
       {billing && subscribed ? (
         <p className={`m-0 text-[13px] ${MUTED}`} data-organisation-seats="">
@@ -199,12 +186,59 @@ export function TeamsTab({
           <BillingLink onClick={onBilling}>Billing</BillingLink>
         </p>
       ) : billing ? (
-        <p className={`m-0 text-[13px] ${MUTED}`} data-organisation-seats="none">
-          No subscription yet. Choose <BillingLink onClick={onBilling}>Billing</BillingLink> to
-          cover your teams.
-        </p>
+        <ProAdvert onPlans={onBilling} />
       ) : null}
     </div>
+  );
+}
+
+/** No subscription yet: what Pro for Teams brings, and the way to it (the organisation's Billing tab). */
+function ProAdvert({ onPlans }: { onPlans: () => void }) {
+  const features = dashProFeatures('team');
+  return (
+    <section
+      data-organisation-seats="none"
+      aria-labelledby="organisation-pro-advert"
+      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-50 via-white to-indigo-50 p-5 ring-1 ring-brand-200/70 dark:from-brand-500/15 dark:via-slate-800 dark:to-indigo-500/10 dark:ring-brand-400/25"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-brand-300/30 blur-3xl dark:bg-brand-500/20"
+      />
+      <div className="relative flex flex-wrap items-center gap-5">
+        <div className="flex min-w-0 flex-1 basis-72 flex-col gap-1.5">
+          <div className="flex items-center gap-2">
+            <ProBadge form="solid" size="sm" label="Pro" className="shrink-0" />
+            <h3
+              id="organisation-pro-advert"
+              className="m-0 text-[15px] font-semibold text-slate-900 dark:text-slate-100"
+            >
+              Give Your Teams Pro
+            </h3>
+          </div>
+          <p className={`m-0 text-[13px] leading-5 ${MUTED}`}>
+            One subscription for the organisation covers the teams you choose. Someone in several
+            teams counts once.
+          </p>
+        </div>
+        <ul className="relative m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 basis-full lg:basis-auto lg:flex-[2]">
+          {features.map((g) => (
+            <li
+              key={g.key}
+              className="flex min-w-0 flex-col rounded-xl bg-white/80 px-3 py-2 ring-1 ring-slate-200/70 dark:bg-slate-900/40 dark:ring-slate-700"
+            >
+              <span className="truncate text-[13px] font-semibold text-slate-900 dark:text-slate-100">
+                {g.title}
+              </span>
+              <span className={`truncate text-[11.5px] ${MUTED}`}>{g.detail}</span>
+            </li>
+          ))}
+        </ul>
+        <Button size="sm" onClick={onPlans} className="relative shrink-0">
+          See Plans
+        </Button>
+      </div>
+    </section>
   );
 }
 
@@ -218,21 +252,6 @@ function BillingLink({ onClick, children }: { onClick: () => void; children: str
     >
       {children}
     </button>
-  );
-}
-
-/** A team's initials tile and name, truncated to its cell. */
-function TeamName({ name }: { name: string }) {
-  return (
-    <>
-      <span
-        aria-hidden
-        className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-[11px] font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200"
-      >
-        {initialsOf(name)}
-      </span>
-      <bdi className="truncate">{name}</bdi>
-    </>
   );
 }
 

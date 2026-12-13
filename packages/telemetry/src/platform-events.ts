@@ -36,6 +36,50 @@ export type OnboardingTelemetryStep = (typeof ONBOARDING_TELEMETRY_STEPS)[number
 export const ONBOARDING_TELEMETRY_ACTIONS = ['Reached', 'Skipped', 'Completed', 'Left'] as const;
 export type OnboardingTelemetryAction = (typeof ONBOARDING_TELEMETRY_ACTIONS)[number];
 
+// What people choose inside the setup (owner, 2026-12-12: "see what people use"): the Start step's app, Blank, template,
+// every template or import; the AI kind; what Connect switched on; what Tools copied; the Team step's team made, joined
+// or invited to. Never which template, name or address.
+export const ONBOARDING_TELEMETRY_PICKS = [
+  'Start.App',
+  'Start.Blank',
+  'Start.Template',
+  'Start.AllTemplates',
+  'Start.Import',
+  'Ai.BuiltIn',
+  'Ai.OwnKey',
+  'Ai.Off',
+  'Connect.Google',
+  'Connect.Drive',
+  'Connect.Push',
+  'Tools.Mcp',
+  'Tools.Cli',
+  'Team.Created',
+  'Team.Joined',
+  'Team.Invited',
+] as const;
+export type OnboardingTelemetryPick = (typeof ONBOARDING_TELEMETRY_PICKS)[number];
+
+// The one Explorer's newer controls on liveworkspace.app (liveworkspace/docs/specs/004-index/one-explorer.md
+// "Telemetry"): the Which Apps picker (one app, several or all), a space dashboard edited and its widgets, the Pro card
+// pressed, the Inbox's team invitations answered, and an organisation's Restrict Members, Remove From Organisation and
+// Upgrade Team to Pro. By control only: never a team, a domain or a person.
+export const WORKSPACE_TELEMETRY_PICKS = [
+  'Apps.One',
+  'Apps.Several',
+  'Apps.All',
+  'Dashboard.Edited',
+  'Widget.Added',
+  'Widget.Removed',
+  'Pro.Upgrade',
+  'Invitation.Joined',
+  'Invitation.Declined',
+  'Organisation.Restricted',
+  'Organisation.Unrestricted',
+  'Organisation.TeamRemoved',
+  'Organisation.UpgradeTeam',
+] as const;
+export type WorkspaceTelemetryPick = (typeof WORKSPACE_TELEMETRY_PICKS)[number];
+
 export const PLATFORM_OWN_TELEMETRY_EVENTS = {
   'Kit·Started': KIT_TELEMETRY_TYPES,
   'Kit·Retried': KIT_TELEMETRY_TYPES,
@@ -58,6 +102,8 @@ export const PLATFORM_OWN_TELEMETRY_EVENTS = {
   'Onboarding·Skipped': ONBOARDING_TELEMETRY_STEPS,
   'Onboarding·Completed': ONBOARDING_TELEMETRY_STEPS,
   'Onboarding·Left': ONBOARDING_TELEMETRY_STEPS,
+  'Onboarding·Selected': ONBOARDING_TELEMETRY_PICKS,
+  'Workspace·Selected': WORKSPACE_TELEMETRY_PICKS,
 } as const satisfies Record<string, readonly (string | null)[]>;
 
 const TYPES = PLATFORM_OWN_TELEMETRY_EVENTS as Record<string, readonly (string | null)[]>;

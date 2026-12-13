@@ -29,6 +29,7 @@ const LOADERS = {
   kits: () => import('./_all/ProjectKits').then((m) => m.ProjectKits),
   tour: () => import('./_all/FrontDoorTour').then((m) => m.FrontDoorTour),
   onboarding: () => import('./_all/Onboarding').then((m) => m.Onboarding),
+  workspace: () => import('./_all/WorkspaceControls').then((m) => m.WorkspaceControls),
   agents: () => import('./_all/AgentSignIns').then((m) => m.AgentSignIns),
   forum: () => import('./_all/ForumChecks').then((m) => m.ForumChecks),
 };
@@ -38,6 +39,7 @@ const VisitorsAndAccounts = dynamic(LOADERS.visitors, { ssr: false });
 const ProjectKits = dynamic(LOADERS.kits, { ssr: false });
 const FrontDoorTour = dynamic(LOADERS.tour, { ssr: false });
 const Onboarding = dynamic(LOADERS.onboarding, { ssr: false });
+const WorkspaceControls = dynamic(LOADERS.workspace, { ssr: false });
 const AgentSignIns = dynamic(LOADERS.agents, { ssr: false });
 const ForumChecks = dynamic(LOADERS.forum, { ssr: false });
 
@@ -64,6 +66,7 @@ type AllView =
   | 'kits'
   | 'tour'
   | 'onboarding'
+  | 'workspace'
   | 'agents'
   | 'forum'
   | 'busiest';
@@ -74,6 +77,7 @@ const VIEWS: { key: AllView; label: string; icon: ReactNode }[] = [
   { key: 'kits', label: 'Project Kits', icon: <KitGlyph /> },
   { key: 'tour', label: 'Front Door Tour', icon: <PlayGlyph /> },
   { key: 'onboarding', label: 'Onboarding', icon: <FlagGlyph /> },
+  { key: 'workspace', label: 'Explorer Controls', icon: <SparkGlyph /> },
   { key: 'agents', label: 'Connections', icon: <ConnectGlyph /> },
   { key: 'forum', label: 'Forum Checks', icon: <ShieldGlyph /> },
   { key: 'busiest', label: 'Busiest Events', icon: <RankGlyph /> },
@@ -159,6 +163,8 @@ export function AllApps({
         <FrontDoorTour summary={summary} active={active} />
       ) : view === 'onboarding' ? (
         <Onboarding summary={summary} active={active} />
+      ) : view === 'workspace' ? (
+        <WorkspaceControls summary={summary} active={active} />
       ) : view === 'agents' ? (
         <AgentSignIns summary={summary} active={active} />
       ) : view === 'forum' ? (

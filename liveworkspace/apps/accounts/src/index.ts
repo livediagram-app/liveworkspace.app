@@ -59,6 +59,7 @@ import { runLifecycle, sendWelcomes, takeWelcomes, type SendEmail } from './life
 import { sweepInvitations, type ReminderEmail } from './teams.ts';
 import { canSendEmail, cronRun } from './cron-run.ts';
 import { keyOrganisationNames } from './organisations/names.ts';
+import { closeEmptyOrganisations } from './organisations/shared.ts';
 import { sweepNotices } from './organisations/notices.ts';
 import { parseTimeZone, sendWindowOf, TIME_ZONE_HEADER } from './send-window.ts';
 import { sweepExpiringTokens } from './token-expiry.ts';
@@ -378,6 +379,11 @@ const worker = {
       const names = await keyOrganisationNames(env.AUTH_DB, now);
       if (names.keyed + names.renamed > 0)
         console.info('[organisations] names keyed', JSON.stringify(names));
+    });
+    // Every run: an organisation with no team left closes (organisations.md "An organisation with no team is deleted").
+    await step('empty organisations', async () => {
+      const closed = await closeEmptyOrganisations(env.AUTH_DB, now);
+      if (closed > 0) console.info('[organisations] empty closed', closed);
     });
     // Every run: a welcome that failed is tried again within 15 minutes. Every hour: the whole series, the stages
     // after the welcome to those inside their send window. Without a way to send (no EMAIL binding outside

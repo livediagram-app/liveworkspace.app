@@ -239,12 +239,12 @@ describe('one column', () => {
     const items = opened(12);
     home(createFakeIndex({ items, pins: ['item-8', 'item-9'] }));
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
-    expect(await screen.findByRole('button', { name: 'Move Inbox Down' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Drag Inbox' })).toBeTruthy();
     act(() => observers.forEach((o) => o(800)));
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: /Edit Layout|Done/ })).toBeNull(),
     );
-    expect(screen.queryByRole('button', { name: 'Move Inbox Down' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Drag Inbox' })).toBeNull();
     expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] });
     // Pins still reorder, by their buttons.
     fireEvent.click(screen.getByRole('button', { name: 'Reorder' }));
@@ -254,18 +254,25 @@ describe('one column', () => {
   });
 });
 
+const press = (name: string, key: string) =>
+  fireEvent.keyDown(screen.getByRole('button', { name: `Drag ${name}` }), { key });
+
 describe('Edit Layout', () => {
-  it('moves widgets with its buttons and saves to the account on Done', async () => {
+  // The grip is the one move control (owner, 2026-12-12): dragged, or focused and moved with the arrow keys.
+  it('moves widgets with the grip’s arrow keys and saves to the account on Done', async () => {
     const { index } = home();
     await waitFor(() =>
       expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
-    expect(
-      (await screen.findByRole('button', { name: 'Move Inbox Up' })).hasAttribute('disabled'),
-    ).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Move Most Used Up' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Move Inbox to Main' }));
+    await screen.findByRole('button', { name: 'Drag Inbox' });
+    // No arrow buttons, only the grip (and Remove on an added widget).
+    expect(screen.queryByRole('button', { name: /^Move Inbox/ })).toBeNull();
+    // Up at the top of its column goes nowhere.
+    press('Inbox', 'ArrowUp');
+    expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] });
+    press('Most Used', 'ArrowUp');
+    press('Inbox', 'ArrowLeft');
     await waitFor(() =>
       expect(columns()).toEqual({ main: ['recent', 'inbox'], side: ['used', 'live'] }),
     );
@@ -285,7 +292,8 @@ describe('Edit Layout', () => {
     );
     await waitFor(() => expect(columns().main).toEqual(['used']));
     fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Move Most Used to Side' }));
+    await screen.findByRole('button', { name: 'Drag Most Used' });
+    press('Most Used', 'ArrowRight');
     await waitFor(() => expect(columns().main).toEqual([]));
     // An empty column still takes a drop.
     expect(document.querySelector('[data-home-column="main"]')!.textContent).toMatch(/Drop|Move/);
@@ -303,7 +311,8 @@ describe('Edit Layout', () => {
   it('keeps a guest’s layout in this browser', async () => {
     const { index } = home(undefined, { signedIn: false });
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Move Recent to Side' }));
+    await screen.findByRole('button', { name: 'Drag Recent' });
+    press('Recent', 'ArrowRight');
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeTruthy());
     expect(

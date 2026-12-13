@@ -166,7 +166,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
 });
 
 // The Explorer lists what the index holds for the person, every app's items each time it opens, and the header's Which
-// apps switch narrows it to this app's and back (Work Tracker 1671).
+// Apps picker narrows it to this app's and back (Work Tracker 1671).
 test('the Explorer opens on every app’s items, and the header’s switch narrows them to livedesign’s', async ({
   page,
   pageErrors,
@@ -174,20 +174,18 @@ test('the Explorer opens on every app’s items, and the header’s switch narro
   // The switch sits in the page header, beside the account menu, and opens on All Apps (Work Tracker 1671).
   await page.goto('/explorer');
   await showMyWorkFiles(page);
-  const show = page.getByRole('group', { name: 'Which apps' });
-  await expect(show.getByRole('button', { name: 'All Apps' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await show.getByRole('button', { name: 'livedesign' }).click();
-  await expect(show.getByRole('button', { name: 'livedesign' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await show.getByRole('button', { name: 'All Apps' }).click();
-  await expect(show.getByRole('button', { name: 'All Apps' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  // The Which Apps picker (one-explorer.md "Which Apps", owner 2026-12-12): its button names the choice, and its panel
+  // ticks one app, several or All Apps.
+  const picker = page.getByRole('button', { name: /^Which apps:/ });
+  await expect(picker).toHaveAccessibleName('Which apps: All Apps');
+  await picker.click();
+  const allApps = page.getByRole('checkbox', { name: /^All Apps/ });
+  await expect(allApps).toBeChecked();
+  await page.getByRole('checkbox', { name: 'livedesign', exact: true }).click();
+  await expect(picker).toHaveAccessibleName('Which apps: livedesign');
+  await expect(page.getByRole('checkbox', { name: 'livedesign', exact: true })).toBeChecked();
+  await allApps.click();
+  await expect(picker).toHaveAccessibleName('Which apps: All Apps');
+  await expect(allApps).toBeChecked();
   expectNoPageErrors(pageErrors);
 });

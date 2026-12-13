@@ -11,11 +11,15 @@ organisation in every app, kept by the accounts Worker beside its teams (`migrat
   it is the organisation the team is in, and the team's page names it where the line was. A team waiting for an
   organisation's admins to take it in, or one whose request was declined, stands on its own (no organisation) until
   it is in one; it works as any team does meanwhile.
-- **Making a team with no organisation makes one.** New Team from the sidebar's Spaces heading makes the team and a
-  new organisation for it, named by the dialog's Organisation field, or by the team's name when it is left empty;
-  its creator is that organisation's admin. New Team from an organisation's heading or page makes the team inside
-  that organisation (its admins only). The welcome's Team step offers the same two: a new organisation, named or
-  not, or one the person runs, made with the dialog's own call (onboarding.md "Team"). A name that is already an
+- **Nobody is pushed into an organisation.** New Team from the sidebar's Spaces heading has **Add to Organisation**,
+  a switch, off by default, under the team's name, with "What's an organisation?" beneath it (every team in one place,
+  admins run it all, one bill for Pro). Left off, the team stands on its own (`onItsOwn`), listed with My Work. On, the
+  **Organisation Name** field slides in (it slides out again when turned off) and Create Team needs a name in it: the
+  team is made in a new organisation by that name, its creator its admin. New Team from an organisation's heading or page makes the team inside
+  that organisation (its admins only). The welcome's Team step offers a new organisation named in its
+  field, or one the person runs, made with the dialog's own call; its field left empty makes the team on its own,
+  with no organisation (`onItsOwn`), listed with My Work in the sidebar until Change Organisation gives it one
+  (onboarding.md "Team"). A name that is already an
   organisation's never makes a second one ("Organisation names are unique", below).
 - **Organisation names are unique.** See below: the first to claim a name holds it.
 - **Two roles: Admin and Member.** An organisation's admins are rows of their own (`organisation_admin`). Its members
@@ -114,8 +118,15 @@ Asking sends a request to that organisation's admins. Until one approves, the te
 organisation, or on its own) and its page shows the request waiting. A team has one such request at a time: asking
 another organisation replaces it. **Approve** moves the team in; **Decline** leaves it where it was and tells the
 person who asked, who can ask another or make a new one. Moving out of an organisation (approved elsewhere, or into a
-new one) tells the admins of the one it left; an organisation left with no team stays, empty, and is never deleted for
-it.
+new one) tells the admins of the one it left; Change Organisation also offers **Remove From Organisation** for a team in one: the team stands on its
+own, its requests there close, and that organisation's other admins are told.
+
+**An organisation with no team is deleted.** The last team leaving it (moved to another organisation or a new one,
+removed, or deleted, by its admins, by its last member leaving, or by an account closing) closes the organisation in
+the same write, checked inside it so a team moving in at that moment keeps it: it leaves its admins' sidebars, its open
+requests close and its name is free again. A sweep on the accounts Worker's frequent cron closes any organisation left
+with no team for more than 10 minutes (one emptied before this rule, or by a path that missed it), so none is left
+orphaned.
 
 ## Telling people
 
@@ -134,7 +145,9 @@ What an organisation's admins answer, and what happens to someone's request, rea
 Every member of an organisation sees its **Teams** tab as a directory: each team's name, members and admins, and,
 for a team they are not in, **Ask to Join**. The request waits in the organisation's **Join Requests**, for its
 admins and the team's own admins, who **Approve** (the person joins the team as a member, as if they had accepted
-an invitation) or **Decline**. One open request per person and team; asking again while one waits changes nothing.
+an invitation) or **Decline**. One open request per person and team; asking again while one waits changes nothing. With none waiting, the tab says what it is
+for: **No Requests Waiting**, a line on what arrives there, and the two kinds side by side, each with its icon
+(someone asking to join a team, a team asking to come in), over "Its admins see each request in their Inbox too".
 
 ## A team joining an organisation
 
@@ -148,10 +161,34 @@ A team moves from its organisation into another one of two ways:
 Moving keeps everything of the team (its people, documents, links and billing); its old organisation keeps its
 admins even when it is left with no team.
 
+## Restrict Members
+
+An organisation's admins can name the email domains a person must have to join any of its teams (owner,
+2026-12-12), so a company keeps outsiders out. **Restrict Members** in the organisation's ⋯ menu ("Restrict Members ·
+On" while set) opens a dialog: one switch, **Restrict to Email Domains**, off by default; turned on, the **Allowed
+Domains** field slides in, one domain at a time (Enter, a comma, a space or **Add**), each a chip with a remove ×,
+"@example.com" kept as `example.com`, 20 at most. Saving with none turns it off.
+
+- **Who it holds for:** everyone joining any team in the organisation, every way in: an invitation is refused when
+  it is sent to an address off the domains (`403 email_domain_restricted` with `domains`, so the sender reads why);
+  accepting an invitation, using a join link and asking to join are refused for an address off them, and so is an
+  admin accepting a join request made before the domains were set.
+- **People already in stay** (owner, 2026-12-12). The People tab marks anyone whose address is off the domains
+  "Outside your domains", in amber beside their email.
+- **A team moving in keeps its people** (owner, 2026-12-12), outsiders marked the same way; only new joins are
+  checked.
+- An address matches when its domain is exactly one of them (`mail.example.com` is not `example.com`).
+- Each change is in the organisation's audit log: "restricted members to example.com, example.co.uk", or "lifted
+  the restriction on members".
+- Kept in `organisation_domain` (migration 0031); `PUT /api/account/organisations/:id/domains` `{ domains }` sets the
+  whole list (admins only; `400 domain_invalid` with `domain`, `too_many_domains`), and the organisation's page read
+  carries `organisation.domains`.
+
 ## Merging organisations
 
-An admin of two organisations can absorb one into the other (**Merge Into This Organisation**, on the receiving
-organisation's ⋯ menu): every team moves, every admin of the absorbed one becomes an admin of the receiving one,
+An admin of two organisations can absorb one into the other (**Merge Organisations**, on the receiving
+organisation's ⋯ menu: the one to merge picked on the left, an arrow, this one on the right, "Keeps its name", and
+what moves listed under them; with no other organisation they run, it says so and how to become an admin of one): every team moves, every admin of the absorbed one becomes an admin of the receiving one,
 open requests move with them, and the absorbed organisation is closed (`deletedAt`, `mergedInto`). Its billing
 moves too ([../019-subscription/subscription.md](../019-subscription/subscription.md#organisations)): a merge is
 refused (`409 both_subscribed`) while both pay for Pro, so nobody pays twice; cancel one first.
@@ -189,25 +226,26 @@ team's are.
 
 On both doors, as the team routes are ([accounts.md](accounts.md#the-api)):
 
-| Route                                                                                     | Does                                                                                                                                                                                                                                                                                           |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/account/teams`                                                                  | as before, each team with `organisationId`, and `organisations`: theirs, with their role                                                                                                                                                                                                       |
-| `POST /api/account/teams` `{ name, organisation?, organisationId?, joinOrganisationId? }` | in `organisationId` (its admins), or a new organisation named `organisation` or `name`; a taken name answers `409 organisation_name_taken` with `organisation: { id, name }`; `joinOrganisationId` makes it on its own and asks that organisation to add it (or makes it there, for its admin) |
-| `GET /api/account/organisations/search?q=`                                                | `{ exact, matches }`: the live organisation named `q` (any length), and up to 8 whose name starts with it, or one of its words (3 characters or more); names and ids only; `429 rate_limited` past 30 a minute                                                                                 |
-| `POST /api/account/teams/:id/organisation` `{ name }`                                     | a team's admins: a new organisation named `name`, the team moved into it (`409 organisation_name_taken` with `organisation`)                                                                                                                                                                   |
-| `POST /api/account/teams/:id/organisation` `{ organisationId }`                           | a team's admins: asks that organisation's admins to take the team in (`{ requestId }`), replacing any other waiting; moves it at once for an admin of it (`{ moved: true }`)                                                                                                                   |
-| `POST /api/account/organisations/notices/:id/dismiss`                                     | dismisses one of the person's notices                                                                                                                                                                                                                                                          |
-| `GET /api/account/organisations/:id`                                                      | the organisation, its teams, and for admins its people and open requests (members: theirs)                                                                                                                                                                                                     |
-| `PATCH /api/account/organisations/:id` `{ name }`                                         | renames it (admins)                                                                                                                                                                                                                                                                            |
-| `DELETE /api/account/organisations/:id`                                                   | deletes it once no team is left in it (admins; `409 organisation_not_empty` otherwise)                                                                                                                                                                                                         |
-| `POST /api/account/organisations/:id/admins` `{ userId }`                                 | makes a member an admin (admins)                                                                                                                                                                                                                                                               |
-| `DELETE /api/account/organisations/:id/admins/:userId`                                    | removes an admin, never the last (admins)                                                                                                                                                                                                                                                      |
-| `POST /api/account/organisations/:id/teams` `{ teamId }`                                  | adds a team directly (an admin of both)                                                                                                                                                                                                                                                        |
-| `POST /api/account/organisations/:id/teams/:teamId/join`                                  | an admin joins a team they entered, as a member                                                                                                                                                                                                                                                |
-| `POST /api/account/organisations/:id/requests` `{ kind, teamId }`                         | asks to join a team (`join_team`) or for a team to move in (`add_team`)                                                                                                                                                                                                                        |
-| `POST /api/account/organisations/:id/requests/:req/accept`                                | approves (admins; a team's own admins for `join_team`)                                                                                                                                                                                                                                         |
-| `POST /api/account/organisations/:id/requests/:req/refuse`                                | declines (the same people), telling the person who asked                                                                                                                                                                                                                                       |
-| `POST /api/account/organisations/:id/merge` `{ from }`                                    | absorbs `from` (an admin of both)                                                                                                                                                                                                                                                              |
+| Route                                                                                     | Does                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/account/teams`                                                                  | as before, each team with `organisationId`, and `organisations`: theirs, with their role                                                                                                                                                                                                                                                                                                                          |
+| `POST /api/account/teams` `{ name, organisation?, organisationId?, joinOrganisationId? }` | in `organisationId` (its admins), or a new organisation named `organisation` or `name`; a taken name answers `409 organisation_name_taken` with `organisation: { id, name }`; `joinOrganisationId` makes it on its own and asks that organisation to add it (or makes it there, for its admin); `onItsOwn: true` with no organisation named makes it on its own, no organisation made (the welcome's empty field) |
+| `GET /api/account/organisations/search?q=`                                                | `{ exact, matches }`: the live organisation named `q` (any length), and up to 8 whose name starts with it, or one of its words (3 characters or more); names and ids only; `429 rate_limited` past 30 a minute                                                                                                                                                                                                    |
+| `POST /api/account/teams/:id/organisation` `{ name }`                                     | a team's admins: a new organisation named `name`, the team moved into it (`409 organisation_name_taken` with `organisation`)                                                                                                                                                                                                                                                                                      |
+| `DELETE /api/account/teams/:id/organisation`                                              | a team's admins: Remove From Organisation, the team on its own (`{ organisationId, deleted }`, `deleted` when that organisation had no other team and closed; `409 not_in_organisation`)                                                                                                                                                                                                                          |
+| `POST /api/account/teams/:id/organisation` `{ organisationId }`                           | a team's admins: asks that organisation's admins to take the team in (`{ requestId }`), replacing any other waiting; moves it at once for an admin of it (`{ moved: true }`)                                                                                                                                                                                                                                      |
+| `POST /api/account/organisations/notices/:id/dismiss`                                     | dismisses one of the person's notices                                                                                                                                                                                                                                                                                                                                                                             |
+| `GET /api/account/organisations/:id`                                                      | the organisation, its teams, and for admins its people and open requests (members: theirs)                                                                                                                                                                                                                                                                                                                        |
+| `PATCH /api/account/organisations/:id` `{ name }`                                         | renames it (admins)                                                                                                                                                                                                                                                                                                                                                                                               |
+| `DELETE /api/account/organisations/:id`                                                   | deletes it once no team is left in it (admins; `409 organisation_not_empty` otherwise)                                                                                                                                                                                                                                                                                                                            |
+| `POST /api/account/organisations/:id/admins` `{ userId }`                                 | makes a member an admin (admins)                                                                                                                                                                                                                                                                                                                                                                                  |
+| `DELETE /api/account/organisations/:id/admins/:userId`                                    | removes an admin, never the last (admins)                                                                                                                                                                                                                                                                                                                                                                         |
+| `POST /api/account/organisations/:id/teams` `{ teamId }`                                  | adds a team directly (an admin of both)                                                                                                                                                                                                                                                                                                                                                                           |
+| `POST /api/account/organisations/:id/teams/:teamId/join`                                  | an admin joins a team they entered, as a member                                                                                                                                                                                                                                                                                                                                                                   |
+| `POST /api/account/organisations/:id/requests` `{ kind, teamId }`                         | asks to join a team (`join_team`) or for a team to move in (`add_team`)                                                                                                                                                                                                                                                                                                                                           |
+| `POST /api/account/organisations/:id/requests/:req/accept`                                | approves (admins; a team's own admins for `join_team`)                                                                                                                                                                                                                                                                                                                                                            |
+| `POST /api/account/organisations/:id/requests/:req/refuse`                                | declines (the same people), telling the person who asked                                                                                                                                                                                                                                                                                                                                                          |
+| `POST /api/account/organisations/:id/merge` `{ from }`                                    | absorbs `from` (an admin of both)                                                                                                                                                                                                                                                                                                                                                                                 |
 
 For the subscription service, by its OAuth client credentials:
 

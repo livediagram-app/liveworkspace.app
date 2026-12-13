@@ -97,7 +97,8 @@ describe('the Assets folder (Work Tracker 1717)', () => {
     );
   });
 
-  it('is folded on any other tab, its kinds out of reach, and opens at Images', async () => {
+  // Owner, 2026-12-12: the chip only unfolds the folder, opening nothing until a kind is chosen; again, it folds.
+  it('is folded on any other tab, its kinds out of reach; its chip unfolds it without leaving the page, and folds it', async () => {
     const onNavigate = page({ kind: 'team', id: 't1', tab: 'files' }, all);
     const tablist = await screen.findByRole('tablist', { name: 'Design' });
     await within(tablist).findByRole('tab', { name: 'Assets' });
@@ -107,26 +108,29 @@ describe('the Assets folder (Work Tracker 1717)', () => {
       false,
     );
     fireEvent.click(chip());
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(chip().getAttribute('aria-expanded')).toBe('true');
+    expect(kindTabs().every((k) => k.reachable)).toBe(true);
+    // Choosing a kind opens its page.
+    fireEvent.click(within(tablist).getByRole('tab', { name: 'Shapes' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'gallery', team: 't1' },
-      '/explorer/images?team=t1',
+      { kind: 'shape-libraries', team: 't1' },
+      '/explorer/shape-libraries?team=t1',
     );
-  });
-
-  it('opens Images even after another kind was picked: it never returns to the last one', async () => {
-    page({ kind: 'walkthroughs' }, all);
-    await screen.findByRole('tab', { name: 'Walkthroughs', selected: true });
     cleanup();
-    const onNavigate = page({ kind: 'all' }, all);
+    page({ kind: 'team', id: 't1', tab: 'files' }, all);
     fireEvent.click(await screen.findByRole('tab', { name: 'Assets' }));
-    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'gallery' }, '/explorer/images');
+    fireEvent.click(chip());
+    expect(chip().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('shows only the kinds the space keeps, and opens at the first of them', async () => {
+  it('shows only the kinds the space keeps', async () => {
     const onNavigate = page({ kind: 'all' }, () => ({ walkthroughs: walkthroughs() }));
     await screen.findByRole('tab', { name: 'Assets' });
     expect(kindTabs().map((k) => k.name)).toEqual(['Walkthroughs']);
     fireEvent.click(chip());
+    expect(onNavigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Walkthroughs' }));
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'walkthroughs' }, '/explorer/walkthroughs');
     cleanup();
     page({ kind: 'all' }, () => ({}));

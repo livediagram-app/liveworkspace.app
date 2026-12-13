@@ -6,7 +6,7 @@
 // hook, so the team's page (teams/page/) and the panel's Members card (TeamCard.tsx) act and word every question the
 // same way.
 
-import { lazy, Suspense, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ConfirmDialog } from '@liveworkspace/ui';
 import {
   teamErrorMessage,
@@ -20,7 +20,11 @@ import { useTeams } from './context';
 import { InviteLinkDialog } from './InviteLinkDialog';
 import { deleteCopy, lastAdmin, memberName, removalCopy, removalOf } from './rules';
 import { TeamFormDialog } from './TeamFormDialog';
-import { changeOrganisationAsked, clearChangeOrganisationAsk } from './change-organisation-ask';
+import {
+  clearChangeOrganisationAsk,
+  clearTeamPageAsk,
+  teamPageAsked,
+} from './change-organisation-ask';
 
 // Change Organisation's dialog, loaded only when it opens (organisations.md "Changing a team's organisation").
 const ChangeOrganisationDialog = lazy(() =>
@@ -77,14 +81,26 @@ export function useTeamActions({
   const admin = team.myRole === 'admin';
   const rule = lastAdmin(details.members, team.myMemberId);
   // Opened from the Inbox's "Change Organisation" on a declined request: the dialog opens with the team's page.
-  const [asking, setAsking] = useState<Asking>(() =>
-    admin && changeOrganisationAsked(team.id) ? { kind: 'organisation' } : null,
-  );
+  const me = details.members.find((m) => m.id === team.myMemberId);
+  // Opened from the sidebar's team menu, or the Inbox's "Change Organisation": that dialog opens with the page.
+  const [asking, setAsking] = useState<Asking>(() => {
+    const ask = teamPageAsked(team.id);
+    if (!ask) return null;
+    if (ask === 'leave') {
+      return me && lastAdmin(details.members, team.myMemberId).canLeave
+        ? { kind: 'remove', member: me, self: true }
+        : null;
+    }
+    return admin ? { kind: ask } : null;
+  });
+  // Taken once its dialog closes (or at once when it opened none), not as the page mounts: the page can mount twice.
+  useEffect(() => {
+    if (asking === null) clearTeamPageAsk(team.id);
+  }, [asking, team.id]);
   const homeRef = useRef<HTMLButtonElement | null>(null);
   const isSelf = (m: TeamMember) =>
     (team.myMemberId !== null && m.id === team.myMemberId) ||
     (m.userId !== null && m.userId === viewerId);
-  const me = details.members.find((m) => m.id === team.myMemberId);
   const organisationName =
     teams.organisations.find((o) => o.id === team.organisationId)?.name ??
     team.organisation ??

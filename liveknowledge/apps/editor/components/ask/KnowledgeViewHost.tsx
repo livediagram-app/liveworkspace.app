@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { takeArrival } from '@/lib/knowledge-home/arrival-handoff';
+import { setPendingImportSource } from '@/lib/knowledge-home/import-arrival';
 import { goToBlock } from '@/lib/knowledge/go-to-block';
 import { useAiSettingsOpen } from '@/lib/knowledge-ask/ai-settings-open';
 import { useKnowledgeView } from '@/lib/knowledge-ask/useKnowledgeView';
@@ -54,7 +55,10 @@ function useImportArrival(offered: boolean): void {
   const canImport = useEditorChrome((s) => s.can.editPages && !s.isStructureReadOnly);
   useEffect(() => {
     if (!offered || !documentId || !canImport) return;
-    if (takeArrival('import', documentId)) chrome.get().setImportOpen(true);
+    const arrival = takeArrival('import', documentId);
+    if (!arrival) return;
+    setPendingImportSource(arrival.source ?? null);
+    chrome.get().setImportOpen(true);
   }, [offered, documentId, canImport, chrome]);
 }
 

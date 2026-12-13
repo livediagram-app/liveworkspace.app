@@ -7,7 +7,7 @@
 // app a page asks about, shared with the Settings panel (lib/app-settings.ts). A guest has no synced
 // settings: Home's banner is then this browser's own choice, and telemetry follows the browser.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { joinSettings } from '@liveworkspace/settings';
 import {
   ONBOARDING_KEY,
@@ -16,6 +16,12 @@ import {
   showsSetupCard,
   type OnboardingState,
 } from '@liveworkspace/settings/onboarding';
+import {
+  readSpaceLayouts,
+  SPACE_LAYOUTS_KEY,
+  withSpaceLayout,
+  type SpaceLayouts,
+} from '@liveworkspace/settings/space-layouts';
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import type { AppScopes } from '@liveworkspace/settings-ui';
 import { settingsStore, type AppId } from '@/lib/app-settings';
@@ -30,6 +36,16 @@ type ExplorerSettings = {
   setup: OnboardingState | null;
   // Dismiss on that card: marked done, on every device.
   onDismissSetup: () => void;
+  // The welcome never opened yet (a sign-up through an app): the Explorer sends the person there once.
+  welcomeDue: boolean;
+  // Each space's Dashboard layout (one-explorer.md "One set of widgets"), in the account's shared settings: unset for
+  // a guest, whose layouts stay in this browser.
+  spaceLayouts:
+    | {
+        layouts: SpaceLayouts | null;
+        save: (space: string, columns: readonly (readonly string[])[] | null) => void;
+      }
+    | undefined;
 };
 
 /** The person's telemetry choice, for the site's emitter (telemetry.ts): read once the page knows who it is for
@@ -108,6 +124,35 @@ export function useExplorerSettings(
     });
   }, [kind, site, read]);
 
+  // A layout saved shows at once; written so every device and every app's Explorer opens on it.
+  const saveSpaceLayout = useCallback(
+    (space: string, columns: readonly (readonly string[])[] | null) => {
+      if (kind !== 'account' || read?.site !== site) return;
+      // The whole map is the setting: written as it stands after this change.
+      const value = withSpaceLayout(
+        readSpaceLayouts(read.scopes.all[SPACE_LAYOUTS_KEY]),
+        space,
+        columns,
+        Date.now(),
+      );
+      const all = { ...read.scopes.all, [SPACE_LAYOUTS_KEY]: value };
+      settingsStore.rememberShared(all);
+      setRead({ site, scopes: { ...read.scopes, all } });
+      void settingsStore.patchShared({ [SPACE_LAYOUTS_KEY]: value }).then((result) => {
+        if (result.ok) settingsStore.rememberShared(result.data.all);
+      });
+    },
+    [kind, site, read],
+  );
+  const storedLayouts = scopes?.all[SPACE_LAYOUTS_KEY];
+  const spaceLayouts = useMemo(
+    () =>
+      kind === 'account'
+        ? { layouts: scopes ? readSpaceLayouts(storedLayouts) : null, save: saveSpaceLayout }
+        : undefined,
+    [kind, scopes, storedLayouts, saveSpaceLayout],
+  );
+
   const heroHidden =
     kind === 'account' && scopes
       ? joinSettings(scopes.all, scopes.app).homeBanner === false
@@ -115,5 +160,12 @@ export function useExplorerSettings(
   const onboarding =
     kind === 'account' && scopes ? readOnboarding(scopes.all[ONBOARDING_KEY]) : null;
   const setup = showsSetupCard(onboarding) ? onboarding : null;
-  return { heroHidden, onHideHero, setup, onDismissSetup };
+  return {
+    heroHidden,
+    onHideHero,
+    setup,
+    onDismissSetup,
+    welcomeDue: onboarding?.status === 'due',
+    spaceLayouts,
+  };
 }

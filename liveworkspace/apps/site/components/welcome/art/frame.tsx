@@ -21,7 +21,8 @@ export type ArtState = {
   connect: { drive: boolean; google: boolean; push: boolean };
   ai: { own: boolean; saved: boolean; off: boolean };
   tools: { mcp: boolean; cli: boolean };
-  start: { app: BrandApp; label: string };
+  // `focus`: the app chosen at the top, whose six templates show; null for none (owner, 2026-12-12).
+  start: { app: BrandApp; label: string; focus?: BrandApp | null };
 };
 
 export const W = 1000;

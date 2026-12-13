@@ -114,6 +114,39 @@ export const ChevronDownIcon = (p: IconProps) => (
     <path d="m6 9 6 6 6-6" />
   </Line>
 );
+export const LinkIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+    <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+  </Line>
+);
+export const BuildingIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+    <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4" />
+  </Line>
+);
+export const UserPlusIcon = (p: IconProps) => (
+  <Line {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" />
+  </Line>
+);
+export const PlusIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Line>
+);
+export const XIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Line>
+);
+export const ShareIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+  </Line>
+);
 export const UsersIcon = (p: IconProps) => (
   <Line {...p}>
     <circle cx="9" cy="8" r="3.5" />

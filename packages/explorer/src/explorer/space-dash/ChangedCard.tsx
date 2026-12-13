@@ -7,7 +7,7 @@
 import { memo } from 'react';
 import { Button, CompactEmptyState } from '@liveworkspace/ui';
 
-import { FOCUS_RING } from '../../ui/classes';
+import { FOCUS_ROW } from '../../ui/classes';
 import { ItemIcon } from '../../ui/icons';
 import type { ExplorerView } from '../../views';
 import { AppMark } from '../badges';
@@ -105,7 +105,7 @@ const ChangedRow = memo(function ChangedRow({ row }: { row: Change }) {
         href={bits.href}
         aria-label={title}
         onClick={() => onHome?.('Selected', 'Dashboard.Recent')}
-        className={`flex h-12 min-w-0 items-center gap-3 rounded-[10px] px-1.5 pr-11 transition duration-micro hover:bg-slate-50 motion-safe:active:scale-[0.99] dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
+        className={`flex h-12 min-w-0 items-center gap-3 rounded-[10px] px-1.5 pr-11 transition duration-micro hover:bg-slate-50 motion-safe:active:scale-[0.99] dark:hover:bg-slate-700/50 ${FOCUS_ROW}`}
       >
         <span
           aria-hidden

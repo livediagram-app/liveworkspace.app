@@ -99,7 +99,7 @@ describe('a team’s Brand, in its Assets folder', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => teamChanges.reset());
 
-  it('is the folder’s last kind and no tab of its own; Assets opens at Images', async () => {
+  it('is the folder’s last kind and no tab of its own; Assets unfolds to Images and Brand', async () => {
     const onNavigate = page({ kind: 'team', id: 't1' }, host('member'), (team) =>
       team ? { gallery: gallery() } : {},
     );
@@ -108,19 +108,24 @@ describe('a team’s Brand, in its Assets folder', () => {
     expect(tabsOf()).toEqual(['dashboard', 'files', 'assets', 'trash', 'people']);
     expect(kindsOf()).toEqual(['gallery', 'brand']);
     expect(document.querySelector('[data-space-tab="brand"]')).toBeNull();
+    // The chip unfolds the folder (owner, 2026-12-12); a kind opens its page.
     fireEvent.click(screen.getByRole('tab', { name: 'Assets' }));
+    expect(onNavigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Images' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'gallery', team: 't1' },
       '/explorer/images?team=t1',
     );
   });
 
-  it('makes the folder where the host keeps no other kind, opening at Brand', async () => {
+  it('makes the folder where the host keeps no other kind, Brand alone in it', async () => {
     const onNavigate = page({ kind: 'team', id: 't1' }, host('member'));
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(tabsOf()).toEqual(['dashboard', 'files', 'assets', 'trash', 'people']);
     expect(kindsOf()).toEqual(['brand']);
     fireEvent.click(screen.getByRole('tab', { name: 'Assets' }));
+    expect(onNavigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Brand' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'brand' },
       '/explorer/team?id=t1&tab=assets&kind=brand',

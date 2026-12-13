@@ -8,6 +8,7 @@
 // livediagram's Explorer does: the host's header (with the search field in its middle), then the sidebar and the
 // pane, Home's hero heading the pane beside the sidebar.
 
+import { SpaceLayoutsContext } from './space-dash/space-layouts-context';
 import {
   useCallback,
   useEffect,
@@ -18,6 +19,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { APPS, type App } from '@liveworkspace/index-client';
 import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
 import { useItemCount } from '../data/useItemCount';
 import { useSpaceFilled } from '../data/space-filled';
@@ -37,6 +39,7 @@ import { HomeHero } from './HomeHero';
 import { HomePane } from './HomePane';
 import {
   GalleryView,
+  OwnBrandPane,
   InboxPane,
   ThisBrowserPane,
   InvitesPane,
@@ -71,7 +74,6 @@ import { DriveReconnectBanner, withDriveMarks } from '../drive/DriveMarks';
 import { useDriveMarks } from '../drive/useDriveMarks';
 import { quoted } from '../quoted';
 import { useHeroHidden } from './explorer-prefs';
-import type { AppFilter } from '../words';
 import type { ExplorerProps } from './explorer-props';
 export { type ExplorerProps } from './explorer-props';
 
@@ -139,11 +141,13 @@ function ExplorerInner({
   heroWords,
   heroHidden: controlledHeroHidden,
   onHideHero,
+  spaceLayouts,
   helpHref,
   trashedOnArrival,
   archivedOnArrival,
   arrivedItem,
   onHome,
+  onWorkspace,
   onOrganise,
   lensTemplates,
   lensModes,
@@ -170,7 +174,7 @@ function ExplorerInner({
   const [heroHidden, hideHero] = useHeroHidden(app, controlledHeroHidden, onHideHero);
   // Which apps' items the lists show: every app's each time the Explorer opens, never remembered between visits
   // (one-explorer.md "Which apps"); kept while the person moves from page to page.
-  const [filter, setFilter] = useState<AppFilter>('all');
+  const [apps, setApps] = useAppsInAddress();
   const heroOnHome = view.kind === 'home' && !heroHidden;
   const hero = useHeroPresence(heroOnHome);
   // The phone's sidebar drawer, open for the view it was opened on: any change of view (a pick, Back, an address)
@@ -220,126 +224,129 @@ function ExplorerInner({
     [sidebarLinks, thisBrowser, onOpenSearch, onPrepareSearch],
   );
   return (
-    <ExplorerProvider
-      app={app}
-      inApp={inApp}
-      client={client}
-      filter={filter}
-      setFilter={setFilter}
-      view={view}
-      onNavigate={navigate}
-      itemHref={itemHref}
-      onCreate={onCreate}
-      newApps={newApps}
-      onOpenItem={onOpenItem}
-      Link={Link}
-      basePath={basePath}
-      teams={shownTeams}
-      viewerId={viewerId}
-      renderThumbnail={renderThumbnail}
-      renderItemMark={renderItemMark}
-      renderAppLogo={renderAppLogo}
-      shareUrl={shareUrl}
-      shareHost={share}
-      inboxHost={inboxHost}
-      helpHref={helpHref}
-      heroWords={heroWords}
-      onHome={onHome}
-      onOrganise={onOrganise}
-      lensTemplates={lensTemplates}
-      lensModes={lensModes}
-      defaultFolderOptions={defaultFolderOptions}
-      onFolderShown={onFolderShown}
-      onLensSelected={onLensSelected}
-    >
-      <ExtrasProvider
-        accounts={accounts}
-        signedIn={signedIn}
-        signInHref={signInHref}
-        signUpHref={signUpHref}
-        prefetchThumbnail={prefetchThumbnail}
-        onViewToggled={onViewToggled}
+    <SpaceLayoutsContext.Provider value={spaceLayouts ?? null}>
+      <ExplorerProvider
+        app={app}
+        inApp={inApp}
+        client={client}
+        apps={apps}
+        setApps={setApps}
+        view={view}
+        onNavigate={navigate}
+        itemHref={itemHref}
+        onCreate={onCreate}
+        newApps={newApps}
+        onOpenItem={onOpenItem}
+        Link={Link}
+        basePath={basePath}
+        teams={shownTeams}
+        viewerId={viewerId}
+        renderThumbnail={renderThumbnail}
+        renderItemMark={renderItemMark}
+        renderAppLogo={renderAppLogo}
+        shareUrl={shareUrl}
+        shareHost={share}
+        inboxHost={inboxHost}
+        helpHref={helpHref}
+        heroWords={heroWords}
+        onHome={onHome}
+        onWorkspace={onWorkspace}
+        onOrganise={onOrganise}
+        lensTemplates={lensTemplates}
+        lensModes={lensModes}
+        defaultFolderOptions={defaultFolderOptions}
+        onFolderShown={onFolderShown}
+        onLensSelected={onLensSelected}
       >
-        <HostExtrasProvider value={extras}>
-          <WelcomeProvider welcome={welcome} active={view.kind === 'home'}>
-            {/* The item an editor's door came from, or Open Containing Folder's, marked in its place. */}
-            <ContainingFolderProvider here={here} arrived={arrivedItem}>
-              <div ref={root} data-explorer="" className="flex min-w-0 flex-1 flex-col">
-                {/* The header and, on a phone, the sections bar under it: one sticky block, so they stay at the top
+        <ExtrasProvider
+          accounts={accounts}
+          signedIn={signedIn}
+          signInHref={signInHref}
+          signUpHref={signUpHref}
+          prefetchThumbnail={prefetchThumbnail}
+          onViewToggled={onViewToggled}
+        >
+          <HostExtrasProvider value={extras}>
+            <WelcomeProvider welcome={welcome} active={view.kind === 'home'}>
+              {/* The item an editor's door came from, or Open Containing Folder's, marked in its place. */}
+              <ContainingFolderProvider here={here} arrived={arrivedItem}>
+                <div ref={root} data-explorer="" className="flex min-w-0 flex-1 flex-col">
+                  {/* The header and, on a phone, the sections bar under it: one sticky block, so they stay at the top
                   together as the page scrolls, never overlapping, whatever the host's header measures. */}
-                <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
-                  {header ? (
-                    header({
-                      search: heroOnHome ? null : <BarSearch toolbar={toolbar} />,
-                      scope: inApp ? <HeaderScope /> : null,
-                    })
-                  ) : heroOnHome && !inApp ? null : (
-                    // A banner landmark, as a host's header is: the Which apps switch beside the box is in one.
-                    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
-                      <div className="min-w-0 flex-1 sm:mx-auto sm:max-w-md">
-                        {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
-                      </div>
-                      <HeaderScope />
-                    </header>
-                  )}
-                  <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
-                </div>
-                <main className={EXPLORER_MAIN}>
-                  {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. It stays on screen
+                  <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
+                    {header ? (
+                      header({
+                        search: heroOnHome ? null : <BarSearch toolbar={toolbar} />,
+                        scope: <HeaderScope />,
+                      })
+                    ) : heroOnHome && !inApp ? null : (
+                      // A banner landmark, as a host's header is: the Which apps switch beside the box is in one.
+                      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
+                        <div className="min-w-0 flex-1 sm:mx-auto sm:max-w-md">
+                          {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
+                        </div>
+                        <HeaderScope />
+                      </header>
+                    )}
+                    <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
+                  </div>
+                  <main className={EXPLORER_MAIN}>
+                    {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. It stays on screen
                     as the pane scrolls: the aside itself is sticky (a sticky child of an aside no taller than it never
                     sticks), just under the header, no taller than the screen less the header and the bottom bar, and
                     a long tree scrolls inside it. */}
-                  <aside
-                    className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
-                    aria-label="Sections"
-                  >
-                    <div className="px-1 py-1">
-                      <Sidebar />
-                    </div>
-                  </aside>
-                  {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
-                  <section ref={paneRef} className={EXPLORER_PANE}>
-                    {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
-                      phone, flush to the screen's edges, and a rounded panel from `sm`. */}
-                    {hero.mounted ? (
-                      <div
-                        data-home-hero-fold={hero.open ? 'open' : 'closed'}
-                        inert={!hero.open}
-                        aria-hidden={!hero.open || undefined}
-                        className={`grid transition-[grid-template-rows,opacity,margin] duration-long ease-out motion-reduce:transition-none ${
-                          hero.open
-                            ? '-mx-4 -mt-8 mb-6 grid-rows-[1fr] opacity-100 sm:mx-0 sm:mt-0 sm:mb-8'
-                            : 'grid-rows-[0fr] opacity-0'
-                        }`}
-                      >
-                        <div className="min-h-0 overflow-hidden">
-                          <HeroWithCount startHref={startHref} onHide={hideHero} />
-                        </div>
+                    <aside
+                      className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
+                      aria-label="Sections"
+                    >
+                      <div className="px-1 py-1">
+                        <Sidebar />
                       </div>
-                    ) : null}
-                    <Pane view={view} hero={heroOnHome} homeCard={homeCard} />
-                  </section>
-                </main>
-                {drive && driveMarks.needsReconnect ? (
-                  <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
-                ) : null}
-              </div>
-            </ContainingFolderProvider>
-          </WelcomeProvider>
-          {/* Inside the host's extras: Offline's dialogs run its verbs. */}
-          <ExplorerDialogs />
-          <SyncPlaces />
-        </HostExtrasProvider>
-        {trashedOnArrival ? <ArrivalUndo trashed={trashedOnArrival} /> : null}
-        {archivedOnArrival ? (
-          <ArrivalNotice
-            text={`Moved ${quoted(archivedOnArrival.title || 'Untitled')} to Archived.`}
-            tone="success"
-          />
-        ) : null}
-        {arrivalNotice ? <ArrivalNotice text={arrivalNotice} tone="warning" /> : null}
-      </ExtrasProvider>
-    </ExplorerProvider>
+                    </aside>
+                    {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
+                    <section ref={paneRef} className={EXPLORER_PANE}>
+                      {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
+                      phone, flush to the screen's edges, and a rounded panel from `sm`. */}
+                      {hero.mounted ? (
+                        <div
+                          data-home-hero-fold={hero.open ? 'open' : 'closed'}
+                          inert={!hero.open}
+                          aria-hidden={!hero.open || undefined}
+                          className={`grid transition-[grid-template-rows,opacity,margin] duration-long ease-out motion-reduce:transition-none ${
+                            hero.open
+                              ? '-mx-4 -mt-8 mb-6 grid-rows-[1fr] opacity-100 sm:mx-0 sm:mt-0 sm:mb-8'
+                              : 'grid-rows-[0fr] opacity-0'
+                          }`}
+                        >
+                          <div className="min-h-0 overflow-hidden">
+                            <HeroWithCount startHref={startHref} onHide={hideHero} />
+                          </div>
+                        </div>
+                      ) : null}
+                      <Pane view={view} hero={heroOnHome} homeCard={homeCard} />
+                    </section>
+                  </main>
+                  {drive && driveMarks.needsReconnect ? (
+                    <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
+                  ) : null}
+                </div>
+              </ContainingFolderProvider>
+            </WelcomeProvider>
+            {/* Inside the host's extras: Offline's dialogs run its verbs. */}
+            <ExplorerDialogs />
+            <SyncPlaces />
+          </HostExtrasProvider>
+          {trashedOnArrival ? <ArrivalUndo trashed={trashedOnArrival} /> : null}
+          {archivedOnArrival ? (
+            <ArrivalNotice
+              text={`Moved ${quoted(archivedOnArrival.title || 'Untitled')} to Archived.`}
+              tone="success"
+            />
+          ) : null}
+          {arrivalNotice ? <ArrivalNotice text={arrivalNotice} tone="warning" /> : null}
+        </ExtrasProvider>
+      </ExplorerProvider>
+    </SpaceLayoutsContext.Provider>
   );
 }
 
@@ -400,7 +407,7 @@ function BarSearch({ toolbar }: { toolbar?: ReactNode }) {
 
 /** The hero with My Work's count: asked for only while the hero is in the page. */
 function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: () => void }) {
-  const { client, app, inApp, epoch, only } = useExplorerContext();
+  const { client, app, epoch, only } = useExplorerContext();
   const indexed = useItemCount(client, true, epoch, only);
   // What this browser keeps is the person's too, and Most Used and Recent lists it: the pill counts it beside the index's.
   const { live: local } = useThisBrowserItems();
@@ -410,8 +417,8 @@ function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: (
   );
   // What the app makes, the same set on a first run as on any other visit.
   const kinds = useMemo(
-    () => <WorkKinds app={app} all={!inApp} startHref={startHref} />,
-    [app, inApp, startHref],
+    () => <WorkKinds app={only ?? app} all={only === null} startHref={startHref} />,
+    [app, only, startHref],
   );
   return <HomeHero items={items} kinds={kinds} onHide={onHide} />;
 }
@@ -516,6 +523,12 @@ function Pane({
         </SpacePage>
       );
     }
+    case 'brand':
+      return (
+        <SpacePage space={{ team: null }} tab="assets">
+          <OwnBrandPane />
+        </SpacePage>
+      );
     case 'offline':
       return view.folder ? (
         <ThisBrowserPane folder={view.folder} />
@@ -537,3 +550,32 @@ function Pane({
       return <ItemsPane view={view} />;
   }
 }
+
+/** The apps the header's Which apps chose, kept in the address (`?apps=livediagram,liveplanner`) so a reload, a link
+ *  and Back keep them; All Apps when the address names none (one-explorer.md "Which apps", owner 2026-12-12). */
+function useAppsInAddress(): [readonly App[] | null, (apps: readonly App[] | null) => void] {
+  const read = (): readonly App[] | null => {
+    if (typeof window === 'undefined') return null;
+    const raw = new URLSearchParams(window.location.search).get(APPS_PARAM);
+    if (!raw) return null;
+    const chosen = APPS.filter((a) => raw.split(',').includes(a));
+    return chosen.length === 0 || chosen.length === APPS.length ? null : chosen;
+  };
+  const [apps, setState] = useState<readonly App[] | null>(read);
+  useEffect(() => {
+    const onPop = () => setState(read());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const set = useCallback((next: readonly App[] | null) => {
+    const value = next && next.length > 0 && next.length < APPS.length ? next : null;
+    setState(value);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set(APPS_PARAM, value.join(','));
+    else url.searchParams.delete(APPS_PARAM);
+    window.history.replaceState(null, '', url.toString());
+  }, []);
+  return [apps, set];
+}
+
+const APPS_PARAM = 'apps';

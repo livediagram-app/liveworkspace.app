@@ -202,12 +202,14 @@ describe('the filter lens', () => {
   });
 
   it('offers Space only on a list across places', async () => {
-    const index = createFakeIndex();
+    // Something listed: an empty place shows no chips once it has loaded (one-explorer.md, owner 2026-12-12).
+    const index = createFakeIndex({ items: [makeItem(1)] });
     const { unmount } = renderRouted(index, { kind: 'recent' });
     expect(await screen.findByRole('button', { name: 'Space, any' })).toBeTruthy();
     unmount();
     renderRouted(index, { kind: 'all' });
-    await screen.findByRole('button', { name: 'Edited, any' });
+    await waitFor(() => expect(titles()).toHaveLength(1));
+    expect(screen.getByRole('button', { name: 'Edited, any' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Space, any' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Template, any' })).toBeTruthy();
   });

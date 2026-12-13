@@ -47,7 +47,7 @@ function fakeHost(overrides: Partial<ProfileHost> = {}): ProfileHost {
   };
 }
 
-const zoneButton = () => screen.getByRole('button', { name: /Your Time Zone/ });
+const zoneButton = () => screen.getByRole('button', { name: /Time Zone/ });
 const open = () => {
   fireEvent.click(zoneButton());
   return screen.getByRole('listbox', { name: 'Time zones' });
@@ -63,7 +63,7 @@ describe('the Time Zone row', () => {
     render(<TimeZoneSection host={host} />);
     expect(screen.getByLabelText('Loading your time zone')).toBeTruthy();
     expect(await screen.findByText(automaticLabel())).toBeTruthy();
-    expect(screen.getByText(/Emails that can wait arrive in your daytime/)).toBeTruthy();
+    expect(screen.getByText(/Emails that can wait arrive during your daytime hours/)).toBeTruthy();
     expect(zoneButton().getAttribute('aria-expanded')).toBe('false');
     const list = open();
     expect(zoneButton().getAttribute('aria-expanded')).toBe('true');

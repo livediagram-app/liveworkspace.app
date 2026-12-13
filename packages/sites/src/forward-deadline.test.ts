@@ -97,7 +97,7 @@ describe('forwardOr502 at its deadline', () => {
   it('is bounded at every forward to liveworkspace: the Explorer, the index, Drive, previews', async () => {
     await expect504(
       await atDeadline(
-        routeToWorkspace(at('/explorer/recent'), {
+        routeToWorkspace(at('/explorer/offline'), {
           app: 'livediagram',
           origin: 'https://www.liveworkspace.app',
           fetch: stalled,

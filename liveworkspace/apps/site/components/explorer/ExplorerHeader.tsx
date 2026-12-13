@@ -43,14 +43,16 @@ export function ExplorerHeader({
   const pathname = usePathname();
   const query = useSearchParams().toString();
   const hrefFor = useMemo(() => explorerSwitchHref(pathname, query), [pathname, query]);
+  // One Explorer, on liveworkspace.app (one-explorer.md "One Explorer, on liveworkspace.app", owner 2026-12-12): its
+  // header is liveworkspace's alone, with no second app logo, whichever app the person came from; the apps shown are
+  // the Which apps picker's to say. Offline's page, still on an app's address, keeps that app's logo.
+  const shownApp = pageApp() ? app : null;
   return (
     <AppPageHeader
-      app={app}
+      app={shownApp}
       center={search}
-      // liveworkspace's own Product and Support menus, as its other pages' header has them, only in no app: opened for
-      // an app (or on an app's address, which is always for that app) the page is the app's, so liveworkspace's menus
-      // would be out of place.
-      menus={app ? null : <HeaderMenus />}
+      // liveworkspace's own Product and Support menus, as its other pages' header has them, except on an app's address.
+      menus={shownApp ? null : <HeaderMenus />}
       end={scope}
       hrefFor={hrefFor}
       settings={settings}

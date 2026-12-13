@@ -19,6 +19,7 @@ import { importHeroArt } from '@liveworkspace/ui/dialog-hero-art/import';
 import { Callout } from '@liveworkspace/ui/callout';
 import type { KnowledgeImportProps } from './knowledge-import/KnowledgeImportPanel';
 import { KNOWLEDGE_SOURCES, knowledgeSourceOf } from './knowledge-import/sources';
+import { takePendingImportSource } from '@/lib/knowledge-home/import-arrival';
 
 // A Knowledgebase import's steps and its engine, loaded when one of its sources is chosen: a single-file import
 // never pays for them.
@@ -123,7 +124,10 @@ export function ImportTabDialog({
   const only = offered.length === 1 && !knowledgebase ? offered[0]!.key : null;
   const [active, setActive] = useState<Format | null>(only);
   // The knowledgebase source chosen, when one is.
-  const [source, setSource] = useState<ImportSource | null>(null);
+  // A `/new?import=` arrival opens straight on its source's steps.
+  const [source, setSource] = useState<ImportSource | null>(() =>
+    knowledgebase ? takePendingImportSource() : null,
+  );
   // Set once an import that left something out has landed: the dialog then shows how it came across instead of
   // closing.
   const [report, setReport] = useState<DoneOutcome | null>(null);

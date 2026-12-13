@@ -5,7 +5,9 @@ import {
   KIT_TELEMETRY_ACTIONS,
   KIT_TELEMETRY_TYPES,
   ONBOARDING_TELEMETRY_STEPS,
+  ONBOARDING_TELEMETRY_PICKS,
   PLATFORM_OWN_TELEMETRY_EVENTS,
+  WORKSPACE_TELEMETRY_PICKS,
 } from './platform-events';
 import { TELEMETRY_TYPE_PATTERN } from './wire';
 
@@ -40,7 +42,29 @@ describe("liveworkspace.app's own events", () => {
       'Onboarding·Skipped',
       'Onboarding·Completed',
       'Onboarding·Left',
+      'Onboarding·Selected',
+      'Workspace·Selected',
     ]);
+    // What the setup's people choose, and the Explorer's newer controls: bounded tokens only.
+    expect(
+      isPlatformOwnTelemetryEvent({
+        category: 'Onboarding',
+        action: 'Selected',
+        type: 'Start.Blank',
+      }),
+    ).toBe(true);
+    expect(
+      isPlatformOwnTelemetryEvent({
+        category: 'Workspace',
+        action: 'Selected',
+        type: 'Apps.Several',
+      }),
+    ).toBe(true);
+    expect(
+      isPlatformOwnTelemetryEvent({ category: 'Workspace', action: 'Selected', type: 'acme.com' }),
+    ).toBe(false);
+    for (const type of [...ONBOARDING_TELEMETRY_PICKS, ...WORKSPACE_TELEMETRY_PICKS])
+      expect(type).toMatch(TELEMETRY_TYPE_PATTERN);
     // The first-run setup (onboarding.md "Behaviour"): by step, and nothing else.
     expect(
       isPlatformOwnTelemetryEvent({ category: 'Onboarding', action: 'Reached', type: 'Tools' }),

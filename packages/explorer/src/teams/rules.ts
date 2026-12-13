@@ -114,9 +114,9 @@ export function deleteCopy(teamName: string) {
 export const TEAM_NAME_MAX = 80;
 export const ORGANISATION_MAX = 80;
 
-/** What New Team's Organisation field says under it (organisations.md): shared with the welcome's Team step. */
+/** What New Team's Organisation Name field says under it (organisations.md). */
 export const ORGANISATION_HINT =
-  'The team starts a new organisation, named this or after the team, and you run it.';
+  'Name it as your company is known. You run it, and can rename it later.';
 
 /** What New Team's Organisation field says when its name is already an organisation's (organisations.md "Organisation
  *  names are unique"): shared with the welcome's Team step and Change Organisation. */
@@ -140,7 +140,7 @@ export type OrganisationMatch =
  *  Organisation field or, left empty, by the server after the team. The dialog and the welcome's Team step both send
  *  this, so a team is made the same way from either. */
 export function newTeamInput(
-  input: { name: string; organisation: string | null },
+  input: { name: string; organisation: string | null; onItsOwn?: boolean },
   inOrganisation: { id: string } | null,
   match: OrganisationMatch = { state: 'idle' },
 ): {
@@ -148,8 +148,11 @@ export function newTeamInput(
   organisation?: string | null;
   organisationId?: string;
   joinOrganisationId?: string;
+  onItsOwn?: boolean;
 } {
   if (inOrganisation) return { name: input.name, organisationId: inOrganisation.id };
+  // Add to Organisation left off: the team stands on its own, no organisation made (organisations.md).
+  if (input.onItsOwn && !input.organisation) return { name: input.name, onItsOwn: true };
   if (input.organisation && match.state === 'runs')
     return { name: input.name, organisationId: match.organisation.id };
   if (input.organisation && match.state === 'taken')

@@ -2,13 +2,16 @@
 // for Ask, Import to open, or the passage a search result named. Kept in `sessionStorage` for the one navigation: read once on arrival and removed, and
 // ignored when older than two minutes or meant for another knowledgebase.
 
+import type { ImportSource } from '@liveknowledge/knowledge-import';
+
 export const ARRIVAL_KEY = 'liveknowledge:home-arrival:v1';
 const ARRIVAL_TTL_MS = 120_000;
 
 type Arrival =
   | { kind: 'ask'; documentId: string; question: string }
-  // `documentId` null: the knowledgebase /new is about to make.
-  | { kind: 'import'; documentId: string | null }
+  // `documentId` null: the knowledgebase /new is about to make. `source`: Import opens on that source's steps (a
+  // `/new?import=` link, the liveworkspace welcome's Or Bring Work In).
+  | { kind: 'import'; documentId: string | null; source?: ImportSource }
   // A search result's passage: the page opens at `block`, its first block, as a result in the knowledgebase's own
   // search does (lib/knowledge/go-to-block.ts).
   | { kind: 'passage'; documentId: string; tab: string; block: string };

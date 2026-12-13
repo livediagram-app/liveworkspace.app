@@ -337,7 +337,7 @@ describe('the Settings panel, on All', () => {
     expect(pane().textContent).toContain('ada@example.com');
     // The header has no colour chip: the colour is on the banner's name tag.
     expect(pane().textContent).not.toContain('Colour:');
-    expect(pane().textContent).toContain('Email Code');
+    // Sign-in Methods hides itself while the emailed code is the only way in (owner, 2026-12-12).
     act(() =>
       pane()
         .querySelector<HTMLButtonElement>('button[aria-label="Sign out of Safari on iOS"]')!
@@ -346,8 +346,9 @@ describe('the Settings panel, on All', () => {
     await settle();
     const revoke = fetchMock.mock.calls.find(([url]) => url.endsWith('/revoke-session'))!;
     expect(JSON.parse(revoke[1]!.body as string)).toEqual({ token: 't2' });
-    const signOutButton = [...pane().querySelectorAll('button')].find(
-      (b) => b.textContent === 'Sign Out' && !b.getAttribute('aria-label'),
+    // The whole Sign Out row is its press (owner, 2026-12-12).
+    const signOutButton = pane().querySelector<HTMLButtonElement>(
+      '[data-settings-cell="signOut"] button[aria-labelledby="signOut-label"]',
     )!;
     act(() => signOutButton.click());
     await settle();
@@ -355,7 +356,7 @@ describe('the Settings panel, on All', () => {
   });
 
   // Work Tracker 1758: liveworkspace.app's own Settings closes the account as every app's does, over its session.
-  it('ends Profile with a Danger Zone Delete Account: the typed email, then the emailed code, then /goodbye', async () => {
+  it('ends Your Account with Delete Account: the typed email, then the emailed code, then /goodbye', async () => {
     signOut.mockClear();
     const replace = vi.fn();
     vi.stubGlobal('location', { ...window.location, replace, assign: vi.fn() });
@@ -379,7 +380,11 @@ describe('the Settings panel, on All', () => {
     );
     expect(cell()!.querySelector('a')).toBeNull();
     const before = fetchMock.mock.calls.length;
-    act(() => buttonNamed(cell(), 'Delete Account')!.click());
+    act(() =>
+      cell()!
+        .querySelector<HTMLButtonElement>('button[aria-labelledby="deleteAccount-label"]')!
+        .click(),
+    );
     const dialog = () =>
       document.querySelector('[role="dialog"][aria-labelledby="delete-account-title"]');
     await until(dialog);

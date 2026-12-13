@@ -70,12 +70,9 @@ export function arrive(state: OnboardingState, screen: Screen): Move {
   };
 }
 
-/** Joining the invited team: the Team step is done, and the person leaves for the team's space with the setup left
- *  for later, so Home shows the card. */
+/** Joining an invited team: the Team step is done, and the welcome carries on (owner, 2026-12-12). */
 export function joinTeam(state: OnboardingState): Move {
-  const next: OnboardingState = { ...completeStep(state, 'team'), status: 'later' };
-  delete next.step;
-  return { state: next, events: [['Completed', 'Team']] };
+  return { state: completeStep(state, 'team'), events: [['Completed', 'Team']] };
 }
 
 /** Start over: back to the welcome, what was skipped or done forgotten. */

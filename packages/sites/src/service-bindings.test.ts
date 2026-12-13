@@ -121,7 +121,7 @@ describe('routeToWorkspace over its bindings', () => {
 
   it('sends the Explorer to the site binding, as the public route would see it', async () => {
     const { site, accounts, publicRoute, bindings } = setup();
-    const res = await routeToWorkspace(visitor('/explorer/recent?x=1'), {
+    const res = await routeToWorkspace(visitor('/explorer/offline?x=1'), {
       app: 'livediagram',
       bindings,
       proxySecret: 's3cret',
@@ -131,7 +131,7 @@ describe('routeToWorkspace over its bindings', () => {
     expect(publicRoute.calls).toEqual([]);
     expect(accounts.calls).toEqual([]);
     const [call] = site.calls;
-    expect(call!.url).toBe('https://www.liveworkspace.app/explorer/recent?x=1');
+    expect(call!.url).toBe('https://www.liveworkspace.app/explorer/offline?x=1');
     expect(call!.headers.get('X-Forwarded-Host')).toBe('www.livediagram.app');
     expect(call!.headers.get(WORKSPACE_PROXY_HEADER)).toBe('livediagram');
     expect(call!.headers.get(WORKSPACE_CLIENT_IP_HEADER)).toBe('203.0.113.7');
@@ -170,7 +170,7 @@ describe('routeToWorkspace over its bindings', () => {
 
   it('takes the public route without a binding (a local run, a fork)', async () => {
     const { publicRoute } = setup();
-    await routeToWorkspace(visitor('/explorer'), {
+    await routeToWorkspace(visitor('/explorer/offline'), {
       app: 'livediagram',
       bindings: {},
       fetch: publicRoute.fetch,
@@ -180,7 +180,7 @@ describe('routeToWorkspace over its bindings', () => {
       fetch: publicRoute.fetch,
     });
     expect(publicRoute.calls.map((c) => c.url)).toEqual([
-      'https://www.liveworkspace.app/explorer',
+      'https://www.liveworkspace.app/explorer/offline',
       'https://www.liveworkspace.app/api/auth/token',
     ]);
   });

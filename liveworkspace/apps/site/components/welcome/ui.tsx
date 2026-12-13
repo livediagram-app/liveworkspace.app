@@ -92,7 +92,7 @@ export const GLASS =
 export const TILE =
   'rounded-2xl bg-white/70 p-3.5 ring-1 ring-slate-900/10 lg:p-4 dark:bg-white/[0.04] dark:ring-white/10';
 
-const FIELD_BOX =
+export const FIELD_BOX =
   'flex h-12 items-center gap-2.5 rounded-[14px] bg-white px-3.5 ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-sky-600 dark:bg-white/[0.06] dark:ring-white/15 dark:focus-within:ring-sky-300';
 
 export function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {

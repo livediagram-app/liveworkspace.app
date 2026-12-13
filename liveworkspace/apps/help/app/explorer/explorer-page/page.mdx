@@ -12,7 +12,7 @@ export const metadata = helpMetadata({
 
 The full-page [Explorer](/explorer) is your library: a sidebar on the left to move around, and the page you picked on the right, with its folders and items. Opening `/explorer` takes you to **Home**. (For the compact version inside the editor, see the [Explorer panel](/help/explorer/explorer-panel/).)
 
-The Explorer is shared by every liveworkspace app. It lives once, on liveworkspace.app, and opens at each app's own `/explorer` too, so a folder can hold work from several apps side by side: a canvas from livediagram beside a document from livedocuments, a design from livedesign and a knowledgebase from liveknowledge. Its header shows the liveworkspace logo and then the app's own; click the app's logo to go back to the app. Your folders, sharing and Trash are the same whichever app you open it from.
+The Explorer is shared by every liveworkspace app. It lives once, on liveworkspace.app: opening an app's own `/explorer` takes you there, so a folder can hold work from several apps side by side: a canvas from livediagram beside a document from livedocuments, a design from livedesign and a knowledgebase from liveknowledge. Its header shows the liveworkspace logo. Your folders, sharing and Trash are the same whichever app you open it from. **Offline** is the one page that stays on each app's own address, because what it lists is kept in that app's browser storage.
 
 ## Every App's Work
 
@@ -20,16 +20,15 @@ Every page of the Explorer shows your work from every app, wherever you open it:
 
 Opened from <Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livehuddle="livehuddle" liveknowledge="liveknowledge" all="an app" />, the Explorer wears its colours, shows its logo beside liveworkspace's, and **New** makes a <Noun />.
 
-## This App or All Apps
+## Which Apps
 
-At the top right of every page, beside your account menu, a two-way switch chooses which apps' work every page shows:
+At the top right of every page, beside your account menu, the **Which Apps** button chooses which apps' work every page shows. It shows the logos of the apps you've chosen; click it and tick the apps you want, as many as you like, or **All Apps**.
 
-- **All Apps**, where the Explorer always opens, shows every item from every app.
-- **<Per livediagram="livediagram" liveplanner="liveplanner" livedocuments="livedocuments" livedesign="livedesign" livehuddle="livehuddle" liveknowledge="liveknowledge" all="the app" />** shows only <Per livediagram="livediagram's" liveplanner="liveplanner's" livedocuments="livedocuments's" livedesign="livedesign's" livehuddle="livehuddle's" liveknowledge="liveknowledge's" all="that app's" /> <Noun plural />, and the lists say <Per livediagram={'"canvases"'} liveplanner={'"plans"'} livedocuments={'"documents"'} livedesign={'"designs"'} livehuddle={'"Spaces"'} liveknowledge={'"knowledgebases"'} all="the app's own word" /> rather than "files". A folder's count, its preview and the app logos on it count only that app's <Noun plural /> too, so a folder holding one <Noun /> and two files from other apps shows 1.
+- **All Apps**, where the Explorer opens, shows every item from every app.
+- **One app** shows only its items, and the lists use its own word ("plans", "canvases") rather than "files". A folder's count, its preview and the app logos on it count only that app's items too. Home's banner and the page's colours become that app's.
+- **Several apps** show those apps' items together, in liveworkspace's colours and banner.
 
-Your choice holds as you move from page to page, and the next time you open the Explorer it starts on **All Apps** again. Opened from an app, the page's address keeps that app as you move around, so reloading a page or copying its link opens the same app's Explorer, with its switch. Your Inbox, the Search panel and a space's Dashboard always cover every app. On a narrow screen each side of the switch shows only its logo; tap the other logo to switch.
-
-Opened straight on liveworkspace.app, from no app, the Explorer has no app's logo and no switch. In its place, beside your account menu, sit the **Product** and **Support** menus that liveworkspace.app's other pages have, so the apps, help, status and the rest are a click away without leaving the Explorer.
+Your choice is kept in the page's address, so reloading a page, going Back or copying its link keeps it. Your Inbox, the Search panel and a space's Dashboard always cover every app.
 
 ## Making things
 
@@ -92,19 +91,21 @@ Open **My Work**, a team or **Offline** in the sidebar and its page opens with a
 a space the sidebar shows only its folders: everything else the space keeps is a tab.
 
 - **Dashboard** (My Work and each team): where the page opens. A summary of what is going on in the space: how many
-  <Noun plural /> it holds and how many changed this week, a team's people, and its Trash (how many and when the next
-  ones leave, in amber when some go within days), then **Recently Changed**, **Shared by Link**, **Most Used
-  Images**, **Image Storage**, a team's **People**, **Trash** and **Activity**. **Shared by Link** counts the
-  <Noun plural /> anyone with a link can open, by each one's most open link (Editor, Participant, Viewer or Public),
-  the ones to look at first on top, and flags a link that expires within the week. **Trash** lists the next ones to
-  be removed for good, each with the days it has left, and restores one where it stands, just as the Trash tab
-  does. Everything on it opens
-  the tab that holds the detail: a <Noun /> opens itself, a picture opens **Assets** at that picture, a person
-  opens **People** at their row, and each card's heading link (**Files**, **Assets**, **Usage**, **People** and,
-  for a team's Admins, **Audit Log**) opens that tab. It only shows what you can open yourself. On the Free plan a
-  slim card under the numbers says what Pro would raise (image storage, how long the Trash keeps things, AI credits),
-  with **Upgrade to Pro** for My Work, **Upgrade Team** for a team's Admins and **Ask an Admin** for its members.
-  **Not Now** hides it on that space for 14 days.
+  <Noun plural /> it holds and how many changed this week, a team's people, and its Trash (how many
+  and when the next ones leave, in amber when some go within days), then **Recently Changed**,
+  **Shared by Link**, **Most Used Images**, **Image Storage**, a team's **People**, **Trash** and
+  **Activity**. **Shared by Link** counts the
+  <Noun plural /> anyone with a link can open, by each one's most open link (Editor, Participant,
+  Viewer or Public), the ones to look at first on top, and flags a link that expires within the
+  week. **Trash** lists the next ones to be removed for good, each with the days it has left, and
+  restores one where it stands, just as the Trash tab does. Everything on it opens the tab that
+  holds the detail: a <Noun /> opens itself, a picture opens **Assets** at that picture, a person
+  opens **People** at their row, and each card's heading link (**Files**, **Assets**, **Usage**,
+  **People** and, for a team's Admins, **Audit Log**) opens that tab. It only shows what you can
+  open yourself. On the Free plan a slim card under the numbers says what Pro would raise (image
+  storage, how long the Trash keeps things, AI credits), with **Upgrade to Pro** for My Work,
+  **Upgrade Team** for a team's Admins and **Ask an Admin** for its members. **Not Now** hides it on
+  that space for 14 days.
 - **Files**: the space's <Noun plural /> and folders. The tab counts them. Offline opens here, as it has no
   Dashboard.
 

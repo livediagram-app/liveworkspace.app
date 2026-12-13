@@ -10,6 +10,9 @@ beforeAll(() => Promise.all([preloadExplorerPanes(), preloadExplorerDialogs()]))
 
 afterEach(() => {
   cleanup();
+  // The header's Which apps keeps its choice in the address (`?apps=`): each test opens on All Apps.
+  if (typeof window !== 'undefined' && window.location.search)
+    window.history.replaceState(null, '', window.location.pathname);
   try {
     localStorage.clear();
   } catch {

@@ -4,7 +4,9 @@
 // edited, the card reads it again. A refusal is said under the fields and the dialog stays. The Organisation field's
 // name is checked as it is typed (organisations.md "Organisation names are unique"): another organisation's name
 // turns Create Team into Create and Ask to Join, one the person runs makes the team in it. Edit Team names the team's
-// organisation (and any request waiting) with Change Organisation beside it.
+// organisation (and any request waiting) with Change Organisation beside it. New Team outside an organisation asks
+// nobody to make one: **Add to Organisation**, off by default, slides the Organisation field in, beside what an
+// organisation is; left off, the team stands on its own (organisations.md "What an organisation is").
 
 import { useId, useState, type FormEvent } from 'react';
 import {
@@ -13,10 +15,11 @@ import {
   type TeamResult,
   type TeamsHost,
 } from '../data/teams';
-import { Button } from '@liveworkspace/ui';
+import { Button, Switch } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { teamHeroArt } from '@liveworkspace/ui/dialog-hero-art/team';
 import { Dialog, DialogFooter } from '../ui/Dialog';
+import { OrganisationIcon, ShieldIcon, SparkleIcon, TeamIcon } from '../ui/icons';
 import { RefreshTeamsButton } from './RefreshTeamsButton';
 import { useTeams } from './context';
 import { useOrganisationNameCheck } from './organisation-name';
@@ -60,6 +63,8 @@ export function TeamFormDialog({
     organisation: string | null;
     /** What the typed organisation name turned out to be (New Team). */
     match: OrganisationMatch;
+    /** New Team with Add to Organisation off: made on its own, no organisation. */
+    onItsOwn?: boolean;
   }) => Promise<TeamResult<unknown>>;
   /** Refresh beside "The team may have been made": checks for a team of `name`, its answer said like a submit's. */
   onRefresh?: (name: string) => Promise<TeamResult<unknown>>;
@@ -67,12 +72,15 @@ export function TeamFormDialog({
 }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [organisation, setOrganisation] = useState(initial?.organisation ?? '');
+  // New Team outside an organisation: off by default, so nobody is pushed into making one.
+  const [addToOrganisation, setAddToOrganisation] = useState(false);
   const [busy, setBusy] = useState(false);
   // The account API's error code; teamErrorMessage words it.
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const { host, organisations } = useTeams();
-  const checksName = mode === 'create' && !inOrganisation;
+  const offersOrganisation = mode === 'create' && !inOrganisation;
+  const checksName = offersOrganisation && addToOrganisation;
   const [match, takenBy] = useOrganisationNameCheck(
     checksName ? (host?.searchOrganisations ?? search) : undefined,
     organisation,
@@ -80,6 +88,7 @@ export function TeamFormDialog({
   );
   const nameId = useId();
   const orgId = useId();
+  const switchId = useId();
   const titleId = useId();
   const title = mode === 'create' ? 'New Team' : 'Edit Team';
   const unchanged =
@@ -94,8 +103,9 @@ export function TeamFormDialog({
     setError(null);
     const result = await onSubmit({
       name: name.trim(),
-      organisation: organisation.trim() || null,
+      organisation: offersOrganisation && !addToOrganisation ? null : organisation.trim() || null,
       match,
+      ...(offersOrganisation && !addToOrganisation ? { onItsOwn: true } : {}),
     });
     if (!result.ok) {
       // A name taken since it was checked: the field says so, and the button asks to join it.
@@ -138,7 +148,7 @@ export function TeamFormDialog({
               htmlFor={nameId}
               className="text-xs font-medium text-slate-700 dark:text-slate-300"
             >
-              Team name
+              Team Name
             </label>
             <input
               id={nameId}
@@ -151,26 +161,81 @@ export function TeamFormDialog({
               className={`${TEAM_FIELD} mt-1.5`}
             />
           </div>
-          {mode === 'create' && !inOrganisation ? (
-            <div>
-              <label
-                htmlFor={orgId}
-                className="text-xs font-medium text-slate-700 dark:text-slate-300"
+          {offersOrganisation ? (
+            <div
+              className={`overflow-hidden rounded-xl ring-1 transition-colors duration-200 ${
+                addToOrganisation
+                  ? 'bg-brand-50/60 ring-brand-300/70 dark:bg-brand-500/[0.07] dark:ring-brand-500/30'
+                  : 'bg-slate-50 ring-slate-200 dark:bg-slate-800/40 dark:ring-slate-700'
+              }`}
+            >
+              <div className="flex items-center gap-3 p-3">
+                <span
+                  aria-hidden
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
+                    addToOrganisation
+                      ? 'bg-brand-500 text-white'
+                      : 'bg-white text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-700'
+                  }`}
+                >
+                  <OrganisationIcon size={17} />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <label
+                    htmlFor={switchId}
+                    className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-slate-100"
+                  >
+                    Add to Organisation
+                  </label>
+                  <span
+                    id={`${switchId}-line`}
+                    className="text-xs text-slate-500 dark:text-slate-400"
+                  >
+                    {addToOrganisation
+                      ? 'A new organisation, run by you, with this team in it.'
+                      : 'Optional. Left off, the team stands on its own.'}
+                  </span>
+                </span>
+                <Switch
+                  id={switchId}
+                  checked={addToOrganisation}
+                  onChange={(next) => {
+                    setAddToOrganisation(next);
+                    setError(null);
+                    if (next) setTimeout(() => document.getElementById(orgId)?.focus(), 180);
+                  }}
+                  describedBy={`${switchId}-line`}
+                />
+              </div>
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                  addToOrganisation ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                }`}
+                inert={!addToOrganisation || undefined}
               >
-                Organisation{' '}
-                <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
-              </label>
-              <input
-                id={orgId}
-                maxLength={ORGANISATION_MAX}
-                placeholder="Northwind Ltd"
-                value={organisation}
-                onChange={(e) => setOrganisation(e.target.value)}
-                aria-describedby={`${orgId}-hint`}
-                aria-invalid={match.state === 'taken' || undefined}
-                className={`${TEAM_FIELD} mt-1.5`}
-              />
-              <OrganisationNameHint id={`${orgId}-hint`} match={match} />
+                <div className="min-h-0">
+                  <div className="border-t border-brand-200/70 px-3 pb-3 pt-3 dark:border-brand-500/20">
+                    <label
+                      htmlFor={orgId}
+                      className="text-xs font-medium text-slate-700 dark:text-slate-300"
+                    >
+                      Organisation Name
+                    </label>
+                    <input
+                      id={orgId}
+                      maxLength={ORGANISATION_MAX}
+                      placeholder="Northwind Ltd"
+                      value={organisation}
+                      onChange={(e) => setOrganisation(e.target.value)}
+                      aria-describedby={`${orgId}-hint`}
+                      aria-invalid={match.state === 'taken' || undefined}
+                      className={`${TEAM_FIELD} mt-1.5`}
+                    />
+                    <OrganisationNameHint id={`${orgId}-hint`} match={match} />
+                  </div>
+                </div>
+              </div>
+              <OrganisationExplainer open={addToOrganisation} />
             </div>
           ) : null}
           {mode === 'edit' && organisationRow ? (
@@ -209,7 +274,16 @@ export function TeamFormDialog({
           <Button variant="secondary" size="sm" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" size="sm" disabled={!name.trim() || unchanged} busy={busy}>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={
+              !name.trim() ||
+              unchanged ||
+              (offersOrganisation && addToOrganisation && !organisation.trim())
+            }
+            busy={busy}
+          >
             {mode === 'create'
               ? busy
                 ? 'Creating…'
@@ -223,6 +297,65 @@ export function TeamFormDialog({
         </DialogFooter>
       </form>
     </Dialog>
+  );
+}
+
+const ORGANISATION_POINTS = [
+  {
+    icon: TeamIcon,
+    title: 'Every team in one place',
+    body: 'A company’s teams side by side, with a directory people can ask to join from.',
+  },
+  {
+    icon: ShieldIcon,
+    title: 'Admins run it all',
+    body: 'Its admins make teams, see everyone in them and step into any team.',
+  },
+  {
+    icon: SparkleIcon,
+    title: 'One bill for Pro',
+    body: 'Pay for Pro once, for the teams you choose.',
+  },
+] as const;
+
+/** What an organisation is, under Add to Organisation: three points, drawn in brand when it is on. */
+function OrganisationExplainer({ open }: { open: boolean }) {
+  return (
+    <div
+      className={`border-t px-3 pb-3 pt-2.5 transition-colors duration-200 ${
+        open
+          ? 'border-brand-200/70 dark:border-brand-500/20'
+          : 'border-slate-200 dark:border-slate-700'
+      }`}
+    >
+      <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        What’s an organisation?
+      </p>
+      <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
+        {ORGANISATION_POINTS.map(({ icon: Icon, title, body }, i) => (
+          <li
+            key={title}
+            className="flex items-start gap-2.5"
+            style={{ transitionDelay: open ? `${i * 60}ms` : '0ms' }}
+          >
+            <span
+              aria-hidden
+              className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md transition-colors duration-200 ${
+                open
+                  ? 'bg-brand-500/15 text-brand-700 dark:text-brand-300'
+                  : 'bg-white text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-700'
+              }`}
+            >
+              <Icon size={13} />
+            </span>
+            <span className="min-w-0 text-xs leading-[17px] text-slate-600 dark:text-slate-300">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">{title}.</span>{' '}
+              {body}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

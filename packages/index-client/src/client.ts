@@ -376,8 +376,15 @@ export function createIndexClient({
 
     // A space's Dashboard (space-dash.ts): My Work's without `team`, a team's with it. One bounded read; a team the
     // person is not in answers 404.
-    spaceDash: (query: { team?: string | null } = {}, options: RequestOptions = {}) =>
-      call<SpaceDash>('/space-dash', { query, signal: options.signal }),
+    // `all`: every space the person is in, for Home's widgets (one-explorer.md "One set of widgets").
+    spaceDash: (
+      query: { team?: string | null; all?: boolean } = {},
+      options: RequestOptions = {},
+    ) =>
+      call<SpaceDash>('/space-dash', {
+        query: query.all ? { all: 1 } : { team: query.team ?? undefined },
+        signal: options.signal,
+      }),
 
     // Where New files an item
     listPlacementDefaults: () => call<{ defaults: PlacementDefault[] }>('/placement-defaults'),

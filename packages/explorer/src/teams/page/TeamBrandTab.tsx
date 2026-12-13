@@ -43,3 +43,21 @@ export function TeamBrandTab({
     </div>
   );
 }
+
+/** My Work's Brand (owner, 2026-12-12; brand-kit.md "Where people edit it"): the person's own kit, theirs to change. */
+export function OwnBrandTab({ host }: { host: TeamsHost }) {
+  const source = useMemo<BrandKitSource | null>(() => {
+    const { ownBrandKit, saveOwnBrandKit } = host;
+    if (!ownBrandKit || !saveOwnBrandKit) return null;
+    return {
+      read: async () => asSettings(await ownBrandKit()),
+      save: async (kit) => asSettings(await saveOwnBrandKit(kit)),
+    };
+  }, [host]);
+  if (!source) return null;
+  return (
+    <div data-own-brand="">
+      <BrandKitView source={source} team={null} />
+    </div>
+  );
+}

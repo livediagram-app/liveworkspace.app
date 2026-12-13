@@ -67,6 +67,7 @@ import type {
   ShareUrl,
   TeamRef,
   HomeTelemetry,
+  WorkspaceTelemetry,
   OrganiseTelemetry,
 } from '../types';
 
@@ -119,8 +120,13 @@ type ExplorerContextValue = {
   // Which apps' items the lists show (the header's Which apps, one-explorer.md "Which apps"): every app's by default.
   filter: AppFilter;
   setFilter: (filter: AppFilter) => void;
-  // The app the lists are narrowed to (`app` while the filter is on it), or null for every app's items.
+  // The app the lists are narrowed to while exactly one is chosen, or null for several or every app's items.
   only: App | null;
+  // The apps the header's Which apps has chosen (owner, 2026-12-12: several at once): null for All Apps.
+  apps: readonly App[] | null;
+  setApps: (apps: readonly App[] | null) => void;
+  // Whether an item of `app` belongs in the lists as chosen: what several chosen apps narrow by, in the page.
+  inScope: (app: App) => boolean;
   // "Plan" for the host's own kind (New makes it); the lists say "file" while they mix every app's items, and the
   // app's kind while narrowed to it.
   kind: Words;
@@ -173,6 +179,8 @@ type ExplorerContextValue = {
   heroWords: HeroWords;
   // Home's reports, for the host's telemetry.
   onHome?: HomeTelemetry;
+  // The newer controls' reports, for the host's telemetry.
+  onWorkspace?: WorkspaceTelemetry;
   // The lens's Template values: the host's template families (none: no Template filter).
   lensTemplates: readonly LensOption[];
   // The lens's Mode values: the host's editor modes (none: no Mode filter).
@@ -256,6 +264,9 @@ export type ExplorerProviderProps = {
   // Which apps' items the lists show (ExplorerContextValue.filter): every app's when omitted.
   filter?: AppFilter;
   setFilter?: (filter: AppFilter) => void;
+  // The apps chosen (ExplorerContextValue.apps): every app's when omitted. Wins over `filter` when given.
+  apps?: readonly App[] | null;
+  setApps?: (apps: readonly App[] | null) => void;
   view: ExplorerView;
   onNavigate: (view: ExplorerView, href: string, options?: NavigateOptions) => void;
   itemHref: ItemHref;
@@ -276,6 +287,7 @@ export type ExplorerProviderProps = {
   helpHref?: HelpHref;
   heroWords?: HeroWords;
   onHome?: HomeTelemetry;
+  onWorkspace?: WorkspaceTelemetry;
   lensTemplates?: readonly LensOption[];
   lensModes?: readonly LensOption[];
   // Default Folders' entries for what the host's items open in and their kinds (DefaultFolderOption), between the
@@ -306,7 +318,9 @@ export function ExplorerProvider({
   inApp = true,
   client,
   filter: askedFilter = 'all',
-  setFilter = KEEP_FILTER,
+  setFilter: setAskedFilter = KEEP_FILTER,
+  apps: askedApps,
+  setApps: setAskedApps,
   view,
   onNavigate,
   itemHref: hostItemHref,
@@ -326,6 +340,7 @@ export function ExplorerProvider({
   helpHref,
   heroWords,
   onHome,
+  onWorkspace,
   lensTemplates = NO_TEMPLATES,
   lensModes = NO_TEMPLATES,
   defaultFolderOptions = NO_DEFAULT_OPTIONS,
@@ -452,9 +467,26 @@ export function ExplorerProvider({
   // New offers every app's kind in no app, where the host gives them (liveworkspace.app): the Explorer then speaks of
   // files, not of the one app New would make by default. In an app, New makes that app's kind.
   const createChoices = !inApp && newApps && newApps.length > 1 ? newApps : null;
-  // In no app there is no app to narrow to: every app's items, whatever was asked.
-  const filter: AppFilter = inApp ? askedFilter : 'all';
-  const only = filter === 'app' ? app : null;
+  // Several apps at once (the header's Which apps, owner 2026-12-12); a host that still speaks the two-sided filter
+  // narrows to its own app. Kept as one array while nothing changes, so what depends on it holds.
+  const apps = useMemo<readonly App[] | null>(
+    () => (askedApps !== undefined ? askedApps : inApp && askedFilter === 'app' ? [app] : null),
+    [askedApps, inApp, askedFilter, app],
+  );
+  const only = apps && apps.length === 1 ? apps[0]! : null;
+  const filter: AppFilter = only ? 'app' : 'all';
+  const setApps = useCallback(
+    (next: readonly App[] | null) => {
+      if (setAskedApps) setAskedApps(next);
+      else setAskedFilter(next && next.length === 1 ? 'app' : 'all');
+    },
+    [setAskedApps, setAskedFilter],
+  );
+  const setFilter = useCallback(
+    (next: AppFilter) => setApps(next === 'app' ? [app] : null),
+    [setApps, app],
+  );
+  const inScope = useCallback((a: App) => !apps || apps.includes(a), [apps]);
   const value = useMemo<ExplorerContextValue>(
     () => ({
       app,
@@ -463,8 +495,11 @@ export function ExplorerProvider({
       filter,
       setFilter,
       only,
+      apps,
+      setApps,
+      inScope,
       kind: createChoices ? FILE_WORDS : kindWords(app),
-      words: listWords(app, filter),
+      words: listWords(only ?? app, filter),
       overlay,
       epoch,
       placedEpoch,
@@ -498,8 +533,10 @@ export function ExplorerProvider({
       dialog,
       openDialog,
       helpHref,
-      heroWords: heroWords ?? heroWordsFor(app, inApp),
+      // One app chosen: that app's hero; several or All: liveworkspace's (owner, 2026-12-12).
+      heroWords: heroWords ?? heroWordsFor(only ?? app, only !== null),
       onHome,
+      onWorkspace,
       lensTemplates,
       lensModes,
       onLensSelected,
@@ -515,6 +552,9 @@ export function ExplorerProvider({
       filter,
       setFilter,
       only,
+      apps,
+      setApps,
+      inScope,
       overlay,
       epoch,
       placedEpoch,
@@ -548,6 +588,7 @@ export function ExplorerProvider({
       helpHref,
       heroWords,
       onHome,
+      onWorkspace,
       lensTemplates,
       lensModes,
       onLensSelected,

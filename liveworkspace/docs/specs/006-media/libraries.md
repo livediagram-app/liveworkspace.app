@@ -204,7 +204,11 @@ lists that space's Library, read through the host app's door (`GET /api/library`
   page places nothing); the count the door leaves out (`hidden`) is not shown.
 - **Tidying** follows "Who may do what": rename and delete an item on My Work's page; on a team's, only its admins see
   Rename and Delete; a member sees the items and nothing to change. Saving and placing stay in the editor's palette.
-- **Empty**, the page says how to add one: select something in an editor and choose Save to Library.
+- **Empty**, the page says how to add one in the shared empty state (its icon, title and line in a card), as Images
+  and Walkthroughs do: select something in an editor and choose Save to Library. My Work's page shows its two lists'
+  titles (**Saved to Your Library**, **Imported Shape Libraries**) only while both hold something; one empty list is
+  left out, and both empty make one empty state, **No shapes yet**, naming both ways in (Save to Library, or import a
+  draw.io library) with Import beneath it.
 
 In the editor, the palette's Library and the Save to Library dialog put the open item's space first: a team item's
 palette lists that team's items first, then Personal, then any other team's, and Save to Library starts on that team

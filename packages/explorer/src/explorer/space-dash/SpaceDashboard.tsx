@@ -3,12 +3,25 @@
 // A space's Dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Dashboard", Work Tracker 1673,
 // design A "Bento overview"): the first tab of My Work and of every team, and the one the space opens on. The stats
 // row, a Free space's Upgrade to Pro (ProCard, Work Tracker 1757), then the widgets as cards: Recently Changed over Shared by Link, Most Used Images over Image Storage, a team's
-// People over the Trash (My Work's Trash over Activity), and a team's Activity (Work Tracker 1687, design option 2).
+// People over the Trash (My Work's Trash over Activity), and a team's Activity under Image Storage (Work Tracker 1687).
 // Every part leads to the tab that holds its detail. One bounded index read (useSpaceDash), the Gallery's read shared
 // with the Assets tab, the team's members from its page's own read (DashTeamContext), and the subscription the page
 // already holds: no request of a widget's own. From its own chunk (lazy-panes.ts SpaceDashboard).
 
-import { useMemo } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { usePointerDrag, type DragPoint } from '../home/motion';
+import { Button } from '@liveworkspace/ui';
+import type { HomeWidgetId } from '@liveworkspace/index-client';
 import { TRASH_DAYS_MAX } from '@liveworkspace/api-schema/trash';
 import { useTrashCount } from '../../data/trash-count';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -16,6 +29,7 @@ import { proOn, useSubscription } from '@liveworkspace/subscription-ui';
 import { useNamedEditors } from '../../data/names';
 import { useSpaceHosts } from '../../library/context';
 import { memberName } from '../../teams/rules';
+import { useSpaceFree } from '../../teams/plan-badge';
 import { useClock } from '../../time';
 import { withLens, type ExplorerView } from '../../views';
 import { useExplorer } from '../context';
@@ -27,21 +41,47 @@ import {
   STACK_SECOND,
   STACK_THIRD,
   WIDGET_COLUMN,
-  WIDGET_FULL,
+  STACK_LAST,
   WIDGETS_GRID,
 } from './DashCard';
 import { ImagesCard, StorageCard } from './ImagesCard';
 import { LinksCard } from './LinksCard';
 import { PeopleCard } from './PeopleCard';
 import { ProCard } from './ProCard';
-import { StatsRow, type Stat } from './StatsRow';
+import { StatsRow, type Stat, type StatViz } from './StatsRow';
+import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { TrashCard } from './TrashCard';
 import { useDashTeam } from './team-context';
 import { countWords, editorName, peopleRows, trashLine, type Doing } from './dash-model';
 import { useDashGallery, useSpaceDash } from './useSpaceDash';
+import {
+  addIn,
+  COLUMN_NAMES,
+  crossIn,
+  defaultSpaceColumns,
+  isSpaceCard,
+  placeIn,
+  removeIn,
+  SPACE_CARDS,
+  stepIn,
+  type SpaceCardId,
+  type SpaceColumns,
+  moveIn,
+} from './space-layout';
+import { useSpaceLayout } from './useSpaceLayout';
+import { SpaceEditBar } from './SpaceEditBar';
+import { widgetName } from '../home/HomeDashboard';
+import type { AddStep, ExtraOffer } from '../home/AddWidgetDialog';
+import type { DashEmptyKind } from '../home/DashEmpty';
+import { AddWidgetIcon, LayoutIcon, ResetIcon } from '../home/home-icons';
+
+const AddedWidget = lazy(() => import('../home/AddedWidget'));
+const AddWidgetDialog = lazy(() =>
+  import('../home/AddWidgetDialog').then((m) => ({ default: m.AddWidgetDialog })),
+);
 
 export function SpaceDashboard({ team }: { team: string | null }) {
-  const { viewerId, onCreate, client } = useExplorer();
+  const { viewerId, onCreate, client, onWorkspace } = useExplorer();
   const dashTeam = useDashTeam();
   const { dash, error, retry } = useSpaceDash(team);
   const gallery = useDashGallery(team);
@@ -149,6 +189,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
             : null,
       good: Boolean(dash && dash.added.count > 0),
       to: files,
+      // New this week, of every file.
+      viz: dash ? shareRing(dash.added.count, dash.items.count) : undefined,
     },
     {
       id: 'changed',
@@ -156,6 +198,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       value: dash ? countWords(dash.changed) : null,
       line: dash ? (dash.today.count > 0 ? `${countWords(dash.today)} today` : 'None today') : null,
       to: withLens(files, 'edited:7d'),
+      // Touched this week, of every file.
+      viz: dash ? shareRing(dash.changed.count, dash.items.count) : undefined,
     },
   ];
   if (people && team) {
@@ -170,6 +214,15 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       line: editing > 0 ? `${editing} editing now` : invited > 0 ? `${invited} invited` : null,
       good: editing > 0,
       to: { kind: 'team', id: team, tab: 'people' },
+      // Their faces, those editing now first (peopleRows' order), four at most.
+      viz: {
+        kind: 'faces',
+        faces: people.slice(0, FACES_SHOWN).map((p) => {
+          const name = memberName(p.member, false);
+          return { name, fill: avatarFill(name, p.member.color), live: p.editing };
+        }),
+        more: Math.max(0, people.length - FACES_SHOWN),
+      },
     });
   }
   // Left out against an index older than the Trash card, as any number that can't be known is.
@@ -196,106 +249,392 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   // Left out against an index older than them (no field in its answer).
   const showLinks = !dash || Boolean(dash.links);
   const showTrash = !dash || Boolean(trash);
+  // What this space can show: People only in a team (owner, 2026-12-12), the images where it keeps a gallery.
+  const spaceFree = useSpaceFree(team);
+  const can: Record<SpaceCardId, boolean> = {
+    changed: true,
+    links: showLinks,
+    images: showImages,
+    storage: showImages,
+    people: Boolean(people && team),
+    trash: showTrash,
+    activity: true,
+    // Only while the space is on Free, with Pro switched on: nothing to remove or add back otherwise.
+    // A team's: its admins only (owner, 2026-12-12), so a member can neither see it nor add it back.
+    pro: spaceFree && (!team || Boolean(dashTeam?.admin)),
+  };
+  const fallback = useMemo(
+    () => defaultSpaceColumns(Boolean(team), showImages),
+    [team, showImages],
+  );
+  const layoutState = useSpaceLayout(team, fallback);
+  const { editing } = layoutState;
+  const columns = layoutState.columns;
+  // The design's phone stack (Recently Changed, Trash, Shared by Link first, Activity last) holds while the layout
+  // is the default; an arranged one stacks in its own reading order.
+  const stack = layoutState.isDefault && !editing;
+  const STACK: Partial<Record<string, string>> = stack
+    ? {
+        pro: '-order-4 @2xl:order-none',
+        changed: STACK_FIRST,
+        trash: STACK_SECOND,
+        links: STACK_THIRD,
+        activity: STACK_LAST,
+      }
+    : {};
+  const [adding, setAdding] = useState<{
+    start: AddStep;
+    replace: string | null;
+    current: string | null;
+  } | null>(null);
+  const [announce, setAnnounce] = useState('');
+  const knowledgeShown = Boolean(useExplorer().inboxHost?.actions?.api?.('liveknowledge'));
+  useEffect(() => {
+    if (!editing || adding) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') layoutState.cancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editing, adding, layoutState]);
+
+  const card = (id: string): ReactNode => {
+    switch (id) {
+      case 'pro':
+        return spaceFree ? (
+          <ProCard
+            team={team}
+            organisationId={dashTeam?.details.team.organisationId ?? null}
+            now={now}
+            myRole={dashTeam?.details.team.myRole ?? null}
+          />
+        ) : null;
+      case 'changed':
+        return (
+          <ChangedCard
+            rows={recent}
+            loading={loading}
+            failed={failed}
+            files={files}
+            onCreate={create}
+          />
+        );
+      case 'links':
+        return (
+          <LinksCard
+            links={dash?.links ?? null}
+            loading={loading}
+            failed={failed}
+            mine={!team}
+            now={now || null}
+          />
+        );
+      case 'images':
+        return <ImagesCard gallery={gallery} host={galleryHost} team={team} assets={images} />;
+      case 'storage':
+        return (
+          <StorageCard
+            gallery={gallery}
+            limit={limit}
+            to={usage ?? images}
+            toLabel={usage ? 'Usage' : 'Assets'}
+          />
+        );
+      case 'people':
+        return people && team ? (
+          <PeopleCard
+            teamId={team}
+            rows={people}
+            loading={false}
+            now={now || null}
+            isSelf={isSelf}
+          />
+        ) : null;
+      case 'trash':
+        return (
+          <TrashCard
+            trash={trash}
+            count={trashCount}
+            loading={loading}
+            failed={failed}
+            now={now || null}
+            days={keepDays}
+            to={trashTo}
+          />
+        );
+      case 'activity':
+        return (
+          <ActivityCard
+            rows={activity}
+            loading={loading}
+            failed={failed}
+            now={now || null}
+            audit={audit}
+          />
+        );
+      default:
+        // A folder's or knowledgebase's widget, as Home draws it.
+        return (
+          <Suspense fallback={null}>
+            <AddedWidget
+              id={id as HomeWidgetId}
+              look="narrow"
+              steady
+              onChange={(start, current) => setAdding({ start, replace: id, current })}
+              onRemove={() => {
+                onWorkspace?.('Widget.Removed');
+                layoutState.update((c) => removeIn(c, id));
+              }}
+            />
+          </Suspense>
+        );
+    }
+  };
+  const shown = (id: string) => (isSpaceCard(id) ? can[id] : true);
+  const nameOf = (id: string) =>
+    isSpaceCard(id) ? CARD_NAMES[id] : widgetName(id as HomeWidgetId);
+  // A drag by the grip, as on Home (owner, 2026-12-12): the widget follows the pointer and the columns make room.
+  const grid = useRef<HTMLDivElement | null>(null);
+  const dragging = useRef<string | null>(null);
+  const columnsRef = useRef(columns);
+  useInsertionEffect(() => {
+    columnsRef.current = columns;
+  });
+  const over = useCallback((point: DragPoint) => spaceDropPlace(grid.current, point), []);
+  const begin = usePointerDrag<{ column: number; index: number }>({
+    over,
+    onOver: (place) => {
+      const id = dragging.current;
+      if (!id || !place) return;
+      const next = moveIn(columnsRef.current, id, place.column, place.index);
+      if (next !== columnsRef.current) layoutState.change(next);
+    },
+    onDrop: () => {
+      const id = dragging.current;
+      dragging.current = null;
+      const at = id ? placeIn(columnsRef.current, id) : null;
+      if (id && at)
+        setAnnounce(
+          `${nameOf(id)} moved to place ${at.index + 1} of ${at.size} in the ${(COLUMN_NAMES[at.column] ?? 'column').toLowerCase()}.`,
+        );
+    },
+  });
+  const widget = (id: string) => {
+    const at = placeIn(columns, id);
+    const body = card(id);
+    if (!body || !at) return null;
+    return (
+      <div
+        key={id}
+        data-space-widget={id}
+        className={`flex min-w-0 flex-col ${STACK[id] ?? ''} ${
+          editing
+            ? 'rounded-2xl ring-2 ring-brand-200 ring-offset-2 ring-offset-transparent dark:ring-brand-400/30'
+            : ''
+        }`}
+      >
+        {editing ? (
+          <SpaceEditBar
+            name={nameOf(id)}
+            place={at}
+            onGrab={(e) => {
+              const el = (e.currentTarget as HTMLElement).closest<HTMLElement>(
+                '[data-space-widget]',
+              );
+              if (!el) return;
+              dragging.current = id;
+              begin(e, el);
+            }}
+            onStep={(by) => layoutState.change(stepIn(columns, id, by))}
+            onCross={(by) => {
+              const next = crossIn(columns, id, by);
+              layoutState.change(next);
+              const now = placeIn(next, id);
+              if (now)
+                setAnnounce(
+                  `${nameOf(id)} moved to the ${(COLUMN_NAMES[now.column] ?? 'column').toLowerCase()}.`,
+                );
+            }}
+            onRemove={() => {
+              layoutState.change(removeIn(columns, id));
+              onWorkspace?.('Widget.Removed');
+              setAnnounce(`${nameOf(id)} removed.`);
+            }}
+          />
+        ) : null}
+        {body}
+      </div>
+    );
+  };
+  // Add Widget offers this space's own cards it left out (and can show here), then Home's Folder and Ask Knowledge.
+  const placed = new Set(columns.flat());
+  const extra: ExtraOffer[] = SPACE_CARDS.filter((id) => can[id] && !placed.has(id)).map((id) => ({
+    id,
+    name: CARD_NAMES[id],
+    line: CARD_LINES[id],
+    art: CARD_ART[id],
+  }));
+  // Add Widget speaks Home's layout: this one's three columns, seen as one list.
+  const asHome = { main: [] as HomeWidgetId[], side: columns.flat() as HomeWidgetId[] };
+  const updateAsHome = (fn: (l: typeof asHome) => typeof asHome) =>
+    layoutState.update((c) => {
+      const before = c.flat();
+      const after = fn({ main: [], side: c.flat() as HomeWidgetId[] });
+      const ids = [...after.main, ...after.side] as string[];
+      const added = ids.filter((w) => !before.includes(w));
+      const gone = before.filter((w) => !ids.includes(w));
+      for (let i = 0; i < added.length; i++) onWorkspace?.('Widget.Added');
+      let next = c;
+      if (added.length === 1 && gone.length === 1) return addIn(c, added[0]!, gone[0]);
+      for (const w of gone) next = removeIn(next, w);
+      for (const w of added) next = addIn(next, w);
+      return next;
+    });
+  const visible = columns.map((col) => col.filter(shown)) as SpaceColumns;
   return (
     <div className="@container" data-space-dash={team ?? 'personal'}>
+      <span className="sr-only" role="status" aria-live="polite">
+        {announce}
+      </span>
       <div className="flex flex-col gap-4">
         {error ? (
           <Callout tone="error" size="md" action={{ label: 'Try Again', onSelect: retry }}>
             Couldn’t load this dashboard.
           </Callout>
         ) : null}
-        <StatsRow stats={failed ? stats.filter((s) => s.value !== null) : stats} />
-        {/* A Free space's Upgrade to Pro, the widgets' width (Work Tracker 1757): nothing on Pro, with Pro off, or
-            while the plan loads. */}
-        <ProCard
-          team={team}
-          organisationId={dashTeam?.details.team.organisationId ?? null}
-          now={now}
-        />
-        <div className={WIDGETS_GRID}>
-          <div className={WIDGET_COLUMN}>
-            <ChangedCard
-              rows={recent}
-              loading={loading}
-              failed={failed}
-              files={files}
-              onCreate={create}
-              className={STACK_FIRST}
+        {/* A team's Dashboard has no stats row (owner, 2026-12-12: its cards say the same, better). */}
+        {team ? null : <StatsRow stats={failed ? stats.filter((s) => s.value !== null) : stats} />}
+        {/* Edit Layout, as Home's (one-explorer.md "One set of widgets"): from two columns, where moves mean something. */}
+        <div
+          className="hidden flex-wrap items-center justify-end gap-2 @2xl:flex"
+          data-space-layout-bar=""
+        >
+          {editing ? (
+            <>
+              <p className="mr-auto text-[13px] text-slate-600 dark:text-slate-300">
+                Move a widget with its buttons. Escape leaves without saving.
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={layoutState.isDefault}
+                onClick={() => {
+                  layoutState.reset();
+                  setAnnounce('Layout reset to the default.');
+                }}
+              >
+                <ResetIcon size={14} />
+                Reset
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setAdding({ start: 'choose', replace: null, current: null })}
+              >
+                <AddWidgetIcon size={14} />
+                Add Widget
+              </Button>
+              <Button variant="ghost" size="sm" onClick={layoutState.cancel}>
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  onWorkspace?.('Dashboard.Edited');
+                  layoutState.done();
+                }}
+              >
+                Done
+              </Button>
+            </>
+          ) : (
+            <Button variant="ghost" size="sm" onClick={layoutState.start}>
+              <LayoutIcon size={14} />
+              Edit Layout
+            </Button>
+          )}
+        </div>
+        {adding ? (
+          <Suspense fallback={null}>
+            <AddWidgetDialog
+              where="this Dashboard"
+              extra={extra}
+              start={adding.start}
+              current={adding.current}
+              layout={asHome}
+              can={{ cards: false, knowledge: knowledgeShown }}
+              replace={(adding.replace as HomeWidgetId | null) ?? null}
+              toMain={false}
+              update={updateAsHome}
+              name={(id) => nameOf(id)}
+              onAdded={(_id, said) => {
+                setAdding(null);
+                setAnnounce(said);
+              }}
+              onClose={() => setAdding(null)}
             />
-            {/* On a phone the Trash comes between it and Shared by Link (the design's stack). */}
-            {showLinks ? (
-              <LinksCard
-                links={dash?.links ?? null}
-                loading={loading}
-                failed={failed}
-                mine={!team}
-                now={now || null}
-                className={STACK_THIRD}
-              />
-            ) : null}
-          </div>
-          {showImages ? (
-            <div className={WIDGET_COLUMN}>
-              <ImagesCard gallery={gallery} host={galleryHost} team={team} assets={images} />
-              <StorageCard
-                gallery={gallery}
-                limit={limit}
-                to={usage ?? images}
-                toLabel={usage ? 'Usage' : 'Assets'}
-              />
+          </Suspense>
+        ) : null}
+        <div ref={grid} className={WIDGETS_GRID}>
+          {visible.map((col, c) => (
+            // Every column stands, empty or not, so each keeps its place in the grid.
+            <div key={c} className={WIDGET_COLUMN} data-space-column={c}>
+              {col.map(widget)}
+              {editing && col.length === 0 ? (
+                <div className="flex min-h-32 items-center justify-center rounded-2xl border-2 border-dashed border-brand-200 bg-brand-50/40 px-4 text-center text-[13px] font-medium text-brand-700 dark:border-brand-400/30 dark:bg-brand-500/5 dark:text-brand-200">
+                  Move a widget here with its Left or Right buttons.
+                </div>
+              ) : null}
             </div>
-          ) : null}
-          <div className={WIDGET_COLUMN}>
-            {people && team ? (
-              <PeopleCard
-                teamId={team}
-                rows={people}
-                loading={false}
-                now={now || null}
-                isSelf={isSelf}
-              />
-            ) : null}
-            {showTrash ? (
-              <TrashCard
-                trash={trash}
-                count={trashCount}
-                loading={loading}
-                failed={failed}
-                now={now || null}
-                days={keepDays}
-                to={trashTo}
-                className={STACK_SECOND}
-              />
-            ) : null}
-            {/* My Work's Activity sits under its Trash, in the third column (it has no People). */}
-            {people && team ? null : (
-              <ActivityCard
-                rows={activity}
-                loading={loading}
-                failed={failed}
-                now={now || null}
-                audit={audit}
-              />
-            )}
-          </div>
-          {people && team ? (
-            <ActivityCard
-              rows={activity}
-              loading={loading}
-              failed={failed}
-              now={now || null}
-              audit={audit}
-              // A team's Activity spans every column.
-              className={WIDGET_FULL}
-            />
-          ) : null}
+          ))}
         </div>
       </div>
     </div>
   );
 }
 
+const CARD_NAMES: Record<SpaceCardId, string> = {
+  changed: 'Recently Changed',
+  links: 'Shared by Link',
+  images: 'Most Used Images',
+  storage: 'Image Storage',
+  people: 'People',
+  trash: 'Trash',
+  activity: 'Activity',
+  pro: 'Upgrade to Pro',
+};
+const CARD_LINES: Record<SpaceCardId, string> = {
+  changed: 'The files changed last, and who changed them.',
+  links: 'Files open to anyone with their link, the riskiest first.',
+  images: 'The images used most here.',
+  storage: 'How much image storage this space uses.',
+  people: 'Who is in the team, and what each is doing.',
+  trash: 'What is in the Trash, and what leaves it soonest.',
+  activity: 'The latest edits, comments and shares.',
+  pro: 'What Pro adds here, and how to upgrade.',
+};
+const CARD_ART: Record<SpaceCardId, DashEmptyKind> = {
+  changed: 'recent',
+  links: 'pinned',
+  images: 'used',
+  storage: 'folder',
+  people: 'live',
+  trash: 'gone',
+  activity: 'live',
+  pro: 'used',
+};
+
 const NONE_RECENT: never[] = [];
+
+/** Faces the People stat shows before "+N". */
+const FACES_SHOWN = 4;
+
+/** A ring of `part` of `whole`, its share as a percentage in the middle; nothing for an empty space. */
+function shareRing(part: number, whole: number): StatViz | undefined {
+  if (whole <= 0) return undefined;
+  const share = Math.min(1, part / whole);
+  return { kind: 'ring', share, caption: `${Math.round(share * 100)}%` };
+}
 const NONE_ACTIVITY: never[] = [];
 
 /** The space's usage summary while the subscription service has it (Pro on, answered): null otherwise. It reads the
@@ -304,4 +643,38 @@ function useSpaceUsage(team: string | null) {
   const load = useSubscription();
   if (!proOn() || load.status !== 'ready') return null;
   return team ? (load.me.teams.find((t) => t.teamId === team) ?? null) : load.me.personal;
+}
+
+/** The column and place a drag's pointer is over: the nearest column, then before the first widget whose middle is
+ *  below the pointer (Home's dropPlace, for three columns). */
+function spaceDropPlace(
+  grid: HTMLElement | null,
+  point: DragPoint,
+): { column: number; index: number } | null {
+  if (!grid) return null;
+  let best: HTMLElement | null = null;
+  let bestD = Infinity;
+  for (const c of grid.querySelectorAll<HTMLElement>('[data-space-column]')) {
+    const r = c.getBoundingClientRect();
+    const dx = point.x < r.left ? r.left - point.x : point.x > r.right ? point.x - r.right : 0;
+    const dy = point.y < r.top ? r.top - point.y : point.y > r.bottom ? point.y - r.bottom : 0;
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) {
+      bestD = d;
+      best = c;
+    }
+  }
+  if (!best) return null;
+  const widgets = [...best.querySelectorAll<HTMLElement>(':scope > [data-space-widget]')].filter(
+    (w) => w.dataset.dragging === undefined,
+  );
+  let index = widgets.length;
+  for (let i = 0; i < widgets.length; i += 1) {
+    const r = widgets[i]!.getBoundingClientRect();
+    if (point.y < r.top + r.height / 2) {
+      index = i;
+      break;
+    }
+  }
+  return { column: Number(best.dataset.spaceColumn), index };
 }

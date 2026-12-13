@@ -25,7 +25,7 @@ export const SUBSCRIPTION_SECTION_NOTES: Readonly<Record<string, SettingsSection
     note: 'Pro for Teams has its own price and limits, and covers everything in the team’s library.',
   },
   [USAGE_SECTION]: {
-    note: 'Items in your personal library use your subscription; items in a team’s library use the team’s. Nothing is deleted at a limit.',
+    note: 'Items in “My Work” use your subscription; items in a team’s library use the team’s.',
   },
 };
 

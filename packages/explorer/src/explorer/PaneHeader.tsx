@@ -10,6 +10,8 @@
 
 import type { App } from '@liveworkspace/index-client';
 import { useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useControlsSlot } from './space-tabs/controls-slot';
 import { BackChevron, Button } from '@liveworkspace/ui';
 import { CaretDownIcon, DetailsViewIcon, GridViewIcon, ListViewIcon, PlusIcon } from '../ui/icons';
 import { useExplorer } from './context';
@@ -72,6 +74,7 @@ export function PaneHeader({
   const help = helpHref?.(view);
   const [createOpen, setCreateOpen] = useState(false);
   const [createButton, setCreateButton] = useState<HTMLButtonElement | null>(null);
+  const slot = useControlsSlot();
   const phone = useIsPhone();
   const row = phoneRow && phone;
   // The level above the open one: Back's target, whatever lies behind in the browser.
@@ -160,7 +163,7 @@ export function PaneHeader({
         )}
       </>
     ) : null;
-  const controls = (
+  const controlsInRow = (
     <>
       {actions}
       {viewMode && onSetViewMode ? (
@@ -170,6 +173,8 @@ export function PaneHeader({
       {create}
     </>
   );
+  // On a wide screen under a space's tabs, the controls go up into the tab bar's right end (controls-slot.ts).
+  const controls = slot ? createPortal(controlsInRow, slot) : controlsInRow;
   if (chips) {
     // One toolbar row (Work Tracker 1607): the lens's chips on the left, the controls on the right, a title on its
     // own line above. Below `sm` the chips take a line of their own under the controls (the title sharing the
@@ -200,6 +205,14 @@ export function PaneHeader({
       </div>
     );
   }
+  // The controls up in the tab bar: no row of its own, only what shows below it (a lens's issues), if anything.
+  if (slot && !head)
+    return (
+      <>
+        {controls}
+        {below ? <div className="mb-4">{below}</div> : null}
+      </>
+    );
   // As tall as the chips' row above (40 px, no margin under it), so moving between Files and Assets or the Trash never
   // shifts Help or the list under it.
   return (

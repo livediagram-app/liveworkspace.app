@@ -9,7 +9,7 @@
 import { memo, useState } from 'react';
 import { CompactEmptyState } from '@liveworkspace/ui';
 import type { SpaceDashLinkLevel } from '@liveworkspace/index-client';
-import { FOCUS_RING } from '../../ui/classes';
+import { FOCUS_RING, FOCUS_ROW } from '../../ui/classes';
 import { GlobeIcon, LinkIcon, ShieldIcon } from '../../ui/icons';
 import { AppMark } from '../badges';
 import { useExplorer } from '../context';
@@ -199,7 +199,7 @@ const LinkRow = memo(function LinkRow({ row, now }: { row: Row; now: number | nu
       href={bits.href}
       aria-label={`${title}, ${LEVEL_WORDS[part]} link${expiry ? `, ${expiry.toLowerCase()}` : ''}`}
       onClick={() => onHome?.('Selected', 'Dashboard.Links')}
-      className={`flex min-h-[46px] min-w-0 items-center gap-3 rounded-[10px] px-1.5 py-1 transition duration-micro hover:bg-slate-50 motion-safe:active:scale-[0.99] dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
+      className={`flex min-h-[46px] min-w-0 items-center gap-3 rounded-[10px] px-1.5 py-1 transition duration-micro hover:bg-slate-50 motion-safe:active:scale-[0.99] dark:hover:bg-slate-700/50 ${FOCUS_ROW}`}
     >
       <span
         aria-hidden

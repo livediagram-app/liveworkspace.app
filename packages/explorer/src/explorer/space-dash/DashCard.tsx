@@ -5,6 +5,7 @@
 // with the Explorer.
 
 import type { ReactNode } from 'react';
+import { DashArt } from './dash-art';
 
 export const DASH_CARD =
   'flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] @5xl:px-[18px] dark:border-slate-700 dark:bg-slate-800';
@@ -33,7 +34,7 @@ export const STACK_FIRST = '-order-3 @2xl:order-none';
 export const STACK_SECOND = '-order-2 @2xl:order-none';
 export const STACK_THIRD = '-order-1 @2xl:order-none';
 /** A card the width of every column (a team's Activity). */
-export const WIDGET_FULL = '@2xl:col-span-2 @5xl:col-span-3';
+export const STACK_LAST = 'order-1 @2xl:order-none';
 
 /** What a card says when the read it draws from failed: never its empty state, which would say there is nothing. The
  *  Try Again above the cards reads again. */
@@ -70,8 +71,10 @@ export function DashCard({
       aria-labelledby={headingId}
       aria-busy={busy || undefined}
       data-space-dash-card={id}
-      className={`${DASH_CARD} ${className}`}
+      // `relative isolate overflow-hidden`: its light drawing sits behind everything in its top right corner.
+      className={`${DASH_CARD} relative isolate overflow-hidden ${className}`}
     >
+      <DashArt id={id} />
       {/* Centred in the link's height: a card with no link keeps its heading on its neighbours' line. */}
       <div className="mb-3 flex min-h-7 items-center gap-1.5">
         {/* The heading is the card's name alone; its count follows it, read after it. */}
