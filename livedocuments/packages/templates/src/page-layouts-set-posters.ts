@@ -2,30 +2,13 @@
 // pure builders on the shared kit (page-layout-kit.ts), laid out in proportions of the page's
 // content box so each fits every size and orientation, in the tab's theme.
 import type { PageLayout } from './page-layouts';
-import { buildComingSoon, buildExhibition, buildGigPoster } from './page-layouts-set-posters-2';
-import { buildHiring, buildResearch } from './page-layouts-set-posters-3';
+import { buildComingSoon } from './page-layouts-set-posters-2';
+import { buildResearch } from './page-layouts-set-posters-3';
 import { buildTravel } from './page-layouts-set-posters-4';
-import { buildBigSale } from './page-layouts-set-posters-5';
 
-export type PostersSetLayoutId =
-  | 'gig-poster'
-  | 'coming-soon'
-  | 'exhibition'
-  | 'travel-poster'
-  | 'research-poster'
-  | 'hiring'
-  | 'big-sale';
+export type PostersSetLayoutId = 'coming-soon' | 'travel-poster' | 'research-poster';
 
 export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
-  {
-    id: 'gig-poster',
-    category: 'media',
-    label: 'Gig Poster',
-    description: 'A band name set huge, the support, a photo, date, doors and price, and tickets',
-    whenToUse:
-      'A concert or club night poster: the act set huge, a photo, the date, doors and price.',
-    build: buildGigPoster,
-  },
   {
     id: 'research-poster',
     category: 'detail',
@@ -44,14 +27,6 @@ export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
     build: buildComingSoon,
   },
   {
-    id: 'exhibition',
-    category: 'media',
-    label: 'Exhibition',
-    description: 'A Swiss-style title in steps, a captioned artwork and the dates, hours and place',
-    whenToUse: 'An art or museum show: a captioned artwork, the dates, hours and place.',
-    build: buildExhibition,
-  },
-  {
     id: 'travel-poster',
     category: 'media',
     label: 'Travel',
@@ -59,21 +34,5 @@ export const POSTERS_SET_LAYOUTS: readonly PageLayout[] = [
     whenToUse:
       'Sells a destination or trip: its name set huge, a big photo, three facts and the offer.',
     build: buildTravel,
-  },
-  {
-    id: 'hiring',
-    category: 'media',
-    label: "We're Hiring",
-    description: 'A big "We\'re hiring", three open roles, the perks and where to apply',
-    whenToUse: 'A job advert: the role, why join and how to apply.',
-    build: buildHiring,
-  },
-  {
-    id: 'big-sale',
-    category: 'media',
-    label: 'Big Sale',
-    description: 'Up to 50% off set in a big disc, the dates, the departments and where to shop',
-    whenToUse: 'A shop sale: the discount set huge, the dates and where to shop.',
-    build: buildBigSale,
   },
 ];
