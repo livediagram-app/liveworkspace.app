@@ -174,6 +174,9 @@ const ARGS = {
   ops: [],
   limit: 5,
   changes: [],
+  // list_layouts' category of a kind.
+  kind: 'slide',
+  category: 'intro',
   // upload_image's picture: the first bytes of a 64 by 48 PNG, which is all its checks read.
   data: 'iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAYAAAA=',
   imageIds: ['img-1'],
@@ -191,7 +194,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('registerTools', () => {
-  it('registers the twenty-seven documented tools, each with a description', () => {
+  it('registers the thirty documented tools, each with a description', () => {
     const { registered } = harness();
     expect(registered.map((r) => r.name).sort()).toEqual([
       'add_tab',
@@ -205,6 +208,7 @@ describe('registerTools', () => {
       'delete_image',
       'find_documents',
       'list_images',
+      'list_layouts',
       'list_rules',
       'list_templates',
       'list_threads',
@@ -263,7 +267,8 @@ describe('registerTools', () => {
     for (const tool of registered) {
       // These need no api, so cannot fail here.
       // change_threads with no changes makes no call either.
-      if (['list_templates', 'search_icons', 'change_threads'].includes(tool.name)) continue;
+      if (['list_templates', 'list_layouts', 'search_icons', 'change_threads'].includes(tool.name))
+        continue;
       await tool.handler(ARGS, AUTHED).catch(() => undefined);
     }
     await flush();
@@ -330,6 +335,7 @@ describe('tool annotations', () => {
     find_documents: 'read',
     read_document: 'read',
     list_templates: 'read',
+    list_layouts: 'read',
     search_icons: 'read',
     create_document: 'write',
     add_tab: 'write',
@@ -404,6 +410,7 @@ describe('tool annotations', () => {
     expect(readOnly).toEqual([
       'find_documents',
       'list_images',
+      'list_layouts',
       'list_rules',
       'list_templates',
       'list_threads',

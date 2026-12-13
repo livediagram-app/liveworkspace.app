@@ -80,6 +80,8 @@ describe('the routes', () => {
     expect(isBrandKitPath(['teams', 't1', 'brand-kit'])).toBe(true);
     expect(isBrandKitPath(['teams', '', 'brand-kit'])).toBe(false);
     expect(isBrandKitPath(['teams', 't1'])).toBe(false);
+    expect(isBrandKitPath(['brand-kit', 'team-logos'])).toBe(true);
+    expect(isBrandKitPath(['brand-kit', 'other'])).toBe(false);
     expect(isBrandKitPath(['settings'])).toBe(false);
   });
 
@@ -171,6 +173,69 @@ describe('the routes', () => {
     expect((await answer('user_cy', 'teams/t1/brand-kit')).status).toBe(404);
     expect((await answer('user_cy', 'teams/t1/brand-kit', 'PUT', { kit: KIT })).status).toBe(404);
     expect((await answer('user_ada', 'teams/nope/brand-kit')).status).toBe(404);
+  });
+});
+
+describe('team logos', () => {
+  const DARK = `data:image/webp;base64,${'B'.repeat(32)}`;
+  const addTeam = (id: string, deletedAt: number | null = null) => {
+    sql
+      .prepare(
+        `INSERT INTO team (id, name, createdAt, updatedAt, rev, deletedAt) VALUES (?, ?, 1, 1, 1, ?)`,
+      )
+      .run(id, id, deletedAt);
+    sql
+      .prepare(
+        `INSERT INTO team_member (id, teamId, userId, email, role, status, createdAt, updatedAt, rev)
+         VALUES (?, ?, 'user_ada', 'ada@example.com', 'admin', 'joined', 1, 1, 1)`,
+      )
+      .run(`m-ada-${id}`, id);
+  };
+
+  it('answers every joined team with a logo in one read, and no other', async () => {
+    expect((await answer('user_ada', 'brand-kit/team-logos')).body).toEqual({ logos: {} });
+    await answer('user_ada', 'teams/t1/brand-kit', 'PUT', { kit: KIT });
+    addTeam('t2');
+    await answer('user_ada', 'teams/t2/brand-kit', 'PUT', {
+      kit: { ...KIT, logos: { light: LOGO, dark: DARK } },
+    });
+    // A team whose kit has no logo, a deleted team's, the person's own kit and a team they left are not in it.
+    addTeam('t3');
+    await answer('user_ada', 'teams/t3/brand-kit', 'PUT', { kit: { ...KIT, logos: {} } });
+    addTeam('t4');
+    await answer('user_ada', 'teams/t4/brand-kit', 'PUT', { kit: KIT });
+    sql.prepare(`UPDATE team SET deletedAt = 9 WHERE id = 't4'`).run();
+    await answer('user_ada', 'brand-kit', 'PUT', { kit: KIT });
+    const read = await answer('user_ada', 'brand-kit/team-logos');
+    expect(read).toEqual({
+      status: 200,
+      body: {
+        logos: { t1: { light: LOGO, dark: null }, t2: { light: LOGO, dark: DARK } },
+      },
+    });
+    // Bea, a member of t1 only, sees its logo; Cy, in no team, none.
+    expect((await answer('user_bea', 'brand-kit/team-logos')).body).toEqual({
+      logos: { t1: { light: LOGO, dark: null } },
+    });
+    expect((await answer('user_cy', 'brand-kit/team-logos')).body).toEqual({ logos: {} });
+    sql.prepare(`UPDATE team_member SET status = 'declined' WHERE id = 'm-user_bea'`).run();
+    expect((await answer('user_bea', 'brand-kit/team-logos')).body).toEqual({ logos: {} });
+  });
+
+  it('skips a logo row with no kit row, and a stored logo that is no logo', async () => {
+    addTeam('t2');
+    sql
+      .prepare(
+        `INSERT INTO settings (owner_id, scope, prefs, updated_at) VALUES
+           ('team:t1', 'brand-kit-logo-light', ?, 1),
+           ('team:t2', 'brand-kit', '{}', 1), ('team:t2', 'brand-kit-logo-dark', ?, 1)`,
+      )
+      .run(JSON.stringify({ url: LOGO }), JSON.stringify({ url: 'https://example.com/x.png' }));
+    expect((await answer('user_ada', 'brand-kit/team-logos')).body).toEqual({ logos: {} });
+  });
+
+  it('answers only a read', async () => {
+    expect(await send('user_ada', 'brand-kit/team-logos', 'PUT', { kit: KIT })).toBeNull();
   });
 });
 

@@ -1234,8 +1234,10 @@ way). On a phone the Layout sheet closes by a swipe, with no X.
   and diagrams such as a Venn or a matrix), **Detail** (detail to read up close: comparisons, tables and decisions)
   and **Closing** (end well: thanks, next steps, who to contact). The infographic layouts are filed:
   **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `announcement`, `did-you-know`, `save-the-date`, `motivational`, `testimonials`, `employee-spotlight`, `shout-outs`, `milestone`, `countdown`, `product-spotlight`, `welcome`); **Media** (`event`, `poster`, `gig-poster`, `coming-soon`, `exhibition`, `travel-poster`, `hiring`, `big-sale`, `behind-the-scenes`, `giveaway`); **Data** (`big-number`, `key-stats`, `chart-story`, `facts-grid`, `survey-results`, `progress-report`, `pictogram`, `ranking`, `kpi-dashboard`, `trend-story`, `market-share`, `stat-mosaic`); **Steps** (`process`, `checklist`, `cycle`, `funnel`, `staircase`, `customer-journey`, `decision-flow`, `how-to`, `explain-how-it-works`); **Time** (`timeline`, `roadmap`, `project-plan`); **Design** (`certificate`, `effort-impact`, `spectrum`, `venn`, `org-chart`, `explain-anatomy`, `explain-formula`); **Detail** (`comparison`, `profile`, `pros-cons`, `before-after`, `feature-matrix`, `research-poster`, `versus`, `pricing-tiers`, `swot`, `scorecard`, `three-options`, `persona`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
-  fill in, which the MCP pages schema lists against each id and the AI page draft reads when it picks a layout
-  ([Pages for agents](../024-agents/pages-for-agents.md) "Layouts"). A category with no layouts is not offered. Every
+  fill in, which an agent reads one category at a time (`list_layouts`) and the AI page draft reads for the one
+  category it picked (Work Tracker 1767; [Pages for agents](../024-agents/pages-for-agents.md) "Layouts",
+  [Describe a Page](./describe-a-page.md) "AI picks the layout"). Each category's **job** line
+  (`LAYOUT_CATEGORIES`) is what both read to pick a category first. A category with no layouts is not offered. Every
   picker browses them in the **layout gallery** (below).
 - **Body type** is the page-sized medium and large text sizes, never the small one. Headlines
   are large text scaled to their box (`textScale`), so they read the same on the canvas and in
@@ -1523,7 +1525,7 @@ US Letter).
   the facts in bold. _Parts_: a header line (who, what kind of leaflet); the title; a quiet lead; two column heads
   ("What people say", "What the research says"); five rows under hairlines, the myth struck through in the quieter ink
   on the left and the fact in bold on the right with an accent tick; the source at the foot. A landscape page sets the
-  title, lead and source down the left and the rows down the right. _When_: correcting what people believe; not pros
+  title and lead down the left, the source at that column's foot, and the rows down the right. _When_: correcting what people believe; not pros
   and cons (Detail) or before and after.
 - **Glossary** (`explain-glossary`). _Purpose_: the jargon of one subject in plain words. _Leads the eye_: the title,
   then the term to learn first. _Parts_: a header line ("Eight words to know"); the title; a quiet lead; eight terms A

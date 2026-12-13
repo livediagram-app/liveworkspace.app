@@ -5,6 +5,7 @@
 import { useMemo } from 'react';
 import { BrandKitView, type BrandKitSource } from '@liveworkspace/settings-ui/brand-kit';
 import type { TeamResult, TeamsHost } from '../../data/teams';
+import { teamLogoStore } from '../team-logos';
 
 // The teams host's answer in the shape the editor reads; the status rides the error code alone.
 const asSettings = <T,>(result: TeamResult<T>) =>
@@ -26,7 +27,12 @@ export function TeamBrandTab({
     if (!brandKit || !saveBrandKit) return null;
     return {
       read: async () => asSettings(await brandKit(teamId)),
-      save: async (kit) => asSettings(await saveBrandKit(teamId, kit)),
+      save: async (kit) => {
+        const result = await saveBrandKit(teamId, kit);
+        // The sidebar's icon wears the saved logo at once (brand-kit.md "A team's logo is its icon").
+        if (result.ok) teamLogoStore(host)?.set(teamId, result.value.kit?.logos ?? null);
+        return asSettings(result);
+      },
     };
   }, [host, teamId]);
   const team = useMemo(() => ({ name: teamName }), [teamName]);

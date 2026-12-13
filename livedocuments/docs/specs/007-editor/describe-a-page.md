@@ -34,8 +34,12 @@ it everywhere the feature shows:
   person, company or event.
 - **Named by its heading.** A laid-out page is named in Contents by the words AI wrote for its heading, not by
   whichever text is largest (a card's big figure).
-- **AI picks the layout.** First from the whole catalogue of the kind (each layout's name, its description and its
-  slots), preferring a layout whose lists hold as many items as the request gives (four figures, five steps), then
+- **AI picks the layout, a category first.** First the category (Work Tracker 1767): the layout categories the
+  request can use (each one's name and job line, only those holding a layout it is offered), and AI names one. Then
+  the layout, from that category's layouts alone (each layout's name, its description, when to use it and its
+  slots), preferring a layout whose lists hold as many items as the request gives (four figures, five steps). The
+  whole catalogue used to be sent with every page, and each rebuilt category made it longer; now the asks stay
+  short however many layouts there are. Then
   it writes the words for that one layout, seeing each slot's role and sample so it knows what goes where. A slot's
   role is told by its place, not its name: the page's heading and the line under it, a card's big text or its
   smaller line, a stat's figure or caption, a step, a text at a part of the page. The page's title goes in the
@@ -145,8 +149,8 @@ worn, or one the person can't read, it is drafted as on any tab.
 
 Ask AI's rules ([ask.md](../../../../liveworkspace/docs/specs/020-ask/ask.md) "Which AI answers"): the item's team's key
 or the person's own when one applies, else built-in AI. On built-in AI a page is one of the day's built-in questions
-(Ask's count, `ASK_BUILT_IN_PER_PERSON_PER_DAY`), however many times the model is asked for it (two asks for a
-laid-out page, one for a written one, and one more when a reply held placeholders or showed one number on two cards), and with Pro on it
+(Ask's count, `ASK_BUILT_IN_PER_PERSON_PER_DAY`), however many times the model is asked for it (three asks for a
+laid-out page: its category, its layout and its words; one for a written one, and one more when a reply held placeholders or showed one number on two cards), and with Pro on it
 costs **1 AI credit** (`AI_CREDIT_COSTS.pageDraft`), spent only once the page's words are in hand, so a failure, a
 refusal or a cancel costs nothing ([subscription.md](../../../../liveworkspace/docs/specs/019-subscription/subscription.md)
 "What an AI operation costs"). A key spends neither.

@@ -59,6 +59,7 @@ import { useFolderRowMenu, useMyWorkMenu, useTeamRowMenu } from './sidebar/rowMe
 import { useTreeNavigation } from './sidebar/useTreeNavigation';
 import { useExtras } from './extras';
 import { useTeams } from '../teams/context';
+import { LazyTeamPicture } from '../teams/lazy-team-logo';
 import { NewTeamDialog } from './lazy-dialogs';
 import { SidebarSignInNudge } from './SidebarSignInNudge';
 import { MailIcon } from '../ui/library-icons';
@@ -251,14 +252,19 @@ function TeamRow({
   const roots = folders.childrenOf(null, team.id);
   const key = teamKey(team.id);
   const menu = useTeamRowMenu(team, { onRename: rename.setRenamingId });
+  const selected = lit(key);
   return (
     <SidebarRow
       icon={<TeamIcon />}
       tone="indigo"
+      // Its brand kit logo, when it has one, in place of the team glyph (brand-kit.md "A team's logo is its icon").
+      picture={(tile) => (
+        <LazyTeamPicture teamId={team.id} size="tile" current={selected} fallback={tile} />
+      )}
       label={team.name}
       onContextMenu={menu.onContextMenu}
       trailing={menu.trailing}
-      selected={lit(key)}
+      selected={selected}
       onActivate={() => navigate({ kind: 'team', id: team.id })}
       depth={0}
       dropTo={{ teamId: team.id, folderId: null }}

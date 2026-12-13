@@ -84,7 +84,8 @@ export function panel(k: Kit, x: number, y: number, w: number, h: number): Eleme
   return k.shape('square', x, y, w, h, { label: '', borderRadius: 'md' });
 }
 
-/** The title set large (room for two lines) and the lead under it in the quieter ink. Returns them and where they end. */
+/** The title set large and the lead under it in the quieter ink, each box as tall as its words, so a title or lead on
+ *  one line (a square, a landscape column) leaves no empty line under it. Returns them and where they end. */
 export function intro(
   k: Kit,
   x: number,
@@ -103,8 +104,10 @@ export function intro(
   };
   let at = titleUnits;
   while (lines(at) > 2 && at > titleUnits * 0.85) at *= 0.97;
-  const t = block(k, x, y, w, title, { ...bold(k, at), textAlignY: 'top' }, 2);
-  const l = muted(block(k, x, below(k, t) + k.u * 2, leadW, lead, type(k, leadUnits), 2));
+  // Set to the foot of its box: where the canvas sets on one line a title the box holds two for (as an export may wrap
+  // it), the spare line falls above it, under the header, not between the title and its lead.
+  const t = block(k, x, y, w, title, { ...bold(k, at), textAlignY: 'bottom' });
+  const l = muted(block(k, x, below(k, t) + k.u * 2, leadW, lead, type(k, leadUnits)));
   return { els: [t, l], bottom: below(k, l) };
 }
 
@@ -339,13 +342,21 @@ export function questionsPage(k: Kit): Element[] {
       ...head.els,
       ...first.els,
       ...fitRows(k, gridTop, cellH, 2.8, (at) =>
-        [0, 1].map((r) =>
-          FAQ.questions.slice(r * 2, r * 2 + 2).flatMap(([q, a], c) => {
-            const cx = c * (cw + gap);
-            const cy = gridTop + r * cellH;
-            return [hairline(k, cx, cy, cw), ...qa(k, cx, cy + u * 2.5, cw, q, a, at)];
-          }),
-        ),
+        [0, 1].map((r) => {
+          // A row's questions share the taller one's box, each set to its foot, so both questions and both answers
+          // start level whichever wraps.
+          const cy = gridTop + r * cellH;
+          const cells = FAQ.questions
+            .slice(r * 2, r * 2 + 2)
+            .map(([q, a], c) => qa(k, c * (cw + gap), cy + u * 2.5, cw, q, a, at));
+          const ay = Math.max(...cells.map(([, ans]) => ans!.y));
+          const qh = Math.max(...cells.map(([qt]) => qt!.height));
+          return cells.flatMap(([qt, ans], c) => [
+            hairline(k, c * (cw + gap), cy, cw),
+            { ...qt!, height: qh, textAlignY: 'bottom' },
+            { ...ans!, y: ay },
+          ]);
+        }),
       ),
     ];
   }
@@ -432,7 +443,8 @@ export function mythsFacts(k: Kit): Element[] {
     return [
       ...top,
       ...head.els,
-      muted(block(k, 0, head.bottom + u * 5, colW, MYTHS.source, type(k, 2.4))),
+      // The source at the column's foot, level with the last fact, so the column holds its full height.
+      muted(footBlock(k, 0, colW, MYTHS.source, type(k, 2.4))),
       ...mythRows(k, rx, u * 12, W - rx, H - u * 12, 2.7),
     ];
   }

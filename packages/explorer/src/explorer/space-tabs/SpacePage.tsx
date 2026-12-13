@@ -4,10 +4,13 @@
 // header, its tabs and the open tab's content under them. A team's is the team's page (TeamPage, with its own header
 // and People, Usage and Audit Log); My Work's and Offline's are drawn here, Files, Assets and Trash alone.
 
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import type { TrashSpace } from '../../drag/drag';
 import { MyWorkIcon } from '../../ui/icons';
-import { SpacePlanBadge } from '../../teams/plan-badge';
+// My Work's plan pill loads after the page (site.md "Performance and limits"): it waits on the subscription anyway.
+const SpacePlanBadge = lazy(() =>
+  import('../../teams/plan-badge').then((m) => ({ default: m.SpacePlanBadge })),
+);
 import { SIDEBAR_LABELS } from '../../views';
 import { BrowserIcon } from '../host';
 import { TeamPage } from '../TeamPane';
@@ -62,7 +65,13 @@ function OwnSpacePage({
       tab={tab}
       filesCount={filesCount}
       title={offline ? SIDEBAR_LABELS.thisBrowser : SIDEBAR_LABELS.myWork}
-      titleAfter={offline ? null : <SpacePlanBadge teamId={null} />}
+      titleAfter={
+        offline ? null : (
+          <Suspense fallback={null}>
+            <SpacePlanBadge teamId={null} />
+          </Suspense>
+        )
+      }
       line={
         offline
           ? 'Kept in this browser only'

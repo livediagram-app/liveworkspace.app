@@ -11,18 +11,22 @@
     "outline": "{\"title\": \"The Keeper\", \"summary\": \"Book club, November\", \"style\": \"editorial\", \"rows\": [{\"title\": \"The Keeper\", \"points\": [\"Book club, November\"]}, {\"title\": \"Three themes\", \"points\": [\"Solitude\", \"Duty\", \"The sea\"]}, {\"title\": \"The line everyone quoted\", \"points\": [\"A favourite quote\"]}, {\"title\": \"Over to you\", \"points\": [\"Discussion\"]}]}",
     "pages": [
       [
+        "{\"category\":\"intro\"}",
         "{\"layout\": \"slide-cover\"}",
         "{\"title\": \"The Keeper\", \"subtitle\": \"Book club discussion\", \"body[0]\": \"November meeting\", \"notes\": \"Welcome back. Tonight we discuss The Keeper, our longest book this year.\"}"
       ],
       [
+        "{\"category\":\"content\"}",
         "{\"layout\": \"slide-three-ideas\"}",
         "{\"title\": \"Three themes\", \"body\": [\"Solitude\", \"A life measured by the light.\", \"Duty\", \"Keeping the lamp lit, whatever happens.\", \"The sea\", \"Both the danger and the company.\"], \"notes\": \"Three themes came up in almost every message this month. Let us take them in turn.\"}"
       ],
       [
+        "{\"category\":\"highlights\"}",
         "{\"layout\": \"slide-pull-quote\"}",
         "{\"title\": \"The light was never for him, and he knew it.\", \"body\": [\"The narrator\", \"Chapter twelve\", \"The line most of us underlined\"], \"notes\": \"Several of you quoted this line. Why do you think it stayed with us?\"}"
       ],
       [
+        "{\"category\":\"closing\"}",
         "{\"layout\": \"slide-questions\"}",
         "{\"title\": \"Over to you\", \"subtitle\": \"What will you remember from this book?\", \"notes\": \"Over to you. Who wants to start?\"}"
       ]

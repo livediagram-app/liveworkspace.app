@@ -15,6 +15,8 @@ import { mcpListVersions, mcpRestoreVersion } from '../mcp/version-tools';
 import {
   changePagesOutput,
   changePagesShape,
+  listLayoutsOutput,
+  listLayoutsShape,
   styleDocumentOutput,
   styleDocumentShape,
   writeArticleOutput,
@@ -251,6 +253,19 @@ export const mcpChangePages = mcpTool('change_pages', {
   outputSchema: changePagesOutput,
 });
 
+// docs/specs/015-api/mcp-server.md §4.5e (Work Tracker 1767): change_pages names the layout categories; this gives one
+// category's layouts, so the tool list never carries every layout.
+export const mcpListLayouts = mcpTool('list_layouts', {
+  behaviour: 'read',
+  title: 'List layouts',
+  description:
+    'One category of the layouts a slide or an infographic page is laid out from: each layout id with its name and ' +
+    'when to use it, when not to and what to fill in. change_pages names the categories and the job of each; its ' +
+    'layout takes an id from here. Reads the bundled catalogue.',
+  inputSchema: listLayoutsShape,
+  outputSchema: listLayoutsOutput,
+});
+
 export const mcpWriteArticle = mcpTool('write_article', {
   behaviour: 'destructive',
   title: 'Write an article',
@@ -268,6 +283,7 @@ export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpChangePages,
   mcpWriteArticle,
   mcpStyleDocument,
+  mcpListLayouts,
   mcpListImages,
   mcpUploadImage,
   mcpDeleteImage,

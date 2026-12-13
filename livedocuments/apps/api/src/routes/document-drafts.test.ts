@@ -139,6 +139,7 @@ describe('POST /api/document-drafts', () => {
 
   it('makes a slide of the outline on a layout not used yet, with its speaker notes', async () => {
     replies = [
+      '{"category":"agenda"}',
       '{"layout":"agenda"}',
       '{"title":"The plan","body":["Strategy","Workshops"],"notes":"Two days, two halves."}',
     ];
@@ -154,8 +155,11 @@ describe('POST /api/document-drafts', () => {
     expect(answer).toMatchObject({
       page: { draft: { kind: 'layout', layout: 'slide-agenda' }, notes: 'Two days, two halves.' },
     });
-    const choose = asked[0]!.messages.at(-1)!.content;
+    // A category first, then the Agenda layouts alone (Work Tracker 1767).
+    expect(asked[0]!.messages.at(-1)!.content).toContain('- agenda: Agenda.');
+    const choose = asked[1]!.messages.at(-1)!.content;
     expect(choose).not.toContain('- slide-cover:');
+    expect(choose).toContain('- slide-agenda:');
     expect(choose).toContain('Slide 2 of 3');
   });
 
@@ -242,11 +246,11 @@ describe('POST /api/document-drafts', () => {
     replies = ['not json'];
     const row = await send({ step: 'row', kind: 'slide', prompt: 'x', outline: OUTLINE, index: 0 });
     expect(await row.json()).toMatchObject({ error: 'page_draft_unreadable' });
-    replies = ['{"layout":"agenda"}', 'not json'];
+    replies = ['{"category":"agenda"}', '{"layout":"agenda"}', 'not json'];
     expect((await send({ step: 'page', kind: 'slide', outline: OUTLINE, index: 0 })).status).toBe(
       422,
     );
-    replies = ['{"layout":null}'];
+    replies = ['{"category":null}'];
     expect((await send({ step: 'page', kind: 'slide', outline: OUTLINE, index: 0 })).status).toBe(
       422,
     );

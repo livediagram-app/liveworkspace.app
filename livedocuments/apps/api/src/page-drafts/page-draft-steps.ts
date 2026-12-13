@@ -1,13 +1,15 @@
 // One page made from words (docs/specs/007-editor/describe-a-page.md "Every kind"; blueprint "The asks"), over any
 // way of asking the model: Describe a Page's route asks once for the person's words, Describe a Document's for each
 // row of its outline (describe-a-document.md "The pages"), and the eval and the recorded replies ask without a
-// network. A slide or an infographic page is two asks (the layout, then its words, once more on placeholders or a
-// number shown twice); an article or a card is one. Every reply is read as data; nothing is logged here.
+// network. A slide or an infographic page is three asks (its category, its layout from that category, then its words,
+// once more on placeholders or a number shown twice); an article or a card is one. Every reply is read as data; nothing is logged here.
 import type { ModelRequest } from '@liveworkspace/ai';
 import type { PageDraft } from '@livedocuments/api-schema';
 import type { PageKind } from '@livedocuments/document';
 import {
+  chooseCategoryRequest,
   chooseLayoutRequest,
+  readCategoryChoice,
   isLaidKind,
   readLayoutChoice,
   readWriting,
@@ -29,17 +31,23 @@ export type PageStep =
   | { offTopic: true }
   | { unreadable: true; layout?: string };
 
-/** A slide or an infographic page laid out from the catalogue (less what `offer` leaves out), its words written,
- *  and with `notes` its speaker notes asked beside them. */
+/** A slide or an infographic page laid out from one category of the catalogue (less what `offer` leaves out), the
+ *  category picked first, its words written, and with `notes` its speaker notes asked beside them. */
 export async function draftLaidPage(
   ask: DraftAsk,
   kind: 'slide' | 'infographic',
   prompt: string,
   opts: { offer?: LayoutOffer; notes?: boolean } = {},
 ): Promise<PageStep> {
-  const chose = await ask(chooseLayoutRequest(kind, prompt, opts.offer));
+  const picked = await ask(chooseCategoryRequest(kind, prompt, opts.offer));
+  if ('refused' in picked) return { refused: picked.refused };
+  const read = readCategoryChoice(kind, picked.text, prompt, opts.offer);
+  if ('offTopic' in read) return { offTopic: true };
+  if ('unreadable' in read) return { unreadable: true };
+  const category = read.category.id;
+  const chose = await ask(chooseLayoutRequest(kind, prompt, category, opts.offer));
   if ('refused' in chose) return { refused: chose.refused };
-  const choice = readLayoutChoice(kind, chose.text, prompt, opts.offer);
+  const choice = readLayoutChoice(kind, chose.text, prompt, category, opts.offer);
   if ('offTopic' in choice) return { offTopic: true };
   if ('unreadable' in choice) return { unreadable: true };
   const { layout } = choice;

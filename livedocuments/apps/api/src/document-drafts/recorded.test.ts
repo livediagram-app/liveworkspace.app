@@ -60,9 +60,10 @@ describe('recordedStepAi', () => {
 
 describe('recordedPageAi', () => {
   it('lays a slide or an infographic page from the kind’s first case', async () => {
-    expect(await replyOf(recordedPageAi('slide', 'Anything'))).toEqual({
-      layout: 'slide-key-takeaway',
-    });
+    // Its category first, then its layout (Work Tracker 1767).
+    const ai = recordedPageAi('slide', 'Anything');
+    expect(await replyOf(ai)).toEqual({ category: 'highlights' });
+    expect(await replyOf(ai)).toEqual({ layout: 'slide-key-takeaway' });
   });
 
   it('writes an article from the article case’s sections, and a card from its first paragraph', async () => {
