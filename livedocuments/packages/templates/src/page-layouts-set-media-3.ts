@@ -178,9 +178,9 @@ export const MEDIA_SET_LAYOUTS: readonly PageLayout[] = [
     category: 'media',
     label: 'Photo Gallery',
     description:
-      'One picked photo large with an accent pill, then four more two by two, each captioned',
+      'One picked photo large with an accent pill, then three more, each with its category and caption',
     whenToUse:
-      'Winners, a portfolio, a year in pictures. Not photos in order (Photo Story). Fill title, 5 captions, credits.',
+      'Winners, a portfolio, a year in pictures. Not photos in order (Photo Story). Fill title, 4 captions, credits.',
     build: (b) => photoGalleryPage(kit(b)),
   },
   {
