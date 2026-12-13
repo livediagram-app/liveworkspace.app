@@ -139,8 +139,10 @@ export async function handleMerge(
   ]);
   const items = (results[1] as D1Result).meta.changes ?? 0;
   const folders = (results[2] as D1Result).meta.changes ?? 0;
-  // The account's own tree grew: its Drive mirror, if any, catches up.
-  if ((items > 0 || folders > 0) && env.DRIVE) waitUntil(sendDriveSignals(env, [user]));
+  // The account's own tree grew: its Drive mirror, if any, catches up with a whole read (the guest's items moved in
+  // with their updatedAt untouched, too many to name).
+  if ((items > 0 || folders > 0) && env.DRIVE)
+    waitUntil(sendDriveSignals(env, [user], Date.now(), { full: true }));
   waitUntil(
     drainPersonMerges(env).catch((err: unknown) => {
       console.warn('[index] person merges failed', { error: String(err) });

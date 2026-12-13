@@ -2,10 +2,15 @@
 // for a person on their personal items only, in every app; the drive_mirrored flag; and the change signal.
 import type { Folder, Item, ShareLink } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
+import { DRIVE_SIGNAL_ITEMS_MAX, sendDriveSignals } from './drive';
 import { sweep } from './purge';
 import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
 
-type DriveCall = { url: string; headers: Headers; body: { personId: string; at: number } };
+type DriveCall = {
+  url: string;
+  headers: Headers;
+  body: { personId: string; at: number; itemIds?: string[]; full?: boolean };
+};
 
 const driveCalls: DriveCall[] = [];
 let driveAnswer = () => new Response(null, { status: 202 });
@@ -272,6 +277,71 @@ describe('the change signal', () => {
     expect(await signalled()).toEqual(['user_a']);
     await call('/trash', { method: 'DELETE', auth: ada.auth });
     expect(await signalled()).toEqual(['user_a']);
+  });
+
+  // Work Tracker 1779: a move and a delete for good leave updatedAt alone, so the signal names the item.
+  it('names the items a request moved or deleted for good while live, and no others', async () => {
+    driveCalls.length = 0;
+    const ada = await person('user_a', { teams: [{ id: 'team_1' }] });
+    await flag('user_a', 'PUT');
+    const item = await makeItem(ada.auth);
+    const folder = await body<{ folder: Folder }>(
+      await call('/folders', { method: 'POST', auth: ada.auth, body: { name: 'F' } }),
+    );
+    await settle();
+    driveCalls.length = 0;
+    const named = async () => {
+      await settle();
+      const ids = driveCalls.map((c) => c.body.itemIds ?? null);
+      driveCalls.length = 0;
+      return ids;
+    };
+    const patch = (id: string, patchBody: unknown) =>
+      call(`/items/${id}`, { method: 'PATCH', auth: ada.auth, body: patchBody });
+
+    // Between folders, and back to the top.
+    await patch(item.id, { folderId: folder.folder.id });
+    expect(await named()).toEqual([[item.id]]);
+    await patch(item.id, { folderId: null });
+    expect(await named()).toEqual([[item.id]]);
+    // A rename moves updatedAt on: what changed shows it.
+    await patch(item.id, { title: 'Renamed' });
+    expect(await named()).toEqual([null]);
+    // Into a team and out again.
+    await patch(item.id, { teamId: 'team_1' });
+    expect(await named()).toEqual([[item.id]]);
+    await patch(item.id, { teamId: null });
+    expect(await named()).toEqual([[item.id]]);
+    // Archived: out of its folder, updatedAt untouched.
+    const archived = await makeItem(ada.auth);
+    await settle();
+    driveCalls.length = 0;
+    await call(`/items/${archived.id}/archive`, { method: 'POST', auth: ada.auth });
+    expect(await named()).toEqual([[archived.id]]);
+    // Deleted for good while live; one from the Trash, and the Trash emptied, the read of the Trash shows.
+    await call(`/items/${item.id}?permanent=true`, { method: 'DELETE', auth: ada.auth });
+    expect(await named()).toEqual([[item.id]]);
+    const trashed = await makeItem(ada.auth);
+    await call(`/items/${trashed.id}`, { method: 'DELETE', auth: ada.auth });
+    await settle();
+    driveCalls.length = 0;
+    await call(`/items/${trashed.id}?permanent=true`, { method: 'DELETE', auth: ada.auth });
+    expect(await named()).toEqual([null]);
+  });
+
+  it('asks for a whole read past DRIVE_SIGNAL_ITEMS_MAX ids, or when told to', async () => {
+    driveCalls.length = 0;
+    await flag('user_a', 'PUT');
+    const many = new Set(Array.from({ length: DRIVE_SIGNAL_ITEMS_MAX + 1 }, (_, i) => `i${i}`));
+    await sendDriveSignals(h.db.env, new Map([['user_a', many]]), 5);
+    expect(driveCalls.map((c) => c.body)).toEqual([{ personId: 'user_a', at: 5, full: true }]);
+    driveCalls.length = 0;
+    await sendDriveSignals(h.db.env, ['user_a', 'user_a'], 6, { full: true });
+    expect(driveCalls.map((c) => c.body)).toEqual([{ personId: 'user_a', at: 6, full: true }]);
+    driveCalls.length = 0;
+    await sendDriveSignals(h.db.env, new Map([['user_a', new Set(['i1'])]]), 7);
+    expect(driveCalls.map((c) => c.body)).toEqual([{ personId: 'user_a', at: 7, itemIds: ['i1'] }]);
+    driveCalls.length = 0;
   });
 
   it('reaches the mirror for its own writes as the person too', async () => {

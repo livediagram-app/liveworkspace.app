@@ -159,7 +159,7 @@ export async function sweep(
   env: Env,
   now = Date.now(),
 ): Promise<{ emptied: number; purged: number; confirmed: number }> {
-  const touched: DriveTouched = new Set();
+  const touched: DriveTouched = new Map();
   const emptied = await sweepEmpty(env, now, EMPTY_SWEEP_MAX, touched);
   const { results } = await env.INDEX_DB.prepare(
     `SELECT id, app, owner_id, team_id, trashed_at, purge_at FROM items

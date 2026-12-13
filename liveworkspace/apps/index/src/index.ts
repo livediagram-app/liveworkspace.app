@@ -354,7 +354,7 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (segments[0] !== 'items' || segments.length !== 1 || request.method !== 'GET')
       return notFound();
   }
-  const drive: DriveTouched = new Set();
+  const drive: DriveTouched = new Map();
   const response = await route({ request, env, url, segments, caller, waitUntil, drive });
   // After the answer: the Drive mirror hears of its people's changes (nothing without its binding).
   if (drive.size > 0 && env.DRIVE) ctx.waitUntil(sendDriveSignals(env, drive));

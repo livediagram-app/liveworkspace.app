@@ -23,6 +23,7 @@ import { isId, parseLimit, decodeCursor } from '../codec';
 import { PURGE_NOW_MAX } from '../config';
 import type { PersonContext } from '../context';
 import type { Env } from '../env';
+import { touchItem } from '../drive';
 import { teamFilter, reachableFolder } from '../folders';
 import { badRequest, forbidden, notFound, json } from '../http';
 import { type ListFilters, type ListSpec, listItems } from '../lists';
@@ -221,7 +222,8 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
     .bind(...(appParam ? [scopes, appParam, EMPTY_TRASH_MAX] : [scopes, EMPTY_TRASH_MAX]))
     .all<Pick<ItemRow, 'id' | 'app'>>();
   await purgeRows(env, results, Date.now(), { actorId: person.id });
-  if (results.length > 0 && !team) ctx.drive.add(person.id);
+  // From the Trash: the mirror's read of the Trash shows them gone, so no item needs naming.
+  if (results.length > 0 && !team) touchItem(ctx.drive, { owner_id: person.id, team_id: null });
   if (results.length > 0) {
     const ids = results.slice(0, PURGE_NOW_MAX).map((r) => r.id);
     ctx.waitUntil(drainTombstonesSoon(env, ids));
