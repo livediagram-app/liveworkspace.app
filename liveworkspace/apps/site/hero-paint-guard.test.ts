@@ -9,7 +9,9 @@ const HEROES = [
   'components/landing/HubArt.tsx',
   'components/landing/HeroActions.tsx',
   'components/LegalPage.tsx',
+  'components/landing/ClosingBanner.tsx',
   'app/page.tsx',
+  'app/organisations/page.tsx',
 ];
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -37,19 +39,26 @@ describe('hero paint', () => {
   });
 
   it('fades the closing banner’s glows out inside the card, on a surface of its own on the dark page', () => {
-    const page = read('app/page.tsx');
+    const banner = read('components/landing/ClosingBanner.tsx');
     // Each glow reaches transparent at its own box's nearest side, and the boxes sit within the card.
-    expect(page).toMatch(/const CLOSING_GLOW = '[^']*\binset-y-0\b[^']*'/);
-    expect(page).toMatch(
+    expect(banner).toMatch(/const CLOSING_GLOW = '[^']*\binset-y-0\b[^']*'/);
+    expect(banner).toMatch(
       /const CLOSING_SKY =\s*'bg-\[radial-gradient\(closest-side_at_[^']*,transparent\)\]'/,
     );
-    expect(page).toMatch(
+    expect(banner).toMatch(
       /const CLOSING_VIOLET =\s*'bg-\[radial-gradient\(closest-side_at_[^']*,transparent\)\]'/,
     );
     // The dark page is slate-950, so the card lifts to slate-900 with a hairline there, and the headline balances.
-    const banner = /data-closing-banner=""\s*className="([^"]*)"/.exec(page)?.[1] ?? '';
-    expect(banner).toMatch(/\bdark:bg-slate-900\b/);
-    expect(banner).toMatch(/\bring-white\/10\b/);
-    expect(page).toMatch(/<h2 className="[^"]*\btext-balance\b[^"]*">\s*One account\. Every app\./);
+    const card = /data-closing-banner=""\s*className="([^"]*)"/.exec(banner)?.[1] ?? '';
+    expect(card).toMatch(/\bdark:bg-slate-900\b/);
+    expect(card).toMatch(/\bring-white\/10\b/);
+    expect(banner).toMatch(/<h2 className="[^"]*\btext-balance\b[^"]*">\s*\{title\}/);
   });
+
+  it.each(['app/page.tsx', 'app/organisations/page.tsx'])(
+    '%s ends on the one closing banner',
+    (path) => {
+      expect(read(path)).toMatch(/<ClosingBanner title=/);
+    },
+  );
 });
