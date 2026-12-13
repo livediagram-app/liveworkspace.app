@@ -167,12 +167,12 @@ counts the person's items in that app, Trash included, up to `OWNED_COUNT_MAX` (
 
 ## Testing
 
-| Test                                                  | Pins                                                                                                                                                                                                                                       |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `liveworkspace/apps/index/src/sharing.test.ts` (29)   | share links; share passwords; a password on links already opened; guesses; what a link opens, and Shared with me; a public link at its own level for its owner                                                                             |
-| `liveworkspace/apps/index/src/notices.test.ts` (6)    | notices; a person's count of items made                                                                                                                                                                                                    |
-| `liveworkspace/apps/index/src/share-sign-in.test.ts`  | the rule's route; Require Sign In and domains on open, grant, reopen and lookup for each level; unverified and other-domain emails; guests; public links; sessions reloaded                                                                |
-| `packages/index-client/src/share-domains.test.ts`     | parsing, normalising and refusing domains; a worst-case text inside a CPU budget                                                                                                                                                           |
+| Test                                                 | Pins                                                                                                                                                                        |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/sharing.test.ts` (29)  | share links; share passwords; a password on links already opened; guesses; what a link opens, and Shared with me; a public link at its own level for its owner              |
+| `liveworkspace/apps/index/src/notices.test.ts` (6)   | notices; a person's count of items made                                                                                                                                     |
+| `liveworkspace/apps/index/src/share-sign-in.test.ts` | the rule's route; Require Sign In and domains on open, grant, reopen and lookup for each level; unverified and other-domain emails; guests; public links; sessions reloaded |
+| `packages/index-client/src/share-domains.test.ts`    | parsing, normalising and refusing domains; a worst-case text inside a CPU budget                                                                                            |
 
 ## Constants and configuration
 
