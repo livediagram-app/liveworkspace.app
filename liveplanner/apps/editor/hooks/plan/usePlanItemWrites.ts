@@ -66,7 +66,8 @@ export function usePlanItemWrites(
           type: input.type,
           fields,
           place: {
-            status: input.status,
+            // '' is a card with no status (Duplicate of one, a row with none): the api refuses an empty status.
+            ...(input.status ? { status: input.status } : {}),
             ...(input.after ? { after: input.after } : {}),
             ...(input.before ? { before: input.before } : {}),
           },
