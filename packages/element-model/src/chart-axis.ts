@@ -23,22 +23,31 @@ function niceStep(raw: number): number {
   return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 5 ? 5 : 10) * power;
 }
 
+// A value range's top, widened where the range is flat: one value, or values only a rounding apart (0.3 beside
+// 0.1 + 0.2, a sheet's sums), or so large that adding one changes nothing (1e16). A span finer than the numbers'
+// own precision has no step to walk, and divided by it a mark lands at NaN.
+export function widenFlat(lo: number, hi: number): number {
+  const fine = Math.max(Math.abs(lo), Math.abs(hi)) * 1e-9;
+  return hi - lo > fine ? hi : lo + Math.max(1, fine);
+}
+
 // The axis over `lo`..`hi`: zero always in range, both ends widened to a round step, a tick at each step. `fromData`
 // (a line chart's Axis From the Data, pie-chart.md) runs it over the data alone, so a line that moves little within a
 // range far from zero fills the plot rather than a band at its top.
 export function axisScale(lo: number, hi: number, fromData = false): AxisScale {
   let min = fromData ? lo : Math.min(0, lo);
-  let max = fromData ? hi : Math.max(0, hi);
-  if (max === min) max = min + 1;
+  let max = widenFlat(min, fromData ? hi : Math.max(0, hi));
   const step = niceStep((max - min) / (AXIS_TARGET_TICKS - 1));
   min = Math.floor(min / step + 1e-9) * step;
   max = Math.ceil(max / step - 1e-9) * step;
   const ticks: AxisScale['ticks'] = [];
   // A step under one is read to its own decimal (0.02 needs two), so no two ticks read the same.
   const decimals = Math.max(1, -Math.floor(Math.log10(step) + 1e-9));
-  for (let v = min; v <= max + step / 2; v += step) {
+  // Counted, not walked: a step added to a value it is too small to move never reached the top.
+  const count = Math.round((max - min) / step);
+  for (let i = 0; i <= count; i++) {
     // Rounded to the step's own precision, so 0.1 + 0.2 reads 0.3.
-    const value = Number(v.toPrecision(12));
+    const value = Number((min + i * step).toPrecision(12));
     ticks.push({ value, text: shortNumber(value, decimals) });
   }
   return { min, max, ticks };

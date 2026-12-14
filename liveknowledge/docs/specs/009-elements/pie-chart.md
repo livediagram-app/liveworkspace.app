@@ -59,7 +59,7 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
 - Under Show Values, **Show Axis** (`chartAxis`, off by default, so a chart made before it draws as it did) draws the
   value axis on a column, bar, line, area or scatter chart (a pie has none): tick labels at round values (1, 2 or 5
   times a power of ten, four or five of them, the range widened to the next round value past the largest and
-  smallest, zero always in it) and a faint gridline across the plot at each, the plot drawn in from the side the
+  smallest, zero always in it; a flat range, or one only a rounding apart such as 0.3 beside 0.1 + 0.2, widened to a round span) and a faint gridline across the plot at each, the plot drawn in from the side the
   labels take. A column or line chart labels its left side; a bar chart its bottom. Numbers read as Show Values'
   do (120k, 1.5M), with as many decimals as a step under one needs, so no two ticks read the same (0.02, 0.04). The toggle fires `Element·Changed·ChartAxis`; the gating is Show Values'.
 - **A second axis**: a line, area or scatter series marked `axis: "right"` is drawn against a scale of its own,
@@ -122,7 +122,7 @@ Chart" and a screen reader hears "Column chart", as the palette's tile says, nev
   Data's grid does on a line chart; on a pie its values stop at zero. An agent's write keeps them the same way: a column or bar chart's value below zero is stored as written (and one
   already stored survives an agent's edit to the chart), a pie's is stored as zero.
 - **Scatter's x**: when every category reads as a number (`12`, `-3.5`, `1,200`), each point sits at its number on
-  an x-axis running from the least to the greatest (widened by 1 when they are all equal), labelled at five evenly
+  an x-axis running from the least to the greatest (widened by 1 when they are all equal or only a rounding apart), labelled at five evenly
   spaced values; otherwise the categories are evenly spaced, as Line's are, and labelled as Line's. Its readout reads
   `x · series: y`.
 - **The Chart Type section** opens first in the chart's Tools flyout, closed until opened (as every section is): a
