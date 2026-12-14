@@ -1,13 +1,8 @@
 'use client';
 
-import { PrivateDotIcon, SharedDotIcon } from '@liveworkspace/ui';
 import { COMMUNITY_PUBLIC_LABEL } from '@liveworkspace/community-ui/badge';
 import { VISIBILITY_TONE } from '@liveworkspace/explorer/visibility-tones';
-import {
-  THIS_BROWSER_DESCRIPTION,
-  THIS_BROWSER_LABEL,
-  ThisBrowserIcon,
-} from '../primitives/ThisBrowserPill';
+import { THIS_BROWSER_DESCRIPTION, THIS_BROWSER_LABEL } from '../primitives/ThisBrowserPill';
 
 // An item's visibility states, the same in every editor (each editor's docs/specs/006-<kind>/offline-mode.md,
 // docs/specs/025-community/community.md): their words and tones (the tones from @liveworkspace/explorer/visibility-tones), shared by the pill beside the title (SharedBadge) and its legend (VisibilityLegend).
@@ -114,18 +109,3 @@ export const SHARE_STATE_META: Record<
     dot: '',
   },
 };
-
-// The pill's rendered height, pinned: its caps label is trimmed to cap height, so padding alone would
-// shrink it (docs/specs/004-interface-design/optical-alignment.md).
-export const STATE_CHIP_HEIGHT_PX = 19;
-
-// The icon carries its colour itself: a wrapper would hide the svg from the chip's edge compensation.
-export function StateDot({ state, className }: { state: ShareState; className: string }) {
-  // The Offline pill's own glyph: a browser window.
-  if (state === 'offline') return <ThisBrowserIcon size={10} />;
-  return state === 'private' ? (
-    <PrivateDotIcon className={className} />
-  ) : (
-    <SharedDotIcon className={className} />
-  );
-}

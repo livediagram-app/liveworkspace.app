@@ -6,7 +6,6 @@ import {
   clearGuestProfileName,
   mergeGuestProfile,
   readOwnProfile,
-  readProfileColour,
   readProfileLook,
   readProfiles,
   storeAccountPicture,
@@ -169,13 +168,6 @@ describe('profile pictures', () => {
 });
 
 describe("the account menu's colour", () => {
-  it('reads one owner’s colour, null for none', async () => {
-    expect(await readProfileColour(db, 'user_ada')).toBeNull();
-    await write('user_ada', { color: '#f97316' });
-    expect(await readProfileColour(db, 'user_ada')).toBe('#f97316');
-    expect(await readProfileColour(db, 'user_nobody')).toBeNull();
-  });
-
   it("adds it to /get-session's user, and passes any other answer on as it was", async () => {
     await write('user_ada', { color: '#f97316' });
     const session = Response.json(

@@ -43,7 +43,7 @@ on the bar, a pick from across them adds nothing. Every tile sits in exactly one
 
 ## Rows, not tiles, for most categories
 
-Write, Draw, Data, Components, Concepts, Media and Devices render as **rows with a one-line blurb**, not as the
+Write, Data, Components, Concepts, Media and Devices render as **rows with a one-line blurb**, not as the
 icon-over-caption grid.
 
 The rule is whether the picture explains the thing, and only three categories pass it: **Shapes**, **Icons** and

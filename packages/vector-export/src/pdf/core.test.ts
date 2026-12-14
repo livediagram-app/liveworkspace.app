@@ -15,12 +15,12 @@ import {
   scale,
   translate,
 } from './matrix';
-import { PdfFile, deflate, pdfLiteral, pdfTextString } from './pdf-file';
+import { PdfFile, deflate, pdfTextString } from './pdf-file';
 import { dataUrlBytes, jpegInfo, putJpeg, putPixels } from './pdf-image';
 import { linkAnnotation, pdfString } from './pdf-links';
 import { MAX_PDF_PAGE_PT, pageMedia, singlePageMedia } from './pdf-page-size';
 import { PdfResources } from './pdf-resources';
-import { StructTree, structTag } from './struct-tree';
+import { StructTree } from './struct-tree';
 import type { SvgContext } from './svg-context';
 import { parsePath, pathToPdf, segmentsToPdf } from './svg-path';
 import { rectSegments, segmentBounds, transformSegments } from './svg-shapes';
@@ -224,7 +224,6 @@ describe('the file', () => {
 
   it('deflates and escapes strings', async () => {
     expect((await deflate(new Uint8Array(100))).length).toBeLessThan(100);
-    expect(pdfLiteral('a(b)\\c')).toBe('(a\\(b\\)\\\\c)');
     expect(pdfTextString('Hi')).toBe('<FEFF00480069>');
   });
 
@@ -460,8 +459,6 @@ describe('tags', () => {
     expect(pdf.find('/Nums [0 [')[0]!.dict).toMatch(
       /\/Nums \[0 \[\d+ 0 R \d+ 0 R\] 1 \[\d+ 0 R \d+ 0 R\]\]/,
     );
-    expect(structTag(undefined)).toBe('P');
-    expect(structTag('H3')).toBe('H3');
   });
 });
 

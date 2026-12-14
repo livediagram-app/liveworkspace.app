@@ -203,8 +203,7 @@ The session loads deferred, so `/new` cannot wait for the token request without 
 - **The consent and device pages** (`/oauth/*`) read the hint the same way. With `ldoc_signed_in=1` they show their
   loading line until the session itself answers, up to 15 seconds, rather than taking the page's 5-second give-up on
   sign-in as signed out: a slow session would otherwise show a signed-in person "Sign in to connect", and the click
-  would then sign them straight in. Only the session's own answer that there is no one, or no hint, shows the Sign in step
-  (`signInGateOf`, `../packages/workbench/src/hooks/auth/useSignInGate.ts`).
+  would then sign them straight in. Only the session's own answer that there is no one, or no hint, shows the Sign in step.
 - **The page itself** never settles as a guest while `ldoc_signed_in=1` and the session hasn't answered: the 5-second
   give-up (a stalled proxy must not hold the canvas) applies only without the hint. When the accounts site doesn't
   answer (the api's `503 accounts_unreachable`, a network error, no answer in 10 seconds, or nothing after 5 seconds),

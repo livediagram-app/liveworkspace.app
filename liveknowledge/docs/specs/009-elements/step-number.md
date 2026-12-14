@@ -45,7 +45,8 @@ A step takes the **Shape** set for its body, along its disc. It adds one option 
 
 ## Palette
 
-**Components**: Step Number.
+Not in liveknowledge's palette, which offers Shapes, Write, Concepts and Icons
+([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)). A step number arrives in a livedocuments JSON import or from an agent.
 
 ## Share roles
 

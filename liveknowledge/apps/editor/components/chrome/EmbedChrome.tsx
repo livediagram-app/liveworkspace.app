@@ -8,8 +8,6 @@ import {
   type EmbedChromeTab,
 } from '@liveworkspace/workbench/components/chrome/EmbedChrome';
 
-export { OpenExternalIcon } from '@liveworkspace/workbench/components/chrome/EmbedChrome';
-
 type EmbedChromeProps = {
   tabs: EmbedChromeTab[];
   activeId: string;

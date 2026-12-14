@@ -13,7 +13,7 @@
 // parameters are derived from the `{param}` placeholders in `path` by
 // project.ts, so they aren't repeated here.
 
-import { TAB_VIEW_NAMES, TEAM_RECENT_INCLUDE, TEAM_RECENT_LIMIT } from '@liveplanner/api-schema';
+import { TAB_VIEW_NAMES } from '@liveplanner/api-schema';
 import { NAME_MAX_LENGTH } from '@liveplanner/project';
 import { FIND_QUERY_MAX_LENGTH, VIEW_BUDGET_MAX } from '@liveplanner/project-views';
 import type { BodySchema } from '@liveworkspace/api-kit/openapi-types';
@@ -275,30 +275,10 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       "List the caller's plans (metadata only, no tab contents); archived=1 lists their Archived instead.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
-    query: [
-      {
-        name: 'include',
-        required: false,
-        description: `${TEAM_RECENT_INCLUDE} adds \`teamRecent\`: the ${TEAM_RECENT_LIMIT} newest non-empty plans of the teams the caller has joined, newest first, each with its \`teamName\`.`,
-      },
-    ],
     responseSchema: {
       type: 'object',
       properties: {
         projects: { type: 'array', items: ref('ProjectSummary') },
-        teamRecent: {
-          type: 'array',
-          items: {
-            allOf: [
-              ref('ProjectSummary'),
-              {
-                type: 'object',
-                properties: { teamName: { type: 'string' } },
-                required: ['teamName'],
-              },
-            ],
-          },
-        },
       },
       required: ['projects'],
     },

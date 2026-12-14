@@ -43,8 +43,6 @@ export * from './tab-share-types';
 export * from './share-schedule';
 export * from './tab-share-scopes';
 
-export type TabShares<E> = ReturnType<typeof createTabShares<E>>;
-
 // `connection`: a connected tab's (connected-tabs.ts), which is never shared into another item.
 type StoredTab = { name: string; data: string; updated_at: number; connection: string | null };
 type ShareRow = {

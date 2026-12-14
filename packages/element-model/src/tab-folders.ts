@@ -112,9 +112,6 @@ export function folderNamesInDocument(tabs: TabFolder[]): string[] {
   return names;
 }
 
-// The same, under a name that fits any product's item (a design, a plan).
-export const folderNamesIn = folderNamesInDocument;
-
 // A folder's colour (docs/specs/006-document/tab-folders.md "Folder colour"): its first member's chosen colour, or
 // null for Automatic (the tab bar then picks one from the name). `except` leaves one tab out, the one being moved.
 export function folderColourIn(

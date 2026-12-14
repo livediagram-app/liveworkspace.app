@@ -23,8 +23,6 @@ export const TAB_STYLE_KEYS = [
   'keepElementColours',
 ] as const;
 
-export type TabStyleKey = (typeof TAB_STYLE_KEYS)[number];
-
 /** `target` wearing `source`'s style settings: each key `source` sets is copied, each it leaves unset is cleared. */
 export function withTabStyleOf<T extends object>(target: T, source: T): T {
   const next = { ...target } as Record<string, unknown>;

@@ -311,8 +311,6 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
   };
 }
 
-export type ImageGrants = ReturnType<typeof createImageGrants>;
-
 async function grantImages(sql: ImageGrantSql, ids: readonly string[], at: number): Promise<void> {
   if (ids.length === 0) return;
   await sql.run(

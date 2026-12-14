@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseStoredPresentation, type Slide, type Tab } from '@livediagram/document';
 import { buildTemplateTab } from './template-tab';
-import { isPresentedTemplate, templateSlides, withAppendedSlides } from './template-slides';
+import { templateSlides, withAppendedSlides } from './template-slides';
 import { TEMPLATE_SLIDES } from './template-slides-data';
 import type { TemplateKind } from './templates';
 
@@ -32,8 +32,6 @@ describe('templateSlides', () => {
         'milestone-timeline-vertical',
       ]),
     );
-    expect(isPresentedTemplate('roadmap')).toBe(true);
-    expect(isPresentedTemplate('swot')).toBe(false);
   });
 
   it.each(PRESENTED)('%s finds every slide, in talk order, on the tab it built', (kind) => {

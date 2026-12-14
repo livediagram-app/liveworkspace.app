@@ -54,17 +54,3 @@ export function useMapGeometry(): MapGeometry | null {
   }, [geometry]);
   return geometry;
 }
-
-/**
- * For a picture of some elements (a page thumbnail, an export preview): loads the geometry only when one of
- * them is a map, and answers it once loaded, so the picture redraws with the land instead of the placeholder.
- * A tab with no map never fetches it.
- */
-export function useMapGeometryFor(elements: readonly Element[]): MapGeometry | null {
-  const geometry = useSyncExternalStore(subscribe, providedMapGeometry, () => null);
-  const needed = !geometry && hasMap(elements);
-  useEffect(() => {
-    if (needed) void loadMapGeometry();
-  }, [needed]);
-  return geometry;
-}

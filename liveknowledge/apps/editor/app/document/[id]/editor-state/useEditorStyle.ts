@@ -1,13 +1,8 @@
-import type { QuickStyleDeps } from '@/hooks/canvas/useQuickStyle';
-import { useSwatchOverrides } from '@/hooks/canvas/useSwatchOverrides';
-import { DEFAULT_SCHEME_ID } from '@liveknowledge/document';
-import { writeUserPreferences } from '@/lib/user-preferences';
 import { useElementStyle } from '@/hooks/canvas/useElementStyle';
 import { useStylePreview } from '@/hooks/canvas/useStylePreview';
 import { useCleanupPreview } from '@/hooks/canvas/useCleanupPreview';
 import type { EditorDocument } from './useEditorDocument';
 import type { EditorSelection } from './useEditorSelection';
-import type { EditorSession } from './useEditorSession';
 import type { EditorPersistence } from './useEditorPersistence';
 import type { EditorCollaboration } from './useEditorCollaboration';
 import type { EditorPages } from './useEditorPages';
@@ -15,15 +10,13 @@ import type { EditorLayers } from './useEditorLayers';
 import type { EditorTabs } from './useEditorTabs';
 import type { EditorElements } from './useEditorElements';
 
-// Styling elements: the style setters, the swatch overrides and Quick Style inputs, the hover previews and the Tidy
-// Up preview.
+// Styling elements: the style setters, the hover previews and the Tidy Up preview.
 //
 // One slice of useEditorState (../useEditorState.ts), which calls the slices in order and passes each the ones
 // before it.
 export function useEditorStyle({
   documentSlice,
   selectionSlice,
-  sessionSlice,
   persistenceSlice,
   collaborationSlice,
   pagesSlice,
@@ -33,7 +26,6 @@ export function useEditorStyle({
 }: {
   documentSlice: EditorDocument;
   selectionSlice: EditorSelection;
-  sessionSlice: EditorSession;
   persistenceSlice: EditorPersistence;
   collaborationSlice: EditorCollaboration;
   pagesSlice: EditorPages;
@@ -45,12 +37,10 @@ export function useEditorStyle({
   'use no memo';
   const { tickTabs, commitTabs } = documentSlice;
   const { activeId, readSelection } = selectionSlice;
-  const { selfParticipant, userPreferences, setUserPreferences } = sessionSlice;
   const { previewingRef, tabsRef } = persistenceSlice;
   const { activeTab } = collaborationSlice;
-  const { pagesMode, structureBlocked, commit, commitActiveTab } = pagesSlice;
-  const { activeTheme, styleMemory, liveActiveElements, rememberingCommit, rememberingTickTabs } =
-    layersSlice;
+  const { structureBlocked, commitActiveTab } = pagesSlice;
+  const { styleMemory, rememberingCommit, rememberingTickTabs } = layersSlice;
   const { checkpointBurst } = tabsSlice;
   const { currentSelectionIds, selectionPrimary } = elementsSlice;
   // Element styling / layering actions (lock, layer order, text size /
@@ -156,27 +146,6 @@ export function useEditorStyle({
     tickTabs: rememberingTickTabs,
     checkpointBurst,
   });
-
-  // The quick style panel (docs/specs/008-canvas/quick-style-panel.md): its view of the selection and one
-  // action per choice. The panel itself decides where and whether it shows.
-  const swatchOverrides = useSwatchOverrides({
-    themeId: activeTab.theme ?? DEFAULT_SCHEME_ID,
-    userPreferences,
-    setUserPreferences,
-    writeUserPreferences,
-    ownerId: selfParticipant.id,
-  });
-  // Every input of the Quick Style view but the selection, which QuickStyleHost reads from the store.
-  const quickStyleDeps: QuickStyleDeps = {
-    activeTab,
-    theme: activeTheme,
-    editsBlocked: structureBlocked,
-    liveElements: liveActiveElements,
-    commit,
-    memory: styleMemory,
-    swatchOverrides,
-    pages: pagesMode.pages,
-  };
 
   // Hover-to-preview for the style-preset tiles (docs/specs/010-palette/style-presets.md): hovering a preset on
   // a desktop pointer shows it live; the change only sticks on click. See
@@ -354,7 +323,6 @@ export function useEditorStyle({
     setIconAnimationRepeatSelected,
     setFlowRepeatSelected,
     resetColorsSelected,
-    quickStyleDeps,
     clearStylePreview,
     previewElementStyle,
     commitElementStyle,

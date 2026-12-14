@@ -109,29 +109,15 @@ type TechIconDef = {
 The set is intentionally the services people reach for first; it expands by
 adding `TechIconDef` entries.
 
-## Palette: the Technology tab
+## In Pages: no Technology tab
 
-A palette category, alongside Shapes / Devices / Icons. It mirrors the Icons tab: a search box over a grid of
-**provider** category tiles you drill into (AWS / Azure / Cloudflare / Firebase
-/ Generic), with a breadcrumb back (see [Browsing the palette by category](palette-category-browse.md), which replaced the provider
-filter dropdown this originally shipped with. Clicking a tile adds the icon at
-the viewport centre; dragging a tile onto the canvas drops it at the pointer.
+No page kind's palette offers a Technology category, and the Toolbar strip's Search does not list the catalogue
+(the editor has no Technology tab and no technology tile to drag; its telemetry, `UI·Opened·TechGroup` and
+`UI·Searched·TechSearch`, is retired). A technology icon is added from the editor's Search ("Add to canvas", each entry
+`tech:<id>`), which drops it at the viewport centre, and one already on a tab keeps rendering and editing as below.
 
-Unlike the line-art Icons grid (5 across, no captions, since a labelled line icon's
-shape reads on its own), the Technology grid is **3 across with a caption under
-each tile**: the brand glyphs aren't self-explanatory at thumbnail size, so the
-name sits beneath each one. A handful of long names carry a `short` caption
-(`Virtual Machine` → `VM`, `Virtual Network` → `VNet`, `Load Balancer` →
-`Load Bal.`, `Blob Storage` → `Blob`, `SQL Database` → `SQL DB`, `Elasticsearch`
-→ `Elastic`) so they don't truncate to an ambiguous prefix; the full `label` is
-still used for search, the aria-label, and the on-canvas element.
-
-Unlike the Icons tab, a Technology tile is **always a standalone element**: it
-never drops _inside_ a selected shape as an inline icon (a coloured brand tile
-beside a shape's text is not meaningful, and the inline-icon renderer only knows
-line-art prims). It therefore carries its own DnD MIME (`TECH_ICON_DND_MIME`, beside `ICON_DND_MIME` in `../packages/workbench/src/lib/icons.ts`),
-which the canvas drop handler routes to a standalone-icon create and which the
-shape drop target ignores. The same rule holds _after_ placement: dragging an
+A technology icon is **always a standalone element**: it never sits _inside_ a shape as an inline icon (a coloured
+brand tile beside a shape's text is not meaningful, and the inline-icon renderer only knows line-art prims). Dragging an
 existing standalone tech icon over a shape leaves it standalone: the
 icon-fold-into-shape gesture (`useEditorDrag`, which absorbs a dragged line-art
 `icon` shape into the shape beneath it) excludes tech icons via `isTechIconId`.

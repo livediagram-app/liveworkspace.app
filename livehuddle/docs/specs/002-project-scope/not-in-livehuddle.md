@@ -1030,6 +1030,11 @@ Open Canvas Options command in the palette, and so no Tab Style dialog ([Tab Sty
   the file loads and saves it unchanged. No data migration.
 - **Shared code stays**: `@liveworkspace/workbench`'s Tab Style dialog and `ThemeStrip` are kept for the other
   products; livehuddle just never mounts them (it passes no handler, as a read-only session does).
+- **livehuddle's own setters are deleted** (2026-12-14): the tab's theme, finish, font, default text size, canvas
+  colour, opacity, pattern colour and scale, and wall colour setters, Apply to All Tabs, the Looks catalogue, the
+  seasonal looks and the Mashup roll. The floor setter stays, for Space Settings. Their telemetry (`Tab·Changed·Look`,
+  `Mashup`, `SeasonalLook`, `AllTabs`, `Finish`, `Font`, `DefaultTextSize` and the canvas sliders' `Canvas·Changed`
+  types) is no longer sent.
 - **The floor came back on its own** (owner, 2026-11-28), then with the weather and the time of day in one
   [Space Settings](../011-theme/space-settings.md) screen (owner, 2026-11-30); theme, finish, font and looks stay out.
 - **Kept**: a room's walls, floor and floor colour in the element menu and the

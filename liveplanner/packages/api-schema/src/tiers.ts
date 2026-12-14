@@ -17,8 +17,5 @@ export type TierLimitKey = (typeof TIER_LIMIT_KEYS)[number];
  *  plan's owner has no account, so the limit is Free's and nobody is offered an upgrade: signing in keeps the plan. */
 export type TierLimitRefusal = { limit: TierLimitKey; used: number; max: number; guest?: true };
 
-/** A count against a tier limit, on a read. `limit` null is unlimited. */
-export type TierUsage = { used: number; limit: number | null };
-
 /** The owner whose tier an item runs on: `p:<account id>` or `t:<team id>`, as the subscription service names one. */
 export type TierOwner = string;

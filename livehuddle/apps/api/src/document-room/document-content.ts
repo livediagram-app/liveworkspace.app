@@ -228,22 +228,6 @@ export function takeDocumentTitle(
   });
 }
 
-// docs/specs/014-identity/transactional-email.md (#1) throttle: claim the right to email the owner about a new
-// comment, at most once per window. One conditional UPDATE, so a burst of comment saves can't each fire one.
-export async function claimCommentNotify(
-  env: DocumentEnv,
-  documentId: string,
-  now: number,
-  cutoff: number,
-): Promise<boolean> {
-  const res = await env.DOCUMENT_DB.prepare(
-    'UPDATE document SET comment_notified_at = ? WHERE id = ? AND (comment_notified_at IS NULL OR comment_notified_at < ?)',
-  )
-    .bind(now, documentId, cutoff)
-    .run();
-  return res.meta.changes === 1;
-}
-
 // Slide deck write (docs/specs/012-collaboration/presentation-mode.md). Its OWN statement rather than a field on the
 // meta save, for the same reason folder / team placement has one: the meta save runs on every rename and autosave,
 // and a deck must never be rewritten by a caller that was not thinking about the deck. Passing null clears it,

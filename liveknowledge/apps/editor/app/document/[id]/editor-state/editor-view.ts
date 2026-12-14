@@ -114,7 +114,6 @@ export function editorView({
     // The whole creation gate: a locked tab, a view-only session, or a
     // hidden / locked active layer.
     createBlocked: layersSlice.createBlocked,
-    quickStyleDeps: styleSlice.quickStyleDeps,
     layerHiddenIds: layersSlice.layerHiddenIds,
     layerLockedIds: layersSlice.layerLockedIds,
     layerInertIds: layersSlice.layerInertIds,
@@ -123,7 +122,6 @@ export function editorView({
     replaceCommentId: sessionSlice.replaceCommentId,
     addIcon: elementsSlice.addIcon,
     addSticker: elementsSlice.addSticker,
-    addTechIcon: elementsSlice.addTechIcon,
     connectSourceId: elementsSlice.connectSourceId,
     connectArrowTo: elementsSlice.connectArrowTo,
     cancelConnect: elementsSlice.cancelConnect,
@@ -133,17 +131,6 @@ export function editorView({
     addImageFromGallery: elementsSlice.addImageFromGallery,
     addShape: elementsSlice.addShape,
     addSticky: elementsSlice.addSticky,
-    addTable: elementsSlice.addTable,
-    addLinkCard: elementsSlice.addLinkCard,
-    addVideo: elementsSlice.addVideo,
-    addBanner: elementsSlice.addBanner,
-    addHero: elementsSlice.addHero,
-    addHeader: elementsSlice.addHeader,
-    addCallout: elementsSlice.addCallout,
-    addStatRow: elementsSlice.addStatRow,
-    addProcess: elementsSlice.addProcess,
-    addAvatar: elementsSlice.addAvatar,
-    addLogoStrip: elementsSlice.addLogoStrip,
     dropPaletteItem: elementsSlice.dropPaletteItem,
     // The empty Plan tab's board picker places its board in the middle of the view.
     getViewportCenter: viewportSlice.getViewportCenter,

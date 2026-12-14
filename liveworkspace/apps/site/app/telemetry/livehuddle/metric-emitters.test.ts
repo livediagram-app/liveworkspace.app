@@ -140,7 +140,7 @@ describe('the emitter scan', () => {
     expect(has('Tab', 'Moved', 'Folder')).toBe(true); // ternary action
     expect(has('Tab', 'Removed', 'Folder')).toBe(true);
     expect(has('Document', 'Created', 'Offline')).toBe(true); // ternary type
-    expect(has('Canvas', 'Changed', 'BackgroundColor')).toBe(true); // returned closure
+    expect(has('Canvas', 'Changed', 'TimeOfDay')).toBe(true); // returned closure
     // A callback's parameter, bound through the calls createVoteTally makes.
     expect(has('Help', 'Helpful', COMPUTED as never)).toBe(true);
     expect(has('Help', 'Unhelpful', COMPUTED as never)).toBe(true);

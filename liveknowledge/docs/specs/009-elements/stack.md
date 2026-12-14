@@ -48,9 +48,8 @@ the motions that do not move it.
 
 ## Palette
 
-**Components**: Stack, in the Layout group with the Hero, Header and Banner.
-
-A new stack is a row, 360 × 160, empty, drawn as a faint dashed outline so it reads as a target.
+Not in liveknowledge's palette, which offers Shapes, Write, Concepts and Icons
+([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)). A stack arrives in a livedocuments JSON import or from an agent.
 
 ## Share roles
 

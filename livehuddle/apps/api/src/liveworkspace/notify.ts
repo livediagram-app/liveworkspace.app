@@ -16,11 +16,7 @@ import { LIVEHUDDLE_SETTINGS_APP } from './settings';
 
 // The email switches livehuddle reads at accounts (docs/specs/014-identity/profile-and-email-notifications.md).
 export type NotifySetting =
-  | 'notifyMilestones'
-  | 'notifyDocumentJoin'
-  | 'notifyActionAssigned'
-  | 'notifyMentions'
-  | 'notifyComments';
+  'notifyMilestones' | 'notifyDocumentJoin' | 'notifyActionAssigned' | 'notifyMentions';
 
 // The verified addresses of these accounts who have not turned `setting` off, by id. Guests are dropped.
 export async function notifyRecipients(

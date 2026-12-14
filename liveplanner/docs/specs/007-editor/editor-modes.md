@@ -31,7 +31,6 @@ stays declared once (`EDITOR_MODE_CATALOGUE`, `EditorMode`, `EDITOR_MODES`, `isE
 - **The default-folder key `mode:plan`** ([Default folders](../013-workspace/default-folders.md)): the fallback key
   every new Project tries after its kind's and template family's.
 - **The Explorer filter `opens-in:plan`** ([Explorer filters](../013-workspace/explorer-filters.md)).
-- **The returning-visitor note** (`RecentDiagram.mode`; [Returning visitor](../019-marketing/returning-visitor.md)).
 
 ## Other mode ids
 
@@ -39,7 +38,7 @@ liveplanner has one mode. There is no mode switch, no Shift+D, no mode rows in t
 no per-mode template start or palette. Stored data never names another mode, and an id that does is handled so:
 
 - **A tab's `opensIn`** is not part of the `Tab` type and is ignored where it is read: every tab is in Plan.
-- **A stored mode id anywhere else** (a recorded intent, a tab-stats row, a returning-visitor note, an
+- **A stored mode id anywhere else** (a recorded intent, a tab-stats row, an
   `opens-in:` filter, a create's `intent.mode`) is read through `parseEditorMode`: `plan` reads as itself, and
   anything else reads as unknown.
 - **A stored default-folder key of a retired mode** (`mode:diagram`, `mode:draw`, `mode:workshop`, `mode:pages`,

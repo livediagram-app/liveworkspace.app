@@ -21,8 +21,6 @@ export const PUSH_SETTING_KEYS = {
   threadReply: 'pushThreadReplies',
 } as const satisfies Record<PushKind, string>;
 
-export type PushSettingKey = (typeof PUSH_SETTING_KEYS)[PushKind];
-
 // One notification an app asks accounts to send: who, what about, a short title and the link a tap opens. Never a
 // comment's words or anything of the item beyond its name, which the recipient can already read.
 export interface PushNotification {

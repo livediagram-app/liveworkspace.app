@@ -46,8 +46,8 @@ the three-step Appearance control, and More plus the bin in the selection toolba
 
 ## Help
 
-The help article (User Interface › Power User Mode) is retired: its address lands on Settings through a moved stub in
-the help app (`powerUserModeMoved` in help-site), and the Settings, Quick Controls, Title Bar, Toolbar, Dark Mode,
+The help article (User Interface › Power User Mode) is retired: its address lands on Settings through the router's
+`LEGACY_HELP_ARTICLES` and the help app's `HELP_REDIRECTS`, and the Settings, Quick Controls, Title Bar, Toolbar, Dark Mode,
 Explorer panel and Multi-select articles no longer mention the mode.
 
 ## Shared code

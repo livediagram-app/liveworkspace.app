@@ -45,7 +45,6 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@liveworkspace/next-config": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/style-guards": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",

@@ -1109,10 +1109,6 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone made just the toolbar bigger or smaller, on the Toolbar Scale slider under UI Scale in Settings > Appearance.',
   'UI|Changed|UiScaleCornerButtons':
     'Someone made just the bottom-right buttons (undo, layers, theme, zoom) bigger or smaller, on the Corner Buttons Scale slider under UI Scale in Settings > Appearance.',
-  'UI|Changed|QuickSwatchCustom':
-    "Someone replaced one of the quick style panel's theme colours with a colour of their own, by right-clicking the swatch.",
-  'UI|Changed|QuickSwatchReset':
-    'Someone put a quick style panel swatch back to its theme colour, with Clear override.',
   'UI|Changed|LooksFinishFilter':
     "Someone narrowed the Tab Style popover's Looks to one finish with its Finish filter.",
   'UI|Changed|LooksSeasonal':
@@ -1290,7 +1286,6 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone opened the deck-building panel: the Slide Deck tool, or a Pages tab's Slides button. No longer recorded: the Slide Deck panel was retired in November 2026 and the deck is built in Contents.",
   'UI|Opened|SlideElementDetail':
     'While presenting, someone clicked an element on the slide to read its detail, such as a note or comment, without leaving presentation mode.',
-  'UI|Opened|TechGroup': "Someone opened a category inside the palette's Technology tab.",
   'UI|Opened|ThemePicker': "Someone opened the tab's look-and-feel dialog on its Theme tab.",
   'UI|Opened|PhoneApps':
     'On a phone, someone opened the Apps drawer from the menu card (Explorer, Call, Share, Inbox and the account).',
@@ -2192,7 +2187,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'UI|Removed':
     'Someone removed something in the editor, such as an AI key or an Always in Context page.',
   'UI|Searched':
-    'Someone typed into a search box inside a palette tab (Icons, Technology or Stickers), narrowing it to matching tiles. Counted once per tab visit, on the first keystroke.',
+    'Someone typed into a search box inside the palette Icons category (its Icons or Stickers side), narrowing it to matching tiles. Counted once per tab visit, on the first keystroke.',
   'UI|Selected':
     'Someone picked an option from a dropdown, or clicked through on a banner, somewhere in the editor.',
   'UI|Started': 'Someone started a tour.',

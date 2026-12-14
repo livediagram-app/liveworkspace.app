@@ -110,7 +110,6 @@ export function exportProgress(
 
 // ---------- Accounts' doors (the browser's, by session) -------------------------------------------------------
 
-export const DATA_EXPORT_PATH = '/api/account/data-export';
 export const DATA_EXPORT_DOWNLOAD_PATH = '/api/account/data-export/download';
 export const DATA_EXPORT_READY_PATH = '/api/account/internal/data-export/ready';
 

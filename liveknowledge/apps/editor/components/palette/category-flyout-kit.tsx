@@ -4,7 +4,7 @@ import type { FlyoutKit } from '@liveworkspace/workbench/components/palette/cate
 import type { PendingDraw } from '@/lib/draw-mode';
 import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
 import { tileDisplayName, type PaletteTileDef } from './palette-tile-defs';
-import { tileActive, tileHandler, visibleTiles, type PaletteTileActions } from './PaletteTileGrid';
+import { tileActive, tileHandler, type PaletteTileActions } from './PaletteTileGrid';
 import { tileDragStart } from './palette-tile-drag';
 import { useTileGlyph } from './PaletteIconButton';
 import {
@@ -22,7 +22,7 @@ import { BrowseLayoutContext } from './PaletteCategoryBrowser';
 
 export const FLYOUT_KIT: FlyoutKit<PaletteTileDef, PaletteTileActions, PendingDraw | null> = {
   displayName: tileDisplayName,
-  visible: (tiles, actions) => visibleTiles([...tiles], actions.hasImage),
+  visible: (tiles) => [...tiles],
   press: (def, actions, pendingDraw) => tileHandler(def, actions, pendingDraw)(),
   active: tileActive,
   dragStart: (def) => tileDragStart(def.action),

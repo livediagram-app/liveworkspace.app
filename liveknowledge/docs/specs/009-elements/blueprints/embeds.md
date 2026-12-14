@@ -7,59 +7,52 @@ ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                                                             | Role                                                                                |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `../packages/model-core/src/youtube.ts`                                          | `youtubeVideoId`, the URL builders, `createEmbedTargetFor`, provider tables         |
-| `packages/document/src/youtube.ts`                                               | `embedTargetFor`: the shared rules bound to the host Figma is told, `liveknowledge` |
-| `packages/document/src/element-types.ts`                                         | `VideoElement`                                                                      |
-| `packages/document/src/factories.ts`                                             | `createVideo`: 480×270, `aspectLocked`, optional `embedProvider`                    |
-| `packages/document/src/element-union.ts`                                         | `isBoxed` includes `video`                                                          |
-| `packages/document/src/colors.ts`                                                | Default fill / stroke / text, `supportsColours`, paper-independent ink              |
-| `packages/document/src/themes.ts`                                                | `THEME_COLOUR_FIELDS.video` is empty                                                |
-| `packages/document/src/shadow.ts`                                                | `supportsShadow` includes `video`                                                   |
-| `packages/document/src/validate.ts`                                              | `ELEMENT_TYPES` has `video`; `embedProvider` must be in `EMBED_PROVIDERS`           |
-| `packages/document/src/element-kind-label.ts`                                    | `elementKindLabel`: `video` reads "Embed"                                           |
-| `packages/document/src/svg-render-describe.ts`                                   | Headless export: the generic rect branch [QC2]                                      |
-| `apps/editor/components/canvas/VideoView.tsx`                                    | The face: empty state, poster, load card, player, controls, no-load notice          |
-| `../packages/ui/src/Tooltip.tsx`                                                 | `Tooltip`: names each player control button                                         |
-| `../packages/ui/src/HoverCard.tsx`                                               | `HoverCard`: explains the website's new-tab link                                    |
-| `../packages/workbench/src/components/canvas/use-frame-blocked.ts`               | `useFrameBlocked`: the no-load watch                                                |
-| `apps/editor/components/canvas/element-variant.ts`                               | The dark rounded frame (`case 'video'`)                                             |
-| `apps/editor/components/canvas/ElementFaceRouter.tsx`                            | Routes `video` to `VideoView`                                                       |
-| `apps/editor/components/canvas/useBoxedElementGestures.ts`                       | Double-click opens the link picker                                                  |
-| `apps/editor/components/canvas/BoxedElementView.tsx`                             | The link badge (`linked`) applies to `video`                                        |
-| `apps/editor/components/dialogs/EditorElementDialogs.tsx`                        | Builds the `urlOnly` config for a `video` target                                    |
-| `apps/editor/components/dialogs/LinkPickerDialog.tsx`                            | `UrlOnlyConfig`: URL mode only, validate as you type and at commit                  |
-| `../packages/workbench/src/lib/url-safety.ts`                                    | `normaliseUrl`, `isSafeFollowUrl`                                                   |
-| `apps/editor/components/palette/tile-defs/element-tiles.tsx`                     | Six `media:embed-*` tiles, `tileGroup: 'embed'`                                     |
-| `packages/workbench/src/components/palette/embed-tile-art.tsx` (repository root) | `YouTubeTileArt`, `VimeoTileArt`, `LoomTileArt`, `FigmaTileArt`                     |
-| `apps/editor/components/palette/palette-create-tabs.tsx`                         | `PaletteMediaTab`: the Embed group under Image and Avatar                           |
-| `apps/editor/components/palette/PaletteTileGroup.tsx`                            | The collapsible group row                                                           |
-| `../packages/workbench/src/components/palette/palette-group-state.tsx`           | `PaletteGroupProvider`, `usePaletteGroup` [QC11]                                    |
-| `apps/editor/app/document/[id]/useElementCreation.ts`                            | `addVideo(provider?)` arms the draw                                                 |
-| `apps/editor/lib/draw-mode.ts`                                                   | `PendingDraw` `video` intent, banner copy, cursor glyph                             |
-| `apps/editor/lib/draw-commit.ts`                                                 | `drawnDragBox` 16:9 fit, `buildDrawnBoxed`                                          |
-| `apps/editor/hooks/canvas/useShapeDrawing.ts`                                    | `Element·Added·Video` on a drawn embed                                              |
-| `apps/editor/lib/element-telemetry.ts`                                           | `elementTelemetryType`: `video` → `Video` for copy paths                            |
-| `apps/editor/lib/element-names.ts`                                               | `kindLabel`: `video` reads "Embed"                                                  |
+| File                                                               | Role                                                                                |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `../packages/model-core/src/youtube.ts`                            | `youtubeVideoId`, the URL builders, `createEmbedTargetFor`, provider tables         |
+| `packages/document/src/youtube.ts`                                 | `embedTargetFor`: the shared rules bound to the host Figma is told, `liveknowledge` |
+| `packages/document/src/element-types.ts`                           | `VideoElement`                                                                      |
+| `packages/document/src/factories.ts`                               | `createVideo`: 480×270, `aspectLocked`, optional `embedProvider`                    |
+| `packages/document/src/element-union.ts`                           | `isBoxed` includes `video`                                                          |
+| `packages/document/src/colors.ts`                                  | Default fill / stroke / text, `supportsColours`, paper-independent ink              |
+| `packages/document/src/themes.ts`                                  | `THEME_COLOUR_FIELDS.video` is empty                                                |
+| `packages/document/src/shadow.ts`                                  | `supportsShadow` includes `video`                                                   |
+| `packages/document/src/validate.ts`                                | `ELEMENT_TYPES` has `video`; `embedProvider` must be in `EMBED_PROVIDERS`           |
+| `packages/document/src/element-kind-label.ts`                      | `elementKindLabel`: `video` reads "Embed"                                           |
+| `packages/document/src/svg-render-describe.ts`                     | Headless export: the generic rect branch [QC2]                                      |
+| `apps/editor/components/canvas/VideoView.tsx`                      | The face: empty state, poster, load card, player, controls, no-load notice          |
+| `../packages/ui/src/Tooltip.tsx`                                   | `Tooltip`: names each player control button                                         |
+| `../packages/ui/src/HoverCard.tsx`                                 | `HoverCard`: explains the website's new-tab link                                    |
+| `../packages/workbench/src/components/canvas/use-frame-blocked.ts` | `useFrameBlocked`: the no-load watch                                                |
+| `apps/editor/components/canvas/element-variant.ts`                 | The dark rounded frame (`case 'video'`)                                             |
+| `apps/editor/components/canvas/ElementFaceRouter.tsx`              | Routes `video` to `VideoView`                                                       |
+| `apps/editor/components/canvas/useBoxedElementGestures.ts`         | Double-click opens the link picker                                                  |
+| `apps/editor/components/canvas/BoxedElementView.tsx`               | The link badge (`linked`) applies to `video`                                        |
+| `apps/editor/components/dialogs/EditorElementDialogs.tsx`          | Builds the `urlOnly` config for a `video` target                                    |
+| `apps/editor/components/dialogs/LinkPickerDialog.tsx`              | `UrlOnlyConfig`: URL mode only, validate as you type and at commit                  |
+| `../packages/workbench/src/lib/url-safety.ts`                      | `normaliseUrl`, `isSafeFollowUrl`                                                   |
+| `apps/editor/lib/draw-mode.ts`                                     | `PendingDraw` `video` intent, banner copy, cursor glyph                             |
+| `apps/editor/lib/draw-commit.ts`                                   | `drawnDragBox` 16:9 fit, `buildDrawnBoxed`                                          |
+| `apps/editor/hooks/canvas/useShapeDrawing.ts`                      | `Element·Added·Video` on a drawn embed                                              |
+| `apps/editor/lib/element-telemetry.ts`                             | `elementTelemetryType`: `video` → `Video` for copy paths                            |
+| `apps/editor/lib/element-names.ts`                                 | `kindLabel`: `video` reads "Embed"                                                  |
 
 ## Domain and naming
 
-| Term            | Identifier                                             | Meaning                                                         |
-| --------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
-| Embed           | `VideoElement`, `type: 'video'`                        | The element; the persisted kind stays `video`, the name "Embed" |
-| Embed link      | `element.link` with `kind: 'url'`                      | The one source of truth for what the embed shows                |
-| Provider        | `EmbedProvider` (`EMBED_PROVIDERS`)                    | `youtube`, `vimeo`, `loom`, `figma`, `gdocs`, `website`         |
-| Provider hint   | `VideoElement.embedProvider`                           | The tile the embed was created from; names copy only            |
-| Embed target    | `EmbedTarget`                                          | `embedTargetFor(url)`: provider, iframe URL, poster, label      |
-| Video id        | `youtubeVideoId(url)`                                  | 11 chars of `[A-Za-z0-9_-]`; derived, never stored              |
-| Poster          | `EmbedTarget.posterUrl`, `youtubePosterUrl(id)`        | YouTube's `hqdefault.jpg`; no other provider has one            |
-| Load card       | `LoadCard` (in `VideoView.tsx`)                        | Provider label plus **Load embed**, for a target with no poster |
-| Player          | the `<iframe>` in `VideoView`                          | Mounted only while `playing`                                    |
-| Player controls | `PlayerControls`, `controls` state                     | Use the player, Stop, and (website) Open in a new tab           |
-| No-load notice  | `BlockedNotice`, `useFrameBlocked().failed`            | No `load` event within `LOAD_TIMEOUT_MS`                        |
-| Website label   | `EmbedTarget.label` when `provider === 'website'`      | The host with `www.` stripped                                   |
-| Embed group     | `tileGroup: 'embed'`, `PaletteTileGroup title="Embed"` | The Media row that opens in place                               |
+| Term            | Identifier                                        | Meaning                                                         |
+| --------------- | ------------------------------------------------- | --------------------------------------------------------------- |
+| Embed           | `VideoElement`, `type: 'video'`                   | The element; the persisted kind stays `video`, the name "Embed" |
+| Embed link      | `element.link` with `kind: 'url'`                 | The one source of truth for what the embed shows                |
+| Provider        | `EmbedProvider` (`EMBED_PROVIDERS`)               | `youtube`, `vimeo`, `loom`, `figma`, `gdocs`, `website`         |
+| Provider hint   | `VideoElement.embedProvider`                      | The tile the embed was created from; names copy only            |
+| Embed target    | `EmbedTarget`                                     | `embedTargetFor(url)`: provider, iframe URL, poster, label      |
+| Video id        | `youtubeVideoId(url)`                             | 11 chars of `[A-Za-z0-9_-]`; derived, never stored              |
+| Poster          | `EmbedTarget.posterUrl`, `youtubePosterUrl(id)`   | YouTube's `hqdefault.jpg`; no other provider has one            |
+| Load card       | `LoadCard` (in `VideoView.tsx`)                   | Provider label plus **Load embed**, for a target with no poster |
+| Player          | the `<iframe>` in `VideoView`                     | Mounted only while `playing`                                    |
+| Player controls | `PlayerControls`, `controls` state                | Use the player, Stop, and (website) Open in a new tab           |
+| No-load notice  | `BlockedNotice`, `useFrameBlocked().failed`       | No `load` event within `LOAD_TIMEOUT_MS`                        |
+| Website label   | `EmbedTarget.label` when `provider === 'website'` | The host with `www.` stripped                                   |
 
 Banned synonyms: "video" for the element in user-facing copy (say embed; `video` is the persisted
 kind and the telemetry token only), "iframe element", "frame" for the element, "thumbnail" for the poster, "provider field" (there is only the hint).
@@ -169,11 +162,9 @@ The element starts with `aspectLocked: true`; the lock is a user-toggleable flag
 
 ### Palette group
 
-`PaletteMediaTab` renders the ungrouped Media tiles, then one `PaletteTileGroup` titled "Embed"
-holding the six `tileGroup: 'embed'` tiles. `usePaletteGroup(title)` reads the shared `openId`
-under a `PaletteGroupProvider` (one open at a time; the toggle closes an open group); without a
-provider it keeps local state. Closed by default (D75) [QC11]. `ToolbarPalette` mounts a provider above its category flyouts, and the only other `PaletteTileGroup` is
-the Components tab's "Web Elements", so opening one of the two closes the other [QC11].
+liveknowledge's palette offers no embed tiles (Shapes, Write, Concepts and Icons only). An embed is placed from the
+writing's Insert menu (`PLACE_INTENT.embed` in `hooks/editor/useArticles.ts`, a `video` intent with the `live`
+provider) or arrives in an import.
 
 ## Interfaces and contracts
 
@@ -209,10 +200,6 @@ export function useFrameBlocked(src: string | undefined): {
   onLoad: () => void;
   reset: () => void;
 };
-
-// ../packages/workbench/src/components/palette/palette-group-state.tsx
-export function PaletteGroupProvider(props: { children: React.ReactNode }): JSX.Element;
-export function usePaletteGroup(id: string): [boolean, () => void];
 ```
 
 The parser functions never throw; every rejection is `null`. `validate.ts` rejects an element whose
@@ -435,11 +422,9 @@ through `elementTelemetryType`), `Element·Used·Video` on play or load.
 
 ## Assets and external resources
 
-| Resource                               | Source                                                                                                  | Licence / terms             | Loaded                       |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------- | ---------------------------- |
-| YouTube poster                         | `https://i.ytimg.com/vi/<id>/hqdefault.jpg`                                                             | YouTube Terms of Service    | On render of a YouTube embed |
-| YouTube player                         | `https://www.youtube-nocookie.com/embed/<id>`                                                           | YouTube API Terms           | On play                      |
-| Vimeo / Loom / Figma / Google players  | provider embed URLs above                                                                               | Each provider's embed terms | On **Load embed**            |
-| Play badge, glyphs, draw cursor        | inline SVG and `Glyph` in `VideoView.tsx`, SVG string in `draw-mode.ts`                                 | Repository MIT              | Bundled                      |
-| YouTube, Vimeo, Loom, Figma tile marks | JSX SVG in `embed-tile-art.tsx`                                                                         | Repository MIT              | Bundled                      |
-| Google Docs, Website tile icons        | `lucideFileText`, `lucideGlobe` in `../packages/icons/src/lucide.generated.ts` (`lucide-static` 1.52.0) | ISC (Lucide)                | Bundled                      |
+| Resource                              | Source                                                                  | Licence / terms             | Loaded                       |
+| ------------------------------------- | ----------------------------------------------------------------------- | --------------------------- | ---------------------------- |
+| YouTube poster                        | `https://i.ytimg.com/vi/<id>/hqdefault.jpg`                             | YouTube Terms of Service    | On render of a YouTube embed |
+| YouTube player                        | `https://www.youtube-nocookie.com/embed/<id>`                           | YouTube API Terms           | On play                      |
+| Vimeo / Loom / Figma / Google players | provider embed URLs above                                               | Each provider's embed terms | On **Load embed**            |
+| Play badge, glyphs, draw cursor       | inline SVG and `Glyph` in `VideoView.tsx`, SVG string in `draw-mode.ts` | Repository MIT              | Bundled                      |

@@ -1,17 +1,7 @@
 import { type TextAlignX, type TextAlignY } from '@livehuddle/document';
 import { AlignIcon } from '@/components/palette/palette-icons';
 import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hover-preview';
-import { useState } from 'react';
 import { HoverCard } from '@livehuddle/ui';
-import type { StandardTone } from '@livehuddle/document';
-import { ColourPopover } from '@/components/colour/ColourPopover';
-import { SwatchChip } from '@liveworkspace/workbench/components/colour/ColourSwatch';
-import {
-  standardGroup,
-  standardOptions,
-} from '@liveworkspace/workbench/components/colour/colour-options';
-import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
-import { useDocumentColours } from '@/hooks/ui/useDocumentColours';
 
 // The theme-tinted palette tile + its tint context moved to
 // PaletteIconButton.tsx; re-exported so existing imports keep working.
@@ -84,92 +74,5 @@ export function AlignmentGrid({
         );
       })}
     </div>
-  );
-}
-
-// A colour well opening the one colour picker (docs/specs/004-interface-design/colour-picker.md)
-// in a popover under its trigger: the canvas and pattern colours here. Free colours, so it offers both tones of the standard colours (soft first, for
-// backgrounds), by hex, for the canvas behind; Custom colours; and +. A pick closes it and hands focus
-// back to the trigger.
-function useColourWell({
-  label,
-  value,
-  onChange,
-  tones = ['soft', 'strong'],
-}: {
-  label: string;
-  value: string;
-  onChange: (color: string) => void;
-  tones?: readonly StandardTone[];
-}) {
-  const [open, setOpen] = useState(false);
-  // The trigger, held in state (a callback ref) so the popover can anchor to it during render.
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const appearance = useCanvasSurface();
-  const yours = useDocumentColours();
-  const standard =
-    tones.length === 1
-      ? [standardGroup(tones[0]!, appearance, 'hex')]
-      : tones.map((tone) => ({
-          heading: TONE_HEADING[tone],
-          options: standardOptions(tone, appearance, 'hex'),
-        }));
-  const popover =
-    open && anchor ? (
-      <ColourPopover
-        anchor={anchor}
-        label={label}
-        value={value}
-        standard={standard}
-        yours={yours}
-        onClose={() => setOpen(false)}
-        onPick={(hex) => {
-          onChange(hex);
-          setOpen(false);
-          anchor.focus();
-        }}
-      />
-    ) : null;
-  return { open, toggle: () => setOpen((o) => !o), setTrigger: setAnchor, popover };
-}
-
-const TONE_HEADING: Record<StandardTone, string> = {
-  soft: 'Light',
-  strong: 'Dark',
-};
-
-export function ColorSwatch({
-  label,
-  value,
-  onChange,
-  tones,
-}: {
-  label: string;
-  value: string;
-  onChange: (color: string) => void;
-  tones?: readonly StandardTone[];
-}) {
-  const { open, toggle, setTrigger, popover } = useColourWell({
-    label: `${label} colour`,
-    value,
-    onChange,
-    tones,
-  });
-  return (
-    <>
-      <button
-        ref={setTrigger}
-        type="button"
-        aria-label={`${label} colour`}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={toggle}
-        className="relative flex flex-1 cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-      >
-        <SwatchChip colour={value} small />
-        <span className="flex-1">{label}</span>
-      </button>
-      {popover}
-    </>
   );
 }

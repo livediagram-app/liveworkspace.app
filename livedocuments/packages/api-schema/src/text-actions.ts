@@ -108,8 +108,6 @@ export const TEXT_ACTION_ERRORS = [
 ] as const;
 export type TextActionError = (typeof TEXT_ACTION_ERRORS)[number];
 
-export type TextActionErrorBody = { error: TextActionError; message: string };
-
 /** The characters of the blocks, a newline between two blocks counted. */
 export function aiTextLength(blocks: readonly AiTextBlock[]): number {
   let n = Math.max(0, blocks.length - 1);

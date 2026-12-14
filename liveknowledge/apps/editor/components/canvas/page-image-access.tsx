@@ -12,7 +12,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { LaidOutPage } from '@liveknowledge/document';
 import { apiFetchImageBlobUrl, releaseImageBlobUrl } from '@/lib/api-client';
 
 type PageImageAccess = { ownerId: string; documentId: string; shareCode: string | null };
@@ -35,33 +34,13 @@ export function PageImageAccessProvider({
 
 /** The image store's access for this canvas; null where it has none (a preview, a test), where a
  *  picture paints as its tone and the Image category offers nothing to pick with. */
-export function usePageImageAccess(): PageImageAccess | null {
+function usePageImageAccess(): PageImageAccess | null {
   return useContext(PageImageAccessContext);
 }
 
-// The gallery pictures the pages paint (an offline document's inline bytes need no fetch).
-function galleryIds(pages: readonly LaidOutPage[]): string[] {
-  const ids = new Set<string>();
-  for (const p of pages) {
-    const fill = p.background?.fill;
-    if (fill?.kind === 'image' && !fill.imageId.startsWith('data:')) ids.add(fill.imageId);
-  }
-  return [...ids].sort();
-}
-
-/**
- * Each page picture's blob URL by gallery id, fetched once when it first appears on a page and
- * revoked once no page paints it (or the canvas goes). Never refetched by a pan, a zoom or a
- * re-render, nor when another picture comes or goes: each id is fetched on its own.
- */
-export function usePageImageSources(
-  pages: readonly LaidOutPage[],
-): (imageId: string) => string | undefined {
-  return useImageSources(galleryIds(pages));
-}
-
-/** Each gallery picture's blob URL by id (see usePageImageSources): fetched once while it is
- *  wanted, revoked once it is not. Inline bytes (`data:` ids) are left to the caller. */
+/** Each gallery picture's blob URL by id: fetched once when it is first wanted (never refetched by a re-render,
+ *  nor when another picture comes or goes), revoked once it is not. Inline bytes (`data:` ids) are left to the
+ *  caller. */
 export function useImageSources(ids: readonly string[]): (imageId: string) => string | undefined {
   const access = usePageImageAccess();
   const key = [...new Set(ids.filter((id) => !id.startsWith('data:')))].sort().join('\n');

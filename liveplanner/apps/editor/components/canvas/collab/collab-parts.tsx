@@ -36,8 +36,6 @@ const svg = (size: number, children: React.ReactNode) => (
   </Glyph>
 );
 export const CheckGlyph = ({ size = 12 }: GlyphProps) => svg(size, <path d="m3.5 8.5 3 3 6-7" />);
-export const SendGlyph = ({ size = 12 }: GlyphProps) =>
-  svg(size, <path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" />);
 // A speech bubble with a typing ellipsis: a conversation.
 export const DiscussGlyph = ({ size = 12 }: GlyphProps) =>
   svg(

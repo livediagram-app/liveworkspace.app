@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   APP_FILE_FORMATS,
   APP_NAMES,
-  appNameOfSite,
   driveFileName,
   formatOfKind,
   formatOfMime,
@@ -93,14 +92,6 @@ describe('isAppName', () => {
       expect(isAppName(value)).toBe(false);
     }
     expect(isAppName(undefined)).toBe(false);
-  });
-});
-
-describe('appNameOfSite', () => {
-  it('drops the .app', () => {
-    expect(appNameOfSite('livediagram.app')).toBe('livediagram');
-    expect(appNameOfSite('liveplanner.app')).toBe('liveplanner');
-    expect(appNameOfSite('livehuddle.app')).toBe('livehuddle');
   });
 });
 

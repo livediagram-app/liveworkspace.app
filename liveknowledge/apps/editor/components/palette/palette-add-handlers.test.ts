@@ -20,9 +20,8 @@ describe('pickPaletteAddHandlers', () => {
 
   it('keeps an optional handler that is absent as absent', () => {
     const bag = Object.fromEntries(
-      PALETTE_ADD_HANDLER_KEYS.filter((k) => k !== 'onAddImage').map((k) => [k, () => k]),
+      PALETTE_ADD_HANDLER_KEYS.filter((k) => k !== 'onCancelDraw').map((k) => [k, () => k]),
     ) as unknown as PaletteAddHandlers;
-    // No image uploads on this deployment: the image tiles must still hide.
-    expect(pickPaletteAddHandlers(bag).onAddImage).toBeUndefined();
+    expect(pickPaletteAddHandlers(bag).onCancelDraw).toBeUndefined();
   });
 });

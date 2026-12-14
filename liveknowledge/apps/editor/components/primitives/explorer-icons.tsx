@@ -10,11 +10,9 @@ import {
   TrashIcon as SharedTrashIcon,
 } from '@liveknowledge/ui';
 import {
-  lucideAppWindow,
   lucideCloudUpload,
   lucideDownload,
   lucideExternalLink,
-  lucideHouse,
   lucideImage,
   lucideShare2,
 } from '@liveworkspace/icons/lucide';
@@ -68,8 +66,6 @@ export const ImageIcon = lucideGlyph(lucideImage, 13);
 export { TeamIcon } from '@liveknowledge/ui';
 // The sidebar rows of docs/specs/013-workspace/explorer-structure.md: Home, My
 // documents (a root folder), Library, and Offline (a browser window).
-export const HomeIcon = lucideGlyph(lucideHouse, 13);
-export const ThisBrowserIcon = lucideGlyph(lucideAppWindow, 13);
 
 // ---------- Verbs ----------------------------------------------------
 

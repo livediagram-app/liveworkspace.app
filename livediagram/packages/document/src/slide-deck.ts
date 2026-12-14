@@ -163,11 +163,6 @@ export function presentableSlides(
   return out;
 }
 
-/** Every tab a deck reaches into — what Start must have loaded before it runs. */
-export function deckTabIds(deck: Deck): Set<TabId> {
-  return new Set(deck.slides.map((s) => s.tabId));
-}
-
 /**
  * Re-point every slide on a re-minted tab (old → new in `tabIdMap`), the deck's
  * half of what remapTabLinks does for element links.

@@ -333,7 +333,8 @@ const RETIRED_PARTS_OFFER_TYPE = 'RetiredPartsOffer';
 // Comments, assigned actions, links and notes, and the Explorer's Inbox (Work Tracker #714, livehuddle/docs/specs/
 // 002-project-scope/not-in-livehuddle.md "Comments, actions, links and notes"): every Comment, Note, Action and Inbox
 // (Activity) event, the Settings rows of the Collaborate Panel, the element indicators and the three emails about
-// them, and the Assign Action dialog's sign-in nudge. Nothing in livehuddle sends any of them now.
+// them, the new-comment email (its send deleted on 2026-12-14), and the Assign Action dialog's sign-in nudge. Nothing in
+// livehuddle sends any of them now.
 const COLLAB_CATEGORIES = new Set(['Comment', 'Note', 'Action', 'Activity']);
 const COLLAB_UI = new Set([
   'Toggled|CollaboratePanelOn',
@@ -350,6 +351,7 @@ const COLLAB_UI_PREFIX = /^Changed\|ElementIndicators/;
 
 function isCollabEvent(category: string, action: string, type: string | null): boolean {
   if (COLLAB_CATEGORIES.has(category)) return true;
+  if (category === 'Email') return action === 'Sent' && type === 'CommentNotification';
   if (category !== 'UI') return false;
   const key = `${action}|${type ?? ''}`;
   return COLLAB_UI.has(key) || COLLAB_UI_PREFIX.test(key);
@@ -570,6 +572,20 @@ const UNSENT_SPACE_TRIMS = new Set([
   'UI|Opened|SuggestSendToPlan',
   'UI|Used|SuggestSendToPlan',
   'UI|Closed|SuggestSendToPlan',
+  // Tab Style's own setters, left unwired when the dialog went and deleted on 2026-12-14: a look (named, seasonal
+  // or the Mashup), Apply to All Tabs, the tab's finish, font and default text size, and the canvas sliders.
+  'Tab|Changed|Look',
+  'Tab|Changed|SeasonalLook',
+  'Tab|Changed|Mashup',
+  'Tab|Changed|AllTabs',
+  'Tab|Changed|Finish',
+  'Tab|Changed|Font',
+  'Tab|Changed|DefaultTextSize',
+  'Canvas|Changed|BackgroundColor',
+  'Canvas|Changed|BackgroundOpacity',
+  'Canvas|Changed|PatternColor',
+  'Canvas|Changed|BackgroundPatternScale',
+  'Canvas|Changed|WallColor',
 ]);
 // The Format panel's options (`UI·Changed·Format<Option>`), which went with the painter.
 const FORMAT_PAINTER_OPTION = /^Format[A-Z]/;

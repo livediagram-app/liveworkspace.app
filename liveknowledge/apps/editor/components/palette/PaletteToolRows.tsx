@@ -18,7 +18,7 @@ import type { PendingDraw } from '@/lib/draw-mode';
 import type { PaletteTileDef } from './palette-tile-defs';
 import { tileCaption } from '@liveworkspace/workbench/components/palette/tile-caption';
 import { tileDragStart } from './palette-tile-drag';
-import { tileActive, tileHandler, visibleTiles, type PaletteTileActions } from './PaletteTileGrid';
+import { tileActive, tileHandler, type PaletteTileActions } from './PaletteTileGrid';
 import { PointerWords } from '@liveworkspace/workbench/components/palette/PointerWords';
 
 function PaletteToolRow({
@@ -115,10 +115,9 @@ export function PaletteToolRows({
   // focus, so the caller drives it.
   activeIndex?: number;
 }) {
-  const defs = visibleTiles(tiles, actions.hasImage);
   return (
     <div className="flex flex-col gap-0.5">
-      {defs.map((def, i) => (
+      {tiles.map((def, i) => (
         <PaletteToolRow
           key={def.id}
           def={def}

@@ -2,7 +2,7 @@
 // never refuses a form for one bad part: the part is dropped or capped, so a form from an older or newer editor, an
 // agent or a hand-edited file still opens.
 import { CUSTOM_FIELD_ID_PATTERN, ITEM_TYPE_PATTERN } from '@liveplanner/items';
-import { COVER_CREDIT_MAX, parsePageCover } from '@liveworkspace/page-background/cover';
+import { parsePageCover } from '@liveworkspace/page-background/cover';
 import { AXIS_ID_PATTERN, SHEET_ID_PATTERN } from '@liveplanner/sheets';
 import {
   FORM_DESCRIPTION_MAX,
@@ -60,7 +60,6 @@ export const CONTENT_TEXT_MAX = 2000;
 export const LINK_URL_MAX = 2048;
 export const LINK_LABEL_MAX = 60;
 export const CHECK_LABEL_MAX = 120;
-export const CREDIT_MAX = COVER_CREDIT_MAX;
 
 // A sheet form's remembered columns (forms.md "Linked by column, not by heading"): `#`, `at` or a question id, each to
 // a column id; anything else dropped, at most SHEET_COLUMNS_MAX kept, absent when none is left.

@@ -31,7 +31,7 @@ export function flyoutColumns(categoryId: string): number {
   return GRID_COLUMNS[categoryId] ?? 5;
 }
 
-/** A card category's columns: one for a short list (Media's two), so its flyout is narrow; two otherwise. */
+/** A card category's columns: one for a short list, so its flyout is narrow; two otherwise. */
 export const SHORT_CARD_LIST = 3;
 export function flyoutCardColumns(tileCount: number): 1 | 2 {
   return tileCount <= SHORT_CARD_LIST ? 1 : 2;
@@ -42,13 +42,7 @@ export function flyoutCardColumns(tileCount: number): 1 | 2 {
 const TAGLINES: Readonly<Record<string, string>> = {
   shapes: 'The basics, the flowchart vocabulary and more.',
   write: 'Words in the drawing: text, notes and comments.',
-  draw: 'Sketch, outline and connect by hand.',
-  build: 'Frames, stacks and tables that hold other work.',
   concepts: 'Ideas laid out as one element that arranges itself.',
-  technology: 'Cloud and infrastructure marks for architecture.',
-  media: 'Pictures and people.',
-  data: 'Charts and meters that read at a glance.',
-  components: 'Ready-made blocks that follow the theme.',
 };
 
 export function flyoutTagline(categoryId: string, fallback: string): string {
@@ -58,28 +52,13 @@ export function flyoutTagline(categoryId: string, fallback: string): string {
 // A group's name, by the tile that starts it: a category splits into groups where a tile ends one (`dividerAfter`,
 // the strip's fixed dividers), and the same tile starts the same kind of group whichever mode's layout it is in.
 // A category shows its groups only when every one is named; otherwise it is one block, so a layout whose dividers
-// fall elsewhere (Workshop's Write) never shows half its groups headed and half bare.
+// fall elsewhere never shows half its groups headed and half bare.
 const GROUP_NAMES: Readonly<Record<string, string>> = {
   'shapes:square': 'Basics',
   'shapes:cylinder': 'Flowchart',
   'shapes:cloud': 'More Shapes',
   'tools:text-title': 'Text',
   'tools:sticky': 'Notes',
-  'tools:polygon': 'Outlines',
-  'tools:arrow': 'Connectors',
-  'tools:table': 'Tables',
-  'tools:stack': 'Layout',
-  'components:hero': 'Layout',
-  'tools:code-block': 'Code',
-  'tools:checklist': 'Lists',
-  'components:card': 'Page Blocks',
-  // Page Blocks where a layout leaves out the Card and the Badge.
-  'components:step': 'Page Blocks',
-  'tools:image': 'Pictures',
-  'media:embed-youtube': 'Embeds',
-  'tools:avatar': 'People',
-  'data:pie': 'Charts',
-  'data:progress-bar': 'Meters',
 };
 
 type FlyoutGroup = { id: string; title: string | null; tiles: PaletteTileDef[] };

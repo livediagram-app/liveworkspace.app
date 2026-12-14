@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_SETTING_KEYS } from '@liveworkspace/settings';
-import { APP_SITES } from '@liveworkspace/sites';
-import { SETTINGS_PARAM } from './explorer/host';
 import {
   ACCESSIBILITY_ROWS,
-  appSettingsLinks,
   EDITOR_ONLY_KEYS,
   IN_APP_ROWS,
   NOTIFICATION_ROWS,
@@ -48,21 +45,6 @@ describe('the settings catalogue', () => {
     for (const row of rows) {
       expect(row.label.length, row.key).toBeGreaterThan(3);
       expect(row.description, row.key).toMatch(/\.$/);
-    }
-  });
-});
-
-describe('each app’s own settings', () => {
-  it('links to every app, at its Explorer Home', () => {
-    const links = appSettingsLinks();
-    expect(links.map((l) => l.id)).toEqual(APP_SITES.map((s) => s.id));
-    for (const link of links) expect(link.href).toMatch(/^https?:\/\/[^/]+\/explorer\/home$/);
-  });
-
-  it('never links to a Settings deep link, which the Explorer sends straight back here', () => {
-    for (const link of appSettingsLinks()) {
-      const url = new URL(link.href);
-      expect(url.searchParams.has(SETTINGS_PARAM)).toBe(false);
     }
   });
 });

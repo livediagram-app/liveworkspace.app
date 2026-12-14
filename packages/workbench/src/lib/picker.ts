@@ -99,20 +99,6 @@ export function spinReel<C extends PickerCandidate>(candidates: C[], result: C, 
   return reel;
 }
 
-// When each frame lands, in ms from the press. The gaps GROW towards the end (a
-// quadratic ease-out), which is what makes it read as a wheel slowing to a stop
-// rather than a list flicked at a constant rate, the last few names are the
-// ones the room is actually watching.
-export function spinFrameDelays(frameCount: number, totalMs = PICKER_SPIN_MS): number[] {
-  if (frameCount <= 0) return [];
-  const delays: number[] = [];
-  for (let i = 0; i < frameCount; i++) {
-    const progress = i / frameCount;
-    delays.push(Math.round(totalMs * progress * progress));
-  }
-  return delays;
-}
-
 // What a canvas offers one viewer for a picker (each editor's useBehaviourElements.pickerFor).
 export type PickerOffer<C extends PickerCandidate = PickerCandidate> = {
   candidates: C[];

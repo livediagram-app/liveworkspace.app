@@ -13,7 +13,7 @@ import type { PaletteTileDef } from './palette-tile-defs';
 // blurb, collapsed groups); which tiles it holds is the page kind's palette layout's call
 // (palette-layouts.ts, docs/specs/007-editor/pages-mode.md "The palette's kind"), handed in
 // as `tiles`. The
-// search-driven tabs (Icons / Stickers / Technology) have their own files since they
+// search-driven tab (Icons, with its Stickers side) has its own files since they
 // own their search state.
 //
 // There is no longer a Tools tab (docs/specs/010-palette/palette-top-level-categories.md): every group it held graduated to
@@ -30,28 +30,14 @@ export function PaletteShapesTab({ pendingDraw, actions, tiles }: TabProps) {
   return <PaletteTileGrid tiles={tiles} actions={actions} pendingDraw={pendingDraw} />;
 }
 
-// The structural elements (docs/specs/010-palette/build-category.md): Stack, Table, Sankey.
-// Rows with a blurb rather than a bare icon grid: these are all "a container
-// that holds other work", so the picture alone doesn't separate them.
-export function PaletteBuildTab({ pendingDraw, actions, tiles }: TabProps) {
-  return <PaletteToolRows tiles={tiles} actions={actions} pendingDraw={pendingDraw} />;
-}
-
 // The wordy elements (docs/specs/010-palette/palette-top-level-categories.md): Text, Sticky Note, Pointer Note.
 export function PaletteWriteTab({ pendingDraw, actions, tiles }: TabProps) {
   return <PaletteToolRows tiles={tiles} actions={actions} pendingDraw={pendingDraw} />;
 }
 
-// The gesture tools (docs/specs/010-palette/palette-top-level-categories.md): the three pens, Polygon, Arrow, Line. Separate
-// from Write because these are things you pick up and drag, not things you
-// drop and type into.
-export function PaletteDrawTab({ pendingDraw, actions, tiles }: TabProps) {
-  return <PaletteToolRows tiles={tiles} actions={actions} pendingDraw={pendingDraw} />;
-}
-
 // Charts, meters and tables (docs/specs/009-elements/pie-chart.md, docs/specs/010-palette/palette-top-level-categories.md): pie / bar / line charts,
-// progress bars and rings, ratings, and the editable grid. Rows with a blurb,
-// like Build: "Pie" and "Donut" name the picture but not the job, and
+// progress bars and rings, ratings, and the editable grid. Rows with a blurb:
+// "Pie" and "Donut" name the picture but not the job, and
 // "Proportions of a whole" vs "How far along something is" is the thing you
 // are actually choosing between.
 export function PaletteDataTab({ pendingDraw, actions, tiles }: TabProps) {

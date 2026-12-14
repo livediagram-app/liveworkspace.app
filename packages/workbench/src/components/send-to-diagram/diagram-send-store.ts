@@ -2,7 +2,6 @@
 // send-to-diagram.md "The chip", "Sending again"): read once when the editor opens the item, then again after a send
 // from here. Never polled. A module-level store, as Send to Plan's: one editor runs per page, and the chips sit in the
 // writing, far from the picker. Named only by an editor whose app drafts diagrams, so no other app makes the read.
-import { useSyncExternalStore } from 'react';
 import {
   diagramSendElement,
   type DiagramSend,
@@ -100,13 +99,4 @@ export function onDiagramSendsChanged(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
-}
-
-/** The diagram sends of an element, newest first; live. */
-export function useElementDiagramSends(elementId: string | null): readonly DiagramSend[] {
-  return useSyncExternalStore(
-    onDiagramSendsChanged,
-    () => (elementId ? elementDiagramSends(elementId) : EMPTY),
-    () => EMPTY,
-  );
 }

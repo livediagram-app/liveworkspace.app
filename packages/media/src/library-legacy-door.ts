@@ -8,7 +8,6 @@ import { LIBRARY_PREVIEW_BYTES_MAX, type LegacyShapeLibrary } from './library';
 // The most drawings one answer carries, in bytes of SVG: a person's 100 libraries of 1,000 shapes are never all drawn
 // on one list. Shapes past it show their title alone.
 export const LEGACY_PREVIEWS_MAX_BYTES = 600_000;
-export const LEGACY_DOOR_PATH = '/api/internal/shape-libraries';
 
 type StoredLibrary = Omit<LegacyShapeLibrary, 'previews'>;
 

@@ -11,7 +11,7 @@ import {
 import { ADDED_TINT_MS, BoardColumnsSection, columnsInsertAfter } from './BoardColumnsSection';
 import {
   subscribeColumnSettingsRequest,
-  takeColumnSettingsRequest,
+  takeColumnSettingsRequestOf,
 } from './column-settings-request';
 
 // docs/specs/026-plan/plan-board.md "The board's own settings": the Columns section lists the board's columns and
@@ -112,7 +112,7 @@ describe('BoardColumnsSection', () => {
     off();
     expect(onClose).toHaveBeenCalled();
     expect(heard).toHaveBeenCalled();
-    expect(takeColumnSettingsRequest('doing')).toBe(true);
+    expect(takeColumnSettingsRequestOf('doing')).not.toBeNull();
   });
 
   it('adds an existing status before the done column', () => {

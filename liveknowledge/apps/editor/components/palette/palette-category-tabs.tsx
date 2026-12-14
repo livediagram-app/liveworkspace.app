@@ -4,27 +4,15 @@
 // (palette-layouts) with the body it swaps in. Lifted out of the old CommandPalette, which was 562 lines with this inline as
 // its largest single expression.
 //
-// A function rather than a const because two are SEARCHABLE catalogues (Icons, which holds the
-// stickers too, and Technology) whose bodies need their query, results and add-handlers. The rest
-// need only the shared pendingDraw + tile actions, so those two arrive as their own small bundles
-// instead of loose parameters.
+// A function rather than a const because Icons (which holds the stickers too) is a SEARCHABLE catalogue
+// whose body needs its query, results and add-handlers. The rest need only the shared pendingDraw + tile
+// actions, so the Icons deps arrive as their own small bundle instead of loose parameters.
 //
 // Order IS layout: the category bar draws the categories in the layout's order, with a divider
 // where `group` (the band) changes.
 
-import { LibraryPaletteTab } from '@liveworkspace/workbench/components/library/LibraryPaletteTab';
-import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
-import { TechPickerTab } from '@/components/palette/TechPickerTab';
-import {
-  PaletteDataTab,
-  PaletteMediaTab,
-  PaletteDrawTab,
-  PaletteBuildTab,
-  PaletteWriteTab,
-  PaletteShapesTab,
-  PaletteComponentsTab,
-} from '@/components/palette/palette-create-tabs';
+import { PaletteWriteTab, PaletteShapesTab } from '@/components/palette/palette-create-tabs';
 import type { ComponentProps } from 'react';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { PaletteTileGrid, type PaletteTileActions } from '@/components/palette/PaletteTileGrid';
@@ -41,10 +29,6 @@ type IconDeps = Pick<
   iconQuery: string;
   setIconQuery: (q: string) => void;
 };
-type TechDeps = Pick<
-  ComponentProps<typeof TechPickerTab>,
-  'addTechIcon' | 'techQuery' | 'setTechQuery' | 'techResults'
->;
 
 export function paletteCategoryTabs(
   deps: {
@@ -52,16 +36,12 @@ export function paletteCategoryTabs(
     categories: ResolvedPaletteCategory[];
     pendingDraw: PendingDraw | null | undefined;
     tileActions: PaletteTileActions;
-    // Places an item from the Library.
-    insertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
-  } & IconDeps &
-    TechDeps,
+  } & IconDeps,
 ) {
   const {
     categories,
     pendingDraw,
     tileActions,
-    insertLibraryItem,
     addIcon,
     iconQuery,
     setIconQuery,
@@ -69,10 +49,6 @@ export function paletteCategoryTabs(
     loading: iconCatalogsLoadedInverse,
     addSticker,
     stickerResults,
-    addTechIcon,
-    techQuery,
-    setTechQuery,
-    techResults,
   } = deps;
   // The Icons body takes `loading`; the caller holds the loaded flag.
   const iconCatalogsLoaded = !iconCatalogsLoadedInverse;
@@ -84,9 +60,6 @@ export function paletteCategoryTabs(
   const bodyFor = (c: ResolvedPaletteCategory): React.ReactNode => {
     const tiles = c.tiles ?? [];
     switch (c.id) {
-      case 'library':
-        // The Library every app shares (liveworkspace/docs/specs/006-media/libraries.md).
-        return <LibraryPaletteTab onInsert={insertLibraryItem} />;
       case 'icons':
         return (
           <IconsCategoryTab
@@ -100,30 +73,10 @@ export function paletteCategoryTabs(
             loading={!iconCatalogsLoaded}
           />
         );
-      case 'technology':
-        return (
-          <TechPickerTab
-            addTechIcon={addTechIcon}
-            techQuery={techQuery}
-            setTechQuery={setTechQuery}
-            techResults={techResults}
-            loading={!iconCatalogsLoaded}
-          />
-        );
       case 'shapes':
         return <PaletteShapesTab {...tab} tiles={tiles} />;
-      case 'build':
-        return <PaletteBuildTab {...tab} tiles={tiles} />;
       case 'write':
         return <PaletteWriteTab {...tab} tiles={tiles} />;
-      case 'draw':
-        return <PaletteDrawTab {...tab} tiles={tiles} />;
-      case 'media':
-        return <PaletteMediaTab {...tab} tiles={tiles} />;
-      case 'components':
-        return <PaletteComponentsTab {...tab} tiles={tiles} />;
-      case 'data':
-        return <PaletteDataTab {...tab} tiles={tiles} />;
       default:
         return <PaletteTileGrid {...tab} tiles={tiles} />;
     }

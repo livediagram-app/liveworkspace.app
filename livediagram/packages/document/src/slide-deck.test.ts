@@ -4,7 +4,6 @@ import {
   appendToStoredPresentation,
   mergeSlides,
   parseSlides,
-  deckTabIds,
   firstDeck,
   parseStoredPresentation,
   presentableSlides,
@@ -183,15 +182,6 @@ describe('slideName', () => {
   });
   it('uses the given name', () => {
     expect(slideName(slide({ name: 'Why now' }), 3)).toBe('Why now');
-  });
-});
-
-describe('deckTabIds', () => {
-  it('is every tab the deck reaches, de-duplicated', () => {
-    const deck: Deck = {
-      slides: [slide({ tabId: 'a' }), slide({ tabId: 'c' }), slide({ tabId: 'a' })],
-    };
-    expect([...deckTabIds(deck)].sort()).toEqual(['a', 'c']);
   });
 });
 

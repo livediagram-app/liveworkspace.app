@@ -107,11 +107,3 @@ export const LIVE_EMBED_ELEMENT_CHECKS: readonly FieldCheck[] = [
   ...LIVE_EMBED_CHECKS,
   ...LIVE_EMBED_TAB_CHECKS,
 ];
-
-// A Community copy keeps the snapshot and loses the link (live-embeds.md "Snapshots"), so a stranger is told of no
-// other item and nothing can open it.
-export function withoutLiveItem<T extends { liveItem?: unknown }>(el: T): T {
-  if (el.liveItem === undefined) return el;
-  const { liveItem: _drop, ...rest } = el;
-  return rest as T;
-}

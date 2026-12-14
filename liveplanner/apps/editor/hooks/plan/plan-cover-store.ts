@@ -1,7 +1,7 @@
 'use client';
 
 // Whether a Plan board or view covers the canvas (docs/specs/026-plan/plan-board.md "Maximised board", "Fill Tab"),
-// kept out of PlanContext so the chrome that asks (the selection toolbars, the Map, the palette, the keyboard) and
+// kept out of PlanContext so the chrome that asks (the selection toolbars, the Map, the keyboard) and
 // the boards re-render only when the answer changes, never on an element added or moved. A module store, like
 // maximised-plan.ts: the open tab's board filling it, published by usePlanCoverWiring; the
 // maximised element comes from maximised-plan.ts.
@@ -55,15 +55,7 @@ export function isCanvasCovered(): boolean {
   );
 }
 
-// A board fills the tab (docs/specs/026-plan/plan-board.md "The palette follows what fills the screen"): the palette
-// narrows to Cards, since cards land only on a board. A maximised board is the person's view for a moment and keeps
-// the mode's palette.
-export function isBoardFillingTab(): boolean {
-  return cover.fillTabKind === 'Board';
-}
-
-// A Sheet covers the canvas (maximised or filling its tab): the zoom controls zoom its cells (sheet-zoom.ts), and the
-// palette is hidden, since nothing it offers lands in a Sheet.
+// A Sheet covers the canvas (maximised or filling its tab): the zoom controls zoom its cells (sheet-zoom.ts).
 export function isSheetCovering(): boolean {
   return getMaximisedPlanKind() === 'Sheet' || cover.fillTabKind === 'Sheet';
 }

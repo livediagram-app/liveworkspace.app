@@ -274,7 +274,7 @@ Writes an article's text from **Markdown**.
 - **Locked** article pages refuse it (`page_locked`).
 - **On a stack of flashcards** each card is an article of its own: `article` names a card by flow id or title (an
   unknown or ambiguous name is refused saying "cards"), `new: true` adds a card after the last, a size other than
-  `card` or a portrait orientation is refused (`size_not_offered`), and the blocks go through `flashcardBlocks`: page
+  `card` or a portrait orientation is refused (`size_not_offered`), and the blocks go through `flashcardCut`: page
   breaks, zones and contents blocks are left out and a table is written as a list, the answer saying so. A card never flows: writing
   past its foot is kept, and the editor marks it Too long.
 - **How easily it reads**: every article summary (`write_article`'s answer, `change_pages`', the `pages` view)

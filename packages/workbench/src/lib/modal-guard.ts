@@ -45,8 +45,3 @@ export function openModalCount(): number {
 export function useOpenModalCount(): number {
   return useSyncExternalStore(listeners.subscribe, openModalCount, () => 0);
 }
-
-// Whether any modal dialog is open, re-rendering as that changes.
-export function useAnyModalOpen(): boolean {
-  return useSyncExternalStore(listeners.subscribe, anyModalOpen, () => false);
-}

@@ -2,7 +2,6 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { EditorView } from 'prosemirror-view';
 import { isContinuousPage, type ArticleNotePlace } from '@liveknowledge/document';
 import { continuousHeightNeeded } from '@/lib/article/continuous-page-height';
-import { noteArticleLaidOut } from '@/lib/article/article-editor-store';
 import { columnAt, pagePlaceOf } from '@/lib/article/article-flow-geometry';
 import { writingScale } from './article-editor-handle';
 import { measureRepeats } from '@/lib/article/article-table-repeat';
@@ -29,7 +28,6 @@ type MeasureContext = {
   notesRef: MutableRefObject<FootnoteNotes | null>;
   footTries: MutableRefObject<number>;
   lastLocal: MutableRefObject<number>;
-  announced: MutableRefObject<boolean>;
   scheduleMeasure: () => void;
   setCutOff: Dispatch<SetStateAction<boolean>>;
 };
@@ -46,7 +44,6 @@ export function measureArticleLayout({
   notesRef,
   footTries,
   lastLocal,
-  announced,
   scheduleMeasure,
   setCutOff,
 }: MeasureContext): void {
@@ -146,9 +143,4 @@ export function measureArticleLayout({
     notes,
     local,
   });
-  // The first layout (and the one after web fonts land) is news to the Map and the thumbnails.
-  if (!announced.current) {
-    announced.current = true;
-    noteArticleLaidOut();
-  }
 }

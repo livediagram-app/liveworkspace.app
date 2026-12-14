@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PaletteTile, type PaletteTileActions } from './PaletteTileGrid';
-import { tileById } from './palette-tile-defs';
+import { PALETTE_TILES } from './palette-tile-defs';
 
 // A tile with a static reason is greyed out, focusable and inert.
 afterEach(cleanup);
@@ -10,10 +10,13 @@ afterEach(cleanup);
 describe('a disabled palette tile', () => {
   it('honours a static reason on any tile', () => {
     const addShape = vi.fn();
-    const actions = { addShape, hasImage: false } as unknown as PaletteTileActions;
+    const actions = { addShape } as unknown as PaletteTileActions;
     render(
       <PaletteTile
-        def={{ ...tileById('shapes:square')!, disabled: { reason: 'Not here' } }}
+        def={{
+          ...PALETTE_TILES.find((t) => t.id === 'shapes:square')!,
+          disabled: { reason: 'Not here' },
+        }}
         actions={actions}
         pendingDraw={null}
       />,

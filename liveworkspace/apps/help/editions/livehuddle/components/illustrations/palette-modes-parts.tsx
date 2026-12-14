@@ -37,11 +37,6 @@ export function FootprintsGlyph({ on = false }: { on?: boolean }) {
   );
 }
 
-/** The width `EditWalkToggle` draws at: icons and labels on a desktop, icons alone on a phone. */
-export function editWalkToggleWidth(labels = true, labelSize = 8.5): number {
-  return 2 * toggleSegmentWidth(labels, labelSize) + 4;
-}
-
 function toggleSegmentWidth(labels: boolean, labelSize: number): number {
   // A glyph, then the four-letter name at roughly 0.53em a character.
   return labels ? Math.round(22 + 4 * labelSize * 0.53) : 24;

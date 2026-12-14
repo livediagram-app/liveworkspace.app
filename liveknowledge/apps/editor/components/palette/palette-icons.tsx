@@ -13,12 +13,7 @@
 
 import type { TextAlignX, TextAlignY } from '@liveknowledge/document';
 
-import { Glyph, Prims } from '@liveknowledge/ui';
-
-import { MODE_GLYPHS } from '@liveworkspace/icons/mode-glyphs';
-
-// Palette glyphs draw at 14px in toolbars and menus; the tile grid asks for its own step.
-type IconSizeProps = { size?: number };
+import { Glyph } from '@liveknowledge/ui';
 
 // The text style glyphs, the workbench's one copy.
 export {
@@ -28,32 +23,6 @@ export {
   UnderlineIcon,
   ScaleIcon,
 } from '@liveworkspace/workbench/components/palette/text-style-icons';
-
-export function PanIcon({ size = 14 }: IconSizeProps = {}) {
-  return <ModeGlyphIcon mode="pan" size={size} />;
-}
-
-export function SelectIcon({ size = 14 }: IconSizeProps = {}) {
-  return <ModeGlyphIcon mode="select" size={size} />;
-}
-
-// Slide Deck (docs/specs/012-collaboration/presentation-mode.md): a card with a smaller one behind it, which is what a
-// deck IS. Deliberately not a "play" triangle — the tool opens the workbench
-// where you build slides, and only the Start button inside it presents.
-export function SlideDeckIcon() {
-  return (
-    <Glyph size={14} units={16}>
-      <rect x="1.5" y="4.5" width="10" height="7.5" rx="1.2" />
-      <path d="M4.5 2.5h8a1.2 1.2 0 0 1 1.2 1.2v6.3" />
-    </Glyph>
-  );
-}
-
-// The bottom-dock "Theme & canvas" button (docs/specs/011-theme/canvas-and-theme-dialog.md): a paintbrush on the
-// 20-unit dock grid (matching LayersStackIcon's stroke weight) that opens
-// the CanvasThemeDialog. Distinct from FormatPainterIcon below (the
-// element-to-element format tool): this one styles the whole tab.
-export { ThemeLookIcon } from '@liveknowledge/ui';
 
 // Format tool (docs/specs/008-canvas/canvas-and-palette.md): a paintbrush, the same glyph as the top-centre
 // "Copy formatting" chip (drawn once in @liveknowledge/ui): picks one
@@ -130,17 +99,6 @@ export function AlignIcon({ x, y }: { x: TextAlignX; y: TextAlignY }) {
     <Glyph size={14} units={16}>
       <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" />
       <rect x={ix} y={iy} width="5" height="3" rx="0.5" fill="currentColor" stroke="none" />
-    </Glyph>
-  );
-}
-
-// A selection-mode glyph drawn from the shared data (MODE_GLYPHS in
-// @liveworkspace/icons), the ONE drawing the palette and the export use.
-function ModeGlyphIcon({ mode, size }: { mode: string; size: number }) {
-  const g = MODE_GLYPHS[mode]!;
-  return (
-    <Glyph size={size} units={g.units}>
-      <Prims prims={g.prims} />
     </Glyph>
   );
 }

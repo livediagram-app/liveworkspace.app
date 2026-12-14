@@ -1,30 +1,11 @@
-import type { EmbedProvider } from '@liveknowledge/document';
-import type { ComponentKind, ShapeKind } from '@liveknowledge/document';
+import type { ShapeKind } from '@liveknowledge/document';
 
 // Every palette tile glyph is drawn at this size (docs/specs/004-interface-design/iconography.md), so a strip of
 // tiles reads as one set.
 export const TILE_GLYPH_PX = 18;
 
-// 'icons' and 'technology' exist only on DYNAMIC tiles (individual catalogue
-// icons on the Toolbar strip, palette-dynamic-tiles.tsx) — no PALETTE_TILES entry carries
-// them, so tilesInSection never returns them.
-export type PaletteTileSection =
-  | 'shapes'
-  // Structure (docs/specs/010-palette/build-category.md): the elements you lay a diagram OUT with rather than
-  // draw on it — a frame, a stack, a table, a Sankey. They were
-  // scattered across Write, Draw, Data and Components, filed by what they look
-  // like; what they have in common is that they hold other work.
-  | 'build'
-  | 'tools'
-  | 'data'
-  | 'media'
-  | 'components'
-  // Concept graphics (docs/specs/009-elements/concept-graphics.md).
-  | 'concepts'
-  | 'devices'
-  | 'stickers'
-  | 'icons'
-  | 'technology';
+// The section a tile is filed in: its category, or Tools for the Write tiles (grouped by `toolGroup`).
+export type PaletteTileSection = 'shapes' | 'tools' | 'concepts';
 
 // What clicking (or drag-dropping) the tile does. 'shape' descriptors also
 // drive the tile's drag-to-place payload + pending-draw highlight; the
@@ -38,48 +19,15 @@ type PaletteTileAction =
     }
   // A Write text style (docs/specs/008-canvas/canvas-and-palette.md "Text styles").
   | { type: 'text'; preset?: import('@liveknowledge/document').TextPresetId }
-  | { type: 'video'; provider?: EmbedProvider }
   | { type: 'sticker'; stickerId: string }
-  | { type: 'polygon' }
-  // `ends`: the Line tile's `'none'`; the Arrow tile leaves it to the tool's pointer at its end.
-  | { type: 'arrow'; ends?: import('@liveknowledge/document').ArrowEnds }
   | { type: 'sticky' }
-  | { type: 'table' }
-  | { type: 'image' }
-  | { type: 'link-card' }
-  | { type: 'component'; kind: ComponentKind }
-  // Dynamic icon tiles (palette-dynamic-tiles.tsx): a single line-art /
-  // Technology catalogue entry as a tile.
-  | { type: 'icon'; iconId: string }
-  | { type: 'tech-icon'; iconId: string };
+  // A single line-art catalogue entry as a tile (the Icons category).
+  | { type: 'icon'; iconId: string };
 
-// Themed sub-groups within the Tools section (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories"):
-// the Tools tab renders one labelled grid per group instead of a flat
-// sixteen-tile wall. Group membership is metadata on the tile — ids stay
-// stable, so palette layouts and search are untouched.
-export type ToolGroupId = 'write' | 'draw';
+// The group a Tools tile renders under: Write, its own category (docs/specs/010-palette/palette-top-level-categories.md).
+export type ToolGroupId = 'write';
 
-// Display order, headings, and a one-line "what's in here" for the Tools tab's
-// groups. The description is what the category tile's hover card says: a count
-// ("6 tools") tells you nothing you can act on, whereas naming the contents
-// answers the actual question — is the thing I want in this box?
-// Label + membership only. These groups render through PaletteToolRows /
-// PaletteTileGroup, each carrying its own title, and a title shows a label
-// rather than a blurb —
-// the browsable category descriptions live in PALETTE_CATEGORIES.
-export const TOOL_GROUPS: { id: ToolGroupId; label: string }[] = [
-  {
-    id: 'write',
-    label: 'Write',
-  },
-  {
-    // Split back out from a combined "Write & Draw" (docs/specs/010-palette/palette-top-level-categories.md): once both were
-    // one click from the palette's categories rather than two inside Tools, the
-    // pairing bought nothing and the combined list ran to eight rows.
-    id: 'draw',
-    label: 'Draw',
-  },
-];
+export const TOOL_GROUPS: { id: ToolGroupId; label: string }[] = [{ id: 'write', label: 'Write' }];
 
 export type PaletteTileDef = {
   // Stable id: palette layouts (palette-layouts.ts) and the Search panel address tiles by it, so
@@ -89,10 +37,6 @@ export type PaletteTileDef = {
   // Which Tools-tab group the tile renders under. Required exactly when
   // `section === 'tools'` (a test pins this); meaningless elsewhere.
   toolGroup?: ToolGroupId;
-  // Collapses this tile into a named group inside its category, rather than
-  // showing it as a top-level row (docs/specs/009-elements/embed-providers.md). 'embed' = the Media tab's embed
-  // providers; 'web' = the Components tab's website composites.
-  tileGroup?: 'embed' | 'web';
   label: string;
   // Overrides the caption derived from `label` where that runs too long
   // for the tile (see IconButton).
@@ -109,9 +53,6 @@ export type PaletteTileDef = {
   // theme's element fill; `noTint` tiles keep fixed colours.
   filled?: boolean;
   noTint?: boolean;
-  // Tile only renders when the editor supplies onAddImage (image uploads
-  // available) — the Image / Avatar / Hero / Header tiles.
-  needsImage?: boolean;
   // Greyed out with its reason (no press, no drag, the reason in its hover card).
   disabled?: { reason: string };
   // Ends a group of related tiles in its category: a fixed divider follows it on the Toolbar

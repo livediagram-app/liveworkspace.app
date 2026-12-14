@@ -2,13 +2,12 @@
 // (docs/specs/004-interface-design/iconography.md). Menu glyphs render at the menu size step.
 
 import { Glyph, lucideGlyph, SearchIcon } from '@liveknowledge/ui';
-import { lucideEyeOff, lucideFileInput, lucideScale } from '@liveworkspace/icons/lucide';
+import { lucideFileInput, lucideScale } from '@liveworkspace/icons/lucide';
 
 import { MENU_ICON_PX } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 
 // A tab that isn't shared with this visitor (docs/specs/013-workspace/tab-scoped-share-links.md).
 // Deliberately not the padlock, which marks a tab its editors have locked.
-export const TabNotSharedIcon = lucideGlyph(lucideEyeOff, 12);
 
 // Add the tab to another document.
 export const MoveIcon = lucideGlyph(lucideFileInput, MENU_ICON_PX);

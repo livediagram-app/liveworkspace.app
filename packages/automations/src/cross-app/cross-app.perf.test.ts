@@ -5,7 +5,7 @@ import { CROSS_APP_HOPS_MAX, CROSS_APP_STEPS_MAX } from '@liveworkspace/index-cl
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs } from '@liveworkspace/vitest-config/cpu-time';
 import { defineItemKinds, readItemRule } from '../item';
-import { chainOf, chainStop, nextChain } from './chain';
+import { chainOf, chainStop } from './chain';
 import { fillCrossAppStep } from './fill';
 
 type Usage = { user: number; system: number };
@@ -79,7 +79,7 @@ describe('steps in other apps', () => {
   it('check a chain at its longest in under 20 µs', () => {
     let chain = chainOf(undefined, 'run0');
     for (let i = 1; i < CROSS_APP_HOPS_MAX; i += 1)
-      chain = nextChain(chain, `app:item${i}:rule${i}`);
+      chain = { ...chain, hops: chain.hops + 1, rules: [...chain.rules, `app:item${i}:rule${i}`] };
     const micros = best(5, 1000, () => chainStop(chain, 'app:item9:rule9'));
     report('check a chain of 3 hops', `${micros.toFixed(2)} µs`);
     expect(micros).toBeLessThan(budgetMicros(20));
