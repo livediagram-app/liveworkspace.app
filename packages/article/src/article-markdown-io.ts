@@ -107,7 +107,7 @@ function fenceTracker(): (line: string) => boolean {
       return true;
     }
     open = fenceOpening(line);
-    return open > 0;
+    return open !== 0;
   };
 }
 
@@ -174,9 +174,10 @@ export function articleFromMarkdown(
   for (const line of lines) {
     // A table's rows are cells, not one paragraph: a long table is bounded by the table's own caps.
     // A written `&#32;` is one space of the block's text, so kept edge spaces never make a block read back too long.
-    paragraph = line.trim() && !isTableRow(line) ? paragraph + textLength(line) + 1 : 0;
-    if (paragraph > MAX_ARTICLE_BLOCK_TEXT) return { tooLong: true };
     const fenced = fence(line);
+    // Code is cut into blocks that fit as it is read (parseMarkdownBlocks), so its lines count towards no paragraph.
+    paragraph = line.trim() && !fenced && !isTableRow(line) ? paragraph + textLength(line) + 1 : 0;
+    if (paragraph > MAX_ARTICLE_BLOCK_TEXT) return { tooLong: true };
     const bare = line.trim();
     const zone = fenced ? null : ZONE_LINE.exec(bare);
     if (zone) {

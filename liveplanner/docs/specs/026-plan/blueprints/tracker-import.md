@@ -24,7 +24,9 @@ Asana, Jira or Linear export, planning what it makes, and writing it from the ed
 
 ### Model and limits (`tracker-model.ts`)
 
-- `TRACKER_FILE_MAX_BYTES = 20 * 1024 * 1024`; `TRACKER_CARDS_MAX = ITEMS_MAX` (5,000);
+- `TRACKER_FILE_MAX_BYTES = 20 * 1024 * 1024`; `TRACKER_CARDS_MAX = ITEMS_MAX` (5,000); `TRACKER_CSV_COLS_MAX = 2_000`
+  (a CSV export is read to this many columns, `parseCsv`'s `colsMax`, never a sheet's 200: Jira's "all fields"
+  exports run past 200 with their Comment and Labels columns late);
   `TRACKER_COMMENTS_MAX = 20_000`; `TRACKER_CARD_COMMENTS_MAX = 200` (project's `THREAD_COMMENTS_MAX`);
   `TRACKER_COMMENT_TEXT_MAX = 2_000` (`THREAD_COMMENT_TEXT_MAX`); `TRACKER_THREAD_BUDGET = 120_000` (characters of
   comment JSON a thread is planned to, under project's `THREAD_BYTES` 131,072 with room for the authors);
@@ -399,6 +401,7 @@ show, changeTarget, run, back }`. `pick` opens `pickTabFile(TRACKER_FILE_ACCEPT,
 | --------------------------- | ------- | ------------------------------------------------------------------------------------------ |
 | `TRACKER_FILE_MAX_BYTES`    | 20 MB   | a large Trello board with its actions fits                                                 |
 | `TRACKER_CARDS_MAX`         | 5,000   | `ITEMS_MAX`                                                                                |
+| `TRACKER_CSV_COLS_MAX`      | 2,000   | Jira's all-fields exports pass a sheet's 200 columns; bounds a row of empty fields         |
 | `TRACKER_COMMENTS_MAX`      | 20,000  | four per card at the cap (ten at the old 2,000); bounds the write and the landing's memory |
 | `TRACKER_CARD_COMMENTS_MAX` | 200     | `THREAD_COMMENTS_MAX`                                                                      |
 | `TRACKER_COMMENT_TEXT_MAX`  | 2,000   | `THREAD_COMMENT_TEXT_MAX`                                                                  |

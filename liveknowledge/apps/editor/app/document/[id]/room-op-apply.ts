@@ -1,3 +1,4 @@
+import { settlePeerTabList } from '@liveworkspace/workbench/lib/peer-tab-list';
 import { applyMergedElementOps } from '@liveworkspace/workbench/lib/merged-element-ops';
 import type { RemoteOp } from '@liveworkspace/workbench/lib/remote-op-log';
 import { carryConnection } from '@liveworkspace/workbench/components/connect/tab-connection';
@@ -131,7 +132,7 @@ export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
       const localById = new Map(tabs.map((t) => [t.id, t] as const));
       // A summary's connection (a connected tab the index added, or connected again) lands on the tab; one that
       // carries none (an agent's rename relay) leaves the tab's own (carryConnection).
-      return op.tabs.map((summary) => {
+      const listed = op.tabs.map((summary) => {
         const local = localById.get(summary.id);
         if (local) {
           const folder = summary.folder;
@@ -151,6 +152,9 @@ export function applyRoomOpToTabs(tabs: Tab[], op: RoomOp): Tab[] {
           summary,
         );
       });
+      // A list that names what its save added and removed changes which tabs there are by those alone, so a tab
+      // added or deleted here, crossing the peer's list, stays so (collab-race-hardening.md "Tab lists").
+      return settlePeerTabList(tabs, listed, op);
     }
     default:
       return tabs;

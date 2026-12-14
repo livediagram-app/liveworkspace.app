@@ -1,23 +1,35 @@
 // Pending uploads and the save gate (docs/specs/031-photo/photo-store.md "Committing an edit"): the
 // blobs a commit named that the store does not have yet, per tab, sent in batches (asking which the
 // tab holds first), two at a time, retried at 2, 4, 8 and 16 seconds; the tab's save waits until none
-// are pending, so a save never names a blob the store lacks. Other tabs never wait.
+// are pending, so a save never names a blob the store lacks. Other tabs never wait. A duplicated tab's
+// blobs are adopted from the tab it came from the same way ("Copies, duplicates and links"), before
+// anything is uploaded.
 import type { PhotoBlobEntry } from '@livedesign/api-schema';
-import { PHOTO_BATCH_BLOBS, PHOTO_BATCH_BYTES } from '@livedesign/photo-engine';
+import {
+  PHOTO_ADOPT_MAX_IDS,
+  PHOTO_BATCH_BLOBS,
+  PHOTO_BATCH_BYTES,
+} from '@livedesign/photo-engine';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { blobsHeld, uploadBlobs, type PhotoBlobScope } from './blob-client';
+import { adoptBlobs, blobsHeld, uploadBlobs, type PhotoBlobScope } from './blob-client';
 
 type UploadState = 'idle' | 'uploading' | 'failed';
 
 export type UploadTransport = {
   held: (tabId: string, ids: readonly string[]) => Promise<Set<string>>;
   upload: (tabId: string, entries: readonly PhotoBlobEntry[]) => Promise<void>;
+  // Refs for the tab to blobs another tab of this design holds (photo-blobs-adopt).
+  adopt: (tabId: string, fromTabId: string, ids: readonly string[]) => Promise<void>;
 };
 
 export function apiTransport(scope: () => PhotoBlobScope): UploadTransport {
   return {
     held: (tabId, ids) => blobsHeld(scope(), tabId, ids),
     upload: (tabId, entries) => uploadBlobs(scope(), tabId, entries),
+    adopt: async (tabId, fromTabId, ids) => {
+      const s = scope();
+      await adoptBlobs(s, tabId, { designId: s.designId, tabId: fromTabId }, ids);
+    },
   };
 }
 
@@ -26,6 +38,8 @@ const IN_FLIGHT = 2;
 
 type TabQueue = {
   pending: Map<string, PhotoBlobEntry>;
+  // Blobs to adopt, by the tab that holds them.
+  adopting: Map<string, Set<string>>;
   state: UploadState;
   running: boolean;
   waiters: (() => void)[];
@@ -75,7 +89,14 @@ export class PhotoUploadQueue {
   private tab(tabId: string): TabQueue {
     let q = this.tabs.get(tabId);
     if (!q) {
-      q = { pending: new Map(), state: 'idle', running: false, waiters: [], attempt: 0 };
+      q = {
+        pending: new Map(),
+        adopting: new Map(),
+        state: 'idle',
+        running: false,
+        waiters: [],
+        attempt: 0,
+      };
       this.tabs.set(tabId, q);
     }
     return q;
@@ -97,8 +118,21 @@ export class PhotoUploadQueue {
     void this.drain(tabId);
   }
 
+  /** Blobs the tab is to hold that `fromTabId` holds now: a Duplicate's (photo-store.md "Copies, duplicates and
+   *  links"). Its save waits for them as for an upload, so the copy never saves pixels its tab cannot read. */
+  adopt(tabId: string, fromTabId: string, ids: readonly string[]): void {
+    if (ids.length === 0) return;
+    const q = this.tab(tabId);
+    if (q.state === 'failed') q.attempt = 0;
+    const set = q.adopting.get(fromTabId) ?? new Set<string>();
+    for (const id of ids) set.add(id);
+    q.adopting.set(fromTabId, set);
+    void this.drain(tabId);
+  }
+
   pending(tabId: string): boolean {
-    return (this.tabs.get(tabId)?.pending.size ?? 0) > 0;
+    const q = this.tabs.get(tabId);
+    return !!q && (q.pending.size > 0 || q.adopting.size > 0);
   }
 
   stateOf(tabId: string): UploadState {
@@ -108,7 +142,7 @@ export class PhotoUploadQueue {
   /** Resolves once nothing is pending for the tab. */
   whenSettled(tabId: string): Promise<void> {
     const q = this.tabs.get(tabId);
-    if (!q || q.pending.size === 0) return Promise.resolve();
+    if (!q || (q.pending.size === 0 && q.adopting.size === 0)) return Promise.resolve();
     return new Promise((resolve) => q.waiters.push(resolve));
   }
 
@@ -126,11 +160,26 @@ export class PhotoUploadQueue {
     q.running = true;
     this.setState(tabId, q, 'uploading');
     try {
-      while (q.pending.size > 0) {
+      while (q.pending.size > 0 || q.adopting.size > 0) {
         const t = this.transport;
         if (!t) throw new Error('no transport');
-        const ids = [...q.pending.keys()];
         try {
+          // Adoptions first, at most PHOTO_ADOPT_MAX_IDS a request: then the uploads below skip what they gave.
+          for (const [from, set] of [...q.adopting]) {
+            const all = [...set];
+            for (let i = 0; i < all.length; i += PHOTO_ADOPT_MAX_IDS) {
+              const chunk = all.slice(i, i + PHOTO_ADOPT_MAX_IDS);
+              await t.adopt(tabId, from, chunk);
+              for (const id of chunk) set.delete(id);
+            }
+            q.adopting.delete(from);
+            debugLog('[photo] adopted', { n: all.length });
+          }
+          const ids = [...q.pending.keys()];
+          if (ids.length === 0) {
+            q.attempt = 0;
+            continue;
+          }
           const held = await t.held(tabId, ids);
           for (const id of held) q.pending.delete(id);
           const batches = batchesOf([...q.pending.values()]);
@@ -153,6 +202,7 @@ export class PhotoUploadQueue {
             console.warn('[photo] upload-failed', {
               tabId,
               pending: q.pending.size,
+              adopting: q.adopting.size,
               error: String(err),
             });
             this.setState(tabId, q, 'failed');

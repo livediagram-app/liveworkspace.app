@@ -111,7 +111,7 @@ describe('Confluence', () => {
     expect(plan.pages[0]!.markdown).toBe(
       [
         '# Welcome',
-        'Read the [release **process**](knowledgebase-page:p2), ask Ada Lovelace, or see [the site](https://example.com/a%20b), [the top](#top), nothing and . **Bold** *soft* `npm run` ~~old~~ plain [text]',
+        'Read the [release **process**](knowledgebase-page:p2), ask Ada Lovelace, or see [the site](https://example.com/a%20b), [the top](#top), nothing and . **Bold** *soft* `npm run` ~~old~~ plain \\[text\\]',
         ['- One', '    1. First', '    2. Second', '- Two'].join('\n'),
         ['| Name | Owner |', '| --- | --- |', '| A \\| B | Ada Bob |', '| Short |  |'].join('\n'),
         '```bash\npnpm install\npnpm test\n```',
@@ -140,6 +140,53 @@ describe('Confluence', () => {
     ]);
     expect(plan.pages[1]!.markdown).toBe('Back [home](knowledgebase-page:p1).');
     expect(plan.pages[4]!.markdown).toBe('No main content.');
+  });
+
+  it('keeps a page’s text as text: what reads as Markdown is escaped, and a space at a mark’s edge stays', async () => {
+    // Unescaped, "2. Second option" became a numbered item without its 2, "# of users" a heading, "__init__" bold
+    // "init"; a space inside <strong> was trimmed away, gluing the words.
+    const plan = await planImport(
+      'confluence',
+      archiveOf({
+        'Notes_7.html': page(
+          `<p>2. Second option is better</p><p># of users</p><p>- not a list</p><p>__init__ method in C:\\src</p>
+           <p>Status:<strong> Done</strong> and <em>very </em>good</p><p>Run <code>a\`b</code> now</p>
+           <p>Tick <code>\`x</code> a<strong> </strong>b<em></em>c <code> </code>d</p>`,
+        ),
+      }),
+    );
+    expect(plan.pages[0]!.markdown).toBe(
+      [
+        '2\\. Second option is better',
+        '\\# of users',
+        '\\- not a list',
+        '\\_\\_init\\_\\_ method in C:\\\\src',
+        'Status: **Done** and *very* good',
+        'Run ``a`b`` now',
+        // A code span opening on a backtick is padded; an empty mark or code span leaves only its space.
+        'Tick `` `x `` a bc d',
+      ].join('\n\n'),
+    );
+  });
+
+  it('escapes a table cell’s bars, not its backslashes: text and code each read back as one cell, unchanged', async () => {
+    const plan = await planImport(
+      'confluence',
+      archiveOf({
+        'Paths_8.html': page(
+          `<table><tbody><tr><th>Path</th><th>Pattern</th></tr><tr><td>C:\\ | x</td><td><code>a\\|b</code></td></tr></tbody></table>`,
+        ),
+      }),
+    );
+    const row = plan.pages[0]!.markdown.split('\n')[2]!;
+    // Text's backslash is escaped by escapeText, then its bar; a code span's backslash stays one, its bar escaped.
+    expect(row).toBe('| C:\\\\ \\| x | `a\\\\|b` |');
+    // The article reader (tableCells) splits only on bars no backslash escapes, and reads `\|` as a bar.
+    const cells = row
+      .slice(1, -1)
+      .split(/(?<!\\)\|/)
+      .map((cell) => cell.trim().replace(/\\\|/g, '|'));
+    expect(cells).toEqual(['C:\\\\ | x', '`a\\|b`']);
   });
 
   it('runs nothing from a hostile page, and keeps none of its script or handlers', async () => {

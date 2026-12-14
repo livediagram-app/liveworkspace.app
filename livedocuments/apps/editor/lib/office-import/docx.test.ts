@@ -464,6 +464,30 @@ describe('readDocx, the edges', () => {
     ]);
   });
 
+  it('keeps a code font listing’s tabs and blank lines', async () => {
+    // Code found by its font (no code style) lost its blank lines, and every tab became one space.
+    const mono = '<w:rFonts w:ascii="Courier New"/>';
+    const tabbed = (text: string) =>
+      p(`<w:r><w:rPr>${mono}</w:rPr><w:tab/><w:t xml:space="preserve">${text}</w:t></w:r>`);
+    const { blocks } = await read({
+      body: [
+        p(r('def f():', mono)),
+        tabbed('return 1'),
+        p(''),
+        p(r('print(f())', mono)),
+        p(''),
+        p(r('After words')),
+        p(`<w:r><w:tab/><w:t>Tabbed prose</w:t></w:r>`),
+      ].join(''),
+    });
+    expect(blocks.map((b) => [kindOf(b), textOf(b)])).toEqual([
+      ['code', 'def f():\n\treturn 1\n\nprint(f())'],
+      ['body', 'After words'],
+      // A tab in prose is still a space, trimmed at the start.
+      ['body', 'Tabbed prose'],
+    ]);
+  });
+
   it('reads a document whose prefixes are not Word’s own', async () => {
     const { blocks } = await read({ prefix: 'ns0', body: p(r('Hello'), styled('Heading1')) });
     expect(blocks.map(textOf)).toEqual(['Hello']);

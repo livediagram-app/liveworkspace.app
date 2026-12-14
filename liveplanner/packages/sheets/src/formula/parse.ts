@@ -1,7 +1,7 @@
 // The formula parser (blueprint sheets-engine.md "Grammar"): precedence climbing over the tokens, as Google
 // Sheets reads a formula (negation binds tighter than ^, so -2^2 is 4; ^ is left-associative).
 import { columnIndex } from '../address';
-import { FORMULA_DEPTH_MAX, FORMULA_MAX } from '../limits';
+import { FORMULA_DEPTH_MAX, FORMULA_MAX, FORMULA_OPERATORS_MAX } from '../limits';
 import type { A1Ref, BinaryOp, Node } from './ast';
 import { tokenize, type Token } from './tokens';
 import type { ErrorCode } from './values';
@@ -16,6 +16,7 @@ export type ParseFailure =
   | 'unknown_sheet_quote'
   | 'too_long'
   | 'too_deep'
+  | 'too_many_operators'
   | 'array_ragged';
 
 export const PARSE_FAILURE_COPY: Record<ParseFailure, string> = {
@@ -28,6 +29,7 @@ export const PARSE_FAILURE_COPY: Record<ParseFailure, string> = {
   unknown_sheet_quote: "A sheet's name in quotes must be followed by !",
   too_long: 'This formula is too long: a formula holds up to 8,000 characters',
   too_deep: 'This formula nests too deeply: up to 64 levels',
+  too_many_operators: 'This formula has too many operators: up to 1,000. Use SUM for a long list',
   array_ragged: 'Every row of an array must have the same number of values',
 };
 
@@ -57,6 +59,7 @@ type Part =
 class Parser {
   private i = 0;
   private depth = 0;
+  private operators = 0;
   private readonly toks: Token[];
   private readonly end: number;
   constructor(toks: Token[], end: number) {
@@ -94,6 +97,11 @@ class Parser {
     return node;
   }
 
+  // Each binary or % operator: past FORMULA_OPERATORS_MAX the tree would be too tall to evaluate.
+  private operator(): void {
+    if (++this.operators > FORMULA_OPERATORS_MAX) throw new Fail('too_many_operators', this.at());
+  }
+
   private enter(): void {
     if (++this.depth > FORMULA_DEPTH_MAX) throw new Fail('too_deep', this.at());
   }
@@ -110,6 +118,7 @@ class Parser {
     for (;;) {
       const t = this.peek();
       if (t?.k !== 'op' || !ops.includes(t.v)) return a;
+      this.operator();
       this.next();
       const b = next();
       a = { k: 'bin', op: t.v as BinaryOp, a, b };
@@ -139,6 +148,7 @@ class Parser {
     }
     let n = this.primary();
     while (this.isOp('%')) {
+      this.operator();
       this.next();
       n = { k: 'pct', a: n };
     }

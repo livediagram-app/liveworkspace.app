@@ -62,6 +62,22 @@ describe('SendToPlanHost', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('reads with a password-protected link’s password', () => {
+    render(
+      <SendToPlanHost
+        app="livediagram"
+        itemId="D"
+        title="Retro"
+        share={{ code: 'abc', password: 'pw' }}
+        enabled
+      />,
+    );
+    expect(planSends).toHaveBeenCalledWith(
+      'D',
+      expect.objectContaining({ share: { code: 'abc', password: 'pw' } }),
+    );
+  });
+
   it('mounts Send To for an open item with a session, and not without one', async () => {
     const { unmount } = render(
       <SendToPlanHost

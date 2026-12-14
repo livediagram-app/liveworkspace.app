@@ -151,8 +151,10 @@ export function createInbox(api: Api, auth: Auth) {
       await api.index.markInbox({ all: true }).catch(fromIndex);
       return read();
     },
+    /** One row read; the Inbox read again, so the badge's count can follow (as Mark All Read's does). */
     async markRead(arg: { key: string; at: number }) {
       await api.index.markInbox({ read: [arg] }).catch(fromIndex);
+      return read();
     },
     async reply(arg: {
       row: Pick<InboxRowView, 'app' | 'itemId' | 'tabId' | 'elementId'>;

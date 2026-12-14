@@ -100,6 +100,20 @@ describe('Invite by Email’s addresses', () => {
     expect(splitAddresses('  ')).toEqual([]);
   });
 
+  it('keeps every bracketed address when names and addresses share a line', () => {
+    // Read as one greedy run, the first bracket's address was dropped with the second's name.
+    expect(splitAddresses('Ann Lee <ann@x.test> Bob Ray <bob@x.test>')).toEqual([
+      'ann@x.test',
+      'bob@x.test',
+    ]);
+    expect(splitAddresses('cy@x.test Dee <dee@x.test>\tEd <ed@x.test>')).toEqual([
+      'cy@x.test',
+      'dee@x.test',
+      'ed@x.test',
+    ]);
+    expect(splitAddresses('fay@x.test <> gil@x.test')).toEqual(['fay@x.test', '<>', 'gil@x.test']);
+  });
+
   it('tidies and checks one address', () => {
     expect(tidyAddress('  Ann <ANN@x.test> ')).toBe('ann@x.test');
     expect(isAddress('ann@x.test')).toBe(true);
@@ -114,5 +128,16 @@ describe('Invite by Email’s addresses', () => {
     const spent = cpuMsOf(() => (split = splitAddresses(text)));
     expect(split).toHaveLength(5000);
     expect(spent).toBeLessThan(cpuBudgetMs(500));
+  });
+
+  it('splits a long paste on one line (a spreadsheet row, tab or space apart) quickly', () => {
+    // Scanned to the line's end from every character, 2,000 addresses took 1.2 s and 8,000 took 21 s.
+    for (const gap of ['\t', ' ']) {
+      const text = Array.from({ length: 5000 }, (_, i) => `p${i}@x.test`).join(gap);
+      let split: string[] = [];
+      const spent = cpuMsOf(() => (split = splitAddresses(text)));
+      expect(split).toHaveLength(5000);
+      expect(spent).toBeLessThan(cpuBudgetMs(500));
+    }
   });
 });

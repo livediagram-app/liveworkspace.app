@@ -6,6 +6,8 @@ import { useTabActions } from './useTabActions';
 
 // Duplicate copies a tab, named as a copy (docs/specs/006-design/name-length.md), its elements re-minted alongside.
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+const adopt = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/photo-editor/upload-queue', () => ({ photoUploads: { adopt } }));
 
 const square = { id: 's1', type: 'shape', shape: 'square', x: 0, y: 0, width: 80, height: 80 };
 
@@ -59,5 +61,19 @@ describe('duplicating a tab', () => {
     const [host, chip] = copy.elements as { id: string; attachedTo?: string }[];
     expect(host!.id).not.toBe('s1');
     expect(chip!.attachedTo).toBe(host!.id);
+  });
+
+  // photo-store.md "Copies, duplicates and links": without refs in the copy's tab its pixels read as missing, and
+  // were lost for good once the source tab was deleted.
+  it("adopts its photo's blobs from the source tab before the copy's first save", () => {
+    adopt.mockClear();
+    const preview = 'pppppppppppppppppppppp';
+    const copy = duplicate({
+      id: 't1',
+      name: 'Shoot',
+      elements: [],
+      photos: { 'page-1': { width: 100, height: 80, layers: [], preview } },
+    });
+    expect(adopt).toHaveBeenCalledWith(copy.id, 't1', [preview]);
   });
 });

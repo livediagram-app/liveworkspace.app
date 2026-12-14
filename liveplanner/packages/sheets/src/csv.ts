@@ -61,16 +61,26 @@ function firstRecordHasTab(body: string): boolean {
   return false;
 }
 
-// Rows of fields, split by `sep`, else by the separator the text was written with (separatorOf).
-export function parseCsv(text: string, sep?: string): ParsedCsv {
+// Rows of fields, split by `sep`, else by the separator the text was written with (separatorOf). `colsMax` is the grid's
+// unless a reader that is no sheet (a tracker's export, whose comments and labels often come past the 200th column)
+// takes more.
+export function parseCsv(
+  text: string,
+  sep?: string,
+  { colsMax = SHEET_COLS_MAX }: { colsMax?: number } = {},
+): ParsedCsv {
   const body = text.startsWith('\ufeff') ? text.slice(1) : text;
-  const { rows, truncated } = readCsv(body, sep ?? separatorOf(body));
+  const { rows, truncated } = readCsv(body, sep ?? separatorOf(body), colsMax);
   return { rows, truncated };
 }
 
 // RFC 4180 read by `d`. `stray`: a quote was taken as text (one mid-field, or text after a field's closing quote),
 // which a file written with `d` never holds.
-function readCsv(body: string, d: string): ParsedCsv & { stray: boolean } {
+function readCsv(
+  body: string,
+  d: string,
+  colsMax = SHEET_COLS_MAX,
+): ParsedCsv & { stray: boolean } {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -83,8 +93,8 @@ function readCsv(body: string, d: string): ParsedCsv & { stray: boolean } {
     row.push(field);
     field = '';
     closed = false;
-    if (row.length > SHEET_COLS_MAX) {
-      row = row.slice(0, SHEET_COLS_MAX);
+    if (row.length > colsMax) {
+      row = row.slice(0, colsMax);
       truncated = true;
     }
     rows.push(row);

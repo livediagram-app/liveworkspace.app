@@ -15,6 +15,7 @@ import {
   ITEM_TYPE_CATALOGUE_VERSION,
   ITEMS_MAX,
   PLAN_TITLE_MAX,
+  TRACKER_CSV_COLS_MAX,
   TRACKER_FILE_MAX_BYTES,
   TRACKER_SOURCE_NAMES,
   assignedPeople,
@@ -87,7 +88,11 @@ export function readTrackerInput(
       'file_too_large',
       'That file is too big to import. Imports read files up to 20 MB.',
     );
-  const board = readTrackerFile(input.content, (text) => parseCsv(text).rows, input.fileName);
+  const board = readTrackerFile(
+    input.content,
+    (text) => parseCsv(text, undefined, { colsMax: TRACKER_CSV_COLS_MAX }).rows,
+    input.fileName,
+  );
   if (isTrackerRefusal(board)) return refuse(board.refusal, trackerRefusalMessage(board));
   if (input.source && input.source !== board.source)
     return refuse(

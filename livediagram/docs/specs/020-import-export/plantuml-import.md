@@ -150,7 +150,9 @@ Nothing to report closes the editor's dialog, as with every import.
 
 The reader is one pass over the lines, each read left to right by a hand-written tokenizer (no regular expression with
 repeats next to each other, since pasted text is untrusted and CodeQL flags those as polynomial). The graph it makes is
-held to the layout's caps ([Mermaid](mermaid.md#limits): 500 nodes, 1,000 connections) and a sequence to its own.
+held to the layout's caps ([Mermaid](mermaid.md#limits): 500 nodes, 1,000 connections) and a sequence to its own. An
+activity stops reading once it is past 500 nodes, since it is refused whatever follows: an `endif` carries every
+branch end inside it, and 40,000 nested `if`s (880 KB) took 4.6 s before the refusal.
 
 Measured 2026-12-05 (`packages/document/src/plantuml.perf.test.ts`, CPU time in Node, the least of five runs, every
 thread of the process counted, so the first runs also pay the compiler and the collector):

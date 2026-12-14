@@ -109,7 +109,9 @@ ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', t
 
 - **Copying a design** (Copy to my files, a tab-scoped copy, a Community copy, a template from a design) gives
   every copied tab refs to every blob its source tab held, in the same batch as the copy.
-- **Duplicating a tab** in the editor adopts its blobs into the new tab (`photo-blobs-adopt`) before the new tab's first save.
+- **Duplicating a tab** in the editor adopts its blobs into the new tab (`photo-blobs-adopt`) before the new tab's first save:
+  its photos' and its models' blobs, queued with the tab's uploads, so the save waits for them and a failed adoption is
+  retried as an upload is.
 - **A tab shared with another design** ([Tab ↔ design many-to-many](../006-design/tab-design-many-to-many.md)) is a copy
   in each: a body sent to the other designs carries the blobs it names that the sender's tab holds, and each design
   taking it in records refs to them (its marker first), so the bytes stay while any design's tab names them.

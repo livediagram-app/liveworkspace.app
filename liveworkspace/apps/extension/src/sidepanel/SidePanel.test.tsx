@@ -25,6 +25,7 @@ const rpc = vi.hoisted(() => ({
   })),
   undoSend: vi.fn(async () => undefined),
   open: vi.fn(async () => undefined),
+  markRead: vi.fn(async () => undefined),
   inbox: vi.fn(async (): Promise<unknown> => ({ count: 0, rows: [] })),
   history: vi.fn(async (): Promise<unknown> => []),
   capture: vi.fn(async () => true),
@@ -177,6 +178,53 @@ describe('SidePanel', () => {
       (chrome.tabs.onActivated as unknown as { fire: () => void }).fire();
     });
     expect(await screen.findByText('news.example')).toBeTruthy();
+  });
+
+  const row = (over: Record<string, unknown> = {}) => ({
+    key: 'k1',
+    kind: 'thread',
+    app: 'liveplanner',
+    itemId: 'plan1',
+    itemTitle: 'Q1 Launch',
+    tabId: 't',
+    elementId: 'e',
+    who: 'Priya Shah',
+    colour: null,
+    text: 'commented on',
+    quote: null,
+    at: Date.now(),
+    unread: true,
+    url: 'https://www.liveplanner.app/explorer/inbox?at=k1',
+    canReply: false,
+    live: false,
+    ...over,
+  });
+
+  it('opens a For You row in a tab and stays open beside it (the panel is not the popup)', async () => {
+    chromeStub.tabs.query = vi.fn(async () => [
+      { id: 7, title: 'Q1 Launch', url: 'https://www.liveplanner.app/project/plan1' },
+    ]);
+    rpc.item.mockResolvedValue(item('plan1', { title: 'Q1 Launch' }));
+    rpc.inbox.mockResolvedValue({ count: 1, rows: [row()] });
+    const close = vi.spyOn(window, 'close').mockImplementation(() => {});
+    render(<SidePanel />);
+    fireEvent.click(await screen.findByRole('button', { name: /Priya Shah/ }));
+    expect(rpc.markRead).toHaveBeenCalledWith({ key: 'k1', at: expect.any(Number) });
+    expect(rpc.open).toHaveBeenCalledWith({
+      url: 'https://www.liveplanner.app/explorer/inbox?at=k1',
+    });
+    expect(close).not.toHaveBeenCalled();
+    close.mockRestore();
+  });
+
+  it('beside another page, shows the Inbox only while something in it is unread', async () => {
+    rpc.inbox.mockResolvedValue({ count: 0, rows: [row({ unread: false })] });
+    render(<SidePanel />);
+    expect(await screen.findByText('acme.example')).toBeTruthy();
+    await waitFor(() => expect(rpc.inbox).toHaveBeenCalled());
+    await act(async () => {});
+    expect(screen.queryByRole('region', { name: 'Inbox' })).toBeNull();
+    expect(screen.queryByText('Priya Shah')).toBeNull();
   });
 
   it('moves a pinned row to the Trash, and Undo reads Pinned again', async () => {

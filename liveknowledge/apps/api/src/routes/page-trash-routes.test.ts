@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_TRASHED_PAGES, PAGE_TRASH_DAYS, type TrashedPage } from '@liveknowledge/api-schema';
-import { listTrash, relinkListedPages, trashPage } from '../document-room/page-trash';
-import { knowledgeKit, page, type Kit, type Who } from './knowledge-test-kit';
+import {
+  listTrash,
+  relinkListedPages,
+  trashPage,
+  trashedPageImageIds,
+} from '../document-room/page-trash';
+import { documentImageIds } from '../db/image-refs';
+import { PAGES, knowledgeKit, page, type Kit, type Who } from './knowledge-test-kit';
 import { cpuBudgetMs } from '@liveworkspace/vitest-config/cpu-time';
 
 // The page Trash (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The page Trash"; blueprint page-tree.md
@@ -396,5 +402,44 @@ describe('Move to the Trash', () => {
     }
     const back = await kit.call(who, 'POST', '/api/documents/kb/trash/holidays/restore');
     expect(back.status).toBe(status);
+  });
+});
+
+describe('the pictures of a page in the Trash', () => {
+  // Rollbacks carries a cover picture and places another on its page; Deploys, the page above it, places a third.
+  const withPictures = () =>
+    (PAGES as { id: string; elements?: unknown[] }[]).map((p) =>
+      p.id === 'rollbacks'
+        ? {
+            ...p,
+            cover: { imageId: 'img-cover' },
+            elements: [
+              { id: 'pic', type: 'image', x: 0, y: 0, width: 100, height: 60, imageId: 'img-page' },
+            ],
+          }
+        : p,
+    );
+
+  it('still count as the knowledgebase’s, so the media sweep keeps them for a restore', async () => {
+    const kit = await knowledgeKit(undefined, withPictures());
+    expect(await documentImageIds(kit.db.env, 'kb')).toEqual(['img-cover', 'img-page']);
+    expect(await trashedPageImageIds(kit.db.env, 'kb')).toEqual([]);
+    expect((await del(kit, 'editor', 'rollbacks')).status).toBe(204);
+    // Out of the tree, so not placed; held by the Trash, so kept.
+    expect(await documentImageIds(kit.db.env, 'kb')).toEqual([]);
+    expect(await trashedPageImageIds(kit.db.env, 'kb')).toEqual(['img-cover', 'img-page']);
+    // Restored, they are the page's own again and the Trash holds none.
+    await kit.call('editor', 'POST', '/api/documents/kb/trash/rollbacks/restore');
+    expect(await documentImageIds(kit.db.env, 'kb')).toEqual(['img-cover', 'img-page']);
+    expect(await trashedPageImageIds(kit.db.env, 'kb')).toEqual([]);
+  });
+
+  it('go once the page is deleted for good', async () => {
+    const kit = await knowledgeKit(undefined, withPictures());
+    expect((await del(kit, 'editor', 'rollbacks')).status).toBe(204);
+    expect((await kit.call('editor', 'DELETE', '/api/documents/kb/trash/rollbacks')).status).toBe(
+      204,
+    );
+    expect(await trashedPageImageIds(kit.db.env, 'kb')).toEqual([]);
   });
 });

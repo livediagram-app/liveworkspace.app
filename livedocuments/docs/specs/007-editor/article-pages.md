@@ -638,6 +638,9 @@ due dates, Activity, email), because it lives on an element: a **margin note**.
 - **It stays beside its text**: as the writing moves (typing above it, a new style, a page added),
   the marker moves with the text's first line, onto another page too, settled by the writer as a
   zone is.
+- **A duplicated tab** keeps each note on its words: the copy's markers take new ids as every element of the copy
+  does, and its writing's marks follow them (`withNoteRefsRemapped`, `@liveworkspace/article`), so the copy's text
+  never names a marker left on the tab it came from. liveknowledge's Duplicate of a page does the same.
 - **Several close together** (notes on one line, or lines apart) stack down the margin in the
   writing's order, 6 px apart, rather than covering each other.
 - **Deleting the marker** takes the tint off its text. **Deleting the text** (all of it the note
