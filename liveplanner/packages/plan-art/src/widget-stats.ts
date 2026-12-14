@@ -37,10 +37,22 @@ export function percentDone(done: number, total: number): number {
 }
 
 // The cards a board shows, as its projection placed them (so never archived on an ordinary board, every
-// archived one on an Archive board, every live one on an All Cards board): what its widgets count.
+// archived one on an Archive board, every live one on an All Cards board): what its widgets count. Each card once,
+// though a field that holds several draws it in each of its values' rows (plan-board.md "Swimlanes by a field").
 export function boardItems(projection: BoardProjection): Item[] {
   const out: Item[] = [];
-  for (const c of projection.columns) for (const l of c.lanes) out.push(...l.items);
+  for (const c of projection.columns) {
+    const several = c.lanes.length > 1;
+    const seen = several ? new Set<string>() : null;
+    for (const l of c.lanes)
+      for (const it of l.items) {
+        if (seen) {
+          if (seen.has(it.id)) continue;
+          seen.add(it.id);
+        }
+        out.push(it);
+      }
+  }
   return out;
 }
 

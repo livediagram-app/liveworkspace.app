@@ -59,7 +59,8 @@ export function tabPlanMarkdown(tab: Pick<Tab, 'elements'>, plan: TabPlanData): 
     boardLines.push(`### ${layout.setup.title.trim() || 'Untitled board'}`, '');
     for (const col of layout.projection.columns) {
       boardLines.push(`#### ${col.column.name} · ${col.count}`, '');
-      const cards = col.lanes.flatMap((l) => l.items);
+      // Each card once, though a field that holds several draws it in each of its values' rows.
+      const cards = [...new Set(col.lanes.flatMap((l) => l.items))];
       if (cards.length === 0) boardLines.push('_No cards._');
       for (const item of cards) boardLines.push(cardLine(item, plan.types));
       boardLines.push('');
