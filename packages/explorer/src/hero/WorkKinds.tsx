@@ -14,6 +14,7 @@ import {
   WORK_ART_LINK,
   WORK_CHEVRON,
   WORK_LINK,
+  WORK_KINDS_PER_APP,
   WORK_SURFACE,
   workKindQuery,
   workTiles,
@@ -27,6 +28,8 @@ export type StartHref = (app: App, query: string) => string | null;
 
 const WORK_KINDS_COPY = {
   heading: 'What you can make',
+  /** The heading row's note when other apps fill the set (Work Tracker 1831). */
+  extras: (n: number) => `+${n} from other apps`,
   kits: 'Start a Project',
   kitsLine: 'A file in every app, connected',
 } as const;
@@ -64,9 +67,21 @@ export const defaultStartHref =
 
 const TILE = `flex h-full min-w-0 flex-col gap-1.5 rounded-xl p-1 pb-2 sm:gap-2 sm:rounded-2xl sm:p-1.5 sm:pb-2.5 ${WORK_SURFACE}`;
 
-function Tile({ tile, all, href }: { tile: WorkTile; all: boolean; href: string | null }) {
+function Tile({
+  tile,
+  mixed,
+  small,
+  href,
+}: {
+  tile: WorkTile;
+  /** The set holds more than one app's tiles: the name says which app each opens in. */
+  mixed: boolean;
+  /** All's grid of six: narrower tiles, smaller names on a phone. */
+  small: boolean;
+  href: string | null;
+}) {
   const { app, kind, label } = tile;
-  const name = all ? `New ${label} in ${siteOf(app).name}` : `New ${label}`;
+  const name = mixed ? `New ${label} in ${siteOf(app).name}` : `New ${label}`;
   const body = (
     <>
       <svg
@@ -81,13 +96,17 @@ function Tile({ tile, all, href }: { tile: WorkTile; all: boolean; href: string 
       {/* Two lines held on a phone, where a longer name wraps, so every app's tiles stand as tall. All's five are
           narrower there, so its one-word names (Document the longest) set a touch smaller and never break. */}
       <span
-        className={`min-h-8 break-words font-semibold leading-4 text-slate-800 sm:min-h-0 sm:px-1 sm:text-[13px] sm:leading-[18px] dark:text-slate-100 ${all ? LABEL_ALL : 'px-0.5 text-xs'}`}
+        className={`min-h-8 break-words font-semibold leading-4 text-slate-800 sm:min-h-0 sm:px-1 sm:text-[13px] sm:leading-[18px] dark:text-slate-100 ${small ? LABEL_ALL : 'px-0.5 text-xs'}`}
       >
         {label}
       </span>
     </>
   );
-  const data = { 'data-work-kind': kind.id, 'data-work-app': app };
+  const data = {
+    'data-work-kind': kind.id,
+    'data-work-app': app,
+    ...(tile.extra ? { 'data-work-extra': '' } : {}),
+  };
   return href ? (
     <Tooltip label={name} below>
       <a
@@ -147,32 +166,51 @@ function KitsBar() {
   );
 }
 
-/** The hero's set: the app's kinds, or one per app in no app (GRID); Start a Project under either. */
+/** The hero's set (workTiles): the ticked apps' best blank options, or one per app on All Apps (GRID); Start a Project
+ *  under either. `app` is the host's, whose New route a tile opens on this origin when there is no `startHref`. */
 export function WorkKinds({
   app,
-  all,
+  apps,
   startHref,
 }: {
   app: App;
-  all: boolean;
+  /** The header's Which apps: null for All Apps. */
+  apps: readonly App[] | null;
   startHref?: StartHref;
 }) {
   const hrefOf = startHref ?? defaultStartHref(app);
-  const tiles = workTiles(app, all);
+  const tiles = workTiles(apps);
+  const small = tiles.length > WORK_KINDS_PER_APP;
+  const mixed = new Set(tiles.map((t) => t.app)).size > 1;
+  const extras = tiles.filter((t) => t.extra).length;
   return (
-    <section aria-labelledby={HEADING_ID} data-work-kinds={all ? 'all' : app}>
-      <div className="mb-2.5">
+    <section
+      aria-labelledby={HEADING_ID}
+      data-work-kinds={apps === null ? 'all' : apps.length === 1 ? apps[0] : apps.join(',')}
+    >
+      {/* One line whether or not the note shows, so the tiles never move when the picked apps change. */}
+      <div className="mb-2.5 flex items-baseline justify-between gap-2">
         <h2
           id={HEADING_ID}
           className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400"
         >
           {WORK_KINDS_COPY.heading}
         </h2>
+        {extras > 0 && (
+          <p data-work-extras="" className="truncate text-xs text-slate-500 dark:text-slate-400">
+            {WORK_KINDS_COPY.extras(extras)}
+          </p>
+        )}
       </div>
-      <ul className={`grid ${all ? GRID.all : GRID.app} sm:gap-3`}>
+      <ul className={`grid ${small ? GRID.all : GRID.app} sm:gap-3`}>
         {tiles.map((tile) => (
           <li key={`${tile.app}:${tile.kind.id}`} className="min-w-0">
-            <Tile tile={tile} all={all} href={hrefOf(tile.app, workKindQuery(tile.kind))} />
+            <Tile
+              tile={tile}
+              mixed={mixed}
+              small={small}
+              href={hrefOf(tile.app, workKindQuery(tile.kind))}
+            />
           </li>
         ))}
       </ul>

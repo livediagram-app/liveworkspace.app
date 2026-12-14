@@ -1,5 +1,5 @@
 // What each app makes, as Home's hero pictures it (liveworkspace/docs/specs/004-index/one-explorer.md "What you can make, on Home's
-// hero"): four kinds of work per app, each its name, the category of the app's start that holds it (the app's New route
+// hero"): up to four kinds of work per app, each its name, the category of the app's start that holds it (the app's New route
 // opens its start there before anything is made, `/new?category=<id>`) and its picture, drawn from the shared miniatures every
 // help centre draws a product's work with. One table for every app, so every app's set is laid out alike.
 
@@ -49,7 +49,8 @@ export type WorkKind = {
   makes?: { template: string } | { structure: string };
 };
 
-/** How many kinds every app shows, so each app's set has the same layout. */
+/** How many tiles the hero's set holds, at the least, whichever apps are ticked, so every set has the same layout.
+ *  Every app has this many kinds but liveknowledge, whose one other apps make up (workTiles). */
 export const WORK_KINDS_PER_APP = 4;
 
 export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
@@ -177,7 +178,8 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       draw: (b) => <MiniAllHands {...b} />,
     },
   ],
-  // Knowledgebases, each a structure its start builds whole (liveknowledge's
+  // One: every knowledgebase is the same kind of work, its structures differing only in their first pages, so the hero
+  // offers the start once, on the group of its best known structure (Work Tracker 1831; liveknowledge's
   // docs/specs/016-platform/platform-registration.md "Explorer").
   liveknowledge: [
     {
@@ -187,38 +189,73 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       makes: { structure: 'company-knowledgebase' },
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
-    {
-      id: 'team-handbook',
-      label: 'Team Handbook',
-      category: 'team',
-      draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
-    },
-    {
-      id: 'engineering-handbook',
-      label: 'Engineering Handbook',
-      category: 'engineering',
-      draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
-    },
-    {
-      id: 'runbooks',
-      label: 'Runbooks',
-      category: 'engineering',
-      draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
-    },
   ],
 };
 
-/** One tile of the hero's set: an app's kind of work. */
-export type WorkTile = { app: App; kind: WorkKind; label: string };
+/** An app's best blank options, best first (one-explorer.md "What you can make, on Home's hero", Work Tracker 1831):
+ *  what the hero offers once the header's Which apps ticks the app. Each names one of the app's WORK_KINDS, with the
+ *  tile's name where it is not the kind's own. What most people start with comes first, then the option least like
+ *  it, so an app's two best are two different kinds of work. liveknowledge has one: every knowledgebase is the same
+ *  kind of work, its structures only differ in their first pages. */
+export const BEST_BLANKS: Record<App, readonly { id: string; label?: string }[]> = {
+  livediagram: [{ id: 'flowchart' }, { id: 'whiteboard' }, { id: 'mind-map' }, { id: 'workshop' }],
+  liveplanner: [{ id: 'board' }, { id: 'sheet' }, { id: 'form' }, { id: 'dashboard' }],
+  livedocuments: [{ id: 'article' }, { id: 'slide-deck' }, { id: 'infographic' }, { id: 'poster' }],
+  livedesign: [{ id: 'logo' }, { id: 'web-wireframe' }, { id: 'app-wireframe' }, { id: 'photo' }],
+  livehuddle: [
+    { id: 'virtual-office' },
+    { id: 'all-hands-hall' },
+    { id: 'team-pod' },
+    { id: 'coworking-space' },
+  ],
+  liveknowledge: [{ id: 'company-knowledgebase', label: kindWords('liveknowledge').one }],
+};
 
-/** The tiles the hero shows: the app's kinds, or in no app one per listed app (its first kind, named by the app's kind:
- *  Canvas, Plan, Document, Design, Space). */
-export function workTiles(app: App, all: boolean): WorkTile[] {
-  if (!all) return WORK_KINDS[app].map((kind) => ({ app, kind, label: kind.label }));
-  return APP_NAMES.flatMap((a) => {
-    const kind = WORK_KINDS[a][0];
-    return kind ? [{ app: a, kind, label: kindWords(a).one }] : [];
+/** One tile of the hero's set: an app's kind of work. `extra` marks one from an app the person did not tick, there
+ *  only so the set has its four. */
+export type WorkTile = { app: App; kind: WorkKind; label: string; extra?: boolean };
+
+/** The fewest tiles the hero shows, whichever apps are ticked; six once five are, so each has one (All's grid). */
+const LEAST_TILES = WORK_KINDS_PER_APP;
+const MOST_TILES = 6;
+
+// Every id BEST_BLANKS names is one of the app's kinds, and every app has a first (WorkKinds.test.tsx).
+function bestOf(app: App): WorkTile[] {
+  return BEST_BLANKS[app].map(({ id, label }) => {
+    const kind = WORK_KINDS[app].find((k) => k.id === id)!;
+    return { app, kind, label: label ?? kind.label };
   });
+}
+
+/** An app's first kind, named by the app's kind (Canvas, Plan, Document, Design, Space, Knowledgebase): All's tile. */
+function allTileOf(app: App): WorkTile {
+  return { app, kind: WORK_KINDS[app][0]!, label: kindWords(app).one };
+}
+
+/** The tiles the hero shows for the header's Which apps (null for All Apps: one per listed app, its first kind named by
+ *  the app's kind). With apps ticked: only theirs, the apps taking turns, each its next best blank option, until the set
+ *  has its four (six for five apps); an app whose list runs out gives its turns to the others; and only when the ticked
+ *  apps together have too few, the other apps' best fill the gap, last and marked `extra`. Grouped by app in the
+ *  apps' order, best first. */
+export function workTiles(apps: readonly App[] | null): WorkTile[] {
+  if (apps === null) return APP_NAMES.map(allTileOf);
+  const picked = APP_NAMES.filter((a) => apps.includes(a));
+  const want = picked.length > LEAST_TILES ? MOST_TILES : LEAST_TILES;
+  const lists = picked.map(bestOf);
+  const taken = picked.map(() => 0);
+  let count = 0;
+  for (let rank = 0; count < want && lists.some((l) => l.length > rank); rank++)
+    for (const [i, list] of lists.entries())
+      if (count < want && list[rank]) {
+        taken[i] = rank + 1;
+        count++;
+      }
+  const tiles = lists.flatMap((list, i) => list.slice(0, taken[i]));
+  const extras = APP_NAMES.filter((a) => !picked.includes(a))
+    .map(allTileOf)
+    .slice(0, Math.max(0, want - tiles.length))
+    .map((tile) => ({ ...tile, extra: true }));
+  return [...tiles, ...extras];
 }
 
 /** A kind's New route query: its start's category, after its mode where it names one. */
