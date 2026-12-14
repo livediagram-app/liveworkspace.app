@@ -50,6 +50,9 @@ columns, a Dashboard's layout) are the tab autosave's and are still held in the 
 
 - The queue belongs to the person who made it: it is sent only by the same identity (guest or account) that made
   it. Another person opening the plan in this browser neither sees nor sends it.
+- **Two tabs on one plan share it.** Each browser tab sends the changes it made, and every write to the stored queue
+  keeps what the other tab stored under the same key since, dropping only the changes this tab sent. So closing
+  either tab while offline loses nothing: the plan opened again finds every change still waiting.
 - Repair This Browser keeps it ([Load recovery: Repairing a browser](load-recovery.md#repairing-a-browser)): it is
   work that exists nowhere else.
 
