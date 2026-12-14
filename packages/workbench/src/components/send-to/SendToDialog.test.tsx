@@ -114,6 +114,18 @@ const tile = (name: string) =>
   screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(`^${name}`) });
 
 describe('the tiles', () => {
+  it('shows each tile its destination app logo, centred, greyed ones too', () => {
+    setup({ ask: { knowledge: () => CAPTURE }, session: { signedIn: false } });
+    const apps = ['liveplanner', 'liveknowledge', 'livedocuments', 'livedocuments'];
+    const tiles = [...document.querySelectorAll<HTMLElement>('[data-send-to-tile]')];
+    expect(tiles.map((t) => t.dataset.sendToApp)).toEqual(apps);
+    for (const t of tiles) {
+      expect(t.querySelector('svg')).toBeTruthy();
+      expect(t.className).toContain('items-center');
+      expect(t.className).toContain('text-center');
+    }
+  });
+
   it('offers the four destinations in a group named for them, and counts the open', () => {
     setup({ ask: { knowledge: () => CAPTURE } });
     expect(screen.getByRole('dialog', { name: 'Send To' })).toBeTruthy();
