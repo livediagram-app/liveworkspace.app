@@ -544,8 +544,10 @@ In Plan mode:
   field) where it lands, with the same placeholder. The item now has that column's status, so a board without
   that column lists it under "Not on this board".
 - **Drag a card off the board** onto the canvas to leave a Plan card there; the item stays on the board too.
-  **Drag a Plan card onto a board** to move its item to the end of the column it lands on; the Plan card goes
-  away.
+  **Drag a Plan card onto a board** to move its item to the end of the cell it lands on; the Plan card goes
+  away. It lands by the same rule as a card dropped there from a board: it takes the row's field, an
+  [All Cards](#all-cards) board keeps the card's own status outside a status row (its one column's status is never
+  written to a card), and an [Archive](items.md#archive) board archives it, its status kept for Restore.
 - <a id="card-entry"></a>**Add a card** (Work Tracker 1642): each cell ends in a quiet **+ Add Card** ("Add Your First
   Card" on an empty board; a slot column's + in its head). A press on it, the board's **N** key or a
   [card type chip](#card-type-chips)'s click opens a **title box** in its place at the foot of the cell, the caret

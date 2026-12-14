@@ -131,6 +131,33 @@ export function boardMoveFor(
   };
 }
 
+// What a canvas Plan card let go in a board's cell writes (docs/specs/026-plan/plan-board.md "Working on a board"): the
+// same landing as a card dropped there from a board, at the end of the cell. An Archive board archives it, its status
+// kept for Restore; any other board moves it by boardMoveFor (an All Cards board's one column never gives it its
+// status), restoring an archived card in the same move.
+export type CanvasDropWrite = { kind: 'archive' } | { kind: 'move'; move: ItemMove };
+
+export function canvasDropWrite(
+  setup: PlanBoardSetup,
+  projection: BoardProjection,
+  item: Item,
+  slot: PlanDropSlot,
+): CanvasDropWrite {
+  if (setup.archive) return { kind: 'archive' };
+  const at = { ...slot, beforeId: null };
+  const lane = projection.lanes.find((l) => l.key === slot.laneKey);
+  const status = landingStatus(setup, slot.status, lane, item);
+  // Null: the card already ends that cell, so the move only names where it stays.
+  const lands = boardMoveFor(setup, projection, item, item.id, at) ?? {
+    ...(status !== undefined ? { status } : {}),
+    before: null,
+  };
+  const move = isArchived(item)
+    ? { ...lands, clear: [...(lands.clear ?? []), ARCHIVED_FIELD] }
+    : lands;
+  return { kind: 'move', move };
+}
+
 // On a sorted board, the slot where the sort puts `item` once it lands in `slot`'s cell (its status, and its row's
 // field and type, applied first): before the first card of the cell it sorts ahead of, else at the end. A board in
 // hand order, or a card it does not know, keeps the slot as given.

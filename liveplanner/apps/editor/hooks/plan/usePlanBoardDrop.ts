@@ -21,6 +21,7 @@ import {
 import type { PlanContextValue } from '@/components/plan/PlanContext';
 import {
   boardMoveFor,
+  canvasDropWrite,
   groupDropMoves,
   landingStatus,
   laneMove,
@@ -205,6 +206,10 @@ export function usePlanBoardDrop(opts: {
       const column = setup.columns.find((c) => c.status === slot.status);
       plan.announce(`${def.label} added to ${column?.name ?? slot.status}`);
     },
+    canvasDrop: (itemId: string, slot: PlanDropSlot) => {
+      const item = items.get(itemId);
+      return setup && projection && item ? canvasDropWrite(setup, projection, item, slot) : null;
+    },
     // A sorted board puts the card where its sort does, so the placeholder shows where it lands.
     place: (itemId: string, slot: PlanDropSlot) =>
       setup && projection
@@ -242,6 +247,7 @@ export function usePlanBoardDrop(opts: {
         addCard: (type, slot) => target.current.addCard(type, slot),
         refuseAt: (type, slot) => target.current.refuseAt(type, slot),
         place: (id, slot) => target.current.place(id, slot),
+        canvasDrop: (id, slot) => target.current.canvasDrop(id, slot),
       }),
     [element.id, target],
   );
