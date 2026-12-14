@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Element } from '@livedocuments/document';
+import type { Element, Layer } from '@livedocuments/document';
 import {
   getPaletteDragSnap,
   setPaletteDragPreview,
@@ -38,11 +38,11 @@ function dragOver(target: HTMLElement, clientX: number, clientY: number) {
   });
 }
 
-function render() {
+function render(elements: Element[] = ROW, layers?: Layer[]) {
   const wrapperRef = wrapper();
   setPaletteDragPreview({ kind: 'square', width: 200, height: 200 });
   const view = renderHook(() =>
-    usePaletteDragGuides({ elements: ROW, readZoom: () => 1, wrapperRef }),
+    usePaletteDragGuides({ elements, layers, readZoom: () => 1, wrapperRef }),
   );
   return { ...view, wrapperRef };
 }
@@ -70,5 +70,23 @@ describe('usePaletteDragGuides', () => {
       document.dispatchEvent(new Event('dragleave', { bubbles: true }));
     });
     expect(getPaletteDragSnap()).toBeNull();
+  });
+
+  // docs/specs/006-document/layers.md "Snapping": the ghost, its guides and the drop never line up with a hidden
+  // layer; a locked one stays a target.
+  it('never snaps to a note on a hidden layer, and still snaps to one on a locked layer', () => {
+    const onB = [{ ...note('a', 0), layerId: 'b' } as Element];
+    const layersWith = (b: Partial<Layer>): Layer[] => [
+      { id: 'a', name: 'Top' },
+      { id: 'b', name: 'Notes', ...b },
+    ];
+    const hidden = render(onB, layersWith({ visible: false }));
+    dragOver(hidden.wrapperRef.current, 103, 400);
+    expect(getPaletteDragSnap()).toMatchObject({ dx: 0 });
+    expect(hidden.result.current.guides).toEqual([]);
+    hidden.unmount();
+    const locked = render(onB, layersWith({ locked: true }));
+    dragOver(locked.wrapperRef.current, 103, 400);
+    expect(getPaletteDragSnap()).toMatchObject({ dx: -3 });
   });
 });

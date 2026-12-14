@@ -7,6 +7,7 @@ import {
   type Element,
   type EsTimeline,
   type EventStormingNoteKind,
+  type Layer,
 } from '@livediagram/document';
 import {
   getPaletteDragSnap,
@@ -61,6 +62,7 @@ function render(opts: {
   note?: boolean;
   timeline?: EsTimeline | null;
   esKind?: EventStormingNoteKind;
+  layers?: Layer[];
 }) {
   const wrapperRef = wrapper();
   setPaletteDragPreview({
@@ -73,6 +75,7 @@ function render(opts: {
   const view = renderHook(() =>
     usePaletteDragGuides({
       elements: opts.elements ?? ROW,
+      layers: opts.layers,
       readZoom: () => opts.zoom ?? 1,
       wrapperRef,
       insertGate: {
@@ -299,5 +302,30 @@ describe('usePaletteDragGuides — insert between (docs/specs/021-event-storming
     // A fresh drag that never hovers a gap keeps it that way.
     altDragOver(second.wrapperRef.current, 100, 100);
     expect(getInsertionSlot()).toBeNull();
+  });
+});
+
+// docs/specs/006-document/layers.md "Snapping": the ghost, its guides and the drop never line up with a hidden layer;
+// a locked one stays a target.
+describe('usePaletteDragGuides — hidden layers', () => {
+  const onB = [{ ...note('a', 0), layerId: 'b' } as Element];
+  const layersWith = (b: Partial<Layer>): Layer[] => [
+    { id: 'a', name: 'Top' },
+    { id: 'b', name: 'Notes', ...b },
+  ];
+
+  it('never snaps to a note on a hidden layer, and still snaps to one on a locked layer', () => {
+    const hidden = render({
+      esBoard: false,
+      elements: onB,
+      layers: layersWith({ visible: false }),
+    });
+    dragOver(hidden.wrapperRef.current, 103, 600);
+    expect(getPaletteDragSnap()).toMatchObject({ dx: 0 });
+    expect(hidden.result.current.guides).toEqual([]);
+    hidden.unmount();
+    const locked = render({ esBoard: false, elements: onB, layers: layersWith({ locked: true }) });
+    dragOver(locked.wrapperRef.current, 103, 600);
+    expect(getPaletteDragSnap()).toMatchObject({ dx: -3 });
   });
 });
