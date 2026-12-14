@@ -37,7 +37,7 @@ export function FormSettingsButton({
   open: FormSettingsSection | null | false;
   onOpen: (section: FormSettingsSection | null) => void;
   onClose: () => void;
-  // Its name's own classes: a phone's row hides it below 360 px (FormPhoneActions), the glyph still named.
+  // Its name's own classes: a phone's row hides it below 380 px (FormPhoneActions), the glyph still named.
   nameClassName?: string;
 }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);

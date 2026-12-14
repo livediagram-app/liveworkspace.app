@@ -234,9 +234,15 @@ describe('FormStatusBar on a phone', () => {
     expect(share.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(share);
     expect(actions.onShare).toHaveBeenCalledTimes(1);
-    // Below 360 px the glyphs stand alone, their words kept for screen readers.
-    for (const word of row.querySelectorAll('span.truncate'))
-      expect(word.className).toContain('max-[359px]:sr-only');
+    // Below 380 px the glyphs stand alone, their words kept for screen readers; never clipped, so no descender is cut.
+    const words = row.querySelectorAll('span.whitespace-nowrap');
+    expect(words.length).toBe(3);
+    for (const word of words) {
+      expect(word.className).toContain('max-[379px]:sr-only');
+      expect(word.className).not.toContain('truncate');
+    }
+    // Equal quarters: a grid, not padded flex items beside an unpadded cog wrapper.
+    expect(row.className).toContain('auto-cols-fr');
   });
 
   it('reads Edit Form while previewing, pressed, with no Settings', () => {

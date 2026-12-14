@@ -157,7 +157,7 @@ On a phone (Work Tracker 1805) nothing in it is cut off, at 390 px or at 320: fo
 the form's state and its response count (the count wrapping onto a line of its own when both do not fit, never cut
 short), and under a hairline the second its actions spread evenly across the width, **Summary** (where there is one),
 **Preview** (**Edit Form** while previewing), **Share Form** (its word "Share" on the button, its name whole) and
-**Settings**, each its glyph and word, the glyph alone below 360 px (still named by its tooltip and accessible name).
+**Settings**, each its glyph and word, the glyph alone below 380 px, where the four names no longer fit whole (still named by its tooltip and accessible name).
 Preview and Share Form sit there because the corner card that holds them on a desktop is not drawn on a phone (they
 stay in the phone's Apps drawer too). Someone who may not edit has the one row, its Summary at the end; it swipes
 sideways when it must. The desktop bar is unchanged.

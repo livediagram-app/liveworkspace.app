@@ -2,7 +2,7 @@
 
 // The form status bar's second row on a phone (docs/specs/030-forms/forms.md "Hearing about responses"): an Editor's
 // actions spread evenly across the width, so none is cut off at 320 px. Summary, Preview (Edit Form while
-// previewing), Share Form and the cog, each its glyph and its name; below 360 px the glyph alone, still named by its
+// previewing), Share Form and the cog, each its glyph and its name; below 380 px the glyph alone, still named by its
 // accessible name and tooltip. Preview and Share Form sit here because the corner card that holds them on a desktop
 // is not drawn on a phone.
 import type { ReactNode } from 'react';
@@ -14,12 +14,13 @@ const SummaryIcon = lucideGlyph(lucideChartColumn, 15);
 const EyeIcon = lucideGlyph(lucideEye, 15);
 const EditIcon = lucideGlyph(lucidePencil, 15);
 
-/** A phone row's name: shown from 360 px, the glyph alone below (still the button's accessible name). */
-export const PHONE_ACTION_NAME = 'text-optical-centre truncate max-[359px]:sr-only';
+/** A phone row's name: shown from 380 px, where every name fits its quarter whole; the glyph alone below (still the
+ * button's accessible name). Never clipped: a clipping box would cut the optically trimmed line's descenders. */
+export const PHONE_ACTION_NAME = 'text-optical-centre whitespace-nowrap max-[379px]:sr-only';
 
 // One evenly spread control: 36 px tall, its glyph and name centred, pressed in the brand's soft fill.
 const ACTION =
-  'relative flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-1.5 touch-target-y text-[12px] font-medium transition';
+  'relative flex h-9 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-1 touch-target-y text-[12px] font-medium transition';
 const REST =
   'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
 const ON = 'bg-brand-50 text-brand-800 dark:bg-brand-500/20 dark:text-brand-100';
@@ -48,7 +49,12 @@ export function FormPhoneActions({
   const previewName = preview ? 'Edit Form' : 'Preview';
   const PreviewIcon = preview ? EditIcon : EyeIcon;
   return (
-    <div data-form-phone-actions="" className="flex items-center gap-0.5">
+    // Equal quarters by grid: as flex items the padded buttons took their padding on top of an equal share, leaving
+    // the cog's unpadded wrapper the narrowest.
+    <div
+      data-form-phone-actions=""
+      className="grid auto-cols-fr grid-flow-col items-center gap-0.5"
+    >
       {summary ? (
         <Tooltip label="Summary">
           <button
@@ -90,7 +96,7 @@ export function FormPhoneActions({
       </Tooltip>
       {settings ? (
         // The cog fills its quarter as the others do.
-        <span className="flex min-w-0 flex-1 [&>button]:h-9 [&>button]:w-full [&>button]:min-w-0 [&>button]:rounded-lg [&>button]:text-[12px]">
+        <span className="flex min-w-0 [&>button]:h-9 [&>button]:w-full [&>button]:min-w-0 [&>button]:gap-1 [&>button]:rounded-lg [&>button]:px-1 [&>button]:text-[12px]">
           {settings}
         </span>
       ) : null}
