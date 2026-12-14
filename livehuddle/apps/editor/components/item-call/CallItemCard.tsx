@@ -140,7 +140,7 @@ export function CallItemCard({
       {call.host && accountId ? (
         <HoverCard
           title="Wrap Up"
-          description="Send a summary to a knowledgebase and the actions to a plan, both linked to the item."
+          description="Send a summary of the call to a knowledgebase, linked to the item."
         >
           <button
             type="button"

@@ -18,7 +18,10 @@ The import reads Markdown the way pasting it into an article page does, so a fil
 - **Pipe tables** (a header line, a `|---|` line, then rows): a table block, the header line its header row.
 - **`[TOC]`** alone on a line: a table of contents.
 - **Images** (`![alt](address)`): a link named by its alt text (the address when there is none), so nothing is
-  lost and no stray `!` is left; its address may hold parentheses balanced one deep, as a link's may. An
+  lost and no stray `!` is left; its address may hold parentheses balanced one deep, as a link's may, and a
+  title after it (`![alt](address "title")`, in double or single quotes) is dropped. An image that is itself
+  a link (a README badge, `[![alt](image)](address)`) is one link, named by the image's alt text (the outer
+  address when there is none), to the outer address, so no stray brackets or address are left. An
   article holds no picture from an address; add the picture from Media. Only the import reads it so: an agent's
   Markdown and an article's paste read as before. An image inside code (a fence, or a code span, which CommonMark
   closes only on a backtick run as long as the one it opened with) stays as written.

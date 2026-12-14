@@ -3,6 +3,7 @@
 // pixel layer as it is, a fill or text layer as its pixels, and an adjustment layer as the picture it
 // makes of what is under it in its group, so the file looks the same in another editor.
 import { compositePhoto, type PixelsLookup, type TextRasterizer } from '../composite/composite';
+import { hasEffects } from '../composite/effects';
 import { newLayerId } from '../model/ids';
 import { PHOTO_TILE } from '../model/limits';
 import { maskOffsetOf, normaliseStack } from '../model/stack';
@@ -179,11 +180,12 @@ export function psdFromPhoto(photo: Photo, pixels: PixelsLookup, text?: TextRast
         return;
       }
       let picture: { raster: Raster; x: number; y: number };
-      if (l.layerKind === 'pixel')
+      if (l.layerKind === 'pixel' && !hasEffects(l.effects))
         picture = layerPicture(pixels.layer(l.id), l.offset ?? { x: 0, y: 0 });
       else {
-        // A fill or text layer drawn alone; an adjustment as what it makes of its siblings under it,
-        // at full strength (its opacity and mask go on the layer written).
+        // A fill or text layer, or a pixel layer with effects, drawn alone (its effects in its picture); an
+        // adjustment as what it makes of its siblings under it, at full strength (its opacity and mask go on the
+        // layer written).
         const full = (x: PhotoLayer): PhotoLayer => {
           const {
             parent: _p,
@@ -212,7 +214,8 @@ export function psdFromPhoto(photo: Photo, pixels: PixelsLookup, text?: TextRast
               void _p;
               return rest;
             });
-          lone.push(full(l));
+          // Its blend mode is part of what it makes of them, so it stays in the picture (written as Normal below).
+          lone.push(l.blend ? { ...full(l), blend: l.blend } : full(l));
         }
         const r = compositePhoto(
           { width: photo.width, height: photo.height, layers: lone },

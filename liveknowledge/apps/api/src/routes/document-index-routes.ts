@@ -1,14 +1,14 @@
 // The document list and the document doors that are the index's (to the Trash, a copy, a share link), for API clients
 // (index-adapters.ts).
 
-import {
-  DOCUMENT_CONVERSION_HEADER,
-  isAccessLevel,
-  readDocumentConversion,
-} from '@liveknowledge/api-schema';
-import type { ShareLinkExpiry } from '@liveworkspace/index-client';
+import { DOCUMENT_CONVERSION_HEADER, readDocumentConversion } from '@liveknowledge/api-schema';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
-import { archiveDoorOf, listAskedOf, throughArchiveDoor } from '@liveworkspace/index-app';
+import {
+  archiveDoorOf,
+  listAskedOf,
+  shareLinkAskedOf,
+  throughArchiveDoor,
+} from '@liveworkspace/index-app';
 import { communityService } from '../community-service';
 import { documentRoom } from '../document-client';
 import { capStoredName } from '../names';
@@ -84,14 +84,10 @@ export async function handleDocumentIndexRoutes(ctx: RouteContext): Promise<Resp
       const { item } = await client.copyItem(id, title ? { title } : {}, share);
       return json({ document: { ...summaryOf(item), tabs: [] } }, { status: 201 });
     }
-    const level = isAccessLevel(body.role) ? body.role : undefined;
-    const expiry = typeof body.expiry === 'string' ? (body.expiry as ShareLinkExpiry) : undefined;
-    const tabId = typeof body.tabId === 'string' ? body.tabId : undefined;
-    const { link } = await client.createShareLink(id, {
-      ...(level ? { level } : {}),
-      ...(expiry ? { expiry } : {}),
-      ...(tabId ? { tabId } : {}),
-    });
+    // The link's role, expiry and tab, refused when unreadable, never dropped to the default (shareLinkAskedOf).
+    const ask = shareLinkAskedOf(body);
+    if ('error' in ask) return json(ask, { status: 400 });
+    const { link } = await client.createShareLink(id, ask.link);
     return json({ link: shareLinkOf(link) }, { status: 201 });
   } catch (err) {
     return refusal(err);

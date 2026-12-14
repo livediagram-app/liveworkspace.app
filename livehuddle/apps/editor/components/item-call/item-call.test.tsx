@@ -466,6 +466,24 @@ describe('Wrap Up', () => {
     expect(toast.error).toHaveBeenCalledWith('Out of AI today.');
   });
 
+  it('promises no actions to a plan on its hover card (the step went with the sticky notes)', () => {
+    render(
+      <CallItemCard
+        call={CALL}
+        spaceId="S1"
+        accountId="user_ada"
+        mayInvite
+        tabs={TABS}
+        onSent={vi.fn()}
+      />,
+    );
+    const button = screen.getByRole('button', { name: /Wrap Up/ });
+    const ids = (button.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
+    const said = ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+    expect(said).toMatch(/knowledgebase/);
+    expect(said).not.toMatch(/plan/i);
+  });
+
   it('offers no Send Actions to Plan, and says when the summary could not go', async () => {
     client.sendCallSummary.mockRejectedValue(new Error('422'));
     open();

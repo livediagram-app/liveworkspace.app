@@ -430,7 +430,8 @@ a Participant or a Viewer.
   **Format**: **PNG**, **JPEG** (quality 1 to 100, 90 by default, on a background of white or the background
   colour where transparent), **WebP** (quality, or **Lossless**), or **PSD** (layers kept: pixel layers with their
   names, opacity, blend modes, visibility and masks; adjustment, fill and text layers as pixel layers named after
-  them, so the file looks the same in another editor). **Layers as Files** downloads a .zip of each visible layer as a
+  them, an adjustment's blend mode and any layer's effects drawn into its pixels, so the file looks the same in
+  another editor). **Layers as Files** downloads a .zip of each visible layer as a
   PNG the photo's size.
 - **All Sizes** (the Photo card's format, while the tab has two photo pages or more): one .zip of every photo page
   in the tab, each a file at its pixel size named by its page's name (a made size is named for its format) and
