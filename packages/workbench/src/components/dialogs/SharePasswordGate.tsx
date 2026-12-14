@@ -107,3 +107,9 @@ function LockIcon() {
     </Glyph>
   );
 }
+
+// The gate in the word of the editors whose items are documents (livedocuments and liveknowledge): "This document
+// is password-protected".
+export function DocumentSharePasswordGate(props: Omit<SharePasswordGateProps, 'noun'>) {
+  return <SharePasswordGate noun="document" {...props} />;
+}

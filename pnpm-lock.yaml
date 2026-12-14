@@ -2832,6 +2832,9 @@ importers:
       '@liveworkspace/telemetry-client':
         specifier: workspace:*
         version: link:../../../packages/telemetry-client
+      '@liveworkspace/template-previews':
+        specifier: workspace:^
+        version: link:../../../packages/template-previews
       '@liveworkspace/trusted-types':
         specifier: workspace:*
         version: link:../../../packages/trusted-types
@@ -3227,6 +3230,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../../../packages/article
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
@@ -5297,6 +5303,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../../../packages/article
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
@@ -9372,6 +9381,9 @@ importers:
 
   packages/element-model:
     dependencies:
+      '@liveworkspace/api-kit':
+        specifier: workspace:^
+        version: link:../api-kit
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../icons
@@ -9951,6 +9963,10 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   packages/page-background:
+    dependencies:
+      '@liveworkspace/model-core':
+        specifier: workspace:^
+        version: link:../model-core
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -10630,6 +10646,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../article
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../auth-client
@@ -10690,6 +10709,15 @@ importers:
       onnxruntime-web:
         specifier: 1.31.1
         version: 1.31.1
+      prosemirror-model:
+        specifier: ^1.25.13
+        version: 1.25.13
+      prosemirror-state:
+        specifier: ^1.4.4
+        version: 1.4.4
+      prosemirror-view:
+        specifier: ^1.44.2
+        version: 1.44.3
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

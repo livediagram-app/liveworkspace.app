@@ -15,7 +15,7 @@ import {
   setArticleHoldsTab,
   subscribeLocalArticleHold,
   type LocalHoldChange,
-} from '@/lib/article/article-holds-store';
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 
 type HoldRoom = {
   send: (msg: RoomOutgoing) => void;

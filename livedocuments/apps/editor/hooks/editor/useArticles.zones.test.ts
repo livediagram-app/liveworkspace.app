@@ -10,7 +10,7 @@ import {
   type Tab,
 } from '@livedocuments/document';
 import type { FlowLayout } from '@/components/canvas/article/article-editor-types';
-import { clearArticleGrow } from '@/lib/article/article-grow-store';
+import { clearArticleGrow } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { useArticles } from './useArticles';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));

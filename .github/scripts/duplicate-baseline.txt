@@ -43,7 +43,6 @@ livediagram/apps/editor/components/dialogs/ConversionHandoff.tsx	livehuddle/apps
 livediagram/apps/editor/components/panels/LaserColourRow.tsx	livedocuments/apps/editor/components/panels/LaserColourRow.tsx
 livediagram/apps/editor/components/tour/TourStage.tsx	livehuddle/apps/editor/components/tour/TourStage.tsx	liveplanner/apps/editor/components/tour/TourStage.tsx
 livediagram/apps/editor/e2e/signed-in/session.ts	livehuddle/apps/editor/e2e/signed-in/session.ts
-livediagram/apps/editor/e2e/stored.ts	livedocuments/apps/editor/e2e/stored.ts	livehuddle/apps/editor/e2e/stored.ts	liveknowledge/apps/editor/e2e/stored.ts
 livediagram/apps/editor/hooks/persistence/useGuestId.ts	livehuddle/apps/editor/hooks/persistence/useGuestId.ts
 livediagram/apps/editor/hooks/ui/useColourPalette.ts	livedocuments/apps/editor/hooks/ui/useColourPalette.ts
 livediagram/apps/editor/hooks/ui/useDocumentColours.ts	livedocuments/apps/editor/hooks/ui/useDocumentColours.ts	livehuddle/apps/editor/hooks/ui/useDocumentColours.ts	liveknowledge/apps/editor/hooks/ui/useDocumentColours.ts
@@ -54,7 +53,6 @@ livediagram/apps/editor/test/no-document-grants.ts	livedocuments/apps/editor/tes
 livediagram/apps/mcp/eval/bench/score.mjs	livedocuments/apps/mcp/eval/bench/score.mjs	liveknowledge/apps/mcp/eval/bench/score.mjs
 livediagram/apps/mcp/src/mcp-test-client.ts	livedocuments/apps/mcp/src/mcp-test-client.ts	liveknowledge/apps/mcp/src/mcp-test-client.ts
 livediagram/packages/agent-verbs/src/verbs/shared.ts	livedocuments/packages/agent-verbs/src/verbs/shared.ts	liveknowledge/packages/agent-verbs/src/verbs/shared.ts
-livediagram/packages/api-schema/src/document-conversion.ts	livedocuments/packages/api-schema/src/document-conversion.ts	livehuddle/packages/api-schema/src/document-conversion.ts	liveknowledge/packages/api-schema/src/document-conversion.ts
 livediagram/packages/api-schema/src/responses.ts	livedocuments/packages/api-schema/src/responses.ts
 livediagram/packages/document-views/src/__fixtures__/golden-path.ts	livedocuments/packages/document-views/src/__fixtures__/golden-path.ts	livehuddle/packages/document-views/src/__fixtures__/golden-path.ts	liveknowledge/packages/document-views/src/__fixtures__/golden-path.ts
 livediagram/packages/document/src/svg-render-temperature.ts	liveplanner/packages/project/src/svg-render-temperature.ts
@@ -70,7 +68,6 @@ livedocuments/apps/api/src/routes/preferences.ts	liveknowledge/apps/api/src/rout
 livedocuments/apps/api/src/routes/share.ts	liveknowledge/apps/api/src/routes/share.ts
 livedocuments/apps/api/src/routes/tab-link-route.ts	liveknowledge/apps/api/src/routes/tab-link-route.ts
 livedocuments/apps/api/src/test-profiles.ts	liveknowledge/apps/api/src/test-profiles.ts
-livedocuments/apps/api/src/versions/named-store-schema.ts	liveknowledge/apps/api/src/versions/named-store-schema.ts
 livedocuments/apps/api/src/versions/telemetry.ts	liveknowledge/apps/api/src/versions/telemetry.ts
 livedocuments/apps/api/test/workerd-automations/worker.ts	liveknowledge/apps/api/test/workerd-automations/worker.ts
 livedocuments/apps/editor/app/document/[id]/editor-state/useEditorSelection.ts	liveknowledge/apps/editor/app/document/[id]/editor-state/useEditorSelection.ts
@@ -86,64 +83,34 @@ livedocuments/apps/editor/components/canvas/collab/comment/MentionContext.tsx	li
 livedocuments/apps/editor/components/canvas/editor-canvas-host/useEditCanvasProps.ts	liveknowledge/apps/editor/components/canvas/editor-canvas-host/useEditCanvasProps.ts
 livedocuments/apps/editor/components/canvas/useCanvasHostMenus.ts	liveknowledge/apps/editor/components/canvas/useCanvasHostMenus.ts
 livedocuments/apps/editor/components/dialogs/ConversionHandoff.tsx	liveknowledge/apps/editor/components/dialogs/ConversionHandoff.tsx
-livedocuments/apps/editor/components/dialogs/SharePasswordGate.tsx	liveknowledge/apps/editor/components/dialogs/SharePasswordGate.tsx
-livedocuments/apps/editor/components/dialogs/settings/settings-all-apps.ts	liveknowledge/apps/editor/components/dialogs/settings/settings-all-apps.ts	liveplanner/apps/editor/components/dialogs/settings/settings-all-apps.ts
 livedocuments/apps/editor/components/palette/CategoryBar.tsx	liveknowledge/apps/editor/components/palette/CategoryBar.tsx
 livedocuments/apps/editor/components/palette/PaletteToolRows.tsx	liveknowledge/apps/editor/components/palette/PaletteToolRows.tsx
 livedocuments/apps/editor/components/palette/bar-categories.tsx	liveknowledge/apps/editor/components/palette/bar-categories.tsx
 livedocuments/apps/editor/components/palette/palette-add-handlers.ts	liveknowledge/apps/editor/components/palette/palette-add-handlers.ts
 livedocuments/apps/editor/components/palette/palette-category-tabs.tsx	liveknowledge/apps/editor/components/palette/palette-category-tabs.tsx
-livedocuments/apps/editor/components/palette/strip-rail-items.tsx	liveknowledge/apps/editor/components/palette/strip-rail-items.tsx
 livedocuments/apps/editor/components/panels/Explorer.types.ts	liveknowledge/apps/editor/components/panels/Explorer.types.ts
 livedocuments/apps/editor/components/panels/ModePanel.tsx	liveknowledge/apps/editor/components/panels/ModePanel.tsx
-livedocuments/apps/editor/components/primitives/usePopoverTopClearance.ts	liveknowledge/apps/editor/components/primitives/usePopoverTopClearance.ts
 livedocuments/apps/editor/e2e/signed-in/session.ts	liveknowledge/apps/editor/e2e/signed-in/session.ts
 livedocuments/apps/editor/hooks/canvas/useDockPopovers.ts	liveknowledge/apps/editor/hooks/canvas/useDockPopovers.ts
 livedocuments/apps/editor/hooks/collab/useReleaseSelectionLock.ts	liveknowledge/apps/editor/hooks/collab/useReleaseSelectionLock.ts
-livedocuments/apps/editor/hooks/editor/document-visibility-store.ts	liveknowledge/apps/editor/hooks/editor/document-visibility-store.ts
-livedocuments/apps/editor/hooks/editor/find-shortcut.ts	liveknowledge/apps/editor/hooks/editor/find-shortcut.ts
 livedocuments/apps/editor/hooks/ui/useImageSearch.ts	liveknowledge/apps/editor/hooks/ui/useImageSearch.ts
-livedocuments/apps/editor/hooks/ui/useStripCrowdsCorners.ts	liveknowledge/apps/editor/hooks/ui/useStripCrowdsCorners.ts
-livedocuments/apps/editor/lib/action-note-open.ts	liveknowledge/apps/editor/lib/action-note-open.ts
-livedocuments/apps/editor/lib/article/article-caret.ts	liveknowledge/apps/editor/lib/article/article-caret.ts
-livedocuments/apps/editor/lib/article/article-dock.ts	liveknowledge/apps/editor/lib/article/article-dock.ts
-livedocuments/apps/editor/lib/article/article-find-plugin.ts	liveknowledge/apps/editor/lib/article/article-find-plugin.ts
 livedocuments/apps/editor/lib/article/article-footnote-rows.ts	liveknowledge/apps/editor/lib/article/article-footnote-rows.ts
 livedocuments/apps/editor/lib/article/article-footnote-split-look.ts	liveknowledge/apps/editor/lib/article/article-footnote-split-look.ts
-livedocuments/apps/editor/lib/article/article-grow-store.ts	liveknowledge/apps/editor/lib/article/article-grow-store.ts
-livedocuments/apps/editor/lib/article/article-hold-notice.ts	liveknowledge/apps/editor/lib/article/article-hold-notice.ts
-livedocuments/apps/editor/lib/article/article-holds.ts	liveknowledge/apps/editor/lib/article/article-holds.ts
-livedocuments/apps/editor/lib/article/article-open-edit.ts	liveknowledge/apps/editor/lib/article/article-open-edit.ts
-livedocuments/apps/editor/lib/article/article-pdf-tags.ts	liveknowledge/apps/editor/lib/article/article-pdf-tags.ts
-livedocuments/apps/editor/lib/article/article-peers.ts	liveknowledge/apps/editor/lib/article/article-peers.ts
-livedocuments/apps/editor/lib/article/article-schema-table.ts	liveknowledge/apps/editor/lib/article/article-schema-table.ts
 livedocuments/apps/editor/lib/article/article-table-editor.ts	liveknowledge/apps/editor/lib/article/article-table-editor.ts
 livedocuments/apps/editor/lib/article/article-table-repeat.ts	liveknowledge/apps/editor/lib/article/article-table-repeat.ts
 livedocuments/apps/editor/lib/article/article-telemetry.ts	liveknowledge/apps/editor/lib/article/article-telemetry.ts
-livedocuments/apps/editor/lib/editor-path.ts	liveknowledge/apps/editor/lib/editor-path.ts
-livedocuments/apps/editor/lib/explorer-landing.ts	liveknowledge/apps/editor/lib/explorer-landing.ts
-livedocuments/apps/editor/lib/find/find-highlight-store.ts	liveknowledge/apps/editor/lib/find/find-highlight-store.ts
 livedocuments/apps/editor/lib/find/find-matches.ts	liveknowledge/apps/editor/lib/find/find-matches.ts
-livedocuments/apps/editor/lib/find/find-text.ts	liveknowledge/apps/editor/lib/find/find-text.ts
 livedocuments/apps/editor/lib/office-import/store-images.ts	liveknowledge/apps/editor/lib/office-import/store-images.ts
-livedocuments/apps/editor/lib/own-picture.ts	liveknowledge/apps/editor/lib/own-picture.ts
 livedocuments/apps/editor/lib/thumbnail-cache.ts	liveknowledge/apps/editor/lib/thumbnail-cache.ts
-livedocuments/apps/editor/lib/version-history-store.ts	liveknowledge/apps/editor/lib/version-history-store.ts
 livedocuments/apps/editor/lib/workbench-bindings.ts	liveknowledge/apps/editor/lib/workbench-bindings.ts
-livedocuments/packages/api-schema/src/article-caret.ts	liveknowledge/packages/api-schema/src/article-caret.ts
-livedocuments/packages/api-schema/src/cta-sources.ts	liveknowledge/packages/api-schema/src/cta-sources.ts
-livedocuments/packages/api-schema/src/home.ts	liveknowledge/packages/api-schema/src/home.ts
-livedocuments/packages/api-schema/src/lint.ts	liveknowledge/packages/api-schema/src/lint.ts
 livedocuments/packages/api-schema/src/trash.ts	liveknowledge/packages/api-schema/src/trash.ts
 livedocuments/packages/diagram-lint/src/checks/flow-backwards.ts	liveknowledge/packages/diagram-lint/src/checks/flow-backwards.ts
 livedocuments/packages/diagram-lint/src/checks/index.ts	liveknowledge/packages/diagram-lint/src/checks/index.ts
-livedocuments/packages/diagram-lint/src/fixes.ts	liveknowledge/packages/diagram-lint/src/fixes.ts
 livedocuments/packages/document/scripts/build-world-map.mjs	liveknowledge/packages/document/scripts/build-world-map.mjs
 livedocuments/packages/document/src/animation-membership.ts	liveknowledge/packages/document/src/animation-membership.ts
 livedocuments/packages/document/src/arrow-rebind.ts	liveknowledge/packages/document/src/arrow-rebind.ts
 livedocuments/packages/document/src/article-intake.ts	liveknowledge/packages/document/src/article-intake.ts
 livedocuments/packages/document/src/article-notes.ts	liveknowledge/packages/document/src/article-notes.ts
-livedocuments/packages/document/src/article-readability.ts	liveknowledge/packages/document/src/article-readability.ts
 livedocuments/packages/document/src/article-zones.ts	liveknowledge/packages/document/src/article-zones.ts
 livedocuments/packages/document/src/auto-layout-sweep.ts	liveknowledge/packages/document/src/auto-layout-sweep.ts
 livedocuments/packages/document/src/build-types.ts	liveknowledge/packages/document/src/build-types.ts
@@ -154,7 +121,6 @@ livedocuments/packages/document/src/duplicate.ts	liveknowledge/packages/document
 livedocuments/packages/document/src/element-deltas.ts	liveknowledge/packages/document/src/element-deltas.ts
 livedocuments/packages/document/src/element-kind-label.ts	liveknowledge/packages/document/src/element-kind-label.ts
 livedocuments/packages/document/src/element-union.ts	liveknowledge/packages/document/src/element-union.ts
-livedocuments/packages/document/src/image-alt.ts	liveknowledge/packages/document/src/image-alt.ts
 livedocuments/packages/document/src/label-box.ts	liveknowledge/packages/document/src/label-box.ts
 livedocuments/packages/document/src/layer-operations.ts	liveknowledge/packages/document/src/layer-operations.ts
 livedocuments/packages/document/src/layers.ts	liveknowledge/packages/document/src/layers.ts
@@ -166,7 +132,6 @@ livedocuments/packages/document/src/map-layout.ts	liveknowledge/packages/documen
 livedocuments/packages/document/src/nearest-towards.ts	liveknowledge/packages/document/src/nearest-towards.ts
 livedocuments/packages/document/src/page-content.ts	liveknowledge/packages/document/src/page-content.ts
 livedocuments/packages/document/src/page-default-background.ts	liveknowledge/packages/document/src/page-default-background.ts
-livedocuments/packages/document/src/page-image.ts	liveknowledge/packages/document/src/page-image.ts
 livedocuments/packages/document/src/page-theme-fills.ts	liveknowledge/packages/document/src/page-theme-fills.ts
 livedocuments/packages/document/src/pages-background-copy.ts	liveknowledge/packages/document/src/pages-background-copy.ts
 livedocuments/packages/document/src/paginate.ts	liveknowledge/packages/document/src/paginate.ts
@@ -190,7 +155,6 @@ livedocuments/packages/document/src/svg-render-wordmark.ts	liveknowledge/package
 livedocuments/packages/document/src/svg-render.ts	liveknowledge/packages/document/src/svg-render.ts
 livedocuments/packages/document/src/tab-new-page-background.ts	liveknowledge/packages/document/src/tab-new-page-background.ts
 livedocuments/packages/document/src/tab-save-changes.ts	liveknowledge/packages/document/src/tab-save-changes.ts
-livedocuments/packages/document/src/tab-stats.ts	liveknowledge/packages/document/src/tab-stats.ts
 livedocuments/packages/document/src/tab-window.ts	liveknowledge/packages/document/src/tab-window.ts
 livedocuments/packages/document/src/table.ts	liveknowledge/packages/document/src/table.ts
 livedocuments/packages/document/src/validate-shape.ts	liveknowledge/packages/document/src/validate-shape.ts

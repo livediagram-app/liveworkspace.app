@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { FindView } from '@/hooks/editor/useFindReplace';
-import { DEFAULT_FIND_OPTIONS } from '@/lib/find/find-text';
+import { DEFAULT_FIND_OPTIONS } from '@liveworkspace/workbench/lib/find/find-text';
 import { FindBar, findCountLabel } from './FindBar';
 
 // docs/specs/007-editor/find-and-replace.md "The bar", "The count and stepping", "Share roles".

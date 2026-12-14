@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findMatches, firstMatchFrom, sameMatchAgain, stepMatch } from './find-matches';
 import type { FindTarget } from './find-targets';
-import { DEFAULT_FIND_OPTIONS } from './find-text';
+import { DEFAULT_FIND_OPTIONS } from '@liveworkspace/workbench/lib/find/find-text';
 
 // docs/specs/007-editor/find-and-replace.md "The count and stepping".
 const target = (key: string, pageId: string, text: string): FindTarget => ({

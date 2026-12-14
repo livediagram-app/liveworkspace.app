@@ -453,7 +453,7 @@ that is the only control.
   (`ALL_SETTING_KEYS`, UI Scale's part sliders and Presenting's options included) carries a quiet
   **All apps** line under its description, in the dialog's hint style, so
   a change turning up in another app is no surprise
-  (`components/dialogs/settings/settings-all-apps.ts`). Where preferences
+  (`packages/workbench/src/components/dialogs/settings/settings-all-apps.ts`). Where preferences
   stay in this browser the line is not shown.
 - There are no per-tool preferences.
 

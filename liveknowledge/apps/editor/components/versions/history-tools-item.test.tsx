@@ -15,7 +15,10 @@ import {
   useVersionHistoryInTools,
   type HistoryGate,
 } from './history-tools-item';
-import { closeVersionHistory, versionHistoryState } from '@/lib/version-history-store';
+import {
+  closeVersionHistory,
+  versionHistoryState,
+} from '@liveworkspace/workbench/lib/version-history-store';
 
 afterEach(() => {
   cleanup();

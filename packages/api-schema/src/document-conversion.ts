@@ -9,9 +9,12 @@
 // gone, and that one they had just uploaded was newly *created*. The events and their wire format are
 // liveworkspace's index's (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "The event log").
 //
-// Each product names the header in its own api-schema (`X-Document-Conversion`, or under its own
-// noun), because this is a two-sided contract and the alternative is the client and the worker each
-// holding a copy of the string. The values and their reading are every product's.
+// The header is named here, once, because this is a two-sided contract and the alternative is the client and the
+// worker each holding a copy of the string; each product's api-schema re-exports it. The values and their reading
+// are every product's.
+
+/** The request header an Offline Mode conversion is declared in. */
+export const DOCUMENT_CONVERSION_HEADER = 'X-Document-Conversion';
 
 export type DocumentConversion = 'offline' | 'sync';
 

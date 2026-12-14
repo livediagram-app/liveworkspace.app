@@ -8,7 +8,7 @@ import { useCollabDeepLink } from '../useCollabDeepLink';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { announcePageLocked } from '@/lib/page-lock-guard';
 import { setArticleCapsToast } from '@/lib/article/article-caps-notice';
-import { setArticleHeldToast } from '@/lib/article/article-hold-notice';
+import { setArticleHeldToast } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { usePageLockedIds } from '@/hooks/editor/usePageLockedIds';
 import { activeElementsCommit } from '../active-elements-commit';
 import type { EditorDocument } from './useEditorDocument';

@@ -25,7 +25,7 @@ import {
   automationSchemaStep,
   itemAutomationSchemaSteps,
 } from '@liveworkspace/automations/room';
-import { NAMED_STORE_STEP } from '../versions/named-store-schema';
+import { NAMED_STORE_STEP } from '@liveworkspace/snapshots/named-store-schema';
 import { VERSION_RETENTION_SCHEMA } from '../versions/version-retention-schema';
 import { VERSION_SCHEMA } from '../versions/version-schema';
 import { versionImagesSchema } from '@liveworkspace/api-kit/version-image-refs';

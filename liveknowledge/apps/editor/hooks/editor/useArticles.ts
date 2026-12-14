@@ -63,7 +63,7 @@ import {
   isArticleSettleClaimed,
   markArticleGrow,
   noteArticleGrown,
-} from '@/lib/article/article-grow-store';
+} from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { track } from '@/lib/telemetry';
 import type { FlowLayout, FocusRequest } from '@/components/canvas/article/ArticleEditor';
 import type { FocusAt } from '@/lib/article/article-focus-selection';

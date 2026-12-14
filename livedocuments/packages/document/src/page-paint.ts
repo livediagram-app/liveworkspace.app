@@ -2,7 +2,7 @@
 // with pages, @liveworkspace/page-background/page-paint, its fills' pictures compared by this model's own check.
 import { sameFill as sameFillBy } from '@liveworkspace/page-background/page-paint';
 import type { PageFill } from './page';
-import { samePageImage } from './page-image';
+import { samePageImage } from '@liveworkspace/page-background/page-image';
 
 export {
   PAGE_GRADIENT_ANGLE,

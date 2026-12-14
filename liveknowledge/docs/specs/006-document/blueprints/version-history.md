@@ -99,7 +99,7 @@ VERSION_AUTO_MAX_DAYS`, and unnamed rows whose running byte total from the newes
 - **VH27 the wire.** `versionAuthorOf` answers `{ name, color, agent }` when `author_agent` is a non-empty string,
   `{ name, color }` otherwise.
 
-Schema step 11 (`document-schema.ts` `V11`, from `versions/named-store-schema.ts`), additive and idempotent: the
+Schema step 11 (`document-schema.ts` `V11`, from `packages/snapshots/src/named-store-schema.ts`), additive and idempotent: the
 platform's `SNAPSHOT_SCHEMA` (SN3, `CREATE ... IF NOT EXISTS`, the same SQL its store runs on first use), then
 
 ```sql

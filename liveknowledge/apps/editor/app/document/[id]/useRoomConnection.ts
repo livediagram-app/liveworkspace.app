@@ -4,7 +4,7 @@ import { emitSourceChanged } from '@liveworkspace/workbench/components/sheet-lin
 import { noteAccessEnded } from '@/lib/access-notice';
 import type { AgentPresence } from '@liveknowledge/api-schema';
 import { nextFreeColor } from '@/lib/identity';
-import { publishedPicture, useOwnPicture } from '@/lib/own-picture';
+import { publishedPicture, useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import {
   apiCreateRoomTicket,
   connectRoom,
@@ -22,8 +22,14 @@ import { presenceRows, syncRoomPresence } from '@liveworkspace/workbench/lib/roo
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { prunePeerDragPreviews } from '@/hooks/collab/peer-drag-previews';
 import { joinRefusedBecauseTrashed } from './room-refusal';
-import { resetArticlePeers, syncArticlePeople } from '@/lib/article/article-carets-store';
-import { resetArticleHolds, syncArticleHolders } from '@/lib/article/article-holds-store';
+import {
+  resetArticlePeers,
+  syncArticlePeople,
+} from '@liveworkspace/workbench/lib/article/article-carets-store';
+import {
+  resetArticleHolds,
+  syncArticleHolders,
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { receiveRoomOp } from './room-op-receive';
 import { clearPageEditors, notePageEditors } from '@/lib/page-edit/page-edit-store';
 import type { RoomConnectionOptions } from './useRoomConnection.types';

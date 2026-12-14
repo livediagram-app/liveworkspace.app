@@ -9,7 +9,7 @@ import { dropMalformedIds } from '@liveworkspace/element-model/malformed-ids';
 import { dropMalformedStyles } from './malformed-styles';
 import { settleChartRows } from '@liveworkspace/element-model/malformed-chart-rows';
 import { dropUnsafeColours } from '@liveworkspace/element-model/unsafe-colours';
-import { cleanImageAlts } from './image-alt';
+import { cleanImageAlts } from '@liveworkspace/element-model/image-alt';
 import type { Element } from './index';
 
 export function migrateStoredElements(elements: Element[]): Element[] {

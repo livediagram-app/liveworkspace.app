@@ -20,7 +20,7 @@ import { headingPages } from '@/lib/article/article-toc-view';
 import { isSafeArticleHref } from '@liveknowledge/document';
 import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
-import { blockTagger } from '@/lib/article/article-pdf-tags';
+import { blockTagger } from '@liveworkspace/workbench/lib/article/article-pdf-tags';
 import { pressedPos } from '@/lib/article/article-press-pos';
 import { snapshotWriting } from '@/lib/article/article-snapshot';
 

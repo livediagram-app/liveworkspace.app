@@ -5,7 +5,7 @@
 
 import type { Comment } from '@livedocuments/document';
 import { Glyph, GlyphDisc, IDENTITY_FILL, PictureDisc, identityVars } from '@livedocuments/ui';
-import { useOwnPicture } from '@/lib/own-picture';
+import { useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import { reactionDef, reactionGroups } from '@liveworkspace/model-core/comment-reactions';
 import { relativeSince } from '@/lib/relative-time';
 import { MentionText } from '@liveworkspace/workbench/components/primitives/MentionText';

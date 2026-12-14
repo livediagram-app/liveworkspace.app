@@ -6,7 +6,7 @@
 import { markAiSuggestion } from '@liveworkspace/workbench/components/label-editor/ai-suggestion-highlight';
 import { articleAiPick, articleAiReplace, type ArticleAiPick } from '@/lib/article/article-ai-text';
 import type { ArticleEditorHandle } from '@/lib/article/article-editor-store';
-import { articleHoldsOf } from '@/lib/article/article-holds-store';
+import { articleHoldsOf } from '@liveworkspace/workbench/lib/article/article-holds-store';
 import type { KeptBlock } from '@/lib/ai-text/ai-text-keep';
 import type { AiTextSurface } from './ai-text-surface';
 import { AI_TEXT_WORDS } from './ai-text-words';

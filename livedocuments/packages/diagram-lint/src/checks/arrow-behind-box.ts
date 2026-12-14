@@ -6,7 +6,7 @@ import { arrowName, arrowSelector } from '../arrow-names';
 import { isLintBox } from '../boxes';
 import { LINT_MOVE_CLEAR } from '@liveworkspace/diagram-lint/constants';
 import { padded, refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import { restyledRoutes } from '../restyle';
 import type { Check } from './types';
 

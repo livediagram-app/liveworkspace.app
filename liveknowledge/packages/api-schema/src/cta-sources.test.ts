@@ -8,7 +8,7 @@ import {
   ctaSurfaceOf,
   ctaSurfaceOfPath,
   isCtaSource,
-} from './cta-sources';
+} from '@liveworkspace/api-schema/cta-sources';
 import { TELEMETRY_TYPE_PATTERN, isValidTelemetryEvent } from './telemetry-schema';
 
 describe('CTA_SOURCES', () => {

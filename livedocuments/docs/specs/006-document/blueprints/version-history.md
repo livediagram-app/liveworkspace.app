@@ -85,7 +85,7 @@ VERSION_AUTO_MAX_DAYS`, and unnamed rows whose running byte total from the newes
   `MEDIA_REFS_PER_DOCUMENT_MAX`; grants are written for the tabs' ids alone. `maintain` sets the drain due when it
   pruned a version, so the push that frees its pictures does not wait for the next write.
 
-Schema step 11 (`document-schema.ts` `V11`, from `versions/named-store-schema.ts`), additive and idempotent: the
+Schema step 11 (`document-schema.ts` `V11`, from `packages/snapshots/src/named-store-schema.ts`), additive and idempotent: the
 platform's `SNAPSHOT_SCHEMA` (SN3, `CREATE ... IF NOT EXISTS`, the same SQL its store runs on first use), then
 
 ```sql

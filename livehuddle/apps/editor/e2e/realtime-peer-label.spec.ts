@@ -9,7 +9,7 @@ import {
   seedDocumentItem,
   test,
 } from './fixtures';
-import type { StoredTab } from './stored';
+import type { StoredTab } from '@liveworkspace/e2e-kit/stored';
 
 // Work Tracker 862: a peer's label typed just after the owner moves a box must stay
 // (docs/specs/007-editor/editor-app.md "Held until the holder's change lands", as livediagram's own

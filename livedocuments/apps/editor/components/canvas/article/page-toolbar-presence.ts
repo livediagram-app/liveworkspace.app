@@ -12,7 +12,7 @@ import {
   useArticleHandle,
   type ActiveArticle,
 } from '@/lib/article/article-editor-store';
-import { useArticleDock } from '@/lib/article/article-dock';
+import { useArticleDock } from '@liveworkspace/workbench/lib/article/article-dock';
 
 // Screen px of slack around a page that still counts as on it, and how long the pointer may be off
 // an article page before its toolbar goes (time to cross the gap to the card).

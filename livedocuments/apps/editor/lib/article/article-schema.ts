@@ -15,7 +15,7 @@ import {
   type ArticleListKind,
   type ArticleParagraphStyle,
 } from '@livedocuments/document';
-import { articleTableNodes } from './article-schema-table';
+import { articleTableNodes } from '@liveworkspace/workbench/lib/article/article-schema-table';
 
 const PARAGRAPH_TAG: Record<ArticleParagraphStyle, string> = {
   body: 'p',

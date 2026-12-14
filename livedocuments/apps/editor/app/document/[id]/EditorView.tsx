@@ -6,7 +6,7 @@ import { maySuggestTo } from '@liveworkspace/workbench/components/suggest/sugges
 import { AddToKnowledgebaseSuggestion } from '@/components/canvas/article/AddToKnowledgebaseSuggestion';
 
 import { useAiSourceScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
-import { usePublishDocumentVisibility } from '@/hooks/editor/document-visibility-store';
+import { usePublishDocumentVisibility } from '@liveworkspace/workbench/hooks/editor/document-visibility-store';
 import dynamic from 'next/dynamic';
 import { CommentBadgesContext } from '@liveworkspace/workbench/components/canvas/CommentBadgesContext';
 import { SuppressElementIndicators } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';

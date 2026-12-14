@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { StoredDocument, StoredTab } from './stored';
+import type { StoredDocument, StoredTab } from '@liveworkspace/e2e-kit/stored';
 import { expect, expectNoPageErrors, test, openStartBlank, pageOwnerHeaders } from './fixtures';
 
 // The quick style panel and style memory, end to end (docs/specs/008-canvas/quick-style-panel.md). Unit

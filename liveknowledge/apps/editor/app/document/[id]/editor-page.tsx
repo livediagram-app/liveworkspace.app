@@ -36,7 +36,7 @@ import {
 import { surfaceFlags, type EditorSurface } from '@liveworkspace/workbench/lib/editor-surface';
 import { MentionContext } from '@/components/canvas/collab/comment/MentionContext';
 import { CommentReactionsProvider } from '@liveworkspace/workbench/components/comments/CommentReactionsContext';
-import { documentIdFromPath, isEditorPath } from '@/lib/editor-path';
+import { documentIdFromPath, isEditorPath } from '@liveworkspace/workbench/lib/editor-path';
 import { documentGrantRefusal } from '@/lib/api/document-grants';
 import { archivedByIndex, archivedChangeFolderHref } from '@liveworkspace/workbench/lib/archived';
 import { useArchivedAddress } from '@liveworkspace/workbench/lib/useArchivedAddress';
@@ -50,7 +50,10 @@ const DocumentTrashedCard = dynamic(
   { ssr: false },
 );
 const SharePasswordGate = dynamic(
-  () => import('@/components/dialogs/SharePasswordGate').then((m) => m.SharePasswordGate),
+  () =>
+    import('@liveworkspace/workbench/components/dialogs/SharePasswordGate').then(
+      (m) => m.DocumentSharePasswordGate,
+    ),
   { ssr: false },
 );
 

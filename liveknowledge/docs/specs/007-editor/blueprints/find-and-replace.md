@@ -9,7 +9,7 @@ painters: a ProseMirror plugin in the writing and a ring overlay on the canvas. 
 | Term            | Identifier                                                                                                                                 |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Find bar        | `FindBar` (`apps/editor/components/find/FindBar.tsx`), mounted by `FindHost` (`components/find/FindHost.tsx`), which holds the find state  |
-| query, options  | `query: string`, `FindOptions = { matchCase: boolean; wholeWord: boolean }` (`lib/find/find-text.ts`)                                      |
+| query, options  | `query: string`, `FindOptions = { matchCase: boolean; wholeWord: boolean }` (`packages/workbench/src/lib/find/find-text.ts`)               |
 | searched text   | `FindTarget` (`lib/find/find-targets.ts`): `{ key, pageId, text, held, ref }`                                                              |
 | where a text is | `FindRef`: `block` (flow, blockId), `field` (element id, `label`/`pageTitle`/`pageSubtitle`/`code`), `cell` (id, r, c), `item` (id, index) |
 | match           | `FindMatch = { target: number; start: number; end: number }` (`lib/find/find-matches.ts`)                                                  |
@@ -17,7 +17,7 @@ painters: a ProseMirror plugin in the writing and a ring overlay on the canvas. 
 | held match      | `FindTarget.held: 'role' \| 'locked' \| null`                                                                                              |
 | replace scope   | `EditorCapabilities.replace: ReplaceScope` = `'any' \| 'text' \| false` (`lib/editor-capabilities.ts`)                                     |
 | highlights      | `find-highlight-store.ts` (`lib/find/`): `publishFindHighlights`, `getFindHighlights`, `useFindElementMarks`                               |
-| writing painter | `findHighlightPlugin(flow)` (`lib/article/article-find-plugin.ts`)                                                                         |
+| writing painter | `findHighlightPlugin(flow)` (`packages/workbench/src/lib/article/article-find-plugin.ts`)                                                  |
 | element painter | `FindHighlightOverlay` (`components/find/FindHighlightOverlay.tsx`)                                                                        |
 
 ## Constants and configuration
@@ -202,14 +202,14 @@ are.` when any held (`1 match ... was left as it is.`).
 
 | Rule                                                                    | Test                                                                                                  |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Case, whole word, no overlaps, linear worst case                        | `lib/find/find-text.test.ts`                                                                          |
+| Case, whole word, no overlaps, linear worst case                        | `packages/workbench/src/lib/find/find-text.test.ts`                                                   |
 | Order, fields searched, held by lock and role                           | `lib/find/find-targets.test.ts`                                                                       |
 | Replace keeps formatting, label and richText agree, one tab             | `lib/find/find-replace.test.ts`                                                                       |
 | Roles: Editor anything, Participant text (guard passes), Viewer nothing | `lib/find/find-roles.test.ts`, `lib/editor-capabilities.test.ts`                                      |
 | 100-page article budget                                                 | `lib/find/find-performance.test.ts`                                                                   |
 | Bar: count, steps, toggles, Replace row by role, Escape                 | `components/find/FindBar.test.tsx`                                                                    |
 | Writing highlights                                                      | `lib/article/article-find-plugin.test.ts`                                                             |
-| Cmd+F where the browser keeps it                                        | `hooks/editor/find-shortcut.test.ts`                                                                  |
+| Cmd+F where the browser keeps it                                        | `packages/workbench/src/hooks/editor/find-shortcut.test.ts`                                           |
 | Hook end to end: debounce, steps, Replace, Replace All, each role       | `hooks/editor/useFindReplace.test.tsx`                                                                |
 | Typing in the bar re-renders the bar alone; the editor's door opens it  | `components/find/FindHost.test.tsx`                                                                   |
 | Never over a page title bar, following it as the canvas moves           | `../packages/workbench/src/components/find/find-bar-top.test.ts`, `components/find/FindHost.test.tsx` |

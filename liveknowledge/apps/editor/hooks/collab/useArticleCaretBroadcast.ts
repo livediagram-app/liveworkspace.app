@@ -13,7 +13,7 @@ import {
   getLocalArticleCaret,
   setArticleCaretsTab,
   subscribeLocalArticleCaret,
-} from '@/lib/article/article-carets-store';
+} from '@liveworkspace/workbench/lib/article/article-carets-store';
 import { BROADCAST_THROTTLE_MS } from './useEditorBroadcast';
 
 export function useArticleCaretBroadcast(deps: {

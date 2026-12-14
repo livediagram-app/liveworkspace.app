@@ -4,7 +4,7 @@
 
 import type { BoxedElement } from '@liveknowledge/document';
 import { refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import { quoteLabel } from '@liveworkspace/diagram-lint/quote';
 import type { Check } from './types';
 

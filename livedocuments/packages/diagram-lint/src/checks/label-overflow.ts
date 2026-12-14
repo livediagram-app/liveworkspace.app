@@ -16,7 +16,7 @@ import {
   wrapLabel,
 } from '@livedocuments/document';
 import { refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import type { Check } from './types';
 
 // A card's title and subtitle the render would cut: each with the card width that holds it.

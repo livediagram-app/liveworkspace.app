@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { createImage, createShape } from './factories';
-import { cleanImageAlts } from './image-alt';
+import { cleanImageAlts } from '@liveworkspace/element-model/image-alt';
 import type { Element } from './index';
 
 // docs/specs/009-elements/blueprints/images.md "Performance and limits": the alt-text clean runs in the stored-element

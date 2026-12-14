@@ -60,6 +60,7 @@
     "@liveworkspace/subscription": "workspace:^",
     "@liveworkspace/subscription-ui": "workspace:^",
     "@liveworkspace/telemetry-client": "workspace:*",
+    "@liveworkspace/template-previews": "workspace:^",
     "@liveworkspace/trusted-types": "workspace:*",
     "@liveworkspace/ui": "workspace:*",
     "@liveworkspace/vector-export": "workspace:*",

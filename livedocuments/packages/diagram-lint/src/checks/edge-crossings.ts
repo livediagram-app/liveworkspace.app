@@ -8,7 +8,7 @@ import {
   LINT_REFS_PER_FINDING_MAX,
 } from '@liveworkspace/diagram-lint/constants';
 import { containedTab, refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import { restyledRoutes } from '../restyle';
 import type { Check } from './types';
 
