@@ -24,7 +24,10 @@ What the fork from livedocuments brought that liveknowledge does not keep, and w
 ## Kept from the fork, and why
 
 The fork's slides, infographics, row of paper pages, presenting, PowerPoint, laser and spotlight, Map, page looks and
-the palette's other kinds are deleted (Work Tracker 1596), with marketing's Slides and Infographics pages. What
+the palette's other kinds are deleted (Work Tracker 1596), with marketing's Slides and Infographics pages. The
+unlisted slide, infographic and design templates followed: their kinds, builders and previews, the layered and
+stacked templates, and the Make a Plan Beside It offers (`beside-offers.ts`, which no liveknowledge surface read). `isTemplateKind` reads only the
+listed catalogue, so no picker, link, agent, script or stored automation could name one. What
 stays, and why:
 
 - **`packages/document`'s page kinds, paper sizes and the page row's edits** (`slide-deck*.ts`, `slide-builds.ts`,
@@ -35,9 +38,10 @@ stays, and why:
   with no sheet. To settle when the MCP server and CLI are reworked in pages (build plan step 13).
 - **The editor's page lock reads** (`lib/article/article-lock.ts`, `usePageLockedIds.ts`). They read
   `Page.locked`, which stays with the model above; nothing in liveknowledge sets it.
-- **`packages/templates` and `packages/template-previews`' unlisted kinds and builders**, and the Events, Home and
-  Pitches categories. The catalogue lists only writing templates (`lib/not-offered.test.ts`); the builders go with
-  the page kinds above.
+- **`packages/templates`' page and slide layouts** (`page-layouts*.ts`, `slide-layouts*.ts`, `layout-catalogue.ts`,
+  `page-layout-build.ts`, `page-layout-carry.ts`): an agent's `update_document` page change still lays out a slide or
+  infographic page it carries (`layout` in `pages/page-changes.ts`), and the `pages` view lists the layouts each page
+  offers. Settled with the page kinds above.
 - **The agents' page changes** (`packages/edit-operations` `pages/page-changes.ts`, `changePages` in
   `packages/agent-verbs`, the `pages` branch of `apps/api/src/changesets/pages.ts`, `PageChange` in
   `packages/api-schema`): the same `update_document` path, settled with it.

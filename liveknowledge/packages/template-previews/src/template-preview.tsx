@@ -1,12 +1,7 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@liveknowledge/templates';
-import { templatePreviewGroup2 } from './template-preview-2';
-import { templatePreviewGroup3 } from './template-preview-3';
 import { templatePreviewGroup5 } from './template-preview-5';
-import { templatePreviewGroup12 } from './template-preview-12';
-import { templatePreviewGroup13 } from './template-preview-13';
 import { templatePreviewGroup20 } from './template-preview-20';
-import { templatePreviewGroup21 } from './template-preview-21';
 import { templatePreviewGroup25 } from './template-preview-25';
 import { templatePreviewGroup27 } from './template-preview-27';
 import { templatePreviewGroup28 } from './template-preview-28';
@@ -23,13 +18,8 @@ import { templatePreviewGroup28 } from './template-preview-28';
 // ~1000-line budget; we try each group in turn.
 export function TemplatePreview({ kind }: { kind: TemplateKind }): ReactElement | null {
   return (
-    templatePreviewGroup2(kind) ??
-    templatePreviewGroup3(kind) ??
     templatePreviewGroup5(kind) ??
-    templatePreviewGroup12(kind) ??
-    templatePreviewGroup13(kind) ??
     templatePreviewGroup20(kind) ??
-    templatePreviewGroup21(kind) ??
     templatePreviewGroup25(kind) ??
     templatePreviewGroup27(kind) ??
     templatePreviewGroup28(kind)

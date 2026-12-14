@@ -7,7 +7,7 @@ import { TEMPLATES } from './templates';
 describe('Popular', () => {
   const kinds = new Set(TEMPLATES.map((t) => t.kind));
 
-  it('is a short list, Blank Illustration first, each once, every kind real', () => {
+  it('is a short list, the blank first, each once, every kind real', () => {
     for (const list of [POPULAR_TEMPLATE_KINDS]) {
       expect(list.length).toBeGreaterThanOrEqual(5);
       expect(list.length).toBeLessThanOrEqual(13);

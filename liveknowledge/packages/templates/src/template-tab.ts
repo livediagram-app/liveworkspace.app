@@ -63,7 +63,6 @@ export function buildTemplateTab(
       templateChosen: true,
       ...templateCanvasOverrides(kind),
     },
-    kind,
     getBuiltInTheme(themeId),
   );
 }
@@ -117,7 +116,6 @@ export function buildTemplateTabs(
         templateChosen: true,
         ...templateCanvasOverrides(kind),
       },
-      kind,
       getBuiltInTheme(themeId),
     ),
   );

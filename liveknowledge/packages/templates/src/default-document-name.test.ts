@@ -7,8 +7,6 @@ describe('untitledNameForTemplate', () => {
   it('names a document after its template', () => {
     expect(untitledNameForTemplate('meeting-notes')).toBe('Untitled Meeting Notes');
     expect(untitledNameForTemplate('article')).toBe('Untitled Project Brief');
-    // A kind liveknowledge does not list names nothing.
-    expect(untitledNameForTemplate('blank-slide-deck')).toBe('Untitled Knowledgebase');
     expect(untitledNameForTemplate('blank')).toBe('Untitled Knowledgebase');
   });
 });

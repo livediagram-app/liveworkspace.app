@@ -65,12 +65,9 @@ export const TEMPLATE_CATEGORIES: readonly Omit<CategoryInfo, 'searchWords'>[] =
 // The blanks: in no category, reached from Popular or by search (docs/specs/007-editor/start-diagramming.md
 // "Groups"). Mirrors isBlankTemplate (BLANK_TEMPLATE, EXTRA_BLANK_TEMPLATES and Blank Tab);
 // the categories test pins them together.
-type BlankKind =
-  'blank' | 'blank-illustration' | 'blank-slide-deck' | 'blank-article' | 'blank-infographic';
+type BlankKind = 'blank' | 'blank-article';
 
-// Every non-blank template's primary category: the job it does in a knowledgebase. The slide and infographic kinds
-// liveknowledge does not list (docs/specs/002-project-scope/not-in-liveknowledge.md) keep a row, since the Record is
-// over every kind; no picker shows them.
+// Every non-blank template's primary category: the job it does in a knowledgebase.
 const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCategory> = {
   // The written templates, the 13 every picker lists.
   'design-doc': 'engineering',
@@ -88,25 +85,6 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCatego
   'research-report': 'product',
   // How a customer was helped.
   'case-study': 'support',
-  // Not listed.
-  resume: 'onboarding',
-  'event-poster': 'handbooks',
-  'live-card': 'handbooks',
-  'recipe-card': 'support',
-  'floor-plan': 'engineering',
-  'class-lesson': 'onboarding',
-  'social-carousel': 'product',
-  versus: 'product',
-  'how-it-works': 'support',
-  storyboard: 'product',
-  'slide-deck': 'product',
-  'launch-keynote': 'product',
-  'year-in-review': 'handbooks',
-  'quarterly-review': 'product',
-  'data-story': 'product',
-  'workshop-kickoff': 'handbooks',
-  'team-welcome': 'onboarding',
-  'board-update': 'product',
 };
 
 // Cross-listing: the other categories a template is also shown in, where someone would genuinely look for it there.
