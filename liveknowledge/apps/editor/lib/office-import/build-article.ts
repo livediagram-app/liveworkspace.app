@@ -17,6 +17,7 @@ import {
   pagesOf,
   withArticleFlow,
   withPageKindChosen,
+  withPictureZonePlaced,
   type ArticleBlock,
   type ArticleZoneAt,
   type Element,
@@ -139,5 +140,12 @@ export function buildArticleTab(
   }
   // An article always has a block to write in.
   if (out.length === 0) out.push({ id: nextArticleBlockId(), type: 'paragraph', runs: [] });
-  return { ...withArticleFlow(chosen, flow, { blocks: out }), elements };
+  const built = { ...withArticleFlow(chosen, flow, { blocks: out }), elements };
+  // On a continuous page the zones are placed where the layout estimate puts them, so a page opened in read mode (a
+  // locked lens that never settles them) shows its pictures; a paper page keeps its slots for the first layout.
+  return withPictureZonePlaced(
+    built,
+    flow,
+    out.flatMap((b) => (b.type === 'zone' ? [b.id] : [])),
+  );
 }

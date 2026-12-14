@@ -400,9 +400,13 @@ save layer, `storePicture`, `newId`, the landing parent, `cancelled()` and `onPr
   `href`, in paragraphs, list items and table cells. A key with no id leaves the run its words.
 - **Pictures.** Each stored picture becomes a `[zone <id>]` line, the form `articleFromMarkdown` keeps a zone by,
   handed in as the article being written over: an `object` zone sized by `pictureZoneSize`, parked by
-  `parkedZoneAt` with its `ImageElement` exactly there (`pictureElement`), as Word import parks its pictures. The
-  editor's first layout of the page settles the zone and its picture (`markArticleSettle` on a page added to the
-  open knowledgebase; the absent-writer path when a page of a new knowledgebase is first opened by an Editor). A
+  `parkedZoneAt` with its `ImageElement` exactly there (`pictureElement`), as Word import parks its pictures. Once
+  the page's writing is read, `importedPageTab` places every zone where the layout estimate puts it
+  (`withPictureZonePlaced`, `@liveknowledge/document`, shared with the agents' `write_article`), so the page is stored
+  with each picture already in its box and nothing waits for an editor: a page opens in read mode, whose lens is
+  locked and writes nothing (continuous-page.md "Who settles it, and when"), so a picture left parked would show as an
+  empty box to the importer, a Viewer, an embed and a published page until an Editor pressed Edit. The editor's first
+  layout still measures the page and settles the estimate to the real place (an Editor in edit mode). A
   picture alone on its line is the zone line; one inside other writing leaves the line and its zone follows the
   block. A picture shown twice is two zones of one stored picture. A picture that was not stored is its alt text.
 - Fenced code is left as written; a line the source wrote that reads as a zone line is escaped.
