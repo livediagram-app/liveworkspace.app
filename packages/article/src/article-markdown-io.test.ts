@@ -126,6 +126,42 @@ describe('a line break in a paragraph', () => {
     expect(roundTrip(block)).toEqual([{ type: 'paragraph', runs: block.runs }]);
   });
 
+  // A break at the edge of a bold run was written inside its marks (`**Note:\\` then `**more`): the marks read back
+  // as literal asterisks, and one opening a line after the break (`*  x`) read back as a list item.
+  it('keeps a break at the edge of a marked run outside its marks', () => {
+    const block: ArticleBlock = {
+      id: 'p',
+      type: 'paragraph',
+      runs: [
+        { text: 'Note:\n', b: true },
+        { text: 'more ' },
+        { text: '\nlean', i: true },
+        { text: ' and ' },
+        { text: 'end\n  ', i: true },
+        { text: 'x' },
+        { text: '\nlinked', href: 'https://x.dev' },
+      ],
+    };
+    const md = articleToMarkdown({ blocks: [block] });
+    expect(md).toBe(
+      '**Note:**\\\nmore&#32;\\\n*lean* and *end*\\\n&#32;&#32;x\\\n[linked](https://x.dev)\n',
+    );
+    expect(roundTrip(block)).toEqual([
+      {
+        type: 'paragraph',
+        runs: [
+          { text: 'Note:', b: true },
+          { text: '\nmore \n' },
+          { text: 'lean', i: true },
+          { text: ' and ' },
+          { text: 'end', i: true },
+          { text: '\n  x\n' },
+          { text: 'linked', href: 'https://x.dev' },
+        ],
+      },
+    ]);
+  });
+
   it('drops a break at the paragraph end, and keeps a heading on one line', () => {
     expect(
       articleToMarkdown({
