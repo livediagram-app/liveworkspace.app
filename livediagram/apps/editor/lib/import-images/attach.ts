@@ -3,7 +3,7 @@
 // Every importer calls this between converting a file and replacing the tab.
 
 import type { Element } from '@livediagram/document';
-import { emptyImportImageReport } from '@liveworkspace/workbench/lib/import-images/report';
+import { emptyImportImageReport } from '@/lib/import-images/report';
 import type {
   ImportImageOutcome,
   ImportImageProgress,

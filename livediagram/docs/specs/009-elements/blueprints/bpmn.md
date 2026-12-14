@@ -15,7 +15,7 @@ Derived from [BPMN](../bpmn.md). Defaults in [DEFAULTS.md](DEFAULTS.md) as `Dn`.
 | `apps/editor/components/palette/tile-defs/bpmn-tiles.tsx`                                | The 14 tiles, section `bpmn`                                         |
 | `apps/editor/components/palette/palette-layouts.ts`, `category-flyout-groups.ts`         | Diagram's Shapes gains the group; its name, tagline, optional entry  |
 | `apps/editor/components/palette/OptionalFlyoutGroup.tsx`, `category-flyout-kit.tsx`      | The closed-by-default BPMN header row and its remembered state       |
-| `../packages/workbench/src/hooks/ui/useStoredOpen.ts`                                    | The remembered open state (`@liveworkspace/workbench`)               |
+| `apps/editor/hooks/ui/useStoredOpen.ts`                                                  | The remembered open state                                            |
 | `../packages/workbench/src/components/primitives/AccordionSection.tsx`                   | The accordion it drives; `aria-controls`, `headerProps`              |
 | `apps/editor/components/palette/BpmnMenuSection.tsx`                                     | Tools > BPMN                                                         |
 | `apps/editor/lib/draw-mode.ts`, `draw-commit.ts`, `app/document/[id]/useArrowConnect.ts` | The arrow intent's `flow` and its look                               |

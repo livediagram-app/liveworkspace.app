@@ -1689,7 +1689,7 @@ path, check)` (the defineAction reads, for an app whose check is its own), `snap
 - `packages/automations/src/room/item/actions.ts`: `runTakeSnapshot(filledName, snapshots, author)` and `runRevertSnapshot(step, words,
 revert)`, the bodies SHARED_RUNNERS ran, over a `kitSnapshots` binding (room/app/kit-snapshots.ts). The
   item engine wraps the revert in `withItemWriter({ silent })` as before.
-- `packages/automations-ui/src/item/snapshot-kit.tsx`: `snapshotKitActions<Step, Outline>(itemWord)` (each kind's name, line,
+- `apps/editor/components/automations/snapshot-kit.tsx`: `snapshotKitActions<Step, Outline>(itemWord)` (each kind's name, line,
   glyph, picture in the Snapshots tone, first form, the shared panel, `top`, revert `last`) and `snapshotGroup()`;
   `packages/automations-ui/src/item/snapshot-list.ts`: `snapshotListStore()` and `useSnapshotList(store, itemId, read, wanted)` (the read-once
   list, `ItemSnapshots`), which item/outline.ts uses too.

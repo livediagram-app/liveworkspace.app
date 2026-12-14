@@ -21,10 +21,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useFlatBillboards } from './useFlatBillboards';
-import {
-  useViewportTransform,
-  viewportTransform,
-} from '@liveworkspace/workbench/hooks/canvas/useViewportTransform';
+import { useViewportTransform, viewportTransform } from '@/hooks/canvas/useViewportTransform';
 
 type Overlay = { on: boolean; node: HTMLElement | null };
 

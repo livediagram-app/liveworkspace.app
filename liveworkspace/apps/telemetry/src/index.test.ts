@@ -1,5 +1,5 @@
 import type { TelemetrySummary } from '@liveworkspace/telemetry';
-import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
+import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
 import { describe, expect, it, vi } from 'vitest';
 import { RETENTION_MS } from './config';
 import worker from './index';

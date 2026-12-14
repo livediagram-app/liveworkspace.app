@@ -22,7 +22,7 @@ const TOURS_PATH = '/tours';
 const MODELS_PATH = '/models';
 import { handlePreviews } from './previews/routes';
 import { handleApp } from './routes';
-import { under } from '@liveworkspace/index-app/worker-http';
+import { under } from '@liveworkspace/platform-kit/worker-http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
 

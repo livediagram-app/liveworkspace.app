@@ -7,8 +7,7 @@ import { defineProject } from '@liveworkspace/vitest-config';
 // gate: every product's room judges an Editor's element ops through it before relaying them. And the room's frame
 // reader: a gap there lets one frame throw on every later catch-up. And the presence
 // roster: a gap sends a guest someone's picture, or a socket its own entry. And sealing: a gap there
-// leaks a refresh token or a webhook's URL. And typed text: a gap lets a name turn the words around it backwards. And CSV: a gap
-// runs a typed name as a formula in an admin's spreadsheet. And the tab swap: a gap there loses a Participant's write or answers it wrongly.
+// leaks a refresh token or a webhook's URL. And typed text: a gap lets a name turn the words around it backwards. And the tab swap: a gap there loses a Participant's write or answers it wrongly.
 // And the image embedder: a gap draws a picture past the preview's budget or out of document order.
 // And the service keys: a gap there refuses a rotated key, or lets a wrong one through.
 // And the reader redactions: a gap hands a stranger the owner's id or an edit link.
@@ -30,7 +29,6 @@ export default defineProject({
           functions: 100,
           lines: 100,
         },
-        'src/csv.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/embed-images.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/image-refs.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/image-ref-index.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },

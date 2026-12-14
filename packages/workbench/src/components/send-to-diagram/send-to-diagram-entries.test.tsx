@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Send to Diagram's entries and host (liveworkspace/docs/specs/004-index/send-to-diagram.md): offered only while the
-// editor's host is up, may send and was given a drafter; the text toolbar's button, the words picked in an article's
+// editor's host is up, may send and was given a drafter; the words picked in an article's
 // writing (the selection menu's and the page toolbar's), and the host opening the picker on the shown page's name.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -21,7 +21,6 @@ import {
   setDiagramDrafter,
   type DiagramSendRequest,
 } from './send-to-diagram-entry';
-import { SendWordsToDiagramButton } from './SendWordsToDiagramButton';
 import { SendToDiagramIcon } from './SendToDiagramIcon';
 
 const drafter = vi.fn().mockResolvedValue({ nodes: [{ id: 'a', label: 'A' }], edges: [] });
@@ -80,39 +79,7 @@ describe('the entry', () => {
   });
 });
 
-describe('the text toolbar button', () => {
-  it('shows only when it can send, and sends the whole text with nothing picked', () => {
-    const { container, rerender } = render(
-      <SendWordsToDiagramButton elementId="e1" wholeText="All the words" className="b" />,
-    );
-    expect(container.querySelector('[data-send-to-diagram]')).toBeNull();
-    up();
-    const heard: DiagramSendRequest[] = [];
-    const stop = onSendToDiagram((r) => heard.push(r));
-    rerender(<SendWordsToDiagramButton elementId="e1" wholeText="All the words" className="b" />);
-    const button = screen.getByRole('button', { name: 'Send the words to a diagram' });
-    fireEvent.mouseDown(button);
-    fireEvent.click(button);
-    expect(heard[0]).toMatchObject({ words: 'All the words', elementId: 'e1' });
-    stop();
-  });
-
-  it('sends the words a touch press started on, though the tap cleared them', () => {
-    up();
-    const heard: DiagramSendRequest[] = [];
-    const stop = onSendToDiagram((r) => heard.push(r));
-    render(<SendWordsToDiagramButton elementId="e1" wholeText="All the words" className="b" />);
-    const button = screen.getByRole('button', { name: 'Send the words to a diagram' });
-    const picked = vi
-      .spyOn(window, 'getSelection')
-      .mockReturnValue({ toString: () => 'A to B' } as Selection);
-    fireEvent.pointerDown(button, { pointerType: 'touch' });
-    picked.mockRestore();
-    fireEvent.click(button);
-    expect(heard[0]).toMatchObject({ words: 'A to B', elementId: 'e1' });
-    stop();
-  });
-
+describe('the icon', () => {
   it('draws livediagram’s logo', () => {
     const { container } = render(<SendToDiagramIcon />);
     expect(container.querySelector('svg')?.getAttribute('style')).toContain('16px');

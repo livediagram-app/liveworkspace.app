@@ -18,7 +18,7 @@ import {
   trimRuns,
   type TextRun,
 } from '@liveworkspace/model-core/rich-text';
-import { atxHeadingText } from '@liveworkspace/model-core/markdown-heading';
+import { atxHeadingText } from './markdown-heading';
 
 /**
  * One node of an outline: its text (line breaks kept), its bold / italic / underline over that

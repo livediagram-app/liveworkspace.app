@@ -21,7 +21,7 @@
     "@liveknowledge/api-schema": "workspace:*",
     "@liveplanner/api-schema": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
-    "@liveworkspace/index-app": "workspace:*",
+    "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"
   },

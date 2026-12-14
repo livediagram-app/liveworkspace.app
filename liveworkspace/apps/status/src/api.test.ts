@@ -5,7 +5,7 @@ import {
   type StatusHistory,
   statusGroups,
 } from '@liveworkspace/status';
-import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
+import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseDays } from './api';
 import type { Env } from './env';

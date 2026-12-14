@@ -8,7 +8,6 @@
     "./contrast": "./src/contrast.ts",
     "./optical": "./src/optical.ts",
     "./optical-snap": "./src/optical-snap.ts",
-    "./rounded-size": "./src/rounded-size.ts",
     "./settled": "./src/settled.ts",
     "./page-visibility": "./src/page-visibility.ts",
     "./perf/calibrate": "./src/perf/calibrate.ts",

@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@liveworkspace/api-kit": "workspace:*",
-    "@liveworkspace/index-app": "workspace:*",
+    "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/status": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"
   },

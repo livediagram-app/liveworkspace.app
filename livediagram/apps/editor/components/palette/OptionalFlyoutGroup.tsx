@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { CountBadge } from '@livediagram/ui';
 import { AccordionSection } from '@liveworkspace/workbench/components/primitives/AccordionSection';
-import { useStoredOpen } from '@liveworkspace/workbench/hooks/ui/useStoredOpen';
+import { useStoredOpen } from '@/hooks/ui/useStoredOpen';
 import { track } from '@/lib/telemetry';
 
 // An optional notation group in a category flyout (docs/specs/007-editor/toolbar-layout.md "Optional groups"): a

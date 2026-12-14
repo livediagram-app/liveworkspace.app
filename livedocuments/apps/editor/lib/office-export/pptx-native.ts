@@ -43,7 +43,7 @@ import type {
   PptxRun,
   PptxShape,
   PptxTextShadow,
-} from '@liveworkspace/office-files/pptx-types';
+} from '@/lib/office-export/pptx-types';
 
 /** Where a page's px land on its slide: an offset and one scale, EMU per px (and so points per px). */
 export type SlidePlacement = { ox: number; oy: number; emuPerPx: number };

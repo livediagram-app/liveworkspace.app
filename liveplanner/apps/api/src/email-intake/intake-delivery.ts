@@ -1,7 +1,7 @@
 // A message's delivery inside its plan's room (docs/specs/026-plan/email-to-board.md "Which mail is taken" steps 6 to
 // 8 and "What a message makes"; blueprint email-to-board.md "Behaviour and state"): the address and its board still
 // there, Who Can Send, the hour's caps, then the pictures and the card, relayed to everyone with the plan open.
-import type { InboundAttachment } from '@liveworkspace/email/inbound';
+import type { InboundAttachment } from './inbound';
 import { typesOf } from '@liveplanner/items';
 import { appendItemHistory } from '../db/item-history';
 import { parseTypes } from '../plan-room/plan-cards-push';

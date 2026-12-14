@@ -14,10 +14,7 @@ import { useFocusCanvasOnMount } from '@liveworkspace/workbench/hooks/canvas/use
 import { spaceFloorLook, tabBackgroundStyle, worldPatternOrigin } from '@/lib/canvas-backgrounds';
 import { useObservedSize } from '@liveworkspace/workbench/hooks/canvas/useObservedSize';
 import { useNoCanvasTextSelection } from '@liveworkspace/workbench/hooks/canvas/useNoCanvasTextSelection';
-import {
-  useViewportTransform,
-  viewportTransform,
-} from '@liveworkspace/workbench/hooks/canvas/useViewportTransform';
+import { useViewportTransform, viewportTransform } from '@/hooks/canvas/useViewportTransform';
 import { canvasCursorClass } from '@/lib/canvas-chrome';
 import { useDockPopovers } from '@/hooks/canvas/useDockPopovers';
 import { drawIntentCursor } from '@/lib/draw-mode';

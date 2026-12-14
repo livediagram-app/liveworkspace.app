@@ -62,7 +62,7 @@ import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 import { ElementContentSections } from './ElementContentSections';
 import { ElementMenuQuickBar, quickBarItems } from './ElementMenuQuickBar';
-import { ResourcesFlyout } from '@liveworkspace/workbench/components/palette/ResourcesFlyout';
+import { ResourcesFlyout } from '@/components/palette/ResourcesFlyout';
 import { ElementAppearanceSections } from './ElementAppearanceSections';
 import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
 

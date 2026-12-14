@@ -16,15 +16,16 @@ a tab.
   document type declaration, depth and element caps, namespaces folded to one prefix each), the opened package (its
   content types, relationships and main part), the named failures and the error the readers throw, every limit by
   name, and the tally of what an import leaves out.
-- **Reading a slide.** A slide's shapes as PowerPoint draws them (placeholders, transforms, a text body and how it
-  fits), and the size an imported text box needs to show its words.
 - **Writing a package.** The Office Open XML package both writers share (content types, relationships, core and
   application properties, then the zip), a CSS colour as Office names one, each face's safe fallback, and how an
   export reports progress and is cancelled.
-- **Writing a deck.** What a PowerPoint export writes (`PptxDeck`), a slide's XML and its notes slide's, the fixed
-  parts, the theme, and `writePptx`.
 - **Fixtures.** A zip writer and small Word, Google Docs, PowerPoint and Google Slides packages built at test time,
   for the package's own tests and each product's.
+
+Reading a slide (its shapes as PowerPoint draws them, and the size an imported text box needs) and writing a deck (what it writes, `PptxDeck`, a
+slide's XML and its notes slide's, the fixed parts, the theme, `writePptx`) are livedocuments' alone, the one product that imports
+and exports decks, so they live in its editor (`lib/office-import/`, `lib/office-export/`) until a second product needs
+them.
 
 ## What stays in each product
 

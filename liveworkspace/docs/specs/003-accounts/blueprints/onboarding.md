@@ -5,7 +5,7 @@ from the code. Paths are relative to the repository root.
 
 | File                                                                        | Role                                                                                   |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `packages/settings/src/onboarding.ts`                                       | The `onboarding` value: steps, reading, moves, the Home card's test                    |
+| `liveworkspace/packages/platform-kit/src/onboarding.ts`                     | The `onboarding` value: steps, reading, moves, the Home card's test                    |
 | `liveworkspace/apps/accounts/src/settings.ts`                               | `seedOnboarding`: `{ status: 'due' }` into the `all` row                               |
 | `liveworkspace/apps/accounts/src/auth.ts`                                   | `onUserCreated` seeds it beside `startLifecycle`                                       |
 | `liveworkspace/apps/accounts/migrations/0028_api_token_source.sql`          | `api_token.source`: `manual`, `mcp` or `cli`                                           |

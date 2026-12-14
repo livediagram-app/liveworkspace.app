@@ -32,7 +32,7 @@ Derived from [calls-from-items.md](../calls-from-items.md) and the platform's
   Read again on a `source-changed` frame with `calls` naming this Space (`onSourceChanged` from the workbench's
   sheet-link-signal), so End Call, a call ending and a new call reach every open session.
 - `components/item-call/CallItemCard.tsx`: the `leadAction` of the corner card: Open Item (the item's mark,
-  `ItemAppMark` from `@liveworkspace/workbench`, and its name cut to 22 characters), Invite (accounts at Participant or above in the Space, `mayInvite`), Wrap Up (the
+  `ItemAppMark`, `apps/editor/components/item-call/ItemAppMark.tsx`, and its name cut to 22 characters), Invite (accounts at Participant or above in the Space, `mayInvite`), Wrap Up (the
   host with an account; its press awaits the editor's `loadAllTabs` first, busy meanwhile, so the dialog drafts from
   every floor, not only the ones this screen opened), End Call (`call.chosen`, an account, and the host or `mayEnd`: the session's level is
   `edit`): `useConfirm` ("End the call about <item>?", confirm "End Call"), then `indexClient.endSpaceCall(spaceId,

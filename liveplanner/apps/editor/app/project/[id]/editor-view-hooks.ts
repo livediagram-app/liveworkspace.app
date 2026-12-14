@@ -9,11 +9,7 @@ import {
 } from '@/components/email-intake/email-intake-gate';
 import { useCallback, useMemo } from 'react';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
-import {
-  itemIsPublic,
-  useAutoCopyParam,
-  useCommunityState,
-} from '@liveworkspace/community-ui/editor';
+import { itemIsPublic, useAutoCopyParam, useCommunityState } from '@/lib/community-editor';
 import { useSignInToast as useSharedSignInToast } from '@liveworkspace/workbench/hooks/ui/useSignInToast';
 import { useItemSnapshotsDoor } from '@liveworkspace/snapshots/ui';
 import { API_BASE } from '@/lib/api-client';
