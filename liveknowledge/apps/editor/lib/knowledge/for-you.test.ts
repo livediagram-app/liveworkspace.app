@@ -131,6 +131,18 @@ describe('forYouModel', () => {
     expect(forYouModel(input({ pages, snoozed: { [key]: NOW - 1 } })).count).toBe(1);
   });
 
+  it('says today and tomorrow by the reader’s calendar days, not by 24-hour steps', () => {
+    const at = (d: number, h: number) => new Date(2026, 11, d, h).getTime();
+    // 08:00 on the 9th: due at 20:00 that day is today, at 20:00 on the 10th tomorrow, at 01:00 on the 11th in 2 days.
+    expect(nextReviewLine(at(9, 20), at(9, 8))).toBe('Your next review is due today.');
+    expect(nextReviewLine(at(10, 20), at(9, 8))).toBe('Your next review is due tomorrow.');
+    expect(nextReviewLine(at(11, 1), at(9, 23))).toBe('Your next review is due in 2 days.');
+    // Asked or due at 20:00 on the 8th, read at 08:00 on the 9th: yesterday, though under 24 hours ago.
+    expect(askedLine(at(8, 20), at(9, 8))).toBe('Asked yesterday');
+    expect(dueLine(at(8, 20), at(9, 8))).toBe('Due yesterday');
+    expect(askedLine(at(9, 1), at(9, 8))).toBe('Asked today');
+  });
+
   it('says when the next review is due once nothing waits, and has no due pages under Never', () => {
     const pages = [page('b', 'B', { owner: ME, verifiedAt: NOW - 84 * DAY })];
     const model = forYouModel(input({ pages }));
