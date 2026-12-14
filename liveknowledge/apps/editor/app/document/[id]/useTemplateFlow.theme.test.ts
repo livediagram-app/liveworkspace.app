@@ -35,7 +35,7 @@ async function land(tab: Tab): Promise<Tab> {
     }),
   );
   await act(async () => {
-    await result.current.chooseTemplate('event-poster');
+    await result.current.chooseTemplate('status-report');
   });
   return tabs[0]!;
 }
@@ -55,12 +55,12 @@ describe('chooseTemplate theme', () => {
   it("paints a start-panel pick in the tab's own theme", async () => {
     const landed = await land(empty);
     const expected = recolourElementsForTheme(
-      templateTabs('event-poster')[0]!.build(CENTRE.x, CENTRE.y),
+      templateTabs('status-report')[0]!.build(CENTRE.x, CENTRE.y),
       getTheme('slate'),
     );
     expect(strokes(landed)).toEqual(strokes({ ...empty, elements: expected }));
     expect(strokes(landed)).not.toEqual(
-      strokes({ ...empty, elements: templateTabs('event-poster')[0]!.build(0, 0) }),
+      strokes({ ...empty, elements: templateTabs('status-report')[0]!.build(0, 0) }),
     );
     // The backdrop stays the tab's: no theme was picked.
     expect(landed.theme).toBe('slate');
@@ -68,7 +68,7 @@ describe('chooseTemplate theme', () => {
   });
 
   it('leaves a tab that already has work on it untouched', async () => {
-    const drawn: Tab = { ...empty, elements: templateTabs('year-in-review')[0]!.build(0, 0) };
+    const drawn: Tab = { ...empty, elements: templateTabs('case-study')[0]!.build(0, 0) };
     const landed = await land(drawn);
     expect(landed).toEqual(drawn);
   });

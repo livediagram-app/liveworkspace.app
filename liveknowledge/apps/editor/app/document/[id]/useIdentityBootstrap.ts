@@ -12,7 +12,7 @@ import { openOwnAddress, openShareLink } from '@liveworkspace/workbench/lib/edit
 import type { Tab } from '@liveknowledge/document';
 import type { LiveDoc } from '@liveknowledge/api-schema';
 import { errorNameToken, errorTypeToken } from '@liveknowledge/api-schema';
-import { documentIdFromPath, isEditorPath } from '@/lib/editor-path';
+import { documentIdFromPath, isEditorPath } from '@liveworkspace/workbench/lib/editor-path';
 import { isOfflineId } from '@/lib/offline/offline-store';
 import type { Participant } from '@/lib/identity';
 import { ensureCollabKey, getGuestSelfId, hasConfirmedName } from '@/lib/local-identity';

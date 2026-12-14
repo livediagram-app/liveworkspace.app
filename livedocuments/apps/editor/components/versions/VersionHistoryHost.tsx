@@ -12,7 +12,7 @@ import {
   closeVersionHistory,
   showVersionsOf,
   useVersionHistoryState,
-} from '@/lib/version-history-store';
+} from '@liveworkspace/workbench/lib/version-history-store';
 
 const VersionHistoryPanel = dynamic(
   () => import('./VersionHistoryPanel').then((m) => m.VersionHistoryPanel),

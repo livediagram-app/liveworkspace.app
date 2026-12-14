@@ -7,7 +7,7 @@ import {
   resetArticleCaretsForTests,
   setLocalArticleCaret,
   syncArticlePeople,
-} from '@/lib/article/article-carets-store';
+} from '@liveworkspace/workbench/lib/article/article-carets-store';
 import { useArticleCaretBroadcast } from './useArticleCaretBroadcast';
 import { BROADCAST_THROTTLE_MS } from './useEditorBroadcast';
 

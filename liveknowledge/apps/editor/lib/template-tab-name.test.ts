@@ -9,6 +9,5 @@ describe('the name a template gives its tab', () => {
 
   it('is none for a blank template', () => {
     expect(templateTabName('blank')).toBeNull();
-    expect(templateTabName('blank-slide-deck')).toBeNull();
   });
 });

@@ -5,7 +5,7 @@
 // Loaded with the dialog, so none of it is in the editor's first bundle.
 import { pageDepth, type Tab } from '@liveknowledge/document';
 import { whenTabSaved } from '@liveworkspace/workbench/lib/tab-saved';
-import { markArticleSettle } from '@/lib/article/article-grow-store';
+import { markArticleSettle } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { openKnowledgebaseLayer, revealingLayer } from '@/lib/knowledge-import/save-layers';
 import {
   writeImportPlan,

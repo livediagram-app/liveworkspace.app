@@ -9,7 +9,7 @@ import { PAGE_LINK_SCHEME, type PlannedPage } from '@liveknowledge/knowledge-imp
 import type { AskSource } from '@liveknowledge/api-schema';
 import type { EditorContextValue } from '@/app/document/[id]/EditorContext';
 import { pageTreeRefusalText } from '@/hooks/persistence/page-tree-edits';
-import { markArticleSettle } from '@/lib/article/article-grow-store';
+import { markArticleSettle } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { importedPageTab } from '@/lib/knowledge-import/page-content';
 import { newTabSeed } from '@/lib/new-tab-seed';
 import { answerMarkdown, answerWithoutMarkers } from './answer-parts';

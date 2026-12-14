@@ -13,8 +13,8 @@ import { startClosedKeys } from '@/components/start/start-closed-key';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { shareLinkOpEffect } from '@liveworkspace/workbench/lib/share-link-ops';
 import { endPeerDragPreview, receivePeerDragPreview } from '@/hooks/collab/peer-drag-previews';
-import { receiveArticleCaret } from '@/lib/article/article-carets-store';
-import { receiveArticleHold } from '@/lib/article/article-holds-store';
+import { receiveArticleCaret } from '@liveworkspace/workbench/lib/article/article-carets-store';
+import { receiveArticleHold } from '@liveworkspace/workbench/lib/article/article-holds-store';
 import type { RoomConnectionOptions } from './useRoomConnection.types';
 import { remoteSelectionOf } from '@/lib/presence-rows';
 

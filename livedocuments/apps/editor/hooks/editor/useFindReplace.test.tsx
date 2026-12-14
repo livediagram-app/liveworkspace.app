@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, renderHook } from '@testing-library/react';
 import type { Tab } from '@livedocuments/document';
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
-import { getFindHighlights } from '@/lib/find/find-highlight-store';
+import { getFindHighlights } from '@liveworkspace/workbench/lib/find/find-highlight-store';
 import { fixtureTab, rowsOf } from '@/test/find-fixture';
 import { FIND_DEBOUNCE_MS, useFindReplace } from './useFindReplace';
 

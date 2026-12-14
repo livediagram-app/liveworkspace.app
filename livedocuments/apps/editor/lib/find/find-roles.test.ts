@@ -4,7 +4,7 @@ import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
 import { findMatches } from './find-matches';
 import { replaceInTab } from './find-replace';
 import { findTargets } from './find-targets';
-import { DEFAULT_FIND_OPTIONS } from './find-text';
+import { DEFAULT_FIND_OPTIONS } from '@liveworkspace/workbench/lib/find/find-text';
 import { fixtureTab, rowsOf, tableTab } from '@/test/find-fixture';
 
 // docs/specs/007-editor/find-and-replace.md "Share roles": everyone finds; an Editor replaces anywhere, a Participant

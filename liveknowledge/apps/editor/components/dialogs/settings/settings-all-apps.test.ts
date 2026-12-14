@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { __resetPreferencesSync, keepPreferencesLocally } from '@/lib/preferences-sync';
-import { rowSharedAcrossApps } from './settings-all-apps';
+import { rowSharedAcrossApps } from '@liveworkspace/workbench/components/dialogs/settings/settings-all-apps';
 
 vi.mock('@/lib/api-client', () => ({ apiPutPreferences: vi.fn() }));
 

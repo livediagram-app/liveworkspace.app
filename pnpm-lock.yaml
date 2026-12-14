@@ -2832,6 +2832,9 @@ importers:
       '@liveworkspace/telemetry-client':
         specifier: workspace:*
         version: link:../../../packages/telemetry-client
+      '@liveworkspace/template-previews':
+        specifier: workspace:^
+        version: link:../../../packages/template-previews
       '@liveworkspace/trusted-types':
         specifier: workspace:*
         version: link:../../../packages/trusted-types
@@ -3227,6 +3230,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../../../packages/article
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
@@ -5297,6 +5303,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../../../packages/api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../../../packages/article
       '@liveworkspace/automations':
         specifier: workspace:^
         version: link:../../../packages/automations
@@ -7196,7 +7205,7 @@ importers:
         version: link:../../../packages/api-schema
       '@liveworkspace/app-doors':
         specifier: workspace:*
-        version: link:../../../packages/app-doors
+        version: link:../../packages/app-doors
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../../../packages/auth-client
@@ -7254,7 +7263,7 @@ importers:
         version: link:../../../packages/api-schema
       '@liveworkspace/app-doors':
         specifier: workspace:*
-        version: link:../../../packages/app-doors
+        version: link:../../packages/app-doors
       '@liveworkspace/data-export':
         specifier: workspace:*
         version: link:../../../packages/data-export
@@ -7448,7 +7457,7 @@ importers:
         version: link:../../../packages/help-registry
       '@liveworkspace/help-site':
         specifier: workspace:*
-        version: link:../../../packages/help-site
+        version: link:../../packages/help-site
       '@liveworkspace/icons':
         specifier: workspace:^
         version: link:../../../packages/icons
@@ -7602,7 +7611,7 @@ importers:
         version: link:../../../packages/api-schema
       '@liveworkspace/app-doors':
         specifier: workspace:*
-        version: link:../../../packages/app-doors
+        version: link:../../packages/app-doors
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../../../packages/auth-client
@@ -8240,6 +8249,131 @@ importers:
         specifier: ^4.172.1
         version: 4.172.1(@types/node@26.6.12)(vitest@5.1.2)
 
+  liveworkspace/packages/app-doors:
+    dependencies:
+      '@liveworkspace/index-app':
+        specifier: workspace:*
+        version: link:../../../packages/index-app
+      '@liveworkspace/index-client':
+        specifier: workspace:*
+        version: link:../../../packages/index-client
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261207.1
+        version: 5.20261207.1
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.97.0
+        version: 1.97.0(oxlint-tsgolint@7.0.2009)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  liveworkspace/packages/help-site:
+    dependencies:
+      '@liveworkspace/api-schema':
+        specifier: workspace:*
+        version: link:../../../packages/api-schema
+      '@liveworkspace/brand':
+        specifier: workspace:*
+        version: link:../../../packages/brand
+      '@liveworkspace/cli-kit':
+        specifier: workspace:*
+        version: link:../../../packages/cli-kit
+      '@liveworkspace/help-registry':
+        specifier: workspace:*
+        version: link:../../../packages/help-registry
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../../../packages/icons
+      '@liveworkspace/sites':
+        specifier: workspace:*
+        version: link:../../../packages/sites
+      '@liveworkspace/telemetry-client':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry-client
+      '@liveworkspace/trusted-types':
+        specifier: workspace:*
+        version: link:../../../packages/trusted-types
+      '@liveworkspace/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+    devDependencies:
+      '@liveworkspace/next-config':
+        specifier: workspace:*
+        version: link:../../../packages/next-config
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/style-guards':
+        specifier: workspace:*
+        version: link:../../../packages/style-guards
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@next/mdx':
+        specifier: ^16.5.1
+        version: 16.5.1(@mdx-js/loader@3.1.1)(@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1))
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/mdx':
+        specifier: ^2.0.13
+        version: 2.0.14
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1(@noble/hashes@2.4.0)
+      next:
+        specifier: ^16.5.1
+        version: 16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      oxlint:
+        specifier: ^1.97.0
+        version: 1.97.0(oxlint-tsgolint@7.0.2009)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  liveworkspace/packages/local-workers:
+    devDependencies:
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+
   liveworkspace/packages/status:
     dependencies:
       '@liveworkspace/sites':
@@ -8497,43 +8631,6 @@ importers:
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../vitest-config
-      '@vitest/coverage-v8':
-        specifier: ^5.1.2
-        version: 5.1.2(vitest@5.1.2)
-      oxlint:
-        specifier: ^1.97.0
-        version: 1.97.0(oxlint-tsgolint@7.0.2009)
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
-      vitest:
-        specifier: ^5.0.1
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
-
-  packages/app-doors:
-    dependencies:
-      '@liveworkspace/index-app':
-        specifier: workspace:*
-        version: link:../index-app
-      '@liveworkspace/index-client':
-        specifier: workspace:*
-        version: link:../index-client
-      '@liveworkspace/sites':
-        specifier: workspace:*
-        version: link:../sites
-    devDependencies:
-      '@cloudflare/workers-types':
-        specifier: ^5.20261207.1
-        version: 5.20261207.1
-      '@liveworkspace/oxlint-config':
-        specifier: workspace:*
-        version: link:../oxlint-config
-      '@liveworkspace/vitest-config':
-        specifier: workspace:*
-        version: link:../vitest-config
-      '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.12
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -9284,6 +9381,9 @@ importers:
 
   packages/element-model:
     dependencies:
+      '@liveworkspace/api-kit':
+        specifier: workspace:^
+        version: link:../api-kit
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../icons
@@ -9463,88 +9563,6 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
-  packages/help-site:
-    dependencies:
-      '@liveworkspace/api-schema':
-        specifier: workspace:*
-        version: link:../api-schema
-      '@liveworkspace/brand':
-        specifier: workspace:*
-        version: link:../brand
-      '@liveworkspace/cli-kit':
-        specifier: workspace:*
-        version: link:../cli-kit
-      '@liveworkspace/help-registry':
-        specifier: workspace:*
-        version: link:../help-registry
-      '@liveworkspace/icons':
-        specifier: workspace:*
-        version: link:../icons
-      '@liveworkspace/sites':
-        specifier: workspace:*
-        version: link:../sites
-      '@liveworkspace/telemetry-client':
-        specifier: workspace:*
-        version: link:../telemetry-client
-      '@liveworkspace/trusted-types':
-        specifier: workspace:*
-        version: link:../trusted-types
-      '@liveworkspace/ui':
-        specifier: workspace:*
-        version: link:../ui
-    devDependencies:
-      '@liveworkspace/next-config':
-        specifier: workspace:*
-        version: link:../next-config
-      '@liveworkspace/oxlint-config':
-        specifier: workspace:*
-        version: link:../oxlint-config
-      '@liveworkspace/style-guards':
-        specifier: workspace:*
-        version: link:../style-guards
-      '@liveworkspace/vitest-config':
-        specifier: workspace:*
-        version: link:../vitest-config
-      '@next/mdx':
-        specifier: ^16.5.1
-        version: 16.5.1(@mdx-js/loader@3.1.1)(@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1))
-      '@testing-library/react':
-        specifier: ^16.3.3
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@types/mdx':
-        specifier: ^2.0.13
-        version: 2.0.14
-      '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.12
-      '@types/react':
-        specifier: ^19.3.3
-        version: 19.3.3
-      '@types/react-dom':
-        specifier: ^19.3.0
-        version: 19.3.0(@types/react@19.3.3)
-      jsdom:
-        specifier: ^31.0.1
-        version: 31.0.1(@noble/hashes@2.4.0)
-      next:
-        specifier: ^16.5.1
-        version: 16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      oxlint:
-        specifier: ^1.97.0
-        version: 1.97.0(oxlint-tsgolint@7.0.2009)
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
-      vitest:
-        specifier: ^5.0.1
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
-
   packages/icons:
     dependencies:
       svg-path-bbox:
@@ -9676,12 +9694,6 @@ importers:
       vitest:
         specifier: ^5.0.1
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
-
-  packages/local-workers:
-    devDependencies:
-      '@liveworkspace/vitest-config':
-        specifier: workspace:*
-        version: link:../vitest-config
 
   packages/marketing-site:
     dependencies:
@@ -9951,6 +9963,10 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   packages/page-background:
+    dependencies:
+      '@liveworkspace/model-core':
+        specifier: workspace:^
+        version: link:../model-core
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -10630,6 +10646,9 @@ importers:
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../api-schema
+      '@liveworkspace/article':
+        specifier: workspace:^
+        version: link:../article
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../auth-client
@@ -10690,6 +10709,15 @@ importers:
       onnxruntime-web:
         specifier: 1.31.1
         version: 1.31.1
+      prosemirror-model:
+        specifier: ^1.25.13
+        version: 1.25.13
+      prosemirror-state:
+        specifier: ^1.4.4
+        version: 1.4.4
+      prosemirror-view:
+        specifier: ^1.44.2
+        version: 1.44.3
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

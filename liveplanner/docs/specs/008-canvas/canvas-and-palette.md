@@ -261,7 +261,7 @@ Not in history: selection, edit mode entry, panel positions, format-painter mode
 
 ### Element kinds
 
-The canvas draws every `ShapeKind` and the other element types in `packages/project`, each from its default box (`shape-default-size.ts`) when it is built without one. The editor creates a few itself: Plan's boards, sheets, views and charts, and a sticky, text, a page and the session tools, from the tiles in `palette-tile-defs.tsx` that Start Planning and the Dashboard slot pickers render. The other kinds arrive on a tab by import, paste or an older tab, and are drawn and edited as follows.
+The canvas draws every `ShapeKind` and the other element types in `packages/project`, each from its default box (`shape-default-size.ts`) when it is built without one. The editor creates a few itself: Plan's boards, sheets, views and charts, and a sticky note, from the tiles in `palette-tile-defs.tsx` that Start Planning and the Dashboard slot pickers render. The other kinds arrive on a tab by import, paste or an older tab, and are drawn and edited as follows.
 
 **Shapes** (general shapes), with the box each is built at:
 
@@ -764,7 +764,7 @@ Result sections, in order, each capped (8 per section, 12 for elements, 10 for A
      never offline or in a workbench), **Import…**, **Open Settings** and **Keyboard Shortcuts** (Settings on its
      Keyboard category). Rename commands drive the inline renames through a request nonce on `useEditorDialogs`: `TabBar` watches Rename Tab's, and Rename Plan's opens the Explorer panel from its menu button with the Current card's name field focused ([one-explorer.md "Rename from the search"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#the-explorer-on-each-apps-address)), so Rename Plan is left out where the panel cannot open (Zen mode, a workspace frame).
 
-6. **Add to canvas**: the matcher takes an optional list of tiles to place (`paletteItems`, ranked exact name, then prefix, then substring, then keyword-only, capped at 10). The editor passes none, so the group never shows.
+6. **Add to canvas**: the shared matcher takes an optional list of tiles to place (`paletteItems`, ranked exact name, then prefix, then substring, then keyword-only, capped at 10). liveplanner's `SearchPanel` takes no such list, so the group never shows.
 7. **Settings**: rows from the settings catalogue (`lib/settings-search-items.ts`), matched on title and keywords (non-empty query only). Picking one opens the Settings dialog on that row.
 8. **Help**: help-centre articles (`lib/help-search.ts`), matched on title and keywords (non-empty query only), listed last so navigation and edit results keep the default Enter.
 

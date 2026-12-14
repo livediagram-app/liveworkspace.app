@@ -22,7 +22,7 @@ import { askFirstSession } from '@liveworkspace/workbench/lib/api/first-session-
 import { lastSeenCopies } from '@/lib/last-seen';
 import { forgetRecentDiagrams } from '@/lib/recent-diagrams-snapshot';
 import { readSignedInHint } from '@/lib/signed-in-hint';
-import { setOwnPicture } from '@/lib/own-picture';
+import { setOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import {
   DEFERRED_AUTH_DEFAULT,
   type DeferredAuthState,

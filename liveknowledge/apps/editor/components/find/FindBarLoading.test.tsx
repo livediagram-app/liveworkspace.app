@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { FindView } from '@/hooks/editor/useFindReplace';
-import { DEFAULT_FIND_OPTIONS } from '@/lib/find/find-text';
+import { DEFAULT_FIND_OPTIONS } from '@liveworkspace/workbench/lib/find/find-text';
 import { FindBar } from './FindBar';
 import { FindBarLoading, takeLoadingHandover } from './FindBarLoading';
 

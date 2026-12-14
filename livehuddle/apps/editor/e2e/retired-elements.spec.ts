@@ -8,7 +8,7 @@ import {
   startBlankDocument,
   test,
 } from './fixtures';
-import type { StoredTab } from './stored';
+import type { StoredTab } from '@liveworkspace/e2e-kit/stored';
 
 // Retired elements (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements"): a Space that already
 // holds an element whose kind Work Tracker #423 part 4 deleted opens, draws each as a labelled placeholder, and

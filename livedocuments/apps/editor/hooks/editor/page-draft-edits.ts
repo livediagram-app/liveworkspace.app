@@ -13,7 +13,7 @@ import type {
   DraftedPageOptions,
 } from '@livedocuments/edit-operations/pages';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import { markArticleSettle } from '@/lib/article/article-grow-store';
+import { markArticleSettle } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { withDraftBranded, type DraftBrand } from '@/lib/brand-kit/draft-brand';
 import { track } from '@/lib/telemetry';
 import {

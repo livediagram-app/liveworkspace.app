@@ -16,7 +16,7 @@ import {
   LINT_OVERLAP_TOLERANCE_PX,
 } from '@liveworkspace/diagram-lint/constants';
 import { padded, refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import type { Check } from './types';
 
 // Overlap deeper than the tolerance on both axes.

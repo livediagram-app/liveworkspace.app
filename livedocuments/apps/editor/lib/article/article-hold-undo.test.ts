@@ -7,7 +7,7 @@ import {
   peerHeldBlocks,
   receiveArticleHold,
   resetArticleHoldsForTests,
-} from './article-holds-store';
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { useDocumentHistory } from '@/hooks/canvas/useDocumentHistory';
 
 // docs/specs/007-editor/article-pages.md "Holding a paragraph", "Undo and redo" (Work Tracker 977): an undo or redo

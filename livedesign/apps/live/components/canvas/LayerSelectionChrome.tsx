@@ -71,7 +71,7 @@ export function LayerSelectionChrome({
       element: selectedElement,
       multiSelected: multi,
       editing: selectionInput.editingId === selectedElement.id,
-      menuOpen: !!selectionInput.elementMenuOpen || !!selectionInput.canvasCovered,
+      menuOpen: !!selectionInput.elementMenuOpen,
       paintMode: selectionInput.isPaintMode,
       cropping,
       tabLocked: selectionInput.tabLocked,

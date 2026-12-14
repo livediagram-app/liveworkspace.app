@@ -1,6 +1,6 @@
 // Every match of a query across a tab's searched texts (docs/specs/007-editor/find-and-replace.md "Matching", "The
 // count and stepping"; blueprint "Matching", "The current match"). Pure.
-import { findInText, type FindOptions } from './find-text';
+import { findInText, type FindOptions } from '@liveworkspace/workbench/lib/find/find-text';
 import type { FindTarget } from './find-targets';
 
 // The most matches counted and highlighted; past it the count reads "5,000+".

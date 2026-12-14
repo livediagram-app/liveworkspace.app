@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { StoredDocument, StoredTab } from './stored';
+import type { StoredDocument, StoredTab } from '@liveworkspace/e2e-kit/stored';
 import { expect, expectNoPageErrors, test, openBlankPage, pageOwnerHeaders } from './fixtures';
 import { quickBar, quickChoose, quickPopover, quickRow } from './quick-style-bar';
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import type { ArticleBlock } from '@livedocuments/document';
 import { blocksToDoc } from './article-convert';
-import { caretOf, resolveCaret } from './article-caret';
+import { caretOf, resolveCaret } from '@liveworkspace/workbench/lib/article/article-caret';
 
 // docs/specs/007-editor/article-pages.md "Collaboration": a caret travels as its block's id and a
 // character offset into that block's text, and lands in the same place in another copy.

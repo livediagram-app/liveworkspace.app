@@ -305,8 +305,8 @@ The recommended flow for "make me a pitch deck"-style asks: `list_templates`
 
 A `template` that names no kind is refused before anything is written, offering the kinds it most likely meant first:
 those whose kind or title has a word starting with a word of it of 3 letters or more (`closestTemplateKinds`, at most
-`CLOSEST_TEMPLATES_MAX` (5)), then every kind: `Unknown template "deck". Closest: slide-deck, blank-slide-deck.
-Valid kinds: ...`. The CLI's and api's template bodies refuse with the same hint.
+`CLOSEST_TEMPLATES_MAX` (5)), then every kind: `Unknown template "notes". Closest: meeting-notes. Valid kinds:
+...`. The CLI's and api's template bodies refuse with the same hint.
 
 ### 4.5a `search_icons`
 

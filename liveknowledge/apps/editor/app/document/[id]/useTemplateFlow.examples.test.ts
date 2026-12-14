@@ -35,14 +35,22 @@ function flow(start: Tab) {
 }
 
 const empty: Tab = { id: 't1', name: '', elements: [], theme: 'slate' };
+// A chart's sample numbers (docs/specs/006-document/template-examples.md).
 const notes = (tab: Tab) =>
-  tab.elements.filter((e) => e.type === 'sticky').map((e) => e.label ?? '');
+  tab.elements.flatMap((e) =>
+    e.type === 'shape'
+      ? [
+          ...(e.pieSlices ?? []).map((s) => s.value),
+          ...(e.lineSeries ?? []).flatMap((s) => s.values),
+        ]
+      : [],
+  );
 
 describe('template example content in the editor', () => {
-  it('lands marked, and Clear Example Content empties the notes in one commit', async () => {
+  it('lands marked, and Clear Example Content empties the chart in one commit', async () => {
     const f = flow(empty);
     await act(async () => {
-      await f.result.current.chooseTemplate('live-card');
+      await f.result.current.chooseTemplate('status-report');
     });
     const landed = f.tab();
     expect(hasUntouchedExamples(landed.elements)).toBe(true);
@@ -50,14 +58,14 @@ describe('template example content in the editor', () => {
     const g = flow(landed);
     act(() => g.result.current.clearExampleContent());
     expect(g.commitTabs).toHaveBeenCalledTimes(1);
-    expect(notes(g.tab()).every((t) => t === '')).toBe(true);
+    expect(notes(g.tab()).every((v) => v === 0)).toBe(true);
     expect(g.tab().elements).toHaveLength(landed.elements.length);
   });
 
-  it('Keep It keeps the notes in one commit', async () => {
+  it('Keep It keeps the chart in one commit', async () => {
     const f = flow(empty);
     await act(async () => {
-      await f.result.current.chooseTemplate('live-card');
+      await f.result.current.chooseTemplate('status-report');
     });
     const landed = f.tab();
     const g = flow(landed);

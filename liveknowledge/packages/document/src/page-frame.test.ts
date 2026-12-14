@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createShape } from './shape-factory';
 import { layOutPages } from './page';
-import type { PageImageFill } from './page-image';
+import type { PageImageFill } from '@liveworkspace/page-background/page-image';
 import { pageExportFrame, pageGradientLine, pageImageSvg, pagePatternInk } from './page-frame';
 import type { Element } from './index';
 

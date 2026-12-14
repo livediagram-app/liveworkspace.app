@@ -296,7 +296,7 @@ Every `OfficeImportError` becomes its failure; anything else thrown is `not-a-pa
 - `useTabActions` passes `ownerId`, `documentId` and `onSlidesImported` through; `useEditorState` wires
   `onSlidesImported` to `slideDeck.adoptImportedSlides`, which commits `deckWithPageSlideDetails`.
 - `replaceActiveTabContent` marks each imported article with `markArticleSettle(tabId, flow)`
-  (`lib/article/article-grow-store.ts`); `useArticles.onLayout` treats a layout as local while
+  (`packages/workbench/src/lib/article/article-grow-store.ts`); `useArticles.onLayout` treats a layout as local while
   `isArticleSettleClaimed` (3 s from the first layout), so the importer adds the pages and settles the parked zones.
 - `ImportTabDialog` takes `onImportFileFormat(format, file, onStage)`; the Word and PowerPoint cards open
   `FileImportPanel`.

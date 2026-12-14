@@ -24,7 +24,7 @@ export {
   cleanImageAlts,
   imageAltTextOf,
   withCleanImageAlt,
-} from './image-alt';
+} from '@liveworkspace/element-model/image-alt';
 export type {
   ChartLegendPosition,
   ShapeElement,
@@ -122,10 +122,10 @@ export * from '@liveworkspace/element-model/concept-ramp';
 export * from './shape-variants';
 export * from '@liveworkspace/model-core/title-caption';
 export * from './editor-mode';
-export * from './tab-stats';
+export * from '@liveworkspace/model-core/tab-stats';
 export * from './page';
 export * from '@liveworkspace/model-core/page-fit';
-export * from './page-image';
+export * from '@liveworkspace/page-background/page-image';
 export * from './page-cover';
 export * from './page-icon';
 export * from './page-labels';
@@ -170,7 +170,7 @@ export * from '@liveworkspace/article/article-markdown-io';
 export * from '@liveworkspace/article/article-markdown-pictures';
 export * from '@liveworkspace/article/article-pictures';
 export * from './page-pictures';
-export * from './article-readability';
+export * from '@liveworkspace/article/article-readability';
 export * from './article-markdown-export';
 export * from './page-paint';
 export * from './page-default-background';

@@ -43,42 +43,6 @@ export function AvatarModeIcon({ size = 14 }: IconSizeProps = {}) {
   return <ModeGlyphIcon mode="avatar" size={size} />;
 }
 
-export function NonePaddingIcon() {
-  return (
-    <Glyph size={14} units={16} strokeLinejoin="miter">
-      <rect x="2" y="2" width="12" height="12" rx="1.5" />
-      <path d="M4 4l8 8M12 4l-8 8" />
-    </Glyph>
-  );
-}
-
-export function PaddingIcon({ size }: { size: 'sm' | 'md' | 'lg' }) {
-  // Outer box stays at 14x14; the inner box shrinks to visualise the
-  // padding amount. Mirrors the scale in PADDING_PX.
-  const inset = size === 'sm' ? 2.5 : size === 'md' ? 4 : 5.5;
-  return (
-    <Glyph size={14} units={16} strokeLinecap="butt">
-      <rect x="2" y="2" width="12" height="12" rx="1.5" strokeDasharray="1.5 1.5" />
-      <rect x={2 + inset} y={2 + inset} width={12 - 2 * inset} height={12 - 2 * inset} rx="1" />
-    </Glyph>
-  );
-}
-
-export function DotsIcon({ count }: { count: 1 | 2 | 3 }) {
-  // Concentric size cue: 1 small dot, 2 mid dots, 3 larger dots. Each
-  // dot's radius scales with `count` so the visual weight reads as
-  // "size" at a glance.
-  const radii = count === 1 ? [1.4] : count === 2 ? [1.8, 1.8] : [2.2, 2.2, 2.2];
-  const spacing = count === 1 ? [8] : count === 2 ? [5, 11] : [3.5, 8, 12.5];
-  return (
-    <Glyph size={14} units={16} filled>
-      {radii.map((r, i) => (
-        <circle key={i} cx={spacing[i]} cy={8} r={r} />
-      ))}
-    </Glyph>
-  );
-}
-
 export function AlignIcon({ x, y }: { x: TextAlignX; y: TextAlignY }) {
   const ix = x === 'left' ? 2 : x === 'right' ? 9 : 5.5;
   const iy = y === 'top' ? 3 : y === 'bottom' ? 10 : 6.5;

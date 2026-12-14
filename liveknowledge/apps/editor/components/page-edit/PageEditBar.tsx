@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ZenIcon } from '@/components/palette/palette-icons';
-import { useVersionHistoryState } from '@/lib/version-history-store';
+import { useVersionHistoryState } from '@liveworkspace/workbench/lib/version-history-store';
 import { useKnowledgeView } from '@/lib/knowledge-ask/useKnowledgeView';
 import { lucideCheck, lucideX } from '@liveworkspace/icons/lucide';
 import { HoverCard, lucideGlyph, Portal, Tooltip } from '@liveknowledge/ui';

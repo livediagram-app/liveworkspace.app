@@ -10,7 +10,7 @@ import { CAPABILITIES, HELP, SAFEGUARDS } from './content';
 
 const HELP_APP = new URL('../../../help/app/', import.meta.url);
 
-/** A help heading's anchor, the help site's own rule (packages/help-site/src/lib/heading-id.ts). */
+/** A help heading's anchor, the help site's own rule (liveworkspace/packages/help-site/src/lib/heading-id.ts). */
 const slugOf = (text: string) =>
   text
     .toLowerCase()

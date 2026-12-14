@@ -346,7 +346,7 @@ export * from '@liveworkspace/api-schema/agent-presence';
 export * from '@liveworkspace/community';
 export * from './community-categories';
 export * from './community-paths';
-export * from './document-paths';
+export * from '@liveworkspace/api-schema/document-paths';
 export * from '@liveworkspace/api-schema/http-errors';
 export * from './oauth-clients';
 // Workbench embeds (docs/specs/013-workspace/workbench-embeds.md).

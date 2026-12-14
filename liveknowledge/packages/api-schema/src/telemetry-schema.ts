@@ -15,7 +15,7 @@
 // ingest validator use exactly one definition (and the public
 // dashboard can only ever surface values from this closed vocabulary).
 
-import { isCtaSource } from './cta-sources';
+import { isCtaSource } from '@liveworkspace/api-schema/cta-sources';
 import { isValidPageViewPath } from './page-views';
 import { isTimingType } from '@liveworkspace/api-schema/timing-telemetry';
 import { telemetryEventCheck } from '@liveworkspace/telemetry';

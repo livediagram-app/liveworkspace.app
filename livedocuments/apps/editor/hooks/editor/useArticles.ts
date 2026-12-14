@@ -52,7 +52,7 @@ import {
   isArticleSettleClaimed,
   markArticleGrow,
   noteArticleGrown,
-} from '@/lib/article/article-grow-store';
+} from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { track } from '@/lib/telemetry';
 import type { FlowLayout, FocusRequest } from '@/components/canvas/article/ArticleEditor';
 

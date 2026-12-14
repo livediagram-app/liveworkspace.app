@@ -7,7 +7,7 @@ import { blocksToDoc } from '@/lib/article/article-convert';
 import { articleKeymap, articleInputRules } from '@/lib/article/article-keys';
 import { blockIdsPlugin, decorationsPlugin, todoTogglePlugin } from '@/lib/article/article-plugins';
 import { announceArticleCap, articleCapsPlugin } from '@/lib/article/article-caps';
-import { findHighlightPlugin } from '@/lib/article/article-find-plugin';
+import { findHighlightPlugin } from '@liveworkspace/workbench/lib/article/article-find-plugin';
 import {
   clearActiveArticle,
   registerArticleHandle,
@@ -22,8 +22,8 @@ import { articleStyleVars } from '@/lib/article/article-style-vars';
 import type { ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { slashKey, slashPlugin, type SlashBridge } from '@/lib/article/article-slash';
 import { type SlashItem } from '@/lib/article/article-slash-items';
-import { setLocalArticleCaret } from '@/lib/article/article-carets-store';
-import { articlePeersPlugin, onlyPeers } from '@/lib/article/article-peers';
+import { setLocalArticleCaret } from '@liveworkspace/workbench/lib/article/article-carets-store';
+import { articlePeersPlugin, onlyPeers } from '@liveworkspace/workbench/lib/article/article-peers';
 import {
   articlePeerChangesPlugin,
   onlyPeerChanges,
@@ -32,9 +32,16 @@ import {
   articleSentSpec,
   onlySent,
 } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
-import { articleHoldsPlugin, holdSpotOf, onlyHolds } from '@/lib/article/article-holds';
-import { noteArticleTyping, releaseArticleHold } from '@/lib/article/article-holds-store';
-import { announceArticleHeld } from '@/lib/article/article-hold-notice';
+import {
+  articleHoldsPlugin,
+  holdSpotOf,
+  onlyHolds,
+} from '@liveworkspace/workbench/lib/article/article-holds';
+import {
+  noteArticleTyping,
+  releaseArticleHold,
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
+import { announceArticleHeld } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { SLASH_MENU_ID, slashOptionId } from './SlashMenu';
 import { createArticleHandle, writingScale } from './article-editor-handle';
 import { articlePasteIsCanvas } from '@/lib/clipboard-payload';
@@ -59,7 +66,7 @@ import {
 } from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
 import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';
-import { commitWritingOnLeave } from '@/lib/article/article-open-edit';
+import { commitWritingOnLeave } from '@liveworkspace/workbench/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 
 // Sent blocks' chips, and a reader's Send to Plan under the words picked (docs/specs/013-workspace/send-to-plan.md),

@@ -55,13 +55,11 @@ The data stays: a stored tab's layers render, export and lock exactly as before.
 
 ## Layered templates
 
-Templates whose scaffold stays put while their content moves ship with **pre-assigned layers** ([Canvas and palette](../008-canvas/canvas-and-palette.md)'s catalogue), so a fresh canvas lands with the split a careful user would build by hand: a scaffold band you can lock or hide in one click, and a content band that marquee / select-all sweeps without grabbing the frame behind it.
-
-- The split lives entirely in `@liveknowledge/templates`: a layered template's builder stamps `layerId` on every element it returns, and `templateCanvasOverrides(kind)` carries the matching `Tab.layers` array (bottom → top, from `templateLayers(kind)` in `template-layers.ts`). All three application paths (the editor picker, `/new`, the MCP worker) already spread that override object onto the tab in the same commit as the elements, so no caller carries layer logic; and because the layers land in the same commit, the commit-boundary stamp (above) sees the template's ids as known and leaves them alone.
-- Every layered template shares the same TWO **fixed sentinel ids** (`layer:template:scaffold` under `layer:template:content`, the `layer:default` pattern), not random uuids: re-applying a template converges, and elements copied between any two layered-template tabs keep their band, even across template kinds. Only the display names vary per template.
-- The **content layer sits on top**, so it's the default active layer (top-layer rule above) and everything the user adds lands with the content, never under the scaffold. The scaffold ships **named but unlocked**: shipping it locked would baffle anyone who just wants to resize a frame.
-- Templates without a meaningful scaffold / content split (pages laid out from layouts, lockups, articles) stay layerless and keep the implicit single layer.
-- Layered templates and their scaffold / content names (`templateLayers` in `packages/templates/src/template-layers.ts`): **Slide deck** and **Storyboard** Frames / Content · **Floor plan** Rooms / Furniture.
+None. The fork's layered templates (the Slide deck and Storyboard's Frames / Content, the Floor plan's Rooms /
+Furniture) are deleted with the other slide and design templates
+([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)); every writing template is layerless and keeps
+the implicit single layer. A stored tab that carries the old `layer:template:scaffold` and `layer:template:content`
+layers renders them as any other layers.
 
 ## Exports and snapshots
 

@@ -80,7 +80,6 @@ function themedTab(
       templateChosen: true,
       ...templateCanvasOverrides(kind),
     },
-    kind,
     theme,
   );
 }

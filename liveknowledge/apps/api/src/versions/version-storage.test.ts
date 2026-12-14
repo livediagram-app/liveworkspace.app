@@ -5,8 +5,7 @@ import {
   VERSION_AUTO_MAX_BYTES,
   VERSION_IDLE_MS,
 } from '@liveknowledge/api-schema';
-import type { Element } from '@liveknowledge/document';
-import { buildTemplate } from '@liveknowledge/templates';
+import { createShape, createText, type Element } from '@liveknowledge/document';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { sqliteD1 } from '../test-sqlite-d1';
 
@@ -16,10 +15,20 @@ import { sqliteD1 } from '../test-sqlite-d1';
 
 const bytesOf = (text: string) => new TextEncoder().encode(text).length;
 
-// A typical tab: the slide-deck template's twelve slides, each with ten elements (the built deck's own elements
-// repeated across slides, as a written deck repeats its layout).
+// Ten elements as a page lays them out: a heading, captions and the boxes they sit on.
+const PAGE_ELEMENTS: Element[] = Array.from({ length: 10 }, (_, i) =>
+  i % 2 === 0
+    ? {
+        ...createText(40, 40 + i * 60),
+        label: `Heading or caption ${i} with a few words of writing`,
+      }
+    : { ...createShape('square', 40 + i * 80, 200), label: `Box ${i}` },
+);
+
+// A typical tab: twelve pages, each with ten elements (the same elements repeated across pages, as a written deck
+// repeats its layout).
 function typicalTab(): string {
-  const deck = buildTemplate('slide-deck', 0, 0);
+  const deck = PAGE_ELEMENTS;
   const elements: Element[] = [];
   for (let slide = 0; slide < 12; slide += 1) {
     for (let i = 0; i < 10; i += 1) {
@@ -41,7 +50,7 @@ function largeTab(): string {
     type: 'paragraph',
     runs: [{ text: `${i}. ${words}` }],
   }));
-  const deck = buildTemplate('slide-deck', 0, 0);
+  const deck = PAGE_ELEMENTS;
   const elements = Array.from({ length: 60 }, (_, i) => ({
     ...deck[i % deck.length]!,
     id: `e${i}`,

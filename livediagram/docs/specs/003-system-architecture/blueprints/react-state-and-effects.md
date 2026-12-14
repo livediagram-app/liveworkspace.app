@@ -59,7 +59,7 @@ What stays, with where it runs, is the allow-list in `apps/editor/render-browser
 | `apps/editor/components/canvas/whiteboard/ShapesFlyout.tsx` | focus for the search field | `<Fragment ref>`; `FragmentInstance.focus()` lands on the input |
 
 Stay, carrying more than a ref: `../packages/ui/src/Tooltip.tsx` (React pointer and focus handlers, capture-phase
-ones among them) and `../packages/help-site/src/components/ArticleShell.tsx` (reads `textContent`).
+ones among them) and `../liveworkspace/packages/help-site/src/components/ArticleShell.tsx` (reads `textContent`).
 
 ### The React Compiler's reach
 

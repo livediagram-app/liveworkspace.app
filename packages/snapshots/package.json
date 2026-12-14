@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./server": "./src/server.ts",
     "./client": "./src/client.ts",
-    "./ui": "./src/ui/index.ts"
+    "./ui": "./src/ui/index.ts",
+    "./named-store-schema": "./src/named-store-schema.ts"
   },
   "scripts": {
     "lint": "oxlint",

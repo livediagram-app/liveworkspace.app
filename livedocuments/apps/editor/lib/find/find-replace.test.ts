@@ -3,7 +3,7 @@ import { runsPlainText, type Element, type TextRun } from '@livedocuments/docume
 import { replaceInRuns, replaceInString, replaceInTab } from './find-replace';
 import { findMatches } from './find-matches';
 import { findTargets } from './find-targets';
-import { DEFAULT_FIND_OPTIONS } from './find-text';
+import { DEFAULT_FIND_OPTIONS } from '@liveworkspace/workbench/lib/find/find-text';
 import { fixtureTab, rowsOf, tableTab } from '@/test/find-fixture';
 
 // docs/specs/007-editor/find-and-replace.md "Replace".

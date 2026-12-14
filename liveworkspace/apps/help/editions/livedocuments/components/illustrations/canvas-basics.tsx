@@ -20,7 +20,7 @@ import { BAR_H, BottomBar, Card, CLUSTER_W, CornerCluster, Icon, TopRow } from '
 import { Page, SlideContent } from './doc-page';
 
 // The Font tiles and the Text, Colours and Canvas panels are drawn once for every product, in
-// packages/help-site (art/illustrations/look-and-feel.tsx and look-and-feel-canvas.tsx).
+// liveworkspace/packages/help-site (art/illustrations/look-and-feel.tsx and look-and-feel-canvas.tsx).
 export {
   ElementFontMenu,
   LookAndFeelFont,

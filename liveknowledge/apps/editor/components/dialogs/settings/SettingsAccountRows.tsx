@@ -15,7 +15,7 @@ import {
 import { SettingsIdentityRow as SharedSettingsIdentityRow } from '@liveworkspace/workbench/components/dialogs/settings/SettingsIdentityRow';
 import { SettingsSignInLink } from '@liveworkspace/workbench/components/dialogs/settings/SettingsSignInLink';
 import { useDeferredAuth } from '@liveworkspace/workbench/components/providers/deferred-auth';
-import { useOwnPicture } from '@/lib/own-picture';
+import { useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import type { UserPreferences } from '@/lib/user-preferences';
 import type {
   SettingsDeleteAccountRowSpec,

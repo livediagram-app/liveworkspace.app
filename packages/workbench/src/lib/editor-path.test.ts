@@ -5,6 +5,10 @@ describe('documentIdFromPath', () => {
   it('reads the id from the editor path', () => {
     expect(documentIdFromPath('/document/abc-123')).toBe('abc-123');
   });
+  it('reads no id from the address of a share link', () => {
+    expect(documentIdFromPath('/document/shared')).toBeNull();
+  });
+
   it('reads no id from the old /diagram/ path, which the router redirects', () => {
     expect(documentIdFromPath('/diagram/abc-123')).toBeNull();
   });

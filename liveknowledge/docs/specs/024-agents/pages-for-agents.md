@@ -35,8 +35,8 @@ The interface's words are kept: an agent writes an **article**, never a "documen
   (`invalid_value`) rather than one of them dropped.
 - Both go through one api route, `POST /api/documents/:id/tabs/:tabId/pages`, over one pure engine shared with
   the editor, so an agent's page edit is exactly the edit the page panel makes.
-- `create_document` and `add_tab` with a Pages template (`article`, `slide-deck`, the poster
-  family, `blank-illustration`, ...) still make a tab on its pages; the new tools then change it.
+- `create_document` and `add_tab` with a template (`article`, `blank-article`, the written documents) still make a
+  tab on its pages; the new tools then change it.
 
 ## Which tab
 

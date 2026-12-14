@@ -61,7 +61,7 @@ before a migration was added catches up on its own (a database behind on account
 register livehuddle's client). Outside `dev`, run `corepack pnpm db:migrate:local` in the service's folder. If a local database is past repair, remove the local D1 state
 (`rm -rf .wrangler/local-workers/state/v3/d1` here, with `dev:workspace` stopped) and start again, which drops every
 service's local rows: the eight run in one process and keep one state folder, which each service's
-`.wrangler/state` links to ([packages/local-workers](../docs/structure.md)).
+`.wrangler/state` links to ([liveworkspace/packages/local-workers](../docs/structure.md)).
 
 The media Worker also serves the models editors download (`/api/media/models/<file>`,
 [docs/specs/006-media/models.md](docs/specs/006-media/models.md)), which are not in the repository. Seed its local

@@ -8,7 +8,7 @@
 import { useCallback, type ReactNode } from 'react';
 import { HoverCard, RedoIcon, UndoIcon } from '@liveknowledge/ui';
 import { ChevronLeftIcon, ChevronRightIcon } from './page-surface-icons';
-import { setArticleDock } from '@/lib/article/article-dock';
+import { setArticleDock } from '@liveworkspace/workbench/lib/article/article-dock';
 import { useScrollEdges } from './useScrollEdges';
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);

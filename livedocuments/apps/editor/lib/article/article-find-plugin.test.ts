@@ -2,8 +2,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { EditorState } from 'prosemirror-state';
 import type { ArticleBlock } from '@livedocuments/document';
 import { blocksToDoc } from './article-convert';
-import { findDecorations, findHighlightKey, findHighlightPlugin } from './article-find-plugin';
-import { clearFindHighlights, publishFindHighlights } from '@/lib/find/find-highlight-store';
+import {
+  findDecorations,
+  findHighlightKey,
+  findHighlightPlugin,
+} from '@liveworkspace/workbench/lib/article/article-find-plugin';
+import {
+  clearFindHighlights,
+  publishFindHighlights,
+} from '@liveworkspace/workbench/lib/find/find-highlight-store';
 import { tableTab } from '@/test/find-fixture';
 
 // docs/specs/007-editor/find-and-replace.md "Highlights": the matches drawn over the writing, never in it.

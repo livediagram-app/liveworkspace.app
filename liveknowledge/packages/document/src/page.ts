@@ -19,7 +19,7 @@ import {
   type PageColourFill,
   type PagePattern,
 } from '@liveworkspace/page-background';
-import { parsePageImageFill, type PageImageFill } from './page-image';
+import { parsePageImageFill, type PageImageFill } from '@liveworkspace/page-background/page-image';
 import {
   CONTINUOUS_PAGE_WIDTH,
   MAX_PAGES,

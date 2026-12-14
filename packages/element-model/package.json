@@ -9,6 +9,7 @@
     "./*": "./src/*.ts"
   },
   "dependencies": {
+    "@liveworkspace/api-kit": "workspace:^",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "perfect-freehand": "^1.2.3"

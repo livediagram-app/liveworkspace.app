@@ -231,7 +231,9 @@ test("every suite turbo.json declares as a reader is a workspace with scan tests
       .map((r) => r.name);
   assert.ok(reached('packages/workbench/src/components/A.tsx').includes('@liveworkspace/ui'));
   assert.ok(reached('livehuddle/apps/editor/components/A.tsx').includes('@liveworkspace/ui'));
-  assert.ok(reached('packages/help-site/src/a.ts').includes('@liveworkspace/next-config'));
+  assert.ok(
+    reached('liveworkspace/packages/help-site/src/a.ts').includes('@liveworkspace/next-config'),
+  );
   assert.ok(reached('packages/explorer/src/a.tsx').includes('@liveworkspace/site'));
 });
 

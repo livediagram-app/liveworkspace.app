@@ -25,7 +25,7 @@ import {
   closeVersionHistory,
   openVersionHistory,
   versionHistoryState,
-} from '@/lib/version-history-store';
+} from '@liveworkspace/workbench/lib/version-history-store';
 import { VersionHistoryHost } from './VersionHistoryHost';
 
 afterEach(() => {

@@ -251,7 +251,7 @@ root AGENTS.md); the Workers keep their own ports (8787 and up, 3010 and 3011). 
 livediagram 3100, liveplanner 3200, livedocuments 3300, livedesign 3400, livehuddle 3500 and liveknowledge 3600 (its
 api on 9287 and its MCP on 9288, outside the block as every product's Workers are).
 
-`dev:workspace` runs liveworkspace's eight services in one `wrangler dev` (`packages/local-workers`): one wrangler,
+`dev:workspace` runs liveworkspace's eight services in one `wrangler dev` (`liveworkspace/packages/local-workers`): one wrangler,
 one workerd and one bundler for all eight, where each used to start its own. Measured on 2026-11-23, peak while
 starting then steady a minute later: 3.5 GB then 2.0 GB in 48 processes before, 1.3 GB then 1.1 GB in 8 after. Each
 service keeps its port, its `.dev.vars`, its migrations and its local data, so nothing that calls it changes.
