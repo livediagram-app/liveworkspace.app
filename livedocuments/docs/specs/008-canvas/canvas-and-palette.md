@@ -745,7 +745,7 @@ says so with `chartSheetPending: true` in its `charts` entry's fields.
 Design Doc and Status Report describe work a plan tracks, so they offer **Make a plan beside it**
 ([connected tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md) "A file made beside it"): the
 Connect File list of a document holding either shows it, and only pressing it makes the plan. Which templates offer
-what is `BESIDE_TEMPLATE_OFFERS` (`packages/templates/src/beside-offers.ts`), read from the article flow each writes.
+what is `BESIDE_TEMPLATE_OFFERS` (`packages/template-previews/src/beside-offers.ts`), read from the article flow each writes.
 
 ### Template categories
 

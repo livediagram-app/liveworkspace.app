@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { articleTemplateOverridesFor } from './article-templates';
-import { BESIDE_TEMPLATE_OFFERS, besideOfferOf } from './beside-offers';
+import {
+  BESIDE_TEMPLATE_OFFERS,
+  besideOfferOf,
+} from '@liveworkspace/template-previews/beside-offers';
 
 // Each offering template's article flow, as the template writes it.
 const flowOf = (kind: 'design-doc' | 'status-report') =>

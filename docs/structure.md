@@ -14,8 +14,8 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ attribution              where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the first-touch cookie, its boot script for the marketing sites, editors and the site, and the closed list of sign-up channels
 │  ├─ app-doors                the platform's calls on each app's internal doors (export, import, link), for the Drive mirror and the data export
 │  ├─ api-kit                  the api Workers' plumbing and the protocol helpers their MCPs and CLIs share: responses and CORS, a write body's byte cap, rate-limit keys, link unfurls, refusal logs, the realtime room's element-op gate, a Durable Object alarm's one-second floor, the server renders' image embedder (`embedImages`), the answer to a request that threw (a storage outage 503, else a 500) for every Worker that owns storage, bearer and loopback reads, base64, the API-token shape, OAuth device codes and PKCE, and D1's compound-SELECT limit (`unionAll`, and the test databases' guard)
-│  ├─ api-schema               the wire shapes every product's api, MCP and CLI agree on: access levels, presence, API tokens, build ids
-│  ├─ article                  an article's writing, for livedocuments and liveknowledge: blocks and runs, footnotes (and the editors' ProseMirror footnotes, `article-footnote-editor`), tables, headers and footers, the table of contents, and Markdown read (paste) and written (agents, the Markdown export)
+│  ├─ api-schema               the wire shapes every product's api, MCP and CLI agree on: access levels, presence, API tokens, build ids, and livedocuments' and liveknowledge's article caret, calls to action and Jump back in's use window
+│  ├─ article                  an article's writing, for livedocuments and liveknowledge: blocks and runs, footnotes (and the editors' ProseMirror footnotes, `article-footnote-editor`), tables, headers and footers, the table of contents, and Markdown read (paste) and written (agents, the Markdown export), and the readability check
 │  ├─ auth-client              sign-in redirect, code swap, refresh, token check, the one return-path check
 │  ├─ automations              the rules engine every app's items run (liveworkspace/docs/specs/018-automations): the rule and run shapes, the check, values, the schedule's sums; and, under `/room`, the Durable Object's half: the tables, the store, the queue's wake, the Audit Trail, Waits, Incoming Webhook secrets, sends, typed-in addresses, AI asks
 │  ├─ automations-ui           the Automations screen and builder every app mounts (liveworkspace/docs/specs/018-automations): Rules, Templates, Audit Trail and Connections, the pickers, Insert a Value, Describe a Rule and Test Rule, drawn from an app's kit (its kinds, panels, pictures and words)
@@ -41,7 +41,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ element-model            the element code products share over any product's union (structural types, generic where it hands elements back): grid, guides, layer order, anchors, auto-layout, finishes, strokes, web components, element defaults, themes, tables, charts, Sankey, entity and sequence rules, wordmarks, arrows and icons in the export, comment threads, fingerprints, stored-data repairs, the white under a picture, element ops and factories, mind maps, the authoring normaliser, element refs, page locks, tab builders, the collaboration index rows, a page's ground under a chart, a tab as seen in one appearance
 │  ├─ email                    the one caller of Cloudflare Email Service's `send_email` binding, for accounts and every app
 │  ├─ fake-google              an in-memory Google (Drive v3 and OAuth) for the Drive mirror's tests
-│  ├─ model-core               what every product's model shares and needs nothing of its element union (the Reaction Pad's five bursts among it); each re-exports it
+│  ├─ model-core               what every product's model shares and needs nothing of its element union (the Reaction Pad's five bursts and a tab's Details stats among it); each re-exports it
 │  ├─ licences                 the /licences generator, its contract and the one pool of licence texts; each product binds its tables
 │  ├─ local-workers            local dev only: runs liveworkspace's eight services in one wrangler dev for dev:workspace, each on its own port
 │  ├─ marketing-site           the marketing pages every product shares (hero, Build with AI, FAQ, licences)
@@ -51,19 +51,19 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ next-config              the Next.js settings every Next app spreads (liveworkspaceNextConfig), and the dev entry every app's dev script runs (scripts/next-dev.mjs, which refuses a busy port)
 │  ├─ office-files             Word and PowerPoint files read and written, for livedocuments and liveknowledge: the zip and XML readers, the opened package, a slide's shapes, the PowerPoint writer and the package both writers share
 │  ├─ oxlint-config            the lint rules every workspace runs, with the liveworkspace plugin
-│  ├─ page-background          a colour background (fill, gradient, pattern, motion) and its parser, and an animated background's moving parts, and a page's background edit: pages and form covers
+│  ├─ page-background          a colour background (fill, gradient, pattern, motion) and its parser, and an animated background's moving parts, and a page's background edit: pages and form covers, and a page painted with a picture (`page-image`)
 │  ├─ prettier-config          the formatting settings, for the root and every product
 │  ├─ render-png               SVG to PNG with resvg and the Inter fonts, for every api, mcp and cli
 │  ├─ settings                 the settings scopes, shared keys, and each app's catalogue as plain data
 │  ├─ settings-ui              the one Settings panel (this app or All) every app's Settings and liveworkspace.app open
 │  ├─ subscription             the subscription contract: tiers, limits, prices, wire shapes, the apps' client and the pages' client
 │  ├─ subscription-ui          the Pro badge, meters, upgrade dialog and Subscription settings every app shows
-│  ├─ snapshots                manual save points in every app: the store in each item's object, the five kept, revert and its fence, the footer button and dialog
+│  ├─ snapshots                manual save points in every app: the store in each item's object, the five kept, revert and its fence, the footer button and dialog, and the named versions' rows beside it
 │  ├─ sites                    liveworkspace's sites, for every logo's site switcher, and the one profile picture URL rule (`/picture`), and the browser extension's store listing and the messages a site may send it (`/extension`)
 │  ├─ source-ast               parses the repo's own TypeScript, for the static guards that read code
 │  ├─ style-guards             the motion tokens and the motion, optical, touch-target and source-scan guards
 │  ├─ tailwind-config          the Tailwind theme every app paints with, sky by default; each other product re-declares its ramps
-│  ├─ template-previews        the template previews' hover motion, fan, story parts and written-page parts, the template search and catalogue, the templates' inks, and the analysis templates' data, for every editor
+│  ├─ template-previews        the template previews' hover motion, fan, story parts and written-page parts, the template search and catalogue, the templates' inks, and the analysis templates' data, for every editor, and the Résumé's words and the templates that offer a file beside them
 │  ├─ telemetry                the telemetry contract: apps, batch format, dashboard summary
 │  ├─ telemetry-client         the browser side of telemetry, which each product binds to its app
 │  ├─ trusted-types            the Trusted Types policies, boot script, header and HTML sanitiser every app's pages share

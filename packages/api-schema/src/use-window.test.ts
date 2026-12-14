@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { windowStartOf, WITHIN_REACH_USE_WINDOW_DAYS } from './home';
+import { windowStartOf, WITHIN_REACH_USE_WINDOW_DAYS } from './use-window';
 
 describe('the use window', () => {
   it('is the last 90 UTC days, today included, from midnight', () => {

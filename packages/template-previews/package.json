@@ -19,7 +19,9 @@
     "./template-inks": "./src/template-inks.ts",
     "./testing": "./src/testing.tsx",
     "./preview-art-tile.css": "./src/preview-art-tile.css",
-    "./preview-motion.css": "./src/preview-motion.css"
+    "./preview-motion.css": "./src/preview-motion.css",
+    "./beside-offers": "./src/beside-offers.ts",
+    "./template-resume-data": "./src/template-resume-data.ts"
   },
   "scripts": {
     "lint": "oxlint",

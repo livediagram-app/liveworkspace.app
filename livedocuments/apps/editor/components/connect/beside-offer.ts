@@ -3,7 +3,7 @@
 // the article flow each writes, besideOfferOf) and no tab is connected to the offer's app yet, since one plan beside it
 // is enough. One pass over the tabs and their pages.
 import { BESIDE_OFFERS, type BesideOffer } from '@liveworkspace/index-client';
-import { besideOfferOf } from '@livedocuments/templates/beside-offers';
+import { besideOfferOf } from '@liveworkspace/template-previews/beside-offers';
 
 type OfferTab = Parameters<typeof besideOfferOf>[0][number] & {
   connection?: { app: string } | null;

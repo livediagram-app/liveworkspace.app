@@ -29,7 +29,7 @@ import {
   ROLE,
   ROLES,
   SKILLS,
-} from './template-resume-data';
+} from '@liveworkspace/template-previews/template-resume-data';
 
 const NAVY = '#1e293b';
 const ACCENT = '#4f46e5';

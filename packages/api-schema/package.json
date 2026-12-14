@@ -51,7 +51,10 @@
     "./viewport": "./src/viewport.ts",
     "./url-slashes": "./src/url-slashes.ts",
     "./within-reach": "./src/within-reach.ts",
-    "./server-emitted-events": "./src/server-emitted-events.ts"
+    "./server-emitted-events": "./src/server-emitted-events.ts",
+    "./article-caret": "./src/article-caret.ts",
+    "./cta-sources": "./src/cta-sources.ts",
+    "./use-window": "./src/use-window.ts"
   },
   "scripts": {
     "lint": "oxlint",

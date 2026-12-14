@@ -327,7 +327,7 @@ export type { UnfurlResult } from '@liveworkspace/api-kit/unfurl';
 
 export * from '@liveworkspace/api-schema/access-levels';
 export * from '@liveworkspace/api-schema/image-limits';
-export * from './cta-sources';
+export * from '@liveworkspace/api-schema/cta-sources';
 export * from './page-views';
 export * from './room-messages';
 export * from './changesets';
@@ -360,9 +360,9 @@ export {
 // The creation intent a create carries (docs/specs/013-workspace/default-folders.md).
 export * from './placement-defaults';
 // Explorer Home's use window (docs/specs/013-workspace/explorer-home.md).
-export * from './home';
+export * from '@liveworkspace/api-schema/use-window';
 export * from './drag-preview';
-export * from './article-caret';
+export * from '@liveworkspace/api-schema/article-caret';
 export * from './article-hold';
 // Within reach: N most used plus N recent (docs/specs/004-interface-design/within-reach.md).
 export * from '@liveworkspace/api-schema/within-reach';

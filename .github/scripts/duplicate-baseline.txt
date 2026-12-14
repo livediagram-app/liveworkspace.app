@@ -78,7 +78,6 @@ livedocuments/apps/api/src/routes/preferences.ts	liveknowledge/apps/api/src/rout
 livedocuments/apps/api/src/routes/share.ts	liveknowledge/apps/api/src/routes/share.ts
 livedocuments/apps/api/src/routes/tab-link-route.ts	liveknowledge/apps/api/src/routes/tab-link-route.ts
 livedocuments/apps/api/src/test-profiles.ts	liveknowledge/apps/api/src/test-profiles.ts
-livedocuments/apps/api/src/versions/named-store-schema.ts	liveknowledge/apps/api/src/versions/named-store-schema.ts
 livedocuments/apps/api/src/versions/telemetry.ts	liveknowledge/apps/api/src/versions/telemetry.ts
 livedocuments/apps/api/test/workerd-automations/worker.ts	liveknowledge/apps/api/test/workerd-automations/worker.ts
 livedocuments/apps/editor/app/document/[id]/editor-state/useEditorSelection.ts	liveknowledge/apps/editor/app/document/[id]/editor-state/useEditorSelection.ts
@@ -123,9 +122,6 @@ livedocuments/apps/editor/lib/find/find-matches.ts	liveknowledge/apps/editor/lib
 livedocuments/apps/editor/lib/office-import/store-images.ts	liveknowledge/apps/editor/lib/office-import/store-images.ts
 livedocuments/apps/editor/lib/thumbnail-cache.ts	liveknowledge/apps/editor/lib/thumbnail-cache.ts
 livedocuments/apps/editor/lib/workbench-bindings.ts	liveknowledge/apps/editor/lib/workbench-bindings.ts
-livedocuments/packages/api-schema/src/article-caret.ts	liveknowledge/packages/api-schema/src/article-caret.ts
-livedocuments/packages/api-schema/src/cta-sources.ts	liveknowledge/packages/api-schema/src/cta-sources.ts
-livedocuments/packages/api-schema/src/home.ts	liveknowledge/packages/api-schema/src/home.ts
 livedocuments/packages/api-schema/src/lint.ts	liveknowledge/packages/api-schema/src/lint.ts
 livedocuments/packages/api-schema/src/trash.ts	liveknowledge/packages/api-schema/src/trash.ts
 livedocuments/packages/diagram-lint/src/checks/flow-backwards.ts	liveknowledge/packages/diagram-lint/src/checks/flow-backwards.ts
@@ -136,7 +132,6 @@ livedocuments/packages/document/src/animation-membership.ts	liveknowledge/packag
 livedocuments/packages/document/src/arrow-rebind.ts	liveknowledge/packages/document/src/arrow-rebind.ts
 livedocuments/packages/document/src/article-intake.ts	liveknowledge/packages/document/src/article-intake.ts
 livedocuments/packages/document/src/article-notes.ts	liveknowledge/packages/document/src/article-notes.ts
-livedocuments/packages/document/src/article-readability.ts	liveknowledge/packages/document/src/article-readability.ts
 livedocuments/packages/document/src/article-zones.ts	liveknowledge/packages/document/src/article-zones.ts
 livedocuments/packages/document/src/auto-layout-sweep.ts	liveknowledge/packages/document/src/auto-layout-sweep.ts
 livedocuments/packages/document/src/build-types.ts	liveknowledge/packages/document/src/build-types.ts
@@ -159,7 +154,6 @@ livedocuments/packages/document/src/map-layout.ts	liveknowledge/packages/documen
 livedocuments/packages/document/src/nearest-towards.ts	liveknowledge/packages/document/src/nearest-towards.ts
 livedocuments/packages/document/src/page-content.ts	liveknowledge/packages/document/src/page-content.ts
 livedocuments/packages/document/src/page-default-background.ts	liveknowledge/packages/document/src/page-default-background.ts
-livedocuments/packages/document/src/page-image.ts	liveknowledge/packages/document/src/page-image.ts
 livedocuments/packages/document/src/page-theme-fills.ts	liveknowledge/packages/document/src/page-theme-fills.ts
 livedocuments/packages/document/src/pages-background-copy.ts	liveknowledge/packages/document/src/pages-background-copy.ts
 livedocuments/packages/document/src/paginate.ts	liveknowledge/packages/document/src/paginate.ts
@@ -183,13 +177,10 @@ livedocuments/packages/document/src/svg-render-wordmark.ts	liveknowledge/package
 livedocuments/packages/document/src/svg-render.ts	liveknowledge/packages/document/src/svg-render.ts
 livedocuments/packages/document/src/tab-new-page-background.ts	liveknowledge/packages/document/src/tab-new-page-background.ts
 livedocuments/packages/document/src/tab-save-changes.ts	liveknowledge/packages/document/src/tab-save-changes.ts
-livedocuments/packages/document/src/tab-stats.ts	liveknowledge/packages/document/src/tab-stats.ts
 livedocuments/packages/document/src/tab-window.ts	liveknowledge/packages/document/src/tab-window.ts
 livedocuments/packages/document/src/table.ts	liveknowledge/packages/document/src/table.ts
 livedocuments/packages/document/src/validate-shape.ts	liveknowledge/packages/document/src/validate-shape.ts
 livedocuments/packages/document/src/version-changes.ts	liveknowledge/packages/document/src/version-changes.ts
 livedocuments/packages/edit-operations/src/parse-line.ts	liveknowledge/packages/edit-operations/src/parse-line.ts
 livedocuments/packages/templates/src/article-templates-2.ts	liveknowledge/packages/templates/src/article-templates-2.ts
-livedocuments/packages/templates/src/beside-offers.ts	liveknowledge/packages/templates/src/beside-offers.ts
-livedocuments/packages/templates/src/template-resume-data.ts	liveknowledge/packages/templates/src/template-resume-data.ts
 livedocuments/packages/templates/src/template-year-review-data.ts	liveknowledge/packages/templates/src/template-year-review-data.ts

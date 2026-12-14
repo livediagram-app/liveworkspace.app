@@ -4,7 +4,7 @@
 // table, its index and the trigger that takes a version's snapshot rows with it. Nothing existing is altered, so a room
 // that fails here still reads every version `tab_versions` holds.
 
-import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
+import { SNAPSHOT_SCHEMA } from './server';
 
 const NAMED_VERSION_SCHEMA = `
 CREATE TABLE IF NOT EXISTS tab_named_versions (
