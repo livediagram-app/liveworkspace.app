@@ -38,14 +38,17 @@ destination is out of reach. An embed, a workbench frame and a Community copy sh
 A dialog centred on screen, a bottom sheet on a phone, under the [dialog hero header](./dialog-hero-header.md):
 "Send To", its line "Take what's selected to another app. It stays as it is here.", and the Send To art.
 
-Four large tiles, two by two (one column on a phone), each its destination's glyph, its name and one line:
+Four large tiles, two by two (one column on a phone), each its destination app's logo, its name and one line, all centred in the tile (logo above, name, then line), a greyed
+tile as centred and as readable as the rest:
 
-| Tile           | Glyph               | Line                                   | Then                                       |
-| -------------- | ------------------- | -------------------------------------- | ------------------------------------------ |
-| Plan           | liveplanner's logo  | Make cards from these in liveplanner   | Closes, and Send to Plan's picker opens    |
-| Knowledge Base | liveknowledge's     | Write these up on a knowledgebase page | Closes, and Send to Knowledge Base's opens |
-| Slide Deck     | livedocuments' deck | AI drafts a new deck from these        | The dialog's own next step (below)         |
-| Infographic    | livedocuments' page | AI drafts a new infographic from these | The dialog's own next step (below)         |
+| Tile           | Glyph                | Line                                   | Then                                       |
+| -------------- | -------------------- | -------------------------------------- | ------------------------------------------ |
+| Plan           | liveplanner's logo   | Make cards from these in liveplanner   | Closes, and Send to Plan's picker opens    |
+| Knowledge Base | liveknowledge's logo | Write these up on a knowledgebase page | Closes, and Send to Knowledge Base's opens |
+| Slide Deck     | livedocuments' logo  | AI drafts a new deck from these        | The dialog's own next step (below)         |
+| Infographic    | livedocuments' logo  | AI drafts a new infographic from these | The dialog's own next step (below)         |
+
+Slide Deck and Infographic share livedocuments' logo, so their names and lines tell them apart.
 
 Plan and Knowledge Base carry on into the flows they always had, with the same selection: livediagram's selection
 of two or more shapes still opens Make Plan Cards' preview, everything else Send to Plan's picker.
