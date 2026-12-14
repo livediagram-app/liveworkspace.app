@@ -26,7 +26,8 @@ home, so the import is a mapping rather than an approximation.
 - **What counts as BPMN**: the root is a `definitions` element (any prefix; the BPMN namespace is not required, as
   some tools omit it). Anything else is refused: "This isn't a BPMN file (expected BPMN 2.0 XML with a definitions
   element)." Unreadable XML: "Couldn't read this BPMN file."
-- **The layout**: the first `BPMNDiagram`'s `BPMNPlane`. Each `BPMNShape` draws its `bpmnElement` in its `Bounds`;
+- **The layout**: the first `BPMNDiagram`'s `BPMNPlane`. Each `BPMNShape` draws its `bpmnElement` in its `Bounds`
+  (a negative width or height is the same box measured from its other corner);
   each `BPMNEdge` draws its flow along its `waypoint`s. A file with no diagram (no BPMNShape) is refused: "This BPMN
   file has no diagram layout to draw. Open it in a modeler and save it with its diagram." A file with more than one
   diagram draws the first and says so.
