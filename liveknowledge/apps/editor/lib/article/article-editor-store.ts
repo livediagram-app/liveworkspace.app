@@ -32,12 +32,14 @@ export type ArticleEditorHandle = {
   focus: () => void;
   // The caret's place on screen, for a popover under it (a link field).
   caretRect: () => DOMRect | null;
-  // Where a stretch of a block's text is, as a canvas rect (its first line's when it wraps), or null when the block
-  // is not laid out: the Find bar brings a match into view by it (docs/specs/007-editor/find-and-replace.md).
+  // Where a stretch of a block's text (or of one cell of a table block, by its row's and column's ids) is, as a canvas
+  // rect (its first line's when it wraps), or null when the block is not laid out: the Find bar brings a match into
+  // view by it (docs/specs/007-editor/find-and-replace.md).
   rangeRect: (
     blockId: string,
     from: number,
     to: number,
+    cell?: { row: string; col: string },
   ) => { x: number; y: number; w: number; h: number } | null;
   // A zone put into the writing at the block boundary nearest a canvas point, after the top-level
   // block with an id (`after`: what a send made, embedded under its words; null with no such block),

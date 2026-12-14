@@ -4,7 +4,7 @@ import { replaceInRuns, replaceInString, replaceInTab } from './find-replace';
 import { findMatches } from './find-matches';
 import { findTargets } from './find-targets';
 import { DEFAULT_FIND_OPTIONS } from './find-text';
-import { fixtureTab, rowsOf } from '@/test/find-fixture';
+import { fixtureTab, rowsOf, tableTab } from '@/test/find-fixture';
 
 // docs/specs/007-editor/find-and-replace.md "Replace".
 describe('replaceInRuns', () => {
@@ -162,5 +162,82 @@ describe('replaceInTab', () => {
       return el;
     });
     expect(refitted.sort()).toEqual(['box', 'checklist', 'sticky', 'table']);
+  });
+});
+
+// Work Tracker 1809: an article table's cells are searched and replaced like the rest of the writing
+// (docs/specs/007-editor/find-and-replace.md "What is searched", "Replace").
+describe('Find and Replace in an article table', () => {
+  const tab = tableTab();
+  const targets = findTargets(tab, rowsOf(tab), { scope: 'any' });
+  const found = (query: string) => findMatches(targets, query, DEFAULT_FIND_OPTIONS).matches;
+  const table = (t: typeof tab) => {
+    const b = t.articles!.f1!.blocks[1]!;
+    if (b.type !== 'table') throw new Error('not a table');
+    return b;
+  };
+
+  it("counts the matches in the table's cells, the header row's included", () => {
+    // Two in the paragraph, then the header cell, the bold one and the one after a line break.
+    const m = found('apples');
+    expect(m).toHaveLength(5);
+    expect(m.slice(2).map((x) => [targets[x.target]!.key, x.start, x.end])).toEqual([
+      ['b:f1:tbl:r-1:c-2', 0, 6],
+      ['b:f1:tbl:r-2:c-1', 4, 10],
+      ['b:f1:tbl:r-3:c-2', 6, 12],
+    ]);
+  });
+
+  it('never matches across two cells', () => {
+    // "Fruit" ends one cell and "apples" starts the next.
+    expect(found('Fruitapples')).toEqual([]);
+    expect(found('Fruit apples')).toEqual([]);
+    expect(found('Fruit\tapples')).toEqual([]);
+    expect(found('Fruit\napples')).toEqual([]);
+  });
+
+  it('replaces one match in its cell, the rest of the table as it was', () => {
+    const m = found('apples');
+    const out = replaceInTab(tab, targets, [m[3]!], 'pears');
+    expect(out.count).toBe(1);
+    const before = table(tab);
+    const after = table(out.tab);
+    expect(after.rows[1]!.cells[0]).toEqual([{ text: 'red ' }, { text: 'pears', b: true }]);
+    expect(after.rows[0]).toBe(before.rows[0]);
+    expect(after.rows[2]).toBe(before.rows[2]);
+    expect(after.rows[1]!.cells[1]).toBe(before.rows[1]!.cells[1]);
+    expect(after.cols).toBe(before.cols);
+    expect(out.tab.articles!.f1!.blocks[0]).toBe(tab.articles!.f1!.blocks[0]);
+  });
+
+  it('replaces all in one new tab, every cell with a match changed, formatting, breaks and footnotes kept', () => {
+    const out = replaceInTab(tab, targets, found('apples'), 'pears');
+    expect(out.count).toBe(5);
+    const after = table(out.tab);
+    expect(after.rows.map((r) => r.cells)).toEqual([
+      [[{ text: 'Fruit' }], [{ text: 'pears' }]],
+      [[{ text: 'red ' }, { text: 'pears', b: true }], []],
+      [[{ text: 'Price' }, { text: '*', fn: 'Before tax.' }], [{ text: 'green\npears' }]],
+    ]);
+    expect(out.tab.articles!.f1!.blocks[0]).toEqual({
+      id: 'intro',
+      type: 'paragraph',
+      runs: [{ text: 'pears and more pears' }],
+    });
+    const again = findTargets(out.tab, rowsOf(out.tab), { scope: 'any' });
+    expect(findMatches(again, 'apples', DEFAULT_FIND_OPTIONS).matches).toEqual([]);
+    // The tab it came from is untouched, so undoing the one edit gives the words back.
+    expect(table(tab).rows[0]!.cells[1]).toEqual([{ text: 'apples' }]);
+  });
+
+  it("never swaps a footnote's reference in a cell", () => {
+    expect(found('*')).toEqual([]);
+    expect(found('Price*')).toEqual([]);
+  });
+
+  it('passes over the cells a Viewer finds', () => {
+    const t = findTargets(tab, rowsOf(tab), { scope: false });
+    const out = replaceInTab(tab, t, findMatches(t, 'apples', DEFAULT_FIND_OPTIONS).matches, 'x');
+    expect(out).toEqual({ tab, count: 0, held: 5 });
   });
 });
