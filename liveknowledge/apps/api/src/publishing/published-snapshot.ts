@@ -302,7 +302,12 @@ function assignAddresses(
   for (const page of scope.pages) {
     const base = addressFrom(page.name || UNTITLED_PAGE);
     const own = current.get(page.id);
-    const keeps = own !== undefined && (own === base || isNumbered(own, base));
+    // A numbered address is kept only while another page holds the plain one: digits that were the title's own
+    // ("Setup 2024" renamed "Setup") are no number uniqueAddress added.
+    const plainHeld = heldBy.has(base)
+      ? heldBy.get(base) !== page.id
+      : RESERVED_PAGE_ADDRESSES.has(base);
+    const keeps = own !== undefined && (own === base || (isNumbered(own, base) && plainHeld));
     if (keeps) {
       out.set(page.id, own);
       continue;

@@ -351,6 +351,19 @@ const savePage = (kit: Kit, tab: object) =>
   kit.call('editor', 'PUT', `/api/documents/kb/tabs/${(tab as { id: string }).id}`, tab);
 
 describe('the site follows the knowledgebase', () => {
+  it("gives a page renamed from a title ending in a number the new title's address", async () => {
+    const kit = await knowledgeKit();
+    const para = (text: string) => ({ id: 'p', type: 'paragraph', runs: [{ text }] });
+    await savePage(kit, page('holidays', 'Holidays 2026', [para('August, all of it.')]));
+    await publish(kit);
+    expect((await read(kit, '/kb/handbook/holidays-2026')).text).toContain('August, all of it.');
+    await savePage(kit, page('holidays', 'Holidays', [para('August, all of it.')]));
+    expect((await read(kit, '/kb/handbook/holidays')).text).toContain('August, all of it.');
+    expect((await read(kit, '/kb/handbook/holidays-2026')).res.headers.get('Location')).toBe(
+      '/kb/handbook/holidays',
+    );
+  });
+
   it('shows a save on the next read, keeps renamed pages at their old address and drops a removed page', async () => {
     const kit = await knowledgeKit();
     await publish(kit);
