@@ -184,6 +184,21 @@ describe('a Markdown export to files', () => {
     expect(pageFilePaths([{ id: 'a', name: '!!!' }]).get('a')).toBe('page.md');
   });
 
+  it('never names a page index.md or README.md, which an import reads as a folder page', () => {
+    const files = pageFilePaths([
+      { id: 'i', name: 'Index' },
+      { id: 'c', name: 'Child', parent: 'i' },
+      { id: 'g', name: 'Guides' },
+      { id: 'r', name: 'README', parent: 'g' },
+    ]);
+    expect([...files.values()]).toEqual([
+      'index-2.md',
+      'index-2/child.md',
+      'guides.md',
+      'guides/readme-2.md',
+    ]);
+  });
+
   it('writes the path from one file to another', () => {
     expect(relativePagePath('runbooks/deploys.md', 'guides/setup.md')).toBe('../guides/setup.md');
     expect(relativePagePath('runbooks.md', 'runbooks/deploys.md')).toBe('runbooks/deploys.md');

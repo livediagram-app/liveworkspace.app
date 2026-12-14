@@ -243,6 +243,9 @@ export function pageTitleIn(pages: readonly LinkablePage[]): (tab: string) => st
   return (tab) => titles.get(tab);
 }
 
+// The file names an import reads as their folder's own page.
+const FOLDER_PAGE_STEM = /^(?:readme|index)$/;
+
 // A title as a file or folder name: lower case, words joined by hyphens, never empty.
 const slug = (title: string): string =>
   title
@@ -262,8 +265,11 @@ export function pageFilePaths(pages: readonly LinkablePage[]): Map<string, strin
   for (const { page } of pageTreeRows(pages)) {
     const parent = parents.get(page.id);
     const folder = parent === undefined ? '' : `${stems.get(parent) ?? 'page'}/`;
-    const base = folder + slug(page.name);
-    let stem = base;
+    const name = slug(page.name);
+    const base = folder + name;
+    // `index` and `readme` are a folder's own page to an import (knowledgebase-import.md "Markdown Folder"), so a page
+    // of that title is numbered as a second one is: its export imports as the tree it was.
+    let stem = FOLDER_PAGE_STEM.test(name) ? `${base}-2` : base;
     for (let n = 2; taken.has(stem); n++) stem = `${base}-${n}`;
     taken.add(stem);
     stems.set(page.id, stem);
