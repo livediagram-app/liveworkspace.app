@@ -225,3 +225,35 @@ describe('mindmap style', () => {
     expect(a).toEqual(b);
   });
 });
+
+// docs/specs/008-canvas/layout-cleanup.md "Layout styles": the mindmap style's rings clear the ring inside, square
+// boxes (circles, diamonds) on a diagonal included.
+describe('mindmap style: square boxes on a diagonal', () => {
+  it('never overlaps (seeded)', () => {
+    for (let seed = 1; seed < 120; seed++) {
+      let s = seed;
+      const rand = () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+      const count = 3 + Math.floor(rand() * 12);
+      const side = 160 + Math.floor(rand() * 140);
+      const els: Element[] = [];
+      for (let i = 0; i < count; i++)
+        els.push(shape(`n${i}`, rand() * 900, rand() * 900, side, side));
+      for (let i = 1; i < count; i++) els.push(arrow(`n${Math.floor(rand() * i)}`, `n${i}`));
+      const out = autoLayoutElements(els, {
+        style: 'mindmap',
+        fixedSizeIds: new Set(els.map((e) => e.id)),
+      });
+      const boxes = out.filter((e) => e.type === 'shape') as ShapeElement[];
+      for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+          const [a, b] = [boxes[i]!, boxes[j]!];
+          const hit =
+            a.x < b.x + b.width &&
+            b.x < a.x + a.width &&
+            a.y < b.y + b.height &&
+            b.y < a.y + a.height;
+          expect(hit, `seed ${seed}: ${a.id}/${b.id}`).toBe(false);
+        }
+    }
+  });
+});

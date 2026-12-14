@@ -370,7 +370,8 @@ Map** menu of a selected node's menu (see "The Mind Map menu"):
   side and running clockwise, so a lone first branch points east. Weighting
   them by leaf count would swing every other branch round the dial each time
   one of them grew a leaf. Every deeper level splits its parent's wedge by leaf count,
-  and each ring grows until the nodes on it clear each other. In free
+  and each ring grows until the nodes on it clear each other and the nodes on the
+  ring inside it (square nodes reach furthest on a diagonal). In free
   placement each new child takes the next free angle either side of the
   direction the branch already runs in.
 
