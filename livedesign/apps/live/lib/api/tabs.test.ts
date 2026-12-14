@@ -159,7 +159,7 @@ describe('flushDesignSavesBeacon', () => {
       tabs: [makeTab('t1', { folder: 'f', folderColor: 'red' }), makeTab('t2', { folder: 'g' })],
     });
     const meta = calls.find((c) => c.url === '/api/designs/diag-1')!;
-    expect(JSON.parse(sentText(meta.init)).tabs).toEqual([
+    expect((JSON.parse(sentText(meta.init)) as { tabs: unknown }).tabs).toEqual([
       { id: 't1', folder: 'f', folderColor: 'red' },
       { id: 't2', folder: 'g', folderColor: null },
     ]);
