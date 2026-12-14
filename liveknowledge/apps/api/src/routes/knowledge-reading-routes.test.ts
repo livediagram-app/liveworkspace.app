@@ -218,7 +218,13 @@ describe('pages/:tab/reading', () => {
     // The page's owner sees them, whatever their role, and may not change it.
     setOwner('deploys', 'user_v');
     expect(await read('viewer')).toMatchObject({ sees: true, manages: false });
-    expect((await read('viewer')).people).toHaveLength(3);
+    const owned = (await read('viewer')).people!;
+    expect(owned).toHaveLength(3);
+    // Names, never the others' ids (share-roles.md "Ids a Viewer sees"); their own id is theirs to read.
+    expect(owned.map((p) => p.name)).toEqual(['Olu', 'Priya', 'Vic']);
+    expect(JSON.stringify(owned)).not.toContain(OWNER);
+    expect(JSON.stringify(owned)).not.toContain('user_p');
+    expect(owned[2]!.id).toBe('user_v');
   });
 
   it('asks chosen people alone: someone not chosen is told so', async () => {
