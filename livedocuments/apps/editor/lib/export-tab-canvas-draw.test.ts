@@ -137,7 +137,7 @@ describe('drawBoxed', () => {
     const plain = { ...createShape('square', 0, 0), label: 'Hi' } as unknown as BoxedElement;
     drawBoxed(ctx, plain);
     expect(rects).toEqual([]);
-    drawBoxed(ctx, { ...plain, textUnderline: true, textStrikethrough: true } as BoxedElement);
+    drawBoxed(ctx, { ...plain, textUnderline: true, textStrikethrough: true });
     expect(rects.map((r) => r.w)).toEqual([14, 14]);
     // The underline sits below the strike line.
     expect(rects[0]!.y).toBeGreaterThan(rects[1]!.y);
