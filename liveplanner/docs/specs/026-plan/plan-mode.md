@@ -104,7 +104,9 @@ Every Project is a Plan project, so what Plan reads is read from the first load:
       from Trello, Asana, Jira or Linear, or a file you exported."; a picture of the four tools' marks flowing into a
       board, no kind badge), which does what the rail entry does. It shows in no category.
     - **Boards** ("Columns of cards for the work to move through."): every board type in `PLAN_BOARD_TILES`' order,
-      Blank first, All Cards last, the Archive board left out.
+      Blank first, then the Archive board just before All Cards last (the Archive tile is how a plan gets the board
+      its archived cards are restored from: [Items → Archive](items.md#archive)); a search for "archived" or "restore"
+      finds it.
     - **Spreadsheets** ("Cells, formulas and charts, beside your boards."): **Empty Sheet** ("A blank grid, ready to
       type into.": a blank grid at once, with no Setup Sheet), **Card Table** ("Your cards of a type as rows, linked
       both ways. Pick which next.", only while the project has cards; Setup Sheet opens on its Cards step, Plan Cards
@@ -166,7 +168,7 @@ Every Project is a Plan project, so what Plan reads is read from the first load:
     it, and never shown to someone who may only view (a Participant or a Viewer). In the tab's light or dark look.
 - Every list of board types (the palette's Boards, Start Planning) is one list (`PLAN_BOARD_TILES`), and **All
   Cards is always its last option**: a new board type goes before it (and before Archive, which sits just ahead of
-  All Cards in the palette).
+  All Cards).
 - An Editor sees no empty-canvas card: Start Planning is every empty tab's start, and it cannot be closed. A Participant or Viewer, who is never offered Start Planning, sees the empty-canvas card in its place (`showEmptyCard`; [From new to first edit](../../../../liveworkspace/docs/specs/011-workbench/first-edit.md) "The empty-canvas card"): a Viewer reads that the owner can build it out, a Participant that they can add a sticky, text or an image from the Palette.
 - **Describe a Plan** ([Describe a Plan](describe-a-plan.md)): for a signed-in Editor, a rail entry at the foot
   above Connect File and Import that drafts a board's columns and card types from their own words with AI, shown as a
