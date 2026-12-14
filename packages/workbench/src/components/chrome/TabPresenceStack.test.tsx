@@ -139,8 +139,8 @@ describe('TabPresenceStack', () => {
     expect(view.container.querySelector('[aria-label$="following you"]')).toBeNull();
   });
 
-  // docs/specs/004-interface-design/touch-targets.md "A tab's presence avatars".
-  it('gives each avatar and the +N badge a touch-sized tap area', () => {
+  // liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md "The avatars on a tab are one target".
+  it('under a mouse, each face and the +N open the modal on their own', () => {
     const open = vi.fn();
     const people = ['a', 'b', 'c', 'd', 'e'].map((id) => person(id, id.toUpperCase()));
     const view = render(
@@ -151,20 +151,85 @@ describe('TabPresenceStack', () => {
         onOpenCollaborators={open}
       />,
     );
-    const buttons = [...view.container.querySelectorAll<HTMLButtonElement>('button')];
-    expect(buttons).toHaveLength(4);
-    for (const b of buttons) {
-      expect(b.className).toMatch(/(^|\s)relative(\s|$)/);
-      expect(b.className).toContain('touch-target-y');
-      expect(b.className).toContain('pointer-coarse:px-1');
-    }
-    const overlapped = [...view.container.querySelectorAll<HTMLElement>('.-mr-0\\.5')];
-    expect(overlapped.length).toBeGreaterThan(0);
-    for (const s of overlapped) expect(s.className).toContain('pointer-coarse:mr-0');
+    // Three faces and the +N, named; the touch target is no accessible button.
+    expect(view.getAllByRole('button')).toHaveLength(4);
     view.getByRole('button', { name: '2 more participants on this tab' }).click();
     expect(open).toHaveBeenCalledWith(null);
     view.getByRole('button', { name: 'Collaborators, showing A' }).click();
     expect(open).toHaveBeenCalledWith('a');
+  });
+
+  it('on a touch screen, makes the whole stack one 44px target over faces that take no tap', () => {
+    const open = vi.fn();
+    const view = render(
+      <TabPresenceStack
+        participants={[ada, bo]}
+        selfId="me"
+        selfRole="edit"
+        onOpenCollaborators={open}
+      />,
+    );
+    const stack = view.container.querySelector<HTMLElement>('[data-presence-stack]')!;
+    expect(stack.className).toMatch(/(^|\s)relative(\s|$)/);
+    expect(stack.className).toContain('pointer-coarse:min-w-11');
+    const target = stack.querySelector<HTMLButtonElement>('[data-presence-touch]')!;
+    // Drawn only under a coarse pointer, over the faces, its pad standing on the strip's foot.
+    for (const c of ['absolute', 'hidden', 'pointer-coarse:block', 'touch-target-foot', 'z-10'])
+      expect(target.className.split(' ')).toContain(c);
+    // Out of the tab order and hidden from assistive tech: the faces' own buttons keep their names.
+    expect(target.tabIndex).toBe(-1);
+    expect(target.getAttribute('aria-hidden')).toBe('true');
+    // The faces still overlap, and take no tap of their own on a touch screen.
+    const slots = [...stack.querySelectorAll<HTMLElement>('[data-presence-slot]')];
+    expect(slots).toHaveLength(2);
+    for (const s of slots) expect(s.className).toContain('pointer-coarse:pointer-events-none');
+    expect(slots[0]!.className).toContain('-mr-0.5');
+    // With two here it opens the modal on everyone.
+    target.click();
+    expect(open).toHaveBeenLastCalledWith(null);
+  });
+
+  it("opens the modal on the one person here from the stack's touch target", () => {
+    const open = vi.fn();
+    const view = render(
+      <TabPresenceStack
+        participants={[ada]}
+        selfId="me"
+        selfRole="edit"
+        onOpenCollaborators={open}
+      />,
+    );
+    view.container.querySelector<HTMLButtonElement>('[data-presence-touch]')!.click();
+    expect(open).toHaveBeenCalledWith('a');
+  });
+
+  it('counts only those still here: a leaver beside one person leaves the target on that person', () => {
+    const open = vi.fn();
+    const view = render(
+      <TabPresenceStack
+        participants={[ada, bo]}
+        selfId="me"
+        selfRole="edit"
+        onOpenCollaborators={open}
+      />,
+    );
+    view.rerender(
+      <TabPresenceStack
+        participants={[ada]}
+        selfId="me"
+        selfRole="edit"
+        onOpenCollaborators={open}
+      />,
+    );
+    // Bo is still fading out, but the target opens on Ada.
+    expect(view.container.querySelectorAll('[data-presence-slot="leaving"]')).toHaveLength(1);
+    view.container.querySelector<HTMLButtonElement>('[data-presence-touch]')!.click();
+    expect(open).toHaveBeenCalledWith('a');
+  });
+
+  it('draws no touch target with no Collaborators modal to open', () => {
+    const view = render(<TabPresenceStack participants={[ada, bo]} selfId="me" selfRole="edit" />);
+    expect(view.container.querySelector('[data-presence-touch]')).toBeNull();
   });
 
   it('leaves the +N badge inert with no Collaborators modal to open', () => {

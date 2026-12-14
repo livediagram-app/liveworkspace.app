@@ -4,8 +4,12 @@
 // `labelled` (the editor's tab bar) adds a text label beside each icon
 // from `sm` up; below it the buttons stay square icon targets, since a
 // phone's bar has no room for words (docs/specs/007-editor/editor-app.md).
-export const CHROME_BTN =
-  'relative touch-target ml-0.5 flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 sm:ml-1 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
+//
+// On a touch screen each control's 44px pad reaches 8px past a 28px box, so neighbours stand 16px apart there
+// (liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md): a phone's bar gives 8px and the margin 8px
+// more, the `sm` cluster's margin all 16px. Under a mouse nothing moves.
+export const CHROME_TOUCH_GAP = 'pointer-coarse:ml-2 sm:pointer-coarse:ml-4';
+export const CHROME_BTN = `relative touch-target ml-0.5 flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 sm:ml-1 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white ${CHROME_TOUCH_GAP}`;
 export const CHROME_BTN_LABELLED = 'sm:gap-1.5 sm:px-2';
 
 // The cluster itself (ChromeControls): from `sm` up its controls stand 4px apart (each button's own `sm:ml-1`), out of
