@@ -8,6 +8,7 @@ import {
   axisLabelRoom,
   axisScale,
   rightAxisSeries,
+  widenFlat,
   type AxisScale,
 } from './chart-axis';
 import type { ChartRect } from './chart-frame';
@@ -333,7 +334,7 @@ export function lineMarks(
       }
     });
     if (!Number.isFinite(minV)) minV = maxV = 0;
-    if (maxV === minV) maxV = minV + 1;
+    maxV = widenFlat(minV, maxV);
     if (!showAxis) return { min: minV, max: maxV, scale: null };
     const scale = axisScale(minV, maxV, fitData);
     return { min: scale.min, max: scale.max, scale };
@@ -377,7 +378,7 @@ export function lineMarks(
       if (x < lo) lo = x;
       if (x > hi) hi = x;
     }
-    if (hi === lo) hi = lo + 1;
+    hi = widenFlat(lo, hi);
     const span = hi - lo;
     const scale = (x: number) => plotX0 + ((x - lo) / span) * plotW;
     xAt = (i: number) => scale(xs[i] as number);

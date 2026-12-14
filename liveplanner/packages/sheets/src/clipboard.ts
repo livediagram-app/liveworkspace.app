@@ -7,6 +7,7 @@ import { isError, scalarOf } from './formula/values';
 import { cellKey, type Cell, type CellFormat } from './sheet';
 import { parseCsv, type ParsedCsv } from './csv';
 import { SHEET_ROWS_MAX } from './limits';
+import { renderFormula } from './formula/stored';
 import type { Workbook } from './engine/workbook';
 
 export const SHEET_CLIP_TYPE = 'web application/x-liveplanner-sheet+json';
@@ -22,6 +23,10 @@ export type SheetClip = {
   // what its format shows (=1/3 at two decimals pastes 0.333…, text 00123 stays text). A clip without it (copied
   // before this was added) pastes what `values` shows, read as typed.
   raw?: (number | string | boolean | null)[][];
+  // Each formula as typed (null for any other cell), present when the range holds one. Stored formulas name rows
+  // and columns by id, which mean nothing on another tab or in another project: a paste there reads these instead,
+  // so `=A1*2` arrives shifted rather than as `=#REF!*2`.
+  formulas?: (string | null)[][];
   // Where it came from: a paste of the sheet's own cells shifts formulas by the distance moved.
   from: { sheetId: string; r: number; c: number; range: string };
   cut?: true;
@@ -38,10 +43,14 @@ export function clipFromRange(
   const cells: (Cell | null)[][] = [];
   const values: string[][] = [];
   const raw: (number | string | boolean | null)[][] = [];
+  const formulas: (string | null)[][] = [];
+  let anyFormula = false;
+  const ctx = wb.ctxFor(sheetId);
   for (let r = range.r1; r <= range.r2; r++) {
     const rowCells: (Cell | null)[] = [];
     const rowValues: string[] = [];
     const rowRaw: (number | string | boolean | null)[] = [];
+    const rowFormulas: (string | null)[] = [];
     for (let c = range.c1; c <= range.c2; c++) {
       const rowId = sheet.layout.rows[r];
       const colId = sheet.layout.cols[c];
@@ -50,6 +59,11 @@ export function clipFromRange(
       const shown = displayValue(value, cell?.format, wb.locale).text;
       rowCells.push(cell);
       rowValues.push(shown);
+      const input = cell?.input;
+      if (input && 'f' in input) {
+        anyFormula = true;
+        rowFormulas.push(renderFormula(input.f, ctx));
+      } else rowFormulas.push(null);
       rowRaw.push(
         isError(value) || (typeof value === 'number' && !Number.isFinite(value)) ? shown : value,
       );
@@ -57,6 +71,7 @@ export function clipFromRange(
     cells.push(rowCells);
     values.push(rowValues);
     raw.push(rowRaw);
+    formulas.push(rowFormulas);
   }
   return {
     v: 1,
@@ -65,6 +80,7 @@ export function clipFromRange(
     cells,
     values,
     raw,
+    ...(anyFormula ? { formulas } : {}),
     from: { sheetId, r: range.r1, c: range.c1, range: formatRange(range) },
     ...(cut ? { cut: true as const } : {}),
   };

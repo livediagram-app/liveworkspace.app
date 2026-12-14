@@ -40,8 +40,9 @@ export function chartFrame(
     : chartRamp(element.chartPalette, palette);
   const w = Math.max(1, element.width);
   const h = Math.max(1, element.height);
-  const data: readonly PieSlice[] =
-    element.pieSlices && element.pieSlices.length > 0 ? element.pieSlices : PIE_DEFAULT_SLICES;
+  // The sample a chart with no data of its own draws; a read that held nothing (a linked range a filter empties, a
+  // board count with no labels) draws nothing, never the sample's numbers as if they were the source's.
+  const data: readonly PieSlice[] = element.pieSlices ?? PIE_DEFAULT_SLICES;
   // A column or bar chart is one series: every bar in the palette's lead, each named on the axis, so its key (a
   // second copy of the names) shows only when a bar wears a colour of its own (pie-chart.md "How a chart is drawn").
   // Rainbow bars said "these differ" of bars that differ only in height.

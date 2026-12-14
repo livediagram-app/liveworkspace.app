@@ -142,22 +142,6 @@ export function useElementCreation(opts: {
     beginDraw({ type: 'shape', kind: 'sticker', stickerId });
   };
 
-  // Technology (brand) icon (docs/specs/010-palette/technology-icons.md). Reuses the 'icon' shape kind but is
-  // ALWAYS a standalone element — never dropped inside a selected shape as
-  // an inline icon (a coloured brand tile beside a shape's text is not
-  // meaningful, and the inline-icon renderer only knows line-art prims). The
-  // distinct 'TechIcon' telemetry type separates architecture-icon usage
-  // from line-art icons while reusing the closed Element/Added pair.
-  const addTechIcon = (iconId: string) => {
-    if (editsBlocked) return;
-    // Seed the label with the catalogue name (e.g. "S3", "EKS") so the icon
-    // lands self-describing; the user can clear / rename it like any label.
-    // Arm a draw-to-size gesture (tap to drop, drag to size) like a shape;
-    // telemetry fires on commit (see useShapeDrawing.commitDraw).
-    const label = getTechIcon(iconId)?.label ?? '';
-    beginDraw({ type: 'shape', kind: 'icon', iconId, label });
-  };
-
   // A 3x3 table, drawn to size like a shape. It used to drop at the viewport
   // centre on the reasoning that "the grid sizes itself" — but the grid
   // divides whatever box it is given, so the box was always the user's to
@@ -313,8 +297,8 @@ export function useElementCreation(opts: {
               ...(defaultIconAnimation(iconId)
                 ? { iconAnimation: defaultIconAnimation(iconId) }
                 : {}),
-              // Tech icons land self-describing (S3, EKS, ...) on drag too,
-              // matching the click-to-add addTechIcon path — and unlocked:
+              // A Technology mark (docs/specs/010-palette/technology-icons.md, no palette tile in this editor, so
+              // only if one arrives by id) lands self-describing (S3, EKS, ...) and unlocked:
               // the mark renders at a fixed size (docs/specs/010-palette/technology-icons.md), so the aspect
               // lock would only fight resizing the caption room.
               ...(isTechIconId(iconId)
@@ -338,7 +322,7 @@ export function useElementCreation(opts: {
         },
       },
     );
-    // A tech-icon id maps to its own telemetry type (see addTechIcon);
+    // A tech-icon id maps to its own telemetry type ('TechIcon');
     // line-art icons + shapes use the kind.
     track(
       'Element',
@@ -374,7 +358,6 @@ export function useElementCreation(opts: {
     addShape,
     addIcon,
     addSticker,
-    addTechIcon,
     addTable,
     addLinkCard,
     addVideo,

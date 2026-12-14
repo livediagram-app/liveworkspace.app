@@ -7,7 +7,8 @@ import { tileDisplayName, type PaletteTileDef } from './palette-tile-defs';
 import { tileHandler, visibleTiles, type PaletteTileActions } from './PaletteTileGrid';
 import { tileDragStart } from './palette-tile-drag';
 
-// What a category opener opens on the Toolbar strip, shared by the editors and bound to this one's tiles.
+// A tile's presets panel on the Toolbar strip (docs/specs/009-elements/card.md "Card presets"), shared by the editors
+// and bound to this one's tiles.
 export const StripOpenerPanel = createStripOpenerPanel<
   PaletteTileDef,
   PaletteTileActions,

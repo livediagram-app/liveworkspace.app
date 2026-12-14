@@ -112,7 +112,7 @@ type IconButtonProps = {
   filled?: boolean;
   // Opt out of the theme tint entirely — for tiles whose colours are fixed
   // regardless of theme: the sticky note (always amber), the image
-  // placeholder + link card (neutral chrome), and Technology brand icons.
+  // placeholder + link card (neutral chrome), and the component previews.
   noTint?: boolean;
   // Show the shortcut letter permanently, small in the bottom-right corner,
   // instead of the badge that appears only while Cmd/Ctrl is held. The

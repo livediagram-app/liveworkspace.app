@@ -1,14 +1,23 @@
 # Technology icons
 
-A **Technology** category in the palette: full-colour brand icons for the
-infrastructure services people put on system-architecture diagrams (AWS S3,
-Lambda, EC2, Azure Functions, Kubernetes, Postgres, ...). They sit beside the
-existing **Icons** category but are deliberately a separate surface, because
-they are coloured filled marks rather than the single-weight, stroke-tinted line
-art the Icons catalogue holds. Mixing them would break the consistent line-art
-look of that catalogue.
+Full-colour brand icons for the infrastructure services people put on
+system-architecture diagrams (AWS S3, Lambda, EC2, Azure Functions, Kubernetes,
+Postgres, ...). They are deliberately a separate catalogue from the line-art
+**Icons**, because they are coloured filled marks rather than the single-weight,
+stroke-tinted line art the Icons catalogue holds. Mixing them would break the
+consistent line-art look of that catalogue.
 
-## Why a separate category, not more entries in Icons
+## Not in the palette
+
+No page kind's palette has a Technology category ([Pages mode](../007-editor/pages-mode.md) "The palette's kind"),
+and Search offers only what the current page's palette offers ([Canvas and palette](../008-canvas/canvas-and-palette.md)
+"Search panel"), so livedesign's editor has no picker for a Technology mark, no tile, no strip opener and no
+technology results in either Search. A Technology icon a design already holds, or one that arrives another way
+(written by an agent through the MCP or the CLI, whose icon search still covers the Technology catalogue, or pasted),
+is a full element: it loads, renders, selects, resizes, takes its size presets and exports as below. The catalogue,
+its renderer and its picker live in the shared packages, which livediagram's palette still offers.
+
+## Why a separate catalogue, not more entries in Icons
 
 The Icons catalogue (`../packages/workbench/src/lib/icons.ts`, [Canvas and palette](../008-canvas/canvas-and-palette.md)) is Feather/Lucide-style:
 each glyph is a set of stroke primitives in a 0..24 box, drawn `fill="none"` and
@@ -16,7 +25,7 @@ each glyph is a set of stroke primitives in a 0..24 box, drawn `fill="none"` and
 Brand service icons are the opposite: fixed multi-colour fills that must NOT be
 recoloured (an orange Lambda is only recognisable orange). They need their own
 model (raw coloured SVG markup, not stroke prims) and their own render path
-(no stroke tint), so they live in their own catalogue and palette tab.
+(no stroke tint), so they live in their own catalogue.
 
 ## The element: reuses the `icon` shape kind
 
@@ -75,8 +84,7 @@ type TechIconDef = {
   (the `TechIconDef` entry plus its id in the set), and a parity test pins the
   two together so they can't drift. Before the chunk lands, a known tech id
   renders a **muted skeleton tile** in the mark's rounded-square silhouette
-  (never a blank, and nothing jumps when the brand colours arrive); the
-  Technology picker shows a brief "Loading icons…" note.
+  (never a blank, and nothing jumps when the brand colours arrive).
 - The mark is a **brand-coloured rounded tile + a white line-art glyph**: the
   AWS resource-icon visual language, applied uniformly across AWS / Azure /
   Cloudflare / Firebase / generic for a cohesive palette, using each service's **official brand /
@@ -109,29 +117,11 @@ type TechIconDef = {
 The set is intentionally the services people reach for first; it expands by
 adding `TechIconDef` entries.
 
-## Palette: the Technology tab
+## Always standalone
 
-A palette category, alongside Shapes / Devices / Icons. It mirrors the Icons tab: a search box over a grid of
-**provider** category tiles you drill into (AWS / Azure / Cloudflare / Firebase
-/ Generic), with a breadcrumb back; see [Browsing the palette by category](palette-category-browse.md), which replaced the provider
-filter dropdown this originally shipped with. Clicking a tile adds the icon at
-the viewport centre; dragging a tile onto the canvas drops it at the pointer.
-
-Unlike the line-art Icons grid (5 across, no captions, since a labelled line icon's
-shape reads on its own), the Technology grid is **3 across with a caption under
-each tile**: the brand glyphs aren't self-explanatory at thumbnail size, so the
-name sits beneath each one. A handful of long names carry a `short` caption
-(`Virtual Machine` → `VM`, `Virtual Network` → `VNet`, `Load Balancer` →
-`Load Bal.`, `Blob Storage` → `Blob`, `SQL Database` → `SQL DB`, `Elasticsearch`
-→ `Elastic`) so they don't truncate to an ambiguous prefix; the full `label` is
-still used for search, the aria-label, and the on-canvas element.
-
-Unlike the Icons tab, a Technology tile is **always a standalone element**: it
-never drops _inside_ a selected shape as an inline icon (a coloured brand tile
-beside a shape's text is not meaningful, and the inline-icon renderer only knows
-line-art prims). It therefore carries its own DnD MIME (`TECH_ICON_DND_MIME`, beside `ICON_DND_MIME` in `../packages/workbench/src/lib/icons.ts`),
-which the canvas drop handler routes to a standalone-icon create and which the
-shape drop target ignores. The same rule holds _after_ placement: dragging an
+A Technology icon is **always a standalone element**: it never sits _inside_ a
+shape as an inline icon (a coloured brand tile beside a shape's text is not
+meaningful, and the inline-icon renderer only knows line-art prims). Dragging an
 existing standalone tech icon over a shape leaves it standalone: the
 icon-fold-into-shape gesture (`useEditorDrag`, which absorbs a dragged line-art
 `icon` shape into the shape beneath it) excludes tech icons via `isTechIconId`.
@@ -146,8 +136,7 @@ and the glyph is white.
 ([Iconography](../004-interface-design/iconography.md)): 1.25px on screen, 1px at
 12px or less, expressed in tile-box units by `techGlyphStrokeUnits(sizePx)`
 (`@liveworkspace/icons`). On the canvas `sizePx` is the size preset (32 / 48 / 64 /
-96px); in the palette it is the thumbnail size (18px category and strip tiles,
-22px picker tiles). The stroke scales with the tile, so canvas zoom, or a box too
+96px). The stroke scales with the tile, so canvas zoom, or a box too
 small for its preset, shrinks the mark as one picture, and the export draws the
 same weight.
 
@@ -265,11 +254,12 @@ import of the catalogue data).
 
 ## Telemetry
 
-Adding a Technology icon fires `track('Element', 'Added', 'TechIcon')`, a
+A Technology icon added to a design (a duplicate or a paste of one) fires `track('Element', 'Added', 'TechIcon')`, a
 distinct `type` from line-art icons (`'Icon'`) so the dashboard can tell
 architecture-icon usage apart, while reusing the closed `Element` / `Added`
 category/action pair ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)). The `type` is the constant `'TechIcon'`, never
-the specific service id, keeping telemetry free of content.
+the specific service id, keeping telemetry free of content. The Technology tab's own events (`UI·Searched·TechSearch`,
+`UI·Opened·TechGroup`) went with the category and are retired on the dashboard.
 
 ## Out of scope (v1)
 

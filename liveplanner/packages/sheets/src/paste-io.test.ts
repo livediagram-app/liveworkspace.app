@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { book } from './testing/book';
+import { book, makeSheets } from './testing/book';
 import { applySheetWrite, type SheetWrite } from './store';
 import { clipFromRange, clipToHtml, clipToTsv, readPastedHtml, readPastedText } from './clipboard';
 import { pasteClip, pasteCut, pasteExternal } from './commands-paste';
@@ -161,6 +161,33 @@ describe('copy and paste', () => {
     const pasted = pasteExternal(b.wb, id, { r1: 0, c1: 0, r2: 0, c2: 0 }, rows, 'all', seeded());
     expect(pasted?.truncated).toBe(true);
   });
+  it('pastes formulas copied on another tab shifted, not as #REF!', () => {
+    const a = book({ A1: '1', B1: '=A1*2', C1: '=$A$1+Notes!B2', D1: 'x' });
+    // A sheet on another tab: its own id, row and column ids, and a Notes sheet beside it.
+    const [here, notes] = makeSheets({ Here: {}, Notes: { B2: '7' } }).map((s, i) => ({
+      ...s,
+      id: `other${i}xx`,
+      tabId: 'tab2',
+    }));
+    const wb = new Workbook({ sheets: [here!, notes!], locale: 'en-GB' });
+    const clip = clipFromRange(a.wb, a.sheets[0]!.id, { r1: 0, c1: 0, r2: 0, c2: 3 })!;
+    expect(clip.formulas?.[0]).toEqual([null, '=A1*2', '=$A$1+Notes!B2', null]);
+    const p = pasteClip(wb, here!.id, { r1: 3, c1: 0, r2: 3, c2: 0 }, clip, 'all')!;
+    const write = p.edits[0]!.write;
+    if (write.kind !== 'cells') throw new Error(write.kind);
+    const ctx = wb.ctxFor(here!.id);
+    expect(write.cells.map((ch) => inputAsText(ch.i ?? undefined, ctx))).toEqual([
+      '1',
+      '=A4*2',
+      '=$A$1+Notes!B5',
+      'x',
+    ]);
+    // A clip with no formulas carries none.
+    expect(clipFromRange(a.wb, a.sheets[0]!.id, { r1: 0, c1: 3, r2: 0, c2: 3 })!.formulas).toBe(
+      undefined,
+    );
+  });
+
   it('moves cut cells, and formulas follow them', () => {
     const b = book({
       'Sheet 1': { A1: '5', A2: '=A1*2', C1: '=SUM(A1:A2)' },

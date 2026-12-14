@@ -10,9 +10,8 @@ import type { PaletteTileDef } from './palette-tile-defs';
 import { STRIP_DIVIDER_ATTR } from '@liveworkspace/workbench/components/palette/useEdgeDividers';
 import type { useStripPopover } from '@liveworkspace/workbench/components/palette/ToolbarStripPopover';
 
-// The Toolbar strip's rail items and the popover a group or opener opens (docs/specs/007-editor/toolbar-layout.md
-// "More"), kept out of ToolbarPalette: a catalogue's groups, or a category's tiles with its openers
-// (palette-openers) and fixed dividers.
+// The Toolbar strip's rail items and the popover a group or a tile's presets open (docs/specs/007-editor/toolbar-layout.md
+// "More"), kept out of ToolbarPalette: a catalogue's groups, or a category's tiles with their fixed dividers.
 
 // What a tile's presets popover says under its name when the tile says nothing of its own.
 const PRESETS_DESCRIPTION = 'Start from a preset, then change any of it.';
@@ -76,8 +75,8 @@ export function groupItems(
   ));
 }
 
-/** A category's tiles, an opener drawn as one and a fixed divider riding with the tile it follows. `openers` absent
- *  draws them inert (a category leaving). */
+/** A category's tiles, a tile with presets drawn as a group, and a fixed divider riding with the tile it follows.
+ *  `openers` absent draws them inert (a category leaving). */
 export function tileItems(
   tiles: PaletteTileDef[],
   dividersAfter: ReadonlySet<string>,
@@ -86,7 +85,6 @@ export function tileItems(
   openers?: Openers,
 ): ReactNode[] {
   return tiles.map((def) => {
-    const a = def.action;
     // A tile with presets opens them (docs/specs/009-elements/card.md "Card presets"), as a catalogue's group does.
     const variants = def.variants;
     const tile =
@@ -103,17 +101,6 @@ export function tileItems(
                 label: def.caption ?? def.label,
                 variants: { description: def.variantsHint ?? PRESETS_DESCRIPTION, tiles: variants },
               },
-              anchor,
-            )
-          }
-        />
-      ) : a.type === 'open' ? (
-        <CatalogueGroupTile
-          group={{ id: def.id, label: def.label, icon: def.icon }}
-          open={openers?.isOpen(def.id) ?? false}
-          onToggle={(anchor) =>
-            openers?.toggleOpen(
-              { key: def.id, category: a.category, group: a.group ?? null, label: def.label },
               anchor,
             )
           }

@@ -199,8 +199,6 @@ export type CanvasProps = {
   onAddIcon: (iconId: string) => void;
   // Sticker (docs/specs/010-palette/stickers.md): its own kind, its own handler.
   onAddSticker: (stickerId: string) => void;
-  // Add a Technology (brand) icon as a standalone element (docs/specs/010-palette/technology-icons.md).
-  onAddTechIcon: (iconId: string) => void;
   // Places an item from the palette's Library (liveworkspace/docs/specs/006-media/libraries.md).
   onInsertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
   onAddTable: () => void;

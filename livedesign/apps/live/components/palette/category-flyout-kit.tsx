@@ -21,11 +21,11 @@ import { DesignComponentsBand } from './component-tiles';
 // (@liveworkspace/workbench/components/palette/CategoryFlyout, docs/specs/007-editor/toolbar-layout.md "The flyout"):
 // how a tile places, arms, drags and tints, and how the categories are arranged (category-flyout-groups).
 
-/** Whether pressing this tile opens a side panel (its presets, or what an opener stands for) rather than placing. */
+/** Whether pressing this tile opens a side panel (its presets, or the Fill tool's colour) rather than placing. */
 // The Fill tool's side panel holds its colour (CategoryBar's sideExtra); a press still picks it up
 // (CategoryBar's pressSide), save on a phone, where the panel is the only way to its colour.
 function opensSide(def: PaletteTileDef): boolean {
-  return !!def.variants?.length || def.action.type === 'open' || def.action.type === 'fill';
+  return !!def.variants?.length || def.action.type === 'fill';
 }
 
 export const FLYOUT_KIT: FlyoutKit<PaletteTileDef, PaletteTileActions, PendingDraw | null> = {
@@ -46,7 +46,6 @@ export const FLYOUT_KIT: FlyoutKit<PaletteTileDef, PaletteTileActions, PendingDr
     });
   },
   opensSide,
-  footerLine: (def) => (def.action.type === 'open' ? `Browse ${def.label}.` : undefined),
   groups: flyoutGroups,
   layout: flyoutLayout,
   columns: flyoutColumns,

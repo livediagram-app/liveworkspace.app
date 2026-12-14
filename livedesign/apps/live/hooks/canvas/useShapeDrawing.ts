@@ -203,8 +203,8 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     setPendingDraw(null);
     const label =
       intent.type === 'shape'
-        ? // Tech (brand) icons report as TechIcon, matching the click-to-add
-          // path; line-art icons + plain shapes use the kind.
+        ? // Tech (brand) icons report as TechIcon, as a paste or a duplicate of
+          // one does; line-art icons + plain shapes use the kind.
           intent.iconId && isTechIconId(intent.iconId)
           ? 'TechIcon'
           : intent.kind === 'sticker'

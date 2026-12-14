@@ -30,7 +30,6 @@ export function useInsertCanvasProps({
     addSticky,
     dropBoardFile,
     addTable,
-    addTechIcon,
     addText,
     beginErase,
     beginFreehand,
@@ -62,7 +61,6 @@ export function useInsertCanvasProps({
     onAddShape: addShape,
     onAddIcon: addIcon,
     onAddSticker: addSticker,
-    onAddTechIcon: addTechIcon,
     onInsertLibraryItem: (item: LibraryInsertItem<unknown>) =>
       void insertLibraryItem(item as LibraryInsertItem<Element>),
     onDropIcon: isReadOnly ? undefined : dropIconOnElement,

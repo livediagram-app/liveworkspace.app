@@ -68,6 +68,9 @@ type ClipboardEnvelope = {
 // Exported for the in-app buffer, which a paste falls back to when the OS
 // clipboard write is refused, so both routes carry the same thing.
 export function stripIdentity(el: Element): Element {
+  // Most elements hold none of them: a plain copy, since deleting keys slows every later read of the object (a
+  // 10,000-element tab's Duplicate goes through here).
+  if (!ORIGINAL_ONLY_FIELDS.some((field) => field in el)) return { ...el };
   const out: Record<string, unknown> = { ...el };
   // The same list a Duplicate drops (freshCopyFields), so the two routes to a copy agree: a link and a note too
   // (droppedAttachments), which livehuddle no longer offers.

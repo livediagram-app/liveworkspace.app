@@ -7,17 +7,16 @@ import { CatalogueGroupTile, catalogueStripGroups } from './catalogue-strip-grou
 import { BrowseStartGroup, PaletteCategoryBrowser } from './PaletteCategoryBrowser';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 
-// docs/specs/007-editor/toolbar-layout.md "More": Icons and Technology show their browse groups on the strip, each
+// docs/specs/007-editor/toolbar-layout.md "More": Icons shows its browse groups on the strip, each
 // opening the browse on that group. The stickers are the Icons category's Stickers side, with no strip of their own.
 
 beforeAll(() => ensureIconCatalogs());
 
 describe('catalogueStripGroups', () => {
-  it('is the browse groups for the two catalogues, in their order', () => {
+  it('is the browse groups for Icons, in their order', () => {
     expect(catalogueStripGroups('icons')?.map((g) => g.id)).toEqual(
       ICON_CATEGORIES.map((c) => c.id),
     );
-    expect(catalogueStripGroups('technology')?.length).toBeGreaterThan(0);
   });
 
   it('has no strip for the stickers, which are a side of Icons, not a category', () => {
@@ -25,7 +24,7 @@ describe('catalogueStripGroups', () => {
   });
 
   it('is built once the catalogues have loaded, not on every strip render', () => {
-    expect(catalogueStripGroups('technology')).toBe(catalogueStripGroups('technology'));
+    expect(catalogueStripGroups('icons')).toBe(catalogueStripGroups('icons'));
     const t = cpuNowMs();
     for (let i = 0; i < 1000; i++) catalogueStripGroups('icons');
     expect(cpuNowMs() - t).toBeLessThan(cpuBudgetMs(50));

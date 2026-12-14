@@ -126,7 +126,6 @@ export function editorView({
     replaceCommentId: sessionSlice.replaceCommentId,
     addIcon: elementsSlice.addIcon,
     addSticker: elementsSlice.addSticker,
-    addTechIcon: elementsSlice.addTechIcon,
     connectSourceId: elementsSlice.connectSourceId,
     connectArrowTo: elementsSlice.connectArrowTo,
     cancelConnect: elementsSlice.cancelConnect,
