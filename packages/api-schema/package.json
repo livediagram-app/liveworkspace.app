@@ -18,6 +18,7 @@
     "./document-conversion": "./src/document-conversion.ts",
     "./document-dates": "./src/document-dates.ts",
     "./document-format": "./src/document-format.ts",
+    "./document-paths": "./src/document-paths.ts",
     "./document-source": "./src/document-source.ts",
     "./folders": "./src/folders.ts",
     "./http-errors": "./src/http-errors.ts",
