@@ -20,6 +20,7 @@ import {
 import type { BoxedElement } from '@livedesign/design';
 import { badgeCornerInset, pipPosition } from '@liveworkspace/workbench/lib/badge-anchor';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
+import { useElementSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { ADORNMENT_MIN_ZOOM } from '@/components/canvas/element-badges';
 import type { IndicatorLayout } from '@/components/canvas/useIndicatorLayout';
 import {
@@ -67,6 +68,14 @@ const SCREEN_GLYPHS: Record<NonNullable<ScreenIndicatorItem['screen']>, typeof N
 };
 const BROKEN_TONE = 'text-rose-600 opacity-100 dark:text-rose-400';
 
+// The chip behind a pip beside bare words, and the glyph on it, chosen together from the paper the
+// words sit on (a white wireframe screen stays white in dark mode), never from the app's theme: the
+// glyph would otherwise keep the words' own ink and vanish on the chip. Both pairs read at 3:1+.
+export const PIP_CHIP: Record<'light' | 'dark', string> = {
+  light: 'bg-white text-slate-700',
+  dark: 'bg-slate-800 text-slate-200',
+};
+
 export function ElementIndicators({
   element,
   items,
@@ -87,6 +96,7 @@ export function ElementIndicators({
   selected: boolean;
 }) {
   const zoom = useCanvasZoom();
+  const surface = useElementSurface(element.id);
   if (items.length === 0 || zoom < ADORNMENT_MIN_ZOOM) return null;
 
   const shape = element.type === 'shape' ? element.shape : undefined;
@@ -100,7 +110,7 @@ export function ElementIndicators({
     // Bare words get theirs beside the last letter, not over it.
     position = pipPosition(inset, element.type === 'text' && !fill);
     shapeClass = `h-[22px] px-0.5 ring-1 ring-current/15 ${round ? 'rounded-full' : 'rounded-md'} ${
-      fill ? '' : 'bg-white dark:bg-slate-800'
+      fill ? '' : PIP_CHIP[surface === 'dark' ? 'dark' : 'light']
     }`;
     glyphPx = 11;
   } else if (placed.form === 'top') {

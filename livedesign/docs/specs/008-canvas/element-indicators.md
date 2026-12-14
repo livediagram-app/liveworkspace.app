@@ -96,6 +96,10 @@ sit on: centred on their box's corner the pip would cover the last letter. Their
 instead, 4px clear of the last letter and level with the first line (`pipPosition` in the workbench's
 `packages/workbench/src/lib/badge-anchor.ts`, shared by every product).
 
+Their chip follows the paper under the words, not the app's theme: a white chip with a slate-700 glyph on light paper
+(a wireframe screen is white paper in dark mode too), a slate-800 chip with a slate-200 glyph on dark paper. Chip and
+glyph are set together (`PIP_CHIP`), so the glyph never keeps the words' own ink and vanishes. Both read at 3:1 or better.
+
 ## While selected
 
 Selecting an element puts its own chrome on the same edges: the selection box, its handles, the
