@@ -20,6 +20,7 @@ import {
   fenceOpening,
   isTableRow,
   parseMarkdownBlocks,
+  CELL_BREAK_TAG,
   SPACE_REF,
   spaceWrapped,
   takeFootnoteDefinitions,
@@ -340,16 +341,26 @@ function runsMarkdown(runs: readonly ArticleRun[], notes: NoteList): string {
 // A line break inside a table cell, held while the cell's runs are written, then written `<br>`.
 const CELL_BREAK = '\ue010';
 
-// A cell's runs as a pipe table's cell: its bars escaped, a line break as `<br>`. Backslashes are already escaped
-// (escapeText), so a bar is the one character left to escape.
+// The `<` of a `<br>` the cell's text says, held while its runs are written, then written `\<` so it reads back as
+// words, never as a line break.
+const CELL_BR_TEXT = '\ue014';
+
+// A cell's runs as a pipe table's cell: its bars escaped, a line break as `<br>`, a `<br>` in its text as `\<br>`.
+// Backslashes are already escaped (escapeText), so a bar is the one character left to escape.
 const cellMarkdown = (runs: readonly ArticleRun[], notes: NoteList) =>
   runsMarkdown(
-    runs.map((r) => ({ ...r, text: r.text.replace(/\n/g, CELL_BREAK) })),
+    // Code is written as it is (a line break in it as a space, as codeSpan writes one): no escape holds in code.
+    runs.map((r) =>
+      r.code
+        ? r
+        : { ...r, text: r.text.replace(CELL_BREAK_TAG, CELL_BR_TEXT).replace(/\n/g, CELL_BREAK) },
+    ),
     notes,
   )
     .split('|')
     .join('\\|')
-    .replaceAll(CELL_BREAK, '<br>');
+    .replaceAll(CELL_BREAK, '<br>')
+    .replaceAll(CELL_BR_TEXT, '\\<');
 
 /** A table as a pipe table: its header row the header line, or an empty header line when it has
  *  none (which reads back as no header row). */

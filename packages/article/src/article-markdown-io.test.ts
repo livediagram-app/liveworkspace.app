@@ -540,6 +540,37 @@ describe('a Markdown table', () => {
     ]);
   });
 
+  // A cell's line break is written `<br>`, so a cell whose text says `<br>` (a table of HTML tags) read back as a
+  // line break, its words gone.
+  it('keeps a cell whose text says <br> as those words', () => {
+    const table: ArticleBlock = {
+      id: 't',
+      type: 'table',
+      cols: [{ id: 'a', w: 100 }],
+      rows: [
+        { id: 'r', cells: [[{ text: 'Use <br> or <BR/>\nfor a break, \\' }, { text: '\nend' }]] },
+      ],
+    };
+    const md = articleToMarkdown({ blocks: [table] });
+    expect(md).toContain('| Use \\<br> or \\<BR/><br>for a break, \\\\<br>end |');
+    expect(cellsOf(blocksOf(md)[0]!)).toEqual([['Use <br> or <BR/>\nfor a break, \\\nend']]);
+  });
+
+  // Code is code: a `<br>` in a code span in a cell (a table of HTML tags) read back as a line break inside the code.
+  it('keeps <br> in a cell’s code as code', () => {
+    const [table] = blocksOf('| Tag | Does |\n|---|---|\n| `<br>` | breaks<br>a line |');
+    expect(table?.type === 'table' && table.rows[1]!.cells).toEqual([
+      [{ text: '<br>', code: true }],
+      [{ text: 'breaks\na line' }],
+    ]);
+    const md = articleToMarkdown({ blocks: [table!] });
+    expect(md).toContain('| `<br>` | breaks<br>a line |');
+    const back = blocksOf(md)[0]!;
+    expect(back.type === 'table' && back.rows.map((r) => r.cells)).toEqual(
+      table?.type === 'table' && table.rows.map((r) => r.cells),
+    );
+  });
+
   it('writes a table with no header row with an empty header line', () => {
     const [table] = blocksOf('|  |  |\n|---|---|\n| 1 | 2 |');
     const md = articleToMarkdown({ blocks: [table!] });

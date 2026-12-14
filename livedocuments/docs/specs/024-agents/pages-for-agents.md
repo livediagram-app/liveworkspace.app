@@ -252,7 +252,8 @@ Writes an article's text from **Markdown**.
   code; a literal `&#32;` is written `\&#32;`), where reading a line would trim them. A line holding only
   `\pagebreak` is a page break. A pipe table (a header line, a `|---|` line, then rows) is a table block, its header
   line the header row unless every header cell is empty (then no header row and no such row); cells keep their
-  inline marks and links, `\|` is a literal bar, and a `<br>` in a cell is a line break. A table is written back the
+  inline marks and links, `\|` is a literal bar, and a `<br>` in a cell is a line break (one inside code is code, and `\<br>` is those words: a cell whose text says
+  `<br>` is written so). A table is written back the
   same way, its cells' bars escaped. A line holding only `[TOC]` is a contents block (its depth written as `[TOC 2]`
   when it lists fewer than three levels).
 - **Front matter** sets the title and subtitle: a first line `---`, then `title: ...` and `subtitle: ...` lines, then
