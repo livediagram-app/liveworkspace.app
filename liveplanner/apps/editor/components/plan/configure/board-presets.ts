@@ -15,9 +15,27 @@ import {
   type PlanBoardSetup,
 } from '@liveplanner/items';
 
-// The drawing a preset shows (PresetArt): rows by person, rows by type, rows by another field, sorted cards, small
-// cards or plain columns.
-export type PresetArtKind = 'people' | 'types' | 'lanes' | 'sorted' | 'overview' | 'simple';
+// The fixed presets, each with a drawing of its own (PresetArt, docs/specs/026-plan/plan-board.md "Configure").
+export const FIXED_PRESET_IDS = [
+  'people',
+  'urgent',
+  'deadlines',
+  'types',
+  'priority-lanes',
+  'labels',
+  'quick-wins',
+  'biggest',
+  'starting',
+  'newest',
+  'recent',
+  'overview',
+  'simple',
+] as const;
+export type FixedPresetId = (typeof FIXED_PRESET_IDS)[number];
+
+// The drawing a preset shows (PresetArt): a fixed preset's own, or, for one from a card type's own field, rows by its
+// values, or its cards sorted by a number or by a date.
+export type PresetArtKind = FixedPresetId | 'field-lanes' | 'field-number' | 'field-date';
 
 // The most a board is offered; past it, the least fitting are left out.
 export const MAX_PRESETS = 9;
@@ -158,7 +176,7 @@ export function boardPresets(
   if (offers('priority'))
     candidates.push({
       id: 'urgent',
-      art: 'sorted',
+      art: 'urgent',
       title: 'Most Urgent First',
       detail: 'Highest priority at the top of every column, then the soonest due.',
       lanes: 'none',
@@ -170,7 +188,7 @@ export function boardPresets(
   if (offers('due'))
     candidates.push({
       id: 'deadlines',
-      art: 'sorted',
+      art: 'deadlines',
       title: 'Deadlines First',
       detail: 'The soonest due at the top, so nothing slips.',
       lanes: 'none',
@@ -193,7 +211,7 @@ export function boardPresets(
   if (offers('priority'))
     candidates.push({
       id: 'priority-lanes',
-      art: 'lanes',
+      art: 'priority-lanes',
       title: 'By Priority',
       detail: 'A row for each priority, the most pressing work on top.',
       lanes: 'priority',
@@ -207,7 +225,7 @@ export function boardPresets(
     );
     candidates.push({
       id: 'labels',
-      art: 'lanes',
+      art: 'labels',
       title: 'By Label',
       detail: 'A row for each label, so themes and areas sit together.',
       lanes: 'field',
@@ -226,7 +244,7 @@ export function boardPresets(
       : {};
     candidates.push({
       id: 'quick-wins',
-      art: 'sorted',
+      art: 'quick-wins',
       title: 'Quick Wins First',
       detail: 'The smallest estimates at the top, to clear easy work fast.',
       lanes: 'none',
@@ -237,7 +255,7 @@ export function boardPresets(
     });
     candidates.push({
       id: 'biggest',
-      art: 'sorted',
+      art: 'biggest',
       title: 'Biggest First',
       detail: 'The largest estimates at the top, to plan around them.',
       lanes: 'none',
@@ -251,7 +269,7 @@ export function boardPresets(
     const started = count((i) => has(i.fields['start']));
     candidates.push({
       id: 'starting',
-      art: 'sorted',
+      art: 'starting',
       title: 'Starting Soon',
       detail: 'The soonest start date at the top, to see what begins next.',
       lanes: 'none',
@@ -264,7 +282,7 @@ export function boardPresets(
   if (shownTypes.length) {
     candidates.push({
       id: 'newest',
-      art: 'sorted',
+      art: 'newest',
       title: 'Newest First',
       detail: 'The latest cards at the top, so new requests are seen.',
       lanes: 'none',
@@ -274,7 +292,7 @@ export function boardPresets(
     });
     candidates.push({
       id: 'recent',
-      art: 'sorted',
+      art: 'recent',
       title: 'Recently Changed',
       detail: 'The cards edited last at the top, to catch up on what moved.',
       lanes: 'none',
@@ -360,7 +378,7 @@ function typeFieldCandidates(
         const opts = c.options ?? [];
         out.push({
           id: `lane:${c.id}`,
-          art: 'lanes',
+          art: 'field-lanes',
           title: `By ${c.label}`,
           detail:
             c.kind === 'checkbox'
@@ -379,7 +397,7 @@ function typeFieldCandidates(
         const desc = SORT_DESC.has(c.kind);
         out.push({
           id: `sort:${c.id}`,
-          art: 'sorted',
+          art: desc ? 'field-number' : 'field-date',
           title: desc ? `Highest ${c.label} First` : `Earliest ${c.label} First`,
           detail: desc
             ? `The largest ${c.label} at the top of every column.`

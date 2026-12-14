@@ -167,6 +167,7 @@ describe('solid brand fills in light mode', () => {
 const DECORATIVE_INK = new Set([
   '../packages/workbench/src/components/canvas/TabLoadOverlay.tsx', // the loading spinner's arc
   'apps/editor/components/plan/dashboard/DashboardSheetMetric.tsx', // an aria-hidden sparkline
+  'apps/editor/components/plan/configure/preset-art-parts.tsx', // Configure's aria-hidden preset drawings
 ]);
 
 describe('brand ink in light mode', () => {
