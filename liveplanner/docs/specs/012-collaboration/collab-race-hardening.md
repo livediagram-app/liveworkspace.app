@@ -397,4 +397,4 @@ the screen and the baseline alike): a tab the list names that is not held here c
 it, and a tab held here that the list leaves out goes only when the sender removed it, kept after the tab before it.
 Every screen then ends with the same tabs. Their order still follows each screen's last list, so two moves that cross
 can leave two screens in a different order until the next list. A list without both fields (an older editor, a list
-the room or a resync makes from the stored document) is taken as it is (`room-op-apply.tab-list.test.ts`).
+the room or a resync makes from the stored project) is taken as it is (`room-op-apply.tab-list.test.ts`).
