@@ -17,6 +17,14 @@ import type { Selection } from './selection-store';
 import type { ShortcutSection } from './shortcut-sections';
 
 export type { AlignEdge, DistributeAxis };
+// The box, align and distribute moves over plain units ({ id, box, held }), for an editor that builds its own units
+// (livehuddle: its pieces are not element-model's, and its Rooms carry what is theirs).
+export {
+  alignMoves,
+  distributeMoves,
+  type AlignMove,
+  type AlignUnit,
+} from '@liveworkspace/element-model/align-distribute';
 
 export type AlignAction =
   { kind: 'align'; edge: AlignEdge } | { kind: 'distribute'; axis: DistributeAxis };

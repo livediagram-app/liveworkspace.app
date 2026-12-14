@@ -2,7 +2,12 @@
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element } from '@liveworkspace/element-model/element';
-import { useAlignSelection, type AlignSelectionDeps } from './useAlignSelection';
+import {
+  useAlignSelection,
+  useAlignSelectionOf,
+  type AlignArrange,
+  type AlignSelectionDeps,
+} from './useAlignSelection';
 
 // liveworkspace/docs/specs/011-workbench/align-and-distribute.md "One step": every editor's one commit.
 const sq = (id: string, x: number, y: number, extra = {}): Element => ({
@@ -107,5 +112,67 @@ describe('useAlignSelection', () => {
     h.run({ kind: 'align', edge: 'left' });
     expect(h.elements).toBe(els);
     expect(afterMove).not.toHaveBeenCalled();
+  });
+});
+
+// An editor whose elements are its own binds its arrangement (livehuddle's Rooms carry their Doors).
+describe('useAlignSelectionOf', () => {
+  type Piece = { id: string; at: number };
+  function of(arrange: AlignArrange<Piece>, multi: string[]) {
+    let elements: Piece[] = [
+      { id: 'a', at: 0 },
+      { id: 'b', at: 5 },
+      { id: 'c', at: 9 },
+    ];
+    const commit = vi.fn((map: (els: Piece[]) => Piece[]) => {
+      elements = map(elements);
+    });
+    const track = vi.fn();
+    const { result } = renderHook(() =>
+      useAlignSelectionOf<Piece>({
+        isReadOnly: false,
+        readSelection: () => ({ selectedId: null, multiSelectedIds: new Set(multi) }),
+        elements,
+        commit,
+        heldIds: () => new Set(['c']),
+        track,
+        arrange,
+      }),
+    );
+    return {
+      run: result.current.run,
+      commit,
+      track,
+      get elements() {
+        return elements;
+      },
+    };
+  }
+
+  it('runs the editor arrangement over the selection, with what holds still, in one commit', () => {
+    const arrange = vi.fn<AlignArrange<Piece>>((els, ids) => ({
+      elements: els.map((p) => (ids.has(p.id) ? { ...p, at: 0 } : p)),
+      movedIds: new Set(['b']),
+    }));
+    const h = of(arrange, ['a', 'b', 'c']);
+    expect(h.run({ kind: 'distribute', axis: 'horizontal' })).toBe(true);
+    expect(h.commit).toHaveBeenCalledTimes(1);
+    const [, ids, action, held, target] = arrange.mock.calls[0]!;
+    expect([...ids]).toEqual(['a', 'b', 'c']);
+    expect(action).toEqual({ kind: 'distribute', axis: 'horizontal' });
+    expect([...held]).toEqual(['c']);
+    expect(target).toBeNull();
+    expect(h.elements.map((p) => p.at)).toEqual([0, 0, 0]);
+    expect(h.track).toHaveBeenCalledWith('DistributeHorizontally');
+  });
+
+  it('keeps the board itself when the arrangement moves nothing', () => {
+    const h = of(
+      (els) => ({ elements: els.map((p) => ({ ...p })), movedIds: new Set() }),
+      ['a', 'b'],
+    );
+    const before = h.elements;
+    h.run({ kind: 'align', edge: 'left' });
+    expect(h.elements).toBe(before);
   });
 });

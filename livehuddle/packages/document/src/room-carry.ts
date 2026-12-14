@@ -60,23 +60,17 @@ function wallOwners(piece: ShapeElement, elements: readonly Element[]): ShapeEle
   return side.length ? side : out;
 }
 
-/**
- * `ids` and what the carriers among them carry (office.md "A Room carries what is in it"), with the carried ones apart
- * (`carried`, never in `ids`), so a drag moves them without snapping them onto another wall. `ids` itself comes back
- * when nothing is carried. A carried room or pod carries what is its own in turn.
- */
-export function withCarriedContents(
+// Each element's owners: the carriers it belongs to (office.md "A Room carries what is in it"), worked out once for the
+// board. `skip` (what is moving already) is left out.
+function contentOwners(
   elements: readonly Element[],
-  ids: ReadonlySet<ElementId>,
-): { ids: ReadonlySet<ElementId>; carried: ReadonlySet<ElementId> } {
-  const none = { ids, carried: new Set<ElementId>() };
-  if (!elements.some((el) => ids.has(el.id) && carriesContents(el))) return none;
+  skip: ReadonlySet<ElementId>,
+): Map<ElementId, readonly string[]> {
   const carriers = elements.filter(carriesContents);
-  // Each candidate's owners: the carriers it belongs to, worked out once.
   const owners = new Map<ElementId, readonly string[]>();
   for (const el of elements) {
     // Grass is the ground the plan stands on, never a room's: a room on a lawn moves over it, not with it.
-    if (ids.has(el.id) || !isBoxed(el) || (el.type === 'shape' && el.shape === 'grass')) continue;
+    if (skip.has(el.id) || !isBoxed(el) || (el.type === 'shape' && el.shape === 'grass')) continue;
     const c = centreOf(el);
     const sign = el.type === 'shape' && el.shape === 'room-sign';
     const walled = el.type === 'shape' ? wallOwners(el, elements).map((r) => r.id) : [];
@@ -92,9 +86,16 @@ export function withCarriedContents(
     const own = floors.length ? [...floors, ...drawn] : walled;
     if (own.length) owners.set(el.id, own);
   }
-  const moving = new Set(ids);
+  return owners;
+}
+
+// What joins a move of `moving` (added to it): a carried room carries what is its own in turn, so repeat until
+// nothing more joins. The ones that joined.
+function carryFrom(
+  owners: ReadonlyMap<ElementId, readonly string[]>,
+  moving: Set<ElementId>,
+): Set<ElementId> {
   const carried = new Set<ElementId>();
-  // A carried room carries what is its own in turn: repeat until nothing more joins.
   for (let grew = true; grew;) {
     grew = false;
     for (const [id, own] of owners) {
@@ -104,6 +105,22 @@ export function withCarriedContents(
       grew = true;
     }
   }
+  return carried;
+}
+
+/**
+ * `ids` and what the carriers among them carry (office.md "A Room carries what is in it"), with the carried ones apart
+ * (`carried`, never in `ids`), so a drag moves them without snapping them onto another wall. `ids` itself comes back
+ * when nothing is carried. A carried room or pod carries what is its own in turn.
+ */
+export function withCarriedContents(
+  elements: readonly Element[],
+  ids: ReadonlySet<ElementId>,
+): { ids: ReadonlySet<ElementId>; carried: ReadonlySet<ElementId> } {
+  const none = { ids, carried: new Set<ElementId>() };
+  if (!elements.some((el) => ids.has(el.id) && carriesContents(el))) return none;
+  const moving = new Set(ids);
+  const carried = carryFrom(contentOwners(elements, ids), moving);
   return carried.size ? { ids: moving, carried } : none;
 }
 
@@ -134,5 +151,28 @@ export function carriedAmong(
   const all = withRoomContents(elements, carriers);
   const out = new Set<ElementId>();
   for (const id of all) if (!carriers.has(id) && ids.has(id)) out.add(id);
+  return out;
+}
+
+/**
+ * For each carrier among `ids` (a Room, a Corridor, an Office Pod or a drawn Wall), what a move of it alone takes, it
+ * left out: the Doors and Windows on its walls and what it carries, as `withRoomContents` of it alone (Align and
+ * Distribute, canvas-and-palette.md "A Room carries its own"). Who owns what is worked out once for the board, so many
+ * rooms cost one pass and a walk each, not a pass each. Anything else among `ids` has no entry.
+ */
+export function contentsOfEach(
+  elements: readonly Element[],
+  ids: ReadonlySet<ElementId>,
+): Map<ElementId, ReadonlySet<ElementId>> {
+  const out = new Map<ElementId, ReadonlySet<ElementId>>();
+  const picked = elements.filter((el) => ids.has(el.id) && carriesContents(el));
+  if (picked.length === 0) return out;
+  const owners = contentOwners(elements, new Set());
+  for (const carrier of picked) {
+    const moving = new Set(withAttachedDoors(elements, new Set([carrier.id])));
+    carryFrom(owners, moving);
+    moving.delete(carrier.id);
+    out.set(carrier.id, moving);
+  }
   return out;
 }

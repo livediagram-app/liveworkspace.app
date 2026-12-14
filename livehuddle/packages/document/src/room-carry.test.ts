@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createShape, type Element, type ShapeElement } from './index';
-import { carriesContents, withCarriedContents } from './room-carry';
+import {
+  carriesContents,
+  contentsOfEach,
+  withCarriedContents,
+  withRoomContents,
+} from './room-carry';
 import { withAttachedDoors } from './room-builder';
 
 // docs/specs/009-elements/office.md "A Room carries what is in it".
@@ -126,5 +131,32 @@ describe('withCarriedContents', () => {
     const out = withCarriedContents(els, doors);
     expect([...out.ids].sort()).toEqual([r.id, door.id, desk.id].sort());
     expect([...out.carried]).toEqual([desk.id]);
+  });
+});
+
+// Align and Distribute (docs/specs/008-canvas/canvas-and-palette.md "A Room carries its own"): each room's own set.
+describe('contentsOfEach', () => {
+  it('gives each carrier what a move of it alone takes, as withRoomContents does, and nothing else an entry', () => {
+    const big = room(0, 0, 800, 600);
+    const pod = at('office-pod', 100, 100, { width: 200, height: 160 });
+    const lamp = at('plant', 150, 150, { width: 40, height: 40 });
+    const door = at('door', 352, 583);
+    const other = room(1000, 0, 400, 300);
+    const desk = at('desk', 1100, 100);
+    const els = [big, pod, lamp, door, other, desk];
+    const each = contentsOfEach(els, new Set([big.id, pod.id, other.id, lamp.id]));
+    expect([...each.keys()].sort()).toEqual([big.id, other.id, pod.id].sort());
+    for (const id of [big.id, pod.id, other.id]) {
+      const alone = new Set(withRoomContents(els, new Set([id])));
+      alone.delete(id);
+      expect([...each.get(id)!].sort()).toEqual([...alone].sort());
+    }
+    expect([...each.get(big.id)!].sort()).toEqual([pod.id, lamp.id, door.id].sort());
+    expect([...each.get(pod.id)!]).toEqual([lamp.id]);
+  });
+
+  it('is empty when no carrier is asked for', () => {
+    const desk = at('desk', 0, 0);
+    expect(contentsOfEach([desk], new Set([desk.id])).size).toBe(0);
   });
 });
