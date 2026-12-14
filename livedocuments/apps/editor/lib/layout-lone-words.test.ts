@@ -95,6 +95,26 @@ const CAPTIONS = new Set([
   'people we advised last year found work in their sweet spot within six months',
   'on one charge, in eco mode',
   'Secretary, Calder Town FC under-12s',
+  // Closing (page-layouts-set-closing-2.ts to -4.ts): In Summary's takeaway lines, Call to Action's step lines and
+  // deadline, Thank You's figure captions and line, Get in Touch's notes and urgent line, Resources' first line.
+  'Reading ages rose seven months on average',
+  'The gap to girls closed from nine months to three',
+  'Two in three now read at home most nights',
+  'Five minutes, no experience needed',
+  'Free sessions every Saturday in July',
+  'The same hour, the same day each week',
+  'Places close on 31 July · 40 schools are waiting',
+  'raised for food and fuel',
+  'meals cooked and served',
+  'volunteers on the rota',
+  'To the 214 people and nine local firms who gave this winter. Here is what you made possible.',
+  'Monday to Friday 8am to 6pm, Saturday 9am to 1pm',
+  'We reply within one working day',
+  'Report a repair at any time',
+  'Tuesday and Thursday, 10am to 4pm',
+  'For quick questions',
+  '0800 111 999 for a gas leak or a flood, at any hour',
+  'Fill it in before you write a word of the bid.',
 ]);
 
 const SHAPES = [
@@ -168,6 +188,24 @@ describe('Design, Detail and Closing titles, leads and captions never end on a w
       expect(endsAlone(editorLines(el))).toBe(false);
       expect(CANVAS_RANGE.some((f) => endsAlone(editorLines(el, f)))).toBe(true);
     }
+  });
+
+  it('keeps a Closing number (a phone number, an amount) on one line, in both wraps, on every shape', () => {
+    // A line ending in digits with the next starting in digits has broken a number such as "0800 111 / 999".
+    const splits = (lines: readonly string[]) =>
+      lines.some((l, i) => i > 0 && /\d$/.test(lines[i - 1]!.trim()) && /^\d/.test(l.trim()));
+    const found: string[] = [];
+    for (const [name, spec] of SHAPES) {
+      const [page] = layOutPages([spec as unknown as Page]);
+      for (const face of [interFace, undefined])
+        for (const l of layouts.filter((x) => x.category === 'closing'))
+          for (const el of buildPageLayout(l.id, page as never, face)) {
+            if (el.type !== 'text' || !/\d \d/.test(el.label ?? '')) continue;
+            if (splits(exportLines(el)) || CANVAS_RANGE.some((f) => splits(editorLines(el, f))))
+              found.push(`${name} ${l.id}: ${el.label}`);
+          }
+    }
+    expect(found).toEqual([]);
   });
 
   for (const [name, spec] of SHAPES) {
