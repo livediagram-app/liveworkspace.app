@@ -1,8 +1,9 @@
 # Tab Style dialog
 
-> **Leaving livehuddle** ([Tab style](../002-project-scope/not-in-livehuddle.md#tab-style), owner 2026-11-27): livehuddle no
-> longer opens this dialog: no dock button, no Open Theme or Open Canvas Options command. Stored styles still draw.
-> Read it for the other products; change nothing here for livehuddle.
+> **Gone from livehuddle** ([Tab style](../002-project-scope/not-in-livehuddle.md#tab-style), owner 2026-11-27): livehuddle no
+> longer opens this dialog: no dock button, no Open Theme or Open Canvas Options command, and its setters, Looks,
+> seasonal looks and Mashup code are deleted. Stored styles still draw. Read it for the other products; change nothing
+> here for livehuddle.
 
 A focused modal for changing how the active tab looks (its **theme**, **finish**, **text** and **canvas**), reached from the Theme & canvas dock button. It opens on a home of ready-made **Looks** and a **Fine-tune** list of the four settings. The same controls live in the canvas's context menus too ([Canvas and palette](../008-canvas/canvas-and-palette.md)); this dialog is a larger entry point that brings them front-and-centre when the user explicitly asks to change the canvas or theme.
 
@@ -107,7 +108,7 @@ The table is in the order the carousel shows them after the Mashup card, six to 
   is what an untouched tab reads as). The rest follow a fixed, interleaved
   order written into the catalogue (`TAB_LOOKS`, never shuffled at runtime): every page holds one or two of the eight multi-colour looks,
   and no two neighbours on a page share a theme or a finish, so each page reads as a spread of contrasting styles
-  rather than the colourful looks clumping on one page. `apps/editor/lib/tab-looks.test.ts` locks both rules.
+  rather than the colourful looks clumping on one page. `../livediagram/apps/editor/lib/tab-looks.test.ts` locks both rules.
 - **Retired looks.** A look is not stored, so a tab whose four settings match no current look (a retired one,
   Carnival say) keeps them and reads as its own mix (no card selected); nothing migrates.
 - A look that sets a floor strength sets it (a floor softened into its canvas colour); the rest leave the tab's own
@@ -175,7 +176,7 @@ tab matches) but they never appear among the everyday looks.
   (orange, purple and green per branch on a night canvas), Yuletide (red, green and gold per branch), Frost (icy
   blues) and Evergreen (berry red on fir green). They are built-in themes (`seasonal: true` in the catalogue), with
   light and dark halves at the same contrast floor as every theme
-  (`apps/editor/lib/tab-looks-contrast.test.ts` checks the seasonal looks in both halves). No theme picker lists them
+  (`../livediagram/apps/editor/lib/tab-looks-contrast.test.ts` checks the seasonal looks in both halves). No theme picker lists them
   and the Mashup never draws them; a tab wears one only through a seasonal look, and its name still shows on the
   Colours row.
 - **Seasonal patterns.** Sparkles (four-point twinkles), Eggs (banded egg outlines), Cobwebs (a web strung from
@@ -201,7 +202,7 @@ and the user can keep pressing it to regenerate.
   thousand combinations).
 - **Light and dark.** Any theme reads in both appearances ([Light and dark halves](light-and-dark.md)), so every
   mashup does too: a dark-mode viewer sees it in its theme's dark half, with the same contrast floor as the looks
-  (`apps/editor/lib/tab-looks-contrast.test.ts` checks a spread of seeded mashups in both halves).
+  (`../livediagram/apps/editor/lib/tab-looks-contrast.test.ts` checks a spread of seeded mashups in both halves).
 - **Always new.** A roll that equals one of the named looks, or the mashup the card already shows, is rolled
   again (up to `MASHUP_REROLLS` times), so a press always changes the tab and never lands on a named look.
 - **The card.** Like a look's card (the tiny Space drawn in the mashup, in the viewer's half), named **Mashup**
@@ -385,7 +386,7 @@ describes it on each.
 
 - **Surfaces.** `space`.
 - **Panels and controls.** All four panels; a floor never moves, so there is no animation speed.
-- **Looks.** Every look in `apps/editor/lib/tab-looks.ts`, the seasonal ones from `apps/editor/lib/seasonal-looks.ts`.
+- **Looks.** Every look in `../livediagram/apps/editor/lib/tab-looks.ts`, the seasonal ones included.
 - **Canvas panel.** The Room panel (`CanvasStyleControls`): the floors drawn for real, the canvas colour, a seasonal
   motif's colour, Strength, Size and the Walls.
 - **Preview.** A small room (`TabStylePreview`): a slice of the tab's floor,

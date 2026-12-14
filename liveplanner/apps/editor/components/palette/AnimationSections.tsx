@@ -7,13 +7,11 @@ import {
   PIE_LOOPING_ANIMS,
   PROGRESS_LOOPING_ANIMS,
   RATING_LOOPING_ANIMS,
-  SANKEY_LOOPING_ANIMS,
   animLoops,
   isChartShape,
   isConceptShape,
   isProgressShape,
   isRatingShape,
-  isSankeyShape,
   type ConceptShape,
   type Element,
   type ShapeElement,
@@ -23,11 +21,7 @@ import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitive
 import { AnimationMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { FlowTiles, IconAnimationTiles } from '@/components/palette/context-menu-tiles';
 import { PieAnimTiles } from '@/components/palette/context-menu-rows';
-import {
-  ProgressAnimTiles,
-  RatingAnimTiles,
-  SankeyAnimTiles,
-} from '@/components/palette/context-menu-data-rows';
+import { ProgressAnimTiles, RatingAnimTiles } from '@/components/palette/context-menu-data-rows';
 import { ConceptAnimTiles, SequenceAnimTiles } from '@/components/palette/ElementAnimationTiles';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 
@@ -52,18 +46,15 @@ type Handlers = Pick<
   | 'onSetRatingAnimSpeed'
   | 'onSetRatingAnimRepeat'
   | 'elementStyle'
-  | 'sankey'
 >;
 
 type SectionProps = { open: boolean; onToggle: () => void; flush?: boolean };
 
 // The categories in menu order; arrows come last.
-type Category =
-  'icon' | 'chart' | 'sankey' | 'progress' | 'rating' | 'concept' | 'sequence' | 'arrow';
+type Category = 'icon' | 'chart' | 'progress' | 'rating' | 'concept' | 'sequence' | 'arrow';
 const ORDER: readonly Category[] = [
   'icon',
   'chart',
-  'sankey',
   'progress',
   'rating',
   'concept',
@@ -73,7 +64,6 @@ const ORDER: readonly Category[] = [
 const NAME: Record<Category, string> = {
   icon: 'Icon',
   chart: 'Chart',
-  sankey: 'Sankey',
   progress: 'Progress',
   rating: 'Rating',
   concept: 'Concept',
@@ -87,7 +77,6 @@ function ownCategoryOf(el: Element): Category | undefined {
   if (el.type !== 'shape') return undefined;
   if (el.shape === 'icon') return 'icon';
   if (isChartShape(el.shape)) return 'chart';
-  if (isSankeyShape(el.shape)) return 'sankey';
   if (isProgressShape(el.shape)) return 'progress';
   if (isRatingShape(el.shape)) return 'rating';
   if (isConceptShape(el.shape)) return 'concept';
@@ -123,8 +112,7 @@ export function AnimationSections({
   flyoutProps: (id: string) => SectionProps;
   handlers: Handlers;
 }) {
-  // A Sankey's animation is offered only where its edits are (h.sankey: an Editor, one diagram selected).
-  const categories = animationCategoriesOf(elements).filter((c) => c !== 'sankey' || !!h.sankey);
+  const categories = animationCategoriesOf(elements);
   if (categories.length === 0) return null;
   const sections = categories.map((c) => (
     <MenuAccordionSection
@@ -187,23 +175,6 @@ function CategoryBody({
         onSet={h.onSetPieAnim}
         onSetSpeed={h.onSetPieAnimSpeed}
         onSetRepeat={h.onSetPieAnimRepeat}
-      />
-    );
-  }
-  if (category === 'sankey') {
-    const sankey = elements.find(
-      (el): el is ShapeElement => el.type === 'shape' && isSankeyShape(el.shape),
-    );
-    if (!sankey || !h.sankey) return null;
-    const set = h.sankey.onSetOption;
-    return (
-      <SankeyAnimTiles
-        anim={sankey.sankeyAnim ?? null}
-        speed={sankey.sankeyAnimSpeed ?? DEFAULT_ANIMATION_SPEED}
-        repeat={animLoops(sankey.sankeyAnim, sankey.sankeyAnimRepeat, SANKEY_LOOPING_ANIMS)}
-        onSet={(v) => set({ sankeyAnim: v ?? undefined })}
-        onSetSpeed={(v) => set({ sankeyAnimSpeed: v })}
-        onSetRepeat={(v) => set({ sankeyAnimRepeat: v })}
       />
     );
   }

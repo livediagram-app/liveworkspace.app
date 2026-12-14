@@ -29,15 +29,6 @@ import type { MindFlow, MindSpacing } from '@liveworkspace/element-model/mind-fl
 import type { FlowchartDirection } from './flowchart';
 import type { ChartPaletteId } from '@liveworkspace/element-model/chart-palettes';
 import type { ChartVariant } from '@liveworkspace/element-model/chart-types';
-import type {
-  SankeyAlign,
-  SankeyLeftover,
-  SankeyAnim,
-  SankeyFlow,
-  SankeyLinkColor,
-  SankeyNodeStyle,
-  SankeyValueLabel,
-} from '@liveworkspace/element-model/sankey-model';
 import type { ChartSource, SheetAnchor } from './chart-source';
 import type { PickerSource, SessionButtonConfig } from './behaviour-config';
 import type { IconSize } from '@liveworkspace/model-core/icon-size';
@@ -322,20 +313,6 @@ export type ShapeElement = {
   // Legend (docs/specs/009-elements/pie-chart.md): the colour-coded rows. Only meaningful on the 'legend'
   // kind; bounded in validate.ts.
   legendItems?: LegendItem[];
-  // Sankey diagram (docs/specs/009-elements/sankey.md): the flows (by node name), the nodes somebody
-  // recoloured, and how the diagram draws. Only meaningful on the 'sankey' kind; bounded in validate.ts.
-  // Absent options read as their defaults: bands blended, end nodes to the right, amounts shown, no unit.
-  sankeyFlows?: SankeyFlow[];
-  sankeyNodes?: SankeyNodeStyle[];
-  sankeyLinkColor?: SankeyLinkColor;
-  sankeyAlign?: SankeyAlign;
-  sankeyValueLabel?: SankeyValueLabel;
-  sankeyUnit?: string;
-  sankeyLeftover?: SankeyLeftover;
-  sankeyLeftoverName?: string;
-  sankeyAnim?: SankeyAnim;
-  sankeyAnimSpeed?: AnimationSpeed;
-  sankeyAnimRepeat?: boolean;
   // Chart palette (docs/specs/009-elements/pie-chart.md): which categorical ramp the slices / series take
   // when they carry no colour of their own. Only meaningful on the chart
   // kinds; absent = the tab theme's palette, as before.

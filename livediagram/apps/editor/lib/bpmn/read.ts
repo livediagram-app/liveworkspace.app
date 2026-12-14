@@ -70,9 +70,20 @@ const num = (el: Element, attr: string): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
+// A negative width or height (some tools write a box dragged up or left that way) is the same box measured from its
+// other corner: a shape of negative size is one no tab may hold, so the import would never save.
 function boundsOf(el: Element | undefined): Bounds | undefined {
   if (!el) return undefined;
-  return { x: num(el, 'x'), y: num(el, 'y'), width: num(el, 'width'), height: num(el, 'height') };
+  const x = num(el, 'x');
+  const y = num(el, 'y');
+  const width = num(el, 'width');
+  const height = num(el, 'height');
+  return {
+    x: width < 0 ? x + width : x,
+    y: height < 0 ? y + height : y,
+    width: Math.abs(width),
+    height: Math.abs(height),
+  };
 }
 
 const childByName = (el: Element, localName: string): Element | undefined => {

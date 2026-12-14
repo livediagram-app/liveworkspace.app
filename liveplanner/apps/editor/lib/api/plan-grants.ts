@@ -39,8 +39,6 @@ export const planPasswordLink = grants.passwordLink;
 /** Keeps the open plan's grant fresh while it stays open; answers the stop. Nothing to keep in a workbench frame. */
 export const keepPlanGrantFresh: typeof grants.keepFresh = (...args) =>
   isWorkbenchConfined() ? () => {} : grants.keepFresh(...args);
-/** `/api/projects/<id>[/...]` → the plan id, else null. The create (`POST /api/projects`) names no plan. */
-export const planIdOfPath = grants.itemIdOfPath;
 /** Adds the plan's grant to a request about one plan that does not carry one already; a workbench frame's go as they
  *  are, presenting the session. */
 export const withPlanGrant: typeof grants.withGrant = (...args) =>

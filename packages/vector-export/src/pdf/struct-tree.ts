@@ -26,9 +26,6 @@ const TAGS = new Set([
   'TD',
 ]);
 
-/** A tag the writer can use, or P. */
-export const structTag = (tag: string | undefined): string => (tag && TAGS.has(tag) ? tag : 'P');
-
 type Mcr = { page: number; mcid: number };
 type Elem = {
   obj: number;

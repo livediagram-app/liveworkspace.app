@@ -261,7 +261,7 @@ describe('buildTemplatedTab', () => {
 
 describe('floor plan geometry', () => {
   // A floor plan is the one template whose numbers mean something in
-  // the world: it is authored in metres at a fixed 80px scale, so the
+  // the world: it is authored in metres at a fixed 100px scale, so the
   // proportions only hold if the furniture actually fits the rooms it
   // is drawn in. These checks are what stop a later "nudge the sofa"
   // edit from quietly parking a bathtub in the hallway.
@@ -350,7 +350,7 @@ describe('floor plan geometry', () => {
     a.x1 < b.x2 - 0.5 && b.x1 < a.x2 - 0.5 && a.y1 < b.y2 - 0.5 && b.y1 < a.y2 - 0.5;
   const icons = elements.filter((el) => el.type === 'shape' && el.shape === 'icon');
   const doors = icons.filter((el) => (el as { iconId?: string }).iconId === 'door');
-  // Room captions: the text's own run, ~7px a character at the caption size, not its full-width box.
+  // Room captions: the text's own run, ~8.5px a character at the caption size (small, scaled 1.2), not its full-width box.
   const captions = elements
     .filter((el) => el.type === 'text' && / m²$/.test((el as { label?: string }).label ?? ''))
     .filter((el) => !(el as { label: string }).label.startsWith('Floor plan'))
@@ -358,7 +358,7 @@ describe('floor plan geometry', () => {
       const b = boxOf(el);
       return {
         label: (el as { label: string }).label,
-        box: { ...b, x2: b.x1 + (el as { label: string }).label.length * 7 },
+        box: { ...b, x2: b.x1 + (el as { label: string }).label.length * 8.5 },
       };
     });
 
@@ -406,9 +406,9 @@ describe('floor plan geometry', () => {
     // 80px = 1m, so a double bed is far bigger than a toilet and a
     // bathtub sits between them. Pinned as ratios of the scale rather
     // than raw pixels so the intent survives a scale change.
-    expect(size('bed')! / 80).toBeCloseTo(1.85);
-    expect(size('bathtub')! / 80).toBeCloseTo(1.7);
-    expect(size('toilet')! / 80).toBeCloseTo(0.8);
+    expect(size('bed')! / 100).toBeCloseTo(1.85);
+    expect(size('bathtub')! / 100).toBeCloseTo(1.7);
+    expect(size('toilet')! / 100).toBeCloseTo(0.8);
     expect(size('bed')!).toBeGreaterThan(size('bathtub')!);
     expect(size('bathtub')!).toBeGreaterThan(size('toilet')!);
   });

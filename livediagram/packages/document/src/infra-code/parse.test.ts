@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { infraGraph } from './graph';
 import { INFRA_MAX_FILE_BYTES } from './limits';
 import { isTable, parseError, parseInfraText, parseKubernetesText } from './parse';
 
@@ -82,6 +84,33 @@ describe('parseInfraText', () => {
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.error.message).toMatch(/^Couldn't read the YAML: .+ \(line \d+\)\.$/);
     expect(parseKubernetesText(' ')).toMatchObject({ ok: false, error: { code: 'empty' } });
+  });
+
+  // infrastructure-import.md "Limits": each alias is a copy to the import, so a 64 KB Compose file whose 2,000 services
+  // each depend on one aliased list of 2,000 names took 5 seconds.
+  it('refuses YAML whose aliases expand past the cap, quickly', () => {
+    const names = Array.from({ length: 2000 }, (_, i) => `s${i}`);
+    const compose = `x-all: &all [${names.join(', ')}]\nservices:\n${names.map((n) => `  ${n}: { depends_on: *all }`).join('\n')}`;
+    let result: ReturnType<typeof infraGraph> | undefined;
+    const ms = cpuMsOf(() => (result = infraGraph([{ name: 'compose.yml', text: compose }])));
+    expect(result).toMatchObject({
+      ok: false,
+      error: {
+        code: 'parse',
+        message: "Couldn't read the YAML: its anchors and aliases expand to over 1,000,000 values.",
+      },
+    });
+    expect(ms).toBeLessThan(cpuBudgetMs(500));
+    // An alias or two, as real files have, reads as before.
+    expect(
+      parseInfraText('compose', 'x-c: &c { restart: always }\nservices:\n  a: { <<: *c }\n  b: *c'),
+    ).toEqual({
+      ok: true,
+      value: {
+        'x-c': { restart: 'always' },
+        services: { a: { restart: 'always' }, b: { restart: 'always' } },
+      },
+    });
   });
 
   it('tells a table from a list or a scalar', () => {

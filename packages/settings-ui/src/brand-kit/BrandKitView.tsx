@@ -3,7 +3,7 @@
 // A brand kit, read, edited and saved (liveworkspace/docs/specs/003-accounts/brand-kit.md "Where people edit it"): the
 // editor beside a preview of a title slide in the kit's dark ground and an article in its light one, its changes a
 // draft until Save Kit, every state drawn (loading, a failed read with Try Again, saving, a refusal in words). The team
-// page's Brand tab and Settings › Brand Kit both draw it, each over its own source.
+// page's Brand tab and the Explorer's My Work › Brand both draw it, each over its own source.
 import { useEffect, useState } from 'react';
 import { FONTS, googleFontsHref } from '@liveworkspace/model-core/fonts';
 import {
@@ -39,15 +39,11 @@ export function BrandKitView({
   source,
   team,
   codec,
-  framed = true,
 }: {
   source: BrandKitSource;
   // A team's kit: its name, and the line that says who edits it.
   team: { name: string } | null;
   codec?: LogoCodec<LogoPicture>;
-  // Drawn in a card of its own (the team page); false where the host's own section is the card (Settings), so a
-  // phone doesn't lose its width to two frames.
-  framed?: boolean;
 }) {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [draft, setDraft] = useState<BrandKit | null>(null);
@@ -120,17 +116,12 @@ export function BrandKitView({
   };
 
   return (
-    // Laid out by its own width, not the window's: Settings' pane is narrower than the team page.
+    // Laid out by its own width, not the window's: the pane it sits in may be narrower than the window.
     <div className="@container" data-brand-kit-view={readOnly ? 'read-only' : 'edit'}>
       <div className="grid grid-cols-1 gap-5 @4xl:grid-cols-[minmax(0,1fr)_18rem]">
         <section
           aria-labelledby="brand-kit-title"
-          className={`@container/kit flex min-w-0 flex-col gap-5 ${
-            framed
-              ? 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800'
-              : ''
-          }`}
-          data-brand-kit-framed={framed ? '' : undefined}
+          className="@container/kit flex min-w-0 flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1">

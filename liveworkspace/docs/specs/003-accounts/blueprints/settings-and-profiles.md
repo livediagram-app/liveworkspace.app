@@ -74,7 +74,7 @@ name: COALESCE(profile name, account name), color, picture }`; ids that are neit
 - `readOwnProfile`: what others see, plus the person's own picture whatever the switch says, the switch, and
   `timeZone` (`"user".timeZone`, null with none) and `timeZoneAuto` (`timeZoneChosen IS NULL`). `readProfiles`
   never answers either.
-- `readProfileLook` (ID token) and `readProfileColour` (`/get-session`): one primary-key read each; no row is
+- `readProfileLook` (the ID token, and `withSessionColour` for `/get-session`): one primary-key read; no row is
   Automatic colour and the picture shown.
 - `automaticPresenceColour(name)` (`packages/settings/src/presence.ts`): the colour a profile with a null colour
   wears. `hash = (hash * 31 + codePoint) >>> 0` over the code points of `name.trim().toLowerCase()`, then

@@ -6,7 +6,6 @@ import {
   type DashboardLayout,
 } from '@liveplanner/project';
 import { keepsFit, rowHeightFloor, slotWidthFloor, spanPx, type FitOf } from './slot-fit';
-import { dashboardCandidates, dashboardZone, type DashboardGeometry } from './dashboard-drop';
 
 // docs/specs/026-plan/plan-tabs.md "Filling a slot": a change to the layout never squeezes content below what it needs.
 const board: DashboardContent = { type: 'tab', tabId: 'b', of: 'board' };
@@ -72,39 +71,5 @@ describe('keeping content looking good as the layout changes', () => {
     expect(rowHeightFloor(layout.rows[0]!, fitOf)).toBe(260);
     expect(rowHeightFloor(layout.rows[1]!, fitOf)).toBe(0);
     expect(slotWidthFloor(layout.rows[0]!.slots[0]!, fitOf)).toBe(280);
-  });
-});
-
-describe('zones a check turns away', () => {
-  const box = (left: number, right: number, top: number, bottom: number) => ({
-    left,
-    right,
-    top,
-    bottom,
-  });
-  const geo: DashboardGeometry = {
-    rows: [
-      {
-        id: 'r1',
-        box: box(0, 1000, 0, 320),
-        slots: [
-          { id: 'a', box: box(0, 494, 0, 320) },
-          { id: 'e', box: box(506, 1000, 0, 320) },
-        ],
-      },
-    ],
-  };
-  const deny = () => false;
-
-  it('a slot tile over a row lands nowhere when the check refuses its gap', () => {
-    expect(dashboardZone({ kind: 'slot' }, geo, 10, 100)).toMatchObject({ kind: 'slot-gap' });
-    expect(dashboardZone({ kind: 'slot' }, geo, 10, 100, deny)).toBeNull();
-  });
-
-  it('a pressed slot tile is offered only the gaps the check allows', () => {
-    const all = dashboardCandidates({ kind: 'slot' }, geo, 4);
-    const some = dashboardCandidates({ kind: 'slot' }, geo, 4, (z) => z.kind !== 'slot-gap');
-    expect(some.length).toBeLessThan(all.length);
-    expect(some.every((z) => z.kind === 'row-gap')).toBe(true);
   });
 });

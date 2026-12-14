@@ -22,7 +22,6 @@ import {
   RATING_DEFAULT,
 } from '@liveworkspace/element-model/data-shapes';
 import { DEFAULT_DECISION_STATUS } from './collab-shapes';
-import { SANKEY_DEFAULT_FLOWS } from '@liveworkspace/element-model/sankey-model';
 import {
   NAV_DEFAULT_LINKS,
   PROCESS_DEFAULT_STEPS,
@@ -491,11 +490,6 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
   // legend beside a chart matches it without being told to. See docs/specs/009-elements/pie-chart.md.
   if (kind === 'legend') {
     return { ...base, legendItems: LEGEND_DEFAULT_ITEMS.map((i) => ({ ...i })) };
-  }
-  // Sankey: the starter household budget (docs/specs/009-elements/sankey.md), so it drops as a real
-  // diagram to edit rather than an empty box to fill. Copied, so no two diagrams share the array.
-  if (kind === 'sankey') {
-    return { ...base, sankeyFlows: SANKEY_DEFAULT_FLOWS.map((f) => ({ ...f })) };
   }
   return base;
 }

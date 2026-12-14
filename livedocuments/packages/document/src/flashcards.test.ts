@@ -4,7 +4,6 @@ import {
   cardsSummary,
   flashcardStackSummary,
   flashcardWords,
-  flashcardBlocks,
   flashcardCut,
   flashcardSpeakingSeconds,
   flashcardWordCount,
@@ -203,13 +202,13 @@ describe('speaking time', () => {
 describe('text only', () => {
   it('leaves zones and page breaks out of a card’s writing', () => {
     const text = [p('a', 'Hi'), { id: 'd', type: 'divider' as const }];
-    expect(flashcardBlocks(text)).toBe(text);
+    expect(flashcardCut(text).blocks).toBe(text);
     const mixed: ArticleBlock[] = [
       ...text,
       { id: 'b', type: 'pageBreak' },
       { id: 'z', type: 'zone', zone: 'object', width: 100, height: 100 },
     ];
-    expect(flashcardBlocks(mixed).map((b) => b.id)).toEqual(['a', 'd']);
+    expect(flashcardCut(mixed).blocks.map((b) => b.id)).toEqual(['a', 'd']);
   });
 
   it('writes a table as a list, a row an item, its header row bold, and leaves contents out', () => {

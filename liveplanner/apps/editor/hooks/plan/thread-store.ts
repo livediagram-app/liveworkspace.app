@@ -90,14 +90,3 @@ export function useFieldThreadCount(
   };
   return useSyncExternalStore(subscribe, read, read);
 }
-
-/** A card's comment count, re-rendering only when that card's count changes. Zero with no store (an export, the
- *  share view). */
-export function useThreadCount(store: ThreadStore | null | undefined, itemId: string): number {
-  const s = store ?? NO_STORE;
-  return useSyncExternalStore(
-    (onChange) => s.subscribe(itemId, onChange),
-    () => s.count(itemId),
-    () => s.count(itemId),
-  );
-}

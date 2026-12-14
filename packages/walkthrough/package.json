@@ -6,9 +6,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
-    "./timeline": "./src/timeline.ts",
-    "./api": "./src/api.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "lint": "oxlint",

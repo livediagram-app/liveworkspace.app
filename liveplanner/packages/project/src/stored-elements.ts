@@ -9,12 +9,16 @@ import { dropMalformedIds } from './malformed-ids';
 import { dropMalformedStyles } from '@liveworkspace/element-model/malformed-styles';
 import { settleChartRows } from '@liveworkspace/element-model/malformed-chart-rows';
 import { dropUnsafeColours } from '@liveworkspace/element-model/unsafe-colours';
+import { dropRetiredSankeys } from './retired-sankey';
 import type { Element } from './index';
 
 export function migrateStoredElements(elements: Element[]): Element[] {
   // Badges, step numbers and pointer notes read settled (docs/specs/009-elements/badge.md): fitted, numbered and on
   // their hosts' points, whoever wrote them, without attaching a loose one that merely sits near a corner.
-  return settleChips([], migrateStoredElementsUnsettled(elements), { attachLoose: false });
+  // A retired Sankey is dropped first (./retired-sankey), over the whole list so an arrow pinned to one is freed.
+  return settleChips([], migrateStoredElementsUnsettled(dropRetiredSankeys(elements)), {
+    attachLoose: false,
+  });
 }
 
 /** The stored-element migrations without the settle: for ONE element at a time (normaliseElement), whose host is not

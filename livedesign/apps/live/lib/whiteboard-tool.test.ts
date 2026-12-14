@@ -26,7 +26,7 @@ describe('heldMarker', () => {
     const prefs = DEFAULT_WHITEBOARD_PREFS;
     const second = prefs.pens[1]!;
     expect(heldMarker(whiteboardPenIntent(second), prefs)).toEqual(second);
-    expect(heldMarker({ type: 'freehand', variant: 'highlighter' }, prefs)).toBe(null);
+    expect(heldMarker({ type: 'freehand', variant: 'shape-pen' }, prefs)).toBe(null);
     expect(heldMarker(null, prefs)).toBe(null);
   });
 });

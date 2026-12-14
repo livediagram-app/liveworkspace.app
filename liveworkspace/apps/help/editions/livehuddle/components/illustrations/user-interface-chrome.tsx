@@ -5,7 +5,7 @@
 // pressed in the brand colour.
 
 import type { ReactNode } from 'react';
-import { Avatar, Label, Panel } from '@liveworkspace/help-site/art/primitives';
+import { Label, Panel } from '@liveworkspace/help-site/art/primitives';
 
 // --- Glyphs ------------------------------------------------------------------
 
@@ -272,51 +272,6 @@ export function LogoCard({ x, y }: { x: number; y: number }) {
         strokeWidth={1.5}
       />
       <rect x={x + 6} y={y + 8} width={16} height={16} rx={4} className="fill-brand-500" />
-    </g>
-  );
-}
-
-/** The card at the top-right (EditorCornerActions): Share, solid once the space has a live link, then the
- *  account's initial. */
-export function CornerActionsCard({
-  x,
-  y,
-  shared = true,
-}: {
-  x: number;
-  y: number;
-  shared?: boolean;
-}) {
-  return (
-    <g>
-      <rect
-        x={x}
-        y={y}
-        width={64}
-        height={32}
-        rx={9}
-        className="fill-white stroke-slate-200"
-        strokeWidth={1.5}
-      />
-      <rect
-        x={x + 4}
-        y={y + 4}
-        width={34}
-        height={24}
-        rx={6}
-        className={shared ? 'fill-brand-700' : 'fill-slate-50'}
-      />
-      <Label
-        x={x + 21}
-        y={y + 17}
-        size={8.5}
-        weight={600}
-        anchor="middle"
-        tone={shared ? 'onAccent' : 'body'}
-      >
-        Share
-      </Label>
-      <Avatar cx={x + 51} cy={y + 16} r={8} initial="S" />
     </g>
   );
 }

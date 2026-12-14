@@ -6,13 +6,12 @@
 // renamed or re-filled for one kind without touching another.
 //
 // An entry with no `tiles` holds its category's own tiles (tilesForCategory), so a layout spells
-// out only where a kind differs. The catalogue categories (Icons, Stickers, Tech) are
+// out only where a kind differs. The catalogue categories (Icons, Library) are
 // bodies with their own content and take no tile list. Every kind lands on its own Popular, a
 // fixed pick of twelve tiles from across its categories.
 import type { EditorMode } from '@livedesign/design';
 import { PALETTE_CATEGORIES } from './palette-categories';
 import { tileById, tilesForCategory, type PaletteTileDef } from './palette-tile-defs';
-import { openerById } from './palette-openers';
 import type { PaletteKind } from '@/lib/palette-kind';
 
 type PaletteLayoutEntry = {
@@ -21,7 +20,7 @@ type PaletteLayoutEntry = {
   label?: string;
   description?: string;
   band?: number;
-  // The tiles, in order, by tile id (or opener id, palette-openers). `DIVIDE` between two puts a fixed divider there
+  // The tiles, in order, by tile id. `DIVIDE` between two puts a fixed divider there
   // for this layout alone (a tile's own `dividerAfter` follows it everywhere). Absent = the category's own tiles.
   tiles?: readonly string[];
   // Icons only: whether it offers the stickers too, as its Stickers side (IconsCategoryTab). A layout without them
@@ -44,22 +43,7 @@ const ICONS_WITH_STICKERS =
   'Single-colour glyphs for any idea, and colour stickers to react, mark status and celebrate.';
 
 // The categories whose body is its own content rather than a list of tiles.
-export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set([
-  'icons',
-  'technology',
-  'library',
-]);
-
-/** A category's own tile ids, less the named ones: for a layout that drops a tile or two. A dropped tile that ends a
- *  group (`dividerAfter`) leaves its divider after the tile kept before it, so the group still ends there. */
-function tilesExcept(categoryId: string, ...drop: string[]): readonly string[] {
-  const out: string[] = [];
-  for (const tile of tilesForCategory(categoryId)) {
-    if (!drop.includes(tile.id)) out.push(tile.id);
-    else if (tile.dividerAfter && out.length > 0 && out.at(-1) !== DIVIDE) out.push(DIVIDE);
-  }
-  return out;
-}
+export const CATALOGUE_CATEGORIES: ReadonlySet<string> = new Set(['icons', 'library']);
 
 // The concept graphics, then the Sankey (Pages mode's Concepts).
 const CONCEPTS_WITH_SANKEY = [...tilesForCategory('concepts').map((t) => t.id), 'tools:sankey'];
@@ -85,9 +69,6 @@ const PAGES_COMPONENTS = [
   DIVIDE,
   'tools:checklist',
 ];
-
-// The Pages palette's Write: the page is the canvas, so no Page element; and no Annotation, a diagram's marker.
-const PAGES_WRITE = tilesExcept('write', 'tools:page', 'tools:annotation');
 
 // Pages mode: Popular, the mock-up kit, glyphs, stickers, pictures and charts; no pens, tech
 // icons or behaviours.
@@ -116,7 +97,7 @@ const PAGES: PaletteLayout = {
       ],
     },
     { id: 'shapes' },
-    { id: 'write', tiles: PAGES_WRITE },
+    { id: 'write' },
     // No Build (docs/specs/010-palette/build-category.md "In Pages: no Build"): frames organise a diagram, not a
     // visual page, and the Build tiles a page uses join the categories they sit
     // beside: the Stack in Components and the Table in Data. The Timeline is in Concepts, as everywhere.
@@ -178,7 +159,7 @@ const PAGES_WIREFRAME: PaletteLayout = {
       ],
     },
     { id: 'shapes' },
-    { id: 'write', tiles: PAGES_WRITE },
+    { id: 'write' },
     { id: 'icons', stickers: true, description: ICONS_WITH_STICKERS },
     { id: 'library' },
     { id: 'media' },
@@ -249,7 +230,7 @@ export type ResolvedPaletteCategory = (typeof PALETTE_CATEGORIES)[number] & {
 
 const IDENTITY = new Map(PALETTE_CATEGORIES.map((c) => [c.id, c]));
 
-// The listed tiles and openers; a DIVIDE marks the tile before it as ending a group, in this list only.
+// The listed tiles; a DIVIDE marks the tile before it as ending a group, in this list only.
 function resolveTiles(ids: readonly string[]): PaletteTileDef[] {
   const out: PaletteTileDef[] = [];
   for (const id of ids) {
@@ -258,7 +239,7 @@ function resolveTiles(ids: readonly string[]): PaletteTileDef[] {
       if (last) out[out.length - 1] = { ...last, dividerAfter: true };
       continue;
     }
-    const def = tileById(id) ?? openerById(id);
+    const def = tileById(id);
     if (def) out.push(def);
   }
   return out;
@@ -291,12 +272,46 @@ export function paletteCategoriesFor(
   return paletteLayoutFor(mode, pagesKind).categories.map(resolve);
 }
 
-/** Whether a mode's palette offers category `id`. */
-export function paletteCategoryOffered(mode: EditorMode, id: string): boolean {
+/** Whether a mode's palette offers category `id`; Pages mode's for its kind (`pagesKind`). */
+export function paletteCategoryOffered(
+  mode: EditorMode,
+  id: string,
+  { pagesKind }: { pagesKind?: PaletteKind } = {},
+): boolean {
+  const { categories } = paletteLayoutFor(mode, pagesKind);
   // Stickers are the Icons category's Stickers side, where a layout offers them.
-  if (id === 'stickers')
-    return paletteLayoutFor(mode).categories.some((e) => e.id === 'icons' && e.stickers);
-  return paletteLayoutFor(mode).categories.some((e) => e.id === id);
+  if (id === 'stickers') return categories.some((e) => e.id === 'icons' && e.stickers);
+  return categories.some((e) => e.id === id);
+}
+
+/** The open-ended catalogues a palette can offer, each searched entry by entry. */
+export type PaletteCatalogueId = 'icons' | 'stickers';
+
+/** What a palette offers to add, flat: what both Searches (the strip's and the Search panel's) read. */
+export type PaletteOffer = {
+  // Every tile its categories hold, in layout order, each once (Popular repeats tiles its other categories hold), a
+  // parent row (the Devices row) swapped for the elements it gathers.
+  tiles: PaletteTileDef[];
+  // The catalogues it offers (Icons, the Icons category's Stickers side).
+  catalogues: ReadonlySet<PaletteCatalogueId>;
+};
+
+/** What a mode's palette offers to add; Pages mode's for its kind (`pagesKind`). The one source the Searches derive
+ *  from, so a Search never offers a tile or a catalogue the palette on screen does not (docs/specs/008-canvas/
+ *  canvas-and-palette.md "Search panel"). */
+export function paletteOffer(
+  mode: EditorMode,
+  { pagesKind }: { pagesKind?: PaletteKind } = {},
+): PaletteOffer {
+  const seen = new Map<string, PaletteTileDef>();
+  for (const category of paletteCategoriesFor(mode, { pagesKind }))
+    for (const tile of category.tiles ?? [])
+      for (const t of tile.parentOf && tile.variants ? tile.variants : [tile])
+        if (!seen.has(t.id)) seen.set(t.id, t);
+  const catalogues = (['icons', 'stickers'] as const).filter((id) =>
+    paletteCategoryOffered(mode, id, { pagesKind }),
+  );
+  return { tiles: [...seen.values()], catalogues: new Set(catalogues) };
 }
 
 /** The category the palette opens on: the mode's own. */

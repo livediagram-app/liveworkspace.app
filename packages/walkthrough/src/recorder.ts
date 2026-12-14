@@ -32,11 +32,6 @@ export function recordingType(camera: boolean, Recorder = recorderClass()): stri
   return (camera ? VIDEO_TYPES : AUDIO_TYPES).find((t) => Recorder.isTypeSupported(t)) ?? null;
 }
 
-/** Whether this browser can record a walkthrough at all. */
-export function canRecordHere(Recorder = recorderClass()): boolean {
-  return recordingType(false, Recorder) !== null;
-}
-
 export type Recorded = { blob: Blob; type: string };
 
 export type Recording = {

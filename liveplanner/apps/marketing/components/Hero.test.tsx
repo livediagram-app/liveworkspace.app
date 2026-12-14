@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RECENT_DIAGRAMS_KEY } from '@liveplanner/api-schema';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { seededRandom } from '@liveplanner/project';
 import {
@@ -183,6 +182,9 @@ describe('the hero', () => {
       [],
     );
   });
+
+  // An older editor's recent-plans note (retired, docs/specs/019-marketing/returning-visitor.md) changes nothing here.
+  const RECENT_DIAGRAMS_KEY = 'liveplanner:recent-diagrams:v1';
 
   it('deals the template fan for everyone, a returning visitor with recent work included', () => {
     const note = (n: number) =>

@@ -1,12 +1,10 @@
 # Technology icons
 
-A **Technology** category in the palette: full-colour brand icons for the
-infrastructure services people put on system-architecture diagrams (AWS S3,
-Lambda, EC2, Azure Functions, Kubernetes, Postgres, ...). They sit beside the
-existing **Icons** category but are deliberately a separate surface, because
-they are coloured filled marks rather than the single-weight, stroke-tinted line
-art the Icons catalogue holds. Mixing them would break the consistent line-art
-look of that catalogue.
+Full-colour brand icons for the infrastructure services people put on system-architecture diagrams (AWS S3, Lambda,
+EC2, Azure Functions, Kubernetes, Postgres, ...). liveknowledge's palette does not offer them: it holds Shapes, Write,
+Concepts and Icons ([Palette top-level categories and bands](palette-top-level-categories.md)). A technology icon
+still arrives in a livedocuments JSON import or an agent's edit, and draws and exports as below. They are a separate catalogue from the Icons category's line art, because they are coloured filled
+marks rather than the single-weight, stroke-tinted line art the Icons catalogue holds.
 
 ## Why a separate category, not more entries in Icons
 
@@ -109,32 +107,12 @@ type TechIconDef = {
 The set is intentionally the services people reach for first; it expands by
 adding `TechIconDef` entries.
 
-## Palette: the Technology tab
+## Palette
 
-A palette category, alongside Shapes / Devices / Icons. It mirrors the Icons tab: a search box over a grid of
-**provider** category tiles you drill into (AWS / Azure / Cloudflare / Firebase
-/ Generic), with a breadcrumb back (see [Browsing the palette by category](palette-category-browse.md), which replaced the provider
-filter dropdown this originally shipped with. Clicking a tile adds the icon at
-the viewport centre; dragging a tile onto the canvas drops it at the pointer.
-
-Unlike the line-art Icons grid (5 across, no captions, since a labelled line icon's
-shape reads on its own), the Technology grid is **3 across with a caption under
-each tile**: the brand glyphs aren't self-explanatory at thumbnail size, so the
-name sits beneath each one. A handful of long names carry a `short` caption
-(`Virtual Machine` → `VM`, `Virtual Network` → `VNet`, `Load Balancer` →
-`Load Bal.`, `Blob Storage` → `Blob`, `SQL Database` → `SQL DB`, `Elasticsearch`
-→ `Elastic`) so they don't truncate to an ambiguous prefix; the full `label` is
-still used for search, the aria-label, and the on-canvas element.
-
-Unlike the Icons tab, a Technology tile is **always a standalone element**: it
-never drops _inside_ a selected shape as an inline icon (a coloured brand tile
-beside a shape's text is not meaningful, and the inline-icon renderer only knows
-line-art prims). It therefore carries its own DnD MIME (`TECH_ICON_DND_MIME`, beside `ICON_DND_MIME` in `../packages/workbench/src/lib/icons.ts`),
-which the canvas drop handler routes to a standalone-icon create and which the
-shape drop target ignores. The same rule holds _after_ placement: dragging an
-existing standalone tech icon over a shape leaves it standalone: the
-icon-fold-into-shape gesture (`useEditorDrag`, which absorbs a dragged line-art
-`icon` shape into the shape beneath it) excludes tech icons via `isTechIconId`.
+No Technology category (above). There is no tech-icon drag type: a technology icon placed on a page is always a
+standalone element, and dragging an existing standalone tech icon over a shape leaves it standalone: the
+icon-fold-into-shape gesture (`useEditorDrag`, which absorbs a dragged line-art `icon` shape into the shape beneath
+it) excludes tech icons via `isTechIconId`.
 
 ## Rendering: `../packages/workbench/src/components/primitives/tech-icon-glyph.tsx`
 

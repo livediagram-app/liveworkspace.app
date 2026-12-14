@@ -60,7 +60,9 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   // a viewer must not be able to inject edits into peers' canvases.
   // The role is the server-verified one (X-Verified-Role, re-stamped
   // in hello), not anything the client claims.
-  const opKind = (op as { kind?: unknown } | null | undefined)?.kind;
+  // An op that is no object names nothing to gate, and every rule below reads its fields: dropped unread.
+  if (typeof op !== 'object' || op === null || Array.isArray(op)) return DROP;
+  const opKind = (op as { kind?: unknown }).kind;
   // System-only ops never relay from a client socket: they're
   // emitted exclusively by the worker via /broadcast (stamped
   // `from: 'system'`). Without this drop, any edit-role peer

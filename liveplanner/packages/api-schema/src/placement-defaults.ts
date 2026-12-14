@@ -17,9 +17,6 @@ import {
   type PlanTabKind,
 } from '@liveplanner/project';
 
-/** The dimensions of a default key, most specific first: the order a create's keys are tried in. */
-export const DEFAULT_KEY_DIMENSIONS = ['template', 'mode'] as const;
-
 /** What a project's first tab was when it was created: a Board, Sheet, Dashboard or Form tab, or `empty` for a
  *  tab of none of those kinds (a blank tab) or no tab at all. */
 export const CREATION_TAB_KINDS = [...PLAN_TAB_KINDS, 'empty'] as const;

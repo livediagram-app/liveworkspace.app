@@ -745,8 +745,8 @@ fillTabId`; `usePaletteCatalogue`, while `useBoardFillingTab()`, swaps its categ
 - **The Plan cover** (`apps/editor/hooks/plan/plan-cover-store.ts`, a module store like `maximised-plan.ts`): `{ fillTabId, fillTabKind,
 planKind }`, published before paint by `usePlanCoverWiring` (called once from `useEditorState`: it memoises
   `fillTabElementOf(activeTab.elements, kind, dashboard)`, and returns `canvasCovered` for the keyboard). Readers subscribe with selectors, so they re-render only when their answer changes: `useCanvasCovered`
-  (maximised or filled: selection chrome, the Map), `useBoardFillingTab` (a board filling the tab: the palette's Cards alone),
-  `useSheetCovering` (a Sheet maximised or filling the tab: the palette hidden), `useFillsTab(id)` (a board or Sheet). `isCanvasCovered()` is the
+  (maximised or filled: selection chrome, the Map),
+  `useSheetCovering` (a Sheet maximised or filling the tab: the zoom controls zoom its cells), `useFillsTab(id)` (a board or Sheet). `isCanvasCovered()` is the
   one covered check, read at a key press too. Neither value is on `PlanContext`, so adding or moving an element never
   changes the context (guarded by `plan-cover-store.test.tsx`: 40 element adds, 0 re-renders).
 - **A filled board**: `PlanBoardView` calls `useBoardMaximised(id, interactive)`:

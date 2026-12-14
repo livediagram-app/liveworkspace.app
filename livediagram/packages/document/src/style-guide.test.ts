@@ -10,7 +10,6 @@ import {
   DIAGRAM_THEME_GUIDE,
   diagramLookById,
   diagramStyleGuideMarkdown,
-  pickDiagramLookByWords,
 } from './style-guide';
 
 describe('diagram style guide', () => {
@@ -35,14 +34,6 @@ describe('diagram style guide', () => {
     expect(diagramLookById('architecture')).toMatchObject({ finish: 'professional' });
     expect(diagramLookById('workshop')?.finish).toBe('marker');
     expect(diagramLookById('draft')?.finish).toBe('sketch');
-  });
-
-  it('picks a look for the words', () => {
-    expect(pickDiagramLookByWords('AWS architecture: API gateway and database')?.id).toBe(
-      'architecture',
-    );
-    expect(pickDiagramLookByWords('Team retro brainstorm')?.id).toBe('workshop');
-    expect(pickDiagramLookByWords('zzz')).toBeUndefined();
   });
 
   it('writes every option into the Markdown', () => {

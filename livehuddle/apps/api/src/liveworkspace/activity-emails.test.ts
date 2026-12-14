@@ -3,7 +3,7 @@ import { accountsServiceFor, type TestAccountsService } from '../test-accounts-s
 import type { Env } from '../types';
 import { reportOwnerActivity as reportActivityOf } from '@liveworkspace/index-app';
 import { accountCredentials } from '../auth/accounts';
-import { claimMilestone, getOwnerEmails } from './emails';
+import { claimMilestone } from './emails';
 
 // This api's send: index-app's report with the accounts credentials (routes/documents.ts, document-outbox.ts).
 const reportOwnerActivity = (env: Env, ownerId: string, at: number) =>
@@ -50,24 +50,7 @@ describe('reportOwnerActivity', () => {
   });
 });
 
-describe('getOwnerEmails / claimMilestone', () => {
-  it('asks once for the accounts among the ids, leaving guests and the unverified out', async () => {
-    accounts.accounts.set('user_a', { name: null, email: 'a@example.test' });
-    accounts.accounts.set('user_b', { name: null, email: null });
-    expect(await getOwnerEmails(env, ['user_a', 'user_b', GUEST])).toEqual({
-      user_a: 'a@example.test',
-    });
-    expect(accounts.calls).toEqual(['POST /emails']);
-    expect(await getOwnerEmails(env, ['user_b'])).toEqual({});
-    expect(await getOwnerEmails(env, [GUEST])).toEqual({});
-    expect(await getOwnerEmails({} as Env, ['user_a'])).toEqual({});
-  });
-
-  it('writes to nobody when liveworkspace is out of reach', async () => {
-    accounts.failWith = 503;
-    expect(await getOwnerEmails(env, ['user_a'])).toEqual({});
-  });
-
+describe('claimMilestone', () => {
   it('claims a milestone once, and never on doubt', async () => {
     accounts.sightings.add('user_a');
     expect(await claimMilestone(env, 'user_a', 'firstShare')).toBe(true);

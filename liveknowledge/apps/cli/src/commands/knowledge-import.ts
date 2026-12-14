@@ -8,7 +8,7 @@
 // the gallery (`![alt](<gallery id>)`), which an archive's are not, so a picture is left as its caption (the app's
 // Import stores them).
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { basename, join, relative, sep } from 'node:path';
+import { basename, join, relative, resolve, sep } from 'node:path';
 import { knowledgePath, resolveDocument, type VerbContext } from '@liveknowledge/agent-verbs';
 import { ApiError } from '@liveworkspace/api-client';
 import {
@@ -238,7 +238,8 @@ export async function importKnowledge(
 
   if (documentId === null) {
     documentId = ctx.newId();
-    const name = input.name ?? basename(input.path).replace(/\.zip$/i, '');
+    // The folder's own name, also for `.` or `docs/..` (a bare basename would name the knowledgebase "." or "..").
+    const name = input.name ?? basename(resolve(input.path)).replace(/\.zip$/i, '');
     await ctx.api.json('/documents', {
       method: 'POST',
       body: JSON.stringify({

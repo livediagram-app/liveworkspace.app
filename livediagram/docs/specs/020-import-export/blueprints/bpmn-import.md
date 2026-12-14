@@ -69,7 +69,9 @@ a task, approximated. `mxgraph.bpmn.data` / `data2`: the data object. `datastore
 ## Errors and edge cases
 
 Every refusal is a `BpmnRefused` with its message, returned as `{ ok: false, error }`; any other error propagates. The
-file picker refuses a file over 5 MB unread with the same message. Non-finite numbers read as 0.
+file picker refuses a file over 5 MB unread with the same message. Non-finite numbers read as 0. A `Bounds` with a
+negative width or height is the same box from its other corner (`x + width`, then the size's magnitude): a shape of
+negative size is one no tab holds.
 
 ## Security and trust
 

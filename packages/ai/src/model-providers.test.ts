@@ -4,7 +4,6 @@ import { openAiErrorResponse, openAiEvents } from './testing/openai';
 import { CLAUDE_MESSAGES_URL } from './claude-request';
 import { ModelCallError, modelFailureWords, type ModelFailureKind } from './model-failure';
 import {
-  DEFAULT_MODEL_PROVIDER,
   MODEL_PROVIDERS,
   callModel,
   isModelProviderId,
@@ -50,7 +49,6 @@ describe('the providers', () => {
   });
 
   it('read a setting stored before there was a choice as Anthropic', () => {
-    expect(DEFAULT_MODEL_PROVIDER).toBe('anthropic');
     expect(modelProvider(null).id).toBe('anthropic');
     expect(modelProvider('gemini').id).toBe('anthropic');
     expect(modelProvider('openai').id).toBe('openai');

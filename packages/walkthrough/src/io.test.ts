@@ -15,7 +15,7 @@ import {
   screenPoint,
   sizeOf,
 } from './bridge';
-import { canRecordHere, recordingType, startRecording, stopStream } from './recorder';
+import { recordingType, startRecording, stopStream } from './recorder';
 
 afterEach(() => {
   document.head.replaceChildren();
@@ -62,8 +62,6 @@ describe('the recorder', () => {
     expect(recordingType(false, undefined)).toBeNull();
     const none = { isTypeSupported: () => false } as unknown as typeof Recorder;
     expect(recordingType(true, none)).toBeNull();
-    expect(canRecordHere(Recorder)).toBe(true);
-    expect(canRecordHere(undefined)).toBe(false);
   });
 
   it('films a longer recording at the rate it is given', () => {

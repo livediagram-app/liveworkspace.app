@@ -59,7 +59,6 @@ import {
   WEB_LIST_CHECKS,
   CHECKLIST_CHECK,
   LEGEND_CHECK,
-  SANKEY_CHECKS,
   shapeIssue,
 } from '@liveworkspace/element-model/shape-field-checks';
 
@@ -211,7 +210,6 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     rule: `an object of at most ${CELL_THREADS_MAX} comment threads keyed by cell (rowId:colId)`,
   },
   LEGEND_CHECK,
-  ...SANKEY_CHECKS,
 ];
 
 // A shape's own issue, its box already checked: the kind is required, the rest optional.

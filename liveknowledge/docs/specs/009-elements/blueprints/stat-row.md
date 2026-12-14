@@ -7,21 +7,20 @@ cited as `Dn`.
 
 Scope, by file:
 
-| File                                                                                  | Role                                                                                                  |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `packages/document/src/web-components.ts`                                             | `StatItem.change`, `STAT_CHANGE_MAX`, `statRowLayout` (value / caption / change rects), `withWebRows` |
-| `../packages/element-model/src/stat-count.ts`                                         | `statTrend`, `statTrendColour`, `parseCountable`, `countFrame`, `STAT_COUNT_MS`                       |
-| `packages/document/src/shape-variants.ts`                                             | The `big-number` variant                                                                              |
-| `packages/document/src/validate-shape.ts`                                             | `stats[].change`, `statCountUp`                                                                       |
-| `packages/document/src/element-types.ts`, `element-fields.ts`                         | `statCountUp`                                                                                         |
-| `packages/document/src/svg-render-web.ts`                                             | The export draws value, caption and change pill from the layout                                       |
-| `packages/document-views/src/state-attribute.ts`                                      | `value caption (change)`                                                                              |
-| `packages/agent-verbs/src/mcp/element-docs.ts`                                        | The element docs                                                                                      |
-| `apps/editor/components/canvas/web/StatRowFace.tsx`                                   | The face, the change pill, `CountUpValue`                                                             |
-| `apps/editor/components/canvas/useCountUp.ts`                                         | The animation-frame count                                                                             |
-| `apps/editor/components/canvas/PresentingContext.tsx`                                 | `PresentingProvider`, `usePresenting`                                                                 |
-| `apps/editor/components/palette/context-menu-web-editors.tsx`                         | The Stats section: change inputs and the Count Up When Presented toggle                               |
-| `apps/editor/components/palette/palette-element-presets.tsx`, `palette-tile-defs.tsx` | The Big Number tile                                                                                   |
+| File                                                          | Role                                                                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `packages/document/src/web-components.ts`                     | `StatItem.change`, `STAT_CHANGE_MAX`, `statRowLayout` (value / caption / change rects), `withWebRows` |
+| `../packages/element-model/src/stat-count.ts`                 | `statTrend`, `statTrendColour`, `parseCountable`, `countFrame`, `STAT_COUNT_MS`                       |
+| `packages/document/src/shape-variants.ts`                     | The `big-number` variant                                                                              |
+| `packages/document/src/validate-shape.ts`                     | `stats[].change`, `statCountUp`                                                                       |
+| `packages/document/src/element-types.ts`, `element-fields.ts` | `statCountUp`                                                                                         |
+| `packages/document/src/svg-render-web.ts`                     | The export draws value, caption and change pill from the layout                                       |
+| `packages/document-views/src/state-attribute.ts`              | `value caption (change)`                                                                              |
+| `packages/agent-verbs/src/mcp/element-docs.ts`                | The element docs                                                                                      |
+| `apps/editor/components/canvas/web/StatRowFace.tsx`           | The face, the change pill, `CountUpValue`                                                             |
+| `apps/editor/components/canvas/useCountUp.ts`                 | The animation-frame count                                                                             |
+| `apps/editor/components/canvas/PresentingContext.tsx`         | `PresentingProvider`, `usePresenting`                                                                 |
+| `apps/editor/components/palette/context-menu-web-editors.tsx` | The Stats section: change inputs and the Count Up When Presented toggle                               |
 
 ## Domain and naming
 

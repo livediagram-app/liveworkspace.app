@@ -50,8 +50,6 @@ export const MODEL_PROVIDERS: readonly ModelProvider[] = [
   },
 ];
 
-export const DEFAULT_MODEL_PROVIDER: KeyProviderId = 'anthropic';
-
 /** Whether `value` names a provider a key can be saved for (built-in AI is never one). */
 export const isModelProviderId = (value: unknown): value is KeyProviderId =>
   MODEL_PROVIDERS.some((p) => p.id === value);

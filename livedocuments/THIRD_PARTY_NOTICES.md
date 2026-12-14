@@ -82,20 +82,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Caveat
-
-- Source: <https://github.com/googlefonts/caveat>, via Google Fonts
-- Used for: the hand lettering in the marketing site's Draw window, served from our own assets as a subset of the
-  glyphs it writes at `apps/marketing/public/fonts/caveat-hero.woff2`
-  (see `apps/marketing/components/hero-draw-copy.ts`).
-- Licence: SIL Open Font License 1.1, full text at <https://openfontlicense.org/open-font-license-official-text/>.
-
-```text
-Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-```
-
 ## Twemoji
 
 - Source: <https://github.com/jdecked/twemoji>, release 15.1.0, served by jsDelivr.

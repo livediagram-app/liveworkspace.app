@@ -1,12 +1,7 @@
 import { BADGE_PRESET_TILES, CARD_PRESET_TILES } from '../palette-element-presets';
 import { BadgePresetGlyph } from '../BadgePresetGlyph';
 import { badgePresetFace } from '@livedesign/design';
-import {
-  lucideFileText,
-  lucideGlobe,
-  lucideImage,
-  lucidePanelTop,
-} from '@liveworkspace/icons/lucide';
+import { lucideFileText, lucideGlobe, lucideImage } from '@liveworkspace/icons/lucide';
 import { Glyph, Prims } from '@livedesign/ui';
 import {
   FigmaTileArt,
@@ -223,20 +218,6 @@ export const ELEMENT_TILES: PaletteTileDef[] = [
       <Glyph size={18} units={24}>
         <circle cx="12" cy="12" r="8.5" />
         <path d="M10.5 9.5 12.5 8v8" />
-      </Glyph>
-    ),
-  },
-  {
-    id: 'tools:frame',
-    blurb: 'A labelled box that groups a section',
-    section: 'build',
-    label: 'Add Frame',
-    description: 'Frame. A titled container you draw around a cluster of elements.',
-    shortcut: 'F',
-    action: { type: 'shape', kind: 'frame' },
-    icon: (
-      <Glyph size={TILE_GLYPH_PX} units={24}>
-        <Prims prims={lucidePanelTop} />
       </Glyph>
     ),
   },

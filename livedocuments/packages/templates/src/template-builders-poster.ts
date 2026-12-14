@@ -8,8 +8,8 @@
 // practical small print.
 //
 // The colours are the poster's own (a navy band, amber accents, a cream sheet), locked against the
-// theme so the design survives a theme switch; the photo is an empty image placeholder
-// (imageId: null), so the template ships no bytes.
+// theme so the design survives a theme switch; the photo is last year's market drawn
+// from shapes (template-sample-pictures.ts), so the template ships no bytes.
 //
 // Pure: () -> Element[], placed on the poster's page (eventPosterPages) whatever centre is passed.
 
@@ -17,6 +17,7 @@ import { pageMargin, type Element, type Page } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import { CARD_SHADOW, iconDisc, lockedFill, panel } from './template-page-design';
 import { pageKits, templatePage } from './template-page-kit';
+import { samplePicture } from './template-sample-pictures';
 
 // The poster's palette.
 const NIGHT = '#1e1b4b';
@@ -135,7 +136,7 @@ function details(k: Kit): Element[] {
       }),
       k.text(textX, top + pad + d + u * 1.5, textW, u * 4, c.value, {
         textBold: true,
-        textScale: 1.25,
+        textScale: 1.4,
         textColor: INK,
       }),
       k.text(textX, top + pad + d + u * 5.5, textW, u * 3.5, c.note, {
@@ -146,7 +147,7 @@ function details(k: Kit): Element[] {
   });
 }
 
-// The photo slot and its badge, then the three highlights under a rule.
+// The photo and its badge, then the three highlights under a rule.
 function body(k: Kit): Element[] {
   const { width: W } = k.box;
   const { u } = k;
@@ -158,7 +159,7 @@ function body(k: Kit): Element[] {
   const colW = (W - gap * 2) / 3;
   const s = u * 10;
   return [
-    k.image(0, photoTop, W, photoH),
+    ...samplePicture(k.image(0, photoTop, W, photoH), 'market'),
     k.shape('stadium', u * 3, photoTop + photoH - u * 9, badgeW, u * 6, {
       label: 'Last year: 3,000 neighbours came',
       textSize: 'sm',
@@ -175,10 +176,11 @@ function body(k: Kit): Element[] {
         }),
         k.text(x, highlightsTop + s + u * 2, colW, u * 5, h.title, {
           textBold: true,
-          textScale: 1.2,
+          textScale: 1.35,
           textColor: INK,
         }),
         k.text(x, highlightsTop + s + u * 8, colW, u * 10, h.body, {
+          textScale: 1.15,
           textColor: MUTED,
         }),
       ];
@@ -195,6 +197,7 @@ function footer(k: Kit, bleed: number): Element[] {
     panel(k, -bleed, top, W + bleed * 2, H - top + bleed, AMBER, { borderRadius: 'none' }),
     k.text(0, top + (H - top + bleed - u * 5) / 2, W, u * 5, FOOTER_LINE, {
       textBold: true,
+      textScale: 1.1,
       textColor: INK,
       textAlignX: 'center',
       textAlignY: 'middle',
@@ -207,5 +210,11 @@ const FOOTER_LINE = 'Free entry · Family friendly · Dogs welcome · riversiden
 export function buildEventPoster(): Element[] {
   const [k] = pageKits(eventPosterPages());
   const bleed = pageMargin(POSTER_PAGE);
-  return [...band(k!, bleed), ...details(k!), ...body(k!), ...footer(k!, bleed)];
+  const { width: W, height: H } = k!.box;
+  // The sheet itself, white and locked as the résumé's is: a poster is printed on white, and on a dark theme's paper
+  // its navy and slate ink would vanish (template-quality.md "Dark mode").
+  const sheet = panel(k!, -bleed, -bleed, W + bleed * 2, H + bleed * 2, PAPER, {
+    borderRadius: 'none',
+  });
+  return [sheet, ...band(k!, bleed), ...details(k!), ...body(k!), ...footer(k!, bleed)];
 }

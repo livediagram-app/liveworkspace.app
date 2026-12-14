@@ -3,7 +3,6 @@ import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { maximisePlanElement, releasePlanElement } from './maximised-plan';
 import {
-  isBoardFillingTab,
   isSheetCovering,
   isCanvasCovered,
   setPlanCover,
@@ -68,24 +67,20 @@ describe('plan-cover-store', () => {
     expect(isCanvasCovered()).toBe(false);
   });
 
-  it('narrows the palette for a board filling the tab, never for a maximised one', () => {
+  it('covers the canvas for a maximised view or board, and a Sheet filling the tab is a Sheet covering', () => {
     act(() => maximisePlanElement('v', 'View'));
     expect(isCanvasCovered()).toBe(true);
-    expect(isBoardFillingTab()).toBe(false);
     act(() => releasePlanElement('v'));
     act(() => maximisePlanElement('b', 'Board'));
     expect(isCanvasCovered()).toBe(true);
-    expect(isBoardFillingTab()).toBe(false);
     act(() => releasePlanElement('b'));
     act(() => setPlanCover({ fillTabId: 'x', fillTabKind: 'Board' }));
-    expect(isBoardFillingTab()).toBe(true);
     expect(isSheetCovering()).toBe(false);
     act(() => setPlanCover({ fillTabId: 's', fillTabKind: 'Sheet' }));
-    expect(isBoardFillingTab()).toBe(false);
     expect(isSheetCovering()).toBe(true);
   });
 
-  // A Sheet covering the canvas hides the palette, maximised or filling its tab; a board keeps it.
+  // A Sheet covers the canvas maximised or filling its tab (its cells take the zoom); a board does not.
   it('counts a maximised Sheet as covering, a maximised board not', () => {
     act(() => maximisePlanElement('s', 'Sheet'));
     expect(isSheetCovering()).toBe(true);

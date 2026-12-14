@@ -3,7 +3,6 @@
 // sending is accounts' (sendPush). Every call here runs off the request's path and never throws into it.
 
 import {
-  createItemReaders,
   createPusher,
   freshCommentsInThreads,
   type PushItem,
@@ -47,10 +46,6 @@ export const pusher = createPusher<Env>({
   teamPeople,
   indexGrants,
 });
-
-// Who may read an item now (@liveworkspace/index-app item-readers.ts): every email, phone notification and notice
-// about one asks it, never an ownerId comparison, so a team item's maker hears nothing once they leave its team.
-export const itemReaders = createItemReaders<Env>({ teamPeople, indexGrants });
 
 const enc = encodeURIComponent;
 
@@ -116,16 +111,3 @@ export async function pushNewComments(
     })),
   );
 }
-
-/** A canvas as the pusher reads it. */
-export const pushItemOf = (document: {
-  id: string;
-  name: string;
-  ownerId: string;
-  teamId?: string | null;
-}): PushItem => ({
-  id: document.id,
-  name: document.name,
-  ownerId: document.ownerId,
-  teamId: document.teamId ?? null,
-});

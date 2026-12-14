@@ -9,7 +9,6 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
-import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import type { CanvasTool, PaletteProps } from './palette.types';
 import { buildCanvasToolOptions } from './canvas-tool-options';
@@ -53,12 +52,10 @@ export function usePaletteCatalogue({
   onAddShape,
   onAddIcon,
   onAddSticker,
-  onAddTechIcon,
   onInsertLibraryItem,
   onAddText,
   onAddSticky,
   onAddTable,
-  onAddAnnotation,
   onAddLinkCard,
   onAddVideo,
   onAddBanner,
@@ -69,9 +66,7 @@ export function usePaletteCatalogue({
   onAddProcess,
   onAddAvatar,
   onAddImage,
-  onAddArrow,
   onBeginFreehand,
-  onBeginHighlighter,
   onBeginMarker,
   onCancelDraw,
   onBeginShapePen,
@@ -108,11 +103,10 @@ export function usePaletteCatalogue({
   };
   const addShape = (kind: import('@livedesign/design').ShapeKind, opts?: AddShapeOptions) =>
     armed(() => onAddShape(kind, opts))();
-  // Icons, stickers and tech icons arm the draw gesture too (they ride the
+  // Icons and stickers arm the draw gesture too (they ride the
   // shape intent carrying the glyph id).
   const addIcon = (iconId: string) => armed(() => onAddIcon(iconId))();
   const addSticker = (stickerId: string) => armed(() => onAddSticker(stickerId))();
-  const addTechIcon = (iconId: string) => armed(() => onAddTechIcon(iconId))();
   // An item from the Library (liveworkspace/docs/specs/006-media/libraries.md) lands at once, like a paste.
   const insertLibraryItem = (item: LibraryInsertItem<unknown>) =>
     armed(() => onInsertLibraryItem(item))();
@@ -120,17 +114,9 @@ export function usePaletteCatalogue({
     armed(() => onAddText(preset))();
   const addSticky = armed(onAddSticky);
   const addTable = armed(onAddTable);
-  // The annotation is the ONE tile that still places instantly (docs/specs/009-elements/annotations.md): a
-  // fixed 44x44 marker has no box to draw.
-  const addAnnotation = armed(onAddAnnotation);
   const addLinkCard = armed(onAddLinkCard);
   const addVideo = (provider?: EmbedProvider) => armed(() => onAddVideo(provider))();
-  // Components arm the draw gesture (tap-or-drag) and close a popover
-  // palette so the canvas is clear to draw on.
-  const addArrow = (ends?: import('@livedesign/design').ArrowEnds) =>
-    armed(() => onAddArrow(ends))();
   const beginFreehand = armed(onBeginFreehand);
-  const beginHighlighter = armed(onBeginHighlighter);
   const beginMarker = (penId: WhiteboardPenId, once?: boolean) =>
     armed(() => (once ? onBeginMarker(penId, true) : onBeginMarker(penId)))();
   const beginShapePen = armed(onBeginShapePen);
@@ -160,22 +146,18 @@ export function usePaletteCatalogue({
     addShape,
     addText,
     beginFreehand,
-    beginHighlighter,
     beginMarker,
     beginShapePen,
     beginPolygon,
     beginPath,
-    addArrow,
     addSticky,
     addTable,
     addImage,
-    addAnnotation,
     addLinkCard,
     addVideo,
     addSticker,
     addComponent,
     addIcon,
-    addTechIcon,
     beginFill: beginFillTool ? (fill) => armed(() => beginFillTool(fill))() : undefined,
     cancelDraw: onCancelDraw,
     hasImage: !!onAddImage,
@@ -203,10 +185,6 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
-  // Technology tab (docs/specs/010-palette/technology-icons.md): full-colour brand icons. Mirrors the Icons
-  // tab — a search box over provider categories.
-  const [techQuery, setTechQuery] = useState('');
-  const techResults = searchTechIcons(techQuery, 'all');
 
   // Ordered by BAND (docs/specs/010-palette/palette-top-level-categories.md): Common, then Decorate, then Dynamic
   // (the headings CATEGORY_BANDS names).
@@ -251,10 +229,6 @@ export function usePaletteCatalogue({
     loading: !iconCatalogsLoaded,
     addSticker,
     stickerResults,
-    addTechIcon,
-    techQuery,
-    setTechQuery,
-    techResults,
   });
 
   // The canvas-tool picker's options, and its change handler: 'zen' is an

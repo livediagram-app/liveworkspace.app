@@ -13,7 +13,6 @@ import {
   isLivePoster,
   isLiveTab,
   LIVE_TAB_CHECK,
-  withoutLiveItem,
 } from './live-item';
 
 describe('a live embed link', () => {
@@ -76,17 +75,6 @@ describe('a live embed link', () => {
     expect(firstFieldIssue({ livePoster: 'data:text/html,hi' }, LIVE_EMBED_CHECKS)?.field).toBe(
       'livePoster',
     );
-  });
-
-  it('drops the link for a Community copy and keeps the snapshot', () => {
-    const el = {
-      id: 'e',
-      liveItem: { app: 'liveplanner' as const, itemId: 'p' },
-      liveName: 'Plan',
-    };
-    expect(withoutLiveItem(el)).toEqual({ id: 'e', liveName: 'Plan' });
-    const plain = { id: 'f' } as { id: string; liveItem?: unknown };
-    expect(withoutLiveItem(plain)).toBe(plain);
   });
 });
 

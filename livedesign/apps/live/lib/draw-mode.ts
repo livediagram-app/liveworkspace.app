@@ -24,7 +24,7 @@ import {
 // element type from the same gesture.
 export type PendingDraw =
   // `iconId` (+ seed `label`) ride the shape intent for the `icon` kind, so a
-  // palette icon / tech icon draws to size exactly like a shape (tap to drop,
+  // palette icon draws to size exactly like a shape (tap to drop,
   // drag to size) instead of dropping at a fixed size.
   // `stickerId` rides the same intent for the `sticker` kind (docs/specs/010-palette/stickers.md), the
   // way `iconId` does for `icon`.
@@ -70,10 +70,7 @@ export type PendingDraw =
   // gestural by definition) and the gesture collects a
   // stream of pointer samples during the drag, simplified +
   // smoothed on release into a FreehandElement (see docs/specs/008-canvas/canvas-and-palette.md Pencil
-  // (freehand) subsection, docs/specs/006-design/design-structure.md FreehandElement). The
-  // 'highlighter' variant (docs/specs/008-canvas/highlighter.md) rides the same gesture but
-  // commits the marker recipe: no shape recognition, no
-  // close-to-fill, wide translucent stroke.
+  // (freehand) subsection, docs/specs/006-design/design-structure.md FreehandElement).
   //
   // 'shape-pen' (docs/specs/008-canvas/two-pens.md) is the same gesture WITH recognition: a rough
   // circle becomes a circle. Recognition used to be a toggle in the pen's
@@ -81,10 +78,6 @@ export type PendingDraw =
   // to check before every stroke. It is now which pen you picked, so the
   // answer is the tile you clicked.
   | { type: 'freehand'; variant?: 'shape-pen' }
-  // The Highlighter tile's arm (docs/specs/008-canvas/highlighter.md): the colour and width the
-  // stroke lands in ride the intent, set from the Quick Style bar's Highlighter rows, so the
-  // preview and the commit read them where they already read the arm. Absent: Yellow / Medium.
-  | { type: 'freehand'; variant: 'highlighter'; colour?: string; width?: number }
   // A marker (docs/specs/023-draw-mode/drawing-tools.md "Markers"), picked up from a logo page's
   // Draw or the Toolbar strip's Search: the marker's colour (null = the canvas ink) and width in px.
   | {
@@ -155,7 +148,7 @@ export function opensForTyping(intent: PendingDraw): boolean {
 
 // A pen whose own tile says it is in hand: a marker (docs/specs/023-draw-mode/drawing-tools.md
 // "Markers") and the Path tool (docs/specs/023-draw-mode/path-tool.md). Neither wears the one-shot
-// banner. The highlighter is a one-shot Draw tile (docs/specs/008-canvas/highlighter.md), so it does.
+// banner.
 export function isHeldPenIntent(intent: PendingDraw | null | undefined): boolean {
   return (intent?.type === 'freehand' && intent.variant === 'whiteboard') || isPathIntent(intent);
 }
@@ -217,9 +210,7 @@ export function drawBannerMessage(intent: PendingDraw, isMobile: boolean): strin
       return `${press} to drop or drag to draw ${COMPONENT_LABELS[intent.kind]}`;
     case 'freehand':
       // Freehand is gestural only (no tap-to-drop): it collects the
-      // pointer stream, so it keeps the bare "Drag to draw". The
-      // highlighter variant never closes, so it skips the hint.
-      if (intent.variant === 'highlighter') return 'Drag to highlight';
+      // pointer stream, so it keeps the bare "Drag to draw".
       // The shape pen says what it will do, since that is the whole
       // difference between it and Freehand (docs/specs/008-canvas/two-pens.md).
       if (intent.variant === 'shape-pen')
@@ -322,14 +313,6 @@ export function drawIntentCursor(intent: PendingDraw): string {
     );
   }
   if (intent.type === 'freehand') {
-    if (intent.variant === 'highlighter') {
-      // Marker glyph: a chisel-tip body with a SOLID YELLOW tip over a
-      // bold yellow underline band, so the cursor reads "highlighter"
-      // at a glance rather than another black pen nib.
-      return drawCursorFromGlyph(
-        `<path d="M15 20 L20 15 L23 18 L18 23 Z" fill="rgb(253 224 71)" stroke="black" stroke-width="1.3" stroke-linejoin="round" /><path d="M20 15 L22 12 L25 15 L23 18 Z" fill="none" stroke="black" stroke-width="1.3" stroke-linejoin="round" /><path d="M12 26 H24" stroke="rgb(250 204 21)" stroke-width="4" stroke-linecap="round" />`,
-      );
-    }
     if (intent.variant === 'whiteboard') {
       // The marker's crosshair and nib, in its colour on the light canvas.
       return penCursor(penColourCss(intent.colour, 'light', 'rgb(28 25 23)'), 'light');

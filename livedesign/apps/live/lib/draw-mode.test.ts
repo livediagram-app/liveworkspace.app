@@ -19,7 +19,6 @@ import {
 // functions while the sweeps below walked straight past them.
 type FreehandVariant = NonNullable<Extract<PendingDraw, { type: 'freehand' }>['variant']>;
 const FREEHAND_VARIANTS: Record<FreehandVariant, PendingDraw> = {
-  highlighter: { type: 'freehand', variant: 'highlighter' },
   'shape-pen': { type: 'freehand', variant: 'shape-pen' },
   whiteboard: { type: 'freehand', variant: 'whiteboard', colour: null, width: 4 },
 };
@@ -175,17 +174,6 @@ describe('drawBannerMessage', () => {
     );
   });
 
-  it('gives the highlighter variant its own copy with no close hint', () => {
-    // The highlighter never closes / fills (docs/specs/008-canvas/highlighter.md), so both viewports
-    // get the same short copy.
-    expect(drawBannerMessage({ type: 'freehand', variant: 'highlighter' }, false)).toBe(
-      'Drag to highlight',
-    );
-    expect(drawBannerMessage({ type: 'freehand', variant: 'highlighter' }, true)).toBe(
-      'Drag to highlight',
-    );
-  });
-
   it('describes the polygon click-to-place gesture, shortened on mobile', () => {
     expect(drawBannerMessage({ type: 'polygon' }, false)).toBe(
       'Click to place points, click the start to close, double-click to finish',
@@ -255,17 +243,16 @@ describe('drawIntentCursor', () => {
   });
 
   it('gives each pen variant its own cursor', () => {
-    // Three pens share the freehand intent and each has its own glyph — the
-    // highlighter's marker, the shape pen's nib-plus-dashed-square, and the
-    // plain nib. If any two collided, the cursor would stop telling you
-    // which pen is armed, which is the one thing it is there to do.
+    // The pens share the freehand intent and each has its own glyph: the
+    // shape pen's nib-plus-dashed-square, and the plain nib. If the two collided,
+    // the cursor would stop telling you which pen is armed, which is the one
+    // thing it is there to do.
     const cursors = [
       drawIntentCursor({ type: 'freehand' }),
-      drawIntentCursor({ type: 'freehand', variant: 'highlighter' }),
       drawIntentCursor({ type: 'freehand', variant: 'shape-pen' }),
     ];
     for (const c of cursors) expect(isInlineSvgCursor(c)).toBe(true);
-    expect(new Set(cursors).size).toBe(3);
+    expect(new Set(cursors).size).toBe(2);
   });
 
   it('never returns an empty or inherited ("auto") cursor', () => {
@@ -285,12 +272,6 @@ describe('opensForTyping', () => {
   it('leaves a sticky and a shape selected, not typing', () => {
     expect(opensForTyping({ type: 'sticky' })).toBe(false);
     expect(opensForTyping({ type: 'shape', kind: 'square' })).toBe(false);
-  });
-});
-
-describe('the Highlighter (docs/specs/008-canvas/highlighter.md)', () => {
-  it('is a one-shot arm, not a held pen: it wears the mode banner', () => {
-    expect(isHeldPenIntent({ type: 'freehand', variant: 'highlighter' })).toBe(false);
   });
 });
 

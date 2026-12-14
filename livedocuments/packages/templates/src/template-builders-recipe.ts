@@ -10,7 +10,7 @@
 //      and a tip to finish.
 //
 // The colours are the card's own (terracotta on a warm cream) and locked against the theme; the
-// photo is an empty image placeholder (imageId: null), so the template ships no bytes.
+// photo is the dish drawn from shapes (template-sample-pictures.ts), so the template ships no bytes.
 //
 // Pure: () -> Element[], placed on the card's pages (recipeCardPages) whatever centre is passed.
 
@@ -19,6 +19,7 @@ import type { Kit } from './page-layout-kit';
 import { CARD_SHADOW, iconDisc, lockedFill, panel } from './template-page-design';
 import { pageKits, templatePage } from './template-page-kit';
 import { themeGradientBackground } from './template-backgrounds';
+import { samplePicture } from './template-sample-pictures';
 
 const TERRACOTTA = '#c2410c';
 const TOMATO = '#ea580c';
@@ -92,7 +93,7 @@ function dish(k: Kit): Element[] {
       textScale: 1.2,
       textColor: MUTED,
     }),
-    k.image(0, photoTop, W, photoH),
+    ...samplePicture(k.image(0, photoTop, W, photoH), 'dish'),
     k.shape('sticker', W - u * 13, photoTop - u * 4, u * 15, u * 15, {
       stickerId: 'emoji-herb',
       rotation: 12,

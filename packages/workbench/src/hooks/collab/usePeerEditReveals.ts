@@ -43,9 +43,6 @@ export type PeerEditFeed = {
   ) => void;
 };
 
-/** The setting's stored key, shared by every editor (packages/settings COMMON_SETTING_KEYS). */
-export const HIGHLIGHT_PEER_CHANGES_KEY = 'highlightPeerChanges';
-
 export const highlightPeerChangesOn = (): boolean =>
   workbench.readPreferences().highlightPeerChanges !== false;
 

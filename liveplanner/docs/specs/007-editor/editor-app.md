@@ -201,7 +201,7 @@ Its confirm button is the brand primary button for every action, a delete includ
 
 ## Element dialogs and popovers
 
-A dialog or popover opened for one element (its link, a table cell's link, line data, code, Sankey Flows, a
+A dialog or popover opened for one element (its link, a table cell's link, line data, code, a
 Sequence, comments, an action, a note) shows only while it can be shown for that element:
 the element is on the active tab, of the kind the dialog edits, and the session may still use it. The moment that
 stops being true (a collaborator deletes the element, an undo takes it away, the tab changes, the element locks, the

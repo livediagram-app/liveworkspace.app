@@ -1,4 +1,3 @@
-import { requestPaletteCategory } from '@/lib/palette-category-request';
 import {
   DEFAULT_TEXT_PRESET,
   type ComponentKind,
@@ -25,23 +24,19 @@ export type PaletteTileActions = {
   addShape: (kind: ShapeKind, opts?: AddShapeOptions) => void;
   addText: (preset?: TextPresetId) => void;
   beginFreehand: () => void;
-  beginHighlighter: () => void;
   beginShapePen: () => void;
   beginPolygon: () => void;
   beginPath: () => void;
-  addArrow: (ends?: import('@livedesign/design').ArrowEnds) => void;
   addSticky: () => void;
   addTable: () => void;
   addImage: () => void;
-  addAnnotation: () => void;
   addLinkCard: () => void;
   addVideo: (provider?: EmbedProvider) => void;
   addSticker: (stickerId: string) => void;
   addComponent: (kind: ComponentKind) => void;
-  // Dynamic icon tiles (palette-dynamic-tiles, the Toolbar strip): drop a single line-art /
-  // Technology catalogue icon, same handlers the Icons / Technology tabs use.
+  // Dynamic icon tiles (palette-dynamic-tiles, the Toolbar strip): drop a single line-art
+  // catalogue icon, the same handler the Icons tab uses.
   addIcon: (iconId: string) => void;
-  addTechIcon: (iconId: string) => void;
   // Picks up one of the markers (a logo page's Draw, the Toolbar strip's Search, palette-marker-tiles).
   beginMarker: (penId: WhiteboardPenId, once?: boolean) => void;
   // Picks up the Fill tool in a colour (a logo page's Draw in the category flyout); absent outside an
@@ -79,8 +74,6 @@ export function tileHandler(
       return () => actions.addText(a.preset);
     case 'freehand':
       return actions.beginFreehand;
-    case 'highlighter':
-      return actions.beginHighlighter;
     case 'shape-pen':
       return actions.beginShapePen;
     case 'polygon':
@@ -92,17 +85,12 @@ export function tileHandler(
       const begin = actions.beginFill;
       return begin ? () => begin(a.fill) : () => {};
     }
-    case 'arrow':
-      // The Arrow tile's pointer, or the Line tile's none (canvas-and-palette.md "Arrows and lines").
-      return () => actions.addArrow(a.ends);
     case 'sticky':
       return () => actions.addSticky();
     case 'table':
       return actions.addTable;
     case 'image':
       return actions.addImage;
-    case 'annotation':
-      return actions.addAnnotation;
     case 'link-card':
       return actions.addLinkCard;
     case 'video':
@@ -113,19 +101,13 @@ export function tileHandler(
       return () => actions.addComponent(a.kind);
     case 'icon':
       return () => actions.addIcon(a.iconId);
-    case 'tech-icon':
-      return () => actions.addTechIcon(a.iconId);
     case 'marker':
       return () => (a.once ? actions.beginMarker(a.penId, true) : actions.beginMarker(a.penId));
-    case 'open':
-      // Off the strip (which opens its popover itself) an opener moves the palette to its category.
-      return () => requestPaletteCategory(a.category);
   }
 }
 
 // Whether this tile is the armed draw-to-size intent (the pressed
-// highlight). Only the annotation drops immediately and never arms, so it is
-// the only kind with no active state (docs/specs/008-canvas/canvas-and-palette.md "Placement on add").
+// highlight; docs/specs/008-canvas/canvas-and-palette.md "Placement on add").
 export function tileActive(
   def: PaletteTileDef,
   pendingDraw: PendingDraw | null | undefined,
@@ -143,12 +125,10 @@ export function tileActive(
       );
     case 'component':
       return pendingDraw.type === 'component' && pendingDraw.kind === a.kind;
-    // The three pens share the freehand intent, split by the variant
+    // The pens share the freehand intent, split by the variant
     // payload — each tile lights only for its own arm (docs/specs/008-canvas/two-pens.md).
     case 'freehand':
       return pendingDraw.type === 'freehand' && pendingDraw.variant === undefined;
-    case 'highlighter':
-      return pendingDraw.type === 'freehand' && pendingDraw.variant === 'highlighter';
     case 'shape-pen':
       return pendingDraw.type === 'freehand' && pendingDraw.variant === 'shape-pen';
     // The Media tab has a tile per service and they all arm one `video`
@@ -168,10 +148,8 @@ export function tileActive(
     // glyph id), but their catalogues are open-ended and the picker tabs
     // render thousands of tiles, so pressed-state matching per glyph buys
     // nothing the mode banner and cursor don't already say.
-    case 'annotation':
     case 'sticker':
     case 'icon':
-    case 'tech-icon':
       return false;
     // A marker in hand: the whiteboard pen intent in this pen's colour and width.
     case 'marker':

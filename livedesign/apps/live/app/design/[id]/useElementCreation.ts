@@ -2,7 +2,6 @@ import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { type Dispatch, type SetStateAction } from 'react';
 import {
   acceptsInlineIcon,
-  createAnnotation,
   type EmbedProvider,
   applyShapeVariant,
   withInlineIcon,
@@ -25,12 +24,10 @@ import { useArrowConnect } from '@/app/design/[id]/useArrowConnect';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 
-// Palette element-creation handlers, lifted out of editor-page.tsx. Nearly
-// every element arms the combined add gesture (beginDraw, from
-// useShapeDrawing) — the canvas then drops it at default size on a tap or
-// sizes it on a drag. The ANNOTATION alone drops at the viewport centre via
-// addBoxed (from useElementHelpers): a fixed 44x44 marker has no box to size,
-// so there is nothing for the drag to decide (docs/specs/008-canvas/canvas-and-palette.md "Placement on add").
+// Palette element-creation handlers, lifted out of editor-page.tsx. Every
+// element arms the combined add gesture (beginDraw, from useShapeDrawing): the
+// canvas then drops it at default size on a tap or sizes it on a drag
+// (docs/specs/008-canvas/canvas-and-palette.md "Placement on add").
 
 export function useElementCreation(opts: {
   editsBlocked: boolean;
@@ -46,7 +43,6 @@ export function useElementCreation(opts: {
   commitTabs: (updater: (tabs: Tab[]) => Tab[]) => void;
   setSelectedId: SetState<string | null>;
   setEditingId: SetState<string | null>;
-  addBoxed: <T extends BoxedElement>(make: (x: number, y: number) => T) => void;
   addBoxedAt: <T extends BoxedElement>(
     canvasX: number,
     canvasY: number,
@@ -73,7 +69,6 @@ export function useElementCreation(opts: {
     commitTabs,
     setSelectedId,
     setEditingId,
-    addBoxed,
     addBoxedAt,
     beginDraw,
     styleNewElement,
@@ -105,7 +100,7 @@ export function useElementCreation(opts: {
     // If a regular shape is selected, drop the icon INSIDE it (beside the
     // label) rather than spawning a standalone icon element — the same
     // "operate on the current selection" intent the size-inheritance in
-    // addBoxed already follows. `acceptsInlineIcon` excludes the dedicated
+    // the combined add gesture already follows. `acceptsInlineIcon` excludes the dedicated
     // 'icon' shape (an icon-on-an-icon is meaningless) AND frames (a frame
     // is a container — an icon dropped with a frame selected becomes a
     // standalone element you place inside it, see docs/specs/009-elements/annotations.md).
@@ -147,22 +142,6 @@ export function useElementCreation(opts: {
     beginDraw({ type: 'shape', kind: 'sticker', stickerId });
   };
 
-  // Technology (brand) icon (docs/specs/010-palette/technology-icons.md). Reuses the 'icon' shape kind but is
-  // ALWAYS a standalone element — never dropped inside a selected shape as
-  // an inline icon (a coloured brand tile beside a shape's text is not
-  // meaningful, and the inline-icon renderer only knows line-art prims). The
-  // distinct 'TechIcon' telemetry type separates architecture-icon usage
-  // from line-art icons while reusing the closed Element/Added pair.
-  const addTechIcon = (iconId: string) => {
-    if (editsBlocked) return;
-    // Seed the label with the catalogue name (e.g. "S3", "EKS") so the icon
-    // lands self-describing; the user can clear / rename it like any label.
-    // Arm a draw-to-size gesture (tap to drop, drag to size) like a shape;
-    // telemetry fires on commit (see useShapeDrawing.commitDraw).
-    const label = getTechIcon(iconId)?.label ?? '';
-    beginDraw({ type: 'shape', kind: 'icon', iconId, label });
-  };
-
   // A 3x3 table, drawn to size like a shape. It used to drop at the viewport
   // centre on the reasoning that "the grid sizes itself" — but the grid
   // divides whatever box it is given, so the box was always the user's to
@@ -171,15 +150,6 @@ export function useElementCreation(opts: {
   const addTable = () => {
     if (editsBlocked) return;
     beginDraw({ type: 'table' });
-  };
-
-  // A note marker (docs/specs/009-elements/annotations.md) dropped at the viewport centre (no
-  // draw-to-size: it's a fixed-size marker, not a box you drag out). The
-  // user clicks it afterwards to add the note text.
-  const addAnnotation = () => {
-    if (editsBlocked) return;
-    addBoxed((x, y) => createAnnotation(x, y));
-    track('Element', 'Added', titleCaseType('annotation'));
   };
 
   // A link-card / bookmark (docs/specs/009-elements/link-cards.md), drawn to size. The card starts empty
@@ -327,8 +297,8 @@ export function useElementCreation(opts: {
               ...(defaultIconAnimation(iconId)
                 ? { iconAnimation: defaultIconAnimation(iconId) }
                 : {}),
-              // Tech icons land self-describing (S3, EKS, ...) on drag too,
-              // matching the click-to-add addTechIcon path — and unlocked:
+              // A Technology mark (docs/specs/010-palette/technology-icons.md, no palette tile in this editor, so
+              // only if one arrives by id) lands self-describing (S3, EKS, ...) and unlocked:
               // the mark renders at a fixed size (docs/specs/010-palette/technology-icons.md), so the aspect
               // lock would only fight resizing the caption room.
               ...(isTechIconId(iconId)
@@ -352,7 +322,7 @@ export function useElementCreation(opts: {
         },
       },
     );
-    // A tech-icon id maps to its own telemetry type (see addTechIcon);
+    // A tech-icon id maps to its own telemetry type ('TechIcon');
     // line-art icons + shapes use the kind.
     track(
       'Element',
@@ -388,9 +358,7 @@ export function useElementCreation(opts: {
     addShape,
     addIcon,
     addSticker,
-    addTechIcon,
     addTable,
-    addAnnotation,
     addLinkCard,
     addVideo,
     addImage,

@@ -36,10 +36,6 @@ export type PaletteProps = {
   // Sticker (docs/specs/010-palette/stickers.md) — its own element kind, so its own handler: unlike an
   // icon it never folds into the selected shape.
   onAddSticker: (stickerId: string) => void;
-  // Drops a Technology (brand) icon (docs/specs/010-palette/technology-icons.md) as a STANDALONE 'icon'
-  // element carrying the chosen tech-catalogue id. Picked from the
-  // Technology tab's searchable grid; never dropped inside a shape.
-  onAddTechIcon: (iconId: string) => void;
   // Places an item from the Library (liveworkspace/docs/specs/006-media/libraries.md).
   onInsertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
   // A Write text style; none, a Paragraph.
@@ -47,8 +43,6 @@ export type PaletteProps = {
   onAddSticky: () => void;
   // Drop a 3x3 editable table at the viewport centre.
   onAddTable: () => void;
-  // Drop a note marker (annotation) at the viewport centre. See docs/specs/009-elements/annotations.md.
-  onAddAnnotation: () => void;
   // Drop a link-card / bookmark at the viewport centre. See docs/specs/009-elements/link-cards.md.
   onAddLinkCard: () => void;
   onAddVideo: (provider?: EmbedProvider) => void;
@@ -68,19 +62,11 @@ export type PaletteProps = {
   // Image palette entry hides when the handler is missing. See
   // docs/specs/009-elements/images.md.
   onAddImage?: () => void;
-  // Drops a horizontal arrow at the viewport centre with no pointers
-  // on either end by default (i.e. a plain line). Users can flip the
-  // arrowEnds afterwards via the Pointer accordion.
-  // `ends`: the Arrow tool's pointer at its end by default, `'none'` for the Line tool.
-  onAddArrow: (ends?: import('@livedesign/design').ArrowEnds) => void;
   // Pencil tool: enters one-shot freehand draw mode. Unlike the
   // other add-element callbacks, this never drops at the viewport
   // centre, the pencil is gestural by design. See docs/specs/008-canvas/canvas-and-palette.md Pencil
   // (freehand) subsection.
   onBeginFreehand: () => void;
-  // Highlighter (docs/specs/008-canvas/highlighter.md): the pencil gesture with the marker
-  // variant. Same one-shot arm semantics as onBeginFreehand.
-  onBeginHighlighter: () => void;
   // Picks up one of the markers (a logo page's Draw, or the Toolbar strip's Search,
   // docs/specs/007-editor/toolbar-layout.md "Search: every element type").
   // `once`: picked up for one stroke (a logo page's palette), else held until put down.
@@ -93,7 +79,7 @@ export type PaletteProps = {
   // The Path tool (docs/specs/023-draw-mode/path-tool.md), a logo page's Pen in the palette.
   onBeginPath: () => void;
   // Currently-queued draw-to-size intent, or null. When set, the
-  // matching palette button (shape, text, sticky, image, arrow)
+  // matching palette button (shape, text, sticky, image)
   // renders pressed so the user can see what's queued for the next
   // canvas drag. Only populated when user-preferences.drawToAdd is
   // on; otherwise null and no button shows the pressed treatment.

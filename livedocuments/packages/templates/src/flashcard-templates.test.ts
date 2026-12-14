@@ -22,7 +22,11 @@ describe('flashcard templates', () => {
       expect(new Set(flows).size).toBe(flows.length);
       for (const flow of flows) {
         const doc = out.articles![flow]!;
-        expect(doc.style).toEqual({ margins: 'narrow' });
+        expect(doc.style).toEqual({
+          margins: 'narrow',
+          textSize: 'large',
+          paragraphSpacing: 'wide',
+        });
         expect(doc.blocks[0]).toMatchObject({ type: 'paragraph', style: 'title' });
         expect(flashcardWordCount(doc)).toBeLessThanOrEqual(110);
         const ids = doc.blocks.map((b) => b.id);

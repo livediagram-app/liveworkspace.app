@@ -27,10 +27,6 @@ export function isCommunityReportReason(value: unknown): value is CommunityRepor
   return typeof value === 'string' && REASON_IDS.has(value);
 }
 
-export function communityReportReasonType(id: CommunityReportReason): string {
-  return COMMUNITY_REPORT_REASONS.find((r) => r.id === id)!.type;
-}
-
 // ---------------------------------------------------------------------
 // Limits (blueprint §2)
 // ---------------------------------------------------------------------

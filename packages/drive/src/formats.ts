@@ -1,6 +1,5 @@
 // The file each app's item becomes in Google Drive (liveworkspace/docs/specs/005-drive/drive.md "The file"): one place for the
 // envelope kind, the MIME type and the extension, so the service and every app's export and import doors agree.
-import type { AppSiteId } from '@liveworkspace/sites';
 
 export type AppFileFormat = {
   // The app's name, as `@liveworkspace/sites` names it.
@@ -59,9 +58,6 @@ export const APP_NAMES = Object.keys(APP_FILE_FORMATS) as AppName[];
 
 export const isAppName = (value: unknown): value is AppName =>
   typeof value === 'string' && Object.hasOwn(APP_FILE_FORMATS, value);
-
-/** The app a site belongs to: `liveplanner.app` → `liveplanner`. */
-export const appNameOfSite = (site: AppSiteId): AppName => site.replace(/\.app$/, '') as AppName;
 
 /** The format whose MIME type this is, or null. */
 export function formatOfMime(mimeType: string): AppFileFormat | null {

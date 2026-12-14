@@ -6,23 +6,23 @@ small modules beside it. Each rule below names its home.
 
 ## Domain and naming
 
-| Term                  | Identifier                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| flashcard (page kind) | `PageKind` `'flashcard'`; `isFlashcardPage`, `newFlashcardPage`, `packages/document/src/page.ts`                |
-| card size             | `PageSizeId` `'card'` (540 x 900, `landscapeOnly`), `FLASHCARD_PAGE_SIZE_IDS`, `pageSizesFor('flashcard')`      |
-| stack                 | `isFlashcardStack(pages)` (the tab's kind is `flashcard`)                                                       |
-| a card's writing      | `newFlashcardFlow`, `packages/document/src/article-pages.ts`                                                    |
-| speaking time         | `flashcardWordCount`, `flashcardSpeakingSeconds`, `speakingTimeLabel`, `packages/document/src/flashcards.ts`    |
-| text only             | `isFlashcardBlock`, `flashcardBlocks` (writing); `guardFlashcards` (`packages/document/src/flashcard-guard.ts`) |
-| split                 | `canSplitFlashcardAt`, `withFlashcardSplit`, `FlashcardSplitRefusal`                                            |
-| card added            | `withFlashcardAdded`; `pageAdded(tab, 'flashcard', id, flow)`                                                   |
-| card in front         | `PagesModeView.cardStage` (`apps/editor/hooks/editor/usePagesMode.ts`), `cardInFrontOf`, `cardStageOf`          |
-| the stage             | `flashcardStage(view)`, `apps/editor/lib/flashcard-stack.ts`: the view narrowed to the card in front            |
-| the stack behind      | `stackSheets(rect, behind)` (same module); drawn by `FlashcardStack` (`components/canvas/FlashcardStack.tsx`)   |
-| flip                  | `pictureCard(page)`, `flipCard(from, to, forward)`, `apps/editor/lib/flashcard-flip.ts`                         |
-| footer                | `FlashcardFooter` (`components/canvas/FlashcardStack.tsx`)                                                      |
-| too long              | `FlowLayout.overflowFrom` (`ArticleEditor`), `flashcard-overflow-store.ts`, `FlashcardTooLong`                  |
-| palette kind          | `PaletteKind` `'flashcard'` (`apps/editor/lib/palette-kind.ts`)                                                 |
+| Term                  | Identifier                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| flashcard (page kind) | `PageKind` `'flashcard'`; `isFlashcardPage`, `newFlashcardPage`, `packages/document/src/page.ts`              |
+| card size             | `PageSizeId` `'card'` (540 x 900, `landscapeOnly`), `FLASHCARD_PAGE_SIZE_IDS`, `pageSizesFor('flashcard')`    |
+| stack                 | `isFlashcardStack(pages)` (the tab's kind is `flashcard`)                                                     |
+| a card's writing      | `newFlashcardFlow`, `packages/document/src/article-pages.ts`                                                  |
+| speaking time         | `flashcardWordCount`, `flashcardSpeakingSeconds`, `speakingTimeLabel`, `packages/document/src/flashcards.ts`  |
+| text only             | `isFlashcardBlock`, `flashcardCut` (writing); `guardFlashcards` (`packages/document/src/flashcard-guard.ts`)  |
+| split                 | `canSplitFlashcardAt`, `withFlashcardSplit`, `FlashcardSplitRefusal`                                          |
+| card added            | `withFlashcardAdded`; `pageAdded(tab, 'flashcard', id, flow)`                                                 |
+| card in front         | `PagesModeView.cardStage` (`apps/editor/hooks/editor/usePagesMode.ts`), `cardInFrontOf`, `cardStageOf`        |
+| the stage             | `flashcardStage(view)`, `apps/editor/lib/flashcard-stack.ts`: the view narrowed to the card in front          |
+| the stack behind      | `stackSheets(rect, behind)` (same module); drawn by `FlashcardStack` (`components/canvas/FlashcardStack.tsx`) |
+| flip                  | `pictureCard(page)`, `flipCard(from, to, forward)`, `apps/editor/lib/flashcard-flip.ts`                       |
+| footer                | `FlashcardFooter` (`components/canvas/FlashcardStack.tsx`)                                                    |
+| too long              | `FlowLayout.overflowFrom` (`ArticleEditor`), `flashcard-overflow-store.ts`, `FlashcardTooLong`                |
+| palette kind          | `PaletteKind` `'flashcard'` (`apps/editor/lib/palette-kind.ts`)                                               |
 
 ## Constants and configuration
 
@@ -135,7 +135,7 @@ card)`, tracks `Tab · Changed · FlashcardSplit`. The page panel's action row s
 - `PageSizeId` gains `'card'` and `PageKind` gains `'flashcard'`: every `Record<PageKind, …>` names it (labels, events,
   tours, help, Apply to All nouns, size tiles).
 - Agents: `change_pages` `add` takes `kind: 'flashcard'`; `write_article` on a stack writes a card (a new one when no
-  card is named), dropping zones and page breaks (`flashcardBlocks`). Size `card` is listed in the size enum.
+  card is named), dropping zones and page breaks (`flashcardCut`). Size `card` is listed in the size enum.
 - `FlowLayout` gains `overflowFrom?: string | null`.
 
 ## Errors and edge cases

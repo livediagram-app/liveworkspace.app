@@ -2,7 +2,7 @@
 // and its view, the sources it reads and saves through, and the logo fitting.
 export { BrandKitEditor, readHex } from './BrandKitEditor';
 export { BrandKitPreview, BrandKitView } from './BrandKitView';
-export { brandKitPath, requestBrandKitSource, type BrandKitSource } from './brand-kit-source';
+export type { BrandKitSource } from './brand-kit-source';
 export {
   browserLogoCodec,
   fitLogo,

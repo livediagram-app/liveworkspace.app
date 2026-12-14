@@ -95,7 +95,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
       setSelectionModeOpen(false);
     },
   });
-  // Icons, Stickers and Tech reopen on the group they were left on, for the page load (BrowseMemory).
+  // Icons and Stickers reopen on the group they were left on, for the page load (BrowseMemory).
   const browseMemory = useBrowseMemory();
   const moreOpen = more.open;
   // The template start steps aside while a popover hangs from the strip (palette-popover-open).
@@ -234,18 +234,18 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
       })
     : fitted;
   const { hasMore } = fitted;
-  // Icons, Stickers and Technology show their groups instead of tiles, each opening a popover of its entries
+  // Icons and Stickers show their groups instead of tiles, each opening a popover of its entries
   // (docs/specs/007-editor/toolbar-layout.md "More"); a desktop strip shows as many as fit, More the rest.
   const allGroups = category ? catalogueStripGroups(category.id) : null;
   const groups = allGroups && !swipe ? allGroups.slice(0, Math.floor(stripLimit)) : allGroups;
-  // What the More popover shows: its own body, or what a group tile or an opener opened (strip-rail-items).
+  // What the More popover shows: its own body, or what a group tile or a tile's presets opened (strip-rail-items).
   const openers = useStripOpeners(more);
   const { moreShown, openMore } = openers;
-  // The category an opener or group opened, and, for a whole category of tiles (an opener's), its card panel.
+  // The category a group opened.
   const openedTab = openers.opened
     ? tabs.find((t) => t.id === openers.opened!.category)
     : undefined;
-  // A tile's presets (docs/specs/009-elements/card.md "Card presets") show in the same panel as an opener's category.
+  // A tile's presets (docs/specs/009-elements/card.md "Card presets") show as a card panel.
   const openedVariants = openers.opened?.variants;
   const openedPanel = openedVariants
     ? {
@@ -253,9 +253,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
         description: openedVariants.description,
         tiles: openedVariants.tiles,
       }
-    : openers.opened && !openers.opened.group && openedTab?.tiles
-      ? openedTab
-      : null;
+    : null;
   // On a phone no category keeps More: the swipe reaches every category's tiles or groups.
   const showMore = !swipe && hasMore;
 
@@ -563,12 +561,12 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
               />
             ) : null}
             {moreOpen && category && !categoryBar ? (
-              // The category's full Palette body (usePaletteCatalogue), or what a group tile or an opener opened.
+              // The category's full Palette body (usePaletteCatalogue), or what a group tile or a tile's presets opened.
               <StripPopover
                 right={more.right}
                 isMobile={isMobile}
                 scale={scale}
-                // A category opener's panel names itself; a group's popover is the group; More's is the category.
+                // A presets panel names itself; a group's popover is the group; More's is the category.
                 label={openedPanel ? undefined : (openers.opened?.label ?? category.label)}
                 dataAttr="data-toolbar-more"
               >
@@ -576,7 +574,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                   <StripOpenerPanel
                     label={openedPanel.label}
                     description={openedPanel.description}
-                    tiles={openedPanel.tiles ?? []}
+                    tiles={openedPanel.tiles}
                     actions={tileActions}
                     pendingDraw={pendingDraw ?? null}
                   />
@@ -601,6 +599,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                 ) : (
                   <ToolbarSearchPanel
                     mode={editorMode}
+                    pagesKind={paletteKind}
                     actions={tileActions}
                     pendingDraw={pendingDraw}
                     tabElements={props.tabElements ?? []}

@@ -20,7 +20,6 @@
     "./hosts": "./src/hosts.ts",
     "./input": "./src/input.ts",
     "./io": "./src/io.ts",
-    "./keychain": "./src/keychain.ts",
     "./node-io": "./src/node-io.ts",
     "./oauth": "./src/oauth.ts",
     "./one-line": "./src/one-line.ts",

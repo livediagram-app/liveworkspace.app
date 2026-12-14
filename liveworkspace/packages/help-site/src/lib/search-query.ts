@@ -39,12 +39,6 @@ export function locationWithQuery(href: string, query: string): string {
   return url.toString();
 }
 
-/** Clears the store between tests. */
-export function resetSearchQueryForTests(): void {
-  current = '';
-  listeners.clear();
-}
-
 let arrival: { path: string; q: string } | undefined;
 
 /** The `?q=` this page was opened with, read once from the address it arrived at (the box then removes `q` from

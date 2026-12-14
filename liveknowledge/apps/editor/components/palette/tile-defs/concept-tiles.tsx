@@ -170,30 +170,12 @@ export const CONCEPT_TILES: PaletteTileDef[] = [
     ),
   },
   {
-    id: 'tools:link-card',
-    blurb: 'A clickable preview of a link',
-    // Media: it shows another page inside this one. It sat under Components, which groups by
-    // what a thing looks like — a ready-made composite you recolour — and a link card is neither composite nor
-    // decoration.
-    section: 'media',
-    label: 'Add Link Card',
-    description: "Link card. A bookmark preview with the page's title, favicon, and image.",
-    noTint: true,
-    action: { type: 'link-card' },
-    icon: (
-      <Glyph size={18} units={24}>
-        <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5" />
-        <path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5" />
-      </Glyph>
-    ),
-  },
-  {
-    // Sankey diagram (docs/specs/009-elements/sankey.md): last in Build, after the containers, because it is
-    // the one Build element that lays itself out from data rather than holding work you place in it.
+    // Sankey diagram (docs/specs/009-elements/sankey.md): last in Concepts, the one element there that lays itself
+    // out from data.
     id: 'tools:sankey',
     blurb: 'Flows drawn as wide as the amount they carry',
     caption: 'Sankey',
-    section: 'build',
+    section: 'concepts',
     label: 'Add Sankey Diagram',
     description:
       'A Sankey diagram: how much moves where, each band as wide as its amount. Double-click it to edit the flows.',

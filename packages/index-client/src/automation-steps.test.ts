@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  automationStepDoorPath,
   automationTargetDoorPath,
   CROSS_APP_CHAIN_RULES_MAX,
   CROSS_APP_HOPS_MAX,
@@ -22,7 +21,6 @@ describe('steps in other apps: the wire', () => {
     expect(isCrossAppRefusal('nope')).toBe(false);
     expect(CROSS_APP_CHAIN_RULES_MAX).toBe(CROSS_APP_HOPS_MAX + 1);
     expect(CROSS_APP_KIND_APPS.doc_tab).toEqual(['livedocuments', 'livediagram']);
-    expect(automationStepDoorPath('a b')).toBe('/api/internal/items/a%20b/automation-step');
     expect(automationTargetDoorPath('k1')).toBe('/api/internal/items/k1/automation-target');
   });
 

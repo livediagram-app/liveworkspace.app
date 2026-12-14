@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import type { ArrowElement, Element, ShapeElement, TextElement } from '@livediagram/document';
+import {
+  isValidTab,
+  type ArrowElement,
+  type Element,
+  type ShapeElement,
+  type TextElement,
+} from '@livediagram/document';
 import { BPMN_REPORT_SUBTITLE, bpmnImportOutcome, importBpmn } from './import';
 import { BPMN_MAX_DRAWN, BPMN_MAX_FILE_BYTES, BPMN_MAX_XML_ELEMENTS } from './limits';
 import { BPMN_REFUSALS } from './read';
@@ -315,6 +321,17 @@ describe('importBpmn: edge cases', () => {
     // The expanded sub-process and the start error are approximated; the unknown ref is unmatched.
     expect(tally.approximated).toBe(2);
     expect(tally.unmatched.get('unknown')).toBe(1);
+  });
+
+  // A shape of negative size is one no tab may hold: the import drew it, then the tab never saved.
+  it('reads a negative width or height as the same box from its other corner', () => {
+    const text = file(
+      '<bpmn:process id="P"><bpmn:task id="A" name="A" /></bpmn:process>',
+      shape('A', 100, 200, -100, -80),
+    );
+    const { elements } = imported(text);
+    expect(shapes(elements)[0]).toMatchObject({ x: 0, y: 120, width: 100, height: 80 });
+    expect(isValidTab({ id: 't', name: 't', elements })).toBe(true);
   });
 
   it('says nothing when everything came across', () => {

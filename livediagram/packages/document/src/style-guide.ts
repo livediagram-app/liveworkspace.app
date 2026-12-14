@@ -5,7 +5,6 @@
 // (@liveworkspace/element-model/style-notes).
 import type { Finish } from '@liveworkspace/element-model/finish';
 import {
-  pickByKeywords,
   styleNote as n,
   styleNoteLine,
   type StyleNote,
@@ -367,13 +366,6 @@ const LOOKS_BY_ID = new Map(DIAGRAM_LOOKS.map((look) => [look.id, look]));
 
 export function diagramLookById(id: string): DiagramLook | undefined {
   return LOOKS_BY_ID.get(id as DiagramLookId);
-}
-
-/** The look whose words the text holds most of; none when nothing matches. */
-export function pickDiagramLookByWords(
-  words: string | ReadonlySet<string>,
-): DiagramLook | undefined {
-  return pickByKeywords(DIAGRAM_LOOKS, words);
 }
 
 /** The guide as Markdown, for an agent (the MCP's style guide resource). Labels come from the catalogues. */

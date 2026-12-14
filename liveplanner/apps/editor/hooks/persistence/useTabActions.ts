@@ -43,6 +43,7 @@ import {
   hasOwnName,
   renamedConnectedTab,
 } from '@liveworkspace/workbench/components/connect/tab-connection';
+import { stripIdentity } from '@/lib/clipboard-payload';
 
 type TabActionsDeps = {
   tabs: Tab[];
@@ -224,7 +225,10 @@ export function useTabActions(deps: TabActionsDeps) {
     // unique per PROJECT, not just per tab — verbatim copies made a
     // peer's selection of the original render (and lock, docs/specs/007-editor/editor-app.md) on
     // the copy too, since remote selections resolve by element id. A Dashboard's slots follow the new ids.
-    const reminted = remintTabElements({ ...src, elements: src.elements.map((el) => ({ ...el })) });
+    // What belongs to the original stays with it (ORIGINAL_ONLY_FIELDS, as a paste strips it): a comment thread, poll
+    // responses, an assigned action. Carried, the copy held a second action under the same id, which the Inbox
+    // listed twice under one key (docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action").
+    const reminted = remintTabElements({ ...src, elements: src.elements.map(stripIdentity) });
     // Capped like every name the editor makes (docs/specs/006-project/name-length.md): a full-length name's copy ran
     // past it, and the board or chart titled after it with it.
     const name = copyName(src.name, ' copy');

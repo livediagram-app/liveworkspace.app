@@ -19,5 +19,5 @@ Follow the references below only as needed; never upfront.
 - ./toolbar-layout.md - when working on the editor's one layout: the menu-button Explorer, the bottom-right cluster, popovers, phones; also the unmounted Palette strip whose code remains
 - ./editor-tour.md - when working on the editor's tours: the shared engine (steps that open what they explain, the spotlight, motion, mechanics, look, share roles) and the retired Diagram tour
 - ./show-me.md - when working on Show Me: the on-demand guided tour of one surface (card type editor, Share dialog, Dashboard Settings), its button, telemetry tokens, and how to add one
-- ./element-tours.md - when a code comment cites element tours: removed with the diagram elements; what is left of the Sankey Show Me
+- ./element-tours.md - when a code comment cites element tours: removed with the diagram elements; the dialog handles left registered
 - ./blueprints/README.md - when implementing an editor spec from its blueprint (appearance, UI scale, load recovery)

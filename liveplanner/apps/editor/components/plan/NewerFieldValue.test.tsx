@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { ITEM_TYPES, type CustomFieldDef, type Item, type ItemTypeDef } from '@liveplanner/items';
 import { ItemFieldEditor, type ItemFieldContext } from './ItemFieldEditor';
 import { NEWER_FIELD_LINE, NewerFieldValue } from './NewerFieldValue';
-import { customFieldIcon, fieldIconOf, NEWER_FIELD_ICON } from './CustomFieldKindParts';
+import { fieldIconOf, NEWER_FIELD_ICON } from './CustomFieldKindParts';
 import { PlanCardFace } from './PlanCardFace';
 import type { PlanPalette } from './plan-palette';
 
@@ -103,8 +103,6 @@ describe('a newer field’s icon', () => {
     expect(fieldIconOf('f-signed', SIGNED)).toBe(NEWER_FIELD_ICON);
     expect(fieldIconOf('f-forecast', FORECAST).name).toBe('Newer Field');
     expect(fieldIconOf('f-n', { kind: 'number' }).name).not.toBe('Newer Field');
-    expect(customFieldIcon(SIGNED)).toBe(NEWER_FIELD_ICON.node);
-    expect(customFieldIcon({ kind: 'number' })).not.toBe(NEWER_FIELD_ICON.node);
   });
 });
 

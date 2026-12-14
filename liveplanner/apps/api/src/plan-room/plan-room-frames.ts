@@ -20,16 +20,12 @@ import { scopeOf, sequenceMutation, sendTo } from './plan-room-sockets';
 import { noteMultiplayer } from './plan-room-presence';
 import { noteFollow } from './plan-room-follows';
 import { releaseCardHold } from './plan-room-card-locks';
+import { parseRoomFrame } from '@liveworkspace/api-kit/room-frame';
 
 // Max ops a single session may broadcast per 1s window. Far above any
 // legit client (cursor broadcasts are throttled to a few dozen
 // per second), so this only ever bites a flood.
 const OP_RATE_CAP = 240;
-
-// Max size (chars) of a single inbound WebSocket frame. A cursor / select /
-// op frame is well under this; the cap stops a socket from broadcasting a
-// huge payload to every peer in the room.
-const MAX_MESSAGE_CHARS = 256 * 1024;
 
 // Length clamp on the tab id we persist into the attachment from hello /
 // tab-focus frames. Real tab ids are UUIDs (36 chars); the clamp only
@@ -45,19 +41,13 @@ export function webSocketMessage(
   ws: WebSocket,
   message: string | ArrayBuffer,
 ): void {
-  // Drop an oversized frame before parsing / broadcasting it: ops are
-  // re-broadcast opaquely to every peer, so without a cap one socket
-  // could fan a multi-MB payload out to the whole room. Far above any
-  // real cursor / select / op frame. Binary frames aren't part of the
-  // protocol and parse to nothing.
-  const raw = typeof message === 'string' ? message : '';
-  if (raw.length > MAX_MESSAGE_CHARS) return;
-  let msg: ClientMessage;
-  try {
-    msg = JSON.parse(raw) as ClientMessage;
-  } catch {
-    return;
-  }
+  // Drop an oversized frame, or one nested past the depth cap, before parsing / broadcasting it
+  // (@liveworkspace/api-kit/room-frame): ops are re-broadcast opaquely to every peer and written back out on every
+  // catch-up, so without the caps one socket could fan a multi-MB payload out to the whole room, or leave an op no
+  // catch-up can serialise. Binary frames aren't part of the protocol, and JSON that is no record is dropped too.
+  const frame = parseRoomFrame(message);
+  if (!frame) return;
+  const msg = frame as ClientMessage;
   // Per-session frame-rate cap (sliding 1s window). The decision is
   // admitFrame in project-room-rules; this is the socket plumbing.
   const decision = admitFrame(room.opRates.get(ws), Date.now(), OP_RATE_CAP);

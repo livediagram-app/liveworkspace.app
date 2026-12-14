@@ -449,7 +449,6 @@ export function buildEditorView(slices: {
     setChartTypeSelected: styleSlice.setChartTypeSelected,
     unlinkChartSelected: styleSlice.unlinkChartSelected,
     setLineDataSelected: styleSlice.setLineDataSelected,
-    sankey: styleSlice.sankey,
     sequence: styleSlice.sequence,
     resetShapeStyleSelected: styleSlice.resetShapeStyleSelected,
     resetArrowStyleSelected: styleSlice.resetArrowStyleSelected,

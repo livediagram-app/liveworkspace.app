@@ -117,10 +117,6 @@ export const CUSTOM_KIND_ICONS: Record<CustomFieldKind, React.ReactNode> = {
 const NewerIcon = lucideGlyph(lucideSquareDashed, 16);
 export const NEWER_FIELD_ICON = { node: <NewerIcon />, name: 'Newer Field' };
 
-// A custom field's icon: its kind's, or the newer field's.
-export const customFieldIcon = (field: Pick<CustomFieldDef, 'kind' | 'calculation'>) =>
-  isNewerField(field) ? NEWER_FIELD_ICON.node : CUSTOM_KIND_ICONS[field.kind];
-
 // Add Field's tiles: every custom kind's icon, the one-to-a-type built-in fields' (Comments, Votes), and each
 // variant's own (add-field-kinds.ts KIND_VARIANTS).
 export const PICK_KIND_ICONS: Record<PickKind, React.ReactNode> = {

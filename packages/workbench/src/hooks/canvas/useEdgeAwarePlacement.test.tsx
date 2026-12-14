@@ -4,12 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VIEWPORT_EDGE_MARGIN as EDGE } from '../../lib/clamp-to-viewport';
 import { noteToolbarObstacle } from './toolbar-obstacle';
-import {
-  measuredBox,
-  overlapsChrome,
-  sidewaysClear,
-  useEdgeAwarePlacement,
-} from './useEdgeAwarePlacement';
+import { measuredBox, sidewaysClear, useEdgeAwarePlacement } from './useEdgeAwarePlacement';
 
 // Each editor's docs/specs/008-canvas/canvas-performance.md: a gesture frame never reads layout. While the selection
 // moves the box is suspended: it measures nothing, then places once when it resumes. It places in the next animation
@@ -286,22 +281,6 @@ describe('useEdgeAwarePlacement', () => {
 
 // The floating chrome over the canvas counts as an edge: a toolbar that would sit on the palette flips below.
 describe('useEdgeAwarePlacement and the floating chrome', () => {
-  it('tells an overlap with a floating panel, skipping its own and hidden ones', () => {
-    const panel = document.createElement('div');
-    panel.setAttribute('data-floating-panel', '');
-    panel.getBoundingClientRect = () => rect(300, 0, 700, 60);
-    const hidden = document.createElement('div');
-    hidden.setAttribute('data-floating-panel', '');
-    hidden.getBoundingClientRect = () => rect(0, 0, 0, 0);
-    document.body.append(panel, hidden);
-    const box = document.createElement('div');
-    document.body.append(box);
-    expect(overlapsChrome(rect(400, 40, 500, 80), box)).toBe(true);
-    expect(overlapsChrome(rect(400, 100, 500, 140), box)).toBe(false);
-    panel.append(box);
-    expect(overlapsChrome(rect(400, 40, 500, 80), box)).toBe(false);
-  });
-
   it('flips below a selection whose toolbar would sit on the palette', () => {
     const panel = document.createElement('div');
     panel.setAttribute('data-floating-panel', '');
@@ -309,6 +288,21 @@ describe('useEdgeAwarePlacement and the floating chrome', () => {
     document.body.append(panel);
     const h = setup(() => rect(400, 60, 500, 100));
     expect(h.result.current.placeAbove).toBe(false);
+  });
+
+  it('counts no panel the box sits in, and no hidden one, as chrome', () => {
+    const hidden = document.createElement('div');
+    hidden.setAttribute('data-floating-panel', '');
+    hidden.getBoundingClientRect = () => rect(0, 0, 0, 0);
+    document.body.append(hidden);
+    const h = setup(() => rect(400, 60, 500, 100));
+    const own = document.createElement('div');
+    own.setAttribute('data-floating-panel', '');
+    own.getBoundingClientRect = () => rect(300, 0, 700, 120);
+    h.box.replaceWith(own);
+    own.append(h.box);
+    h.rerender({ x: 401 });
+    expect(h.result.current.placeAbove).toBe(true);
   });
 
   it('flips back above when below sits on a panel', () => {

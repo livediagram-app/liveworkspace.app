@@ -153,11 +153,6 @@ export function flashcardCut(blocks: ArticleBlock[]): {
   return { blocks: out, tables, leftOut };
 }
 
-/** A card's writing cut to the text (flashcardCut's blocks). */
-export function flashcardBlocks(blocks: ArticleBlock[]): ArticleBlock[] {
-  return flashcardCut(blocks).blocks;
-}
-
 /** A new card after the last page (`page` its id and background), its writing new. Null at the
  *  page limit or when the id is taken. */
 export function withFlashcardAdded<T extends PagesTab>(

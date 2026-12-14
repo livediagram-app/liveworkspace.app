@@ -24,7 +24,6 @@ general tab is marked with it where tabs are listed with an icon; a Board, Sheet
 
 ## What the mode brings into focus
 
-- **The palette** narrows to the board's needs (below).
 - **Plan boards and Plan cards take input** as [Plan board](plan-board.md#working-on-a-board) describes.
 - **The item panel** opens as a modal over the canvas when an item is opened (a sheet that rises from the
   bottom on a phone).

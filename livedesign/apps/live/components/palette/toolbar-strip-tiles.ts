@@ -1,7 +1,6 @@
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
-import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { tilesForCategory, type PaletteTileDef } from './palette-tile-defs';
-import { iconTileDef, techTileDef } from './palette-dynamic-tiles';
+import { iconTileDef } from './palette-dynamic-tiles';
 import { visibleTiles } from './PaletteTileGrid';
 
 // Which tiles the Toolbar layout's strip shows for a category (docs/specs/007-editor/toolbar-layout.md):
@@ -10,7 +9,7 @@ import { visibleTiles } from './PaletteTileGrid';
 // (a tile's `dividerAfter`) show between the tiles on the strip that they separate.
 //
 // Pure so the rule is testable without rendering the strip. The catalogues
-// it reads for Icons / Stickers / Technology are async (lib/icon-registry),
+// it reads for Icons / Stickers are async (lib/icon-registry),
 // so before they land those categories simply return no tiles and still ask
 // for More, which is where their loading note lives.
 
@@ -31,7 +30,7 @@ const PHONE_STRIP_CHROME_PX = 236;
 // (top-left, 12px in, 96px wide with the mode switch, plus an 8px gap) on BOTH sides. Its own
 // chrome is wider than a phone's because the category picker shows its name:
 // measured at 239px with "Favourites" (as long as "Popular"), padded for a longer name like
-// "Technology". Twelve tiles fit from about 970px; a narrower window
+// "Components". Twelve tiles fit from about 970px; a narrower window
 // sheds tiles to More rather than running the strip under the menu button.
 const DESKTOP_MENU_CLEARANCE_PX = 116;
 const DESKTOP_STRIP_CHROME_PX = 280;
@@ -73,7 +72,7 @@ export { stripCrowdsCorners } from '@liveworkspace/workbench/lib/strip-crowds-co
 // picker. They always get More, even
 // when the tiles alone would fit, because the rest of the body can only be
 // reached through it.
-const ALWAYS_MORE = new Set(['icons', 'technology', 'library']);
+const ALWAYS_MORE = new Set(['icons', 'library']);
 
 function allTilesFor(
   categoryId: string,
@@ -87,10 +86,6 @@ function allTilesFor(
       return getLineArtIconCatalog()
         .slice(0, STRIP_TILE_LIMIT + 1)
         .map(iconTileDef);
-    case 'technology':
-      return searchTechIcons('', 'all')
-        .slice(0, STRIP_TILE_LIMIT + 1)
-        .map(techTileDef);
     default:
       // The mode's layout hands in the category's tiles; the default membership otherwise.
       return tiles ? [...tiles] : tilesForCategory(categoryId);

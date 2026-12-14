@@ -1,4 +1,3 @@
-import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { SnapGuideStore } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 import type { RemoteSelector } from '@/lib/presence-rows';
 import type { Dispatch, SetStateAction } from 'react';
@@ -7,7 +6,7 @@ import type { Dispatch, SetStateAction } from 'react';
 // via inline import('...') so this file only needs the bare-named
 // types as top-level imports.
 import type { PointerEvent as ReactPointerEvent, Ref } from 'react';
-import type { EmbedProvider, Finish, FrameHandle } from '@liveknowledge/document';
+import type { Finish, FrameHandle } from '@liveknowledge/document';
 import type {
   BackgroundPattern,
   EditorMode,
@@ -139,23 +138,6 @@ export type CanvasProps = {
   onAddIcon: (iconId: string) => void;
   // Sticker (docs/specs/010-palette/stickers.md): its own kind, its own handler.
   onAddSticker: (stickerId: string) => void;
-  // Add a Technology (brand) icon as a standalone element (docs/specs/010-palette/technology-icons.md).
-  onAddTechIcon: (iconId: string) => void;
-  // Places an item from the palette's Library (liveworkspace/docs/specs/006-media/libraries.md).
-  onInsertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
-  onAddTable: () => void;
-  onAddLinkCard: () => void;
-  onAddVideo: (provider?: EmbedProvider) => void;
-  // Composite "Components" (docs/specs/008-canvas/canvas-and-palette.md), dropped at the viewport centre. Hero /
-  // Header / Avatar carry an image and open the picker on drop.
-  onAddBanner: () => void;
-  onAddHero: () => void;
-  onAddHeader: () => void;
-  onAddCallout: () => void;
-  onAddStatRow: () => void;
-  onAddProcess: () => void;
-  onAddAvatar: () => void;
-  onAddLogoStrip: () => void;
   onAddText: () => void;
   onAddSticky: () => void;
   // Any other file dropped on the canvas, at its canvas point (an image lands there). Absent where files are
@@ -164,17 +146,9 @@ export type CanvasProps = {
   // A Library tile dropped on the canvas (libraries.md "Placing: a click or a drag"): placed there once the door
   // answers. Absent where nothing can be placed.
   onDropLibraryItem?: (id: string, at: { x: number; y: number }) => void;
-  // Spawn an empty image placeholder + open the picker. Optional so
-  // view-role visitors / no-R2 deployments can simply omit it; the
-  // Palette's Image entry hides when missing (docs/specs/009-elements/images.md).
-  onAddImage?: () => void;
-  // `ends`: the Arrow tool's pointer at its end by default, `'none'` for the Line tool.
-  onAddArrow: (ends?: import('@liveknowledge/document').ArrowEnds) => void;
   // The arrow whose shape a handle drag is changing (a bend, curve, elbow or endpoint): its
   // selection frame stands down until the drag ends (docs/specs/008-canvas/arrow-bending.md).
   reshapingArrowId?: string | null;
-  // The polygon click-to-place tool (docs/specs/008-canvas/polygon-tool.md), armed from its tile.
-  onBeginPolygon: () => void;
   // Draw-to-size mode. Picking a palette element
   // (docs/specs/008-canvas/canvas-and-palette.md "Placement on add") stashes the intent here; the canvas then
   // enters a drag-to-define gesture. pointer-up calls onCommitDraw with the start + end

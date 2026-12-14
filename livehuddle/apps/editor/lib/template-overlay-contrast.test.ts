@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPLATES, buildTemplate } from '@livehuddle/templates';
 import {
-  THEMES,
   canvasSurface,
   contrastRatio,
   defaultFillColor,
@@ -10,11 +9,10 @@ import {
   type Appearance,
   type Element,
 } from '@livehuddle/document';
-import { withThemeApplied } from './tab-theme-apply';
 import { tabAsSeen } from './export-as-seen';
 
-// docs/specs/011-theme/light-and-dark.md "What a viewer sees": every template reads in both halves of every theme, picked
-// in either half and seen in either ("A theme never sinks a label into what is behind it", #819). template-theme-contrast.test.ts holds each box's own text to its own fill; this holds every label to
+// docs/specs/011-theme/light-and-dark.md "What a viewer sees": every template reads in both halves of its scheme
+// ("A theme never sinks a label into what is behind it", #819). template-theme-contrast.test.ts holds each box's own text to its own fill; this holds every label to
 // what is actually drawn behind it: its own fill when it has one, else the topmost filled element it sits on (a
 // panel, a lane, a card), else the canvas. A label with no colour of its own takes the half's ink, so a pale panel
 // under it sank its text on a dark canvas (the Flowchart's key, the Journey's row names, the Gantt's tasks).
@@ -90,42 +88,41 @@ function under(
 const APPEARANCES: Appearance[] = ['light', 'dark'];
 type CanvasSurface = ReturnType<typeof canvasSurface>;
 
-describe('template labels read against what is drawn behind them under every theme', () => {
+describe('template labels read against what is drawn behind them in both halves', () => {
   for (const { kind } of TEMPLATES) {
     it(kind, () => {
       const elements = buildTemplate(kind, 0, 0);
       const problems: string[] = [];
-      for (const theme of THEMES)
-        for (const picker of APPEARANCES) {
-          const tab = withThemeApplied({ id: 't', name: 't', elements }, theme.id, picker);
-          for (const viewer of APPEARANCES) {
-            // Drawn as the canvas and the exports draw it.
-            const seen = tabAsSeen(tab, viewer);
-            const canvas = seen.backgroundColor ?? '#fbfaf7';
-            const surface = canvasSurface(canvas);
-            const drawn = seen.elements as unknown as Drawn[];
-            drawn.forEach((el, i) => {
-              if ((el.type !== 'text' && el.type !== 'shape') || !el.label?.trim()) return;
-              const ink = el.textColor ?? defaultTextColor(el as never, surface);
-              const behind = backdropOf(drawn, i, canvas, surface);
-              if (!HEX.test(ink)) return;
-              const ratio = contrastRatio(ink, behind);
-              if (ratio < OVERLAY_TEXT_CONTRAST)
-                problems.push(
-                  `${theme.id} picked ${picker}, seen ${viewer}: "${el.label.slice(0, 40)}" ${ink} on ${behind} (${ratio.toFixed(2)})`,
-                );
-              // A rich label's coloured words too.
-              for (const run of el.richText ?? []) {
-                if (!run.color || !HEX.test(run.color) || !run.text.trim()) continue;
-                const r = contrastRatio(run.color, behind);
-                if (r < OVERLAY_TEXT_CONTRAST)
-                  problems.push(
-                    `${theme.id} picked ${picker}, seen ${viewer}: "${run.text.slice(0, 40)}" ${run.color} on ${behind} (${r.toFixed(2)})`,
-                  );
-              }
-            });
+      // Nothing in livehuddle applies another theme to a tab (not-in-livehuddle.md "Tab style"): a template is seen
+      // in its own scheme, by a light and a dark viewer.
+      const tab = { id: 't', name: 't', elements };
+      for (const viewer of APPEARANCES) {
+        // Drawn as the canvas and the exports draw it.
+        const seen = tabAsSeen(tab, viewer);
+        const canvas = seen.backgroundColor ?? '#fbfaf7';
+        const surface = canvasSurface(canvas);
+        const drawn = seen.elements as unknown as Drawn[];
+        drawn.forEach((el, i) => {
+          if ((el.type !== 'text' && el.type !== 'shape') || !el.label?.trim()) return;
+          const ink = el.textColor ?? defaultTextColor(el as never, surface);
+          const behind = backdropOf(drawn, i, canvas, surface);
+          if (!HEX.test(ink)) return;
+          const ratio = contrastRatio(ink, behind);
+          if (ratio < OVERLAY_TEXT_CONTRAST)
+            problems.push(
+              `seen ${viewer}: "${el.label.slice(0, 40)}" ${ink} on ${behind} (${ratio.toFixed(2)})`,
+            );
+          // A rich label's coloured words too.
+          for (const run of el.richText ?? []) {
+            if (!run.color || !HEX.test(run.color) || !run.text.trim()) continue;
+            const r = contrastRatio(run.color, behind);
+            if (r < OVERLAY_TEXT_CONTRAST)
+              problems.push(
+                `seen ${viewer}: "${run.text.slice(0, 40)}" ${run.color} on ${behind} (${r.toFixed(2)})`,
+              );
           }
-        }
+        });
+      }
       expect([...new Set(problems)]).toEqual([]);
     });
   }

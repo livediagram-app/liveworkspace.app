@@ -1,15 +1,14 @@
 // The Toolbar strip's Search over the open-ended catalogues (docs/specs/007-editor/toolbar-layout.md
-// "Search: every element type"): Icons, Stickers and Technology, each entry a dynamic tile
+// "Search: every element type"): Icons and Stickers, each entry a dynamic tile
 // (palette-dynamic-tiles) so it places as its category's own tile does. Only the catalogues the
-// mode's palette offers are searched.
+// palette on screen offers are searched (paletteOffer: its mode's, and in Pages mode its kind's).
 import type { EditorMode, Element } from '@livedesign/design';
-import { paletteRank, type IconDef, type StickerDef, type TechIconDef } from '@liveworkspace/icons';
+import { paletteRank, type IconDef, type StickerDef } from '@liveworkspace/icons';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { getStickerCatalog } from '@liveworkspace/workbench/lib/stickers';
-import { getLoadedTechIconCatalog } from '@liveworkspace/workbench/lib/icon-registry';
-import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
-import { paletteCategoryOffered } from './palette-layouts';
-import { iconTileDef, stickerTileDef, techTileDef } from './palette-dynamic-tiles';
+import { paletteOffer, type PaletteCatalogueId } from './palette-layouts';
+import type { PaletteKind } from '@/lib/palette-kind';
+import { iconTileDef, stickerTileDef } from './palette-dynamic-tiles';
 import type { PaletteTileDef } from './palette-tile-defs';
 
 // Matches shown per catalogue: five rows of the popover's three-wide grid. The catalogue's own
@@ -17,8 +16,8 @@ import type { PaletteTileDef } from './palette-tile-defs';
 export const CATALOGUE_MATCH_LIMIT = 15;
 
 type Catalogue<T> = {
-  // The PALETTE_CATEGORIES id: whether the mode offers it decides whether it is searched.
-  category: 'icons' | 'stickers' | 'technology';
+  // The PALETTE_CATEGORIES id: whether the palette offers it decides whether it is searched.
+  category: PaletteCatalogueId;
   entries: () => readonly T[];
   id: (entry: T) => string;
   name: (entry: T) => string;
@@ -43,14 +42,6 @@ const STICKERS: Catalogue<StickerDef> = {
   keywords: (s) => `${s.keywords} ${s.id} ${s.kind === 'badge' ? s.text : ''}`,
   tile: stickerTileDef,
 };
-const TECH: Catalogue<TechIconDef> = {
-  category: 'technology',
-  entries: getLoadedTechIconCatalog,
-  id: (t) => t.id,
-  name: (t) => t.label,
-  keywords: (t) => `${t.keywords} ${t.id} ${t.provider}`,
-  tile: techTileDef,
-};
 
 /** A catalogue's best matches for a non-empty query, ranked as the element tiles are, capped. */
 function matchesIn<T>(cat: Catalogue<T>, query: string): PaletteTileDef[] {
@@ -66,19 +57,17 @@ function matchesIn<T>(cat: Catalogue<T>, query: string): PaletteTileDef[] {
     .map((r) => cat.tile(r.entry));
 }
 
-/** The catalogue entries on the tab, by catalogue: an icon or a technology mark is an icon shape
- *  carrying its id, a sticker a shape carrying its sticker id. */
+/** The catalogue entries on the tab, by catalogue: an icon is an icon shape carrying its id (a Technology mark's id,
+ *  which no catalogue here holds, matches nothing), a sticker a shape carrying its sticker id. */
 function idsOnTab(elements: readonly Element[]) {
   const icons = new Set<string>();
-  const tech = new Set<string>();
   const stickers = new Set<string>();
   for (const el of elements) {
     if (el.type !== 'shape') continue;
     if (el.stickerId) stickers.add(el.stickerId);
-    else if (el.shape === 'icon' && el.iconId)
-      (isTechIconId(el.iconId) ? tech : icons).add(el.iconId);
+    else if (el.shape === 'icon' && el.iconId) icons.add(el.iconId);
   }
-  return { icons, tech, stickers };
+  return { icons, stickers };
 }
 
 function onTab<T>(cat: Catalogue<T>, ids: Set<string>): PaletteTileDef[] {
@@ -90,15 +79,18 @@ function onTab<T>(cat: Catalogue<T>, ids: Set<string>): PaletteTileDef[] {
 }
 
 /** The catalogue tiles the Search lists: the query's matches, or before anything is typed, the
- *  entries already on the tab; from each catalogue the mode offers. */
+ *  entries already on the tab; from each catalogue the palette offers. */
 export function searchCatalogueTiles({
   query,
   mode,
+  pagesKind,
   tabElements = [],
   loaded = true,
 }: {
   query: string;
   mode: EditorMode;
+  // Pages mode's palette kind (lib/palette-kind.ts): a logo's Icons have no Stickers side.
+  pagesKind?: PaletteKind | undefined;
   tabElements?: readonly Element[];
   // Whether the catalogues have loaded (useIconCatalogs): a component passes the subscription's value so the React
   // Compiler re-runs this when they land. Before then they hold nothing to list.
@@ -107,13 +99,13 @@ export function searchCatalogueTiles({
   if (!loaded) return [];
   const browsing = !query.trim();
   const ids = browsing ? idsOnTab(tabElements) : null;
+  const offered = paletteOffer(mode, { pagesKind }).catalogues;
   const out: PaletteTileDef[] = [];
   const add = <T>(cat: Catalogue<T>, onTabIds: Set<string> | undefined) => {
-    if (!paletteCategoryOffered(mode, cat.category)) return;
+    if (!offered.has(cat.category)) return;
     out.push(...(ids ? onTab(cat, onTabIds!) : matchesIn(cat, query)));
   };
   add(ICONS, ids?.icons);
   add(STICKERS, ids?.stickers);
-  add(TECH, ids?.tech);
   return out;
 }

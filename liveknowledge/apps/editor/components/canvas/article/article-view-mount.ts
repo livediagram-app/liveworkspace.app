@@ -106,7 +106,6 @@ type MountContext = {
   lastLocal: MutableRefObject<number>;
   measureFrame: MutableRefObject<number | null>;
   notesRef: MutableRefObject<FootnoteNotes | null>;
-  announced: MutableRefObject<boolean>;
   blurTimer: MutableRefObject<number | null>;
   slashLive: MutableRefObject<{
     items: readonly SlashItem[];
@@ -144,7 +143,6 @@ export function mountArticleView({
   lastLocal,
   measureFrame,
   notesRef,
-  announced,
   blurTimer,
   slashLive,
   pickSlashRef,
@@ -466,7 +464,6 @@ export function mountArticleView({
   // Web fonts arriving change every line's length.
   const fonts = document.fonts;
   const onFonts = () => {
-    announced.current = false;
     scheduleMeasure();
   };
   fonts?.addEventListener?.('loadingdone', onFonts);

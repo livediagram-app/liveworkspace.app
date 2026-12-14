@@ -9,7 +9,7 @@ import {
   readTarget,
   recipientsWords,
 } from './kinds';
-import { chainOf, chainStop, nextChain, readChain } from './chain';
+import { chainOf, chainStop, readChain } from './chain';
 import {
   appWord,
   CROSS_APP_AUTHOR_CAPPED,
@@ -226,19 +226,12 @@ describe('the chain', () => {
       expect(readChain(bad)).toBeNull();
   });
 
-  it('starts fresh, stops on a rule it ran or a fourth hop, and grows by one', () => {
+  it('starts fresh, and stops on a rule it ran or a fourth hop', () => {
     expect(chainOf(undefined, 'run-1')).toEqual({ id: 'run-1', hops: 0, rules: [] });
     const two = { id: 'c', hops: 2, rules: ['x', 'y'] };
     expect(chainStop(two, 'x')).toBe('loop');
     expect(chainStop(two, 'z')).toBeNull();
     expect(chainStop({ ...two, hops: CROSS_APP_HOPS_MAX }, 'z')).toBe('chain_long');
-    expect(nextChain(two, 'z')).toEqual({ id: 'c', hops: 3, rules: ['x', 'y', 'z'] });
-    expect(nextChain({ id: 'c', hops: 3, rules: ['a', 'b', 'c', 'd'] }, 'e').rules).toEqual([
-      'b',
-      'c',
-      'd',
-      'e',
-    ]);
   });
 });
 

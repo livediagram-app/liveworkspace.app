@@ -49,5 +49,3 @@ export const PAGE_DRAFT_ERRORS = [
   'ask_by_others_limit',
 ] as const;
 export type PageDraftError = (typeof PAGE_DRAFT_ERRORS)[number];
-
-export type PageDraftErrorBody = { error: PageDraftError; message: string };

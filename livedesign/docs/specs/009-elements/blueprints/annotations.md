@@ -7,28 +7,26 @@ silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `Dn`.
 
 Scope, by file:
 
-| File                                                       | Role                                                                          |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `packages/design/src/element-types.ts`                     | `AnnotationElement`                                                           |
-| `packages/design/src/element-union.ts`                     | `isBoxed` and the `BoxedElement` union include `'annotation'`                 |
-| `packages/design/src/factories.ts`                         | `createAnnotation`, `ANNOTATION_SIZE`                                         |
-| `packages/design/src/colors.ts`                            | Per-type colour and padding defaults; `DARK_INK`; `supportsColours`           |
-| `packages/design/src/themes.ts`                            | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                               |
-| `packages/design/src/svg-render-describe.ts`               | Export shape: an ellipse                                                      |
-| `apps/live/lib/canvas.ts`                                  | `inheritedSizeFor` keeps the marker size                                      |
-| `apps/live/lib/canvas-selection.ts`                        | No quick-connect plus on an annotation                                        |
-| `apps/live/lib/themes.ts`                                  | `deriveNewBoxedColours` treats an annotation like a shape                     |
-| `apps/live/lib/draw-mode.ts`                               | Annotation is absent from draw-to-size                                        |
-| `apps/live/app/design/[id]/useElementCreation.ts`          | `addAnnotation`: viewport-centre drop + telemetry                             |
-| `apps/live/components/palette/tile-defs/concept-tiles.tsx` | Tile `tools:annotation`, `toolGroup: 'write'`                                 |
-| `apps/live/components/palette/PaletteTileGrid.tsx`         | Routes the tile to `addAnnotation`, never arms a draw                         |
-| `apps/live/components/canvas/element-variant.ts`           | The round, bordered wrapper style                                             |
-| `apps/live/components/canvas/ElementFaceRouter.tsx`        | Renders `AnnotationGlyph` as the face                                         |
-| `apps/live/components/canvas/AnnotationMarker.tsx`         | `AnnotationGlyph`, `AnnotationHoverNote`                                      |
-| `apps/live/components/canvas/BoxedElementView.tsx`         | Hover state; preview gate and badge suppression in `boxed-element-chrome.tsx` |
-| `apps/live/components/canvas/useBoxedElementGestures.ts`   | Double-click opens the note [QD9]                                             |
-| `apps/live/components/canvas/element-parts.tsx`            | `SelectionChromeLayer`: resize handles for a selected marker [QD8]            |
-| `apps/live/components/palette/EditorContextMenu.tsx`       | Size section shown, Rotation hidden for an annotation [QD8]                   |
+| File                                                     | Role                                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `packages/design/src/element-types.ts`                   | `AnnotationElement`                                                           |
+| `packages/design/src/element-union.ts`                   | `isBoxed` and the `BoxedElement` union include `'annotation'`                 |
+| `packages/design/src/factories.ts`                       | `createAnnotation`, `ANNOTATION_SIZE`                                         |
+| `packages/design/src/colors.ts`                          | Per-type colour and padding defaults; `DARK_INK`; `supportsColours`           |
+| `packages/design/src/themes.ts`                          | `THEME_COLOUR_FIELDS.annotation`: fill + stroke                               |
+| `packages/design/src/svg-render-describe.ts`             | Export shape: an ellipse                                                      |
+| `apps/live/lib/canvas.ts`                                | `inheritedSizeFor` keeps the marker size                                      |
+| `apps/live/lib/canvas-selection.ts`                      | No quick-connect plus on an annotation                                        |
+| `apps/live/lib/themes.ts`                                | `deriveNewBoxedColours` treats an annotation like a shape                     |
+| `apps/live/lib/draw-mode.ts`                             | Annotation is absent from draw-to-size                                        |
+| `packages/edit-operations/src/operations/add-kind.ts`    | An agent's add: `createAnnotation(0, 0)`                                      |
+| `apps/live/components/canvas/element-variant.ts`         | The round, bordered wrapper style                                             |
+| `apps/live/components/canvas/ElementFaceRouter.tsx`      | Renders `AnnotationGlyph` as the face                                         |
+| `apps/live/components/canvas/AnnotationMarker.tsx`       | `AnnotationGlyph`, `AnnotationHoverNote`                                      |
+| `apps/live/components/canvas/BoxedElementView.tsx`       | Hover state; preview gate and badge suppression in `boxed-element-chrome.tsx` |
+| `apps/live/components/canvas/useBoxedElementGestures.ts` | Double-click opens the note [QD9]                                             |
+| `apps/live/components/canvas/element-parts.tsx`          | `SelectionChromeLayer`: resize handles for a selected marker [QD8]            |
+| `apps/live/components/palette/EditorContextMenu.tsx`     | Size section shown, Rotation hidden for an annotation [QD8]                   |
 
 ## Domain and naming
 
@@ -47,13 +45,10 @@ component), "tooltip" for the hover preview.
 
 ### Add
 
-1. The Write tile `tools:annotation` calls `addAnnotation` directly; it never arms draw mode
-   (`draw-mode.ts` leaves it out).
-2. `addAnnotation` returns early when `editsBlocked`. Otherwise `addBoxed` places
-   `createAnnotation(x, y)` centred on the viewport, with `deriveNewBoxedColours` applied, selects
-   it, and commits once (one undo step).
-3. `track('Element', 'Added', 'Annotation')`.
-4. A new annotation is `44 × 44` and `aspectLocked: true` (see Constants); `inheritedSizeFor`
+1. The editor has no tile for an annotation: no page kind's palette offers one, and Search offers only
+   the page's palette (`paletteOffer`). Draw mode never arms one (`draw-mode.ts` leaves it out).
+2. An agent's edit operation adds one (`add-kind.ts`: `createAnnotation(0, 0)`, then placed).
+3. A new annotation is `44 × 44` and `aspectLocked: true` (see Constants); `inheritedSizeFor`
    returns its own size whatever is selected.
 
 ### Hover
@@ -148,7 +143,6 @@ format treats `type` as an open string.
 
 | #   | Case                                        | Handling                                             |
 | --- | ------------------------------------------- | ---------------------------------------------------- |
-| E1  | Add while edits are blocked                 | `addAnnotation` returns; nothing tracked             |
 | E2  | Hover with no note                          | No preview                                           |
 | E3  | Marker near the top of the viewport         | Preview flips below when `rect.top - GAP < 120`      |
 | E4  | Marker near a side edge                     | Preview centre clamped by `MAX_W / 2 + EDGE_MARGIN`  |
@@ -200,13 +194,9 @@ from links, so it cannot capture canvas gestures.
 
 ## Observability
 
-The code emits no log here (GD1). Target fingerprint:
+The code emits no log here (GD1).
 
-| #   | Where                         | Level           | Fingerprint                                     |
-| --- | ----------------------------- | --------------- | ----------------------------------------------- |
-| O1  | `addAnnotation` while blocked | `console.debug` | `[annotation] add skipped reason=edits-blocked` |
-
-Telemetry: `Element` / `Added` / `Annotation`; opening reuses `Note` / `Opened`.
+Telemetry: an annotation reports as `Annotation` (`elementTelemetryType`); opening reuses `Note` / `Opened`.
 
 ## Testing
 
@@ -216,7 +206,6 @@ Telemetry: `Element` / `Added` / `Annotation`; opening reuses `Note` / `Opened`.
 | Keeps marker size regardless of selection (I2) | `keeps an annotation at its fixed marker size` | `apps/live/lib/canvas.test.ts`                                         |
 | No quick-connect plus                          | `showPlus` false for an annotation             | `apps/live/lib/canvas-selection.test.ts`                               |
 | Telemetry token `Annotation`                   | `elementTelemetryType`                         | `apps/live/lib/element-telemetry.test.ts`                              |
-| Tile routes to an action                       | palette telemetry coverage                     | `apps/live/lib/palette-telemetry-coverage.test.ts`                     |
 | No inline text (I1)                            | `elementHasText` false for annotation          | `packages/design/src/element-has-text.test.ts`                         |
 | No shadow; arrows do not hide behind it        | shadow / arrow-behind exclusions               | `../packages/element-model/src/shadow.test.ts`, `arrow-behind.test.ts` |
 | Dark fill a shade above the shape fill (D89)   | lifts an annotation marker a shade above ...   | `packages/design/src/canvas-ink.test.ts`                               |

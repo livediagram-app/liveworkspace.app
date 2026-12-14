@@ -29,7 +29,7 @@ import { behaviourStill, titleCase, type AvatarPaletteCategoryId } from '@/lib/a
 import { setJukeboxListening, useJukeboxListening } from '@/lib/jukebox-listening';
 import { previewHandlers, setAvatarPreview } from '@/lib/avatar-preview';
 import { ColourSwatch } from '@liveworkspace/workbench/components/colour/ColourSwatch';
-import { MenuToggleRow } from './context-menu-input-rows';
+import { MenuToggleRow } from '@liveworkspace/workbench/components/palette/MenuToggleRow';
 import {
   FlyoutGroupTitle,
   FlyoutHeader,

@@ -194,7 +194,19 @@ function isRetiredTabWindow(category: string, action: string, type: string | nul
   );
 }
 
+// The Highlighter tile (removed, docs/specs/008-canvas/highlighter.md "Not in the palette"): with no tile to arm it,
+// there is no next stroke to set, so its colour and width settings are no longer sent. Restyling a selected highlight
+// keeps the Quick Style panel's own tokens.
+const HIGHLIGHTER_SETTINGS_UI = new Set(['Changed|HighlighterColour', 'Changed|HighlighterWidth']);
+
+// The palette's Technology category (removed, livedesign/docs/specs/010-palette/technology-icons.md "Not in the
+// palette"): no page kind's palette offers it, so its search box and its groups are no longer sent. A Technology mark
+// already in a design still counts as Element·Added·TechIcon when it is pasted or duplicated.
+const TECHNOLOGY_CATEGORY_UI = new Set(['Searched|TechSearch', 'Opened|TechGroup']);
+
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
+  if (category === 'UI' && HIGHLIGHTER_SETTINGS_UI.has(`${action}|${type ?? ''}`)) return true;
+  if (category === 'UI' && TECHNOLOGY_CATEGORY_UI.has(`${action}|${type ?? ''}`)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;
   if (isRetiredSignInBannerEvent(category, action, type)) return true;
   // An AI tool's and a CLI's tokens (Token·Created·MCP / Cli): the one MCP's consent and device pages on

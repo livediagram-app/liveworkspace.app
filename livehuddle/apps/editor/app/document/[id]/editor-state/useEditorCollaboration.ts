@@ -163,7 +163,6 @@ export function useEditorCollaboration({
     view: {
       isStructureReadOnly,
       ...realtime,
-      canApplyStyleToAllTabs: !isStructureReadOnly,
       isReadOnly,
       // What this session may do (docs/specs/013-workspace/share-roles.md): a Participant's content gestures.
       can: participant.can,

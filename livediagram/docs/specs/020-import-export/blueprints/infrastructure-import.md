@@ -54,16 +54,17 @@ The spec decides; this file only adds engineering precision. Defaults applied wh
 
 ## Constants
 
-| Name                             | Value     | Provenance and safe range                                                                                                      |
-| -------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `INFRA_MAX_FILE_BYTES`           | 1,000,000 | Real infrastructure files are a few KB; 1 MB bounds the parse. Raise only with a parse-time measurement                        |
-| `INFRA_MAX_FILES`                | 20        | A monorepo's Workers (this one has about 15), a Terraform module's files; each adds its boxes to one layout                    |
-| `INFRA_MAX_NODES`                | 150       | The graph builder's auto direction lays out twice up to 150 nodes; past it a diagram stops reading. 60 to 300                  |
-| `INFRA_GROUP_FROM`               | 40        | Past about 40 boxes an ungrouped flow loses its families. 20 to 100                                                            |
-| `HCL_MAX_DEPTH`                  | 64        | Real Terraform nests blocks 3 or 4 deep (`resource`, `dynamic`, `content`); 64 bounds the parser's stack. 16 to 256            |
-| `INFRA_SOURCES_MAX_STORED_CHARS` | 200,000   | A tenth of `MAX_TAB_BYTES` (about 2 MB), so the record never crowds the tab's elements; real sets are under 20 KB. 50k to 400k |
-| `PLACE_GAP`                      | 48        | The gap kept between a placed box and the drawing (the template look's rank gap). 24 to 96                                     |
-| `FRAME_GROW_PAD`                 | 24        | The padding a frame keeps round a box it grows to hold (the clustered layout's `FRAME_PAD`)                                    |
+| Name                             | Value     | Provenance and safe range                                                                                                          |
+| -------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `INFRA_MAX_FILE_BYTES`           | 1,000,000 | Real infrastructure files are a few KB; 1 MB bounds the parse. Raise only with a parse-time measurement                            |
+| `INFRA_MAX_FILES`                | 20        | A monorepo's Workers (this one has about 15), a Terraform module's files; each adds its boxes to one layout                        |
+| `INFRA_MAX_NODES`                | 150       | The graph builder's auto direction lays out twice up to 150 nodes; past it a diagram stops reading. 60 to 300                      |
+| `INFRA_GROUP_FROM`               | 40        | Past about 40 boxes an ungrouped flow loses its families. 20 to 100                                                                |
+| `INFRA_YAML_MAX_VALUES`          | 1,000,000 | A 1 MB YAML file written out holds at most about 500,000 values (`[a,a,...]`); its aliases may not expand it past this. 600k to 4M |
+| `HCL_MAX_DEPTH`                  | 64        | Real Terraform nests blocks 3 or 4 deep (`resource`, `dynamic`, `content`); 64 bounds the parser's stack. 16 to 256                |
+| `INFRA_SOURCES_MAX_STORED_CHARS` | 200,000   | A tenth of `MAX_TAB_BYTES` (about 2 MB), so the record never crowds the tab's elements; real sets are under 20 KB. 50k to 400k     |
+| `PLACE_GAP`                      | 48        | The gap kept between a placed box and the drawing (the template look's rank gap). 24 to 96                                         |
+| `FRAME_GROW_PAD`                 | 24        | The padding a frame keeps round a box it grows to hold (the clustered layout's `FRAME_PAD`)                                        |
 
 ## Domain and naming
 
@@ -108,6 +109,9 @@ nodes: Record<string, DiagramSourceNode>; edges: Record<string, string> }`.
 - A result that is not a plain object (a YAML scalar or list) is `not-a-table`.
 - Kubernetes YAML through `js-yaml` `loadAll` with the same options; its documents are returned as given (`null`
   for an empty one), a thrown error is `parse` as above.
+- A loaded YAML value (all of a Kubernetes file's documents together) is walked once, each alias counted every time
+  it is reached, and stops past `INFRA_YAML_MAX_VALUES`: then `parse`, "Couldn't read the YAML: its anchors and
+  aliases expand to over 1,000,000 values."
 
 ### `parseHcl(text)`
 
@@ -149,7 +153,8 @@ nodes: Record<string, DiagramSourceNode>; edges: Record<string, string> }`.
 - Documents: each mapping with a string `kind`; `kind: List` contributes its `items`. A document that is not a
   mapping or lacks a `kind` skips as `(document without kind)`; `null` documents are ignored.
 - Namespace of an object: `metadata.namespace`, else `default`. Ids: `k8s-<slug(kind)>-<slug(ns)>-<slug(name)>`; an
-  object without `metadata.name` skips as its kind.
+  object without `metadata.name` skips as its kind. A drawn object whose id an earlier one has is read past: its
+  selector, backends and volumes draw nothing.
 - Workloads (`Deployment`, `StatefulSet`, `DaemonSet`, `ReplicaSet`, `Job`, `CronJob`, `Pod`): pod template
   `spec.template` (a CronJob's `spec.jobTemplate.spec.template`, a Pod is its own), its `metadata.labels` and
   `spec.containers[].image`. Icon `composeIcon(first image)` unless that is `docker`, then `k8s`. Note lines:
@@ -208,6 +213,8 @@ the runtime list in `compose.ts`; other keys skip by name or as `services.*.<key
    the skipped key `env.<env> not in <title>`; when no Wrangler file has it, the first file's `unknown-env` error
    stands.
 4. Parts merge by node id (the first label, icon and note win), edges deduplicated by `from>to`, groups merged by id.
+   A group whose id a node has (a Compose network one file frames and another draws as a hexagon) takes
+   `<id>-group` (then `-group-2`, ...), so `graphShapeError` never refuses the graph.
 5. No nodes: error `nothing-to-draw`.
 6. Past `INFRA_GROUP_FROM` nodes and no groups: `groupByPrefix`.
 7. Past `INFRA_MAX_NODES`: `capNodes` keeps the first `INFRA_MAX_NODES - 1` nodes and adds `more` labelled
@@ -344,8 +351,14 @@ files: sourceFiles(files), env?, nodes, edges } } }`, `base: rev` and `strict` (
 
 ## Security and trust
 
-- The text is untrusted. `YAML_SCHEMA` builds no functions or classes, and js-yaml caps merge keys per load; aliases are shared references,
-  and the import walks only known paths, so an alias bomb costs nothing. Every parser is bounded by the byte cap.
+- The text is untrusted. `YAML_SCHEMA` builds no functions or classes, and js-yaml caps merge keys per load. Aliases
+  are shared references, but a part reads a shared list once per alias (2,000 services each `depends_on: *all` of
+  2,000 names is 4 million dependencies from 64 KB), so the loaded value is walked once under
+  `INFRA_YAML_MAX_VALUES` and refused past it. Every parser is bounded by the byte cap.
+- A part builds no line to or from a node at or past `INFRA_MAX_NODES` in its own order (`PartBuilder.canDraw`): a
+  file's nodes keep their order in the merge, so such a node is always folded into `more` and its lines dropped.
+  The Kubernetes part matches each Service it can draw against its namespace's workloads only, and finds an Ingress's
+  Services by namespace and name, so a manifest of thousands of Services and Pods costs its size, not their product.
 - The HCL tokenizer is one pass over the text with constant work per character, its parser an explicit stack capped
   at `HCL_MAX_DEPTH`; no regular expression runs over the text (CodeQL ReDoS), so its cost is linear in the file.
 - The sources record is read defensively (`tabSourcesOf`): a malformed record from a peer or an api write is none.

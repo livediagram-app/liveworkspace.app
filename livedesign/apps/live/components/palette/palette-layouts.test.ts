@@ -1,4 +1,3 @@
-import { openerById } from './palette-openers';
 import { describe, expect, it } from 'vitest';
 import { PALETTE_CATEGORIES } from './palette-categories';
 import {
@@ -8,9 +7,10 @@ import {
   paletteCategoriesFor,
   paletteCategoryOffered,
   paletteLandingCategory,
+  paletteOffer,
   participantTiles,
 } from './palette-layouts';
-import { tileById, tilesForCategory } from './palette-tile-defs';
+import { PALETTE_TILES, tileById, tilesForCategory } from './palette-tile-defs';
 
 // The palette per page kind (docs/specs/007-editor/pages-mode.md "The palette's kind").
 const ids = () => paletteCategoriesFor('pages').map((c) => c.id);
@@ -28,7 +28,7 @@ describe('palette layouts', () => {
       for (const e of layout.categories) {
         expect(known.has(e.id), `${mode}: ${e.id}`).toBe(true);
         for (const t of e.tiles ?? [])
-          if (t !== DIVIDE) expect(tileById(t) ?? openerById(t), `${mode}: ${t}`).toBeDefined();
+          if (t !== DIVIDE) expect(tileById(t), `${mode}: ${t}`).toBeDefined();
         if (CATALOGUE_CATEGORIES.has(e.id)) expect(e.tiles, `${mode}: ${e.id}`).toBeUndefined();
       }
       expect(seen, `${mode} lands on one of its own`).toContain(layout.landing);
@@ -97,19 +97,7 @@ describe('palette layouts', () => {
     ]);
   });
 
-  it('leaves mind nodes, lanes, frames, annotations and entities out of Pages', () => {
-    const everywhere = paletteCategoriesFor('pages').flatMap((c) =>
-      (c.tiles ?? []).map((t) => t.id),
-    );
-    for (const id of [
-      'tools:mind-node',
-      'tools:lane',
-      'tools:frame',
-      'tools:annotation',
-      'tools:entity',
-    ]) {
-      expect(everywhere, id).not.toContain(id);
-    }
+  it('has no Build in Pages', () => {
     // No Build: its three page tiles sit in Components and Data.
     expect(ids()).not.toContain('build');
     // Components leads with its Layout group: the Hero, Header and Banner, then the Stack.
@@ -119,6 +107,38 @@ describe('palette layouts', () => {
       'components:banner',
       'tools:stack',
     ]);
+  });
+
+  // docs/specs/008-canvas/canvas-and-palette.md "Search panel": Search offers only what the page's palette offers, so a
+  // tile no page kind's palette holds could never be added at all.
+  it("offers every catalogue tile from some page kind's palette", () => {
+    const offered = new Set(
+      (['design', 'wireframe', 'logo'] as const).flatMap((kind) =>
+        paletteOffer('pages', { pagesKind: kind }).tiles.map((t) => t.id),
+      ),
+    );
+    const rows = new Set(PALETTE_TILES.filter((t) => t.parentOf).map((t) => t.id));
+    const unoffered = PALETTE_TILES.filter((t) => !rows.has(t.id) && !offered.has(t.id)).map(
+      (t) => t.id,
+    );
+    expect(unoffered).toEqual([]);
+  });
+
+  it('flattens what a page kind offers: rows into their elements, each tile once, the catalogues it shows', () => {
+    const design = paletteOffer('pages');
+    const ids = design.tiles.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain('devices:phone');
+    expect(ids).not.toContain('components:devices');
+    expect([...design.catalogues]).toEqual(['icons', 'stickers']);
+    expect([...paletteOffer('pages', { pagesKind: 'logo' }).catalogues]).toEqual(['icons']);
+  });
+
+  // docs/specs/010-palette/technology-icons.md "Not in the palette": no kind offers Technology, so neither Search does.
+  it('has no Technology category, in any page kind', () => {
+    expect(PALETTE_CATEGORIES.map((c) => c.id)).not.toContain('technology');
+    for (const pagesKind of ['design', 'wireframe', 'logo'] as const)
+      expect(paletteCategoryOffered('pages', 'technology', { pagesKind }), pagesKind).toBe(false);
   });
 
   it('picks twelve Popular tiles, each reachable from another Pages category', () => {

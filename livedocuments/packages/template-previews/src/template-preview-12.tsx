@@ -88,7 +88,7 @@ export function templatePreviewGroup12(kind: TemplateKind): ReactElement | null 
       );
     case 'event-poster':
       // An A3 poster: a navy band with a string of festoon bulbs, the title and the promise, three
-      // detail cards over the band's edge, a photo slot, three highlights and an amber foot. Hover
+      // detail cards over the band's edge, last year's market, three highlights and an amber foot. Hover
       // story: the festoon lights up bulb by bulb.
       return (
         <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
@@ -115,7 +115,21 @@ export function templatePreviewGroup12(kind: TemplateKind): ReactElement | null 
               <rect x={x + 1} y="21.4" width="5" height="0.8" rx="0.3" fill={NAVY} />
             </g>
           ))}
-          <rect x="28" y="25" width="24" height="10" rx="1" fill="rgb(226 232 240)" />
+          <rect x="28" y="25" width="24" height="10" rx="1" fill="rgb(59 42 122)" />
+          {[29.5, 35.3, 41.1, 46.9].map((x, i) => (
+            <g key={x}>
+              <rect
+                x={x}
+                y="28.6"
+                width="4.6"
+                height="1.6"
+                fill={
+                  ['rgb(245 158 11)', 'rgb(236 72 153)', 'rgb(20 184 166)', 'rgb(249 115 22)'][i]
+                }
+              />
+              <rect x={x + 0.4} y="30.2" width="3.8" height="3" fill="rgb(254 243 199)" />
+            </g>
+          ))}
           <rect x="29.5" y="32.4" width="9" height="1.6" rx="0.8" fill="rgb(252 211 77)" />
           {[28, 36.3, 44.6].map((x, i) => (
             <g key={x}>
@@ -327,7 +341,7 @@ export function templatePreviewGroup12(kind: TemplateKind): ReactElement | null 
         </svg>
       );
     case 'recipe-card':
-      // A Square page for the dish (the name in two colours, a photo slot with a herb, three fact
+      // A Square page for the dish (the name in two colours, the dish from above with a herb, three fact
       // cards) beside a 4:5 page for the method (the ingredients card, five numbered steps on a
       // rail, a tip). Hover story: the steps are worked through, one disc after another.
       return (
@@ -336,7 +350,17 @@ export function templatePreviewGroup12(kind: TemplateKind): ReactElement | null 
           <rect x="8" y="9.6" width="9" height="0.9" rx="0.3" fill="rgb(194 65 12)" />
           <rect x="8" y="11.8" width="20" height="2.4" rx="0.5" fill="rgb(41 37 36)" />
           <rect x="8" y="15" width="18" height="2.4" rx="0.5" fill="rgb(234 88 12)" />
-          <rect x="8" y="19" width="30" height="15" rx="1" fill="rgb(248 250 252)" />
+          <rect x="8" y="19" width="30" height="15" rx="1" fill="rgb(214 167 122)" />
+          <ellipse cx="23" cy="26.5" rx="9.3" ry="5.2" fill="rgb(248 250 252)" />
+          <ellipse cx="23" cy="26.5" rx="8" ry="4.3" fill="rgb(232 116 59)" />
+          {[
+            [19, 25],
+            [23.5, 24],
+            [27, 27],
+            [21, 28.5],
+          ].map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.1" fill="rgb(220 38 38)" />
+          ))}
           <circle cx="36" cy="19.5" r="2.4" fill="white" />
           <path
             d="M34.8 20.8 Q36 18 37.4 18.2"

@@ -312,7 +312,7 @@ export type CanvasProps = {
   // Omitted for read-only viewers.
   onEditLink?: (id: string) => void;
   // Open an element's own edit dialog on double-click: a code block's code (docs/specs/009-elements/code-block.md),
-  // a Sankey's flows (docs/specs/009-elements/sankey.md). Omitted for read-only viewers.
+  // a sequence diagram's rows (docs/specs/009-elements/sequence-diagram.md). Omitted for read-only viewers.
   onOpenEditDialog?: (id: string) => void;
   // Touch-friendly fallback for right-click: a SelectionPopover
   // ellipsis button opens the same context menu under the cursor.

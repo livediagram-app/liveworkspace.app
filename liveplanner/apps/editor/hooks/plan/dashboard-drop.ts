@@ -1,5 +1,5 @@
 // What fills a Dashboard's slots (docs/specs/026-plan/plan-tabs.md "Dashboard tab"): the items Add to Slot places, and
-// the zone a slot carried by its grip lands in (dashboardZone).
+// the zone a slot carried by its grip lands in (dashboardMoveZone).
 
 import {
   DASHBOARD_CARD_TYPES,
@@ -10,7 +10,6 @@ import {
   type ShapeElement,
   type SheetMetricKind,
 } from '@liveplanner/project';
-import { fitsSlot } from './slot-fit';
 
 export type DashboardItem =
   | { kind: 'view'; view: string }
@@ -28,10 +27,7 @@ export type DashboardItem =
   // A chart from a Sheet (Add to Slot's Sheet Chart): `chart` once chosen (SheetChartSource), the element it places.
   | { kind: 'sheet-chart'; chart?: ShapeElement | undefined }
   // An existing Board or Sheet tab, shown in a slot (the Tabs category).
-  | { kind: 'tab'; tabId: string; of: DashboardTabOf }
-  // The Layout tiles (palette-dashboard-tiles): a row of its height and slots, or a slot.
-  | { kind: 'row'; height: number; slots: number }
-  | { kind: 'slot' };
+  | { kind: 'tab'; tabId: string; of: DashboardTabOf };
 
 // Where a drop lands: into a slot, a new row at a gap between rows (`index`, 0 above the first), or a new slot at a gap
 // in a row (`index`, 0 at its left end). Null: a press, which takes the defaults (placeItem).
@@ -39,13 +35,6 @@ export type DashboardZone =
   | { kind: 'slot'; slotId: string }
   | { kind: 'row-gap'; index: number }
   | { kind: 'slot-gap'; rowId: string; index: number };
-
-// The Layout tiles' rows (palette-dashboard-tiles): their height and how many slots they bring.
-const DASHBOARD_LAYOUT_ROWS: Readonly<Record<string, { height: number; slots: number }>> = {
-  'row-metrics': { height: 160, slots: 4 },
-  'row-charts': { height: 360, slots: 2 },
-  'row-board': { height: 560, slots: 1 },
-};
 
 // A Tabs tile's choice, `board:<tabId>` or `sheet:<tabId>` (dashboardTabChoice).
 function tabItemOf(rest: string): DashboardItem | null {
@@ -69,15 +58,8 @@ export const dashboardTabChoice = (of: DashboardTabOf, tabId: string) => `tab:${
 // The Embed File tile's choice (docs/specs/013-workspace/embeds.md "Embed File on a Dashboard").
 export const EMBED_FILE_CHOICE = 'embed:file';
 
-function layoutItemOf(id: string): DashboardItem | null {
-  if (id === 'slot') return { kind: 'slot' };
-  const row = DASHBOARD_LAYOUT_ROWS[id];
-  return row ? { kind: 'row', ...row } : null;
-}
-
 // The Dashboard item a palette tile of `kind` (with its `choice`) stands for, or null for anything a slot does not take.
 export function dashboardItemOf(kind: string, choice?: string): DashboardItem | null {
-  if (kind === 'plan-view' && choice?.startsWith('layout:')) return layoutItemOf(choice.slice(7));
   if (kind === 'plan-view' && choice?.startsWith('tab:')) return tabItemOf(choice.slice(4));
   if (kind === 'plan-view' && choice === SHEET_CHART_CHOICE) return { kind: 'sheet-chart' };
   if (kind === 'plan-view' && choice === EMBED_FILE_CHOICE) return { kind: 'embed' };
@@ -109,56 +91,8 @@ export type DashboardGeometry = {
   rows: { id: string; box: Box; slots: { id: string; box: Box }[] }[];
 };
 
-const boxSize = (b: Box) => ({ width: b.right - b.left, height: b.bottom - b.top });
-
-const inside = (b: Box, x: number, y: number) =>
-  x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
-
-// The zone `item` would drop into at (x, y). Content fills the slot under the pointer; a row goes in the row gap
-// nearest the pointer; a slot goes in the gap nearest the pointer within the row it is over (its left or right end, or
-// between two slots), or makes a row of its own where it is over no row. Null when the drop would land nowhere
-// (content over no slot). Pure: DashboardPage reads the geometry off the page.
-export function dashboardZone(
-  item: DashboardItem,
-  geo: DashboardGeometry,
-  x: number,
-  y: number,
-  // Whether the change the zone makes keeps everything looking good (keepsFit): a slot squeezing a board is no zone.
-  allow?: ZoneAllowed,
-): DashboardZone | null {
-  const z = zoneAt(item, geo, x, y);
-  return z && allow && !allow(z) ? null : z;
-}
-
+// Whether the change a zone makes keeps everything looking good (keepsFit).
 export type ZoneAllowed = (zone: DashboardZone) => boolean;
-
-function zoneAt(
-  item: DashboardItem,
-  geo: DashboardGeometry,
-  x: number,
-  y: number,
-): DashboardZone | null {
-  const rowGap = (): DashboardZone => ({
-    kind: 'row-gap',
-    index: geo.rows.filter((r) => (r.box.top + r.box.bottom) / 2 < y).length,
-  });
-  if (item.kind === 'row') return rowGap();
-  if (item.kind === 'slot') {
-    const row = geo.rows.find((r) => y >= r.box.top && y <= r.box.bottom);
-    if (!row) return rowGap();
-    return {
-      kind: 'slot-gap',
-      rowId: row.id,
-      index: row.slots.filter((s) => (s.box.left + s.box.right) / 2 < x).length,
-    };
-  }
-  // Content fills the slot under the pointer, if that slot is big enough to draw it well (slot-fit.ts).
-  for (const row of geo.rows)
-    for (const s of row.slots)
-      if (inside(s.box, x, y))
-        return fitsSlot(item, boxSize(s.box)) ? { kind: 'slot', slotId: s.id } : null;
-  return null;
-}
 
 // The page's rows and slots as they are on screen.
 export function readDashboardGeometry(root: ParentNode): DashboardGeometry {
@@ -220,44 +154,4 @@ function moveZoneAt(
     rowId: row.id,
     index: row.slots.filter((s) => (s.box.left + s.box.right) / 2 < x).length,
   };
-}
-
-// Every zone `item` could land in, for a pressed tile waiting for its click (DashboardPage draws them all faintly):
-// content any slot; a row any gap between rows; a slot any gap in a row with room, or a row of its own.
-export function dashboardCandidates(
-  item: DashboardItem,
-  geo: DashboardGeometry,
-  slotsMax: number,
-  allow?: ZoneAllowed,
-): DashboardZone[] {
-  const all = candidatesOf(item, geo, slotsMax);
-  return allow ? all.filter(allow) : all;
-}
-
-function candidatesOf(
-  item: DashboardItem,
-  geo: DashboardGeometry,
-  slotsMax: number,
-): DashboardZone[] {
-  const rowGaps = (): DashboardZone[] =>
-    Array.from({ length: geo.rows.length + 1 }, (_, index) => ({ kind: 'row-gap', index }));
-  if (item.kind === 'row') return rowGaps();
-  if (item.kind === 'slot')
-    return [
-      ...geo.rows.flatMap((r): DashboardZone[] =>
-        r.slots.length >= slotsMax
-          ? []
-          : Array.from({ length: r.slots.length + 1 }, (_, index) => ({
-              kind: 'slot-gap',
-              rowId: r.id,
-              index,
-            })),
-      ),
-      ...rowGaps(),
-    ];
-  return geo.rows.flatMap((r) =>
-    r.slots
-      .filter((s) => fitsSlot(item, boxSize(s.box)))
-      .map((s): DashboardZone => ({ kind: 'slot', slotId: s.id })),
-  );
 }

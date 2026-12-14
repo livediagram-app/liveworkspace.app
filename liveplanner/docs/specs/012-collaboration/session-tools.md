@@ -159,7 +159,7 @@ peer applies both in whatever order they land and converges on the same map
 [Realtime conflict resolution](realtime-conflict-resolution.md) made for elements, on the one
 field where concurrent writers are the whole point rather than the exception.
 
-Two rules keep it honest:
+Three rules keep it honest:
 
 - **`votes` changing ALONE is dots**, and is withheld from the tab-meta patch
   (`voteChangeIsDotsOnly`). Shipping it there as well would put the clobber
@@ -168,6 +168,11 @@ Two rules keep it honest:
   start, end, reveal, clear, or stepping the results walkthrough. Those are the
   host's alone, so there is exactly one writer, and the whole object still
   travels as a patch (which is also how a start or a clear resets the map).
+
+- **A key holds only its own dots.** The map is keyed by element id, and an id is any text, so a key spelled like
+  a built-in of every object (`toString`, `constructor`, `__proto__`) holds no dots until one is cast on it. Every
+  read and every `vote` op reads the key's own list (`dotsOn`, `@liveworkspace/model-core/vote-rules`); reading
+  through to the built-in once made one Participant's dot on such a key throw in every editor in the room.
 
 `vote` is a MUTATION op: it gets a seq, lands in the catch-up log so a
 reconnecting peer replays the dots it missed, and is refused from a view-role
@@ -219,7 +224,7 @@ Ending a vote persists the host's final state. Server-side merge of the map is
   arrow / annotation. Nor the controls: the Behaviour elements and the
   collaboration panels (temperature, decision, comment and action panels), whose own presses answer them, so a dot would give
   one tap two meanings.
-  Nor the readouts (stat row, pie, bar and line charts, Sankey, progress bar and
+  Nor the readouts (stat row, pie, bar and line charts, progress bar and
   ring, legend, diagram key) or a checklist: a readout shows what the board says
   and a checklist is a to-do list, like the action panel, so neither is an idea
   to rank. A template's numbers and checklists can then sit on the Stickies layer

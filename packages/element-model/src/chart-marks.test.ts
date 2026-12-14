@@ -258,6 +258,22 @@ describe('chart types in the export', () => {
     expect(scatter).not.toContain('fill="none"');
     expect(scatter).toContain('r="4"');
   });
+
+  // A linked chart whose read holds nothing (a board counted by label with no labels, a sheet range a filter empties)
+  // stores empty data; it drew the new-chart sample (A 40, B 30, C 20; Series 1 over Jan to Apr) as the source's own.
+  it('draws an empty read as no marks, never the sample a new chart starts with', () => {
+    for (const kind of ['pie-chart', 'bar-chart'] as const) {
+      const svg = svgPieChart(shape(kind, { pieSlices: [], chartValues: true }), '#000');
+      expect(svg).not.toMatch(/>(A|B|C|40|30|20)</);
+      expect(svgBarChart(shape(kind, { pieSlices: [] }), '#000')).not.toMatch(/>(A|B|C)</);
+    }
+    const line = svgLineChart(shape('line-chart', { lineCategories: [], lineSeries: [] }), '#000');
+    expect(line).not.toContain('Series 1');
+    expect(line).not.toContain('>Jan<');
+    expect(line).not.toContain('<circle');
+    // A chart with no data of its own still draws the sample.
+    expect(svgLineChart(shape('line-chart', {}), '#000')).toContain('Series 1');
+  });
 });
 
 // livedocuments' docs/specs/009-elements/pie-chart.md "Axis from the data" (Work Tracker 1733): a line chart whose

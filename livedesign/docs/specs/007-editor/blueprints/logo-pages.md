@@ -298,8 +298,7 @@ buildPageLayout(layout, page) }, { page })`, memoised on the layout, the page's 
 - Mounted by `LogoCanvasOverlays` (`components/canvas/LogoCanvasOverlays.tsx`, `Canvas`'s one
   mount for a logo page's canvas-layer overlays: `LogoPageGuides`, `GuideSnapPoints` and the two
   live twins) for an editor in Pages. While
-  `drawsOntoGuides(pendingDraw)` (the Path tool, or a freehand intent that is not the highlighter
-  or the shape pen) and `logo.snapPoint` exists, it follows the pointer (window `pointermove`, one
+  `drawsOntoGuides(pendingDraw)` (the Path tool, or a freehand intent that is not the shape pen) and `logo.snapPoint` exists, it follows the pointer (window `pointermove`, one
   update a frame) in canvas px; over a logo page with `guidesOn`, it draws the page's
   `logoGuideSnapTargets` crossings within `SNAP_POINTS_NEAR_PX` (64 screen px) of the pointer
   (2.5 screen px dots, cyan at 55%) and a 6 screen px ring at `snapPoint(cursor, zoom)`; nothing

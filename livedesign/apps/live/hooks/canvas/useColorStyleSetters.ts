@@ -120,7 +120,7 @@ export function useColorStyleSetters(deps: {
     // the theme is the brand default (its `elementFill / Stroke / Text`
     // are all null, so falling back to the type-default produces the
     // brand look). For any other theme we need to explicitly set the
-    // colours since `addBoxed` is what normally writes them on create.
+    // colours since element creation (deriveNewBoxedColours) is what normally writes them.
     const theme = getTheme(activeTab.theme);
     commit((els) => els.map((el) => (ids.has(el.id) ? resetElementColours(el, theme) : el)));
   };

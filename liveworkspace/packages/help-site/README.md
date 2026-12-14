@@ -46,10 +46,9 @@ pageMetadata, cardSubtitle })` returns the `site` every server component and rou
   a lazy `loadSearch` (`import('./articles')`, so the registry stays out of every page's JavaScript) and the
   serialisable `facts`. It also installs client error tracking. The root layout mounts it once.
 
-A retired help URL keeps a stub `page.tsx` in the app (the app router needs one), bound to `lib/moved`: the
-policies' moves to liveworkspace.app (`privacyPolicyMoved(product)`, `termsMoved(product)`), My Work and Unsorted
-(`myWorkMoved`, `unsortedMoved(work)`) and the palette's Favourites and Popular. The stub renders `Redirect` with the
-move's `href` and `label` and exports its `metadata`.
+A retired help URL answers through the help Worker's `HELP_REDIRECTS`. Where a page must still stand at the old
+path, a stub `page.tsx` binds `lib/moved` (`addToPlanMoved`; the marketing sites' `/terms` stubs bind
+`termsMoved(product)`), renders `Redirect` with the move's `href` and `label` and exports its `metadata`.
 
 Kept in the app because every article imports them:
 

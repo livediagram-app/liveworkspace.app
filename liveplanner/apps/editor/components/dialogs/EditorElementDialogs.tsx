@@ -11,9 +11,7 @@ import {
 } from '@liveplanner/project';
 
 import { track } from '@/lib/telemetry';
-import { canEditSankey } from '@/lib/sankey-edit';
 import { canEditSequence } from '@/lib/sequence-edit';
-import { getTheme, themeChartPalette } from '@/lib/themes';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
 
@@ -42,10 +40,6 @@ const CodeEditDialog = dynamic(
 );
 const SequenceDialog = dynamic(
   () => import('@/components/dialogs/SequenceDialog').then((m) => m.SequenceDialog),
-  { ssr: false },
-);
-const SankeyFlowsDialog = dynamic(
-  () => import('@/components/dialogs/SankeyFlowsDialog').then((m) => m.SankeyFlowsDialog),
   { ssr: false },
 );
 
@@ -79,11 +73,8 @@ export function EditorElementDialogs() {
     rowsEditorOpenFor,
     setRowsEditorOpenFor,
     resourcesOpenForId,
-    sankeyFlowsOpenForId,
-    setSankeyFlowsOpenForId,
     sequenceOpenForId,
     setSequenceOpenForId,
-    sankey,
     sequence,
     can,
   } = useEditorContext();
@@ -114,11 +105,6 @@ export function EditorElementDialogs() {
         codeEditOpenForId,
         () => setCodeEditOpenForId(null),
         (el) => !isReadOnly && el.type === 'shape',
-      ],
-      [
-        sankeyFlowsOpenForId,
-        () => setSankeyFlowsOpenForId(null),
-        (el) => el.type === 'shape' && el.shape === 'sankey' && canEditSankey(can, el),
       ],
       [
         sequenceOpenForId,
@@ -262,24 +248,6 @@ export function EditorElementDialogs() {
                 onSetWrap={setCodeWrapSelected}
                 onCommit={setCodeSelected}
                 onClose={() => setCodeEditOpenForId(null)}
-              />
-            );
-          })()
-        : null}
-      {/* Sankey Flows dialog (docs/specs/009-elements/sankey.md "The Flows dialog"): an Editor's, on an
-          unlocked diagram; it closes itself if the diagram goes (deleted, or the tab changed). */}
-      {sankeyFlowsOpenForId !== null
-        ? (() => {
-            const el = activeTab.elements.find((e) => e.id === sankeyFlowsOpenForId);
-            if (!el || el.type !== 'shape' || el.shape !== 'sankey' || !canEditSankey(can, el))
-              return null;
-            return (
-              <SankeyFlowsDialog
-                key={el.id}
-                element={el}
-                palette={themeChartPalette(getTheme(activeTab.theme))}
-                onCommit={(flows, nodes) => sankey.setSankeyFlows(el.id, flows, nodes)}
-                onClose={() => setSankeyFlowsOpenForId(null)}
               />
             );
           })()

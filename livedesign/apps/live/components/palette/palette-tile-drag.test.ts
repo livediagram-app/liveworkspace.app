@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  ICON_DND_MIME,
-  PALETTE_DND_MIME,
-  STICKER_DND_MIME,
-  TECH_ICON_DND_MIME,
-} from '@/lib/dnd-mime';
+import { ICON_DND_MIME, PALETTE_DND_MIME, STICKER_DND_MIME } from '@/lib/dnd-mime';
 import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
 import { tileDragStart } from './palette-tile-drag';
 
@@ -58,10 +53,6 @@ describe('tileDragStart', () => {
     expect(data.has(PALETTE_DND_MIME)).toBe(false);
   });
 
-  it('carries a technology icon on the tech-icon mime', () => {
-    expect(drag({ type: 'tech-icon', iconId: 'react' }).data.get(TECH_ICON_DND_MIME)).toBe('react');
-  });
-
   it('carries a sticker on its own mime, never the icon one', () => {
     const { data } = drag({ type: 'sticker', stickerId: 'speech-balloon' });
     expect(data.get(STICKER_DND_MIME)).toBe('speech-balloon');
@@ -69,7 +60,7 @@ describe('tileDragStart', () => {
   });
 
   it('offers no drag for tools that arm a gesture rather than place an element', () => {
-    for (const type of ['text', 'freehand', 'shape-pen', 'polygon', 'arrow'] as const) {
+    for (const type of ['text', 'freehand', 'shape-pen', 'polygon'] as const) {
       expect(tileDragStart({ type })).toBeUndefined();
     }
   });

@@ -275,9 +275,8 @@ export async function apiFetchProjectThumbnailUrl(
 
 // The project's preview SVG, liveworkspace's (liveworkspace/docs/specs/006-media/previews.md: the router sends /api/previews there),
 // through the authenticated client; null on 404 / 503 (nothing drawn, no access, the service down). `version` is
-// only the browser's cache key. Behind the Explorer's thumbnails and the landing page's Welcome back
-// (docs/specs/019-marketing/returning-visitor.md).
-export async function apiFetchProjectThumbnailSvg(
+// only the browser's cache key. Behind the Explorer's thumbnails.
+async function apiFetchProjectThumbnailSvg(
   ownerId: string,
   projectId: string,
   opts: { version?: number; shareCode?: string | null } = {},

@@ -5,7 +5,7 @@ import { createShape } from './shape-factory';
 import { renderElementsToSvg } from './svg-render';
 import type { Element } from './index';
 
-const shapes = ['bar-chart', 'line-chart', 'pie-chart', 'sankey'] as const;
+const shapes = ['bar-chart', 'line-chart', 'pie-chart'] as const;
 
 describe('chart text in an export', () => {
   it.each(shapes)('%s: every text names a font', (shape) => {

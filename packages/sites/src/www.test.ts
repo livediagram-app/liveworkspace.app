@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ACCOUNTS_ISSUER,
-  BARE_WWW_TRANSITION,
-  bareAndWwwOrigins,
-  sameSiteOrigin,
-  withWwwTwin,
-  wwwTwin,
-} from './www';
+import { ACCOUNTS_ISSUER, BARE_WWW_TRANSITION, sameSiteOrigin, withWwwTwin, wwwTwin } from './www';
 
 describe('wwwTwin', () => {
   it('pairs each domain in the transition with its www. host, path and query kept', () => {
@@ -16,7 +9,7 @@ describe('wwwTwin', () => {
     expect(wwwTwin('https://www.livedesign.app/a?b=1#c')).toBe('https://livedesign.app/a?b=1#c');
     expect(wwwTwin('https://livedocuments.app')).toBe('https://www.livedocuments.app');
     for (const domain of BARE_WWW_TRANSITION.domains) {
-      const [bare, www] = bareAndWwwOrigins(domain);
+      const [bare, www] = [`https://${domain}`, `https://www.${domain}`];
       expect(wwwTwin(bare)).toBe(www);
       expect(wwwTwin(www)).toBe(bare);
     }

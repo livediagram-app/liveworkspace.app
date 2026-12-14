@@ -25,6 +25,19 @@ function titleOf(parts: readonly InfraPart[]): string {
   return text.slice(0, TITLE_MAX);
 }
 
+// Groups whose id a node has renamed `<id>-group` (then `-group-2`, ...): one Compose file frames a network another
+// draws as a hexagon, and a box and a frame sharing an id is a graph the graph builder refuses (graphShapeError).
+function apartFromNodes(groups: InfraGroup[], nodes: ReadonlyMap<string, unknown>): InfraGroup[] {
+  const taken = new Set(groups.map((g) => g.id));
+  return groups.map((g) => {
+    if (!nodes.has(g.id)) return g;
+    let id = `${g.id}-group`;
+    for (let n = 2; nodes.has(id) || taken.has(id); n++) id = `${g.id}-group-${n}`;
+    taken.add(id);
+    return { ...g, id };
+  });
+}
+
 export function infraGraph(
   files: readonly InfraFile[],
   options: { env?: string } = {},
@@ -69,6 +82,7 @@ export function infraGraph(
   const nodes = new Map<string, GraphInputNode>();
   const edges = new Map<string, GraphEdge>();
   const groups = new Map<string, InfraGroup>();
+  const memberSets = new Map<string, Set<string>>();
   for (const part of parts) {
     for (const n of part.nodes) if (!nodes.has(n.id)) nodes.set(n.id, n);
     for (const e of part.edges) {
@@ -77,8 +91,19 @@ export function infraGraph(
     }
     for (const g of part.groups) {
       const was = groups.get(g.id);
-      if (was) was.members.push(...g.members.filter((m) => !was.members.includes(m)));
-      else groups.set(g.id, { ...g, members: [...g.members] });
+      if (was) {
+        // Members by a set of each group's own, one at a time: twenty files framing one network of thousands of
+        // services stay linear, and no spread meets the engine's argument limit.
+        const has = memberSets.get(g.id)!;
+        for (const m of g.members)
+          if (!has.has(m)) {
+            has.add(m);
+            was.members.push(m);
+          }
+      } else {
+        groups.set(g.id, { ...g, members: [...g.members] });
+        memberSets.set(g.id, new Set(g.members));
+      }
     }
   }
   if (nodes.size === 0)
@@ -93,7 +118,9 @@ export function infraGraph(
 
   const all = [...nodes.values()];
   const framed =
-    groups.size === 0 && all.length > INFRA_GROUP_FROM ? groupByPrefix(all) : [...groups.values()];
+    groups.size === 0 && all.length > INFRA_GROUP_FROM
+      ? groupByPrefix(all)
+      : apartFromNodes([...groups.values()], nodes);
   const capped = capNodes(all, [...edges.values()], framed, INFRA_MAX_NODES);
   // The graph builder's line cap; past it a system this tangled no longer reads anyway.
   const lines = capped.edges.slice(0, GRAPH_LAYOUT_MAX_EDGES);

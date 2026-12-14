@@ -194,10 +194,9 @@ const base = {
   // The template start.
   pendingDraw: null,
   activeTabConnected: false,
-  // The tours, the Quick Style bar and Find.
+  // The tours and Find.
   editorMode: { mode: 'pages' },
   userPreferences: {},
-  quickStyleDeps: { activeTab: tab, pages: [], onUpdate: () => {}, style: { size: 'm' } },
   findDeps: { activeTab: tab, pages: [], scope: 'tab', onReplace: () => {} },
   hasUnsavedChanges: () => false,
 } as unknown as EditorContextValue;
@@ -209,13 +208,11 @@ const typed = (v: EditorContextValue): EditorContextValue => {
     articles: { 'card-1': { blocks: [{ id: 'b' }] } },
   } as unknown as Tab;
   // The page rebuilds every bag of handlers on each render, so a typing commit hands the hosts new ones.
-  const quick = v.quickStyleDeps as unknown as Record<string, unknown>;
   const find = v.findDeps as unknown as Record<string, unknown>;
   return {
     ...v,
     activeTab: next,
     tabs: [next],
-    quickStyleDeps: { ...quick, activeTab: next, onUpdate: () => {} },
     findDeps: { ...find, activeTab: next, onReplace: () => {} },
     hasUnsavedChanges: () => false,
   } as unknown as EditorContextValue;
@@ -427,7 +424,7 @@ describe('the rest of the chrome (Work Tracker 907)', () => {
     expect(chromeRenders).toEqual(Object.fromEntries(ids.map((k) => [k, 0])));
   });
 
-  it('renders the Quick Style bar and Find when their data changes', () => {
+  it('renders Find when its data changes', () => {
     const { rerender } = render(
       <Page value={base}>
         <ViewChrome value={base} />
@@ -436,7 +433,6 @@ describe('the rest of the chrome (Work Tracker 907)', () => {
     for (const k of Object.keys(chromeRenders)) chromeRenders[k] = 0;
     const next = {
       ...base,
-      quickStyleDeps: { ...base.quickStyleDeps, style: { size: 'l' } },
       findDeps: { ...base.findDeps, scope: 'document' },
     } as unknown as EditorContextValue;
     act(() => {

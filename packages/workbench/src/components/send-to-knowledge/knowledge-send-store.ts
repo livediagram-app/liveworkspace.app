@@ -84,10 +84,6 @@ export function useKnowledgeSends(elementId: string | null | undefined): Knowled
   );
 }
 
-/** The sends of one element, newest first; as of now. */
-export const elementKnowledgeSends = (elementId: string): readonly KnowledgeSend[] =>
-  byElement.get(elementId) ?? EMPTY;
-
 /** Opens a sent page in liveknowledge, in a new browser tab. */
 export function openSentPage(send: Pick<KnowledgeSend, 'link'>): void {
   window.open(send.link, '_blank', 'noopener,noreferrer');

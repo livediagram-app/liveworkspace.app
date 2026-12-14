@@ -32,12 +32,10 @@ once a minute a document, `reportOwnerActivity` from `@liveworkspace/index-app`)
 
 2. **Someone joined my document** (`notifyDocumentJoin`):
    [Account settings & email notifications](profile-and-email-notifications.md).
-3. **New comment** (opt-out `notifyComments`): when someone other than the
-   owner comments on a document (either comment path), the owner is emailed
-   **immediately** (no cron). Never includes the comment text. On the tab save
-   it counts only the saver's own new comments: a save can carry a peer's
-   comment that reached the saver live first, and that is not the saver
-   commenting.
+3. **New comment**: not sent by livehuddle, which has no comments
+   ([Not in livehuddle](../002-project-scope/not-in-livehuddle.md) "Nothing is
+   sent about them"); its send, throttle and template were deleted. The other
+   apps keep it.
 4. **Action assigned** (opt-out `notifyActionAssigned`): a teammate assigned
    the recipient an action ([Assigned actions](../012-collaboration/assigned-actions.md)).
 5. **Mentioned** (opt-out `notifyMentions`): a teammate @-mentioned the
@@ -121,8 +119,7 @@ every address in one call. Guests have no address and never receive email.
   Its `alt` is empty, since the wordmark beside it names the product when
   images are blocked. The path is permanent: every email already sent points
   at it.
-- `apps/api/src/liveworkspace/emails.ts`: `getOwnerEmails`
-  (the verified addresses, never throwing) and `claimMilestone`.
+- `apps/api/src/liveworkspace/emails.ts`: `claimMilestone`.
 - `apps/api/src/email/notifications.ts`: the notification sends, each reading
   the address, then the recipient's switch, then sending.
 

@@ -1,16 +1,17 @@
 // The Toolbar strip's Search (docs/specs/007-editor/toolbar-layout.md "Search: every element type"):
-// which element tiles a query finds among the ones the current editor mode's palette offers. Pure,
-// so the ranking is tested without a strip.
+// which element tiles a query finds among the ones the palette on screen offers (paletteOffer: its mode's, and in
+// Pages mode its kind's). Pure, so the ranking is tested without a strip.
 import { componentShapeKind, type EditorMode, type Element } from '@livedesign/design';
 import { paletteRank } from '@liveworkspace/icons';
 import { tileKeywords } from '@/lib/palette-tile-keywords';
-import { paletteCategoriesFor } from './palette-layouts';
+import { paletteOffer } from './palette-layouts';
+import type { PaletteKind } from '@/lib/palette-kind';
 import { tileDisplayName, type PaletteTileDef } from './palette-tile-defs';
 
 // --- The element types on the tab --------------------------------------------------------------
 // A tile and an element meet on a signature: the element type, plus the creation-time choice that
 // tells two tiles of one type apart where the element records it (the shape kind; a pen; an embed's
-// provider; an arrow's or a line's ends). Where an element does not record the choice (which
+// provider). Where an element does not record the choice (which
 // variant, which card preset), the tiles share a signature and the first in layout order stands for
 // them.
 
@@ -33,22 +34,17 @@ export function tileSignature(tile: PaletteTileDef): string | null {
       return 'sticky:';
     case 'freehand':
       return 'freehand:';
-    case 'highlighter':
-      return 'freehand:highlighter';
     // A marker's stroke is a freehand element like the pencil's: where both are offered, the
     // pencil, first in layout order, stands for it.
     case 'marker':
       return 'freehand:';
     case 'polygon':
       return 'path';
-    case 'arrow':
-      return a.ends === 'none' ? 'arrow:none' : 'arrow:';
     case 'video':
       return `video:${a.provider ?? ''}`;
     case 'text':
     case 'table':
     case 'image':
-    case 'annotation':
     case 'link-card':
       return a.type;
     default:
@@ -65,8 +61,6 @@ export function elementSignature(el: Element): string {
       return 'sticky:';
     case 'freehand':
       return `freehand:${el.pen ?? ''}`;
-    case 'arrow':
-      return el.arrowEnds === 'none' ? 'arrow:none' : 'arrow:';
     case 'video':
       return `video:${el.embedProvider ?? ''}`;
     default:
@@ -89,23 +83,17 @@ function tilesOnTab(
   });
 }
 
-/** Tiles in first-seen order, each once: Popular repeats tiles its mode's other categories hold. */
+/** Tiles in first-seen order, each once: a marker tile can repeat one the layout holds. */
 function unique(tiles: Iterable<PaletteTileDef>): PaletteTileDef[] {
   const seen = new Map<string, PaletteTileDef>();
   for (const t of tiles) if (!seen.has(t.id)) seen.set(t.id, t);
   return [...seen.values()];
 }
 
-/** A layout's tiles with each parent row (the Devices row) swapped for the elements it gathers, so Search finds each
- *  frame by name and never offers a row that only opens. */
-function withRowChildren(tiles: readonly PaletteTileDef[]): PaletteTileDef[] {
-  return tiles.flatMap((t) => (t.parentOf && t.variants ? [...t.variants] : [t]));
-}
-
-/** Every element tile a mode's palette offers, in layout order. The catalogue categories (Icons,
- *  Stickers, ...) hold no tiles and so add none. */
-export function modeElementTiles(mode: EditorMode): PaletteTileDef[] {
-  return unique(paletteCategoriesFor(mode).flatMap((c) => withRowChildren(c.tiles ?? [])));
+/** Every element tile a palette offers, in layout order (paletteOffer): its mode's, and in Pages mode its kind's.
+ *  The catalogue categories (Icons, Stickers, ...) hold no tiles and so add none. */
+export function modeElementTiles(mode: EditorMode, pagesKind?: PaletteKind): PaletteTileDef[] {
+  return paletteOffer(mode, { pagesKind }).tiles;
 }
 
 /** The query's matches, ranked exact name, name prefix, name substring, then keyword only; ties
@@ -147,20 +135,25 @@ export function mergeByName(
     .map((r) => r.tile);
 }
 
-/** Every element tile the mode's palette offers, in layout order. Image-upload tiles are left out
+/** Every element tile the palette offers, in layout order. Image-upload tiles are left out
  *  without image support, as in every grid. */
 export function searchableElementTiles({
   mode,
+  pagesKind,
   hasImage,
   drawTiles = [],
 }: {
   mode: EditorMode;
+  // Pages mode's palette kind (lib/palette-kind.ts): its layout's tiles alone.
+  pagesKind?: PaletteKind | undefined;
   hasImage: boolean;
   // This person's markers (palette-marker-tiles): no layout holds them (the Logo palette adds
   // them itself, useLogoMarkerTiles), so they follow the mode's own tiles.
   drawTiles?: readonly PaletteTileDef[];
 }): PaletteTileDef[] {
-  return unique([...modeElementTiles(mode), ...drawTiles]).filter((t) => hasImage || !t.needsImage);
+  return unique([...modeElementTiles(mode, pagesKind), ...drawTiles]).filter(
+    (t) => hasImage || !t.needsImage,
+  );
 }
 
 /** What the Search lists: the query's matches, best first, or before anything is typed, the
@@ -174,6 +167,7 @@ export function searchElementTiles({
   // The tab's elements: an empty query lists the tiles of the element types on it.
   tabElements?: readonly Element[];
   mode: EditorMode;
+  pagesKind?: PaletteKind | undefined;
   hasImage: boolean;
   drawTiles?: readonly PaletteTileDef[];
 }): PaletteTileDef[] {

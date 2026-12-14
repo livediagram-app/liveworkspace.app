@@ -30,7 +30,7 @@ Scope, by file:
 | `packages/project-views/src/tree.ts`                                            | `buildViewTree`: `deriveContainers`, then reading order per container                                                       |
 | `packages/project-views/src/reading-order.ts`                                   | `readingOrder`, `rowsOf`                                                                                                    |
 | `packages/project-views/src/freehand-runs.ts`                                   | `freehandRuns`: consecutive bare strokes folded into one line                                                               |
-| `packages/project-views/src/content-summary.ts`                                 | `contentSummaryOf`: entity, table, code block, charts, checklist, Sankey                                                    |
+| `packages/project-views/src/content-summary.ts`                                 | `contentSummaryOf`: entity, table, code block, charts, checklist                                                            |
 | `packages/project-views/src/state-attribute.ts`                                 | `stateAttributeOf`: the one state attribute of each content kind that has one                                               |
 | `packages/project-views/src/attributes.ts`                                      | `attributesOf`: the ordered attribute list of one element                                                                   |
 | `packages/project-views/src/style-attributes.ts`                                | `styleAttributesOf` for `style`                                                                                             |
@@ -322,7 +322,6 @@ are escaped as `\;` and `\}` too.
 | `pie-chart`, `bar-chart`          | `slices=<pieSlices.length>`                                                                                                  | `VW21` |
 | `line-chart`                      | `series=<lineSeries.length> x=<lineCategories.length>`                                                                       | `VW21` |
 | `checklist`                       | `done=<done>/<total>`                                                                                                        |        |
-| `sankey`                          | `flows=<sankeyFlows.length> nodes=<distinct from / to names, trimmed and space-collapsed>`                                   |        |
 | `layer-stack`, `pyramid`, `cycle` | `rows=` then each row's `label` (`?` when it has none) as `cellText`, joined `\|`; then ` variant=<pyramidVariant>` when set |        |
 | `plan-board`                      | `columns=` then each column's `name` (`?` when it has none) as `cellText`, joined `\|`                                       |        |
 | `plan-card`                       | `item=<planCard.itemId as cellText>`, `item=none` when absent or empty                                                       |        |
@@ -443,7 +442,7 @@ reserved words of edit operations are (EO10); an element whose id is `selected` 
    (`VW67`). Its JSON is `ShowSelectedView`.
 
 **`find`** (`VW35`): `q` is NFKC-normalised and lower-cased; it matches a printed element's label, note, table
-cells, entity field names and types, checklist item text, a Sankey's node names (field `node`), code and comment text, and a printed arrow's label, each
+cells, entity field names and types, checklist item text, code and comment text, and a printed arrow's label, each
 NFKC-normalised and lower-cased, as a substring. Each match prints its container chain (each ancestor as
 `<kindWord> <ref> <label>`, indented by depth, printed once for siblings) and then its own outline line; a matching
 arrow prints as an own-line arrow under its source's chain. The closing line (kept at any budget, before the

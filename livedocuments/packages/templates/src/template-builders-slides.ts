@@ -11,6 +11,7 @@ import { slideType } from './slide-layouts';
 import { TEMPLATE_CONTENT_LAYER_ID, TEMPLATE_SCAFFOLD_LAYER_ID } from './template-layers';
 import { pageKits, templateSlidePage } from './template-page-kit';
 import { themeGradientBackground } from './template-backgrounds';
+import { samplePortrait } from './template-sample-portrait';
 
 // Slide deck: the arc every good deck follows (title, problem, solution, traction, team, the ask)
 // for a made-up start-up, Relay, which lets hospital nurses swap shifts in one tap. Each slide is
@@ -21,6 +22,9 @@ import { themeGradientBackground } from './template-backgrounds';
 // so the deck opens and closes on a colour. The footers are the "Frames" scaffold; everything else is
 // "Content". Element colours stay theme-owned.
 type Slide = { name: string; kicker: string; headline: string };
+
+// The glyphs' ink on the light slides: a deep blue that reads on the pale mesh whatever the theme's line colour.
+const ICON_INK = '#0369a1';
 
 const SLIDES: Slide[] = [
   {
@@ -82,11 +86,9 @@ const FOOTER_UNITS = 2.6;
 const BODY_UNITS = 4;
 const DETAIL_UNITS = 3.2;
 
-const avatar = (k: Kit, x: number, y: number, d: number): Element => ({
-  ...k.image(x, y, d, d),
-  borderRadius: 'full',
-  aspectLocked: true,
-});
+// A founder's photo, drawn as the sample portrait in its round frame (template-sample-portrait.ts).
+const avatar = (k: Kit, x: number, y: number, d: number): Element[] =>
+  samplePortrait({ ...k.image(x, y, d, d), borderRadius: 'full' });
 
 // A content slide's kicker and headline, and its footer.
 function chrome(k: Kit, i: number): Element[] {
@@ -126,7 +128,13 @@ const SLIDE_BODIES: ((k: Kit, top: number, bottom: number) => Element[])[] = [
     // The headline set large over two lines, so the promise is the first thing the room reads.
     const headlineH = u * 26;
     return [
-      k.shape('icon', 0, 0, u * 9, u * 9, { iconId: 'refresh-cw' }),
+      // The logo in white, as the words beside it read: the title slide is always on the dark gradient, where the
+      // theme's ink left the glyph a shadow.
+      k.shape('icon', 0, 0, u * 9, u * 9, {
+        iconId: 'refresh-cw',
+        iconWeight: 'bold',
+        strokeColor: '#ffffff',
+      }),
       k.text(u * 12, 0, u * 40, u * 9, 'Relay', {
         ...slideType(k, 5),
         textBold: true,
@@ -149,7 +157,7 @@ const SLIDE_BODIES: ((k: Kit, top: number, bottom: number) => Element[])[] = [
         'Nurses post a shift, Relay finds cover, and the rota stays right.',
         slideType(k, BODY_UNITS),
       ),
-      avatar(k, 0, H - d, d),
+      ...avatar(k, 0, H - d, d),
       k.text(d + u * 4, H - d + u * 0.5, W * 0.4, u * 6, 'Amara Okafor', {
         ...slideType(k, BODY_UNITS),
         textBold: true,
@@ -183,7 +191,12 @@ const SLIDE_BODIES: ((k: Kit, top: number, bottom: number) => Element[])[] = [
     ] as const;
     return [
       ...pains.flatMap(([iconId, line], r) => [
-        k.shape('icon', 0, top + r * rowH, u * 9, u * 9, { iconId }),
+        // The bold weight in the deck's deep blue: in the theme's pale line colour the glyph faded into the light mesh.
+        k.shape('icon', 0, top + r * rowH, u * 9, u * 9, {
+          iconId,
+          iconWeight: 'bold',
+          strokeColor: ICON_INK,
+        }),
         k.text(u * 14, top + r * rowH, leftW - u * 14, u * 9, line, {
           ...slideType(k, BODY_UNITS),
           textAlignY: 'middle',
@@ -293,7 +306,7 @@ const SLIDE_BODIES: ((k: Kit, top: number, bottom: number) => Element[])[] = [
       const y = top + Math.max(0, (bottom - top - blockH) / 2);
       const centred = { textAlignX: 'center' as const };
       return [
-        avatar(k, x + (colW - d) / 2, y, d),
+        ...avatar(k, x + (colW - d) / 2, y, d),
         k.text(x, y + d + u * 3, colW, u * 7, name, {
           ...centred,
           ...slideType(k, 4.6),
@@ -344,7 +357,11 @@ const SLIDE_BODIES: ((k: Kit, top: number, bottom: number) => Element[])[] = [
           const y = top + u * 11 + i * u * 11;
           const mark = u * 6;
           return [
-            k.shape('icon', W * 0.71, y, mark, mark, { iconId: 'check-circle' }),
+            k.shape('icon', W * 0.71, y, mark, mark, {
+              iconId: 'check-circle',
+              iconWeight: 'bold',
+              strokeColor: ICON_INK,
+            }),
             k.text(W * 0.71 + mark + u * 3, y - u * 1.5, W * 0.29 - mark - u * 3, u * 9, line, {
               ...slideType(k, DETAIL_UNITS),
               textAlignY: 'middle',

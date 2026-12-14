@@ -239,6 +239,24 @@ describe('paste', () => {
     expect(h.view.result.current.c.marquee).toBeNull();
   });
 
+  it('lands a cut from another tab or project as a copy, rather than doing nothing', async () => {
+    const h = await harness();
+    h.type(ID, 0, 0, '5');
+    h.select(range(0, 0));
+    const dt = transfer();
+    act(() => h.view.result.current.clip.onCut(event(dt)));
+    // The same payload, as a Sheet on another tab (a sheet this workbook does not have) put it there.
+    const clip = JSON.parse(dt.data.get(SHEET_CLIP_TYPE)!) as { from: { sheetId: string } };
+    const elsewhere = transfer({
+      [SHEET_CLIP_TYPE]: JSON.stringify({ ...clip, from: { ...clip.from, sheetId: 'sheetGone1' } }),
+      'text/plain': '5',
+    });
+    h.select(range(4, 2));
+    act(() => h.view.result.current.clip.onPaste(event(elsewhere)));
+    h.view.rerender();
+    expect(h.value(4, 2)).toBe(5);
+  });
+
   it('pastes a cut a second time as a copy, never erasing the cells under it', async () => {
     const h = await harness();
     h.type(ID, 0, 0, '5');

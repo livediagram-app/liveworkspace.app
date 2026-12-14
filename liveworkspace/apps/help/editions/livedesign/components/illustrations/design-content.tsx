@@ -262,29 +262,6 @@ export function LogoMark({
   );
 }
 
-/** A photo: sky, a sun and two green hills, clipped to (x, y, w, h). Drawn as is in both appearances. */
-export function PhotoArt({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
-  return (
-    <g className="help-art-as-drawn">
-      <rect x={x} y={y} width={w} height={h} className="fill-sky-200" />
-      <circle
-        cx={x + w * 0.72}
-        cy={y + h * 0.3}
-        r={Math.min(w, h) * 0.12}
-        className="fill-amber-300"
-      />
-      <path
-        d={`M${x} ${y + h * 0.75} L${x + w * 0.3} ${y + h * 0.45} L${x + w * 0.55} ${y + h * 0.72} L${x + w * 0.75} ${y + h * 0.52} L${x + w} ${y + h * 0.78} V${y + h} H${x} Z`}
-        className="fill-emerald-400"
-      />
-      <path
-        d={`M${x} ${y + h * 0.88} Q${x + w * 0.5} ${y + h * 0.7} ${x + w} ${y + h * 0.9} V${y + h} H${x} Z`}
-        className="fill-emerald-600"
-      />
-    </g>
-  );
-}
-
 /** A page thumbnail for the Pages rail: a phone screen scaled into the box. */
 export function phoneThumb(variant: 'home' | 'product' | 'checkout' | 'signin' = 'home') {
   return function Thumb({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {

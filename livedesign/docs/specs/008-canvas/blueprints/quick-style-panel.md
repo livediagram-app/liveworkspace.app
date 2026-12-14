@@ -274,12 +274,12 @@ its page with a scan of the row, so a select-all over many pages stays well insi
 elements over 200 pages under 8 ms of CPU).
 
 `quickStyleStyledIds(view)`: the view's `targetIds`, then the marker strokes' and the highlights'
-ids (`pen.subject` / `highlighter.subject` of kind `strokes`); empty for a tool in hand.
+ids (`pen.subject` of kind `strokes`, `highlighter.subject`); empty for a marker in hand.
 
 `quickStyleBarPage(styledIds, elements, pages, currentPageId)`:
 
 - No pages → `null`.
-- `styledIds` empty (a marker in hand, the armed Highlighter): `currentPageId` when it is one of
+- `styledIds` empty (a marker in hand): `currentPageId` when it is one of
   `pages` (`useCurrentPageId`, `lib/current-page-kind.ts`), else the first page.
 - Otherwise count `pageIdOf(el, elements, pages)` over the live styled elements; the page with the
   most wins, a tie to the page first in `pages`. None on a page: the page whose rect is nearest the
@@ -361,8 +361,8 @@ styleable things keeps the sidebar mounted (its rows change in place); it unmoun
   row's slot 0. The marker's paint is its option's swatch (a custom hex as itself); the
   highlighter's its colour.
 - A row: `QuickSectionRow` with its title shown (`text-[10px] font-semibold uppercase`; untitled in a phone's sheet);
-  the marker and highlighter rows add `In hand: <name>` (`text-xs`) under the title while their subject is a tool
-  (`pen` / `tool`). A pick applies and the row stays.
+  the marker rows add `In hand: <name>` (`text-xs`) under the title while their subject is the marker in hand
+  (`pen`). A pick applies and the row stays.
 - Colour row: 24 × 24 px target buttons, each drawing the colour picker's `SwatchChip` (20 px, a
   selected swatch a 2 px ring in `brand-500`, an overridden one its `marked` corner dot), touching,
   then `QuickMoreColours`: a `ColourSwatchButton` named "More colours, <row title>" drawing four

@@ -13,7 +13,7 @@ Derived from [Colour picker](../colour-picker.md). Engineering detail only; desi
 | theme colours        | the host's `ColourOption[]` passed as `theme`, named by `colourWords` (`packages/document/src/quick-swatches.ts`)                                                                                   |
 | Custom colours       | `Tab.customColours`, `customColoursOf` / `withCustomColour` (`packages/document`), `documentColours(...)` (`apps/editor/lib/document-colours.ts`), `useDocumentColours()` (`apps/editor/hooks/ui/`) |
 | custom colour editor | `CustomColourEditor` (`packages/workbench/src/components/colour/CustomColourEditor.tsx`)                                                                                                            |
-| skins                | inline `ColourPicker`; row (`ColourRow`); `ColourSwatchButton`, `useColourWell`; all popovers are `ColourPopover`                                                                                   |
+| skins                | inline `ColourPicker`; `ColourSwatchButton`; all popovers are `ColourPopover` (livehuddle has no element menu colour row or canvas colour well)                                                     |
 | no colour            | a leading `ColourOption` with `none: true` (`noColour(id, label)`)                                                                                                                                  |
 
 Grey is a **neutral stock colour**: `GREY_PEN_COLOUR = 'grey'`, `PenColourName = 'ink' | 'grey' | HuedPenColourName`.
@@ -73,14 +73,12 @@ ColourPicker({
 
 ### Surfaces
 
-| Surface                   | File                                                                       | Leading                     | Standard                                                                                                                                         | Value                                                                      |
-| ------------------------- | -------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Element menu colour rows  | `components/palette/context-menu-input-rows.tsx` (`ColourRow`)             | `transparent` "No … colour" | `tone` prop (soft on Background, Heading, caption and cell background), by name where the row stores names (`ink` prop), else hex for the canvas | id via `onCommit` / `onChange`                                             |
-| Draw pen flyout           | `livediagram/apps/editor/components/canvas/whiteboard/ColourPicker.tsx`    | none                        | strong by name for the board                                                                                                                     | `null` = Ink                                                               |
-| Quick Style More colours  | components/canvas/QuickMoreColours.tsx                                     | none                        | strong by name (soft hex on Background, soft light hex on Highlighter)                                                                           | `setColour(role, id)`, `setPenColour`, `setBoard*`, `setHighlighterColour` |
-| Quick Style custom swatch | components/canvas/SwatchOverridePopover.tsx                                | n/a (editor only)           | n/a                                                                                                                                              | Use saves and closes                                                       |
-| Canvas, pattern           | `components/palette/palette-controls.tsx` (`useColourWell`, `ColorSwatch`) | none                        | soft + strong ("Soft colours", "Strong colours") by hex for the canvas; pattern strong only                                                      | hex                                                                        |
-| Rich-text colour          | `components/canvas/RichTextToolbar.tsx`                                    | none                        | strong hex for the canvas                                                                                                                        | hex                                                                        |
+| Surface                   | File                                                                    | Leading           | Standard                                                               | Value                                                                      |
+| ------------------------- | ----------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Draw pen flyout           | `livediagram/apps/editor/components/canvas/whiteboard/ColourPicker.tsx` | none              | strong by name for the board                                           | `null` = Ink                                                               |
+| Quick Style More colours  | components/canvas/QuickMoreColours.tsx                                  | none              | strong by name (soft hex on Background, soft light hex on Highlighter) | `setColour(role, id)`, `setPenColour`, `setBoard*`, `setHighlighterColour` |
+| Quick Style custom swatch | components/canvas/SwatchOverridePopover.tsx                             | n/a (editor only) | n/a                                                                    | Use saves and closes                                                       |
+| Rich-text colour          | `components/canvas/RichTextToolbar.tsx`                                 | none              | strong hex for the canvas                                              | hex                                                                        |
 
 ## Behaviour and state
 
@@ -180,9 +178,8 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 | skins open, pick closes, Escape refocuses                 | `ColourSkins.test.tsx`                                                                                  |
 | custom colours kept and listed                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/editor/lib/document-colours.test.ts`      |
 | no new pickers: no colour well, editor only in the picker | `apps/editor/components/colour/one-picker.test.ts`                                                      |
-| element menu rows                                         | `components/palette/context-menu-input-rows.test.tsx`                                                   |
+| rich-text colour                                          | `components/palette/colour-wells.test.tsx`                                                              |
 | Draw marker picker                                        | `livediagram/apps/editor/components/canvas/whiteboard/ColourPicker.test.tsx`, `WhiteboardDock.test.tsx` |
-| colour wells                                              | `components/palette/colour-wells.test.tsx`                                                              |
 | rows fit, e2e                                             | e2e/quick-style-swatch-rows.spec.ts, quick-style-panel.spec.ts, `quick-style-mixed.spec.ts`             |
 
 ## Constants and configuration

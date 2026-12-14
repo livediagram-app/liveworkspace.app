@@ -4,10 +4,10 @@ Follow the references below only as needed; never upfront.
 
 The element kinds a Plan tab places are the board, its cards, plan views, the Sheet, the Form and the Dashboard's
 charts, metrics and notes ([Plan tabs](../026-plan/plan-tabs.md)); the charts are specified here because Dashboards
-draw them. The other kinds here (flowcharts, mind maps, entities, the concept graphics, Sankey and the rest) are model
+draw them. The other kinds here (flowcharts, mind maps, entities, the concept graphics and the rest) are model
 kinds: `packages/project` validates them and its renderer draws them whole in every export, but no Plan surface
 places one. On the canvas a plain shape kind draws its outline and label; a kind that paints its own face (a code
-block, a Sankey, a concept graphic, a chart with no sheet behind it) has no face in liveplanner's element routers
+block, a concept graphic, a chart with no sheet behind it) has no face in liveplanner's element routers
 (`ElementFaceRouter`, `ShapeContentRouter`), so it shows as an empty box with its selection ring. They arrive with a tab: an import, a paste of the `liveplanner.elements` clipboard, or the elements an
 agent writes through `update_project` ([MCP server](../015-api/mcp-server.md)).
 
@@ -29,7 +29,7 @@ agent writes through `update_project` ([MCP server](../015-api/mcp-server.md)).
 - ./mind-node.md - when working on The mind node: A node that knows its parent: Tab adds a child to its right, Enter a sibling below, each connected, selected and ready to type into, so a branch is built from the keyboard. `mindParentId` on the shape; the connectors are ordinary pinned arrows
 - ./flowchart.md - when working on The flowchart: Steps grown with Tab (next step) and Enter (parallel step), typed in the classic ISO 5807 set (Start / End, Process, Decision, Input / Output, Project, Database, Preparation, Connector) and laid out again after every structural change by the layered layout, first step pinned. `flowchartId`, `flowDirection` and `flowLaneId` on ordinary shapes; connectors are pinned arrows, so merges and loops work; Decisions label exits Yes / No; optional swimlanes are chart-owned Lanes
 - ./lane.md - when working on The lane: A titled horizontal band for swimlane diagrams; dragging it carries its contents, reusing the frame's containment predicate rather than a second copy. Replaces the swimlane template's stack of frames, whose borders doubled up and whose titles needed separate gutter cells
-- ./sankey.md - when working on the Sankey diagram: A Build element showing how much moves where, bands as wide as the amount they carry. One `sankey` shape kind holding `sankeyFlows` by node name, laid out by a pure link-aware column layout shared by canvas and export; hover readouts, a Flows dialog (table, text, paste, CSV, node rename, live preview, balance notes), node colours, band colouring, layout, labels, unit, Grow / Flow animations; Editor-only edits
+- ./sankey.md - when a stored Sankey turns up: Plan has no Sankey diagram; `sankey` is no shape kind of liveplanner's, and a stored one is dropped on load (an arrow pinned to it freed) so its tab still loads
 - ./entity.md - when working on The entity: a title bar over fields with keys (PK, FK, UK), edited in place, joined field to field by relationships with crow's-foot cardinality, grown with Add Related Entity; one element for the ER table and the UML class box
 - ./embed-providers.md - when working on More than YouTube: The video element embeds Vimeo, Loom, Figma and Google Docs / Sheets / Slides as well. The provider is derived from the link rather than stored; only YouTube publishes a poster, so the rest show a named card with a Load button; nothing third-party loads until asked
 - ./website-embed.md - when working on The Website embed: An Embed provider that frames ANY https address on the canvas, alongside the named services. A last-resort catch-all in embedTargetFor: named providers still win their own hosts, a malformed link for a host we know still errors rather than framing its 404, and javascript:/data: are refused before it. Sandboxed without allow-top-navigation, so a framed page cannot navigate the editor tab

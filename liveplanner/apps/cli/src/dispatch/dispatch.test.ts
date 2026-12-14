@@ -197,6 +197,12 @@ describe('rest positionals and short flags', () => {
       words: ['n3', '-old'],
     });
     expect(parseVerbArgs(verb('changeset.apply'), ['d', '-f', '-'])).toMatchObject({ file: '-' });
+    // `sheet set` takes its rows from --csv in place of values, as its example and hint say.
+    expect(parseVerbArgs(verb('sheet.set'), ['3f9c', 'Costs', 'A1', '--csv', '-'])).toMatchObject({
+      at: 'A1',
+      values: [],
+      csv: '-',
+    });
     expect(route(['edit', 'd', '-f', 'x'])).toMatchObject({
       kind: 'verb',
       verb: { id: 'changeset.apply' },

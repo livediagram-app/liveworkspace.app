@@ -251,7 +251,9 @@ they see builds only by presenting.
 - **Order**, once a build is set: a tile per step the slide already has ("Step 1", "Step 2", "Step 3") and **New Step**
   for a step of its own after them (not shown when the selection is already alone at the last step). Picking a step moves the selection to it; the element then comes in with whatever else is at that
   step.
-- **On the canvas** each built element carries a small numbered badge on its top-left corner: its place among the
+- **On the canvas** each built element carries a small numbered badge just outside its top-left corner, to its left,
+  so it never covers the element's first letters (on its corner it sat on the first word of every built line, Work
+  Tracker 1723), and further out when the lock badge is on that corner: its place among the
   slide's steps ("2" for the second step, whatever order number is stored): a white disc with a brand ring and
   brand digits in light, a light brand disc with dark digits in dark (a dark disc vanished into the dark paper), its
   digits at 4.5:1 on the disc and the disc at 3:1 on the paper. Like the lock badge it is editor chrome,

@@ -14,7 +14,7 @@ import type { PaletteTileDef } from './palette-tile-defs';
 // blurb, collapsed groups); which tiles it holds is the page kind's palette layout's call
 // (palette-layouts.ts, docs/specs/007-editor/pages-mode.md "The palette's kind"), handed in
 // as `tiles`. The
-// search-driven tabs (Icons / Stickers / Technology) have their own files since they
+// search-driven tabs (Icons / Stickers) have their own files since they
 // own their search state.
 //
 // There is no longer a Tools tab (docs/specs/010-palette/palette-top-level-categories.md): every group it held graduated to

@@ -106,9 +106,3 @@ export function previewResolvers(emoji: ReadonlyMap<string, EmojiArt> = new Map(
     },
   };
 }
-
-/** resolveIconExportArt for a render with no emoji font: an emoji icon as its placeholder. */
-export const resolveIconPreviewArt = previewResolvers().resolveIconArt;
-
-/** resolveStickerArt for a render with no emoji font: an emoji sticker as its placeholder. */
-export const resolveStickerPreviewArt = previewResolvers().resolveStickerArt;

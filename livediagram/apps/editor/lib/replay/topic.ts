@@ -115,10 +115,6 @@ export type Topic<L = unknown> = {
   warm?(): void;
 };
 
-/** A topic's whole length, in ms. */
-export const topicMs = (topic: Pick<Topic, 'chapters'>) =>
-  topic.chapters.reduce((sum, c) => sum + c.ms, 0);
-
 // Shared motion: an eased 0..1 between two beats, and a straight blend.
 export const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 export const between = (ms: number, from: number, to: number) =>

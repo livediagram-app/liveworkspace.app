@@ -16,7 +16,6 @@ import { SendToPlanHost } from '../send-to-plan/SendToPlanHost';
 import { brandMarkDom, sendArticleWordsToDiagram } from '../send-to-plan/article-send-dom';
 import {
   canSendDiagramHere,
-  currentDrafter,
   onSendToDiagram,
   sendWordsToDiagram,
   setDiagramDrafter,
@@ -53,7 +52,6 @@ describe('the entry', () => {
     expect(heard).toEqual([]);
     up();
     expect(canSendDiagramHere()).toBe(true);
-    expect(currentDrafter()).toBe(drafter);
     sendWordsToDiagram({ elementId: 'b1', text: '   ' });
     sendWordsToDiagram({ elementId: 'b1', text: ' Words ', label: ' Page ' });
     sendWordsToDiagram({ elementId: null, text: 'More', onTab: 't9' });

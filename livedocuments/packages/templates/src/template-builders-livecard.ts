@@ -1,14 +1,14 @@
 // "Group card" template builder (kind `live-card`, docs/specs/008-canvas/canvas-and-palette.md
 // "Templates on pages"): a greeting card the whole team signs, opening in Pages on two
 // Portrait post (4:5) pages, the shape of a real card. The first page is the cover (a festive
-// title, a dedication, a photo slot and a few party stickers) on a blush-to-sunshine wash; the
+// title, a dedication, a team photo and a few party stickers) on a blush-to-sunshine wash; the
 // second is the inside, the message wall on cream: seven signed notes from different teammates
 // plus a dashed "your message here" slot, so the first thing a visitor sees is where to write.
 //
 // The notes are stickies in a spread of pastels: stickies keep their own fills under every theme,
 // so the card stays cheerful whatever the tab wears. Each carries a coloured initials badge in its
-// corner, the "who signed this" cue a real card gets from handwriting. The photo is an empty image
-// placeholder (imageId: null) so the template ships no bytes.
+// foot, beside the signature, the "who signed this" cue a real card gets from handwriting. The photo is a sample group
+// photo drawn from shapes (template-sample-pictures.ts), so the template ships no bytes.
 //
 // Pure: () -> Element[], placed on the card's pages (liveCardPages) whatever centre is passed.
 
@@ -16,6 +16,7 @@ import { createSticky, type Element, type Page } from '@livedocuments/document';
 import { heading, type Kit } from './page-layout-kit';
 import { pageKits, templatePage } from './template-page-kit';
 import { themeGradientBackground } from './template-backgrounds';
+import { samplePicture } from './template-sample-pictures';
 
 type Note = { message: string; name: string; initials: string; paper: string; badge: string };
 
@@ -86,7 +87,7 @@ function sticker(k: Kit, stickerId: string, x: number, y: number, size: number, 
   return k.shape('sticker', x, y, size, size, { stickerId, rotation });
 }
 
-// The cover: title, dedication, photo slot and its hint, then stickers scattered on top.
+// The cover: title, dedication, the team's photo and its caption, then stickers scattered on top.
 function cover(k: Kit): Element[] {
   const { width: W, height: H } = k.box;
   const { u } = k;
@@ -99,17 +100,10 @@ function cover(k: Kit): Element[] {
       ...centred,
       textSize: 'lg',
     }),
-    k.image((W - photo) / 2, photoTop, photo, photo),
-    k.text(
-      0,
-      photoTop + photo + u * 3,
-      W,
-      u * 5,
-      'Double-click the frame to add a favourite photo',
-      {
-        ...centred,
-      },
-    ),
+    ...samplePicture(k.image((W - photo) / 2, photoTop, photo, photo), 'group'),
+    k.text(0, photoTop + photo + u * 3, W, u * 5, 'The team at the summer offsite, June 2026', {
+      ...centred,
+    }),
     sticker(k, 'emoji-party-popper', -u * 2, -u * 2, u * 17, -12),
     sticker(k, 'emoji-balloon', W - u * 16, u * 30, u * 18, 10),
     sticker(k, 'emoji-cake', -u * 1, H - u * 34, u * 20, -6),
@@ -153,7 +147,8 @@ function inside(k: Kit): Element[] {
       rotation: tilts[i]!,
     });
     els.push(
-      k.shape('circle', x + noteW - badge + u, y - u * 1.5, badge, badge, {
+      // In the note's foot-right corner, level with the signature, clear of the message's words.
+      k.shape('circle', x + noteW - badge - u * 2.5, y + noteH - badge - u * 2.5, badge, badge, {
         label: n.initials,
         textSize: 'md',
         textBold: true,

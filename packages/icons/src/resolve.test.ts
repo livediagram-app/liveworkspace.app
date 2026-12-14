@@ -6,9 +6,7 @@ import {
   iconEmojiGlyph,
   previewResolvers,
   resolveIconExportArt,
-  resolveIconPreviewArt,
   resolveStickerArt,
-  resolveStickerPreviewArt,
   stickerEmojiGlyph,
   twemojiFileName,
 } from './resolve';
@@ -96,6 +94,8 @@ describe('iconPrimMarkup', () => {
 // docs/specs/015-api/mcp-server.md §5: a preview with no emoji font draws an emoji as a labelled disc.
 describe('the preview resolvers', () => {
   it('draw an emoji icon or sticker as its placeholder, and every other as ever', () => {
+    const { resolveIconArt: resolveIconPreviewArt, resolveStickerArt: resolveStickerPreviewArt } =
+      previewResolvers();
     expect(resolveIconPreviewArt('emoji-fire')).toMatchObject({
       colored: true,
       markup: expect.stringContaining('>emoji<'),

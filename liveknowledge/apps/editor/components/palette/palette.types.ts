@@ -1,5 +1,3 @@
-import type { EmbedProvider } from '@liveknowledge/document';
-import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import type { ShapeKind, TextPresetId } from '@liveknowledge/document';
 import type { PendingDraw } from '@/lib/draw-mode';
 import type { PaletteTint } from '@/components/palette/palette-controls';
@@ -35,49 +33,13 @@ export type PaletteProps = {
   // Sticker (docs/specs/010-palette/stickers.md) — its own element kind, so its own handler: unlike an
   // icon it never folds into the selected shape.
   onAddSticker: (stickerId: string) => void;
-  // Drops a Technology (brand) icon (docs/specs/010-palette/technology-icons.md) as a STANDALONE 'icon'
-  // element carrying the chosen tech-catalogue id. Picked from the
-  // Technology tab's searchable grid; never dropped inside a shape.
-  onAddTechIcon: (iconId: string) => void;
-  // Places an item from the Library (liveworkspace/docs/specs/006-media/libraries.md).
-  onInsertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
   // A Write text style; none, a Paragraph.
   onAddText: (preset?: TextPresetId) => void;
   onAddSticky: () => void;
-  // Drop a 3x3 editable table at the viewport centre.
-  onAddTable: () => void;
-  // Drop a link-card / bookmark at the viewport centre. See docs/specs/009-elements/link-cards.md.
-  onAddLinkCard: () => void;
-  onAddVideo: (provider?: EmbedProvider) => void;
-  // Composite "Components" (docs/specs/008-canvas/canvas-and-palette.md): each arms the tap-or-drag draw gesture.
-  // Banner / Callout / Stat row / Process need no image and always show; Hero
-  // / Header (and the Tools-tab Avatar) carry an image, so they're gated on
-  // image upload being available (onAddImage present).
-  onAddBanner: () => void;
-  onAddHero: () => void;
-  onAddHeader: () => void;
-  onAddCallout: () => void;
-  onAddStatRow: () => void;
-  onAddProcess: () => void;
-  onAddAvatar: () => void;
-  // The logo strip (docs/specs/009-elements/logo-strip.md).
-  onAddLogoStrip: () => void;
-  // Spawn an image placeholder + open the picker. Optional so
-  // deployments without R2 (or view-role visitors) can omit it; the
-  // Image palette entry hides when the handler is missing. See
-  // docs/specs/009-elements/images.md.
-  onAddImage?: () => void;
-  // Drops a horizontal arrow at the viewport centre with no pointers
-  // on either end by default (i.e. a plain line). Users can flip the
-  // arrowEnds afterwards via the Pointer accordion.
-  // `ends`: the Arrow tool's pointer at its end by default, `'none'` for the Line tool.
-  onAddArrow: (ends?: import('@liveknowledge/document').ArrowEnds) => void;
   // Disarm the armed tool: its tile pressed again (docs/specs/008-canvas/canvas-and-palette.md "Placement on add").
   onCancelDraw?: () => void;
-  // Polygon tool (docs/specs/008-canvas/polygon-tool.md): arms the click-to-place-vertices mode.
-  onBeginPolygon: () => void;
   // Currently-queued draw-to-size intent, or null. When set, the
-  // matching palette button (shape, text, sticky, image, arrow)
+  // matching palette button (shape, text, sticky)
   // renders pressed so the user can see what's queued for the next
   // canvas drag. Only populated when user-preferences.drawToAdd is
   // on; otherwise null and no button shows the pressed treatment.

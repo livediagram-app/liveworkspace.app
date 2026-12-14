@@ -64,6 +64,21 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('UI', 'Opened', 'SendToPlan')).toBe(false);
   });
 
+  it("retires Tab Style's setters, not Space Settings", () => {
+    expect(isRetiredEvent('Tab', 'Changed', 'Look')).toBe(true);
+    expect(isRetiredEvent('Tab', 'Changed', 'Mashup')).toBe(true);
+    expect(isRetiredEvent('Tab', 'Changed', 'Font')).toBe(true);
+    expect(isRetiredEvent('Canvas', 'Changed', 'WallColor')).toBe(true);
+    expect(isRetiredEvent('Tab', 'Changed', 'SpaceSettingsAllTabs')).toBe(false);
+    expect(isRetiredEvent('Canvas', 'Changed', 'Weather')).toBe(false);
+    expect(isRetiredEvent('Canvas', 'Changed', 'TimeOfDay')).toBe(false);
+  });
+
+  it('retires the new-comment email, not the join email', () => {
+    expect(isRetiredEvent('Email', 'Sent', 'CommentNotification')).toBe(true);
+    expect(isRetiredEvent('Email', 'Sent', 'DocumentJoined')).toBe(false);
+  });
+
   // Work Tracker #625: tab locking left livehuddle; element locking came back on 2026-11-28 and left again on
   // 2026-11-30 (not-in-livehuddle.md "Element locking, again"); the facilitator's unlock is another feature.
   it('retires tab and element locking, not the facilitator baton', () => {

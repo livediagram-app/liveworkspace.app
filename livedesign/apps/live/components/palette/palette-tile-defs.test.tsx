@@ -43,8 +43,8 @@ describe('tool blurbs', () => {
   // Most categories render a row per tile with a one-line explanation under
   // the name (see PaletteToolRows) — every one whose glyph cannot say what the
   // thing does. A tile without a blurb leaves a bare row, so this is the same
-  // kind of registration rule the help centre has. Only Shapes, Icons and
-  // Technology are exempt: there the picture IS the explanation.
+  // kind of registration rule the help centre has. Only Shapes and Icons are
+  // exempt: there the picture IS the explanation.
   const toolTiles = [
     ...tilesInSection('tools'),
     ...tilesInSection('data'),
@@ -87,22 +87,21 @@ describe('tool blurbs', () => {
 // description and decide whether it still describes what is in the tab.
 //
 // Categories filled from a catalogue or a layout rather than from tiles (Popular,
-// Icons, Stickers, Technology) hold none, and are pinned at 0 so that stays
+// Icons, Stickers) hold none, and are pinned at 0 so that stays
 // true by intent rather than by accident.
 const TILES_PER_CATEGORY: Record<string, number> = {
   // Popular has no tiles of its own: each mode's layout fills it (palette-layouts).
   popular: 0,
   shapes: 13,
-  build: 4,
-  write: 11,
-  draw: 6,
+  build: 3,
+  write: 9,
+  draw: 3,
   // A screen's parts (docs/specs/007-editor/wireframe-pages.md "The Elements palette"); the layout
   // adds the Badge, the Card and the Checklist.
   wireframe: 8,
   icons: 0,
   // The Library's body is the person's saved items (liveworkspace/docs/specs/006-media/libraries.md), no tiles.
   library: 0,
-  technology: 0,
   media: 10,
   // With the Devices row (DEVICES_ROW_TILE), which opens the seven frames.
   components: 12,

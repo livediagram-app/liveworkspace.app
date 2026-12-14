@@ -353,6 +353,10 @@ describe('import <folder|zip>', () => {
     const { route, posted } = host();
     expect((await cli(['import', zip], route)).code).toBe(0);
     expect(posted[0]!.body.name).toBe('Team Notes');
+    // `import .` from inside the folder names it after the folder, never ".".
+    const here = host();
+    expect((await cli(['import', `${folder('Runbooks', DOCS)}/.`], here.route)).code).toBe(0);
+    expect(here.posted[0]!.body.name).toBe('Runbooks');
     const notion = await cli(['import', zip, '--source', 'notion', '--dry-run'], route);
     expect(notion.code).toBe(0);
     expect(notion.out).toContain('1 page ·');

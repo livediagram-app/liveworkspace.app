@@ -24,10 +24,6 @@ import { getTheme } from '@/lib/themes';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { opensForTyping, type PendingDraw } from '@/lib/draw-mode';
-import {
-  HIGHLIGHTER_COLOR,
-  HIGHLIGHTER_WIDTH,
-} from '@liveworkspace/workbench/lib/highlighter-config';
 import { whiteboardPenIntent } from '@/lib/whiteboard-tool';
 import { loadWhiteboardPrefs, type WhiteboardPenId } from '@/lib/whiteboard-prefs';
 import { buildDressedDrawnArrow, buildDrawnBoxed, buildDrawnComponent } from '@/lib/draw-commit';
@@ -78,11 +74,6 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
   // the canvas intercepts the next pointer-down on its surface and uses the
   // drag's bounding box for the element's size. Escape clears it.
   const [pendingDraw, setPendingDraw] = useState<PendingDraw | null>(null);
-  // The highlighter's colour and width (docs/specs/008-canvas/highlighter.md "Settings"): what the
-  // next stroke lands in, set from the Quick Style bar while the tile is armed. Session-local by
-  // design: Yellow / Medium again on a fresh load, like a real pen cup.
-  const [highlighterColour, setHighlighterColourState] = useState(HIGHLIGHTER_COLOR);
-  const [highlighterWidth, setHighlighterWidthState] = useState(HIGHLIGHTER_WIDTH);
   // The element selected when the gesture was armed, captured here because
   // beginDraw clears the selection (below). A tap-to-drop inherits this
   // element's size in commitDraw, preserving the old "new shapes match the
@@ -141,7 +132,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     // the functional `commit` (live elements + emit): this closure is
     // frozen for the whole gesture, so writing gesture-start elements
     // wholesale would revert anything that landed mid-drag. New
-    // elements default to the FRONT of z-order (see addBoxed).
+    // elements default to the FRONT of z-order (see addBoxedAt).
     if (intent.type === 'arrow') {
       // Built exactly as the canvas previews it while the drag is in flight.
       const arrow = buildDressedDrawnArrow(
@@ -212,8 +203,8 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     setPendingDraw(null);
     const label =
       intent.type === 'shape'
-        ? // Tech (brand) icons report as TechIcon, matching the click-to-add
-          // path; line-art icons + plain shapes use the kind.
+        ? // Tech (brand) icons report as TechIcon, as a paste or a duplicate of
+          // one does; line-art icons + plain shapes use the kind.
           intent.iconId && isTechIconId(intent.iconId)
           ? 'TechIcon'
           : intent.kind === 'sticker'
@@ -254,8 +245,7 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
   // intent so the canvas's pen-gesture effect picks up the next
   // drag. Clears selection like beginDrawIfEnabled does so the
   // selection popover doesn't hover over the about-to-be-drawn
-  // stroke. The highlighter (docs/specs/008-canvas/highlighter.md) is the same gesture with the
-  // marker variant, colour and width riding the intent. The begin* entry points stay zero-arg
+  // stroke. The begin* entry points stay zero-arg
   // (rather than taking the intent as a parameter) because they're passed
   // straight into onClick slots, where a parameter would swallow the event object.
   const armFreehand = (intent: Extract<PendingDraw, { type: 'freehand' }>) => {
@@ -267,13 +257,6 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     setPendingDraw(intent);
   };
   const beginFreehand = () => armFreehand({ type: 'freehand' });
-  const beginHighlighter = () =>
-    armFreehand({
-      type: 'freehand',
-      variant: 'highlighter',
-      colour: highlighterColour,
-      width: highlighterWidth,
-    });
   // One of the three markers (docs/specs/023-draw-mode/drawing-tools.md "Markers"), picked up from
   // a logo page's Draw (`once`: for one stroke) or the Toolbar strip's Search
   // (docs/specs/007-editor/toolbar-layout.md "Search: every element type", held until put down), in
@@ -281,20 +264,6 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
   const beginMarker = (penId: WhiteboardPenId, once?: boolean) => {
     const pen = loadWhiteboardPrefs().pens.find((p) => p.id === penId);
     if (pen) armFreehand({ ...whiteboardPenIntent(pen), ...(once ? { once } : {}) });
-  };
-  // A setting chosen while the tile is armed reaches the armed stroke too, so the very next drag
-  // (and its preview) lands in it.
-  const rearmHighlighter = (patch: { colour?: string; width?: number }) =>
-    setPendingDraw((p) =>
-      p?.type === 'freehand' && p.variant === 'highlighter' ? { ...p, ...patch } : p,
-    );
-  const setHighlighterColour = (colour: string) => {
-    setHighlighterColourState(colour);
-    rearmHighlighter({ colour });
-  };
-  const setHighlighterWidth = (width: number) => {
-    setHighlighterWidthState(width);
-    rearmHighlighter({ width });
   };
 
   // The shape pen (docs/specs/008-canvas/two-pens.md): the same gesture, but the stroke is run through
@@ -359,18 +328,11 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     commitDraw,
     cancelDrawShape,
     beginFreehand,
-    beginHighlighter,
     beginMarker,
     beginShapePen,
     beginPolygon,
     beginPath,
     commitFreehand,
     commitPolygon,
-    highlighter: {
-      colour: highlighterColour,
-      width: highlighterWidth,
-      setColour: setHighlighterColour,
-      setWidth: setHighlighterWidth,
-    },
   };
 }

@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
-// The brand kit editor (liveworkspace/docs/specs/003-accounts/brand-kit.md "Where people edit it"): Settings › Brand
-// Kit reads and saves a person's kit; a team's member sees the team's read only; a logo is fitted to the box and the
+// The brand kit editor (liveworkspace/docs/specs/003-accounts/brand-kit.md "Where people edit it"): a person's own
+// kit is read and saved; a team's member sees the team's read only; a logo is fitted to the box and the
 // size a kit keeps; a typed colour is read as a kit keeps it.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrandKit, BrandKitAnswer } from '@liveworkspace/settings/brand-kit';
 import { accountCategories } from '../account-model';
-import { BrandKitPanel } from '../account-panels/brand-kit/BrandKitPanel';
-import { withAccountHost } from '../test/account-host';
 import { BrandKitView } from './BrandKitView';
 import { readHex } from './BrandKitEditor';
 import type { BrandKitSource } from './brand-kit-source';
@@ -25,29 +23,26 @@ const KIT: BrandKit = {
   startBranded: true,
 };
 
+// A person's own kit, kept in memory: what the Explorer's My Work › Brand reads and saves through.
 let stored: BrandKitAnswer;
-let sent: { url: string; method: string; body: unknown }[];
+let saves: (BrandKit | null)[];
+const ownKit: BrandKitSource = {
+  read: async () => ({ ok: true, data: stored }),
+  save: async (kit) => {
+    saves.push(kit);
+    stored = { ...stored, kit };
+    return { ok: true, data: stored };
+  },
+};
 beforeEach(() => {
   stored = { kit: null, canEdit: true };
-  sent = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string, init?: RequestInit) => {
-      const method = init?.method ?? 'GET';
-      const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
-      sent.push({ url, method, body });
-      if (method === 'PUT') stored = { ...stored, kit: (body as { kit: BrandKit }).kit };
-      if (method === 'DELETE') stored = { ...stored, kit: null };
-      return new Response(JSON.stringify(stored), { status: 200 });
-    }),
-  );
+  saves = [];
 });
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
 });
 
-describe('Settings › Brand Kit', () => {
+describe('a person’s own kit', () => {
   it('is no longer a Settings category: it is My Work’s Brand in the Explorer (owner, 2026-12-12)', () => {
     const ids = accountCategories({ all: {}, set: () => {}, renderAi: () => null }).map(
       (c) => c.id,
@@ -56,10 +51,8 @@ describe('Settings › Brand Kit', () => {
   });
 
   it('starts empty, and saves a named kit with a colour and its fonts', async () => {
-    render(withAccountHost(<BrandKitPanel />));
+    render(<BrandKitView source={ownKit} team={null} />);
     const name = await screen.findByRole('textbox', { name: 'Name' });
-    // Settings' own section is the card: the kit draws no second frame inside it.
-    expect(document.querySelector('[data-brand-kit-framed]')).toBeNull();
     expect(
       screen.getByText('No colours yet. Add your brand’s, each with the part it plays.'),
     ).toBeTruthy();
@@ -77,23 +70,21 @@ describe('Settings › Brand Kit', () => {
     expect(screen.getByRole('status').textContent).toBe('Unsaved changes');
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save Kit' })));
 
-    const put = sent.find((s) => s.method === 'PUT')!;
-    expect(put.url).toBe('/api/account/brand-kit');
-    expect(put.body).toEqual({
-      kit: {
+    expect(saves).toEqual([
+      {
         name: 'Mine',
         logos: { light: null, dark: null },
         colours: [{ name: 'Primary', hex: '#c0ffee', role: 'primary' }],
         fonts: { heading: 'lora', body: 'inter' },
         startBranded: false,
       },
-    });
+    ]);
     expect((await screen.findByRole('status')).textContent).toBe('Saved');
   });
 
   it('removes a kit made empty again, and discards a draft', async () => {
     stored = { kit: { ...KIT, startBranded: false }, canEdit: true };
-    render(withAccountHost(<BrandKitPanel />));
+    render(<BrandKitView source={ownKit} team={null} />);
     await screen.findByRole('textbox', { name: 'Name' });
     fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Other' } });
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
@@ -107,7 +98,7 @@ describe('Settings › Brand Kit', () => {
       target: { value: 'inter' },
     });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save Kit' })));
-    expect(sent.filter((s) => s.method !== 'GET').map((s) => s.method)).toEqual(['DELETE']);
+    expect(saves).toEqual([null]);
     expect(stored.kit).toBeNull();
   });
 

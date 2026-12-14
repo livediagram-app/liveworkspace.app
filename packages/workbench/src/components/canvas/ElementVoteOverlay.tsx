@@ -3,6 +3,7 @@
 import { plural } from '@liveworkspace/model-core/plural';
 import {
   canCastVote,
+  dotsOn,
   voteHidesTallies,
   type VoteRulesVote,
 } from '@liveworkspace/model-core/vote-rules';
@@ -63,13 +64,13 @@ export function ElementVoteOverlay({
   // Dot-vote tally for this element: total dots, how many are mine, and
   // whether it is a revealed winner.
   const myVotes =
-    vote && selfId ? (vote.votes[voteKey]?.filter((id) => id === selfId).length ?? 0) : 0;
+    vote && selfId ? dotsOn(vote.votes, voteKey).filter((id) => id === selfId).length : 0;
   // Vote privacy (docs/specs/012-collaboration/session-tools.md): with "hide running counts" on, the pill counts
   // only YOUR dots until the results are revealed, so you can still see
   // and retract what you spent, but a climbing total can't snowball the
   // room. "Show results" swaps every pill back to the true tally.
   const tallyHidden = voteHidesTallies(vote);
-  const voteTotal = tallyHidden ? myVotes : vote ? (vote.votes[voteKey]?.length ?? 0) : 0;
+  const voteTotal = tallyHidden ? myVotes : vote ? dotsOn(vote.votes, voteKey).length : 0;
   const isVoteWinner = !!vote?.revealed && voteTotal > 0 && voteTotal === (voteMax ?? 0);
   // While casting is OPEN, every votable element carries a stepper
   // (minus, the count, plus) showing 0 when nothing has landed yet. The

@@ -88,12 +88,12 @@ Pulse and Heartbeat suit "New" and alerts. Its text is too small to animate on i
 
 ## Palette
 
-**Components**: Badge.
+Not in liveknowledge's palette, which offers Shapes, Write, Concepts and Icons
+([Palette top-level categories and bands](../010-palette/palette-top-level-categories.md)). A badge arrives in a livedocuments JSON import or from an agent.
 
 ## Badge presets
 
-As with the Card ([The card](card.md) "Card presets"), the Badge tile on the Toolbar strip is an opener with a caret
-whose popover offers presets; elsewhere it places the New badge as before.
+The presets an agent or an import can name, by variant:
 
 | Preset  | Variant   | Text  | Look                     |
 | ------- | --------- | ----- | ------------------------ |
@@ -107,13 +107,6 @@ whose popover offers presets; elsewhere it places the New badge as before.
 A preset's own colour is the badge's as it lands, on any tab: the tab's theme and the style the board remembers for
 badges dress a new badge first, and the preset's colour is put back over them (`withVariantColours`), so the Warning
 badge is rose whatever the theme. It is a plain colour, not a swatch, so a later theme change leaves it rose too.
-
-**Each tile is the badge it adds**: its own text in its own look and colours, drawn by the canvas's colour rule
-(`chipColours`) over the tab theme's element colours (the Default theme's sky without one), and a preset's own colour
-(the Warning's rose) wins, as on the canvas. So the tiles are untinted: the palette's theme fill never paints over a
-pill's look. The Badge tile itself shows the New badge it drops. One source: `badgePresetFace(variant)`
-(`packages/document/src/shape-variants.ts`) reads the preset the tile places; `BadgePresetGlyph`
-(`apps/editor/components/palette/BadgePresetGlyph.tsx`) draws it.
 
 Each is an ordinary badge: its text, look and colour change afterwards like any badge's.
 

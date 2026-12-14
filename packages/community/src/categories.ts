@@ -458,9 +458,6 @@ export type CommunityCategory =
 /** The ids the five lists hold, for the check that CommunityCategory names exactly them. */
 export type CommunityAppCategoryId = AppCategories[CommunityApp][number]['id'];
 
-/** The category ids an app offers. */
-export type CommunityCategoryOf<A extends CommunityApp> = AppCategories[A][number]['id'];
-
 // One app's categories, in display order.
 export function communityCategories<A extends CommunityApp>(app: A): AppCategories[A] {
   return COMMUNITY_APP_CATEGORIES[app];

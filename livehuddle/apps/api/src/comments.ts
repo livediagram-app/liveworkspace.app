@@ -221,29 +221,6 @@ export function redactTabDataAuthors(data: string, viewerId: string): string {
   }
 }
 
-// docs/specs/014-identity/transactional-email.md (#1): true when `nextElements` adds at least one
-// comment id not in `prevElements` written by `authorId`. Used by the tab-autosave handler to fire
-// the "someone commented on your document" notification only when a genuinely new comment landed
-// (not on every autosave), and only for the writer's own: a save can carry a peer's comment that
-// reached the writer live first, which is not the writer commenting. Pass the elements after
-// rewriteCommentAuthors, whose author ids the server set.
-export function hasNewComments(
-  nextElements: Element[],
-  prevElements: Element[],
-  authorId: string,
-): boolean {
-  const seen = new Set<string>();
-  for (const el of prevElements) {
-    for (const c of threadOf(el)?.comments ?? []) seen.add(c.id);
-  }
-  for (const el of nextElements) {
-    for (const c of threadOf(el)?.comments ?? []) {
-      if (!seen.has(c.id) && c.authorId === authorId) return true;
-    }
-  }
-  return false;
-}
-
 // One tab's threads as the document listing serves them (agent-presence blueprint "REST"): in the outline's order,
 // with each element's ref and label, author ids redacted for everyone but their author, and threads filtered by
 // status. A thread on a hidden layer is left out, as the views leave its element out.

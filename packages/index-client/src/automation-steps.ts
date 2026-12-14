@@ -163,8 +163,5 @@ export type AutomationTargetDescription = {
   people?: { name: string }[];
 };
 
-// The internal door's path on the target app, under its origin.
-export const automationStepDoorPath = (itemId: string): string =>
-  `/api/internal/items/${encodeURIComponent(itemId)}/automation-step`;
 export const automationTargetDoorPath = (itemId: string): string =>
   `/api/internal/items/${encodeURIComponent(itemId)}/automation-target`;

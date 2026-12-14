@@ -43,7 +43,7 @@ describe('buildPaletteSearchItems', () => {
   it('offers every non-shape palette tile too (text, arrow, table, embeds, ...)', () => {
     const ids = new Set(buildPaletteSearchItems().map((i) => i.id));
     const missing = PALETTE_TILES.filter(
-      (t) => !['shape', 'icon', 'tech-icon', 'sticker'].includes(t.action.type),
+      (t) => !['shape', 'icon', 'sticker'].includes(t.action.type),
     )
       .map((t) => `tile:${t.id}`)
       .filter((id) => !ids.has(id));

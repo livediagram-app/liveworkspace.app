@@ -60,8 +60,8 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   its full name ("Stroke", "Fill", "Text colour", "Stroke width", ...) over its choices: the colour
   rows' swatches, Ink or Transparent, and More colours; the glyph options. A pick applies at once.
   There are no buttons and no popovers on a desktop: the row is the control.
-- **Shown while something can be styled.** It appears with a styleable selection (or a marker or the
-  Highlighter in hand, for the tool's next stroke) and goes when nothing styleable is selected. A
+- **Shown while something can be styled.** It appears with a styleable selection (or a marker in
+  hand, for its next stroke) and goes when nothing styleable is selected. A
   selection moving from one styleable thing to another keeps it where it is, its rows changing in
   place.
 - **It never moves the canvas, and never covers a page at rest.** The sidebar lies over the canvas's
@@ -88,9 +88,9 @@ selected parts' settings take the sidebar's place, look and width, and nothing f
   bar of a page framed below the strip, beside (never over) a
   docked Contents, above the bottom controls and a bottom-left panel. A panel opened from the menu (the
   Explorer) or a tray from the strip lies over it while open.
-- **A tool in hand says so.** While the marker and highlighter rows style the tool in hand rather than
-  the selection, a line under their heading names it ("In hand: Marker 2", "In hand: Highlighter"),
-  so its next stroke is never mistaken for the selection.
+- **A tool in hand says so.** While the marker rows style the marker in hand rather than the
+  selection, a line under their heading names it ("In hand: Marker 2"), so its next stroke is never
+  mistaken for the selection.
 - **Motion.** It slides in 8 px from the left as it fades in, within the `micro` budget
   ([Motion](../004-interface-design/motion.md)), and leaves at once; under reduce motion it simply
   appears. A row appearing or going with the selection takes its place at once.
@@ -136,8 +136,8 @@ section; the short name in brackets names its row in a phone's Appearance):
 | -------------------------------- | -------------------------------------------------- | -------------------------------------------- |
 | Marker colour (Marker)           | Marker strokes, or the marker in hand              | Ink and 8 stock colours                      |
 | Marker width (Size)              | Marker strokes, or the marker in hand              | Fine / Medium / Bold / Thick / Heavy / Broad |
-| Highlighter colour (Highlighter) | Highlights, or the armed Highlighter               | 5 marker colours                             |
-| Highlighter width (Thickness)    | Highlights, or the armed Highlighter               | Thin / Medium / Bold                         |
+| Highlighter colour (Highlighter) | Highlights                                         | 5 marker colours                             |
+| Highlighter width (Thickness)    | Highlights                                         | Thin / Medium / Bold                         |
 | Stroke (Stroke)                  | Shapes + arrows + paths                            | 7 colours, then Ink                          |
 | Background (Fill)                | Shapes + closed paths                              | 7 colours, then Transparent                  |
 | Text colour (Text)               | Text elements                                      | 7 colours, then Ink                          |

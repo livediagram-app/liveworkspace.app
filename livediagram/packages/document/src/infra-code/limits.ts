@@ -13,6 +13,10 @@ export const INFRA_MAX_NODES = 150;
 /** Past this many boxes, with no network groups, services sharing a name prefix are framed together. */
 export const INFRA_GROUP_FROM = 40;
 
+/** The most values a YAML file's anchors and aliases may stand for, each alias counted as the copy it is to the import:
+ *  a 1 MB file written out holds about half this. */
+export const INFRA_YAML_MAX_VALUES = 1_000_000;
+
 /** How deep HCL blocks may nest: real Terraform nests 3 or 4 deep; this bounds the parser's stack. */
 export const HCL_MAX_DEPTH = 64;
 

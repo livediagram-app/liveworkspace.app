@@ -6,7 +6,7 @@ import type { Rand } from './ids';
 import { makeAxisIds } from './ids';
 import { SHEET_COLS_MAX, SHEET_ROWS_MAX } from './limits';
 import { cellKey, type CellFormat, type CellInput, type Sheet, type StoredRef } from './sheet';
-import { mapFormulaRefs, shiftForCopy } from './formula/stored';
+import { compileFormula, mapFormulaRefs, shiftForCopy, type SheetsCtx } from './formula/stored';
 import { readTypedInput } from './typed-input';
 import { formatReplacing, type FormatPatch } from './format';
 import type { PastedCell, SheetClip } from './clipboard';
@@ -88,6 +88,17 @@ function pastedValue(
   return read.kind === 'value' ? read.input : null;
 }
 
+// Where a clip from another tab or project reads its formulas (`clip.formulas`, as typed): a grid as large as a
+// sheet may be, so every reference keeps its place, beside the destination tab's sheets, so a reference to another
+// sheet reads the sheet of that title here (docs/specs/029-sheets/sheet.md "Clipboard").
+function foreignSource(sheetId: string, to: SheetsCtx): SheetsCtx {
+  const layout = {
+    rows: Array.from({ length: SHEET_ROWS_MAX }, (_, i) => `r${i}`),
+    cols: Array.from({ length: SHEET_COLS_MAX }, (_, i) => `c${i}`),
+  };
+  return { ...to, own: { id: sheetId, title: '', layout } };
+}
+
 // The sheet's own cells, copied (not cut): formulas shift by the distance moved; Paste Values Only puts the
 // values as they show, typed; Paste Formatting Only, formats.
 export function pasteClip(
@@ -102,8 +113,10 @@ export function pasteClip(
   if (!sheet) return null;
   const size = tiles(sel, clip.rows, clip.cols);
   const g = grow(sheet, { r: sel.r1, c: sel.c1 }, size.rows, size.cols, rand);
-  const from = wb.ctxFor(clip.from.sheetId);
   const to = wb.ctxFor(sheetId);
+  // Copied on another tab or in another project: its row and column ids are not this tab's.
+  const foreign = !wb.sheet(clip.from.sheetId) && clip.formulas !== undefined;
+  const from = foreign ? foreignSource(clip.from.sheetId, to) : wb.ctxFor(clip.from.sheetId);
   // The destination's layout after growing, so a formula shifted onto a new row encodes against it.
   const toCtx = g.changes.length
     ? { ...to, own: { ...to.own, layout: { ...to.own.layout, rows: g.rowIds, cols: g.colIds } } }
@@ -124,10 +137,10 @@ export function pasteClip(
         const input = src?.input;
         const dr = r - (clip.from.r + (i % clip.rows));
         const dc = c - (clip.from.c + (j % clip.cols));
-        ch.i =
-          input && 'f' in input
-            ? { f: shiftForCopy(input.f, dr, dc, from, toCtx) }
-            : (input ?? null);
+        const typed = foreign ? clip.formulas?.[i % clip.rows]?.[j % clip.cols] : null;
+        const compiled = typed ? compileFormula(typed, from) : null;
+        const stored = compiled?.ok ? compiled.formula : input && 'f' in input ? input.f : null;
+        ch.i = stored ? { f: shiftForCopy(stored, dr, dc, from, toCtx) } : (input ?? null);
       }
       if (mode !== 'values')
         ch.f = formatReplacing(sheet.cells.get(cellKey(rowId, colId))?.format, src?.format);

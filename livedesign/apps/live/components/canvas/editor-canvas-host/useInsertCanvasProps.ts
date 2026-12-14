@@ -14,8 +14,6 @@ export function useInsertCanvasProps({
   handleStartArrow: ReturnType<typeof useQuickConnectStart>['handleStartArrow'];
 }) {
   const {
-    addAnnotation,
-    addArrow,
     addAvatar,
     addBanner,
     addCallout,
@@ -32,11 +30,9 @@ export function useInsertCanvasProps({
     addSticky,
     dropBoardFile,
     addTable,
-    addTechIcon,
     addText,
     beginErase,
     beginFreehand,
-    beginHighlighter,
     beginMarker,
     beginShapePen,
     beginPolygon,
@@ -65,13 +61,11 @@ export function useInsertCanvasProps({
     onAddShape: addShape,
     onAddIcon: addIcon,
     onAddSticker: addSticker,
-    onAddTechIcon: addTechIcon,
     onInsertLibraryItem: (item: LibraryInsertItem<unknown>) =>
       void insertLibraryItem(item as LibraryInsertItem<Element>),
     onDropIcon: isReadOnly ? undefined : dropIconOnElement,
     onLinkCell: isReadOnly ? undefined : openCellLinkPicker,
     onAddTable: addTable,
-    onAddAnnotation: addAnnotation,
     onAddLinkCard: addLinkCard,
     onAddVideo: addVideo,
     onAddBanner: addBanner,
@@ -89,9 +83,7 @@ export function useInsertCanvasProps({
         ? undefined
         : (id: string, at: { x: number; y: number }) => void dropLibraryItem(id, at),
     onAddImage: addImage,
-    onAddArrow: addArrow,
     onBeginFreehand: beginFreehand,
-    onBeginHighlighter: beginHighlighter,
     onBeginMarker: beginMarker,
     onBeginShapePen: beginShapePen,
     onBeginPolygon: beginPolygon,

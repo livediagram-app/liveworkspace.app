@@ -9,7 +9,7 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 import { fetchThreads, writeThread } from '@/lib/api/card-threads';
 import { WorkbenchConfinedError } from '@/lib/api/workbench-confinement';
 import { track } from '@/lib/telemetry';
-import { createThreadStore, itemsWithCounts, useThreadCount } from './thread-store';
+import { createThreadStore, itemsWithCounts } from './thread-store';
 import { threadRefusalMessage, useCardThreads } from './useCardThreads';
 
 // The plan's card threads in the editor (docs/specs/026-plan/items.md "Comments", blueprint item-store.md "Editor").
@@ -317,12 +317,5 @@ describe('the faces’ count store', () => {
       id: 'a',
       openComments: 3,
     });
-  });
-
-  it('reads one card’s count, zero with no store', () => {
-    const store = createThreadStore();
-    store.setCounts(new Map([['a', 4]]));
-    expect(renderHook(() => useThreadCount(store, 'a')).result.current).toBe(4);
-    expect(renderHook(() => useThreadCount(null, 'a')).result.current).toBe(0);
   });
 });

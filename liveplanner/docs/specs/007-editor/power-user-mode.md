@@ -45,8 +45,8 @@ category any more: it held only the mode's rows ([User preferences](user-prefere
 
 ## Help
 
-The help article (User Interface › Power user mode) is retired: its address lands on Settings through a moved stub in
-the help app (`powerUserModeMoved` in help-site), and the Settings, Quick Controls, Title Bar, Dark Mode, Explorer
+The help article (User Interface › Power user mode) is retired: its address lands on Settings through the router's
+`LEGACY_HELP_ARTICLES` and the help app's `HELP_REDIRECTS`, and the Settings, Quick Controls, Title Bar, Dark Mode, Explorer
 panel, Search panel and Plan tour articles no longer mention the mode.
 
 ## Shared code

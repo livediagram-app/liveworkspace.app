@@ -52,7 +52,7 @@ describe('the ask', () => {
     expect(r.system).toContain('never invent a caption');
     // A plan's card: its label over its value, and the lines under it.
     expect(userText(fillLayoutRequest('infographic', plans(), 'Plans'))).toContain(
-      '{&quot;label&quot;:&quot;Resident&quot;,&quot;value&quot;:&quot;£240&quot;,&quot;caption&quot;:&quot;A desk of your own, open all hours&quot;',
+      '{&quot;label&quot;:&quot;Resident&quot;,&quot;value&quot;:&quot;£240&quot;,&quot;caption&quot;:&quot;Your own desk, open all hours&quot;',
     );
   });
 });

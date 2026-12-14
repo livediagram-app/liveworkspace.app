@@ -105,7 +105,6 @@ describe('isVotable', () => {
       'pie-chart',
       'bar-chart',
       'line-chart',
-      'sankey',
       'legend',
       'diagram-key',
       'checklist',
@@ -282,6 +281,22 @@ describe('canCastVote', () => {
   it('refuses once the budget is spent, and once casting has closed', () => {
     expect(canCastVote({ ...base, votes: { a: ['me', 'me', 'me'] } }, 'me', 'b')).toBe(false);
     expect(canCastVote({ ...base, active: false }, 'me', 'b')).toBe(false);
+  });
+});
+
+// A Participant's dot on a key spelled like an object built-in (docs/specs/012-collaboration/session-tools.md "A key
+// holds only its own dots"): it threw in every editor in the room, and in the room's ledger.
+describe('applyVoteDelta on a key spelled like an object built-in', () => {
+  it('casts and withdraws a dot like any other key, and touches no prototype', () => {
+    const open = { active: true, revealed: false, votesPerPerson: 3, votes: {} } as TabVote;
+    for (const key of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+      const cast = applyVoteDelta(open, key, 'me', 1);
+      expect(Object.hasOwn(cast.votes, key), key).toBe(true);
+      expect(cast.votes[key], key).toEqual(['me']);
+      expect(applyVoteDelta(cast, key, 'me', -1).votes[key], key).toEqual([]);
+      expect(applyVoteDelta(open, key, 'me', -1), key).toBe(open);
+    }
+    expect(Object.keys(Object.prototype)).toEqual([]);
   });
 });
 

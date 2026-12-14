@@ -130,7 +130,6 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
   const styleSlice = useEditorStyle({
     documentSlice,
     selectionSlice,
-    sessionSlice,
     persistenceSlice,
     collaborationSlice,
     pagesSlice,

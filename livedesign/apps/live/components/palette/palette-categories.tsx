@@ -18,7 +18,6 @@ import {
   IconsTabIcon,
   MediaTabIcon,
   ShapesTabIcon,
-  TechTabIcon,
   WriteTabIcon,
   ParticipateTabIcon,
 } from '@livedesign/ui';
@@ -88,7 +87,7 @@ export const PALETTE_CATEGORIES: {
     label: 'Write',
     group: 0,
     description:
-      'The wordy elements: pages, text styles from Title to Caption, sticky notes, annotations and pointer notes.',
+      'The wordy elements: text styles from Title to Caption, sticky notes and pointer notes.',
     icon: <WriteTabIcon />,
   },
 
@@ -106,14 +105,14 @@ export const PALETTE_CATEGORIES: {
     id: 'draw',
     label: 'Draw',
     group: 0,
-    description: 'The gesture tools: pencil, shape pen, highlighter, polygon, and arrows.',
+    description: 'The gesture tools: pencil, shape pen and polygon.',
     icon: <DrawTabIcon />,
   },
   {
     id: 'build',
     label: 'Build',
     group: 1,
-    description: 'The structural elements: frames, stacks, tables, and Sankey diagrams.',
+    description: 'The structural elements: stacks, tables, and Sankey diagrams.',
     icon: <BuildTabIcon />,
   },
   {
@@ -148,14 +147,6 @@ export const PALETTE_CATEGORIES: {
     group: 2,
     description: 'Single-colour glyphs for any idea.',
     icon: <IconsTabIcon />,
-  },
-  {
-    id: 'technology',
-    label: 'Tech',
-    group: 2,
-    description:
-      'Full-colour AWS, Azure, Cloudflare, Firebase, and generic-infrastructure icons for system-architecture diagrams.',
-    icon: <TechTabIcon />,
   },
   {
     id: 'media',

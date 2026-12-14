@@ -4,7 +4,6 @@ import {
   drawnStillListed,
   pickerCandidates,
   rollPicker,
-  spinFrameDelays,
   spinReel,
   undrawnCandidates,
   withDraw,
@@ -120,22 +119,6 @@ describe('spinReel', () => {
 
   it('has nothing to spin when there are no candidates', () => {
     expect(spinReel([], { label: 'x' })).toEqual([]);
-  });
-});
-
-describe('spinFrameDelays', () => {
-  it('starts fast and slows down, so it reads as a wheel stopping', () => {
-    const delays = spinFrameDelays(10, 1000);
-    const gaps = delays.slice(1).map((d, i) => d - delays[i]!);
-    // Every gap is at least as long as the one before it.
-    for (let i = 1; i < gaps.length; i++) expect(gaps[i]!).toBeGreaterThanOrEqual(gaps[i - 1]!);
-    // And the whole thing fits inside the spin.
-    expect(delays[0]).toBe(0);
-    expect(delays.at(-1)!).toBeLessThan(1000);
-  });
-
-  it('has no frames to schedule for an empty reel', () => {
-    expect(spinFrameDelays(0)).toEqual([]);
   });
 });
 

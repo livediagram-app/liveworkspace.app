@@ -2381,9 +2381,6 @@ importers:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
-      '@liveworkspace/style-guards':
-        specifier: workspace:*
-        version: link:../../../packages/style-guards
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
@@ -2690,9 +2687,6 @@ importers:
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
-      '@liveworkspace/render-png':
-        specifier: workspace:*
-        version: link:../../../packages/render-png
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -3307,9 +3301,6 @@ importers:
 
   livedocuments/packages/document:
     dependencies:
-      '@liveworkspace/api-kit':
-        specifier: workspace:*
-        version: link:../../../packages/api-kit
       '@liveworkspace/article':
         specifier: workspace:*
         version: link:../../../packages/article
@@ -3527,9 +3518,6 @@ importers:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
-      '@liveworkspace/style-guards':
-        specifier: workspace:*
-        version: link:../../../packages/style-guards
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
@@ -4457,9 +4445,6 @@ importers:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
-      '@liveworkspace/style-guards':
-        specifier: workspace:*
-        version: link:../../../packages/style-guards
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
@@ -4763,9 +4748,6 @@ importers:
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
-      '@liveworkspace/render-png':
-        specifier: workspace:*
-        version: link:../../../packages/render-png
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -5377,9 +5359,6 @@ importers:
 
   liveknowledge/packages/document:
     dependencies:
-      '@liveworkspace/api-kit':
-        specifier: workspace:*
-        version: link:../../../packages/api-kit
       '@liveworkspace/article':
         specifier: workspace:*
         version: link:../../../packages/article
@@ -5668,9 +5647,6 @@ importers:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
-      '@liveworkspace/style-guards':
-        specifier: workspace:*
-        version: link:../../../packages/style-guards
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
@@ -5977,9 +5953,6 @@ importers:
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
-      '@liveworkspace/render-png':
-        specifier: workspace:*
-        version: link:../../../packages/render-png
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -8316,9 +8289,6 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/ui
     devDependencies:
-      '@liveworkspace/next-config':
-        specifier: workspace:*
-        version: link:../../../packages/next-config
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -8888,9 +8858,6 @@ importers:
       '@liveworkspace/settings-ui':
         specifier: workspace:^
         version: link:../settings-ui
-      '@liveworkspace/subscription':
-        specifier: workspace:^
-        version: link:../subscription
       '@liveworkspace/subscription-ui':
         specifier: workspace:^
         version: link:../subscription-ui
@@ -8928,9 +8895,6 @@ importers:
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
-      next:
-        specifier: ^16.5.1
-        version: 16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.97.0
         version: 1.97.0(oxlint-tsgolint@7.0.2009)
@@ -9703,9 +9667,6 @@ importers:
       '@liveworkspace/auth-client':
         specifier: workspace:^
         version: link:../auth-client
-      '@liveworkspace/brand':
-        specifier: workspace:*
-        version: link:../brand
       '@liveworkspace/help-registry':
         specifier: workspace:*
         version: link:../help-registry

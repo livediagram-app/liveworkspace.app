@@ -14,7 +14,7 @@ import {
   timestampTag,
 } from 'js-yaml';
 import { parse } from 'smol-toml';
-import { INFRA_MAX_FILE_BYTES } from './limits';
+import { INFRA_MAX_FILE_BYTES, INFRA_YAML_MAX_VALUES } from './limits';
 import type { InfraError, InfraFormat } from './types';
 
 export type Table = Record<string, unknown>;
@@ -68,6 +68,26 @@ export function checkInfraText(text: string): InfraError | null {
   return null;
 }
 
+// Whether a loaded YAML value stands for more than `max` values, each alias counted every time it is reached: a part reads
+// a shared list once per alias, so 2,000 services each `depends_on: *all` of 2,000 names is 4 million dependencies
+// from 64 KB. One walk with an explicit stack, stopped at `max`, so its own cost is bounded too.
+function expandsPast(value: unknown, max: number): boolean {
+  const stack: unknown[] = [value];
+  let seen = 0;
+  while (stack.length > 0) {
+    const v = stack.pop();
+    if (++seen > max) return true;
+    if (Array.isArray(v)) for (const x of v) stack.push(x);
+    else if (isTable(v)) for (const x of Object.values(v)) stack.push(x);
+  }
+  return false;
+}
+
+const TOO_EXPANDED: InfraError = {
+  code: 'parse',
+  message: `Couldn't read the YAML: its anchors and aliases expand to over ${INFRA_YAML_MAX_VALUES.toLocaleString('en-US')} values.`,
+};
+
 // How many lines the text has, holding a parser's line to it.
 const lineCount = (text: string) => text.trimEnd().split('\n').length;
 
@@ -84,6 +104,8 @@ export function parseInfraText(
   } catch (err) {
     return { ok: false, error: parseError(format, err, lineCount(text)) };
   }
+  if (format === 'compose' && expandsPast(value, INFRA_YAML_MAX_VALUES))
+    return { ok: false, error: TOO_EXPANDED };
   if (!isTable(value))
     return {
       ok: false,
@@ -101,9 +123,13 @@ export function parseKubernetesText(
 ): { ok: true; docs: unknown[] } | { ok: false; error: InfraError } {
   const refused = checkInfraText(text);
   if (refused) return { ok: false, error: refused };
+  let docs: unknown[];
   try {
-    return { ok: true, docs: loadAll(text, { json: true, schema: YAML_SCHEMA }) };
+    docs = loadAll(text, { json: true, schema: YAML_SCHEMA });
   } catch (err) {
     return { ok: false, error: parseError('kubernetes', err, lineCount(text)) };
   }
+  return expandsPast(docs, INFRA_YAML_MAX_VALUES)
+    ? { ok: false, error: TOO_EXPANDED }
+    : { ok: true, docs };
 }

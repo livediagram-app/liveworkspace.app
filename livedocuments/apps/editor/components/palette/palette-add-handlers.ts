@@ -8,7 +8,6 @@ export const PALETTE_ADD_HANDLER_KEYS = [
   'onAddShape',
   'onAddIcon',
   'onAddSticker',
-  'onAddTechIcon',
   'onInsertLibraryItem',
   'onAddText',
   'onAddSticky',

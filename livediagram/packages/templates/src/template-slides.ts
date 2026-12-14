@@ -54,11 +54,6 @@ const contains = (outer: Box, inner: Box) =>
 
 const area = (b: Box) => b.width * b.height;
 
-/** Whether a template kind seeds a deck: the presented ones, whose talk track reads as slides. */
-export function isPresentedTemplate(kind: TemplateKind): boolean {
-  return TEMPLATE_SLIDES[kind] !== undefined;
-}
-
 /**
  * The slides a template's tab presents as, in talk order, with fresh ids from `newId`. Empty for a template that is
  * not presented, or when the tab no longer holds an anchor (a slide with nothing on it is left out, never seeded

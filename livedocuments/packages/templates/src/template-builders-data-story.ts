@@ -51,7 +51,7 @@ const CHANGES = [
 const LOANS = [
   ['Books', 96, '#0f766e'],
   ['E-books', 42, '#14b8a6'],
-  ['Audiobooks', 17, '#5eead4'],
+  ['Audio', 17, '#5eead4'],
   ['Things', 9, CORAL],
 ] as const;
 
@@ -236,8 +236,9 @@ function lent(k: Kit, x: number, w: number): Element[] {
     }),
     k.shape('bar-chart', x + pad, chartTop, w - pad * 2, top + u * CARDS_H - chartTop - u * 3, {
       pieSlices: LOANS.map(([label, value, color]) => ({ label, value, color })),
-      chartLegend: true,
-      chartLegendPosition: 'bottom',
+      // The bars carry their own names under them and their values over them: a legend would only repeat the names.
+      chartLegend: false,
+      chartValues: true,
     }),
   ];
 }

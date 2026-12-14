@@ -55,8 +55,11 @@ applied with its other tab settings (`templateCanvasOverrides`), so the picker, 
   background wears no design over it (one design to a page).
 - A frame design sits clear of a slide's words: Quarterly Review's corner brackets are drawn at 0.7 of their scale, so
   the top-left one never touches the cover's eyebrow (Work Tracker 1735).
-- Written documents wear quiet designs (paper grain, linen, side rail, corner accents, edge bands, soft shadows, noise,
-  grid) and formal ones the Professional finish.
+- Written documents wear quiet designs drawn only at the page's edges, a side rail or edge bands, and formal ones the
+  Professional finish; a letter wears none (plain paper), and a flashcard an edge design or a soft colour wash. A texture or pattern that runs behind
+  the writing (paper grain, noise, linen, a grid's filled cells, soft shadows, a dot field) read as smudges over words
+  and tables, and corner accents covered a footer's page number, so none of them dresses a written template or a
+  flashcard ([Template quality](../008-canvas/template-quality.md), Work Tracker 1723).
 - The designed deliverables (poster, year in review, résumé, recipe card, group card, storyboard, floor plan, social
   carousel) carry their own art and take no design; the infographic documents built from layouts take a typeface and
   finish only.

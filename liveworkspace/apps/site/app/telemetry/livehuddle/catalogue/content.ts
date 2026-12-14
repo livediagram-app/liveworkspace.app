@@ -24,30 +24,6 @@ export const TEMPLATE_LINKS = chart(
   { types: ['TemplateLink'] },
 );
 
-export const TAB_TEXT_DEFAULTS = chart(
-  'Tab',
-  'Changed',
-  'Tab Text Defaults',
-  'A tab’s font or default text size changed.',
-  { types: ['Font', 'DefaultTextSize'] },
-);
-
-export const TAB_FINISH = chart(
-  'Tab',
-  'Changed',
-  'Tab Finish',
-  'A tab’s finish changed (Flexible, Professional, Sketch or Marker).',
-  { types: ['Finish'] },
-);
-
-export const TAB_LOOKS_PICKED = chart(
-  'Tab',
-  'Changed',
-  'Tab Looks',
-  'A look picked in Tab Style: theme, finish, font and canvas pattern set at once, a random Mashup rolled, a seasonal look picked, or one tab’s style applied to all tabs.',
-  { types: ['Look', 'Mashup', 'SeasonalLook', 'AllTabs'] },
-);
-
 export const SPACE_SETTINGS_COPIED = chart(
   'Tab',
   'Changed',
@@ -321,9 +297,6 @@ const TAB_CHANGES = [
   TABS_RENAMED,
   TABS_DELETED,
   TABS_DUPLICATED,
-  TAB_TEXT_DEFAULTS,
-  TAB_FINISH,
-  TAB_LOOKS_PICKED,
   SPACE_SETTINGS_COPIED,
   TABS_ARRANGED,
   TABS_REORDERED,
@@ -343,9 +316,6 @@ export const TAB_ACTIONS: MetricStack = {
     TABS_RENAMED,
     TABS_DELETED,
     TABS_DUPLICATED,
-    TAB_TEXT_DEFAULTS,
-    TAB_FINISH,
-    TAB_LOOKS_PICKED,
     SPACE_SETTINGS_COPIED,
     TABS_ARRANGED,
     TABS_REORDERED,

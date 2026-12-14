@@ -4,17 +4,15 @@ import { useRef, type ReactNode } from 'react';
 import { ChevronDownIcon, HoverCard } from '@livedesign/ui';
 import { isIconCatalogsLoaded } from '@liveworkspace/workbench/lib/icon-registry';
 import { iconBrowseGroups } from './IconPickerTab';
-import { techBrowseGroups } from './TechPickerTab';
 import type { PaletteTileDef } from './palette-tile-defs';
 
-// The Toolbar strip's tiles for Icons and Technology (docs/specs/007-editor/toolbar-layout.md "More"): the
+// The Toolbar strip's tiles for Icons (docs/specs/007-editor/toolbar-layout.md "More"): the
 // catalogue's browse groups, each opening a popover of its entries. The groups are the browse's own
 // (PaletteCategoryBrowser), so the strip and the More body never disagree.
 
 export type StripGroup = { id: string; label: string; icon: ReactNode };
 
-// What a strip popover opened on: a catalogue's group, an opener (palette-openers) for a category or one of its
-// groups, or a tile's presets (`variants`, docs/specs/009-elements/card.md "Card presets"). `key` is the tile that
+// What a strip popover opened on: a catalogue's group, or a tile's presets (`variants`, docs/specs/009-elements/card.md "Card presets"). `key` is the tile that
 // opened it.
 export type StripOpen = {
   key: string;
@@ -29,18 +27,13 @@ export type StripOpen = {
 export function catalogueStripGroups(categoryId: string): StripGroup[] | null {
   const cached = CACHE.get(categoryId);
   if (cached) return cached;
-  const groups =
-    categoryId === 'icons'
-      ? iconBrowseGroups()
-      : categoryId === 'technology'
-        ? techBrowseGroups()
-        : null;
+  const groups = categoryId === 'icons' ? iconBrowseGroups() : null;
   if (!groups) return null;
   const strip = groups
     .filter((g) => g.items.length > 0)
     .map(({ id, label, icon }) => ({ id, label, icon }));
-  // Built once the catalogues have landed, after which they never change: about 1 ms a build (Icons, Technology)
-  // on every strip render otherwise, the AWS opener's glyph on Diagram's landing strip among them.
+  // Built once the catalogues have landed, after which they never change: about 1 ms a build (Icons) on every strip
+  // render otherwise.
   if (isIconCatalogsLoaded()) CACHE.set(categoryId, strip);
   return strip;
 }
