@@ -9,9 +9,12 @@
 // A person the index keeps no read state for (a guest: the answer has no `read`) still has this page's marks, for
 // this visit alone.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { InboxReadState, IndexClient } from '@liveworkspace/index-client';
 import { INBOX_READ_BATCH_MAX } from '@liveworkspace/index-client';
+
+/** One change sent to the index (`PUT /inbox/read`). */
+type Change = Parameters<IndexClient['markInbox']>[0];
 
 /** This page's marks: rows read (their time) or marked unread (0) by key, and a Mark All Read's time. */
 type Marks = { at: ReadonlyMap<string, number>; before: number | null };
@@ -54,12 +57,15 @@ export function useInboxReadMarks(
 ): { read: InboxReadState | undefined } & InboxReadMarks {
   const [marks, setMarks] = useState<Marks>(NO_MARKS);
   // Marks by when they were made, and when the last of them was kept (or failed): a read that started after every
-  // mark was kept holds them all.
-  const [sent, setSent] = useState({ made: 0, settled: 0, inFlight: 0 });
+  // mark was kept holds them all. `held`: a send failed, so its change waits for the next one and its marks stay.
+  const [sent, setSent] = useState({ made: 0, settled: 0, inFlight: 0, held: false });
   const [heldFrom, setHeldFrom] = useState(0);
+  // The changes whose send failed, oldest first: sent again, in order, ahead of the next change.
+  const failed = useRef<Change[]>([]);
   // A newer read than every kept mark: its answer is the truth, and this page's marks go.
   if (
     sent.inFlight === 0 &&
+    !sent.held &&
     sent.made > 0 &&
     readStarted > sent.settled &&
     heldFrom !== readStarted
@@ -69,17 +75,27 @@ export function useInboxReadMarks(
   }
 
   const send = useCallback(
-    (change: Parameters<IndexClient['markInbox']>[0]) => {
+    (change: Change) => {
       const made = Date.now();
       setSent((was) => ({ ...was, made, inFlight: was.inFlight + (keeps ? 1 : 0) }));
       if (!keeps) return;
-      void client
-        .markInbox(change)
-        .catch((e: unknown) => console.warn('[explorer] inbox-read-failed', e))
-        .finally(() => {
-          const settled = Date.now();
-          setSent((was) => ({ ...was, settled, inFlight: was.inFlight - 1 }));
-        });
+      const changes = [...failed.current, change];
+      failed.current = [];
+      void (async () => {
+        for (let i = 0; i < changes.length; i++) {
+          try {
+            await client.markInbox(changes[i]!);
+          } catch (e: unknown) {
+            console.warn('[explorer] inbox-read-failed', e);
+            // Kept, in order, for the next change (a later one sent meanwhile may already be queued behind).
+            failed.current = [...changes.slice(i), ...failed.current];
+            break;
+          }
+        }
+        const settled = Date.now();
+        const held = failed.current.length > 0;
+        setSent((was) => ({ ...was, settled, held, inFlight: was.inFlight - 1 }));
+      })();
     },
     [client, keeps],
   );
