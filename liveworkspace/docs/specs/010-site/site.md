@@ -442,7 +442,11 @@ home page's look in both modes:
 **The buttons.** Signed out: **Create Your Free Account** (`/sign-up`, back to the Explorer) and **Create an
 Organisation** (`/sign-up`, back to `/organisations#create`). Signed in: **Create an Organisation** opens the
 Explorer's own New Team dialog in place, with **Add to Organisation** already on, and a team made there goes to its
-page in the Explorer; beside it, **Open Explorer**. Arriving signed in at `/organisations#create` opens that dialog at
+page in the Explorer; beside it, **Open Explorer**. While the switch is on, the dialog says what was pressed: it is
+titled **New Organisation** ("Your company's teams in one place, starting with this one."), the team named is the
+organisation's first, and its button is **Create Organisation** (Create and Ask to Join for a name already taken).
+Turned off, it is New Team again, with Create Team. In dark mode it wears the dialog's dark surface throughout, the
+Add to Organisation panel included (Work Tracker 1828). Arriving signed in at `/organisations#create` opens that dialog at
 once. Until the page knows who is reading (`useSession`), it shows the signed-out pair, right for most visitors; both
 states have two buttons, so the swap moves nothing. The closing banner's second button is **Read the Guide** (the
 Organisations help article) in both states.
@@ -1526,7 +1530,12 @@ session and the `all` scope. Help's "Set Up liveworkspace" article and Settings 
   weigh the same as well, so which wins is whichever sheet emitted its rule last: an element that can be in both states
   at once names them together (`aria-[current=page]:hover:text-white`), which outweighs both. A second guard test
   (`hover-tie-guard.test.ts`) finds such ties the same way and fails when a page sheet that doesn't scan the
-  element's file emits exactly one half.
+  element's file emits exactly one half. A package component a page on the site's sheet alone draws (the Explorer's
+  New Team dialog on the Organisations page, the pricing page and the welcome) is scanned by that sheet by name
+  (`@source`), or only its light classes, used everywhere, are emitted, and it paints light in dark mode. A third
+  guard (`package-reach-guard.test.ts`) follows what the sheet's own files import from a package's entry points
+  (`@liveworkspace/explorer/new-team`, not a whole barrel), through that package's files, and fails when one of them
+  has a `dark:` class the sheet never emits.
 - The front door, Organisations, Comparison, the dashboard, Status and the privacy policy and terms are indexable: title, description, canonical,
   Open Graph, `robots.txt` and `sitemap.xml`. Every other page's title names the page and then the site
   (`Status · liveworkspace`), the same in its Open Graph and X cards, so a search result or a tab never reads
