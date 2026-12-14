@@ -35,6 +35,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'email-to-board': '#0f766e',
   'describe-a-plan': '#9333ea',
   'plan-ai': '#7e22ce',
+  'card-from-photo': '#0d9488',
   'plan-tour': '#0284c7',
   dashboards: '#0ea5e9',
   forms: '#7c3aed',

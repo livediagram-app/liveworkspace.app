@@ -170,6 +170,16 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M18.5 2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
     </Glyph>
   ),
+  // A camera whose photo becomes a card beside it: a card added from a photo of an object.
+  'card-from-photo': (
+    <Glyph>
+      <path d="M11 6.5H8.5L7.3 5H4.7L3.5 6.5H2.8A1.3 1.3 0 001.5 7.8v6.4a1.3 1.3 0 001.3 1.3h8.2" />
+      <circle cx="6" cy="11" r="2.2" />
+      <rect x="13" y="4" width="9.5" height="13" rx="1.5" />
+      <path d="M15.5 8h4.5M15.5 11h3" />
+      <path d="M11 19.5h11" />
+    </Glyph>
+  ),
   // A pull request's branch, two commits joined into a third, over a card's corner: code linked to a card.
   'connect-github': (
     <Glyph>
