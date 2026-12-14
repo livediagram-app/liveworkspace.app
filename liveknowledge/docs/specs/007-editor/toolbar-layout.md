@@ -120,7 +120,7 @@ scrolling when long:
   pointed at, what a press does next in the armed banner's own words: "Click one, then click to drop or drag to
   draw it. Or drag it straight onto the page." ("Tap one, then tap …" on a touch screen). A press arms the tile
   rather than adding it, and the banner then says "Click to drop or drag to draw Square"; the hint and the banner say
-  the same thing (Work Tracker 1798). A tile's blurb or description that names a click says it the touch screen's way there too ("Double-click to
+  the same thing (Work Tracker 1798). A tile is named as it reads ("Square", not "Add Square"), and a tile that places is described for a screen reader by what a press does, in the same words: "Click, then click to drop or drag to draw." ("Tap, then tap ..." on a touch screen; an editor whose press adds at once, livedesign's 3D bar, says so). A tile's blurb or description that names a click says it the touch screen's way there too ("Double-click to
   look underneath" reads "Double-tap to look underneath"; `PointerWords`), each wording shown for its own pointer. It is **one
   fixed height** whatever it says, room for the name and two lines of description (`FLYOUT_FOOTER_HEIGHT`, 69 px),
   a longer description clamped to two lines: a footer that grew and shrank with each tile moved the flyout's edge

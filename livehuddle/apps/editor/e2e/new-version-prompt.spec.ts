@@ -70,7 +70,7 @@ async function openBoard(page: Page) {
 // A chair from the palette's Seats, `dy` px below the first so a second never lands on it, and deselected.
 async function addNote(page: Page, dy = 0) {
   await page.keyboard.press('Escape');
-  await (await paletteTile(page, 'Add Chair')).click();
+  await (await paletteTile(page, 'Chair')).click();
   await page.mouse.click(700, 450 + dy);
   await page.keyboard.press('Escape');
 }

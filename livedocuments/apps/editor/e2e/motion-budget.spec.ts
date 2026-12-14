@@ -99,7 +99,7 @@ async function toggle(page: Page, name: string): Promise<void> {
 }
 
 async function tourTheChrome(page: Page): Promise<void> {
-  await (await paletteTile(page, 'Add Square')).click();
+  await (await paletteTile(page, 'Square')).click();
   // On the page, framed beside the Contents sidebar (docs/specs/007-editor/pages-mode.md "Contents").
   await page.locator('[data-canvas-a11y-root]').click({ position: await onPage(page, 0.5, 0.5) });
   const square = page.getByRole('img', { name: 'Square', exact: true });

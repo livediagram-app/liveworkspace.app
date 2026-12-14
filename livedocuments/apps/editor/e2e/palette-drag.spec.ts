@@ -34,14 +34,14 @@ test.describe('Toolbar strip drag', () => {
     {
       category: 'Shapes',
       query: undefined,
-      tile: 'Add Speech Bubble',
+      tile: 'Bubble',
       placedAs: /speech bubble/i,
       open: openStartBlank,
     },
     {
       category: 'Icons',
       query: 'speech',
-      tile: 'Add Message',
+      tile: 'Message',
       placedAs: /^Icon$/,
       open: openStartBlank,
     },

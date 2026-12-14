@@ -178,13 +178,13 @@ describe('hover intent', () => {
     fireEvent.pointerEnter(button('Shapes'), mouse);
     wait(HOVER_OPEN_MS);
     const body = flyout()!.firstElementChild!;
-    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Add Square' }), {
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Square' }), {
       dataTransfer: { setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: '' },
     });
     fireEvent.pointerLeave(body, mouse);
     wait(HOVER_CLOSE_MS * 2);
     expect(flyout()).not.toBeNull();
-    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Add Square' }));
+    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Square' }));
     expect(flyout()).toBeNull();
   });
 
@@ -230,14 +230,12 @@ describe('the keyboard', () => {
   it('walks the tiles with the arrows', () => {
     show();
     fireEvent.click(button('Shapes'), { detail: 0 });
-    const square = within(flyout()!).getByRole('button', { name: 'Add Square' });
+    const square = within(flyout()!).getByRole('button', { name: 'Square' });
     expect(document.activeElement).toBe(square);
     fireEvent.keyDown(square, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(
-      within(flyout()!).getByRole('button', { name: 'Add Circle' }),
-    );
+    expect(document.activeElement).toBe(within(flyout()!).getByRole('button', { name: 'Circle' }));
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add Speech Bubble');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Bubble');
   });
 
   it('hands the focus back to the category on Escape', () => {

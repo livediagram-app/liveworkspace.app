@@ -190,13 +190,13 @@ describe('hover intent', () => {
     fireEvent.pointerEnter(button('Shapes'), mouse);
     wait(HOVER_OPEN_MS);
     const body = flyout()!.firstElementChild!;
-    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Add Square' }), {
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Square' }), {
       dataTransfer: { setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: '' },
     });
     fireEvent.pointerLeave(body, mouse);
     wait(HOVER_CLOSE_MS * 2);
     expect(flyout()).not.toBeNull();
-    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Add Square' }));
+    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Square' }));
     expect(flyout()).toBeNull();
   });
 
@@ -217,7 +217,7 @@ describe('tile captions (docs/specs/007-editor/toolbar-layout.md)', () => {
   it('shows a picture tile’s caption under its icon, and a card its name', () => {
     show();
     fireEvent.click(button('Shapes'), { detail: 1 });
-    const square = within(flyout()!).getByRole('button', { name: 'Add Square' });
+    const square = within(flyout()!).getByRole('button', { name: 'Square' });
     expect(square.textContent).toContain('Square');
     fireEvent.click(button('Components'), { detail: 1 });
     expect(within(flyout()!).getAllByRole('button', { name: /Hero/ })[0]!.textContent).toContain(
@@ -254,14 +254,12 @@ describe('the keyboard', () => {
   it('walks the tiles with the arrows', () => {
     show();
     fireEvent.click(button('Shapes'), { detail: 0 });
-    const square = within(flyout()!).getByRole('button', { name: 'Add Square' });
+    const square = within(flyout()!).getByRole('button', { name: 'Square' });
     expect(document.activeElement).toBe(square);
     fireEvent.keyDown(square, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(
-      within(flyout()!).getByRole('button', { name: 'Add Circle' }),
-    );
+    expect(document.activeElement).toBe(within(flyout()!).getByRole('button', { name: 'Circle' }));
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add Speech Bubble');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Bubble');
   });
 
   it('hands the focus back to the category on Escape', () => {
@@ -280,7 +278,7 @@ describe('a tile’s side panel', () => {
   it('opens Card’s presets beside the flyout, keeping the flyout open', () => {
     const h = show();
     fireEvent.click(button('Components'), { detail: 1 });
-    const card = within(flyout()!).getByRole('button', { name: 'Add Card' });
+    const card = within(flyout()!).getByRole('button', { name: 'Card' });
     expect(card.getAttribute('draggable')).toBeNull();
     fireEvent.click(card);
     expect(side()).not.toBeNull();
@@ -298,11 +296,11 @@ describe('a tile’s side panel', () => {
   it('opens on a rest, closes on a rest on another tile, and a second press closes it', () => {
     show();
     fireEvent.click(button('Components'), { detail: 1 });
-    const card = within(flyout()!).getByRole('button', { name: 'Add Card' });
+    const card = within(flyout()!).getByRole('button', { name: 'Card' });
     fireEvent.pointerEnter(card);
     wait(200);
     expect(side()).not.toBeNull();
-    fireEvent.pointerEnter(within(flyout()!).getByRole('button', { name: 'Add Hero' }));
+    fireEvent.pointerEnter(within(flyout()!).getByRole('button', { name: 'Hero' }));
     wait(HOVER_CLOSE_MS);
     expect(side()).toBeNull();
     fireEvent.click(card);
@@ -312,48 +310,45 @@ describe('a tile’s side panel', () => {
   });
 
   // docs/specs/007-editor/toolbar-layout.md "A tile's side panel": the arrow keys reach it, as a submenu's.
-  it.each(['Add Card', 'Devices'])(
-    'takes the arrow keys into %s’s side panel and back out',
-    (name) => {
-      show();
-      fireEvent.click(button('Components'), { detail: 0 });
-      const row = within(flyout()!).getByRole('button', { name });
-      row.focus();
-      // ArrowRight opens the panel at once and focuses its first card, the flyout staying open behind it.
-      fireEvent.keyDown(row, { key: 'ArrowRight' });
-      expect(side()).not.toBeNull();
-      expect(flyout()).not.toBeNull();
-      expect(side()!.contains(document.activeElement)).toBe(true);
-      expect(document.activeElement?.hasAttribute('data-flyout-item')).toBe(true);
-      // The arrows walk its cards (End to the last), and the flyout's do not take them.
-      const first = document.activeElement;
-      fireEvent.keyDown(first!, { key: 'End' });
-      expect(document.activeElement).not.toBe(first);
-      expect(side()!.contains(document.activeElement)).toBe(true);
-      // ArrowLeft on a card closes the panel and hands the focus back to its row.
-      fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
-      expect(side()).toBeNull();
-      expect(document.activeElement).toBe(row);
-      // Escape in the panel does the same, leaving the flyout open.
-      fireEvent.keyDown(row, { key: 'ArrowRight' });
-      fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
-      expect(side()).toBeNull();
-      expect(flyout()).not.toBeNull();
-      expect(document.activeElement).toBe(row);
-      // A panel the focus's rest already opened is entered the same way.
-      fireEvent.blur(row);
-      fireEvent.focus(row);
-      wait(200);
-      expect(side()).not.toBeNull();
-      fireEvent.keyDown(row, { key: 'ArrowRight' });
-      expect(side()!.contains(document.activeElement)).toBe(true);
-    },
-  );
+  it.each(['Card', 'Devices'])('takes the arrow keys into %s’s side panel and back out', (name) => {
+    show();
+    fireEvent.click(button('Components'), { detail: 0 });
+    const row = within(flyout()!).getByRole('button', { name });
+    row.focus();
+    // ArrowRight opens the panel at once and focuses its first card, the flyout staying open behind it.
+    fireEvent.keyDown(row, { key: 'ArrowRight' });
+    expect(side()).not.toBeNull();
+    expect(flyout()).not.toBeNull();
+    expect(side()!.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement?.hasAttribute('data-flyout-item')).toBe(true);
+    // The arrows walk its cards (End to the last), and the flyout's do not take them.
+    const first = document.activeElement;
+    fireEvent.keyDown(first!, { key: 'End' });
+    expect(document.activeElement).not.toBe(first);
+    expect(side()!.contains(document.activeElement)).toBe(true);
+    // ArrowLeft on a card closes the panel and hands the focus back to its row.
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    expect(side()).toBeNull();
+    expect(document.activeElement).toBe(row);
+    // Escape in the panel does the same, leaving the flyout open.
+    fireEvent.keyDown(row, { key: 'ArrowRight' });
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(side()).toBeNull();
+    expect(flyout()).not.toBeNull();
+    expect(document.activeElement).toBe(row);
+    // A panel the focus's rest already opened is entered the same way.
+    fireEvent.blur(row);
+    fireEvent.focus(row);
+    wait(200);
+    expect(side()).not.toBeNull();
+    fireEvent.keyDown(row, { key: 'ArrowRight' });
+    expect(side()!.contains(document.activeElement)).toBe(true);
+  });
 
   it('still steps from a tile without a side panel to the next one', () => {
     show();
     fireEvent.click(button('Components'), { detail: 0 });
-    const hero = within(flyout()!).getByRole('button', { name: 'Add Hero' });
+    const hero = within(flyout()!).getByRole('button', { name: 'Hero' });
     hero.focus();
     fireEvent.keyDown(hero, { key: 'ArrowRight' });
     expect(side()).toBeNull();
@@ -364,7 +359,7 @@ describe('a tile’s side panel', () => {
   it('drops the side panel when the flyout moves to another category', () => {
     show();
     fireEvent.click(button('Components'), { detail: 1 });
-    fireEvent.click(within(flyout()!).getByRole('button', { name: 'Add Badge' }));
+    fireEvent.click(within(flyout()!).getByRole('button', { name: 'Badge' }));
     expect(side()).not.toBeNull();
     fireEvent.pointerEnter(button('Shapes'), mouse);
     expect(side()).toBeNull();

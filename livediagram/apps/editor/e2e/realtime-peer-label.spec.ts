@@ -103,13 +103,13 @@ for (const gap of WINDOWS) {
     // 1-2. The owner drags a square in and lets it go; the peer adds one too.
     const before = new Set(await elementIds(a));
     await (
-      await paletteTile(a, 'Add Square')
+      await paletteTile(a, 'Square')
     ).dragTo(a.locator(CANVAS), { targetPosition: { x: 500, y: 300 } });
     await a.keyboard.press('Escape');
     await expect.poll(async () => (await elementIds(a)).length).toBe(before.size + 1);
     const box = (await elementIds(a)).find((el) => !before.has(el))!;
     await (
-      await paletteTile(b, 'Add Square')
+      await paletteTile(b, 'Square')
     ).dragTo(b.locator(CANVAS), { targetPosition: { x: 900, y: 600 } });
     await b.keyboard.press('Escape');
     await expect.poll(async () => (await elementIds(a)).length).toBe(before.size + 2);
