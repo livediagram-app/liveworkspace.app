@@ -103,7 +103,7 @@ describe('carryPageContent', () => {
       text(500, 'second body'),
       text(400, 'first body'),
       text(0, 'Lead slot', { textSize: 'lg', y: 300 }),
-      text(10, 'Title slot', { textSize: 'lg', textScale: 3 }),
+      text(10, 'Title slot', { textSize: 'lg', textScale: 3, height: 140 }),
     ];
     expect(labels(carryPageContent(prev, placed))).toEqual([
       'Body two',
@@ -115,27 +115,57 @@ describe('carryPageContent', () => {
 
   it('keeps figures for figures', () => {
     const prev = [text(0, 'Headline words', { textSize: 'lg', textScale: 2 }), text(100, '42%')];
-    const placed = [text(0, '73%', { textSize: 'lg', textScale: 5 }), text(200, 'slot')];
+    const placed = [
+      text(0, '73%', { textSize: 'lg', textScale: 5, height: 220 }),
+      text(300, 'slot'),
+    ];
     const out = labels(carryPageContent(prev, placed));
     expect(out[0]).toBe('42%');
     // The headline found no title, so it took the body place.
     expect(out[1]).toBe('Headline words');
   });
 
-  it('sends leftover words to the nearest role with room', () => {
+  it('sends leftover words to the nearest role with room, body never into the title', () => {
     const prev = [text(0, 'One'), text(100, 'Two'), text(200, 'Three')];
     const placed = [
-      text(0, 'Title slot', { textSize: 'lg', textScale: 2 }),
-      text(100, 'body slot'),
+      text(0, 'Title slot', { textSize: 'lg', textScale: 2, height: 100 }),
+      text(100, 'Lead slot', { textSize: 'lg' }),
+      text(200, 'body slot'),
     ];
-    // Body first into body, then large (none), then the title.
-    expect(labels(carryPageContent(prev, placed))).toEqual(['Two', 'One']);
+    // Body first into body, then the lead; the title keeps its own words, and Three is kept below.
+    expect(labels(carryPageContent(prev, placed))).toEqual(['Title slot', 'Two', 'One', 'Three']);
   });
 
-  it('drops what finds no place', () => {
-    const prev = [image(0, 100, 100, 'a'), text(0, 'Words')];
-    const placed = [createShape('square', 0, 0)];
-    expect(carryPageContent(prev, placed)).toEqual(placed);
+  it('keeps words with no place in one plain text box under the layout; a picture with no place stays behind', () => {
+    const prev = [image(0, 100, 100, 'a'), text(40, 'Words'), text(0, 'First')];
+    const square = { ...createShape('square', 0, 0), width: 300, height: 100 };
+    const box = { x: 0, y: 0, width: 600, height: 800 };
+    const out = carryPageContent(prev, [square], box);
+    expect(out[0]).toEqual(square);
+    expect(out).toHaveLength(2);
+    const kept = out[1] as TextElement;
+    // In reading order, a line each, across the content box, in body type.
+    expect(kept).toMatchObject({
+      type: 'text',
+      label: 'First\nWords',
+      x: 0,
+      y: 108,
+      width: 600,
+      textSize: 'md',
+    });
+    expect(kept.textScale).toBeUndefined();
+    expect(kept.id).not.toBe(square.id);
+  });
+
+  it('sets the kept words over the layout’s foot when there is no room under it', () => {
+    const full = { ...createShape('square', 0, 0), width: 600, height: 790 };
+    const box = { x: 0, y: 0, width: 600, height: 800 };
+    const kept = carryPageContent([text(0, 'Words')], [full], box)[1] as TextElement;
+    expect(kept.y + kept.height).toBe(800);
+    // With no content box, the layout's own bounds stand in.
+    const loose = carryPageContent([text(0, 'Words')], [full])[1] as TextElement;
+    expect(loose).toMatchObject({ x: 0, width: 600 });
+    expect(loose.y + loose.height).toBe(790);
   });
 
   it('carries the largest picture into the largest place, empty placeholders not at all', () => {
@@ -166,6 +196,8 @@ describe('carryPageContent', () => {
     );
     const out = carryPageContent(page, build('title'));
     expect(out.some((el) => el.type === 'shape' && el.label === 'Old way')).toBe(false);
+    // Kept, as words in the box below rather than lost.
+    expect(labels(out).some((l) => l?.split('\n').includes('Old way'))).toBe(true);
     // Into a later shape of its kind that holds words, past one that holds none.
     const words: ShapeElement = { ...createShape('square', 0, 0), label: 'Mine' };
     const rule: ShapeElement = { ...createShape('square', 0, 100), label: '', height: 8 };
@@ -174,9 +206,15 @@ describe('carryPageContent', () => {
       { label: '' },
       { label: 'Mine', y: 300 },
     ]);
-    // A shape with data as well takes the next of its kind, its words left behind.
+    // A shape with data as well takes the next of its kind, its words kept below it.
     const iconed: ShapeElement = { ...words, iconId: 'star' };
-    expect(carryPageContent([iconed], [rule])).toMatchObject([{ label: '', iconId: 'star' }]);
+    expect(carryPageContent([iconed], [rule])).toMatchObject([
+      { label: '', iconId: 'star' },
+      { type: 'text', label: 'Mine' },
+    ]);
+    // A shape with no place of its kind keeps its words too; a placeholder's words stay behind.
+    const circle: ShapeElement = { ...createShape('circle', 0, 0), label: 'Round words' };
+    expect(labels(carryPageContent([circle], [rule]))).toEqual(['Round words']);
   });
 
   it('carries rich text with the words, and drops the slot own runs', () => {
@@ -188,17 +226,62 @@ describe('carryPageContent', () => {
     expect(plain.richText).toBeUndefined();
   });
 
-  it('shrinks long words to fit their place, never growing and never below 40%', () => {
-    const slot = text(0, 'Short', { textSize: 'lg', textScale: 2, width: 400, height: 80 });
+  it('shrinks long words to fit their place, never growing and never below 60% or 14 px', () => {
+    const slot = text(0, 'Short', { textSize: 'lg', textScale: 2, width: 800, height: 160 });
     const short = carryPageContent([text(0, 'Hi', { textSize: 'lg', textScale: 3 })], [slot]);
     expect((short[0] as TextElement).textScale).toBe(2);
     const long = 'A much longer headline than this place was ever built for';
     const fitted = carryPageContent([text(0, long, { textSize: 'lg', textScale: 3 })], [slot]);
     const scale = (fitted[0] as TextElement).textScale!;
     expect(scale).toBeLessThan(2);
-    expect(scale).toBeGreaterThanOrEqual(0.8);
+    expect(scale).toBeGreaterThanOrEqual(1.2);
+    // Too long for the place even at its floor: the place keeps its own words, the words go below whole.
     const huge = carryPageContent([text(0, long.repeat(20), { textSize: 'lg' })], [slot]);
-    expect((huge[0] as TextElement).textScale).toBeCloseTo(0.8, 1);
+    expect(huge[0]).toEqual(slot);
+    expect((huge[1] as TextElement).label).toBe(long.repeat(20));
+    expect((huge[1] as TextElement).textScale).toBeUndefined();
+    // A place set at 20 px shrinks no further than 14 px, whatever the words' length.
+    const small = text(0, 'Small', { textScale: 20 / 22, width: 200, height: 25 });
+    let shrunk = 0;
+    for (let n = 1; n <= 60; n += 1) {
+      const words = 'x'.repeat(n);
+      const into = carryPageContent([text(0, words)], [small])[0] as TextElement;
+      if (into.label !== words) continue;
+      expect(22 * into.textScale!).toBeGreaterThanOrEqual(14 - 0.01);
+      if (into.textScale! < 20 / 22) shrunk += 1;
+    }
+    expect(shrunk).toBeGreaterThan(0);
+  });
+
+  it('passes a place by for the next one of its role when the words would not fit it readably', () => {
+    const tight = text(0, 'Tight', { width: 120, height: 30 });
+    const roomy = text(100, 'Roomy', { width: 600, height: 120 });
+    const long = 'Words that run far past a small name card';
+    const out = carryPageContent([text(0, long)], [tight, roomy]);
+    expect(labels(out)).toEqual(['Tight', long]);
+  });
+
+  it('never puts words into a label unless they were one, and labels only into labels', () => {
+    const prev = [
+      text(0, 'OUR WORK', { textCase: 'upper', textSize: 'sm' }),
+      text(100, 'A point of mine'),
+    ];
+    const placed = [
+      text(0, 'Kicker', { textCase: 'upper', letterSpacing: 0.12, textSize: 'md' }),
+      text(100, 'Eyebrow', { textSize: 'sm' }),
+      text(200, 'HOW WE WORK', { textSize: 'md' }),
+      text(300, 'Body slot'),
+    ];
+    expect(labels(carryPageContent(prev, placed))).toEqual([
+      'OUR WORK',
+      'Eyebrow',
+      'HOW WE WORK',
+      'A point of mine',
+    ]);
+    // A label with no label place left falls into body.
+    expect(labels(carryPageContent(prev.slice(0, 1), [text(0, 'Body slot')]))).toEqual([
+      'OUR WORK',
+    ]);
   });
 
   it('carries into slide layouts too', () => {
@@ -249,6 +332,8 @@ describe('carryPageContent', () => {
     const b = text(100, 'Yours');
     const arrow = createPinnedArrow(a.id, 's', b.id, 'n');
     const placed = [text(0, 'slot')];
-    expect(labels(carryPageContent([arrow, a, b], placed))).toEqual(['Mine']);
+    const out = carryPageContent([arrow, a, b], placed);
+    expect(out.some((el) => el.type === 'arrow')).toBe(false);
+    expect(labels(out)).toEqual(['Mine', 'Yours']);
   });
 });
