@@ -87,6 +87,11 @@ describe('checking answers', () => {
       error: 'end_before_start',
     });
     expect(checkAnswer(timed, ['2026-10-31', '2026-11-01'])).toEqual({ error: 'not_a_time' });
+    // An offset that takes an end past year 9999 (or before 1000) is no moment: refused, never a crash.
+    expect(checkAnswer(timed, ['9999-12-31T23:59-12:00', '9999-12-31T23:59-12:00'])).toEqual({
+      error: 'not_a_time',
+    });
+    expect(checkAnswer(q('datetime'), '1000-01-01T00:00+14:00')).toEqual({ error: 'not_a_time' });
     // An empty range is no answer, or required.
     expect(checkAnswer(q('daterange'), [])).toEqual({});
     expect(checkAnswer(q('daterange', { required: true }), [])).toEqual({ error: 'required' });
