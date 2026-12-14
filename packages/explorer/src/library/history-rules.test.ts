@@ -5,8 +5,6 @@ import { makeEvent } from '../test/fakeClient';
 import {
   buildHistory,
   eventCountLabel,
-  filterHistory,
-  historyCategories,
   historyDayLabel,
   personColour,
   summariseHistory,
@@ -90,7 +88,6 @@ describe('buildHistory', () => {
     let days: ReturnType<typeof buildHistory> = [];
     const ms = cpuMsOf(() => {
       days = buildHistory(events, NOW);
-      historyCategories(events);
       summariseHistory(events);
     });
     expect(days.reduce((n, d) => n + d.count, 0)).toBe(10_000);
@@ -98,23 +95,13 @@ describe('buildHistory', () => {
   });
 });
 
-describe('filters and summary', () => {
+describe('summary', () => {
   const events = [
     makeEvent(1, { id: 'a', type: 'edited', actorId: 'me' }),
     makeEvent(1, { id: 'b', type: 'shared', actorId: 'ada' }),
     makeEvent(1, { id: 'c', type: 'unshared', actorId: 'me' }),
     makeEvent(1, { id: 'd', type: 'moved', actorId: null }),
   ];
-
-  it('offers each kind present once, in the fixed order, with counts', () => {
-    expect(historyCategories(events)).toEqual([
-      { category: 'edits', count: 1 },
-      { category: 'sharing', count: 2 },
-      { category: 'filing', count: 1 },
-    ]);
-    expect(filterHistory(events, ['sharing']).map((e) => e.id)).toEqual(['b', 'c']);
-    expect(filterHistory(events, [])).toBe(events);
-  });
 
   it('counts the people who took part, newest first', () => {
     const summary = summariseHistory(events);
