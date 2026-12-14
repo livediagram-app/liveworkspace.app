@@ -39,7 +39,7 @@ export * from './api/shape-libraries';
 export * from './api/self';
 export * from './api/room';
 export * from './api/images';
-export * from './api/preferences';
+export * from '@liveworkspace/workbench/lib/api/preferences';
 export * from './api/ai';
 export * from './api/unfurl';
 export * from './api/community';

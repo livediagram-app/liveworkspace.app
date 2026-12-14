@@ -40,3 +40,32 @@ export function LiveworkspaceForward({
 
   return <ManagedOnLiveworkspace title={title} body={body} href={`${url}${search}`} cta={cta} />;
 }
+
+// /join?token=…: where a team's join link used to land (docs/specs/013-workspace/teams.md). Teams are run on
+// liveworkspace.app now (liveworkspace/docs/specs/003-accounts/accounts.md "The join link"), so an old link forwards
+// there with its token. An editor that forwards rather than pointing at the Explorer (livediagram, livehuddle)
+// serves it as its app/join/page.tsx; `index: false` is inherited from its root layout.
+export function JoinForwardPage() {
+  return (
+    <LiveworkspaceForward
+      path="/join"
+      title="Teams are on liveworkspace.app"
+      body="Your teams work in every liveworkspace app. Taking you to liveworkspace.app to join this team."
+      cta="Join on liveworkspace.app"
+    />
+  );
+}
+
+// /join/decline?token=…: where an invite email's Decline link used to land. Invitations are answered on
+// liveworkspace.app now (liveworkspace/docs/specs/003-accounts/accounts.md "Invitations"), so an old link forwards
+// there with its token: such an editor's app/join/decline/page.tsx.
+export function DeclineInviteForwardPage() {
+  return (
+    <LiveworkspaceForward
+      path="/join/decline"
+      title="Invitations are on liveworkspace.app"
+      body="Team invitations are answered on liveworkspace.app. Taking you there to decline this invite."
+      cta="Decline on liveworkspace.app"
+    />
+  );
+}
