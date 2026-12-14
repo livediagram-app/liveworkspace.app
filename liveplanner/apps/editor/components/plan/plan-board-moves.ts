@@ -30,6 +30,16 @@ export function cellStatus(
     : columnStatus;
 }
 
+// The status a new card made in a cell starts with (a cell's Add Card, a palette card): the cell's, but none ('') on
+// an All Cards board in a row that is not a status's, never the one column's own (landingStatus).
+export function newCardStatus(
+  setup: PlanBoardSetup,
+  columnStatus: string,
+  lane: LaneHead | undefined,
+): string {
+  return landingStatus(setup, columnStatus, lane, undefined) ?? '';
+}
+
 // The status a card dropped in a cell lands with: the cell's (cellStatus), except on an All Cards board in a row that
 // is not a status's (No status, or a row of another field), which leaves the card's own status as it is, or none for a
 // card that has none. The one column's own status names no state, so it is never written to a card.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_TYPES, presetSetup, projectBoard, type Item } from '@liveplanner/items';
-import { boardMoveFor, groupDropMoves, sortedSlot } from './plan-board-moves';
+import { boardMoveFor, groupDropMoves, newCardStatus, sortedSlot } from './plan-board-moves';
 
 let n = 0;
 const item = (status: string, rank: string, extra: Item['fields'] = {}, type = 'task'): Item => {
@@ -277,5 +277,21 @@ describe('an All Cards board', () => {
       beforeId: null,
     });
     expect(move).toEqual({ before: null, set: { assignee: sam } });
+  });
+
+  it('makes a new card in a status row with that status, and in any other row with none', () => {
+    const sam = { id: 's', name: 'Sam', color: '#0ea5e9' };
+    const setup = presetSetup('all-cards');
+    const loose = item('todo', 'a');
+    delete loose.fields['status'];
+    const p = projectBoard(setup, mapOf(item('doing', 'b'), loose));
+    const doing = p.lanes.find((l) => l.value === 'doing');
+    const none = p.lanes.find((l) => l.value === null);
+    expect(newCardStatus(setup, column(), doing)).toBe('doing');
+    expect(newCardStatus(setup, column(), none)).toBe('');
+    const byPerson = { ...setup, swimlaneBy: 'assignee' as const };
+    const q = projectBoard(byPerson, mapOf(item('done', 'c', { assignee: sam })));
+    expect(newCardStatus(byPerson, column(), q.lanes[0])).toBe('');
+    expect(newCardStatus(threeColumns(), 'doing', undefined)).toBe('doing');
   });
 });

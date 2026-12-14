@@ -21,10 +21,10 @@ import {
 import type { PlanContextValue } from '@/components/plan/PlanContext';
 import {
   boardMoveFor,
-  cellStatus,
   groupDropMoves,
   landingStatus,
   laneMove,
+  newCardStatus,
   sortedSlot,
 } from '@/components/plan/plan-board-moves';
 import { cardsStayedMessage, moveStatusRefusal } from './status-refusal';
@@ -195,7 +195,7 @@ export function usePlanBoardDrop(opts: {
         id,
         type: def.id,
         fields: { title: def.newTitle, ...(set.set ?? {}) },
-        status: cellStatus(setup, slot.status, lane),
+        status: newCardStatus(setup, slot.status, lane),
         after: null,
         before: slot.beforeId,
         // Closed untouched, it goes again (plan-board.md "A card just made opens at once").
