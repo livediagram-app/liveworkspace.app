@@ -379,13 +379,16 @@ Under the hero, Home is `HomeDashboard` (`src/explorer/home/`): Continue and Pin
 ## What you can make, on Home's hero
 
 Home's hero pictures the kinds of work the host app makes (`WorkKinds`, `src/hero/WorkKinds.tsx`), from one table,
-`WORK_KINDS` (`src/hero/work-kinds.tsx`): four per app, each a name, the start category that holds it (`category`, and `mode` where it is not the app's first; the tile links to `/new?category=<id>`, where the app's start opens on it before anything is made) and its picture from
-`@liveworkspace/ui/work-art`. Under All, one per app (its first). Each tile wears its own app's brand ramp
+`WORK_KINDS` (`src/hero/work-kinds.tsx`): four per app (liveknowledge one), each a name, the start category that holds it (`category`, and `mode` where it is not the app's first; the tile links to `/new?category=<id>`, where the app's start opens on it before anything is made) and its picture from
+`@liveworkspace/ui/work-art`. Under All, one per app (its first). With apps ticked in the header's Which apps
+(`workTiles(apps)`), only theirs: each app's ranked best blank options (`BEST_BLANKS`) taken in turns until the set
+has four (six for five apps), and only when the ticked apps have fewer, other apps' best last, with a "+N from other
+apps" note on the heading's row (Work Tracker 1831). Each tile wears its own app's brand ramp
 (`BRAND_APPS[app].ramp` from `@liveworkspace/brand`, set as `--wk-*` on the tile and mapped onto `--color-brand-*` by
 `.lw-work-art` in `explorer.css`, which also turns the pictures' paper and ink for dark), so the colours are right on
 any host and under All. The layout is the same for every app: two by two in the hero's right column from `lg`, four
-across under the search field below that, a phone included. All's five tiles (one per app) keep the tile and spacing:
-one row of five below `lg`, three over two (the two centred) from `lg`. Under All a **Start a Project** bar
+across under the search field below that, a phone included. All's six tiles (one per app) keep the tile and spacing,
+three over three at every width. Under All a **Start a Project** bar
 runs the tiles' full width beneath them (`KitsBar`), to liveworkspace's `/kits`. The rules are in
 [one-explorer.md](../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero".
 
@@ -486,7 +489,7 @@ the history entry, and a newer list read cancels the older one.
 - The hooks' optimistic paths are tested against an in-memory fake index (`src/test/fakeClient.ts`).
 - `welcome/first-run.test.tsx` covers Home's first run: the starts, the template search, the way back, and each start's name and description shown whole (no `truncate` or `line-clamp`).
 - `HomeHero.test.tsx` covers the hero: greeting, pills, what the app makes, Help and close, and its count asked beside Home's items read.
-- `hero/WorkKinds.test.tsx` covers what the hero pictures: each app's kinds, one per app under All, the same structure for every app, the template links, and the brand colours.
+- `hero/WorkKinds.test.tsx` covers what the hero pictures: each app's kinds, one per app under All, the ticked apps' shares (one app, two, three, five, liveknowledge alone and with another), the same structure for every app, the template links, and the brand colours.
 - `explorer/home/` holds the dashboard's tests: `homeDashboard`'s each-item-once rule and its CPU-time guard, Continue and Pinned (pin, unpin, the full dialog, reorder), the widgets, Edit Layout and the saved layout.
 - `data/homeReads.test.tsx` counts Home's requests (one items read, one Shared page) and holds the folding: one request a tick, cancelled only when every asker lets go, and the old reads from an index that answers no fold.
 - `perf.test.tsx` renders 2,000 items in each layout under a time budget, and holds the Cards layout to a screenful

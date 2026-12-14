@@ -31,12 +31,13 @@ liveknowledge' welcome manifest (`packages/templates/welcome.json`, the template
 loaded once, only then, in a chunk of its own (`liveworkspace/apps/site/lib/explorer/welcome.ts` on the Explorer page, `loadWelcome` in
 `apps/editor/app/embed/workbench/ExplorerHost.tsx` in a workbench frame).
 
-Beside the field (from `lg` up) or under it, the hero shows **what liveknowledge makes**: a **Company Wiki**, a
-**Team Handbook**, an **Engineering Handbook** and **Runbooks**, each a small picture with its name, laid out as every
-app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on
-Home's hero"; `packages/explorer/src/hero/work-kinds.tsx`). Each opens the start on the group holding it, with nothing made until a pick
-(`/new?category=team` for the first two, `?category=engineering` for the others; [New document
-route](../007-editor/new-document-route.md) "Start first", Work Tracker 1617). **Nothing is fetched** to draw them.
+Beside the field (from `lg` up) or under it, the hero shows **what liveknowledge makes**: one
+**Knowledgebase**, a small picture with its name, opening the start on the group of its best known structure, with
+nothing made until a pick (`/new?category=team`; [New document route](../007-editor/new-document-route.md) "Start
+first", Work Tracker 1617). Every knowledgebase is the same kind of work, so the hero offers it once, and with
+liveknowledge alone ticked in the header's Which apps the set's other three tiles are other apps' best, marked as such
+([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's
+hero", Work Tracker 1831; `packages/explorer/src/hero/work-kinds.tsx`). **Nothing is fetched** to draw them.
 
 **It comes and goes with Home.** Leaving Home for another Explorer page folds the hero away (its height to nothing as
 it fades), and the page under it slides up; returning to Home unfolds it again, over the `long` motion token
