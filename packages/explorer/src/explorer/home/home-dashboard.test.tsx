@@ -16,6 +16,10 @@ import { hintOf } from '../../test/hint';
 
 const NOW = Date.now();
 const MIN = 60_000;
+// Add Widget and Pinned is Full load from their own chunks on first open (one-explorer.md "Widgets you add": "loaded
+// on the first Add Widget"), and the dialog's first draw follows: on a cold, loaded CI runner that runs past
+// findByRole's 1 s default, so a first open waits as long as the other lazy dialogs' tests do.
+const FIRST_OPEN = { timeout: 5000 };
 
 /** Ten opened, the first the latest; every one under 1 hour ago. */
 const opened = (count = 10, over: (i: number) => Partial<Item> = () => ({})) =>
@@ -141,7 +145,7 @@ describe('Pinned', () => {
     const { index } = home(createFakeIndex({ items, pins: items.slice(5, 11).map((i) => i.id) }));
     await waitFor(() => expect(pinnedTiles()).toHaveLength(6));
     fireEvent.click(await screen.findByRole('button', { name: 'Pin Plan 5' }));
-    const dialog = await screen.findByRole('dialog', { name: /Pinned is Full/ });
+    const dialog = await screen.findByRole('dialog', { name: /Pinned is Full/ }, FIRST_OPEN);
     // Cancel keeps all six.
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -168,7 +172,7 @@ describe('Pinned', () => {
     await waitFor(() => expect(pinnedTiles()).toHaveLength(5));
     index.pins.push('item-12');
     fireEvent.click(await screen.findByRole('button', { name: 'Pin Plan 5' }));
-    expect(await screen.findByRole('dialog', { name: /Pinned is Full/ })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: /Pinned is Full/ }, FIRST_OPEN)).toBeTruthy();
     await waitFor(() => expect(pinnedTiles()).not.toContain('item-5'));
   });
 
@@ -312,7 +316,7 @@ describe('Edit Layout', () => {
     home(createFakeIndex({ items: opened() }));
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
+    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' }, FIRST_OPEN);
     fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="changed"]')!);
     await waitFor(() => expect(columns().side?.[0]).toBe('changed'));
     // In a browser the dialog's Escape closes it, and the edit's own listener, bound again as it closes, then sees
@@ -653,7 +657,7 @@ describe('widgets you add', () => {
     home(index);
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
+    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' }, FIRST_OPEN);
     // Ask Knowledge is offered only where the page reaches liveknowledge.
     expect(dialog.querySelector('[data-picker-tile="knowledge"]')).toBeNull();
     fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="cards"]')!);
@@ -699,7 +703,7 @@ describe('widgets you add', () => {
     home(index);
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
+    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' }, FIRST_OPEN);
     fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="folder"]')!);
     const picker = await screen.findByRole('dialog', { name: 'Add a Folder' });
     fireEvent.click(await within(picker).findByText('Launch'));
