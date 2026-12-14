@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACH_SNAP_PX, attachPointXY, canHost, settleChips, withAttached } from './attachment';
 import { createShape } from './testing/elements';
-import { type Element, type ShapeElement } from './element';
+import { type ArrowElement, type Element, type ShapeElement } from './element';
+import { endpointPosition } from './geometry';
 
 const host = (over: Partial<ShapeElement> = {}): ShapeElement => ({
   ...createShape('square', 0, 0),
@@ -98,6 +99,30 @@ describe('settleChips', () => {
     expect(settleChips(before, [byId(before, 'b')])).toEqual([]);
     const stray = settleChips([], [badge({ attachedTo: 'nope', attachAt: 'top' })]);
     expect(byId(stray, 'b').attachedTo).toBeUndefined();
+  });
+
+  // A pointer note goes with its host, but an arrow can pin to the note: the arrow's end named an element that was
+  // gone, and was drawn (and saved) at the canvas origin.
+  it('frees an arrow end pinned to a pointer note deleted with its host, where it was drawn', () => {
+    const note: ShapeElement = {
+      ...createShape('pointer-note', 0, 0),
+      id: 'n',
+      x: 400,
+      y: 0,
+      attachedTo: 'h',
+      pointerAnchor: 'e',
+    };
+    const arrow: Element = {
+      id: 'a',
+      type: 'arrow',
+      from: { kind: 'free', x: 700, y: 30 },
+      to: { kind: 'pinned', elementId: 'n', anchor: 'e' },
+    };
+    const before = settleChips([], [host(), note, arrow]);
+    const drawnAt = endpointPosition((before[2] as ArrowElement).to, before);
+    const out = settleChips(before, [before[1]!, before[2]!]);
+    expect(out.map((e) => e.id)).toEqual(['a']);
+    expect((out[0] as ArrowElement).to).toEqual({ kind: 'free', x: drawnAt.x, y: drawnAt.y });
   });
 
   it('fits a badge to its text about its centre (I3)', () => {
