@@ -207,6 +207,7 @@ field, and nothing is applied. A relaxed tab is never refused for residue.
   behind on: a changeset relayed before it joined (a first join replays no log), or one whose relay never arrived,
   reaches the screen without a reload. What it brings is not revealed (it is already in place), but nobody saw it
   land, so it raises its author's toast, with Undo alone (what it touched is not known, so there is nothing to Show).
+  A link visitor with no identity (an Embed in a frame) has no caller to read the history as, so the check is skipped.
 - What the changeset did shows where it landed exactly as a person's edit does
   ([peer activity](../../../../liveworkspace/docs/specs/011-workbench/peer-activity.md) "A peer's edit shows where it
   lands"), in the author's colour, one cycle of at most 1.5 s, never a scale: an element it added fades in with a

@@ -5,7 +5,7 @@ import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import { mediaServiceFor, type TestMediaService } from '../test-media-service';
 import { liveDoc, mediaImages, tabWith } from '../db/test-image-fixtures';
 import { upsertTab } from '../db/tabs';
-import { clearMediaOwnersForTests } from '../media';
+import { clearMediaOwnersForTests, mediaClient, mediaOwner } from '../media';
 import { clearImageGrantCachesForTests } from '../db/image-grants';
 import type { Env } from '../types';
 
@@ -219,6 +219,27 @@ describe('handleImages', () => {
       expect(res.headers.get('Cache-Control')).toBe('private, max-age=31536000, immutable');
       expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
       expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
+    });
+
+    it("serves the owner's PDF (an email brought it) as a sandboxed download, never as this origin's page", async () => {
+      // A PDF reaches a gallery only through liveplanner's Email to Board; the owner's read here is any image's
+      // (liveworkspace/docs/specs/006-media/media.md "PDFs": never active content wherever an app passes it on).
+      const pdf = new TextEncoder().encode('%PDF-1.7\n%%EOF\n');
+      const stored = await mediaClient(db.env)!.upload({
+        owner: await mediaOwner('user_ada'),
+        bytes: pdf.buffer,
+        contentType: 'application/pdf',
+        byteSize: pdf.byteLength,
+        width: 0,
+        height: 0,
+      });
+      if (!stored.ok) throw new Error(`upload answered ${stored.status}`);
+      const res = await call('GET', `/api/images/${stored.value.image.id}`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Content-Type')).toBe('application/pdf');
+      expect(res.headers.get('Content-Disposition')).toBe('attachment');
+      expect(res.headers.get('Content-Security-Policy')).toBe('sandbox');
+      expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
     });
 
     it('404s an unknown image, and remembers so without asking again', async () => {

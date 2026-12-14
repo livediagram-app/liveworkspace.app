@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { APP_SITES } from '@liveworkspace/sites';
+import { APP_SITES, possessive } from '@liveworkspace/sites';
 import type { TelemetryApp, TelemetrySummary, TelemetryWindowKey } from '@liveworkspace/telemetry';
 import { useSiteAppearance } from '@/lib/appearance/appearance-hooks';
 import { AppBrand, appName } from '../AppBrand';
@@ -246,7 +246,7 @@ export function Overview({
                       type="button"
                       data-app={row.key}
                       onClick={() => onPickApp(row.key as TelemetryApp)}
-                      aria-label={`Open ${name}'s dashboard`}
+                      aria-label={`Open ${possessive(name)} dashboard`}
                       className="relative mt-4 -mb-1 flex cursor-pointer items-center gap-1 self-start rounded text-xs font-semibold text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 touch-target-y dark:text-brand-300"
                     >
                       Open Dashboard <span aria-hidden>→</span>

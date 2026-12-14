@@ -349,9 +349,11 @@ describe('Start', () => {
     );
     await screen.findAllByRole('radio');
     expect(ctx.items?.livediagram).toMatchObject({
-      label: "Show livediagram's templates",
+      label: 'Show livediagram’s templates',
       pressed: false,
     });
+    // A name ending in s takes the apostrophe alone, so a screen reader doesn't say "livedocuments's".
+    expect(ctx.items?.livedocuments?.label).toBe('Show livedocuments’ templates');
     ctx.items!.livedocuments!.run();
     expect(onFilter).toHaveBeenCalledWith('livedocuments');
     rerender(

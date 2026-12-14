@@ -5,6 +5,7 @@ import {
   type ChangesetSummary,
   type RevertResponse,
 } from '@liveknowledge/api-schema';
+import { hasCaller } from '@liveworkspace/workbench/lib/api/core';
 import { API_BASE, apiFetch, apiHeaders, expectOk } from './core';
 
 export async function apiRevertChangeset(
@@ -34,8 +35,10 @@ export async function apiListChangesets(
   documentId: string,
   shareCode: string | null,
 ): Promise<ChangesetSummary[]> {
-  const res = await apiFetch(`${API_BASE}/documents/${documentId}/changesets`, {
-    headers: await apiHeaders(ownerId, { share: shareCode }),
-  });
+  const headers = await apiHeaders(ownerId, { share: shareCode });
+  // A link visitor with no identity reads the Space's tab with its share code and nothing more: the history needs a
+  // caller, so it is not asked for (the api would answer 400), and the join check has nothing to catch up on.
+  if (!hasCaller(headers)) return [];
+  const res = await apiFetch(`${API_BASE}/documents/${documentId}/changesets`, { headers });
   return (await expectOk<{ changesets: ChangesetSummary[] }>(res, 'list changesets')).changesets;
 }

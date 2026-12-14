@@ -86,6 +86,17 @@ export function stripUiTabFields<
 // network).
 export type TokenProvider = (opts?: { skipCache?: boolean }) => Promise<string | null>;
 
+// Whether a request's headers name a caller (a Bearer). A link visitor with no identity (an Embed in a frame, which never
+// hands off for a guest token) sends only its share code, which the api reads a Space's tab with and nothing else: a
+// request that needs a caller is not sent without one, rather than sent to be answered 400 "authentication required"
+// (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Guests").
+export function hasCaller(headers: HeadersInit): boolean {
+  if (headers instanceof Headers) return headers.has('Authorization');
+  if (Array.isArray(headers))
+    return headers.some(([name]) => name.toLowerCase() === 'authorization');
+  return Object.keys(headers).some((name) => name.toLowerCase() === 'authorization');
+}
+
 export type ApiCoreConfig = {
   // The guest token liveworkspace issued this browser (lib/guest-token.ts), or null.
   readGuestToken: () => { token: string } | null;

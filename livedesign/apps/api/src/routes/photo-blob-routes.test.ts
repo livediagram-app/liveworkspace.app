@@ -191,6 +191,27 @@ describe('photo blob routes', () => {
     expect((await handlePhotoBlobRoutes(huge))!.status).toBe(413);
   });
 
+  it('stops reading a batch with no length the moment it passes the cap', async () => {
+    // A chunked body declares no length, so the Content-Length gate never sees it: it is counted as it arrives.
+    let pulled = 0;
+    const mb = new Uint8Array(1024 * 1024);
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        pulled++;
+        if (pulled > 64) c.close();
+        else c.enqueue(mb);
+      },
+    });
+    const c = ctx('POST', '/api/designs/d1/tabs/t1/photo-blobs');
+    const request = new Request(c.request.url, {
+      method: 'POST',
+      body,
+      duplex: 'half',
+    } as RequestInit);
+    expect((await handlePhotoBlobRoutes({ ...c, request }))!.status).toBe(413);
+    expect(pulled).toBeLessThan(30);
+  });
+
   it('holds a tab to its cap', async () => {
     env = { ...env, PHOTO_MAX_BYTES_PER_TAB: '15' };
     const first = await upload([{ bytes: PNG(4), type: 'image/png' }]);

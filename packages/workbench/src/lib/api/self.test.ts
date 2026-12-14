@@ -15,7 +15,7 @@ function setup(overrides: Partial<SelfApiCore> = {}) {
       calls.push({ method: init?.method ?? 'GET', url, headers: init?.headers, body: init?.body });
       return new Response(JSON.stringify(answer), { status: 200 });
     }),
-    apiHeaders: vi.fn(async (ownerId: string) => ({ 'X-As': ownerId })),
+    apiHeaders: vi.fn(async (ownerId: string) => ({ 'X-As': ownerId, Authorization: 'Bearer t' })),
     expectOkOrNull: vi.fn(async (res: Response) => (await res.json()) as unknown),
     expectOkVoid: vi.fn(async () => {}),
   };
@@ -81,6 +81,15 @@ describe('the participant the page already knows', () => {
 });
 
 // docs/specs/015-api/api.md: the api answers the caller's own absent profile with { participant: null }.
+// A link visitor with no identity (an Embed in a frame) has no row to write: the api answers 400, so nothing is sent.
+describe('saving yourself with no caller', () => {
+  it('sends no participant PUT', async () => {
+    const { api, calls } = setup({ apiHeaders: vi.fn(async () => ({})) });
+    await api.apiSaveSelf({ id: 'g-1', name: 'Brave Heron', color: '#22c55e', status: 'online' });
+    expect(calls).toEqual([]);
+  });
+});
+
 describe('loading your own profile before you have saved one', () => {
   it('reads no profile, or no answer, as null', async () => {
     const { api, answer } = setup();
@@ -98,6 +107,13 @@ describe('loading your own profile before you have saved one', () => {
     });
     expect((await api.apiLoadSelf('user_ann'))?.name).toBe('Swift Otter');
     expect(calls[0]!.headers).toEqual({});
+  });
+
+  // A link visitor with no identity (an Embed in a frame): the api would answer 404 for a guest id it holds no Bearer for.
+  it('asks nothing for a guest id with no caller', async () => {
+    const { api, calls } = setup({ apiHeaders: vi.fn(async () => ({})) });
+    expect(await api.apiLoadSelf('guest_embed-1')).toBeNull();
+    expect(calls).toEqual([]);
   });
 
   it('passes any other header failure on', async () => {
