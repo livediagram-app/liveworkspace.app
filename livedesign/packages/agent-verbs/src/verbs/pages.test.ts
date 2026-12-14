@@ -64,6 +64,11 @@ describe('which tab', () => {
     expect(await pagesTabOf(api, DOC_A, undefined)).toMatchObject({ tabId: ONE });
   });
 
+  it('is the tab a name one tab alone has, in any case (mcp-server.md "A tab by its name")', async () => {
+    const { api } = setUp();
+    expect(await pagesTabOf(api, DOC_A, 'details')).toMatchObject({ tabId: TWO });
+  });
+
   it('names the design’s tabs for a tab it does not hold, never blaming the design', async () => {
     const { api } = setUp();
     const out = await pagesTabOf(api, DOC_A, 'nope');
