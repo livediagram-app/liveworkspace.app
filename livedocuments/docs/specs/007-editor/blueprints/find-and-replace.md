@@ -117,7 +117,8 @@ are.` when any held (`1 match ... was left as it is.`).
   (`@liveworkspace/article/article-find-pos`: `offset + 1` for a block, the cell's content start for a table cell); positions
   `start + from`, skipped past the text's size);
   any other doc change maps it. Its `view()` subscribes to the store and dispatches the meta (`addToHistory: false`).
-  Classes `find-match`, `find-match-current`, `find-match-held` (`app/article-pages.css`).
+  Classes `find-match`, `find-match-current`, `find-match-held` (`app/article-pages.css`), coloured by the
+  `--article-find*` variables `articleStyleVars` sets from the page's ink (light or dark, `lib/article/article-style-vars.ts`).
 - `FindHighlightOverlay` (canvas space, in `CanvasElementsLayer` beside the agent focus rings): reads the element marks
   through `useSyncExternalStore`, draws a ring per marked element (`elementBounds`).
 - `ArticleEditorHandle.rangeRect(blockId, from, to, cell?)`: the canvas rect from `coordsAtPos` of both ends (the first

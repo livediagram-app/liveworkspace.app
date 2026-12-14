@@ -85,14 +85,18 @@ missing.
 
 ## Highlights
 
-- **In the writing**, every match is tinted in a soft find yellow (`#fde047` at 45%) and the current
-  match in a strong orange (`#fb923c` at 70%) with a 1 px outline, drawn under the text so its ink
-  is untouched, on a light or a dark page.
+- **In the writing**, every match is tinted in find yellow and the current match in a strong orange
+  with a 1 px outline. The match's words take a find ink of their own, whatever colour they had
+  (an accent heading, a table's header, a link), so a match reads at 4.5:1 (WCAG AA) wherever it
+  falls. On a light page the tints are soft (`#fde047` at 45%, `#fb923c` at 70%, outline `#ea580c`)
+  under the page's dark ink. On a dark page a translucent tint would turn olive under accent words,
+  so the tints are solid (`#fde047`, `#fb923c`, outline `#ffedd5`) under dark ink (`#0f172a`), as a
+  browser's own find draws them.
 - **On an element**, a match is shown by a ring round the element: 2 px dashed find yellow round
   each element holding a match, 2 px solid orange round the one holding the current match, each over
   a 1 px halo in the canvas colour so it reads on any page (as an agent's focus ring does).
 - **A held match** (Replace row open) is drawn in the same places, its tint and ring in slate
-  instead, so what Replace All will change is plain to see.
+  instead (`#94a3b8` at 35%, under the page's ink), so what Replace All will change is plain to see.
 - Highlights are the finder's own: never stored, synced, exported, printed or presented.
 
 ## Replace
