@@ -88,7 +88,14 @@ function setup() {
     });
   };
   // The discard waits a task for the panel's fields to save what is still being typed.
-  const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))));
+  // Two macrotasks: discardUntouched waits for the draft's write (a microtask) and then one macrotask of its own, so
+  // a single setTimeout queued at the close can fire before the discard's and miss the delete.
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  const settle = () =>
+    act(async () => {
+      await tick();
+      await tick();
+    });
   return { result, items, steps, writeQuiet, dropUndo, add, settle };
 }
 
