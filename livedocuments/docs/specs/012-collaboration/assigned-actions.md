@@ -87,7 +87,8 @@ closed wherever open and closed are counted.
 the in-app fallback buffer) and every Duplicate (`freshCopyFields`, one list,
 `ORIGINAL_ONLY_FIELDS`) strip `action` along with comment threads: an action is work somebody handed to a person, with its own id in
 the Activity index, not a property of the shape, so a pasted copy would be a
-second action under the same id that nobody assigned.
+second action under the same id that nobody assigned. A duplicated tab is a Duplicate too: its copies
+of the elements leave the same fields behind.
 
 ## 2. The context-menu split, the tile, and the dialog
 
