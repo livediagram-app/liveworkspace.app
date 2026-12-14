@@ -41,7 +41,8 @@ export interface CrossAppRun {
   sql: Sql;
   app: App;
   itemId: string;
-  rule: { id: string; name: string };
+  // `timeZone`: the rule's, passed on so the target counts days as the rule does.
+  rule: { id: string; name: string; timeZone?: string };
   // The rule's author (the person who last saved it), or null when it has none.
   author: string | null;
   from: { title: string; url: string };
