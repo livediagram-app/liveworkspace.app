@@ -860,6 +860,17 @@ export const addTabShape = {
   tidy: tidyField,
 };
 
+// A drawing field as update_document describes it: "one of graph, mermaid or elements", with no template, which a
+// tab is made from (create_document, add_tab) but an existing tab is not.
+function withoutTemplate<T extends z.ZodType>(field: T): T {
+  return field.describe(
+    String(field.description).replace(
+      'Provide one of graph, mermaid, elements or template.',
+      'Replace mode: provide one of graph, mermaid or elements.',
+    ),
+  );
+}
+
 export const updateDocumentShape = {
   documentId: z.string().describe('The document to edit (from find_documents / read_document).'),
   tabId: z.string().optional().describe('Which tab to edit; defaults to the first.'),
@@ -878,8 +889,9 @@ export const updateDocumentShape = {
       'ops mode: the tab revision read_document returned. An element a person changed since is then a ' +
         'conflict, never silently overwritten; read again and redo the edit.',
     ),
-  graph: graphField,
-  mermaid: mermaidField,
+  // update_document takes no template, so its graph and Mermaid name only the three it does take.
+  graph: withoutTemplate(graphField),
+  mermaid: withoutTemplate(mermaidField),
   elements: elementArray
     .optional()
     .describe(

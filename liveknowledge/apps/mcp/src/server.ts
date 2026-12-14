@@ -4,6 +4,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { serverIdentity } from '@liveworkspace/mcp-kit/listing';
+import { refuseUnknownKeys } from '@liveworkspace/mcp-kit/unknown-keys';
 import { SERVER_INSTRUCTIONS } from '@liveknowledge/agent-verbs/mcp';
 import { LISTING } from './listing';
 import { registerTools } from './tools';
@@ -14,6 +15,8 @@ export function buildServer(env: Env): McpServer {
   // (docs/specs/024-agents/knowledgebase-for-agents.md).
   const server = new McpServer(serverIdentity(LISTING), { instructions: SERVER_INSTRUCTIONS });
   registerTools(server, env);
+  // A key a tool does not take is refused, never dropped (docs/specs/015-api/mcp-server.md "Unknown arguments refused").
+  refuseUnknownKeys(server);
   // The one prompt (docs/specs/015-api/mcp-server.md §4.10): show_my_document.
   registerShowMyPrompt(server, {
     product: 'liveknowledge',

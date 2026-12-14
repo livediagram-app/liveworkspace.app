@@ -9,6 +9,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Env } from '../env';
+import { refuseUnknownKeys } from '../unknown-keys';
 
 export async function connectTestClient(
   registerTools: (server: McpServer, env: Env) => void,
@@ -17,6 +18,8 @@ export async function connectTestClient(
   const env = { API: { fetch } } as unknown as Env;
   const server = new McpServer({ name: 'test', version: '0.0.0' });
   registerTools(server, env);
+  // As each MCP's buildServer does: a key a tool does not take is refused, never dropped.
+  refuseUnknownKeys(server);
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   // Every client message carries a bearer token, the shape the worker's auth layer hands the SDK, so requireToken
   // passes.
