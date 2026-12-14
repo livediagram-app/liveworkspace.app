@@ -140,7 +140,8 @@ function writingMarkdown(
         if (text === fence) fence = null;
         return [text];
       }
-      const opening = /^`{3,}/.exec(text);
+      // Backticks with another after them open a paragraph with inline code, never a fence (CommonMark).
+      const opening = /^`{3,}(?!`)(?!.*`)/.exec(text);
       if (opening) {
         fence = opening[0];
         return [text];

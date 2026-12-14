@@ -191,6 +191,40 @@ describe('a page as its file', () => {
     );
   });
 
+  // A paragraph opening with code holding two backticks is written in a three-backtick span; read as a fence, every
+  // zone after it stayed a `[zone …]` line and its picture was left out of the file.
+  it('places a picture after a paragraph that opens with inline code of three backticks', () => {
+    const blocks = [
+      para('b1', [{ text: 'a``b', code: true }, { text: ' then' }]),
+      {
+        id: 'z1',
+        type: 'zone',
+        zone: 'object',
+        width: 500,
+        height: 500,
+        at: { page: PAGE_ID, x: 0, y: 0 },
+      },
+    ];
+    const { rect } = layOutPages(pagesOf(page('p', 'P', blocks)))[0]!;
+    const tab = page('p', 'P', blocks, {
+      elements: [
+        {
+          id: 'in',
+          type: 'image',
+          imageId: 'a',
+          alt: 'Shot',
+          x: rect.x + 10,
+          y: rect.y + 10,
+          width: 20,
+          height: 20,
+        },
+      ],
+    });
+    expect(pageFileMarkdown(tab, 'p.md', new Map(), () => 'pictures/a.png')).toBe(
+      `${HEAD('P')}\n\n\`\`\`a\`\`b\`\`\` then\n\n![Shot](pictures/a.png)\n`,
+    );
+  });
+
   it('keeps a code block that reads like a zone line as code', () => {
     const blocks = [
       { id: 'c1', type: 'code', text: 'Before.\n[zone abc]\n\nAfter.' },
