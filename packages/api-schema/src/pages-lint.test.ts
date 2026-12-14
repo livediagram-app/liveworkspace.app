@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLintCode, LINT_CODES, LINT_SEVERITY } from './lint';
+import { isLintCode, LINT_CODES, LINT_SEVERITY } from './pages-lint';
 
 describe('lint wire types', () => {
   it("fixes each code's severity as the spec's table does", () => {

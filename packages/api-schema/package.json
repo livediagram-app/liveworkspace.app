@@ -54,7 +54,8 @@
     "./server-emitted-events": "./src/server-emitted-events.ts",
     "./article-caret": "./src/article-caret.ts",
     "./cta-sources": "./src/cta-sources.ts",
-    "./use-window": "./src/use-window.ts"
+    "./use-window": "./src/use-window.ts",
+    "./pages-lint": "./src/pages-lint.ts"
   },
   "scripts": {
     "lint": "oxlint",

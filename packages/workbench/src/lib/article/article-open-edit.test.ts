@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { commitOpenEdit, registerOpenEdit } from '@liveworkspace/workbench/lib/open-edit';
+import { commitOpenEdit, registerOpenEdit } from '../open-edit';
 import { commitWritingOnLeave } from './article-open-edit';
 
 // docs/specs/007-editor/article-pages.md "Commits": a reload or a closed tab commits what the writing still holds.

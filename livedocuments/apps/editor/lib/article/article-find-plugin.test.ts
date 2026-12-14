@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { EditorState } from 'prosemirror-state';
 import type { ArticleBlock } from '@livedocuments/document';
 import { blocksToDoc } from './article-convert';
-import { findDecorations, findHighlightKey, findHighlightPlugin } from './article-find-plugin';
+import {
+  findDecorations,
+  findHighlightKey,
+  findHighlightPlugin,
+} from '@liveworkspace/workbench/lib/article/article-find-plugin';
 import {
   clearFindHighlights,
   publishFindHighlights,

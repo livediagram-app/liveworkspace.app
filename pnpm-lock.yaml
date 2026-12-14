@@ -10703,6 +10703,9 @@ importers:
       prosemirror-state:
         specifier: ^1.4.4
         version: 1.4.4
+      prosemirror-view:
+        specifier: ^1.44.2
+        version: 1.44.3
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

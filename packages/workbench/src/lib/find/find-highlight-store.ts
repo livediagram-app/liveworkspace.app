@@ -3,7 +3,7 @@
 // the current one or a held one. Published by useFindReplace, read by the writing's find plugin and the canvas's ring
 // overlay, so neither the canvas nor the editor state re-renders as the matches change. Never stored or synced.
 import { useSyncExternalStore } from 'react';
-import { createListeners } from '@liveworkspace/workbench/lib/listeners';
+import { createListeners } from '../listeners';
 
 export type FindMark = 'match' | 'current' | 'held';
 

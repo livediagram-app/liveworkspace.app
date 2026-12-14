@@ -9,7 +9,7 @@ import {
   LINT_GRAPH_MIN_SHARE,
 } from '@liveworkspace/diagram-lint/constants';
 import { refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import type { Check } from './types';
 
 export const nodeIsolated: Check = (ctx) => {

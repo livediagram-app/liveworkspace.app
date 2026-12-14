@@ -14,7 +14,7 @@ import {
 } from '@liveworkspace/workbench/components/palette/category-flyout-kit';
 import type { PaletteTileDef } from './palette-tile-defs';
 import { FLYOUT_KIT } from './category-flyout-kit';
-import { Divider } from './strip-rail-items';
+import { Divider } from '@liveworkspace/workbench/components/palette/strip-divider';
 import { type PaletteTileActions } from './PaletteTileGrid';
 
 // The category bar (docs/specs/007-editor/toolbar-layout.md "The category bar"): its state, its buttons, the flyout

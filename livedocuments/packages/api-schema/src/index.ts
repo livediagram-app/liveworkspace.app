@@ -352,7 +352,7 @@ export * from '@liveworkspace/api-schema/creation-use';
 // Document views and ref refusals (docs/specs/024-agents/document-views.md).
 export * from './document-views';
 // The diagram lint's report (docs/specs/024-agents/diagram-lint.md).
-export * from './lint';
+export * from '@liveworkspace/api-schema/pages-lint';
 export * from '@liveworkspace/api-schema/ref-errors';
 // A document snapshot's SVG, for thumbnails (docs/specs/006-document/document-snapshots.md).
 export * from '@liveworkspace/api-schema/snapshot-svg';

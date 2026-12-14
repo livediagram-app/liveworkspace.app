@@ -52,7 +52,10 @@ const DocumentTrashedCard = dynamic(
   { ssr: false },
 );
 const SharePasswordGate = dynamic(
-  () => import('@/components/dialogs/SharePasswordGate').then((m) => m.SharePasswordGate),
+  () =>
+    import('@liveworkspace/workbench/components/dialogs/SharePasswordGate').then(
+      (m) => m.DocumentSharePasswordGate,
+    ),
   { ssr: false },
 );
 

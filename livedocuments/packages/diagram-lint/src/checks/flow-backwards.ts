@@ -6,7 +6,7 @@
 import { arrowName } from '../arrow-names';
 import { LINT_FLOW_TOLERANCE_PX } from '@liveworkspace/diagram-lint/constants';
 import { refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import { directedVector, directionOf, headOf, inferFlow, type LintFlow } from '../flow';
 import type { Check } from './types';
 

@@ -7,7 +7,7 @@ import { blocksToDoc } from '@/lib/article/article-convert';
 import { articleKeymap, articleInputRules } from '@/lib/article/article-keys';
 import { blockIdsPlugin, decorationsPlugin, todoTogglePlugin } from '@/lib/article/article-plugins';
 import { announceArticleCap, articleCapsPlugin } from '@/lib/article/article-caps';
-import { findHighlightPlugin } from '@/lib/article/article-find-plugin';
+import { findHighlightPlugin } from '@liveworkspace/workbench/lib/article/article-find-plugin';
 import {
   clearActiveArticle,
   registerArticleHandle,

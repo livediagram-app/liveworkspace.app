@@ -3,7 +3,7 @@
 // keyboard (the canvas, a selection, the article's writing, or the bar itself). Anywhere else (another text field, a
 // dialog, a deck presenting, an embed) the key stays the browser's, so its own find still works there. Pure over the
 // event, so the rule is tested without a page.
-import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
+import { isTypingTarget } from '../../lib/typing-target';
 
 type FindChord = 'find' | 'replace';
 

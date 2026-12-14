@@ -2,7 +2,7 @@
 // the header's History opens it, the panel closes it. Held outside React so the header button and the host that
 // draws the panel share it without the page's view-model, and a typing commit renders neither.
 import { useSyncExternalStore } from 'react';
-import { createListeners } from '@liveworkspace/workbench/lib/listeners';
+import { createListeners } from './listeners';
 
 type VersionHistoryState = { tabId: string } | null;
 

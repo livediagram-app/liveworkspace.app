@@ -5,7 +5,7 @@
 // shapes live here too and the engine re-exports them.
 
 import type { Element, ElementOp, Finish, Tab } from '@livedocuments/document';
-import type { LintReport } from './lint';
+import type { LintReport } from '@liveworkspace/api-schema/pages-lint';
 import { MAX_TAB_BYTES } from '@liveworkspace/api-schema/tab-size';
 import { TRASH_DAYS_MAX } from './trash';
 
