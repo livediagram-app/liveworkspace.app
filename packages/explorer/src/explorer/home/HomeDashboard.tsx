@@ -54,6 +54,8 @@ import type { Look } from './RecentWidget';
 import { rowsOf } from './rows';
 import { useHomeDash } from './useHomeDash';
 import { useHomeLayout } from './useHomeLayout';
+import { FAN_PIECE } from '../../ui/classes';
+import { DASHBOARD_FAN, fanIndex, useFirstLoadFanIn } from '../../ui/first-load';
 
 // The panels and Edit Layout's bar stay out of the Explorer's first load (its budget,
 // liveworkspace/docs/specs/010-site/blueprints/site.md "Performance and limits"): the dashboard itself (Home's read,
@@ -157,6 +159,9 @@ function usePaneWidth<T extends HTMLElement>() {
 export function HomeDashboard() {
   const { client, app, overlay, epoch, onHome, viewerId, folders, inboxHost, only } = useExplorer();
   const { ref, width } = usePaneWidth<HTMLDivElement>();
+  // The Explorer's first load fans the dashboard in as it is first drawn, its panels with their loading looks if the
+  // read is still out (ui/first-load.ts, one-explorer.md "The first load fans in").
+  useFirstLoadFanIn(ref, true);
   useEffect(() => {
     void loadContinue();
     void loadPinned();
@@ -416,6 +421,11 @@ export function HomeDashboard() {
       </Suspense>
     ) : undefined;
     const grow = last ? 'flex-1' : '';
+    // Its place in the first load's fan: after the top row and the layout bar, row by row across the two columns
+    // (main, then side), or down the one.
+    const fanAt = two
+      ? 2 + place.index * 2 + (column === 'main' ? 0 : 1)
+      : 2 + (column === 'main' ? 0 : layout.main.length) + place.index;
     // Beside an elastic Recent, a list keeps its full height, so Recent's fit never chases what the list was left.
     const steady = two && columnOf('recent') !== column;
     const ring = editing
@@ -496,7 +506,8 @@ export function HomeDashboard() {
         data-widget={id}
         data-arrived={arrived === id ? '' : undefined}
         onAnimationEnd={arrived === id ? () => setArrived(null) : undefined}
-        className={`flex min-w-0 flex-col ${grow} ${arrived === id ? ARRIVE : ''}`}
+        className={`flex min-w-0 flex-col ${grow} ${FAN_PIECE} ${arrived === id ? ARRIVE : ''}`}
+        style={fanIndex(fanAt)}
       >
         {body}
       </div>
@@ -542,6 +553,7 @@ export function HomeDashboard() {
       ref={ref}
       data-home-dashboard=""
       data-home-width={single ? 'single' : veryWide ? 'very-wide' : 'two'}
+      style={DASHBOARD_FAN}
     >
       <span className="sr-only" role="status" aria-live="polite">
         {announce}
@@ -550,7 +562,7 @@ export function HomeDashboard() {
         <HomeFailed message="Couldn’t load Home." onRetry={retry} />
       ) : (
         <div className="flex flex-col gap-5">
-          <div className="grid grid-cols-12 gap-5">
+          <div className={`grid grid-cols-12 gap-5 ${FAN_PIECE}`} style={fanIndex(0)}>
             {loading ? (
               topLoading
             ) : (
@@ -584,7 +596,11 @@ export function HomeDashboard() {
             )}
           </div>
           {single ? null : (
-            <div className="flex flex-wrap items-center justify-end gap-2" data-home-layout-bar="">
+            <div
+              className={`flex flex-wrap items-center justify-end gap-2 ${FAN_PIECE}`}
+              style={fanIndex(1)}
+              data-home-layout-bar=""
+            >
               {editing ? (
                 <>
                   <p className="mr-auto text-[13px] text-slate-600 dark:text-slate-300">

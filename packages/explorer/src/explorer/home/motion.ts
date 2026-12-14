@@ -16,6 +16,9 @@ import {
 } from 'react';
 
 const SLIDE_MS = 220;
+// The slide each piece is playing, so the next change cancels only that: a CSS animation it wears (the first load's
+// fan-in, a widget just added rising in) plays on.
+const slides = new WeakMap<Element, Animation>();
 const SLIDE_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 
 /** The translate a piece wears now (a slide in flight, or a drag), from its computed transform; 0,0 with none. */
@@ -56,7 +59,7 @@ export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unkn
       const dragged = piece.dataset.dragging !== undefined;
       // How far a slide still in flight holds it from its place: the next slide starts from there.
       const flying = dragged ? { x: 0, y: 0 } : shift(piece);
-      if (!dragged) for (const a of piece.getAnimations?.() ?? []) a.cancel();
+      if (!dragged) slides.get(piece)?.cancel();
       const r = layoutRect(piece);
       const at = { x: r.left - base.left, y: r.top - base.top };
       next.set(key, at);
@@ -65,10 +68,11 @@ export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unkn
       const dx = was.x + flying.x - at.x;
       const dy = was.y + flying.y - at.y;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-      piece.animate?.([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
-        duration: SLIDE_MS,
-        easing: SLIDE_EASE,
-      });
+      const slide = piece.animate?.(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+        { duration: SLIDE_MS, easing: SLIDE_EASE },
+      );
+      if (slide) slides.set(piece, slide);
     }
     last.current = next;
     // oxlint-disable-next-line react/exhaustive-deps -- the pieces are read from the DOM; the caller's `deps` say when to look again

@@ -61,50 +61,28 @@
     animation: none;
   }
 }
-/* A list's rows arriving (liveplanner's lvd-cascade): each rises in a beat after the one above, capped so the
-   whole list settles within 250ms. Only on a list's first paint (useCascade), never on rows scrolled into view. */
-@keyframes lw-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+/* The first load fans in (liveworkspace/docs/specs/004-index/one-explorer.md "The first load fans in"): while the view
+   the Explorer opened on is marked `data-fan-in` (src/ui/first-load.ts, once a page session), its Dashboard widgets
+   (`lw-fan`, each with `stagger-enter` and its `--stagger-i`) and its lists' rows and cards (every child of a
+   `lw-fan-list`, which also wears `stagger-children`) fade up as liveplanner's board header does: the shared dialog-in
+   (6px low, 97%) at micro, eased out. Longhands only, so the delay the shared stagger utilities set stays. Unmarked,
+   nothing here animates, so a view switched to, a folder opened or a row arriving later is simply there. Gone under
+   reduced motion (the stagger's delay is zeroed by the shared theme too). */
+[data-fan-in] .lw-fan,
+[data-fan-in] .lw-fan-list > * {
+  animation-name: dialog-in;
+  animation-duration: var(--transition-duration-micro);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fan-in] .lw-fan,
+  [data-fan-in] .lw-fan-list > * {
+    animation: none;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
-.lw-cascade > * {
-  animation: lw-row-in 120ms ease-out both;
-}
-.lw-cascade > *:nth-child(2) {
-  animation-delay: 10ms;
-}
-.lw-cascade > *:nth-child(3) {
-  animation-delay: 20ms;
-}
-.lw-cascade > *:nth-child(4) {
-  animation-delay: 30ms;
-}
-.lw-cascade > *:nth-child(5) {
-  animation-delay: 40ms;
-}
-.lw-cascade > *:nth-child(6) {
-  animation-delay: 50ms;
-}
-.lw-cascade > *:nth-child(7) {
-  animation-delay: 60ms;
-}
-.lw-cascade > *:nth-child(8) {
-  animation-delay: 70ms;
-}
-.lw-cascade > *:nth-child(9) {
-  animation-delay: 80ms;
-}
-.lw-cascade > *:nth-child(10) {
-  animation-delay: 90ms;
-}
-.lw-cascade > *:nth-child(n + 11) {
-  animation-delay: 100ms;
+:root.reduce-motion [data-fan-in] .lw-fan,
+:root.reduce-motion [data-fan-in] .lw-fan-list > * {
+  animation: none;
 }
 /* A deleted row plays out rather than vanishing: it slides aside and fades as the rows below close the gap. */
 @keyframes lw-row-out {
@@ -122,7 +100,6 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .lw-cascade > *,
   .lw-row-out {
     animation: none;
   }

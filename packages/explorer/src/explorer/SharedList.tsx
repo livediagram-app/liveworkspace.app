@@ -9,10 +9,9 @@ import type { Folder, Level } from '@liveworkspace/index-client';
 import { Chip, Tooltip } from '@liveworkspace/ui';
 import type { ShownItem } from '../data/overlay';
 import { ConfirmDialog } from './lazy-dialogs';
-import { LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
+import { FAN_LIST, LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
 import { DismissIcon, ItemIcon } from '../ui/icons';
 import { RelativeTimeChip } from '../ui/RelativeTimeChip';
-import { useCascade } from '../ui/useCascade';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { AppMark, MadeByAiBadge } from './badges';
 import { useExplorer } from './context';
@@ -41,7 +40,6 @@ export function SharedList({
   hasMore,
   loadingMore,
   onLoadMore,
-  resetKey = '',
 }: {
   folders?: Folder[];
   items: ShownItem[];
@@ -50,11 +48,9 @@ export function SharedList({
   hasMore: boolean;
   loadingMore: boolean;
   onLoadMore: () => void;
-  resetKey?: string;
 }) {
   const { actions } = useExplorer();
   const body = useRef<HTMLUListElement>(null);
-  const cascade = useCascade(resetKey);
   const count = items.length;
   const range = useWindowedRange(body, count, ROW_HEIGHT);
   useFocusAfterRemoval(
@@ -93,7 +89,7 @@ export function SharedList({
       </div>
       <ul
         ref={body}
-        className={`relative divide-y divide-slate-100 dark:divide-slate-700/60 ${cascade ? 'lw-cascade' : ''}`}
+        className={`relative divide-y divide-slate-100 dark:divide-slate-700/60 ${FAN_LIST}`}
       >
         {start > 0 ? <li aria-hidden style={{ height: start * ROW_HEIGHT }} /> : null}
         {rows.map((item) => (

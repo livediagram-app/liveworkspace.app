@@ -44,18 +44,22 @@ function stub() {
     const s = wearing.get((el as HTMLElement).dataset.flip ?? '');
     return { transform: s ? `matrix(1, 0, 0, 1, ${s.x}, ${s.y})` : 'none' } as CSSStyleDeclaration;
   });
+  // The slides useFlip starts share one cancel; a CSS animation a piece wears (the first load's fan-in) has its own.
   const cancel = vi.fn();
-  const animate = vi.fn<(keyframes: Keyframe[], options?: KeyframeAnimationOptions) => void>();
+  const cssCancel = vi.fn();
+  const animate = vi.fn<(keyframes: Keyframe[], options?: KeyframeAnimationOptions) => unknown>(
+    () => ({ cancel }),
+  );
   Object.assign(HTMLElement.prototype, {
     animate,
-    getAnimations: () => [{ cancel }],
+    getAnimations: () => [{ cancel: cssCancel }],
   });
-  return { animate, cancel };
+  return { animate, cancel, cssCancel };
 }
 
 describe('useFlip', () => {
   it('starts a cut-short slide from where it had got to, and never compounds', () => {
-    const { animate, cancel } = stub();
+    const { animate, cancel, cssCancel } = stub();
     layout.set('a', { x: 0, y: 0 }).set('b', { x: 200, y: 0 });
     const { rerender } = render(<Pieces order="a,b" />);
     expect(animate).not.toHaveBeenCalled();
@@ -76,6 +80,8 @@ describe('useFlip', () => {
     layout.set('a', { x: 0, y: 0 }).set('b', { x: 200, y: 0 });
     rerender(<Pieces order="a,b" />);
     expect(cancel).toHaveBeenCalled();
+    // The fan-in a piece wears plays on: only the hook's own slides are cut short.
+    expect(cssCancel).not.toHaveBeenCalled();
     const from = animate.mock.calls.map((c) => c[0][0]?.transform);
     expect(from).toEqual(['translate(100px, 0px)', 'translate(-100px, 0px)']);
   });

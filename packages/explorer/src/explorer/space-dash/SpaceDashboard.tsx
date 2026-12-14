@@ -75,6 +75,8 @@ import type { DashSpace } from './more-cards-model';
 import { widgetName } from '../home/HomeDashboard';
 import type { AddStep, ExtraOffer } from '../home/AddWidgetDialog';
 import { AddWidgetIcon, LayoutIcon, ResetIcon } from '../home/home-icons';
+import { FAN_PIECE } from '../../ui/classes';
+import { DASHBOARD_FAN, fanIndex, useFirstLoadFanIn } from '../../ui/first-load';
 
 // The widgets added on 2026-12-13, each only when a layout holds it: one chunk, loaded on demand.
 const more = () => import('./MoreCards');
@@ -107,6 +109,10 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   const { gallery: galleryHost } = useSpaceHosts(team);
   const now = useClock();
   const loading = dash === null && !error;
+  // The Explorer's first load fans the Dashboard in as it is first drawn, its cards with their loading looks if the
+  // read is still out (ui/first-load.ts, one-explorer.md "The first load fans in").
+  const root = useRef<HTMLDivElement>(null);
+  useFirstLoadFanIn(root, true);
   // The read failed with nothing kept to show: its cards say so, and its stats are left out rather than guessed.
   const failed = dash === null && Boolean(error);
 
@@ -508,7 +514,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
         );
     },
   });
-  const widget = (id: string) => {
+  const widget = (id: string, row: number, columnAt: number, across: number) => {
     const at = placeIn(columns, id);
     const body = card(id);
     if (!body || !at) return null;
@@ -516,7 +522,9 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       <div
         key={id}
         data-space-widget={id}
-        className={`flex min-w-0 flex-col ${STACK[id] ?? ''} ${
+        // Its place in the first load's fan: after the stats and the layout bar, row by row across the columns.
+        style={fanIndex(2 + row * across + columnAt)}
+        className={`flex min-w-0 flex-col ${FAN_PIECE} ${STACK[id] ?? ''} ${
           editing
             ? // One framed panel, the move bar its top strip, as on Home: no gap between the bar and the card.
               'overflow-hidden rounded-2xl ring-2 ring-brand-200 dark:ring-brand-400/30 [&>*:last-child]:rounded-t-none [&>*:last-child]:border-t-0'
@@ -584,7 +592,12 @@ export function SpaceDashboard({ team }: { team: string | null }) {
     });
   const visible = columns.map((col) => col.filter(shown)) as SpaceColumns;
   return (
-    <div className="@container" data-space-dash={team ?? 'personal'}>
+    <div
+      ref={root}
+      className="@container"
+      data-space-dash={team ?? 'personal'}
+      style={DASHBOARD_FAN}
+    >
       <span className="sr-only" role="status" aria-live="polite">
         {announce}
       </span>
@@ -595,10 +608,15 @@ export function SpaceDashboard({ team }: { team: string | null }) {
           </Callout>
         ) : null}
         {/* A team's Dashboard has no stats row (owner, 2026-12-12: its cards say the same, better). */}
-        {team ? null : <StatsRow stats={failed ? stats.filter((s) => s.value !== null) : stats} />}
+        {team ? null : (
+          <div className={FAN_PIECE} style={fanIndex(0)}>
+            <StatsRow stats={failed ? stats.filter((s) => s.value !== null) : stats} />
+          </div>
+        )}
         {/* Edit Layout, as Home's (one-explorer.md "One set of widgets"): from two columns, where moves mean something. */}
         <div
-          className="hidden flex-wrap items-center justify-end gap-2 @2xl:flex"
+          className={`hidden flex-wrap items-center justify-end gap-2 @2xl:flex ${FAN_PIECE}`}
+          style={fanIndex(1)}
           data-space-layout-bar=""
         >
           {editing ? (
@@ -671,7 +689,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
           {visible.map((col, c) => (
             // Every column stands, empty or not, so each keeps its place in the grid.
             <div key={c} className={WIDGET_COLUMN} data-space-column={c}>
-              {col.map(widget)}
+              {col.map((id, k) => widget(id, k, c, visible.length))}
               {editing && col.length === 0 ? (
                 <div className="flex min-h-32 items-center justify-center rounded-2xl border-2 border-dashed border-brand-200 bg-brand-50/40 px-4 text-center text-[13px] font-medium text-brand-700 dark:border-brand-400/30 dark:bg-brand-500/5 dark:text-brand-200">
                   Move a widget here with its Left or Right buttons.

@@ -22,11 +22,10 @@ import { useFolderPreviews } from '../data/useFolderPreviews';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
-import { LIST_CARD, RENAME_INPUT, WIDE_LIST } from '../ui/classes';
+import { FAN_LIST, LIST_CARD, RENAME_INPUT, WIDE_LIST } from '../ui/classes';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { ItemIcon } from '../ui/icons';
-import { useCascade } from '../ui/useCascade';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { kindWords, siteOf } from '../words';
 import { AppMark, ArchivedBadge, MadeByAiBadge } from './badges';
@@ -45,6 +44,7 @@ import {
 } from './details/details-cells';
 import {
   DETAILS_COLUMNS,
+  serialiseDetailsSort,
   sortDetailsEntries,
   summaryCount,
   typeLabel,
@@ -57,6 +57,7 @@ import { useExtras } from './extras';
 import { FolderMenu, ItemMenu } from './menus';
 import { ROW_HEIGHT, useFolderBits, useItemBits, type RowOptions } from './rows';
 import { useWindowedRange } from './useWindow';
+import { useEndFanInOnChange } from '../ui/first-load';
 import { revealAt, useRevealArrived } from './arrived-item';
 
 // Name, Type, Comments, Access, Size, Created, Updated, the menu: each column shows from the list's width up (a
@@ -107,7 +108,6 @@ export function DetailsView({
   hasMore,
   loadingMore,
   onLoadMore,
-  resetKey = '',
 }: {
   folders: Folder[];
   items: ShownItem[];
@@ -116,12 +116,11 @@ export function DetailsView({
   hasMore: boolean;
   loadingMore: boolean;
   onLoadMore: () => void;
-  // The list's identity: a new one cascades in.
-  resetKey?: string;
 }) {
   const { renamingId, client, epoch, placedEpoch, words, only } = useExplorer();
   const [sort, sortBy] = useDetailsSort();
-  const cascade = useCascade(resetKey);
+  // A sort within the first load's cascade reorders the rows: they show at once rather than fanning in again.
+  useEndFanInOnChange(serialiseDetailsSort(sort));
   // What each folder holds, for its Size cell and a sort by size (one batched request for this level's folders).
   const folderIds = useMemo(
     () => folders.slice(0, FOLDER_PREVIEW_IDS_MAX).map((f) => f.id),
@@ -245,7 +244,7 @@ export function DetailsView({
       <div
         ref={body}
         role="rowgroup"
-        className={`relative divide-y divide-slate-100 dark:divide-slate-700/60 ${cascade ? 'lw-cascade' : ''}`}
+        className={`relative divide-y divide-slate-100 dark:divide-slate-700/60 ${FAN_LIST}`}
       >
         {start > 0 ? <div aria-hidden style={{ height: start * ROW_HEIGHT }} /> : null}
         {rows}

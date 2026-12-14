@@ -78,7 +78,7 @@ drifting.
 ### Cascades
 
 - **CSS cascades** read `min(calc(var(--stagger-i, 0) * var(--motion-cascade-step)), var(--motion-cascade-cap))`.
-  They're `.stagger-enter`, `.lvd-menu-stagger > *`, `.lvd-cascade > *`, and the Timeline fans
+  They're `.stagger-enter` and `.stagger-children > *` (in the shared `@liveworkspace/tailwind-config` theme, so every app and the site have them), `.lvd-menu-stagger > *`, `.lvd-cascade > *`, and the Timeline fans
   `.tl-fan-out` / `.tl-fan-out-up` through their inline delays. The `nth-child` ladders in
   `.lvd-menu-stagger` and `.lvd-cascade` are rewritten with step 10ms and cap 100ms: the first
   child at 0ms, the eleventh child and every later one at 100ms.

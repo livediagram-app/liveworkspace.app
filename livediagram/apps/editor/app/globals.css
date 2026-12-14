@@ -544,32 +544,8 @@
   animation: none !important;
 }
 
-/*
- * Staggered entrance. An item in a list or grid that should arrive one beat
- * after the one before it: pair with a micro `animate-*` utility and set
- * `--stagger-i` to the item's index. The beat and its cap are the shared
- * cascade tokens, so however long the list, the whole cascade settles within
- * the 250ms motion budget (docs/specs/004-interface-design/motion.md).
- * `backwards` fill keeps a delayed item
- * at its keyframe start (invisible) until its turn, instead of showing it
- * and then re-hiding it. Reduced motion zeroes the delay as well as the
- * duration (above), so nothing waits on a beat it will never see.
- */
-.stagger-enter {
-  animation-delay: min(
-    calc(var(--stagger-i, 0) * var(--motion-cascade-step)),
-    var(--motion-cascade-cap)
-  );
-  animation-fill-mode: backwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .stagger-enter {
-    animation-delay: 0s !important;
-  }
-}
-:root.reduce-motion .stagger-enter {
-  animation-delay: 0s !important;
-}
+/* Staggered entrance (`.stagger-enter`, `--stagger-i`): shared by every app and the site, in
+ * @liveworkspace/tailwind-config theme.css. */
 
 /*
  * Context-menu "falling stack": each direct child of a right-click menu
