@@ -1,25 +1,18 @@
-// The Plan category's tiles (docs/specs/026-plan/plan-mode.md "The palette"): a board per preset and a card per
-// item type (a board's widgets are added from its header's +, docs/specs/026-plan/board-widgets.md). Made from the presets and the item-type catalogue, so a new preset or type is a
-// tile with no edit here. Spread into PALETTE_TILES.
-import {
-  ITEM_TYPES,
-  PLAN_BOARD_PRESETS,
-  type ItemTypeDef,
-  type PlanBoardPresetId,
-} from '@liveplanner/items';
-import { PlanBoardTileArt, PlanCardTileArt } from '@/components/plan/plan-tile-art';
+// Plan's tiles (docs/specs/026-plan/plan-mode.md "Starting a board"): a board per preset, then the views, the
+// sheets and the Dashboard's tiles (a board's widgets are added from its header's +,
+// docs/specs/026-plan/board-widgets.md). Made from the presets, so a new preset is a tile with no edit here. Spread
+// into PALETTE_TILES.
+import { PLAN_BOARD_PRESETS, type PlanBoardPresetId } from '@liveplanner/items';
+import { PlanBoardTileArt } from '@/components/plan/plan-tile-art';
 import type { PaletteTileDef } from './palette-tile-defs';
 import { PLAN_VIEW_TILES } from './palette-plan-view-tiles';
 import { DASHBOARD_CARD_TILES, DASHBOARD_LAYOUT_TILES } from './palette-dashboard-tiles';
 import { PLAN_SHEET_TILES } from './palette-plan-sheet-tiles';
 
 const GLYPH_PX = 18;
-// The one larger tile step (docs/specs/004-interface-design/iconography.md): a Plan card tile is a picture of a card with its type's glyph on the face, drawn bigger to
-// fill its tile and keep that glyph legible; 26 still fits the Rows layout's 28px chip.
-export const CARD_TILE_GLYPH_PX = 26;
 
-// The boards the palette offers, in the order they are reached for, with what each is for. One list for the palette's
-// Boards and Start Planning; All Cards is always last (docs/specs/026-plan/plan-mode.md "Starting a board").
+// The boards Plan offers, in the order they are reached for, with what each is for. One list for a Dashboard slot's
+// New Board and Start Planning; All Cards is always last (docs/specs/026-plan/plan-mode.md "Starting a board").
 export const PLAN_BOARD_TILES: {
   preset: PlanBoardPresetId;
   caption: string;
@@ -89,25 +82,9 @@ export const PLAN_TILES: PaletteTileDef[] = [
     action: { type: 'shape', kind: 'plan-board', plan: b.preset },
     icon: <PlanBoardTileArt size={GLYPH_PX} preset={b.preset} />,
   })),
-  ...ITEM_TYPES.map(planCardTile),
   // Metrics and visualisations (docs/specs/026-plan/plan-views.md): plan views placed on the canvas.
   ...PLAN_VIEW_TILES,
   ...PLAN_SHEET_TILES,
   ...DASHBOARD_LAYOUT_TILES,
   ...DASHBOARD_CARD_TILES,
 ];
-
-// A card tile for an item type (docs/specs/026-plan/item-types.md "Where types show"): the built-in
-// ones above, and the Cards category's tiles for a project's own catalogue.
-export function planCardTile(t: ItemTypeDef): PaletteTileDef {
-  return {
-    id: `plan:card-${t.id}`,
-    section: 'plan-cards',
-    label: `Add ${t.label} Card`,
-    caption: `${t.label} Card`,
-    description: `A new ${t.label}, dragged into a column on a board.`,
-    noTint: true,
-    action: { type: 'shape', kind: 'plan-card', plan: t.id },
-    icon: <PlanCardTileArt size={CARD_TILE_GLYPH_PX} color={t.color} glyph={t.glyph} />,
-  };
-}
