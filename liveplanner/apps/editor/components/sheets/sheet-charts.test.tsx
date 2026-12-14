@@ -19,6 +19,7 @@ import {
   newChartAnchor,
   placeSheetChart,
   resizedChart,
+  sheetChartsFollow,
   sheetChartsRemoval,
   takePlacedChart,
 } from './sheet-charts';
@@ -358,6 +359,54 @@ describe('the charts Clear Sheet takes', () => {
     step.undo();
     expect(b.elements).toHaveLength(3);
     expect(b.commitElements).not.toHaveBeenCalled();
+  });
+});
+
+// sheet.md "Charts", "Sort": a sort keeps a chart over the same rows on screen, and a deletion at its edge shrinks it,
+// as one undo step with the sheet's write.
+describe('the charts a sort or a deletion moves', () => {
+  it("sets the moved charts' ranges quietly, and puts them back", () => {
+    const own = chart({ id: 'own' });
+    const single = chart({
+      id: 'row',
+      chartSource: { sheetId: 'sheetAAAA', range: { ...range, r2: R[0]! } },
+    });
+    const other = chart({ id: 'other', chartSource: { sheetId: 'sheetBBBB', range } });
+    const b = bridge();
+    b.elements = [own, single, other];
+    // Rows 1 to 3 reversed: the chart over them keeps those slots, its corners now the ids in them.
+    const sort = {
+      kind: 'layout' as const,
+      changes: [{ k: 'orderRows' as const, ids: [R[2]!, R[1]!, R[0]!] }],
+    };
+    const step = sheetChartsFollow(b, b.elements, 'sheetAAAA', layout, sort)!;
+    step.redo();
+    expect(b.elements.map((el) => (el as ShapeElement).chartSource!.range)).toEqual([
+      { ...range, r1: R[2]!, r2: R[0]! },
+      { ...range, r2: R[0]! },
+      range,
+    ]);
+    step.undo();
+    expect(b.elements.map((el) => (el as ShapeElement).chartSource!.range)).toEqual([
+      range,
+      { ...range, r2: R[0]! },
+      range,
+    ]);
+    expect(b.commitElements).not.toHaveBeenCalled();
+    // Its last row deleted, it shrinks to the rows left.
+    const del = { kind: 'layout' as const, changes: [{ k: 'deleteRows' as const, ids: [R[2]!] }] };
+    sheetChartsFollow(b, b.elements, 'sheetAAAA', layout, del)!.redo();
+    expect((b.elements[0] as ShapeElement).chartSource!.range).toEqual({ ...range, r2: R[1]! });
+    // Nothing to move: no step.
+    expect(
+      sheetChartsFollow(b, b.elements, 'sheetAAAA', layout, { kind: 'cells', cells: [] }),
+    ).toBeNull();
+    expect(
+      sheetChartsFollow(b, b.elements, 'sheetAAAA', layout, {
+        kind: 'layout',
+        changes: [{ k: 'deleteRows', ids: [R[5]!] }],
+      }),
+    ).toBeNull();
   });
 });
 

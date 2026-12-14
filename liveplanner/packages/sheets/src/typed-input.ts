@@ -3,7 +3,7 @@
 import { compileFormula, renderFormula, type SheetsCtx } from './formula/stored';
 import type { ParseFailure } from './formula/parse';
 import type { Node } from './formula/ast';
-import { readLiteralInput, type FormatHint } from './input';
+import { localeSeparators, readLiteralInput, type FormatHint } from './input';
 import { numberText } from './formula/values';
 import { FORMULA_MAX, INPUT_MAX } from './limits';
 import type { CellInput, NumberFormatKind } from './sheet';
@@ -58,11 +58,17 @@ function formulaHint(ast: Node): FormatHint | undefined {
   return nf ? { nf, ifAutomatic: true } : undefined;
 }
 
-// An input as the formula bar shows it: a formula as A1 text, a number unformatted, a boolean in capitals.
-export function inputAsText(input: CellInput | undefined, ctx: SheetsCtx): string {
+// An input as the formula bar shows it: a formula as A1 text, a number unformatted, a boolean in capitals. Given the
+// locale the text is read back in, a number takes its decimal mark (1,5 in de), so saving the text unchanged keeps
+// the number: 1.5 read in de is text, and 1.234 is 1234.
+export function inputAsText(input: CellInput | undefined, ctx: SheetsCtx, locale?: string): string {
   if (!input) return '';
   if ('f' in input) return renderFormula(input.f, ctx);
-  if ('n' in input) return numberText(input.n);
+  if ('n' in input) {
+    const t = numberText(input.n);
+    const decimal = locale ? localeSeparators(locale).decimal : '.';
+    return decimal === '.' ? t : t.replace('.', decimal);
+  }
   if ('b' in input) return input.b ? 'TRUE' : 'FALSE';
   // Text that would read as something else keeps a leading ' so editing it keeps it text.
   return input.s;

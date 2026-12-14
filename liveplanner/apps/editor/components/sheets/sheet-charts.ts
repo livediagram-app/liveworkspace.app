@@ -11,15 +11,19 @@ import {
   type Element,
   SHEET_ANCHOR_MAX,
   type ChartPaletteId,
+  type ChartSource,
   type SheetAnchor,
   type ShapeElement,
 } from '@liveplanner/project';
 import {
+  chartLinkAfter,
   posRangeOf,
   regionAround,
   type GridRange,
   type IdRange,
   type Sheet,
+  type SheetLayout,
+  type SheetWrite,
   type Workbook,
 } from '@liveplanner/sheets';
 import type { SheetsBridge } from '@/hooks/sheets/useSheetsBridge';
@@ -215,4 +219,36 @@ export function sheetChartsRemoval(
         return back.length ? [...els, ...back] : els;
       }),
   };
+}
+
+// The charts reading sheet `sheetId` kept over their cells through a write to its layout (sheet.md "Charts"): a sort
+// keeps each over the same rows on screen, a deletion at its edge shrinks it (chartLinkAfter). A step to go with the
+// write: `redo` sets their new ranges and `undo` the old, each quietly (the sheet's write carries the one undo step).
+// Null when no chart moves.
+export function sheetChartsFollow(
+  bridge: Pick<SheetsBridge, 'tickElements'>,
+  elements: readonly Element[],
+  sheetId: string,
+  before: SheetLayout,
+  write: SheetWrite,
+): ItemUndoStep | null {
+  if (write.kind !== 'layout') return null;
+  const next = new Map<string, ChartSource>();
+  const was = new Map<string, ChartSource>();
+  for (const el of elements) {
+    if (el.type !== 'shape' || el.chartSource?.sheetId !== sheetId) continue;
+    const moved = chartLinkAfter(el.chartSource, before, write.changes);
+    if (!moved) continue;
+    next.set(el.id, moved);
+    was.set(el.id, el.chartSource);
+  }
+  if (next.size === 0) return null;
+  const set = (sources: ReadonlyMap<string, ChartSource>) =>
+    bridge.tickElements((els) =>
+      els.map((el) => {
+        const source = sources.get(el.id);
+        return source && el.type === 'shape' ? { ...el, chartSource: source } : el;
+      }),
+    );
+  return { redo: () => set(next), undo: () => set(was) };
 }
