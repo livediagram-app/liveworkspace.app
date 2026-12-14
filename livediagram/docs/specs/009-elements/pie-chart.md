@@ -50,7 +50,7 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   the label one. An absent `textSize` reads as Medium.
 - Under the legend, **Show Values** (`chartValues`, off by default, so a chart made before it draws as it did) prints
   each mark's number on the chart: above a column, after a bar, above each point of a line, area or scatter series, and
-  inside a pie's or doughnut's wedge (as a percentage when the values add up to 100). A column chart with values also
+  inside a pie's or doughnut's wedge, as typed (a count is never guessed to be a percentage). A column chart with values also
   names each column under its baseline, so its legend can be turned off; a name wider than its column's share is cut
   with an ellipsis, and dropped when not one letter fits, so neighbours never overprint. Numbers read short from
   10,000 up: 120000 as 120k, 1500000 as 1.5M, at most one decimal, in the unit the rounded number reads in (999,960 is
