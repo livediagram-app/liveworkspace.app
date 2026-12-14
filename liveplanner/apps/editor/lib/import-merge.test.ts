@@ -37,18 +37,16 @@ describe('mergeImportedTab', () => {
     expect(mergeImportedTab(tab(), tab({ layers })).layers).toEqual(layers);
   });
 
-  it('carries the finish, tag colours, Custom Colours and background animation speed', () => {
+  it('carries the finish, Custom Colours and background animation speed', () => {
     const out = mergeImportedTab(
       tab({ finish: 'professional', customColours: ['#000000'] }),
       tab({
         finish: 'sketch',
-        tagColours: [{ tag: 'bug', color: '#e11d48' }],
         customColours: ['#123456'],
         backgroundAnimationSpeed: 2,
       }),
     );
     expect(out.finish).toBe('sketch');
-    expect(out.tagColours).toEqual([{ tag: 'bug', color: '#e11d48' }]);
     expect(out.customColours).toEqual(['#123456']);
     expect(out.backgroundAnimationSpeed).toBe(2);
     // A file without them leaves the receiving tab's own.

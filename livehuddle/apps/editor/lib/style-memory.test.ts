@@ -19,7 +19,7 @@ import {
 } from './style-memory';
 import { storedArrow, storedPath } from '@/test/retired-elements';
 
-// docs/specs/008-canvas/quick-style-panel.md "Style memory".
+// livediagram/docs/specs/008-canvas/quick-style-panel.md "Style memory".
 
 const presetOf = (t: ThemeDefinition, id: string) => shapeColorPresets(t).find((p) => p.id === id)!;
 const forest = THEMES.find((t) => t.id === 'forest')!;

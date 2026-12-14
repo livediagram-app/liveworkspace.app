@@ -18,7 +18,7 @@ attribution and person tag of [Agent presence](../agent-presence.md), the gates 
 [Share roles](../../013-workspace/share-roles.md) and the `Agent` telemetry of
 [Telemetry](../../017-telemetry/telemetry.md). The edit-operations engine and the diagram lint are dependencies,
 consumed through the interfaces their blueprints export ([edit operations](edit-operations.md),
-[diagram lint](diagram-lint.md)). The spec decides; this file only adds engineering precision. Defaults applied
+[diagram lint](../../../../../livediagram/docs/specs/024-agents/blueprints/diagram-lint.md)). The spec decides; this file only adds engineering precision. Defaults applied
 where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `CSn`.
 
 Scope, by file:

@@ -1,4 +1,4 @@
-// Style memory (docs/specs/008-canvas/quick-style-panel.md "Style memory"): per element kind, the last
+// Style memory (livediagram/docs/specs/008-canvas/quick-style-panel.md "Style memory"): per element kind, the last
 // value chosen for each quick-style field, so the next shape of that kind the
 // user draws arrives dressed the same way. Pure; the hook (useStyleMemory)
 // owns the state and the storage.

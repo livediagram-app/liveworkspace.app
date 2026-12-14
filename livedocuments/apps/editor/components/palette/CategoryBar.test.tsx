@@ -256,7 +256,8 @@ describe('the keyboard', () => {
     fireEvent.keyDown(square, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(within(flyout()!).getByRole('button', { name: 'Circle' }));
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Bubble');
+    // Shapes ends with its Connectors: the Arrow, then the Line.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Line');
   });
 
   it('hands the focus back to the category on Escape', () => {

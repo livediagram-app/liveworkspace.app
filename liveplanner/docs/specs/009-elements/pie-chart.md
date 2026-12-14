@@ -48,7 +48,7 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   the label one. An absent `textSize` reads as Medium.
 - Under the legend, **Show Values** (`chartValues`, off by default, so a chart made before it draws as it did) prints
   each mark's number on the chart: above a column, after a bar, above each point of a line, area or scatter series, and
-  inside a pie's or doughnut's wedge (as a percentage when the values add up to 100). A column chart with values also
+  inside a pie's or doughnut's wedge, as typed (a count is never guessed to be a percentage). A column chart with values also
   names each column under its baseline, so its legend can be turned off; a name wider than its column's share is cut
   with an ellipsis, and dropped when not one letter fits, so neighbours never overprint. Numbers read short from
   10,000 up: 120000 as 120k, 1500000 as 1.5M, at most one decimal, in the unit the rounded number reads in (999,960 is
@@ -169,7 +169,7 @@ the views in `../packages/workbench/src/components/canvas/charts/`):
 - **Pies and doughnuts** set their wedges a clear gap apart (2% of the radius, 1 to 3.5 px) that the page shows
   through, light or dark, where a white outline glared on a dark page; a sliver too thin to give up the gap keeps its
   width. A doughnut's hole is 60% of its radius.
-- **The key** marks each name with a round dot, as the Legend element does.
+- **The key** marks each name with a round dot.
 - **Colours that tell apart.** A pie, a doughnut and a chart of several series take a categorical palette made for
   the theme's surface (`../packages/element-model/src/chart-categorical.ts`, see Chart palettes), where the theme's
   near-twin tints sat about 5 apart (ΔE) and could not be told apart.
@@ -265,41 +265,16 @@ its Data category, so a "look" for it is the ramp, not a fill and a border. The
 grid's reset clears the palette, which is the one preset grid with something
 real to reset to: following the theme again.
 
-## Legend
+## No Legend element
 
-A `legend` shape: a card of colour-coded rows, a dot and a label each, in the
-**Data** palette category. It is a KEY, not a chart, so it carries no values and
-no geometry to argue about, and nothing on it is clickable: the colours and the
-words are edited from the menu's **Legend** section, where every other data
-shape's rows are edited.
+Plan has no Legend element (a `legend` card of colour-coded rows): it is one of the
+[diagram kinds Plan has no](retired-kinds.md), dropped on load. A chart's own key is unaffected.
 
-`legendItems` is `{ label, color? }[]`, bounded in `validate.ts`. The colour is
-**optional** and falls back to the chart palette by index, which is what makes a
-legend dropped beside a chart already match it: first row, first slice. A row
-added from the menu is created with no colour for the same reason, so it picks up
-the next colour rather than leaving a blank swatch to go and fill in. Setting a
-legend's own `chartPalette` re-colours every uncoloured row, so a legend and a
-chart set to the same palette stay in step. It is set from the **Palette** tiles at
-the foot of the Legend section (the same eight as a chart's Presets, with a reset
-back to the theme's ramp); the legend's Presets grid keeps the card looks, which
-colour the card itself.
-
-The **Legend** section also carries **Text Size** (the same slider, without Scale), on
-the same `legendFontPx` scale as a chart's key, so a Legend beside a chart can
-match it. The dot and row pitch scale with it.
-
-Self-drawing (`isSelfDrawingShape`), so no centred label editing, and its wrapper
-paints no box; `LegendView` draws the card from the element's fill + stroke, and
-`svgLegendShape` draws the same thing for exports and thumbnails.
-
-## The Chart Data and Legend dialogs
+## The Chart Data dialog
 
 A pie, column or bar chart's rows are edited in the **Chart Data** dialog, not in the menu: the Data category
 lists each row's colour, label and value and has **Edit Data**, which opens it (a line chart's Edit Data opens its
 grid, as before). Per row the dialog has the colour, the label, the value and a remove button, then Add Slice.
 
-A legend's rows are edited in the **Legend** dialog, opened by the menu's **Legend** row: a colour, a word and a
-remove button per row, then Add Row. Its text size and palette stay in the menu's **Legend Style** category.
-
-Both are centred modals, bottom sheets on a phone, under the dialog hero header; each change saves as it is made,
+It is a centred modal, bottom sheets on a phone, under the dialog hero header; each change saves as it is made,
 and rows slide in and out ([Motion](../004-interface-design/motion.md) "Rows that come and go").

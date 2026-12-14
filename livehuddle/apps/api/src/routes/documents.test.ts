@@ -443,7 +443,7 @@ describe('the tab save byte cap', () => {
   });
 });
 
-// Slide deck (docs/specs/012-collaboration/presentation-mode.md): it rides the metadata PUT but has its own write, so
+// Slide deck (livediagram/docs/specs/012-collaboration/presentation-mode.md): it rides the metadata PUT but has its own write, so
 // an ordinary rename never rewrites it.
 describe('the metadata PUT', () => {
   const deck = JSON.stringify({ decks: [{ slides: [] }] });

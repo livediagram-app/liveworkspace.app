@@ -43,7 +43,7 @@ const KEYS = {
   lastActiveDay: `${NS}last-active-day`,
   // Per-browser random used as the participant id in anything the
   // DOCUMENT records per person — the `responses` on a done check,
-  // estimate card or temperature check (docs/specs/012-collaboration/participant-responses.md).
+  // estimate card or temperature check (livediagram/docs/specs/012-collaboration/participant-responses.md).
   //
   // Deliberately NOT the guest's id: that is their owner id, and writing it
   // into a shared document would hand it to every co-viewer. Deliberately not the room's presence id

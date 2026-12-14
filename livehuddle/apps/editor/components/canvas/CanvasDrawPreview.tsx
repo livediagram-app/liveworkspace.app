@@ -130,7 +130,7 @@ export function CanvasDrawPreview({
             const rect = origin;
             if (!rect) return null;
             // The box the commit will actually mint, not the raw drag: an
-            // embed is fitted to 16:9 inside it (docs/specs/009-elements/youtube-video.md), so the outline
+            // embed is fitted to 16:9 inside it (livediagram/docs/specs/009-elements/youtube-video.md), so the outline
             // has to be the fitted one or the user sizes against a rectangle
             // they never get. Shared with buildDrawnBoxed so they can't drift.
             const box = drawnDragBox(

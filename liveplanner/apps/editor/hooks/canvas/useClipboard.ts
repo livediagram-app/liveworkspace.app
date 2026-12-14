@@ -34,9 +34,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   duplicateElements,
   sheetDrawnChartIds,
-  withMindBranches,
   withSheetCharts,
-  withAttached,
   type Element,
   type Tab,
 } from '@liveplanner/project';
@@ -135,14 +133,12 @@ export function useClipboard(deps: ClipboardDeps) {
   // this window's own and not another's.
   const copyId = useRef('');
 
-  // A Cut copies what its delete takes: a mind node's branch with it (docs/specs/009-elements/mind-node.md
-  // "Deleting"), so the paste puts the whole branch back. A plain Copy takes only what is selected. `opts` may be a
-  // click event: only a literal `cut: true` counts.
-  // What a Cut's delete takes (useElementSelectionActions): the selection and its mind branches, less a locked
-  // element or one on a locked layer, which stay where they are. Copied, a paste doubled what stayed.
+  // A Cut copies what its delete takes (useElementSelectionActions): the selection, less a locked element or one on
+  // a locked layer, which stay where they are. Copied, a paste doubled what stayed. `opts` may be a click event:
+  // only a literal `cut: true` counts.
   const isProtected = (el: Element) => el.locked === true || !!layerLockedIds?.has(el.id);
   const cutIds = (idSet: ReadonlySet<string>): Set<string> => {
-    const taken = new Set(withMindBranches(activeTab.elements, idSet, isProtected));
+    const taken = new Set(idSet);
     for (const el of activeTab.elements)
       if (taken.has(el.id) && isProtected(el)) taken.delete(el.id);
     return taken;
@@ -160,10 +156,9 @@ export function useClipboard(deps: ClipboardDeps) {
     if (opts?.cut === true && cutIds(idSet).size === 0) return;
     // A Sheet carries the charts it draws (docs/specs/029-sheets/sheet.md "Charts"): they are never selectable on
     // the canvas, so the copy takes them here, and the paste relinks them to the Sheet's copy.
-    // A host's badges and step numbers copy with it (docs/specs/009-elements/badge.md).
-    const withCharts = withAttached(
+    const withCharts = withSheetCharts(
       activeTab.elements,
-      withSheetCharts(activeTab.elements, opts?.cut === true ? cutIds(idSet) : idSet),
+      opts?.cut === true ? cutIds(idSet) : idSet,
     );
     const snapshot = activeTab.elements
       .filter((el) => withCharts.has(el.id))

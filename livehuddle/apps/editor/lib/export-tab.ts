@@ -320,7 +320,7 @@ export async function renderTabToCanvas(
 // default lands in one place, not two).
 
 // Exported so the export dialog can render a live preview of the image
-// export (docs/specs/010-palette/style-presets.md): same SVG the .svg download produces, and PNG / PDF
+// export (livediagram/docs/specs/010-palette/style-presets.md): same SVG the .svg download produces, and PNG / PDF
 // rasterise the same content, so one SVG preview faithfully represents all
 // three image formats under the current pattern option.
 export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
@@ -358,7 +358,7 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
   // Element-shadow filter defs (docs/specs/008-canvas/element-shadows.md); empty string when none.
   const shadowDefs = svgShadowDefs(els);
   if (shadowDefs) parts.push(shadowDefs);
-  // Backdrop pattern (docs/specs/010-palette/style-presets.md) over the colour.
+  // Backdrop pattern (livediagram/docs/specs/010-palette/style-presets.md) over the colour.
   const bg = backgroundPatternDefs(tab, opts);
   if (bg) {
     parts.push(bg.defs);

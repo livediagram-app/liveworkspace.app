@@ -106,7 +106,7 @@ export function ModeButtonFace({
   // fill (a plain surface by default) is the button, and a gradient wash over
   // it only muddied whatever colour the author picked. What sells "raised" is
   // the hairline highlight along the top edge, which works on any fill.
-  // A KEYCAP (docs/specs/012-collaboration/participant-responses.md). This is the one element on the canvas that IS a key —
+  // A KEYCAP (livediagram/docs/specs/012-collaboration/participant-responses.md). This is the one element on the canvas that IS a key,
   // you press it and a tool comes out — so it is moulded like one: a lit top
   // face, a shaded skirt, and a drop that stands it off the canvas. The old
   // flat white inset highlight said "button" in the abstract; this says which

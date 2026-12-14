@@ -602,7 +602,7 @@ same walls in evening light, deeper, whatever the app's light or dark mode. A wa
 shading, its foot shadow and its skirting rather than by a stroke.
 
 **Wall colour.** A tab can carry a wall colour: `wallColor` on the tab (a `#rrggbb`, set by a look or a template, or stored by
-another product's Tab Style dialog, [Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#room-panel)). livehuddle has no
+another product's Tab Style dialog, [Tab Style dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md#room-panel)). livehuddle has no
 Tab Style dialog ([Tab style](../002-project-scope/not-in-livehuddle.md#tab-style)), so nothing in it sets the colour, but a tab
 that holds one draws it. Unset, the walls are the plaster
 above. Set, the face takes the colour, its shade a third darker, its top edge a quarter lighter, and on a dark canvas

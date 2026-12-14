@@ -126,7 +126,7 @@ type = "ratelimit"
 namespace_id = "1004"
 simple = { limit = 30, period = 60 }
 
-# Per-IP throttle for GET /api/unfurl (docs/specs/009-elements/link-cards.md): an unauthenticated outbound
+# Per-IP throttle for GET /api/unfurl (livediagram/docs/specs/009-elements/link-cards.md): an unauthenticated outbound
 # page fetch for link-card previews. 60/60s is plenty for a user dropping
 # bookmark cards. Separate namespace. Absent binding → check skipped.
 [[unsafe.bindings]]

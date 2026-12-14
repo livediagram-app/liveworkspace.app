@@ -18,15 +18,20 @@ describe('fieldValueIssue', () => {
     expect(fieldValueIssue('borderRadius', 4)).not.toBeNull();
   });
 
-  it('checks the diagram-building kinds’ closed fields', () => {
-    expect(ELEMENT_FIELD_VALUES.chipLook).toContain('solid');
-    expect(fieldValueIssue('cardMedia', 'tile')).toBeNull();
-    expect(fieldValueIssue('boundaryStyle', 'dashed')).toMatch(/tab, inset, c4/);
-    expect(fieldValueIssue('pyramidVariant', 'funnel')).toBeNull();
-    expect(fieldValueIssue('attachAt', 'middle')).not.toBeNull();
+  it('checks the accent edge’s closed set', () => {
     expect(fieldValueIssue('accentEdge', 'right')).toMatch(/left, top, bottom/);
-    expect(fieldValueIssue('stackDirection', 'grid')).toBeNull();
-    expect(fieldValueIssue('stackAlign', 'middle')).toMatch(/start, center, end/);
-    expect(fieldValueIssue('mindLook', 'avatar')).toMatch(/person/);
+  });
+
+  // docs/specs/009-elements/retired-kinds.md: the diagram kinds' fields are no field of liveplanner.
+  it('names none of the retired kinds’ fields', () => {
+    for (const field of [
+      'chipLook',
+      'cardMedia',
+      'boundaryStyle',
+      'pyramidVariant',
+      'attachAt',
+      'mindLook',
+    ])
+      expect(ELEMENT_FIELD_VALUES, field).not.toHaveProperty(field);
   });
 });

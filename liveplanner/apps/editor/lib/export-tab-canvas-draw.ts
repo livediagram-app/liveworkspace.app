@@ -33,7 +33,6 @@ import {
   type ExportRun,
   type ExportShape,
 } from '@liveplanner/project';
-import { MIND_NODE_RADIUS_PX, cornerRadiusPx } from '@liveworkspace/model-core/border-style';
 
 function boxedSilhouettePath(
   ctx: CanvasRenderingContext2D,
@@ -150,13 +149,6 @@ export function drawBoxed(
     // (docs/specs/020-import-export/export-fidelity.md "Borders are the element's own"); a borderless shape has no
     // line. Only Flexible shapes reach here (boxedNeedsSvgRaster sends the other finishes through their SVG).
     const border = el.type === 'shape' ? borderOf(el) : undefined;
-    // A mind node's default corner is rounder than a box's (docs/specs/009-elements/mind-node.md "Round nodes"), as
-    // the canvas and the SVG export draw it.
-    if (border && el.type === 'shape' && el.shape === 'mind-node')
-      border.radius = Math.min(
-        cornerRadiusPx(el.borderRadius, el.width, el.height, MIND_NODE_RADIUS_PX),
-        Math.min(el.width, el.height) / 2,
-      );
     ctx.fillStyle = shape.fill;
     boxedSilhouettePath(ctx, el, shape.kind, 0, 0, border);
     ctx.fill();

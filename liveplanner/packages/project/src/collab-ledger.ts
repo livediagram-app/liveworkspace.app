@@ -9,7 +9,6 @@
 //
 // What is kept is the minimum that reproduces the state, not a log:
 //   - answers: each participant's LATEST cast or withdraw, this round;
-//   - ticks: each checklist row's latest state, by index and text;
 //   - dots: the round's votes map (a round starts empty, so its deltas are
 //     the whole map).
 //   - comments: each one posted (as the room stamped it, see
@@ -20,7 +19,7 @@
 //     field and each column field, each column added or removed, and the
 //     latest column order.
 //
-// Each answer, tick and the vote carry the room seq that last set them, and a
+// Each answer and the vote carry the room seq that last set them, and a
 // merge only applies what the SAVING client had not yet seen (seq past the
 // cursor it sent). Anything it had seen is already in its snapshot, or it
 // changed it since: a withdraw made while its socket was down never reached
@@ -39,7 +38,6 @@ import {
 } from './element-deltas';
 import { RESPONSES_MAX, RESPONSE_VALUE_MAX } from './responses';
 import { isCellKey } from './cell-comments';
-import { CHECKLIST_MAX_TEXT } from '@liveworkspace/element-model/data-shapes';
 import { applyVoteDelta, type TabVote } from './session';
 import {
   isReactionChange,
@@ -61,8 +59,6 @@ export type ElementLedger = {
   // naming one is late and dropped. The round before the first one is '' here.
   retired?: string[];
   responses?: Record<string, { value: string | null; at: number; seq: number }>;
-  // Keyed `${index}\u0000${text}`, the row name a `check` delta carries.
-  ticks?: Record<string, { done: boolean; seq: number }>;
   // The thread's changes. Comments have no round: a clear doesn't touch them.
   comments?: {
     // `cell` names the Sheet cell whose thread took it (docs/specs/029-sheets/sheet.md "Cell comments").
@@ -95,7 +91,6 @@ export type TabLedger = {
 // Bounds on what one ledger entry may hold, so a flood of hand-crafted ops
 // can't grow a room's storage without end. Past a bound, new keys are dropped
 // and the merge falls back to what the save carried.
-const TICKS_MAX = 200;
 const COMMENT_EVENTS_MAX = 500;
 const DOTS_MAX = 5000;
 const ID_MAX = 200;
@@ -207,14 +202,13 @@ function recordElement(
   const round = d.round;
   // Answers belong to a round; a delta for another one starts it,
   // retiring the one it replaces. A delta naming a retired round is late and
-  // dropped (null). Ticks and comments have no round and carry over.
+  // dropped (null). Comments have no round and carry over.
   const inRound = (e: ElementLedger | undefined): ElementLedger | null => {
     if (e && (e.round ?? undefined) === round) return e;
     if (e?.retired?.includes(round ?? '')) return null;
     return {
       ...(round !== undefined ? { round } : {}),
       ...(e ? { retired: retire(e.retired, e.round ?? '') } : {}),
-      ...(e?.ticks ? { ticks: e.ticks } : {}),
       ...(e?.comments ? { comments: e.comments } : {}),
       ...(e?.board ? { board: e.board } : {}),
     };
@@ -237,14 +231,6 @@ function recordElement(
           [d.participantId]: { value: d.value, at: d.at, seq },
         },
       };
-    }
-    case 'check': {
-      if (typeof d.index !== 'number' || !Number.isInteger(d.index) || d.index < 0) return null;
-      if (!isStr(d.text, CHECKLIST_MAX_TEXT) || typeof d.done !== 'boolean') return null;
-      const key = `${d.index}\u0000${d.text}`;
-      const ticks = prev?.ticks ?? {};
-      if (!(key in ticks) && Object.keys(ticks).length >= TICKS_MAX) return null;
-      return { ...(prev ?? {}), ticks: { ...ticks, [key]: { done: d.done, seq } } };
     }
     case 'comment-add':
     case 'comment-remove':
@@ -342,7 +328,7 @@ export function tabLedgerFrom(tabId: string, entries: Iterable<[string, unknown]
 
 // Fold the ledger into a tab a client is saving, given the room seq that
 // client had caught up to (`since`). Everything the save carries stays, except
-// where the room knows something the saver didn't: answers and ticks set after
+// where the room knows something the saver didn't: answers set after
 // `since` are re-applied, and the round's dots replace the snapshot's if any changed after `since`. An entry
 // for a different round than the element (or vote) is ignored: the save
 // carries a clear the ledger hasn't seen a delta for yet.
@@ -369,17 +355,6 @@ export function mergeLedgerIntoTab(tab: Tab, ledger: TabLedger, since: number): 
           ...(round ? { round } : {}),
         }) as typeof el;
       }
-    }
-    for (const [key, tick] of Object.entries(entry.ticks ?? {})) {
-      if (tick.seq <= since) continue;
-      const done = tick.done;
-      const cut = key.indexOf('\u0000');
-      next = applyElementDelta(next, {
-        kind: 'check',
-        index: Number(key.slice(0, cut)),
-        text: key.slice(cut + 1),
-        done,
-      }) as typeof el;
     }
     const setup = next.type === 'shape' ? next.planBoard : undefined;
     if (entry.board && setup) {
@@ -412,7 +387,7 @@ export function mergeLedgerIntoTab(tab: Tab, ledger: TabLedger, since: number): 
 // writes a Participant's dots, responses and comment reactions itself, since a Participant never saves a whole
 // tab. Only those are taken from the ledger, every one the room holds (they are idempotent: a response or a
 // reaction is the latest per person, the dots are the round's whole map), and only while the stored round still
-// matches; ticks, the rest of a thread and board changes stay with an Editor's save.
+// matches; the rest of a thread and board changes stay with an Editor's save.
 export function mergeLedgerAnswersIntoTab(tab: Tab, ledger: TabLedger): Tab {
   const elements: Record<string, ElementLedger> = {};
   for (const [id, entry] of Object.entries(ledger.elements)) {

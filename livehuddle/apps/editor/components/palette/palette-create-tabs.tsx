@@ -39,7 +39,7 @@ export function PaletteCollaborateTab({ pendingDraw, actions, tiles }: TabProps)
 // picture frames look near-identical at 18px, and "an uploaded picture" vs "a
 // picture cropped to a circle" is the whole difference.
 export function PaletteMediaTab({ pendingDraw, actions, tiles: media }: TabProps) {
-  // The embed providers collapse behind one row (docs/specs/009-elements/embed-providers.md); Media's own two
+  // The embed providers collapse behind one row (livediagram/docs/specs/009-elements/embed-providers.md); Media's own two
   // elements stay on top where they were.
   return (
     <div className="flex flex-col gap-0.5">

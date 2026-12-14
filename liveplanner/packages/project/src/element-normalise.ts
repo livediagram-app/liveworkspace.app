@@ -6,5 +6,8 @@ import { createShape } from './shape-factory';
 import { migrateStoredElementsUnsettled } from './stored-elements';
 import { coerceShapeKind } from './validate';
 
-export const { normaliseElement, lanesToFront, mergeElementUpdate, normaliseElements } =
-  elementNormaliserFor({ createShape, coerceShapeKind, migrateStoredElementsUnsettled });
+export const { normaliseElement, mergeElementUpdate, normaliseElements } = elementNormaliserFor({
+  createShape,
+  coerceShapeKind,
+  migrateStoredElementsUnsettled,
+});

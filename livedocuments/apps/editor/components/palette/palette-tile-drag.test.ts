@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ICON_DND_MIME, PALETTE_DND_MIME, STICKER_DND_MIME } from '@/lib/dnd-mime';
+import {
+  ICON_DND_MIME,
+  PALETTE_DND_MIME,
+  STICKER_DND_MIME,
+  TECH_ICON_DND_MIME,
+} from '@/lib/dnd-mime';
 import { setPaletteDragPreview } from '@/lib/palette-drag-preview';
 import { tileDragStart } from './palette-tile-drag';
 
@@ -51,6 +56,10 @@ describe('tileDragStart', () => {
     const { data } = drag({ type: 'icon', iconId: 'message' });
     expect(data.get(ICON_DND_MIME)).toBe('message');
     expect(data.has(PALETTE_DND_MIME)).toBe(false);
+  });
+
+  it('carries a technology icon on the tech-icon mime', () => {
+    expect(drag({ type: 'tech-icon', iconId: 'react' }).data.get(TECH_ICON_DND_MIME)).toBe('react');
   });
 
   it('carries a sticker on its own mime, never the icon one', () => {

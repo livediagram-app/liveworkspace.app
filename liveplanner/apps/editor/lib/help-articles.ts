@@ -95,9 +95,6 @@ export const HELP_ARTICLES = {
   teamSpaces: 'explorer/team-spaces',
   explorerFilters: 'explorer/filters',
   dataElements: 'plan/visualisations',
-  // The round-two element tours' closing cards (docs/specs/007-editor/element-tours.md).
-  lanes: 'plan/boards',
-  sequenceDiagram: 'plan/visualisations',
   palette: 'plan',
   // Settings
   whatWeCollect: 'privacy-and-security/what-we-collect',
@@ -323,14 +320,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   dataElements: {
     title: 'Learn about data elements',
     description: 'Charts and data-driven elements, and how to edit their data.',
-  },
-  lanes: {
-    title: 'Learn about lanes',
-    description: 'Swimlanes: title gutters, seams, and columns as well as rows.',
-  },
-  sequenceDiagram: {
-    title: 'Learn about sequence diagrams',
-    description: 'Writing participants and messages, and the three kinds of arrow.',
   },
   palette: {
     title: 'Learn about the Palette',

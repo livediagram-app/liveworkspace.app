@@ -5,10 +5,7 @@
 import { migrateRetiredPattern } from './retired-patterns';
 import { migrateRetiredTheme } from './retired-themes';
 import { migrateStoredElements } from './stored-elements';
-import { settleDiagramKeys } from '@liveworkspace/element-model/diagram-key';
-import { settleStacks } from '@liveworkspace/element-model/stack';
 import { settleTabFields } from './tab-fields';
-import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import type { Element, Tab } from './index';
 import { isRecord } from '@liveworkspace/model-core/is-record';
 
@@ -20,15 +17,7 @@ export function migrateStoredTab<
   // replacements.
   const schemed = migrateRetiredPattern(migrateRetiredTheme(settleTabFields(tab)));
   if (!Array.isArray(schemed.elements)) return schemed;
-  // A diagram key's rows are re-derived from the tab (docs/specs/009-elements/diagram-key.md), its tag colours included.
-  // Keys settle before stacks lay out (docs/specs/009-elements/stack.md): a key's rows come from the arrows and tag
-  // colours, not from where anything is, and a key a stack holds must have its height before the stack lays it out.
-  const elements = settleStacks(
-    settleDiagramKeys(
-      migrateStoredElements(schemed.elements),
-      tagColoursOf(schemed as { tagColours?: unknown }),
-    ),
-  );
+  const elements = migrateStoredElements(schemed.elements);
   return elements === schemed.elements ? schemed : { ...schemed, elements };
 }
 

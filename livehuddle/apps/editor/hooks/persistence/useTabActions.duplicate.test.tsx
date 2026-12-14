@@ -41,7 +41,7 @@ describe('duplicating a tab', () => {
     expect(copy.name.endsWith('… copy')).toBe(true);
   });
 
-  // docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action": carried, the copy held a second
+  // livediagram/docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action": carried, the copy held a second
   // action under the original's id, listed twice in the Inbox under one key.
   it("leaves the original's comment thread and assigned action behind", () => {
     const noted = {

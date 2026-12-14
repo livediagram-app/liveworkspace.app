@@ -42,7 +42,7 @@ The owner (2026-11-28): "I want a menu where I can configure the base surface in
 tiles, grass etc." The floor first came back in a Floor button and dialog of its own; since 2026-11-30 it is the
 **Floor** section of [Space Settings](space-settings.md) (the owner: "a single Space Settings screen rather than
 separate ones"), opened from the tab menu or the cluster's Space Settings button where the Floor button stood. The
-[Tab Style dialog](canvas-and-theme-dialog.md) stays gone from livehuddle.
+[Tab Style dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md) stays gone from livehuddle.
 
 - **The grid**: every floor in the table's order as a **picture tile**, three across on a phone, five on a desktop, so
   all fifteen show at once with no paging. Each tile is the floor as the 3D view draws it (below), its name beneath,
@@ -84,7 +84,7 @@ separate ones"), opened from the tab menu or the cluster's Space Settings button
 ## Stored data
 
 - A floor is stored in the tab's `backgroundPattern`, beside None (`blank`) and the seasonal looks' motifs
-  ([Seasonal looks](canvas-and-theme-dialog.md#seasonal-looks)). livehuddle's `BackgroundPattern` type holds the
+  ([Seasonal looks](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md#seasonal-looks)). livehuddle's `BackgroundPattern` type holds the
   floors as its own patterns, so `isBackgroundPattern` and the api's OpenAPI `BackgroundPattern` enum take them.
 - **Retired patterns open on a floor.** A tab saved with a diagram pattern loads on the floor nearest it in feel,
   from one table (`RETIRED_PATTERN_FLOORS`, `packages/document/src/floors.ts`):

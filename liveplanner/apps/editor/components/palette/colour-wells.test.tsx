@@ -6,7 +6,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { penColourHex, standardColours } from '@liveplanner/project';
 import { ColorSwatch } from './palette-controls';
-import { LegendDataEditor, PieDataEditor } from './context-menu-data-editors';
+import { PieDataEditor } from './context-menu-data-editors';
 import { RichTextToolbar } from '@/components/canvas/RichTextToolbar';
 
 describe('ColorSwatch (canvas and pattern colours)', () => {
@@ -59,16 +59,6 @@ describe('pie and legend rows', () => {
     expect(onChange).toHaveBeenCalledWith([
       { label: 'A', value: 1 },
       { label: 'B', value: 2, color: penColourHex('teal', 'light') },
-    ]);
-  });
-
-  it('recolour one legend row from the picker', () => {
-    const onChange = vi.fn();
-    render(<LegendDataEditor items={[{ label: 'Done' }]} onChange={onChange} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Legend row 1 colour' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Pink' }));
-    expect(onChange).toHaveBeenCalledWith([
-      { label: 'Done', color: penColourHex('pink', 'light') },
     ]);
   });
 });

@@ -25,7 +25,7 @@
 
 **Status: built.** `@livehuddle/edit-operations` reads both forms and applies every operation below, by ref or
 selector, through the changeset route. A result's footer names no lint since the
-[lint](diagram-lint.md) left (part 5).
+[lint](../../../../livediagram/docs/specs/024-agents/diagram-lint.md) left (part 5).
 
 An **edit operation** is one step of a [changeset](agent-changesets.md): a small, closed vocabulary of
 intent-level verbs addressed by ref or selector, compiled by the api into element ops. Building from scratch and
@@ -170,7 +170,7 @@ rev 41→42 · cs_8k2m4q7d1x · lint clean · revert: livehuddle changeset rever
 
 `+` added, `~` changed (before→after), `-` removed, `»` moved without being named (`make room`, `laid out`), `!` a
 warning. The last line carries the revision, the changeset, the
-[lint](diagram-lint.md) summary and the revert command.
+[lint](../../../../livediagram/docs/specs/024-agents/diagram-lint.md) summary and the revert command.
 
 ## Rejections
 

@@ -291,7 +291,7 @@ export type CanvasProps = {
   onDeleteRetired?: (elementId: string) => void;
   onShiftSelect: (id: string) => void;
   onFollowLink: (link: import('@livehuddle/document').ElementLink) => void;
-  // Open the link picker for a link-card element (docs/specs/009-elements/link-cards.md), on double-click.
+  // Open the link picker for a link-card element (livediagram/docs/specs/009-elements/link-cards.md), on double-click.
   // Omitted for read-only viewers.
   onEditLink?: (id: string) => void;
   // Per-render context for image elements: identity + auth bits the

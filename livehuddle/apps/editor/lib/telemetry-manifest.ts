@@ -63,7 +63,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Element·Started',
   'Element·Toggled',
   'Element·Unlinked',
-  // Playback started on a video element (docs/specs/009-elements/youtube-video.md),
+  // Playback started on a video element (livediagram/docs/specs/009-elements/youtube-video.md),
   // or a search result attached to an image (docs/specs/009-elements/image-search.md).
   'Element·Used',
   'Error·Api',

@@ -57,8 +57,7 @@ const sitsOn = (inner: Drawn, outer: Drawn): boolean => {
 /** The colour drawn behind element `i`'s label: its own fill, else what lies under it. */
 function backdropOf(drawn: Drawn[], i: number, canvas: string, viewer: CanvasSurface): string {
   const el = drawn[i]!;
-  // A cycle writes its own label at its centre, between the discs, on whatever is behind the element.
-  if (el.type === 'shape' && el.shape !== 'cycle') {
+  if (el.type === 'shape') {
     const own = el.fillColor ?? defaultFillColor(el as never, viewer);
     if (isOpaque(own)) return own;
   }

@@ -7,7 +7,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 // The options-and-download second screen for an image export format
 // (PNG / SVG / PDF). The background-pattern toggle used to sit
 // permanently on the main export grid; they only affect image formats, so
-// they now live here, behind the format card (docs/specs/010-palette/style-presets.md), above a live preview
+// they now live here, behind the format card (livediagram/docs/specs/010-palette/style-presets.md), above a live preview
 // of exactly what will be exported. Owns the toggle state and hands them
 // to the parent's renderer on Download.
 export function ImageExportPanel({
@@ -34,7 +34,7 @@ export function ImageExportPanel({
   onExport: (opts: { pattern: boolean }) => void;
   onBack: () => void;
 }) {
-  // Backdrop pattern (docs/specs/010-palette/style-presets.md): paint the tab's grid / dots / … pattern. On by
+  // Backdrop pattern (livediagram/docs/specs/010-palette/style-presets.md): paint the tab's grid / dots / … pattern. On by
   // default so the export matches the canvas; switch off for a clean backdrop.
   const [pattern, setPattern] = useState(true);
 

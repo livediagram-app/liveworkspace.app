@@ -17,7 +17,7 @@ sit at your desk with the Space on another browser tab and still hear when someb
 ## When it plays
 
 - **A person** is everyone the room lists but you: by their collaboration key (the per-browser id in their hello,
-  [Participant responses](participant-responses.md)), or their presence id when they sent none. Two tabs of the same
+  [Participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md)), or their presence id when they sent none. Two tabs of the same
   browser are one person: the second tab arriving, or one of the two closing, plays nothing.
 - **Never for yourself**: your own key is left out, so your second tab of the same Space is silent too. Agents
   ([Agent presence](../024-agents/agent-presence.md)) are never people here, so an agent arriving plays nothing.

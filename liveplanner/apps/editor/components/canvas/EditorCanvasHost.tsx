@@ -1,6 +1,5 @@
 'use client';
 
-import { TagColoursProvider } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { PlanTextScaleProvider } from '@/components/plan/PlanTextScaleContext';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { pastePointer } from '@liveworkspace/workbench/lib/canvas-pointer';
@@ -9,7 +8,6 @@ import { createStockColourProjector } from '@/lib/stock-colour-projector';
 import { useState } from 'react';
 import { useElementMenuOpener } from '@/hooks/canvas/element-menu-opener';
 import { useSheetChartMenuSelection } from '@/hooks/sheets/useSheetChartMenuSelection';
-import { participantKey } from '@/lib/identity';
 import { useQuickConnectStart } from '@/hooks/canvas/useQuickConnectStart';
 import { useEditModeContextMenu } from '@/hooks/canvas/useEditModeContextMenu';
 import { track } from '@/lib/telemetry';
@@ -20,8 +18,6 @@ import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import { Canvas } from '@/components/canvas/Canvas';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useSessionTools } from '@/components/chrome/useSessionTools';
-import { useStableCollab } from '@/components/canvas/element-layer-props';
-import { canEditSequence } from '@/lib/sequence-edit';
 import { CanvasThemeProvider } from '@/components/canvas/CanvasSurfaceContext';
 import { useCanvasMenuProps } from '@/components/canvas/useCanvasMenuProps';
 import { useCanvasThreadProps } from '@/components/canvas/useCanvasThreadProps';
@@ -114,20 +110,14 @@ export function EditorCanvasHost() {
     pressSessionButton,
     setSessionConfigFor,
     pickerFor,
-    collabElements,
-    tabs,
     setCanvasThemeTab,
     setContextMenu,
     setEditingId,
     setExportOpen,
     setExportScope,
-    setCodeEditOpenForId,
-    setSequenceOpenForId,
     setLinkPickerOpenForId,
     setMultiSelectedIds,
     setSelectedId,
-    setPageHeading,
-    appendWebRowTo,
     setTextAlignSelected,
     setViewportOffset,
     setViewportZoom,
@@ -165,14 +155,6 @@ export function EditorCanvasHost() {
   // module store nothing re-renders for.
   const { appearance } = useAppearance();
   const landscapePhone = useIsLandscapePhone();
-  // Double-click on an element with its own edit dialog (docs/specs/009-elements/code-block.md,
-  // docs/specs/009-elements/sequence-diagram.md): which dialog depends on the kind.
-  const openEditDialog = (id: string) => {
-    const el = activeTab.elements.find((e) => e.id === id);
-    if (!el || el.type !== 'shape') return;
-    if (el.shape === 'code-block') setCodeEditOpenForId(id);
-    else if (el.shape === 'sequence' && canEditSequence(can, el)) setSequenceOpenForId(id);
-  };
   const backdrop = resolveViewBackdrop(activeTab, appearance);
   // Stock colours stored by name are drawn in their version for this canvas, on every tab and in
   // either mode (docs/specs/007-editor/editor-modes.md "One look"). Display only: the projector
@@ -227,17 +209,6 @@ export function EditorCanvasHost() {
     setContextMenu,
   });
 
-  // The collaboration elements (docs/specs/012-collaboration/temperature-check.md). One bag for their faces;
-  // the write handlers drop out
-  // entirely for a view-role visitor. Held stable while nothing a face shows changes, so a render here
-  // does not re-render every element (docs/specs/008-canvas/canvas-performance.md).
-  const collab = useStableCollab({
-    // The project-write key, not the owner id — see CollabApi.selfKey.
-    selfKey: participantKey(selfParticipant),
-    // Taking part is a Participant's too (docs/specs/013-workspace/share-roles.md); running stays an Editor's.
-    respond: can.takePart ? collabElements.respond : undefined,
-    clearResponses: isReadOnly ? undefined : collabElements.clearResponses,
-  });
   // Object props the canvas boundary compares by identity (docs/specs/008-canvas/canvas-performance.md
   // "The canvas re-renders only for what it shows"): new only when their data changes.
   const activeTheme = getTheme(activeTab.theme);
@@ -250,197 +221,188 @@ export function EditorCanvasHost() {
   return (
     // The tab's theme for faces that dress in it unstored (the image placeholder).
     <CanvasThemeProvider theme={activeTheme}>
-      {/* The tab's tag colours (docs/specs/009-elements/tag-colours.md), for the cards that render them. */}
-      <TagColoursProvider tab={activeTab}>
-        {/* The tab's Text Size, scaling its boards' and Plan cards' text (fonts.md "Text size on boards and cards"). */}
-        <PlanTextScaleProvider size={activeTab.defaultTextSize}>
-          <Canvas
-            tabName={activeTab.name}
-            tabSummaries={tabSummaries}
-            // Portals (docs/specs/009-elements/portal-element.md) can lead to another tab; see Canvas.enterPortal.
-            portalTabs={tabs}
-            activeTabId={activeTab.id}
-            activeTabLoaded={loadedTabIds.has(activeTab.id)}
-            tabLocked={activeTabLocked}
-            readOnly={isReadOnly}
-            participantPalette={participating && can.addContent}
-            takePart={can.takePart}
-            canMove={can.move}
-            canResize={can.resize}
-            projectName={projectName}
-            tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
-            tabBackgroundColor={backdrop.backgroundColor}
-            tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
-            tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
-            tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
-            tabPatternColor={backdrop.patternColor}
-            tabFont={activeTab.font}
-            tabFinish={activeTab.finish}
-            mainRef={canvasMainRef}
-            isPinchingRef={isPinchingRef}
-            setViewportZoom={setViewportZoom}
-            onFitToScreen={() => {
-              fitToScreen();
-              track('Canvas', 'Zoomed', 'Fit');
-            }}
-            setViewportOffset={setViewportOffset}
-            elements={canvasElements}
-            projectElement={projectStockColours.one}
-            shiftDupGhostIds={shiftDupGhostIds}
-            snapGuideStore={snapGuideStore}
-            remoteSelectionsByElement={remoteSelectionsByElement}
-            peers={peerRows}
-            onCanvasPointerMove={(x, y, target) => {
-              canvasPointerRef.current = pastePointer(x, y, target ?? null);
-              broadcastCursor(x !== null && y !== null ? { x, y } : null);
-            }}
-            onSelectMarquee={selectMarquee}
-            canvasTool={canvasTool}
-            // Session button (docs/specs/012-collaboration/session-button.md) / Picker (docs/specs/012-collaboration/picker.md):
-            // see useBehaviourElements — the press resolves what to do from the
-            // element and calls the tool that already exists.
-            onPressSessionButton={pressSessionButton}
-            sessionStartBlocked={isReadOnly}
-            {...sessionProps}
-            onSetSessionConfig={isReadOnly ? undefined : setSessionConfigFor}
-            // The `…` on a Behaviours element's face (docs/specs/008-canvas/canvas-and-palette.md). Anchored from the
-            // ELEMENT's rect, not the trigger's, so it lands exactly where a
-            // right-click on the same element would — one menu, one position,
-            // whichever way you asked for it.
-            {...menuProps}
-            {...threadProps}
-            // Everyone sees what a Picker holds; only an Editor spins it (ElementFaceRouter, share-roles.md).
-            onRollPicker={pickerFor}
-            collab={collab}
-            onDuplicateMultiSelected={duplicateMultiSelected}
-            onDeleteMultiSelected={deleteMultiSelected}
-            onToggleLockMultiSelected={toggleLockMultiSelected}
-            onFilterMultiSelected={narrowMultiSelection}
-            onExportMultiSelected={() => {
-              setExportScope('selection');
-              setExportOpen(true);
-            }}
-            editingId={editingId}
-            editCursorAtEnd={editCursorAtEnd}
-            canUndo={canUndo && !activeTabLocked}
-            canRedo={canRedo && !activeTabLocked}
-            onDropFile={isReadOnly ? undefined : dropBoardFile}
-            reshapingArrowId={reshapingArrowId}
-            settings={userPreferences}
-            onUndo={undo}
-            onRedo={redo}
-            sessionTools={sessionTools}
-            // Bottom-dock Theme & canvas button (docs/specs/011-theme/canvas-and-theme-dialog.md): opens the
-            // CanvasThemeDialog on its home, the Looks and the Fine-tune rows.
-            onOpenCanvasTheme={
-              isReadOnly || embedMode
-                ? undefined
-                : () => {
-                    setCanvasThemeTab('looks');
-                    track('UI', 'Opened', 'ThemePicker');
+      {/* The tab's Text Size, scaling its boards' and Plan cards' text (fonts.md "Text size on boards and cards"). */}
+      <PlanTextScaleProvider size={activeTab.defaultTextSize}>
+        <Canvas
+          tabName={activeTab.name}
+          tabSummaries={tabSummaries}
+          activeTabId={activeTab.id}
+          activeTabLoaded={loadedTabIds.has(activeTab.id)}
+          tabLocked={activeTabLocked}
+          readOnly={isReadOnly}
+          participantPalette={participating && can.addContent}
+          takePart={can.takePart}
+          canMove={can.move}
+          canResize={can.resize}
+          projectName={projectName}
+          tabBackgroundPattern={backdrop.backgroundPattern ?? 'grid'}
+          tabBackgroundColor={backdrop.backgroundColor}
+          tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
+          tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
+          tabBackgroundAnimationSpeed={activeTab.backgroundAnimationSpeed ?? 1}
+          tabPatternColor={backdrop.patternColor}
+          tabFont={activeTab.font}
+          tabFinish={activeTab.finish}
+          mainRef={canvasMainRef}
+          isPinchingRef={isPinchingRef}
+          setViewportZoom={setViewportZoom}
+          onFitToScreen={() => {
+            fitToScreen();
+            track('Canvas', 'Zoomed', 'Fit');
+          }}
+          setViewportOffset={setViewportOffset}
+          elements={canvasElements}
+          projectElement={projectStockColours.one}
+          shiftDupGhostIds={shiftDupGhostIds}
+          snapGuideStore={snapGuideStore}
+          remoteSelectionsByElement={remoteSelectionsByElement}
+          peers={peerRows}
+          onCanvasPointerMove={(x, y, target) => {
+            canvasPointerRef.current = pastePointer(x, y, target ?? null);
+            broadcastCursor(x !== null && y !== null ? { x, y } : null);
+          }}
+          onSelectMarquee={selectMarquee}
+          canvasTool={canvasTool}
+          // Session button (docs/specs/012-collaboration/session-button.md) / Picker (docs/specs/012-collaboration/picker.md):
+          // see useBehaviourElements — the press resolves what to do from the
+          // element and calls the tool that already exists.
+          onPressSessionButton={pressSessionButton}
+          sessionStartBlocked={isReadOnly}
+          {...sessionProps}
+          onSetSessionConfig={isReadOnly ? undefined : setSessionConfigFor}
+          // The `…` on a Behaviours element's face (docs/specs/008-canvas/canvas-and-palette.md). Anchored from the
+          // ELEMENT's rect, not the trigger's, so it lands exactly where a
+          // right-click on the same element would — one menu, one position,
+          // whichever way you asked for it.
+          {...menuProps}
+          {...threadProps}
+          // Everyone sees what a Picker holds; only an Editor spins it (ElementFaceRouter, share-roles.md).
+          onRollPicker={pickerFor}
+          onDuplicateMultiSelected={duplicateMultiSelected}
+          onDeleteMultiSelected={deleteMultiSelected}
+          onToggleLockMultiSelected={toggleLockMultiSelected}
+          onFilterMultiSelected={narrowMultiSelection}
+          onExportMultiSelected={() => {
+            setExportScope('selection');
+            setExportOpen(true);
+          }}
+          editingId={editingId}
+          editCursorAtEnd={editCursorAtEnd}
+          canUndo={canUndo && !activeTabLocked}
+          canRedo={canRedo && !activeTabLocked}
+          onDropFile={isReadOnly ? undefined : dropBoardFile}
+          reshapingArrowId={reshapingArrowId}
+          settings={userPreferences}
+          onUndo={undo}
+          onRedo={redo}
+          sessionTools={sessionTools}
+          // Bottom-dock Theme & canvas button (docs/specs/011-theme/canvas-and-theme-dialog.md): opens the
+          // CanvasThemeDialog on its home, the Looks and the Fine-tune rows.
+          onOpenCanvasTheme={
+            isReadOnly || embedMode
+              ? undefined
+              : () => {
+                  setCanvasThemeTab('looks');
+                  track('UI', 'Opened', 'ThemePicker');
+                }
+          }
+          {...layersProps}
+          currentProjectId={projectId}
+          currentShareCode={sessionShareCode}
+          onRenameCurrentProject={nameProject}
+          renameCurrentNonce={renameProjectNonce}
+          onNewProject={newProject}
+          explorerMenuActions={{
+            // The header's Share gate: the owner, or a joined member of the project's team
+            // (docs/specs/013-workspace/folders.md, docs/specs/013-workspace/team-shared-projects.md).
+            onShare:
+              canShareProject && hydrated
+                ? () => {
+                    setShareDialogOpen(true);
+                    track('UI', 'Opened', 'Share');
                   }
-            }
-            {...layersProps}
-            currentProjectId={projectId}
-            currentShareCode={sessionShareCode}
-            onRenameCurrentProject={nameProject}
-            renameCurrentNonce={renameProjectNonce}
-            onNewProject={newProject}
-            explorerMenuActions={{
-              // The header's Share gate: the owner, or a joined member of the project's team
-              // (docs/specs/013-workspace/folders.md, docs/specs/013-workspace/team-shared-projects.md).
-              onShare:
-                canShareProject && hydrated
-                  ? () => {
-                      setShareDialogOpen(true);
-                      track('UI', 'Opened', 'Share');
-                    }
-                  : undefined,
-              onExport: () => {
-                setExportScope('tab');
-                setExportOpen(true);
-              },
-              onSearch: () => openSearchWithPrefetch(setSearchOpen, loadAllTabs),
-              onOpenSettings: () => {
-                setSettingsOpen(true);
-                track('UI', 'Opened', 'Settings');
-              },
-            }}
-            onDeselect={() => {
-              setSelectedId(null);
-              setMultiSelectedIds(new Set());
-              setEditingId(null);
-              setContextMenu(null);
-            }}
-            onSelect={selectElement}
-            onBeginDrag={beginDrag}
-            onBeginEdit={beginEdit}
-            onCommitLabel={commitLabel}
-            onAddTableRow={appendTableRowSelected}
-            onAddTableColumn={appendTableColumnSelected}
-            onSetPageHeading={setPageHeading}
-            onAppendWebRow={isReadOnly ? undefined : appendWebRowTo}
-            chartPalette={themeChartPalette(activeTheme)}
-            onCancelEdit={cancelEdit}
-            onBeginEndpointDrag={beginEndpointDrag}
-            onBeginArrowTranslate={beginArrowTranslate}
-            onBeginArrowCurveDrag={beginArrowCurveDrag}
-            onBeginArrowCurvePointDrag={beginArrowCurvePointDrag}
-            onBeginArrowBend={beginArrowBend}
-            onBeginArrowScale={beginArrowScale}
-            onDeleteCurvePoint={deleteCurvePoint}
-            onBeginArrowLabelDrag={beginArrowLabelDrag}
-            onBeginArrowElbowDrag={beginArrowElbowDrag}
-            onShiftSelect={toggleInMultiSelect}
-            onSetTextAlign={setTextAlignSelected}
-            onFollowLink={followLink}
-            onOpenAction={openActionPopover}
-            onOpenNote={openNote}
-            onEditLink={isReadOnly ? undefined : setLinkPickerOpenForId}
-            onOpenEditDialog={isReadOnly ? undefined : openEditDialog}
-            // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
-            // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
-            // participant row, so there's no 403.
-            showIdentityPrompt={identityOnlyScreenOpen}
-            showIdentityTray={identityTrayOpen}
-            hydrated={hydrated}
-            // Visitor on someone else's project + signed in → lock the
-            // identity input to their account name. Owner branch never
-            // shows the identity prompt so `lockedName` is moot there;
-            // pure guests pass null and keep the editable name field.
-            identityLockedName={!isOwner && accountUserId ? accountDisplayName : null}
-            // A visitor's name card hides no chrome (Work Tracker 1522): nothing on this route opens a welcome.
-            welcomeOpen={false}
-            selfParticipant={selfParticipant}
-            onConfirmIdentity={confirmIdentity}
-            onCancelIdentity={cancelIdentity}
-            tabThemeId={(activeTab.theme as ThemeId | undefined) ?? 'brand'}
-            onToggleAspectLock={toggleAspectLockSelected}
-            onSpawnConnect={spawnConnectSelected}
-            onStartArrow={handleStartArrow}
-            onToggleLockSelected={toggleLockSelected}
-            onDeleteSelected={deleteSelected}
-            // One gesture, one answer: while the element menu is open the
-            // selection popover stands down (see deriveCanvasSelection).
-            elementMenuOpen={contextMenu?.mode === 'element'}
-            onDuplicateSelected={duplicateSelected}
-            onBringSelectedToFront={stackSelectedFront}
-            onSendSelectedToBack={stackSelectedBack}
-            onCanvasDoubleClick={handleCanvasDoubleClick}
-            tabLoadState={tabLoadState}
-            onRetryTabLoad={retryActiveTabLoad}
-            // Embeds (docs/specs/013-workspace/embeds.md) ride the zen chrome-hide gates: every panel
-            // and badge zen hides, embeds hide too. The zen TOGGLE is
-            // withheld so the ZoomControls dock doesn't offer an exit
-            // from a mode the embed can't actually leave.
-            zenMode={zenMode || embedMode}
-            // A phone held sideways has no Explorer at all (docs/specs/007-editor/editor-app.md "A phone
-            // held sideways"): too short for it, and no way to bring it back; turn the phone upright.
-            explorerHidden={workbenchMode || landscapePhone}
-            onToggleZen={embedMode ? undefined : toggleZenMode}
-          />
-        </PlanTextScaleProvider>
-      </TagColoursProvider>
+                : undefined,
+            onExport: () => {
+              setExportScope('tab');
+              setExportOpen(true);
+            },
+            onSearch: () => openSearchWithPrefetch(setSearchOpen, loadAllTabs),
+            onOpenSettings: () => {
+              setSettingsOpen(true);
+              track('UI', 'Opened', 'Settings');
+            },
+          }}
+          onDeselect={() => {
+            setSelectedId(null);
+            setMultiSelectedIds(new Set());
+            setEditingId(null);
+            setContextMenu(null);
+          }}
+          onSelect={selectElement}
+          onBeginDrag={beginDrag}
+          onBeginEdit={beginEdit}
+          onCommitLabel={commitLabel}
+          onAddTableRow={appendTableRowSelected}
+          onAddTableColumn={appendTableColumnSelected}
+          chartPalette={themeChartPalette(activeTheme)}
+          onCancelEdit={cancelEdit}
+          onBeginEndpointDrag={beginEndpointDrag}
+          onBeginArrowTranslate={beginArrowTranslate}
+          onBeginArrowCurveDrag={beginArrowCurveDrag}
+          onBeginArrowCurvePointDrag={beginArrowCurvePointDrag}
+          onBeginArrowBend={beginArrowBend}
+          onBeginArrowScale={beginArrowScale}
+          onDeleteCurvePoint={deleteCurvePoint}
+          onBeginArrowLabelDrag={beginArrowLabelDrag}
+          onBeginArrowElbowDrag={beginArrowElbowDrag}
+          onShiftSelect={toggleInMultiSelect}
+          onSetTextAlign={setTextAlignSelected}
+          onFollowLink={followLink}
+          onOpenAction={openActionPopover}
+          onOpenNote={openNote}
+          onEditLink={isReadOnly ? undefined : setLinkPickerOpenForId}
+          // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
+          // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
+          // participant row, so there's no 403.
+          showIdentityPrompt={identityOnlyScreenOpen}
+          showIdentityTray={identityTrayOpen}
+          hydrated={hydrated}
+          // Visitor on someone else's project + signed in → lock the
+          // identity input to their account name. Owner branch never
+          // shows the identity prompt so `lockedName` is moot there;
+          // pure guests pass null and keep the editable name field.
+          identityLockedName={!isOwner && accountUserId ? accountDisplayName : null}
+          // A visitor's name card hides no chrome (Work Tracker 1522): nothing on this route opens a welcome.
+          welcomeOpen={false}
+          selfParticipant={selfParticipant}
+          onConfirmIdentity={confirmIdentity}
+          onCancelIdentity={cancelIdentity}
+          tabThemeId={(activeTab.theme as ThemeId | undefined) ?? 'brand'}
+          onToggleAspectLock={toggleAspectLockSelected}
+          onSpawnConnect={spawnConnectSelected}
+          onStartArrow={handleStartArrow}
+          onToggleLockSelected={toggleLockSelected}
+          onDeleteSelected={deleteSelected}
+          // One gesture, one answer: while the element menu is open the
+          // selection popover stands down (see deriveCanvasSelection).
+          elementMenuOpen={contextMenu?.mode === 'element'}
+          onDuplicateSelected={duplicateSelected}
+          onBringSelectedToFront={stackSelectedFront}
+          onSendSelectedToBack={stackSelectedBack}
+          onCanvasDoubleClick={handleCanvasDoubleClick}
+          tabLoadState={tabLoadState}
+          onRetryTabLoad={retryActiveTabLoad}
+          // Embeds (docs/specs/013-workspace/embeds.md) ride the zen chrome-hide gates: every panel
+          // and badge zen hides, embeds hide too. The zen TOGGLE is
+          // withheld so the ZoomControls dock doesn't offer an exit
+          // from a mode the embed can't actually leave.
+          zenMode={zenMode || embedMode}
+          // A phone held sideways has no Explorer at all (docs/specs/007-editor/editor-app.md "A phone
+          // held sideways"): too short for it, and no way to bring it back; turn the phone upright.
+          explorerHidden={workbenchMode || landscapePhone}
+          onToggleZen={embedMode ? undefined : toggleZenMode}
+        />
+      </PlanTextScaleProvider>
     </CanvasThemeProvider>
   );
 }

@@ -1,52 +1,9 @@
 # The step number
 
-## What
+**Plan has no step number.** A step number (a numbered disc for walkthroughs that attaches like a badge) is a
+diagramming element of the other liveworkspace apps; a Plan tab is a Board, Sheet, Dashboard or Form, and none of them
+places, edits or draws one.
 
-A **Step number**: a small disc carrying a number ("1", "2", "3a") for walking a reader through a diagram in order,
-the way annotated architecture diagrams mark a request's path. A `shape: 'step'`.
-
-## Why
-
-A diagram that explains a sequence (a request path, an onboarding flow, an incident timeline) needs its order on
-the canvas, not only in the arrows. Today that is a small circle and a text box, two elements to keep aligned and
-renumber by hand.
-
-## The element
-
-- **The number is the label**, at most 3 characters, so "1", "12" and "3a" all fit. Double-click edits it.
-- **A new step takes the next number**: one more than the highest whole number among the tab's steps, or 1 when there
-  are none. It does not renumber itself afterwards: moving a step keeps its number, and deleting one leaves the
-  others as they are, because a number that changes under you mid-edit is worse than a gap.
-- **Renumber Steps** (in the step's menu, and in the command palette while the tab holds a step) renumbers every step on the tab 1, 2, 3… in
-  **reading order**: top to bottom in rows, then left to right, where a row is any steps whose centres sit within
-  half a step's height of each other. One history step.
-- **Size**: a circle, 28px by default, aspect-locked; resizing grows the disc and its number together.
-- **Look**: the badge's five looks ([The badge](badge.md)) on `chipLook`, **Ink** by default (the dark disc with a
-  light number, ringed in the ink on a dark page so the disc shows), so a step reads apart from an accent badge on the same node.
-
-## Attaching
-
-A step attaches to a host's eight points and follows it exactly as a badge does ([The badge](badge.md)
-"Attachment"). A step not dropped on a point stands alone, which is the usual case on an arrow: it sits where you put
-it. A step takes no connectors.
-
-## Palette
-
-| Mode     | Where                                   |
-| -------- | --------------------------------------- |
-| Diagram  | **Build**: Step Number                  |
-| Pages    | **Components**: Step Number             |
-| Plan     | none                                    |
-| Workshop | none (Search still finds and places it) |
-
-## Share roles
-
-| Role        | May                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------- |
-| Editor      | Everything above                                                                      |
-| Participant | Write a step's number, as on any element; cannot place, move, renumber or restyle one |
-| Viewer      | Look                                                                                  |
-
-## Agents
-
-The MCP server and the REST API take `step`; an agent sets the number as the label.
+It is one of the [diagram kinds Plan has no](retired-kinds.md): `step`. Nothing makes, edits, draws or exports one,
+and an agent cannot write one. A stored one is dropped on load (`dropRetiredKinds`), an arrow pinned to it freed where
+it was drawn, so its tab still loads.

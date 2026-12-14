@@ -12,7 +12,6 @@ import { useFontEpoch } from '@liveworkspace/workbench/components/canvas/useFont
 import {
   elementFontId,
   resolveFontStack,
-  resolveFinish,
   buildElementIndex,
   layerBands,
   layerOpacityOf,
@@ -94,8 +93,6 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     onSetTextAlign,
     onAddTableRow,
     onAddTableColumn,
-    onSetPageHeading,
-    onAppendWebRow,
     chartPalette,
     onSpawnConnect,
     onStartArrow,
@@ -119,11 +116,9 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     onClearTimer,
     onSetTimerDuration,
     onRollPicker,
-    collab,
     onOpenAction,
     onOpenNote,
     onEditLink,
-    onOpenEditDialog,
     onShiftSelect,
     tabVote,
     selfParticipant,
@@ -174,14 +169,12 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     onCastVote: readOnly && !takePart ? undefined : onCastVote,
     onRetractVote: readOnly && !takePart ? undefined : onRetractVote,
     onSetTextAlign: readOnly ? undefined : onSetTextAlign,
-    onSetPageHeading,
     onFollowLink,
     onPressSessionButton,
     onRollPicker,
     onOpenAction,
     onOpenNote,
     onEditLink,
-    onOpenEditDialog,
     // docs/specs/008-canvas/canvas-performance.md: the rest of what each view receives, stable too.
     onSetSessionConfig,
     onOpenElementSettings,
@@ -299,7 +292,6 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
       onBeginEdit: h.onBeginEdit,
       onCommitLabel: h.onCommitLabel,
       onSetTextAlign: h.onSetTextAlign,
-      onSetPageHeading: h.onSetPageHeading,
       chartPalette: stablePalette,
       onCancelEdit: h.onCancelEdit,
       onFollowLink: h.onFollowLink,
@@ -313,11 +305,9 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
       actionSelfId,
       timerControls,
       onRollPicker: h.onRollPicker,
-      collab,
       onOpenAction: h.onOpenAction,
       onOpenNote: h.onOpenNote,
       onEditLink: h.onEditLink,
-      onOpenEditDialog: h.onOpenEditDialog,
       onContextSelect: h.handleElementContextSelect,
     }),
     [
@@ -336,7 +326,6 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
       commentSelfId,
       actionSelfId,
       timerControls,
-      collab,
     ],
   );
   const renderChart = useSheetChartRenderer(boxedShared, tabFontStack);
@@ -364,14 +353,9 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
     if (!elementIndex) return new Map<string, ReturnType<typeof arrowViewGeometry>>();
     const grid = gridTracker.gridFor(drawnElements);
     return geometryCache.geometryFor(elements, geometryKey, (el) =>
-      arrowViewGeometry(
-        el as ArrowElement,
-        elementIndex,
-        grid,
-        resolveFinish((el as ArrowElement).finish, tabFinish),
-      ),
+      arrowViewGeometry(el as ArrowElement, elementIndex, grid),
     );
-  }, [elements, drawnElements, elementIndex, gridTracker, geometryCache, geometryKey, tabFinish]);
+  }, [elements, drawnElements, elementIndex, gridTracker, geometryCache, geometryKey]);
   const arrowLinks = useMemo(
     () => (hasArrows ? buildArrowLinks(drawnElements) : null),
     [hasArrows, drawnElements],
@@ -501,7 +485,6 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
                 onStartArrow,
                 onAddTableRow,
                 onAddTableColumn,
-                onAppendWebRow,
               }}
               onBeginDrag={onBeginDrag}
             />

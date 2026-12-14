@@ -1,5 +1,5 @@
 // A mini box glyph on a 16x16 viewBox: the palette drag ghost, a placement preview's fallback and the style-preset
-// swatches (docs/specs/010-palette/style-presets.md). It drew each diagram shape's own outline until those kinds were
+// swatches (livediagram/docs/specs/010-palette/style-presets.md). It drew each diagram shape's own outline until those kinds were
 // retired (docs/specs/002-project-scope/not-in-livehuddle.md "The element engine", part 5); every kind the
 // editor still previews here (a sticky, a Space piece) reads as a rounded box.
 

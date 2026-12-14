@@ -48,7 +48,7 @@ export function createSticky(x: number, y: number): StickyElement {
   };
 }
 
-// A link-card / bookmark (docs/specs/009-elements/link-cards.md) at (x, y). No link yet — the user sets
+// A link-card / bookmark (livediagram/docs/specs/009-elements/link-cards.md) at (x, y). No link yet, the user sets
 // the URL via the link picker, and the editor fills `meta` from the unfurl
 // endpoint. Default size suits a favicon + title row above an optional image.
 export function createLinkCard(x: number, y: number): LinkCardElement {

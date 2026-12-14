@@ -28,7 +28,6 @@ function wrapperFor(props: {
       onFollowLink={vi.fn()}
       onOpenAction={vi.fn()}
       onOpenNote={vi.fn()}
-      onSetPageHeading={vi.fn()}
       onContextSelect={vi.fn()}
       tabLocked={false}
       tabSummaries={[]}

@@ -10,12 +10,10 @@ import {
   isBoxed,
   sheetDrawnChartIds,
   withSheetCharts,
-  withAttached,
   type ArrowElement,
   type BoxedElement,
   type Element,
   type Tab,
-  detachChip,
 } from '@liveplanner/project';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { PASTE_OFFSET } from '@/lib/paste-placement';
@@ -33,23 +31,17 @@ export function useElementDuplication(deps: {
 
   // Multi-select duplicate (Cmd+D on a marquee, the command palette): the same
   // duplicateElements paste and quick-add use, offset diagonally. It used to be
-  // a hand-rolled copy of it that remapped arrow pins and nothing else, so a
-  // duplicated mind-map subtree re-parented itself onto the ORIGINAL tree,
-  // copied portals stepped through to the originals, an arrow hung off a
-  // copied arrow stayed on the original line, and a connector between two
+  // a hand-rolled copy of it that remapped arrow pins and nothing else, so an
+  // arrow hung off a copied arrow stayed on the original line, and a connector between two
   // copied boxes was left behind unless it was in the marquee too.
   const duplicateMultiSelected = () => {
     const { multiSelectedIds } = readSelection();
     if (multiSelectedIds.size === 0) return;
     const [dx, dy] = [PASTE_OFFSET, PASTE_OFFSET];
     // A Sheet's copy takes the charts it draws (docs/specs/029-sheets/sheet.md "Charts"), which are never selected.
-    // ...and a host's copy takes its badges and step numbers (docs/specs/009-elements/badge.md).
-    const ids = withAttached(
-      activeTab.elements,
-      withSheetCharts(activeTab.elements, multiSelectedIds),
-    );
+    const ids = withSheetCharts(activeTab.elements, multiSelectedIds);
     const { newElements } = duplicateElements(activeTab.elements, ids, dx, dy);
-    // A badge, connector or chart riding along off a hidden or locked layer joins the copy's layer.
+    // A connector or chart riding along off a hidden or locked layer joins the copy's layer.
     const copies = offShutLayers(newElements, activeTab.layers, 'with-copies');
     if (copies.length === 0) return;
     commit((els) => [...els, ...copies]);
@@ -67,11 +59,7 @@ export function useElementDuplication(deps: {
     // to it), offset diagonally so it's visible next to the original.
     const offset = PASTE_OFFSET;
     // A Sheet drawing charts copies with them, through duplicateElements, so they read the Sheet's copy.
-    // ...and its badges and step numbers (docs/specs/009-elements/badge.md).
-    const withCharts = withAttached(
-      activeTab.elements,
-      withSheetCharts(activeTab.elements, new Set([source.id])),
-    );
+    const withCharts = withSheetCharts(activeTab.elements, new Set([source.id]));
     if (withCharts.size > 1) {
       const [dx, dy] = [PASTE_OFFSET, PASTE_OFFSET];
       const { newElements: made, idMap } = duplicateElements(
@@ -90,16 +78,14 @@ export function useElementDuplication(deps: {
     }
     if (isBoxed(source)) {
       const [dx, dy] = [PASTE_OFFSET, PASTE_OFFSET];
-      // A copy of a badge, step number or pointer note on its own is let go of the host (detachChip), as a copy made
-      // with others is: still attached, settling would centre it straight back over the original.
-      const copy: BoxedElement = detachChip({
+      const copy: BoxedElement = {
         ...source,
         id: crypto.randomUUID(),
         x: source.x + dx,
         y: source.y + dy,
         // Whatever a copy regenerates rather than inherits.
         ...freshCopyFields(source),
-      });
+      };
       commit((els) => [...els, copy]);
       trackDuplicated([copy]);
       setSelectedId(copy.id);

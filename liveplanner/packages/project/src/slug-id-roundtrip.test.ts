@@ -25,9 +25,9 @@ describe('slug ids round trip (R7)', () => {
     label: 'Redis cache',
   };
   const list: Element = {
-    ...createShape('checklist', 0, 200),
-    id: mint('Launch checklist', 'checklist'),
-    checklistItems: [{ text: 'Ship', done: false }],
+    ...createShape('square', 0, 200),
+    id: mint('Launch plan', 'square'),
+    label: 'Launch plan',
   };
   const arrow = { ...createPinnedArrow(cache.id, 'e', twin.id, 'w'), id: mint('', 'arrow') };
   const tab = { id: 'tab-1', name: 'Agent built', elements: [cache, twin, list, arrow] };
@@ -36,7 +36,7 @@ describe('slug ids round trip (R7)', () => {
     expect(tab.elements.map((el) => el.id)).toEqual([
       'redis-cache',
       'redis-cache-2',
-      'launch-checklist',
+      'launch-plan',
       'arrow',
     ]);
     expect(tab.elements.every((el) => isSlugId(el.id))).toBe(true);
@@ -47,8 +47,13 @@ describe('slug ids round trip (R7)', () => {
   });
 
   it('takes an element delta and keeps the id', () => {
-    const ticked = applyElementDelta(list, { kind: 'check', index: 0, text: 'Ship', done: true });
-    expect(ticked.id).toBe('launch-checklist');
+    const ticked = applyElementDelta(list, {
+      kind: 'response',
+      participantId: 'p',
+      value: '5',
+      at: 1,
+    });
+    expect(ticked.id).toBe('launch-plan');
     expect(ticked).not.toBe(list);
   });
 

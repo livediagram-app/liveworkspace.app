@@ -91,7 +91,7 @@ describe('the collab key (docs/specs/013-workspace/share-roles.md "The collab ke
     expect(a).not.toBe(b);
   });
 
-  // docs/specs/012-collaboration/comment-reactions.md: the person the room stamps on this session's reactions.
+  // livediagram/docs/specs/012-collaboration/comment-reactions.md: the person the room stamps on this session's reactions.
   it('keeps the reaction person the upgrade forwarded, and none of the wrong shape', () => {
     const read = verifiedSessionOf(
       upgrade({ 'X-Verified-Reaction-Person': '0123456789abcdef01234567' }),

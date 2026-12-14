@@ -16,18 +16,11 @@ import {
 const OPTION_ICON_SIZE = 16;
 
 export type Option = {
-  kind: QuickConnectKind | 'arrow' | 'add-web-row' | 'add-row' | 'add-column';
+  kind: QuickConnectKind | 'arrow' | 'add-row' | 'add-column';
   label: string;
   description: string;
   icon: ReactNode;
 };
-
-// Web component rows (docs/specs/009-elements/web-components-and-no-groups.md): a stat row / process / header gains one
-// more stat, step or link. The label names the thing, so the ring says what
-// it will add rather than a generic "Add".
-export function webRowOption(label: string, description: string): Option {
-  return { kind: 'add-web-row', label, description, icon: <AddPointIcon /> };
-}
 
 // Table structural adds (docs/specs/008-canvas/canvas-and-palette.md): offered on the matching side's ring.
 export const ADD_ROW_OPTION: Option = {
@@ -81,17 +74,6 @@ function TextIcon() {
   return (
     <Glyph size={OPTION_ICON_SIZE} units={24}>
       <Prims prims={lucideType} />
-    </Glyph>
-  );
-}
-
-// A rail line with a dot + a small plus — "add a point to the timeline rail".
-function AddPointIcon() {
-  return (
-    <Glyph size={OPTION_ICON_SIZE} units={16}>
-      <path d="M2 11h12" />
-      <circle cx="5.5" cy="7" r="1.6" fill="currentColor" stroke="none" />
-      <path d="M11 4v4M9 6h4" />
     </Glyph>
   );
 }

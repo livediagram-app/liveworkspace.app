@@ -38,17 +38,6 @@ function duplicate(elements: Element[], selected: string[]): Element[] {
 }
 
 describe('duplicateMultiSelected', () => {
-  it('re-parents a copied mind-map child onto the copied parent', () => {
-    const copies = duplicate(
-      [shape('root'), shape('child', { mindParentId: 'root' })],
-      ['root', 'child'],
-    ) as ShapeElement[];
-    const rootCopy = copies.find((c) => c.mindParentId === undefined)!;
-    const childCopy = copies.find((c) => c.mindParentId !== undefined)!;
-    expect(rootCopy.id).not.toBe('root');
-    expect(childCopy.mindParentId).toBe(rootCopy.id);
-  });
-
   it('brings along a connector between two copied boxes', () => {
     const arrow = {
       id: 'a',
@@ -61,35 +50,7 @@ describe('duplicateMultiSelected', () => {
   });
 });
 
-describe('duplicateSelected', () => {
-  it('lets a lone copy of an attached badge go of its host, offset beside the original', () => {
-    const host = shape('h', { width: 200, height: 100 });
-    const badge = {
-      ...shape('b', { shape: 'badge', x: -12, y: -12, width: 24, height: 24, label: '1' }),
-      attachedTo: 'h',
-      attachAt: 'top-left',
-    } as Element;
-    let committed: Element[] = [host, badge];
-    const { result } = renderHook(() =>
-      useElementDuplication({
-        readSelection: () => ({ selectedId: 'b', multiSelectedIds: new Set() }),
-        activeTab: { id: 't', name: 'T', elements: committed },
-        commit: (m) => {
-          committed = m(committed);
-        },
-        setSelectedId: vi.fn(),
-        setMultiSelectedIds: vi.fn(),
-      }),
-    );
-    result.current.duplicateSelected();
-    const copy = committed[2] as ShapeElement;
-    expect(copy.attachedTo).toBeUndefined();
-    expect(copy.attachAt).toBeUndefined();
-    expect(copy.x).not.toBe(-12);
-  });
-});
-
-// docs/specs/006-project/layers.md: a Duplicate never adds to a hidden or locked layer. A connector or badge riding along with the
+// docs/specs/006-project/layers.md: a Duplicate never adds to a hidden or locked layer. A connector riding along with the
 // selection from such a layer was copied onto it, where the copy could not be seen, or moved, or deleted.
 describe('a duplicate with riders on a hidden or locked layer', () => {
   const layers = [
@@ -137,15 +98,5 @@ describe('a duplicate with riders on a hidden or locked layer', () => {
     );
     expect(copies).toHaveLength(4);
     expect(copies.map((c) => c.layerId)).toEqual(['open', 'open', 'open', 'open']);
-  });
-
-  it("puts a badge copied off a locked layer on its host copy's layer", () => {
-    const badge = {
-      ...shape('b', { shape: 'badge', width: 24, height: 24, label: '1', layerId: 'shut' }),
-      attachedTo: 'h',
-      attachAt: 'top-left',
-    } as Element;
-    const copies = run([shape('h', { layerId: 'open' }), badge], 'h', []);
-    expect(copies.map((c) => c.layerId)).toEqual(['open', 'open']);
   });
 });

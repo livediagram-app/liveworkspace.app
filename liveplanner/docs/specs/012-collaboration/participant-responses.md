@@ -3,7 +3,8 @@
 Status: **implemented**.
 
 A shared element field that records **one value per participant**, persistently.
-The primitive under the temperature check ([Temperature check](temperature-check.md)).
+The primitive the temperature check read; Plan has no temperature check ([Temperature check](temperature-check.md)), and
+the primitive stays.
 
 ## Why it needs to exist
 
@@ -143,8 +144,8 @@ mode, none of which a per-kind colour would.
 
 | Element         | Object             | What draws it                                                                                      |
 | --------------- | ------------------ | -------------------------------------------------------------------------------------------------- |
-| Temperature     | (moved on)         | none: faces, bars and a mood meter ([Temperature check](temperature-check.md#the-face))            |
-| Decision record | (moved on)         | none: a status badge and glow, drivers as reasons ([Decision record](decision-record.md#the-face)) |
+| Temperature     | (moved on)         | none: faces, bars and a mood meter ([Temperature check](temperature-check.md), retired)            |
+| Decision record | (moved on)         | none: a status badge and glow, drivers as reasons ([Decision record](decision-record.md), retired) |
 | Comment panel   | a quoted remark    | none (the left-edge rail it had read as a stray bar and went)                                      |
 | Picker          | a reel in a window | shaded at the lip, clear in the middle                                                             |
 | Timer           | a dial             | minute ticks along the edge you read                                                               |

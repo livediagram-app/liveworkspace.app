@@ -37,10 +37,9 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     backgroundPatternScale: imported.backgroundPatternScale ?? receiving.backgroundPatternScale,
     backgroundAnimationSpeed:
       imported.backgroundAnimationSpeed ?? receiving.backgroundAnimationSpeed,
-    // The tab's finish, its tag colours and its Custom Colours ride the export as well, so a JSON export comes back
-    // as it was: without them a Sketch tab came back Flexible, and tagged cards and swatches lost their colours.
+    // The tab's finish and its Custom Colours ride the export as well, so a JSON export comes back as it was:
+    // without them a Sketch tab came back Flexible, and swatches lost their colours.
     finish: imported.finish ?? receiving.finish,
-    tagColours: imported.tagColours ?? receiving.tagColours,
     customColours: imported.customColours ?? receiving.customColours,
     // Tab-level typography rides the export too (docs/specs/006-project/per-tab-storage.md): without these an
     // exported tab using a tab font came back rendering in the default face.

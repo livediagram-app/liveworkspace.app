@@ -45,10 +45,12 @@ under the pointer as a category is switched.
   Stack sits in Components and the Timeline and Table in Data and Concepts.
 - **The bars**, by page kind (`palette-layouts.ts`):
 
-  | Page kind            | Bar                                                        |
-  | -------------------- | ---------------------------------------------------------- |
-  | Infographic (Design) | Shapes, Write · Concepts, Components · Icons, Media · Data |
-  | Slide                | Write, Shapes, Media · Data, Concepts, Components · Icons  |
+  | Page kind            | Bar                                                              |
+  | -------------------- | ---------------------------------------------------------------- |
+  | Infographic (Design) | Shapes, Write · Concepts, Components · Icons, Tech, Media · Data |
+  | Slide                | Write, Shapes, Media · Data, Concepts, Components · Icons, Tech  |
+
+  On both, Shapes ends with the Polygon (its **Outlines**) and the Arrow and Line (its **Connectors**).
 
 - **Names fit or go.** The bar shows its names while the strip, named, fits the room the centred strip may take
   (the editor's width less the top-left menu card, measured, on both sides); otherwise the glyphs alone
@@ -175,8 +177,11 @@ A strip shows one category at a time, so finding an element means knowing which 
 - **Opening it clears the way**: a tile armed to place is let go (its "Click to drop" banner goes), since it sits
   where the panel hangs.
 - **The popover** hangs from the button's right edge, 26rem wide (spanning the screen between the gutters on a phone), and is capped to the window, scrolling when long. It is a strip menu: opening it closes any other (a flyout, the selection mode), and a press outside or Escape closes it; Escape hands the focus back to the button that opened it (a press leaves focus where it landed), where it had fallen to the page. **S** opens it too, wherever the strip is shown; everywhere else S keeps its old meaning, the legacy alias of Select. The field's clear button (×, once there is text) clears the query and returns to the tab's own types. Opening it focuses its search field at every width, so what is typed straight after goes into the query, never to the canvas's shortcuts (at 450 px typing "pie" once switched the tool to Hand, Work Tracker 1224); only on a touch screen (a coarse primary pointer: phones and tablets) does it wait for a tap, since focusing there raises the on-screen keyboard over it.
-- **What it searches:** the element **tiles** (`PALETTE_TILES`) of the Pages palette, each once however many
-  categories hold it. **Icons and Stickers** are searched too, entry by entry, as their categories' own tiles
+- **What it searches:** the element **tiles** the palette on screen offers, the page kind's layout
+  ([Pages mode](pages-mode.md) "The palette's kind"), each once however many categories hold it: the same
+  `paletteOffer` the Search panel's Add to canvas reads ([Canvas and palette](../008-canvas/canvas-and-palette.md)
+  "Search panel"), so a slide's Search finds no website Header. **Icons, Stickers and Technology** are searched too,
+  entry by entry, where the palette offers them, as their categories' own tiles
   (`palette-dynamic-tiles`, `palette-catalogue-search`): each catalogue at most **15** best matches (five rows; its
   category has the rest, with its browse), merged with the element tiles by how well the name matches (exact,
   prefix, substring, then keyword only; element tiles first among equals), so "chart" leads with the charts, not the

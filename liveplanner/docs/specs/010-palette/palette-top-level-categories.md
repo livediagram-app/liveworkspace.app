@@ -8,17 +8,15 @@ author. They are the ones that do something when pressed and the ones that colle
 
 `BEHAVIOUR_SHAPES` in `packages/project/src/behaviour-shapes.ts`:
 
-| Kind             | Spec                                                                   |
-| ---------------- | ---------------------------------------------------------------------- |
-| `portal`         | [Portal element](../009-elements/portal-element.md)                    |
-| `session-button` | [Session button](../012-collaboration/session-button.md)               |
-| `picker`         | [Picker](../012-collaboration/picker.md)                               |
-| `temperature`    | [Temperature check](../012-collaboration/temperature-check.md)         |
-| `decision`       | [Participant responses](../012-collaboration/participant-responses.md) |
-| `comment-pin`    | [Comment pin](../012-collaboration/comment-pin.md)                     |
-| `action-card`    | [Action panel](../012-collaboration/action-panel.md)                   |
+| Kind             | Spec                                                     |
+| ---------------- | -------------------------------------------------------- |
+| `session-button` | [Session button](../012-collaboration/session-button.md) |
+| `picker`         | [Picker](../012-collaboration/picker.md)                 |
+| `comment-pin`    | [Comment pin](../012-collaboration/comment-pin.md)       |
+| `action-card`    | [Action panel](../012-collaboration/action-panel.md)     |
 
-`isBehaviourShape(kind)` answers membership.
+`isBehaviourShape(kind)` answers membership. The portal, the temperature check and the decision record were members;
+they are [diagram kinds Plan has no](../009-elements/retired-kinds.md).
 
 ## What the family decides
 

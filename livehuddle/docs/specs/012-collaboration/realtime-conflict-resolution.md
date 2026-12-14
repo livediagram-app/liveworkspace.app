@@ -155,7 +155,7 @@ cache, not a second writer. Two later additions put the room on the
 persistence path without making it hold the document: the tab PUT merges the
 room's collaboration ledger in before writing
 ([Collaboration race hardening](collab-race-hardening.md#the-store-does-not-overwrite-multi-writer-fields)), and Q&A board writes are performed
-by the room itself, one at a time ([Q&A board](qa-board.md)).
+by the room itself, one at a time ([Q&A board](../../../../livediagram/docs/specs/012-collaboration/qa-board.md)).
 
 ### A malformed op
 

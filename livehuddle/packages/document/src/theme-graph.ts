@@ -120,10 +120,10 @@ function rederivePresetForTheme(el: Element, theme: ThemeDefinition): Element | 
 export function recolourElementsForTheme(elements: Element[], theme: ThemeDefinition): Element[] {
   const branches = theme.palette ? branchMapFor('recolour', theme, elements) : null;
   return elements.map((el) =>
-    // A quick-swatch binding (docs/specs/008-canvas/quick-style-panel.md) is re-read last, from the theme
+    // A quick-swatch binding (livediagram/docs/specs/008-canvas/quick-style-panel.md) is re-read last, from the theme
     // itself, so a slot is one colour whatever branch the element sits on.
     rederiveQuickSwatches(
-      // An element bound to a preset (docs/specs/010-palette/style-presets.md) takes the preset's variant for
+      // An element bound to a preset (livediagram/docs/specs/010-palette/style-presets.md) takes the preset's variant for
       // this theme, not the plain branch / base colours — so a template's Bold
       // key element stays Bold in whatever theme it's built with.
       rederivePresetForTheme(el, theme) ??
@@ -150,7 +150,7 @@ export function switchThemeElements(
   const nextBranches = next.palette ? branches : null;
   return elements.map((el) =>
     rederiveQuickSwatches(
-      // Preset-bound elements (docs/specs/010-palette/style-presets.md) re-derive their preset for the new
+      // Preset-bound elements (livediagram/docs/specs/010-palette/style-presets.md) re-derive their preset for the new
       // theme instead of being preserved as a manual override: picking a new
       // theme moves a Bold-preset shape, or a Banded table, to that theme's
       // version of the look rather than stranding it on the old colours.

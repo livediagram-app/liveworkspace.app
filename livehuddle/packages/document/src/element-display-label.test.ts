@@ -3,7 +3,7 @@ import type { BoxedElement } from './index';
 import { elementDisplayLabel } from './element-display-label';
 
 // Shared by the Collaborate Panel and the api's collaboration index
-// (docs/specs/013-workspace/inbox.md §2.1), so a change here changes what BOTH surfaces call a row.
+// (livediagram/docs/specs/013-workspace/inbox.md §2.1), so a change here changes what BOTH surfaces call a row.
 
 const shape = (label: string | undefined): BoxedElement =>
   ({

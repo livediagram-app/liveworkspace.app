@@ -35,8 +35,7 @@ type RailItem =
   // A session vote with this many dots each, cast on the board's cards (docs/specs/012-collaboration/session-tools.md
   // "Voting on Plan cards").
   | { kind: 'vote'; dots: number }
-  | { kind: 'picker'; label: string }
-  | { kind: 'temperature'; label: string };
+  | { kind: 'picker'; label: string };
 
 // A Sheet made from a template start (plan-templates.md "Spreadsheet templates"), on the canvas at this size or
 // filling its tab.
@@ -397,7 +396,6 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
             'Archive the notes when done',
           ]),
         },
-        { kind: 'temperature', label: 'How did the sprint feel?' },
         { kind: 'timer', minutes: 5 },
         { kind: 'vote', dots: 5 },
       ],

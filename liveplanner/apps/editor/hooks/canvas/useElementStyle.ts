@@ -17,7 +17,6 @@
 // burst through `checkpointBurst`.
 // Keeping that policy in one file makes it auditable.
 
-import { useSequenceSetters } from '@/hooks/canvas/useSequenceSetters';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import {
   bringElementsToFrontLayer,
@@ -103,9 +102,6 @@ export function useElementStyle(deps: EditorElementStyleDeps) {
     activeTab,
     readSelection,
   });
-
-  // The sequence diagram dialog's writes (docs/specs/009-elements/sequence-diagram.md).
-  const sequence = useSequenceSetters({ commit });
 
   const textStyle = useTextStyleSetters({
     currentSelectionIds,
@@ -263,7 +259,6 @@ export function useElementStyle(deps: EditorElementStyleDeps) {
     ...shapeStyle,
     ...textStyle,
     ...colorStyle,
-    sequence,
     toggleLockSelected,
     toggleAspectLockSelected,
     bringSelectedToFront,

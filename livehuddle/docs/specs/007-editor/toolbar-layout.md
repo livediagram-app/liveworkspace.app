@@ -151,7 +151,7 @@ under the pointer as a category is switched.
   its own button beside it: putting a question to the room is the session's main act, not one of its tools.
 - **The bar:** Shapes, Write, Draw · Layout · Ask, Session · Icons, Stickers, Media · Data.
 
-  Library joins after Shapes while the person has a [shape library](../013-workspace/shape-libraries.md) to place
+  Library joins after Shapes while the person has a [shape library](../../../../livediagram/docs/specs/013-workspace/shape-libraries.md) to place
   from, as My shapes does in the picker.
 
 - **Names fit or go.** The bar shows its names while the strip, named, fits the room the centred strip may take
@@ -232,7 +232,7 @@ Shapes`; `Pens`, `Outlines`, `Connectors`; `Layout and Parts`; `Charts`, `Meters
 
 ### A tile's side panel
 
-A tile with presets (Card, Badge: [Card presets](../009-elements/card.md); the Room, Corridor, Door and Rug:
+A tile with presets (Card, Badge: [Card presets](../../../../livediagram/docs/specs/009-elements/card.md); the Room, Corridor, Door and Rug:
 [Room presets](../009-elements/office.md#room-presets), [Corridor](../009-elements/corridor.md),
 [Door types](../009-elements/room-builder.md#door-types), [Rug types](../009-elements/office.md#rug-types)) opens a **side panel** (there are no category openers: the opener action went in Work Tracker #583): a
 second popover beside the flyout, lined up with the tile, so the flyout stays open behind it as a submenu's parent

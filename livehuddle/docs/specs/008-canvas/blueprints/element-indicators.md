@@ -1,6 +1,6 @@
 # Element indicators: blueprint
 
-Derived from [Element indicators](../element-indicators.md). Defaults in [DEFAULTS.md](DEFAULTS.md).
+Derived from [Element indicators](../../../../../livediagram/docs/specs/008-canvas/element-indicators.md). Defaults in [DEFAULTS.md](DEFAULTS.md).
 
 ## Domain and naming
 

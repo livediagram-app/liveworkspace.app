@@ -94,7 +94,7 @@ data = ?` (`apps/api/src/db/tabs.ts:422`). `tabs.updated_at` exists for a cheap 
   keeps the model's own node ids (`graphToElements` in `graph-authoring.ts`). So a CLI may let the
   agent name new elements (`id=verify`), and must abbreviate UUIDs for display.
 - **Arrows pin to anchors on sixteen compass points** and **auto-rebind** to the facing side when
-  their ends move ([Arrow anchors](../../specs/008-canvas/arrow-anchors.md);
+  their ends move ([Arrow anchors](../../../../livediagram/docs/specs/008-canvas/arrow-anchors.md);
   `rebindArrowAnchorsAfterMove` in `arrow-rebind.ts`, `bestAnchorTowards` in `anchor-choice.ts`).
   An agent should never have to choose an anchor.
 - **Frame and lane membership is spatial, not a parent pointer.** A node belongs to the smallest
@@ -653,4 +653,4 @@ When this becomes a spec, the deltas are:
   `apps/api/src/routes/document-subresource-routes.ts`, `apps/api/src/db/tabs.ts`,
   [API app](../../specs/015-api/api.md), [MCP server](../../../../livediagram/docs/specs/015-api/mcp-server.md),
   [Realtime conflict resolution](../../specs/012-collaboration/realtime-conflict-resolution.md),
-  [Arrow anchors](../../specs/008-canvas/arrow-anchors.md), [Layout cleanup](../../specs/008-canvas/layout-cleanup.md)
+  [Arrow anchors](../../../../livediagram/docs/specs/008-canvas/arrow-anchors.md), [Layout cleanup](../../specs/008-canvas/layout-cleanup.md)

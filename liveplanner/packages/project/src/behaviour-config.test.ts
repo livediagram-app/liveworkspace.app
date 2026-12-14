@@ -15,7 +15,7 @@ import {
 
 describe('fixed-size shapes', () => {
   it('names the controls that never take resize handles', () => {
-    for (const kind of ['session-button', 'badge']) {
+    for (const kind of ['session-button']) {
       expect(isFixedSizeShape(kind)).toBe(true);
     }
     expect(isFixedSizeShape('rectangle')).toBe(false);

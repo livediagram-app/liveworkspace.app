@@ -1,4 +1,4 @@
-// A turn stored on an element that does not turn (docs/specs/009-elements/annotations.md, an annotation marker;
+// A turn stored on an element that does not turn (livediagram/docs/specs/009-elements/annotations.md, an annotation marker;
 // furniture), dropped where stored elements enter (./stored-elements): from storage, a peer, a paste or an
 // agent's write. The canvas and the export draw such an element upright (`rotationOf`), but anchors, resizing, the
 // eraser, the Excalidraw export and the agents' views read the field itself, so a stored turn put arrows, handles

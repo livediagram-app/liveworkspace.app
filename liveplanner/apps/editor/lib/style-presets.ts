@@ -37,16 +37,13 @@ import {
   type Padding,
   type ShapeKind,
   takesChartPalette,
-  isLegendShape,
   supportsRotation,
   type ChartPaletteId,
-  type CodeThemeId,
   type ShapeMarker,
   type TextAlignX,
   type TextAlignY,
   type TextSize,
   type TextSizePreset,
-  withInlineIcon,
 } from '@liveplanner/project';
 import type { ShapeColorPreset } from './themes';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
@@ -104,19 +101,10 @@ export function applyTablePresetToEl(el: Element, p: TablePreset): Element {
 // A chart's palette (docs/specs/009-elements/pie-chart.md). One field, like the code block's scheme: the
 // ramp is resolved at render, so this never touches the data and a slice the
 // user coloured deliberately keeps its colour.
-// A Legend takes one too, from its Legend section, so a legend and a chart set to the same palette stay in step;
-// `null` puts either back on the theme's ramp.
+// `null` puts it back on the theme's ramp.
 export function applyChartPaletteToEl(el: Element, id: ChartPaletteId | null): Element {
-  if (el.type !== 'shape' || !(takesChartPalette(el.shape) || isLegendShape(el.shape))) return el;
+  if (el.type !== 'shape' || !takesChartPalette(el.shape)) return el;
   return { ...el, chartPalette: id ?? undefined };
-}
-
-// A code block's colour scheme (docs/specs/009-elements/code-block.md). Its own kind of preset: the card
-// paints from the scheme and takes no element colours, so this writes one
-// field and nothing else. A no-op on anything that is not a code block.
-export function applyCodeThemeToEl(el: Element, id: CodeThemeId): Element {
-  if (el.type !== 'shape' || el.shape !== 'code-block') return el;
-  return { ...el, codeTheme: id };
 }
 
 // ── Granular single-field transforms ────────────────────────────────────
@@ -196,12 +184,10 @@ export function applyArrowheadColorToEl(el: Element, color: string): Element {
 }
 
 // The heading band's fill, for the elements that HAVE a heading distinct from
-// their body: a table's header row and a lane's title gutter. A no-op on
-// anything else, so a multi-selection containing a mix only paints the ones
+// their body: a table's header row. A no-op on anything else, so a multi-selection containing a mix only paints the ones
 // with a heading rather than parking a dead field on the rest.
 export function applyHeaderFillToEl(el: Element, color: string): Element {
   if (el.type === 'table') return { ...el, headerFill: color, tablePreset: undefined };
-  if (el.type === 'shape' && el.shape === 'lane') return { ...el, headerFill: color };
   return el;
 }
 
@@ -329,7 +315,9 @@ export function applyPaddingToEl(el: Element, padding: Padding): Element {
 // shapes only — the dedicated 'icon' shape has no inline-icon slot. Mirrors
 // dropIconOnElement in useInlineIconMutators.
 export function applyInlineIconToEl(el: Element, iconId: string, position: IconPosition): Element {
-  return el.type === 'shape' && el.shape !== 'icon' ? withInlineIcon(el, iconId, position) : el;
+  return el.type === 'shape' && el.shape !== 'icon'
+    ? { ...el, iconId, iconPosition: position }
+    : el;
 }
 
 // Apply a line preset (pattern × thickness × optional flow) to an arrow. A

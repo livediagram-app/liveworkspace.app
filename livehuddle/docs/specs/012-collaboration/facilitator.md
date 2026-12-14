@@ -43,7 +43,7 @@ upgrade the api resolves the visitor's role and forwards only
 
 So the two obvious ways to name a facilitator both fail. A **presence id** is
 minted per socket, so it dies on every refresh. The **participant key**
-([Per-participant responses](participant-responses.md)) is client-claimed and relayed unchanged: the room's own comment
+([Per-participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md)) is client-claimed and relayed unchanged: the room's own comment
 says holding it grants nothing, which stops being true the moment it grants the
 baton.
 
@@ -159,12 +159,12 @@ one click.
 
 ### Two elements this changes
 
-**Reveal zone ([Reveal zone](../009-elements/reveal-zone.md))** is per-viewer today: `revealedIds` is local state,
+**Reveal zone ([Reveal zone](../../../../livediagram/docs/specs/009-elements/reveal-zone.md))** is per-viewer today: `revealedIds` is local state,
 "a property of having looked", lost on reload. Gating a purely local act would
 be meaningless, so with a facilitator present the lift becomes **a room-wide
 act**: the facilitator lifts the cover and everybody sees behind it, which is
 what "now let's look at the answers" means in a session. With no facilitator it
-stays exactly as it is, per-viewer. That is a real change to [Reveal zone](../009-elements/reveal-zone.md) and needs
+stays exactly as it is, per-viewer. That is a real change to [Reveal zone](../../../../livediagram/docs/specs/009-elements/reveal-zone.md) and needs
 its spec amended alongside this one.
 
 **Bring Focus ([Bring Focus](bring-focus.md))** currently says, in as many words, that anyone in the

@@ -151,52 +151,6 @@ export function checkMark(cx: number, cy: number, size: number, color: string, w
   return `<path d="M ${p(3.5, 8.5)} L ${p(6.5, 11.5)} L ${p(12.5, 4.5)}" fill="none" stroke="${xmlEscape(color)}" stroke-width="${r2(width)}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
-/** One of the Temperature check's faces (TEMPERATURE_FACE_MOUTHS), centred at
- *  (cx, cy), `size` across, value 1..5. */
-export function moodFace(
-  cx: number,
-  cy: number,
-  size: number,
-  value: number,
-  color: string,
-  mouths: readonly string[],
-): string {
-  const u = size / 16;
-  const mouth = mouths[Math.min(4, Math.max(0, value - 1))]!;
-  return (
-    `<g transform="translate(${r2(cx - 8 * u)} ${r2(cy - 8 * u)}) scale(${r2(u)})" fill="none" stroke="${xmlEscape(color)}" stroke-width="${r2(1.5 / u)}" stroke-linecap="round" stroke-linejoin="round">` +
-    `<circle cx="8" cy="8" r="6.4"/>` +
-    `<circle cx="5.9" cy="6.6" r=".75" fill="${xmlEscape(color)}" stroke="none"/>` +
-    `<circle cx="10.1" cy="6.6" r=".75" fill="${xmlEscape(color)}" stroke="none"/>` +
-    `<path d="${mouth}"${value === 5 ? ` fill="${xmlEscape(color)}" fill-opacity="0.25"` : ''}/>` +
-    `</g>`
-  );
-}
-
-/** A soft radial glow of `color` from a corner of the box (0..1 fractions),
- *  as the Decision record paints behind its content. The id
- *  must be unique in the project, so pass the element's. */
-export function glow(
-  id: string,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  color: string,
-  at: { cx: number; cy: number },
-  opacity: number,
-  rx = 0,
-): string {
-  const gid = `glow-${xmlEscape(id)}`;
-  return (
-    `<defs><radialGradient id="${gid}" cx="${at.cx}" cy="${at.cy}" r="1">` +
-    `<stop offset="0" stop-color="${xmlEscape(color)}" stop-opacity="${opacity}"/>` +
-    `<stop offset="0.6" stop-color="${xmlEscape(color)}" stop-opacity="0"/>` +
-    `</radialGradient></defs>` +
-    `<rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" rx="${r2(rx)}" fill="url(#${gid})"/>`
-  );
-}
-
 // The advance estimate the wrapping below works to: a character is about
 // half an em wide in the faces the canvas ships.
 const CHAR_EM = 0.52;

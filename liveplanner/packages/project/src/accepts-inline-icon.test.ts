@@ -12,28 +12,8 @@ import type { ShapeKind } from './index';
 describe('acceptsInlineIcon', () => {
   it('refuses every kind that draws its own face', () => {
     const own = ([...SHAPE_KINDS] as ShapeKind[]).filter(hasOwnFace);
-    expect(own.length).toBeGreaterThan(5);
+    expect(own.length).toBeGreaterThan(3);
     for (const kind of own) expect(acceptsInlineIcon(createShape(kind, 0, 0)), kind).toBe(false);
-  });
-
-  it('refuses a face drawn whole with no place for an icon, so a dropped icon is never swallowed', () => {
-    for (const kind of [
-      'badge',
-      'step',
-      'layer-stack',
-      'pyramid',
-      'cycle',
-      'hub',
-      'onion',
-      'chevrons',
-      'sequence',
-      'diagram-key',
-      'tab-window',
-    ] as const)
-      expect(acceptsInlineIcon(createShape(kind, 0, 0)), kind).toBe(false);
-    const person = { ...createShape('mind-node', 0, 0), mindLook: 'person' } as never;
-    expect(acceptsInlineIcon(person)).toBe(false);
-    expect(acceptsInlineIcon(createShape('mind-node', 0, 0))).toBe(true);
   });
 
   it('still folds into an ordinary shape', () => {
@@ -43,11 +23,7 @@ describe('acceptsInlineIcon', () => {
 });
 
 describe('positionsInlineIcon', () => {
-  it('takes an icon on a card, callout, header or boundary but leaves its place to the kind', () => {
-    for (const kind of ['card', 'callout', 'site-header', 'boundary'] as const) {
-      expect(acceptsInlineIcon(createShape(kind, 0, 0)), kind).toBe(true);
-      expect(positionsInlineIcon(createShape(kind, 0, 0)), kind).toBe(false);
-    }
+  it('leaves an icon its place on an ordinary shape, not on an icon', () => {
     expect(positionsInlineIcon(createShape('square', 0, 0))).toBe(true);
     expect(positionsInlineIcon(createShape('icon', 0, 0))).toBe(false);
   });

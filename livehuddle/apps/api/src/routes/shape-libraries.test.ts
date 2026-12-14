@@ -13,7 +13,7 @@ import type { Env } from '../types';
 import type { RouteContext } from './context';
 import { handleShapeLibraries, SHAPE_PREVIEWS_MAX_BYTES, shapePreviews } from './shape-libraries';
 
-// handleShapeLibraries (docs/specs/013-workspace/blueprints/shape-libraries.md "Interfaces and
+// handleShapeLibraries (livediagram/docs/specs/013-workspace/blueprints/shape-libraries.md "Interfaces and
 // contracts"): each person's libraries in their own store, read-only since Work Tracker #515 (the
 // cap, size budget and name rules live in the store's own tests). Runs against real PersonStores
 // on node:sqlite.

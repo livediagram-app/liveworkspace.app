@@ -128,7 +128,7 @@ describe('comment-rekey when the server copy arrived first (docs/specs/012-colla
   });
 });
 
-describe('comment-react (docs/specs/012-collaboration/comment-reactions.md)', () => {
+describe('comment-react (livediagram/docs/specs/012-collaboration/comment-reactions.md)', () => {
   const withThread = () =>
     card({ commentThread: { comments: [comment('c1'), comment('c2')], resolved: false } });
   const react = (by: string, on = true, commentId = 'c1'): ElementDelta => ({

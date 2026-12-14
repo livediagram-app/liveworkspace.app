@@ -9,7 +9,7 @@ import {
   serverNewUrl,
 } from './fixtures';
 
-// A pasted or imported board's named stock colours draw in the board's version (docs/specs/023-draw-mode/draw-mode.md
+// A pasted or imported board's named stock colours draw in the board's version (livediagram/docs/specs/023-draw-mode/draw-mode.md
 // "Imported and pasted content"). The quick style panel's rows on such a selection (Marker colour and width, "6
 // elements") were a whiteboard's, and no board is a whiteboard since Draw mode went; the colours stay. Dark mode.
 

@@ -5,8 +5,8 @@ card are one thing seen in two places. The **Actions board** collects every assi
 ([Assigned actions](../012-collaboration/assigned-actions.md), [The Action Panel](../012-collaboration/action-panel.md)):
 add an action anywhere and its card is on the board; move the card to Done and the action on the canvas is ticked.
 
-The Decisions board (collecting [Decision records](../012-collaboration/decision-record.md)) is the next linked board
-and builds on the same link; it is specified when it is built.
+Plan has no decision record ([Decision record](../012-collaboration/decision-record.md)), so there is no Decisions
+board.
 
 ## Why
 

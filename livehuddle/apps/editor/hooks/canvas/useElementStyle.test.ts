@@ -120,7 +120,7 @@ describe('useElementStyle shape markers (docs/specs/009-elements/shape-markers.m
   });
 });
 
-describe('useElementStyle shape style presets (docs/specs/010-palette/style-presets.md)', () => {
+describe('useElementStyle shape style presets (livediagram/docs/specs/010-palette/style-presets.md)', () => {
   it('applies a style preset (colour + matching border) in one step', () => {
     const a = createShape('focus-button', 0, 0);
     const { style, result } = harness([a], new Set([a.id]));
@@ -147,10 +147,10 @@ describe('useElementStyle shape style presets (docs/specs/010-palette/style-pres
     expect(el.fillColor).toBe('#fee2e2');
     expect(el.strokeColor).toBe('#ef4444');
     expect(el.textColor).toBe('#7f1d1d');
-    // A preset is one complete look now: it stamps the border too (docs/specs/010-palette/style-presets.md).
+    // A preset is one complete look now: it stamps the border too (livediagram/docs/specs/010-palette/style-presets.md).
     expect(el.strokeWidth).toBe('thick');
     expect(el.strokeStyle).toBe('solid');
-    // Radius stays the user's own choice (docs/specs/010-palette/style-presets.md): presets never stamp it.
+    // Radius stays the user's own choice (livediagram/docs/specs/010-palette/style-presets.md): presets never stamp it.
     expect(el.borderRadius).toBeUndefined();
     // The preset id is recorded so a theme change can re-derive it.
     expect(el.colorPreset).toBe('bold');
@@ -180,7 +180,7 @@ describe('useElementStyle shape style presets (docs/specs/010-palette/style-pres
     expect(el.strokeWidth).toBeUndefined();
     expect(el.strokeStyle).toBeUndefined();
     expect(el.borderRadius).toBeUndefined();
-    // Reset also drops the colour-preset binding (docs/specs/010-palette/style-presets.md).
+    // Reset also drops the colour-preset binding (livediagram/docs/specs/010-palette/style-presets.md).
     expect(el.colorPreset).toBeUndefined();
   });
 

@@ -62,15 +62,15 @@ const SHAPE_TOKENS: Record<string, string> = {
   // copied stat row lands in the same dashboard row as a dropped one.
   banner: 'Banner',
   callout: 'Callout',
-  // The card (docs/specs/009-elements/card.md); a Callout placed from its tile reports as a Card.
+  // The card (livediagram/docs/specs/009-elements/card.md); a Callout placed from its tile reports as a Card.
   card: 'Card',
-  // Badge and Step number (docs/specs/009-elements/badge.md).
+  // Badge and Step number (livediagram/docs/specs/009-elements/badge.md).
   badge: 'Badge',
   step: 'Step',
   'pointer-note': 'PointerNote',
   'diagram-key': 'DiagramKey',
   stack: 'Stack',
-  // Boundary (docs/specs/009-elements/boundary.md).
+  // Boundary (livediagram/docs/specs/009-elements/boundary.md).
   boundary: 'Boundary',
   'stat-row': 'StatRow',
   process: 'ProcessSteps',

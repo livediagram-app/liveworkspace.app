@@ -12,7 +12,7 @@ import {
   runFontPx,
 } from '@liveworkspace/model-core/label-font';
 
-describe('legendFontPx (docs/specs/009-elements/pie-chart.md)', () => {
+describe('legendFontPx (livediagram/docs/specs/009-elements/pie-chart.md)', () => {
   it('reads larger than the old fixed 11px chart key by default', () => {
     expect(legendFontPx(undefined)).toBe(LEGEND_FONT_PX.md);
     expect(legendFontPx(undefined)).toBeGreaterThan(11);

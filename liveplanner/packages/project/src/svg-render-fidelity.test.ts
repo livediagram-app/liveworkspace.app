@@ -37,11 +37,6 @@ describe('Behaviour face export', () => {
     expect(watch).toContain('r="10"');
   });
 
-  it('draws a portal as its lit ring when paired, and dim when not', () => {
-    expect(svgOf(shape('portal', { portalTarget: 'x' }))).toContain('stop-opacity="0.95"');
-    expect(svgOf(shape('portal'))).toContain('stop-opacity="0.35"');
-  });
-
   it('draws an arrow whose stored head shape this build does not know with the default head', () => {
     const a = createShape('square', 0, 0);
     const b = createShape('square', 300, 0);
@@ -71,16 +66,6 @@ describe('Behaviour face export', () => {
     expect(svg).toMatch(/fill="#[0-9a-f]{6}" fill-opacity="0.14"/);
     expect(svg).toContain('>Sam<');
     expect(svg).toContain('>Spin Again<');
-  });
-
-  it('starts a page label under the masthead, and turns back its corner', () => {
-    const el = shape('page', { label: 'Body', pageTitle: 'Doc', pageSubtitle: 'Sub' });
-    const svg = svgOf(el, '#0d121a');
-    const bodyY = Number(/<text x="[\d.]+" y="([\d.]+)"[^<>]*font-size="14"/.exec(svg)?.[1]);
-    const ruleY = Number(/<path d="M 26 ([\d.]+) L/.exec(svg)?.[1]);
-    expect(bodyY).toBeGreaterThan(ruleY);
-    // The cut corner shows the paper under the page.
-    expect(svg).toContain('fill="#0d121a"/><path');
   });
 });
 

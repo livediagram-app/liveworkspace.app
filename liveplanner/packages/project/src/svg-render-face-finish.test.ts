@@ -11,7 +11,7 @@ import { svgMarkerFace, svgProfessionalFace } from './svg-render-face-finish';
 
 // docs/specs/008-canvas/finish.md "Faces".
 describe('faceFinishOf', () => {
-  const board = { ...createShape('layer-stack', 0, 0), id: 'b' };
+  const board = { ...createShape('picker', 0, 0), id: 'b' };
   const square = { ...createShape('square', 0, 0), id: 's' };
 
   it('names the finish of a face that draws its own parts', () => {
@@ -26,8 +26,8 @@ describe('faceFinishOf', () => {
   });
 
   it("lets an element's own corner win over Professional's square corners", () => {
-    expect(faceFinishOf({ ...board, borderRadius: 'lg' }, 'professional')).toBeUndefined();
-    expect(faceFinishOf({ ...board, borderRadius: 'lg' }, 'marker')).toBe('marker');
+    expect(faceFinishOf({ ...board, borderRadius: 'none' }, 'professional')).toBeUndefined();
+    expect(faceFinishOf({ ...board, borderRadius: 'none' }, 'marker')).toBe('marker');
   });
 });
 
@@ -83,14 +83,6 @@ describe('svgProfessionalFace', () => {
     expect(svgProfessionalFace('<circle r="9" stroke-width="2"/><path stroke-width="3"/>')).toBe(
       '<circle r="9" stroke-width="1"/><path stroke-width="3"/>',
     );
-  });
-
-  it("squares a layer stack's bands in the export", () => {
-    const stack = { ...createShape('layer-stack', 0, 0), id: 'ls' };
-    const flexible = svgBoxed(stack, {});
-    const professional = svgBoxed(stack, { tabFinish: 'professional' });
-    expect(flexible).toMatch(/rx="8"/);
-    expect(professional).not.toMatch(/rx="8"/);
   });
 });
 

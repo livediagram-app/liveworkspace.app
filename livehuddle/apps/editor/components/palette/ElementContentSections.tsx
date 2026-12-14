@@ -20,7 +20,7 @@ type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
 // The lower, content / metadata sections of the single-element context menu:
 // Image and Link. Assign Action, Comments, Link and Note left livehuddle, and with them the
-// quick bar (docs/specs/008-canvas/element-menu-quick-bar.md). Split out of EditorContextMenu;
+// quick bar (livediagram/docs/specs/008-canvas/element-menu-quick-bar.md). Split out of EditorContextMenu;
 // shares the accordion + colour scaffolding via props so only one section
 // opens at a time across the whole menu.
 type ElementContentSectionsProps = {
@@ -136,7 +136,7 @@ export function ElementContentSections({
           ) : null}
         </MenuAccordionSection>
       ) : null}
-      {/* Link: set / change / remove a link-card's destination (docs/specs/009-elements/link-cards.md). */}
+      {/* Link: set / change / remove a link-card's destination (livediagram/docs/specs/009-elements/link-cards.md). */}
       {target.type === 'link-card' ? (
         <MenuAccordionSection title="Link" icon={<LinkMenuIcon />} {...sectionProps('link')}>
           {hasLink ? (

@@ -1,4 +1,4 @@
-import { usePortalSetters } from '@/hooks/canvas/usePortalSetters';
+import { useBehaviourSetters } from '@/hooks/canvas/useBehaviourSetters';
 import { useElementSelectionActions } from '@/hooks/canvas/useElementSelectionActions';
 import { useElementStyle } from '@/hooks/canvas/useElementStyle';
 import { useStylePreview } from '@/hooks/canvas/useStylePreview';
@@ -18,7 +18,7 @@ import type { EditorTabToolsSlice } from './useEditorTabTools';
 // view (editor-view.ts), read. Its hooks run in the order they did in the one hook this was split from, so the
 // effects keep their order.
 //
-// Selection actions (delete, duplicate, lock, stack), element style, portal links, and the hover previews of
+// Selection actions (delete, duplicate, lock, stack), element style, the Behaviour settings, and the hover previews of
 // styles and Tidy Up.
 export function useEditorStyle(
   selectionSlice: EditorSelectionSlice,
@@ -91,7 +91,6 @@ export function useEditorStyle(
     sendSelectedToBack,
     setTextSizeSelected,
     setTextAlignSelected,
-    setLaneUprightTitleSelected,
     setFontSelected,
     toggleTextStyleSelected,
     setFillColorSelected,
@@ -128,23 +127,7 @@ export function useEditorStyle(
     setMarkerSizeSelected,
     appendTableRowSelected,
     appendTableColumnSelected,
-    setCodeSelected,
-    setCodeWrapSelected,
-    setLegendItemsSelected,
-    setPageHeading,
-    setWebRows,
-    appendWebRowTo,
-    setWebRowsSelected,
-    setHeroCaptionLine,
     setHeroCaptionSelected,
-    setChecklistItemsSelected,
-    setDecisionStatusSelected,
-    setDecisionDateSelected,
-    setDecisionDriversSelected,
-    setRatingSelected,
-    setRatingAnimSelected,
-    setRatingAnimSpeedSelected,
-    setRatingAnimRepeatSelected,
     setPieDataSelected,
     setPieAnimSelected,
     setPieAnimSpeedSelected,
@@ -157,16 +140,11 @@ export function useEditorStyle(
     setChartTypeSelected,
     unlinkChartSelected,
     setLineDataSelected,
-    sequence,
     resetShapeStyleSelected,
     resetArrowStyleSelected,
     setArrowFlowSelected,
     setIconAnimationSelected,
     setIconAnimationSpeedSelected,
-    setProgressSelected,
-    setProgressAnimSelected,
-    setProgressAnimSpeedSelected,
-    setProgressAnimRepeatSelected,
     setFlowSpeedSelected,
     setIconAnimationRepeatSelected,
     setFlowRepeatSelected,
@@ -185,24 +163,18 @@ export function useEditorStyle(
     checkpointBurst,
   });
 
-  // Portal links (docs/specs/009-elements/portal-element.md) live off the style hook: a link can point at a
-  // portal on ANOTHER tab, so these setters need the whole tab list and a
-  // tabs-wide commit rather than the active tab's element mapper.
+  // The session button's and picker's settings (docs/specs/012-collaboration/session-button.md, picker.md).
   const {
-    setPortalTargetSelected,
-    setPortalNameSelected,
-    createLinkedPortal,
     setSessionConfigSelected,
     setPickerSourceSelected,
     setPickerOptionsSelected,
     setPickerRemoveDrawnSelected,
-  } = usePortalSetters({
+  } = useBehaviourSetters({
     currentSelectionIds,
     contextTargetId: contextMenu?.mode === 'element' ? contextMenu.elementId : null,
     commitTabs,
     tabs,
     activeId,
-    setSelectedId,
   });
 
   // Hover-to-preview for the style-preset tiles (docs/specs/010-palette/style-presets.md): hovering a preset on
@@ -223,8 +195,6 @@ export function useEditorStyle(
     previewIconAnimation,
     commitIconAnimation,
     previewFillColor,
-    previewCodeTheme,
-    commitCodeTheme,
     previewTablePreset,
     commitTablePreset,
     previewChartPalette,
@@ -295,7 +265,6 @@ export function useEditorStyle(
   return {
     appendTableColumnSelected,
     appendTableRowSelected,
-    appendWebRowTo,
     assessCleanupKind,
     bringSelectedToFront,
     burstSelectedStyle,
@@ -307,7 +276,6 @@ export function useEditorStyle(
     commitBorderStroke,
     commitBorderStyle,
     commitChartPalette,
-    commitCodeTheme,
     commitElementStyle,
     commitFillColor,
     commitFinish,
@@ -330,7 +298,6 @@ export function useEditorStyle(
     commitTextAlign,
     commitTextColor,
     commitTextSize,
-    createLinkedPortal,
     deleteMultiSelected,
     deleteSelected,
     duplicateMultiSelected,
@@ -345,7 +312,6 @@ export function useEditorStyle(
     previewBorderStyle,
     previewChartPalette,
     previewCleanup,
-    previewCodeTheme,
     previewElementStyle,
     previewFillColor,
     previewFinish,
@@ -374,7 +340,6 @@ export function useEditorStyle(
     resetShapeStyleSelected,
     selectMarquee,
     sendSelectedToBack,
-    sequence,
     setArrowEndsSelected,
     setArrowExactStartSelected,
     setArrowFlowSelected,
@@ -394,32 +359,22 @@ export function useEditorStyle(
     setChartRightAxisSelected,
     setChartTypeSelected,
     setChartValuesSelected,
-    setChecklistItemsSelected,
-    setCodeSelected,
-    setCodeWrapSelected,
-    setDecisionDateSelected,
-    setDecisionDriversSelected,
-    setDecisionStatusSelected,
     setFillColorSelected,
     setFlowRepeatSelected,
     setFlowSpeedSelected,
     setFontSelected,
     setHeaderFillSelected,
-    setHeroCaptionLine,
     setHeroCaptionSelected,
     setIconAnimationRepeatSelected,
     setIconAnimationSelected,
     setIconAnimationSpeedSelected,
     setIconSizeSelected,
     setLabelFillSelected,
-    setLaneUprightTitleSelected,
-    setLegendItemsSelected,
     setLineDataSelected,
     setMarkerSelected,
     setMarkerSizeSelected,
     setOpacitySelected,
     setPaddingSelected,
-    setPageHeading,
     setPickerOptionsSelected,
     setPickerRemoveDrawnSelected,
     setPickerSourceSelected,
@@ -427,16 +382,6 @@ export function useEditorStyle(
     setPieAnimSelected,
     setPieAnimSpeedSelected,
     setPieDataSelected,
-    setPortalNameSelected,
-    setPortalTargetSelected,
-    setProgressAnimRepeatSelected,
-    setProgressAnimSelected,
-    setProgressAnimSpeedSelected,
-    setProgressSelected,
-    setRatingAnimRepeatSelected,
-    setRatingAnimSelected,
-    setRatingAnimSpeedSelected,
-    setRatingSelected,
     setRotationSelected,
     setSessionConfigSelected,
     setShadowSelected,
@@ -450,8 +395,6 @@ export function useEditorStyle(
     setTextAlignSelected,
     setTextColorSelected,
     setTextSizeSelected,
-    setWebRows,
-    setWebRowsSelected,
     spawnConnectSelected,
     stackSelectedBack,
     stackSelectedFront,

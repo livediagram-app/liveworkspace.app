@@ -32,7 +32,7 @@ export type Comment = {
   // so a visitor only ever sees their own author id. Optional so
   // comments written before this field existed still parse.
   authorId?: string;
-  // Teammates this comment @-tags (docs/specs/012-collaboration/comment-mentions.md). The handles also sit in
+  // Teammates this comment @-tags (livediagram/docs/specs/012-collaboration/comment-mentions.md). The handles also sit in
   // `text` as typed; this is who they resolve to. Absent when none.
   mentions?: CommentMention[];
   // Credited from the room (posted live, stored by someone else's save first), so its author id, when it has one,
@@ -41,7 +41,7 @@ export type Comment = {
   // The API token a comment was posted with, for the audit trail (docs/specs/024-agents/agent-presence.md
   // "Attribution"). Server-stamped, kept by every later save, seen only by its author; never sent to a room.
   tokenId?: string;
-  // Who reacted with which of the six emoji (docs/specs/012-collaboration/comment-reactions.md), in the order
+  // Who reacted with which of the six emoji (livediagram/docs/specs/012-collaboration/comment-reactions.md), in the order
   // they did; one each per person, under their public collab key. Absent when none, so older comments read as
   // they always did.
   reactions?: CommentReaction[];
@@ -144,7 +144,7 @@ function elementOpForTheWire(op: unknown): unknown {
 // whatever the frame said. Run after `opForTheWire`, which has already taken
 // any author id out.
 //
-// A reaction (docs/specs/012-collaboration/comment-reactions.md) is stamped the same way: the name the session
+// A reaction (livediagram/docs/specs/012-collaboration/comment-reactions.md) is stamped the same way: the name the session
 // shows, and the collab key its hello published, so nobody reacts in somebody else's name.
 //
 // And the reactor's `person` (their hashed person id, so a closed account's reactions can be found and anonymised) is
@@ -179,7 +179,7 @@ export function stampCommentAuthor(
 
 // The per-element fields that mutate OUTSIDE undo history and therefore
 // need re-grafting onto restored snapshots: comment threads (docs/specs/008-canvas/canvas-and-palette.md),
-// and assigned actions (docs/specs/012-collaboration/assigned-actions.md: Cmd+Z must never silently unassign work). A
+// and assigned actions (livediagram/docs/specs/012-collaboration/assigned-actions.md: Cmd+Z must never silently unassign work). A
 // snapshot from before somebody commented would otherwise take their comment away from the whole room the moment
 // anyone pressed undo.
 //

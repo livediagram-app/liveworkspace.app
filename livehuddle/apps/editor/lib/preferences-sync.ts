@@ -24,7 +24,7 @@ export const PREFERENCES_SERVER_KEY = 'livehuddle:user-preferences:server';
 
 // The blob, trimmed to fit the api's cap: an old blob's hidden-from-Recent list goes first, whole (nothing reads it:
 // Hide from Recent is the index's, docs/specs/013-workspace/hide-from-recent.md), then the least recently used shape
-// picks (docs/specs/023-draw-mode/draw-mode.md "Shape slots").
+// picks (livediagram/docs/specs/023-draw-mode/draw-mode.md "Shape slots").
 export function fitPreferences(prefs: UserPreferences): UserPreferences {
   return fitToCap(prefs, { deadKeys: ['recentExcludedIds'], growableMap: 'whiteboardShapePicks' });
 }

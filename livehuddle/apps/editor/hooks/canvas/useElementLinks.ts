@@ -77,7 +77,7 @@ export function useElementLinks(deps: ElementLinksDeps) {
         return { ...el, link };
       }),
     );
-    // Link-card unfurl (docs/specs/009-elements/link-cards.md): when a URL lands on a link-card, fetch its
+    // Link-card unfurl (livediagram/docs/specs/009-elements/link-cards.md): when a URL lands on a link-card, fetch its
     // preview ONCE here (the setter) and cache it on the element; peers get
     // it via the normal tab sync. Fails soft — the card shows the bare URL. Only a link card draws a preview,
     // so a URL linked from any other element is never sent to the unfurl endpoint.

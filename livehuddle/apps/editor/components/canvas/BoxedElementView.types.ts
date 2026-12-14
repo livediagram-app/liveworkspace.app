@@ -94,7 +94,7 @@ export type BoxedElementViewProps = {
     // Whether a Poster's picture opens the picker too: an Editor's alone (docs/specs/009-elements/poster.md).
     posterPicker?: boolean;
   };
-  // Open the link picker for a link-card element (docs/specs/009-elements/link-cards.md), on double-click.
+  // Open the link picker for a link-card element (livediagram/docs/specs/009-elements/link-cards.md), on double-click.
   // Omitted for read-only viewers.
   onEditLink?: (id: string) => void;
   // Delete a retired element from its placeholder's button (docs/specs/002-project-scope/not-in-livehuddle.md

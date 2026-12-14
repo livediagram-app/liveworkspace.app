@@ -1,10 +1,9 @@
 // Align and Distribute for a plan's canvas (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): the shared
 // write (@liveworkspace/workbench/hooks/canvas/useAlignSelection) bound to liveplanner: what holds still here (locked
-// elements and layers, a stack's members) and the arrow rebind after a move when that preference is on.
+// elements and layers) and the arrow rebind after a move when that preference is on.
 import type { RefObject } from 'react';
 import {
   rebindArrowAnchorsAfterMove,
-  stackedElementIds,
   type Element,
   type ElementId,
   type Layer,
@@ -29,11 +28,9 @@ type AlignDeps = {
 
 export type { AlignSelection };
 
-/** What never moves: a locked element, everything on a locked layer, and what a stack lays out. */
+/** What never moves: a locked element and everything on a locked layer. */
 export function alignHeldIds(elements: Element[], layers: Layer[] | undefined): Set<ElementId> {
-  const held = lockedElementIds(elements, layers);
-  for (const id of stackedElementIds(elements)) held.add(id);
-  return held;
+  return lockedElementIds(elements, layers);
 }
 
 export function useAlignSelection(deps: AlignDeps): AlignSelection {

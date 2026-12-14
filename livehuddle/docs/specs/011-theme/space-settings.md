@@ -13,7 +13,7 @@ them to all tabs in the space."
 
 Until then the floor had a dialog of its own ([Floors](floors.md)), and the weather and the light could not be set at
 all: they followed the Space's id and each viewer's clock ([Sky, light and weather](../008-canvas/sky-and-weather.md)).
-The [Tab Style dialog](canvas-and-theme-dialog.md) stays gone: no themes, looks, fonts or finishes come back with it.
+The [Tab Style dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md) stays gone: no themes, looks, fonts or finishes come back with it.
 
 ## Where it opens
 

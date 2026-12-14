@@ -10,7 +10,7 @@ import { remapTabLinks } from './duplicate';
 import type { Tab } from './index';
 
 // The one part of a stored slide deck livehuddle still reads: each slide's tab, so a copy's deck follows the copy's
-// tabs. livehuddle has no decks (docs/specs/012-collaboration/presentation-mode.md); it carries a stored one for
+// tabs. livehuddle has no decks (livediagram/docs/specs/012-collaboration/presentation-mode.md); it carries a stored one for
 // livediagram, which presents it.
 type StoredDeckTabs = { decks?: { slides?: { tabId: string }[] }[] };
 

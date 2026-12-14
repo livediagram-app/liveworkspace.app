@@ -206,7 +206,7 @@ Four walls round a floor, with a doorway; its name shows on the Room Signs an Ed
 ### Room presets
 
 The Room tile opens rooms of different shapes and sizes to start from, the way the Card tile opens its presets
-([Card presets](card.md#card-presets)): on the Toolbar strip and in the Rooms flyout it is an opener whose side panel
+([Card presets](../../../../livediagram/docs/specs/009-elements/card.md#card-presets)): on the Toolbar strip and in the Rooms flyout it is an opener whose side panel
 lists them, one card each, and each places, drags and previews as the Room tile did (dropped at its own size, lining up
 with its neighbours). Every preset is an ordinary, empty Room (`shape: 'room'`): the room and its Door arrive in one
 change (one undo), to furnish as you like (the owner, 2026-11-18: "I also didn't want the room types in the palette to
