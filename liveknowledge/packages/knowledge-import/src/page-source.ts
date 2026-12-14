@@ -26,8 +26,21 @@ export async function readPageSource(
 }
 
 const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
-// A closing run of `#` is markup only after a space (CommonMark): "# Using C#" keeps its `#`.
-const HEADING = /^#\s+(.*?)(?:\s+#+)?\s*$/;
+const HEADING_OPEN = /^#\s+/;
+const CLOSING_RUN = /(?:^|\s)#+$/;
+
+/**
+ * A `# ` heading's words, or null for any other line. A closing run of `#` is markup only after a space (CommonMark):
+ * "# Using C#" keeps its `#`. Trimmed by hand, in one pass over the line, rather than by a pattern whose backtracking
+ * grows with a long run of spaces (a line of 4,000 spaces took 13 s).
+ */
+export function headingTitle(line: string): string | null {
+  const open = HEADING_OPEN.exec(line);
+  if (!open) return null;
+  const words = line.slice(open[0].length).trimEnd();
+  const closing = CLOSING_RUN.exec(words);
+  return (closing ? words.slice(0, closing.index) : words).trimEnd();
+}
 
 type TitledMarkdown = {
   title: string | null;
@@ -46,7 +59,7 @@ export function titleOfMarkdown(source: string): TitledMarkdown {
   const more = cover ? { cover } : {};
   const lines = source.slice(front.length).replace(/\r\n?/g, '\n').split('\n');
   for (const [index, line] of proseLines(lines)) {
-    const title = HEADING.exec(line)?.[1];
+    const title = headingTitle(line);
     if (!title) continue;
     if (lines.slice(0, index).every((before) => before.trim() === '')) lines.splice(0, index + 1);
     return { title, markdown: lines.join('\n').trim(), ...more };

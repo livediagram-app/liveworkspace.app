@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { archiveOf } from './__fixtures__/archive';
-import { frontMatterTitle } from './page-source';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { frontMatterTitle, headingTitle } from './page-source';
 import { planImport } from './plan';
 
 const tree = (plan: Awaited<ReturnType<typeof planImport>>) =>
@@ -102,6 +103,20 @@ describe('Markdown Folder', () => {
       ['F# and C#', 'Body.'],
       ['Plain', 'Body.'],
     ]);
+  });
+
+  it('reads a heading line in one pass, however long its runs of spaces', () => {
+    expect(headingTitle('# #')).toBe('');
+    expect(headingTitle('#Title')).toBeNull();
+    expect(headingTitle('#\tTabbed  ##  ')).toBe('Tabbed');
+    const spaces = `# a${' '.repeat(20_000)}b`;
+    const hashes = `# a${' #'.repeat(10_000)}b`;
+    // The pattern it replaces took 13 s over 4,000 spaces.
+    const spent = cpuMsOf(() => {
+      expect(headingTitle(spaces)).toBe(spaces.slice(2));
+      expect(headingTitle(hashes)).toBe(hashes.slice(2));
+    });
+    expect(spent).toBeLessThan(cpuBudgetMs(50));
   });
 
   it('takes a page’s title from its front matter when it has no heading, and drops the front matter', async () => {
