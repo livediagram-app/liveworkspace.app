@@ -337,7 +337,10 @@ The editor's tab-scoped Import dialog card, paste and drop stay as they are.
 Every element exports (nothing is dropped), but only geometry, colours, label
 text, links, rotation, opacity and lock survive (`groupIds` is always empty); livediagram-only
 behaviour (animations, markers, notes, comments, actions, non-URL links,
-layers: the list flattens) does not. Export emits `version: 2` with
+layers: the list flattens) does not. The list flattens in the canvas's paint order (layers bottom to top, a frame
+behind its layer-mates, arrows where they sit among the boxes), so what Excalidraw draws on top is what the canvas
+drew on top: in the order of the elements array, a shape put on a bottom layer after the rest came out over them all,
+and an arrow sent behind a box came out over it. Export emits `version: 2` with
 `source: "https://livediagram.app"`, `appState.viewBackgroundColor` from the
 tab's background colour, and an empty `files` map. Kind by kind:
 

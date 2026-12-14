@@ -16,6 +16,7 @@ import {
   defaultTextColor,
   endpointPosition,
   isBoxed,
+  layerBands,
   pathAnchors,
   samplePath,
   arrowPathMidpoint,
@@ -127,7 +128,10 @@ export function tabToExcalidrawText(tab: Tab): string {
     });
   };
 
-  for (const el of tab.elements.filter(isBoxed)) {
+  // Excalidraw also records each arrow on its bound boxes' boundElements (patched on at the end).
+  const boundArrowRefs = new Map<string, { id: string; type: string }[]>();
+
+  const emitBoxed = (el: BoxedElement): void => {
     const fill = el.fillColor ?? defaultFillColor(el);
     const stroke = el.strokeColor ?? defaultStrokeColor(el);
     // Text + annotation don't carry the border presets; they take the defaults.
@@ -159,7 +163,7 @@ export function tabToExcalidrawText(tab: Tab): string {
           lastCommittedPoint: null,
         }),
       );
-      continue;
+      return;
     }
 
     // Freehand strokes keep their real geometry as freedraw / line points.
@@ -180,7 +184,7 @@ export function tabToExcalidrawText(tab: Tab): string {
           lastCommittedPoint: null,
         }),
       );
-      continue;
+      return;
     }
 
     // Silhouette per the degradation table: true ellipses and diamonds keep
@@ -226,7 +230,7 @@ export function tabToExcalidrawText(tab: Tab): string {
           lineHeight: 1.25,
         }),
       );
-      continue;
+      return;
     }
 
     const container = chassis(el, seq++, {
@@ -244,12 +248,10 @@ export function tabToExcalidrawText(tab: Tab): string {
     } else {
       out.push(container);
     }
-  }
+  };
 
-  // Arrows after the boxes (paint order), with bindings for pinned ends.
-  const boundArrowRefs = new Map<string, { id: string; type: string }[]>();
-  for (const el of tab.elements) {
-    if (el.type !== 'arrow') continue;
+  // An arrow, with bindings for pinned ends.
+  const emitArrow = (el: ArrowElement): void => {
     const from = endpointPosition(el.from, tab.elements);
     const to = endpointPosition(el.to, tab.elements);
 
@@ -347,7 +349,17 @@ export function tabToExcalidrawText(tab: Tab): string {
       refs.push({ id: el.id, type: 'arrow' });
       boundArrowRefs.set(b.elementId, refs);
     }
+  };
+
+  // The canvas's paint order (layers bottom to top, a frame behind its layer-mates, arrows where they sit among the
+  // boxes), hidden layers included: every element exports, and what the canvas drew on top stays on top.
+  for (const band of layerBands(tab.elements, tab.layers, { includeHidden: true })) {
+    for (const el of band.elements) {
+      if (el.type === 'arrow') emitArrow(el);
+      else if (isBoxed(el)) emitBoxed(el);
+    }
   }
+
   for (const o of out) {
     const refs = boundArrowRefs.get(o.id as string);
     if (refs) {
