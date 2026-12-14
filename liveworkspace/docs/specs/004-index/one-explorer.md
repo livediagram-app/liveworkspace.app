@@ -1487,7 +1487,9 @@ kinds); several or All show liveworkspace's (owner, 2026-12-12), and the hero's 
 (["What you can make, on Home's hero"](#what-you-can-make-on-homes-hero), Work Tracker 1831). The button shows up to three logos, then a "+N" for
 the rest, and its chevron; on liveworkspace.app's header under 450px, where it shares the row with Product and Support,
 it is the first chosen app's logo alone, with no chevron, in a round button; its name ("Which apps: 5 Apps")
-still says how many (Work Tracker 1786).
+still says how many (Work Tracker 1786). Each logo fills its disc (24px on the button, 20px in the list) whatever
+mark the host hands in: a host's mark has no size of its own, and Safari drew it at 300px, a grey prism over the header,
+the hero's Help and its close on an iPhone (Work Tracker 1832).
 
 #### The Explorer on each app's address (before 2026-12-12)
 
