@@ -159,7 +159,8 @@ away from its own parent. Trees are handled top-down and each displaced tree
 becomes an obstacle itself, so one shove cascades through a column instead of
 moving the pile-up one place down. The obstacles are every node the growth
 added or moved: just the new node in free placement, and the re-laid-out nodes
-in tidy growth.
+in tidy growth. A tree that slides comes to rest clear of every obstacle and of every
+node of the grown map, so it never lands on a sibling below the new node.
 
 Dropping the child below everything instead would keep it clear and put it
 nowhere near its parent, with its connector raking back across the map.

@@ -252,3 +252,66 @@ describe('withMindSubtrees', () => {
     expect([...withMindSubtrees([sq], new Set([sq.id]))]).toEqual([sq.id]);
   });
 });
+
+// docs/specs/009-elements/mind-node.md "Making room": a tree that slides down comes to rest clear of every node, the
+// grown map's own included.
+describe('making room: a shoved tree lands clear of the grown map', () => {
+  const shapes = (els: Element[]) => els.filter((e) => e.type === 'shape') as ShapeElement[];
+  const overlapping = (els: Element[]): string[] => {
+    const ns = shapes(els);
+    const out: string[] = [];
+    for (let i = 0; i < ns.length; i++)
+      for (let j = i + 1; j < ns.length; j++) {
+        const a = ns[i]!;
+        const b = ns[j]!;
+        if (
+          a.x < b.x + b.width &&
+          b.x < a.x + a.width &&
+          a.y < b.y + b.height &&
+          b.y < a.y + a.height
+        )
+          out.push(`${a.id}/${b.id}`);
+      }
+    return out;
+  };
+
+  it('Enter under a tidy map pushes the map parked above past the new node, not onto it', () => {
+    // The only child re-centres upward into the tree parked above it; that tree slid past the moved child
+    // and came to rest exactly on the new sibling below it.
+    let els: Element[] = [node('r', undefined, { x: 0, y: 300 }), node('c1', 'r')];
+    const laid = layoutMindTree(els, 'r', 'tree');
+    els = els.map((e) => (laid.has(e.id) ? { ...e, ...laid.get(e.id)! } : e));
+    const c1 = box(els, 'c1');
+    els.push(node('t', undefined, { x: c1.x, y: c1.y - 90 }));
+    els = apply(els, planMindGrowth(els, 'c1', 'sibling', ids(1))!);
+    expect(overlapping(els)).toEqual([]);
+    expect(box(els, 't').y).toBeGreaterThanOrEqual(box(els, 'n1').y + 60 + MIND_SIBLING_GAP_Y);
+  });
+
+  it('growth and a flow change never leave two maps overlapping', () => {
+    // Seeded walk: two maps, one grown at random, then one of them re-laid out in another flow.
+    const flows = ['tree', 'leftward', 'balanced', 'downward', 'upward', 'bubble'] as const;
+    for (let seed = 1; seed < 80; seed++) {
+      let s = seed;
+      const rand = () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+      let els: Element[] = [
+        node('r', undefined, { x: 400, y: 400 }),
+        node('q', undefined, { x: 400, y: 700 + Math.floor(rand() * 600) }),
+      ];
+      for (let k = 1; k < 12; k++) {
+        const ns = shapes(els);
+        els = apply(
+          els,
+          planMindGrowth(els, ns[Math.floor(rand() * ns.length)]!.id, 'child', ids(k))!,
+        );
+        expect(overlapping(els), `seed ${seed}, growth ${k}`).toEqual([]);
+      }
+      const flow = flows[Math.floor(rand() * flows.length)]!;
+      const re = relayoutMindMap(els, rand() < 0.5 ? 'r' : 'q', flow)!;
+      expect(
+        overlapping(applyMindMoves(els, re.moves, re.reanchored)),
+        `seed ${seed}, ${flow}`,
+      ).toEqual([]);
+    }
+  });
+});

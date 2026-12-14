@@ -215,7 +215,7 @@ export function mindGrowFor<E extends ModelElement>(deps: MindGrowDeps<E>) {
       node = { ...base, ...layout.get(base.id)! };
       const own = layoutMoves(elements, layout, base.id);
       const mapIds = new Set(layout.keys());
-      const pushed = makeRoom(elements, mapIds, [node, ...movedRects(elements, own)]);
+      const pushed = makeRoom(elements, mapIds, [node, ...movedRects(elements, own)], layout);
       moves = [...own, ...toMoves(elements, pushed)];
       reanchored = reanchorMindConnectors(elements, mapIds, flow, layout);
       parentAt = { ...parent, ...layout.get(parent.id)! };
@@ -261,7 +261,7 @@ export function mindGrowFor<E extends ModelElement>(deps: MindGrowDeps<E>) {
     const layout = layoutMindTree(elements, root.id, target, undefined, current, order);
     const own = layoutMoves(elements, layout);
     const mapIds = new Set(layout.keys());
-    const pushed = makeRoom(elements, mapIds, movedRects(elements, own));
+    const pushed = makeRoom(elements, mapIds, movedRects(elements, own), layout);
     return {
       rootId: root.id,
       moves: [...own, ...toMoves(elements, pushed)],
