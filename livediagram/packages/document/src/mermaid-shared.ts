@@ -226,6 +226,36 @@ export function framedClusters(
   return clusters.filter((c) => c.members.length > 0);
 }
 
+// A node written out with a drawn cluster's id keeps the id (edges naming it meant the node); the frame takes a fresh
+// one (`<id><suffix>`, numbered past any taken), so neither is lost to the other's element id: sharing it, the layout
+// drew the cluster's members twice. A parent lists its renamed child by the new id. `frameId` maps each drawn
+// cluster's id as written to its final one, for pointEdgesAtFrames. Call on framedClusters' (nested) output.
+export function framesBesideNodes(
+  framed: GraphCluster[],
+  allClusters: readonly GraphCluster[],
+  nodes: ReadonlyMap<string, unknown>,
+  isChild: (member: string, parent: string) => boolean,
+  suffix: string,
+): { clusters: GraphCluster[]; frameId: (clusterId: string) => string } {
+  const allIds = new Set(allClusters.map((c) => c.id));
+  const renamed = new Map<string, string>();
+  for (const c of framed) {
+    if (!nodes.has(c.id)) continue;
+    let id = `${c.id}${suffix}`;
+    for (let n = 2; nodes.has(id) || allIds.has(id); n += 1) id = `${c.id}${suffix}${n}`;
+    renamed.set(c.id, id);
+  }
+  if (!renamed.size) return { clusters: framed, frameId: (id) => id };
+  return {
+    clusters: framed.map((c) => ({
+      ...c,
+      id: renamed.get(c.id) ?? c.id,
+      members: c.members.map((m) => (isChild(m, c.id) ? (renamed.get(m) ?? m) : m)),
+    })),
+    frameId: (id) => renamed.get(id) ?? id,
+  };
+}
+
 // Mermaid's accessibility statements, `accTitle: …`, `accDescr: …` and the `accDescr { … }` block: they describe the
 // diagram for a screen reader, never a node. Feed each cleaned line through; true while the line is one to skip.
 // `open` carries a block across lines.

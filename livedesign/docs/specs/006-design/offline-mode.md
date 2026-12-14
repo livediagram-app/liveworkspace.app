@@ -464,6 +464,11 @@ the Explorer's Offline view, the Share dialog gate and the move prompt after sig
   after the create. A main that fails to go up takes the cloud copy back (as below) and fails the sync with the local
   copy kept, logged `[offline-sync] library-short, local copy kept`, so no cloud copy is left drawing its instances
   as missing.
+- **The photo and model blobs go up with it** ([Photo store](../031-photo/photo-store.md#offline-mode-designs)):
+  every blob a tab's photos or models name that this browser holds is stored on that tab of the cloud copy after the
+  create (`lib/offline/offline-blob-moves.ts`). A batch that fails takes the cloud copy back and fails the sync with
+  the local copy kept, logged `[offline-sync] blobs-short, local copy kept`. A blob this browser never held (a design
+  taken offline before blobs moved with it) has nothing to send and is logged, not refused.
 - **What went up is what is removed.** The upload takes seconds and the design
   stays editable meanwhile (here or in another tab). The local copy is removed only if
   it still matches what was uploaded (its save time), checked and deleted in one transaction. If it changed, the cloud
@@ -500,6 +505,9 @@ confirmation:
   as `data:` URIs BEFORE the server copy is deleted (the deletion would make
   them "unused" and the retention reaper would eventually take the bytes); an
   incomplete embed aborts the conversion and the design stays on the server.
+- **The photo and model blobs come along** for the same reason: the server delete releases them. Every blob a tab's
+  photos or models name is read from the server and kept in this browser's blob store before the record is written;
+  one that cannot be read aborts the conversion and the design stays on the server.
 - **The personal folder comes along** for the same reason: the
   server row it lives on is about to be deleted. A team design's folder is a
   team folder, which has no place in the personal tree, so it lands at the root of My Work.

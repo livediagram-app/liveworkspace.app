@@ -228,3 +228,19 @@ describe('extractExcalidrawScene on hostile SVG', () => {
     expect(await extractExcalidrawScene(svg)).toMatchObject({ ok: false });
   });
 });
+
+// docs/specs/020-import-export/excalidraw-import-export.md "Embedded-scene PNG and SVG": the inflate stops at the
+// scene cap. A small image whose payload inflated to gigabytes took the tab down.
+describe('extractExcalidrawScene on a compressed payload past the scene cap', () => {
+  it('refuses it as too large, without inflating it all', async () => {
+    // 65 MiB of spaces deflates to about 64 KB.
+    const encoded = toByteString(await deflate(new Uint8Array(65 * 1024 * 1024).fill(0x20)));
+    const payload = btoa(
+      JSON.stringify({ version: '1', encoding: 'bstring', compressed: true, encoded }),
+    );
+    expect(await extractExcalidrawScene(svg(payload, 2))).toEqual({
+      ok: false,
+      error: 'This Excalidraw scene is too large to import.',
+    });
+  });
+});

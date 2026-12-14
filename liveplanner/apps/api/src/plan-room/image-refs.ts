@@ -198,6 +198,11 @@ export async function pushImageRefs(env: PlanEnv, planId: string): Promise<boole
 // first report was still owed (copy-image-claims.ts UNCONFIRMED_REFS). `images` is what was last sent (read before
 // the purge drops the table). `claims` are the copies it vouched for whose notes were not sent yet: they go with it, so
 // a copy keeps its pictures after its source is gone. Without the service there is nobody to tell.
+// Set just before the plan is taken offline (routes/project-index-routes.ts): its cards, pictures included, go on
+// in the browser, so the purge that follows keeps every reference at the media service (docs/specs/026-plan/items.md
+// "Offline plans"). The purge's deleteAll drops the key with everything else.
+export const KEEP_IMAGES_ON_PURGE_KEY = 'purge-keeps-images';
+
 export async function forgetImageRefs(
   env: Pick<PlanEnv, 'MEDIA_KEY' | 'MEDIA_URL'>,
   planId: string,

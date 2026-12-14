@@ -133,7 +133,9 @@ The current activity syntax, drawn as a top-down flowchart in the order written:
 
 Nothing PlantUML can hold makes an import fail statement by statement: a line the reader does not draw is skipped
 and **counted**, and the import carries on. Only text with nothing to draw (no participants, no elements, no steps),
-a diagram kind not read, or a diagram past the layout's limits is refused.
+a diagram kind not read, or a diagram past the layout's limits is refused. A name with nothing in it (`""`, `[ ]`,
+`( )`, `::`) names nothing: its line is skipped like any other unread line, never an element without an id (which the
+server refuses to save, so every later edit to the tab was lost).
 
 The report lists, as a Mermaid import's does (the same `textImportOutcome` in the editor, `notes` in the MCP, a stderr
 note in the CLI):

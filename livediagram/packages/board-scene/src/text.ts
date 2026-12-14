@@ -2,6 +2,7 @@
 // font size survives exactly (the nearest size preset times a text scale), families map to the
 // catalogue's fonts, alignment and styles carry over.
 import {
+  clampTextPx,
   LABEL_FONT_PX,
   labelFontPx,
   TEXT_SCALE_MAX,
@@ -44,9 +45,17 @@ export function textPreset(fontPx: number): TextSizePreset {
   return best;
 }
 
-/** The diagram profile's buckets, as the Excalidraw file importer has always used them. */
+// Excalidraw's Small, Medium and Large: what the `.excalidraw` export writes for the sm, md and lg presets.
+const EXCALIDRAW_PRESET_PX: ReadonlyMap<number, TextSizePreset> = new Map([
+  [16, 'sm'],
+  [20, 'md'],
+  [28, 'lg'],
+]);
+
+/** The diagram profile's text size: Excalidraw's Small, Medium and Large as the presets, any other size at its
+ *  exact px on the Size slider, so a slider size exported and read back is the size it was. */
 export function diagramTextSize(fontPx: number): TextSize {
-  return fontPx <= 16 ? 'sm' : fontPx <= 22 ? 'md' : 'lg';
+  return EXCALIDRAW_PRESET_PX.get(fontPx) ?? clampTextPx(fontPx);
 }
 
 type SceneTextFields = {

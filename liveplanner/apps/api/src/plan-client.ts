@@ -129,6 +129,8 @@ type PlanRoomClient = {
   community(): Promise<CommunityLink | null>;
   // The post's title when `code` is its open link: what a copy through it is named.
   communityPostTitle(code: string): Promise<string | null>;
+  // Before Take Offline's delete: the purge that follows keeps the plan's pictures' references (false: it does not).
+  keepImagesOnPurge(keep: boolean): Promise<void>;
   // The post's id and author, for a visitor through its open link; null otherwise.
   communityListing(code: string): Promise<CommunityListing | null>;
   // Someone opened the plan through a share link for the first time (the index's notice): the owner's
@@ -219,6 +221,7 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
     standingRefusal: (grant) => room.takeGrantStanding(grant),
     community: () => room.community(planId),
     communityPostTitle: (code) => room.communityPostTitle(planId, code),
+    keepImagesOnPurge: (keep) => room.keepImagesOnPurge(planId, keep),
     communityListing: (code) => room.communityListing(planId, code),
     joined: (personId) => room.joined(planId, personId),
     anonymise: (personId, guestIds = []) => room.anonymise(planId, personId, guestIds),
@@ -298,6 +301,7 @@ type PlanRoomRpc = {
   takeGrantStanding(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   community(planId: string): Promise<CommunityLink | null>;
   communityPostTitle(planId: string, code: string): Promise<string | null>;
+  keepImagesOnPurge(planId: string, keep: boolean): Promise<void>;
   communityListing(planId: string, code: string): Promise<CommunityListing | null>;
   joined(planId: string, personId: string): Promise<void>;
   anonymise(planId: string, personId: string, guestIds: readonly string[]): Promise<number>;

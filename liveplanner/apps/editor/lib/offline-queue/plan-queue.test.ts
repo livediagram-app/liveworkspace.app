@@ -206,6 +206,54 @@ describe('PlanQueue', () => {
   });
 });
 
+// Two browser tabs on one plan share the key: each keeps what the other stored, so closing either loses nothing.
+describe('two tabs on one queue', () => {
+  it('keeps both tabs’ changes in storage, in order, whichever wrote last', () => {
+    const storage = new MemoryStorage();
+    const key = planQueueKey('p1', 'o');
+    const a = new PlanQueue(key, storage);
+    const b = new PlanQueue(key, storage);
+    a.add(item(1));
+    b.add(item(2));
+    a.add(item(3));
+    expect(readStoredChanges(storage, key).map((c) => c.id)).toEqual(['i1', 'i2', 'i3']);
+    // Tab A closes; a reload of the plan still finds every change waiting.
+    expect(new PlanQueue(key, storage).changes('items').map((c) => c.id)).toEqual([
+      'i1',
+      'i2',
+      'i3',
+    ]);
+  });
+
+  it('drops only what a tab sent, never what the other still waits to send', () => {
+    const storage = new MemoryStorage();
+    const key = planQueueKey('p1', 'o');
+    const a = new PlanQueue(key, storage);
+    const b = new PlanQueue(key, storage);
+    a.add(item(1));
+    b.add(item(2));
+    a.remove(['i1']);
+    expect(readStoredChanges(storage, key).map((c) => c.id)).toEqual(['i2']);
+    b.remove(['i2']);
+    expect(storage.getItem(key)).toBeNull();
+  });
+
+  it('keeps a held mark a tab wrote over the stored copy', () => {
+    const storage = new MemoryStorage();
+    const key = planQueueKey('p1', 'o');
+    const a = new PlanQueue(key, storage);
+    const b = new PlanQueue(key, storage);
+    a.add(item(1));
+    b.add(item(2));
+    a.hold(['i1']);
+    const stored = readStoredChanges(storage, key);
+    expect(stored.map((c) => [c.id, c.store === 'items' && c.held === true])).toEqual([
+      ['i1', true],
+      ['i2', false],
+    ]);
+  });
+});
+
 describe('the page queues', () => {
   it('makes one queue per plan and person, and counts what waits in all of them', () => {
     vi.stubGlobal('localStorage', new MemoryStorage());

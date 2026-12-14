@@ -126,10 +126,19 @@ describe('labelFields', () => {
 });
 
 describe('diagramTextSize', () => {
-  it('keeps the diagram buckets', () => {
+  it("reads Excalidraw's Small, Medium and Large as the presets", () => {
     expect(diagramTextSize(16)).toBe('sm');
     expect(diagramTextSize(20)).toBe('md');
-    expect(diagramTextSize(22)).toBe('md');
     expect(diagramTextSize(28)).toBe('lg');
+  });
+
+  // docs/specs/020-import-export/blueprints/board-scene.md: a Size-slider px exported came back a preset.
+  it('keeps any other size at its exact px, within the Size slider', () => {
+    expect(diagramTextSize(22)).toBe(22);
+    expect(diagramTextSize(48)).toBe(48);
+    expect(diagramTextSize(14)).toBe(14);
+    expect(diagramTextSize(36.4)).toBe(36);
+    expect(diagramTextSize(200)).toBe(48);
+    expect(diagramTextSize(2)).toBe(6);
   });
 });

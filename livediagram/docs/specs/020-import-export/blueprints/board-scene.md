@@ -130,7 +130,9 @@ order, counts summed per rule.
 | Element limit             | `MAX_ELEMENTS_PER_TAB`                                      | as defined          | 10,000, `validate.ts`                                                                                                       |
 
 The diagram profile reuses the existing Excalidraw importer's buckets: stroke `<= 1` thin, `<= 2.5`
-medium, else thick; text `<= 16` sm, `<= 22` md, else lg.
+medium, else thick. Text (`diagramTextSize`): exactly 16, 20 or 28 px (Excalidraw's Small, Medium and Large, and what
+the export writes for sm, md and lg) is sm, md or lg; any other size is that px, `clampTextPx` (a whole px, 6 to 48).
+Bucketing every size returned a Size-slider px exported to `.excalidraw` as a preset (48 px came back Large, 32 px).
 
 ## Algorithms
 

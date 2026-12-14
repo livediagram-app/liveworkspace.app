@@ -174,8 +174,10 @@ export function parseSequenceDiagram(
       continue;
     }
     const note = readNote(line);
-    if (note) {
-      const who = note.who.split(',').map((w) => meet(w));
+    // A blank name between the commas names no one (a participant with an empty id is one the server refuses).
+    const named = note ? note.who.split(',').filter((w) => w.trim()) : [];
+    if (note && named.length) {
+      const who = named.map((w) => meet(w));
       items.push({
         kind: 'note',
         placement: note.placement,

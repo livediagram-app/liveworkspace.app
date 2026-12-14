@@ -30,6 +30,7 @@ import {
   directionOf,
   foldedEdgeEnds,
   framedClusters,
+  framesBesideNodes,
   pointEdgesAtFrames,
   readId,
   type MermaidDirection,
@@ -291,27 +292,16 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
   const toFrame = foldedEdgeEnds(nest.foldedInto, implicit, nodes, clusters);
   for (const id of toFrame.keys()) claimed.delete(id);
 
-  // An edge to a subgraph id pins to its frame.
-  const framed = nest.nested(framedClusters(clusters, implicit, nodes));
-  const allIds = new Set(clusters.map((c) => c.id));
-  // A node written out with a subgraph's id keeps the id (edges naming it meant the node); the frame takes a fresh
-  // one, so neither is lost to the other's element id. A parent lists its renamed child by the new id.
-  const renamed = new Map<string, string>();
-  for (const c of framed) {
-    if (!nodes.has(c.id)) continue;
-    let id = `${c.id}_subgraph`;
-    for (let n = 2; nodes.has(id) || allIds.has(id); n += 1) id = `${c.id}_subgraph${n}`;
-    renamed.set(c.id, id);
-  }
-  const realClusters = framed.map((c) => ({
-    ...c,
-    id: renamed.get(c.id) ?? c.id,
-    members: renamed.size
-      ? c.members.map((m) => (nest.isChild(m, c.id) ? (renamed.get(m) ?? m) : m))
-      : c.members,
-  }));
-  const frameId = new Map(framed.map((c, i) => [c.id, realClusters[i]!.id]));
-  pointEdgesAtFrames(edges, toFrame, (id) => frameId.get(id) ?? id);
+  // An edge to a subgraph id pins to its frame. A node written out with a subgraph's id keeps the id (edges naming it
+  // meant the node); the frame takes a fresh one, so neither is lost to the other's element id.
+  const { clusters: realClusters, frameId } = framesBesideNodes(
+    nest.nested(framedClusters(clusters, implicit, nodes)),
+    clusters,
+    nodes,
+    (m, parent) => nest.isChild(m, parent),
+    '_subgraph',
+  );
+  pointEdgesAtFrames(edges, toFrame, frameId);
 
   // A flowchart needs either the header or at least one connection — a bare
   // word (or a stray line of prose) is not a diagram.

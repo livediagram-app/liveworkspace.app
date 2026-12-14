@@ -24,7 +24,7 @@ import { runSheetExpiry } from '../sheet-sweep';
 import { planShares } from './tab-shares';
 import { planRoom } from '../plan-client';
 import { hasPlanSchema, migratePlanSchema } from './plan-schema';
-import { forgetImageRefs } from './image-refs';
+import { forgetImageRefs, KEEP_IMAGES_ON_PURGE_KEY } from './image-refs';
 import { unsentCopyClaims } from './copy-image-claims';
 import { nextImageReleaseAt, releaseDueImages } from './image-release';
 import { readPlanMeta } from './plan-content';
@@ -281,6 +281,18 @@ export async function checkCommunity(room: PlanRoom, now: number): Promise<void>
   room.communityAt = communityCheckDueAt(post);
 }
 
+// Before Take Offline's delete (routes/project-index-routes.ts): the purge that follows keeps the plan's pictures'
+// references (image-refs.ts KEEP_IMAGES_ON_PURGE_KEY); false takes that back when the index refuses the delete.
+export async function keepImagesOnPurge(
+  room: PlanRoom,
+  planId: string,
+  keep: boolean,
+): Promise<void> {
+  room.bindPlan(planId);
+  if (keep) await room.state.storage.put(KEEP_IMAGES_ON_PURGE_KEY, Date.now());
+  else await room.state.storage.delete(KEEP_IMAGES_ON_PURGE_KEY);
+}
+
 // The project is gone for good: end every session, then drop everything stored here, which includes the
 // collaboration ledger's comment and answer text, the order state and the alarm.
 // The ledger's queued writes land first, so none of them can re-create a key after the wipe.
@@ -308,6 +320,8 @@ export async function purge(room: PlanRoom, planId?: string): Promise<void> {
   const sentImages = lastSentImages(room);
   // And the copies it vouched for whose notes the service has not taken yet (copy-image-claims.ts).
   const claims = unsentCopyClaims(room.state.storage.sql);
+  // Taken offline: the browser's copy still shows those pictures, so the service keeps them.
+  const keepImages = (await room.state.storage.get(KEEP_IMAGES_ON_PURGE_KEY)) !== undefined;
   await disarmRoomAlarm(room.state.storage);
   await room.state.storage.deleteAll();
   // The one key kept, so a grant from before the purge can't start the plan again (plan-room-purged.ts).
@@ -324,7 +338,8 @@ export async function purge(room: PlanRoom, planId?: string): Promise<void> {
   // The purged plan holds no pictures now, so the media service's sweep may take those only it held. A failure
   // keeps them (storage kept, never a broken picture) and does not stop the purge.
   const env = room.roomEnv;
-  if (env && room.planId) {
+  if (keepImages) console.info('[media] refs kept for a plan taken offline');
+  else if (env && room.planId) {
     await forgetImageRefs(env, room.planId, sentImages, claims).catch((error: unknown) =>
       console.warn('[media] refs not cleared for a purged plan', { error: String(error) }),
     );

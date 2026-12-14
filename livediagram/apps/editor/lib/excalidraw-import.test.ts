@@ -538,6 +538,24 @@ describe('arrow + line mapping', () => {
     expect(strokePointCount(fh.packedPoints)).toBe(3);
   });
 
+  // docs/specs/020-import-export/blueprints/board-scene.md: a Size-slider px came back as the nearest preset.
+  it('round-trips text sizes: presets as presets, a slider px exactly', () => {
+    const sizes = ['sm', 'md', 'lg', 12, 22, 48] as const;
+    const elements: TextElement[] = sizes.map((textSize, i) => ({
+      id: `t${i}`,
+      type: 'text',
+      x: 0,
+      y: i * 60,
+      width: 200,
+      height: 50,
+      label: `Size ${String(textSize)}`,
+      textSize,
+    }));
+    const r = importOnDiagram(tabToExcalidrawText({ id: 't', name: 'T', elements }));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.elements.map((e) => (e as TextElement).textSize)).toEqual([...sizes]);
+  });
+
   it('round-trips a closed pencil sketch through export and back', () => {
     // The user-facing shape of the bug: export a filled sketch, re-import it,
     // and it came back a hollow outline. Exercised end to end rather than only

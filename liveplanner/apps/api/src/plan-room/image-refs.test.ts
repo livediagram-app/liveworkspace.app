@@ -7,7 +7,13 @@ import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { recordImageGrant, planServesImage } from './image-grants';
-import { PLACED_IMAGES_SQL, forgetImageRefs, placedImageIds, pushImageRefs } from './image-refs';
+import {
+  KEEP_IMAGES_ON_PURGE_KEY,
+  PLACED_IMAGES_SQL,
+  forgetImageRefs,
+  placedImageIds,
+  pushImageRefs,
+} from './image-refs';
 import { migratePlanSchema } from './plan-schema';
 import { planNamespace } from './test-plan-namespace';
 import { takeSnapshot } from '@liveworkspace/snapshots/server';
@@ -317,5 +323,19 @@ describe('a purged plan', () => {
       .run('plan-2', '["y"]');
     refuse = true;
     await expect(again.room.purge('plan-2')).resolves.toBeUndefined();
+  });
+
+  // docs/specs/026-plan/items.md "Offline plans": a plan taken offline keeps its cards' pictures in the browser, so
+  // its purge must not tell the service it places none, or the sweep would take them from under it.
+  it('keeps the references of a plan taken offline, for that purge only', async () => {
+    const { open } = planNamespace(() => ({ MEDIA_KEY: 'k', MEDIA_URL }) as Env);
+    const room = open(PLAN);
+    await room.room.grantImage(PLAN, 'x');
+    room.db.prepare('INSERT INTO media_refs (plan_id, images) VALUES (?, ?)').run(PLAN, '["x"]');
+    await room.room.keepImagesOnPurge(PLAN, true);
+    await room.room.purge(PLAN);
+    expect(synced).toEqual([]);
+    // The note goes with everything else, so a later purge of the plan synced back releases them as any other does.
+    expect(await room.room.state.storage.get(KEEP_IMAGES_ON_PURGE_KEY)).toBeUndefined();
   });
 });
