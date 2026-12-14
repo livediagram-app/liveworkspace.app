@@ -4,6 +4,7 @@ import { APPS, CREATE_KINDS, KINDS, appOfKind, parseRef, refOf, type AppSpec } f
 import { nameRewriter, rewriteUnquoted, type AppCatalogue, type ListedTool } from './catalogue';
 import { TokenRefused, type ToolResult } from './app-client';
 import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
+import { toolArguments } from './tool-arguments';
 
 // What a core verb needs from the request: the apps this connection may reach, each one's catalogue, and a call
 // to an app's own tool by its own name.
@@ -626,24 +627,6 @@ async function callEditingTool(
       'arguments must be an object of the tool’s arguments, as its input schema says (list_app_tools with tools: [name]).',
     );
   return ctx.call(found.spec, found.appTool, withAppId(found.spec, found.tool, toolArgs, args.ref));
-}
-
-// An editing tool's arguments: an object, or JSON text of one (models write nested objects as strings); left out,
-// none. Anything else is null, refused rather than run with no arguments at all.
-function toolArguments(given: unknown): Record<string, unknown> | null {
-  if (given === undefined || given === null) return {};
-  let value: unknown = given;
-  if (typeof value === 'string') {
-    if (!value.trim()) return {};
-    try {
-      value = JSON.parse(value) as unknown;
-    } catch {
-      return null;
-    }
-  }
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
 }
 
 /**
