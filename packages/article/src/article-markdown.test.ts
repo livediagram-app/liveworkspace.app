@@ -298,3 +298,14 @@ describe('list levels', () => {
     expect(levels('- a\n    - b\n\nText\n\n- c\n  - d')).toEqual([0, 1, null, 0, 1]);
   });
 });
+
+describe('backslash escapes', () => {
+  it('takes any escaped ASCII punctuation as the character, as Pandoc and Google Docs write it', () => {
+    // `\$5` and `\|` kept their backslashes.
+    expect(parseInline('It costs \\$5 \\| pipe \\< \\= \\{x\\} \\"q\\" 50\\% a\\@b')).toEqual([
+      { text: 'It costs $5 | pipe < = {x} "q" 50% a@b' },
+    ]);
+    // A backslash before anything else stays.
+    expect(parseInline('C:\\Users\\docs')).toEqual([{ text: 'C:\\Users\\docs' }]);
+  });
+});

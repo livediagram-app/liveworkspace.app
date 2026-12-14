@@ -149,8 +149,23 @@ const INLINE =
 
 // Markdown's backslash escapes (`\\*` is a literal `*`): held as private-use characters while the
 // marks are read, so an escaped character never opens or closes one, then put back as the character.
+// Any ASCII punctuation may be escaped, as CommonMark has it: Pandoc's and Google Docs' Markdown write `\$`, `\|`, `\<`
+// routinely, and those kept their backslash. The rest of the punctuation is held from 0xE100, past the other holds.
 const ESCAPABLE = '\\`*_~[]#>+-.!()&';
 const HELD = 0xe000;
+const ESCAPABLE_MORE = '"$%\',/:;<=?@^{|}';
+const HELD_MORE = 0xe100;
+const heldOf = (c: string): string | null => {
+  const at = ESCAPABLE.indexOf(c);
+  if (at >= 0) return String.fromCharCode(HELD + at);
+  const more = ESCAPABLE_MORE.indexOf(c);
+  return more >= 0 ? String.fromCharCode(HELD_MORE + more) : null;
+};
+const HELD_CHAR = /[\ue000-\ue00f\ue100-\ue10f]/g;
+const releasedOf = (c: string): string => {
+  const code = c.charCodeAt(0);
+  return code >= HELD_MORE ? ESCAPABLE_MORE[code - HELD_MORE]! : ESCAPABLE[code - HELD]!;
+};
 // Code spans are skipped, as CommonMark reads no escape inside one: `\` is a backslash in code, and held, its closing
 // backtick read as escaped, the span broke and the backslash was lost. A backtick run opens a span only when a run as
 // long closes it; one that does not is text, and the scan goes on after it. Linear: each run's closer is looked for
@@ -161,8 +176,9 @@ function holdEscapes(text: string): string {
   const missed = new Set<number>();
   while (i < text.length) {
     const c = text[i]!;
-    if (c === '\\' && i + 1 < text.length && ESCAPABLE.includes(text[i + 1]!)) {
-      out += String.fromCharCode(HELD + ESCAPABLE.indexOf(text[i + 1]!));
+    const held = c === '\\' && i + 1 < text.length ? heldOf(text[i + 1]!) : null;
+    if (held) {
+      out += held;
       i += 2;
       continue;
     }
@@ -193,14 +209,12 @@ function closingRun(text: string, from: number, run: number): number {
   }
   return -1;
 }
-const releaseEscapes = (text: string) =>
-  text.replace(/[\ue000-\ue00f]/g, (c) => ESCAPABLE[c.charCodeAt(0) - HELD]!);
+const releaseEscapes = (text: string) => text.replace(HELD_CHAR, releasedOf);
 
 // A code span's text as CommonMark reads it: escapes stay literal (a held escape goes back to its
 // backslash and character), and one space is stripped from each end when both ends have one and the
 // text is not all spaces.
-const releaseLiteral = (text: string) =>
-  text.replace(/[\ue000-\ue00f]/g, (c) => '\\' + ESCAPABLE[c.charCodeAt(0) - HELD]!);
+const releaseLiteral = (text: string) => text.replace(HELD_CHAR, (c) => '\\' + releasedOf(c));
 // A space at both ends round text that is not all spaces: the pair CommonMark strips from a code span. Checked by
 // hand, not a regex: `^ .*[^ ].* $` backtracks quadratically on a long run of spaces.
 export const spaceWrapped = (text: string): boolean =>
