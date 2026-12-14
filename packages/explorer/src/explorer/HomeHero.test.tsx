@@ -253,7 +253,33 @@ describe('Home’s hero', () => {
     const set = screen.getByRole('region', { name: 'What you can make' });
     expect(
       [...set.querySelectorAll('[data-work-kind]')].map((t) => t.getAttribute('data-work-kind')),
-    ).toEqual(['board', 'sheet', 'dashboard', 'form']);
+    ).toEqual(['board', 'sheet', 'form', 'dashboard']);
+  });
+
+  // Work Tracker 1831: the tiles follow the apps ticked in Which apps, the moment the list is ticked.
+  it('shows only the ticked apps’ best blank options, changing as the picker does', async () => {
+    renderHome(createFakeIndex(), {
+      startHref: (app, query) => `https://${app}.test/new?${query}`,
+    });
+    const set = await screen.findByRole('region', { name: 'What you can make' });
+    const kinds = () =>
+      [...set.querySelectorAll('[data-work-kind]')].map((t) => t.getAttribute('data-work-kind'));
+    // All Apps: one per app, as before.
+    expect(kinds()).toHaveLength(6);
+    fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'livediagram' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'livedocuments' }));
+    await waitFor(() =>
+      expect(kinds()).toEqual(['flowchart', 'whiteboard', 'article', 'slide-deck']),
+    );
+    expect(within(set).getByRole('link', { name: 'New Whiteboard in livediagram' })).toBeTruthy();
+    // Down to liveknowledge alone: its one, and three from other apps, said on the heading's row.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'livediagram' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'livedocuments' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'liveknowledge' }));
+    await waitFor(() => expect(kinds()[0]).toBe('company-knowledgebase'));
+    expect(kinds()).toHaveLength(4);
+    expect(within(set).getByText('+3 from other apps')).toBeTruthy();
   });
 
   it.each([

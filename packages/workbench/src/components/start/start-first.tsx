@@ -5,7 +5,7 @@
 // with nothing made yet. Back leaves it with nothing made. A pick is handed on (handStartChoice), the blank item is
 // made as `/new` makes it, and its start, the first one drawn in the editor, makes the pick (takeStartChoice), so what
 // a pick does is the start's own, the same as on any new item's first tab.
-import { createContext, use, type ReactNode } from 'react';
+import { createContext, use, useState, type ReactNode } from 'react';
 import { workbench } from '../../bindings';
 
 /** The `/new` query name that asks for the start first. */
@@ -20,6 +20,18 @@ const CATEGORY_ID = /^[a-z][a-z0-9-]{0,39}$/;
 export function startFirstCategory(search: string): string | null {
   const id = new URLSearchParams(search).get(START_FIRST_PARAM);
   return id && CATEGORY_ID.test(id) ? id : null;
+}
+
+/** The `/new` query name for the card the start points out on its category (a hero tile's kind, Work Tracker 1831). */
+export const START_CARD_PARAM = 'card';
+
+// A card id as the starts name theirs (a template's kind, "blank-wireframe-browser"); anything else points at nothing.
+const CARD_ID = /^[a-z][a-z0-9-]{0,59}$/;
+
+/** The card a start-first `/new` query asks the start to point out, or null. */
+export function startFirstCard(search: string): string | null {
+  const id = new URLSearchParams(search).get(START_CARD_PARAM);
+  return id && CARD_ID.test(id) ? id : null;
 }
 
 /** What was picked on the start before the item was made: the category it was on, and the card or rail entry. */
@@ -62,17 +74,31 @@ export function takeStartChoice(now = Date.now()): StartChoice | null {
   }
 }
 
-type StartFirstValue = { category: string; onChoose: (choice: StartChoice) => void };
+type StartFirstValue = {
+  category: string;
+  onChoose: (choice: StartChoice) => void;
+  /** The card to point out on the category, or null (startFirstCard). */
+  card?: string | null;
+};
+
+// The page's own `?card=`, read once as the start-first frame is drawn: only ever in the browser, as each app's /new
+// shows it once its address is read (a `useSyncExternalStore` whose server snapshot is no start first).
+const cardInAddress = () => startFirstCard(window.location.search);
 
 const StartFirstContext = createContext<StartFirstValue | null>(null);
 
-/** Inside, the start makes nothing: it opens on `category`, and a pick goes to `onChoose` instead of the start's own. */
+/** Inside, the start makes nothing: it opens on `category` with `card` pointed out (the page's `?card=` when not
+ *  given), and a pick goes to `onChoose` instead of the start's own. */
 export function StartFirst({
   category,
   onChoose,
+  card,
   children,
 }: StartFirstValue & { children: ReactNode }) {
-  return <StartFirstContext value={{ category, onChoose }}>{children}</StartFirstContext>;
+  const [asked] = useState(() => (card === undefined ? cardInAddress() : card));
+  return (
+    <StartFirstContext value={{ category, onChoose, card: asked }}>{children}</StartFirstContext>
+  );
 }
 
 /** The page `/new` shows before anything is made: the editor's header over its plain ground, the app's start on it
@@ -81,13 +107,14 @@ export function StartFirstScreen({
   header,
   category,
   onChoose,
+  card,
   children,
 }: StartFirstValue & { header: ReactNode; children: ReactNode }) {
   return (
     <div className="flex h-dvh flex-col" data-start-first="">
       {header}
       <main className="relative flex-1 bg-slate-50 dark:bg-slate-950">
-        <StartFirst category={category} onChoose={onChoose}>
+        <StartFirst category={category} onChoose={onChoose} card={card}>
           {children}
         </StartFirst>
       </main>

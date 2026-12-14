@@ -62,6 +62,8 @@ export type StartPanelConfig<
     palette: P;
     cascade: boolean;
     onChoose: (cardId: string) => void;
+    /** The card a start-first link points out (start-first.tsx `?card=`), drawn as chosen, or null. */
+    pointed?: string | null;
   }>;
   tint: (palette: P, strength: number) => string;
   // The chosen rail row's label, where the editor darkens the accent to read at AA on its tint; else the accent.

@@ -323,12 +323,17 @@ wears the tiles' border and surface, and the tiles' hover.
 
 Each tile opens the app's start on that kind's category, **before anything is made** (Work Tracker 1617): it is a
 link to the app's own New route with the start's category (`/new?category=<id>`, after `mode=<mode>` where the kind's
-start is another mode's than the app's first), on the app's address (the host's `startHref`; without one, the host
+start is another mode's than the app's first, then `&card=<id>`, the start's card the kind stands for), on the app's address (the host's `startHref`; without one, the host
 app's own `/new` on the same origin and another app's on that app's site). `/new` then shows the editor's start on that
 category over the editor's header and ground, with nothing made: the person picks a template or the blank there, and
 only then is the item made, as `/new` makes a blank, and the pick made on its first tab by its own start, exactly as a
 pick there would be (`StartFirst` and `handStartChoice` in `@liveworkspace/workbench/components/start/start-first`).
-Back, or the start's × where it has one, returns to Home with nothing made. A Community tile on that start goes to its copy, as it does in
+The start opens on that category with the kind's card **pointed out** (Work Tracker 1831): drawn as a focused card is,
+its border and ring in the start's accent, and scrolled into view, so two kinds sharing a category (livedocuments'
+Article, Slide Deck and Infographic under Blank Pages; livedesign's Logo and Wireframes; livehuddle's offices) each land
+on their own card, not on the same page. It stays pointed out until the person picks another category or searches
+(`startFirstCard` and `StartFirst` in `start-first.tsx`, drawn by the shared `StartCardGrid`). Back, or the start's ×
+where it has one, returns to Home with nothing made. A Community tile on that start goes to its copy, as it does in
 the editor. A link that already says what to make (`?template=`, `?blank=1`, `?start=blank`, liveknowledge's
 `?structure=`) is made at once, as before.
 
@@ -345,18 +350,50 @@ is fetched to draw them. They took the place of each app's fan of template previ
 manifests), which differed in number and kind from app to app, showed only on a wide screen, and showed nothing
 in no app.
 
-| App           | Its kinds, and the start category each opens (`/new?category=`)                                                               |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| livediagram   | Flowchart (Processes), Mind Map (Brainstorming), Whiteboard (Draw mode's Recommended), Workshop (Workshop mode's Recommended) |
-| liveplanner   | Board (Boards), Sheet (Spreadsheets), Dashboard (Dashboards), Form (Forms)                                                    |
-| livedocuments | Article, Slide Deck and Infographic (Blank Pages), Poster (Events)                                                            |
-| livedesign    | Logo, App Wireframe and Web Wireframe (Blank Pages), Photo (Photos)                                                           |
-| livehuddle    | Virtual Office, Team Pod and Coworking Space (Office), All-Hands Hall (Events)                                                |
-| liveknowledge | Company Wiki and Team Handbook (Company), Engineering Handbook and Runbooks (Engineering)                                     |
+| App           | Its kinds, the start category each opens (`/new?category=`) and the card it points out (`&card=`)                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| livediagram   | Flowchart (Processes, `flowchart`), Mind Map (Brainstorming, `mindmap`), Whiteboard (Draw mode's Recommended, `whiteboard`), Workshop (Workshop mode's Recommended, `blank-session`) |
+| liveplanner   | Board (Boards), Sheet (Spreadsheets), Dashboard (Dashboards), Form (Forms): a category each, so no card                                                                              |
+| livedocuments | Article (`blank-article`), Slide Deck (`blank-slide-deck`) and Infographic (`blank-infographic`) under Blank Pages, Poster (Events, `event-poster`)                                  |
+| livedesign    | Logo (`blank-logo`), App Wireframe (`blank-wireframe-phone`) and Web Wireframe (`blank-wireframe-browser`) under Blank Pages, Photo (Photos, `photo-edit`)                           |
+| livehuddle    | Virtual Office (`virtual-office`), Team Pod (`team-pod`) and Coworking Space (`coworking-space`) under Office, All-Hands Hall (Events, `all-hands-hall`)                             |
+| liveknowledge | Knowledgebase (Company), its Company Wiki's group: one kind, so no card                                                                                                              |
 
-liveknowledge's kinds are pages a knowledgebase is often started from, each a template the fork carries from
-livedocuments and each drawn as the article miniature until it has pictures of its own. In no app the set is one
+liveknowledge has one kind, the Knowledgebase: every knowledgebase is the same kind of work, its structures only
+differ in their first pages, so it opens the start once, on the group of its best known structure (until Work
+Tracker 1831 it showed four structures, Company Wiki, Team Handbook, Engineering Handbook and Runbooks, four tiles of
+the same article miniature). In no app the set is one
 tile per listed app, six today, laid three over three at every width.
+
+**The tiles follow Which apps** (owner, 2026-12-14, Work Tracker 1831). On All Apps the set is the one above, one per
+app. With apps ticked in the header's Which apps, the tiles come only from those apps, from one ranked list of each
+app's **best blank options** (`BEST_BLANKS` in `hero/work-kinds.tsx`, each an entry of the app's `WORK_KINDS`):
+
+| App           | Its best blank options, best first                        |
+| ------------- | --------------------------------------------------------- |
+| livediagram   | Flowchart, Whiteboard, Mind Map, Workshop                 |
+| liveplanner   | Board, Sheet, Form, Dashboard                             |
+| livedocuments | Article, Slide Deck, Infographic, Poster                  |
+| livedesign    | Logo, Web Wireframe, App Wireframe, Photo                 |
+| livehuddle    | Virtual Office, All-Hands Hall, Team Pod, Coworking Space |
+| liveknowledge | Knowledgebase (its Company Wiki start)                    |
+
+Each list puts first what most people start with, then the option least like it, so an app's two best are two
+different kinds of work (a Flowchart and a Whiteboard, not a Flowchart and a Mind Map). liveknowledge has one: every
+knowledgebase is the same kind of work, the structures only differ in their first pages.
+
+At least four tiles always show, shared as evenly as the lists allow, best first: the picked apps take turns, each its
+next best, until four are taken (six when five apps are ticked, so each has one, laid three over three as All's).
+One app ticked shows its four; two show two each (livediagram and livedocuments: Flowchart, Whiteboard, Article,
+Slide Deck); three show two of the first and one of the others. An app whose list runs out gives its turns to the
+other picked apps (liveknowledge and livediagram: Knowledgebase and three of livediagram's). Only when the picked apps
+together have fewer than four (liveknowledge alone) do other apps fill the gap, with their best option each in the
+Which apps list's order (Canvas, Plan, Document), named by their app's kind as on All Apps. These **extras** come last,
+and the heading's row says so on its right: **+3 from other apps**, quiet and on the heading's one line, so the set
+never moves. Each extra's hover card and name say which app it opens in ("New Canvas in livediagram"), as every tile
+of a mixed set does; a set from one app alone says only "New Flowchart". The tiles are worked out from the picked apps
+as the page draws, so they change the moment the list is ticked, and the grid keeps its four tiles (or All's six), so
+nothing jumps. Start a Project stays under the tiles, unchanged.
 
 livehuddle's kinds are its four Spaces, in Popular's order: with Blank Space they are its whole catalogue
 ([templates by mode](../../../../livehuddle/docs/specs/007-editor/templates-by-mode.md)), and Blank Space is what the
@@ -1446,7 +1483,8 @@ every one is All Apps. The choice rides in the address (`?apps=livediagram,livep
 keep it, and it shows on liveworkspace.app reached from no app too. One app chosen narrows the lists at the index, as
 before; several are read as every app's and narrowed in the page. Counts and Home's widgets narrow for one app and
 show every app's for several. **Home's hero** follows it: one app chosen shows that app's hero (its backdrop, words and
-kinds); several or All show liveworkspace's (owner, 2026-12-12). The button shows up to three logos, then a "+N" for
+kinds); several or All show liveworkspace's (owner, 2026-12-12), and the hero's tiles come from the ticked apps
+(["What you can make, on Home's hero"](#what-you-can-make-on-homes-hero), Work Tracker 1831). The button shows up to three logos, then a "+N" for
 the rest, and its chevron; on liveworkspace.app's header under 450px, where it shares the row with Product and Support,
 it is the first chosen app's logo alone, with no chevron, in a round button; its name ("Which apps: 5 Apps")
 still says how many (Work Tracker 1786).

@@ -10,9 +10,10 @@ import {
 } from '@liveworkspace/explorer';
 import { TEMPLATE_STARTS } from '@/components/start/start-template-items';
 import { describe, expect, it } from 'vitest';
+import { startFirstCard } from '@liveworkspace/workbench/components/start/start-first';
 import { newDocumentKind } from './new-document-params';
 
-// The template each tile pictures, found in its category.
+// The template each tile pictures and lands on, found in its category.
 const PICTURED = ['flowchart', 'mindmap', 'whiteboard', 'blank-session'];
 
 describe("livediagram's kinds on Home's hero", () => {
@@ -27,6 +28,9 @@ describe("livediagram's kinds on Home's hero", () => {
       expect(plan.mode).toBe(kind.mode ?? 'diagram');
       const group = TEMPLATE_STARTS[plan.mode].groups.find((g) => g.id === kind.category);
       expect(group?.kinds).toContain(pictured);
+      // The tile lands on its own card there, pointed out (Work Tracker 1831): two kinds on one category never land alike.
+      expect(kind.card).toBe(pictured);
+      expect(startFirstCard(url.search)).toBe(pictured);
     },
   );
 

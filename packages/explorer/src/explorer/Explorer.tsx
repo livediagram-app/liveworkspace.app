@@ -431,7 +431,7 @@ function BarSearch({ toolbar }: { toolbar?: ReactNode }) {
 
 /** The hero with My Work's count: asked for only while the hero is in the page. */
 function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: () => void }) {
-  const { client, app, epoch, only } = useExplorerContext();
+  const { client, app, epoch, only, apps } = useExplorerContext();
   const indexed = useItemCount(client, true, epoch, only);
   // What this browser keeps is the person's too, and Most Used and Recent lists it: the pill counts it beside the index's.
   const { live: local } = useThisBrowserItems();
@@ -439,10 +439,10 @@ function HeroWithCount({ startHref, onHide }: { startHref?: StartHref; onHide: (
     () => (indexed && local.length ? { ...indexed, count: indexed.count + local.length } : indexed),
     [indexed, local.length],
   );
-  // What the app makes, the same set on a first run as on any other visit.
+  // What the ticked apps make (all of them on All Apps), the same set on a first run as on any other visit.
   const kinds = useMemo(
-    () => <WorkKinds app={only ?? app} all={only === null} startHref={startHref} />,
-    [app, only, startHref],
+    () => <WorkKinds app={app} apps={apps} startHref={startHref} />,
+    [app, apps, startHref],
   );
   return <HomeHero items={items} kinds={kinds} onHide={onHide} />;
 }
