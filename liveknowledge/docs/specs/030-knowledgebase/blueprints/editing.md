@@ -24,24 +24,24 @@ tabs and writes `articles[flow]`. Two ways were open.
 
 ## Domain and naming
 
-| Term                        | Identifier                                                                                                 |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| the draft flow              | `DRAFT_FLOW` (`'draft'`), `Tab.articles.draft` (`packages/document/src/page-draft.ts`)                     |
-| the draft's record          | `Tab.draft: TabDraft` `{ by, at, height?, base }`, read by `draftOf(tab)`                                  |
-| the saved flow              | the flow the page's sheet names: `savedFlowOf(tab)` (first page's `flow`, else the first non-draft flow)   |
-| the saved writing           | `savedArticlesOf(tab)`: every flow but `DRAFT_FLOW`; `savedArticleOf(tab)`: the saved flow's writing       |
-| the base                    | `TabDraft.base`: each saved block's fingerprint (`blockPrint`) when the draft was made                     |
-| edit mode                   | this editor's `editingTabId === activeTab.id` (`useEditorDocument`), never stored                          |
-| who is editing              | presence: a session's `editing` (a tab id), set by the `page-editing` presence op, read by `pageEditorsOf` |
-| the lens                    | `pageEditLens(tab)` (edit mode) and `pageReadLens(tab)` (read mode), `apps/editor/lib/page-edit/lens.ts`   |
-| lifting, lowering           | `liftTabs(ts, editing)`, `lowerTabs(real, lifted, mapped, editing)`                                        |
-| making the draft            | `withDraftMade(tab, from, by, at)`: the first change in edit mode makes it, never Edit itself              |
-| Save                        | `withDraftSaved(tab)`, then the `page-saved` presence op                                                   |
-| Discard                     | `withDraftDiscarded(tab)`                                                                                  |
-| differs from the saved page | `draftDiffers(tab)`                                                                                        |
-| an agent changed the saved  | `savedChangesUnderDraft(tab)`: a saved block's print is not the base's                                     |
-| the draft bar               | `PageEditBar` (`apps/editor/components/page-edit/PageEditBar.tsx`), in the top row before Share            |
-| the note readers see        | `BeingEditedNote` in the meta row                                                                          |
+| Term                        | Identifier                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| the draft flow              | `DRAFT_FLOW` (`'draft'`), `Tab.articles.draft` (`packages/document/src/page-draft.ts`)                        |
+| the draft's record          | `Tab.draft: TabDraft` `{ by, at, height?, base }`, read by `draftOf(tab)`                                     |
+| the saved flow              | the flow the page's sheet names: `savedFlowOf(tab)` (first page's `flow`, else the first non-draft flow)      |
+| the saved writing           | `savedArticlesOf(tab)`: every flow but `DRAFT_FLOW`; `savedArticleOf(tab)`: the saved flow's writing          |
+| the base                    | `TabDraft.base`: each saved block's fingerprint (`blockPrint`) when the draft was made                        |
+| edit mode                   | this editor's `editingTabId === activeTab.id` (`useEditorDocument`), never stored                             |
+| who is editing              | presence: a session's `editing` (a tab id), set by the `page-editing` presence op, read by `pageEditorsOf`    |
+| the lens                    | `pageEditLens(tab)` (edit mode) and `pageReadLens(tab)` (read mode), `apps/editor/lib/page-edit/lens.ts`      |
+| lifting, lowering           | `liftTabs(ts, editing)`, `lowerTabs(real, lifted, mapped, editing)`                                           |
+| making the draft            | `withDraftMade(tab, from, by, at)`: the first change in edit mode makes it, never Edit itself                 |
+| Save                        | `withDraftSaved(tab)`, then the `page-saved` presence op                                                      |
+| Discard                     | `withDraftDiscarded(tab)`                                                                                     |
+| differs from the saved page | `draftDiffers(tab)`                                                                                           |
+| an agent changed the saved  | `savedChangesUnderDraft(tab)`: a saved block's print is not the base's (never a tree Rename: `withPageTitle`) |
+| the draft bar               | `PageEditBar` (`apps/editor/components/page-edit/PageEditBar.tsx`), in the top row before Share               |
+| the note readers see        | `BeingEditedNote` in the meta row                                                                             |
 
 "Unsaved changes" means `draftDiffers(tab)`. "Draft" never names a document, a tab or a kind.
 
@@ -152,6 +152,10 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
 - **A Participant's or a Viewer's draft frames** are dropped by the room's role gate, as their writing frames are.
 - **An agent writes the saved page under a draft:** `savedChangesUnderDraft` shows "An agent changed the saved page"
   in the draft bar, with the count of blocks it changed in its hover card; Save merges as above.
+- **A page is renamed (tree row menu, palette) under an open draft:** `withPageTitle` rewrites the saved Title and, when
+  the tab holds a draft, the draft's Title too (its first title paragraph) and sets the base's print of the saved Title
+  block to the new one, so `savedChangesUnderDraft` stays 0 and `mergeDraftOverSaved` / Save keep the new name. The
+  draft's other writing is untouched. Test: `page-draft.test.ts` "a rename under an open draft".
 - **A version restored** writes the stored body as it was, draft included: a restore under an open draft brings back
   that version's draft, or none.
 
