@@ -21,7 +21,12 @@ import {
 import { bold, header, shapeOf, type } from './page-layout-tall-kit';
 import { below, block, footBlock } from './page-layouts-set-content';
 import { accentPill, figure, largest } from './page-layouts-set-highlights';
-import { timeIntro } from './page-layouts-set-time-2';
+import {
+  balancedBlock,
+  balancedWidth,
+  designIntro,
+  designTitle,
+} from './page-layouts-set-design-2';
 import { featureTable } from './layout-table-kit';
 
 /** A text moved to `y` in the box's terms. */
@@ -33,19 +38,18 @@ export const placeAt = <E extends Element>(k: Kit, el: E, y: number): E => ({
 /** The opening every Detail page has under its header line, and where it ends: the title and a quiet lead on a tall
  *  page (`w` wide), the title alone on a square, so the detail under it keeps its size. */
 export function detailIntro(k: Kit, w: number, title: string, lead: string) {
-  const { u } = k;
-  if (shapeOf(k) === 'square') {
-    const t = block(k, 0, u * 11, w, title, bold(k, 6.2));
-    return { els: [t] as Element[], bottom: below(k, t) };
-  }
-  return timeIntro(k, w, title, lead);
+  // The Design pages' intro, its title and lead each kept from ending on a word alone, a landscape title at 6 units.
+  if (shapeOf(k) === 'square') return designTitle(k, w, title);
+  return designIntro(k, w, title, lead, 0, 6);
 }
 
 /** A line at the page's foot over a hairline, quieter or in bold: the small print, a verdict. Returns them and where the
  *  hairline sits. */
 export function footLine(k: Kit, x: number, w: number, label: string, strong = false) {
   const { u } = k;
-  const foot = footBlock(k, x, w, label, strong ? bold(k, 3.2) : type(k, 2.9));
+  const props = strong ? bold(k, 3.2) : type(k, 2.9);
+  // Kept from ending on a word alone, in no more lines (balancedWidth), the hairline still across `w`.
+  const foot = footBlock(k, x, balancedWidth(k, w, label, props, true), label, props);
   const top = foot.y - k.box.y - u * 3;
   return { els: [hairline(k, x, top, w), strong ? foot : muted(foot)] as Element[], top };
 }
@@ -75,7 +79,7 @@ export const PRICING = {
     [
       'Resident',
       '£240',
-      'A desk of your own, open all hours',
+      'Your own desk, open all hours',
       ['Your own desk, 24/7', 'Four hours of rooms', 'A locker and your post'],
     ],
     [
@@ -88,7 +92,7 @@ export const PRICING = {
   // The plan most pick: solid in the accent, its badge over its name.
   pick: 1,
   badge: 'Most picked',
-  foot: 'No joining fee · leave with a month’s notice · harbourdesk.co.uk',
+  foot: 'harbourdesk.co.uk · no joining fee · leave with a month’s notice',
 };
 
 /** A plan's words from (x, y) across `w` at `units`: the name in bold, the price set
@@ -112,7 +116,10 @@ function planWords(
   const els: Element[] = [];
   const nm = ink(block(k, x, y, lw, name, bold(k, units * 1.15)));
   const pr = ink(figure(k, x, below(k, nm) + u * 0.5, lw, price, units * (split ? 4.2 : 3)));
-  const wh = quiet(block(k, x, below(k, pr) + u * 0.5, lw - u * 2, who, type(k, units * 0.85)));
+  // Who it suits, kept from ending on a word alone in no more lines.
+  const wh = quiet(
+    balancedBlock(k, x, below(k, pr) + u * 0.5, lw - u * 2, who, type(k, units * 0.85)),
+  );
   els.push(nm, pr, wh);
   const ix = split ? x + w * 0.52 : x;
   const iw = split ? w * 0.48 : w;

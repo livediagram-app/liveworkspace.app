@@ -11,8 +11,11 @@ import { kit } from './page-layout-kit';
 import { PILLARS } from './page-layouts-set-design-4';
 import { PAGE_LAYOUTS } from './page-layouts';
 import {
+  balancedWidth,
+  bestWidth,
   endsAlone,
   partPanel,
+  strandedScore,
   SWEET,
   WRAP_SLACK,
   wordsFitSafely,
@@ -40,8 +43,13 @@ const texts = (els: Element[]) => els.filter((el): el is TextElement => el.type 
 const overlap = (a: TextElement, b: TextElement) =>
   Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 2 &&
   Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 2;
-const build = (id: string, box: (typeof BOXES)[keyof typeof BOXES] = BOXES.a4) =>
-  pageLayoutById(id as never).build(box);
+// Each layout built once per page: a build is pure, and balancing its words is the slow part of the suite.
+const built = new Map<string, Element[]>();
+const build = (id: string, box: (typeof BOXES)[keyof typeof BOXES] = BOXES.a4) => {
+  const key = `${id} ${JSON.stringify(box)}`;
+  if (!built.has(key)) built.set(key, pageLayoutById(id as never).build(box));
+  return structuredClone(built.get(key)!);
+};
 const shapes = (els: Element[]) => els.filter((el): el is ShapeElement => el.type === 'shape');
 const accents = (els: Element[]) => shapes(els).filter((el) => el.colorPreset === 'bold');
 const label = (els: Element[], l: string) =>
@@ -248,14 +256,13 @@ describe('the Design infographic layouts', () => {
     for (const id of IDS) {
       for (const box of Object.values(BOXES)) {
         const k = kit(box);
-        const heads = texts(build(id, box)).filter(
+        const drawn = texts(build(id, box));
+        const heads = drawn.filter(
           (t) =>
             t.y < box.y + k.u * 40 && t.textBold && !t.textCase && t.label!.split(' ').length > 2,
         );
         const captions = SWEET.circles.flat() as string[];
-        const aim = texts(build(id, box)).filter(
-          (t) => t.label === PILLARS.aim[1] || captions.includes(t.label!),
-        );
+        const aim = drawn.filter((t) => t.label === PILLARS.aim[1] || captions.includes(t.label!));
         for (const t of [...heads.slice(0, 1), ...aim]) {
           for (const f of WRAP_SLACK)
             if (endsAlone(t, t.width * f))
@@ -279,5 +286,24 @@ describe('the Design infographic layouts', () => {
         expect(some.length, id).toBeGreaterThanOrEqual(a4.length - 8);
       }
     }
+  });
+
+  it('fall back to the width that strands a word in the fewest wraps, never the full width for being first', () => {
+    // The lowest score wins, the widest of equals; a width the score rules out is never picked.
+    expect(bestWidth([300, 280, 260, 240], (w) => ({ 300: 12, 280: 1, 260: 1, 240: 0 })[w])).toBe(
+      240,
+    );
+    expect(bestWidth([300, 280, 260], (w) => (w === 300 ? 10 : 2))).toBe(280);
+    expect(bestWidth([300, 280], (w) => (w === 300 ? 3 : undefined))).toBe(300);
+    expect(bestWidth([300, 280], () => undefined)).toBeUndefined();
+    const k = kit(BOXES.a4);
+    const props = { textSize: 'lg' as const, textScale: 0.64 };
+    // A text that strands nothing scores 0; one left alone as drawn scores at least 10.
+    const whole = k.text(0, 0, 400, 1, 'Drop-offs in the foyer', props);
+    expect(strandedScore(k, whole, 400)).toBe(0);
+    const tight = k.text(0, 0, 60, 1, 'Drop-offs in the foyer', props);
+    expect(strandedScore(k, tight, 60)).toBeGreaterThanOrEqual(10);
+    // A one- or two-word text is never narrowed.
+    expect(balancedWidth(k, 120, 'Food bank', props)).toBe(120);
   });
 });
