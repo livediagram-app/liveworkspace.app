@@ -6,6 +6,7 @@ import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { redactCommentAuthorIds } from '../comments';
 import { deleteTabRow, getDocument, getDocumentForSave, getTab } from '../db';
+import { indexFor } from '../index-service';
 import { conflict, forbidden, json, missingAuth, noContent, notFound } from '../responses';
 import { tabEtag } from '@livedocuments/api-schema';
 import { handleTabPut, refuseTokenTabPut } from './tab-put-route';
@@ -26,6 +27,7 @@ import {
   deniedOnTab,
   gateEdit,
   gateGrant,
+  grantCallerOf,
   missingDocument,
   type DocumentRouteContext,
 } from './context';
@@ -195,7 +197,23 @@ export async function handleDocumentSubresources(
         () => deleteTabRow(env, id, tabId, { keepLast: !!ctx.token }),
       );
       if (removed === 'last') return conflict('last_tab');
-      // A link scoped to it (the index's) now opens nothing here: the tab reads as missing.
+      // The links scoped to it go with it (docs/specs/013-workspace/tab-scoped-share-links.md): the index revokes
+      // them and their holders leave the editor as on a revoke. Asked as the caller, off the response path; a link
+      // the index keeps opens nothing here meanwhile, since the tab reads as missing.
+      const client = indexFor(env, grantCallerOf(ctx));
+      if (client)
+        ctx.waitUntil?.(
+          client
+            .listShareLinks(id)
+            .then(({ links }) =>
+              Promise.all(
+                links.filter((l) => l.tabId === tabId).map((l) => client.revokeShareLink(l.code)),
+              ),
+            )
+            .catch((err: unknown) =>
+              console.warn('[documents] tab links not revoked', { error: String(err) }),
+            ),
+        );
       return noContent();
     }
   }

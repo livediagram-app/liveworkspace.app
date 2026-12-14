@@ -4,6 +4,7 @@
 import { redactCommentAuthorIds } from '../comments';
 import { redactPlanTabForCommunity } from '../community-redact';
 import { deleteFormLinksForTab, deleteTabRow, getProject, getProjectForSave, getTab } from '../db';
+import { indexFor } from '../index-service';
 import { conflict, forbidden, json, noContent, notFound } from '../responses';
 import { tabEtag } from '@liveplanner/api-schema';
 import { handleFormLinkRoutes } from './form-link-routes';
@@ -35,6 +36,7 @@ import {
   deniedOnTab,
   gateEdit,
   gateGrant,
+  grantCallerOf,
   missingProject,
   requireOwner,
   type PlanRouteContext,
@@ -180,7 +182,23 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
       // once can't take the last two tabs.
       const removed = await deleteTabRow(env, id, tabId, { keepLast: !!ctx.token });
       if (removed === 'last') return conflict('last_tab');
-      // A link scoped to it (the index's) now opens nothing here: the tab reads as missing.
+      // The links scoped to it go with it (docs/specs/013-workspace/tab-scoped-share-links.md): the index revokes
+      // them and their holders leave the editor as on a revoke. Asked as the caller, off the response path; a link
+      // the index keeps opens nothing here meanwhile, since the tab reads as missing.
+      const client = indexFor(env, grantCallerOf(ctx));
+      if (client)
+        ctx.waitUntil?.(
+          client
+            .listShareLinks(id)
+            .then(({ links }) =>
+              Promise.all(
+                links.filter((l) => l.tabId === tabId).map((l) => client.revokeShareLink(l.code)),
+              ),
+            )
+            .catch((err: unknown) =>
+              console.warn('[plans] tab links not revoked', { error: String(err) }),
+            ),
+        );
       // A Form tab's link goes with it, and a form whose responses it leaves with nowhere to go stops taking them (its link kept)
       // (docs/specs/030-forms/forms.md "Publishing and the form link").
       // Its form, if it had one, comes off the Inbox and its code stops naming the plan.

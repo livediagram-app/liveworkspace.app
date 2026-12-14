@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 
-// The index as the delete calls it: no share links to revoke.
+// The index as the delete calls it: the document's share links, and the ones it revokes.
+const { index } = vi.hoisted(() => ({
+  index: { links: [] as { code: string; tabId: string | null }[], revoked: [] as string[] },
+}));
 vi.mock('../index-service', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../index-service')>()),
-  indexFor: () => ({ listShareLinks: async () => ({ links: [], passwordSet: false }) }),
+  indexFor: () => ({
+    listShareLinks: async () => ({ links: index.links, passwordSet: false }),
+    revokeShareLink: async (code: string) => void index.revoked.push(code),
+  }),
 }));
 
 import { makeTestRouteContext } from './test-route-context';
@@ -61,6 +67,28 @@ describe('two token deletes at once', () => {
       call(db, 'DELETE', '/api/documents/P/tabs/t1', token),
     ]);
     expect([a.status, b.status]).toEqual([204, 204]);
+    expect(tabsLeft(db)).toBe(1);
+  });
+});
+
+// A link scoped to a tab is only valid while the tab is in the document (docs/specs/013-workspace/
+// tab-scoped-share-links.md): deleting the tab revokes it at the index.
+describe('deleting a tab', () => {
+  it('takes the links scoped to it along, at the index', async () => {
+    const db = await twoTabs();
+    index.links = [
+      { code: 'WHOLE234', tabId: null },
+      { code: 'AAAA2222', tabId: 't2' },
+      { code: 'BBBB3333', tabId: 't1' },
+    ];
+    index.revoked = [];
+    const pending: Promise<unknown>[] = [];
+    const res = await call(db, 'DELETE', '/api/documents/P/tabs/t2', {
+      waitUntil: (p) => void pending.push(p),
+    });
+    expect(res.status).toBe(204);
+    await Promise.all(pending);
+    expect(index.revoked).toEqual(['AAAA2222']);
     expect(tabsLeft(db)).toBe(1);
   });
 });
