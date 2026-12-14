@@ -63,6 +63,27 @@ describe('POST /app/items/:id/embed-scopes', () => {
     expect(await idsOf(await ask(host.id, { ids: [binned.id] }))).toEqual([]);
   });
 
+  it('leaves out an archived item, its own or one that was a team’s, at both doors', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team1' }] });
+    const host = await makeItem(ada.auth);
+    const own = await makeItem(ada.auth, { app: 'livediagram' });
+    // A team's item Ada made: archiving it drops its team and keeps her as owner.
+    const teams = await makeItem(ada.auth, { app: 'livediagram', teamId: 'team1' });
+    for (const item of [own, teams]) {
+      const res = await call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth });
+      expect(res.status).toBe(200);
+    }
+    expect(await idsOf(await ask(host.id, { ids: [own.id, teams.id] }))).toEqual([]);
+    for (const item of [own, teams]) {
+      const res = await call('/internal/embed-items', {
+        method: 'POST',
+        auth: 'media-key',
+        body: { app: 'liveplanner', host: host.id, id: item.id },
+      });
+      expect(res.status).toBe(404);
+    }
+  });
+
   it("refuses another app's host, an unknown host, a malformed ask, another method and a wrong key", async () => {
     const ada = await person('user_a');
     const diagramHost = await makeItem(ada.auth, { app: 'livediagram' });
