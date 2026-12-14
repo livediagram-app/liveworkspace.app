@@ -9,7 +9,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { type Tab } from '@liveknowledge/document';
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
 import { blockSearchText } from '@/lib/find/find-targets';
-import { fixtureTab, rowsOf } from '@/test/find-fixture';
+import { fixtureTab, rowsOf, tableTab } from '@/test/find-fixture';
 import type { FindDoor } from '@/hooks/editor/useFindReplace';
 import {
   createEditorChromeStore,
@@ -63,10 +63,10 @@ const textsOf = (tab: Tab) =>
 
 // The editor around Find: a tab, its history (one entry a commit, as the editor's undo keeps), and the chrome store
 // the Find host reads its deps from. The writing starts as typed and committed while the bar is shut.
-function mount() {
+function mount(start: Tab = article('teh Title', 'a teh b teh', 'teh item')) {
   const mainRef: { current: HTMLElement | null } = { current: document.createElement('main') };
   const opener: { current: FindDoor['openBar'] } = { current: () => {} };
-  const editor = { tab: article('teh Title', 'a teh b teh', 'teh item'), history: [] as Tab[] };
+  const editor = { tab: start, history: [] as Tab[] };
   const depsOf = () => ({
     activeTab: editor.tab,
     pages,
@@ -142,5 +142,49 @@ describe('Find over an article committed while the bar was shut', () => {
     undo();
     expect(textsOf(editor.tab)).toEqual(original);
     expect(editor.history).toHaveLength(0);
+  });
+});
+
+// Work Tracker 1809: the words in an article's table are found, replaced and given back by Undo like the rest.
+describe("Find over an article's table", () => {
+  const cellsOf = (tab: Tab) => {
+    const b = tab.articles!.f1!.blocks[1]!;
+    return b.type === 'table'
+      ? b.rows.map((r) => r.cells.map((c) => c.map((x) => x.text).join('')))
+      : [];
+  };
+
+  it("counts the table's matches, and Replace, Replace All and Undo change and restore its cells", async () => {
+    const { editor, opener, undo } = mount(tableTab());
+    const original = cellsOf(editor.tab);
+    act(() => opener.current(true));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Find' }), {
+      target: { value: 'apples' },
+    });
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Replace With' }), {
+      target: { value: 'pears' },
+    });
+    // Two in the paragraph, three in the table.
+    expect(await screen.findByText('1 of 5')).toBeTruthy();
+
+    // Step to the header cell's match and replace it alone.
+    fireEvent.click(screen.getByRole('button', { name: /^Next Match/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Next Match/ }));
+    expect(await screen.findByText('3 of 5')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Replace \(/ }));
+    expect(cellsOf(editor.tab)[0]).toEqual(['Fruit', 'pears']);
+    undo();
+    expect(cellsOf(editor.tab)).toEqual(original);
+
+    // Replace All reaches every cell as one edit; one undo takes it all back.
+    fireEvent.click(await screen.findByRole('button', { name: /^Replace All/ }));
+    expect(cellsOf(editor.tab)).toEqual([
+      ['Fruit', 'pears'],
+      ['red pears', ''],
+      ['Price*', 'green\npears'],
+    ]);
+    expect(editor.history).toHaveLength(1);
+    undo();
+    expect(cellsOf(editor.tab)).toEqual(original);
   });
 });
