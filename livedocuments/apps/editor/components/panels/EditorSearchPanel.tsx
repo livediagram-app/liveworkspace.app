@@ -13,6 +13,8 @@ import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalo
 import { PALETTE_TILES } from '@/components/palette/palette-tile-defs';
 import { tileHandler } from '@/components/palette/PaletteTileGrid';
 import { useEditorTileActions } from '@/components/palette/useEditorTileActions';
+import { paletteOffer } from '@/components/palette/palette-layouts';
+import { usePaletteKind } from '@/lib/palette-kind';
 import { explorerPath } from '@liveworkspace/explorer';
 import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
@@ -60,6 +62,10 @@ export function EditorSearchPanel() {
   // kicked the load at mount, so by the time anyone opens search the data is
   // almost always already in.)
   const cataloguesLoaded = useIconCatalogs();
+  // "Add to canvas" offers what the palette on screen offers (palette-layouts' paletteOffer): the current tab's kind's
+  // layout, so Search never adds what that palette does not (a card, whose palette offers nothing, adds nothing).
+  const paletteKind = usePaletteKind(tabs.find((t) => t.id === activeId)?.pages);
+  const offer = paletteOffer({ pagesKind: paletteKind });
 
   // Less the Hide Participant Cursors row on a tab that draws no cursors (collaborator-enhancements.md).
   const settingItems = useOfferedSettingItems(SETTINGS_SEARCH_ITEMS);
@@ -107,7 +113,11 @@ export function EditorSearchPanel() {
       paletteItems={
         isReadOnly
           ? undefined
-          : buildPaletteSearchItems({ hasImage: !!addImage, catalogues: cataloguesLoaded })
+          : buildPaletteSearchItems({
+              offer,
+              hasImage: !!addImage,
+              catalogues: cataloguesLoaded,
+            })
       }
       onAddPaletteItem={
         isReadOnly

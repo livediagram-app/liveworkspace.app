@@ -20,17 +20,22 @@ const el = (e: Record<string, unknown>) =>
   ({ id: 'x', x: 0, y: 0, width: 1, height: 1, type: 'shape', ...e }) as unknown as Element;
 
 describe('searchCatalogueTiles', () => {
-  it('finds icons and stickers, and leaves out Technology, which Pages does not offer', () => {
+  it('finds icons, stickers and technology marks where the palette offers them', () => {
     const pages = searchCatalogueTiles({ query: 'database' });
     expect(from(pages, 'icon:').length).toBeGreaterThan(0);
-    expect(from(pages, 'tech:')).toEqual([]);
+    expect(from(pages, 'tech:').length).toBeGreaterThan(0);
+    expect(from(searchCatalogueTiles({ query: 'lambda', pagesKind: 'slide' }), 'tech:')).toContain(
+      'tech:aws-lambda',
+    );
+    // A card's palette offers no catalogue.
+    expect(searchCatalogueTiles({ query: 'database', pagesKind: 'flashcard' })).toEqual([]);
     const sticker = getStickerCatalog()[0]!;
     expect(ids(searchCatalogueTiles({ query: sticker.label }))).toContain(`sticker:${sticker.id}`);
   });
 
   it('caps each catalogue, best match first', () => {
     const found = searchCatalogueTiles({ query: 'e' });
-    for (const prefix of ['icon:', 'sticker:']) {
+    for (const prefix of ['icon:', 'sticker:', 'tech:']) {
       expect(from(found, prefix).length).toBeLessThanOrEqual(CATALOGUE_MATCH_LIMIT);
     }
     const first = getLineArtIconCatalog()[0]!;
@@ -50,7 +55,9 @@ describe('searchCatalogueTiles', () => {
         el({ shape: 'square' }),
       ],
     });
-    expect(ids(onTab).sort()).toEqual([`icon:${icon.id}`, `sticker:${sticker.id}`].sort());
+    expect(ids(onTab).sort()).toEqual(
+      [`icon:${icon.id}`, 'tech:aws-s3', `sticker:${sticker.id}`].sort(),
+    );
   });
 
   it('lists nothing before typing on a tab with no catalogue entries', () => {

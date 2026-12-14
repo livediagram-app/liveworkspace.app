@@ -441,10 +441,10 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     open: 'Settings<Category>, one per Settings category',
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Searched': {
-    values: ['IconSearch', 'StickerSearch'],
+    values: ['IconSearch', 'TechSearch', 'StickerSearch'],
   },
   'apps/editor/components/palette/PaletteCategoryBrowser.tsx UI·Opened': {
-    values: ['IconGroup', 'StickerGroup'],
+    values: ['IconGroup', 'TechGroup', 'StickerGroup'],
   },
   'apps/editor/components/panels/SearchPanel.tsx UI·Opened': { values: SLUGS, open: SLUG_WHY },
   'apps/editor/components/panels/SearchPanel.tsx Search·Selected': {

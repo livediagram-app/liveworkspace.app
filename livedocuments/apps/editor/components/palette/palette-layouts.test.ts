@@ -6,6 +6,7 @@ import {
   PALETTE_LAYOUTS,
   paletteCategoriesFor,
   paletteCategoryOffered,
+  paletteOffer,
 } from './palette-layouts';
 import { tileById, tilesForCategory } from './palette-tile-defs';
 
@@ -45,10 +46,42 @@ describe('palette layouts', () => {
       'concepts',
       'components',
       'icons',
+      'technology',
       'library',
       'media',
       'data',
     ]);
+  });
+
+  // pages-mode.md "The palette's kind": the Polygon, Arrow and Line end Shapes, as its Outlines and Connectors.
+  it.each(['design', 'slide', 'article'] as const)(
+    'ends Shapes with the Polygon, Arrow and Line in %s',
+    (pagesKind) => {
+      const shapes = paletteCategoriesFor({ pagesKind }).find((c) => c.id === 'shapes')!.tiles!;
+      const ids = shapes.map((t) => t.id);
+      expect(ids.slice(0, -3)).toEqual(tilesForCategory('shapes').map((t) => t.id));
+      expect(ids.slice(-3)).toEqual(['tools:polygon', 'tools:arrow', 'tools:line']);
+      // A divider before the Polygon starts its group.
+      expect(shapes.at(-4)!.dividerAfter).toBe(true);
+    },
+  );
+
+  it('offers the Technology catalogue on a design, a slide and an article, never a card', () => {
+    for (const pagesKind of ['design', 'slide', 'article'] as const) {
+      expect(paletteCategoryOffered('technology', { pagesKind }), pagesKind).toBe(true);
+      expect(paletteOffer({ pagesKind }).catalogues.has('technology'), pagesKind).toBe(true);
+    }
+    const card = paletteOffer({ pagesKind: 'flashcard' });
+    expect(card.tiles).toEqual([]);
+    expect(card.catalogues.size).toBe(0);
+  });
+
+  it('offers each tile once, a parent row as the elements it gathers', () => {
+    const offer = paletteOffer();
+    const tileIdsOffered = offer.tiles.map((t) => t.id);
+    expect(new Set(tileIdsOffered).size).toBe(tileIdsOffered.length);
+    expect(tileIdsOffered).not.toContain('components:devices');
+    expect(tileIdsOffered).toContain('devices:phone');
   });
 
   // The owner's request (2026-11-15): Devices folds into Components as a parent row, and Icons holds the stickers.
@@ -112,6 +145,7 @@ describe('palette layouts', () => {
       'concepts',
       'components',
       'icons',
+      'technology',
       'library',
     ]);
     expect(slide.find((c) => c.id === 'media')!.group).toBe(0);

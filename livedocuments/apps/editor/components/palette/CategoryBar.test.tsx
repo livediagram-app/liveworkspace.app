@@ -258,7 +258,8 @@ describe('the keyboard', () => {
       within(flyout()!).getByRole('button', { name: 'Add Circle' }),
     );
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add Speech Bubble');
+    // Shapes ends with its Connectors: the Arrow, then the Line.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Line');
   });
 
   it('hands the focus back to the category on Escape', () => {

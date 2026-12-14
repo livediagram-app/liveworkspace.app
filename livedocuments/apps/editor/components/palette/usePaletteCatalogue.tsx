@@ -8,6 +8,7 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
+import { searchTechIcons } from '@liveworkspace/workbench/lib/tech-icons';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import type { CanvasTool, PaletteProps } from './palette.types';
 import { buildCanvasToolOptions } from './canvas-tool-options';
@@ -18,7 +19,7 @@ import type { AddShapeOptions } from '@/lib/draw-mode';
 
 // Everything a palette SURFACE needs that isn't how it is drawn: the tile
 // add-handler bundle, the category catalogue with each category's body, the
-// Icons category's search state, and the canvas-tool picker's options.
+// three searchable catalogues' state, and the canvas-tool picker's options.
 // The strip (docs/specs/007-editor/toolbar-layout.md), its category flyouts and its Search all read
 // from this one catalogue, so they never drift apart.
 //
@@ -39,6 +40,7 @@ export function usePaletteCatalogue({
   onAddShape,
   onAddIcon,
   onAddSticker,
+  onAddTechIcon,
   onInsertLibraryItem,
   onAddText,
   onAddSticky,
@@ -85,10 +87,11 @@ export function usePaletteCatalogue({
   };
   const addShape = (kind: import('@livedocuments/document').ShapeKind, opts?: AddShapeOptions) =>
     armed(() => onAddShape(kind, opts))();
-  // Icons and stickers arm the draw gesture too (they ride the
+  // Icons, stickers and tech icons arm the draw gesture too (they ride the
   // shape intent carrying the glyph id).
   const addIcon = (iconId: string) => armed(() => onAddIcon(iconId))();
   const addSticker = (stickerId: string) => armed(() => onAddSticker(stickerId))();
+  const addTechIcon = (iconId: string) => armed(() => onAddTechIcon(iconId))();
   // An item from the Library (liveworkspace/docs/specs/006-media/libraries.md) lands at once, like a paste.
   const insertLibraryItem = (item: LibraryInsertItem<unknown>) =>
     armed(() => onInsertLibraryItem(item))();
@@ -135,6 +138,7 @@ export function usePaletteCatalogue({
     addSticker,
     addComponent,
     addIcon,
+    addTechIcon,
     cancelDraw: onCancelDraw,
     hasImage: !!onAddImage,
   };
@@ -161,6 +165,10 @@ export function usePaletteCatalogue({
   // The stickers (docs/specs/010-palette/stickers.md), the Icons category's Stickers side: its one search box
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
+  // Technology tab (docs/specs/010-palette/technology-icons.md): full-colour brand icons. Mirrors the Icons
+  // tab: a search box over provider categories.
+  const [techQuery, setTechQuery] = useState('');
+  const techResults = searchTechIcons(techQuery, 'all');
 
   // Ordered by band (docs/specs/010-palette/palette-top-level-categories.md): the category bar draws a divider
   // where the band changes, so the array IS the bar's order.
@@ -187,6 +195,10 @@ export function usePaletteCatalogue({
     loading: !iconCatalogsLoaded,
     addSticker,
     stickerResults,
+    addTechIcon,
+    techQuery,
+    setTechQuery,
+    techResults,
   });
 
   // The canvas-tool picker's options, and its change handler: 'zen' is an

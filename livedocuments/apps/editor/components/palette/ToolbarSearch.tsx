@@ -11,6 +11,7 @@ import { PaletteTileGrid, tileHandler, type PaletteTileActions } from './Palette
 import { mergeByName, searchElementTiles } from './palette-tile-search';
 import { searchCatalogueTiles } from './palette-catalogue-search';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import type { PaletteKind } from '@/lib/palette-kind';
 
 // The Toolbar strip's Search (docs/specs/007-editor/toolbar-layout.md "Search: every element type"):
 // a button at the strip's far right, and the body of the popover it opens. The popover's card,
@@ -62,9 +63,12 @@ export function ToolbarSearchPanel({
   actions,
   pendingDraw,
   tabElements,
+  pagesKind,
 }: {
   // The tab's elements: before anything is typed, the panel lists the element types on it.
   tabElements: readonly Element[];
+  // The palette's kind (lib/palette-kind.ts): Search finds what that kind's palette offers (paletteOffer).
+  pagesKind?: PaletteKind;
   actions: PaletteTileActions;
   pendingDraw: PendingDraw | null | undefined;
 }) {
@@ -76,8 +80,14 @@ export function ToolbarSearchPanel({
     query,
     hasImage: actions.hasImage,
     tabElements,
+    pagesKind,
   });
-  const catalogues = searchCatalogueTiles({ query, tabElements, loaded: cataloguesLoaded });
+  const catalogues = searchCatalogueTiles({
+    query,
+    tabElements,
+    loaded: cataloguesLoaded,
+    pagesKind,
+  });
   // One ranking across element types and catalogue entries: name matches first.
   const here = mergeByName(query, elements, catalogues);
   const browsing = !query.trim();
