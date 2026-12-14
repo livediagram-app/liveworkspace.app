@@ -205,5 +205,15 @@ describe("a tab-scoped writer's placements", () => {
     expect(out).not.toHaveProperty('cover');
     expect(imageRefIds(out.elements, out.pages)).toEqual([A]);
     expect(withoutImageIds(body, new Set())).toBe(body);
+    // Anything that is not an element stays; a body without elements, pages or a dropped cover keeps what it has.
+    expect(withoutImageIds({ elements: [null, 7, img('e', A)] }, drop).elements).toEqual([
+      null,
+      7,
+      img('e', A),
+    ]);
+    expect(withoutImageIds({ elements: 'x', cover: { imageId: A } }, drop)).toEqual({
+      elements: 'x',
+      cover: { imageId: A },
+    });
   });
 });

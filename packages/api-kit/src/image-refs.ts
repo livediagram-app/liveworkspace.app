@@ -120,33 +120,30 @@ export async function foreignImageIds(args: {
  */
 export function withoutImageIds<B extends ImageBody>(body: B, drop: ReadonlySet<string>): B {
   if (drop.size === 0) return body;
+  // Set membership answers false for anything not a string, so no field needs its type checked first.
+  const dropped = (id: unknown) => drop.has(id as string);
   const out: B = { ...body };
   if (Array.isArray(body.elements)) {
     out.elements = body.elements.flatMap((el: unknown) => {
-      if (typeof el !== 'object' || el === null) return [el];
-      const { type, imageId, originalImageId } = el as Record<string, unknown>;
-      if (type === 'image' && typeof imageId === 'string' && drop.has(imageId)) return [];
-      const next = { ...(el as Record<string, unknown>) };
-      if (type === 'shape' && typeof imageId === 'string' && drop.has(imageId)) delete next.imageId;
-      if (type === 'image' && typeof originalImageId === 'string' && drop.has(originalImageId)) {
-        delete next.originalImageId;
-      }
+      const e = (el ?? {}) as Record<string, unknown>;
+      if (e.type === 'image' && dropped(e.imageId)) return [];
+      if (!dropped(e.imageId) && !dropped(e.originalImageId)) return [el];
+      // A shape loses its photo; a cut-out keeps its own picture and loses only the original.
+      const next = { ...e };
+      if (dropped(e.imageId)) delete next.imageId;
+      if (dropped(e.originalImageId)) delete next.originalImageId;
       return [next];
     });
   }
   if (Array.isArray(body.pages)) {
     out.pages = body.pages.map((page: unknown) => {
-      const imageId = pageImageId(page);
-      if (typeof imageId !== 'string' || !drop.has(imageId)) return page;
+      if (!dropped(pageImageId(page))) return page;
       const p = page as { background: Record<string, unknown> };
       const { fill: _fill, ...background } = p.background;
       void _fill;
       return { ...p, background };
     });
   }
-  if (typeof body.cover === 'object' && body.cover !== null) {
-    const { imageId } = body.cover as { imageId?: unknown };
-    if (typeof imageId === 'string' && drop.has(imageId)) delete out.cover;
-  }
+  if (dropped((body.cover as { imageId?: unknown } | null | undefined)?.imageId)) delete out.cover;
   return out;
 }
