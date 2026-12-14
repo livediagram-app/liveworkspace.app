@@ -16,6 +16,7 @@ import { CollapsedColumnHead } from './CollapsedColumn';
 import { COLUMN_REORDERED } from './useColumnReorder';
 import { SlotColumnHeader } from './SlotColumnHeader';
 import { AddCardButton } from './AddCardButton';
+import { CardPhotoButton } from '@/components/card-photo/CardPhotoButton';
 import type { PlanBoardViewValues } from './plan-board-view-values';
 
 export function planBoardColumnHeads(v: PlanBoardViewValues) {
@@ -50,16 +51,34 @@ export function planBoardColumnHeads(v: PlanBoardViewValues) {
         onFrame={frameColumn ?? undefined}
         add={
           addInHead && mayAdd ? (
-            <AddCardButton
-              compact
-              palette={palette}
-              label={`Add a card to ${col.column.name}`}
-              open={adding?.status === col.column.status && adding.laneKey === lanes[0]?.key}
-              // The title box opens at the foot of the column's cell (PlanBoardGrid).
-              onStart={() =>
-                startAdding({ status: col.column.status, laneKey: lanes[0]?.key ?? '' })
-              }
-            />
+            <>
+              {/* Add from Photo beside the +, always shown, so a narrow column still offers it (design point 5B). */}
+              {v.photo ? (
+                <CardPhotoButton
+                  compact
+                  palette={palette}
+                  aiOn={v.photo.aiOn}
+                  blocked={v.photo.blocked}
+                  label={`Add a card to ${col.column.name} from a photo`}
+                  onOpen={(p) => {
+                    const lane = lanes[0];
+                    const cellCards =
+                      col.lanes.find((l) => l.laneKey === (lane?.key ?? ''))?.items ?? [];
+                    v.photo?.open(col.column.status, lane, cellCards, p);
+                  }}
+                />
+              ) : null}
+              <AddCardButton
+                compact
+                palette={palette}
+                label={`Add a card to ${col.column.name}`}
+                open={adding?.status === col.column.status && adding.laneKey === lanes[0]?.key}
+                // The title box opens at the foot of the column's cell (PlanBoardGrid).
+                onStart={() =>
+                  startAdding({ status: col.column.status, laneKey: lanes[0]?.key ?? '' })
+                }
+              />
+            </>
           ) : null
         }
       />

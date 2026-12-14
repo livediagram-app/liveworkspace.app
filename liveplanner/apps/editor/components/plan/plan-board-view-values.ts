@@ -77,6 +77,17 @@ export interface PlanBoardViewValues {
   startAdding: (cell: EntryCell) => void;
   closeAdding: (how: 'cancel' | 'done') => void;
   addInto: (status: string, lane: LaneHead | undefined, cell: readonly Item[]) => EntryAdd;
+  // Add from Photo on each cell (docs/specs/026-plan/card-from-photo.md "Where it starts"); null where it isn't offered.
+  photo: {
+    aiOn: boolean;
+    blocked: 'offline-plan' | 'offline' | null;
+    open: (
+      status: string,
+      lane: LaneHead | undefined,
+      cell: readonly Item[],
+      photo?: { file: File; more: boolean },
+    ) => void;
+  } | null;
   toneOf: (id: string) => ColumnTone | { palette: PlanPalette; bar: undefined };
   toggleColumn: (columnId: string) => void;
   reorder: ReturnType<typeof useColumnReorder>;
