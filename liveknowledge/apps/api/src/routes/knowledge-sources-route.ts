@@ -5,6 +5,7 @@
 // sources (knowledge/source-work.ts), and a folder change a summary push, so the index knows which folder this
 // knowledgebase reads (`knowledgeFolder`, liveworkspace/docs/specs/004-index/knowledge-sources.md "Keeping in step").
 import type { KnowledgeSourceRow, KnowledgeSources } from '@liveknowledge/api-schema';
+import { mayReadSources } from '../knowledge/ask-source-read';
 import { rowsOf, runAll, sqlOf } from '../knowledge/knowledge-db';
 import { readSourceSettings, sourceSettingsWrites } from '../knowledge/source-settings';
 import { SOURCE_SYNC_KEY, SOURCE_SYNC_SOON_MS } from '../knowledge/source-work';
@@ -25,9 +26,13 @@ type Row = {
 };
 
 async function readKnowledgeSources(
-  route: Pick<KnowledgeRoute, 'ctx' | 'document'>,
+  route: Pick<KnowledgeRoute, 'ctx' | 'document' | 'grant'>,
 ): Promise<KnowledgeSources> {
   const { env } = route.ctx;
+  // A Team Folder's items are named only to a reader Ask may answer from sources (search-and-ask.md "Sources in AI
+  // Settings"): a share link's visitor, a guest or a Community reader sees the connected items alone, whose tabs it
+  // already sees, never the titles of a team folder it may not open.
+  const folderSeen = mayReadSources(route.ctx, route.grant);
   const settings = await readSourceSettings(env);
   const rows = await rowsOf<Row>(
     env,
@@ -40,7 +45,9 @@ async function readKnowledgeSources(
   return {
     ...settings,
     teamId: route.document.teamId ?? null,
-    items: rows.map(({ readAt, ...row }) => ({ ...row, ...(readAt ? { readAt } : {}) })),
+    items: rows
+      .filter((row) => folderSeen || row.origin !== 'folder')
+      .map(({ readAt, ...row }) => ({ ...row, ...(readAt ? { readAt } : {}) })),
   };
 }
 
