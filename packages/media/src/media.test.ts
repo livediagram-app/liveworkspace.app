@@ -12,6 +12,7 @@ import {
   isImageSource,
   MEDIA_DOCUMENT_HEADER,
   mediaGuestOwner,
+  notPictureHeaders,
   sniffImageType,
   sniffMediaType,
   sniffPdf,
@@ -73,6 +74,14 @@ describe('PDFs', () => {
     expect(sniffMediaType(new Uint8Array([0xff, 0xd8, 0xff, ...Array(16).fill(0)]))).toBe(
       'image/jpeg',
     );
+  });
+
+  it('serves anything not a picture as a sandboxed download, a picture as it is', () => {
+    const inert = { 'Content-Disposition': 'attachment', 'Content-Security-Policy': 'sandbox' };
+    expect(notPictureHeaders('application/pdf')).toEqual(inert);
+    expect(notPictureHeaders('text/html')).toEqual(inert);
+    expect(notPictureHeaders('image/svg+xml')).toEqual(inert);
+    for (const type of ACCEPTED_IMAGE_TYPES) expect(notPictureHeaders(type)).toEqual({});
   });
 });
 

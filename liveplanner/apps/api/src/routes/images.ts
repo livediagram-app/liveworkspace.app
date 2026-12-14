@@ -25,6 +25,7 @@ import {
   requestGalleryOf,
   type GalleryTeamsReader,
   type MediaClient,
+  notPictureHeaders,
 } from '@liveworkspace/media';
 import {
   galleryDeleteAnswer,
@@ -365,10 +366,8 @@ async function read(ctx: RouteContext, media: MediaClient, imageId: string): Pro
   headers.set('X-Content-Type-Options', 'nosniff');
   // Anything not a picture (a PDF an email brought) is a download, sandboxed should it be opened at its address: it
   // never runs as this origin's page (email-to-board blueprint "Security and trust").
-  if (!object.contentType.startsWith('image/')) {
-    headers.set('Content-Disposition', 'attachment');
-    headers.set('Content-Security-Policy', 'sandbox');
-  }
+  for (const [name, value] of Object.entries(notPictureHeaders(object.contentType)))
+    headers.set(name, value);
   return new Response(object.body, { headers });
 }
 
