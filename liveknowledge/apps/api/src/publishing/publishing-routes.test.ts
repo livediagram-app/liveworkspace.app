@@ -430,6 +430,18 @@ describe('the site follows the knowledgebase', () => {
     expect(await nothing.json()).toMatchObject({ error: 'nothing_to_publish' });
   });
 
+  it('refuses a site whose pages hold no writing yet, rather than publishing one that is not found', async () => {
+    // A new knowledgebase: Start Here, never written in (P4, "a scope with no page left").
+    const kit = await knowledgeKit({}, [{ id: 'start', name: 'Start Here', elements: [] }]);
+    const res = await publish(kit, { address: 'blank-kb' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: 'nothing_to_publish' });
+    expect(await stateOf(await kit.call('editor', 'GET', PUBLISHING))).toMatchObject({
+      published: false,
+    });
+    expect((await read(kit, '/kb/blank-kb')).res.status).toBe(404);
+  });
+
   it('takes the site down on Unpublish and lets the address go', async () => {
     const kit = await knowledgeKit();
     expect(await stateOf(await kit.call('editor', 'DELETE', PUBLISHING))).toMatchObject({

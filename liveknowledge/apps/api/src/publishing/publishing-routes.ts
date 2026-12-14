@@ -33,6 +33,7 @@ import { json, methodNotAllowed } from '../responses';
 import type { KnowledgeRoute } from '../routes/knowledge-routes';
 import { claimSite, countSite, releaseSite, SITE_GAUGE, siteServes } from './published-gauge';
 import {
+  anyPageWithText,
   dropSite,
   heldSiteAddresses,
   scopePagesOf,
@@ -210,7 +211,14 @@ async function handlePublish(route: KnowledgeRoute): Promise<Response> {
   const outline = await readDocumentOutline(ctx.env, document.id);
   const scope = publishableScope(scopePagesOf(outline), body.root);
   if (!scope) return refuse(400, 'invalid_root', 'That page is not in this knowledgebase.');
-  if (scope.pages.length === 0)
+  if (
+    scope.pages.length === 0 ||
+    !(await anyPageWithText(
+      ctx.env,
+      document.id,
+      scope.pages.map((p) => p.id),
+    ))
+  )
     return refuse(409, 'nothing_to_publish', 'No page in it can be published yet.');
 
   const site = await readSite(ctx.env);
