@@ -6,8 +6,9 @@ import {
   type AccountDeletion,
   type DeletionCodeSent,
 } from '../account-deletion';
+import { isAccountIdShape } from '@liveworkspace/api-kit/request-auth';
 import { dedupeInFlight } from '../dedupe';
-import { SessionTokenUnavailableError, type ApiHeadersOptions } from './core';
+import { hasCaller, SessionTokenUnavailableError, type ApiHeadersOptions } from './core';
 
 // The fields of a participant these calls read and write; each editor's Participant has them all.
 type SelfFields = { id: string; name: string; color: string; status: string };
@@ -34,7 +35,11 @@ export function createSelfApi<Participant extends SelfFields>(core: SelfApiCore)
   // rather than a 404 the browser logs as an error (docs/specs/015-api/api.md). The 404 is still read
   // as no profile, for an api from before that answer.
   async function loadSelf(id: string): Promise<Participant | null> {
-    const res = await apiFetch(`${base()}/participants/${id}`, { headers: await selfHeaders(id) });
+    const headers = await selfHeaders(id);
+    // A link visitor with no identity (an Embed in a frame) has no row the api could show it, and the api answers 404:
+    // nothing is asked. A signed-in session whose token is only momentarily unavailable still asks (selfHeaders).
+    if (!hasCaller(headers) && !isAccountIdShape(id)) return null;
+    const res = await apiFetch(`${base()}/participants/${id}`, { headers });
     const answer = (await expectOkOrNull(res, 'load self')) as ParticipantResponse | null;
     const participant = answer?.participant;
     if (!participant) return null;
@@ -105,9 +110,13 @@ export function createSelfApi<Participant extends SelfFields>(core: SelfApiCore)
     // Owner-gated server-side: the api worker requires the caller's resolved owner to match the participant id
     // being mutated, which for both modes is `p.id` (a guest's guest-token id, a signed-in person's account id; see
     // editor-page.tsx identity bootstrap).
+    // A link visitor with no identity (an Embed in a frame) has no row to write: the api would answer 400, and the
+    // visitor is not counted either way, so nothing is sent.
+    const headers = await apiHeaders(p.id, { body: true });
+    if (!hasCaller(headers)) return;
     const res = await apiFetch(`${base()}/participants/${p.id}`, {
       method: 'PUT',
-      headers: await apiHeaders(p.id, { body: true }),
+      headers,
       body: JSON.stringify({ name: p.name, color: p.color }),
     });
     await expectOkVoid(res, 'save self');
