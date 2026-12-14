@@ -57,6 +57,12 @@ keeps its existing import and there is still only one table.
 `boxedNeedsSvgRaster` reads it, so the PNG path rasterises exactly the kinds the
 canvas-2D drawers cannot draw. Adding a body to a kind wires up both exports.
 
+**A label is set the way the canvas sets it.** A box's one-line label is in the medium weight (500,
+`labelTypographyClass`) and a sticky's writing in the regular one, so the SVG and the PNG / PDF paint and
+measure a plain label at that weight (`ExportLabel.weight`, `LABEL_MEDIUM_WEIGHT`), bold staying 600. A label
+the canvas underlines or strikes through (the Format panel's Text) carries the same lines in every export, and
+the PNG squares a sticky's corners as the canvas and the SVG do.
+
 **Borders are the element's own.** A shape's export border uses its stroke
 width, dash pattern and radius (`svg-render-border.ts`), inset by half the
 stroke the way the canvas's CSS border sits inside the box; every silhouette drawn
