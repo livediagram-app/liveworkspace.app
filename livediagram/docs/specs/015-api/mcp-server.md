@@ -249,7 +249,7 @@ string) or as the wrong type, `graph`, `elements`, `mermaid` or `template` at th
 (they go inside a tab), `tabs` as a string or an object, `nodes` and `edges` outside a `graph`, and a key one or two
 letters off a known one, or a common other name for one (`links` for `edges`, `title` for `name`; `"tab"` and `"tabs"`
 are both known). `add_tab` and `update_document` get the same check
-for the fields they take. A field it does not know and cannot place is left to the schema's own check. The check
+for the fields they take. A top-level field it does not know and cannot place is refused by name ([§4.17](#417-structured-output-and-described-parameters), "Unknown arguments refused"). The check
 runs before the schema's (`input-mistakes.ts`, wrapped round the SDK's input check in `server.ts`).
 
 **Crossings fixed, or the next call named.** A graph is drawn as the call gives it: the layout already picks its
@@ -1520,6 +1520,14 @@ with only a name and a type leaves the model guessing at intent and valid
 values, and connector directories score servers on it. A test walks the
 advertised `tools/list` schemas and fails on any property without a
 description.
+
+**Unknown arguments refused.** A tool's schema stripped a key it did not take without a word, so a misspelt scope
+ran the call wider than asked (the one MCP's `style_item` given `tabId`, its field being `tab`, restyled every tab).
+Now a call with any top-level key its tool does not take answers a tool error and does nothing: it names the key, the
+one it most likely meant (the same word with or without `Id` or a plural `s`, any case, or a letter or two off:
+`"tab" ... did you mean "tabId"?`) and every argument the tool takes. The check wraps the SDK's own input check on
+every tool after the repairs of §4.3 (`refuseUnknownKeys`, `@liveworkspace/mcp-kit/unknown-keys`, called in `server.ts`); a tool whose schema
+is deliberately open (a deprecated alias) is not checked, and nested objects keep their own schemas' rules.
 
 **Tool names stay `snake_case` verbs** (`create_document`, `list_trash`). Some
 directories prefer dot-notation trees (`document.create`); it is not adopted,

@@ -187,7 +187,13 @@ async function connect(answers: Record<string, () => Response> = {}) {
     return Response.json({ page: PAGE });
   });
   const call = async (name: string, args: Record<string, unknown>) => {
-    const result = await client.callTool({ name, arguments: { documentId: 'kb', ...args } });
+    // The knowledgebase's id where the tool takes one: a key a tool does not take is refused.
+    const takesId =
+      'documentId' in (MCP_TOOL_VERBS.find((v) => v.mcp.tool === name)?.mcpShapes.input ?? {});
+    const result = await client.callTool({
+      name,
+      arguments: takesId ? { documentId: 'kb', ...args } : args,
+    });
     const out = (result.structuredContent ?? {}) as Record<string, unknown>;
     // A success holds nothing its output schema does not declare (the SDK checks the rest).
     if (!result.isError) {
