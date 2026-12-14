@@ -321,7 +321,8 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   useEffect(() => {
     if (!editing || adding) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') layoutState.cancel();
+      // A press a dialog over the page already took (Add Widget's own Escape) leaves the edit as it is.
+      if (e.key === 'Escape' && !e.defaultPrevented) layoutState.cancel();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
