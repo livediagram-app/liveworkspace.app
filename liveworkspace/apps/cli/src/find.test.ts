@@ -73,6 +73,7 @@ describe('liveworkspace find', () => {
       items: unknown[];
     };
     expect(items).toHaveLength(2);
+    expect((await run(['auth', '--kind=plan', '-q'], LISTS)).out).toBe(one.out);
     expect((await run(['auth', '--quiet', '--kind', 'diagram'], LISTS)).out).toBe(
       `diagram:${ID(1)}\n`,
     );
