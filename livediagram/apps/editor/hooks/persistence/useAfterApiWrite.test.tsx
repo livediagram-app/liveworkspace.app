@@ -5,11 +5,7 @@
 
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  notifyApiWrite,
-  resetApiWriteListeners,
-  subscribeApiWrites,
-} from '@liveworkspace/workbench/lib/api/write-signal';
+import { notifyApiWrite, resetApiWriteListeners, subscribeApiWrites } from '@/lib/api/write-signal';
 import { useAfterApiWrite } from './useAfterApiWrite';
 
 beforeEach(() => {
