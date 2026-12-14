@@ -118,7 +118,13 @@ export async function handleSheetRange(ctx: RouteContext, id: string): Promise<R
       const sheets = await doors.listSheets(loaded.row.app, id);
       if (!sheets.some((s) => s.id === ask.sheetId && s.tabId === tab)) return notFound();
     }
-    read = await doors.readSheetRange(loaded.row.app, id, { ...ask, watcher });
+    // The scope is the reader's access, never its body's: a formula on the sheet reads only its tab's cards.
+    const { scope: _asked, ...range } = ask;
+    read = await doors.readSheetRange(loaded.row.app, id, {
+      ...range,
+      ...(tab ? { scope: tab } : {}),
+      watcher,
+    });
   } catch (err) {
     return doorRefusal(err);
   }

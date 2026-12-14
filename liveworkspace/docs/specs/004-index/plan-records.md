@@ -35,7 +35,9 @@ read it.
   member, or a live link they opened), any level. A share code sent with the request, a public (Community) link and an
   app acting for a person (an API token's, the Drive mirror, the data export) answer `404`, as an item the caller
   cannot reach does. A tab-scoped link reads only its own tab's Sheet or Board: any other is `404`, checked before a
-  watch is asked for, so a refused read never leaves a watch behind.
+  watch is asked for, so a refused read never leaves a watch behind. A Sheet's rows read for a tab-scoped link carry
+  the link's tab as `scope`, as a sheet range's do ([Sheet sources](sheet-sources.md)): its card formulas read only the
+  cards that tab shows.
 - Answers are `Cache-Control: no-store` and never written to the index.
 
 | Answer                   | When                                                                               |

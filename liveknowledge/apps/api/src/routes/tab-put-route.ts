@@ -4,6 +4,9 @@
 // seen and with the room's collaboration ledger, then written at the revision it read.
 
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
+import { foreignImageIds, withoutImageIds } from '@liveworkspace/api-kit/image-refs';
+import { imageOwners } from '../db/image-grants';
+import { mediaOwner } from '../media';
 import { knowledgePagesMax, pageTreeConflict } from '../knowledge/tier-limits';
 import { relinkTrashedTab } from '../document-room/page-trash';
 import { SOMEONE, asTabWriter } from '@liveworkspace/automations/room';
@@ -157,16 +160,20 @@ export async function writeTabSave(
     // A page in the Trash saved again (an Undo, or a peer still writing in it): linked back first, and read again as
     // stored (knowledgebases-and-pages.md "The page Trash").
     if (!existingTab && !scoped && (await relinkTrashedTab(env, id, tabId))) continue;
+    // A tab-scoped editor never makes a tab (below) and never moves its page in the tree: its save keeps the stored
+    // parent, whatever the body names or leaves out (links-and-embeds.md "Share roles": the tree is structure).
+    if (scoped && !existingTab) return notFound();
+    const parent = scoped ? existingTab?.parent : incoming.parent;
     // The page tree's check (docs/specs/030-knowledgebase/blueprints/page-tree.md "The room's check"): a new page
     // past the limit, or a page placed where the tree does not take it, is refused before anything is merged or
     // written. A stored page saved where it already sits reads nothing more.
-    if (!existingTab || (existingTab.parent ?? undefined) !== (incoming.parent ?? undefined)) {
+    if (!existingTab || (existingTab.parent ?? undefined) !== (parent ?? undefined)) {
       // A save holding a connection is a connected row, which never meets the page limit (links-and-embeds.md).
       const stored = await readStoredPages(env, id);
       const refused = tabParentRefusal(
         stored,
         tabId,
-        incoming.parent,
+        parent,
         sentConnection !== undefined,
         knowledgePagesMax(),
       );
@@ -194,9 +201,22 @@ export async function writeTabSave(
     // A tab's name is structure (docs/specs/013-workspace/tab-scoped-share-links.md): a tab-scoped
     // editor's save stores its content under the name the tab already has, and never makes a tab: its
     // tab gone (deleted while its editor was open) reads as missing rather than coming back.
-    if (scoped) {
-      if (!existingTab) return notFound();
+    if (scoped && existingTab) {
       body.name = existingTab.name;
+      if (existingTab.parent === undefined) delete body.parent;
+      else body.parent = existingTab.parent;
+    }
+    // A tab-scoped editor places only images its tab already places or that it uploaded
+    // (docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures"): another tab's image id
+    // written here would make it this tab's, and the byte read would then serve it to the link.
+    if (scoped && existingTab) {
+      const drop = await foreignImageIds({
+        body,
+        stored: existingTab,
+        ownersOf: (ids) => imageOwners(env, ids),
+        writer: () => mediaOwner(owner),
+      });
+      if (drop.size > 0) Object.assign(body, withoutImageIds(body, drop));
     }
     // Data-loss backstop (docs/specs/006-document/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set

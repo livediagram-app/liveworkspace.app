@@ -7,7 +7,8 @@ import {
   componentInsertStatements,
   componentTabIds,
   componentUpsertLaterStatements,
-  componentUsedOutside,
+  componentIdsUsedBy,
+  componentTabUse,
   putComponent,
   readComponentRow,
   readComponents,
@@ -162,13 +163,22 @@ describe('the library store', () => {
     });
   });
 
-  it('knows whether a tab other than one uses a main', async () => {
+  it('knows whether a tab uses a main, and whether another tab does', async () => {
     const db = withDesign();
     await upsertTab(db.env, 'A', tabUsing('t1', 'c1'), 0);
-    expect(await componentUsedOutside(db.env, 'c1', 't1')).toBe(false);
-    expect(await componentUsedOutside(db.env, 'c9', 't1')).toBe(false);
-    await upsertTab(db.env, 'A', tabUsing('t2', 'c1'), 1);
-    expect(await componentUsedOutside(db.env, 'c1', 't1')).toBe(true);
+    expect(await componentTabUse(db.env, 'c1', 't1')).toEqual({ here: true, elsewhere: false });
+    expect(await componentTabUse(db.env, 'c9', 't1')).toEqual({ here: false, elsewhere: false });
+    await upsertTab(db.env, 'A', tabUsing('t2', 'c1', 'c2'), 1);
+    expect(await componentTabUse(db.env, 'c1', 't1')).toEqual({ here: true, elsewhere: true });
+    expect(await componentTabUse(db.env, 'c2', 't1')).toEqual({ here: false, elsewhere: true });
+  });
+
+  it('answers which of some mains a tab already uses', async () => {
+    const db = withDesign();
+    await upsertTab(db.env, 'A', tabUsing('t1', 'c1'), 0);
+    await upsertTab(db.env, 'A', tabUsing('t2', 'c2'), 1);
+    expect([...(await componentIdsUsedBy(db.env, 't1', ['c1', 'c2', 'c9']))]).toEqual(['c1']);
+    expect([...(await componentIdsUsedBy(db.env, 't1', []))]).toEqual([]);
   });
 });
 

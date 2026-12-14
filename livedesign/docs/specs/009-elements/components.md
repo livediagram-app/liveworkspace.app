@@ -162,12 +162,20 @@ Detaching never changes the main.
   `image_refs` is), so a reader knows which mains a tab uses without reading bodies.
 - **Reads**: `GET /api/designs/:id/components` returns the mains a session may see: every main for a design-wide
   session; for a tab-scoped share link only the mains its tab uses (`component_refs`), so a scoped visitor never sees
-  another tab's content, and an instance on their tab still draws. Archived mains are returned (instances need them);
+  another tab's content, and an instance on their tab still draws. A changeset placing or detaching an instance reads the same library: for a tab-scoped caller, the mains its tab uses, so a main only another tab draws is neither placed nor named in the refusal (`componentsFor` in `apps/api/src/changesets/submit.ts`). Its
+  other writes keep to the same library: a whole-tab or delta save from a tab-scoped Editor drops an instance of a
+  main its tab did not already use (`component_refs`), whatever id it names, so a known id of another tab's main
+  (or of another design's, for a tab shared into one) never becomes its tab's and is never served to it; the room
+  drops such a session's element or tab op placing an instance of a main the design holds that its tab does not
+  use, so an unscoped peer's save never stores it either. Archived mains are returned (instances need them);
   the palette hides them.
 - **Writes**: `PUT /api/designs/:id/components/:componentId` (make), `PATCH` (change: a patch of named elements
   upserted and removed, name, archived), validated like tab elements. Edit role only, an API token too (agents patch
-  mains). A tab-scoped Editor may write only a main no other tab uses (one it just made, or one only its own tab
-  draws), so it never changes what another tab draws. A patch merges per element against the stored main, so two
+  mains). A tab-scoped Editor writes only inside its tab: a new main (an id the library does not hold and no other
+  tab draws), which counts as its tab's from that write (a `component_refs` row for its tab, so a rename before the
+  tab saves the instance still lands), or a main its own tab uses and no other tab does. A main only another tab
+  draws, or one in the library that no tab draws (a main whose instances were all deleted), reads as missing to its
+  `PATCH` and is refused to its `PUT`, so it neither changes nor reads (in the answer) a main it cannot see. A patch merges per element against the stored main, so two
   people changing different elements of one main both keep their change. An arrow the patch keeps whose end is
   attached to an element it removes has that end freed where it was drawn, as a canvas delete frees a kept arrow's
   end ([Canvas](../008-canvas/canvas-and-palette.md) "Delete / Backspace"), so a main never holds an arrow naming an

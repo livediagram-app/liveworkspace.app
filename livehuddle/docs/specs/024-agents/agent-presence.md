@@ -50,6 +50,7 @@ person's agent.
   `AGENT_PRESENCE_MAX_TTL_MS`). `DELETE` on the same path clears it. The agent holds no socket.
 - The room keeps agent presence entries beside people's and expires them on their ttl. An agent's presence never
   holds an element, and never counts in a session's head count, the Done check or a roll call.
+- A session a tab-scoped share link confines to one tab is sent only the agents on that tab: an agent's status line and focus say what is happening on a tab it cannot read ([Tab-scoped share links](../013-workspace/tab-scoped-share-links.md); `tabScope` in `@liveworkspace/api-kit/room-roster`).
 
 ## Comments
 

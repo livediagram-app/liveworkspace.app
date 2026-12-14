@@ -300,6 +300,52 @@ describe('a tab-scoped whole-tab save', () => {
     expect((await saved('Launch plan')).targetName).toBe('Launch plan');
   });
 
+  // docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures": an image id only another
+  // tab places, written into a scoped save, is dropped, so the tab never references it and the byte read never
+  // serves it to the link. Its tab's own images and the writer's own uploads stay.
+  it("drops a tab-scoped editor's image id that its tab did not place and it did not upload", async () => {
+    const MINE = 'a1b2c3d4-0000-4000-8000-00000000000a';
+    const THEIRS = 'a1b2c3d4-0000-4000-8000-00000000000b';
+    const ON_TAB = 'a1b2c3d4-0000-4000-8000-00000000000c';
+    const image = (id: string, imageId: string) =>
+      ({ id, type: 'image', x: 0, y: 0, width: 10, height: 10, imageId }) as unknown as Element;
+    const db = await documentWith([image('k', ON_TAB)]);
+    db.sql
+      .prepare('INSERT INTO image_owners (image_id, owner_id) VALUES (?, ?), (?, ?), (?, ?)')
+      .run(MINE, 'user_v', THEIRS, OWNER, ON_TAB, OWNER);
+    const res = await handleDocuments(
+      makeTestRouteContext('PUT', '/api/documents/D/tabs/t1', {
+        env: db.env,
+        owner: 'user_v',
+        body: {
+          id: 't1',
+          name: 'Board',
+          elements: [image('k', ON_TAB), image('m', MINE), image('x', THEIRS)],
+        },
+        grant: {
+          item: 'D',
+          level: 'edit',
+          tab: 't1',
+          sub: 'link:abc',
+          team: null,
+          exp: 2_000_000_000,
+          shareCode: 'abc',
+          token: 'g',
+        },
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'm']);
+    const refs = db.sql
+      .prepare("SELECT image_id FROM image_refs WHERE tab_id = 't1' ORDER BY image_id")
+      .all()
+      .map((r) => r.image_id);
+    expect(refs).toEqual([MINE, ON_TAB]);
+    // The owner's own save places any image.
+    expect((await save(db, [image('k', ON_TAB), image('x', THEIRS)])).status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'x']);
+  });
+
   // Its tab deleted while the editor was open reads as missing rather than coming back.
   it("never recreates a tab-scoped editor's deleted tab", async () => {
     const db = await documentWith([box('a')]);

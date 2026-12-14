@@ -56,8 +56,9 @@ export async function readPlanRows(
   env: PlanEnv,
   planId: string,
   sheetId: string,
+  scope: string | null = null,
 ): Promise<PlanRecordsResult> {
-  const found = await sheetWorkbook(env, planId, sheetId);
+  const found = await sheetWorkbook(env, planId, sheetId, scope);
   if (found === null || found === 'no_sheet') return { status: 'not_found' };
   const { wb, sheet } = found;
   const { layout } = sheet;
@@ -170,5 +171,5 @@ export const readPlanRecords = (
   ask: PlanRecordsAsk,
 ): Promise<PlanRecordsResult> =>
   ask.kind === 'rows'
-    ? readPlanRows(env, planId, ask.sheetId)
+    ? readPlanRows(env, planId, ask.sheetId, ask.scope ?? null)
     : readPlanCards(env, planId, ask.boardId);

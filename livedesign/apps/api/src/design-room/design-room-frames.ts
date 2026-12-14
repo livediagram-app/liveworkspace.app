@@ -7,7 +7,7 @@ import type { ClientMessage } from '../types';
 import { MAX_TAB_ID_LEN, admitFrame, helloPresence, resolveCatchup } from '../design-room-rules';
 import { sendCatchup as sendResolvedCatchup } from '@liveworkspace/index-app/room/sessions/order';
 import { noteFollow, releaseSelectionLock } from '@liveworkspace/index-app/room/sessions/presence';
-import { opFromScopedSender } from '../room-scope';
+import { componentIdsNamedBy, opFromScopedSender } from '../room-scope';
 import { gateClientOp } from '../room-op-gate';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
 import { type SessionAttachment } from '../room-session';
@@ -129,6 +129,7 @@ export function webSocketMessage(
       key: sender.key,
     });
     if (gate.kind === 'drop') return;
+    if (placesForeignMain(room, session.tabScope ?? null, msg.op)) return;
     if (gate.kind === 'participant-content') {
       void room.participantWrites.applyContentOp(
         {
@@ -240,4 +241,26 @@ function refusesElementOp(
   const refused = room.elementGate(msg.op, msg.ref);
   if (refused) sendTo(room, ws, refused);
   return refused !== null;
+}
+
+// A tab-scoped session's op naming a main the design holds that its tab does not use
+// (docs/specs/009-elements/components.md "Reads"): dropped, so no unscoped peer applies it and saves it into the tab,
+// which would make the main the tab's and serve it to the scoped session. A main the design does not hold yet (one
+// the sender is making, its PUT a moment behind) relays; the sender's own save keeps only its tab's mains
+// (tab-put-route.ts). One indexed read, only for a scoped op that names a main.
+function placesForeignMain(room: DesignRoom, tabScope: string | null, op: unknown): boolean {
+  if (tabScope === null) return false;
+  const ids = componentIdsNamedBy(op);
+  if (ids.length === 0 || !room.storedSchema()) return false;
+  const foreign = room.state.storage.sql
+    .exec(
+      `SELECT 1 AS hit FROM components
+        WHERE id IN (SELECT value FROM json_each(?))
+          AND id NOT IN (SELECT component_id FROM component_refs WHERE tab_id = ?)
+        LIMIT 1`,
+      JSON.stringify(ids),
+      tabScope,
+    )
+    .toArray();
+  return foreign.length > 0;
 }
