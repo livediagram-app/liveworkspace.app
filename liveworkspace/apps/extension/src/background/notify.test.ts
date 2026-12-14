@@ -74,6 +74,12 @@ describe('notifyInbox', () => {
       [],
     );
   });
+
+  it('never notifies the person’s own move, such as a card they assigned themselves (inbox-notices.md)', async () => {
+    await notifyInbox([]);
+    expect(await notifyInbox([row('mine', { kind: 'action', own: true })])).toEqual([]);
+    expect(chromeStub.notifications.create).not.toHaveBeenCalled();
+  });
 });
 
 describe('notifyCall and actions', () => {
