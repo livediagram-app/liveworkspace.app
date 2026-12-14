@@ -8,7 +8,7 @@ import { columnLetters } from './address';
 import { cellKey, type IdRange, type NumberFormatKind, type SheetLayout } from './sheet';
 import { displayValue } from './number-format';
 import { isError, type Value } from './formula/values';
-import { filteredOutRows } from './filter';
+import { filteredRowsOf } from './filter';
 import type { Workbook } from './engine/workbook';
 
 // A chart's link to its sheet: the sheet and the range, by ids, and only some of its columns when several ranges were
@@ -30,21 +30,6 @@ const DATE_FORMATS: ReadonlySet<NumberFormatKind> = new Set(['date', 'time', 'da
 
 const isNumber = (v: Value): v is number => typeof v === 'number' && Number.isFinite(v);
 const isBlank = (v: Value) => v === null || v === '';
-
-// The rows each sheet's filter hides, worked out once per recalculation: a filter reads its whole range, and every
-// chart on the sheet (twice each, in two locales) reads it after each change.
-const FILTERED = new WeakMap<Workbook, { version: number; bySheet: Map<string, Set<string>> }>();
-
-function filteredRowsOf(wb: Workbook, sheetId: string): Set<string> {
-  let cache = FILTERED.get(wb);
-  if (!cache || cache.version !== wb.version) {
-    cache = { version: wb.version, bySheet: new Map() };
-    FILTERED.set(wb, cache);
-  }
-  let rows = cache.bySheet.get(sheetId);
-  if (!rows) cache.bySheet.set(sheetId, (rows = filteredOutRows(wb, sheetId)));
-  return rows;
-}
 
 // A chart's link after layout changes to its sheet (sheet.md "Charts"), or null when they leave it as it is. A sort
 // keeps it over the same rows on screen, as it keeps a formula's range, a named range and the filter (sheet.md "Sort"):
