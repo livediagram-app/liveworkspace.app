@@ -4,6 +4,7 @@
 import {
   isTrackerRefusal,
   readTrackerFile,
+  TRACKER_CSV_COLS_MAX,
   trackerRefusalMessage,
   type TrackerBoard,
   type TrackerRefusal,
@@ -22,7 +23,11 @@ type TrackerFileRead =
 // The text of a file named `name` as a board, or the sentence saying why it can't be imported (and the refusal, so
 // the Import dialog can tell "no tool's export" from a tool's export it can't take).
 export function readTrackerText(text: string, name: string): TrackerFileRead {
-  const board = readTrackerFile(text, (t) => parseCsv(t).rows, name);
+  const board = readTrackerFile(
+    text,
+    (t) => parseCsv(t, undefined, { colsMax: TRACKER_CSV_COLS_MAX }).rows,
+    name,
+  );
   return isTrackerRefusal(board)
     ? { error: trackerRefusalMessage(board), refusal: board.refusal }
     : { board };
@@ -33,6 +38,9 @@ export function readTrackerText(text: string, name: string): TrackerFileRead {
 export function isTrackerCsvHead(text: string): boolean {
   const end = text.indexOf('\n');
   const head = end === -1 ? text : text.slice(0, end);
-  const read = readTrackerFile(head, (t) => parseCsv(t).rows);
+  const read = readTrackerFile(
+    head,
+    (t) => parseCsv(t, undefined, { colsMax: TRACKER_CSV_COLS_MAX }).rows,
+  );
   return isTrackerRefusal(read) ? read.refusal !== 'unknown_source' : true;
 }

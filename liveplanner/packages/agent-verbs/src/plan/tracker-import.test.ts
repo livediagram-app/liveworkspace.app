@@ -181,6 +181,26 @@ describe('readTrackerInput', () => {
       message: 'That file is an Asana export, not Jira. Leave source out to read it as it is.',
     });
   });
+  it('reads a Jira export past a sheet’s 200 columns, keeping its late Comment and Labels', () => {
+    // Cut at the grid's 200 columns, the comment and the label were dropped with no word.
+    const pad = Array.from({ length: 205 }, (_, i) => `Custom field (F${i})`);
+    const csv = [
+      ['Summary', 'Issue key', 'Status', ...pad, 'Comment', 'Labels'].join(','),
+      [
+        'Checkout fails',
+        'SHOP-1',
+        'To Do',
+        ...pad.map(() => ''),
+        '"01/Jan/26 10:00 AM;ana;Seen it"',
+        'payments',
+      ].join(','),
+    ].join('\n');
+    const board = readTrackerInput({ content: csv });
+    expect(board).toMatchObject({ source: 'jira' });
+    const card = 'cards' in board ? board.cards[0] : undefined;
+    expect(card?.labels).toEqual(['payments']);
+    expect(card?.comments).toHaveLength(1);
+  });
 });
 
 describe('importTrackerBoard into a plan', () => {
