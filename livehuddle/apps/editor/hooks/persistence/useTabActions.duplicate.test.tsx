@@ -40,4 +40,18 @@ describe('duplicating a tab', () => {
     expect([...copy.name].length).toBeLessThanOrEqual(NAME_MAX_LENGTH);
     expect(copy.name.endsWith('… copy')).toBe(true);
   });
+
+  // docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action": carried, the copy held a second
+  // action under the original's id, listed twice in the Inbox under one key.
+  it("leaves the original's comment thread and assigned action behind", () => {
+    const noted = {
+      ...square,
+      commentThread: { comments: [{ text: 'Why?', createdAt: 1 }] },
+      action: { id: 'act1', name: 'Check it' },
+    } as unknown as Element;
+    const copy = duplicate({ id: 't1', name: 'Plans', elements: [noted] });
+    expect(copy.elements[0]).not.toHaveProperty('action');
+    expect(copy.elements[0]).not.toHaveProperty('commentThread');
+    expect(noted).toHaveProperty('action');
+  });
 });

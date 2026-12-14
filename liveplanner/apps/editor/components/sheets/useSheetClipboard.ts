@@ -72,7 +72,9 @@ export function useSheetClipboard() {
 
     const pasteOwn = (clip: SheetClip, mode: PasteMode) => {
       const at = primary();
-      if (clip.cut && mode === 'all') {
+      // A cut moves only within its tab: from another tab or project its cells cannot be cleared from here, so it
+      // lands as a copy (pasteCut found no source and the paste did nothing).
+      if (clip.cut && mode === 'all' && c.workbook.sheet(clip.from.sheetId)) {
         apply(c, pasteCut(c.workbook, c.sheet.id, { r: at.r1, c: at.c1 }, clip));
         spentCut = JSON.stringify(clip);
         lastClip = null;
