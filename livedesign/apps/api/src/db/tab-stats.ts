@@ -1,8 +1,7 @@
 // Tab stats storage (docs/specs/013-workspace/explorer-details-view.md "Where the numbers come
 // from"): per tab, what the Explorer's Details view sums over a design, kept in `tab_stats`
 // (the baseline migration) beside each tab so a design list reads them without reading any tab body.
-import type { DesignStats } from '@livedesign/api-schema';
-import { parseEditorMode, tabStatsOf, type TabStats } from '@livedesign/design';
+import { tabStatsOf, type TabStats } from '@livedesign/design';
 import type { DesignEnv } from '../types';
 
 // The counting itself is the design model's, shared with the browser's own designs.
@@ -74,22 +73,4 @@ export function designStatsSql(designIdSql: string): string {
            FROM design_tabs dt
            LEFT JOIN tab_stats s ON s.tab_id = dt.tab_id
           WHERE dt.design_id = ${designIdSql}) AS doc_stats`;
-}
-
-const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
-
-// The `doc_stats` column as the wire's DesignStats; null when absent or unreadable.
-export function readDesignStats(raw: string | null | undefined): DesignStats | null {
-  if (raw == null) return null;
-  try {
-    const v = JSON.parse(raw) as Record<string, unknown>;
-    const mode = parseEditorMode(v.mode);
-    if (mode && isCount(v.elements) && isCount(v.comments) && isCount(v.bytes)) {
-      return { mode, elements: v.elements, comments: v.comments, bytes: v.bytes };
-    }
-  } catch {
-    // Reported below with the shape it had.
-  }
-  console.warn('tab-stats: unreadable doc_stats', raw.slice(0, 120));
-  return null;
 }
