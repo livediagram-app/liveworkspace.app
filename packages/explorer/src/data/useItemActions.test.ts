@@ -115,6 +115,16 @@ describe('item actions: optimistic, with rollback', () => {
     expect(filesCountOf(index.client, { team: 'team-1' }, null)).toBe(0);
   });
 
+  it('takes an item archived from the root out of its Files count, and puts it back when refused', async () => {
+    const { item, index, actions } = setup();
+    filesCountOf(index.client, { team: null }, 3);
+    await actions.archive(item);
+    expect(filesCountOf(index.client, { team: null }, null)).toBe(2);
+    index.fail.set('archiveItem', new IndexError(500, 'unknown'));
+    await actions.archive({ ...item, id: 'other' });
+    expect(filesCountOf(index.client, { team: null }, null)).toBe(2);
+  });
+
   it('takes a refused move back to the old folder and team', async () => {
     const { item, index, overlay, actions } = setup();
     index.fail.set('updateItem', new IndexError(409, 'not_team_member'));
