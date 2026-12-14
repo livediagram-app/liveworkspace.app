@@ -13,13 +13,13 @@ of its own: the addresses a rule posts to are **Connections**, a tab of the Auto
 
 ## Share roles
 
-| Role                                     | Automations                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------- |
-| **Editor** of the whole Space, signed in | Everything: rules, Run Rule, Test Rule, the Audit Trail, Connections      |
-| Editor through a link to one tab         | No Automations row; the routes answer 403 `automations_need_editor`       |
-| **Participant**, **Viewer**              | No Automations row; a rule's changes read "Automation · <rule>"           |
-| A guest (an Editor link, signed out)     | The row opens to **Sign In**                                              |
-| An API token of an Editor                | None: livehuddle has no agent tools; a token through the API as an Editor |
+| Role                                     | Automations                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Editor** of the whole Space, signed in | Everything: rules, Run Rule, Test Rule, the Audit Trail, Connections                                                |
+| Editor through a link to one tab         | No Automations row; the routes answer 403 `automations_need_editor`, a rule's summary too (it names the other tabs) |
+| **Participant**, **Viewer**              | No Automations row; a rule's changes read "Automation · <rule>"                                                     |
+| A guest (an Editor link, signed out)     | The row opens to **Sign In**                                                                                        |
+| An API token of an Editor                | None: livehuddle has no agent tools; a token through the API as an Editor                                           |
 
 A Space kept **Offline** offers **Sync Space** first: it has no rules until it is stored.
 

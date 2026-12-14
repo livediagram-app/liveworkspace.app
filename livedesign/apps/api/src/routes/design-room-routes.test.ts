@@ -55,6 +55,11 @@ afterEach(() => setGrantVerifierForTests(null));
 // Answers 204, not the 101 the real room sends: node refuses a 1xx Response. REACHING the room is the signal.
 const REACHED_ROOM = 204;
 // `post`: the item's Community post's link, as its room answers it.
+// Where the room says the item stands for a grant (its put-away gate, Work Tracker 1323): null, still out.
+let putAway: 'archived' | 'trashed' | null = null;
+afterEach(() => {
+  putAway = null;
+});
 function roomEnv(post: { code: string; open: boolean } | null = null) {
   const seen: Request[] = [];
   const env = {
@@ -68,6 +73,7 @@ function roomEnv(post: { code: string; open: boolean } | null = null) {
         },
         // No Community post unless one is given: a link visitor joins as any link's does.
         community: async () => post,
+        takeGrantStanding: async () => putAway,
       }),
     },
   } as unknown as Env;
@@ -103,6 +109,20 @@ describe('WebSocket upgrade', () => {
     const res = await upgrade(env, `/api/designs/p1/ws?t=${encodeURIComponent(t)}`);
     expect(res?.status).toBe(410);
     expect(seen).toHaveLength(0);
+  });
+
+  it('refuses a grant signed before the design was archived or trashed, never reaching the room', async () => {
+    for (const [standing, status] of [
+      ['trashed', 410],
+      ['archived', 409],
+    ] as const) {
+      const { env, seen } = roomEnv();
+      putAway = standing;
+      const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit' });
+      const res = await upgrade(env, `/api/designs/p1/ws?t=${encodeURIComponent(t)}`);
+      expect(res?.status, standing).toBe(status);
+      expect(seen, standing).toHaveLength(0);
+    }
   });
 
   it("admits an owner's grant as an editor, overwriting every spoofed trust header", async () => {
