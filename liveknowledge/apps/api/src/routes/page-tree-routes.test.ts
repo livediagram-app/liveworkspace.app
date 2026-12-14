@@ -115,7 +115,7 @@ describe('the metadata save places pages', () => {
     const before = parents(db);
     const res = await call(db, 'PUT', '/api/documents/D', { name: 'Renamed', tabs });
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: reason });
+    expect(await res.json()).toEqual({ error: reason, message: expect.any(String) });
     expect(parents(db)).toEqual(before);
     expect(db.sql.prepare("SELECT name FROM document WHERE id = 'D'").get()!.name).toBe('K');
   });
@@ -131,7 +131,10 @@ describe('the whole-tab save meets the tree’s limits', () => {
     expect((await put(db, { id: 'last' })).status).toBe(200);
     const res = await put(db, { id: 'over' });
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: 'page_limit' });
+    expect(await res.json()).toEqual({
+      error: 'page_limit',
+      message: expect.stringMatching(/500 pages at most/),
+    });
     // A page already there still saves.
     expect((await put(db, { id: 'last' })).status).toBe(200);
   });

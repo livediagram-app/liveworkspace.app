@@ -77,7 +77,10 @@ describe('Knowledgebase Pages', () => {
       proEnv(full.db.env, fake);
       const refused = await create(full);
       expect(refused.status).toBe(409);
-      expect(await refused.json()).toEqual({ error: 'page_limit' });
+      expect(await refused.json()).toEqual({
+        error: 'page_limit',
+        message: expect.stringMatching(/500 pages at most/),
+      });
     }
   });
 

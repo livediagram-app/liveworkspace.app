@@ -576,7 +576,7 @@ async function handleMove(route: KnowledgeRoute, tab: string): Promise<Response>
   const stored = await readStoredPages(ctx.env, document.id);
   const to = { parent, before };
   const treeRefusal = pageMoveRefusal(stored, tab, to);
-  if (treeRefusal) return conflict(treeRefusal);
+  if (treeRefusal) return pageTreeConflict(treeRefusal);
   if (before !== undefined && stored.find((p) => p.id === before)?.parent !== parent)
     return invalid('invalid_before', '"before" must be a page under the same parent.');
   const moved = withPageMoved(stored, tab, to);

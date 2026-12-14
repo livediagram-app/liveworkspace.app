@@ -2,7 +2,11 @@
 // the tier is read"): in the room, its ItemTier; on the Worker, `workerTier` over the document's owner and team. Both
 // answer the same synchronous `limit`, so each figure below is worked out one way. With Pro off, every figure is the
 // legacy one and nothing is asked.
-import { MAX_KNOWLEDGEBASE_PAGES, type PageTreeRefusal } from '@liveknowledge/document';
+import {
+  MAX_KNOWLEDGEBASE_PAGES,
+  MAX_PAGE_DEPTH,
+  type PageTreeRefusal,
+} from '@liveknowledge/document';
 import {
   GAUGE_LIMIT,
   GUEST_LIMITS,
@@ -192,8 +196,20 @@ export async function workerTierOf(
   return client.enabled ? WorkerTier.of(client, head) : null;
 }
 
-/** A page-tree refusal as the api answers it: 409 with the reason. `page_limit` is the one knowledgebase's fixed
- *  bound, the only page limit there is. */
+// Each page-tree refusal in words an agent can act on (the MCP and the CLI say a knowledge refusal's own message).
+const PAGE_TREE_REFUSAL_WORDS: Readonly<Record<PageTreeRefusal, () => string>> = {
+  page_limit: () =>
+    `A knowledgebase holds ${knowledgePagesMax().toLocaleString('en-US')} pages at most: move pages it no longer needs to the Trash first.`,
+  depth_limit: () =>
+    `Pages nest ${MAX_PAGE_DEPTH} levels deep at most: put it under a page nearer the top level.`,
+  own_subtree: () =>
+    'A page cannot move under itself or one of its own subpages: name a parent outside it, or none for the top level.',
+  unknown_page: () =>
+    'That page is not in this knowledgebase (or is in its Trash): list_pages lists its pages.',
+};
+
+/** A page-tree refusal as the api answers it: 409 with the reason and its words. `page_limit` is the one
+ *  knowledgebase's fixed bound, the only page limit there is. */
 export function pageTreeConflict(reason: PageTreeRefusal): Response {
-  return json({ error: reason }, { status: 409 });
+  return json({ error: reason, message: PAGE_TREE_REFUSAL_WORDS[reason]() }, { status: 409 });
 }
