@@ -9287,6 +9287,9 @@ importers:
 
   packages/element-model:
     dependencies:
+      '@liveworkspace/api-kit':
+        specifier: workspace:^
+        version: link:../api-kit
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../icons

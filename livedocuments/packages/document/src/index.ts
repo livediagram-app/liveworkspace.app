@@ -23,7 +23,7 @@ export {
   cleanImageAlts,
   imageAltTextOf,
   withCleanImageAlt,
-} from './image-alt';
+} from '@liveworkspace/element-model/image-alt';
 export type {
   ChartLegendPosition,
   ShapeElement,

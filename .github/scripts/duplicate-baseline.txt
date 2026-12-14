@@ -131,7 +131,6 @@ livedocuments/packages/document/src/duplicate.ts	liveknowledge/packages/document
 livedocuments/packages/document/src/element-deltas.ts	liveknowledge/packages/document/src/element-deltas.ts
 livedocuments/packages/document/src/element-kind-label.ts	liveknowledge/packages/document/src/element-kind-label.ts
 livedocuments/packages/document/src/element-union.ts	liveknowledge/packages/document/src/element-union.ts
-livedocuments/packages/document/src/image-alt.ts	liveknowledge/packages/document/src/image-alt.ts
 livedocuments/packages/document/src/label-box.ts	liveknowledge/packages/document/src/label-box.ts
 livedocuments/packages/document/src/layer-operations.ts	liveknowledge/packages/document/src/layer-operations.ts
 livedocuments/packages/document/src/layers.ts	liveknowledge/packages/document/src/layers.ts

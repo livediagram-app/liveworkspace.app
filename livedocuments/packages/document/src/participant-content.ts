@@ -10,7 +10,7 @@ import type { Element, Tab } from './index';
 import { isLayerLocked, resolveLayerId, tabLayers } from './layers';
 import { participantArticlesChange } from './participant-article';
 import { isValidElement } from './validate';
-import { withCleanImageAlt } from './image-alt';
+import { withCleanImageAlt } from '@liveworkspace/element-model/image-alt';
 
 type TextFieldsByKind = {
   readonly [K in Element['type']]?: readonly (keyof Extract<Element, { type: K }> & string)[];

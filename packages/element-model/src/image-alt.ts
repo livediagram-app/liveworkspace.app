@@ -1,9 +1,12 @@
 // An image's alt text (docs/specs/009-elements/images.md "Alt text"): the words that describe its picture to someone
 // who cannot see it. One cleaning rule for every path that writes it: the editor's field, a Participant's op, an
-// Editor's op, a save, an agent's change and an import all store the same clean line.
+// Editor's op, a save, an agent's change and an import all store the same clean line. Generic over a product's element
+// union (livedocuments' and liveknowledge's): it reads only an element's `type`, `id` and an image's `alt`.
 
 import { cleanText } from '@liveworkspace/api-kit/typed-text';
-import type { Element } from './index';
+
+// The fields read: what every element has, and the picture's words.
+type Described = { readonly type: string; readonly id: string; readonly alt?: unknown };
 
 // One or two sentences. Screen-reader guidance keeps alt text short (about 150 characters); a longer description
 // belongs in the page's own words. Safe range 125 to 1000.
@@ -20,7 +23,7 @@ export function cleanImageAlt(value: string): string {
 
 /** The element with its `alt` cleaned: the same object when it is not an image or its `alt` is already clean, and
  *  without `alt` when the words clean to nothing (or are not a string). */
-export function withCleanImageAlt<T extends Element>(el: T): T {
+export function withCleanImageAlt<T extends { readonly type: string }>(el: T): T {
   if (el.type !== 'image' || !('alt' in el)) return el;
   const stored = (el as { alt?: unknown }).alt;
   if (stored === undefined) return el;
@@ -32,8 +35,8 @@ export function withCleanImageAlt<T extends Element>(el: T): T {
 }
 
 /** Every image's `alt` cleaned: the same list when nothing changed, so an untouched tab costs no allocation. */
-export function cleanImageAlts(elements: Element[]): Element[] {
-  let next: Element[] | null = null;
+export function cleanImageAlts<E extends { readonly type: string }>(elements: E[]): E[] {
+  let next: E[] | null = null;
   for (let i = 0; i < elements.length; i++) {
     const el = elements[i]!;
     const clean = withCleanImageAlt(el);
@@ -46,7 +49,7 @@ export function cleanImageAlts(elements: Element[]): Element[] {
 
 /** The alt texts of the pictures among `ids`, in paint order, joined with "; ": a Word zone's description. `''` when
  *  none of them has any. */
-export function imageAltTextOf(elements: readonly Element[], ids: ReadonlySet<string>): string {
+export function imageAltTextOf(elements: readonly Described[], ids: ReadonlySet<string>): string {
   const parts: string[] = [];
   for (const el of elements) {
     if (el.type !== 'image' || !ids.has(el.id)) continue;
