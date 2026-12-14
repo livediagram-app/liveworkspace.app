@@ -629,7 +629,7 @@ In Plan mode:
 - **No Add Card Type in Add a Card**: the menu only adds cards. A new type is made from the Card Types panel, or from
   Supported Cards (above) for one with this board's statuses, added to the board once saved. (The menu used to end in
   Add New Card Type; it was taken out to keep the menu to its one job.)
-- **Right-click a card** for its menu (icon-left rows in sentence case, **Trash** last and styled as the rest, as the item panel's ⋯ menu): **Open**, **Duplicate** (a copy right after it, without its votes),
+- **Right-click a card** for its menu (icon-left rows in sentence case, **Trash** last and styled as the rest, as the item panel's ⋯ menu): **Open**, **Duplicate** (a copy right after it, without its votes, the built-in's or any Votes field's; a new card, so its Age starts at the copy and it is never an example card),
   **Archive** (or **Restore**; [Items](items.md#archive)),
   **Edit Card Type** (the card's type in the type editor),
   **Move to** another column of the board, **Select** (starts [selecting several cards](#several-cards-at-once) with this one), and **Trash** (to the [Trash](items.md#trash), restorable there). Someone who may only view gets
