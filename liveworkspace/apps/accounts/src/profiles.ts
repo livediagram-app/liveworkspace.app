@@ -204,12 +204,6 @@ function noteZone(db: D1Database, owner: string, zone: string): D1PreparedStatem
     .bind(owner, zone);
 }
 
-// One owner's presence colour, or null for none (Automatic): one primary-key read, for the account
-// menu's avatar (`/get-session`'s `user.color`).
-export async function readProfileColour(db: D1Database, owner: string): Promise<string | null> {
-  return (await readProfileLook(db, owner)).color;
-}
-
 // One owner's colour, picture switch and display name, in one primary-key read: what the ID token carries beside the
 // names (`presence_color`, `picture_hidden` with the switch off, and `display_name`, the name the avatar is drawn
 // from, accounts.md "The avatar's name"). With no row, Automatic, on and no name of its own.

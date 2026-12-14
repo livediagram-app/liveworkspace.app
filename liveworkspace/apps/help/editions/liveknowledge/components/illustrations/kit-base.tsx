@@ -92,16 +92,6 @@ export function Tick({
   );
 }
 
-/** The Verified mark as the editor draws it: a tick in a pale brand disc. */
-export function VerifiedMark({ cx, cy, r = 5 }: { cx: number; cy: number; r?: number }) {
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={r} className="fill-brand-100" />
-      <Tick cx={cx} cy={cy} r={r * 0.62} className="stroke-brand-700" />
-    </g>
-  );
-}
-
 /** The width a pill of `label` takes at `size`. */
 export function pillWidth(label: string, size = 7.5): number {
   return Math.ceil(label.length * size * 0.56 + 10);

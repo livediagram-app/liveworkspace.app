@@ -102,12 +102,6 @@ export const DOCUMENT_JOINED_EMAILS = email(
   'An owner told that someone opened one of their shared documents for the first time.',
 );
 
-export const COMMENT_EMAILS = email(
-  'CommentNotification',
-  'Comment Notifications',
-  'An owner told someone commented on their document. At most one per document in a burst.',
-);
-
 export const ACTION_EMAILS = email(
   'ActionAssigned',
   'Action Notifications',
@@ -184,7 +178,6 @@ export const EMAIL_KIND_METRICS: readonly Metric[] = [
   TEAM_INVITE_REMINDER_3_EMAILS,
   INVITE_RESPONSE_EMAILS,
   DOCUMENT_JOINED_EMAILS,
-  COMMENT_EMAILS,
   ACTION_EMAILS,
   ACCESS_REQUESTED_EMAILS,
   ACCESS_GRANTED_EMAILS,

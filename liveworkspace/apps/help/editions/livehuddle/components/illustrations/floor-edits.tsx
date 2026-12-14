@@ -10,7 +10,7 @@ import {
   SelectionBox,
 } from '@liveworkspace/help-site/art/primitives';
 import { Card, CornerCluster } from './editor-chrome';
-import { Chair, Desk, MeetingTable, Plant, Room, Sofa } from './space-furniture';
+import { Chair, Desk, MeetingTable, Plant, Room } from './space-furniture';
 
 /** A key on the keyboard with what it does under it. */
 function KeyChip({ x, y, keys, caption }: { x: number; y: number; keys: string; caption: string }) {
@@ -84,41 +84,6 @@ export function RedoStep() {
       <DeskRoom third="back" />
       <KeyChip x={308} y={50} keys="⌘ ⇧ Z" caption="Redo" />
       <CornerCluster x={420 - 8 - 162} y={188} canRedo highlight="redo" />
-    </Scene>
-  );
-}
-
-/** A sofa turned 45° over its upright outline, the angle read off beside it. */
-export function RotatedSofa() {
-  const cx = 200;
-  const cy = 110;
-  return (
-    <Scene w={400} h={210}>
-      <Room x={70} y={20} w={260} h={176} name="Lounge" door="none" />
-      <rect
-        x={cx - 24}
-        y={cy - 13}
-        width={48}
-        height={26}
-        rx={3}
-        className="fill-none stroke-slate-400"
-        strokeWidth={1}
-        strokeDasharray="3 3"
-      />
-      <g transform={`rotate(45 ${cx} ${cy})`}>
-        <Sofa x={cx - 20} y={cy - 9} />
-        <SelectionBox x={cx - 24} y={cy - 13} w={48} h={26} />
-      </g>
-      <path
-        d={`M${cx + 34} ${cy - 34} A 48 48 0 0 1 ${cx + 48} ${cy}`}
-        fill="none"
-        className="stroke-brand-500"
-        strokeWidth={1.25}
-        strokeLinecap="round"
-      />
-      <Label x={cx + 66} y={cy - 22} anchor="middle" size={11} weight={600} tone="accent">
-        45°
-      </Label>
     </Scene>
   );
 }

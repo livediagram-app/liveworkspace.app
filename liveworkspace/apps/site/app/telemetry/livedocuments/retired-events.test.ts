@@ -92,6 +92,13 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('Help', 'View', 'popular')).toBe(false);
   });
 
+  it("retires the palette's Technology tab, not the Icons and Stickers sides", () => {
+    expect(isRetiredEvent('UI', 'Opened', 'TechGroup')).toBe(true);
+    expect(isRetiredEvent('UI', 'Searched', 'TechSearch')).toBe(true);
+    expect(isRetiredEvent('UI', 'Opened', 'IconGroup')).toBe(false);
+    expect(isRetiredEvent('UI', 'Searched', 'StickerSearch')).toBe(false);
+  });
+
   it("retires the wizard's Location step and the Quick Start, not their successors", () => {
     for (const type of [
       'SkipLocationStepOn',

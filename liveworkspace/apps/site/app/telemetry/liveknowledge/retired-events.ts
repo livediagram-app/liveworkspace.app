@@ -273,6 +273,14 @@ const FORK_ONLY_EVENTS = new Set([
   'UI|Toggled|MapDimOff',
   'UI|Toggled|MiddleMousePanOn',
   'UI|Toggled|MiddleMousePanOff',
+  // The palette's Technology category (removed 2026-12-14, docs/specs/010-palette/technology-icons.md "Palette"):
+  // opening one of its provider groups and searching it.
+  'UI|Opened|TechGroup',
+  'UI|Searched|TechSearch',
+  // The Quick Style bar's custom swatches, a colour of your own and Clear override (their last code went 2026-12-14,
+  // docs/specs/008-canvas/quick-style-panel.md).
+  'UI|Changed|QuickSwatchCustom',
+  'UI|Changed|QuickSwatchReset',
 ]);
 
 // Token prefixes of the same cut, by category and action (`*` for any action).
