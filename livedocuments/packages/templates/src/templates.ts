@@ -229,7 +229,7 @@ export const TEMPLATES: TemplateDescriptor[] = [
     kind: 'quarterly-review',
     title: 'Quarterly Review',
     description:
-      'A six-slide quarterly business review on a moving mesh: the agenda, the quarter in a chart, goals as progress rings and the roadmap.',
+      'A six-slide quarterly business review on a moving mesh: the agenda, the quarter in a chart, goals as progress bars against target and the roadmap.',
     extra: true,
   },
   {

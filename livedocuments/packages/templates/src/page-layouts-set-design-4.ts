@@ -36,11 +36,11 @@ export const HUB = {
   // Down the left, then down the right: each partner and what it does with the hub.
   spokes: [
     ['Schools', 'Class visits every week'],
-    ['Job club', 'CVs and interviews on Tuesdays'],
+    ['Job club', 'CVs checked on Tuesdays'],
     ['Care homes', 'Books delivered every month'],
-    ['Food bank', 'A collection point in the foyer'],
-    ['Book groups', 'Nine groups, for every age'],
-    ['The council', 'An advice desk on Fridays'],
+    ['Food bank', 'Drop-offs in the foyer'],
+    ['Book clubs', 'Nine groups, all ages'],
+    ['The council', 'Advice desk on Fridays'],
   ] as const,
   facts: [
     ['Visits a year', '212,000'],
@@ -59,7 +59,10 @@ function spokeWords(k: Kit, i: number, x: number, w: number, units: number, left
   const [name, what] = HUB.spokes[i]!;
   const align = left ? { textAlignX: 'right' as const } : {};
   const n = block(k, x, 0, w, name, { ...bold(k, units), ...align });
-  const l = muted(block(k, x, 0, w, what, { ...type(k, units * 0.8), ...align }));
+  // The line kept from ending on a word alone, narrowed toward the spoke (a left one is set to its right edge).
+  const lineProps = { ...type(k, units * 0.8), ...align };
+  const lw = balancedWidth(k, w, what, lineProps);
+  const l = muted(block(k, left ? x + w - lw : x, 0, lw, what, lineProps));
   return { n, l, h: n.height + l.height };
 }
 
@@ -87,10 +90,10 @@ function hubAndSpokes(k: Kit, x: number, y: number, w: number, h: number): Eleme
   const hubName = (a: number) =>
     block(k, cx - inner / 2, 0, inner, HUB.hub[0], { ...bold(k, a), ...centre });
   const hn = hubName(largest(Math.min(6, D / u / 6), 2.4, (a) => wordsFit(hubName(a))));
-  const hl = block(k, cx - inner / 2, 0, inner, HUB.hub[1], {
-    ...type(k, Math.min(3.2, D / u / 10)),
-    ...centre,
-  });
+  // The hub's line kept from ending on a word alone, narrowed about the centre.
+  const lineProps = { ...type(k, Math.min(3.2, D / u / 10)), ...centre };
+  const hw = balancedWidth(k, inner, HUB.hub[1], lineProps);
+  const hl = block(k, cx - hw / 2, 0, hw, HUB.hub[1], lineProps);
   const hy = cy - (hn.height + hl.height) / 2;
   const els: Element[] = [
     hub,
@@ -152,12 +155,13 @@ export function hubSpokesPage(k: Kit): Element[] {
 export const PILLARS = {
   header: ['Hartley Green School', 'Plan 2027 to 2030'] as const,
   title: 'Our three-year reading plan',
-  lead: 'Three things we will do every week, resting on one thing we never let slip.',
+  lead: 'Three things we do every week, resting on the one we never let slip.',
   aim: ['Our aim by 2030', 'Every child reads well by nine'] as const,
+  // Each pillar's name one word, so it never breaks with a word alone on any page or in the export.
   pillars: [
-    ['Great teaching', 'Phonics every morning', 'Coaching for every teacher'],
-    ['Time to read', 'Twenty minutes every day', 'A library visit each week'],
-    ['Families in', 'Books home every Friday', 'Reading cafés for parents'],
+    ['Teaching', 'Phonics in every class', 'Coaching for every teacher'],
+    ['Reading', 'Twenty minutes every day', 'Library visits every week'],
+    ['Families', 'Books home every Friday', 'Reading cafés for parents'],
   ] as const,
   base: ['Built on', 'Safe, happy classrooms where every child is known'] as const,
 };
@@ -212,7 +216,10 @@ function foundation(k: Kit, x: number, end: number, w: number, units: number) {
     letterSpacing: 0.12,
     ...centre,
   });
-  const what = block(k, x + pad, 0, w - pad * 2, PILLARS.base[1], { ...bold(k, units), ...centre });
+  // Kept from ending on a word alone, in no more lines, still centred.
+  const baseProps = { ...bold(k, units), ...centre };
+  const bw = balancedWidth(k, w - pad * 2, PILLARS.base[1], baseProps, true);
+  const what = block(k, x + pad + (w - pad * 2 - bw) / 2, 0, bw, PILLARS.base[1], baseProps);
   const h = pad * 1.6 + kick.height + what.height;
   const top = end - h;
   return {
@@ -236,6 +243,7 @@ function pillar(
   h: number,
   units: number,
   compact: boolean,
+  nameLines = 2,
 ) {
   const { u } = k;
   const [name, ...all] = PILLARS.pillars[i]!;
@@ -243,8 +251,13 @@ function pillar(
   const points = compact ? all.slice(0, 1) : all;
   const pad = u * 2.6;
   const tw = w - pad * 2;
-  const n = block(k, x + pad, y + pad, tw, name, bold(k, units * 1.25));
-  const texts = points.map((p) => block(k, x + pad, 0, tw, p, bold(k, units)));
+  // The name's box keeps room for `nameLines` (two where the pillar has the height), so a longer name written in through
+  // the text slots ("The right person") wraps in it at the layout's size instead of shrinking to small print.
+  const n = block(k, x + pad, y + pad, tw, name, bold(k, units * 1.25), nameLines);
+  // Each point kept from ending on a word alone, in no more lines.
+  const texts = points.map((p) =>
+    block(k, x + pad, 0, balancedWidth(k, tw, p, bold(k, units), true), p, bold(k, units)),
+  );
   // Each point sits under its hairline; the room left is shared equally above each point and under the last.
   const step = u * 1.4;
   const top = below(k, n);
@@ -276,12 +289,19 @@ function building(k: Kit, x: number, y: number, w: number, end: number): Element
   const py = r.end + u * 2;
   const ph = base.top - u * 2 - py;
   const at = (i: number) => x + inset + i * (pw + gap);
-  const units = largest(4.6, 2.4, (a) =>
-    PILLARS.pillars.every((_, i) => pillar(k, i, at(i), py, pw, ph, a, compact).fits),
-  );
+  const fitAll = (a: number, lines: number) =>
+    PILLARS.pillars.every((_, i) => pillar(k, i, at(i), py, pw, ph, a, compact, lines).fits);
+  // Room for a two-line name where the pillars hold it at some size (A4, a square, a post); else one (a landscape page's
+  // short pillars).
+  const fitted = (lines: number) => largest(4.6, 2.4, (a) => fitAll(a, lines));
+  const two = fitted(2);
+  const nameLines = fitAll(two, 2) ? 2 : 1;
+  const units = nameLines === 2 ? two : fitted(1);
   return [
     ...r.els,
-    ...PILLARS.pillars.flatMap((_, i) => pillar(k, i, at(i), py, pw, ph, units, compact).els),
+    ...PILLARS.pillars.flatMap(
+      (_, i) => pillar(k, i, at(i), py, pw, ph, units, compact, nameLines).els,
+    ),
     ...base.els,
   ];
 }

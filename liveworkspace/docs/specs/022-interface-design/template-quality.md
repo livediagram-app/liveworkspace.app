@@ -1,7 +1,7 @@
 # Template quality
 
-Status: shipped (livediagram, Work Tracker 1721; livedesign, Work Tracker 1724; livehuddle, Work Tracker 1725); the
-other apps follow (Work Tracker 1722, 1723 and 1726)
+Status: shipped (livediagram, Work Tracker 1721; livedesign, Work Tracker 1724; livehuddle, Work Tracker 1725;
+livedocuments, Work Tracker 1723); the other apps follow (Work Tracker 1722 and 1726)
 
 A template is most people's first look at an app, so every template in every app is held to one bar: **at least 8.5
 out of 10** on the guide below, scored from a real screenshot of the template as the editor opens it (owner,
@@ -141,3 +141,27 @@ structure goes through:
   a reviewer skims past.
 - **A light surface needs a decision in dark.** A pale cover band glared on every dark page. Veil light decorations in
   the dark appearance, and check each template in dark from a real screenshot.
+
+## Lessons (from livedocuments' pass)
+
+livedocuments' templates are pages: decks, printed sheets, written documents of several pages and flashcard stacks
+(Work Tracker 1723, [livedocuments template quality](../../../../livedocuments/docs/specs/008-canvas/template-quality.md)).
+Round 0 had 30 of 38 under the bar, at a mean of 7.8. The faults were again mostly shared:
+
+- **Look at every page, not the first.** A written document's faults were on page 2: a chart or table that did not
+  fit moved whole to the next page and left a hole, and a heading or caption was left at the foot of the page before.
+  Shoot each page from the pages strip and lay them side by side on one sheet; order a document's sections so each
+  page ends full.
+- **An empty picture frame is the loudest thing on a page.** "No image yet" was the largest element on a card's cover,
+  a poster and a recipe. A template that ships no bytes draws its pictures from shapes: a portrait, or a small scene in
+  the picture's own colours, locked against the theme.
+- **A token that is right later is wrong now.** A `{name}` header read "Untitled Project Brief" on every new document.
+  Write the name in words; keep only tokens that are right from the first open (`{date}`, `{page}`).
+- **Texture belongs at the edges.** Paper grain, noise, linen, a grid and soft shadows looked rich on a thumbnail and
+  read as smudges behind words and tables at reading size. Written pages wear a rail or bands at the edge.
+- **A drawing on a sheet must fill the sheet.** A storyboard in three quarters of its A3 page, or a floor plan in two
+  thirds, opens small and leaves its captions unreadable at the fitted zoom. Scale the drawing, not the zoom.
+- **Editor chrome is part of the first screen.** A build badge on each line's corner covered the first letter of every
+  line of a built slide. When chrome sits over a template's words, move the chrome.
+- **A chart's legend that repeats its axis is filler**, and a comparison drawn from zero as two flat lines hides the
+  change it is there to show.

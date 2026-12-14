@@ -83,7 +83,7 @@ export const TEMPLATE_COPY: Readonly<Record<string, TemplatePageCopy>> = {
   },
   'quarterly-review': {
     useFor:
-      'Reviewing a quarter with leadership: the numbers in a chart, goals as progress rings and the roadmap ahead.',
+      'Reviewing a quarter with leadership: the numbers in a chart, goals as progress bars against target and the roadmap ahead.',
     usedBy: 'Department heads, account managers running a QBR and operations leads.',
   },
   'team-welcome': {

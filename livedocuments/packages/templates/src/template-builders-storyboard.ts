@@ -92,7 +92,32 @@ const SHOTS: Shot[] = [
   },
 ];
 
+// The board is drawn at this scale around its centre: laid out at 1 it filled under three quarters of its A3 sheet with
+// captions at the smallest size, a small drawing on a big page (template-quality.md "Fill the page").
+const BOARD_SCALE = 1.25;
+
+/** The storyboard, scaled by BOARD_SCALE about (cx, cy): every box and gap grows, and every label with it. */
 export function buildStoryboard(cx: number, cy: number): Element[] {
+  const s = BOARD_SCALE;
+  const at = (v: number, c: number) => Math.round(c + (v - c) * s);
+  return boardAtOne(cx, cy).map((el) => {
+    // The board holds no arrows: every element is a box.
+    if (el.type === 'arrow') return el;
+    const scaled = {
+      ...el,
+      x: at(el.x, cx),
+      y: at(el.y, cy),
+      width: Math.round(el.width * s),
+      height: Math.round(el.height * s),
+    } as Element;
+    if (el.type === 'text' || el.type === 'shape') {
+      return { ...scaled, textScale: Math.round((el.textScale ?? 1) * s * 100) / 100 } as Element;
+    }
+    return scaled;
+  });
+}
+
+function boardAtOne(cx: number, cy: number): Element[] {
   const frameW = 360;
   const frameH = 202;
   const gapX = 48;

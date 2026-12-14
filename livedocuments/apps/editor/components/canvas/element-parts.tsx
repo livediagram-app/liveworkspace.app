@@ -55,10 +55,12 @@ export function BuildBadge({ step, besideLock }: { step: number; besideLock: boo
     <div
       aria-hidden
       data-build-badge={step}
-      // Grown from its outer corner, so it stays on the element's corner and clear of the lock badge beside it.
-      style={grow > 1 ? { transform: `scale(${grow})`, transformOrigin: 'top left' } : undefined}
+      // Outside the element, left of its top-left corner, so it never covers a title's first letters (Work Tracker
+      // 1723: on a slide built line by line, a corner badge sat on "W" of every line); grown from its corner on the
+      // element's side, so it stays beside it, clear of the lock badge (which sits on the corner) when both show.
+      style={grow > 1 ? { transform: `scale(${grow})`, transformOrigin: 'top right' } : undefined}
       className={`pointer-events-none absolute -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-semibold tabular-nums leading-none text-brand-700 shadow-sm ring-1 ring-brand-500/70 dark:bg-brand-200 dark:text-slate-900 dark:ring-slate-950/40 ${
-        besideLock ? 'left-4' : '-left-2'
+        besideLock ? 'right-full mr-3' : 'right-full mr-1'
       }`}
     >
       <span className="text-optical-centre">{step}</span>

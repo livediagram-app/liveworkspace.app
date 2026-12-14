@@ -39,7 +39,7 @@ const ARTICLE_TEMPLATES: Readonly<Record<ArticleTemplateKind, ArticleTemplate>> 
     flow: 'art-meeting',
     style: {
       look: 'clean',
-      header: { left: '{name}', right: '{date}' },
+      header: { left: 'Product team · Weekly notes', right: '{date}' },
       pageNumbers: true,
     },
     columns: [
@@ -290,7 +290,7 @@ The server merges changes by operation, not by whole note, so two people typing 
     style: {
       look: 'report',
       header: { left: 'Website Relaunch', right: 'Status Report, March' },
-      footer: { left: '{name}', right: 'Page {page} of {pages}' },
+      footer: { left: 'Prepared by Ana Ruiz', right: 'Page {page} of {pages}' },
     },
     columns: [[0.26, 0.16, 0.58]],
     charts: {
@@ -321,15 +321,6 @@ The server merges changes by operation, not by whole note, so two people typing 
 
 **On track for launch on 28 April.** Design is signed off and the build is two-thirds done. One risk has grown: the payments change needs the bank's approval, which is not yet in.
 
-## Workstreams
-
-| Workstream | Status | This month |
-| --- | --- | --- |
-| Design | Done | Prototype tested with eight customers and signed off on 12 March |
-| Build | On track | Shop, account pages and search built; checkout in progress |
-| Content | At risk | 40 of 65 product pages written; a freelancer joins on 4 April |
-| Payments | Blocked | Waiting for the bank to approve the new payment page |
-
 ## Numbers
 
 - **Budget:** £61,000 spent of £90,000 (68%), against 70% planned[^1]
@@ -339,6 +330,15 @@ The server merges changes by operation, not by whole note, so two people typing 
 **Spend by month, £ thousands.** March was the heaviest month, as the build peaked.
 
 {chart:spend}
+
+## Workstreams
+
+| Workstream | Status | This month |
+| --- | --- | --- |
+| Design | Done | Prototype tested with eight customers and signed off on 12 March |
+| Build | On track | Shop, account pages and search built; checkout in progress |
+| Content | At risk | 40 of 65 product pages written; a freelancer joins on 4 April |
+| Payments | Blocked | Waiting for the bank to approve the new payment page |
 
 ## Risks and issues
 
@@ -362,11 +362,12 @@ The server merges changes by operation, not by whole note, so two people typing 
   },
   'cover-letter': {
     flow: 'art-cover-letter',
-    style: { look: 'classic', margins: 'wide' },
+    // Normal margins: at the wide ones the letter was a narrow column of small type down the middle of the page.
+    style: { look: 'classic' },
     markdown: `
 # Alex Morgan
 
-# 14 Elm Street, Bristol BS1 4QA · alex.morgan@example.com · 07700 900123
+# Bristol · alex.morgan@example.com · 07700 900123
 
 2 May 2027
 

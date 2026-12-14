@@ -18,9 +18,10 @@ describe('BuildBadge', () => {
   it('shows the step, beside the lock badge when both show', () => {
     const { container, rerender } = render(<BuildBadge step={2} besideLock={false} />);
     expect(badge(container)?.textContent).toBe('2');
-    expect(badge(container)?.className).toContain('-left-2');
+    // Outside the element's left edge, so it never covers its first letters; further out beside the lock badge.
+    expect(badge(container)?.className).toContain('right-full mr-1');
     rerender(<BuildBadge step={2} besideLock />);
-    expect(badge(container)?.className).toContain('left-4');
+    expect(badge(container)?.className).toContain('right-full mr-3');
   });
 
   it('never shows smaller than its minimum on screen, so its number reads at a slide zoom', () => {
@@ -34,7 +35,7 @@ describe('BuildBadge', () => {
     cleanup();
     const small = at(0.6);
     expect(small.style.transform).toBe(`scale(${BUILD_BADGE_MIN_PX / (20 * 0.6)})`);
-    expect(small.style.transformOrigin).toBe('left top');
+    expect(small.style.transformOrigin).toBe('right top');
     expect(small.textContent).toBe('3');
   });
 
