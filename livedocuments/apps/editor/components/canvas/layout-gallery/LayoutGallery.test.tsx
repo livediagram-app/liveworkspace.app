@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 // docs/specs/007-editor/pages-mode.md "The layout gallery", "An empty page offers its layouts":
-// the gallery's chips, search, Surprise Me and tiles, and Choose a Layout's dialog.
+// the gallery's categories down the side (chips on a phone), the category it opens on, search,
+// the keyboard, Surprise Me and tiles.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { layOutPages, newSlidePage } from '@livedocuments/document';
@@ -11,47 +12,101 @@ import { LayoutGallery } from './LayoutGallery';
 afterEach(() => cleanup());
 
 const [slide] = layOutPages([newSlidePage('s', 'slide')]);
-const tiles = () => document.querySelectorAll('[data-layout-tile]');
-const chip = (name: RegExp) =>
-  within(screen.getByRole('group', { name: 'Layout categories' })).getByRole('button', { name });
+const tiles = () => [...document.querySelectorAll<HTMLElement>('[data-layout-tile]')];
+const shownIds = () => tiles().map((t) => t.getAttribute('data-layout-tile'));
+const rail = () => screen.getByRole('navigation', { name: 'Layout categories' });
+const category = (name: RegExp) => within(rail()).getByRole('button', { name });
+const chosen = () =>
+  rail().querySelector('[aria-current="true"]')?.getAttribute('data-rail-category');
+const inCategory = (id: string) => SLIDE_LAYOUTS.filter((l) => l.category === id).map((l) => l.id);
+const search = (value: string) =>
+  fireEvent.change(screen.getByRole('textbox', { name: 'Search layouts' }), {
+    target: { value },
+  });
+
+function show(props: Partial<Parameters<typeof LayoutGallery>[0]> = {}) {
+  const onApply = vi.fn();
+  const onPreview = vi.fn();
+  render(<LayoutGallery page={slide!} onApply={onApply} onPreview={onPreview} {...props} />);
+  return { onApply, onPreview };
+}
 
 describe('LayoutGallery', () => {
-  it('shows every layout under All, in a section per category', () => {
-    render(<LayoutGallery page={slide!} onApply={vi.fn()} onPreview={vi.fn()} />);
-    expect(tiles()).toHaveLength(SLIDE_LAYOUTS.length);
-    expect(chip(/^All/).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('region', { name: 'Media' })).not.toBeNull();
+  it('lists the categories down the side, with counts and no All, the chosen one’s layouts beside them', () => {
+    show();
+    const names = within(rail())
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(names[0]).toBe(`Intro${inCategory('intro').length}`);
+    expect(names.some((n) => /^All/.test(n ?? ''))).toBe(false);
+    expect(chosen()).toBe('intro');
+    expect(shownIds()).toEqual(inCategory('intro'));
+    fireEvent.click(category(/^Media/));
+    expect(chosen()).toBe('media');
+    expect(shownIds()).toEqual(inCategory('media'));
   });
 
-  it('narrows to one category by its chip, and searches across them', () => {
-    render(<LayoutGallery page={slide!} onApply={vi.fn()} onPreview={vi.fn()} />);
-    fireEvent.click(chip(/^Media/));
-    expect(tiles()).toHaveLength(SLIDE_LAYOUTS.filter((l) => l.category === 'media').length);
-    fireEvent.click(chip(/^All/));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search layouts' }), {
-      target: { value: 'screenshot' },
-    });
-    expect([...tiles()].map((t) => t.getAttribute('data-layout-tile'))).toEqual([
-      'slide-screenshot',
-    ]);
+  it.each([
+    [0, 1, 'intro'],
+    [1, 2, 'closing'],
+    [1, 3, 'agenda'],
+    [2, 3, 'closing'],
+    [3, 6, 'content'],
+  ])('opens page %i of %i on its likely category (%s)', (pageAt, pageCount, want) => {
+    show({ pageAt, pageCount });
+    expect(chosen()).toBe(want);
+    expect(shownIds()).toEqual(inCategory(want));
   });
 
-  it('says so when nothing matches, and clears back to every layout', () => {
-    render(<LayoutGallery page={slide!} onApply={vi.fn()} onPreview={vi.fn()} />);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search layouts' }), {
-      target: { value: 'zzzz' },
-    });
+  it('opens a phone’s gallery on the same category, as a row of chips with no All', () => {
+    show({ rail: false, pageAt: 1, pageCount: 4 });
+    expect(screen.queryByRole('navigation', { name: 'Layout categories' })).toBeNull();
+    const chips = screen.getByRole('group', { name: 'Layout categories' });
+    expect(
+      within(chips)
+        .getByRole('button', { name: /^Agenda/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(within(chips).queryByRole('button', { name: /^All/ })).toBeNull();
+    fireEvent.click(within(chips).getByRole('button', { name: /^Data/ }));
+    expect(shownIds()).toEqual(inCategory('data'));
+    // A search hides the chips: it looks in every category.
+    search('screenshot');
+    expect(screen.queryByRole('group', { name: 'Layout categories' })).toBeNull();
+  });
+
+  it('searches across every category, grouped by category, the side list stepping back until it clears', () => {
+    show();
+    search('picture');
+    const regions = screen.getAllByRole('region');
+    expect(regions.length).toBeGreaterThan(1);
+    const found = shownIds();
+    expect(new Set(found.map((id) => SLIDE_LAYOUTS.find((l) => l.id === id)!.category)).size).toBe(
+      regions.length,
+    );
+    expect(found.some((id) => !inCategory('intro').includes(id!))).toBe(true);
+    expect(category(/^Intro/)).toHaveProperty('disabled', true);
+    expect(chosen()).toBeUndefined();
+    search('screenshot');
+    expect(shownIds()).toEqual(['slide-screenshot']);
+    search('');
+    expect(chosen()).toBe('intro');
+    expect(shownIds()).toEqual(inCategory('intro'));
+  });
+
+  it('says so when nothing matches, and clears back to the chosen category', () => {
+    show();
+    search('zzzz');
     expect(tiles()).toHaveLength(0);
     expect(screen.getByRole('button', { name: /Surprise Me/ })).toHaveProperty('disabled', true);
     // The empty state's own Clear Search (the search box carries one too).
     fireEvent.click(screen.getAllByRole('button', { name: 'Clear Search' }).at(-1)!);
-    expect(tiles()).toHaveLength(SLIDE_LAYOUTS.length);
+    expect(shownIds()).toEqual(inCategory('intro'));
   });
 
   it('places a pressed tile, and previews one under the pointer', () => {
-    const onApply = vi.fn();
-    const onPreview = vi.fn();
-    render(<LayoutGallery page={slide!} onApply={onApply} onPreview={onPreview} />);
+    const { onApply, onPreview } = show();
+    fireEvent.click(category(/^Media/));
     const tile = document.querySelector('[data-layout-tile="slide-photo-words"]')!;
     fireEvent.pointerEnter(tile);
     expect(onPreview).toHaveBeenLastCalledWith('slide-photo-words', 'pointer');
@@ -59,13 +114,46 @@ describe('LayoutGallery', () => {
     expect(onApply).toHaveBeenCalledWith('slide-photo-words');
   });
 
-  it('lands Surprise Me on a layout shown, through its own handler where given', () => {
+  it('walks the categories and tiles by keyboard', () => {
+    const { onPreview } = show();
+    const intro = category(/^Intro/);
+    intro.focus();
+    fireEvent.keyDown(intro, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(category(/^Agenda/));
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement).toBe(category(/^Closing/));
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(document.activeElement).toBe(intro);
+    fireEvent.keyDown(intro, { key: 'ArrowRight' });
+    const first = tiles()[0]!;
+    expect(document.activeElement).toBe(first);
+    expect(onPreview).toHaveBeenLastCalledWith(first.getAttribute('data-layout-tile'), 'focus');
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(tiles()[1]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(first);
+    // Left from a row's first tile goes back to the chosen category; Up from the top row to the search.
+    fireEvent.keyDown(first, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(intro);
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Search layouts' }));
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    expect(document.activeElement).not.toBe(first);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'Tab' });
+    expect(document.activeElement).toBe(first);
+  });
+
+  it('lands Surprise Me on a layout of the chosen category, through its own handler where given', () => {
     const onApply = vi.fn();
     const onSurprise = vi.fn();
     render(
       <LayoutGallery page={slide!} onApply={onApply} onSurprise={onSurprise} onPreview={vi.fn()} />,
     );
-    fireEvent.click(chip(/^Media/));
+    fireEvent.click(category(/^Media/));
     fireEvent.click(screen.getByRole('button', { name: /Surprise Me/ }));
     expect(onApply).not.toHaveBeenCalled();
     const picked = onSurprise.mock.calls[0]![0];
@@ -81,7 +169,7 @@ describe('LayoutGallery', () => {
     const first = onApply.mock.calls[0]![0];
     expect(placed().map((t) => t.getAttribute('data-layout-tile'))).toEqual([first]);
     expect(within(placed()[0] as HTMLElement).getByText('Placed')).not.toBeNull();
-    const other = [...tiles()].find((t) => t.getAttribute('data-layout-tile') !== first)!;
+    const other = tiles().find((t) => t.getAttribute('data-layout-tile') !== first)!;
     fireEvent.click(other);
     expect(placed()).toEqual([other]);
   });

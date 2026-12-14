@@ -1,11 +1,18 @@
-// docs/specs/007-editor/pages-mode.md "The layout gallery": what it shows for each chip and search.
+// docs/specs/007-editor/pages-mode.md "The layout gallery": what it shows for each category and search, and the
+// category it opens on.
 import { describe, expect, it } from 'vitest';
-import { SLIDE_LAYOUT_CATEGORIES, SLIDE_LAYOUTS, type PageLayoutId } from '@livedocuments/templates';
 import {
-  ALL_LAYOUTS,
+  PAGE_LAYOUT_CATEGORIES,
+  PAGE_LAYOUTS,
+  SLIDE_LAYOUT_CATEGORIES,
+  SLIDE_LAYOUTS,
+  type PageLayoutId,
+} from '@livedocuments/templates';
+import {
   categoryCounts,
   gallerySections,
   matchesQuery,
+  startingCategory,
   surprisePick,
   type GalleryLayout,
 } from './layout-gallery-filter';
@@ -28,31 +35,38 @@ const all = [
 ];
 
 describe('gallerySections', () => {
-  it('shows every layout in its category’s section under All, an empty category left out', () => {
-    const sections = gallerySections(all, cats, ALL_LAYOUTS, '');
-    expect(sections.map((s) => [s.label, s.layouts.map((l) => l.id)])).toEqual([
-      ['Openers', ['one']],
-      ['Pictures', ['two', 'three']],
-    ]);
-  });
-
-  it('shows one category as one unnamed run', () => {
+  it('shows the chosen category as one unnamed run', () => {
     expect(gallerySections(all, cats, 'b', '')).toEqual([
       { id: null, label: null, layouts: [all[1], all[2]] },
     ]);
   });
 
-  it('searches every category at once, every word matching name, description or category', () => {
-    const ids = (q: string) =>
-      gallerySections(all, cats, ALL_LAYOUTS, q).flatMap((s) => s.layouts.map((l) => l.id));
+  it('shows nothing for a category with no layouts', () => {
+    expect(gallerySections(all, cats, 'c', '')).toEqual([]);
+  });
+
+  it('searches every category at once, whichever is chosen, every word matching name, description or category', () => {
+    const ids = (q: string, chosen = 'a') =>
+      gallerySections(all, cats, chosen, q).flatMap((s) => s.layouts.map((l) => l.id));
     expect(ids('picture')).toEqual(['two', 'three']);
+    expect(ids('picture', 'b')).toEqual(['two', 'three']);
     expect(ids('LEFT picture')).toEqual(['two']);
-    expect(ids('openers')).toEqual(['one']);
+    expect(ids('openers', 'b')).toEqual(['one']);
     expect(ids('nothing like it')).toEqual([]);
   });
 
-  it('searches within the chosen category only', () => {
-    expect(gallerySections(all, cats, 'a', 'picture')).toEqual([]);
+  it('groups a search’s matches by category, in the catalogue’s order, an empty one left out', () => {
+    const sections = gallerySections(all, cats, 'b', 'a');
+    expect(sections.map((s) => [s.id, s.label, s.layouts.map((l) => l.id)])).toEqual([
+      ['a', 'Openers', ['one']],
+      ['b', 'Pictures', ['two', 'three']],
+    ]);
+  });
+
+  it('takes spaces alone as nothing typed', () => {
+    expect(gallerySections(all, cats, 'a', '   ')).toEqual([
+      { id: null, label: null, layouts: [all[0]] },
+    ]);
   });
 });
 
@@ -63,9 +77,8 @@ describe('matchesQuery', () => {
 });
 
 describe('categoryCounts', () => {
-  it('counts All and each category, leaving out an empty one', () => {
+  it('counts each category, leaving out an empty one, with no All', () => {
     expect(categoryCounts(all, cats)).toEqual([
-      { id: ALL_LAYOUTS, label: 'All', count: 3 },
       { id: 'a', label: 'Openers', count: 1 },
       { id: 'b', label: 'Pictures', count: 2 },
     ]);
@@ -73,8 +86,56 @@ describe('categoryCounts', () => {
 
   it('covers every slide layout across the slide categories', () => {
     const counts = categoryCounts(SLIDE_LAYOUTS, SLIDE_LAYOUT_CATEGORIES);
-    expect(counts[0]!.count).toBe(SLIDE_LAYOUTS.length);
-    expect(counts.slice(1).reduce((n, c) => n + c.count, 0)).toBe(SLIDE_LAYOUTS.length);
+    expect(counts.some((c) => c.id === 'all')).toBe(false);
+    expect(counts.reduce((n, c) => n + c.count, 0)).toBe(SLIDE_LAYOUTS.length);
+  });
+});
+
+describe('startingCategory', () => {
+  const every = SLIDE_LAYOUT_CATEGORIES.map((c) => c.id);
+
+  it('opens a one-page tab on Intro', () => {
+    expect(startingCategory(0, 1, every)).toBe('intro');
+  });
+
+  it('opens a two-page tab on Intro, then Closing', () => {
+    expect(startingCategory(0, 2, every)).toBe('intro');
+    expect(startingCategory(1, 2, every)).toBe('closing');
+  });
+
+  it('opens a three-page tab on Intro, Agenda, then Closing', () => {
+    expect([0, 1, 2].map((at) => startingCategory(at, 3, every))).toEqual([
+      'intro',
+      'agenda',
+      'closing',
+    ]);
+  });
+
+  it('opens every other middle page on Content', () => {
+    expect([0, 1, 2, 3, 4, 5].map((at) => startingCategory(at, 6, every))).toEqual([
+      'intro',
+      'agenda',
+      'content',
+      'content',
+      'content',
+      'closing',
+    ]);
+  });
+
+  it('holds for the infographic catalogue too, which offers every category', () => {
+    const offered = categoryCounts(PAGE_LAYOUTS, PAGE_LAYOUT_CATEGORIES).map((c) => c.id);
+    expect([0, 1, 2, 3].map((at) => startingCategory(at, 4, offered))).toEqual([
+      'intro',
+      'agenda',
+      'content',
+      'closing',
+    ]);
+  });
+
+  it('falls to Content, then the first category offered, when its own is not offered', () => {
+    expect(startingCategory(0, 3, ['agenda', 'content'])).toBe('content');
+    expect(startingCategory(2, 3, ['media', 'data'])).toBe('media');
+    expect(startingCategory(0, 1, [])).toBe('intro');
   });
 });
 

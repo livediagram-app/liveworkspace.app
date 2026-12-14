@@ -37,6 +37,9 @@ export const steady = (zoom: number, origin: string): CSSProperties => ({
 
 type PageSheetTitleBarProps = {
   page: LaidOutPage;
+  // The page's place among its tab's pages (from 0) and their number: the Layout gallery's first category.
+  pageAt: number;
+  pageCount: number;
   zoom: number;
   mobile: boolean;
   // The buttons named (a desktop's, the page wide enough on screen), and a phone's Appearance named.
@@ -66,6 +69,8 @@ type PageSheetTitleBarProps = {
 
 function PageSheetTitleBarView({
   page,
+  pageAt,
+  pageCount,
   zoom,
   mobile,
   labelled,
@@ -154,6 +159,8 @@ function PageSheetTitleBarView({
               <PageLayoutsButton
                 key="layouts"
                 page={page}
+                pageAt={pageAt}
+                pageCount={pageCount}
                 labelled={labelled}
                 headless={mobile}
                 openRequest={layoutsRequest}
