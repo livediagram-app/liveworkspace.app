@@ -4,6 +4,7 @@
 // returns its cleanup, so every listener closes over the same values it did inline. The
 // gesture's release lives in editor-drag-release.ts, a boxed drag's move in editor-drag-boxed-move.ts.
 
+import { layerSnapTargets } from '@livediagram/document';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { Element } from '@livediagram/document';
 import { track } from '@/lib/telemetry';
@@ -227,7 +228,8 @@ export function attachDragListeners({
       dy,
       noSnap,
       shiftHeld: e.shiftKey,
-      elements: activeTab.elements,
+      // Snapping lines up with what can be seen: never a hidden layer, a locked one included.
+      elements: layerSnapTargets(activeTab.elements, activeTab.layers),
       guidesOn: depsRef.current.alignmentGuidesRef.current ?? true,
       tick,
       scheduleGuides,

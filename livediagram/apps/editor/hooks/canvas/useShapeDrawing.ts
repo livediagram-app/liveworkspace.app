@@ -162,7 +162,12 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
         startY,
         endX,
         endY,
-        { elements: activeTab.elements, theme: getTheme(activeTab.theme), whiteboard },
+        {
+          elements: activeTab.elements,
+          layers: activeTab.layers,
+          theme: getTheme(activeTab.theme),
+          whiteboard,
+        },
         styleNewElement,
       );
       commit((els) => [...els, arrow]);
