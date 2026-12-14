@@ -22,11 +22,20 @@ import {
 describe('Start Planning’s choices', () => {
   const items = startItems({ hasCards: true });
 
-  it('offers every board but the Archive, Blank first and All Cards last', () => {
+  it('offers every board, Blank first, the Archive just before All Cards last', () => {
     const boards = itemsIn(items, 'boards');
     expect(boards[0]!.name).toBe('Blank');
     expect(boards.at(-1)!.name).toBe('All Cards');
-    expect(boards.some((b) => b.id === 'board:archive')).toBe(false);
+    expect(boards.at(-2)!.id).toBe('board:archive');
+    expect(boards.at(-2)!.name).toBe('Archive');
+    expect(boards.at(-2)!.typesNote).toBe('Archived Cards');
+  });
+
+  // docs/specs/026-plan/items.md "Archive": a fresh plan's way back to an archived card.
+  it('finds the Archive board by what people call archived cards', () => {
+    const ids = (q: string) => searchStartItems(items, q).flatMap((g) => g.items.map((i) => i.id));
+    expect(ids('restore')).toContain('board:archive');
+    expect(ids('archived')).toContain('board:archive');
   });
 
   it('gives a board its card types as chips, or says what it takes instead', () => {

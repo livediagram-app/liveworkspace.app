@@ -20,6 +20,7 @@ import { FloatingToolbar } from '@liveworkspace/workbench/components/chrome/Floa
 import { MultiSelectionToolbar } from '@/components/canvas/MultiSelectionToolbar';
 import { SelectionPopover } from '@/components/canvas/SelectionPopover';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
+import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 
 // The floating selection toolbars (docs/specs/008-canvas/canvas-and-palette.md): the single-selection popover
 // and the marquee multi-selection toolbar, each riding a sibling wrapper
@@ -63,6 +64,8 @@ export function CanvasSelectionToolbars({
   const moving = selectionMoving(useCanvasGesture());
   const toolbarsStale = quickRingOpen || moving;
   const multiStale = moving;
+  // Align and Distribute's one write (liveworkspace/docs/specs/011-workbench/align-and-distribute.md).
+  const editor = useOptionalEditorContext();
   const {
     elements,
     readOnly,
@@ -189,6 +192,10 @@ export function CanvasSelectionToolbars({
                 .every((el) => el.locked === true)}
               selectedElements={elements.filter((el) => multiSelectedIds.has(el.id))}
               onDuplicate={props.onDuplicateMultiSelected}
+              // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): an Editor's.
+              onAlign={
+                !readOnly && editor ? (action) => void editor.alignSelection(action) : undefined
+              }
               onDelete={props.onDeleteMultiSelected}
               onToggleLock={props.onToggleLockMultiSelected}
               onFilter={readOnly ? undefined : props.onFilterMultiSelected}

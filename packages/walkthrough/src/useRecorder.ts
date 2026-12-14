@@ -147,6 +147,7 @@ export function useRecorder(
   // A camera plugged in: try it again.
   const cameraCount = devices.cameras.length;
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- a camera arriving from outside (plugged in) clears the earlier failure
     if (cameraCount > 0) setNoCamera(false);
   }, [cameraCount]);
 
@@ -448,8 +449,9 @@ export function useRecorder(
   }, [corner]);
   const finishRef = useRef(finish);
   useEffect(() => {
+    // oxlint-disable-next-line react/immutability -- the latest finish for the timers and listeners set up above, read when they fire
     finishRef.current = finish;
-  });
+  }, [finish]);
 
   // While recording: the camera, the pointer, presses, tabs and slides into the log, and the clock.
   const recording = phase.kind === 'recording';

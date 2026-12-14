@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { sharedActions, sharedTriggers } from '@liveworkspace/automations/item';
-import { TONES } from '../tile-picker/tile-scene';
+import { TONES } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { ITEM_ACTION_GLYPHS } from './glyphs';
 import { actionKeysOf } from './rule-reads';
 import { ACTION_SCENES } from './scenes/action-scenes';

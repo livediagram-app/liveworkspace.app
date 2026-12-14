@@ -43,6 +43,7 @@ import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import { useElementTourOffer } from '@/lib/element-tour-offer';
 import { ElementTourOffer } from '@/components/tour/ElementTourOffer';
 import { useFaceControls } from '@/components/canvas/collab/face-controls';
+import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 
 // The floating selection toolbars (docs/specs/008-canvas/canvas-and-palette.md): the single-selection popover
 // and the marquee multi-selection toolbar, each riding a sibling wrapper
@@ -76,6 +77,8 @@ export function CanvasSelectionToolbars({
     showMultiToolbar,
   } = useCanvasSelectionView(selectionInput, props.activeTabId ?? '');
   const multiSelectedIds = useSelectionOf(multiOf);
+  // Align and Distribute's one write (liveworkspace/docs/specs/011-workbench/align-and-distribute.md).
+  const editor = useOptionalEditorContext();
   // The element tour's Play button (docs/specs/007-editor/element-tours.md): ElementTourHost decides it; drawn beside the toolbar.
   const tourOffer = useElementTourOffer(selected?.id ?? null);
   // The toolbars mirror the canvas transform, so they follow the view, but only while they show:
@@ -341,6 +344,10 @@ export function CanvasSelectionToolbars({
               onDuplicate={props.onDuplicateMultiSelected}
               onEditWithAi={readOnly || !aiDraw ? undefined : openAiDraw}
               onSaveToLibrary={readOnly ? undefined : () => libraryDraftOf(multiElements)}
+              // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): an Editor's.
+              onAlign={
+                !readOnly && editor ? (action) => void editor.alignSelection(action) : undefined
+              }
               onDelete={props.onDeleteMultiSelected}
               onToggleLock={props.onToggleLockMultiSelected}
               onFilter={readOnly ? undefined : props.onFilterMultiSelected}

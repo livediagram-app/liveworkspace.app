@@ -11,7 +11,6 @@ const INTENT_SAMPLES: Record<PendingDraw['type'], PendingDraw[]> = {
   sticky: [{ type: 'sticky' }],
   image: [{ type: 'image' }],
   table: [{ type: 'table' }],
-  'link-card': [{ type: 'link-card' }],
   // Every provider, plus the no-provider case the empty state falls back on.
   // The banner names the service, so a new EMBED_PROVIDERS member without a
   // label would otherwise reach the user as "undefined".
@@ -21,10 +20,6 @@ const INTENT_SAMPLES: Record<PendingDraw['type'], PendingDraw[]> = {
   ],
   arrow: [{ type: 'arrow' }],
   polygon: [{ type: 'polygon' }],
-  // Component kinds share one branch and one label table that is already a
-  // Record<ComponentKind, string>, so the compiler covers that axis; one
-  // sample is enough here.
-  component: [{ type: 'component', kind: 'banner' }],
 };
 
 const ALL_INTENTS: PendingDraw[] = Object.values(INTENT_SAMPLES).flat();
@@ -69,9 +64,6 @@ describe('drawBannerMessage', () => {
     );
     expect(drawBannerMessage({ type: 'arrow', ends: 'none' }, false)).toBe(
       'Click to drop or drag to draw a line',
-    );
-    expect(drawBannerMessage({ type: 'link-card' }, false)).toBe(
-      'Click to drop or drag to draw a link card',
     );
   });
 
@@ -134,20 +126,6 @@ describe('drawBannerMessage', () => {
     expect(drawBannerMessage({ type: 'polygon' }, true)).toBe('Tap to place points');
   });
 
-  it('uses the friendly component name, not the raw kind', () => {
-    // Components have their own label table rather than the shape
-    // capitalise-fallback, so 'stat' reads "Stat row" and not "Stat".
-    expect(drawBannerMessage({ type: 'component', kind: 'banner' }, false)).toBe(
-      'Click to drop or drag to draw Banner',
-    );
-    expect(drawBannerMessage({ type: 'component', kind: 'stat' }, false)).toBe(
-      'Click to drop or drag to draw Stat row',
-    );
-    expect(drawBannerMessage({ type: 'component', kind: 'process' }, false)).toBe(
-      'Click to drop or drag to draw Process steps',
-    );
-  });
-
   it('returns a non-empty string for every intent on both viewports', () => {
     for (const intent of ALL_INTENTS) {
       expect(drawBannerMessage(intent, false).length).toBeGreaterThan(0);
@@ -185,14 +163,6 @@ describe('drawIntentCursor', () => {
     // a bespoke cursor and use the system crosshair.
     expect(drawIntentCursor({ type: 'shape', kind: 'cylinder' })).toBe('crosshair');
     expect(drawIntentCursor({ type: 'shape', kind: 'cloud' })).toBe('crosshair');
-  });
-
-  it('gives every component kind the stacked-blocks glyph cursor', () => {
-    // One cursor for the whole category (matching the Components palette
-    // tile), so the kind doesn't change it.
-    for (const kind of ['banner', 'hero', 'avatar'] as const) {
-      expect(isInlineSvgCursor(drawIntentCursor({ type: 'component', kind }))).toBe(true);
-    }
   });
 
   it('never returns an empty or inherited ("auto") cursor', () => {

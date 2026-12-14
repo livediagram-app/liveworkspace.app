@@ -189,7 +189,6 @@ export type CanvasProps = {
   onAddShape: (kind: ShapeKind) => void;
   // Sticker (docs/specs/010-palette/stickers.md): its own kind, its own handler.
   onAddSticker: (stickerId: string) => void;
-  onAddLinkCard: () => void;
   // Composite "Components" (docs/specs/008-canvas/canvas-and-palette.md), dropped at the viewport centre. Hero /
   // Header / Avatar carry an image and open the picker on drop.
   onAddAvatar: () => void;

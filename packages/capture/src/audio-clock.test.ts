@@ -14,8 +14,8 @@ const load = async () => {
 
 type Ctx = {
   state: string;
-  resume: ReturnType<typeof vi.fn>;
-  close: ReturnType<typeof vi.fn>;
+  resume: ReturnType<typeof vi.fn<() => Promise<void>>>;
+  close: ReturnType<typeof vi.fn<() => Promise<void>>>;
   createAnalyser: () => { fftSize: number; getFloatTimeDomainData: () => void };
   createMediaStreamSource: ReturnType<typeof vi.fn>;
   createMediaStreamDestination: () => { stream: { getAudioTracks: () => string[] } };

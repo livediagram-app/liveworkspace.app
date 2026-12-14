@@ -9,7 +9,7 @@ import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideBell } from '@liveworkspace/icons/lucide';
 import type { CrossAppKind } from '@liveworkspace/automations/cross-app';
 import { Avatar, Pill, ZapGlyph } from '../scene-parts';
-import { PANEL, at, type ToneClasses } from '../tile-picker/tile-scene';
+import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { FlowLine, INK_SOFT, Page, Tab, TabStrip } from '../item/scenes/scene-bits';
 
 // The icons live apart (cross-app-glyphs.ts), so an editor's eager step icons never pull these pictures in.

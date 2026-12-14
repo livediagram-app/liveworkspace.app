@@ -25,7 +25,7 @@ import type { GlyphType } from '@liveworkspace/automations-ui/kit';
 import type { ItemVignette } from '@liveworkspace/automations-ui/item';
 import { Fire, FlowLine, Page } from '@liveworkspace/automations-ui/item';
 import { Cursor, Pill, SparklesGlyph } from '@liveworkspace/automations-ui/scene-parts';
-import { PANEL, at, type ToneClasses } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { PANEL, at, type ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 const TickGlyph = lucideGlyph(lucideCircleCheck, 8);
 const ClockGlyph = lucideGlyph(lucideClock, 7);

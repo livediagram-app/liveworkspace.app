@@ -20,6 +20,7 @@ import { useEffect } from 'react';
 import { isInMenuSurface, isPressableControl } from '@liveknowledge/ui';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { drawingZoneEditing } from '@/lib/page-surface/drawing-zone-store';
+import { alignActionForKey } from '@liveworkspace/workbench/lib/align-actions';
 import {
   EDIT_KEYS,
   runModShortcut,
@@ -248,6 +249,14 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0;
         e.preventDefault();
         live.onNudgeSelection(dx, dy);
+        return;
+      }
+
+      // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): an
+      // Editor's Alt+letter, taken only when the selection offers the action; otherwise the key goes on as before.
+      const alignAction = live.isReadOnly ? null : alignActionForKey(e);
+      if (alignAction && live.onAlignSelection?.(alignAction)) {
+        e.preventDefault();
         return;
       }
 

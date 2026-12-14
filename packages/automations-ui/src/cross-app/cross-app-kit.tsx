@@ -7,7 +7,7 @@
 import type { ComponentType } from 'react';
 import { crossAppActions, type CrossAppKind } from '@liveworkspace/automations/cross-app';
 import type { ActionKind, ActionPanelProps } from '../kit';
-import { TONES, TileStage, type SceneTone } from '../tile-picker/tile-scene';
+import { TONES, TileStage, type SceneTone } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { tileLine } from '../item/words';
 import { CROSS_APP_GLYPHS, CROSS_APP_SCENES } from './cross-app-art';
 import {

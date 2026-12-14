@@ -36,11 +36,6 @@ export type PendingDraw =
       name?: string;
     }
   | { type: 'image' }
-  // A link card (docs/specs/009-elements/link-cards.md) is its own element type rather than a ShapeKind, so it needs
-  // its own intent to ride the same gesture. It used to drop at the viewport centre
-  // for want of one, which made "draws or drops?" a property of how the
-  // element was modelled instead of whether it has a size worth choosing.
-  | { type: 'link-card' }
   // A composite Component (docs/specs/008-canvas/canvas-and-palette.md): banner / hero / header / callout / stat /
   // process / avatar. Draws to size exactly like a shape — a tap drops it at
   // its natural size, a drag scales the whole group to the dragged box.
@@ -87,8 +82,6 @@ export function drawBannerMessage(intent: PendingDraw, isMobile: boolean): strin
       return `${press} to drop or drag to draw ${shapeIntentName(intent)}`;
     case 'image':
       return `${press} to drop or drag to draw image bounds`;
-    case 'link-card':
-      return `${press} to drop or drag to draw a link card`;
     case 'component':
       return `${press} to drop or drag to draw ${COMPONENT_LABELS[intent.kind]}`;
     case 'room-walls':
@@ -100,8 +93,8 @@ export function drawBannerMessage(intent: PendingDraw, isMobile: boolean): strin
   }
 }
 
-// Builds a per-tool cursor for non-shape draw intents: image, link card,
-// the Room Builder. Reads the same crosshair-at-(4, 4) shape as
+// Builds a per-tool cursor for non-shape draw intents: image, the Room
+// Builder. Reads the same crosshair-at-(4, 4) shape as
 // drawShapeCursor so every draw-mode pointer has the same anchor,
 // then layers a tiny tool-specific glyph in the lower-right. Anything
 // the discriminated union adds in future falls back to 'crosshair'
@@ -115,13 +108,6 @@ export function drawIntentCursor(intent: PendingDraw): string {
   if (intent.type === 'image') {
     return drawCursorFromGlyph(
       `<rect x="13" y="14" width="11" height="9" rx="1" fill="none" stroke="black" stroke-width="1.4" /><circle cx="15.5" cy="16.5" r="0.9" fill="black" /><path d="M13 21 L16 18.5 L18.5 20.5 L21 18 L24 20" stroke="black" stroke-width="1.2" stroke-linejoin="round" fill="none" />`,
-    );
-  }
-  if (intent.type === 'link-card') {
-    // A card with a chain link on it — matches the palette tile's bookmark
-    // reading rather than repeating the plain image rectangle.
-    return drawCursorFromGlyph(
-      `<rect x="12" y="14" width="13" height="9" rx="1.5" fill="none" stroke="black" stroke-width="1.3" /><path d="M16 18.5 a1.8 1.8 0 0 1 1.8 -1.8 h1.4 M21 18.5 a1.8 1.8 0 0 1 -1.8 1.8 h-1.4" stroke="black" stroke-width="1.2" stroke-linecap="round" fill="none" /><path d="M17 20.5 H20.5" stroke="black" stroke-width="1.2" stroke-linecap="round" />`,
     );
   }
   if (intent.type === 'wall-line') {

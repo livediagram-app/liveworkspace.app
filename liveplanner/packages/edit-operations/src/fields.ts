@@ -11,7 +11,7 @@ import {
   type Element,
 } from '@liveplanner/project';
 import { kindOf } from './element-text';
-import { planFieldsOf } from './plan-elements';
+import { PLAN_SHEET_HOW, planFieldsOf, planSheetIssue } from './plan-elements';
 import { invalidValue, unknownField } from './rejections';
 import type { FieldValue, Fields } from './types';
 import { PROTOTYPE_KEYS } from './vocabulary';
@@ -63,6 +63,15 @@ export function writeFieldsOnto<T extends Element>(
         value,
         'is not a value it takes',
         `${key} takes ${ELEMENT_FIELD_VALUES[key]!.join(', ')}.`,
+      );
+    // A Sheet always names its sheet (docs/specs/029-sheets/sheet-store.md "Agents"): never unset, never emptied.
+    if (key === 'planSheet' && planSheetIssue(value))
+      return invalidValue(
+        operation,
+        key,
+        value,
+        "must name one of the plan's sheets",
+        PLAN_SHEET_HOW,
       );
     if (key === 'label' && value !== null && typeof value !== 'string')
       return invalidValue(operation, key, value, 'text, in quotes when it has spaces');

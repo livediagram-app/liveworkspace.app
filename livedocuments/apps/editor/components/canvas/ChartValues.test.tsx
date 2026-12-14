@@ -41,7 +41,7 @@ describe('Show Values on the canvas', () => {
     expect(texts(off.container)).not.toContain('120k');
   });
 
-  it('prints a pie’s shares as percentages in ink that reads on each wedge', () => {
+  it('prints a pie’s values as typed in ink that reads on each wedge', () => {
     const { container } = render(
       <PieChartView
         element={chart('pie-chart', {
@@ -55,9 +55,10 @@ describe('Show Values on the canvas', () => {
       />,
     );
     const values = [...container.querySelectorAll('text')].filter((t) =>
-      t.textContent?.endsWith('%'),
+      /^\d/.test(t.textContent ?? ''),
     );
-    expect(values.map((t) => t.textContent)).toEqual(['60%', '40%']);
+    // Shown as typed: no '%' guessed even though they add up to 100.
+    expect(values.map((t) => t.textContent)).toEqual(['60', '40']);
     // A dark wedge takes light ink, a light one dark ink.
     expect(values[0]!.getAttribute('fill')).not.toBe(values[1]!.getAttribute('fill'));
   });

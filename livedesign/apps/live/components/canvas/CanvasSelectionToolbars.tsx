@@ -264,6 +264,10 @@ export function CanvasSelectionToolbars({
                   : () => libraryDraftOf(elements.filter((el) => multiSelectedIds.has(el.id)))
               }
               onCombine={!readOnly && props.canCombine?.() ? props.onCombine : undefined}
+              // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Where it is"): an Editor's.
+              onAlign={
+                !readOnly && editor ? (action) => void editor.alignSelection(action) : undefined
+              }
               onDelete={props.onDeleteMultiSelected}
               onToggleLock={props.onToggleLockMultiSelected}
               onFilter={readOnly ? undefined : props.onFilterMultiSelected}

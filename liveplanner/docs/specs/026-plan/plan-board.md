@@ -71,7 +71,7 @@ Stored on the element, shared by everyone, undone like any element edit:
   board's columns, and its line "Start from a layout that suits your cards, then fine-tune any part of it." It holds **Create
   Form** (where the board can take one, as in its element menu: a form whose responses come to this board) beside
   the close button, left out on a phone, where it does not fit beside the title. Its home holds:
-  - **Suggested for This Board**: presets, each a small drawing of the layout, its name, a line on what it does and,
+  - **Suggested for This Board**: presets, each a small drawing of what it does, its name, a line on what it does and,
     when the board's cards give one, why it suits them ("5 of 8 cards have someone on them"). A preset sets the
     swimlanes, the sort and the card size at once and never the columns or the cards, so trying one is safe and one
     undo puts it back. **Simple Columns** and **Compact Overview** come first, always offered; then the others the board's card
@@ -90,6 +90,33 @@ Stored on the element, shared by everyone, undone like any element edit:
     date field a soonest-first one ("Earliest Renewal First"), each with how many cards hold it, or which type it
     comes from on a board with too few cards to judge by. They rank a little above a general preset using as many
     cards, being the board's own.
+  - **Each preset's drawing** (Work Tracker 1794; `PresetArt`) is its own, distinct at a glance from every other, an
+    80 by 56 picture of a board showing the preset's idea:
+    - Laid out in rows, three lanes each led by what makes them: **By Person** a person's figure in their own colour
+      (sky, pink, emerald), the same colour's dot on their cards; **By Card Type** a task's square, a bug's diamond and
+      a story's circle, each type's glyph small on its cards; **By Priority** lanes tinted red, amber and grey, each
+      led by its signal bars; **By Label** a label's chip in pink, violet and teal, a smaller one on each card; a type's
+      own Choice or Checkbox field (**By Stage**) three teal stage dots filling in lane by lane.
+    - Sorted, two columns of cards in their order (the top card wearing the idea's colour down its edge, the rest
+      fading) beside a soft disc holding the idea's glyph: **Most Urgent First** a red warning, the cards' signal bars
+      falling; **Deadlines First** a red calendar, the cards' due pills red, amber, then grey; **Quick Wins First** an
+      emerald bolt, the cards growing taller down the column; **Biggest First** an indigo estimate cube, the cards
+      shrinking; **Starting Soon** a sky flag, the cards' start arrows; **Newest First** an amber sparkle, the top card
+      marked new; **Recently Changed** a violet pencil, the top card's line edited; a number field (**Highest Seats
+      First**) a teal falling bar chart, each card's bar shorter; a date field (**Earliest Renewal First**) an orange
+      clock.
+    - **Compact Overview** three columns packed with small cards of every colour; **Simple Columns** three columns
+      each headed in the brand, a few plain cards.
+    - **Colour**: the board itself in the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md)'s
+      tokens (its paper as the ground, its soft for columns and lanes, its line round each card), cards white in light
+      and slate 700 in dark so they stand off their columns; what makes a preset its own in the product palette's hues,
+      each its 500 shade in light and 400 in dark (slate 400 and 600 for "nothing special", the brand 600 and 400).
+      Every hue has its dark pair, so the app's dark-palette and contrast guards hold, and the tokens follow the app's
+      light or dark look through the picture's colour scheme.
+    - Decorative (`aria-hidden`; the tile's name and line say it), plain shapes drawn at the tile's size so they stay
+      crisp, nothing fetched. The tile marks the board's current layout with the brand's ring round its picture.
+    - Every fixed preset id draws by its own id, and a test checks each has a drawing unlike any other, so a preset
+      added later needs its own.
   - **Fine-Tune**: a tile per part of the set-up (Columns, Swimlanes, Sort Cards, Supported Cards, Card Layout, as
     the board shows them), each saying how it stands now ("5 columns", "Priority, then Due Date"). A tile opens that
     part's controls (the same as its element menu row) in a popover coming out of the tile, a small arrow pointing
@@ -1021,8 +1048,7 @@ own keys move between them. In the Setup Board and Setup Sheet dialogs it wears 
 
 Left as they are: the board preset gallery (PlanBoardPicker: large visual previews to compare), the glyph palette
 (GlyphPicker: an icon grid, where a row each would be far too long) and a type's Display size switch (ItemTypeDisplay:
-a two-way segmented control, not a list of options), and the palette's Plan tiles (cards and views to drag onto the
-canvas, part of the palette's catalogue, not a setting).
+a two-way segmented control, not a list of options).
 
 ## Focus
 
@@ -1032,8 +1058,7 @@ canvas, part of the palette's catalogue, not a setting).
   fit-to-screen margin, zooming in no further than 150%. Pressed again while the view already fits it, it glides out
   to fit everything on the tab. The view is the person's own, never saved or sent. Anything else moving the view
   while it glides (a wheel, a pinch, a pan, another fit) takes over: the glide stops where it is.
-- A board, visualisation or Sheet this person adds (placed from the palette, dropped, drawn to size, picked in Start
-  Planning) glides into view the same way (on a phone too, in place of the scroll that reveals other new elements).
+- A board, visualisation or Sheet this person adds (picked in Start Planning, or dropped) glides into view the same way (on a phone too, in place of the scroll that reveals other new elements).
   A peer's add, an undo or a tab switch does not move the view.
 - Telemetry: `Plan · Toggled · BoardFocused` / `SheetFocused`.
 
@@ -1049,12 +1074,11 @@ A board can be maximised to work on it without the rest of the canvas around it.
 - In Plan mode, the board's header ends with **Maximise Board** (a maximise icon, with a tooltip) at its top
   right.
 - Maximised, the board fills the canvas area: it is drawn over the canvas and everything on it, while the
-  editor's chrome stays as the person has it (the header, the tab bar and footer, and the palette as a toolbar or
-  panels, per their setting); zen mode is not switched on (a zen mode the person had on stays on). It starts clear
+  editor's chrome stays as the person has it (the header, the tab bar and footer); zen mode is not switched on (a zen mode the person had on stays on). It starts clear
   of the chrome laid over the canvas, measured from that chrome as it is (never a fixed number): below the Toolbar
-  layout's top row (the menu button and mode menu at the top left, the palette toolbar at the top centre), and
-  beside the layout's own panels (the Explorer, the Palette as panels: a panel nearer the left edge pushes the left
-  side in, one nearer the right the right side). It runs down to the canvas's foot: the bottom-right controls (undo, the dock, zoom) float over it,
+  layout's top row (the menu button and mode menu at the top left), and beside any panel that is part of the layout
+  (a panel nearer the left edge pushes the left side in, one nearer the right the right side; Plan has none today, the
+  Explorer being a popover). It runs down to the canvas's foot: the bottom-right controls (undo, the dock, zoom) float over it,
   still clickable, and its last cards are reached by scrolling. The Map is hidden while a board is maximised or fills
   its tab (there is no canvas to map) and comes back when it is restored. Around the board, the whole canvas area is
   painted with the canvas's own background (its colour and pattern, an animated pattern moving there as on the canvas),
@@ -1069,28 +1093,25 @@ A board can be maximised to work on it without the rest of the canvas around it.
   open and add, and widgets filter. The header does not move the board while it is maximised.
 - **The header holds the top row**: maximised (or filling its tab), a board, view or Sheet does not start below the
   Toolbar layout's top row; it starts at the top of the canvas area, and its header grows to that row's height
-  (`HeaderBand`), so the menu button, the mode menu and the palette toolbar float inside the header instead of over
-  a strip of canvas above it. The palette leaves the centre for the header's right end, 12 px before its controls,
-  so the middle of the header is the title's and widgets'. Its controls (the view's own, Maximise or Restore, the cog)
-  sit together at its right end straight on the header, with no card of their own, its buttons the palette's tile size
-  (36 px); the last one stands as far in from the element's right edge as the menu's first does from its left. In the
-  band the menu box and the palette (a mode's strip, or a board's cards) drop their cards too (no border, no fill, no
-  shadow, no hue), so the top row reads as the board's,
+  (`HeaderBand`), so the menu button and the mode menu float inside the header instead of over a strip of canvas
+  above it. Its controls (the view's own, Maximise or Restore, the cog)
+  sit together at its right end straight on the header, with no card of their own, its buttons 36 px; the last one stands as far in from the element's right edge as the menu's first does from its left. In the
+  band the menu box drops its card too (no border, no fill, no shadow, no hue), so the top row reads as the board's,
   view's or sheet's own header: the menu and name at the left, the controls at the right, and a hairline under it all
   (a board's header draws one there, as a Sheet's and a view's always have). The bottom-right buttons (Undo, the Plan strip, Theme, Zoom) move inside its frame while it covers the canvas: 16
   px further in and 20 px further up than on a canvas, clear of its edge and its scrollbar (not on a Dashboard's
   page). A board's **widgets** ride with the controls at the band's right, before the cog behind a hairline, so the right
   of the top row is one run of widgets and controls. The controls and a Sheet's toolbar are the menu box's height on screen (46 px at a 100% toolbar UI scale, its
   controls and inset scaling with it, its hairline not; `--plan-band-card-h`). The header's own content keeps clear of them: its title, count and widgets
-  start after the mode menu and stop short of the palette (truncating, or the widgets scrolling, as they do when
-  narrow). It is laid out this way only when there is room: at least 140 px between the mode menu and the palette
-  with the palette at the right (a desktop or a wide tablet). On a phone (a window under 640 px) it still holds the
+  start after the mode menu and stop short of the controls (truncating, or the widgets scrolling, as they do when
+  narrow). It is laid out this way only when there is room: at least 140 px after the mode menu (a desktop or a wide
+  tablet). On a phone (a window under 640 px) it still holds the
   top row, more simply: its header is centred on the menu box (inside the element's border, down to a hairline under
   it, so its title, widgets and buttons stand level with the menu box and the corner card), its content starting
   4 px after the box, the name staying in the header and the controls as they are. The menu box takes the element's surface there too. The header follows the row
-  as it changes (the palette's category switching its width, the window resizing). With no palette in the row (it is
-  hidden, below, or the person may not edit) the header holds the menu alone, its content running on to its controls.
-  The menu box and the palette in the band wear the element's hue: a 10% mix of it into the chrome's own light or
+  as it changes (the window resizing). Plan shows [no palette](plan-mode.md#no-palette), so the header holds the menu
+  alone, its content running on to its controls.
+  The menu box in the band wears the element's hue: a 10% mix of it into the chrome's own light or
   dark card, and a 40% mix for their border, so their ink reads as ever. The hue is the element's board or sheet
   preset's (Style presets "Boards and sheets"), else its own border colour; an element in the theme's neutral colours
   leaves the chrome as it is.
@@ -1535,12 +1556,21 @@ theme, with the page answering throughout.
   project's items, without the interactive controls.
   - Each card face follows its type's Display at the board's card size, as the canvas does
     ([Item types](item-types.md) "Card display"): Minimal one line, Detailed a header,
-    the title on up to three lines, what sits under it and a footer. A built-in field shows only when the board's card
-    fields list it; a custom field shows as its name and value ("Severity: S1"). A field with no value is left out.
+    the title on up to three lines, what sits under it and a footer. What shows is the type's Display alone, as on the
+    canvas: the board's own stored card fields (an older board's list) narrow neither, so an exported face carries the
+    same fields the live face does: the description (two lines), due and start dates, the estimate, the checklist,
+    comments, votes, attachments (a paperclip and the count), labels, the assignee and the stamps. The priority draws
+    as the board's signal bars in its colour (Low one, Medium two, High and Urgent three), with its name in a Detailed
+    header ending at the card's right inset whatever the word, never as a dot. A custom field shows as its name and value ("Severity: S1"). A field with no value is left
+    out. Left out on purpose, as they are live states an image cannot keep true: a card's cover image (an image is
+    drawn without fetching files), its New response mark, its Repeat and pull request marks.
+  - The same rule draws a board everywhere a picture of it is made: a Board tab's PNG, SVG and PDF, a Dashboard slot
+    holding the board, thumbnails and api or MCP images, all from one face (`planCardFace`).
   - Each card is as tall as its face needs, so cards in a column stack at their own heights. A column whose cards do
     not all fit the board's height ends in a muted "+3 more" line, never dropping them silently.
   - Every bit of a card face stays inside the card: a pill too wide for the room left ends in an ellipsis.
   - A swimlane board draws its lanes as rows across every column, each with its name (and colour dot) above its
-    cards, each lane as tall as its fullest column.
+    cards, each lane as tall as its fullest column. When cards do not all fit, a lane whose name row would sit in the
+    columns' "+n more" room gives way, its cards counted in that line, so a name never runs over it.
   - A Plan card element draws the same face, Detailed, inside its own bounds.
 - Read-only visitors see the board and open items read-only; they cannot drag, add or change set-up.

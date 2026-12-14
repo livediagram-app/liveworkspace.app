@@ -1,13 +1,15 @@
 'use client';
 
-// The layout gallery (docs/specs/007-editor/pages-mode.md "The layout gallery"): every layout a
-// page can start from, at once, drawn in the tab's theme. A search and Surprise Me along the top,
-// category chips under them (All first), then the layouts in large tiles, in sections by category
-// under All. A press places the layout at once, over anything on the page (one undo step brings it
-// back); hovering or focusing a tile previews it on the page where the host shows one. One gallery
-// for every place a layout is chosen: the empty page's card, the title bar's Layout popover, the
-// page panel's Layouts tab and a phone's sheet.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// The layout gallery (docs/specs/007-editor/pages-mode.md "The layout gallery"): the layouts a page
+// can start from, drawn in the tab's theme, one category at a time as Add an Action offers its
+// actions. A search and Surprise Me along the top, the categories down the side (the shared
+// CategoryRail; a row of chips on a phone), and the chosen category's layouts in large tiles beside
+// them; a search looks in every category, its matches in a section a category. It opens on the
+// category the page's place in its tab suggests (startingCategory). A press places the layout at
+// once, over anything on the page (one undo step brings it back); hovering or focusing a tile
+// previews it on the page where the host shows one. The title bar's Layout popover and a phone's
+// sheet.
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { lucideDices } from '@liveworkspace/icons/lucide';
 import { pageKindOf, type LaidOutPage } from '@livedocuments/document';
 import {
@@ -19,14 +21,15 @@ import { lucideGlyph, NoMatches } from '@livedocuments/ui';
 import type { LayoutPreviewAsk } from '@liveworkspace/workbench/lib/layout-preview-settle';
 import { FilterSearchBox } from '@liveworkspace/workbench/components/primitives/FilterSearchBox';
 import { CategoryChips } from '@liveworkspace/workbench/components/primitives/CategoryChips';
+import { CategoryRail } from '@liveworkspace/workbench/components/primitives/CategoryRail';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { prefetchWhenIdle } from '@liveworkspace/workbench/lib/idle-prefetch';
 import { track } from '@/lib/telemetry';
 import { LayoutTile } from './LayoutTile';
 import {
-  ALL_LAYOUTS,
   categoryCounts,
   gallerySections,
+  startingCategory,
   surprisePick,
 } from './layout-gallery-filter';
 import { useTileWidth } from '@liveworkspace/workbench/components/canvas/layout-gallery/useTileWidth';
@@ -60,6 +63,11 @@ type LayoutGalleryProps = {
   // The search takes the keyboard as the gallery opens (a desktop popover or card, never a phone,
   // whose keyboard would cover it).
   autoFocus?: boolean;
+  // The page's place among its tab's pages (from 0) and how many there are: the category it opens on.
+  pageAt?: number;
+  pageCount?: number;
+  // The categories down the side (a desktop); off, a row of chips over the tiles (a phone's sheet).
+  rail?: boolean;
 };
 
 export function LayoutGallery({
@@ -70,9 +78,20 @@ export function LayoutGallery({
   maxHeight = '420px',
   described = false,
   autoFocus = false,
+  pageAt = 0,
+  pageCount = 1,
+  rail = true,
 }: LayoutGalleryProps) {
   const { categories, layouts } = layoutCatalogueFor(pageKindOf(page));
-  const [category, setCategory] = useState<string>(ALL_LAYOUTS);
+  const chips = useMemo(() => categoryCounts(layouts, categories), [layouts, categories]);
+  // Chosen afresh each time the gallery opens (nothing remembered), by the page's place.
+  const [category, setCategory] = useState(() =>
+    startingCategory(
+      pageAt,
+      pageCount,
+      chips.map((c) => c.id),
+    ),
+  );
   const [query, setQuery] = useState('');
   const [rolling, setRolling] = useState(false);
   // The layout last placed from here while the gallery stays open (Surprise Me, or a press where
@@ -85,7 +104,7 @@ export function LayoutGallery({
     () => gallerySections(layouts, categories, category, query),
     [layouts, categories, category, query],
   );
-  const chips = useMemo(() => categoryCounts(layouts, categories), [layouts, categories]);
+  const searching = query.trim() !== '';
   const portrait = page.rect.height > page.rect.width;
   const {
     ref: grid,
@@ -116,6 +135,41 @@ export function LayoutGallery({
     setCategory(id);
     toTop();
   };
+  // The arrow keys walk the tiles: across a row and down a column of the tile's own grid; Left
+  // from a row's first tile goes back to the chosen category, Up from the top row to the search.
+  const root = useRef<HTMLDivElement>(null);
+  const tileList = () =>
+    Array.from(scroller.current?.querySelectorAll<HTMLButtonElement>('[data-layout-tile]') ?? []);
+  const toChosenCategory = () =>
+    root.current?.querySelector<HTMLButtonElement>('[data-rail-category][aria-current]')?.focus();
+  const onTilesKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const list = tileList();
+    const tile = document.activeElement as HTMLButtonElement;
+    const at = list.indexOf(tile);
+    if (at < 0) return;
+    const column = Array.prototype.indexOf.call(tile.parentElement?.children ?? [], tile) % cols;
+    let next: number | null = null;
+    if (e.key === 'ArrowRight') next = Math.min(list.length - 1, at + 1);
+    else if (e.key === 'ArrowDown') next = Math.min(list.length - 1, at + cols);
+    else if (e.key === 'ArrowLeft') {
+      if (column === 0 && rail && !searching) {
+        e.preventDefault();
+        toChosenCategory();
+        return;
+      }
+      next = Math.max(0, at - 1);
+    } else if (e.key === 'ArrowUp') {
+      if (at < cols) {
+        e.preventDefault();
+        root.current?.querySelector<HTMLInputElement>('input')?.focus();
+        return;
+      }
+      next = at - cols;
+    }
+    if (next === null) return;
+    e.preventDefault();
+    list[next]?.focus();
+  };
   const surprise = () => {
     const id = surprisePick(
       sections.flatMap((s) => s.layouts),
@@ -132,7 +186,7 @@ export function LayoutGallery({
   };
   const shownCount = sections.reduce((n, s) => n + s.layouts.length, 0);
   return (
-    <div data-layout-gallery="" className="flex min-h-0 flex-col gap-2">
+    <div ref={root} data-layout-gallery="" className="flex min-h-0 flex-col gap-2">
       <div className="flex shrink-0 items-center gap-2">
         <div className="min-w-0 flex-1">
           <FilterSearchBox
@@ -164,64 +218,85 @@ export function LayoutGallery({
           Surprise Me
         </button>
       </div>
-      <CategoryChips
-        chips={chips}
-        value={category}
-        onChoose={choose}
-        ariaLabel="Layout categories"
-      />
-      <div
-        ref={scroller}
-        className="-mx-1 min-h-0 overflow-y-auto px-1"
-        style={{ maxHeight }}
-        onPointerLeave={() => onPreview(null)}
-        onBlur={() => onPreview(null)}
-      >
-        <div ref={grid}>
-          {sections.length === 0 ? (
-            <NoMatches
-              things="layouts"
-              query={query}
-              onClear={() => setQuery('')}
-              className="py-8"
+      {rail || searching ? null : (
+        <CategoryChips
+          chips={chips}
+          value={category}
+          onChoose={choose}
+          ariaLabel="Layout categories"
+        />
+      )}
+      <div className="flex min-h-0 gap-3">
+        {rail ? (
+          // As tall as the tiles may grow, scrolling on its own should the categories run longer.
+          <div
+            className="w-32 shrink-0 overflow-y-auto border-r border-slate-100 pr-2 dark:border-slate-800"
+            style={{ maxHeight }}
+          >
+            <CategoryRail
+              categories={chips}
+              value={category}
+              onChoose={choose}
+              ariaLabel="Layout categories"
+              disabled={searching}
+              onRight={() => tileList()[0]?.focus()}
             />
-          ) : (
-            // Keyed by what is shown, so a new choice cascades in afresh.
-            <div key={`${category}|${query}`} className="animate-view-forward">
-              {sections.map((s) => (
-                <section key={s.id ?? 'results'} aria-label={s.label ?? 'Layouts'}>
-                  {s.label ? (
-                    <h3 className="sticky top-0 z-10 flex items-baseline gap-2 bg-white/95 px-1.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 backdrop-blur-sm dark:bg-slate-900/95 dark:text-slate-400">
-                      {s.label}
-                      <span className="font-normal tabular-nums">{s.layouts.length}</span>
-                    </h3>
-                  ) : null}
-                  <div
-                    className="lvd-cascade grid pb-2"
-                    style={{
-                      gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                      columnGap: TILE_GAP,
-                      rowGap: TILE_GAP / 2,
-                    }}
-                  >
-                    {s.layouts.map((l) => (
-                      <LayoutTile
-                        key={l.id}
-                        layout={l}
-                        page={page}
-                        width={thumbWidth}
-                        described={described}
-                        current={l.id === placed}
-                        scrollRoot={scroller}
-                        onPick={pick}
-                        onPreview={preview}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          )}
+          </div>
+        ) : null}
+        <div
+          ref={scroller}
+          className="-mx-1 min-h-0 min-w-0 flex-1 overflow-y-auto px-1"
+          style={{ maxHeight }}
+          onKeyDown={onTilesKey}
+          onPointerLeave={() => onPreview(null)}
+          onBlur={() => onPreview(null)}
+        >
+          <div ref={grid}>
+            {sections.length === 0 ? (
+              <NoMatches
+                things="layouts"
+                query={query}
+                onClear={() => setQuery('')}
+                className="py-8"
+              />
+            ) : (
+              // Keyed by what is shown, so a new choice cascades in afresh.
+              <div key={`${category}|${query}`} className="animate-view-forward">
+                {sections.map((s) => (
+                  <section key={s.id ?? 'results'} aria-label={s.label ?? 'Layouts'}>
+                    {s.label ? (
+                      <h3 className="sticky top-0 z-10 flex items-baseline gap-2 bg-white/95 px-1.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 backdrop-blur-sm dark:bg-slate-900/95 dark:text-slate-400">
+                        {s.label}
+                        <span className="font-normal tabular-nums">{s.layouts.length}</span>
+                      </h3>
+                    ) : null}
+                    <div
+                      className="lvd-cascade grid pb-2"
+                      style={{
+                        gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+                        columnGap: TILE_GAP,
+                        rowGap: TILE_GAP / 2,
+                      }}
+                    >
+                      {s.layouts.map((l) => (
+                        <LayoutTile
+                          key={l.id}
+                          layout={l}
+                          page={page}
+                          width={thumbWidth}
+                          described={described}
+                          current={l.id === placed}
+                          scrollRoot={scroller}
+                          onPick={pick}
+                          onPreview={preview}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

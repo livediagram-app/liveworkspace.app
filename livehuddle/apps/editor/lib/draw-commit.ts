@@ -3,7 +3,6 @@ import { inheritedSizeFor } from '@/lib/canvas';
 import {
   createComponent,
   createImage,
-  createLinkCard,
   applyShapeVariant,
   createShape,
   defaultIconAnimation,
@@ -77,7 +76,7 @@ export function buildDrawnComponent(
 // armed-time selection's size, else the factory default; circle/diamond stay
 // square); a real drag sizes it to the dragged box (16px floor).
 export function buildDrawnBoxed(
-  intent: Extract<PendingDraw, { type: 'shape' | 'image' | 'link-card' }>,
+  intent: Extract<PendingDraw, { type: 'shape' | 'image' }>,
   startX: number,
   startY: number,
   endX: number,
@@ -92,9 +91,7 @@ export function buildDrawnBoxed(
   const base =
     intent.type === 'shape'
       ? applyShapeVariant(createShape(intent.kind, startX, startY), intent.variant)
-      : intent.type === 'link-card'
-        ? createLinkCard(startX, startY)
-        : createImage(startX, startY);
+      : createImage(startX, startY);
   const tapSize = placed ? base : inheritedSizeFor(base, inheritFrom);
   // A fixed-size kind (docs/specs/009-elements/mode-button.md) ignores the drag entirely: dragging one out
   // still places it, at the one size it is meant to be.

@@ -9,6 +9,7 @@ import {
   isCustomCardField,
   isPriority,
   itemAssignee,
+  itemAttachments,
   itemCommentCount,
   itemLabels,
   itemVoteTotal,
@@ -43,7 +44,7 @@ import {
   type BlockingIndex,
   cardRefOrKey,
 } from '@liveplanner/items';
-import { lucideLink } from '@liveworkspace/icons/lucide';
+import { lucideImage, lucideLink } from '@liveworkspace/icons/lucide';
 import {
   PLAN_PERCENT_BAR,
   PRIORITY_COLOURS,
@@ -80,11 +81,26 @@ export type Bit =
   // A share drawn as a Percent field is (docs/specs/026-plan/item-types.md "Percent"): its name, a thin bar, "40%".
   | { kind: 'percent'; label: string; value: number; color: string; fill: string; track: string }
   // Blocked by open cards (docs/specs/026-plan/item-types.md "Blocked By"): the red link glyph and the count.
-  | { kind: 'blocked'; count: number };
+  | { kind: 'blocked'; count: number }
+  // The priority as the board's signal bars (PrioritySignal): Low one lit, Medium two, High and Urgent three, in its
+  // colour, its name after them in a Detailed header.
+  | { kind: 'priority'; lit: number; color: string; label?: string }
+  // The pictures a card holds (AttachmentsPill): a picture glyph and the count.
+  | { kind: 'pictures'; count: number; color: string };
 
 // The blocked badge: the board's red, and its link glyph's size (the editor's BlockedMark).
 export const BLOCKED_RED = '#dc2626';
 const BLOCKED_GLYPH = 12;
+
+// The signal bars: three bars 3 px wide, 2 px apart, 4, 7 and 10 px tall; then the name, 4 px on.
+const SIGNAL_BARS = [4, 7, 10] as const;
+const SIGNAL_W = 13;
+const SIGNAL_GAP = 4;
+// A priority's name runs wider than the bits' plain estimate ("Medium"'s M): room enough that it never reaches the
+// bars, its end set at the bit's right edge.
+const LABEL_ROOM = 1.15;
+// A picture glyph's size, and the room either side inside its pill.
+const PICTURE_GLYPH = 11;
 
 // The gap either side of a Percent bit's bar.
 const PERCENT_GAP = 5;
@@ -93,23 +109,25 @@ const charsWidth = (s: string) => s.length * BIT_PX * CHAR_EM;
 export const bitWidth = (b: Bit): number =>
   b.kind === 'blocked'
     ? BLOCKED_GLYPH + 3 + charsWidth(String(b.count))
-    : b.kind === 'person'
-      ? 20
-      : b.kind === 'lines'
-        ? 0
-        : b.kind === 'percent'
-          ? charsWidth(b.label) +
-            PLAN_PERCENT_BAR.width +
-            PERCENT_GAP * 2 +
-            charsWidth(percentText(b.value)) +
-            14
-          : charsWidth(b.text) + (b.pill ? 14 : 0) + (b.dot ? 12 : 0);
+    : b.kind === 'priority'
+      ? SIGNAL_W + (b.label ? SIGNAL_GAP + charsWidth(b.label) * LABEL_ROOM : 0)
+      : b.kind === 'pictures'
+        ? 14 + PICTURE_GLYPH + 4 + charsWidth(String(b.count))
+        : b.kind === 'person'
+          ? 20
+          : b.kind === 'lines'
+            ? 0
+            : b.kind === 'percent'
+              ? charsWidth(b.label) +
+                PLAN_PERCENT_BAR.width +
+                PERCENT_GAP * 2 +
+                charsWidth(percentText(b.value)) +
+                14
+              : charsWidth(b.text) + (b.pill ? 14 : 0) + (b.dot ? 12 : 0);
 
 export type CardFaceContext = {
   palette: PlanPalette;
   types?: readonly ItemTypeDef[];
-  // The board's own card fields: a built-in shows only when the board lists it, as on the canvas.
-  boardFields?: readonly CardField[];
   size?: CardSize;
   items?: ReadonlyMap<string, Item>;
   // The board's done columns, for a Calculated field's Children Done (docs/specs/026-plan/item-types.md "Calculated
@@ -123,13 +141,15 @@ export type CardFaceContext = {
   blocking?: BlockingIndex;
 };
 
-// One field's bit, or null when the card has nothing for it.
+// One field's bit, or null when the card has nothing for it. `header`: a Detailed header's, where the priority names
+// itself beside its bars, as the canvas's header does.
 export function bitOf(
   f: CardField,
   item: Item,
   type: ItemTypeDef,
   ctx: CardFaceContext,
   width: number,
+  header = false,
 ): Bit | null {
   const p = ctx.palette;
   const v = item.fields[f];
@@ -140,7 +160,12 @@ export function bitOf(
       return { kind: 'text', text: type.label, color: type.color, weight: 600, dot: type.color };
     case 'priority':
       return isPriority(v)
-        ? { kind: 'text', text: PRIORITY_LABEL[v] ?? v, color: p.muted, dot: PRIORITY_COLOURS[v] }
+        ? {
+            kind: 'priority',
+            lit: v === 'low' ? 1 : v === 'medium' ? 2 : 3,
+            color: PRIORITY_COLOURS[v],
+            ...(header ? { label: PRIORITY_LABEL[v] ?? v } : {}),
+          }
         : null;
     case 'start':
       return typeof v === 'string'
@@ -171,6 +196,10 @@ export function bitOf(
     case 'assignee': {
       const who = itemAssignee(item);
       return who ? { kind: 'person', name: who.name, color: who.color } : null;
+    }
+    case 'attachments': {
+      const count = itemAttachments(item).length;
+      return count > 0 ? { kind: 'pictures', count, color: p.muted } : null;
     }
     case 'labels': {
       const labels = itemLabels(item);
@@ -320,6 +349,8 @@ export function drawBit(
     return personDisc(x + 10, y + 10, 10, b.color, { initials: initialsOf(b.name), fill: b.color });
   if (b.kind === 'percent') return drawPercentBit(b, x, y, w, border);
   if (b.kind === 'blocked') return drawBlockedBit(b.count, x, y);
+  if (b.kind === 'priority') return drawPriorityBit(b, x, y, w);
+  if (b.kind === 'pictures') return drawPicturesBit(b, x, y, w, border);
   const parts: string[] = [];
   let tx = x;
   if (b.pill)
@@ -356,6 +387,59 @@ function drawBlockedBit(count: number, x: number, y: number): string {
       color: BLOCKED_RED,
       weight: 600,
     })
+  );
+}
+
+// The priority's signal bars, bottom-aligned on the row's middle, the unlit ones faint; its name after them, its end
+// at the bit's right edge (`w` wide), so a word's true width never moves it off the card's right inset (the width is
+// only an estimate: "Medium" runs wider than it).
+function drawPriorityBit(
+  b: Extract<Bit, { kind: 'priority' }>,
+  x: number,
+  y: number,
+  w: number,
+): string {
+  const base = y + 15;
+  const bars = SIGNAL_BARS.map(
+    (h, i) =>
+      `<rect x="${r2(x + i * 5)}" y="${r2(base - h)}" width="3" height="${h}" rx="1" fill="${xmlEscape(b.color)}"${i < b.lit ? '' : ' fill-opacity="0.22"'}/>`,
+  ).join('');
+  return (
+    bars +
+    (b.label
+      ? faceText(x + Math.max(w, SIGNAL_W + SIGNAL_GAP), y + 14, b.label, {
+          size: BIT_PX,
+          color: b.color,
+          anchor: 'end',
+        })
+      : '')
+  );
+}
+
+// The pictures a card holds: the pill, the Lucide image glyph at 11 px, then the count.
+function drawPicturesBit(
+  b: Extract<Bit, { kind: 'pictures' }>,
+  x: number,
+  y: number,
+  w: number,
+  border: string,
+): string {
+  const scale = PICTURE_GLYPH / 24;
+  const glyph = lucideImage
+    .map((prim) =>
+      prim.t === 'path'
+        ? `<path d="${prim.d}"/>`
+        : prim.t === 'rect'
+          ? `<rect x="${prim.x}" y="${prim.y}" width="${prim.w}" height="${prim.h}"${prim.rx ? ` rx="${prim.rx}"` : ''}/>`
+          : prim.t === 'circle'
+            ? `<circle cx="${prim.cx}" cy="${prim.cy}" r="${prim.r}"/>`
+            : '',
+    )
+    .join('');
+  return (
+    `<rect x="${r2(x)}" y="${r2(y + 1)}" width="${r2(w)}" height="18" rx="9" fill="none" stroke="${xmlEscape(border)}" stroke-width="1"/>` +
+    `<g transform="translate(${r2(x + 7)} ${r2(y + 4.5)}) scale(${r2(scale)})" fill="none" stroke="${xmlEscape(b.color)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>` +
+    faceText(x + 7 + PICTURE_GLYPH + 4, y + 14, String(b.count), { size: BIT_PX, color: b.color })
   );
 }
 

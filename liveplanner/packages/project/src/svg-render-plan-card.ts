@@ -13,11 +13,11 @@ import {
   typeCardLayout,
   typeIn,
   ITEM_TYPES,
+  CARD_FIELDS,
   type CardField,
   type CardSize,
   type CardSlot,
   type Item,
-  AUTOMATIC_CARD_FIELDS,
   openBlockersOf,
 } from '@liveplanner/items';
 import { FLAG_COLOUR } from './plan-palette';
@@ -57,16 +57,17 @@ export function planCardFace(
   const type = typeIn(types, item.type);
   const size: CardSize = ctx.size ?? 'detailed';
   const typeShows = typeCardDisplay(type, size);
-  const boardShows = ctx.boardFields ? cardFieldsAt(size, ctx.boardFields) : null;
-  // A custom field, and Age and the stamps (newer than the board's old field list), follow the type's Display alone.
+  // What a card at this size can draw, as the canvas reads it (PlanCardFace: every card field, the type's Display
+  // choosing); a board's stored field list narrows nothing.
+  const sizeShows = cardFieldsAt(size, CARD_FIELDS);
+  // A custom field follows the type's Display alone.
   const show = (f: CardField) =>
-    isCustomCardField(f) || AUTOMATIC_CARD_FIELDS.includes(f)
-      ? typeShows.includes(f)
-      : typeShows.includes(f) && (!boardShows || boardShows.includes(f));
+    isCustomCardField(f) ? typeShows.includes(f) : typeShows.includes(f) && sizeShows.includes(f);
   const layout = typeCardLayout(type, size);
+  // A Detailed header's priority names itself, as the canvas's header does.
   const bits = (slot: CardSlot) =>
     (layout[slot] ?? []).filter(show).flatMap((f) => {
-      const b = bitOf(f, item, type, ctx, w);
+      const b = bitOf(f, item, type, ctx, w, slot === 'head' || slot === 'headEnd');
       return b ? [b] : [];
     });
   const out: string[] = [];

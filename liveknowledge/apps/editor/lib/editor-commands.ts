@@ -14,6 +14,7 @@ import {
   type AutoLayoutChoice,
 } from './auto-layout-choices';
 import type { ShapeMarker } from '@liveknowledge/document';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { CommandSearchItem } from './search';
 import { selectionCommands } from './editor-commands-selection';
 import { openSetup } from '@/lib/knowledge-setup/setup-open';
@@ -48,6 +49,10 @@ export type CommandContext = {
   // True when the single selection can be rotated (`supportsRotation`): boxed, minus a
   // margin note or a pointer note. Gates the Rotate commands.
   singleRotates: boolean;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): Align with two or more
+  // selected, Distribute with three or more.
+  canAlign?: boolean;
+  canDistribute?: boolean;
   // True when the single selection is a plain shape (markers are shape-only).
   singleIsShape: boolean;
   // True when the single selection already carries a looping animation
@@ -99,6 +104,7 @@ export type CommandHandlers = {
   bringToFront: () => void;
   sendToBack: () => void;
   rotate: (deg: number) => void;
+  align: (action: AlignAction) => void;
   clearAnimation: () => void;
   setMarker: (marker: ShapeMarker | null) => void;
   addComment: () => void;

@@ -6,7 +6,7 @@ import {
   type Element,
   type ShapeElement,
 } from '@liveknowledge/document';
-import { cleanupVerdict, verdictLine, verdictNotice } from './tidy-verdict';
+import { cleanupVerdict, verdictNotice } from './tidy-verdict';
 
 // docs/specs/008-canvas/layout-cleanup.md "A tidy never trashes the work".
 
@@ -61,11 +61,8 @@ describe('cleanupVerdict', () => {
 });
 
 describe('verdict copy', () => {
-  it('has a line and a notice for every verdict but ok', () => {
-    expect(verdictLine({ kind: 'ok' })).toBeNull();
+  it('has a notice for every verdict but ok', () => {
     expect(verdictNotice('Smart', { kind: 'ok' })).toBeNull();
-    expect(verdictLine({ kind: 'covers', count: 1 })).toBe('Would cover a shape');
-    expect(verdictLine({ kind: 'covers', count: 3 })).toBe('Would cover 3 shapes');
     expect(verdictNotice('Tree', { kind: 'unchanged' })).toBe(
       'Tree: the tab is already tidy, so nothing moved.',
     );
@@ -74,7 +71,6 @@ describe('verdict copy', () => {
       { kind: 'rearranges-lanes' },
       { kind: 'unsuited' },
     ] as const) {
-      expect(verdictLine(v)).toBeTruthy();
       expect(verdictNotice('Mindmap', v)).toMatch(/^Mindmap .*nothing moved\.$/);
     }
   });

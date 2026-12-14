@@ -94,9 +94,11 @@ describe('Start Planning', () => {
     const p = show();
     fireEvent.click(rail(/^Boards/));
     expect(screen.getByRole('region', { name: 'Boards' })).toBeTruthy();
-    expect(screen.queryByText('Archive')).toBeNull();
     fireEvent.click(card(/^Bug Triage:/));
     expect(p.onPick).toHaveBeenCalledWith('bug-triage');
+    // The Archive board is offered too, a fresh plan's way back to its archived cards (items.md "Archive").
+    fireEvent.click(card(/^Archive:/));
+    expect(p.onPick).toHaveBeenLastCalledWith('archive');
   });
 
   it('places an Empty Sheet, or a start, from Spreadsheets; a Card Table only with cards', () => {
