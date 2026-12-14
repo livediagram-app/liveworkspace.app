@@ -27,12 +27,14 @@ source item's room ── POST /app/items/:source/automation-steps ──▶ ind
 
 - `CrossAppTarget = { app, item, title }`; `CrossAppChain = { id, hops, rules: string[] }` (`<app>:<item>:<rule>`,
   at most `CROSS_APP_HOPS_MAX + 1` entries).
-- `AutomationStepPush = { key, author, rule: { id, name }, from: { title, url }, chain, step }`: what a room sends.
-  `step` is one of the five kinds below, its texts already filled.
+- `AutomationStepPush = { key, author, rule: { id, name, timeZone? }, from: { title, url }, chain, step }`: what a
+  room sends. `step` is one of the five kinds below, its texts already filled. `timeZone` is the rule's own (an IANA
+  name), so a target counts days as the rule does: a card's `dueDays` from the day the rule fired there.
 - `AutomationStepAnswer = { ok: true, text, link? } | { ok: false, code, reason }`, `code` one of `no_access`,
   `loop`, `chain_long`, `capped`, `target_gone`, `invalid`, `failed`, `unavailable`.
 - `AutomationStepDoorCall = { author, rule, from, chain, step }` with the grant in `X-Index-Grant`: what the index
-  sends the target.
+  sends the target, `rule.timeZone` passed on when the push named one the index reads as a zone (a target without
+  it counts days in UTC).
 - `AutomationTargetDescription`: what a target offers the picker: a plan's `boards` (id, name, columns), a
   knowledgebase's `pages` (id, name, parent), a document's `templates` (id, name), a Space's `tabs` (id, name).
 - Constants: `CROSS_APP_HOPS_MAX` 3, `CROSS_APP_RULE_DAY_MAX` 100, `CROSS_APP_AUTHOR_DAY_MAX` 500,

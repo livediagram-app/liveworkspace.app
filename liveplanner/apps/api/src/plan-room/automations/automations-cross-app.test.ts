@@ -72,7 +72,7 @@ describe('a plan rule’s step in another app', () => {
       itemId: 'A',
       push: {
         author: USER,
-        rule: { id: rule.id, name: 'Release Note' },
+        rule: { id: rule.id, name: 'Release Note', timeZone: 'Europe/London' },
         step: { title: 'Release: Search', body: 'Search shipped' },
         chain: { hops: 0, rules: [] },
       },

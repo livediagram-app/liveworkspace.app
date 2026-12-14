@@ -27,6 +27,7 @@ import type {
   AutomationTargetDescription,
   PlanCardStep,
 } from '@liveworkspace/index-client';
+import { addDays, isRuleTimeZone, localDay } from '@liveworkspace/automations';
 import { readTargetStep } from '@liveworkspace/automations/room';
 import { appendItemHistory } from '../../db/item-history';
 import { getItemStoreHead, insertItems, listItems } from '../../db/items';
@@ -37,8 +38,6 @@ import type { PlanRoom } from '../plan-room';
 import { bindStoredPlan } from '../plan-room-content';
 import { cardUrl, readAutomationPlan } from './automation-plan';
 import { automationDeps } from './plan-room-automations';
-
-const DAY_MS = 86_400_000;
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -87,6 +86,12 @@ export async function authorPerson(
   };
 }
 
+/** A Create a Card step's due day: `dueDays` after the day it is at `now` in the rule's time zone (UTC for none the
+ *  runtime knows, as from a room older than the field), so a rule firing at 09:00 in Auckland dates from that day. */
+export function stepDueDay(dueDays: number, now: number, timeZone: string | undefined): string {
+  return addDays(localDay(now, timeZone && isRuleTimeZone(timeZone) ? timeZone : 'UTC'), dueDays);
+}
+
 async function createCardHere(
   room: PlanRoom,
   call: AutomationStepDoorCall,
@@ -124,7 +129,7 @@ async function createCardHere(
     : undefined;
   if (named) fields['assignee'] = named;
   if (step.dueDays !== undefined)
-    fields['due'] = new Date(Date.now() + step.dueDays * DAY_MS).toISOString().slice(0, 10);
+    fields['due'] = stepDueDay(step.dueDays, Date.now(), call.rule.timeZone);
   const [create] = withDefaultStatuses(
     [{ type, fields, ...(column ? { place: { status: column.status } } : {}) }],
     types,

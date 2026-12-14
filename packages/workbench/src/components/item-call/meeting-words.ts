@@ -3,9 +3,15 @@
 import type { ItemMeeting } from '@liveworkspace/index-client';
 
 const MINUTE = 60_000;
-const DAY = 86_400_000;
 
 const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
+
+// The calendar day before `now`'s, never 24 hours back: a day a clock change shortens is 23 hours long.
+function dayBefore(now: number): number {
+  const d = new Date(now);
+  d.setDate(d.getDate() - 1);
+  return d.getTime();
+}
 
 /** "14:05" or "2:05 PM", in the reader's own clock: no leading zero on a 12-hour clock. */
 export function meetingTime(at: number): string {
@@ -15,7 +21,7 @@ export function meetingTime(at: number): string {
 /** The day a meeting is grouped under: "Today", "Yesterday" or "Mon 8 Dec". */
 export function meetingDay(at: number, now = Date.now()): string {
   if (sameDay(at, now)) return 'Today';
-  if (sameDay(at, now - DAY)) return 'Yesterday';
+  if (sameDay(at, dayBefore(now))) return 'Yesterday';
   return new Date(at).toLocaleDateString(undefined, {
     weekday: 'short',
     day: 'numeric',

@@ -194,6 +194,14 @@ describe('the index’s filters', () => {
     expect(filtersKey({ since: 60_000 })).toBe(filtersKey({ since: 119_999 }));
   });
 
+  it('takes Last 12 Months from a leap day back to the last day of February, not into March', () => {
+    const leapDay = new Date(2028, 1, 29, 15).getTime();
+    expect(editedCutoff('12m', leapDay)).toBe(new Date(2027, 1, 28, 15).getTime());
+    expect(editedCutoff('12m', new Date(2026, 9, 23, 15).getTime())).toBe(
+      new Date(2025, 9, 23, 15).getTime(),
+    );
+  });
+
   it('keeps a changed row only while it still matches, leaving the words to the index', () => {
     const lens = parseLens('made-by:ai template:kanban roadmap', aggregate).lens;
     const match = compileLens(lens, 0, { text: false });
