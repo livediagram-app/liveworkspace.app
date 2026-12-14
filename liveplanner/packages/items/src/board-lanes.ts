@@ -154,8 +154,12 @@ function laneSort(
   };
 }
 
-const byText = (a: unknown, b: unknown) =>
-  String(a).localeCompare(String(b), undefined, { sensitivity: 'base' });
+// Ignoring case, then by the text itself, so two values differing only in case keep one order whichever card comes
+// first.
+const byText = (a: unknown, b: unknown) => {
+  const [x, y] = [String(a), String(b)];
+  return x.localeCompare(y, undefined, { sensitivity: 'base' }) || (x < y ? -1 : x > y ? 1 : 0);
+};
 
 // Choice: option order, then others A to Z. Risk: Critical first. Checkbox: Yes first. Number: lowest first. Date: earliest first
 // (ISO strings sort as dates). Text and labels: A to Z ignoring case.
