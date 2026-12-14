@@ -43,7 +43,7 @@ import { useAutoCopyParam } from '@liveworkspace/workbench/hooks/canvas/useAutoC
 import { documentIsPublic } from '@/lib/community-public';
 import { useCommunityState } from '@/lib/community-state-store';
 import { useCommunityEnabled } from '@livediagram/ui';
-import { API_BASE } from '@/lib/api-client';
+import { API_BASE, getSessionSharePassword } from '@/lib/api-client';
 import { EmbedChrome } from '@/components/chrome/EmbedChrome';
 import { WorkbenchReconnectLine } from '@/components/chrome/WorkbenchChrome';
 import { editorViewFooter, editorViewHeader } from './editor-view-bars';
@@ -474,7 +474,11 @@ export function EditorView() {
                   app="livediagram"
                   itemId={ctx.authLoaded && hydrated ? documentId : null}
                   title={canvasName}
-                  share={sessionShareCode ? { code: sessionShareCode } : null}
+                  share={
+                    sessionShareCode
+                      ? { code: sessionShareCode, password: getSessionSharePassword() }
+                      : null
+                  }
                   signedIn={!!accountUserId}
                   enabled={canCall({
                     offline: isOffline,

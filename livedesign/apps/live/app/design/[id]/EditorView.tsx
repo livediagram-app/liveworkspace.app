@@ -33,7 +33,7 @@ import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/use
 import { EditorCanvasHost } from '@/components/canvas/EditorCanvasHost';
 import { ConnectedTabHost } from '@/components/connect/ConnectedTabHost';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
-import { API_BASE } from '@/lib/api-client';
+import { API_BASE, getSessionSharePassword } from '@/lib/api-client';
 import { useAutoCopyParam } from '@liveworkspace/workbench/hooks/canvas/useAutoCopyParam';
 import { useCommunityState } from '@/lib/community-state-store';
 import { designIsPublic } from '@/lib/community-public';
@@ -406,7 +406,11 @@ export function EditorView() {
                 app="livedesign"
                 itemId={ctx.authLoaded && hydrated ? designId : null}
                 title={ctx.designName?.trim() || 'Untitled design'}
-                share={sessionShareCode ? { code: sessionShareCode } : null}
+                share={
+                  sessionShareCode
+                    ? { code: sessionShareCode, password: getSessionSharePassword() }
+                    : null
+                }
                 signedIn={!!accountUserId}
                 enabled={canCall({
                   offline: isOffline,

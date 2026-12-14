@@ -86,6 +86,7 @@ import {
   API_BASE as WALKTHROUGHS_API_BASE,
   apiFetch as walkthroughsFetch,
   apiHeaders as walkthroughsHeaders,
+  getSessionSharePassword,
 } from '@/lib/api/core';
 import {
   useCanvasPattern,
@@ -392,7 +393,11 @@ export function EditorView() {
                     app="liveplanner"
                     itemId={ctx.authLoaded && hydrated ? ctx.projectId : null}
                     title={projectName?.trim() || 'Untitled plan'}
-                    share={sessionShareCode ? { code: sessionShareCode } : null}
+                    share={
+                      sessionShareCode
+                        ? { code: sessionShareCode, password: getSessionSharePassword() }
+                        : null
+                    }
                     signedIn={!!accountUserId}
                     enabled={canCall({
                       offline: isOffline,
