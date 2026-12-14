@@ -4,7 +4,7 @@ import { testBindings } from '../testing/bindings';
 import { apiGetPreferences, apiPutPreferences, PREFERENCES_LOCAL_ONLY } from './preferences';
 
 // docs/specs/007-editor/user-preferences.md: the api keeps a person's preferences, or says it keeps none.
-function answer(status: number, body?: unknown) {
+function answer(status: number, body?: unknown, caller = true) {
   const fetch = vi.fn(async (_url: string, _init?: RequestInit) =>
     Response.json(body ?? {}, { status }),
   );
@@ -15,6 +15,7 @@ function answer(status: number, body?: unknown) {
         fetch,
         headers: async (ownerId, opts) => ({
           'X-Owner': ownerId,
+          ...(caller ? { Authorization: 'Bearer t' } : {}),
           ...(opts?.body ? { B: '1' } : {}),
         }),
       },
@@ -33,7 +34,10 @@ describe('apiGetPreferences', () => {
     const fetch = answer(200, { prefs: { reduceMotion: true } });
     expect(await apiGetPreferences('u1')).toEqual({ reduceMotion: true });
     expect(fetch.mock.calls[0]![0]).toBe('/api/preferences');
-    expect(fetch.mock.calls[0]![1]!.headers).toEqual({ 'X-Owner': 'u1' });
+    expect(fetch.mock.calls[0]![1]!.headers).toEqual({
+      'X-Owner': 'u1',
+      Authorization: 'Bearer t',
+    });
   });
 
   it('hears a deployment that keeps none, and reads a refusal or a bad body as unknown', async () => {
@@ -44,6 +48,13 @@ describe('apiGetPreferences', () => {
     answer(200, { prefs: [1] });
     expect(await apiGetPreferences('u1')).toBeNull();
   });
+
+  // A link visitor with no identity (an Embed in a frame) has no preferences to read, and the api answers 400.
+  it('asks for nothing with no caller', async () => {
+    const fetch = answer(200, { prefs: { a: 1 } }, false);
+    expect(await apiGetPreferences('u1')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });
 
 describe('apiPutPreferences', () => {
@@ -52,7 +63,7 @@ describe('apiPutPreferences', () => {
     expect(await apiPutPreferences('u1', { a: 1 })).toBe(true);
     expect(fetch.mock.calls[0]![1]).toMatchObject({
       method: 'PUT',
-      headers: { 'X-Owner': 'u1', B: '1' },
+      headers: { 'X-Owner': 'u1', Authorization: 'Bearer t', B: '1' },
       body: JSON.stringify({ prefs: { a: 1 } }),
     });
   });
@@ -63,5 +74,11 @@ describe('apiPutPreferences', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     answer(503);
     expect(await apiPutPreferences('u1', {})).toBe(false);
+  });
+
+  it('sends nothing with no caller, and keeps the device copy', async () => {
+    const fetch = answer(200, {}, false);
+    expect(await apiPutPreferences('u1', { a: 1 })).toBe(PREFERENCES_LOCAL_ONLY);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

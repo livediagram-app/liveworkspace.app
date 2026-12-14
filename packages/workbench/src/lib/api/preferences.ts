@@ -11,6 +11,7 @@
 // adding a flag never needs an api-schema change.
 import { workbench } from '../../bindings';
 import { API_BASE } from './base';
+import { hasCaller } from './core';
 
 // This deployment keeps no preferences for this person: GET answered `{ prefs: null }`, or a PUT 409.
 export const PREFERENCES_LOCAL_ONLY = 'local-only';
@@ -21,9 +22,10 @@ export async function apiGetPreferences(
   ownerId: string,
 ): Promise<Record<string, unknown> | typeof PREFERENCES_LOCAL_ONLY | null> {
   try {
-    const res = await workbench.api.fetch(`${API_BASE}/preferences`, {
-      headers: await workbench.api.headers(ownerId),
-    });
+    // Nobody's to read them for: a link visitor with no identity keeps the browser's copy, and asks nothing.
+    const headers = await workbench.api.headers(ownerId);
+    if (!hasCaller(headers)) return null;
+    const res = await workbench.api.fetch(`${API_BASE}/preferences`, { headers });
     if (!res.ok) return null;
     const body = (await res.json()) as { prefs?: unknown };
     if (body.prefs === null) return PREFERENCES_LOCAL_ONLY;
@@ -43,9 +45,12 @@ export async function apiPutPreferences(
   patch: Record<string, unknown>,
 ): Promise<boolean | typeof PREFERENCES_LOCAL_ONLY> {
   try {
+    const headers = await workbench.api.headers(ownerId, { body: true });
+    // Nobody's to keep them for: the device copy stays, and nothing is sent.
+    if (!hasCaller(headers)) return PREFERENCES_LOCAL_ONLY;
     const res = await workbench.api.fetch(`${API_BASE}/preferences`, {
       method: 'PUT',
-      headers: await workbench.api.headers(ownerId, { body: true }),
+      headers,
       body: JSON.stringify({ prefs: patch }),
     });
     if (res.status === 409) return PREFERENCES_LOCAL_ONLY;
