@@ -55,6 +55,9 @@ export function meetingPieceRoom(el: Box, zones: readonly CallZone[]): string | 
   let best: CallZone | null = null;
   let bestGap = Infinity;
   for (const z of zones) {
+    // A Phone Booth's call is its sitter's alone (workday-pieces.md "Phone Booth"), never a piece's room: a desk or
+    // a sign beside one belongs to the room or pod near it, else to none.
+    if (z.seat) continue;
     let gap = gapTo(x, y, z);
     // A Room Builder room's box can hold corners outside its outline; the box is close enough for "beside it".
     if (gap > MEETING_PIECE_REACH_PX) continue;

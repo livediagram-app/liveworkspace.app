@@ -1,6 +1,6 @@
 import { useKeyboardAvoidance } from '@liveworkspace/workbench/hooks/canvas/useKeyboardAvoidance';
 import { useSheetAvoidance } from '@liveworkspace/workbench/hooks/canvas/useSheetAvoidance';
-import { useEffect, useRef, useEffectEvent } from 'react';
+import { useCallback, useEffect, useRef, useEffectEvent } from 'react';
 import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import { useShowFollowersMyView } from '@liveworkspace/workbench/hooks/collab/useShowFollowersMyView';
 import { useEditorViewport as useViewportState } from '@/hooks/canvas/useEditorViewport';
@@ -91,12 +91,25 @@ export function useEditorViewport({
   // we take the canvas back. View-role visitors can both follow and be
   // followed — it mutates nothing, and the audience on a view link is exactly
   // who most needs it.
+  // A tab we are about to land on already aimed, so the tab-entry fit-to-screen leaves it alone (it runs a frame
+  // later and would otherwise snap the view straight back off where it was aimed).
+  const skipTabFitRef = useRef<string | null>(null);
+  // Following someone onto another tab lands on their view: the entry fit would move it, which the follow reads as a
+  // gesture of our own and ends (docs/specs/012-collaboration/follow-me-viewport.md). Stable, as useFollowMe applies
+  // a view again whenever it changes.
+  const followTab = useCallback(
+    (tabId: string) => {
+      skipTabFitRef.current = tabId;
+      setActiveId(tabId);
+    },
+    [setActiveId],
+  );
   const followMe = useFollowMe({
     remoteViewports,
     livePresenceIds: livePresence.map((p) => p.id),
     activeId,
     viewport,
-    onFollowTab: setActiveId,
+    onFollowTab: followTab,
     onNotice: (message) => toast.info(message),
     followerIds,
     nameOf: (id) => livePresence.find((p) => p.id === id)?.name ?? 'Someone',
@@ -107,7 +120,6 @@ export function useEditorViewport({
   // A tab we are about to land on already aimed, so the tab-entry
   // fit-to-screen below leaves it alone (it runs a frame later and would
   // otherwise snap the view straight back off the element).
-  const skipTabFitRef = useRef<string | null>(null);
 
   // The toast's Show (docs/specs/024-agents/agent-changesets.md "In the editor", CS34): the tab, then
   // every element the changeset touched that is still there, framed no closer than 100%.

@@ -110,6 +110,7 @@ export function useEditorTabs({
     commitTabs,
     markTabLoaded,
     isTabLoaded: (id: string) => loadedTabIdsRef.current.has(id),
+    loadTabs: loadAllTabs,
     setActiveId,
     setSelectedId,
     setEditingId,

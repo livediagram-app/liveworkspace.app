@@ -281,6 +281,11 @@ loading the rest, once reset the history, so an undo after them had nothing to
 undo; and a snapshot left holding the placeholder would let an undo put it back
 over the loaded tab.
 
+Deleting a tab never opened loads it first. Its row is removed by the delete, and the undo the delete offers
+puts back what the editor holds: the empty placeholder, which the guard above then never saves, so the tab came
+back empty and its content was lost. The editor fetches the tab's content before the delete commits, so the delete
+and its undo both carry it; a fetch that fails deletes nothing and says so.
+
 ### Server backstop: refuse to blank a tab that has content
 
 The client guards above are necessary but live in the editor; a future
