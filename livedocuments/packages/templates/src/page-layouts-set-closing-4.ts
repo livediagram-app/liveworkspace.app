@@ -40,7 +40,8 @@ export const CONTACT = {
     ['map-pin', 'Visit', '12 Mill Lane, Ashby', 'Tuesday and Thursday, 10am to 4pm'],
     ['message', 'Text', '07700 900 123', 'For quick questions'],
   ] as const,
-  foot: 'Gas leak or flood out of hours? Call 0800 111 999 straight away',
+  // The number first, so no line breaks inside it.
+  foot: '0800 111 999 for a gas leak or a flood, at any hour',
 };
 
 /** The main way to reach you on a card solid in the accent from (x, y) across `w`: an icon beside its kicker, the
