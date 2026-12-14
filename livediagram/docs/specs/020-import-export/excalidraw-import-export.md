@@ -91,7 +91,9 @@ same parser, images included (the embedded scene carries `files` too).
   `{ version: "1", encoding: "bstring", compressed, encoded }`, or, from older
   Excalidraw, the scene JSON itself. `encoded` is a byte string (one character
   per byte); `compressed: true` means those bytes are zlib-deflated scene JSON
-  (inflated with the browser's `DecompressionStream('deflate')`), otherwise they
+  (inflated with the browser's `DecompressionStream('deflate')`, stopped at the scene cap,
+  `EXCALIDRAW_MAX_SCENE_CHARS`, 64 MiB, and refused as "This Excalidraw scene is too large to import." past it: a
+  small image can carry a deflated payload that inflates to gigabytes and takes the tab down), otherwise they
   are the scene's UTF-8 bytes (or, from the oldest exports, the scene text
   itself when the bytes are not valid UTF-8).
 - **SVG:** the text between `<!-- payload-start -->` and

@@ -4,6 +4,9 @@
 // Mirrors Excalidraw's own decoder (packages/excalidraw/data/encode.ts, image.ts).
 // Never throws: a bad file is a message for the Import dialog.
 
+import { EXCALIDRAW_MAX_SCENE_CHARS } from '@livediagram/board-scene/excalidraw/envelope';
+import { BudgetExceeded, ByteBudget, inflateBytes } from '@livediagram/drawio-import/inflate-bytes';
+
 export type ExcalidrawContainer = 'json' | 'png' | 'svg';
 
 type ExtractedScene =
@@ -18,6 +21,7 @@ export const NO_SCENE =
 const BAD_SCENE = "The Excalidraw scene inside this image couldn't be read.";
 
 class BadScene extends Error {}
+class SceneTooLarge extends Error {}
 
 // Excalidraw's `encode()` output; older exports lack `version`, the oldest the
 // whole wrapper (they carry the scene JSON itself).
@@ -52,14 +56,21 @@ export async function extractExcalidrawScene(input: Uint8Array | string): Promis
     if (/^\s*<(svg|\?xml)/i.test(text)) return fail('NO_SCENE');
     return { ok: true, text, container: 'json' };
   } catch (error) {
+    if (error instanceof SceneTooLarge) return fail('TOO_LARGE');
     if (!(error instanceof BadScene)) console.warn('[excalidraw-import] BAD_SCENE', error);
     return fail('BAD_SCENE');
   }
 }
 
-function fail(kind: 'NO_SCENE' | 'BAD_SCENE'): ExtractedScene {
+const FAILURES = {
+  NO_SCENE,
+  BAD_SCENE,
+  TOO_LARGE: 'This Excalidraw scene is too large to import.',
+};
+
+function fail(kind: keyof typeof FAILURES): ExtractedScene {
   console.warn('[excalidraw-import]', kind);
-  return { ok: false, error: kind === 'NO_SCENE' ? NO_SCENE : BAD_SCENE };
+  return { ok: false, error: FAILURES[kind] };
 }
 
 const isPng = (bytes: Uint8Array) =>
@@ -141,13 +152,12 @@ async function decodeWrapperText(text: string): Promise<string> {
   }
 }
 
+// Stopped at the scene cap: a small image can carry a payload that inflates to gigabytes.
 async function inflate(bytes: Uint8Array): Promise<Uint8Array> {
   try {
-    const stream = new Blob([bytes as Uint8Array<ArrayBuffer>])
-      .stream()
-      .pipeThrough(new DecompressionStream('deflate'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
-  } catch {
+    return await inflateBytes(bytes, 'deflate', new ByteBudget(EXCALIDRAW_MAX_SCENE_CHARS));
+  } catch (error) {
+    if (error instanceof BudgetExceeded) throw new SceneTooLarge();
     throw new BadScene('inflate failed');
   }
 }
