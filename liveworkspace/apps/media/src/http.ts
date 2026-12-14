@@ -1,7 +1,7 @@
 // Responses for the media API (liveworkspace/docs/specs/006-media/media.md "The API"). Every route is server to
 // server, so there is no CORS: a browser is never let in.
 
-import { json } from '@liveworkspace/index-app/worker-http';
+import { json } from '@liveworkspace/platform-kit/worker-http';
 
 export { json };
 

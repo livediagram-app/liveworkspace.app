@@ -204,7 +204,7 @@ const GALLERY_CATEGORIES: [string, number][] = [
   ['Time', 7],
   ['Design', 7],
   ['Detail', 7],
-  ['Closing', 2],
+  ['Closing', 7],
 ];
 
 /** An infographic page's title bar with its Layout button pressed, and the Layout popover open
@@ -300,7 +300,7 @@ export function LayoutGalleryScene() {
         strokeWidth={1}
       />
       <Label x={popX + pad + 10} y={searchY} size={9.5} tone="muted">
-        Search 76 layouts
+        Search 81 layouts
       </Label>
       <rect
         x={popX + popW - pad - surpriseW}

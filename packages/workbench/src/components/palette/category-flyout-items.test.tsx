@@ -4,12 +4,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { FlyoutHeader } from './CategoryFlyout';
 import {
   CardTile,
+  DEFAULT_HINT,
   FLYOUT_FOOTER_CLASS,
   FLYOUT_FOOTER_HEIGHT,
   FlyoutFooter,
   InfoFooter,
   Kbd,
   PictureTile,
+  TOUCH_HINT,
 } from './category-flyout-items';
 import { NOTE, SQUARE, testKit, type TestTile } from './category-flyout-testing';
 
@@ -27,11 +29,18 @@ const LONG: TestTile = {
 describe('InfoFooter with no tile hovered', () => {
   it('says Click to a mouse and Tap to a touch screen', () => {
     render(<InfoFooter def={null} kit={kit} />);
-    const click = screen.getByText('Click to add one, or drag it onto the canvas.');
-    const tap = screen.getByText('Tap to add one, or drag it onto the canvas.');
+    const click = screen.getByText(DEFAULT_HINT);
+    const tap = screen.getByText(TOUCH_HINT);
     expect(click.className).toMatch(/\bpointer-coarse:hidden\b/);
     expect(tap.className).toMatch(/(^|\s)hidden\b/);
     expect(tap.className).toMatch(/\bpointer-coarse:inline\b/);
+  });
+
+  // Work Tracker 1798: a press arms the tile, so the hint says what comes next in the armed banner's words.
+  it('says a press arms the tile, in the armed banner’s words', () => {
+    expect(DEFAULT_HINT).toContain('Click one, then click to drop or drag to draw it.');
+    expect(TOUCH_HINT).toContain('Tap one, then tap to drop or drag to draw it.');
+    expect(`${DEFAULT_HINT} ${TOUCH_HINT}`).not.toMatch(/to add one/);
   });
 
   it("says the editor's own hint when its kit has one (a page, not a canvas)", () => {
@@ -95,34 +104,30 @@ describe('Kbd', () => {
 });
 
 describe('FlyoutHeader', () => {
-  it('runs its line to two lines when asked, with something at its end in place of a count', () => {
+  it('holds something at its end in place of a count', () => {
     render(
       <FlyoutHeader
         icon={<svg />}
         title="Crop"
         tagline="Drag a corner."
-        wrap
         aside={<button type="button">Reset</button>}
       />,
     );
-    expect(screen.getByText('Drag a corner.').className).toContain('line-clamp-2');
     expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy();
   });
 
-  it('keeps its line to one on a wide screen but lets it run to two on a phone, never cut mid-word there', () => {
+  // Work Tracker 1798: the Shapes line read "... BPMN and mo..." on a desktop with room for a second line.
+  it('wraps its line in full at every width, never cutting it off', () => {
     render(
       <FlyoutHeader
         icon={<svg />}
-        title="Gender"
-        tagline="Your portrait, male or female, or a new look at random."
+        title="Shapes"
+        tagline="The basics, the flowchart vocabulary, BPMN and more."
       />,
     );
-    const line = screen.getByText(
-      'Your portrait, male or female, or a new look at random.',
-    ).className;
-    expect(line).toContain('truncate');
-    expect(line).toContain('phone:line-clamp-2');
-    expect(line).toContain('phone:whitespace-normal');
+    const line = screen.getByText('The basics, the flowchart vocabulary, BPMN and more.').className;
+    expect(line).not.toMatch(/truncate|line-clamp|whitespace-nowrap/);
+    expect(line).toContain('text-pretty');
   });
 });
 

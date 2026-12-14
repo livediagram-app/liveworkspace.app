@@ -195,7 +195,6 @@ const HELD_AT_100 = [
   'src/components/chrome/useTabReorderDrag.ts',
   // A disclosure's open state remembered per browser: livediagram's optional palette groups, BPMN first
   // (livediagram docs/specs/007-editor/toolbar-layout.md "Optional groups", Work Tracker 973).
-  'src/hooks/ui/useStoredOpen.ts',
   'src/components/primitives/AccordionSection.tsx',
   // A text colour picker's readability row and the swatch it judges, in livediagram, livedocuments and livedesign
   // (docs/specs/004-interface-design/colour-picker.md "Reading on its ground", Work Tracker 1108).

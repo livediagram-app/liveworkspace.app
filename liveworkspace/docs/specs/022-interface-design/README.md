@@ -9,6 +9,8 @@ Follow the references below only as needed; never upfront.
   drawer wears, on a phone and a desktop, and what keeps its own (popovers, search fields, bars)
 - ./error-words.md - when writing what an error says: the voice (what happened, then what to do), the classes
   (offline, signed out, no access, not found, conflict, rate limited, server) and their words, and when Try Again shows
+- ./tab-bar-touch-targets.md - when changing a control on any editor's footer tab bar: its 44 x 44 tap area on a
+  touch screen, the avatar stack as one target, the spacing that keeps pads apart, and `touch-target-foot`
 - ./template-quality.md - when making, changing or reviewing any app's templates: the 8.5 of 10 bar, the five
   criteria and how to score them from a screenshot, the rounds method, and the lessons from livediagram's pass
 - ./undo-not-confirm.md - when adding or changing a destructive action in any app: restorable actions act at once

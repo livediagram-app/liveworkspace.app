@@ -124,7 +124,9 @@ export function TabFrame({
           nothing snaps while it travels. The gap-1 before them is cancelled while they are empty. */}
       <div className="-ml-1 flex items-center">
         <TabSlot node={presence} open={hasPresence ?? presence != null} lead="pl-1" />
-        <TabSlot node={menu} lead="pl-1" />
+        {/* On a touch screen the menu button stands 10px clear each side, the room its 44px pad reaches into, so the
+            pad takes no tap meant for the avatars or the name (tab-bar-touch-targets.md). */}
+        <TabSlot node={menu} lead="pl-1 pointer-coarse:pl-2.5 pointer-coarse:pr-2.5" />
         {/* The padding a tab without a menu button keeps (tabShapeClass trims it on every tab). */}
         <CollapseWidth open={menu == null && !editing} ms={TAB_SLIDE_MS} center>
           <span aria-hidden className="block w-2.5" />

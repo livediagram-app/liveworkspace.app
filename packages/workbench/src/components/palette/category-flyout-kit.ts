@@ -74,6 +74,10 @@ export type FlyoutKit<T extends FlyoutTile<T>, A, P> = {
   /** The footer's hint while nothing is pointed at, for a pointer and for touch; absent, "… onto the canvas.". An
    *  editor whose drawings sit in a page says so (liveknowledge: "onto the page"). */
   hint?: { click: string; touch: string } | undefined;
+  /** What a press on a tile that places does, as its screen reader description, for a pointer and for touch; absent,
+   *  it arms ("Click, then click to drop or drag to draw."). An editor whose press adds at once says so (livedesign's
+   *  3D bar). */
+  tileHint?: { click: string; touch: string } | undefined;
   /** The category's tiles in its named groups. */
   groups: (categoryId: string, tiles: readonly T[]) => FlyoutGroup<T>[];
   /** Picture tiles in a grid, or cards with their blurbs. */

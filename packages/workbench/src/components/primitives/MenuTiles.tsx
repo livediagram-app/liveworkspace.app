@@ -25,6 +25,9 @@ type MenuToolButtonProps = {
   disabled?: boolean;
   // Highlight a toggle whose state is "on" (e.g. a locked tab).
   active?: boolean;
+  // Its name under the glyph, as a tile that shares the row evenly: a phone's sheet, where no hover names an icon
+  // (Work Tracker 1799).
+  labelled?: boolean;
 };
 
 export function MenuToolButton({
@@ -34,6 +37,7 @@ export function MenuToolButton({
   onClick,
   disabled,
   active,
+  labelled = false,
 }: MenuToolButtonProps) {
   // In a command menu: a menu item (checkable when it shows an on state), disabled by
   // aria-disabled so the roving keys still reach it (D50).
@@ -43,6 +47,22 @@ export function MenuToolButton({
     : active
       ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300'
       : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
+  if (labelled)
+    return (
+      <HoverCard title={label} description={description} className="min-w-0 flex-1">
+        <button
+          type="button"
+          {...itemProps}
+          onClick={inCommandMenu && disabled ? undefined : onClick}
+          disabled={inCommandMenu ? undefined : disabled}
+          aria-pressed={inCommandMenu ? undefined : active}
+          className={`flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium leading-tight transition [&_svg]:h-[18px] [&_svg]:w-[18px] ${tone}`}
+        >
+          {icon}
+          <span className="max-w-full truncate">{label}</span>
+        </button>
+      </HoverCard>
+    );
   return (
     <HoverCard title={label} description={description}>
       <button

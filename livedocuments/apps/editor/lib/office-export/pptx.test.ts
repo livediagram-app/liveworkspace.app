@@ -13,9 +13,9 @@ import { readPptx } from '../office-import/pptx';
 import { openZip } from '@liveworkspace/office-files/zip';
 import { parseXml } from '@liveworkspace/office-files/xml';
 import { buildDeck, cutTo, deckSize, placementFor, backgroundKind } from './pptx-build';
-import { MediaStore, writePptx } from '@liveworkspace/office-files/pptx-write';
-import { themeFontsOf } from '@liveworkspace/office-files/ooxml-theme';
-import type { PptxDeck, PptxRun, PptxShape } from '@liveworkspace/office-files/pptx-types';
+import { MediaStore, writePptx } from '@/lib/office-export/pptx-write';
+import { themeFontsOf } from '@/lib/office-export/ooxml-theme';
+import type { PptxDeck, PptxRun, PptxShape } from '@/lib/office-export/pptx-types';
 import { everyKindDeck, fakeDrawer, ONE_PIXEL_PNG } from './test-tabs';
 
 // docs/specs/020-import-export/office-export.md "PowerPoint: one slide a page": the deck read back through the

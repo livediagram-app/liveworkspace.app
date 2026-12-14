@@ -6,7 +6,7 @@ import {
   type ShareDialogProps,
 } from '@liveworkspace/explorer';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
-import { setCommunityState } from '@liveworkspace/community-ui/editor';
+import { setCommunityState } from '@/lib/community-editor';
 import { API_BASE } from '@/lib/api-client';
 import { authHrefWithReturn } from '@/components/chrome/auth-shared';
 import { liveplannerCommunityHost } from '@/lib/community-share-host';

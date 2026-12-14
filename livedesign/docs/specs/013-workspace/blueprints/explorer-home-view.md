@@ -10,7 +10,7 @@ decides; this file only adds engineering precision.
 
 | File                                     | Role                                                                            |
 | ---------------------------------------- | ------------------------------------------------------------------------------- |
-| `apps/live/lib/offline/offline-opens.ts` | `localOpensOf`, `nextLocalOpens`, `offlineRecordOpen`, `offlineListOpens`       |
+| `apps/live/lib/offline/offline-opens.ts` | `localOpensOf`, `nextLocalOpens`, `offlineRecordOpen`                           |
 | `apps/live/lib/offline/offline-store.ts` | `LocalOpens`, `StoredLocalOpens`, the record's `opens` field                    |
 | `apps/live/lib/api/tabs.ts`              | `apiLoadTab(..., { open: true })` counts the editor's first-tab read as an open |
 | `../packages/api-schema/src/home.ts`     | `WITHIN_REACH_USE_WINDOW_DAYS`, `windowStartOf`, `utcDay`                       |
@@ -27,8 +27,8 @@ The server never sees an Offline Mode design, so this browser counts its opens b
   `lastOpenedAt` forwards (`Math.max`). `savedAt` is left alone: an open is not an edit.
 - **Reading.** `localOpensOf(raw)` reads the current shape, or the older `{ lastOpenDay, lastOpenedAt, ... }` shape as
   one day; anything unreadable is never opened. The next open rewrites it in the current shape.
-- **Listing.** `offlineListOpens()` answers every live (not trashed) local design that has been opened, with its
-  opens, as `LocalOpenDesign`.
+- **Listing.** The Explorer's This Browser list (`apps/live/lib/offline/this-browser.ts`) reads each record's last open through
+  `localOpensOf`.
 - **Where it goes.** The record carries it, so it follows the record into the local Trash, a purge or Sync Design,
   and never leaves the browser.
 

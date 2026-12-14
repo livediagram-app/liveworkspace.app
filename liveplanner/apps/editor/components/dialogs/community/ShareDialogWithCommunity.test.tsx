@@ -20,7 +20,7 @@ vi.mock('@/lib/community-share-host', () => ({
 }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn() }) }));
 
-import { getCommunityState } from '@liveworkspace/community-ui/editor';
+import { getCommunityState } from '@/lib/community-editor';
 import { ShareDialogWithCommunity } from './ShareDialogWithCommunity';
 
 function renderDialog(over: { signedIn?: boolean; firstTabEmpty?: boolean } = {}) {

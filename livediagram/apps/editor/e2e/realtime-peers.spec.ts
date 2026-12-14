@@ -105,14 +105,14 @@ test('two peers see each other, edit live, and every edit is kept', async ({
 
   // A peer's edit reaches the owner live.
   await (
-    await paletteTile(peerPage, 'Add Square')
+    await paletteTile(peerPage, 'Square')
   ).dragTo(peerPage.locator(CANVAS), { targetPosition: { x: 700, y: 500 } });
   await peerPage.keyboard.press('Escape');
   await expect(squares(ownerPage)).toHaveCount(2);
 
   // The owner edits too; the autosave keeps both, and a reload shows both.
   await (
-    await paletteTile(ownerPage, 'Add Square')
+    await paletteTile(ownerPage, 'Square')
   ).dragTo(ownerPage.locator(CANVAS), {
     targetPosition: { x: 300, y: 600 },
   });

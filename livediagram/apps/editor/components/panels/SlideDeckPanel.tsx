@@ -34,7 +34,7 @@ import { slideName } from '@livediagram/document';
 import { ModePanel, type ModePanelProps } from '@/components/panels/ModePanel';
 import { SlideRowMenu } from '@/components/panels/SlideRowMenu';
 import { SlideDeckRow } from '@/components/panels/SlideDeckRow';
-import { PlayIcon } from '@liveworkspace/workbench/components/primitives/PlayIcon';
+import { PlayIcon } from '@/components/primitives/PlayIcon';
 import type { SlideDeckState } from '@/app/document/[id]/useSlideDeck';
 import { track } from '@/lib/telemetry';
 import {

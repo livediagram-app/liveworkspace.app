@@ -5,7 +5,7 @@ import { photoTitleBarRoom } from '@/components/photo/photo-title-bar-room';
 import { logoTitleBarRoom } from './LogoTitleBar';
 import { pageBackgroundRoom } from './PageBackgroundButton';
 import { pageLayoutsRoom } from './PageLayoutsButton';
-import { pageLockRoom } from '@liveworkspace/workbench/components/canvas/PageLockButton';
+import { pageLockRoom } from '@/components/canvas/PageLockButton';
 import { pageDeviceRoom } from './wireframe/PageDeviceButton';
 import { appearanceRows, pageAppearanceRoom } from './PageAppearanceButton';
 import {

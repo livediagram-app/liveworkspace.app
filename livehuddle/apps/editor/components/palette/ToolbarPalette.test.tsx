@@ -112,7 +112,7 @@ describe('ToolbarPalette', () => {
     // Stickers is search-only (docs/specs/010-palette/palette-top-level-categories.md "Stickers in search only").
     expect(screen.queryByRole('button', { name: 'Stickers' })).toBeNull();
     // No tiles of their own on the strip: they are in the flyouts.
-    expect(within(strip()).queryByRole('button', { name: 'Add Chair' })).toBeNull();
+    expect(within(strip()).queryByRole('button', { name: 'Chair' })).toBeNull();
   });
 
   // docs/specs/008-canvas/avatar-mode.md "The Edit | Walk toggle": first on the strip, before the category bar.
@@ -131,7 +131,7 @@ describe('ToolbarPalette', () => {
 
   it("reaches the same add-handler as the Palette from a category's flyout, and closes it", () => {
     const { h } = show();
-    fireEvent.click(within(openFlyout('Office')).getByRole('button', { name: 'Add Chair' }));
+    fireEvent.click(within(openFlyout('Office')).getByRole('button', { name: 'Chair' }));
     expect(h.onAddShape).toHaveBeenCalledWith('chair', expect.anything());
     expect(flyout()).toBeNull();
   });
@@ -159,17 +159,11 @@ describe('ToolbarPalette', () => {
     const items = [...rooms.querySelectorAll('[data-flyout-item]')].map((b) =>
       b.getAttribute('aria-label'),
     );
-    expect(items.slice(0, 5)).toEqual([
-      'Add Room',
-      'Room Builder',
-      'Wall',
-      'Add Corridor',
-      'Add Door',
-    ]);
+    expect(items.slice(0, 5)).toEqual(['Room', 'Room Builder', 'Wall', 'Corridor', 'Door']);
     // The Room opens its presets beside the flyout (docs/specs/009-elements/office.md "Room presets"); a preset places.
-    fireEvent.click(within(rooms).getByRole('button', { name: 'Add Room' }));
+    fireEvent.click(within(rooms).getByRole('button', { name: 'Room' }));
     const presets = screen.getByRole('dialog', { name: 'Room' });
-    fireEvent.click(within(presets).getByRole('button', { name: 'Add Hexagon Room' }));
+    fireEvent.click(within(presets).getByRole('button', { name: 'Hexagon Room' }));
     expect(flyout()).toBeNull();
   });
 
@@ -177,7 +171,7 @@ describe('ToolbarPalette', () => {
     show();
     openFlyout('Travel');
     fireEvent.click(screen.getByRole('button', { name: 'Office' }));
-    expect(within(flyout()!).getByRole('button', { name: 'Add Chair' })).toBeTruthy();
+    expect(within(flyout()!).getByRole('button', { name: 'Chair' })).toBeTruthy();
     expect(flyout()!.querySelector('h3')?.textContent).toBe('Office');
   });
 

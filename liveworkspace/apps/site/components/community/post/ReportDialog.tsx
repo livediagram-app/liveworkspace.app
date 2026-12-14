@@ -10,7 +10,7 @@ import {
 } from '@liveworkspace/community';
 import { Button, Dialog, TextArea } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { reportHeroArt } from '@liveworkspace/ui/dialog-hero-art/report';
+import { reportHeroArt } from '@/components/community/post/ReportHeroArt';
 import { useCommunitySite } from '../client';
 import { CommunityApiError } from '../lib/api';
 import { capitalise } from '../lib/format';

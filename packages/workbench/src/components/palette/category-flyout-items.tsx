@@ -10,6 +10,7 @@ import type {
 } from 'react';
 import { ChevronRightIcon } from '@liveworkspace/ui';
 import { useTabFinish } from '../canvas/CanvasFinishContext';
+import { useCoarsePointer } from '../../hooks/ui/useCoarsePointer';
 import { tileEnterAnimation } from './palette-tile-finish';
 import { PointerWords } from './PointerWords';
 import type { FlyoutKit, FlyoutTile } from './category-flyout-kit';
@@ -19,8 +20,18 @@ import type { FlyoutKit, FlyoutTile } from './category-flyout-kit';
 // strip's own tile does (the editor's kit); a tile that opens a side panel opens it instead of placing.
 
 // A touch screen taps, so its hint says so (docs/specs/008-canvas/canvas-and-palette.md); each shows on its own pointer.
-const DEFAULT_HINT = 'Click to add one, or drag it onto the canvas.';
-const TOUCH_HINT = 'Tap to add one, or drag it onto the canvas.';
+// A press arms the tile rather than adding it, so the hint says what comes next in the armed banner's own words
+// ("Click to drop or drag to draw Square", each editor's drawBannerMessage; Work Tracker 1798).
+export const DEFAULT_HINT =
+  'Click one, then click to drop or drag to draw it. Or drag it straight onto the canvas.';
+export const TOUCH_HINT =
+  'Tap one, then tap to drop or drag to draw it. Or drag it straight onto the canvas.';
+
+// A placing tile's screen reader description, the same words as the hint: a press arms it (Work Tracker 1798).
+export const TILE_HINT = {
+  click: 'Click, then click to drop or drag to draw.',
+  touch: 'Tap, then tap to drop or drag to draw.',
+};
 
 export type FlyoutItemProps<T extends FlyoutTile<T>, A, P> = {
   kit: FlyoutKit<T, A, P>;
@@ -49,12 +60,17 @@ function useFlyoutItem<T extends FlyoutTile<T>, A, P>({
   const active = kit.active(def, pendingDraw) || (side && sideOpenId === def.id);
   const drag = disabledReason || side ? undefined : kit.dragStart(def);
   const glyph = kit.useGlyph(def, active || !!disabledReason);
+  const coarse = useCoarsePointer();
+  const tileHint = kit.tileHint ?? TILE_HINT;
   const props = {
     type: 'button' as const,
     'data-flyout-item': '',
     // A row with a side panel, which ArrowRight enters (CategoryFlyout).
     'data-side-row': side ? def.id : undefined,
-    'aria-label': def.label,
+    // Named as it reads on the tile ("Square", not "Add Square": a press arms it rather than adding one), and described
+    // by what a press does when it places (Work Tracker 1798).
+    'aria-label': kit.displayName(def),
+    'aria-description': drag ? (coarse ? tileHint.touch : tileHint.click) : undefined,
     'aria-pressed': side ? undefined : active || undefined,
     'aria-expanded': side ? sideOpenId === def.id : undefined,
     'aria-disabled': disabledReason ? true : undefined,

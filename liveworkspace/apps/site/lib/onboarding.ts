@@ -9,7 +9,7 @@ import {
   readOnboarding,
   type OnboardingState,
   type OnboardingStep,
-} from '@liveworkspace/settings/onboarding';
+} from '@liveworkspace/platform-kit/onboarding';
 import type { OnboardingTelemetryStep } from '@liveworkspace/telemetry';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { accountApi } from './account-api';

@@ -3,7 +3,7 @@
 // history; the page itself is the static site's (liveworkspace/apps/site), at liveworkspace.app/status.
 
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
-import { json, under } from '@liveworkspace/index-app/worker-http';
+import { json, under } from '@liveworkspace/platform-kit/worker-http';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
 import { STATUS_API_PATH } from '@liveworkspace/status';
 import { handleRead } from './api';

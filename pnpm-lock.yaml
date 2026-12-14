@@ -382,9 +382,6 @@ importers:
       '@liveworkspace/workbench':
         specifier: workspace:*
         version: link:../../../packages/workbench
-      manifold-3d:
-        specifier: 4.0.0
-        version: 4.0.0
       next:
         specifier: ^16.5.1
         version: 16.5.1(@opentelemetry/api@1.10.0)(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -845,9 +842,6 @@ importers:
       '@livedesign/design':
         specifier: workspace:*
         version: link:../design
-      '@livedesign/model-engine':
-        specifier: workspace:^
-        version: link:../model-engine
       '@livedesign/photo-engine':
         specifier: workspace:*
         version: link:../photo-engine
@@ -1114,15 +1108,9 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@livedesign/tailwind-config':
-        specifier: workspace:*
-        version: link:../tailwind-config
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
-      '@liveworkspace/style-guards':
-        specifier: workspace:*
-        version: link:../../../packages/style-guards
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
@@ -1181,9 +1169,6 @@ importers:
       '@livedesign/design':
         specifier: workspace:*
         version: link:../design
-      '@livedesign/tailwind-config':
-        specifier: workspace:*
-        version: link:../tailwind-config
       '@livedesign/telemetry-client':
         specifier: workspace:*
         version: link:../telemetry-client
@@ -1532,6 +1517,9 @@ importers:
       '@liveworkspace/automations-ui':
         specifier: workspace:^
         version: link:../../../packages/automations-ui
+      '@liveworkspace/brand':
+        specifier: workspace:^
+        version: link:../../../packages/brand
       '@liveworkspace/capture':
         specifier: workspace:*
         version: link:../../../packages/capture
@@ -3839,6 +3827,9 @@ importers:
       '@liveworkspace/automations-ui':
         specifier: workspace:^
         version: link:../../../packages/automations-ui
+      '@liveworkspace/brand':
+        specifier: workspace:^
+        version: link:../../../packages/brand
       '@liveworkspace/capture':
         specifier: workspace:*
         version: link:../../../packages/capture
@@ -6038,12 +6029,18 @@ importers:
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../../../packages/auth-client
+      '@liveworkspace/automations':
+        specifier: workspace:^
+        version: link:../../../packages/automations
       '@liveworkspace/automations-ui':
         specifier: workspace:^
         version: link:../../../packages/automations-ui
       '@liveworkspace/capture':
         specifier: workspace:*
         version: link:../../../packages/capture
+      '@liveworkspace/community':
+        specifier: workspace:^
+        version: link:../../../packages/community
       '@liveworkspace/community-ui':
         specifier: workspace:^
         version: link:../../../packages/community-ui
@@ -7032,6 +7029,9 @@ importers:
       '@liveworkspace/migration':
         specifier: workspace:^
         version: link:../../../packages/migration
+      '@liveworkspace/platform-kit':
+        specifier: workspace:*
+        version: link:../../packages/platform-kit
       '@liveworkspace/settings':
         specifier: workspace:*
         version: link:../../../packages/settings
@@ -7133,9 +7133,9 @@ importers:
       '@liveworkspace/community':
         specifier: workspace:*
         version: link:../../../packages/community
-      '@liveworkspace/index-app':
+      '@liveworkspace/platform-kit':
         specifier: workspace:*
-        version: link:../../../packages/index-app
+        version: link:../../packages/platform-kit
       '@liveworkspace/telemetry':
         specifier: workspace:*
         version: link:../../../packages/telemetry
@@ -7191,6 +7191,9 @@ importers:
       '@liveworkspace/index-client':
         specifier: workspace:*
         version: link:../../../packages/index-client
+      '@liveworkspace/platform-kit':
+        specifier: workspace:*
+        version: link:../../packages/platform-kit
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../../../packages/render-png
@@ -7246,6 +7249,9 @@ importers:
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../../../packages/media
+      '@liveworkspace/platform-kit':
+        specifier: workspace:*
+        version: link:../../packages/platform-kit
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../../../packages/render-png
@@ -7600,6 +7606,9 @@ importers:
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
+      '@liveworkspace/platform-kit':
+        specifier: workspace:*
+        version: link:../../packages/platform-kit
       '@liveworkspace/sites':
         specifier: workspace:^
         version: link:../../../packages/sites
@@ -7731,6 +7740,9 @@ importers:
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../../../packages/media
+      '@liveworkspace/platform-kit':
+        specifier: workspace:*
+        version: link:../../packages/platform-kit
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../../../packages/render-png
@@ -7950,6 +7962,9 @@ importers:
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../../../packages/media
+      '@liveworkspace/platform-kit':
+        specifier: workspace:*
+        version: link:../../packages/platform-kit
       '@liveworkspace/settings':
         specifier: workspace:*
         version: link:../../../packages/settings
@@ -8089,9 +8104,9 @@ importers:
       '@liveworkspace/api-kit':
         specifier: workspace:*
         version: link:../../../packages/api-kit
-      '@liveworkspace/index-app':
+      '@liveworkspace/platform-kit':
         specifier: workspace:*
-        version: link:../../../packages/index-app
+        version: link:../../packages/platform-kit
       '@liveworkspace/status':
         specifier: workspace:*
         version: link:../../packages/status
@@ -8132,6 +8147,9 @@ importers:
       '@liveworkspace/index-app':
         specifier: workspace:^
         version: link:../../../packages/index-app
+      '@liveworkspace/platform-kit':
+        specifier: workspace:*
+        version: link:../../packages/platform-kit
       '@liveworkspace/sites':
         specifier: workspace:^
         version: link:../../../packages/sites
@@ -8190,9 +8208,9 @@ importers:
       '@liveworkspace/api-kit':
         specifier: workspace:*
         version: link:../../../packages/api-kit
-      '@liveworkspace/index-app':
+      '@liveworkspace/platform-kit':
         specifier: workspace:*
-        version: link:../../../packages/index-app
+        version: link:../../packages/platform-kit
       '@liveworkspace/settings':
         specifier: workspace:*
         version: link:../../../packages/settings
@@ -8340,6 +8358,40 @@ importers:
       '@liveworkspace/vitest-config':
         specifier: workspace:*
         version: link:../../../packages/vitest-config
+
+  liveworkspace/packages/platform-kit:
+    dependencies:
+      '@liveworkspace/api-kit':
+        specifier: workspace:*
+        version: link:../../../packages/api-kit
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261207.1
+        version: 5.20261207.1
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/settings':
+        specifier: workspace:*
+        version: link:../../../packages/settings
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.97.0
+        version: 1.97.0(oxlint-tsgolint@7.0.2009)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   liveworkspace/packages/status:
     dependencies:

@@ -1,0 +1,35 @@
+{
+  "name": "@liveworkspace/platform-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./csv": "./src/csv.ts",
+    "./onboarding": "./src/onboarding.ts",
+    "./worker-http": "./src/worker-http.ts",
+    "./testing/service-d1": "./src/testing/service-d1.ts",
+    "./testing/unavailable-d1": "./src/testing/unavailable-d1.ts"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage && vitest-budgets",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .turbo coverage"
+  },
+  "dependencies": {
+    "@liveworkspace/api-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/settings": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

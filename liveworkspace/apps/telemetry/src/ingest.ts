@@ -19,7 +19,7 @@ import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { insertEvents } from './db';
 import { appKeys, type Env } from './env';
-import { isLocalhostOrigin } from '@liveworkspace/index-app/worker-http';
+import { isLocalhostOrigin } from '@liveworkspace/platform-kit/worker-http';
 import { isSiteSettingsEvent, VOCABULARIES } from './vocabularies';
 
 // A batch is at most 100 three-field events: anything far larger is not one of ours.

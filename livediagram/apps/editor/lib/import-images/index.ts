@@ -9,7 +9,7 @@ export {
   emptyImportImageReport,
   importImagePlaceholderCount,
   importImageReportTotal,
-} from '@liveworkspace/workbench/lib/import-images/report';
+} from '@/lib/import-images/report';
 export {
   type ImportImageProgress,
   type ImportImageReport,

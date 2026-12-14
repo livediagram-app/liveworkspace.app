@@ -2,9 +2,10 @@
 
 The platform also takes mail in. An app that gives people an address to write to (liveplanner's Email to Board,
 [liveplanner/docs/specs/026-plan/email-to-board.md](../../../../liveplanner/docs/specs/026-plan/email-to-board.md))
-receives it through Cloudflare Email Routing on its own subdomain, and reads it with the shared reader in
-`@liveworkspace/email/inbound`. The reader is the platform's part: it parses the message, says whether the sender
-proved who they are, and cuts it down to what a person wrote. What the mail makes is the app's.
+receives it through Cloudflare Email Routing on its own subdomain, and reads it with the reader this spec defines.
+The reader parses the message, says whether the sender proved who they are, and cuts it down to what a person wrote.
+What the mail makes is the app's. liveplanner is the one app that takes mail, so the reader lives in its api
+(`liveplanner/apps/api/src/email-intake/inbound/`); a second app that takes mail moves it back to `packages/` first.
 
 ## How mail arrives
 

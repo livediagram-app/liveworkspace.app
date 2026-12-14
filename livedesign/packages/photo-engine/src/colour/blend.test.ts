@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BLEND_MODES } from '../model/blend-modes';
 import { behindSpan, blendChannel, blendRgb, blendSpan, clearSpan, isSeparable } from './blend';
-import {
-  bytesToHex,
-  hexToBytes,
-  hslToRgb,
-  hsvToRgb,
-  lum,
-  lumaByte,
-  rgbToHsl,
-  rgbToHsv,
-  setSat,
-  sat,
-} from './colour';
+import { bytesToHex, hexToBytes, hslToRgb, lum, lumaByte, rgbToHsl, setSat, sat } from './colour';
 
 const close = (a: number, b: number, eps = 1e-6) => expect(Math.abs(a - b)).toBeLessThan(eps);
 
@@ -184,7 +173,7 @@ describe('colour conversions', () => {
     expect(hexToBytes('nope')).toEqual([0, 0, 0]);
     expect(bytesToHex(255, 128.4, -3)).toBe('#ff8000');
   });
-  it('round-trips HSL and HSV', () => {
+  it('round-trips HSL', () => {
     for (const c of [
       [1, 0, 0],
       [0.2, 0.4, 0.6],
@@ -194,13 +183,10 @@ describe('colour conversions', () => {
       [0.7, 0.2, 0.9],
     ] as [number, number, number][]) {
       const back = hslToRgb(...rgbToHsl(...c));
-      const back2 = hsvToRgb(...rgbToHsv(...c));
       c.forEach((v, i) => {
         close(back[i]!, v, 1e-9);
-        close(back2[i]!, v, 1e-9);
       });
     }
-    expect(hsvToRgb(0, 0, 0)).toEqual([0, 0, 0]);
   });
   it('luma', () => {
     expect(lumaByte(255, 255, 255)).toBe(255);

@@ -22,6 +22,7 @@
     "@liveworkspace/drive": "workspace:*",
     "@liveworkspace/index-app": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"

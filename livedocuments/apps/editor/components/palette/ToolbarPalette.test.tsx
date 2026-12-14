@@ -97,12 +97,12 @@ describe('ToolbarPalette', () => {
       'Data',
     ]);
     // No tiles of their own on the strip: they are in the flyouts.
-    expect(within(strip()).queryByRole('button', { name: 'Add Square' })).toBeNull();
+    expect(within(strip()).queryByRole('button', { name: 'Square' })).toBeNull();
   });
 
   it("reaches the same add-handler as the Palette from a category's flyout, and closes it", () => {
     const { h } = show();
-    fireEvent.click(within(openFlyout('Shapes')).getByRole('button', { name: 'Add Square' }));
+    fireEvent.click(within(openFlyout('Shapes')).getByRole('button', { name: 'Square' }));
     expect(h.onAddShape).toHaveBeenCalledWith('square', expect.anything());
     expect(flyout()).toBeNull();
   });
@@ -212,7 +212,7 @@ describe('ToolbarPalette', () => {
     show();
     openFlyout('Icons');
     fireEvent.click(screen.getByRole('button', { name: 'Shapes' }));
-    expect(within(flyout()!).getByRole('button', { name: 'Add Square' })).toBeTruthy();
+    expect(within(flyout()!).getByRole('button', { name: 'Square' })).toBeTruthy();
     expect(within(flyout()!).queryByPlaceholderText('Search icons and stickers')).toBeNull();
   });
 

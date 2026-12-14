@@ -6,7 +6,7 @@ import type { Photo } from '../model/types';
 import { createRaster, pixelAt, setPixel, solidRaster } from '../raster/raster';
 import { TiledRaster } from '../raster/tiles';
 import { blendFromKey, BLEND_KEYS } from './blend-keys';
-import { photoFromPsd, psdFromPhoto, tilesFor } from './convert';
+import { photoFromPsd, psdFromPhoto } from './convert';
 import { PsdError, type PsdDesign } from './model';
 import { readPsd } from './read';
 import { packBits, unpackBits } from './rle';
@@ -227,7 +227,6 @@ describe('PSD and photos', () => {
     for (let i = 0; i < want.data.length; i++)
       expect(Math.abs(want.data[i]! - got.data[i]!)).toBeLessThanOrEqual(2);
     expect(pixelAt(psd.composite!, 0, 0)).toEqual(pixelAt(want, 0, 0));
-    expect(tilesFor(1000, 600)).toBe(4);
   });
 
   // An adjustment's blend mode is part of what it makes of the layers under it (photo-pages.md "Photo export": the

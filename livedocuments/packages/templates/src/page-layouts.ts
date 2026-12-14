@@ -6,7 +6,6 @@
 // arrangement where a stack would be squashed.
 import type { Element } from '@livedocuments/document';
 import type { LayoutBox } from './page-layout-kit';
-import { buildTeam } from './page-layouts-extra';
 
 import { COVERS_SET_LAYOUTS, type CoversSetLayoutId } from './page-layouts-set-covers';
 import {
@@ -26,7 +25,7 @@ import { POSTERS_SET_LAYOUTS, type PostersSetLayoutId } from './page-layouts-set
 import { DATA_SET_LAYOUTS, type DataSetLayoutId } from './page-layouts-set-data-3';
 import { STEPS_SET_LAYOUTS, type StepsSetLayoutId } from './page-layouts-set-steps-3';
 import { TIME_SET_LAYOUTS, type TimeSetLayoutId } from './page-layouts-set-time';
-import { PEOPLE_SET_LAYOUTS, type PeopleSetLayoutId } from './page-layouts-set-people';
+import { CLOSING_SET_LAYOUTS, type ClosingSetLayoutId } from './page-layouts-set-closing';
 import { SOCIAL_SET_LAYOUTS, type SocialSetLayoutId } from './page-layouts-set-social';
 import { DESIGN_SET_LAYOUTS, type DesignSetLayoutId } from './page-layouts-set-design';
 import { DETAIL_SET_LAYOUTS, type DetailSetLayoutId } from './page-layouts-set-detail';
@@ -48,12 +47,11 @@ export type PageLayoutId =
   | DataSetLayoutId
   | StepsSetLayoutId
   | TimeSetLayoutId
-  | PeopleSetLayoutId
+  | ClosingSetLayoutId
   | SocialSetLayoutId
   | DesignSetLayoutId
   | DetailSetLayoutId
   | 'title'
-  | 'team'
   | 'section-divider'
   | 'agenda';
 
@@ -86,14 +84,6 @@ const CORE_LAYOUTS: readonly PageLayout[] = [
     build: buildTitlePage,
   },
   {
-    id: 'team',
-    category: 'closing',
-    label: 'Team',
-    description: 'Six people, a photo, name and role each',
-    whenToUse: 'The people behind the work: six faces, names and roles.',
-    build: buildTeam,
-  },
-  {
     id: 'section-divider',
     category: 'intro',
     label: 'Section Divider',
@@ -118,7 +108,7 @@ export const PAGE_LAYOUTS: readonly PageLayout[] = [
   ...STEPS_SET_LAYOUTS,
   ...TIME_SET_LAYOUTS,
   ...DESIGN_SET_LAYOUTS,
-  ...PEOPLE_SET_LAYOUTS,
   ...SOCIAL_SET_LAYOUTS,
   ...DETAIL_SET_LAYOUTS,
+  ...CLOSING_SET_LAYOUTS,
 ];

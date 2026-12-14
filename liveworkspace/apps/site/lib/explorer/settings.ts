@@ -15,7 +15,7 @@ import {
   readOnboarding,
   showsSetupCard,
   type OnboardingState,
-} from '@liveworkspace/settings/onboarding';
+} from '@liveworkspace/platform-kit/onboarding';
 import {
   readSpaceLayouts,
   SPACE_LAYOUTS_KEY,

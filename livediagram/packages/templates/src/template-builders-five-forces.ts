@@ -16,7 +16,7 @@ import {
   type Anchor,
   type Element,
 } from '@livediagram/document';
-import { PAPER_INK } from '@liveworkspace/template-previews/template-inks';
+import { PAPER_INK } from './template-inks';
 import { TEMPLATE_CONTENT_LAYER_ID, TEMPLATE_SCAFFOLD_LAYER_ID } from './template-layers';
 
 type Hue = { fill: string; stroke: string; header: string; sticky: { fill: string; text: string } };

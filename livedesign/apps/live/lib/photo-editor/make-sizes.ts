@@ -5,12 +5,7 @@
 // queued as any commit's are, its preview made, and handed back for the editor to add as new pages
 // in one edit.
 import type { PhotoBlobEntry } from '@livedesign/api-schema';
-import {
-  PHOTO_MAX_PAGES,
-  type Photo,
-  type PixelsLookup,
-  type Raster,
-} from '@livedesign/photo-engine';
+import { type Photo, type PixelsLookup, type Raster } from '@livedesign/photo-engine';
 import { coverSize } from './image-ops';
 import type { PixelsStore } from './pixels-store';
 import { PhotoSession } from './session';
@@ -41,9 +36,6 @@ export const PHOTO_SIZE_FORMATS: readonly SizeFormat[] = [
 ];
 
 export const CUSTOM_SIZE_DEFAULT = { width: 1080, height: 1080 };
-
-/** How many more photo pages a tab with `photoPages` of them takes. */
-export const sizesRoom = (photoPages: number): number => Math.max(0, PHOTO_MAX_PAGES - photoPages);
 
 /** The formats ticked, in the dialog's order, Custom last at its own size. */
 export function sizeTargets(

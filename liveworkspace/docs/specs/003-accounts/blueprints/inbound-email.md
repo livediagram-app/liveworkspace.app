@@ -1,6 +1,6 @@
 # Inbound email blueprint
 
-Derived from [inbound-email.md](../inbound-email.md): the shared reader every app's `email()` handler uses.
+Derived from [inbound-email.md](../inbound-email.md): the reader an app's `email()` handler uses (liveplanner's alone today, so it lives in its api).
 
 ## Domain and naming
 
@@ -15,17 +15,17 @@ Derived from [inbound-email.md](../inbound-email.md): the shared reader every ap
 
 ## Files
 
-- `packages/email/src/inbound/index.ts`: the `./inbound` export (`@liveworkspace/email/inbound`).
-- `packages/email/src/inbound/mime.ts`: `parseMime`, header unfolding, `headerParams` (a left-to-right tokenizer for
+- `liveplanner/apps/api/src/email-intake/inbound/index.ts`: what the intake imports (`./inbound`).
+- `liveplanner/apps/api/src/email-intake/inbound/mime.ts`: `parseMime`, header unfolding, `headerParams` (a left-to-right tokenizer for
   `type/sub; a=b; c="d"`, RFC 2231 `name*=` and continuations), `decodeBody` (base64, quoted-printable, 7bit, 8bit,
   binary), `decodeCharset`.
-- `packages/email/src/inbound/words.ts`: `decodeEncodedWords` (RFC 2047 `=?charset?B|Q?…?=`), `addressOf` (the
+- `liveplanner/apps/api/src/email-intake/inbound/words.ts`: `decodeEncodedWords` (RFC 2047 `=?charset?B|Q?…?=`), `addressOf` (the
   bare address of a `From:` value, lower-cased).
-- `packages/email/src/inbound/html-text.ts`: `htmlToText` (tags dropped, `br`/`p`/`div`/`li`/`tr` as line breaks,
+- `liveplanner/apps/api/src/email-intake/inbound/html-text.ts`: `htmlToText` (tags dropped, `br`/`p`/`div`/`li`/`tr` as line breaks,
   `script`/`style` content dropped, the common entities and numeric references decoded), one pass.
-- `packages/email/src/inbound/authentication.ts`: `authenticationOf(topmostHeader, opts)`.
-- `packages/email/src/inbound/quoted.ts`: `stripQuotedReply`.
-- `packages/email/src/inbound/read.ts`: `readInboundMail`.
+- `liveplanner/apps/api/src/email-intake/inbound/authentication.ts`: `authenticationOf(topmostHeader, opts)`.
+- `liveplanner/apps/api/src/email-intake/inbound/quoted.ts`: `stripQuotedReply`.
+- `liveplanner/apps/api/src/email-intake/inbound/read.ts`: `readInboundMail`.
 
 ## Behaviour and state
 
@@ -105,7 +105,7 @@ The reader logs nothing; the app logs the verdict's reason and counts.
 
 ## Testing
 
-`packages/email/src/inbound/*.test.ts`: plain, multipart/alternative, mixed with attachments, nested, base64 and
+`liveplanner/apps/api/src/email-intake/inbound/*.test.ts`: plain, multipart/alternative, mixed with attachments, nested, base64 and
 quoted-printable, encoded-word subjects and file names (B and Q, UTF-8 and Latin-1), RFC 2231 names, HTML only, LF
 and CRLF, folded headers, the parts and depth caps; every authentication branch (trusted and untrusted id, a lower
 header ignored, dmarc pass and fail, none with aligned and unaligned dkim and spf, none passed); the quoted reply

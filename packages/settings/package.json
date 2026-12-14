@@ -15,7 +15,6 @@
     "./sections": "./src/sections.ts",
     "./brand-kit": "./src/brand-kit.ts",
     "./square-logo": "./src/square-logo.ts",
-    "./onboarding": "./src/onboarding.ts",
     "./space-layouts": "./src/space-layouts.ts"
   },
   "scripts": {

@@ -2,7 +2,7 @@
 // lock and the cog that opens its panel (PagePanel).
 import type { ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { PageLockButton } from '@liveworkspace/workbench/components/canvas/PageLockButton';
+import { PageLockButton } from '@/components/canvas/PageLockButton';
 import type { LaidOutPage } from '@livedesign/design';
 import type { PageEdits, PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { QuickStylePhoneRows } from '@/lib/quick-style-bar-slots';

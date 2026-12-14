@@ -9,8 +9,6 @@ import {
   isLightColor,
   mixHex,
   type CanvasSurface,
-  type Tab,
-  type ThemeDefinition,
 } from '@livedesign/design';
 // Default's accent is the app's own (start-diagramming.md "Look"), never a stand-in blue.
 import { BRAND_ACCENT } from '@livedesign/ui';
@@ -102,22 +100,5 @@ export function startPalette(surface: CanvasSurface, own: StartOwnColours = {}):
     text,
     muted: readableMuted(text, paper, [column, card, paper]),
     focus: stroke ?? base.focus,
-  };
-}
-
-export function startPanelColours(
-  tab: Pick<Tab, 'backgroundColor'>,
-  theme: Pick<
-    ThemeDefinition,
-    'backgroundColor' | 'elementStroke' | 'elementText' | 'rootColor' | 'palette'
-  >,
-): StartOwnColours {
-  const accent = theme.elementStroke ?? theme.rootColor?.stroke ?? theme.palette?.[0]?.stroke;
-  // An unthemed tab (no accent of its own) keeps the app's own look rather than a near-copy of it.
-  if (!accent) return {};
-  return {
-    fill: tab.backgroundColor ?? theme.backgroundColor,
-    stroke: accent,
-    text: theme.elementText ?? theme.rootColor?.text ?? null,
   };
 }

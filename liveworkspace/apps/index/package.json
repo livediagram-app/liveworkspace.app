@@ -28,6 +28,7 @@
     "@liveworkspace/media": "workspace:^",
     "@liveworkspace/migration": "workspace:^",
     "@liveworkspace/model-core": "workspace:*",
+    "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/sites": "workspace:^",
     "@liveworkspace/subscription": "workspace:^",
     "@liveworkspace/telemetry": "workspace:*",

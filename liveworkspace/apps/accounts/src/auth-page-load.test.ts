@@ -3,7 +3,7 @@
 // signed out, a guest, on www. and on the bare domain, with a doubled cookie. Then a page load that fails on a sign-in
 // route: the calm page with a way back and a reference (liveworkspace/docs/specs/003-accounts/sign-in.md "When signing
 // in fails on a page"), while an API caller keeps the JSON.
-import { unavailableD1 } from '@liveworkspace/api-kit/testing/unavailable-d1';
+import { unavailableD1 } from '@liveworkspace/platform-kit/testing/unavailable-d1';
 import { makeSignature } from 'better-auth/crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

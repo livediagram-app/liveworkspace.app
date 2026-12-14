@@ -1,7 +1,7 @@
 // Responses, CORS and request bodies for the subscription API (subscription.md "The subscription Worker").
 
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
-import { json } from '@liveworkspace/index-app/worker-http';
+import { json } from '@liveworkspace/platform-kit/worker-http';
 import type { SubscriptionError } from '@liveworkspace/subscription';
 import { MAX_BODY_BYTES } from './config';
 import type { Env } from './env';

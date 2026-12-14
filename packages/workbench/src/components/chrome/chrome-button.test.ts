@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '@liveworkspace/brand/colour';
-import { CHROME_BTN } from './chrome-button';
+import { CHROME_BTN, CHROME_TOUCH_GAP } from './chrome-button';
 import { TAB_BAR_CLASS } from './tab-shape';
 
 // The bar's controls label themselves in small text (12 px) beside their icons, on the tab bar's own surface, so
@@ -35,5 +35,19 @@ describe('the bar control', () => {
     expect(
       contrastRatio(slate(CHROME_BTN, 'text', 'dark:'), slate(TAB_BAR_CLASS, 'bg', 'dark:')),
     ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // liveworkspace/docs/specs/022-interface-design/tab-bar-touch-targets.md: 28px boxes whose pads reach 8px stand 16px
+  // apart on a touch screen (the phone bar's 8px gap and 8px of margin; the sm cluster's 16px margin).
+  it('stands the controls 16px apart on a touch screen, so their 44px pads never overlap', () => {
+    expect(CHROME_TOUCH_GAP.split(' ')).toEqual(['pointer-coarse:ml-2', 'sm:pointer-coarse:ml-4']);
+    expect(CHROME_BTN.split(' ')).toEqual(
+      expect.arrayContaining([
+        'relative',
+        'touch-target',
+        'pointer-coarse:ml-2',
+        'sm:pointer-coarse:ml-4',
+      ]),
+    );
   });
 });

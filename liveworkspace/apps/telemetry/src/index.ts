@@ -9,7 +9,7 @@ import type { Env } from './env';
 import { handleIngest } from './ingest';
 import { handleSummary } from './summary';
 import { API_PATH, CORS, DAY_MS, RETENTION_MS } from './config';
-import { json, under } from '@liveworkspace/index-app/worker-http';
+import { json, under } from '@liveworkspace/platform-kit/worker-http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
 

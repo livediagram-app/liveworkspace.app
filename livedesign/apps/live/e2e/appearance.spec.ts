@@ -81,7 +81,7 @@ test.describe('Appearance', () => {
     // what it is drawn in is entirely the canvas's ink — the thing the merge
     // depends on, and the thing a unit test can't see reach a memoised view.
     const square = page.getByRole('img', { name: 'Square', exact: true });
-    await (await paletteTile(page, 'Add Square')).click();
+    await (await paletteTile(page, 'Square')).click();
     await page.locator(CANVAS).click({ position: await onPage(page, 0.3, 0.25) });
     await expect(square).toHaveCount(1);
     await expect

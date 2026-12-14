@@ -26,7 +26,7 @@ test('a save refused as unauthenticated says so, then recovers', async ({ page, 
         })
       : route.continue(),
   );
-  await (await paletteTile(page, 'Add Square')).click();
+  await (await paletteTile(page, 'Square')).click();
   await canvas.click({ position: await onPage(page, 0.3, 0.25) });
 
   // Next's route announcer is an alert too; the toast is the other one.
@@ -39,7 +39,7 @@ test('a save refused as unauthenticated says so, then recovers', async ({ page, 
   const saved = page.waitForResponse(
     (r) => r.request().method() === 'PUT' && /\/api\/documents\/[^/]+\/tabs\//.test(r.url()),
   );
-  await (await paletteTile(page, 'Add Square')).click();
+  await (await paletteTile(page, 'Square')).click();
   await canvas.click({ position: await onPage(page, 0.7, 0.75) });
   expect((await saved).status()).toBeLessThan(300);
 

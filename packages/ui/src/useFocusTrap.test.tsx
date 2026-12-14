@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useFocusTrap } from './useFocusTrap';
+import { focusIsPlaced } from './focus-origin';
 
 // A modal keeps focus inside while open and gives it back to what opened it when it closes, including when it
 // unmounts (by then its own controls have left the page and focus has fallen to <body>).
@@ -65,6 +66,18 @@ describe('useFocusTrap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('gives focus back as placed, so the opener’s hint stays shut (Work Tracker 1797)', () => {
+    render(<Page />);
+    const trigger = screen.getByRole('button', { name: 'Report' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const seen: boolean[] = [];
+    trigger.addEventListener('focus', () => seen.push(focusIsPlaced()));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(document.activeElement).toBe(trigger);
+    expect(seen).toEqual([true]);
   });
 
   it('leaves a Tab a control inside already took for itself (the search panel’s Ask AI mode)', () => {

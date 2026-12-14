@@ -13,7 +13,7 @@ import {
   CORNER_BTN,
   CORNER_TONE,
 } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
-import { ItemAppMark } from '@liveworkspace/workbench/components/item-call/ItemAppMark';
+import { ItemAppMark } from '@/components/item-call/ItemAppMark';
 import { focusOrOpen } from '@liveworkspace/index-client/browser';
 import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';

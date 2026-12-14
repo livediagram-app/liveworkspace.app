@@ -19,7 +19,9 @@ import type { RosterParticipant } from '../../lib/collaborator-roster';
 //
 // Clicking any avatar, or the "+N" overflow badge, opens the Collaborators modal
 // (docs/specs/012-collaboration/collaborator-enhancements.md), which lists everyone by tab and is where Follow lives
-// (docs/specs/012-collaboration/follow-me-viewport.md).
+// (docs/specs/012-collaboration/follow-me-viewport.md). On a touch screen the faces are too small to tell apart under
+// a thumb, so the whole stack is one tap target instead, at least 44px wide (liveworkspace/docs/specs/
+// 022-interface-design/tab-bar-touch-targets.md): it opens the modal on the one person here, or on everyone.
 
 /** How long a leaver stays mounted: its fade and slide out. */
 export const PRESENCE_LEAVE_MS = MOTION_MS.short;
@@ -119,10 +121,18 @@ export function createTabPresenceStack<P extends StackParticipant>(kit: TabPrese
       .slice(0, VISIBLE_CAP + leavingExtra(rendered, VISIBLE_CAP));
     const slots = overflow > 0 ? shown.length + 1 : shown.length;
 
+    // The one person the stack's touch target opens the modal on; with several, it opens on everyone.
+    const only = active.length === 1 ? active[0]!.p.id : null;
+
     return (
       // ml-2 keeps the avatar stack off the tab name it sits beside in the tab bar (the row only uses gap-1, which
-      // crowds the initials).
-      <div data-tour-id={tourId} className="ml-2 flex items-center">
+      // crowds the initials). On a touch screen the stack is at least 44px wide, its faces centred, and that box is
+      // the tap target, so the margin goes: the box's own room keeps the faces off the name.
+      <div
+        data-tour-id={tourId}
+        data-presence-stack=""
+        className="relative ml-2 flex items-center pointer-coarse:ml-0 pointer-coarse:min-w-11 pointer-coarse:justify-center"
+      >
         {shown.map((slot, i) => {
           const following = followingId === slot.p.id;
           const followed = slot.p.id === selfId ? followerCount : 0;
@@ -156,8 +166,8 @@ export function createTabPresenceStack<P extends StackParticipant>(kit: TabPrese
             <span
               key={slot.p.id}
               data-presence-slot={slot.leaving ? 'leaving' : slot.joined ? 'joined' : 'here'}
-              // On a touch screen the faces stop overlapping, so each 24px target is its own (touch-targets.md).
-              className={`inline-flex rounded-full ${i === slots - 1 ? '' : '-mr-0.5 pointer-coarse:mr-0'} ${
+              // On a touch screen a face takes no tap of its own: the stack's one target below takes them all.
+              className={`inline-flex rounded-full pointer-coarse:pointer-events-none ${i === slots - 1 ? '' : '-mr-0.5'} ${
                 slot.leaving ? 'presence-leave' : slot.joined ? 'presence-join' : 'presence-arrive'
               }`}
               // An agent's mark sits over the person beside it, so the overlap never hides its star
@@ -175,9 +185,8 @@ export function createTabPresenceStack<P extends StackParticipant>(kit: TabPrese
                   onClick={() => onOpenCollaborators(slot.p.id)}
                   aria-haspopup="dialog"
                   aria-label={`Collaborators, showing ${slot.p.name}`}
-                  // A 16px face is too small to tap: on a touch screen the button reaches 4px either side of it
-                  // and 44px tall (docs/specs/004-interface-design/touch-targets.md "A tab's presence avatars").
-                  className={`relative inline-flex cursor-pointer rounded-full transition touch-target-y pointer-coarse:px-1 ${
+                  // A mouse picks one face; a finger taps the stack's one target (below).
+                  className={`relative inline-flex cursor-pointer rounded-full transition ${
                     following
                       ? 'ring-2 ring-brand-400 ring-offset-1 dark:ring-offset-slate-900'
                       : ''
@@ -192,15 +201,14 @@ export function createTabPresenceStack<P extends StackParticipant>(kit: TabPrese
           );
         })}
         {overflow > 0 ? (
-          // The button is the tap area (24px wide and padded to 44px tall on a touch screen, as each face is); the
-          // disc inside it is what is drawn.
+          // Under a mouse the button opens everyone; on a touch screen the stack's one target takes the tap.
           <button
             type="button"
             onClick={onOpenCollaborators ? () => onOpenCollaborators(null) : undefined}
             disabled={!onOpenCollaborators}
             aria-haspopup="dialog"
             aria-label={`${overflow} more participant${overflow === 1 ? '' : 's'} on this tab`}
-            className="presence-arrive group relative inline-flex cursor-pointer touch-target-y disabled:cursor-default pointer-coarse:px-1"
+            className="presence-arrive group relative inline-flex cursor-pointer disabled:cursor-default pointer-coarse:pointer-events-none"
           >
             <GlyphDisc
               size={16}
@@ -209,6 +217,19 @@ export function createTabPresenceStack<P extends StackParticipant>(kit: TabPrese
               +{overflow}
             </GlyphDisc>
           </button>
+        ) : null}
+        {onOpenCollaborators ? (
+          // The touch target: the stack's box (44px wide at least), padded to 44px tall from the strip's foot up
+          // (`touch-target-foot`). Drawn only under a coarse pointer, over the faces. Hidden from assistive tech and
+          // out of the tab order, which keep the per-face buttons above with their names.
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            data-presence-touch=""
+            onClick={() => onOpenCollaborators(only)}
+            className="absolute inset-0 z-10 hidden cursor-pointer touch-target-foot pointer-coarse:block"
+          />
         ) : null}
       </div>
     );

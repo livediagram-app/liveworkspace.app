@@ -306,7 +306,7 @@ describe('a kit’s own side panel rules', () => {
     expect(panel.hasAttribute('data-drop-through')).toBe(true);
   });
 
-  it('lets its presets line run to two lines in the narrow panel, never cut mid-word', () => {
+  it('lets its presets line wrap in full in the narrow panel, never cut mid-word', () => {
     render(
       <CategoryFlyoutSide
         side={{ def: DEVICES, top: 300, right: 0 }}
@@ -318,8 +318,7 @@ describe('a kit’s own side panel rules', () => {
     const line = [...sidePanel().querySelectorAll('p')].find(
       (p) => p.textContent === 'Frames to set a screen design in.',
     )!;
-    expect(line.className).toContain('line-clamp-2');
-    expect(line.className).not.toContain('truncate');
+    expect(line.className).not.toMatch(/truncate|line-clamp/);
   });
 
   it('on a phone otherwise hangs from its tile, at its own height', () => {

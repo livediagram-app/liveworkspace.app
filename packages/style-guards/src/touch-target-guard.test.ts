@@ -38,6 +38,15 @@ export const props = { className: 'touch-target-y h-6' };`);
     ).toEqual([]);
   });
 
+  it('flags touch-target-foot on a static host, and accepts a positioned one', () => {
+    expect(scan(`export const A = () => <b className="size-7 touch-target-foot" />;`)).toHaveLength(
+      1,
+    );
+    expect(scan(`export const A = () => <b className="absolute touch-target-foot" />;`)).toEqual(
+      [],
+    );
+  });
+
   it('accepts a host positioned in the same class list, however it is built', () => {
     expect(
       scan(`export const A = ({ on }: { on: boolean }) => (

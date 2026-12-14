@@ -6,6 +6,7 @@ import { configureWorkbench, resetWorkbenchForTests } from '../../bindings';
 import { testBindings } from '../../lib/testing/bindings';
 import { CategoryBarButtons, HOVER_CLOSE_MS, HOVER_OPEN_MS, useCategoryBar } from './CategoryBar';
 import { CategoryBarFlyout } from './CategoryBarFlyout';
+import { DEFAULT_HINT, TILE_HINT } from './category-flyout-items';
 import { flyoutCategoryWidthPx, type FlyoutKit } from './category-flyout-kit';
 import {
   CATEGORIES,
@@ -88,6 +89,43 @@ const wait = (ms: number) =>
   });
 
 describe('the flyout', () => {
+  // Work Tracker 1798: a press arms a placing tile, so it is named as the tile reads and described by what comes next.
+  it('names each tile as it reads, describing a placing one by what a press does', () => {
+    show({ kit: testKit({ displayName: (d) => `${d.label} Tile` }) });
+    open('Shapes');
+    const square = tileIn(flyout(), 'Square Tile');
+    expect(square.getAttribute('aria-description')).toBe(TILE_HINT.click);
+    // A tile that does not drag onto the canvas does not place: no description.
+    expect(tileIn(flyout(), 'Star Tile').getAttribute('aria-description')).toBeNull();
+  });
+
+  it('says tap on a touch screen', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: query === '(hover: none)',
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+    try {
+      show();
+      open('Shapes');
+      expect(tileIn(flyout(), 'Square').getAttribute('aria-description')).toBe(TILE_HINT.touch);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('describes a tile in the editor’s own words when its kit has them', () => {
+    const tileHint = { click: 'Click to add it.', touch: 'Tap to add it.' };
+    show({ kit: testKit({ tileHint }) });
+    open('Shapes');
+    expect(tileIn(flyout(), 'Square').getAttribute('aria-description')).toBe(tileHint.click);
+  });
+
   it('draws nothing until a category opens', () => {
     show();
     expect(flyout()).toBeNull();
@@ -154,7 +192,7 @@ describe('the flyout', () => {
   it('says what the pointed-at tile does in its footer, or the hint', () => {
     show();
     open('Build');
-    expect(footer(flyout())).toContain('Click to add one, or drag it onto the canvas.');
+    expect(footer(flyout())).toContain(DEFAULT_HINT);
     fireEvent.pointerEnter(tileIn(flyout(), 'Card'));
     expect(footer(flyout())).toContain('Choose a preset to start from.');
     fireEvent.pointerEnter(tileIn(flyout(), 'Devices'));
@@ -246,7 +284,7 @@ describe('a tile’s side panel', () => {
     open('Build');
     fireEvent.click(tileIn(flyout(), 'Devices'));
     expect(side()!.textContent).toContain('Frames to set a screen design in.');
-    expect(footer(side())).toContain('Click to add one');
+    expect(footer(side())).toContain('Click one, then click to drop');
     fireEvent.pointerEnter(tileIn(side(), 'Phone'));
     expect(footer(side())).toContain('Phone');
     fireEvent.click(tileIn(side(), 'Phone'));

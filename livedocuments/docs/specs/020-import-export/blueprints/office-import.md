@@ -19,8 +19,8 @@ Scope, by file (under `apps/editor/lib/office-import/` unless marked; the `../pa
 | `docx.ts`                                       | `readDocx`: the body walked into `DocxBlock`s and the pictures they name                   |
 | `docx-parts.ts`                                 | The walker's pure parts: a to-do's box, alignment, field links, table parts, a VML size    |
 | `docx-footnotes.ts`                             | `readFootnotes`: each footnote's plain text by id                                          |
-| `../packages/office-files/src/pptx-shapes.ts`   | Placeholders, transforms, a text body and its fit (`bodyFitOf`) into a slide's items       |
-| `../packages/office-files/src/text-fit.ts`      | `fitTextBox`: a no-wrap box widened, an autofit box grown to its text (estimated, linear)  |
+| `apps/editor/lib/office-import/pptx-shapes.ts`  | Placeholders, transforms, a text body and its fit (`bodyFitOf`) into a slide's items       |
+| `apps/editor/lib/office-import/text-fit.ts`     | `fitTextBox`: a no-wrap box widened, an autofit box grown to its text (estimated, linear)  |
 | `pptx.ts`                                       | `readPptx`: slides, their items, notes and hidden flags, the deck size                     |
 | `store-images.ts`                               | `storePictures`: each picture once, three at a time, through an `ImportImageSession`       |
 | `build-article.ts`                              | `buildArticleTab`: blocks + stored images into an article tab (zones parked off the page)  |
@@ -374,23 +374,23 @@ logged by the pipeline as `[import-images]`.
 
 ## Testing
 
-| Rule                                           | Test                                                                  |
-| ---------------------------------------------- | --------------------------------------------------------------------- |
-| Zip read, stored and deflated, bounds          | `../packages/office-files/src/zip.test.ts`                            |
-| Zip bomb and lying sizes stop at the cap       | `../packages/office-files/src/zip.test.ts`                            |
-| DTD refused, entities, namespaces, caps        | `../packages/office-files/src/xml.test.ts`                            |
-| Legacy, wrong format, not a package            | `../packages/office-files/src/package.test.ts`                        |
-| Word mapping (spec table), Google Docs flavour | `docx.test.ts`                                                        |
-| PowerPoint placeholders, groups, notes, Google | `pptx.test.ts`                                                        |
-| Pictures once each, cap, failures              | `store-images.test.ts`                                                |
-| Zones parked and settled by the editor's pass  | `build-article.test.ts`                                               |
-| Slide pages, scale, sizes                      | `build-deck.test.ts`                                                  |
-| No-wrap and autofit text boxes                 | `../packages/office-files/src/text-fit.test.ts`, `real-files.test.ts` |
-| Report lines                                   | `report.test.ts`                                                      |
-| End to end, sizes, errors                      | `index.test.ts`                                                       |
-| 100-page and 50-slide budgets                  | `office-import.perf.test.ts`                                          |
-| Deck details                                   | `slide-deck-pages.test.ts` (document)                                 |
-| Panel states, drop, choose, errors             | `FileImportPanel.test.tsx`, `ImportTabDialog.test.tsx`                |
+| Rule                                           | Test                                                                   |
+| ---------------------------------------------- | ---------------------------------------------------------------------- |
+| Zip read, stored and deflated, bounds          | `../packages/office-files/src/zip.test.ts`                             |
+| Zip bomb and lying sizes stop at the cap       | `../packages/office-files/src/zip.test.ts`                             |
+| DTD refused, entities, namespaces, caps        | `../packages/office-files/src/xml.test.ts`                             |
+| Legacy, wrong format, not a package            | `../packages/office-files/src/package.test.ts`                         |
+| Word mapping (spec table), Google Docs flavour | `docx.test.ts`                                                         |
+| PowerPoint placeholders, groups, notes, Google | `pptx.test.ts`                                                         |
+| Pictures once each, cap, failures              | `store-images.test.ts`                                                 |
+| Zones parked and settled by the editor's pass  | `build-article.test.ts`                                                |
+| Slide pages, scale, sizes                      | `build-deck.test.ts`                                                   |
+| No-wrap and autofit text boxes                 | `apps/editor/lib/office-import/text-fit.test.ts`, `real-files.test.ts` |
+| Report lines                                   | `report.test.ts`                                                       |
+| End to end, sizes, errors                      | `index.test.ts`                                                        |
+| 100-page and 50-slide budgets                  | `office-import.perf.test.ts`                                           |
+| Deck details                                   | `slide-deck-pages.test.ts` (document)                                  |
+| Panel states, drop, choose, errors             | `FileImportPanel.test.tsx`, `ImportTabDialog.test.tsx`                 |
 
 ## Assets and external resources
 

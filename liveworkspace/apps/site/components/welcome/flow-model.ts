@@ -7,7 +7,7 @@ import {
   skipStep,
   type OnboardingState,
   type OnboardingStep,
-} from '@liveworkspace/settings/onboarding';
+} from '@liveworkspace/platform-kit/onboarding';
 import type { OnboardingTelemetryAction, OnboardingTelemetryStep } from '@liveworkspace/telemetry';
 import type { BrandApp } from '@liveworkspace/brand';
 import { flowSteps, joinWords, STEP_LABELS, STEP_TELEMETRY } from '@/lib/onboarding';

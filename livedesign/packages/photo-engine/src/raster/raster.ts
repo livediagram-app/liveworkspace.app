@@ -77,14 +77,6 @@ export function copyInto(
   }
 }
 
-export function intersectRects(a: Rect, b: Rect): Rect | null {
-  const x = Math.max(a.x, b.x);
-  const y = Math.max(a.y, b.y);
-  const r = Math.min(a.x + a.width, b.x + b.width);
-  const btm = Math.min(a.y + a.height, b.y + b.height);
-  return r > x && btm > y ? { x, y, width: r - x, height: btm - y } : null;
-}
-
 export function unionRects(a: Rect | null, b: Rect | null): Rect | null {
   if (!a) return b;
   if (!b) return a;

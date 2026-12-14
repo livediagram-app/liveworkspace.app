@@ -22,7 +22,7 @@ test.describe('Toolbar strip drag', () => {
     await page.locator('[data-category-bar-button][aria-label="Office"]').click();
     await more(page).waitFor();
     await expect(placed(page, /^Chair$/)).toHaveCount(0);
-    const tile = more(page).getByRole('button', { name: 'Add Chair', exact: true }).first();
+    const tile = more(page).getByRole('button', { name: 'Chair', exact: true }).first();
     await expect(tile).toHaveAttribute('draggable', 'true');
     await tile.dragTo(page.locator(CANVAS), { targetPosition: { x: 300, y: 500 } });
     await expect(placed(page, /^Chair$/)).toHaveCount(1);

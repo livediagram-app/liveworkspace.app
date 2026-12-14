@@ -6,6 +6,7 @@ import { MenuErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import type { CanvasMenuActions } from './TabBar';
 import type { ConnectedTabMenu } from '@liveworkspace/workbench/components/connect/tab-connection';
 import type { TabFolderListProps } from '@liveworkspace/workbench/components/chrome/TabFolderList';
+import { TAB_MENU_BUTTON_CLASS } from '@liveworkspace/workbench/components/chrome/tab-shape';
 
 // The tab-bar ⋯ button: toggles the unified tab / canvas TabMenu anchored
 // to itself. Extracted from TabBar.tsx. Pure prop-based component.
@@ -18,6 +19,7 @@ export function EllipsisMenuButton({
   deleteWarning,
   canClearContent,
   locked,
+  title,
   folders,
   currentFolder,
   onMoveToFolder,
@@ -47,6 +49,8 @@ export function EllipsisMenuButton({
   deleteWarning?: string | undefined;
   canClearContent: boolean;
   locked: boolean;
+  // The tab's name, heading the menu's phone sheet.
+  title?: string;
   folders: TabFolderListProps['folders'];
   currentFolder: string | null;
   onMoveToFolder: TabFolderListProps['onMoveToFolder'];
@@ -79,7 +83,7 @@ export function EllipsisMenuButton({
         aria-haspopup="dialog"
         aria-expanded={open}
         data-tour-id="tab-menu-trigger"
-        className="relative flex h-6 w-6 touch-target items-center justify-center rounded text-current/70 transition hover:bg-white/40 hover:text-current"
+        className={TAB_MENU_BUTTON_CLASS}
       >
         <EllipsisGlyph />
       </button>
@@ -97,6 +101,7 @@ export function EllipsisMenuButton({
             onExport={onExport}
             onToggleLock={onToggleLock}
             locked={locked}
+            title={title}
             folders={folders}
             currentFolder={currentFolder}
             onMoveToFolder={onMoveToFolder}

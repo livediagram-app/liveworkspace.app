@@ -6,7 +6,7 @@
 
 import { serviceKeysHandler } from '@liveworkspace/api-kit/service-keys';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
-import { under } from '@liveworkspace/index-app/worker-http';
+import { under } from '@liveworkspace/platform-kit/worker-http';
 import { handleMock } from './billing/mock-routes';
 import { handleStripeWebhook } from './billing/stripe/webhook';
 import { handleBrowser } from './browser-routes';
