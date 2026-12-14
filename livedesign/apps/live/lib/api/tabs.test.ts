@@ -66,7 +66,7 @@ describe('flushDesignSavesBeacon', () => {
       {
         name: 'My diagram',
         tabs: [
-          { id: 't1', folder: 'f' },
+          { id: 't1', folder: 'f', folderColor: null },
           { id: 't2', folder: undefined },
         ],
       },
@@ -148,6 +148,21 @@ describe('flushDesignSavesBeacon', () => {
     const meta = calls.find((c) => c.url === '/api/designs/diag-1')!;
     expect(meta.init.method).toBe('PUT');
     expect(meta.init.keepalive).toBe(true);
+  });
+
+  it("keeps a folder's colour changed in the last moments: the meta PUT carries it as the debounced save does", () => {
+    flushDesignSavesBeacon({
+      ...base,
+      orderChanged: true,
+      changedTabs: [],
+      deletedIds: [],
+      tabs: [makeTab('t1', { folder: 'f', folderColor: 'red' }), makeTab('t2', { folder: 'g' })],
+    });
+    const meta = calls.find((c) => c.url === '/api/designs/diag-1')!;
+    expect(JSON.parse(sentText(meta.init)).tabs).toEqual([
+      { id: 't1', folder: 'f', folderColor: 'red' },
+      { id: 't2', folder: 'g', folderColor: null },
+    ]);
   });
 
   it('carries the share code header when present', () => {

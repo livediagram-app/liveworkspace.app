@@ -66,7 +66,7 @@ describe('flushProjectSavesBeacon', () => {
       {
         name: 'My diagram',
         tabs: [
-          { id: 't1', folder: 'f' },
+          { id: 't1', folder: 'f', folderColor: null },
           { id: 't2', folder: undefined },
         ],
       },

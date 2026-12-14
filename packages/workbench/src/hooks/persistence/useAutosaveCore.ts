@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { debugLog } from '../../lib/debug-log';
 import { tabListChanges } from '../../lib/peer-tab-list';
+import { metaTabEntries } from '../../lib/api/tab-calls';
 import { noteSaveFailing, noteTabTooLarge } from '../../lib/save-health';
 
 // Per-tab autosave (each product's docs/specs/006-*/per-tab-storage.md). Two effects: a debounced (600ms) save and
@@ -499,14 +500,8 @@ export function useAutosaveCore<
                 {
                   id: itemId,
                   name: itemName,
-                  // A foldered tab's colour too, null for Automatic (tab-folders.md "Persistence & realtime"); a loose
-                  // tab has none to send.
-                  tabs: tabs.map((t) => ({
-                    ...deps.metaTabFields?.(t),
-                    id: t.id,
-                    folder: t.folder,
-                    ...(t.folder ? { folderColor: t.folderColor ?? null } : {}),
-                  })),
+                  // A foldered tab's colour too, null for Automatic; the unload flush sends the same list.
+                  tabs: metaTabEntries(tabs, deps.metaTabFields),
                 },
                 sessionShareCode,
               ),

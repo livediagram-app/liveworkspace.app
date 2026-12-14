@@ -154,7 +154,8 @@ template's several tabs, an import, a duplicate) writes the order only once thos
 beside them, the order could land first and the new tabs, each taking the same place, came back after a reload
 sorted by id rather than as made (Project Planner's Overview before its Daily Standup). A new tab whose save failed
 does not hold the order back: the retried save writes the order again. The unload flush cannot wait and sends both
-at once, as before.
+at once, as before. Its order write carries the same tab list as the debounced save's (each foldered tab's colour, and what
+the editor adds to it), so a change made in the moments before the page closes is not dropped from it.
 
 ### A refused save stops; a failed save doesn't
 
