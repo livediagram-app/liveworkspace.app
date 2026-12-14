@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   frameDepthWithin,
   parseRoomFrame,
@@ -47,5 +48,36 @@ describe('frameDepthWithin', () => {
     expect(frameDepthWithin(`{"a":"${'['.repeat(50)}"}`, 1)).toBe(true);
     expect(frameDepthWithin('{"a":"\\"[[[[","b":[]}', 2)).toBe(true);
     expect(frameDepthWithin('{"a":"\\\\","b":[[]]}', 2)).toBe(false);
+  });
+});
+
+// The depth scan is one more pass over every frame, as cheap as the parse after it (about 0.4 ms for a 150 KB tab op
+// on a dev machine, against 1.8 to 3.2 ms to judge its elements); a cursor frame costs well under a microsecond.
+describe('parseRoomFrame cost', () => {
+  it('reads a frame-sized tab op and a burst of cursor frames within budget', () => {
+    const elements = Array.from({ length: 1400 }, (_, i) => ({
+      id: `e${i}`,
+      type: 'shape',
+      shape: 'square',
+      x: i,
+      y: i,
+      width: 10,
+      height: 10,
+      label: `Step ${i}`,
+    }));
+    const tab = JSON.stringify({
+      kind: 'op',
+      op: { kind: 'tab', tabId: 't', tab: { id: 't', name: 'T', elements } },
+    });
+    expect(tab.length).toBeLessThan(ROOM_FRAME_MAX_CHARS);
+    const cursor = '{"kind":"op","op":{"kind":"cursor","tabId":"t","x":1,"y":2}}';
+    const whole = cpuMsOf(() => {
+      for (let i = 0; i < 10; i++) parseRoomFrame(tab);
+    });
+    const burst = cpuMsOf(() => {
+      for (let i = 0; i < 10_000; i++) parseRoomFrame(cursor);
+    });
+    expect(whole).toBeLessThan(cpuBudgetMs(100));
+    expect(burst).toBeLessThan(cpuBudgetMs(100));
   });
 });
