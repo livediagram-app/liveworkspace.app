@@ -527,6 +527,11 @@ recurrence, in `@liveplanner/items` (`repeat.ts`): no other product repeats anyt
 
 - **Trash** is a status, `trash`, that no board shows (not in a column, not counted, not "not on this board", not
   on All Cards). A trashed item keeps the status it had under `trashedFrom`.
+- **The button shows only while the Trash holds a card** (owner, 2026-12-13: "don't show trash down by Card Types if
+  trash is empty"; the rule the workspace's Trash tab follows). With no trashed card the strip is Find a Card and Card
+  Types alone, and the folded More Card Tools menu has no Trash row; the first card trashed brings the button back.
+  Emptying the Trash, or restoring its last card, hides it and closes its panel if open, focus moving to Card Types. A
+  dragged card still gets the **Drop to Trash** target when the Trash is empty, so trashing by drag always works.
 - In Plan mode a **Trash** button leads the bottom-right cluster's Plan strip, on its left before **Find a
   Card** and **Card Types** (not on a phone, whose cluster has no room for it, unless the strip is folded beside the Session strip, The Plan
   strip; a card's menu still sends it to the Trash), its count tucked into its corner (beside its name where the strip is named, The Plan strip); with a grey badge of how many cards
