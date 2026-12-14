@@ -9,7 +9,7 @@ import {
   notifyApiWrite,
   resetApiWriteListeners,
   subscribeApiWrites,
-} from '../../lib/api/write-signal';
+} from '@liveworkspace/workbench/lib/api/write-signal';
 import { useAfterApiWrite } from './useAfterApiWrite';
 
 beforeEach(() => {

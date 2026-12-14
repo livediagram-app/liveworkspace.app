@@ -67,7 +67,7 @@ in those editors. Each Canvas focuses its surface on mount through `hooks/canvas
 
 The palette and chrome components the editors carried in the same words are made the same way, each bound once at
 module scope in the editor's file at the old path, so its callers and its tree are as they were: the catalogue tabs
-(`components/palette/StickerPickerTab`, `IconPickerTab`, `TechPickerTab`, around the editor's drag types, IconButton,
+(`components/palette/StickerPickerTab` and `IconPickerTab`, around the editor's drag types, IconButton,
 artwork and `PaletteCategoryBrowser`, typed in `category-browser-types`), the Tools rows and groups
 (`PaletteToolRows`, `PaletteTileGroup`) and the strip's opener panel (`StripOpenerPanel`), typed on the editor's own
 tiles, actions and pending draw; the mode panels (`components/panels/LaserPanel`, `SpotlightPanel`, `EraserPanel`,

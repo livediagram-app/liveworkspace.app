@@ -1,4 +1,4 @@
-// An ATX heading's text as CommonMark reads it, for every product's Markdown readers (each product's
+// An ATX heading's text as CommonMark reads it, for livediagram's Markdown readers (its
 // docs/specs/020-import-export/markdown-import.md, livediagram's docs/specs/009-elements/mind-node.md "Edit Outline"):
 // its closing sequence dropped. A run of `#` at the end (trailing spaces aside) that is the whole text or follows a
 // space or tab closes the heading, so `Section ##` reads "Section", `#` reads "" and `C#` keeps its `#`.

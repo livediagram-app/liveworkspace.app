@@ -81,7 +81,7 @@ Every reader is a hand-written walk with caps (no schema library), shared by the
 - The editor: `lib/plan-cards/` (shapes, arrows, lanes and dates read into `PlanMakeCard`s; the offers a plan-drawn tab
   makes), `components/plan-cards/` (the entries, the dialog host, the dialog and the changes pill). The dialog is
   livediagram's own (one app makes plan cards), built from the workbench's Send to Plan parts (`SendPlanList`,
-  `send-memory`, `send-store`) and the hero art in `packages/ui` (`dialog-hero-art/make-plan-cards`).
+  `send-memory`, `send-store`) and its hero art beside it (`components/plan-cards/MakePlanCardsHeroArt.tsx`).
 
 ## Performance
 

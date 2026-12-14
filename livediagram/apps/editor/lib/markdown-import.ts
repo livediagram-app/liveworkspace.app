@@ -28,7 +28,7 @@ import {
   type TableElement,
   type Tab,
 } from '@livediagram/document';
-import { atxHeadingText } from '@liveworkspace/model-core/markdown-heading';
+import { atxHeadingText } from '@livediagram/document';
 import type { ImportOutcome } from './import-tab';
 import { getTheme, recolourElementsForTheme } from './themes';
 

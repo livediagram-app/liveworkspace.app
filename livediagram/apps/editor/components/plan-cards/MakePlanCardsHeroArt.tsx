@@ -2,7 +2,13 @@
 // cards. A faint grid fades in from the title's side; in the bottom right two shapes joined by an arrow stand on the
 // left, and on the right two cards rise from the band's edge, an accent badge between them holding a plus, its ring
 // spreading twice, motion allowing. The title mark is a shape with an arrow into a card.
-import { HERO_MOTION, HERO_PLACE, HERO_SVG, heroTexture, type HeroArt } from '../hero-art';
+import {
+  HERO_MOTION,
+  HERO_PLACE,
+  HERO_SVG,
+  heroTexture,
+  type HeroArt,
+} from '@liveworkspace/ui/dialog-hero';
 
 /** A square shape, an arrow, and a card with two lines, in the accent. */
 export const MAKE_PLAN_CARDS_GLYPH = (

@@ -1,4 +1,4 @@
-import { createTechPickerTab } from '@liveworkspace/workbench/components/palette/TechPickerTab';
+import { createTechPickerTab } from '@/components/palette/tech-picker-tab-factory';
 import { TECH_ICON_DND_MIME } from '@/lib/dnd-mime';
 import { IconButton } from '@/components/palette/palette-controls';
 import { TechIconArt } from '@liveworkspace/workbench/components/primitives/tech-icon-glyph';

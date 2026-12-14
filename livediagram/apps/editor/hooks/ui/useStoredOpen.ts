@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useLocalStorageValue, writeLocalStorageValue } from './useLocalStorageValue';
+import {
+  useLocalStorageValue,
+  writeLocalStorageValue,
+} from '@liveworkspace/workbench/hooks/ui/useLocalStorageValue';
 
 // A disclosure's open state, remembered in this browser: an optional section that starts closed (or open) and stays
 // the way the person last left it, through page reloads, until they flip it again (livediagram's palette groups,

@@ -1,7 +1,11 @@
 // The import report: tallies per image element and the Import dialog's copy
 // (docs/specs/020-import-export/import-image-pipeline.md "The report").
 
-import { IMPORT_IMAGE_FAILURES, type ImportImageFailure, type ImportImageReport } from './types';
+import {
+  IMPORT_IMAGE_FAILURES,
+  type ImportImageFailure,
+  type ImportImageReport,
+} from '@liveworkspace/workbench/lib/import-images/types';
 
 const FAILURE_SENTENCES: Record<ImportImageFailure, string> = {
   'missing-bytes': "The file didn't include the image data.",

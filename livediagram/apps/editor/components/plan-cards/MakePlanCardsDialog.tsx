@@ -15,7 +15,7 @@ import { Tooltip } from '@livediagram/ui';
 import { Button, DialogFooter, SegmentedToggle, Select } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
-import { makePlanCardsHeroArt } from '@liveworkspace/ui/dialog-hero-art/make-plan-cards';
+import { makePlanCardsHeroArt } from '@/components/plan-cards/MakePlanCardsHeroArt';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import {
   SendPlanList,

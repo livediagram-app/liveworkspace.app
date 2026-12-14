@@ -3,8 +3,12 @@
 // and knowledgebase, and a press opens the page in a new browser tab.
 import { createElement, type JSX } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
-import { workbench } from '../../bindings';
-import { openSentPage, sentPageWords, useKnowledgeSends } from './knowledge-send-store';
+import { workbench } from '@liveworkspace/workbench/bindings';
+import {
+  openSentPage,
+  sentPageWords,
+  useKnowledgeSends,
+} from '@liveworkspace/workbench/components/send-to-knowledge/knowledge-send-store';
 
 function KnowledgeLogoGlyph({ size = 12 }: { size?: number } = {}): JSX.Element {
   return createElement(BrandMark, {

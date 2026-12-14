@@ -114,7 +114,7 @@ refuses answers 429 `ai_credits_used` and the summary is dropped; the service re
 | `knowledge-send-store.ts`     | The open item's sends, by element: read on open and after a send                                                                                      |
 | `knowledge-received-store.ts` | A knowledgebase's received sends, by place link, for the page's chips                                                                                 |
 | `article-received.ts`         | The ProseMirror plugin drawing the Sent From chip                                                                                                     |
-| `sent-knowledge-indicator.ts` | The canvas indicator's glyph and hook                                                                                                                 |
+| `sent-knowledge-indicator.ts` | The canvas indicator's glyph and hook (livediagram's alone, so in `livediagram/apps/editor/components/send-to-knowledge/`)                            |
 | `KnowledgeWhere.tsx`          | Knowledgebase list, Existing Page (tree, search, Where) or New Page (title, parent)                                                                   |
 | `KnowledgePreview.tsx`        | The preview: heading, summary rendered (or a text area under Edit), picture, Sent From                                                                |
 | `SendToKnowledgeDialog.tsx`   | The picker (a selection's `capture`, or an answer's `words`); loaded on its first open                                                                |

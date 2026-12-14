@@ -4,8 +4,8 @@
 // A default only: it is set when the arrow is made, the arrow's own switch turns it off, and arrows already
 // stored keep what they have.
 
-import { isFlowchartStep } from './flowchart';
-import type { Element } from './element';
+import { isFlowchartStep } from '@liveworkspace/element-model/flowchart';
+import type { Element } from '@liveworkspace/element-model/element';
 
 /** Whether a new arrow whose start is pinned to `from` starts exactly on its anchor: from a mind node or a flowchart step. */
 export function startsAtExactAnchor(from: Element | null | undefined): boolean {

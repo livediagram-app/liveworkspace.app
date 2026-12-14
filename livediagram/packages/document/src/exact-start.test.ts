@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { startsAtExactAnchor } from './exact-start';
-import { createShape } from './testing/elements';
-import { createFlowchartStart, planFlowchartStep } from './testing/flowchart';
-import { MIND_GROW, MIND_MAP } from './testing/mind';
-import type { Element, ShapeElement } from './element';
+import { createShape } from '@liveworkspace/element-model/testing/elements';
+import {
+  createFlowchartStart,
+  planFlowchartStep,
+} from '@liveworkspace/element-model/testing/flowchart';
+import { MIND_GROW, MIND_MAP } from '@liveworkspace/element-model/testing/mind';
+import type { Element, ShapeElement } from '@liveworkspace/element-model/element';
 
 // docs/specs/008-canvas/arrow-anchors.md "In mind maps and flowcharts it is on by default".
 
