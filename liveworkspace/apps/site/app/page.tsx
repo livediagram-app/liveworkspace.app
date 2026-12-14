@@ -38,9 +38,9 @@ export default function Home() {
     <>
       <Header share />
       <main>
-        {/* Fills the first screen less a 9rem peek, so the tour band shows under it (site.md "The front door",
-            Height). */}
-        <section className="hero-tall relative overflow-hidden [--hero-tall-header:64px] [--hero-tall-peek:9rem]">
+        {/* Fills the first screen less a 9rem peek, so the tour band shows under it, up to a 40rem cap so a big
+            screen's hero holds its words and orbit, not empty bands (site.md "The front door", Height). */}
+        <section className="hero-tall relative overflow-hidden [--hero-tall-header:64px] [--hero-tall-peek:9rem] [--hero-tall-cap:40rem]">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.12),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.12),transparent_70%)] dark:bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.16),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.18),transparent_70%)]"
