@@ -125,9 +125,6 @@ export const bitWidth = (b: Bit): number =>
 export type CardFaceContext = {
   palette: PlanPalette;
   types?: readonly ItemTypeDef[];
-  // A field list of the caller's own: a built-in shows only when it lists it. Absent (a board, a card element), every
-  // card field the size allows, the type's Display choosing, as on the canvas.
-  boardFields?: readonly CardField[];
   size?: CardSize;
   items?: ReadonlyMap<string, Item>;
   // The board's done columns, for a Calculated field's Children Done (docs/specs/026-plan/item-types.md "Calculated

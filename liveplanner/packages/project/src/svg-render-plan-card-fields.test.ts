@@ -120,12 +120,4 @@ describe('an exported card face', () => {
     const none = planCardFace(card({ title: 'Plain' }), 0, 0, 260, { palette }).svg;
     expect(none).not.toContain('scale(0.46)');
   });
-
-  it('still narrows to a caller’s own field list when given one', () => {
-    const palette = planPalette('light');
-    const face = planCardFace(everything, 0, 0, 300, { palette, boardFields: ['labels'] }).svg;
-    expect(face).toContain('Launch');
-    expect(face).not.toContain('Est 5');
-    expect(face).not.toContain('>High</text>');
-  });
 });

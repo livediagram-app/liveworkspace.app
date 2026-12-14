@@ -63,7 +63,7 @@ describe('Age on an exported card', () => {
   });
 
   it('follows the type’s Display alone, whatever the board’s old field list says', () => {
-    expect(face(card(2), { boardFields: ['key'] })).toContain('>2d<');
+    expect(face(card(2))).toContain('>2d<');
     // A type that does not place it draws none.
     expect(planCardFace(card(2), 0, 0, 260, { palette, isDone, now: NOW }).svg).not.toMatch(
       />\d+d</,
