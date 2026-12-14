@@ -570,6 +570,10 @@ is read forgivingly, so a list pasted from elsewhere works:
 - Bold (`**bold**` or `__bold__`), italic (`_italic_` or `*italic*`) and underline
   (`<u>underline</u>`) become the node's formatting. Other inline Markdown is stripped, keeping
   its text: `` `code` ``, links and task boxes (`[ ]`, `[x]`).
+- A node's text that starts like a marker (`1. Goals`, `- draft`, `# 1`, a lone `-`) is written with that marker
+  escaped as Markdown escapes it (`1\. Goals`, `\- draft`, `\# 1`), on its first line and on every further line, and
+  an escaped marker at the start of a line reads as its text. So the root line keeps its words whole and a further
+  line is never read as a new node.
 - An outline whose root row is empty can't be saved: Save is disabled, with "Write the root first".
 
 **Saving** applies the whole outline to the map, as one change (one undo step):
