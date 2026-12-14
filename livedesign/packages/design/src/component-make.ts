@@ -145,7 +145,11 @@ export function makeComponent(
       const to = inside(bare.to) ? bare.to : freeAt(bare.to);
       return { ...bare, from: shift(from), to: shift(to) };
     }
-    return { ...bare, x: bare.x - frame.x, y: bare.y - frame.y };
+    // A badge or pointer note whose host stays outside is let go: a main naming a tab element would put it back on
+    // that host in every edit session, moving it in every instance.
+    const host = (bare as { attachedTo?: unknown }).attachedTo;
+    const own = typeof host === 'string' && !selected.has(host) ? detachChip(bare) : bare;
+    return { ...own, x: own.x - frame.x, y: own.y - frame.y };
   });
   const component: DesignComponent = {
     id: opts.componentId,
