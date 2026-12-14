@@ -6,12 +6,10 @@ import {
   chain,
   IDENTITY,
   invert,
-  isAffine,
   multiply,
   quadToQuad,
   rotate,
   scale,
-  skew,
   transformedBounds,
   translate,
 } from './matrix';
@@ -31,7 +29,6 @@ describe('matrices', () => {
     const r = apply(rotate(Math.PI / 2), { x: 1, y: 0 });
     expect(r.x).toBeCloseTo(0);
     expect(r.y).toBeCloseTo(1);
-    expect(isAffine(skew(0.1, 0))).toBe(true);
     expect(transformedBounds(rotate(Math.PI / 4), 10, 10).width).toBe(16);
   });
   it('maps a quad to a quad', () => {
@@ -53,7 +50,6 @@ describe('matrices', () => {
       expect(p.x).toBeCloseTo(t.x, 6);
       expect(p.y).toBeCloseTo(t.y, 6);
     });
-    expect(isAffine(h)).toBe(false);
     expect(
       quadToQuad(
         from,

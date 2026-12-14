@@ -17,7 +17,7 @@ import {
   cornerRadiusPx,
 } from '@liveworkspace/model-core/border-style';
 import { defaultFillColor } from './colors';
-import { rotatePoint, type Point } from '@liveworkspace/model-core/geometry-primitives';
+import type { Point } from '@liveworkspace/model-core/geometry-primitives';
 import type { Element, ShapeElement } from './index';
 import { SHAPE_GEOMETRY_KINDS } from './shape-kind';
 import {
@@ -33,7 +33,6 @@ import {
   PATH_CURVE_SEGMENTS,
   svgPathSubpaths,
 } from '@liveworkspace/model-core/svg-path-outline';
-import { insidePolygon, segmentDistance } from './segment-geometry';
 
 type HitLine = { readonly points: readonly Point[]; readonly closed: boolean };
 
@@ -59,11 +58,6 @@ const DRAWN_KINDS: ReadonlySet<ShapeKind> = new Set(SHAPE_GEOMETRY_KINDS);
 export const CSS_DEFAULT_RADIUS_PX = 8;
 // The parts that take the element's fill: one table for every product (shape-geometry).
 export { FILLED_ROLES };
-// No drawn outline reaches further from the centre than this many half
-// diagonals of its box (the speech bubble's tail hangs to 120% of the height),
-// so a brush beyond it is skipped without building the outline.
-const OUTLINE_REACH_FACTOR = 1.5;
-
 /** Whether the whiteboard picks this element by its drawn outline rather than its box. */
 export function pickedByOutline(el: Element): el is ShapeElement {
   return el.type === 'shape' && (CSS_OUTLINE_KINDS.has(el.shape) || DRAWN_KINDS.has(el.shape));
@@ -241,48 +235,4 @@ export function shapeHitOutline(el: ShapeElement): ShapeHitOutline {
   }
   outlines.set(el, outline);
   return outline;
-}
-
-const round = (v: number) => Math.round(v * 100) / 100;
-
-/** The lines as one SVG path `d`, each a subpath, the closed ones closed. */
-export function hitOutlinePathData(lines: readonly HitLine[]): string {
-  return lines
-    .filter((line) => line.points.length > 0)
-    .map(
-      (line) =>
-        line.points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${round(p.x)} ${round(p.y)}`).join(' ') +
-        (line.closed ? ' Z' : ''),
-    )
-    .join(' ');
-}
-
-/**
- * True when a brush of radius `r` swept from `a` to `b` (canvas coords) touches
- * the shape where it is drawn: within `r` of its line, or on its visible fill.
- */
-export function shapeTouchesBrush(el: ShapeElement, a: Point, b: Point, r: number): boolean {
-  const centre = { x: el.x + el.width / 2, y: el.y + el.height / 2 };
-  const toLocal = (p: Point): Point => {
-    const q = el.rotation ? rotatePoint(p, centre, -el.rotation) : p;
-    return { x: q.x - el.x, y: q.y - el.y };
-  };
-  const la = toLocal(a);
-  const lb = toLocal(b);
-  const mid = { x: el.width / 2, y: el.height / 2 };
-  const bound = (Math.hypot(el.width, el.height) / 2) * OUTLINE_REACH_FACTOR;
-  const { lines, fills, halfWidth } = shapeHitOutline(el);
-  const reach = r + halfWidth;
-  if (segmentDistance(la, lb, mid, mid) > bound + reach) return false;
-  for (const { points, closed } of lines) {
-    if (points.length === 1 && segmentDistance(la, lb, points[0]!, points[0]!) <= reach) {
-      return true;
-    }
-    const last = closed ? points.length : points.length - 1;
-    for (let i = 0; i < last; i++) {
-      const next = points[(i + 1) % points.length]!;
-      if (segmentDistance(points[i]!, next, la, lb) <= reach) return true;
-    }
-  }
-  return fills.some((fill) => insidePolygon(la, fill) || insidePolygon(lb, fill));
 }

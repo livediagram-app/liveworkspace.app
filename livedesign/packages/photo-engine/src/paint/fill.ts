@@ -3,7 +3,7 @@
 // drawn onto a layer by a blend mode and opacity within the selection.
 import { blendSpan } from '../colour/blend';
 import type { BlendMode, Gradient, GradientStyle, Point } from '../model/types';
-import { maskBounds, type Mask8 } from '../raster/mask';
+import type { Mask8 } from '../raster/mask';
 import { createRaster, type Raster, type Rect } from '../raster/raster';
 import { antiAliasEdge, floodSelect } from '../select/flood';
 import { renderGradient } from './gradient';
@@ -101,24 +101,6 @@ export function bucketRegion(
       }
   }
   return region;
-}
-
-/** The Paint Bucket: the area like the pixel at `p` (sampled from `sample`, the layer or the
- *  composite, both photo-sized from (0, 0)) filled on `layer` (at `at`), within the selection. Answers
- *  the filled area's bounds, or null when nothing was filled. */
-export function bucketFill(
-  layer: Raster,
-  at: Point,
-  sample: Raster,
-  p: Point,
-  colour: readonly number[],
-  { mode = 'normal', opacity = 1, ...rest }: BucketOptions = {},
-): Rect | null {
-  const region = bucketRegion(sample, p, rest);
-  const b = maskBounds(region);
-  if (!b) return null;
-  blendOnto(layer, at, colourRaster(b, colour), b, mode, opacity, region);
-  return b;
 }
 
 /** The Gradient tool: the gradient from `from` to `to` drawn over the selection (else the whole

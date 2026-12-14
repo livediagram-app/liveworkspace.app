@@ -22,7 +22,6 @@ import {
   applyLut,
   composeLuts,
   identityLut,
-  isIdentityLut,
   linearToSrgb,
   lutFromCurve,
   srgbToLinear,
@@ -329,9 +328,9 @@ describe('colour adjustments', () => {
 describe('tables', () => {
   it('compose, identity and apply', () => {
     const id = identityLut();
-    expect(isIdentityLut(id)).toBe(true);
+    expect([...id]).toEqual(Array.from({ length: 1024 }, (_, i) => i % 256));
     const inv = lutFromCurve((v) => 1 - v);
-    expect(isIdentityLut(composeLuts(inv, inv))).toBe(true);
+    expect([...composeLuts(inv, inv)]).toEqual([...id]);
     const r = solidRaster(1, 1, [10, 20, 30, 40]);
     applyLut(r, inv);
     expect([...r.data]).toEqual([245, 235, 225, 40]);

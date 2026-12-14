@@ -70,10 +70,6 @@ export function invert(m: Matrix): Matrix | null {
   ];
 }
 
-export function isAffine(m: Matrix): boolean {
-  return Math.abs(m[6]) < 1e-12 && Math.abs(m[7]) < 1e-12 && Math.abs(m[8] - 1) < 1e-12;
-}
-
 function solve8(A: number[][], bvec: number[]): number[] | null {
   const n = 8;
   const M = A.map((row, i) => [...row, bvec[i]!]);

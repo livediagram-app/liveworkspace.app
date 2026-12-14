@@ -101,20 +101,6 @@ export function siblingsOf(
   return layers.filter((l) => l.parent === parent);
 }
 
-/** The base a clipped layer clips to: the nearest unclipped sibling under it. */
-export function clipBaseOf(layers: readonly PhotoLayer[], id: string): PhotoLayer | undefined {
-  const at = layers.findIndex((l) => l.id === id);
-  if (at < 0 || !layers[at]!.clip) return undefined;
-  const parent = layers[at]!.parent;
-  for (let i = at - 1; i >= 0; i--) {
-    const l = layers[i]!;
-    // Skip a sibling group's descendants: they sit between it and us, but are not siblings.
-    if (l.parent !== parent) continue;
-    if (!l.clip) return l;
-  }
-  return undefined;
-}
-
 /** The layer's depth: 0 at the top level. */
 export function depthOf(layers: readonly PhotoLayer[], id: string): number {
   return ancestorIds(layers, id).length;
