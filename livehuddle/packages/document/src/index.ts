@@ -303,7 +303,6 @@ export * from './selection-mode';
 export * from './placed-kinds';
 export * from './behaviour-skin';
 export * from './comments';
-export * from './collab-index-rows';
 export * from '@liveworkspace/element-model/comment-thread';
 // The whole-document `livehuddle.document` envelope and the per-tab JSON and Markdown export (the editor, the
 // Drive mirror and the CLI's pull files).

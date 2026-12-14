@@ -12,13 +12,11 @@ Scope, by file:
 | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | `../packages/model-core/src/shape-marker.ts`                   | `ShapeMarker`, `SHAPE_MARKERS` (offer order)                               |
 | `packages/document/src/element-types.ts`                       | `ShapeElement.marker`, `ShapeElement.markerSize`                           |
-| `packages/document/src/collab-shapes.ts`                       | `supportsMarkers`: the menu gate, beside `hasOwnFace`                      |
 | `../packages/workbench/src/components/canvas/ShapeMarker.tsx`  | `ShapeMarkerGlyph`, `MARKER_LABELS`, the circle fills                      |
 | `apps/editor/components/canvas/shape-inline-icon-layout.tsx`   | `ShapeInlineIconLayout`: marker + label group, `MARKER_FIXED_PX`           |
 | `apps/editor/components/canvas/BoxedElementView.tsx`           | Resolves `marker` (none for self-drawing shapes)                           |
 | `apps/editor/components/canvas/ElementFaceRouter.tsx`          | Inline layout for an icon or a marker, after the face branches             |
 | `apps/editor/components/palette/MultiSelectionContextMenu.tsx` | Multi-selection gate `markerSrc`                                           |
-| `apps/editor/lib/style-presets.ts`                             | `applyMarkerToEl`, `applyMarkerSizeToEl`                                   |
 | `livediagram/apps/editor/hooks/canvas/useStylePreview.ts`      | `previewMarker` / `commitMarker`, `previewMarkerSize` / `commitMarkerSize` |
 | `apps/editor/hooks/canvas/useShapeStyleSetters.ts`             | `setMarkerSelected`, `setMarkerSizeSelected`                               |
 | `apps/editor/lib/editor-commands-selection.ts`                 | Command-palette "Add … Marker" / "Clear Marker" [QE12]                     |
@@ -59,6 +57,8 @@ max(16, min(min(w, h) * 0.32, 48))`; fixed buckets from `MARKER_FIXED_PX` (sm 12
 
 ### Menu
 
+Gone from livehuddle with the Text flyout ([Element looks](../../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)), its gate (`supportsMarkers`) and setters with it; the command palette's marker commands below remain. What follows records the menu as livediagram has it.
+
 1. Single element: `showMarkers = target.type === 'shape' && supportsMarkers(target.shape) &&
 hasText`, `hasText` = trimmed label non-empty or the element is being edited.
    `supportsMarkers(kind) = !isSelfDrawingShape(kind) && !hasOwnFace(kind)`; it admits the web
@@ -94,9 +94,6 @@ export function ShapeMarkerGlyph(props: {
   size: number;
   color?: string; // checkbox tint; defaults to currentColor
 }): JSX.Element;
-export function supportsMarkers(kind: ShapeKind): boolean;
-export function applyMarkerToEl(el: Element, marker: ShapeMarker | null): Element;
-export function applyMarkerSizeToEl(el: Element, size: TextSize): Element;
 ```
 
 Both apply helpers and `setShapeFieldSelected` write to any shape, self-drawing kinds included

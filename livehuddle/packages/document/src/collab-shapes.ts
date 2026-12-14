@@ -57,8 +57,7 @@ const isRetiredKind = (kind: string): boolean => !SHAPE_KINDS.has(kind);
 // plain title (the seating, the buttons, the portal, and a
 // retired element's placeholder): the editor's ElementFaceRouter hands them
 // the label string, never the aligned label node, so text alignment has
-// nothing to move on them. Kept here, beside the kind predicates, so the
-// router's list and the text-align gate below can't drift apart.
+// nothing to move on them. Kept here, beside the kind predicates.
 export function hasOwnFace(kind: ShapeKind): boolean {
   return (
     kind === 'chair' ||
@@ -76,25 +75,4 @@ export function hasOwnFace(kind: ShapeKind): boolean {
 // element (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements": it takes no typed label).
 export function opensInlineLabelEditor(kind: ShapeKind): boolean {
   return !isSelfDrawingShape(kind) && !isRetiredKind(kind);
-}
-
-// Whether text alignment does anything on this kind: not a self-drawing kind
-// (no label at all) and not one with its own face (the label is a fixed
-// title). An icon keeps it: its alignment places the caption above, below or
-// beside the glyph, and the glyph moves to make room
-// (docs/specs/010-palette/technology-icons.md "caption's alignment"); left out, an
-// icon's caption could never be moved. The one gate for both the context menu
-// and the quick style panel. Web components (banner, callout, header) and
-// pages keep it: they render the aligned label.
-export function supportsTextAlign(kind: ShapeKind): boolean {
-  return !isSelfDrawingShape(kind) && !hasOwnFace(kind);
-}
-
-// Whether shape markers (docs/specs/009-elements/shape-markers.md) do anything on this kind: a marker
-// decorates the label, so not on a self-drawing kind (no label) and not on one
-// with its own face (the label is a fixed title the face draws, and a marker
-// never shows on it). The one gate for the single-element and multi-selection
-// menus.
-export function supportsMarkers(kind: ShapeKind): boolean {
-  return !isSelfDrawingShape(kind) && !hasOwnFace(kind);
 }
