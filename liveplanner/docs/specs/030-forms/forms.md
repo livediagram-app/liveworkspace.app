@@ -272,6 +272,23 @@ an hour). A plan's form pictures are among the pictures it reports to the media 
 data), so a picture a form still shows is never swept. A plan kept only in this browser says pictures come once it is
 synced.
 
+<a id="a-tab-scoped-editors-pictures"></a>**A tab-scoped Editor's pictures**: the plan serves a picture any of a tab's
+data names (`"imageId"`, the cover's, a Picture block's, or an element's on any kind of tab) to a link scoped to that
+tab, and to the form link. So a save from an Editor on a link to one tab (the whole-tab save, a delta save, a
+changeset, a revert, an agent's form write) may name only a picture its tab already shows (through its own data or a
+card it shows) or one the writer uploaded (the media service names them its owner), as a card write may
+([What a tab-scoped writer places](../026-plan/items.md#what-a-tab-scoped-writer-places)). Any other picture the plan
+holds a grant for (one only another tab, or a card the tab doesn't show, places) is taken out of the editor's save (a
+cover or Picture block loses its picture, an image element keeps its place empty) and refuses a changeset, a revert and
+an agent's form write (`403 foreign_image`). An id the plan holds no grant for serves nothing and passes; an id the tab
+already held passes, so a save that leaves its pictures alone never asks. The room holds the same line live, since an
+unscoped Editor on the tab saves a scoped Editor's op as its own: it drops a scoped session's op (an element, a whole
+tab, a `tab-meta` patch: wherever it names an `imageId`) naming a picture the plan holds a grant for and places
+somewhere (a card, or any tab's data) that the session's tab does not show (`scopedNamesForeignImage` in
+`apps/api/src/plan-room/plan-room-doors.ts`). The room knows no person, so a picture placed nowhere yet relays (the
+sender's fresh upload); known limit: a granted picture no tab or card places any more, named by a scoped op, still
+reaches an unscoped peer's save. A whole-plan grant's saves are not checked.
+
 ### A default answer
 
 A question that is not Required may have a **Default Answer** (`fallback`): its answer when the respondent leaves it

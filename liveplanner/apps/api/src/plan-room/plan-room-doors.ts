@@ -13,6 +13,7 @@ import {
   itemAgentOf,
 } from '@liveworkspace/index-app';
 import { getTab, planHasTab } from '../db/tabs';
+import { RoomScopedStructure, cachedStoredTab } from '../room-scoped-structure';
 import { itemIdsShownOnTab, tabShowsEveryCard } from '@liveplanner/items';
 import { drawPlan } from '../thumbnail';
 import { planShares, type ShareAnswer, type ShareMessage } from './tab-shares';
@@ -63,14 +64,10 @@ import { ensureSchema, noteWrite } from './plan-room-content';
 import { closeSessionsOfChangedLink } from './plan-room-sockets';
 import { clearAgentsFor } from './plan-room-presence';
 import { admitAfterPurge } from './plan-room-purged';
-import { json, notFound, PUT_AWAY_ANSWERS } from '../responses';
+import { notFound, PUT_AWAY_ANSWERS } from '../responses';
 
 // What the export door answers a drawing as.
 const SVG_CONTENT_TYPE = 'image/svg+xml; charset=utf-8';
-
-// A public form link's door (routes/forms.ts): `/api/forms/<code>` and everything under it.
-const isFormLinkRequest = (request: Request) =>
-  new URL(request.url).pathname.startsWith('/api/forms/');
 
 export async function route(
   room: PlanRoom,
@@ -90,10 +87,6 @@ export async function route(
     const away = putAwayGate(await room.takeGrantStanding(identity.grant), PUT_AWAY_ANSWERS);
     if (away) return away;
   }
-  // A form link on a plan in the Trash or archived is a miss like any other (docs/specs/030-forms/forms.md "Abuse and
-  // limits"): its form, pictures, responses and reports all answer form_not_found until the plan is back.
-  if (room.standing.putAway && isFormLinkRequest(request))
-    return json({ error: 'form_not_found' }, { status: 404 });
   const community = await communityOf(room, planId);
   const writesBefore = room.writes;
   const response = await answerPlanRequest(
@@ -329,6 +322,48 @@ export async function shownToTab(
   return [...new Set(imageIds)].filter(
     (id) =>
       planServesImage(sql, planId, id, onlyCards) || formServesImage(sql, planId, id, tabScope),
+  );
+}
+
+// Whether a tab-scoped session's op naming `imageIds` reaches beyond its tab (docs/specs/030-forms/forms.md "A
+// tab-scoped Editor's pictures"): an unscoped peer on the tab saves the op as its own, so the room drops one naming a
+// picture the plan holds a grant for, places somewhere (a card, or any tab's data) and the scoped tab does not show.
+// The room knows no person: a granted picture placed nowhere yet (the sender's fresh upload) passes. A plan never
+// started holds none, and asking does not start it.
+export async function scopedNamesForeignImage(
+  room: PlanRoom,
+  planId: string,
+  tabScope: string,
+  imageIds: readonly string[],
+): Promise<boolean> {
+  if (room.holdsNothing() || imageIds.length === 0) return false;
+  room.bindPlan(planId);
+  ensureSchema(room);
+  return namesForeignPicture(room.requireEnv(), room.state.storage.sql, planId, tabScope, imageIds);
+}
+
+// The room's gate for a scoped session's ops (room-scoped-structure.ts): its tab's structure, then its pictures.
+export function roomScopedStructure(room: PlanRoom): RoomScopedStructure {
+  return new RoomScopedStructure(cachedStoredTab(room.roomEnv), (planId, scope, ids) =>
+    scopedNamesForeignImage(room, planId, scope, ids),
+  );
+}
+
+// The check itself, over the plan's SQL: the grant (a key lookup), then what the tab shows, then, for the rest only,
+// whether any card or tab places it.
+export async function namesForeignPicture(
+  env: PlanEnv,
+  sql: Parameters<typeof planServesImage>[0],
+  planId: string,
+  tabScope: string,
+  imageIds: readonly string[],
+): Promise<boolean> {
+  const granted = planGrantedImages(sql, planId, imageIds);
+  if (granted.length === 0) return false;
+  const shown = new Set(await shownToTab(env, sql, planId, granted, tabScope));
+  return granted.some(
+    (id) =>
+      !shown.has(id) && (planServesImage(sql, planId, id) || formServesImage(sql, planId, id)),
   );
 }
 

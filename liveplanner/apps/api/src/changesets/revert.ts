@@ -14,6 +14,7 @@ import { readStoredTab } from './stored-tab';
 import { SUBMIT_ATTEMPTS, writtenFooter, type SubmitResult } from './submit';
 import { writeChangeset, type Author } from './write';
 import { structureChange, structureRefusal } from '../tab-structure';
+import { foreignImageRefusal, foreignTabImages } from '../routes/scoped-images';
 
 // A revert (docs/specs/024-agents/agent-changesets.md "Revert"): the changeset's inverse applied as
 // a new changeset by the reverter, leaving every element changed since and listing it as kept.
@@ -66,6 +67,16 @@ export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
     if (args.scope) {
       const why = structureChange(stored.tab, next, args.scope);
       if (why) return structureRefusal(why, where);
+      // Nor a picture beyond its tab (docs/specs/030-forms/forms.md "A tab-scoped Editor's pictures").
+      const foreign = await foreignTabImages(
+        env,
+        project.id,
+        args.scope,
+        args.author.id ?? '',
+        stored.tab,
+        next,
+      );
+      if (foreign.size > 0) return foreignImageRefusal();
     }
     const outcome = await writeChangeset(env, {
       projectId: project.id,

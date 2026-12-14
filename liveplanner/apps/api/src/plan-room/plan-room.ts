@@ -18,7 +18,7 @@ import { roomFetch } from './plan-room-fetch';
 import { DurableObject } from 'cloudflare:workers';
 import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@liveplanner/api-schema';
 import { RoomParticipantWrites } from '../room-participant';
-import { RoomScopedStructure, cachedStoredTab } from '../room-scoped-structure';
+import type { RoomScopedStructure } from '../room-scoped-structure';
 import { RoomLedgerStore } from '@liveworkspace/api-kit/room-ledger-store';
 import { LEDGER_RULES, type LedgerEntry, type TabLedger } from './plan-room-ledger';
 import { RoomSelectionStore } from '../room-selections';
@@ -83,6 +83,7 @@ import {
   removeConnectedTab,
   servesImage,
   imagesShownOnTab,
+  roomScopedStructure,
   grantedImages,
   mintUploadTicket,
   takeUploadTicket,
@@ -312,7 +313,7 @@ export class PlanRoom extends DurableObject<Env> {
     this.planViews = roomPlanViews(this);
     this.head = roomHead(this);
     this.participantWrites = roomParticipantWrites(this);
-    this.scopedStructure = new RoomScopedStructure(cachedStoredTab(this.roomEnv));
+    this.scopedStructure = roomScopedStructure(this);
     this.internal = roomInternal(this);
     this.selections = new RoomSelectionStore(state.storage);
     // The keepalive (see the hibernation notes above): answered by the runtime, never by this class. Absent from a
