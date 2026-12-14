@@ -36,18 +36,12 @@ const IMAGE = ['imageId', 'naturalWidth', 'naturalHeight', 'alt', 'credit'];
 
 const theirs = (el: Element, id: string): Element => ({ ...el, id, addedBy: THEM }) as Element;
 
-const root = theirs({ ...createShape('mind-node', 0, 0), label: 'Root' }, 'root');
 const SAMPLES: Sample[] = [
   { name: 'shape (square)', el: theirs(createShape('square', 0, 0), 'sq'), allowed: TEXT },
   {
     name: 'shape (Behaviour: session button)',
     el: theirs(createShape('session-button', 0, 0), 'sb'),
     allowed: [],
-  },
-  {
-    name: 'shape (mind node)',
-    el: theirs({ ...createShape('mind-node', 300, 0), mindParentId: 'root' }, 'mn'),
-    allowed: [...TEXT, 'x', 'y'],
   },
   { name: 'text', el: theirs(createText(0, 0), 'tx'), allowed: TEXT },
   {
@@ -81,10 +75,9 @@ const SAMPLES: Sample[] = [
   { name: 'video', el: theirs(createVideo(0, 0), 'vi'), allowed: TEXT },
   { name: 'arrow (free)', el: theirs(createArrow(0, 0, 100, 100), 'af'), allowed: TEXT },
   {
-    // Only the faces turn: the ends stay pinned to the same nodes (checked below).
-    name: 'arrow (mind connector)',
-    el: theirs(createPinnedArrow('root', 'e', 'mn', 'w'), 'ac'),
-    allowed: [...TEXT, 'from', 'to'],
+    name: 'arrow (pinned)',
+    el: theirs(createPinnedArrow('sq', 'e', 'sb', 'w'), 'ap'),
+    allowed: TEXT,
   },
 ];
 
@@ -99,11 +92,7 @@ function offers(stored: unknown): unknown[] {
 }
 
 function tabFor(sample: Sample): Tab {
-  const elements =
-    sample.el.id === 'mn' || sample.el.id === 'ac'
-      ? [root, ...(sample.el.id === 'ac' ? [SAMPLES[2]!.el] : []), sample.el]
-      : [sample.el];
-  return { id: 't', name: 't', elements };
+  return { id: 't', name: 't', elements: [sample.el] };
 }
 
 describe('the participant content rule never leaks', () => {
@@ -135,12 +124,6 @@ describe('the participant content rule never leaks', () => {
             ).toEqual(stored[key]);
           }
           if (r.changed) landed++;
-          // A connector's ends never move to another element.
-          if (sample.el.type === 'arrow' && sample.allowed.includes('from')) {
-            for (const end of ['from', 'to'] as const) {
-              expect((merged[end] as Bag).elementId).toEqual((stored[end] as Bag).elementId);
-            }
-          }
         }
       }
       // Not vacuous: something the list allows does land (a Behaviour allows nothing).
@@ -148,26 +131,24 @@ describe('the participant content rule never leaks', () => {
     });
   }
 
-  // A connector is addable only between two mind nodes on the tab, and this tab holds the root alone.
-  it('lets no add through but a sticky, text, image, or a mind node on a map', () => {
-    const tab = { id: 't', name: 't', elements: [root] } as Tab;
+  it('lets no add through but a sticky, text or image', () => {
+    const tab = { id: 't', name: 't', elements: [] } as Tab;
     const verdict = (el: Element) =>
       applyParticipantOp(tab, { kind: 'add', element: el, at: 1 }, ME).result;
     for (const s of SAMPLES) {
       const fresh = { ...(s.el as Bag) };
       delete fresh.addedBy;
       fresh.id = `new-${s.el.id}`;
-      const ok = ['sticky', 'text', 'image'].includes(s.el.type) || s.el.id === 'mn';
+      const ok = ['sticky', 'text', 'image'].includes(s.el.type);
       expect(verdict(fresh as Element), s.name).toBe(ok ? 'applied' : 'refused');
     }
   });
 
-  it("removes nothing of someone else's but a mind node or its connector", () => {
+  it("removes nothing of someone else's", () => {
     for (const s of SAMPLES) {
       const tab = tabFor(s);
       const r = applyParticipantOp(tab, { kind: 'remove', id: s.el.id }, ME);
-      const ok = s.el.id === 'mn' || s.el.id === 'ac';
-      expect(r.result, s.name).toBe(ok ? 'applied' : 'refused');
+      expect(r.result, s.name).toBe('refused');
     }
   });
 

@@ -99,14 +99,6 @@ describe('renderElementsToSvg under Sketch', () => {
     expect(inkLayer(svg)).toContain('<rect');
     expect(svg.indexOf(FILTERED)).toBeLessThan(svg.indexOf('data-finish="sketch"'));
   });
-
-  it("draws only a tab window's frame by hand", () => {
-    const tw = { ...createShape('tab-window', 0, 0), id: 'tw' } as Element;
-    const svg = renderElementsToSvg(tabOf([tw], 'sketch'));
-    const ink = inkLayer(svg);
-    expect(ink).toMatch(/^<g filter="url\(#lvd-sketch-face\)"><rect [^>]*fill="none"/);
-    expect(svg).not.toContain('visibility="hidden"');
-  });
 });
 
 describe('svgSketchArtDefs', () => {
@@ -136,22 +128,14 @@ describe('a face\'s words under Sketch (docs/specs/008-canvas/finish.md "Letteri
   const words = (kind: string) =>
     renderElementsToSvg(tabOf([{ ...createShape(kind as never, 0, 0), id: 'x' }], 'sketch'));
 
-  it('writes a checklist, a legend and an empty tab window by hand', () => {
-    for (const kind of ['checklist', 'legend', 'tab-window']) {
-      const svg = words(kind);
-      expect(svg, kind).not.toContain('font-family="system-ui');
-      expect(svg, kind).toMatch(/<text[^>]*font-family="[^"]*Kalam/);
-    }
-  });
-
   it('gives words that name no face the element’s, through its group', () => {
-    for (const kind of ['temperature', 'decision', 'session-button', 'picker']) {
+    for (const kind of ['session-button', 'picker']) {
       expect(words(kind), kind).toMatch(/<g font-family="[^"]*Kalam/);
     }
   });
 
   it('leaves a Flexible tab with no font to the default face', () => {
-    const svg = renderElementsToSvg(tabOf([{ ...createShape('temperature', 0, 0), id: 'x' }]));
+    const svg = renderElementsToSvg(tabOf([{ ...createShape('picker', 0, 0), id: 'x' }]));
     expect(svg).not.toContain('Kalam');
   });
 });

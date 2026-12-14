@@ -94,25 +94,6 @@ describe('graftLiveTabState collaborative fields (docs/specs/012-collaboration/c
     expect(card.pickerResult).toBe('Sam');
   });
 
-  it("keeps checklist ticks but undoes the rows' own edit", () => {
-    const live: ShapeElement = {
-      ...shape('list'),
-      checklistItems: [
-        { text: 'one', done: true },
-        { text: 'two', done: false },
-      ],
-    };
-    // The undone step renamed a row; the tick on 'one' came after it.
-    const snapshot: ShapeElement = {
-      ...shape('list'),
-      checklistItems: [{ text: 'one', done: false }],
-    };
-    const restored = graftLiveTabState([tab('t1', [live])], [tab('t1', [snapshot])]);
-    expect((restored[0]!.elements[0] as ShapeElement).checklistItems).toEqual([
-      { text: 'one', done: true },
-    ]);
-  });
-
   it('keeps a clear: answers the present no longer has stay gone', () => {
     const snapshot: ShapeElement = {
       ...shape('card'),

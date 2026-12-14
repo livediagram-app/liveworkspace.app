@@ -1,5 +1,5 @@
-// The shape element's field checks (validate.ts): its kind, the bounded data arrays of charts and
-// rails, and the closed sets and bounded rows of the content-carrying and collaborative kinds. Each
+// The shape element's field checks (validate.ts): its kind, the bounded data arrays of charts, and the closed
+// sets and bounded rows of the collaborative and Plan kinds. Each
 // check names its field and rule, so a refusal says which value to fix.
 // The helpers and the checks two or more products hold the same way are
 // @liveworkspace/element-model/shape-field-checks; this list keeps this product's order and its own checks.
@@ -18,19 +18,11 @@ import { RESPONSES_MAX, RESPONSE_VALUE_MAX } from './responses';
 import { COLLAB_ROUND_MAX, COMMENTS_MAX, isComment } from './element-deltas';
 import { CELL_THREADS_MAX, isCellKey } from './cell-comments';
 import {
-  DECISION_MAX_DRIVERS,
-  DECISION_MAX_TEXT,
-  isDecisionDate,
-  isDecisionStatus,
-} from './collab-shapes';
-import {
   type ElementValidationIssue,
   type FieldCheck,
   arrayRule,
   isBool,
-  isNonEmptyStr,
   isNum,
-  oneOfRule,
   stringRule,
 } from '@liveworkspace/model-core/validate-primitives';
 import { isRecord } from '@liveworkspace/model-core/is-record';
@@ -41,33 +33,12 @@ import {
   finite,
   flag,
   chartRowChecks,
-  CODE_CHECKS,
-  MIND_FLOW_CHECKS,
   CHART_LOOK_CHECKS,
-  FLOWCHART_CHECKS,
-  CARD_CHECKS,
-  POINTER_TIP_CHECK,
-  MIND_LOOK_CHECK,
-  STACK_CHECKS,
-  DIAGRAM_KEY_CHECKS,
-  SEQUENCE_CHECKS,
-  BOUNDARY_CHECK,
-  CONCEPT_CHECKS,
-  TAGS_CHECK,
-  ENTITY_FIELDS_CHECK,
-  STATS_CHECK,
-  WEB_LIST_CHECKS,
-  CHECKLIST_CHECK,
-  LEGEND_CHECK,
   shapeIssue,
 } from '@liveworkspace/element-model/shape-field-checks';
 
 // The refusal lists this product's tests compare with their sources.
-export {
-  ATTACH_POINTS_RULE,
-  CHART_PALETTE_IDS_RULE,
-  CHIP_LOOKS_RULE,
-} from '@liveworkspace/element-model/shape-field-checks';
+export { CHART_PALETTE_IDS_RULE } from '@liveworkspace/element-model/shape-field-checks';
 
 // A Plan card's sizes (PlanCardRef.size): the same two as @liveplanner/items' CARD_SIZES, written out because
 // that package imports this one and its binding may be uninitialised at module load; plan-shapes.test.ts keeps
@@ -107,55 +78,22 @@ const isCellCommentThreads = (v: unknown): boolean => {
 // where read (sessionButtonPlan), so they are not a load check.
 const isSession = (v: unknown) => isRecord(v) && isSessionTool(v.tool);
 
-// Absent passes every check; a present value must satisfy its rule. Ids that point at nothing
-// (`portalTarget`, `mindParentId`, `windowTabId`) are legal: the element renders unpaired or as a root.
+// Absent passes every check; a present value must satisfy its rule.
 const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
-  { field: 'titleOrientation', valid: (v) => v === 'upright', rule: oneOfRule(['upright']) },
   ...chartRowChecks(),
-  { field: 'portalTarget', valid: isNonEmptyStr, rule: 'an element id' },
-  // A tab id that is gone is legal too: the window says its tab is not available.
-  { field: 'windowTabId', valid: isNonEmptyStr, rule: 'a tab id' },
   { field: 'session', valid: isSession, rule: 'a session with a known tool' },
   { field: 'pickerSource', valid: isPickerSource, rule: 'a picker source' },
   dataArray('pickerOptions'),
   flag('pickerRemoveDrawn'),
   dataArray('pickerDrawn'),
   finite('pickerRolledAt'),
-  ...CODE_CHECKS,
-  ...MIND_FLOW_CHECKS,
   ...CHART_LOOK_CHECKS,
-  ...FLOWCHART_CHECKS,
-  ...CARD_CHECKS,
-  POINTER_TIP_CHECK,
-  MIND_LOOK_CHECK,
-  ...STACK_CHECKS,
-  ...DIAGRAM_KEY_CHECKS,
-  flag('hubSpokes'),
-  ...SEQUENCE_CHECKS,
-  BOUNDARY_CHECK,
-  ...CONCEPT_CHECKS,
-  TAGS_CHECK,
-  ENTITY_FIELDS_CHECK,
-  STATS_CHECK,
-  ...WEB_LIST_CHECKS,
   {
     field: 'responses',
     valid: rowsOf(RESPONSES_MAX, isResponse),
     rule: arrayRule(RESPONSES_MAX, '{ participantId, value, at } responses'),
   },
   { field: 'collabRound', valid: isStrUpTo(COLLAB_ROUND_MAX), rule: stringRule(COLLAB_ROUND_MAX) },
-  { field: 'decisionStatus', valid: isDecisionStatus, rule: 'a decision status' },
-  {
-    field: 'decisionDate',
-    valid: (v) => typeof v === 'string' && isDecisionDate(v),
-    rule: 'a YYYY-MM-DD date',
-  },
-  {
-    field: 'decisionDrivers',
-    valid: rowsOf(DECISION_MAX_DRIVERS, isStrUpTo(DECISION_MAX_TEXT)),
-    rule: arrayRule(DECISION_MAX_DRIVERS, `strings of ${DECISION_MAX_TEXT} characters`),
-  },
-  CHECKLIST_CHECK,
   {
     field: 'planBoard',
     // Saved filters are refused when malformed rather than read past (docs/specs/026-plan/board-widgets.md "Saved
@@ -209,7 +147,6 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     valid: isCellCommentThreads,
     rule: `an object of at most ${CELL_THREADS_MAX} comment threads keyed by cell (rowId:colId)`,
   },
-  LEGEND_CHECK,
 ];
 
 // A shape's own issue, its box already checked: the kind is required, the rest optional.

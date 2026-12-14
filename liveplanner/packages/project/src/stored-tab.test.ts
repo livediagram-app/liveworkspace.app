@@ -16,9 +16,9 @@ describe('migrateStoredTab', () => {
 });
 
 // Untrusted input (an api write, a realtime peer, a file, a paste) is migrated BEFORE it is validated, and the
-// migrations' settle steps read an element's fields as their types. A malformed element must reach validation as it
-// came, to be refused there, never throw: a step chip whose label was a number threw in settleChips, so a tab PUT
-// answered 500 and a file import broke instead of being refused.
+// migrations read an element's fields. One a migration cannot read must reach validation as it came, to be refused
+// there, never throw: a step chip whose label was a number once threw in a settle step, so a tab PUT answered 500 and
+// a file import broke instead of being refused.
 describe('migrating untrusted input', () => {
   const box = {
     id: 'a',
@@ -30,11 +30,17 @@ describe('migrating untrusted input', () => {
     height: 10,
     label: 'A',
   };
-  const badStep = { ...box, id: 's', shape: 'step', label: 5 };
+  // An element no migration can read: its kind throws when read.
+  const unreadable = Object.defineProperty({ ...box, id: 's' }, 'shape', {
+    enumerable: true,
+    get() {
+      throw new Error('unreadable');
+    },
+  });
 
   it('hands a tab that a migration cannot read back as it came', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const tab = { id: 't', name: 'T', elements: [box, badStep] };
+    const tab = { id: 't', name: 'T', elements: [box, unreadable] };
     expect(migrateIncomingTab(tab)).toBe(tab);
     expect(warn).toHaveBeenCalledWith('[migrate] incoming-unreadable', { elements: 2 });
     warn.mockRestore();
@@ -42,14 +48,16 @@ describe('migrating untrusted input', () => {
 
   it('hands elements that a migration cannot read back as they came, non-objects dropped', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(migrateIncomingElements([box, badStep, 7])).toEqual([box, badStep]);
+    const out = migrateIncomingElements([box, unreadable, 7]);
+    expect(out).toHaveLength(2);
+    expect(out[0]).toBe(box);
+    expect(out[1]).toBe(unreadable);
     warn.mockRestore();
   });
 
   it('still migrates input it can read', () => {
-    const step = { ...badStep, label: '' };
-    const [, settled] = migrateIncomingElements([box, step]);
-    expect(settled).not.toBe(step);
-    expect((settled as { label?: string }).label).toBe('1');
+    // A diagram kind Plan has no is dropped (docs/specs/009-elements/retired-kinds.md).
+    const step = { ...box, id: 's', shape: 'step' };
+    expect(migrateIncomingElements([box, step])).toEqual([box]);
   });
 });

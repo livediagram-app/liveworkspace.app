@@ -10,7 +10,6 @@
 
 import type { IsDoneStatus, Item, ItemTypeDef } from '@liveplanner/items';
 import type { SheetRenderModel } from './svg-render-plan-sheet';
-import type { ResolveTabWindow } from '@liveworkspace/element-model/tab-window';
 import { hasShapeSilhouette } from './svg-render-shapes';
 import { resolveFinish, type Finish } from '@liveworkspace/element-model/finish';
 import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
@@ -108,10 +107,7 @@ import { boundsOfPoints, type Point } from '@liveworkspace/model-core/geometry-p
 import { getBuiltInTheme } from './themes';
 import { themeChartPalette } from '@liveworkspace/element-model/theme-presets';
 import { resolvedAccentEdge } from '@liveworkspace/element-model/accent-edge';
-import { isPointerNote, pointerTipOf } from '@liveworkspace/element-model/pointer-note';
-import { isPersonNode } from '@liveworkspace/element-model/person-node';
 import { drawnBounds, rotationOf } from '@liveworkspace/element-model/rotation';
-import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import { svgBoxed } from './svg-render-boxed';
 
 // Bounding box of the visible content. Arrows count via free endpoints; boxed
@@ -142,14 +138,6 @@ export function contentBounds(
       // drawnBounds is the plain box for an element that never turns (rotationOf is 0).
       const box = drawnBounds(el);
       points.push({ x: box.x, y: box.y }, { x: box.x + box.width, y: box.y + box.height });
-      // A pointer note's tip can sit well outside its box (docs/specs/009-elements/pointer-note.md).
-      if (isPointerNote(el)) {
-        const t = pointerTipOf(el);
-        points.push(
-          { x: el.x + t.x - 4, y: el.y + t.y - 4 },
-          { x: el.x + t.x + 4, y: el.y + t.y + 4 },
-        );
-      }
     }
   }
   const b = boundsOfPoints(points);
@@ -220,8 +208,6 @@ export function boxedNeedsSvgRaster(
   // plain boxes while the SVG export drew them properly, which is the same
   // inconsistency one file down.
   if (el.type === 'shape' && shapeHasBespokeBody(el.shape)) return true;
-  // A person node's disc and lines (docs/specs/009-elements/org-chart.md) are drawn by the SVG alone.
-  if (isPersonNode(el)) return true;
   if (el.type === 'shape' && el.shape === 'icon' && el.iconId && resolveIconArt?.(el.iconId))
     return true;
   // An inline icon beside a label (svg-render-inline-icon) is drawn by the SVG alone.
@@ -266,8 +252,6 @@ export function renderElementsToSvg(
     // A plan view's or placeholder's picture (a Dashboard laid out, @liveplanner/plan-art); its labelled box when
     // absent or answering nothing.
     resolvePlanArt?: ResolvePlanArt;
-    // Each stored tab window's tab name (docs/specs/009-elements/tab-window.md); "Tab Window" without.
-    resolveTabWindow?: ResolveTabWindow;
   } = {},
 ): string {
   const padding = opts.padding ?? EXPORT_PADDING;
@@ -309,8 +293,6 @@ export function renderElementsToSvg(
   // Per band, in the canvas's paint order (docs/specs/006-project/layers.md): arrows and boxes
   // interleave by array order, so an arrow sent behind a box stays behind it.
   // A dimmed layer wraps its band in a <g opacity>.
-  // The tab's tag colours (docs/specs/009-elements/tag-colours.md): a mapped card's edge and chips.
-  const tagColours = tagColoursOf(tab);
   for (const band of layerBands(tab.elements, tab.layers)) {
     const inner = band.elements.map((el) =>
       el.type === 'arrow'
@@ -330,8 +312,6 @@ export function renderElementsToSvg(
             itemsDone: opts.itemsDone,
             sheets: opts.sheets,
             resolvePlanArt: opts.resolvePlanArt,
-            resolveTabWindow: opts.resolveTabWindow,
-            tagColours,
           }),
     );
     const opacity = layerOpacityOf(band.layer);

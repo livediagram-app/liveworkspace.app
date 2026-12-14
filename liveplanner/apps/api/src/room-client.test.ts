@@ -21,7 +21,7 @@ import {
 const card: ShapeElement = {
   id: 'card',
   type: 'shape',
-  shape: 'temperature',
+  shape: 'square',
   x: 0,
   y: 0,
   width: 100,

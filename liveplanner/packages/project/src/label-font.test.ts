@@ -13,7 +13,6 @@ import {
   runFontPx,
 } from '@liveworkspace/model-core/label-font';
 import { svgPieChart } from '@liveworkspace/element-model/svg-render-charts';
-import { svgLegendShape } from './svg-render-shapes';
 import { createShape } from './factories';
 
 describe('legendFontPx (docs/specs/009-elements/pie-chart.md)', () => {
@@ -36,10 +35,6 @@ describe('legendFontPx (docs/specs/009-elements/pie-chart.md)', () => {
     };
     // The key grows with the chart (pie-chart.md "How a chart is drawn"), on the canvas and in the export alike.
     expect(svgPieChart(pie, '#000')).toContain(`font-size="${chartLegendPx(pie)}"`);
-    const legend = { ...createShape('legend', 0, 0), textSize: 'sm' as const };
-    expect(svgLegendShape(legend, '#fff', '#000', '#000')).toContain(
-      `font-size="${LEGEND_FONT_PX.sm}"`,
-    );
   });
 });
 

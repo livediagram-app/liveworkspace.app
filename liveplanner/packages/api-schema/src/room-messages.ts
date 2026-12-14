@@ -68,7 +68,7 @@ export const MUTATION_OP_KINDS = [
   // gets a seq, lands in the catch-up log, and is refused from a view-role
   // sender, because casting already requires edit rights.
   'vote',
-  // One answer, idea, checklist tick or comment change on one element
+  // One answer, idea or comment change on one element
   // (docs/specs/012-collaboration/collab-race-hardening.md). A mutation for the same reasons as a dot.
   'el-delta',
   // An Editor's save landed, its revision and digest (docs/specs/006-project/delta-saves.md "A peer's save moves the
@@ -335,9 +335,9 @@ export type RoomOp =
   // dot for any other round, or for a vote that has closed. Optional so a
   // peer on an older client still parses.
   // ONE change to a field many people write at once: an answer, an idea, a
-  // checklist tick, a comment (docs/specs/012-collaboration/collab-race-hardening.md). The `vote` op's reasoning, applied to
+  // comment (docs/specs/012-collaboration/collab-race-hardening.md). The `vote` op's reasoning, applied to
   // element fields: a whole-element `el` update replaced a peer's copy with the
-  // sender's snapshot, so two people pressing the same done check lost a mark.
+  // sender's snapshot, so two people answering at once lost one answer.
   | { kind: 'el-delta'; tabId: string; elementId: string; delta: ElementDelta }
   // An Editor's save of a tab landed (docs/specs/006-project/delta-saves.md "A peer's save moves the base copy"): the
   // revision it wrote and the digest of the elements now stored, sent after the save's element ops. Changes no content.

@@ -64,31 +64,17 @@ export function resolveLayerId(layerId: string | undefined, layers: Layer[]): st
 }
 
 // The paint tier of an element within its band, back to front:
-// - frames are backdrops that paint below their band-mates
-//   (docs/specs/008-canvas/canvas-and-palette.md), the larger first;
-// - attached badges and step numbers sit in front of everything else.
-// Array order decides within a tier.
+// frames are backdrops that paint below their band-mates
+// (docs/specs/008-canvas/canvas-and-palette.md), the larger first. Array order decides within a tier.
 function paintTier(el: Element): number {
-  // Frames and boundaries are backdrops (docs/specs/009-elements/boundary.md "A container"): they lie under their
-  // band-mates however they were added (drawn to size, pasted, by an agent), and the larger paints first.
-  if (
-    el.type === 'shape' &&
-    (el.shape === 'frame' || el.shape === 'boundary' || el.shape === 'stack')
-  )
-    return 0;
-  // An attached badge or step number (docs/specs/009-elements/badge.md) sits above everything in its band, so a
-  // later element never covers the mark on its host.
-  if (
-    el.type === 'shape' &&
-    el.attachedTo &&
-    (el.shape === 'badge' || el.shape === 'step' || el.shape === 'pointer-note')
-  )
-    return 2;
+  // Frames are backdrops (docs/specs/008-canvas/canvas-and-palette.md): they lie under their band-mates however
+  // they were added (drawn to size, pasted, by an agent), and the larger paints first.
+  if (el.type === 'shape' && el.shape === 'frame') return 0;
   return 1;
 }
 
 // A stable sort by tier. Returns the SAME array when it is already in tier
-// order, which is every band without frames or badges out of place.
+// order, which is every band without frames out of place.
 function paintOrderIn(elements: Element[]): Element[] {
   const tiers = elements.map(paintTier);
   // Among the backdrops the larger paints first, so a boundary nested in another is never hidden behind it.

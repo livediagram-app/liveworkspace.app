@@ -4,21 +4,14 @@
 
 import { svgPlanSheet } from './svg-render-plan-sheet';
 import { svgPlanBoard, svgPlanCard, svgPlanView } from './svg-render-plan';
-import { svgTabWindow } from '@liveworkspace/element-model/tab-window';
 import {
   hasShapeSilhouette,
   scaledPolygonPoints,
-  svgChecklistShape,
-  svgLaneGutter,
   svgBrowserChrome,
-  svgLegendShape,
-  svgCodeBlockShape,
   svgFreehandShape,
   svgShapeSilhouette,
 } from './svg-render-shapes';
-import { MIND_NODE_RADIUS_PX, cornerRadiusPx } from '@liveworkspace/model-core/border-style';
 import {
-  finishCornerFallbackPx,
   faceFinishOf,
   finishWobblesArt,
   isHandDrawn,
@@ -36,7 +29,6 @@ import { svgIconShape, svgImageShape } from '@liveworkspace/element-model/svg-re
 import { DIAMOND_POINTS } from '@liveworkspace/element-model/shape-geometry';
 import { svgTableShape } from '@liveworkspace/element-model/svg-render-table';
 import { svgElementBody } from './svg-render-body';
-import { svgPageFold } from '@liveworkspace/element-model/svg-render-page';
 import { svgHeroCaption } from '@liveworkspace/element-model/svg-render-web';
 import { defaultTextColor, SELF_PAINTING_SHAPES } from './colors';
 import {
@@ -71,7 +63,6 @@ import {
 import { svgAccentEdge } from '@liveworkspace/element-model/accent-edge';
 import { resolveStockColours } from '@liveworkspace/element-model/stock-colours';
 import { rotationOf } from '@liveworkspace/element-model/rotation';
-import { withTagAccent } from '@liveworkspace/element-model/tag-colours';
 
 // Resolve a boxed element to its export descriptor: branch decision + resolved
 // colours + label, using the SAME element-type defaults the editor renders so
@@ -83,8 +74,6 @@ export function svgBoxed(source: BoxedElement, opts: BoxedExportOptions = {}): s
   const face = exportFontFamily(source, opts.tabFont, opts.tabFinish);
   const drawn = svgBoxedFace(source, opts);
   const out = face ? drawn.replace(/^<g/, `<g font-family="${xmlEscape(face)}"`) : drawn;
-  // A stored tab window draws its own hand-drawn frame (svgTabWindow): nothing more follows the finish.
-  if (source.type === 'shape' && source.shape === 'tab-window') return out;
   const finish = faceFinishOf(source, resolveFinish(finishOf(source), opts.tabFinish));
   const open = out.indexOf('>') + 1;
   const close = out.lastIndexOf('</g>');
@@ -115,7 +104,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
   const surface = opts.surface ?? 'light';
   // A stock colour stored by name is drawn in its version for this page.
   // A card under the tab's tag colours renders their accent edge (docs/specs/009-elements/tag-colours.md).
-  const el = resolveStockColours(withTagAccent(source, opts.tagColours), surface);
+  const el = resolveStockColours(source, surface);
   const { opacity, shape, label: described } = describeBoxedExport(el, opts);
   let label = described;
   // What a self-drawing element writes its own text in: the label's resolved
@@ -155,21 +144,6 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
     // (docs/specs/008-canvas/finish.md "Polygons").
     return `<g${opAttr}${rotAttr}>${sketch ?? svgFreehandShape(el, shape.stroke, shape.fill, finish)}</g>`;
   }
-  if (el.type === 'shape' && el.shape === 'code-block') {
-    // The dark editor card + plain mono lines (docs/specs/009-elements/code-block.md); no label.
-    return `<g${opAttr}${rotAttr}${shadowAttr}>${svgCodeBlockShape(el)}</g>`;
-  }
-  if (el.type === 'shape' && el.shape === 'legend' && shape.kind === 'rect') {
-    // The key card with its swatch + label rows (docs/specs/009-elements/pie-chart.md).
-    return `<g${opAttr}${rotAttr}${shadowAttr}>${svgLegendShape(
-      el,
-      shape.fill,
-      shape.stroke,
-      el.textColor ?? '#1e293b',
-      opts.chartPalette,
-      fontFamily,
-    )}</g>`;
-  }
   if (el.type === 'shape' && el.shape === 'plan-sheet') {
     const model = el.planSheet?.sheetId ? opts.sheets?.get(el.planSheet.sheetId) : undefined;
     return `<g${opAttr}${rotAttr}${shadowAttr}>${svgPlanSheet(el, model, surface)}</g>`;
@@ -187,20 +161,6 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
           ? svgPlanCard(el, opts.items, surface, opts.itemTypes, opts.itemsDone)
           : (opts.resolvePlanArt?.(el) ?? svgPlanView(el, surface));
     return `<g${opAttr}${rotAttr}${shadowAttr}>${body}</g>`;
-  }
-  if (el.type === 'shape' && el.shape === 'tab-window') {
-    // A stored tab window (docs/specs/009-elements/tab-window.md, retired): its frame named for its tab.
-    return `<g${opAttr}${rotAttr}${shadowAttr}>${svgTabWindow(el, opts.resolveTabWindow?.(el), el.strokeColor, surface, finish === 'sketch', fontFamily)}</g>`;
-  }
-  if (el.type === 'shape' && el.shape === 'checklist' && shape.kind === 'rect') {
-    // The themed to-do card with its rows + done-count footer (docs/specs/009-elements/checklist.md).
-    return `<g${opAttr}${rotAttr}${shadowAttr}>${svgChecklistShape(
-      el,
-      shape.fill,
-      shape.stroke,
-      el.textColor ?? '#1e293b',
-      fontFamily,
-    )}</g>`;
   }
   if (shape.kind === 'image') {
     shapeStr =
@@ -246,20 +206,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
         : // A sticky is die-cut paper: square corners, matching the canvas.
           el.type === 'sticky'
           ? 0
-          : // A mind node is a soft-cornered pill-ish box (docs/specs/009-elements/mind-node.md), the one
-            // rect kind the canvas rounds further than the usual 6, and the one
-            // that honours its corner-radius pick (a round bubble-map node).
-            el.type === 'shape' && el.shape === 'mind-node'
-            ? Math.min(
-                cornerRadiusPx(
-                  el.borderRadius,
-                  el.width,
-                  el.height,
-                  finishCornerFallbackPx(MIND_NODE_RADIUS_PX, finish),
-                ),
-                Math.min(el.width, el.height) / 2,
-              )
-            : 6;
+          : 6;
     // What this element draws INSTEAD of (or under) a plain label: its plot,
     // its value, its rows, its face. See svg-render-body.
     const face = svgElementBody(el, {
@@ -270,9 +217,6 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
       chartPalette: opts.chartPalette,
       label: label?.text ?? el.label ?? '',
       surface,
-      resolveIconArt: opts.resolveIconArt,
-      tagColours: opts.tagColours,
-      finish,
     });
     // A SELF-PAINTING element's body is its own: the canvas gives it a
     // wrapper with no border and no background (element-variant.ts), and the
@@ -291,26 +235,20 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
         ? ''
         : el.type === 'shape'
           ? // A shape's border is the element's own (width, dash, radius), inset
-            // like the canvas's CSS border (svg-render-border). A stadium and a
-            // mind node keep their silhouette radius.
+            // like the canvas's CSS border (svg-render-border). A stadium keeps its
+            // silhouette radius.
             borderedRect(
               el,
               shape.fill,
               shape.stroke,
-              el.shape === 'stadium' || el.shape === 'mind-node' ? rx : undefined,
+              el.shape === 'stadium' ? rx : undefined,
               finish,
             )
           : `<rect x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(el.width)}" height="${r2(el.height)}" rx="${r2(rx)}" fill="${xmlEscape(shape.fill)}" stroke="${xmlEscape(shape.stroke)}" stroke-width="1.5"/>`);
-    // What the canvas draws ON the box: a lane's title gutter (docs/specs/009-elements/lane.md) and a
-    // browser frame's chrome strip (docs/specs/008-canvas/canvas-and-palette.md).
+    // What the canvas draws ON the box: a browser frame's chrome strip
+    // (docs/specs/008-canvas/canvas-and-palette.md).
     const onBox =
-      el.type === 'shape' && el.shape === 'lane'
-        ? svgLaneGutter(el, shape.stroke)
-        : el.type === 'shape' && el.shape === 'browser'
-          ? svgBrowserChrome(el, shape.stroke)
-          : el.type === 'shape' && el.shape === 'page'
-            ? svgPageFold(el, shape.fill, shape.stroke, opts.paper ?? '#ffffff')
-            : '';
+      el.type === 'shape' && el.shape === 'browser' ? svgBrowserChrome(el, shape.stroke) : '';
     // An accent edge (docs/specs/008-canvas/accent-edge.md): over the fill, inside the border, under the label.
     const edgeBorder = el.type === 'shape' ? borderOf(el, finish) : null;
     const edge =
@@ -318,7 +256,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
         ? svgAccentEdge(el, {
             stroke: shape.stroke,
             borderWidth: edgeBorder.width,
-            radius: el.shape === 'stadium' || el.shape === 'mind-node' ? rx : edgeBorder.radius,
+            radius: el.shape === 'stadium' ? rx : edgeBorder.radius,
           })
         : '';
     shapeStr = box + edge + onBox + face;

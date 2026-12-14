@@ -79,36 +79,18 @@ describe('isVotable', () => {
     ).toBe(true);
   });
 
-  // Behaviour elements (docs/specs/009-elements/portal-element.md, docs/specs/012-collaboration/session-button.md, docs/specs/012-collaboration/picker.md) DO something when pressed. A votable
-  // one would give the same tap two meanings, decided by whether a vote
-  // happened to be running.
+  // Behaviour elements (docs/specs/012-collaboration/session-button.md, docs/specs/012-collaboration/picker.md) DO
+  // something when pressed. A votable one would give the same tap two meanings, decided by whether a vote happened
+  // to be running.
   it('rejects the interactive Behaviour shapes', () => {
-    for (const kind of ['portal', 'session-button', 'picker'] as const) {
+    for (const kind of ['session-button', 'picker'] as const) {
       expect(isVotable(shape(kind, { shape: kind }))).toBe(false);
     }
   });
 
-  // The collaboration panels are controls too: a press on one answers it.
-  it('rejects the collaboration panels', () => {
-    for (const kind of ['temperature', 'decision'] as const) {
-      expect(isVotable(shape(kind, { shape: kind }))).toBe(false);
-    }
-  });
-
-  // A readout shows what the board says and a checklist is a to-do list: neither is an idea to rank
-  // (the Retrospective's stat row and action checklists sit on its Stickies layer).
-  it('rejects the readouts and checklists', () => {
-    for (const kind of [
-      'stat-row',
-      'progress-bar',
-      'progress-ring',
-      'pie-chart',
-      'bar-chart',
-      'line-chart',
-      'legend',
-      'diagram-key',
-      'checklist',
-    ] as const) {
+  // A chart shows what the board says: it is no idea to rank.
+  it('rejects the charts', () => {
+    for (const kind of ['pie-chart', 'bar-chart', 'line-chart'] as const) {
       expect(isVotable(shape(kind, { shape: kind }))).toBe(false);
     }
   });

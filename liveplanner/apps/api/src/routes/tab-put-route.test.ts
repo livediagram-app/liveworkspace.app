@@ -114,14 +114,24 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('the tab PUT', () => {
   // A malformed element is refused by the schema gate like any other, never thrown on by the migrations that run
-  // before it: a step chip's label a number, not text, threw in settleChips and answered 500.
-  it('refuses a malformed chip as an invalid tab, not a server error', async () => {
+  // before it.
+  it('refuses a malformed element as an invalid tab, not a server error', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const db = await projectWith([box('a')]);
+    const bad = { ...box('s'), label: 5 } as unknown as Element;
+    const res = await save(db, [box('a'), bad]);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'bad_request', message: 'invalid tab' });
+    expect(stored(db).map((e) => e.id)).toEqual(['a']);
+  });
+
+  // docs/specs/009-elements/README.md: a retired diagram kind (a step chip, even a malformed one) is dropped on the
+  // way in, so the rest of the tab saves.
+  it('drops a retired diagram kind and saves the rest', async () => {
     const db = await projectWith([box('a')]);
     const step = { ...box('s'), shape: 'step', label: 5 } as unknown as Element;
     const res = await save(db, [box('a'), step]);
-    expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: 'bad_request', message: 'invalid tab' });
+    expect(res.status).toBe(200);
     expect(stored(db).map((e) => e.id)).toEqual(['a']);
   });
 

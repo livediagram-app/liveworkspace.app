@@ -1141,19 +1141,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "AttachPoint": {
-    "enum": [
-      "top-left",
-      "top",
-      "top-right",
-      "right",
-      "bottom-right",
-      "bottom",
-      "bottom-left",
-      "left"
-    ],
-    "type": "string"
-  },
   "AutomationAction": {
     "anyOf": [
       {
@@ -3945,14 +3932,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "BoundaryStyle": {
-    "enum": [
-      "tab",
-      "inset",
-      "c4"
-    ],
-    "type": "string"
-  },
   "BoxedElement": {
     "anyOf": [
       {
@@ -4293,14 +4272,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "$ref": "#/components/schemas/CustomCardField"
       }
     ]
-  },
-  "CardMedia": {
-    "enum": [
-      "badge",
-      "tile",
-      "initial"
-    ],
-    "type": "string"
   },
   "CardPreview": {
     "additionalProperties": false,
@@ -5348,60 +5319,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "ChecklistItem": {
-    "additionalProperties": false,
-    "properties": {
-      "done": {
-        "type": "boolean"
-      },
-      "text": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "text",
-      "done"
-    ],
-    "type": "object"
-  },
-  "ChipLook": {
-    "enum": [
-      "solid",
-      "ink",
-      "outline",
-      "tinted",
-      "quiet"
-    ],
-    "type": "string"
-  },
-  "CodeLanguage": {
-    "enum": [
-      "plain",
-      "ts",
-      "js",
-      "python",
-      "json",
-      "bash",
-      "sql",
-      "html",
-      "css",
-      "yaml"
-    ],
-    "type": "string"
-  },
-  "CodeThemeId": {
-    "enum": [
-      "midnight",
-      "graphite",
-      "ocean",
-      "forest",
-      "plum",
-      "contrast",
-      "paper",
-      "parchment"
-    ],
-    "type": "string"
-  },
   "ColumnWidth": {
     "enum": [
       1,
@@ -5980,29 +5897,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "required": [
       "postId",
       "author"
-    ],
-    "type": "object"
-  },
-  "ConceptAnim": {
-    "enum": [
-      "build",
-      "pulse",
-      "flow"
-    ],
-    "type": "string"
-  },
-  "ConceptRow": {
-    "additionalProperties": false,
-    "properties": {
-      "label": {
-        "type": "string"
-      },
-      "note": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "label"
     ],
     "type": "object"
   },
@@ -6692,15 +6586,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "DecisionStatus": {
-    "enum": [
-      "proposed",
-      "accepted",
-      "rejected",
-      "superseded"
-    ],
-    "type": "string"
-  },
   "DiffView": {
     "additionalProperties": false,
     "properties": {
@@ -7222,33 +7107,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "description": "An arrow's end: free on the canvas, pinned to a box's anchor (an entity's field row, where one is named), or on another arrow's line."
   },
-  "EntityField": {
-    "additionalProperties": false,
-    "properties": {
-      "key": {
-        "$ref": "#/components/schemas/EntityKey"
-      },
-      "name": {
-        "type": "string"
-      },
-      "type": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "name"
-    ],
-    "type": "object"
-  },
-  "EntityKey": {
-    "enum": [
-      "pk",
-      "fk",
-      "pk-fk",
-      "uk"
-    ],
-    "type": "string"
-  },
   "FieldChange": {
     "additionalProperties": false,
     "properties": {
@@ -7297,9 +7155,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "note",
       "edge",
       "cell",
-      "field",
-      "item",
-      "code",
       "comment"
     ],
     "type": "string"
@@ -7525,13 +7380,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "maxItems": 3,
     "minItems": 3,
     "type": "array"
-  },
-  "FlowchartDirection": {
-    "enum": [
-      "down",
-      "right"
-    ],
-    "type": "string"
   },
   "Folder": {
     "additionalProperties": false,
@@ -10387,35 +10235,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "KeyRow": {
-    "additionalProperties": false,
-    "properties": {
-      "color": {
-        "type": "string"
-      },
-      "id": {
-        "type": "string"
-      },
-      "kind": {
-        "enum": [
-          "line",
-          "tag"
-        ],
-        "type": "string"
-      },
-      "style": {
-        "type": "string"
-      },
-      "tag": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "id",
-      "kind"
-    ],
-    "type": "object"
-  },
   "Layer": {
     "additionalProperties": false,
     "properties": {
@@ -10904,21 +10723,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     ]
   },
-  "LegendItem": {
-    "additionalProperties": false,
-    "properties": {
-      "color": {
-        "type": "string"
-      },
-      "label": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "label"
-    ],
-    "type": "object"
-  },
   "LineSeries": {
     "additionalProperties": false,
     "properties": {
@@ -11125,31 +10929,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "name"
     ],
     "type": "object"
-  },
-  "MindFlow": {
-    "enum": [
-      "tree",
-      "leftward",
-      "balanced",
-      "downward",
-      "upward",
-      "bubble"
-    ],
-    "type": "string"
-  },
-  "MindLook": {
-    "const": "person",
-    "type": "string"
-  },
-  "MindSpacing": {
-    "description": "How far apart a map's nodes sit (docs/specs/009-elements/mind-node.md \"Spacing\").",
-    "enum": [
-      "tight",
-      "compact",
-      "comfortable",
-      "wide"
-    ],
-    "type": "string"
   },
   "MyWorkCalendarFeed": {
     "additionalProperties": false,
@@ -11409,15 +11188,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
               },
               "frames": {
                 "type": "number"
-              },
-              "lanes": {
-                "type": "number"
               }
             },
             "required": [
               "boxes",
               "frames",
-              "lanes",
               "arrows"
             ],
             "type": "object"
@@ -12549,14 +12324,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "ProgressAnim": {
-    "enum": [
-      "fill",
-      "pulse",
-      "stripes"
-    ],
-    "type": "string"
-  },
   "Project": {
     "additionalProperties": false,
     "properties": {
@@ -13224,14 +12991,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "PyramidVariant": {
-    "enum": [
-      "pyramid",
-      "inverted",
-      "funnel"
-    ],
-    "type": "string"
-  },
   "QuestionType": {
     "enum": [
       "short",
@@ -13291,15 +13050,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "r2"
     ],
     "type": "object"
-  },
-  "RatingAnim": {
-    "enum": [
-      "pop",
-      "twinkle",
-      "pulse",
-      "rock"
-    ],
-    "type": "string"
   },
   "ReactionSummary": {
     "additionalProperties": false,
@@ -13657,57 +13407,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "SequenceElementMessage": {
-    "additionalProperties": false,
-    "properties": {
-      "from": {
-        "type": "string"
-      },
-      "kind": {
-        "$ref": "#/components/schemas/SequenceMessageKindName"
-      },
-      "label": {
-        "type": "string"
-      },
-      "to": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "from",
-      "to",
-      "label",
-      "kind"
-    ],
-    "type": "object"
-  },
-  "SequenceElementParticipant": {
-    "additionalProperties": false,
-    "properties": {
-      "actor": {
-        "type": "boolean"
-      },
-      "id": {
-        "type": "string"
-      },
-      "label": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "id",
-      "label"
-    ],
-    "type": "object"
-  },
-  "SequenceMessageKindName": {
-    "enum": [
-      "call",
-      "async",
-      "reply"
-    ],
-    "type": "string"
-  },
   "SessionButtonConfig": {
     "additionalProperties": false,
     "properties": {
@@ -13982,23 +13681,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "aspectLocked": {
         "type": "boolean"
       },
-      "attachAt": {
-        "$ref": "#/components/schemas/AttachPoint"
-      },
-      "attachedTo": {
-        "$ref": "#/components/schemas/ElementId"
-      },
       "borderRadius": {
         "$ref": "#/components/schemas/BorderRadius"
-      },
-      "boundaryStyle": {
-        "$ref": "#/components/schemas/BoundaryStyle"
-      },
-      "cardHeader": {
-        "type": "boolean"
-      },
-      "cardMedia": {
-        "$ref": "#/components/schemas/CardMedia"
       },
       "cellComments": {
         "$ref": "#/components/schemas/CellCommentThreads"
@@ -14024,27 +13708,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "chartVariant": {
         "$ref": "#/components/schemas/ChartVariant"
       },
-      "checklistItems": {
-        "items": {
-          "$ref": "#/components/schemas/ChecklistItem"
-        },
-        "type": "array"
-      },
-      "chipLook": {
-        "$ref": "#/components/schemas/ChipLook"
-      },
-      "code": {
-        "type": "string"
-      },
-      "codeLanguage": {
-        "$ref": "#/components/schemas/CodeLanguage"
-      },
-      "codeTheme": {
-        "$ref": "#/components/schemas/CodeThemeId"
-      },
-      "codeWrap": {
-        "type": "boolean"
-      },
       "collabRound": {
         "type": "string"
       },
@@ -14053,39 +13716,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "commentThread": {
         "$ref": "#/components/schemas/CommentThread"
-      },
-      "conceptAnim": {
-        "$ref": "#/components/schemas/ConceptAnim"
-      },
-      "conceptAnimRepeat": {
-        "type": "boolean"
-      },
-      "conceptAnimSpeed": {
-        "$ref": "#/components/schemas/AnimationSpeed"
-      },
-      "conceptRows": {
-        "items": {
-          "$ref": "#/components/schemas/ConceptRow"
-        },
-        "type": "array"
-      },
-      "decisionDate": {
-        "type": "string"
-      },
-      "decisionDrivers": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "decisionStatus": {
-        "$ref": "#/components/schemas/DecisionStatus"
-      },
-      "entityFields": {
-        "items": {
-          "$ref": "#/components/schemas/EntityField"
-        },
-        "type": "array"
       },
       "fillColor": {
         "type": "string"
@@ -14099,29 +13729,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "fixedSize": {
         "type": "boolean"
       },
-      "flowDirection": {
-        "$ref": "#/components/schemas/FlowchartDirection"
-      },
-      "flowLaneId": {
-        "$ref": "#/components/schemas/ElementId"
-      },
-      "flowchartId": {
-        "type": "string"
-      },
       "font": {
         "type": "string"
       },
       "headerFill": {
         "type": "string"
       },
-      "headerSize": {
-        "type": "number"
-      },
       "height": {
         "type": "number"
-      },
-      "hubSpokes": {
-        "type": "boolean"
       },
       "iconAnimation": {
         "$ref": "#/components/schemas/IconAnimation"
@@ -14147,29 +13762,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "id": {
         "$ref": "#/components/schemas/ElementId"
       },
-      "keyMeanings": {
-        "additionalProperties": {
-          "type": "string"
-        },
-        "type": "object"
-      },
-      "keyRows": {
-        "items": {
-          "$ref": "#/components/schemas/KeyRow"
-        },
-        "type": "array"
-      },
       "label": {
         "type": "string"
       },
       "layerId": {
         "type": "string"
-      },
-      "legendItems": {
-        "items": {
-          "$ref": "#/components/schemas/LegendItem"
-        },
-        "type": "array"
       },
       "lineCategories": {
         "items": {
@@ -14195,24 +13792,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "markerSize": {
         "$ref": "#/components/schemas/TextSizePreset"
       },
-      "mindFlow": {
-        "$ref": "#/components/schemas/MindFlow"
-      },
-      "mindLook": {
-        "$ref": "#/components/schemas/MindLook"
-      },
-      "mindParentId": {
-        "$ref": "#/components/schemas/ElementId"
-      },
-      "mindSpacing": {
-        "$ref": "#/components/schemas/MindSpacing"
-      },
-      "navLinks": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
       "note": {
         "type": "string"
       },
@@ -14227,12 +13806,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "padding": {
         "$ref": "#/components/schemas/Padding"
-      },
-      "pageSubtitle": {
-        "type": "string"
-      },
-      "pageTitle": {
-        "type": "string"
       },
       "penColour": {
         "$ref": "#/components/schemas/PenColourName"
@@ -14291,70 +13864,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "planView": {
         "$ref": "#/components/schemas/PlanViewRef"
       },
-      "pointerAnchor": {
-        "$ref": "#/components/schemas/Anchor"
-      },
-      "pointerTip": {
-        "additionalProperties": false,
-        "properties": {
-          "x": {
-            "type": "number"
-          },
-          "y": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "x",
-          "y"
-        ],
-        "type": "object"
-      },
-      "portalTarget": {
-        "$ref": "#/components/schemas/ElementId"
-      },
-      "processSteps": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "progress": {
-        "type": "number"
-      },
-      "progressAnim": {
-        "$ref": "#/components/schemas/ProgressAnim"
-      },
-      "progressAnimRepeat": {
-        "type": "boolean"
-      },
-      "progressAnimSpeed": {
-        "$ref": "#/components/schemas/AnimationSpeed"
-      },
-      "pyramidVariant": {
-        "$ref": "#/components/schemas/PyramidVariant"
-      },
-      "railCount": {
-        "type": "number"
-      },
-      "railLabels": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "rating": {
-        "type": "number"
-      },
-      "ratingAnim": {
-        "$ref": "#/components/schemas/RatingAnim"
-      },
-      "ratingAnimRepeat": {
-        "type": "boolean"
-      },
-      "ratingAnimSpeed": {
-        "$ref": "#/components/schemas/AnimationSpeed"
-      },
       "responses": {
         "items": {
           "$ref": "#/components/schemas/ParticipantResponse"
@@ -14370,31 +13879,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "rotation": {
         "type": "number"
       },
-      "sequenceAnim": {
-        "const": "play",
-        "type": "string"
-      },
-      "sequenceAnimRepeat": {
-        "type": "boolean"
-      },
-      "sequenceAnimSpeed": {
-        "$ref": "#/components/schemas/AnimationSpeed"
-      },
-      "sequenceMessages": {
-        "items": {
-          "$ref": "#/components/schemas/SequenceElementMessage"
-        },
-        "type": "array"
-      },
-      "sequenceNumbered": {
-        "type": "boolean"
-      },
-      "sequenceParticipants": {
-        "items": {
-          "$ref": "#/components/schemas/SequenceElementParticipant"
-        },
-        "type": "array"
-      },
       "session": {
         "$ref": "#/components/schemas/SessionButtonConfig"
       },
@@ -14406,27 +13890,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "sheetAnchor": {
         "$ref": "#/components/schemas/SheetAnchor"
-      },
-      "stackAlign": {
-        "$ref": "#/components/schemas/StackAlign"
-      },
-      "stackColumns": {
-        "type": "number"
-      },
-      "stackDirection": {
-        "$ref": "#/components/schemas/StackDirection"
-      },
-      "stackGap": {
-        "type": "number"
-      },
-      "stackPadding": {
-        "type": "number"
-      },
-      "stats": {
-        "items": {
-          "$ref": "#/components/schemas/StatItem"
-        },
-        "type": "array"
       },
       "stickerId": {
         "type": "string"
@@ -14442,12 +13905,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "strokeWidth": {
         "$ref": "#/components/schemas/BorderStroke"
-      },
-      "tags": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
       },
       "textAlignX": {
         "$ref": "#/components/schemas/TextAlignX"
@@ -14476,19 +13933,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "themeLockFill": {
         "type": "boolean"
       },
-      "titleOrientation": {
-        "const": "upright",
-        "type": "string"
-      },
       "type": {
         "const": "shape",
         "type": "string"
       },
       "width": {
         "type": "number"
-      },
-      "windowTabId": {
-        "type": "string"
       },
       "x": {
         "type": "number"
@@ -14517,37 +13967,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "parallelogram",
       "hexagon",
       "document",
-      "page",
-      "mind-node",
-      "lane",
-      "entity",
-      "banner",
-      "callout",
-      "card",
-      "badge",
-      "step",
-      "pointer-note",
-      "diagram-key",
-      "stack",
-      "sequence",
-      "boundary",
-      "layer-stack",
-      "pyramid",
-      "cycle",
-      "hub",
-      "onion",
-      "chevrons",
-      "stat-row",
-      "process",
-      "site-header",
-      "portal",
-      "tab-window",
       "session-button",
       "picker",
       "comment-pin",
       "action-card",
-      "temperature",
-      "decision",
       "stadium",
       "actor",
       "final-state",
@@ -14564,16 +13987,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "tablet",
       "foldable",
       "smartwatch",
-      "progress-bar",
-      "progress-ring",
-      "timeline-rail",
-      "rating",
       "pie-chart",
       "bar-chart",
       "line-chart",
-      "code-block",
-      "checklist",
-      "legend",
       "icon",
       "sticker",
       "plan-board",
@@ -15442,22 +14858,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
-  "StackAlign": {
-    "enum": [
-      "start",
-      "center",
-      "end"
-    ],
-    "type": "string"
-  },
-  "StackDirection": {
-    "enum": [
-      "row",
-      "column",
-      "grid"
-    ],
-    "type": "string"
-  },
   "StandupPersonOrder": {
     "enum": [
       "alphabetical",
@@ -15476,22 +14876,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "contact"
     ],
     "type": "string"
-  },
-  "StatItem": {
-    "additionalProperties": false,
-    "properties": {
-      "caption": {
-        "type": "string"
-      },
-      "value": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "value",
-      "caption"
-    ],
-    "type": "object"
   },
   "StickyElement": {
     "additionalProperties": false,
@@ -15788,12 +15172,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "session": {
         "$ref": "#/components/schemas/SessionTabState"
       },
-      "tagColours": {
-        "items": {
-          "$ref": "#/components/schemas/TagColour"
-        },
-        "type": "array"
-      },
       "targetName": {
         "type": "string"
       },
@@ -15948,12 +15326,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "session": {
         "$ref": "#/components/schemas/SessionTabState"
-      },
-      "tagColours": {
-        "items": {
-          "$ref": "#/components/schemas/TagColour"
-        },
-        "type": "array"
       },
       "targetName": {
         "type": "string"
@@ -16314,22 +15686,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "width",
       "height",
       "cells"
-    ],
-    "type": "object"
-  },
-  "TagColour": {
-    "additionalProperties": false,
-    "properties": {
-      "color": {
-        "type": "string"
-      },
-      "tag": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "tag",
-      "color"
     ],
     "type": "object"
   },
@@ -17268,15 +16624,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "frames": {
             "type": "number"
-          },
-          "lanes": {
-            "type": "number"
           }
         },
         "required": [
           "boxes",
           "frames",
-          "lanes",
           "arrows"
         ],
         "type": "object"

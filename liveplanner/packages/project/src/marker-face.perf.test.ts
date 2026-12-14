@@ -4,8 +4,6 @@ import {
   MARKER_FACE_MAX_FRAMES,
   MARKER_FACE_MAX_PARTS,
 } from '@liveworkspace/element-model/marker-face';
-import { createShape } from './shape-factory';
-import { svgBoxed } from './svg-render';
 import { svgMarkerFace } from './svg-render-face-finish';
 
 // docs/specs/008-canvas/finish.md "Performance": a face drawn in marker draws at most MARKER_FACE_MAX_PARTS shapes and
@@ -45,15 +43,5 @@ describe('marker face budgets', { timeout: PERF_TEST_TIMEOUT_MS }, () => {
     ).join('');
     const face = { width: 1400, height: 13200 };
     expect(fastest(() => svgMarkerFace(markup, 'budget', face))).toBeLessThan(cpuBudgetMs(200));
-  });
-
-  it('a concept graphic stays under 2 ms (x10 for CI and coverage)', () => {
-    for (const kind of ['layer-stack', 'pyramid', 'chevrons', 'cycle', 'hub', 'onion'] as const) {
-      const el = { ...createShape(kind, 0, 0), id: 'budget' };
-      expect(
-        fastest(() => svgBoxed(el, { tabFinish: 'marker' }), 3, 10),
-        kind,
-      ).toBeLessThan(cpuBudgetMs(20));
-    }
   });
 });

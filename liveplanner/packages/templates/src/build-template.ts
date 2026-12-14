@@ -6,20 +6,13 @@
 // materialises these directly (docs/specs/015-api/mcp-server.md §4.5).
 
 import { isFormTemplateKind } from './form-templates';
-import { settleChips, type Element, type Tab } from '@liveplanner/project';
+import type { Element, Tab } from '@liveplanner/project';
 import type { TemplateKind } from './templates';
 import { buildPlanTemplate, isPlanTemplateKind, planTemplateTabs } from './template-builders-plan';
 
 // Build the elements for a given template, centred on the supplied canvas
 // point. Each template is intentionally small and editable; users grow them.
-// The output lands settled (docs/specs/009-elements/blueprints/badge.md "Settling"): a builder sizes a step
-// after making it, so its number is set to half the disc here, as a stored board reads back, and a
-// preview or an agent's create shows what the editor will.
 export function buildTemplate(kind: TemplateKind, cx: number, cy: number): Element[] {
-  return settleChips([], buildUnsettled(kind, cx, cy), { attachLoose: false });
-}
-
-function buildUnsettled(kind: TemplateKind, cx: number, cy: number): Element[] {
   // A form template's tab starts empty: the editor starts the form on it (form-templates.ts).
   if (isFormTemplateKind(kind)) return [];
   // A blank tab starts empty, as Start Planning's empty state (docs/specs/026-plan/plan-mode.md).

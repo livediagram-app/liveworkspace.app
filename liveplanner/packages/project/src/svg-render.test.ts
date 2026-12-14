@@ -405,45 +405,6 @@ describe('renderElementsToSvg', () => {
       expect(renderElementsToSvg(tab([dot]))).not.toContain('<path');
     });
 
-    it('renders a code block as the dark card + mono lines (docs/specs/009-elements/code-block.md)', () => {
-      const svg = renderElementsToSvg(
-        tab([
-          shape('cb', {
-            shape: 'code-block',
-            width: 320,
-            height: 180,
-            code: 'const x = 1;\nreturn x;',
-            codeLanguage: 'ts',
-          }),
-        ]),
-      );
-      expect(svg).toContain('fill="#0f172a"'); // the dark card
-      expect(svg).toContain('const x = 1;');
-      expect(svg).toContain('return x;');
-      expect(svg).toContain('>ts</text>'); // language badge
-      expect(svg).toContain('ui-monospace');
-    });
-
-    it('renders a checklist as rows with ticked boxes + strike-through (docs/specs/009-elements/checklist.md)', () => {
-      const svg = renderElementsToSvg(
-        tab([
-          shape('cl', {
-            shape: 'checklist',
-            width: 240,
-            height: 180,
-            checklistItems: [
-              { text: 'Done thing', done: true },
-              { text: 'Open thing', done: false },
-            ],
-          }),
-        ]),
-      );
-      expect(svg).toContain('Done thing');
-      expect(svg).toContain('Open thing');
-      expect(svg).toContain('text-decoration="line-through"');
-      expect(svg).toContain('1/2'); // done-count footer
-    });
-
     it('renders a highlighter stroke with the marker recipe (docs/specs/006-project/stroke-points.md)', () => {
       const el = {
         id: 'hl',
@@ -858,97 +819,9 @@ describe('arrow captions in an export', () => {
   });
 });
 
-// Drawn-on-the-box chrome (docs/specs/008-canvas/canvas-and-palette.md, docs/specs/009-elements/lane.md). The export drew the box and
-// stopped, so a swimlane came out as a plain rectangle with its title floating
-// in the middle of the work, and a browser frame had no window at all.
+// Drawn-on-the-box chrome (docs/specs/008-canvas/canvas-and-palette.md). The export drew the box and stopped, so a
+// browser frame had no window at all.
 describe('chrome the canvas draws on a box', () => {
-  const laneAt = (o: Partial<ShapeElement> = {}) =>
-    shape('ln', { shape: 'lane', width: 400, height: 200, textAlignX: 'left', ...o });
-
-  it('paints a lane gutter down the edge its title is pinned to', () => {
-    const svg = renderElementsToSvg(tab([laneAt()]));
-    // The gutter's own strip, at the lane's left edge and its default width.
-    expect(svg).toContain('width="132"');
-  });
-
-  it('follows the title to the other edge', () => {
-    const svg = renderElementsToSvg(tab([laneAt({ textAlignX: 'right' })]));
-    // x = 0 + 400 - 132, i.e. the strip moved rather than a second one drawn.
-    expect(svg).toContain('x="268"');
-  });
-
-  it('paints an explicit heading colour at full strength, not as a wash', () => {
-    const washed = renderElementsToSvg(tab([laneAt()]));
-    expect(washed).toContain('opacity="0.1"');
-    const painted = renderElementsToSvg(tab([laneAt({ headerFill: '#fecdd3' })]));
-    expect(painted).toContain('fill="#fecdd3"');
-  });
-
-  it('turns an upright lane title into its one-line strip', () => {
-    const svg = renderElementsToSvg(
-      tab([laneAt({ label: 'Approvals', titleOrientation: 'upright', x: 0, y: 0 })]),
-    );
-    // The strip is one line thick, and the title turns a quarter about the strip's bottom-left.
-    expect(svg).toContain('width="64"');
-    expect(svg).toMatch(/<g transform="rotate\(-90 0 200\)">[^]*Approvals/);
-  });
-
-  // docs/specs/009-elements/lane.md "A title wraps in its gutter" (Work Tracker 824).
-  it('wraps an across title in its gutter, three lines at most, the last ending in an ellipsis', () => {
-    const svg = renderElementsToSvg(
-      tab([
-        laneAt({
-          label: 'Quarterly marketing programme review and sign off with every regional lead',
-          x: 0,
-          y: 0,
-        }),
-      ]),
-    );
-    const lines = [...svg.matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((m) => m[1]!);
-    expect(lines).toHaveLength(3);
-    expect(lines[2]).toMatch(/…$/);
-    // Each line starts inside the gutter, not out in the lane's body.
-    const xs = [...svg.matchAll(/<text[^>]* x="([\d.]+)"/g)].map((m) => Number(m[1]));
-    expect(Math.max(...xs)).toBeLessThan(132);
-  });
-
-  it('clamps a formatted across title to three lines the same way', () => {
-    const text = 'Quarterly marketing programme review and sign off with every regional lead';
-    const svg = renderElementsToSvg(
-      tab([
-        laneAt({
-          label: text,
-          richText: [{ text: 'Quarterly', bold: true }, { text: text.slice('Quarterly'.length) }],
-          x: 0,
-          y: 0,
-        }),
-      ]),
-    );
-    // One positioned line per outer tspan (x="..." dy="..."), each holding its styled fragments.
-    const lines = svg.match(/<tspan x="[\d.]+" dy="[\d.]+">/g) ?? [];
-    expect(lines).toHaveLength(3);
-    expect(svg).toContain('font-weight="600">Quarterly</tspan>');
-    expect(svg).toMatch(/…<\/tspan><\/tspan><\/text>/);
-  });
-
-  it('breaks an across title only between words, so "Customer Engineering" reads whole', () => {
-    const svg = renderElementsToSvg(
-      tab([laneAt({ label: 'Customer Engineering', textSize: 'md', x: 0, y: 0 })]),
-    );
-    const lines = [...svg.matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((m) => m[1]!);
-    // Each line is a whole word, never "Custom" / "er".
-    for (const line of lines)
-      expect(['Customer', 'Engineering', 'Customer Engineering']).toContain(line);
-    // The small padding across the strip: the title starts 6 px in, not the lane's 24.
-    expect(svg).toMatch(/<text x="6"/);
-  });
-
-  it('keeps a short across title on one line in its gutter', () => {
-    const svg = renderElementsToSvg(tab([laneAt({ label: 'Sales', x: 0, y: 0 })]));
-    expect(svg).toContain('>Sales<');
-    expect(svg).not.toContain('…');
-  });
-
   it('gives a browser frame its window chrome', () => {
     const svg = renderElementsToSvg(
       tab([shape('br', { shape: 'browser', width: 300, height: 200 })]),
@@ -956,12 +829,6 @@ describe('chrome the canvas draws on a box', () => {
     // Three window dots and the URL pill, the two marks that say "browser".
     expect((svg.match(/<circle/g) ?? []).length).toBeGreaterThanOrEqual(3);
     expect(svg).toContain('rx="10"');
-  });
-
-  it('rounds a mind node the way the canvas does', () => {
-    // 12px outside the border, so 11 at the centre of the inset 2px stroke.
-    const svg = renderElementsToSvg(tab([shape('mn', { shape: 'mind-node' })]));
-    expect(svg).toContain('rx="11"');
   });
 
   it("draws a shape's own border width, dash and radius, inside the box", () => {
@@ -1062,53 +929,6 @@ describe('caption colour on dark paper', () => {
     expect(render({ strokeColor: '#dc2626' })).toMatch(
       /<text[^>]*fill="#dc2626"[^>]*>(<tspan[^>]*>)?Go</,
     );
-  });
-});
-
-// The Temperature check export (docs/specs/012-collaboration/temperature-check.md "The face"): the values, a
-// bar per value in its fixed hue, and the average.
-describe('temperature check export', () => {
-  const card = (values: string[]) =>
-    renderElementsToSvg(
-      tab([
-        shape('t', {
-          shape: 'temperature',
-          width: 320,
-          height: 300,
-          responses: values.map((value, i) => ({ participantId: `p${i}`, value, at: i })),
-        }),
-      ]),
-    );
-
-  it('draws the bars and the average', () => {
-    const svg = card(['4', '4', '3', '5']);
-    expect(svg).toContain('#fbbf24');
-    expect(svg).toContain('>4.0<');
-    expect(svg).toContain('4 ANSWERED');
-  });
-
-  it('says so when nobody has answered, rather than averaging zero', () => {
-    expect(card([])).toContain('No readings yet');
-  });
-});
-
-// The behaviour cards export their marks (docs/specs/020-import-export/export-fidelity.md "The behaviour
-// cards export as they look").
-describe('behaviour card marks in the export', () => {
-  const one = (o: Partial<ShapeElement>) => renderElementsToSvg(tab([shape('x', o)]));
-
-  it('a temperature check draws its five faces', () => {
-    const svg = one({ shape: 'temperature', width: 320, height: 300 });
-    // One mouth path per face, from the shared shapes.
-    expect(svg).toContain('M5.2 11.4Q8 8.9 10.8 11.4');
-    expect(svg).toContain('M5 9.4Q8 13.4 11 9.4Z');
-  });
-
-  it('a decision record draws its status badge in the status hue, not a caption', () => {
-    const svg = one({ shape: 'decision', width: 320, height: 220, decisionStatus: 'accepted' });
-    expect(svg).toContain('Accepted');
-    expect(svg).toContain('#22c55e');
-    expect(svg).not.toContain('ACCEPTED');
   });
 });
 
