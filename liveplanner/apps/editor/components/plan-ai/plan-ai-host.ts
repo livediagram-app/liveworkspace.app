@@ -35,7 +35,12 @@ export type PlanAiHostInput = {
   tabs: readonly Tab[];
   projectId: string;
   board:
-    (BoardActions & { items: ReadonlyMap<string, Item>; types: readonly ItemTypeDef[] }) | null;
+    | (BoardActions & {
+        items: ReadonlyMap<string, Item>;
+        types: readonly ItemTypeDef[];
+        statusNames?: ReadonlyMap<string, string>;
+      })
+    | null;
   changeForm: (change: (form: FormDefinition) => FormDefinition) => void;
   renameForm: (name: string) => void;
   changeDashboard: (change: (layout: DashboardLayout) => DashboardLayout) => void;
@@ -82,6 +87,7 @@ export function planAiTabOf(input: PlanAiHostInput): PlanAiTab | null {
                 setup,
                 items: board.items,
                 types: board.types,
+                statusNames: board.statusNames,
                 changes,
                 actions: board,
               })
