@@ -194,7 +194,7 @@ export function summaryPage(k: Kit): Element[] {
 // ---------- Next Steps: each action, who owns it and by when.
 
 export const NEXT = {
-  header: ['Harbour Street Library · Volunteer meeting', 'Agreed 3 June'] as const,
+  header: ['Harbour Street Library · Volunteers', 'Agreed 3 June'] as const,
   title: 'Four things before the summer reading club opens',
   lead: 'Who does what, and by when, so the doors open on 19 July.',
   heads: ['By', 'Action and owner'] as const,

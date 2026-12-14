@@ -2122,9 +2122,9 @@ scored 8/10 or more in the real renderer, light and dark, on A4, a square and A4
 - **Team** (`team`, rebuilt). _Purpose_: the people behind the work and who to ask about what. _Leads the eye_: the
   title, then the faces. _Parts_: a header line; the title (what the team does) and a quiet lead; six people, two by
   three, each over a hairline a round photo frame beside their name in bold, their role (quieter), Ask About (quiet
-  capitals) and what to ask them in bold, spread down the page; where to find them at the foot. A square and a
-  landscape page set the six three by two under the title. _When_: a team, the staff of a place or who to go to; the one
-  person a product is for is a Persona (Detail), one person thanked a Spotlight (Highlights).
+  capitals) and what to ask them in bold, spread down the page; where to find them at the foot. A square keeps them two
+  by three under the title; a landscape page sets them three by two. _When_: a team, the staff of a place or who to go
+  to; the one person a product is for is a Persona (Detail), one person thanked a Spotlight (Highlights).
 
 Every text sits in a box as tall as its words, and each sample fits its box on every tall page, a square and a
 landscape page, with no text over another or over a picture frame. No title, lead or line in display type (the bottom
