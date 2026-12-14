@@ -4,8 +4,8 @@ A project's **item types** are the kinds of item its Plan boards hold: the ones 
 a board's, or the five **default types**, Project, Task, Note, Idea and Action, added on request) and any a person
 adds. A project starts with none. Every type is
 the project's own: none is set apart as built in. Each is a name, a colour, a glyph and the fields its items
-offer, including fields a person makes up. People edit them from the **Card Types** panel; every card, board,
-item panel and the palette's Cards category reads them from the project.
+offer, including fields a person makes up. People edit them from the **Card Types** panel; every card, board
+and item panel reads them from the project.
 
 Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.md) (the palette).
 

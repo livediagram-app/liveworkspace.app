@@ -1,6 +1,6 @@
 # Session button
 
-A canvas element that **starts a session tool when pressed**: a countdown timer, a stopwatch or a dot vote ([Session tools (timer + voting)](session-tools.md)). Its tile definitions (Timer, Stopwatch, Dot vote) are in `palette-tile-defs.tsx`, but Plan shows no palette and no Plan surface offers them, so a session button arrives with a tab (an import, a paste); the Session strip starts the same tools without one ([Session tools (timer + voting)](session-tools.md)).
+A canvas element that **starts a session tool when pressed**: a countdown timer, a stopwatch or a dot vote ([Session tools (timer + voting)](session-tools.md)). Plan shows no palette and no Plan surface places one (it has no tile), so a session button arrives with a tab (a template, an import, a paste); the Session strip starts the same tools without one ([Session tools (timer + voting)](session-tools.md)).
 
 ## Why
 
@@ -40,14 +40,13 @@ long".
 
 Offering the toggle there offered to turn one element into a different element,
 which is not a setting, and it put a control in the popover that the element's
-own label then contradicted. So a stopwatch is its own palette tile and its own
+own label then contradicted. So a stopwatch is its own tool and its own
 element, and it has nothing to configure, which is precisely the difference: a
 countdown is placed WITH a length, a stopwatch has none.
 
-The two wear different glyphs, on the palette tile and on the placed button
-alike: the timer an hourglass (it runs down), the stopwatch a stopwatch (it
-counts up). Side by side in the palette, one clock face for both made the two
-tiles read as the same tool.
+The two wear different glyphs on the placed button: the timer an hourglass (it
+runs down), the stopwatch a stopwatch (it counts up). One clock face for both
+made the two read as the same tool.
 
 Pressing either is the same three-way control as before (start, then pause,
 then continue), because a tab runs one clock and pressing mid-run means "hold
@@ -65,13 +64,13 @@ Per [Telemetry + public transparency dashboard](../017-telemetry/telemetry.md): 
 - Chaining several tools behind one press ("start the timer AND the vote"). One button, one action; put two buttons on the canvas.
 - Scheduling ("start this in 10 minutes"). A canvas is not a cron.
 
-## One tile per tool
+## One tool per button
 
-The tile definitions are **Timer**, **Stopwatch** and **Dot Vote**, three tiles rather than one button reconfigured
-after placing: you know whether you want a countdown or a vote before you choose. Plan shows no palette, so no
-surface offers them.
+A button is a **Timer**, a **Stopwatch** or a **Dot Vote**, fixed when it is made rather than reconfigured after
+placing: you know whether you want a countdown or a vote before you choose. Plan shows no palette and keeps no tile
+for them, so a button arrives with its tab.
 
-**The tile is the only place the tool is chosen**: the element's own menu does not ask again. A session button you
+**The tool is chosen once, when the button is made**: the element's own menu does not ask again. A session button you
 want to be a different tool is a different element.
 
 They remain ONE shape kind with a `session` config, not three kinds. The

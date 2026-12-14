@@ -29,7 +29,6 @@ Scope, by file:
 | `../packages/workbench/src/components/canvas/PageCornerFold.tsx`                      | The turned-back corner                                              |
 | `apps/editor/components/canvas/BoxedElementView.tsx`                                  | Mounts the fold                                                     |
 | `apps/editor/hooks/canvas/useDataShapeSetters.ts`                                     | `setPageHeading`, `MASTHEAD_SHAPES`                                 |
-| `apps/editor/components/palette/palette-tile-defs.tsx`                                | Tile `tools:page` (offered by no picker)                            |
 | `packages/project/src/export-tab-text.ts`                                             | Markdown outline [QD13]                                             |
 
 ## Domain and naming
@@ -50,8 +49,8 @@ Banned synonyms: "document" for a page (`'document'` is the flowchart shape), "s
 
 ### Create
 
-1. The Write tile `tools:page` arms draw-to-size for `{ type: 'shape', kind: 'page' }`; a tap drops
-   `SHAPE_DEFAULT_SIZE.page`, a drag sizes it.
+1. No liveplanner surface places a page (no tile); one arrives with a tab, a paste or an agent's
+   `update_project`, built at `SHAPE_DEFAULT_SIZE.page` when it has no box.
 2. `createShape('page', x, y)` sets `textAlignX: 'left'`, `textAlignY: 'top'`, `fillColor:
 '#ffffff'`, `strokeColor: '#d4d4d8'`, `shadow: { offsetX: 0, offsetY: 2, blur: 8, opacity: 0.18 }`,
    `textSize: 'sm'` (D91), `padding: 'lg'`. No `aspectLocked`.

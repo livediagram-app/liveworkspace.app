@@ -148,8 +148,6 @@ export function editorView({
     addProcess: elementsSlice.addProcess,
     addAvatar: elementsSlice.addAvatar,
     dropPaletteItem: elementsSlice.dropPaletteItem,
-    // The empty Plan tab's board picker places its board in the middle of the view.
-    getViewportCenter: viewportSlice.getViewportCenter,
     addTab: tabsSlice.addTab,
     addText: elementsSlice.addText,
     anyWelcomeOpen: commentsSlice.anyWelcomeOpen,
