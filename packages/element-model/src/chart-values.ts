@@ -146,8 +146,6 @@ export function pieValueLabels(
   data: readonly PieSlice[],
   fontPx: number,
 ): ChartValueLabel[] {
-  const total = data.reduce((s, d) => s + Math.max(0, d.value), 0);
-  const percent = Math.abs(total - 100) < 0.5;
   return marks.wedges.flatMap((w, i) => {
     const d = data[i];
     if (!d || d.value <= 0) return [];
@@ -155,7 +153,7 @@ export function pieValueLabels(
       {
         x: w.tip.x,
         y: w.tip.y + fontPx * 0.35,
-        text: percent ? `${Number(d.value.toFixed(1))}%` : shortNumber(d.value),
+        text: shortNumber(d.value),
         anchor: 'middle' as const,
         onMark: i,
       },
