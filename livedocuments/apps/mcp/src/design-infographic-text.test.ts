@@ -282,6 +282,7 @@ describe('the Design infographics filled through the MCP', () => {
           el,
         );
       }
-    });
+      // Two pages built through the MCP; Sweet Spot tries each size and width against every wrap: slower than one build.
+    }, 30_000);
   }
 });
