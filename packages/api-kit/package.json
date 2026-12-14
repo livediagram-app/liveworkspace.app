@@ -53,6 +53,7 @@
     "./room-client": "./src/room-client.ts",
     "./room-element-ops": "./src/room-element-ops.ts",
     "./room-follows": "./src/room-follows.ts",
+    "./room-frame": "./src/room-frame.ts",
     "./room-ledger-store": "./src/room-ledger-store.ts",
     "./room-multiplayer": "./src/room-multiplayer.ts",
     "./room-presence-relay": "./src/room-presence-relay.ts",
