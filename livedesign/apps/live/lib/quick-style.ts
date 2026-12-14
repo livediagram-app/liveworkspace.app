@@ -82,8 +82,8 @@ export type QuickStyleView = {
   };
   // The marker rows (lib/quick-style-pen): the selected marker strokes, or the marker in hand.
   pen?: QuickPenStyle;
-  // The Highlighter rows (lib/quick-style-highlighter): the selected highlights, or the armed
-  // Highlighter tile's next stroke (docs/specs/008-canvas/highlighter.md "Settings").
+  // The Highlighter rows (lib/quick-style-highlighter): the selected highlights
+  // (docs/specs/008-canvas/highlighter.md "Settings").
   highlighter?: import('./quick-style-highlighter').QuickHighlighterStyle;
 };
 

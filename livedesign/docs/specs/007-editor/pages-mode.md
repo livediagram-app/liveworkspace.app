@@ -738,8 +738,7 @@ simplified, each button a 44 px touch target and its icon alone but Appearance:
   a press closes the sheet and opens that control's own sheet, the very one its desktop button opens.
   Telemetry `UI / Opened / PageAppearance` as it opens (`PageAppearanceButton`,
   `apps/live/components/canvas/PageAppearanceButton.tsx`). A locked page has no Appearance.
-- While something on the page is selected that the Quick Style bar styles (or a marker or the Highlighter is in hand
-  on it), **Appearance** shows on any page, and its sheet goes on under a hairline and a **Selected Element** heading
+- While something on the page is selected that the Quick Style bar styles (or a marker is in hand on it), **Appearance** shows on any page, and its sheet goes on under a hairline and a **Selected Element** heading
   with one row per Quick Style row that applies (Marker, Size, Highlighter, Thickness, Stroke, Fill, Text, Width,
   Line, Align, Icon), each showing its value as its icon; a press closes Appearance and opens that row's choices in
   their own bottom sheet, named by the row's full name ([Quick Style bar](../008-canvas/quick-style-panel.md) "On a
@@ -753,7 +752,7 @@ simplified, each button a 44 px touch target and its icon alone but Appearance:
 - A Participant or a Viewer sees no title-bar controls, on a phone as on a desktop.
 
 **On an upright tablet, Appearance for a selection.** A window 640 to 1023 px wide keeps a desktop's bar, and while
-something on the page is selected that the Quick Style bar styles (or a marker or the Highlighter is in hand on it), it
+something on the page is selected that the Quick Style bar styles (or a marker is in hand on it), it
 gains **Appearance** before the lock, holding the **Selected Element** rows alone in a popover under it; each row's
 choices open in a popover under the same button ([Quick Style bar](../008-canvas/quick-style-panel.md) "On a tablet,
 in Appearance too").

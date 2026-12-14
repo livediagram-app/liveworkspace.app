@@ -3,7 +3,12 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { PageKind } from '@livedesign/design';
 import { setCurrentPageKind } from './current-page-kind';
-import { paletteKindForPage, soleTabKind, usePaletteKind } from './palette-kind';
+import {
+  paletteKindForPage,
+  soleTabKind,
+  usePaletteKind,
+  useSearchPaletteKind,
+} from './palette-kind';
 
 afterEach(() => setCurrentPageKind(null));
 const tab = (...kinds: (PageKind | undefined)[]) => kinds.map((kind) => ({ kind }));
@@ -43,5 +48,17 @@ describe('the palette kind', () => {
     act(() => setCurrentPageKind('logo', 'p2'));
     expect(result.current).toBe('logo');
     expect(renderHook(() => usePaletteKind(null)).result.current).toBe('design');
+  });
+
+  // docs/specs/008-canvas/canvas-and-palette.md "Search panel": Search adds from the palette on screen.
+  it("is what Search adds from: the palette's kind, or none on a model tab", () => {
+    const search = (pages: ReturnType<typeof tab> | null) =>
+      renderHook(() => useSearchPaletteKind(pages)).result.current;
+    expect(search(tab('logo'))).toBe('logo');
+    expect(search(tab('wireframe'))).toBe('wireframe');
+    expect(search(tab('photo'))).toBe('design');
+    expect(search(null)).toBe('design');
+    // A model tab's strip holds the 3D tools in place of the palette: nothing from it to add.
+    expect(search(tab('model'))).toBeNull();
   });
 });

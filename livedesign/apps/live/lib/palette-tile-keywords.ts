@@ -31,8 +31,6 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   trapezoid: 'manual operation',
   star: 'favourite highlight rating',
   'speech-bubble': 'comment callout chat note',
-  frame: 'section container group region',
-  page: 'design doc write article heading',
   card: 'node service component box tile persona tag title',
   badge: 'tag pill label chip status version beta new count',
   step: 'number numbered sequence order walkthrough marker 1 2 3',

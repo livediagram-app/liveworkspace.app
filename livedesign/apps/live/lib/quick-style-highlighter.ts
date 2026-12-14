@@ -1,6 +1,6 @@
 // The Quick Style bar's Highlighter rows (docs/specs/008-canvas/highlighter.md "Settings"): the
-// colour and width of the selected highlight strokes or, with nothing selected and the Highlighter
-// tile armed, of the next stroke. The marker's own five colours and three widths, not the theme's.
+// colour and width of the selected highlight strokes. The marker's own five colours and three
+// widths, not the theme's.
 import type { Element, FreehandElement } from '@livedesign/design';
 import {
   HIGHLIGHTER_COLORS,
@@ -11,8 +11,8 @@ import {
 } from '@liveworkspace/workbench/lib/highlighter-config';
 
 export type QuickHighlighterStyle = {
-  // What the rows style: the selected highlights, or the next stroke of the armed tile.
-  subject: { kind: 'strokes'; ids: string[]; name: string } | { kind: 'tool'; name: string };
+  // What the rows style: the selected highlights.
+  subject: { kind: 'strokes'; ids: string[]; name: string };
   colour: { value: string | null; options: { value: string; name: string; swatch: string }[] };
   width: { value: HighlighterWidthId | null };
 };
@@ -48,14 +48,6 @@ export function strokesHighlighterStyle(
     width: {
       value: shared(strokes.map((s) => highlighterWidthId(s.penWidth ?? HIGHLIGHTER_WIDTH))),
     },
-  };
-}
-
-export function toolHighlighterStyle(colour: string, width: number): QuickHighlighterStyle {
-  return {
-    subject: { kind: 'tool', name: 'Highlighter' },
-    colour: { value: colourValue(colour), options: OPTIONS },
-    width: { value: highlighterWidthId(width) },
   };
 }
 

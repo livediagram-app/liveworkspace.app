@@ -6,10 +6,6 @@ import { POLYGON_CLOSE_PX } from '@/components/canvas/useCanvasPolygonGesture';
 import { isWhiteboardPenIntent, type PendingDraw } from '@/lib/draw-mode';
 import { drawnDragBox } from '@/lib/draw-commit';
 import { useCanvasClientOrigin } from '@liveworkspace/workbench/hooks/canvas/useCanvasClientOrigin';
-import {
-  HIGHLIGHTER_COLOR,
-  HIGHLIGHTER_WIDTH,
-} from '@liveworkspace/workbench/lib/highlighter-config';
 import { draftMirrorMaps, pointsBox, SymmetryCopies, toScreen } from './MirrorReflection';
 
 type CanvasDrawPreviewProps = {
@@ -57,7 +53,7 @@ export function CanvasDrawPreview({
   // Mirror While Drawing is on over a logo page (docs/specs/007-editor/logo-pages.md "Mirror").
   const drafts = (
     <>
-      {/* Pen-gesture live preview for the diagram pencil and the highlighter. While the user
+      {/* Pen-gesture live preview for the diagram pencil and the shape pen. While the user
             is drawing freehand, paint the in-progress polyline so they can see what they're
             sketching. Sits on the same z-[var(--z-chrome)] overlay layer as the draw-to-size box
             preview. Switches to the committed FreehandSvg after release (the next render tick
@@ -77,11 +73,6 @@ export function CanvasDrawPreview({
                 return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
               })
               .join(' ');
-            // The highlighter variant previews with the committed
-            // marker recipe (wide translucent, in the arm's colour and width,
-            // docs/specs/008-canvas/highlighter.md) so what you see while dragging is what lands.
-            const marker = pendingDraw.variant === 'highlighter' ? pendingDraw : null;
-            const isHighlighter = marker !== null;
             return (
               <svg
                 aria-hidden
@@ -90,10 +81,8 @@ export function CanvasDrawPreview({
                 <path
                   d={d}
                   fill="none"
-                  stroke={marker ? (marker.colour ?? HIGHLIGHTER_COLOR) : 'var(--color-brand-500)'}
-                  strokeWidth={marker ? (marker.width ?? HIGHLIGHTER_WIDTH) : 2}
-                  strokeOpacity={isHighlighter ? 0.45 : undefined}
-                  style={isHighlighter ? { mixBlendMode: 'multiply' } : undefined}
+                  stroke="var(--color-brand-500)"
+                  strokeWidth={2}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />

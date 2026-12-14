@@ -1,7 +1,7 @@
 'use client';
 
 // The Quick Style bar (docs/specs/008-canvas/quick-style-panel.md): the few most-used style choices for the selected
-// shapes, arrows, paths, text and marks (or the marker or highlighter in hand). On a desktop, a sidebar docked on the
+// shapes, arrows, paths, text and marks (or the marker in hand). On a desktop, a sidebar docked on the
 // canvas's left with every row's choices inline (QuickStyleSidebar). On a phone its rows join the page's Appearance
 // sheet ("On a phone, in Appearance"), each opening its own bottom sheet; on an upright tablet they join its
 // Appearance popover, each opening its own popover under that button ("On a tablet, in Appearance too").

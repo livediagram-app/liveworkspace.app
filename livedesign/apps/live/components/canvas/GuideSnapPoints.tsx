@@ -25,9 +25,7 @@ type Point = { x: number; y: number };
 export function drawsOntoGuides(intent: PendingDraw | null | undefined): boolean {
   if (!intent) return false;
   if (intent.type === 'path') return true;
-  return (
-    intent.type === 'freehand' && intent.variant !== 'highlighter' && intent.variant !== 'shape-pen'
-  );
+  return intent.type === 'freehand' && intent.variant !== 'shape-pen';
 }
 
 export function GuideSnapPoints({

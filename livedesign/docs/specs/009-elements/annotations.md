@@ -28,15 +28,13 @@ and `note` is the plain-text mirror.
 
 ## Adding one
 
-- The palette's **Write** category has an **Annotation** button. Clicking
-  it drops a new annotation at the viewport centre, selects it, and is one
-  undoable commit. This is the **only** palette tile that places
-  instantly: every other one arms the tap-or-drag draw gesture ([Canvas and palette](../008-canvas/canvas-and-palette.md)
-  "Placement on add"). A marker is a fixed 44×44 glyph, so a drag would ask
-  for a size the element then ignores, since there is nothing to draw.
-- New annotations inherit the active theme's colours via the same
-  `deriveNewBoxedColours` path every palette add uses, so they match the
-  diagram out of the box.
+- No page kind's palette offers an Annotation (an annotation is a diagram's
+  marker), and Search offers only what the page's palette does
+  ([Canvas and palette](../008-canvas/canvas-and-palette.md) "Search panel"),
+  so the editor has no tile for one. An agent adds one through its edit
+  operations (`add-kind.ts`, `createAnnotation`), and a design's annotations
+  load, render and edit as below.
+- A new annotation is a fixed 44×44 marker (`ANNOTATION_SIZE`).
 
 ## Interaction
 

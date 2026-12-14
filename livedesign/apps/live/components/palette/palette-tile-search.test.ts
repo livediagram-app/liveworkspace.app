@@ -32,6 +32,22 @@ describe('searchableElementTiles', () => {
     expect(ids(tiles)).toEqual(expect.arrayContaining(['data:pie', 'devices:phone']));
   });
 
+  // docs/specs/007-editor/pages-mode.md "The palette's kind": Search finds what the kind's palette offers.
+  it("lists the page kind's palette alone", () => {
+    const logo = ids(modeElementTiles('pages', 'logo'));
+    expect(logo).toContain('logo:pen');
+    expect(logo).not.toContain('data:pie');
+    expect(ids(modeElementTiles('pages', 'wireframe'))).toContain('wireframe:button');
+    expect(ids(modeElementTiles('pages'))).not.toContain('wireframe:button');
+    const found = searchElementTiles({
+      query: 'pie',
+      mode: 'pages',
+      pagesKind: 'logo',
+      hasImage: true,
+    });
+    expect(ids(found)).not.toContain('data:pie');
+  });
+
   it('leaves out the image-upload tiles where the editor has none', () => {
     const tiles = searchableElementTiles({ mode: 'pages', hasImage: false });
     const needsImage = PALETTE_TILES.filter((t) => t.needsImage).map((t) => t.id);
@@ -116,8 +132,9 @@ describe('tile and element signatures', () => {
     expect(elementSignature(el({ type: 'freehand', pen: 'highlighter' }))).not.toBe(
       sigOf('tools:pencil'),
     );
-    expect(elementSignature(el({ type: 'arrow', arrowEnds: 'none' }))).toBe(sigOf('tools:line'));
-    expect(elementSignature(el({ type: 'arrow' }))).toBe(sigOf('tools:arrow'));
+    expect(elementSignature(el({ type: 'video', embedProvider: 'youtube' }))).toBe(
+      sigOf('media:embed-youtube'),
+    );
   });
 
   it('gives the catalogue tiles none', () => {

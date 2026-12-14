@@ -11,7 +11,6 @@ import {
   type Tab,
 } from '@livedesign/design';
 import { DEFAULT_WHITEBOARD_PREFS, type WhiteboardPen } from '@/lib/whiteboard-prefs';
-import type { PendingDraw } from '@/lib/draw-mode';
 import { useQuickStyle } from './useQuickStyle';
 
 // docs/specs/023-draw-mode/drawing-tools.md "The Quick Style bar": the marker rows style the
@@ -31,7 +30,6 @@ const stroke = {
 function setup(
   selection: string[],
   held: WhiteboardPen | null = DEFAULT_WHITEBOARD_PREFS.pens[1]!,
-  toolIntent: PendingDraw | null = null,
   memory = {
     recordEdit: vi.fn(),
     forget: vi.fn(),
@@ -56,7 +54,6 @@ function setup(
       memory,
       swatchOverrides: { overrides: {}, setOverride: vi.fn(), clearOverride: vi.fn() },
       pen: { held, update },
-      toolIntent,
     }),
   );
   return { result, commit, update, memory, elements: () => elements };
@@ -110,7 +107,7 @@ describe('useQuickStyle on a mixed selection', () => {
   };
 
   it('shows the marker rows and the shape rows', () => {
-    const { result } = setup(['s1', 'q1', 'n1'], null, null, memory, [stroke, square, sticky]);
+    const { result } = setup(['s1', 'q1', 'n1'], null, memory, [stroke, square, sticky]);
     const view = result.current.view!;
     expect(view.pen?.subject).toMatchObject({ kind: 'strokes', ids: ['s1'] });
     expect(view.sections.stroke).toBeTruthy();
@@ -118,7 +115,7 @@ describe('useQuickStyle on a mixed selection', () => {
 
   // docs/specs/004-interface-design/colour-picker.md "Skins": a row's More colours.
   it('sets any colour from More colours: a stock name on a line or text, a hex on a fill', () => {
-    const { result, elements } = setup(['q1'], null, null, memory, [square]);
+    const { result, elements } = setup(['q1'], null, memory, [square]);
     act(() => result.current.setColour('stroke', 'grey'));
     expect(elements()[0]).toMatchObject({ penColour: 'grey', strokeColor: undefined });
     act(() => result.current.setColour('text', '#123456'));
@@ -162,7 +159,6 @@ describe('useQuickStyle swatches on a themed canvas', () => {
         },
         swatchOverrides: { overrides: {}, setOverride: vi.fn(), clearOverride: vi.fn() },
         pen: { held: DEFAULT_WHITEBOARD_PREFS.pens[1]!, update: vi.fn() },
-        toolIntent: null,
       }),
     );
     expect(result.current.view!.sections.stroke!.ink).toBe(PEN_INK.dark);
@@ -185,13 +181,12 @@ describe('useQuickStyle Highlighter rows', () => {
   } as Element;
   const box = { ...createShape('square', 100, 0), id: 'b1' } as Element;
 
-  function diagram(selection: string[], toolIntent: PendingDraw | null = null) {
+  function diagram(selection: string[]) {
     let elements: Element[] = [highlight, box];
     const tab = { id: 't', name: 'Tab', elements } as unknown as Tab;
     const commit = vi.fn((map: (els: Element[]) => Element[]) => {
       elements = map(elements);
     });
-    const highlighter = { colour: '#fde047', width: 14, setColour: vi.fn(), setWidth: vi.fn() };
     const { result } = renderHook(() =>
       useQuickStyle({
         activeTab: tab,
@@ -206,30 +201,12 @@ describe('useQuickStyle Highlighter rows', () => {
           styleNewElement: <T,>(el: T) => el,
         },
         swatchOverrides: { overrides: {}, setOverride: vi.fn(), clearOverride: vi.fn() },
-        highlighter,
-        toolIntent,
       }),
     );
-    return { result, commit, highlighter, elements: () => elements };
+    return { result, commit, elements: () => elements };
   }
 
-  it('shows the armed tile’s next stroke, and sets it without touching the board', () => {
-    const { result, commit, highlighter } = diagram([], {
-      type: 'freehand',
-      variant: 'highlighter',
-    });
-    expect(result.current.view?.highlighter?.subject).toEqual({
-      kind: 'tool',
-      name: 'Highlighter',
-    });
-    act(() => result.current.setHighlighterColour('#86efac'));
-    act(() => result.current.setHighlighterWidth('thin'));
-    expect(highlighter.setColour).toHaveBeenCalledWith('#86efac');
-    expect(highlighter.setWidth).toHaveBeenCalledWith(8);
-    expect(commit).not.toHaveBeenCalled();
-  });
-
-  it('shows no Highlighter rows with nothing selected and nothing armed', () => {
+  it('shows no Highlighter rows with nothing selected', () => {
     expect(diagram([]).result.current.view).toBeNull();
   });
 

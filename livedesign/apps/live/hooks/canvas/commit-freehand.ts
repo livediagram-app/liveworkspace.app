@@ -23,14 +23,10 @@ import { NEW_ARROW_THEME_STROKE_FALLBACK } from '@/lib/draw-commit';
 import { deriveNewBoxedColours, getTheme } from '@/lib/themes';
 import { titleCaseType, track } from '@/lib/telemetry';
 import type { PendingDraw } from '@/lib/draw-mode';
-import {
-  HIGHLIGHTER_COLOR,
-  HIGHLIGHTER_WIDTH,
-} from '@liveworkspace/workbench/lib/highlighter-config';
 import { simplifyPenStroke } from '@/lib/pen-smoothing';
 import { RECOGNITION_THRESHOLD } from '@/lib/recognition-preview';
 
-// WHAT A PEN STROKE BECOMES (docs/specs/008-canvas/two-pens.md's two pens, docs/specs/008-canvas/highlighter.md's highlighter).
+// WHAT A PEN STROKE BECOMES (docs/specs/008-canvas/two-pens.md's two pens, and the markers).
 //
 // The largest single branch of useShapeDrawing, and the one that is an
 // algorithm rather than wiring: simplify the raw pointer samples, decide
@@ -70,7 +66,7 @@ export function makeCommitFreehand({
   // Canvas-driven commit for the pen gesture. A whiteboard pen's raw samples land as they
   // are, with their pressures and streamline (`ink`), and draw as the same perfect-freehand
   // outline the stroke showed while drawn (docs/specs/023-draw-mode/drawing-tools.md "Markers"),
-  // so release reshapes nothing. The diagram pencil and the highlighter hand over raw pointer
+  // so release reshapes nothing. The diagram pencil and the shape pen hand over raw pointer
   // samples in canvas coords, which get:
   //   1. Ramer-Douglas-Peucker simplification with a tolerance
   //      that scales inversely with zoom so the visible jitter
@@ -116,27 +112,6 @@ export function makeCommitFreehand({
       return;
     }
     const theme = getTheme(activeTab.theme);
-
-    // Highlighter variant (docs/specs/008-canvas/highlighter.md): commit the marker recipe and
-    // skip both recognition and close-to-fill — a highlight is an
-    // annotation gesture, not a sketch-a-shape one. Colour and width are
-    // the ones the arm carries (the Quick Style bar's Highlighter rows);
-    // translucency lives in the renderers' pen recipe. One-shot, like the
-    // pencil: the stroke is selected and the tile puts itself down.
-    if (pendingDraw?.type === 'freehand' && pendingDraw.variant === 'highlighter') {
-      const width = pendingDraw.width ?? HIGHLIGHTER_WIDTH;
-      const stroke = {
-        ...createFreehand(simplified, false),
-        pen: 'highlighter' as const,
-        strokeColor: pendingDraw.colour ?? HIGHLIGHTER_COLOR,
-        ...(width !== HIGHLIGHTER_WIDTH ? { penWidth: width } : {}),
-      };
-      commit((els) => [...els, stroke]);
-      setSelectedId(stroke.id);
-      setPendingDraw(null);
-      track('Element', 'Added', 'Highlighter');
-      return;
-    }
 
     if (whiteboardPen) {
       const stroke = whiteboardStroke(simplified, whiteboardPen, ink);
@@ -241,7 +216,7 @@ export function makeCommitFreehand({
       ...(theme.elementStroke ? { strokeColor: theme.elementStroke } : {}),
       ...(closed && theme.elementFill ? { fillColor: theme.elementFill } : {}),
     };
-    // Append: land on top by default (see addBoxed).
+    // Append: land on top by default (see addBoxedAt).
     commit((els) => [...els, elementToInsert]);
     setSelectedId(elementToInsert.id);
     setPendingDraw(null);

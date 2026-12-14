@@ -21,7 +21,7 @@ export function useTabTheme(deps: {
   const { editsBlocked, activeId, commitTabs } = deps;
 
   // Applying a theme swaps backdrop colours/pattern, records the theme
-  // id (so future element-create calls in `addBoxed` inherit the theme),
+  // id (so future element-create calls inherit the theme),
   // AND retroactively recolours shape + text + arrow elements on the
   // tab to match — UNLESS the user has previously set a custom colour
   // on a specific field, in which case that field stays untouched.

@@ -24,10 +24,6 @@ const WIDTH_PREVIEW: Record<HighlighterWidthId, 'thin' | 'medium' | 'thick'> = {
   bold: 'thick',
 };
 
-// While the rows style the armed tile's next stroke rather than the selection, the popover says so.
-const inHand = (highlighter: QuickHighlighterStyle) =>
-  highlighter.subject.kind === 'tool' ? `In hand: ${highlighter.subject.name}` : undefined;
-
 export function QuickHighlighterColourRow({
   highlighter,
   quickStyle,
@@ -43,7 +39,6 @@ export function QuickHighlighterColourRow({
       title="Highlighter colour"
       testId="quick-style-highlighter-colour"
       showTitle={showTitle}
-      note={inHand(highlighter)}
       options={highlighter.colour.options.map((o) => ({ ...o, content: null }))}
       columns={QUICK_ROW_TARGETS}
       value={highlighter.colour.value}
@@ -75,7 +70,6 @@ export function QuickHighlighterWidthRow({
       title="Highlighter width"
       testId="quick-style-highlighter-width"
       showTitle={showTitle}
-      note={inHand(highlighter)}
       options={HIGHLIGHTER_WIDTHS.map((w) => ({
         value: w.id,
         name: w.label,

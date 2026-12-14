@@ -1,6 +1,6 @@
 // Which page the Quick Style bar sits on (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): the page under
 // the centre of most of the styled elements; a selection off every page goes to the nearest page; with nothing styled
-// (a marker in hand, the armed Highlighter) the page you are on, else the first. Pure.
+// (a marker in hand) the page you are on, else the first. Pure.
 import { elementBounds, pageIdOf, type Element, type LaidOutPage } from '@livedesign/design';
 import type { QuickStyleView } from './quick-style';
 
@@ -12,7 +12,7 @@ export function quickStyleStyledIds(view: QuickStyleView): string[] {
   return [
     ...view.targetIds,
     ...(pen?.kind === 'strokes' ? pen.ids : []),
-    ...(highlighter?.kind === 'strokes' ? highlighter.ids : []),
+    ...(highlighter?.ids ?? []),
   ];
 }
 

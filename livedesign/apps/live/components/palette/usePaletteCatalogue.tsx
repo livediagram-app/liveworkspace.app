@@ -58,7 +58,6 @@ export function usePaletteCatalogue({
   onAddText,
   onAddSticky,
   onAddTable,
-  onAddAnnotation,
   onAddLinkCard,
   onAddVideo,
   onAddBanner,
@@ -69,9 +68,7 @@ export function usePaletteCatalogue({
   onAddProcess,
   onAddAvatar,
   onAddImage,
-  onAddArrow,
   onBeginFreehand,
-  onBeginHighlighter,
   onBeginMarker,
   onCancelDraw,
   onBeginShapePen,
@@ -120,17 +117,9 @@ export function usePaletteCatalogue({
     armed(() => onAddText(preset))();
   const addSticky = armed(onAddSticky);
   const addTable = armed(onAddTable);
-  // The annotation is the ONE tile that still places instantly (docs/specs/009-elements/annotations.md): a
-  // fixed 44x44 marker has no box to draw.
-  const addAnnotation = armed(onAddAnnotation);
   const addLinkCard = armed(onAddLinkCard);
   const addVideo = (provider?: EmbedProvider) => armed(() => onAddVideo(provider))();
-  // Components arm the draw gesture (tap-or-drag) and close a popover
-  // palette so the canvas is clear to draw on.
-  const addArrow = (ends?: import('@livedesign/design').ArrowEnds) =>
-    armed(() => onAddArrow(ends))();
   const beginFreehand = armed(onBeginFreehand);
-  const beginHighlighter = armed(onBeginHighlighter);
   const beginMarker = (penId: WhiteboardPenId, once?: boolean) =>
     armed(() => (once ? onBeginMarker(penId, true) : onBeginMarker(penId)))();
   const beginShapePen = armed(onBeginShapePen);
@@ -160,16 +149,13 @@ export function usePaletteCatalogue({
     addShape,
     addText,
     beginFreehand,
-    beginHighlighter,
     beginMarker,
     beginShapePen,
     beginPolygon,
     beginPath,
-    addArrow,
     addSticky,
     addTable,
     addImage,
-    addAnnotation,
     addLinkCard,
     addVideo,
     addSticker,

@@ -46,7 +46,6 @@ export type PaletteAdd =
   | {
       type: 'shape';
       shapeKind: ShapeKind;
-      plan?: string;
       variant?: string;
     }
   | { type: 'icon'; iconId: string }
@@ -54,7 +53,7 @@ export type PaletteAdd =
   // A sticker (docs/specs/010-palette/stickers.md) is its own element kind, so it adds through its own
   // handler rather than the icon one.
   | { type: 'sticker'; stickerId: string }
-  // Every other palette tile (text, arrow, table, image, embeds, web
+  // Every other palette tile (text, table, image, embeds, web
   // components, ...): the editor runs the tile's own
   // handler (tileHandler), so a search add behaves exactly like the tile.
   | { type: 'tile'; tileId: string };

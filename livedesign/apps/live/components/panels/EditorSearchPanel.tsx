@@ -10,8 +10,11 @@ import { useOfferedSettingItems } from '@liveworkspace/workbench/hooks/collab/us
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import { useEditorCommands } from '@/hooks/canvas/useEditorCommands';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
-import { PALETTE_TILES } from '@/components/palette/palette-tile-defs';
 import { tileHandler } from '@/components/palette/PaletteTileGrid';
+import { paletteOffer } from '@/components/palette/palette-layouts';
+import { useSearchPaletteKind } from '@/lib/palette-kind';
+import { useEditorModeState } from '@/components/chrome/editor-mode/editor-mode-context';
+import { DEFAULT_EDITOR_MODE } from '@livedesign/design';
 import { useEditorTileActions } from '@/components/palette/useEditorTileActions';
 import { explorerPath } from '@liveworkspace/explorer';
 import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
@@ -61,6 +64,13 @@ export function EditorSearchPanel() {
   // almost always already in.)
   const cataloguesLoaded = useIconCatalogs();
 
+  // "Add to canvas" offers what the palette on screen offers (palette-layouts' paletteOffer): the current tab's kind's
+  // layout, so Search never adds what that palette does not. A model tab's strip holds the 3D tools in place of the
+  // palette (docs/specs/032-model/model-pages.md "The 3D tools"), so there it offers nothing to add (null).
+  const editorMode = useEditorModeState()?.mode ?? DEFAULT_EDITOR_MODE;
+  const paletteKind = useSearchPaletteKind(tabs.find((t) => t.id === activeId)?.pages);
+  const offer = paletteKind === null ? null : paletteOffer(editorMode, { pagesKind: paletteKind });
+
   // Less the Hide Participant Cursors row on a tab that draws no cursors (collaborator-enhancements.md).
   const settingItems = useOfferedSettingItems(SETTINGS_SEARCH_ITEMS);
 
@@ -105,19 +115,19 @@ export function EditorSearchPanel() {
         setSelectedId(elementId);
       }}
       paletteItems={
-        isReadOnly
+        isReadOnly || !offer
           ? undefined
-          : buildPaletteSearchItems({ hasImage: !!addImage, catalogues: cataloguesLoaded })
+          : buildPaletteSearchItems({ offer, hasImage: !!addImage, catalogues: cataloguesLoaded })
       }
       onAddPaletteItem={
-        isReadOnly
+        isReadOnly || !offer
           ? undefined
           : (add) => {
               if (add.type === 'shape') addShape(add.shapeKind, { variant: add.variant });
               else if (add.type === 'icon') addIcon(add.iconId);
               else if (add.type === 'sticker') addSticker(add.stickerId);
               else if (add.type === 'tile') {
-                const def = PALETTE_TILES.find((t) => t.id === add.tileId);
+                const def = offer.tiles.find((t) => t.id === add.tileId);
                 if (def) tileHandler(def, tileActions)();
               } else addTechIcon(add.iconId);
             }

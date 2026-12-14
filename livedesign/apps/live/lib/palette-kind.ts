@@ -42,3 +42,13 @@ export function usePaletteKind(
     !!pages && pages.length > 0 && pages.some((p) => pageKindOf(p) !== tabPageKind(pages));
   return paletteKindForPage(mixed ? (followed ?? tabPageKind(pages)) : sole);
 }
+
+/** The palette kind the Search panel adds from (docs/specs/008-canvas/canvas-and-palette.md "Search panel"): the
+ *  palette's own (usePaletteKind), or null on a model tab, whose strip holds the 3D tools in place of the palette
+ *  (docs/specs/032-model/model-pages.md "The 3D tools") and so offers no board element to add. */
+export function useSearchPaletteKind(
+  pages: readonly Pick<Page, 'kind'>[] | null | undefined,
+): PaletteKind | null {
+  const kind = usePaletteKind(pages);
+  return pages && pages.length > 0 && tabPageKind(pages) === 'model' ? null : kind;
+}

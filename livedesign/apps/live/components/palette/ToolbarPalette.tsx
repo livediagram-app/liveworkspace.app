@@ -601,6 +601,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                 ) : (
                   <ToolbarSearchPanel
                     mode={editorMode}
+                    pagesKind={paletteKind}
                     actions={tileActions}
                     pendingDraw={pendingDraw}
                     tabElements={props.tabElements ?? []}
