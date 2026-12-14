@@ -9,7 +9,9 @@ inputs:
     description: The editor app's package, whose Playwright version the images must match.
     required: true
   image:
-    description: The container image this job runs in (e2e.yml's plan reads it from the lockfile).
+    description: >-
+      The container image this job runs in (e2e.yml's plan reads its version from the lockfile, and its
+      Mirror job copies it to ghcr.io).
     required: true
 
 runs:
@@ -47,12 +49,15 @@ runs:
       env:
         EDITOR: ${{ inputs.editor }}
         IMAGE: ${{ inputs.image }}
+        OWNER: ${{ github.repository_owner }}
       run: |
         set -euo pipefail
         locked="$(pnpm --filter "${EDITOR}" exec playwright --version | awk '{print $2}')"
-        expected="mcr.microsoft.com/playwright:v${locked}-noble"
+        # e2e.yml's mirror on ghcr.io, or Microsoft's image when the mirror could not be made.
+        mirror="ghcr.io/${OWNER,,}/playwright:v${locked}-noble"
+        source="mcr.microsoft.com/playwright:v${locked}-noble"
         echo "Playwright ${locked}, image ${IMAGE}"
-        if [ "${IMAGE}" != "${expected}" ]; then
+        if [ "${IMAGE}" != "${mirror}" ] && [ "${IMAGE}" != "${source}" ]; then
           echo "::error::${EDITOR} locks Playwright ${locked} but the job runs in ${IMAGE}"
           exit 1
         fi

@@ -56,6 +56,8 @@ Cost controls, all in `e2e-product.yml` and `playwright.config.ts`:
   Chromium and its system libraries come with it, so no run downloads a browser or apt-installs its
   dependencies. The tag is the locked `@playwright/test` version, read from `pnpm-lock.yaml` by
   e2e.yml's plan, so a Playwright bump moves the image with it; each job checks its editor agrees.
+  The jobs pull it from a mirror on GitHub's registry (`ghcr.io/livediagram-app/playwright`), which
+  e2e.yml makes the first time a run needs a version (the monorepo's docs/ci.md "E2E image").
 - **Focused tests, not a matrix.** Each spec file proves what only a browser
   can show for one feature; breadth and edge cases stay in unit tests, where
   they are cheap.

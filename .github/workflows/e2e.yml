@@ -33,7 +33,7 @@ jobs:
       actions: write
     outputs:
       e2e: ${{ steps.plan.outputs.e2e }}
-      playwright-image: ${{ steps.playwright.outputs.image }}
+      playwright-version: ${{ steps.playwright.outputs.version }}
       sites: ${{ steps.plan.outputs.sites }}
     steps:
       # The whole history without the old file contents (docs/ci.md "Only what changed").
@@ -64,9 +64,10 @@ jobs:
           HEAD: ${{ github.sha }}
         run: node .github/scripts/main-base.mjs
 
-      # The e2e jobs' container image, from the Playwright version the lockfile holds, so a Playwright bump
-      # (Dependabot's included) moves the image with it rather than failing every e2e job on a stale tag.
-      - name: Find Playwright's image
+      # The Playwright version the lockfile holds, so a Playwright bump (Dependabot's included) moves the e2e
+      # jobs' container image with it rather than failing every e2e job on a stale tag. The Mirror job
+      # turns it into the image.
+      - name: Find Playwright's version
         id: playwright
         run: |
           set -euo pipefail
@@ -75,7 +76,7 @@ jobs:
             echo "::error::Expected one @playwright/test version in pnpm-lock.yaml, found: ${versions//$'\n'/, }"
             exit 1
           fi
-          echo "image=mcr.microsoft.com/playwright:v${versions}-noble" >> "${GITHUB_OUTPUT}"
+          echo "version=${versions}" >> "${GITHUB_OUTPUT}"
 
       # A pull request against its base; a push to main against the step above. A manual run has no
       # base and runs everything.
@@ -93,19 +94,66 @@ jobs:
         if: failure() && github.event_name == 'pull_request'
         uses: ./.github/actions/cancel-on-failure
 
+  # The e2e jobs pull Playwright's image from GitHub's registry, not Microsoft's: from mcr.microsoft.com it
+  # took 9 to 18 minutes on GitHub's runners (2026-12-14), at times with "connection reset by peer", and the
+  # jobs ran out of time in "Initialize containers". This copies the locked version's image to
+  # ghcr.io/<owner>/playwright the first time a run needs it, so a Playwright bump is mirrored with no
+  # manual step (docs/ci.md "E2E image"). A run whose token cannot push (a fork's or Dependabot's) and
+  # finds the image missing, or a copy that fails, falls back to Microsoft's image with a warning.
+  mirror:
+    name: Mirror Playwright's image
+    needs: plan
+    if: needs.plan.outputs.e2e != '[]' || needs.plan.outputs.sites != '[]'
+    runs-on: ubuntu-latest
+    # A copy from Microsoft's registry can take as long as the pulls this replaces; it runs once a version.
+    timeout-minutes: 30
+    permissions:
+      packages: write
+    outputs:
+      image: ${{ steps.mirror.outputs.image }}
+    steps:
+      # skopeo copies registry to registry, without unpacking the layers as a docker pull does.
+      - name: Mirror
+        id: mirror
+        env:
+          VERSION: ${{ needs.plan.outputs.playwright-version }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          tag="v${VERSION}-noble"
+          source="mcr.microsoft.com/playwright:${tag}"
+          mirror="ghcr.io/${OWNER,,}/playwright:${tag}"
+          printf '%s' "${TOKEN}" | skopeo login ghcr.io --username "${ACTOR}" --password-stdin
+          if skopeo inspect --retry-times 3 --raw "docker://${mirror}" > /dev/null; then
+            echo "${mirror} is mirrored"
+            echo "image=${mirror}" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "${mirror} is missing; copying it from ${source}"
+          if timeout 1500 skopeo copy --retry-times 3 "docker://${source}" "docker://${mirror}"; then
+            echo "image=${mirror}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::warning::Could not mirror ${source} to ${mirror} (a fork's or Dependabot's token cannot push); the e2e jobs pull from Microsoft's registry"
+            echo "image=${source}" >> "${GITHUB_OUTPUT}"
+          fi
+
   livediagram:
     name: livediagram
-    needs: plan
+    needs: [plan, mirror]
     if: >-
       contains(fromJSON(needs.plan.outputs.e2e), 'livediagram') ||
       contains(fromJSON(needs.plan.outputs.sites), 'livediagram')
-    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
+    # to pull the mirrored Playwright image.
     permissions:
       contents: read
       actions: write
+      packages: read
     uses: ./.github/workflows/e2e-product.yml
     with:
-      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      playwright-image: ${{ needs.mirror.outputs.image }}
       product: livediagram
       editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livediagram') }}
       sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livediagram') }}
@@ -125,17 +173,19 @@ jobs:
 
   liveplanner:
     name: liveplanner
-    needs: plan
+    needs: [plan, mirror]
     if: >-
       contains(fromJSON(needs.plan.outputs.e2e), 'liveplanner') ||
       contains(fromJSON(needs.plan.outputs.sites), 'liveplanner')
-    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
+    # to pull the mirrored Playwright image.
     permissions:
       contents: read
       actions: write
+      packages: read
     uses: ./.github/workflows/e2e-product.yml
     with:
-      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      playwright-image: ${{ needs.mirror.outputs.image }}
       product: liveplanner
       editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'liveplanner') }}
       sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'liveplanner') }}
@@ -151,17 +201,19 @@ jobs:
 
   livedesign:
     name: livedesign
-    needs: plan
+    needs: [plan, mirror]
     if: >-
       contains(fromJSON(needs.plan.outputs.e2e), 'livedesign') ||
       contains(fromJSON(needs.plan.outputs.sites), 'livedesign')
-    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
+    # to pull the mirrored Playwright image.
     permissions:
       contents: read
       actions: write
+      packages: read
     uses: ./.github/workflows/e2e-product.yml
     with:
-      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      playwright-image: ${{ needs.mirror.outputs.image }}
       product: livedesign
       editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livedesign') }}
       sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livedesign') }}
@@ -176,17 +228,19 @@ jobs:
 
   livedocuments:
     name: livedocuments
-    needs: plan
+    needs: [plan, mirror]
     if: >-
       contains(fromJSON(needs.plan.outputs.e2e), 'livedocuments') ||
       contains(fromJSON(needs.plan.outputs.sites), 'livedocuments')
-    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
+    # to pull the mirrored Playwright image.
     permissions:
       contents: read
       actions: write
+      packages: read
     uses: ./.github/workflows/e2e-product.yml
     with:
-      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      playwright-image: ${{ needs.mirror.outputs.image }}
       product: livedocuments
       editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livedocuments') }}
       sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livedocuments') }}
@@ -199,17 +253,19 @@ jobs:
 
   livehuddle:
     name: livehuddle
-    needs: plan
+    needs: [plan, mirror]
     if: >-
       contains(fromJSON(needs.plan.outputs.e2e), 'livehuddle') ||
       contains(fromJSON(needs.plan.outputs.sites), 'livehuddle')
-    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
+    # to pull the mirrored Playwright image.
     permissions:
       contents: read
       actions: write
+      packages: read
     uses: ./.github/workflows/e2e-product.yml
     with:
-      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      playwright-image: ${{ needs.mirror.outputs.image }}
       product: livehuddle
       editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'livehuddle') }}
       sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'livehuddle') }}
@@ -228,17 +284,19 @@ jobs:
   # Held (ci-plan.mjs): planned only when a change touches liveknowledge/ itself or everything runs.
   liveknowledge:
     name: liveknowledge
-    needs: plan
+    needs: [plan, mirror]
     if: >-
       contains(fromJSON(needs.plan.outputs.e2e), 'liveknowledge') ||
       contains(fromJSON(needs.plan.outputs.sites), 'liveknowledge')
-    # A called workflow gets at most what its caller grants: actions: write, to fail fast.
+    # A called workflow gets at most what its caller grants: actions: write, to fail fast; packages: read,
+    # to pull the mirrored Playwright image.
     permissions:
       contents: read
       actions: write
+      packages: read
     uses: ./.github/workflows/e2e-product.yml
     with:
-      playwright-image: ${{ needs.plan.outputs.playwright-image }}
+      playwright-image: ${{ needs.mirror.outputs.image }}
       product: liveknowledge
       editor-suites: ${{ contains(fromJSON(needs.plan.outputs.e2e), 'liveknowledge') }}
       sites: ${{ contains(fromJSON(needs.plan.outputs.sites), 'liveknowledge') }}
@@ -252,7 +310,8 @@ jobs:
   # One check to require, whatever ran.
   e2e:
     name: E2E
-    needs: [plan, livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge]
+    needs:
+      [plan, mirror, livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
