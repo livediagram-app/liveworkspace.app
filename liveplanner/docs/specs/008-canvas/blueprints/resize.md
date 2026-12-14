@@ -17,7 +17,8 @@ top").
   other axis centred on it (`anchoredBounds`).
 - **Uniform-scale floor**: `minUniformScale({ width, height })`, the largest of `MIN_SIZE / side` over
   the sides of at least `MIN_SIZE`, and `1` for any side below it.
-- **Union**: `unionRects(startBounds)` of a multi-selection's boxed members at the press.
+- **Union**: the union of each of a multi-selection's boxed members' `drawnBounds` at the press (its rotated
+  corners), the same box `deriveCanvasSelection` draws the union handles on.
 - **Grip**: anything drawn to operate a selection rather than to show content: corner and edge
   handles (`ResizeHandles`, `EdgeResizeHandle`), union handles and their dashed border, a free
   arrow's frame (`FreeArrowSelection`), an arrow's end, curve and elbow grips
@@ -50,7 +51,9 @@ delta)` and an edge handle changes its own axis only; constrained, it returns
 unionMinScale)` where `unionMinScale` is the largest `minUniformScale` of the resizable members
   (fixed-size members set none); free, `nextBounds(union, mode, dx, dy, false)`. Each member maps
   through `unionResizeMember` around the union anchor; fixed-size members move but keep their size.
-  No snap, `guides: null`.
+  No snap, `guides: null`. A rotated member scales about its centre, the centre mapped through the union
+  scale and each own side scaled by `hypot` of the union scale along that side's direction
+  (`width * hypot(sx cos, sy sin)`, `height * hypot(sx sin, sy cos)`).
 - `unionResizeMember` floors each side at `min(MIN_SIZE, the side at the press)`, so a member that
   began thinner than `MIN_SIZE` is never bumped up.
 - Whiteboard: `useCanvasSurfaceGestures` turns a Shift press into an additive marquee unless the

@@ -70,8 +70,12 @@ export function editedCutoff(value: EditedValue, now: number): number {
       return now - 7 * DAY_MS;
     case '30d':
       return now - 30 * DAY_MS;
-    case '12m':
-      return date.setFullYear(date.getFullYear() - 1);
+    case '12m': {
+      // From 29 February a year back is 28 February: setFullYear alone rolls on to 1 March.
+      const month = date.getMonth();
+      date.setFullYear(date.getFullYear() - 1);
+      return date.getMonth() === month ? date.getTime() : date.setDate(0);
+    }
     case 'this-year':
       return new Date(date.getFullYear(), 0, 1).getTime();
   }

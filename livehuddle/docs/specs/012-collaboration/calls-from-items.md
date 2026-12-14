@@ -69,7 +69,10 @@ a later call in the same Space says its own item. livehuddle records nothing.
 
 A dialog centred on screen (a bottom sheet on a phone), with the hero header (art `meeting`), titled **Wrap Up** with
 the line "Send the summary and the actions where they belong." Two parts (its third, **Send Actions to Plan**, went
-with the sticky notes it sent, 2026-11-27: [The Write category](../002-project-scope/not-in-livehuddle.md#the-write-category)):
+with the sticky notes it sent, 2026-11-27: [The Write category](../002-project-scope/not-in-livehuddle.md#the-write-category)).
+It reads every floor of the Space, so pressing **Wrap Up** first loads the floors this screen has not opened yet (the
+button is busy while they load), and the draft and Write With AI hold the notes on all of them; a floor that fails
+to load is left out rather than holding the dialog back:
 
 1. **Summary**: a text area holding, to start with, the facts and the notes:
    ```

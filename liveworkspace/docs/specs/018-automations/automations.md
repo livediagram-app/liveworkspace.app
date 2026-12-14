@@ -359,7 +359,8 @@ rule's author** ([blueprint](blueprints/cross-app.md)):
 | Step                                | Kind           | Does                                                                     | Needs on the target |
 | ----------------------------------- | -------------- | ------------------------------------------------------------------------ | ------------------- |
 | **Create a Card in a Plan**         | `plan_card`    | a card on a chosen board, in a chosen column: title, description, an     | Editor              |
-|                                     |                | assignee, due N days after it fires, linked back to the item that fired; |                     |
+|                                     |                | assignee, due N days after the day it fires (in the rule's time zone),   |                     |
+|                                     |                | linked back to the item that fired;                                      |                     |
 |                                     |                | optionally skipped while an open card already links to that item         |                     |
 | **Write a Page in a Knowledgebase** | `kb_page`      | a page under a chosen parent: title and body (Markdown, values allowed), | Editor              |
 |                                     |                | Never Verified, its Owner the author, **Written by Automation**          |                     |

@@ -8,7 +8,12 @@ import {
   elementChangeIsDeltaOnly,
   mergeIncomingElement,
 } from './element-deltas';
-import { mergeLedgerIntoTab, recordInLedger, type ElementLedger } from './collab-ledger';
+import {
+  mergeLedgerAnswersIntoTab,
+  mergeLedgerIntoTab,
+  recordInLedger,
+  type ElementLedger,
+} from './collab-ledger';
 import {
   applyPlayAct,
   BURST_GAP_MS,
@@ -308,6 +313,56 @@ describe('the wire', () => {
     expect(play.game.moves).toEqual(['e2e4', 'e7e5']);
     // A save that had seen it all changes nothing.
     expect(mergeLedgerIntoTab(merged, { elements: { t: entry! } }, 4)).toBe(merged);
+  });
+
+  // A Participant never saves a whole tab, so the room writes its acts into the stored one (share-roles.md
+  // "Integrity"), as it writes its Timer presses and notes: a chess game played by Participants alone must survive.
+  it("writes a Participant's acts into the stored tab, from the floor it is given on", () => {
+    const op = (elementId: string, act: PlayAct) => ({
+      kind: 'el-delta',
+      tabId: 'tab',
+      elementId,
+      delta: { kind: 'piece-play', act },
+    });
+    let chess: ElementLedger | undefined;
+    chess = recordInLedger(
+      chess,
+      op('t', { do: 'board-new', game: 'g1', rules: 'chess', by: A, at: 1 }),
+      1,
+    )!;
+    chess = recordInLedger(
+      chess,
+      op('t', { do: 'board-move', game: 'g1', ply: 0, move: 'e2e4', by: A, name: 'Sam', at: 2 }),
+      2,
+    )!;
+    const stored = { id: 'tab', elements: [board()] } as unknown as Tab;
+    const merged = mergeLedgerAnswersIntoTab(stored, { elements: { t: chess } });
+    const play = (merged.elements[0] as ShapeElement).piecePlay as PiecePlay & BoardPlay;
+    expect(play.game.moves).toEqual(['e2e4']);
+    expect(mergeLedgerAnswersIntoTab(merged, { elements: { t: chess } })).toBe(merged);
+
+    // A garden keeps its last few visits' ids, the ledger more: acts at or under the floor are left alone, so a write
+    // after the room slept never adds a visit the stored garden already counted.
+    const garden = { ...createShape('garden-bed', 0, 0), id: 'g' } as ShapeElement;
+    let visits: ElementLedger | undefined;
+    for (let i = 1; i <= 20; i++)
+      visits = recordInLedger(
+        visits,
+        op('g', { do: 'garden-visit', id: `v${i}`, minutes: 10, at: i }),
+        i,
+      )!;
+    const onceAll = mergeLedgerAnswersIntoTab({ id: 'tab', elements: [garden] } as unknown as Tab, {
+      elements: { g: visits! },
+    });
+    const minutes = (t: Tab) =>
+      ((t.elements[0] as ShapeElement).piecePlay as { minutes: number }).minutes;
+    expect(minutes(onceAll)).toBe(200);
+    expect(minutes(mergeLedgerAnswersIntoTab(onceAll, { elements: { g: visits! } }, 0, 20))).toBe(
+      200,
+    );
+    expect(minutes(mergeLedgerAnswersIntoTab(onceAll, { elements: { g: visits! } }, 0, 19))).toBe(
+      200,
+    );
   });
 });
 

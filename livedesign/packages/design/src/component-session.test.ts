@@ -7,10 +7,19 @@ import {
   isEditedInstance,
   sessionMembers,
   startComponentEdit,
+  sessionChangeOnto,
   stampSessionMembers,
 } from './component-session';
+import { applyComponentPatch } from './component-patch';
 import { arrow, box, instanceOf, navMain } from './components.test.fixtures';
-import type { ArrowElement, Element, ShapeElement } from './index';
+import {
+  createShape,
+  settleChips,
+  type ArrowElement,
+  type Element,
+  type ShapeElement,
+} from './index';
+import type { DesignComponent } from './components';
 
 const main = navMain();
 
@@ -64,15 +73,17 @@ describe('the edit session', () => {
       box('new', 0, 0),
       { id: 'img', type: 'image', x: 0, y: 0, width: 1, height: 1, imageId: null } as Element,
     ];
-    const out = stampSessionMembers(started, added);
+    const out = stampSessionMembers(started, added, 'me');
     expect(out.find((e) => e.id === 'new')!.componentMember).toEqual({
       instanceId: 'inst',
       elementId: 'new',
     });
     expect(out.find((e) => e.id === 'img')!.componentMember).toBeUndefined();
-    expect(stampSessionMembers(started, started)).toBe(started);
+    expect(stampSessionMembers(started, started, 'me')).toBe(started);
+    // Someone else's add during it stays theirs (a Participant's would be refused by the room, marked).
+    expect(stampSessionMembers(started, added, 'other')).toBe(added);
     const none = [box('a', 0, 0)];
-    expect(stampSessionMembers([], none)).toBe(none);
+    expect(stampSessionMembers([], none, 'me')).toBe(none);
   });
 
   it('derives the main from its members, back in the frame at the instance scale', () => {
@@ -171,5 +182,50 @@ describe('the edit session', () => {
     const plain = [instanceOf(main), box('keep', 0, 0)];
     expect(endEmptiedSessions(plain, plain)).toBe(plain);
     expect(endEmptiedSessions(emptied, emptied)).toBe(emptied);
+  });
+
+  // Opening a session on a resized instance and closing it with no edit leaves the main as it was: the settle after
+  // the start refits a badge to its text and renumbers a step's disc at the instance's scale.
+  it('leaves a main holding a step number and a badge as it was (no edit made)', () => {
+    const step = settleChips(
+      [],
+      [{ ...createShape('step', 0, 0), id: 'st', label: '1' }],
+    )[0] as ShapeElement;
+    const badge = settleChips(
+      [],
+      [{ ...createShape('badge', 0, 0), id: 'bd', x: 60, y: 0, label: 'New' }],
+    )[0] as ShapeElement;
+    const chips: DesignComponent = {
+      id: 'c',
+      name: 'C',
+      width: 200,
+      height: 100,
+      updatedAt: 1,
+      elements: [step, badge],
+    };
+    const before: Element[] = [instanceOf(chips, { width: 400, height: 200 })];
+    const started = startComponentEdit(before, 'inst', chips, 'me');
+    const derived = deriveComponentFromSession(settleChips(before, started), 'inst', chips, 2)!;
+    expect(derived.elements).toEqual(chips.elements);
+  });
+
+  // "Two people changing different elements of one main both keep their change": a live derive lays only the
+  // session's own change over the main as it now is, never its old copy of an element a peer changed.
+  it("keeps a peer's change to an element the session never touched", () => {
+    const session = startComponentEdit([instanceOf(main)], 'inst', main, 'me');
+    const first = main.elements[0] as ShapeElement;
+    const fromPeer = applyComponentPatch(main, { upsert: [{ ...first, fillColor: '#ff0000' }] }, 5);
+    // Nothing changed in the session: nothing to save.
+    const same = deriveComponentFromSession(session, 'inst', fromPeer, 6)!;
+    expect(sessionChangeOnto(fromPeer, main, same, 6)).toBeNull();
+    // The session moves another element: that move lands, the peer's colour stays.
+    const second = main.elements[1]!;
+    const moved = session.map((e) =>
+      e.componentMember?.elementId === second.id ? { ...e, x: (e as ShapeElement).x + 10 } : e,
+    );
+    const derived = deriveComponentFromSession(moved, 'inst', fromPeer, 7)!;
+    const saved = sessionChangeOnto(fromPeer, main, derived, 7)!;
+    expect((saved.elements[0] as ShapeElement).fillColor).toBe('#ff0000');
+    expect((saved.elements[1] as ShapeElement).x).toBe((second as ShapeElement).x + 10);
   });
 });

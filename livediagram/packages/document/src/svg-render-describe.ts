@@ -158,7 +158,8 @@ export function exportFontIds(
   const finishFonts = elements.map((el) =>
     el.font ? undefined : elementFontId(el, undefined, tabFinish),
   );
-  return fontIdsUsed(boxed, tabFont, [...boxed.map(eventStormingNoteFont), ...finishFonts]);
+  // Every element's own face, an arrow's too: its caption letters in it (arrowLabelFontStack).
+  return fontIdsUsed(elements, tabFont, [...boxed.map(eventStormingNoteFont), ...finishFonts]);
 }
 
 export function describeBoxedExport(

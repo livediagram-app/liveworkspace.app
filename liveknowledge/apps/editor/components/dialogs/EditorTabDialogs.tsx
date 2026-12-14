@@ -148,12 +148,17 @@ function OpenEditorTabDialogs() {
           // takes the resolved backdrop rather than the stored one — and, from
           // it, the ink for every element that carries no colours of its own. It is the tab's
           // canvas backdrop as the viewer sees it (docs/specs/011-theme/light-and-dark.md "What a viewer sees").
-          tab={tabAsSeen({
-            ...activeTab,
-            ...(exportScope === 'selection'
-              ? { elements: activeTab.elements.filter((el) => multiSelectedIds.has(el.id)) }
-              : {}),
-          })}
+          tab={tabAsSeen(
+            {
+              ...activeTab,
+              ...(exportScope === 'selection'
+                ? { elements: activeTab.elements.filter((el) => multiSelectedIds.has(el.id)) }
+                : {}),
+            },
+            undefined,
+            // Exported as its pages, a page's plain paper is white (pages-mode.md "Export").
+            exportScope === 'tab' && pagesMode ? { plainPaper: '#ffffff' } : {},
+          )}
           scope={exportScope}
           // In Pages mode the whole tab exports as its pages
           // (docs/specs/007-editor/pages-mode.md "Export").

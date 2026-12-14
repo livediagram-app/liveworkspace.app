@@ -121,18 +121,20 @@ export function writeRecentQuestions(
   }
 }
 
-const startOfDay = (at: number) => {
+// The start of the day `back` calendar days before `at`'s (0: its own), in the reader's zone: counted in days, not
+// 24-hour steps, so a clock change in the week moves no chat into the wrong group.
+const startOfDay = (at: number, back = 0) => {
   const day = new Date(at);
   day.setHours(0, 0, 0, 0);
+  if (back) day.setDate(day.getDate() - back);
   return day.getTime();
 };
-const DAY_MS = 86_400_000;
 
 /** The chats not yet accepted, as Today, This Week (the six days before today) and Earlier, each newest first; a
  *  group with nothing is left out. Accepted ones are `completedQuestions`. */
 export function groupRecentQuestions(list: readonly RecentQuestion[], now: number): RecentGroup[] {
   const today = startOfDay(now);
-  const week = today - 6 * DAY_MS;
+  const week = startOfDay(now, 6);
   const groups: Record<RecentGroupLabel, RecentQuestion[]> = {
     Today: [],
     'This Week': [],

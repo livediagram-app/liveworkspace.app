@@ -242,9 +242,13 @@ export async function renderTabToCanvas(
   if (bg) {
     const wu = w / scale;
     const hu = h / scale;
+    // Tiles laid from the world origin, as the canvas and the SVG export lay them: the image spans the export's own
+    // world box, so a grid sits under the elements snapped to it.
+    const ax = draw.x - pad;
+    const ay = draw.y - pad;
     const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.floor(w)}" height="${Math.floor(h)}" viewBox="0 0 ${r2(wu)} ${r2(hu)}">` +
-      `${bg.defs}<rect width="${r2(wu)}" height="${r2(hu)}" fill="${bg.fill}"/></svg>`;
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.floor(w)}" height="${Math.floor(h)}" viewBox="${r2(ax)} ${r2(ay)} ${r2(wu)} ${r2(hu)}">` +
+      `${bg.defs}<rect x="${r2(ax)}" y="${r2(ay)}" width="${r2(wu)}" height="${r2(hu)}" fill="${bg.fill}"/></svg>`;
     try {
       const img = await svgToImage(svg);
       ctx.drawImage(img, 0, 0, wu, hu);

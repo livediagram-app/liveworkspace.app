@@ -109,7 +109,8 @@ export const ruleKeyOf = (app: App, itemId: string, ruleId: string): string =>
 export type AutomationStepPush = {
   key: string;
   author: string;
-  rule: { id: string; name: string };
+  // `timeZone`: the rule's own, so a target counts days (a card's due day) as the rule does.
+  rule: { id: string; name: string; timeZone?: string };
   // The item that fired, as a target's link back names it.
   from: { title: string; url: string };
   chain: CrossAppChain;
@@ -120,7 +121,7 @@ export type AutomationStepPush = {
 // target's write carries on: one more hop, the source rule added.
 export type AutomationStepDoorCall = {
   author: string;
-  rule: { id: string; name: string; app: App; item: string };
+  rule: { id: string; name: string; app: App; item: string; timeZone?: string };
   from: { title: string; url: string };
   chain: CrossAppChain;
   step: CrossAppTargetedStep;

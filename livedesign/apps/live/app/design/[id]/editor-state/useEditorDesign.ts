@@ -72,6 +72,8 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
   const activeLayerStampRef = useRef<{ tabId: string; layerId: string } | null>(null);
   // The component edit sessions this screen opened, the only ones it derives live (useComponentSession).
   const ownedComponentSessions = useRef(new Set<string>());
+  // This screen's participant id, filled by useEditorComponents: what it adds joins only its own edit session.
+  const componentSelfIdRef = useRef<string | null>(null);
   // A tick (a drag landing, a nudge, a resize, a slider) passes the same lock guard as a commit.
   // Stable, as the history's own tick is: effects and loaders depend on its identity.
   const tickTabs = useCallback(
@@ -112,9 +114,10 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
         const prev = ts.find((p) => p.id === t.id);
         if (!prev) return t;
         // Deleting a session's last member ends it at once, taking the instance with it ("Deleting every member").
+        const self = componentSelfIdRef.current;
         const els = endEmptiedSessions(
           prev.elements,
-          stampSessionMembers(prev.elements, t.elements),
+          self ? stampSessionMembers(prev.elements, t.elements, self) : t.elements,
         );
         return els === t.elements ? t : { ...t, elements: els };
       });
@@ -215,6 +218,7 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
     pageLockGuardRef,
     activeLayerStampRef,
     ownedComponentSessions,
+    componentSelfIdRef,
     tickTabs,
     commitTabs,
     markCheckpoint,

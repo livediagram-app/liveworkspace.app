@@ -95,6 +95,27 @@ describe('a step in another app', () => {
     ]);
   });
 
+  it('passes the rule’s time zone on to the target, and drops one that is no zone name', async () => {
+    const { plan, doc } = await world();
+    h.appAnswer = () => Response.json({ ok: true, text: 'Added a tab “Release”' });
+    const zoned = { id: 'r1', name: 'Release Note', timeZone: 'Pacific/Auckland' };
+    await answered(plan.id, pushOf(tab(doc.id), { rule: zoned }));
+    const door = h.appCalls.filter((c) => c.url.includes('/automation-step')).at(-1)!;
+    expect((door.body as { rule: unknown }).rule).toEqual({
+      id: 'r1',
+      name: 'Release Note',
+      app: 'liveplanner',
+      item: plan.id,
+      timeZone: 'Pacific/Auckland',
+    });
+    await answered(
+      plan.id,
+      pushOf(tab(doc.id), { key: 'run2:0', rule: { ...zoned, timeZone: '<b>' } }),
+    );
+    const plain = h.appCalls.filter((c) => c.url.includes('/automation-step')).at(-1)!;
+    expect((plain.body as { rule: object }).rule).not.toHaveProperty('timeZone');
+  });
+
   it('never reaches an item its author cannot, whoever’s it is', async () => {
     const { plan, bens } = await world();
     expect(await answered(plan.id, pushOf(tab(bens.id)))).toEqual({

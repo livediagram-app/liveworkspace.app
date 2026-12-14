@@ -8,7 +8,6 @@ import { approvalActionsOf, approvalOfFields } from './approval-view';
 import { pageTrust } from './page-trust';
 import type { ForYouGroup } from './sidebar-view-store';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** Jump Back In's pages. */
 export const JUMP_BACK_MAX = 3;
 
@@ -71,11 +70,20 @@ export type ForYouInput = {
   nameOf: (id: string) => string | undefined;
 };
 
+// A moment's calendar day in the reader's zone as a whole day count, so two differ by whole days whatever clock
+// change lies between: "today" and "tomorrow" name dates, not 24-hour steps.
+const localDayNumber = (at: number): number => {
+  const d = new Date(at);
+  return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+};
+const calendarDaysUntil = (at: number, now: number) => localDayNumber(at) - localDayNumber(now);
+const calendarDaysAgo = (at: number, now: number) => Math.max(0, -calendarDaysUntil(at, now));
+
 const titleOf = (page: Page | undefined) => page?.name.trim() || 'Untitled Page';
 
 /** "Due today", "Due yesterday", "Due 4 days ago". */
 export function dueLine(reviewAt: number, now: number): string {
-  const days = Math.floor((now - reviewAt) / DAY_MS);
+  const days = calendarDaysAgo(reviewAt, now);
   if (days <= 0) return 'Due today';
   if (days === 1) return 'Due yesterday';
   return `Due ${days} days ago`;
@@ -83,7 +91,7 @@ export function dueLine(reviewAt: number, now: number): string {
 
 /** "Asked today", "Asked yesterday", "Asked 3 days ago". */
 export function askedLine(askedAt: number, now: number): string {
-  const days = Math.floor((now - askedAt) / DAY_MS);
+  const days = calendarDaysAgo(askedAt, now);
   if (days <= 0) return 'Asked today';
   if (days === 1) return 'Asked yesterday';
   return `Asked ${days} days ago`;
@@ -259,9 +267,9 @@ export function forYouModel(input: ForYouInput): ForYouModel {
   return { sections, count, nextReviewAt };
 }
 
-/** "Your next review is due in 6 days", "...due tomorrow", "...due today". */
+/** "Your next review is due in 6 days", "...due tomorrow", "...due today": the reader's calendar days to it. */
 export function nextReviewLine(at: number, now: number): string {
-  const days = Math.ceil((at - now) / DAY_MS);
+  const days = calendarDaysUntil(at, now);
   if (days <= 0) return 'Your next review is due today.';
   if (days === 1) return 'Your next review is due tomorrow.';
   return `Your next review is due in ${days} days.`;

@@ -309,6 +309,7 @@ export function EditorView() {
               editsSpace={ctx.can.level === 'edit'}
               share={sessionShareCode ? { code: sessionShareCode } : null}
               tabs={tabs}
+              loadAllTabs={loadAllTabs}
               onSent={rereadSpaceCall}
             />
           ) : undefined
