@@ -89,6 +89,15 @@ describe('writing a moment', () => {
     expect(parseDateTime('2026-10-31T17:00')).toBeUndefined();
   });
 
+  it('refuses a moment whose offset takes it past year 9999 or before year 1000, so every stored one reads back', () => {
+    expect(parseDateTime('9999-12-31T23:59-12:00')).toBeUndefined();
+    expect(parseDateTime('1000-01-01T00:00+14:00')).toBeUndefined();
+    expect(readInstant('+010000-01-01T11:59Z')).toBeUndefined();
+    const edge = parseDateTime('9999-12-31T10:00-12:00')!;
+    expect(edge).toBe('9999-12-31T22:00:00Z');
+    expect(readInstant(edge)).toBeDefined();
+  });
+
   it('reads a time with no offset in the importer’s zone when local', () => {
     const local = parseDateTime('2026-10-31 17:00', { local: true })!;
     expect(local).toBe(instantValue(new Date(2026, 9, 31, 17, 0).getTime(), viewerZone()));
