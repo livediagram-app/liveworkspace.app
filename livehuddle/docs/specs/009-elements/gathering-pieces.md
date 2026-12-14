@@ -184,6 +184,11 @@ the sender's turn, a stale ply, a burst too soon) changes nothing, on every scre
   balloons' message is an Editor's alone, so the room drops a Participant's `celebrate-message`.
 - Every act is idempotent: a burst, a visit and a watering carry an id, and the element keeps the last few, so the
   ledger replaying one onto a save that already holds it changes nothing.
+- **A Participant's acts are kept** even with no Editor in the room: a Participant never saves a whole tab, so the
+  room writes its acts into the stored tab itself, as it writes its Timer presses and notes ([Share
+  roles](../013-workspace/share-roles.md) "Integrity"), a chess game played by Participants alone included. That write
+  applies only acts sequenced since the room's first Participant answer after it last woke, or since its last write:
+  older ones are already stored, and a garden, which keeps only its last few ids, would count an old visit twice.
 - Nothing is sent per frame: confetti, scrolling lyrics, the drops and the growth are worked out from the stored
   state and the clock on each screen.
 

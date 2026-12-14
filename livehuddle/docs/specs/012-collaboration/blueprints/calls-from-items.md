@@ -33,7 +33,8 @@ Derived from [calls-from-items.md](../calls-from-items.md) and the platform's
   sheet-link-signal), so End Call, a call ending and a new call reach every open session.
 - `components/item-call/CallItemCard.tsx`: the `leadAction` of the corner card: Open Item (the item's mark,
   `ItemAppMark` from `@liveworkspace/workbench`, and its name cut to 22 characters), Invite (accounts at Participant or above in the Space, `mayInvite`), Wrap Up (the
-  host with an account), End Call (`call.chosen`, an account, and the host or `mayEnd`: the session's level is
+  host with an account; its press awaits the editor's `loadAllTabs` first, busy meanwhile, so the dialog drafts from
+  every floor, not only the ones this screen opened), End Call (`call.chosen`, an account, and the host or `mayEnd`: the session's level is
   `edit`): `useConfirm` ("End the call about <item>?", confirm "End Call"), then `indexClient.endSpaceCall(spaceId,
 share)`, `track('UI', 'Ended', 'ItemCall')`, the toast "Call ended" and `onEnded` (read again); a failure toasts
   "Couldn't end the call. Try again." The button is disabled while it ends. Open Item is `focusOrOpen(itemTabName(id), url)` from `@liveworkspace/index-client/browser`,
