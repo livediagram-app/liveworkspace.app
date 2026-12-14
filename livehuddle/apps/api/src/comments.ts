@@ -84,6 +84,7 @@ export function rewriteCommentAuthors(
       authorId?: string;
       tokenId?: string;
       mentions?: CommentMention[];
+      roomCredited?: true;
     }
   >();
   for (const el of prevElements) {
@@ -98,6 +99,7 @@ export function rewriteCommentAuthors(
         authorId: c.authorId,
         tokenId: c.tokenId,
         mentions: c.mentions,
+        roomCredited: c.roomCredited,
       });
     }
   }
@@ -124,9 +126,11 @@ export function rewriteCommentAuthors(
           // edit-role writer may delete someone else's comment, never put words in their mouth.
           // A claim takes the id only: the id on a saved copy is the saver's to write, so any Editor could claim a
           // comment credited from the room, and its words stay as the room credited them.
-          const own = prior.authorId !== undefined && prior.authorId === writer.id;
+          // And for good: a claimed comment stays room-credited, so the claimer's later saves lock its words too.
+          const own =
+            prior.authorId !== undefined && prior.authorId === writer.id && !prior.roomCredited;
           // The token id locks the same way (agent-presence I7): only the server stamps it.
-          const { mentions: _sent, tokenId: _token, ...body } = c;
+          const { mentions: _sent, tokenId: _token, roomCredited: _credited, ...body } = c;
           return {
             ...body,
             ...(own ? {} : { text: prior.text, createdAt: prior.createdAt }),
@@ -135,13 +139,14 @@ export function rewriteCommentAuthors(
             authorId: claimed ? writer.id : prior.authorId,
             ...(prior.tokenId ? { tokenId: prior.tokenId } : {}),
             ...(prior.mentions ? { mentions: prior.mentions } : {}),
+            ...(prior.roomCredited || claimed ? { roomCredited: true as const } : {}),
           };
         }
         // Somebody else's comment, arriving in this writer's save before
         // their own: credited as the room saw it posted.
         // A new comment's mentions arrive from a client: cleaned, never trusted.
         // A token id a client sends on a new comment is dropped: only the comment routes stamp one.
-        const { mentions: raw, tokenId: _sentToken, ...fresh } = c;
+        const { mentions: raw, tokenId: _sentToken, roomCredited: _sentCredited, ...fresh } = c;
         const mentions = sanitizeMentions(raw);
         const withMentions = mentions ? { mentions } : {};
         const posted = roomAuthors.get(c.id);
@@ -151,6 +156,7 @@ export function rewriteCommentAuthors(
             ...rest,
             authorName: posted.authorName,
             authorColor: posted.authorColor,
+            roomCredited: true as const,
             ...withMentions,
           };
         }

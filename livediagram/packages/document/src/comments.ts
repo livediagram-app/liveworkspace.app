@@ -50,6 +50,9 @@ export type Comment = {
   needsResponse?: true;
   // When its author last changed its text, else absent.
   editedAt?: number;
+  // Credited from the room (posted live, stored by someone else's save first), so its author id, when it has one,
+  // came from a claim that proves nothing: its words stay locked for good (collab-race-hardening.md). Server-stamped.
+  roomCredited?: true;
   // Who reacted with which of the six emoji (docs/specs/012-collaboration/comment-reactions.md), in the order
   // they did; one each per person, under their public collab key. Absent when none, so older comments read as
   // they always did.

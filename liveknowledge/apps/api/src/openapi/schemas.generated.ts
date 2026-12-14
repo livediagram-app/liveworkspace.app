@@ -3229,6 +3229,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "roomCredited": {
+        "const": true,
+        "type": "boolean"
+      },
       "text": {
         "type": "string"
       },
