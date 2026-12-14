@@ -222,7 +222,7 @@ a `sequenceDiagram` and draws it the way the sequence diagram template does.
   a head at each end. `+` and `-` after the arrow (`A->>+B`, `B-->>-A`) and
   `activate B` / `deactivate B` start and end activations at the message the line follows; a message into B that
   `activate B` follows ends on the bar it starts, not on B's lifeline inside it. An activation the author opened (`+`,
-  `activate`) stays open until its `-` or `deactivate`; a reply on the way does not close it. `Note over A,B: text`, `Note right of A: text`,
+  `activate`) stays open until its `-` or `deactivate`; a reply on the way does not close it. `Note over A,B: text` (a blank name between the commas names no one), `Note right of A: text`,
   `Note left of A: text`; a note over one participant whose bar is open sits beside the bar, as a right-of note
   does (left of it on the last participant, the side with room), since centred it hid the bar, and a beside note keeps clear of the bars. Fragments `loop`, `alt` (with `else`), `opt`, `par` (with `and`), `critical`, `break`,
   each closed by `end`. `autonumber` numbers the messages; `title Text` (or front matter `title:`) heads the
