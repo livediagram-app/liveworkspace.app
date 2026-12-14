@@ -125,3 +125,41 @@ describe('a checklist step', () => {
     expect(screen.getByText('No steps')).toBeTruthy();
   });
 });
+
+// docs/specs/026-plan/plan-board.md "Checklist": a checklist holds 50 steps (items.md "Limits"). Add a step at the cap
+// sends nothing and keeps the typed text; a step whose save is refused comes back, so nothing typed is lost.
+describe('Add a step', () => {
+  const full = Array.from({ length: 50 }, (_, i) => ({ text: `Step ${i + 1}`, done: false }));
+
+  it('keeps the typed text at 50 steps, sends nothing and says why', () => {
+    const onSave = vi.fn();
+    render(<ChecklistEditor value={full} disabled={false} onSave={onSave} />);
+    const add = screen.getByRole<HTMLInputElement>('textbox', { name: 'Add a step' });
+    fireEvent.change(add, { target: { value: 'One more' } });
+    fireEvent.keyDown(add, { key: 'Enter' });
+    expect(onSave).not.toHaveBeenCalled();
+    expect(add.value).toBe('One more');
+    expect(screen.getByText('A checklist holds up to 50 steps')).toBeTruthy();
+  });
+
+  it('puts the text back when the save is refused', async () => {
+    const onSave = vi.fn(async () => false);
+    render(<ChecklistEditor value={rows} disabled={false} onSave={onSave} />);
+    const add = screen.getByRole<HTMLInputElement>('textbox', { name: 'Add a step' });
+    fireEvent.change(add, { target: { value: 'New step' } });
+    fireEvent.keyDown(add, { key: 'Enter' });
+    expect(onSave).toHaveBeenCalledWith([...rows, { text: 'New step', done: false }]);
+    await vi.waitFor(() => expect(add.value).toBe('New step'));
+  });
+
+  it('clears for the next step when the save lands', async () => {
+    const onSave = vi.fn(async () => true);
+    render(<ChecklistEditor value={rows} disabled={false} onSave={onSave} />);
+    const add = screen.getByRole<HTMLInputElement>('textbox', { name: 'Add a step' });
+    fireEvent.change(add, { target: { value: 'New step' } });
+    fireEvent.keyDown(add, { key: 'Enter' });
+    expect(add.value).toBe('');
+    await Promise.resolve();
+    expect(add.value).toBe('');
+  });
+});

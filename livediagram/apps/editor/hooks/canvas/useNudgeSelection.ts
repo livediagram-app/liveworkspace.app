@@ -31,6 +31,7 @@ import {
   isBoxed,
   isEventStormingNote,
   laneStepTop,
+  lockedLayerElementIds,
   rebindArrowAnchorsAfterMove,
   withAttached,
   withMindSubtrees,
@@ -86,10 +87,10 @@ export function useNudgeSelection(deps: NudgeDeps): (dx: number, dy: number) => 
           : null;
     if (!picked || picked.size === 0) return;
     // A locked element stays where it is (docs/specs/008-canvas/canvas-and-palette.md "Locking"): selectable, never moved,
-    // whether it is selected alone or swept up by Select All.
-    const locked = new Set(
-      deps.activeTab.elements.filter((el) => el.locked === true).map((el) => el.id),
-    );
+    // whether it is selected alone or swept up by Select All. So does one on a locked layer
+    // (docs/specs/006-document/layers.md), a container nudged over it included.
+    const locked = lockedLayerElementIds(deps.activeTab.elements, deps.activeTab.layers);
+    for (const el of deps.activeTab.elements) if (el.locked === true) locked.add(el.id);
     // What a drag-move carries, a nudge carries too (useBoxedDragHandlers): a frame, lane or boundary
     // what it holds (docs/specs/009-elements/boundary.md), a mind node its subtree, and a host its
     // badges and step numbers (docs/specs/009-elements/badge.md).

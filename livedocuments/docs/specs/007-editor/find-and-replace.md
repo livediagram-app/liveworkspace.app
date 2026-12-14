@@ -52,7 +52,8 @@ missing.
   across it.
 - **An element's words**: its label (a rich label is searched as its plain text), its title and
   subtitle, its code, every cell of a table, every item of a checklist.
-- **Never searched**: notes, comments, alt text, link addresses, chart data, and anything hidden
+- **Never searched**: notes, footnotes (a reference is no character of the text, so a search for `*` never finds
+  one and Replace never removes one), comments, alt text, link addresses, chart data, and anything hidden
   from the page. Placeholders ("Title", "Start writing...") are not text.
 - **The writing as written to the tab**: words typed in the last moment (before the writing's
   idle commit) are searched once they are written.

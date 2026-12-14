@@ -48,8 +48,8 @@ lifeline moves.
   endpoints with a depth guard so a pathological cycle can't loop forever.
 - `arrowSnapPoints(arrow, elements)` and `snapToArrowPoint(cursor, elements,
 threshold, excludeId)` (`geometry-snapping.ts`) compute the dots + the nearest
-  connection; `snapToArrowPoint` skips the dragged arrow and any arrow already
-  attached to it (no two-arrow cycle).
+  connection; `snapToArrowPoint` skips the dragged arrow and every arrow hanging off
+  it, directly or through other arrows (no loop, which no end could resolve).
 - Cascade rules mirror pinned: duplicating remaps the connection to the copied
   target when present (`duplicate.ts`), else keeps it on the original only when
   that is on the tab the copy lands on (a paste onto another tab drops an arrow

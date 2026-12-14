@@ -36,7 +36,7 @@ For each pointer note `n` (before: `p`, the same id in `prev`):
    - The note's own box changed against a still host: `pointerAnchor` becomes the middle of the host's side facing the
      note (`sideMiddleFacing`: centres compared, scaled to the host; the nearest offered anchor where that side has none), then the tip is re-aimed as below.
    - Otherwise (the note moved, resized or nothing): keep the note, re-aim the tip: `tip = target - (x, y)`.
-2. Attached to an id in `prev` that is gone from `next`: the note is removed (deleted with its host).
+2. Attached to an id in `prev` that is gone from `next`: the note is removed (deleted with its host), and an arrow end pinned to it is freed where it was drawn, as a delete frees a locked arrow's end.
 3. Attached to an unknown or unhostable id, or with neither a valid anchor nor a valid point: detached where it is, its tip unchanged.
 4. Unattached: unchanged. (A note is never attached by landing near a point; only its tip handle attaches it.)
 

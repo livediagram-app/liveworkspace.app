@@ -265,6 +265,32 @@ function runMarkdown(run: ArticleRun, lead = '', tail = ''): string {
   return lead + out + tail;
 }
 
+// Whether two runs are written with the same Markdown marks: what tells them apart (a colour, a highlight, a margin
+// note) is not written.
+const sameWrittenMarks = (a: ArticleRun, b: ArticleRun): boolean =>
+  a.fn === undefined &&
+  b.fn === undefined &&
+  !!a.code === !!b.code &&
+  !!a.b === !!b.b &&
+  !!a.i === !!b.i &&
+  !!a.s === !!b.s &&
+  a.href === b.href &&
+  pageOfRun(a) === pageOfRun(b);
+
+/** Neighbouring runs written with the same marks joined into one: two code spans side by side (`a``b`) read back as
+ *  one span holding the backticks, so code that was part highlighted or part commented came back with "``" in it. */
+function writtenRuns(runs: readonly ArticleRun[]): readonly ArticleRun[] {
+  if (runs.length < 2) return runs;
+  const out: ArticleRun[] = [];
+  for (const run of runs) {
+    const last = out[out.length - 1];
+    if (last && sameWrittenMarks(last, run))
+      out[out.length - 1] = { ...last, text: last.text + run.text };
+    else out.push(run);
+  }
+  return out;
+}
+
 // Emphasis markers wrap the run's own text, so a run whose text starts or ends in a space keeps the
 // space outside them (`**bold** text`, never `**bold **text`, which CommonMark does not read as bold). A link keeps
 // it inside its brackets (`[see ](…)`), where CommonMark keeps it: written outside, the space left the link on a
@@ -272,7 +298,7 @@ function runMarkdown(run: ArticleRun, lead = '', tail = ''): string {
 // written raw, it split the heading in two, the text after it read back as a paragraph of its own.
 // A footnote is written as its number, `[^3]`, its note put in `notes` (written after the last block, articleToMarkdown).
 function runsMarkdown(runs: readonly ArticleRun[], notes: NoteList): string {
-  return runs
+  return writtenRuns(runs)
     .map((run) => {
       const fn = run.fn;
       if (fn !== undefined) return Array.from(run.text, () => `[^${notes.add(fn)}]`).join('');

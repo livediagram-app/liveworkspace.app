@@ -116,3 +116,68 @@ describe('applyBoardChanges', () => {
     expect(none.lines[0]!.text).toContain('no card type');
   });
 });
+
+// plan-ai.md "On a board": an All Cards or Archive board's one column names no state, so it is never written to a card.
+describe('applyBoardChanges on an All Cards or Archive board', () => {
+  const allCards = {
+    ...SETUP,
+    title: 'All Cards',
+    columns: [{ id: 'all', status: 'all', name: 'All Cards' }],
+    swimlaneBy: 'status' as const,
+    allCards: true,
+  };
+  const archive = {
+    ...SETUP,
+    title: 'Archive',
+    columns: [{ id: 'archived', status: 'archived', name: 'Archived' }],
+    archive: true,
+  };
+  const statusNames = new Map([
+    ['todo', 'To Do'],
+    ['done', 'Done'],
+  ]);
+  const on = (setup: typeof SETUP, changes: Record<string, unknown>[], a = actions()) =>
+    applyBoardChanges({
+      setup,
+      items: ITEMS,
+      types: TYPES,
+      statusNames,
+      changes: changes as never,
+      actions: a,
+    });
+
+  it('moves and adds by the plan’s states on an All Cards board, never its column’s own', async () => {
+    const a = actions();
+    const out = await on(
+      allCards,
+      [
+        { op: 'move', item: '#1', status: 'Done' },
+        { op: 'add', title: 'Loose' },
+      ],
+      a,
+    );
+    expect(out.lines.filter((l) => !l.ok)).toEqual([]);
+    expect(a.moveItems).toHaveBeenCalledWith([{ id: 'i1', move: { status: 'done' } }]);
+    expect(a.addItems).toHaveBeenCalledWith([
+      expect.objectContaining({ fields: { title: 'Loose' }, place: { status: 'todo' } }),
+    ]);
+    const named = await on(allCards, [{ op: 'move', item: '#1', status: 'All Cards' }]);
+    expect(named.lines[0]!.ok).toBe(false);
+  });
+
+  it('refuses an add or a move on an Archive board', async () => {
+    const a = actions();
+    for (const change of [
+      { op: 'add', title: 'Nope' },
+      { op: 'move', item: '#1', status: 'Archived' },
+    ]) {
+      const out = await on(archive, [change], a);
+      expect(out.lines[0]).toMatchObject({
+        ok: false,
+        text: 'An Archive board takes no new or moved cards: archive a card from its menu.',
+      });
+    }
+    expect(a.addItems).not.toHaveBeenCalled();
+    expect(a.moveItems).not.toHaveBeenCalled();
+  });
+});

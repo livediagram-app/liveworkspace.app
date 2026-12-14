@@ -98,6 +98,10 @@ card to a column) and **delete** (to the Trash), and one of `change_card_types`'
 Names are read as an agent's are: "in progress" is the In Progress
 column, "#12" is card 12, "Sam" is Sam. New cards are made as one write (as a board's Import CSV makes them), moves as
 one, changes as one; a turn's undo takes them all back.
+A board's one column that names no state is never written to a card ([plan-board.md](plan-board.md#all-cards)): on an
+**All Cards** board the columns an add or a move names are the plan's states (as the card menu's Move to lists them),
+and an add naming none makes a card with no status; an **Archive** board takes no add or move, refused with "An
+Archive board takes no new or moved cards: archive a card from its menu."
 
 **A field goes on the card type first.** A card only ever holds values in the fields its type has, so a field the AI
 gives cards is one their type shows, in Card Types, the card's panel, the Filter widget, sort and swimlanes alike:

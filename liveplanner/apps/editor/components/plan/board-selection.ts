@@ -1,6 +1,6 @@
 // Several cards picked on one board to change together (docs/specs/026-plan/plan-board.md "Several cards at once";
 // blueprint plan-board.md): pure functions of the board as drawn. The selection is a person's own and never saved.
-import type { BoardProjection, ItemMove } from '@liveplanner/items';
+import type { BoardProjection, ItemMove, PlanBoardSetup, PlanColumn } from '@liveplanner/items';
 import type { ItemMoveOf } from '@liveplanner/items';
 
 export type BoardSelection = {
@@ -108,4 +108,18 @@ export function groupColumnMoves(
 // "3 cards selected".
 export function selectionCountLabel(n: number): string {
   return `${n} ${n === 1 ? 'card' : 'cards'} selected`;
+}
+
+// The columns the selection bar's Move To offers: the board's own; on an All Cards board, whose one column names no
+// state, every state a board of the plan names (`statusNames`, in their order); none on an Archive board, whose one
+// column names no state either and whose cards come back with Restore. Moving cards to such a column's status put them
+// on no board at all.
+export function moveToColumns(
+  setup: Pick<PlanBoardSetup, 'columns' | 'allCards' | 'archive'>,
+  statusNames: ReadonlyMap<string, string>,
+): readonly PlanColumn[] {
+  if (setup.archive) return [];
+  if (setup.allCards)
+    return [...statusNames].map(([status, name]) => ({ id: status, status, name }));
+  return setup.columns;
 }

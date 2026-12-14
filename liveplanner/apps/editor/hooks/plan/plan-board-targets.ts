@@ -4,6 +4,7 @@
 // is, so the hit test can never disagree with what is drawn. Only the active tab's boards are on
 // screen, so the registry never holds a board the pointer could not reach.
 import type { Item } from '@liveplanner/items';
+import type { CanvasDropWrite } from '@/components/plan/plan-board-moves';
 import type { PlanDropSlot } from './usePlanCardDrag';
 
 // What a board under a dragged card shows: the slot it would land in, with the gap's height. `refused` is a palette
@@ -44,6 +45,10 @@ export type PlanBoardTarget = {
   // A sorted board (docs/specs/026-plan/plan-board.md "The board set-up"): the slot where its sort puts the card, so
   // the placeholder shows where it will land. Absent, or on a board in hand order, the slot as given.
   place?: (itemId: string, slot: PlanDropSlot) => PlanDropSlot;
+  // A canvas Plan card let go in `slot` (docs/specs/026-plan/plan-board.md "Working on a board"): the write it makes,
+  // by the same landing rule as a card dropped from a board (an Archive board archives it). Null when the board is not
+  // ready.
+  canvasDrop?: (itemId: string, slot: PlanDropSlot) => CanvasDropWrite | null;
 };
 
 const targets = new Map<string, PlanBoardTarget>();
