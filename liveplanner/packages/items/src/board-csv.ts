@@ -383,6 +383,11 @@ function builtInValue(
   }
 }
 
+// A download makes a field a spreadsheet would run inert with a leading ' (the Sheet's csvSafeField: one starting with
+// = + - @, a tab or a carriage return): read back without it, so a card titled "- fix login" keeps its title.
+const INERT_MARK = /^(\s*)'(?=[=+\-@\t\r])/;
+const withoutInertMark = (cell: string): string => cell.replace(INERT_MARK, '$1');
+
 type BoardCsvRefusal = 'no_title_column' | 'no_types' | 'archive';
 
 interface BoardCsvImport {
@@ -436,8 +441,9 @@ export function boardCsvImport(
   const creates: ItemCreate[] = [];
   let skipped = 0;
   let missingRequired = 0;
-  for (const row of rows.slice(1)) {
-    if (row.every((cell) => cell.trim() === '')) continue;
+  for (const file of rows.slice(1)) {
+    if (file.every((cell) => cell.trim() === '')) continue;
+    const row = file.map(withoutInertMark);
     const cell = (id: string) => {
       const at = builtIns.get(id);
       return at === undefined ? '' : (row[at] ?? '').trim();

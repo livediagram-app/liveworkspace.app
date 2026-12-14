@@ -1269,6 +1269,8 @@ to import. Import CSV reads files up to 5 MB." Each row after it becomes a new c
   Phone as a phone number (a leading `'` from an older download dropped); a Person field by name (a field that holds several takes a comma list of names); a Card field is
   not imported.
 - A field the row's type does not offer is ignored, as is a value that does not fit its field.
+- A cell the download made inert (a `'` before a leading `=`, `+`, `-`, `@`, tab or carriage return) is read without its
+  `'`, so a card titled "- fix login" or "@Sam to review" comes back as it went out, never as "'- fix login".
 
 The rows go in as **one write and one undo step**, each card at the end of its column in file order. At most as many
 as the project still has room for (its card limit) are added; the rest are skipped. The board then says what
