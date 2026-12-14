@@ -7,7 +7,6 @@ import { drawBannerMessage, drawIntentCursor, dropsOnTap, type PendingDraw } fro
 const INTENT_SAMPLES: Record<PendingDraw['type'], PendingDraw[]> = {
   shape: [{ type: 'shape', kind: 'chair' }],
   image: [{ type: 'image' }],
-  'link-card': [{ type: 'link-card' }],
   'room-walls': [{ type: 'room-walls' }],
   'wall-line': [{ type: 'wall-line' }],
   // Component kinds share one branch and one label table that is already a
@@ -22,9 +21,6 @@ describe('drawBannerMessage', () => {
   it('renders the combined tap/drag copy per box intent', () => {
     expect(drawBannerMessage({ type: 'image' }, false)).toBe(
       'Click to drop or drag to draw image bounds',
-    );
-    expect(drawBannerMessage({ type: 'link-card' }, false)).toBe(
-      'Click to drop or drag to draw a link card',
     );
   });
 
@@ -85,11 +81,7 @@ describe('drawIntentCursor', () => {
     c.startsWith('url("data:image/svg+xml') && c.endsWith('4 4, crosshair');
 
   it('returns an inline-SVG cursor (4,4 hotspot) for every non-shape intent', () => {
-    for (const intent of [
-      { type: 'image' },
-      { type: 'link-card' },
-      { type: 'room-walls' },
-    ] as PendingDraw[]) {
+    for (const intent of [{ type: 'image' }, { type: 'room-walls' }] as PendingDraw[]) {
       expect(isInlineSvgCursor(drawIntentCursor(intent))).toBe(true);
     }
   });
@@ -124,7 +116,6 @@ describe('dropsOnTap', () => {
     const taps: PendingDraw[] = [
       { type: 'shape', kind: 'chair' },
       { type: 'image' },
-      { type: 'link-card' },
       { type: 'component', kind: 'avatar' },
     ];
     for (const intent of taps) expect(dropsOnTap(intent)).toBe(true);

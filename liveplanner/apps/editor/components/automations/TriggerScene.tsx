@@ -5,7 +5,7 @@
 // app/automation-scenes.css. Decoration only: aria-hidden.
 
 import type { ReactNode } from 'react';
-import { TileStage } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { TileStage } from '@liveworkspace/ui/tile-picker/tile-scene';
 import type { AutomationTriggerKind } from '@liveplanner/items';
 import { lucideGlyph } from '@liveplanner/ui';
 import { lucideClock, lucideMail, lucideWebhook } from '@liveworkspace/icons/lucide';

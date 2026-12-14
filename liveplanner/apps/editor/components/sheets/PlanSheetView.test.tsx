@@ -187,6 +187,33 @@ describe('the faces', () => {
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
   });
 
+  // sheet.md "Loading": an orphan (no sheet id) never says its sheet is gone.
+  it('says a Sheet with no sheet has none yet, and an editor starts a blank one in it', async () => {
+    const b = bridge();
+    draw(element({ sheetId: '' }), b);
+    await screen.findByText('This Sheet has no sheet yet');
+    expect(screen.queryByText('This sheet is no longer in this plan')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Start Blank Sheet' }));
+    const map = vi.mocked(b.commitElements).mock.calls[0]![0] as (els: Element[]) => Element[];
+    const els = [
+      { id: 'el1', type: 'shape', shape: 'plan-sheet', planSheet: { sheetId: '', fillTab: true } },
+      { id: 'el2', type: 'shape', shape: 'plan-board' },
+    ] as unknown as Element[];
+    const [fixed, other] = map(els) as unknown as { planSheet?: Record<string, unknown> }[];
+    expect(fixed!.planSheet).toEqual({
+      sheetId: expect.stringMatching(/^[A-Za-z0-9]{16}$/),
+      start: 'blank-spreadsheet',
+      fillTab: true,
+    });
+    expect(other).toBe(els[1]);
+  });
+
+  it('offers no Start Blank Sheet to someone who cannot edit an orphan', async () => {
+    draw(element({ sheetId: '' }), bridge({ canEdit: false }));
+    await screen.findByText('This Sheet has no sheet yet');
+    expect(screen.queryByRole('button', { name: 'Start Blank Sheet' })).toBeNull();
+  });
+
   it('says Loading for a copy still being made', async () => {
     draw(element({ sheetId: 'copyAAAA1', copyOf: 'srcAAAAA1' }), bridge({ canEdit: false }));
     await waitFor(() => expect(fetchSheets).toHaveBeenCalled());

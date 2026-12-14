@@ -1,5 +1,7 @@
 'use client';
 
+import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
+import { alignPageTarget } from '@/lib/align-selection';
 import { useCallback } from 'react';
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
@@ -194,6 +196,8 @@ function OpenEditorContextMenu() {
     openAssignAction,
     deleteSelected,
     slideDeck,
+    alignSelection,
+    pagesMode,
   } = useEditorContext();
   // The selection the menu acts on, read from the store while a menu is open: a closed menu never
   // renders for a selection change (docs/specs/008-canvas/blueprints/selection-store.md).
@@ -219,6 +223,12 @@ function OpenEditorContextMenu() {
   const rowsLocked = ctxSelectedEl?.locked === true;
   const ctxMemberIds =
     multiSelectedIds.size > 0 ? [...multiSelectedIds] : ctxSelectedEl ? [ctxSelectedEl.id] : [];
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): two or more
+  // selected, or one unlocked element on a page (Align to Page).
+  const align = alignChoices(
+    ctxMemberIds.length,
+    !rowsLocked && alignPageTarget(ctxSelectedEl ?? undefined, pagesMode?.pages ?? []) !== null,
+  );
 
   // A Sankey's menu sections (docs/specs/009-elements/sankey.md "The menu"), for someone who may edit it.
   const sankeyMenu =
@@ -426,6 +436,9 @@ function OpenEditorContextMenu() {
         setResourcesOpenForId(id);
       }}
       onDeleteElement={deleteSelected}
+      onAlign={align.align ? (action) => void alignSelection(action) : undefined}
+      alignDistribute={align.distribute}
+      alignToPage={align.toPage}
       selectionElements={ctxMemberIds
         .map((id) => activeTab.elements.find((e) => e.id === id))
         .filter((e): e is NonNullable<typeof e> => e != null)}

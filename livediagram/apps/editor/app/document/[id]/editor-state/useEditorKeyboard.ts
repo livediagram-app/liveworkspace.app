@@ -107,8 +107,15 @@ export function useEditorKeyboard({
     whiteboardDock,
   } = fromCreation;
   const { bringSelectedToFront, sendSelectedToBack, toggleLockSelected } = fromStyle;
-  const { beginEdit, copySelection, nudgeSelection, typeIntoSelected, takesTyping, landing } =
-    fromInteraction;
+  const {
+    beginEdit,
+    copySelection,
+    nudgeSelection,
+    alignSelection,
+    typeIntoSelected,
+    takesTyping,
+    landing,
+  } = fromInteraction;
 
   // Zen / focus mode (docs/specs/007-editor/zen-mode.md). Flips the chrome-hidden flag and emits
   // the toggle telemetry BEFORE the state change (matches the dark-mode /
@@ -151,6 +158,7 @@ export function useEditorKeyboard({
     onBeginShapePen: beginShapePen,
     onBeginEditSelected: beginEdit,
     onNudgeSelection: nudgeSelection,
+    onAlignSelection: alignSelection,
     onTypeIntoSelected: typeIntoSelected,
     holdsTyping: takesTyping,
     landing,

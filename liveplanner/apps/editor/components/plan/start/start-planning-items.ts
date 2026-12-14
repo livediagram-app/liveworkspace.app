@@ -236,6 +236,8 @@ const START_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   ],
   'board:weekly': ['week', 'schedule', 'calendar', 'days', 'monday', 'planner', 'routine'],
   'board:all-cards': ['everything', 'overview', 'every card', 'status', 'all work'],
+  // Where archived cards are found and restored (docs/specs/026-plan/items.md "Archive").
+  'board:archive': ['archived', 'restore', 'unarchive', 'hidden', 'old cards', 'put away'],
   'sheet:blank': ['grid', 'table', 'cells', 'spreadsheet', 'excel', 'data', 'empty'],
   'sheet:cards': ['export', 'cards as rows', 'linked', 'table', 'report', 'data'],
   'visualisation:gantt': ['timeline', 'schedule', 'dates', 'projects', 'roadmap', 'full screen'],
@@ -403,6 +405,8 @@ function boardTypes(preset: PlanBoardPresetId): Pick<StartItem, 'types' | 'types
   if (preset === 'blank') return { typesNote: 'You Choose' };
   const setup = PLAN_BOARD_PRESETS[preset].setup;
   if (setup.allCards) return { typesNote: 'Every Card' };
+  // An Archive board shows archived cards of every type (docs/specs/026-plan/items.md "Archive").
+  if (setup.archive) return { typesNote: 'Archived Cards' };
   const types = boardAddTypes(setup, setup.addTypes ? READY_MADE_CARD_TYPES : ITEM_TYPES);
   return { types: types.map((t) => ({ label: t.label, color: t.color })) };
 }
@@ -414,7 +418,8 @@ export function startItems({
   hasCards: boolean;
   suggestions?: readonly SuggestedDashboard[];
 }): StartItem[] {
-  const boards: StartItem[] = PLAN_BOARD_TILES.filter((t) => t.preset !== 'archive').map((t) => ({
+  // Every board type, the Archive among them (just before All Cards): a fresh plan's way back to its archived cards.
+  const boards: StartItem[] = PLAN_BOARD_TILES.map((t) => ({
     id: `board:${t.preset}`,
     kind: 'board',
     preset: t.preset,

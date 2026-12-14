@@ -178,7 +178,9 @@ describe('plan shapes in exports', () => {
     expect(svgBoxed(tall, { items: resolved })).not.toContain('💬 2');
   });
 
-  it("follows a board's card fields for the comment count", () => {
+  // plan-board.md "Both elements everywhere": the type's Display decides, as on the canvas, whatever list the board
+  // stored.
+  it("draws the comment count whatever the board's stored card fields say", () => {
     const thread = { comments: [{ id: 'c1' }, { id: 'c2' }, { id: 'c3' }] };
     const talked = new Map([
       ['item0001', item('item0001', { title: 'Hot', status: 'todo', comments: thread })],
@@ -190,7 +192,7 @@ describe('plan shapes in exports', () => {
       planBoard: { ...setup, cardFields: setup.cardFields.filter((f) => f !== 'comments') },
     };
     expect(svgBoxed(on as BoxedElement, { items: talked })).toContain('💬 3');
-    expect(svgBoxed(off as BoxedElement, { items: talked })).not.toContain('💬 3');
+    expect(svgBoxed(off as BoxedElement, { items: talked })).toContain('💬 3');
   });
 
   it('draws empty columns without items, and a card placeholder', () => {

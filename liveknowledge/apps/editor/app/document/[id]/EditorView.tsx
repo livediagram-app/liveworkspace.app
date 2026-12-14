@@ -8,7 +8,6 @@ import { BringInSuggestion } from '@/components/insights/BringInSuggestion';
 
 import { useAiSourceScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
-import { usePublishDocumentVisibility } from '@liveworkspace/workbench/hooks/editor/document-visibility-store';
 import dynamic from 'next/dynamic';
 import { CommentBadgesContext } from '@liveworkspace/workbench/components/canvas/CommentBadgesContext';
 import { SuppressElementIndicators } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
@@ -247,7 +246,6 @@ export function EditorView() {
     accountUserId,
     copying,
     documentId,
-    documentShareable,
     documentTeamId,
     formatSourceId,
     hydrated,
@@ -258,7 +256,6 @@ export function EditorView() {
     connectSourceId,
     cancelConnect,
     sessionShareCode,
-    setShareDialogOpen,
     renameTabNonce,
     tabs,
     zenMode,
@@ -307,19 +304,6 @@ export function EditorView() {
     hidden: zenMode,
   });
   const backdrop = resolveViewBackdrop(activeTab, appearance);
-
-  // The same visibility for the Explorer panel's Current Document card (document-visibility-store).
-  usePublishDocumentVisibility(
-    documentShareable,
-    !!documentTeamId,
-    isOffline,
-    canShareDocument && hydrated
-      ? () => {
-          setShareDialogOpen(true);
-          track('UI', 'Opened', 'Share');
-        }
-      : undefined,
-  );
 
   // A phone held sideways folds the header and the tab bar (docs/specs/007-editor/editor-app.md "A phone
   // held sideways"); a rename asked for elsewhere shows them first, so its field can take the focus.

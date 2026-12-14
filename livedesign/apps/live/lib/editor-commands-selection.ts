@@ -1,5 +1,6 @@
 import { SHAPE_MARKERS, type ShapeMarker } from '@livedesign/design';
 import type { CommandContext, CommandHandlers, EditorCommand } from './editor-commands';
+import { alignCommands } from '@liveworkspace/workbench/lib/align-actions';
 
 // COMMANDS THAT ACT ON WHAT IS SELECTED (docs/specs/007-editor/command-palette.md's search palette).
 //
@@ -87,6 +88,15 @@ export function selectionCommands(ctx: CommandContext, h: CommandHandlers): Edit
       keywords: 'mirror reflect flip symmetry logo copy twin',
       run: h.mirrorCopy,
     });
+  }
+
+  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md): the menus' rows, by the same names.
+  for (const c of alignCommands({
+    align: ctx.canAlign,
+    distribute: ctx.canDistribute,
+    toPage: ctx.alignToPage,
+  })) {
+    out.push({ id: c.id, name: c.name, keywords: c.keywords, run: () => h.align(c.action) });
   }
 
   // Rotation is for a single element that can turn (an annotation marker cannot).

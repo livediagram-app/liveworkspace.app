@@ -7,7 +7,7 @@
 
 import type { ReactNode } from 'react';
 import { TemplateScene } from '../../TemplateScene';
-import type { SceneTone, ToneClasses } from '../../tile-picker/tile-scene';
+import type { SceneTone, ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 import type { ItemVignette } from '../types';
 import { FlowLine } from './scene-bits';
 

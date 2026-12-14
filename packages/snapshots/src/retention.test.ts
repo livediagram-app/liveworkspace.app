@@ -208,7 +208,7 @@ describe('snapshotRetention', () => {
     SUBSCRIPTION_KEY: 'k',
     SUBSCRIPTION: {
       fetch: async (_input: string, init?: RequestInit) => {
-        const body = JSON.parse(String(init?.body)) as { owner: OwnerScope };
+        const body = JSON.parse(init?.body as string) as { owner: OwnerScope };
         asked.push(body.owner);
         const tier = tiers[body.owner] ?? 'free';
         return Response.json({ owner: body.owner, tier, seats: 3, limits: limitsFor(tier, 3) });

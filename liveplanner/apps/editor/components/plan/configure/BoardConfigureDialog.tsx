@@ -218,12 +218,14 @@ function PresetCard({ preset, onPick }: { preset: BoardPreset; onPick: () => voi
           : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-slate-600 dark:hover:bg-slate-800/80'
       }`}
     >
+      {/* Its own drawing, in colour on the hero's paper (PresetArt); marked by the brand's ring while it is the
+          board's layout. */}
       <PresetArt
         id={preset.art}
-        className={`h-14 w-20 shrink-0 rounded-md transition ${
+        className={`h-14 w-20 shrink-0 overflow-hidden rounded-md transition ${
           preset.active
-            ? 'bg-white text-brand-700 dark:bg-slate-900 dark:text-brand-300'
-            : 'bg-slate-100 text-slate-400 group-hover:text-slate-500 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:text-slate-300'
+            ? 'ring-2 ring-brand-400 dark:ring-brand-500/70'
+            : 'ring-1 ring-slate-200 group-hover:ring-slate-300 dark:ring-slate-700 dark:group-hover:ring-slate-600'
         }`}
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

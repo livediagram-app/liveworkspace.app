@@ -77,6 +77,17 @@ and is followed by `resolveInstance(instance, main, { rotate: true })`; an insta
 missing frame, a `rectangle` with a dashed stroke and the label "Missing component" (D194). Returns `tab` itself
 when it holds no instance. Linear: one pass, one map lookup per instance.
 
+### Screen links
+
+`component-links.ts`: `withInstanceScreenLinks(elements, lookup)` walks the tab once; after each instance (not in an
+edit session, its main resolved, the main holding an element with a screen link) it inserts that main's linked
+elements as `resolveInstance(instance, main, { rotate: true })` places them (ids `<instance>/<element>`, the instance's
+layer). It returns `elements` itself when no instance plays a link. A main's linked elements are memoised per main
+object (a `WeakMap`). `instanceScreenLinks(el, lookup)` lists the links an instance plays, in the main's order.
+Readers: `prototypeHotspots(tab, page, pages, lookup)` (the player passes the canvas's `ComponentFaceContext` lookup),
+`FlowViewLayer` (before `flowLinks`), and `useScreenLinkMarker` (an instance with no screen link of its own shows
+`playedLinksLine`: the first link's line and how many more distinct lines there are).
+
 ### Make
 
 `makeComponent(elements, selectedIds, { componentId, instanceId, name, now })`:

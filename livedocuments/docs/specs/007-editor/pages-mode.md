@@ -1133,14 +1133,37 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     words afterwards, by element id.
 - Placed elements are ordinary elements. The selection is cleared (nothing replaced stays
   selected) and the panel closes, so the finished page reads clean.
-- **The layout gallery** is how every picker offers a page's layouts (the title bar's Layout popover), all of it at once:
-  - Along the top, a **search** ("Search n layouts") and **Surprise Me**. The search narrows every
-    category at once: each word typed must appear in a layout's name, its description or its
-    category's name. Nothing matches: "No layouts match" with Clear Search.
-  - Under them, **category chips** in one row that scrolls sideways (a mouse wheel scrolls it too, and an edge with more chips past it fades out, so none is hidden without a sign): **All** first, then each
-    category, each with its count. All (the default) shows every layout in sections, one per
-    category, its heading (the category's name and count) held at the top while its layouts scroll
-    past; a chip shows that category's layouts alone. A chip and the search combine.
+- **The layout gallery** is how every picker offers a page's layouts (the title bar's Layout popover), one
+  category at a time, as the automation builder's Add an Action offers its actions
+  (`liveplanner/docs/specs/026-plan/automations.md` "The rule builder"), Work Tracker 1801:
+  - Along the top, a **search** ("Search n layouts") and **Surprise Me**.
+  - **The categories down the side**, in a list beside the tiles: each category's name and its count, in
+    the catalogue's order (an empty category left out), the chosen one marked with a brand wash
+    (`aria-current`). Beside the list, **the chosen category's layouts alone**. There is no All: every
+    layout is one category away, and the gallery opens on the category the page most likely wants
+    (below). Pressing a category shows its layouts from the top.
+  - **The category it opens on** follows the page's place among its tab's pages, the first rule that
+    matches winning: the tab's **first page opens on Intro**; its **last page** (in a tab of two or more
+    pages) **on Closing**; its **second page on Agenda**; **every other page on Content**. So a one-page
+    tab opens on Intro, a two-page tab's second page on Closing, and a three-page tab's middle page on
+    Agenda. The same rules hold for slide decks and infographics, which share the eleven categories. Nothing
+    is remembered: a category the person chose last time does not carry over, and each opening follows the
+    rules again. A rule whose category the catalogue holds no layout in falls to Content, then to the first
+    category it has.
+  - **The search looks in every category at once**: each word typed must appear in a layout's name, its
+    description or its category's name. While words are typed the matches show in sections, one per
+    category in the catalogue's order, each headed by the category's name and its count of matches, the
+    heading held at the top while its layouts scroll past; the side list steps back (dimmed, not pressable)
+    until the search is cleared, which brings back the chosen category. Nothing matches: "No layouts match"
+    with Clear Search.
+  - **The keyboard and a screen reader** move through both: the side list is a navigation landmark named
+    "Layout categories", its categories buttons; Up and Down move between them (Home and End to its ends)
+    and Enter or Space chooses one; Right moves into the tiles. In the tiles the arrow keys walk the grid,
+    Left from a row's first tile goes back to the chosen category, and Up from the top row goes to the
+    search. Focusing a tile previews it on the page as hovering does.
+  - **On a phone** the side list would take the tiles' width, so it becomes a row of category chips
+    across the top under the search, one chosen, that scrolls sideways (a mouse wheel scrolls it too, and
+    an edge with more chips past it fades out, so none is hidden without a sign).
   - The layouts in **large tiles**, as many columns as the gallery's width holds at 156 px each (a
     tall page's at 112 px), never fewer than two: each tile is the layout's preview, its name and,
     where the gallery is wide (the card from 520 px, the popover and the dialog), its one-line
@@ -1162,7 +1185,8 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
       keeps the same states on the dark surface, the wash and glow fainter.
   - Tiles cascade in as a view opens, and draw their preview once they scroll near view (a soft placeholder of
     the page's shape until then), so dozens of layouts open without drawing them all.
-  - **Surprise Me** places a random layout from those shown (never the one it last landed on while
+  - **Surprise Me** places a random layout from those shown, the chosen category's or the search's
+    matches (never the one it last landed on while
     there is another), and its dice tumble. In the Layout popover it keeps the popover open, so
     pressing it again rolls again with the page changing behind it; elsewhere it places and
     closes as a press does. Tracked as `Tab / Changed / PageLayoutSurprise`.
@@ -1172,7 +1196,7 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
 - **The Layout button**: an infographic or slide page's title bar always holds a **Layout**
   button (an icon and its name on a desktop, the icon alone on a phone, tooltip **Layout**) before
   its Background button, for an Editor, on any page that is not locked, empty or not. It opens the
-  page's layout gallery (a slide page's the slide layouts) in a popover anchored to it (580 px,
+  page's layout gallery (a slide page's the slide layouts) in a popover anchored to it (680 px, wide enough for three slide tiles beside the categories,
   headed **Layouts**, the search taking the keyboard); on a phone it opens as a bottom sheet, its
   search and category chips fixed at the top and the tiles alone scrolling below them (one scroll, never the sheet's
   and the gallery's at once), filling the sheet as it is dragged taller.

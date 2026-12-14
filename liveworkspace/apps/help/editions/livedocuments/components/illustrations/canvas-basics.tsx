@@ -8,6 +8,7 @@
 // the house style holds.
 
 import {
+  lucideAlignStartVertical,
   lucideCopy,
   lucideEllipsis,
   lucideFunnel,
@@ -72,13 +73,14 @@ export function CanvasPaletteOverview() {
 const MULTI_ICONS = [
   lucideEllipsis,
   lucideFunnel,
+  lucideAlignStartVertical,
   lucideCopy,
   lucideDownload,
   lucideLock,
   lucideTrash2,
 ];
 
-/** A multi-selection with its floating toolbar: More, Filter Selection, Duplicate, Export, Lock and Delete, over
+/** A multi-selection with its floating toolbar: More, Filter Selection, Align, Duplicate, Export, Lock and Delete, over
  *  the selected heading, chart and picture on a slide. */
 export function MultiSelectionBar() {
   const px = 92;

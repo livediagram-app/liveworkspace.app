@@ -89,6 +89,17 @@ For an element slide: `slide.name`, `slideHeadline` (step 0 only), `tab.name`, t
 name is memoised on the step (`useMemo([step])`), the jump list's once per deck; the announcer says the name only when
 `presentedSlideTitle` gave one.
 
+### The HUD's popovers
+
+`PresentationOverlay` holds `jumpOpen`, `settingsOpen` and `notesOpen` (spec "One HUD popover at a time"). The
+jump list, `PresentationSettings` and `PresenterNoteCards` all sit at the HUD's corner (`fixed right-4 top-16`), so
+at most one shows: `toggleJump` (the jump button, `G`) clears `settingsOpen` as it opens; `toggleSettings` clears
+`jumpOpen` and `notesOpen`; `toggleNotes` (the notes button, `N`) clears `settingsOpen`, and while `jumpOpen` it
+closes the jump list and sets `notesOpen` (never toggling it off unseen). `notesVisible` is
+`notesOpen && cards.length > 0 && !jumpOpen`: the jump list hides the notes without forgetting them, so closing it
+(a pick, `Esc`, a click outside, a step) brings them back. `Esc` closes, in order, the element popover, the jump list,
+Settings, the notes, then exits.
+
 ## Interfaces and contracts
 
 ```ts
@@ -213,6 +224,7 @@ Reduced motion (either source) cuts. The slide announcer, focus and the HUD's co
 | Reduced motion and None start none     | `PresentationHost.test.tsx`                                                                                                                                                          |
 | Quick steps all land                   | `PresentationHost.test.tsx`: three steps before a commit land three slides on                                                                                                        |
 | Quick steps at the ends                | `PresentationHost.test.tsx`: the overlay names a step's direction (`onGo(next, ±1)`); the host wraps (Loop), stops or leaves from `asked`, and takes Home, End and the list as given |
+| One HUD popover at a time              | `PresentationOverlay.note-cards.test.tsx`: "one HUD popover at a time" (G then the cog, the cog then G, N over the jump list, the Esc order, the notes back on the slide picked)     |
 | The entrance waits, then reveals typed | `PresentationHost.test.tsx` with `whenScreenSettles` driven                                                                                                                          |
 | Refusals are logged                    | `PresentationOverlay.test.tsx`                                                                                                                                                       |
 | It moves, lands and stays fast         | `e2e/presentation-mode.spec.ts`; `e2e/perf/slide-transition.perf.ts` (Chromium, Firefox)                                                                                             |

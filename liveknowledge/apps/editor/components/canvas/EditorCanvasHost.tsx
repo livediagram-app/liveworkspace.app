@@ -68,6 +68,7 @@ export function EditorCanvasHost() {
     renameDocumentNonce,
     sessionShareCode,
     duplicateMultiSelected,
+    alignSelection,
     contextMenu,
     editCursorAtEnd,
     editingId,
@@ -312,6 +313,7 @@ export function EditorCanvasHost() {
           }
           onStopFollowing={followMe.stopFollowing}
           onDuplicateMultiSelected={duplicateMultiSelected}
+          onAlignMultiSelected={isReadOnly ? undefined : (action) => void alignSelection(action)}
           onDeleteMultiSelected={deleteMultiSelected}
           onToggleLockMultiSelected={toggleLockMultiSelected}
           onFilterMultiSelected={narrowMultiSelection}

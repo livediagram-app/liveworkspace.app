@@ -25,6 +25,7 @@ import { formNotTakingReason, type FormNotTakingFix } from './form-not-taking';
 import { FormNotTakingWarning } from './FormNotTakingWarning';
 import { FormMonth, useFormMonth } from './FormMonth';
 import { FORM_MONTH_PAUSED } from '@/components/tier/tier-words';
+import { FormPhoneActions, type FormPhoneActionsProps } from './FormPhoneActions';
 
 const SummaryIcon = lucideGlyph(lucideChartColumn, 15);
 
@@ -41,6 +42,7 @@ export function FormStatusBar({
   onNotTaking,
   summary = null,
   top = null,
+  phoneActions = null,
 }: {
   link: FormLinkState;
   problem: DestinationProblem | null;
@@ -61,7 +63,12 @@ export function FormStatusBar({
   summary?: { on: boolean; toggle: () => void } | null;
   // The canvas to draw the palette on, centred in its top row (a desktop); null heads the column with it (a phone).
   top?: HTMLElement | null;
+  // On a phone, an Editor's actions (forms.md "Hearing about responses"): the bar takes two rows, its state and count
+  // on the first (wrapping rather than cutting off), Summary, Preview, Share Form and Settings spread across the
+  // second. Absent (a desktop, or someone who may not edit), one row.
+  phoneActions?: Omit<FormPhoneActionsProps, 'summary' | 'settings'> | null;
 }) {
+  const twoRows = !top && !!phoneActions;
   // Drawn at the toolbar's UI scale, 12 px down, as the menu box is (DashboardSettings).
   const scale = useUiScale('toolbar');
   const data = link.link;
@@ -146,15 +153,20 @@ export function FormStatusBar({
             : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale) }
           : undefined
       }
-      className={`${TOOLBAR_CARD} min-w-0 ${
+      className={`${TOOLBAR_CARD} min-w-0 ${twoRows ? 'flex-col items-stretch gap-1' : ''} ${
         top
           ? 'pointer-events-auto absolute left-1/2 top-3 z-[var(--z-toolbar)] max-w-[calc(100%-26rem)] -translate-x-1/2'
           : // In the column (a phone): it stays at the top as the form scrolls under it, as a palette would.
             'sticky top-0 z-[2] w-full'
       }`}
     >
-      {/* One row that swipes sideways when it can't fit (a phone), as the palette does. */}
-      <div className={`flex flex-1 items-center gap-0.5 text-[13px] ${STRIP_RAIL_SCROLL}`}>
+      {/* One row that swipes sideways when it can't fit, as the palette does; on an Editor's phone the state and count
+          alone, wrapping onto a second line rather than cutting either off. */}
+      <div
+        className={`flex flex-1 items-center gap-0.5 text-[13px] ${
+          twoRows ? 'min-w-0 flex-wrap' : STRIP_RAIL_SCROLL
+        }`}
+      >
         {/* A published form taking none is one red state, Not Taking Responses, in place of Closed, Paused or
             Suspended: its tooltip says why, and a press opens where that is fixed. */}
         {notTaking ? (
@@ -165,7 +177,7 @@ export function FormStatusBar({
         ) : (
           state
         )}
-        <span aria-hidden className={TOOLBAR_DIVIDER} />
+        {twoRows ? null : <span aria-hidden className={TOOLBAR_DIVIDER} />}
         {/* The count opens the board (or sheet) the responses go to. */}
         {onOpenResponses ? (
           <Tooltip label={destinationName ? `Open ${destinationName}` : 'Open the responses'}>
@@ -183,7 +195,7 @@ export function FormStatusBar({
             <span>{count}</span>
           </span>
         )}
-        {summary ? (
+        {summary && !twoRows ? (
           // Its word shows where the top row has the room; narrower, the glyph alone, named by its tooltip.
           <Tooltip label="Summary">
             <button
@@ -201,7 +213,7 @@ export function FormStatusBar({
             </button>
           </Tooltip>
         ) : null}
-        {controls ? (
+        {controls && !twoRows ? (
           <>
             <span aria-hidden className={`${TOOLBAR_DIVIDER} ml-auto`} />
             <span className="flex shrink-0 items-center gap-0.5 [&>*]:h-9 [&_button]:h-9 [&_button]:min-w-9 [&_a]:h-9 [&_a]:px-2.5 [&_a]:text-[13px]">
@@ -210,6 +222,12 @@ export function FormStatusBar({
           </>
         ) : null}
       </div>
+      {phoneActions && twoRows ? (
+        <>
+          <span aria-hidden className="mx-1 h-px bg-slate-200 dark:bg-slate-700" />
+          <FormPhoneActions {...phoneActions} summary={summary} settings={controls} />
+        </>
+      ) : null}
     </div>
   );
   return (

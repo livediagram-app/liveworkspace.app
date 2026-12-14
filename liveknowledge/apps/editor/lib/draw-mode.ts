@@ -1,11 +1,5 @@
 import { shapeKindLabel } from './element-names';
-import type {
-  ArrowEnds,
-  ComponentKind,
-  EmbedProvider,
-  ShapeKind,
-  TextPresetId,
-} from '@liveknowledge/document';
+import type { ArrowEnds, EmbedProvider, ShapeKind, TextPresetId } from '@liveknowledge/document';
 import { EMBED_PROVIDER_LABEL, TEXT_PRESETS } from '@liveknowledge/document';
 
 // Draw-to-size intent. Picking any element from the palette
@@ -39,13 +33,12 @@ export type PendingDraw =
   | { type: 'text'; preset?: TextPresetId }
   | { type: 'sticky' }
   | { type: 'image' }
-  // Table (docs/specs/008-canvas/canvas-and-palette.md), link card (docs/specs/009-elements/link-cards.md), and the embeds (docs/specs/009-elements/youtube-video.md, docs/specs/009-elements/embed-providers.md)
+  // Table (docs/specs/008-canvas/canvas-and-palette.md) and the embeds (docs/specs/009-elements/youtube-video.md, docs/specs/009-elements/embed-providers.md)
   // are their own element types rather than ShapeKinds, so each needs its own
   // intent to ride the same gesture. They used to drop at the viewport centre
   // for want of one, which made "draws or drops?" a property of how the
   // element was modelled instead of whether it has a size worth choosing.
   | { type: 'table' }
-  | { type: 'link-card' }
   // `provider` rides the intent the way `iconId` does above: the
   // Media tab offers a tile per service and they are all one `video` kind, so
   // the choice has to survive the gesture or "Add Loom" would place a bare
@@ -54,10 +47,6 @@ export type PendingDraw =
   // `ends` rides the arrow intent for the Line tile (docs/specs/008-canvas/canvas-and-palette.md
   // "Arrows and lines"), which differs from the Arrow only in its heads.
   | { type: 'arrow'; ends?: ArrowEnds }
-  // A composite Component (docs/specs/008-canvas/canvas-and-palette.md): banner / hero / header / callout / stat /
-  // process / avatar. Draws to size exactly like a shape — a tap drops it at
-  // its natural size, a drag scales the whole group to the dragged box.
-  | { type: 'component'; kind: ComponentKind }
   // Polygon tool (docs/specs/008-canvas/polygon-tool.md): click-to-place vertices rather than a
   // drag gesture. The canvas accumulates clicked points; closing on
   // the start vertex or double-click / Enter commits a
@@ -72,18 +61,6 @@ export type AddShapeOptions = Pick<Extract<PendingDraw, { type: 'shape' }>, 'var
 function shapeIntentName(intent: Extract<PendingDraw, { type: 'shape' }>): string {
   return intent.name ?? shapeKindLabel(intent.kind);
 }
-
-// User-facing component names for the draw-mode banner.
-const COMPONENT_LABELS: Record<ComponentKind, string> = {
-  banner: 'Banner',
-  hero: 'Hero',
-  header: 'Header',
-  callout: 'Callout',
-  stat: 'Stat row',
-  process: 'Process steps',
-  avatar: 'Avatar',
-  'logo-strip': 'Logo Strip',
-};
 
 // Whether a freshly drawn element drops straight into typing: a text box is
 // only useful once typed into.
@@ -111,8 +88,6 @@ export function drawBannerMessage(intent: PendingDraw, isMobile: boolean): strin
       return `${press} to drop or drag to draw image bounds`;
     case 'table':
       return `${press} to drop or drag to draw a table`;
-    case 'link-card':
-      return `${press} to drop or drag to draw a link card`;
     case 'video':
       // Names the service the tile promised (docs/specs/009-elements/embed-providers.md) rather than saying
       // "video" for all six, so the banner confirms which one is queued. The
@@ -126,8 +101,6 @@ export function drawBannerMessage(intent: PendingDraw, isMobile: boolean): strin
       return intent.ends === 'none'
         ? `${press} to drop or drag to draw a line`
         : `${press} to drop or drag to draw an arrow`;
-    case 'component':
-      return `${press} to drop or drag to draw ${COMPONENT_LABELS[intent.kind]}`;
     case 'polygon':
       // The close / finish affordances overflow a phone-width banner.
       return isMobile
@@ -199,13 +172,6 @@ export function drawIntentCursor(intent: PendingDraw): string {
       `<rect x="13" y="13" width="12" height="10" rx="1" fill="none" stroke="black" stroke-width="1.3" /><path d="M13 16.5 H25" stroke="black" stroke-width="1.3" /><path d="M17 16.5 V23 M21 16.5 V23 M13 20 H25" stroke="black" stroke-width="1" />`,
     );
   }
-  if (intent.type === 'link-card') {
-    // A card with a chain link on it — matches the palette tile's bookmark
-    // reading rather than repeating the plain image rectangle.
-    return drawCursorFromGlyph(
-      `<rect x="12" y="14" width="13" height="9" rx="1.5" fill="none" stroke="black" stroke-width="1.3" /><path d="M16 18.5 a1.8 1.8 0 0 1 1.8 -1.8 h1.4 M21 18.5 a1.8 1.8 0 0 1 -1.8 1.8 h-1.4" stroke="black" stroke-width="1.2" stroke-linecap="round" fill="none" /><path d="M17 20.5 H20.5" stroke="black" stroke-width="1.2" stroke-linecap="round" />`,
-    );
-  }
   if (intent.type === 'video') {
     // A 16:9 frame with a play triangle — one glyph for all six providers.
     // Painting a per-provider mark here would mean six more inline SVGs to
@@ -218,13 +184,6 @@ export function drawIntentCursor(intent: PendingDraw): string {
     // Open polygon with vertex dots: reads as "place points".
     return drawCursorFromGlyph(
       `<path d="M14 23 L16 15 L23 13 L24 20 L19 24 Z" stroke="black" stroke-width="1.3" stroke-linejoin="round" fill="none" /><circle cx="16" cy="15" r="1.3" fill="black" /><circle cx="23" cy="13" r="1.3" fill="black" /><circle cx="19" cy="24" r="1.3" fill="black" />`,
-    );
-  }
-  if (intent.type === 'component') {
-    // Stacked blocks (a header bar over a content block) — the same glyph the
-    // Components palette category uses, so the queued cursor matches the tile.
-    return drawCursorFromGlyph(
-      `<rect x="13" y="13" width="11" height="3.5" rx="1" fill="none" stroke="black" stroke-width="1.3" /><rect x="13" y="18" width="11" height="6" rx="1" fill="none" stroke="black" stroke-width="1.3" />`,
     );
   }
   // Arrow: a tiny line with a head at the right end.

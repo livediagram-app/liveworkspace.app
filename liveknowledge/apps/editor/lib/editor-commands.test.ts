@@ -11,6 +11,7 @@ function handlers(): CommandHandlers {
     bringToFront: vi.fn(),
     sendToBack: vi.fn(),
     rotate: vi.fn(),
+    align: vi.fn(),
     clearAnimation: vi.fn(),
     renumberSteps: vi.fn(),
     setMarker: vi.fn(),
@@ -396,5 +397,39 @@ describe('buildEditorCommands — locked tab and Plan mode', () => {
   it('keeps them on an unlocked tab', () => {
     const got = ids({ ...base, selectionCount: 1, singleIsBoxed: true });
     expect(got).toEqual(expect.arrayContaining(['auto-align', 'tool:format']));
+  });
+});
+
+// liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is": the palette names the menus' rows.
+describe('buildEditorCommands, Align and Distribute', () => {
+  it('offers the six aligns with two selected and Distribute with three', () => {
+    const two = ids({ ...base, selectionCount: 2, canAlign: true });
+    expect(two).toEqual(
+      expect.arrayContaining([
+        'align-left',
+        'align-centre',
+        'align-right',
+        'align-top',
+        'align-middle',
+        'align-bottom',
+      ]),
+    );
+    expect(two).not.toContain('distribute-horizontal');
+    const three = ids({ ...base, selectionCount: 3, canAlign: true, canDistribute: true });
+    expect(three).toEqual(expect.arrayContaining(['distribute-horizontal', 'distribute-vertical']));
+    expect(ids({ ...base, selectionCount: 2 })).not.toContain('align-left');
+  });
+
+  it('runs the align handler with the action, and offers none on a locked tab', () => {
+    const h = handlers();
+    const cmds = buildEditorCommands(
+      { ...base, selectionCount: 3, canAlign: true, canDistribute: true },
+      h,
+    );
+    cmds.find((c) => c.id === 'distribute-vertical')!.run();
+    expect(h.align).toHaveBeenCalledWith({ kind: 'distribute', axis: 'vertical' });
+    expect(ids({ ...base, selectionCount: 2, canAlign: true, tabLocked: true })).not.toContain(
+      'align-left',
+    );
   });
 });

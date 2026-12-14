@@ -381,7 +381,7 @@ describe('the api', () => {
     const saved = await api.save(input, (s) => stages.push(s));
     expect(saved).toEqual({ ok: true, walkthrough: { ...summary, mine: true } });
     expect(stages).toEqual(['events', 'media']);
-    expect(JSON.parse(String(calls[0]![1]!.body))).toMatchObject({ mediaBytes: 5, title: 'T' });
+    expect(JSON.parse(calls[0]![1]!.body as string)).toMatchObject({ mediaBytes: 5, title: 'T' });
     expect(calls[1]![0]).toBe('/api/walkthroughs/w1/media?d=d');
     expect(calls[1]![1]!.headers).toEqual({ 'Content-Type': 'audio/webm' });
     expect(await api.save(input)).toMatchObject({ ok: true });

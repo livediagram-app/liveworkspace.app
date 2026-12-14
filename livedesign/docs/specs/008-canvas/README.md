@@ -6,6 +6,7 @@ Follow the references below only as needed; never upfront.
 - ./element-menu-quick-bar.md - when working on the element menu's Clear Styles row or its Resources category (Assign Action, Comment, Link and Note), and what became of the quick bar
 - ./arrow-anchors.md - when working on Arrow anchors and auto-rebind: The sixteen anchor ids, the anchors each shape offers and where they sit, outline projection, the creation anchor, the converging fan, and the auto-rebind that moves an end to the facing side (same position class) only when its drawn path runs through a shape, plus same-side crossing swaps
 - ./blueprints/README.md - when implementing a canvas spec that has a blueprint (arrow anchors, labels, bending, Quick Style bar)
+- ./align-and-distribute.md - when working on Align and Distribute: lining a selection up on an edge or centre (one element to its page), spacing three or more evenly, what moves together and what holds still, where the actions and keys are
 - ./layout-cleanup.md - when working on Layout cleanup: the command palette's tidiers: Auto-align (grid snap) + Auto Layout (deterministic graph layout / Tidy up: fewer crossings, long-edge lanes, neighbour placement, flow-face anchors, two-bend angled lines); locked elements stay put
 - ./arrow-to-arrow.md - when working on Arrow-to-arrow connections: Snap an arrow endpoint to evenly-spaced points along another arrow's line
 - ./minimap.md - when working on Minimap: Bottom-left zoomed-out overview + viewport rect; tap/drag to navigate. Desktop only

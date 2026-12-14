@@ -17,7 +17,7 @@ import type {
   GlyphType,
   TriggerPanelProps,
 } from '../kit';
-import type { SceneTone, ToneClasses } from '../tile-picker/tile-scene';
+import type { SceneTone, ToneClasses } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 /** The open item as the editor holds it. `useItem()` must answer the SAME object while nothing in it changed
  *  (memoise it on its fields): the outline, every sentence and every panel are memoised on it. */
