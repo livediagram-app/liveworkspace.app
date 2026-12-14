@@ -110,6 +110,17 @@ before.
 (`#profile`, `#notifications`, `#privacy`, `#accessibility`, `#tokens`) choosing it (`lib/account-redirect.ts`). The
 retired Explorer addresses in the table below render the Explorer from the address.
 
+### The status page's performance badges (`components/status/`; Work Tracker 1823)
+
+`SpeedBadge` (`status-ui.tsx`) is a `<button data-speed="normal|slow|very|none">` with an icon and `SPEED_WORDS`,
+tinted by `SPEED_LOOK` (`chip` in a group header, after the Uptime chip; `plain` in the hero's Performance tile). Its
+card (`data-speed-card`, `aria-hidden`) opens on a mouse `pointerenter` and on focus, closes on `pointerleave` unless
+pinned, on blur and on Escape; a click pins it open, a second click closes it, so a tap opens and closes it. The
+card's words are always in a `hidden` span the button is `aria-describedby`. The card is absolute against the
+nearest positioned ancestor (the header's chip row, the `relative` Stat tile), `inset-x-0` on a phone and `w-72`
+from sm, below in a header and above in the tile (the hero is `overflow-hidden`). The hero's tiles are `grid-cols-2`
+(Performance `col-span-2`), `sm:grid-cols-6` (three of 2, then Uptime and Performance of 3) and `xl:grid-cols-5`.
+
 ### The status page holding still (`components/status/`)
 
 `StatusBoard` passes `historyPending` (the history's read still out, `stored === undefined`) to each
@@ -117,7 +128,8 @@ retired Explorer addresses in the table below render the Explorer from the addre
 same classes as `HourlyLine` and `UptimeBars`, `aria-hidden` and marked `data-hourly="pending"`. The hero's title and
 line, and each jump link's `StateBadge` (`hold="Checking"`), stack an invisible copy of the checking words under the
 live ones (`HOLD`, a one-cell grid whose `::after` takes `content: attr(data-hold)`), so they never shrink below the
-checking state's size; so does the "Checked by liveworkspace …" footer (`CHECKED_HOLD`, its longest within the hour),
+checking state's size; each header keeps an invisible performance badge (`data-speed-pending`, "Performing
+Normally") beside the invisible Uptime chip; so does the "Checked by liveworkspace …" footer (`CHECKED_HOLD`, its longest within the hour),
 and a browser line keeps its label's room once the shorter answer replaces it. Measured with a `layout-shift`
 PerformanceObserver in Chromium: production scored 0.22 at 1316x860 (the jump links' second row going) and 0.39 at
 1316x2000 (the history growing the cards too); held, 0.001 or less at 1316x860, 1316x2000, 1440x1600, 450 px and
