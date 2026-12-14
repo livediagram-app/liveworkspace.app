@@ -180,6 +180,16 @@ describe('drawBoxed', () => {
     } as unknown as BoxedElement;
     drawBoxed(ctx, rich);
     expect(rects.map((r) => r.w)).toEqual([14, 42]);
+    // A run set to not underlined stays plain; a run struck through alone is struck through (on top of the label's).
+    rects.length = 0;
+    drawBoxed(ctx, {
+      ...rich,
+      richText: [
+        { text: 'Hi', underline: false },
+        { text: ' there', strikethrough: true },
+      ],
+    } as unknown as BoxedElement);
+    expect(rects.map((r) => r.w)).toEqual([42, 42]);
   });
   // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG rounds a box's corners as the canvas and the
   // SVG export do.

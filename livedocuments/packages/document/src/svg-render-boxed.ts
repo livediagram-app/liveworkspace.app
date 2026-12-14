@@ -363,5 +363,5 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               // At the canvas's weight (export-fidelity.md "A label is set at the canvas's weight").
               label.weight ? { weight: label.weight } : undefined,
             );
-  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr ? withLabelDecoration(labelStr, el) : ''}</g>`;
+  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr && !label?.runs ? withLabelDecoration(labelStr, el) : labelStr}</g>`;
 }
