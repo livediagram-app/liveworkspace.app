@@ -5,7 +5,9 @@ import {
   layOutPages,
   pagesOf,
   pageScreenRect,
+  type DesignComponent,
   type Element,
+  type InstanceElement,
   type Page,
   type ScreenLink,
   type ShapeElement,
@@ -244,5 +246,58 @@ describe('prototypeHotspots, stacked in paint order', () => {
       'under',
       'top',
     ]);
+  });
+});
+
+// docs/specs/009-elements/components.md "Screen links": a link made inside a component plays from each instance.
+describe('prototypeHotspots over an instance', () => {
+  const s = screen(0);
+  const main: DesignComponent = {
+    id: 'cmp',
+    name: 'Buttons',
+    width: 100,
+    height: 60,
+    updatedAt: 1,
+    elements: [
+      { ...createShape('square', 0, 0), id: 'signIn', width: 100, height: 20, link: to('p2') },
+      { ...createShape('square', 0, 40), id: 'gone', width: 100, height: 20, link: to('deleted') },
+    ],
+  };
+  const instance = (extra: Partial<InstanceElement> = {}): InstanceElement => ({
+    id: 'inst',
+    type: 'shape',
+    shape: 'instance',
+    componentId: 'cmp',
+    x: s.x + 20,
+    y: s.y + 100,
+    width: 100,
+    height: 60,
+    ...extra,
+  });
+  const lookup = (id: string) => (id === 'cmp' ? main : undefined);
+
+  it("makes each member's link a hotspot over where it draws, its broken ones left out", () => {
+    const spots = prototypeHotspots(
+      { elements: [instance()], layers: undefined },
+      pages[0]!,
+      pages,
+      lookup,
+    );
+    expect(spots.map((h) => [h.elementId, h.label])).toEqual([['inst/signIn', 'Goes to Cart']]);
+    expect(spots[0]!.rect).toEqual({ x: s.x + 20, y: s.y + 100, width: 100, height: 20 });
+  });
+
+  it('paints a member over the instance, and plays nothing without the library', () => {
+    const own = instance({ link: back });
+    const spots = prototypeHotspots(
+      { elements: [own], layers: undefined },
+      pages[0]!,
+      pages,
+      lookup,
+    );
+    expect(spots.map((h) => h.elementId)).toEqual(['inst', 'inst/signIn']);
+    expect(
+      prototypeHotspots({ elements: [instance()], layers: undefined }, pages[0]!, pages),
+    ).toEqual([]);
   });
 });

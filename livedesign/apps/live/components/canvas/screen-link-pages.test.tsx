@@ -5,7 +5,9 @@ import { endImageCrop, startImageCrop } from '@liveworkspace/workbench/lib/image
 import { describe, expect, it, vi } from 'vitest';
 import { createShape, type Element, type ElementLink, type Page } from '@livedesign/design';
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
-import { ScreenLinkPagesProvider, useScreenLinkMarker } from './screen-link-pages';
+import { playedLinksLine, ScreenLinkPagesProvider, useScreenLinkMarker } from './screen-link-pages';
+import { ComponentFaceContext } from './component/component-face-context';
+import type { DesignComponent } from '@livedesign/design';
 
 // docs/specs/007-editor/wireframe-pages.md "Setting a link": the link marker's line, its press, and that a page edit
 // re-renders only the elements whose line changed.
@@ -133,5 +135,94 @@ describe('useScreenLinkMarker', () => {
     expect(screen.getByTestId('el').textContent).toBe(
       'broken: Broken link: its screen was deleted',
     );
+  });
+});
+
+// docs/specs/009-elements/components.md "Screen links": an instance shows the links its main's elements play.
+describe("an instance's link marker", () => {
+  const main: DesignComponent = {
+    id: 'cmp',
+    name: 'Buttons',
+    width: 100,
+    height: 60,
+    updatedAt: 1,
+    elements: [
+      { ...createShape('square', 0, 0), id: 'a', link: { kind: 'page', pageId: 'page-2' } },
+      { ...createShape('square', 0, 30), id: 'b', link: { kind: 'page', pageId: 'page-2' } },
+      { ...createShape('square', 0, 60), id: 'c', link: { kind: 'back' } },
+    ],
+  };
+  const instance = (extra: Partial<Element> = {}) =>
+    ({
+      id: 'el',
+      type: 'shape',
+      shape: 'instance',
+      componentId: 'cmp',
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 60,
+      ...extra,
+    }) as Element;
+  const faces = { lookup: () => main, loaded: true, tab: {}, paper: '#fff' };
+
+  function mountInstance(element: Element) {
+    const focusPage = vi.fn();
+    const pick = vi.fn();
+    render(
+      <ComponentFaceContext.Provider value={faces}>
+        <ScreenLinkPagesProvider
+          pages={[wire('page-1'), wire('page-2', 'Home')]}
+          focusPage={focusPage}
+          pick={pick}
+          canLink={() => true}
+        >
+          <Marker element={element} />
+        </ScreenLinkPagesProvider>
+      </ComponentFaceContext.Provider>,
+    );
+    return { focusPage, pick };
+  }
+
+  it('reads its first link and how many more go elsewhere, and a press goes there', () => {
+    const { focusPage } = mountInstance(instance());
+    expect(screen.getByTestId('el').textContent).toBe('page: Goes to Home, and 1 more');
+    press();
+    expect(focusPage).toHaveBeenCalledWith('page-2');
+  });
+
+  it("reads its own link over its main's", () => {
+    mountInstance(instance({ link: { kind: 'back' } }));
+    expect(screen.getByTestId('el').textContent).toBe('back: Goes back to the screen before');
+  });
+
+  it('never opens the picker for a broken link its main plays', () => {
+    const broken = {
+      ...main,
+      elements: [{ ...main.elements[0]!, link: { kind: 'page', pageId: 'gone' } }],
+    };
+    const focusPage = vi.fn();
+    const pick = vi.fn();
+    render(
+      <ComponentFaceContext.Provider value={{ ...faces, lookup: () => broken as DesignComponent }}>
+        <ScreenLinkPagesProvider
+          pages={[wire('page-1')]}
+          focusPage={focusPage}
+          pick={pick}
+          canLink={() => true}
+        >
+          <Marker element={instance()} />
+        </ScreenLinkPagesProvider>
+      </ComponentFaceContext.Provider>,
+    );
+    expect(screen.getByTestId('el').textContent).toMatch(/^broken: /);
+    press();
+    expect(pick).not.toHaveBeenCalled();
+    expect(focusPage).not.toHaveBeenCalled();
+  });
+
+  it('words one line, or none', () => {
+    expect(playedLinksLine([], [])).toBeNull();
+    expect(playedLinksLine([{ kind: 'back' }], [])).toBe('Goes back to the screen before');
   });
 });
