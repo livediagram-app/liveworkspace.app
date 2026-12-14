@@ -3,6 +3,7 @@ import {
   type ArrowElement,
   type CanvasSurface,
   type Element,
+  type Layer,
 } from '@livediagram/document';
 import type { ThemeDefinition } from '@livediagram/document';
 import type { PendingDraw } from '@/lib/draw-mode';
@@ -23,6 +24,7 @@ export function drawnArrowAsShown(
   endY: number,
   board: {
     elements: Element[];
+    layers?: Layer[];
     theme: ThemeDefinition;
     whiteboard: boolean;
     styleNewElement: <T extends Element>(el: T) => T;

@@ -42,7 +42,10 @@ point, and stays attached as the trunk moves.
 
 - `endpointPosition` resolves it via the target arrow's centreline
   (`arrowLabelAnchor` at `{ t, offset: 0 }`), recursing through the target's own
-  endpoints with a depth guard so a pathological cycle can't loop forever.
+  endpoints at every depth (a chain of six or more Shift-forks resolves, never at the
+  canvas origin). Each arrow's ends resolve once per board (memoised against the
+  element list), so a render or settle stays linear however deep the chains run; an
+  end that loops back to an arrow still being resolved lands at the origin.
 - `arrowSnapPoints(arrow, elements)` and `snapToArrowPoint(cursor, elements,
 threshold, excludeId)` (`geometry-snapping.ts`) compute the dots + the nearest
   connection; `snapToArrowPoint` skips the dragged arrow and every arrow hanging off

@@ -263,6 +263,7 @@ export function EditorCanvasHost() {
             previewDrawnArrow={(intent, startX, startY, endX, endY) =>
               drawnArrowAsShown(intent, startX, startY, endX, endY, {
                 elements: activeTab.elements,
+                layers: activeTab.layers,
                 theme: activeTheme,
                 whiteboard: drawMode,
                 styleNewElement,

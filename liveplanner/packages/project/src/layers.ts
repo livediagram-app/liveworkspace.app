@@ -2,6 +2,7 @@
 // re-exports this module, and a value-shaped import here is what made that
 // cycle observable at runtime.
 import type { Element, ElementId, Tab } from './index';
+import { boardPart } from '@liveworkspace/element-model/geometry';
 
 // Photoshop-style layers (docs/specs/006-project/layers.md). A tab optionally carries an ordered
 // `layers` array (BOTTOM -> TOP: index 0 paints lowest) and each element
@@ -147,6 +148,22 @@ export function visibleLayerElements(elements: Element[], layers: Layer[] | unde
   if (ls.every(isLayerVisible)) return elements;
   const hidden = hiddenLayerIds(ls);
   return elements.filter((el) => !hidden.has(resolveLayerId(el.layerId, ls)));
+}
+
+// What snapping lines up with (docs/specs/006-project/layers.md "Visibility"): the tab's elements minus hidden layers, in array
+// order, so an arrow end never pins to, and a guide never lines up with, something no one can see. A LOCKED layer stays
+// in (a sequence diagram's messages hang off its locked lifelines). Ids still resolve against the whole tab, so an arrow
+// on a shown layer pinned to a box on a hidden one is a target where it is drawn. One list per element list and layers.
+const snapTargetsCache = new WeakMap<
+  Element[],
+  { layers: Layer[] | undefined; targets: Element[] }
+>();
+export function layerSnapTargets(elements: Element[], layers: Layer[] | undefined): Element[] {
+  const known = snapTargetsCache.get(elements);
+  if (known && known.layers === layers) return known.targets;
+  const targets = boardPart(elements, visibleLayerElements(elements, layers));
+  snapTargetsCache.set(elements, { layers, targets });
+  return targets;
 }
 
 // Ids of hidden / locked layers within a NORMALISED layers array.

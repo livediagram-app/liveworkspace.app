@@ -96,4 +96,32 @@ describe('pageElements', () => {
     expect(p1!.map((e) => e.id)).toEqual(['a', 'b', 'ab', 'on']);
     expect(p2!.map((e) => e.id)).toEqual(['a', 'b', 'c', 'ab']);
   });
+
+  it('gives a page the whole chain under a deep fork, down to the box at its base', () => {
+    const pages: Page[] = [
+      { id: 'p1', orientation: 'landscape', kind: 'slide' },
+      { id: 'p2', orientation: 'landscape', kind: 'slide' },
+    ];
+    const [one, two] = laidOutPagesOf(tab({ pages }));
+    const at = (dx: number, dy: number) => ({ x: two!.rect.x + dx, y: two!.rect.y + dy });
+    const base = box('base', 'Base', at(10, 10));
+    const trunk: Element = {
+      id: 'f0',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'base', anchor: 'e' },
+      to: { kind: 'free', ...at(400, 40) },
+    };
+    // Six Shift-forks, each on the one before; only the last reaches page one.
+    const forks: Element[] = [1, 2, 3, 4, 5, 6].map((k) => ({
+      id: `f${k}`,
+      type: 'arrow',
+      from: { kind: 'on-arrow', arrowId: `f${k - 1}`, t: 0.7 },
+      to:
+        k < 6
+          ? { kind: 'free', ...at(400, 40 + 20 * k) }
+          : { kind: 'free', x: one!.rect.x + 50, y: one!.rect.y + 50 },
+    }));
+    const [p1] = pageElements([base, trunk, ...forks], [one!, two!]);
+    expect(p1!.map((e) => e.id)).toEqual(['base', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6']);
+  });
 });

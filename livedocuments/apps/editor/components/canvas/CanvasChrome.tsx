@@ -1,3 +1,4 @@
+import { layerSnapTargets } from '@livedocuments/document';
 import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { withStableEventProps } from '@liveworkspace/workbench/components/primitives/withStableEventProps';
 import { ViewZoomControls } from '@/components/canvas/view-readers';
@@ -160,7 +161,8 @@ function CanvasChromeView(props: CanvasChromeProps) {
   const { alignGuides, allSnapTargets } = computeDrawGuides({
     drawDrag,
     pendingDraw,
-    elements,
+    // What a drawn element lines up with: never a hidden layer.
+    elements: layerSnapTargets(elements, props.tabLayers),
     drawHover,
     snapGuides,
     snapTargets,

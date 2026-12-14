@@ -3,6 +3,7 @@
 // or a resize with its snap and a text box's hug. Moved verbatim out of the listeners' move handler, which calls it
 // for every boxed pointer move with the same values it read inline.
 
+import { layerSnapTargets } from '@livediagram/document';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import {
   ES_LANES,
@@ -140,7 +141,8 @@ export function moveBoxedDrag(
     // resolveBoxedMove; this handler applies the resolved
     // translation and the rebind pass.
     const move = resolveBoxedMove({
-      elements: activeTab.elements,
+      // Guides and snaps line up with what can be seen: never a hidden layer, a locked one included.
+      elements: layerSnapTargets(activeTab.elements, activeTab.layers),
       startBounds: drag.startBounds,
       primaryId: notesEligible && laneAnchorId ? laneAnchorId : drag.primaryId,
       dx,
@@ -210,7 +212,7 @@ export function moveBoxedDrag(
     // the frame doesn't own the guide state (multi-resize never
     // scheduled it).
     const resize = resolveBoxedResize({
-      elements: activeTab.elements,
+      elements: layerSnapTargets(activeTab.elements, activeTab.layers),
       startBounds: drag.startBounds,
       primaryId: drag.primaryId,
       mode: drag.mode,

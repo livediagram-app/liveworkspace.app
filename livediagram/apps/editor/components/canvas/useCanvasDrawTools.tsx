@@ -1,5 +1,6 @@
 'use client';
 
+import { layerSnapTargets } from '@livediagram/document';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { useCanvasDrawGesture } from '@/components/canvas/useCanvasDrawGesture';
 import { useStampGhost } from '@/components/canvas/useStampGhost';
@@ -55,10 +56,13 @@ export function useCanvasDrawTools({
     viewportZoom,
     wrapperRef,
   });
+  // A drawn box, line or polygon snaps and lines up only with what can be seen: never a hidden layer, a
+  // locked one included (docs/specs/006-document/layers.md "Visibility").
+  const snapTargets = layerSnapTargets(elements, props.tabLayers);
   const { drawDrag, penPoints, penStroke, drawHover, beginPendingDrawGesture } =
     useCanvasDrawGesture({
       pendingDraw,
-      elements,
+      elements: snapTargets,
       wrapperRef,
       viewportZoom,
       isPinchingRef,
@@ -75,7 +79,7 @@ export function useCanvasDrawTools({
   const { polygonVertices, polygonCursor, beginPolygonPoint, handlePolygonDoubleClick } =
     useCanvasPolygonGesture({
       pendingDraw,
-      elements,
+      elements: snapTargets,
       wrapperRef,
       viewportZoom,
       onCommitPolygon,

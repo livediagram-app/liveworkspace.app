@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { anchorPosition, elementBounds, elementIndexFor, endpointPosition } from './geometry';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import {
+  anchorPosition,
+  boardPart,
+  elementBounds,
+  elementIndexFor,
+  endpointPosition,
+} from './geometry';
 import { bringManyToFront, bringToFront, sendManyToBack, sendToBack } from './layer-order';
 import { isBoxed, type ArrowElement, type Element, type ShapeElement } from './element';
 import { snapToAnchor } from './geometry-snapping';
@@ -161,6 +168,113 @@ describe('endpointPosition', () => {
       x: 0,
       y: 0,
     });
+  });
+
+  // A trunk from (0,0) to (1000,0), then `depth` Shift-forks, each tailed 70% along its parent and headed at
+  // (1000, 10k). `tailOf(k)` walks the same chain by hand.
+  const forkChain = (depth: number): ArrowElement[] => {
+    const out: ArrowElement[] = [
+      {
+        id: 'a0',
+        type: 'arrow',
+        from: { kind: 'free', x: 0, y: 0 },
+        to: { kind: 'free', x: 1000, y: 0 },
+      },
+    ];
+    for (let k = 1; k <= depth; k++)
+      out.push({
+        id: `a${k}`,
+        type: 'arrow',
+        from: { kind: 'on-arrow', arrowId: `a${k - 1}`, t: 0.7 },
+        to: { kind: 'free', x: 1000, y: 10 * k },
+      });
+    return out;
+  };
+  const tailOf = (k: number) => {
+    let from = { x: 0, y: 0 };
+    let to = { x: 1000, y: 0 };
+    for (let i = 1; i <= k; i++) {
+      from = { x: from.x + 0.7 * (to.x - from.x), y: from.y + 0.7 * (to.y - from.y) };
+      to = { x: 1000, y: 10 * i };
+    }
+    return from;
+  };
+
+  it('resolves an end six arrows deep, not at the origin (docs/specs/008-canvas/arrow-to-arrow.md)', () => {
+    const chain = forkChain(6);
+    const want = tailOf(6);
+    const p = endpointPosition(chain[6]!.from, chain);
+    expect(p.x).toBeCloseTo(want.x, 5);
+    expect(p.y).toBeCloseTo(want.y, 5);
+    // The same through a prebuilt index.
+    const q = endpointPosition(chain[6]!.from, new Map(chain.map((el) => [el.id, el] as const)));
+    expect(q.x).toBeCloseTo(want.x, 5);
+    expect(q.y).toBeCloseTo(want.y, 5);
+  });
+
+  it('lands a loop at the origin and still resolves the arrows around it', () => {
+    const loop: ArrowElement[] = [
+      {
+        id: 'p',
+        type: 'arrow',
+        from: { kind: 'on-arrow', arrowId: 'q', t: 0.5 },
+        to: { kind: 'free', x: 10, y: 10 },
+      },
+      {
+        id: 'q',
+        type: 'arrow',
+        from: { kind: 'on-arrow', arrowId: 'p', t: 0.5 },
+        to: { kind: 'free', x: 20, y: 20 },
+      },
+    ];
+    const p = endpointPosition({ kind: 'on-arrow', arrowId: 'p', t: 1 }, loop);
+    expect(p.x).toBeCloseTo(10, 5);
+    expect(p.y).toBeCloseTo(10, 5);
+    expect(Number.isFinite(endpointPosition(loop[0]!.from, loop).x)).toBe(true);
+  });
+
+  it('reads a changed prebuilt index afresh on every call', () => {
+    const chain = forkChain(2);
+    const index = new Map(chain.map((el) => [el.id, el] as const));
+    expect(endpointPosition({ kind: 'on-arrow', arrowId: 'a2', t: 0 }, index).y).toBeCloseTo(7, 5);
+    index.set('a1', { ...chain[1]!, to: { kind: 'free', x: 1000, y: 70 } });
+    expect(endpointPosition({ kind: 'on-arrow', arrowId: 'a2', t: 0 }, index).y).toBeCloseTo(
+      0.7 * 70,
+      5,
+    );
+  });
+
+  it('resolves every end of a 2,000-arrow chain in linear time', () => {
+    const chain = forkChain(2000);
+    const spent = cpuMsOf(() => {
+      for (const arrow of [...chain].reverse()) {
+        endpointPosition(arrow.from, chain);
+        endpointPosition(arrow.to, chain);
+      }
+    });
+    const want = tailOf(2000);
+    const got = endpointPosition(chain[2000]!.from, chain);
+    expect(got.x).toBeCloseTo(want.x, 3);
+    expect(got.y).toBeCloseTo(want.y, 3);
+    expect(spent).toBeLessThan(cpuBudgetMs(50));
+  });
+});
+
+// What snapping lines up with is a part of the board (docs/specs/006-document/layers.md "Visibility").
+describe('boardPart', () => {
+  it('resolves ids in the part against the whole board', () => {
+    const hidden = shape('hidden', { x: 0, y: 0, width: 100, height: 100 });
+    const link: ArrowElement = {
+      id: 'link',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'hidden', anchor: 'e' },
+      to: { kind: 'free', x: 300, y: 50 },
+    };
+    const board: Element[] = [hidden, link];
+    const part = boardPart(board, [link]);
+    expect(part).toEqual([link]);
+    expect(endpointPosition(link.from, part)).toEqual({ x: 100, y: 50 });
+    expect(boardPart(board, board)).toBe(board);
   });
 });
 

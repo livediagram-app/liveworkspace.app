@@ -1,3 +1,4 @@
+import { layerSnapTargets } from '@livediagram/document';
 import {
   createFreehand,
   createShape,
@@ -165,7 +166,12 @@ export function makeCommitFreehand({
           // Snap each end onto a nearby arrow's line (docs/specs/008-canvas/arrow-to-arrow.md), as the arrow
           // tool does, so a sketched line connects to an existing one.
           const snapLineEnd = (p: { x: number; y: number }): Endpoint => {
-            const hit = snapToArrowPoint(p, activeTab.elements, ARROW_SNAP_THRESHOLD_PX, '');
+            const hit = snapToArrowPoint(
+              p,
+              layerSnapTargets(activeTab.elements, activeTab.layers),
+              ARROW_SNAP_THRESHOLD_PX,
+              '',
+            );
             return hit
               ? { kind: 'on-arrow', arrowId: hit.arrowId, t: hit.t }
               : { kind: 'free', ...p };
