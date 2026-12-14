@@ -81,9 +81,7 @@ Where a design goes within livedesign is chosen with the shared Explorer's `Plac
 (`@liveworkspace/explorer`, [`packages/explorer/README.md`](../../../../packages/explorer/README.md)), in the
 Explorer's Move dialog ([Folders](../013-workspace/folders.md)) and the default folder picker
 ([Default folders](../013-workspace/default-folders.md)). Its levels, bar, subfolder counts, New Folder and New Team
-tiles and motion are the shared Explorer's, and the folders and teams it lists are liveworkspace's index's. The
-editor's own tab-folder dialogs build their places from the workbench's `PlacementCard`
-(`../packages/workbench/src/components/placement/PlacementCard.tsx`, in `apps/live/components/dialogs/TabOrganiseDialogs.tsx`).
+tiles and motion are the shared Explorer's, and the folders and teams it lists are liveworkspace's index's.
 
 ## The contract for adding a location
 
@@ -115,8 +113,7 @@ and how to move one either way. Locations have no article of their own.
 - `apps/live/app/new/useNewDesignLocation.ts`: `resolveSaveLocation`, the location every create from `/new` uses.
 - `apps/live/components/start/StartSaveSwitch.tsx`: the start screen's Sync Design to Server switch, over `@liveworkspace/ui`'s `SaveSwitch` ([On the start screen](#on-the-start-screen)).
 - `apps/live/app/new/page.tsx`: derives the offline create branch from the location id.
-- `../packages/workbench/src/components/placement/PlacementCard.tsx`: the selectable destination card the tab-folder
-  dialogs build from. The Move dialog's browser is the shared Explorer's `PlacementBrowser` (`@liveworkspace/explorer`).
+- `@liveworkspace/explorer`'s `PlacementBrowser`: the Move dialog's browser.
 
 ## References
 
