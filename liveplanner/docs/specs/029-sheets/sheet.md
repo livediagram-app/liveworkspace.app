@@ -624,7 +624,7 @@ coloured in one theme reads in the other (`@liveplanner/project` `cellColours`):
 - A sort moves whole rows, formats with them. A formula moved with its row keeps pointing at its own row's cells.
 - A range over more than one sorted row stays on those rows, as in Google Sheets and Excel: `=SUM(C5:C12)` still
   reads C5:C12 after a sort, wherever its rows went, in any sheet on the tab. So do named ranges, validation rules,
-  conditional formatting ranges and the filter. A single cell, or a range within one row (`=SUM(B5:D5)`), moves with its row.
+  conditional formatting ranges, the filter and a chart's range ([Charts](#charts)). A single cell, or a range within one row (`=SUM(B5:D5)`), moves with its row.
 - A sort is one change, undone in one step.
 - A sort over rows a merge spans (a merge of more than one row: Merge Cells down, not Merge Across) is refused, as in
   Google Sheets and Excel, with "Unmerge the cells that span rows before sorting.": moving its rows apart would
@@ -806,7 +806,9 @@ whole Sheet.
   that column as its x. Rows a filter hides are left out. At most 500 categories and 12 series are read.
 - The chart is an ordinary chart element whose `chartSource` names the sheet and the range by stable row and
   column ids, and, when only some of its columns were picked, those columns (`cols`), so it grows with rows inserted
-  inside the range and follows moves. Its data is read live: change
+  inside the range and follows moves. A sort keeps it over the same rows on screen, as it keeps a formula's range
+  ([Sort](#sort)); deleting rows or columns at its edge shrinks it to what is left (a picked column deleted drops out),
+  in the same undo step as the sort or the deletion. Its data is read live: change
   the cells and the chart changes, for everyone.
 - The chart sits **in its Sheet**, as a spreadsheet's chart sits over its cells: wherever the Sheet is drawn (on the
   canvas, maximised, filling a Sheet tab, in a Dashboard slot) its charts float over its cells, clipped to the grid,

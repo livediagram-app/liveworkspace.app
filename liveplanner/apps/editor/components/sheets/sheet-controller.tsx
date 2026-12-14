@@ -169,11 +169,15 @@ export function useSheetControllerState(opts: {
     opts?: PlaceChartOpts,
   ) => void;
   chartsRemoval?: () => ItemUndoStep | null;
+  // The charts reading this sheet kept over their cells through a layout write (a sort, a deletion), as a step to go
+  // with it (sheet-charts.ts sheetChartsFollow); null when none moves.
+  chartsFollow?: (before: Sheet, write: SheetWrite) => ItemUndoStep | null;
   // After this person's own write to this sheet lands locally (card tables push it to the cards).
   onWrote?: (before: Sheet, write: SheetWrite) => void;
 }): SheetController {
   const { store, sheet, workbook, version } = opts;
   const onWrote = useLatest(opts.onWrote);
+  const chartsFollow = useLatest(opts.chartsFollow);
   // The selection outlives the element's tree for the session (a mode switch, maximising, a remount), as a
   // spreadsheet tab keeps its place; within the grid's bounds.
   const [selection, setSelectionState] = useState<Selection>(() =>
@@ -263,14 +267,21 @@ export function useSheetControllerState(opts: {
       const w = canShape ? given : valuesOnly(given);
       if (!w) return formatRefused.current();
       const before = store.sheet(sheet.id);
-      const refused = store.write(sheet.id, w, alongside ? { alongside } : {});
+      // A sort or a deletion keeps the sheet's charts over their cells, in the same undo step.
+      const follow =
+        !alongside && before && w.kind === 'layout'
+          ? (chartsFollow.current?.(before, w) ?? null)
+          : null;
+      const step = alongside ?? follow ?? undefined;
+      const refused = store.write(sheet.id, w, step ? { alongside: step } : {});
       if (refused) return false;
+      follow?.redo();
       if (w.kind === 'layout') ownLayout.current = true;
       track('Sheet', 'Changed', kind);
       if (before) onWrote.current?.(before, w);
       return true;
     },
-    [store, sheet.id, onWrote, canShape, shapeRefused, formatRefused],
+    [store, sheet.id, onWrote, chartsFollow, canShape, shapeRefused, formatRefused],
   );
   // Writes to several sheets as one change, one undo step (Insert Cells, a cut other sheets' formulas follow).
   const writeAll = useCallback(

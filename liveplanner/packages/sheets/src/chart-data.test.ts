@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { book } from './testing/book';
 import { applySheetWrite, type SheetWrite } from './store';
-import { regionAround, sheetChartTable, CHART_SERIES_MAX } from './chart-data';
+import { chartLinkAfter, regionAround, sheetChartTable, CHART_SERIES_MAX } from './chart-data';
+import { deleteAxis, sortFilter, sortSheet } from './commands-axis';
 
 const ctx = { now: 1, by: { id: '', name: '', color: '#000000' } };
 
@@ -144,5 +145,97 @@ describe('a chart from a range', () => {
     expect(regionAround(b.wb, id, { r: 2, c: 2 })).toEqual({ r1: 1, c1: 1, r2: 3, c2: 2 });
     // An empty cell beside nothing stays itself.
     expect(regionAround(b.wb, id, { r: 8, c: 8 })).toEqual({ r1: 8, c1: 8, r2: 8, c2: 8 });
+  });
+});
+
+// sheet.md "Charts", "Sort": a chart's range stays over the same rows on screen through a sort, and shrinks when
+// rows or columns at its edge are deleted, as a formula's range does.
+describe("a chart's range through sorts and deletions", () => {
+  const table = {
+    A1: 'Name',
+    B1: 'Score',
+    C1: 'Extra',
+    A2: 'a',
+    B2: '3',
+    C2: '30',
+    A3: 'b',
+    B3: '1',
+    C3: '10',
+    A4: 'c',
+    B4: '2',
+    C4: '20',
+  };
+  // Apply a write to the sheet, and to the chart's link as the editor does alongside it.
+  const follow = (
+    s: ReturnType<typeof setup>,
+    l: ReturnType<ReturnType<typeof setup>['link']>,
+    w: unknown,
+  ) => {
+    const write = w as SheetWrite;
+    const before = s.b.sheets[0]!.layout;
+    s.apply(write);
+    return write.kind === 'layout' ? (chartLinkAfter(l, before, write.changes) ?? l) : l;
+  };
+
+  it('keeps every row after Sort Sheet under a frozen header, in their new order', () => {
+    const s = setup(table);
+    s.apply({ kind: 'layout', changes: [{ k: 'freeze', rows: 1 }] });
+    const l = s.link(0, 0, 3, 1);
+    const after = follow(s, l, sortSheet(s.b.wb, s.b.sheets[0]!.id, 1, false));
+    expect(sheetChartTable(s.b.wb, after, 'en-GB')).toEqual({
+      categories: ['a', 'c', 'b'],
+      series: [{ name: 'Score', values: [3, 2, 1] }],
+    });
+    // Held by its corner ids alone, it lost the row that sorted last.
+    expect(sheetChartTable(s.b.wb, l, 'en-GB')!.categories).toEqual(['a', 'c']);
+  });
+
+  it("keeps every row after a filter column's sort", () => {
+    const s = setup(table);
+    const id = s.b.sheets[0]!.id;
+    const { rows, cols } = s.b.sheets[0]!.layout;
+    s.apply({
+      kind: 'layout',
+      changes: [
+        {
+          k: 'filter',
+          filter: { r1: rows[0]!, c1: cols[0]!, r2: rows[3]!, c2: cols[2]!, conds: {} },
+        },
+      ],
+    });
+    const after = follow(s, s.link(0, 0, 3, 1), sortFilter(s.b.wb, id, cols[1]!, true));
+    expect(sheetChartTable(s.b.wb, after, 'en-GB')!.categories).toEqual(['b', 'c', 'a']);
+  });
+
+  it('shrinks when its last row or first column is deleted, and picked columns drop a deleted one', () => {
+    const s = setup(table);
+    const l = {
+      ...s.link(0, 0, 3, 2),
+      cols: [
+        s.b.sheets[0]!.layout.cols[0]!,
+        s.b.sheets[0]!.layout.cols[1]!,
+        s.b.sheets[0]!.layout.cols[2]!,
+      ],
+    };
+    const rowGone = follow(s, l, deleteAxis(s.b.sheets[0]!, 'r', 3, 3));
+    expect(sheetChartTable(s.b.wb, rowGone, 'en-GB')!.categories).toEqual(['a', 'b']);
+    const colGone = follow(s, rowGone, deleteAxis(s.b.sheets[0]!, 'c', 2, 2));
+    expect(colGone.cols).toEqual(l.cols.slice(0, 2));
+    expect(sheetChartTable(s.b.wb, colGone, 'en-GB')).toEqual({
+      categories: ['a', 'b'],
+      series: [{ name: 'Score', values: [3, 1] }],
+    });
+  });
+
+  it('is left as it is by changes that do not move it', () => {
+    const s = setup(table);
+    const l = s.link(0, 0, 3, 1);
+    const before = s.b.sheets[0]!.layout;
+    expect(chartLinkAfter(l, before, [{ k: 'deleteRows', ids: [before.rows[8]!] }])).toBeNull();
+    expect(chartLinkAfter(l, before, [{ k: 'freeze', rows: 1 }])).toBeNull();
+    // A deletion of every row it covers leaves it (it then reads nothing).
+    expect(
+      chartLinkAfter(l, before, [{ k: 'deleteRows', ids: before.rows.slice(0, 4) }]),
+    ).toBeNull();
   });
 });

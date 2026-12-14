@@ -367,6 +367,14 @@ non-top-left cell holds an input.
   half of the 2 px frozen edge line) while the Sheet has frozen rows and `scroll.top > 0`, and left is
   `frozenWidth + FROZEN_EDGE_PX` while it has frozen columns and `scroll.left > 0`, each else 0; undefined when both
   are 0. A clip-path hides presses as well as paint, so the frozen cells take presses over a chart's hidden part.
+  `sheetChartsFollow(bridge, elements, sheetId, before, write)` keeps the charts reading a sheet over their cells
+  through a layout write: each chart's `chartSource` through `chartLinkAfter` (@liveplanner/sheets chart-data.ts: an
+  `orderRows`/`orderCols` pins it with `pinIdRange` as a named range is; a `deleteRows`/`deleteCols` shrinks it with
+  `shrinkRange`, and drops deleted ids from `cols` unless none is left; a deletion of all of it leaves it), as a step
+  whose `redo`/`undo` set the new and old sources through `bridge.tickElements`; null when none moves. The controller's
+  `write` asks `chartsFollow` (PlanSheetView: `sheetChartsFollow` when the charts are editable) for each layout write
+  sent without its own `alongside`, sends it as the write's `alongside` (one undo step) and runs its `redo` once the
+  write lands.
 - `sheet-charts-context.ts`: `SheetChartsContext` `{ elements, chartPalette, editable, renderChart? }`, provided by
   `CanvasElementsLayer` (the open tab, editable) and by `DashboardTabPreview` (another tab's elements, not editable:
   Insert Chart toasts `OPEN_TAB_TO_CHART`; it passes the outer `renderChart` on).

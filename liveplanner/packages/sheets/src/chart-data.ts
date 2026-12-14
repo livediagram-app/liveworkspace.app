@@ -3,8 +3,9 @@
 // in it names the series, a first column of text (or dates) labels the categories, and every other column is one
 // series. Rows a filter hides are left out. Pure: the editor, exports and the api thumbnail all read it.
 import { layoutIndex, posRangeOf } from './layout';
+import { applyLayoutChange, pinIdRange, shrinkRange, type LayoutChange } from './store-layout';
 import { columnLetters } from './address';
-import { cellKey, type IdRange, type NumberFormatKind } from './sheet';
+import { cellKey, type IdRange, type NumberFormatKind, type SheetLayout } from './sheet';
 import { displayValue } from './number-format';
 import { isError, type Value } from './formula/values';
 import { filteredOutRows } from './filter';
@@ -43,6 +44,44 @@ function filteredRowsOf(wb: Workbook, sheetId: string): Set<string> {
   let rows = cache.bySheet.get(sheetId);
   if (!rows) cache.bySheet.set(sheetId, (rows = filteredOutRows(wb, sheetId)));
   return rows;
+}
+
+// A chart's link after layout changes to its sheet (sheet.md "Charts"), or null when they leave it as it is. A sort
+// keeps it over the same rows on screen, as it keeps a formula's range, a named range and the filter (sheet.md "Sort"):
+// held by its corner ids alone it would cover whichever rows those landed on, and drop the rest. A deletion of its
+// corner's rows or columns shrinks it to what is left, as it shrinks a merge; one that takes all of it leaves it.
+export function chartLinkAfter<L extends { range: IdRange; cols?: string[] }>(
+  link: L,
+  before: SheetLayout,
+  changes: readonly LayoutChange[],
+): L | null {
+  let layout = before;
+  let range = link.range;
+  let cols = link.cols;
+  for (const ch of changes) {
+    const next = applyLayoutChange(layout, ch);
+    if (ch.k === 'orderRows' || ch.k === 'orderCols')
+      range = pinIdRange(range, layout, next, ch.k === 'orderRows' ? 'r' : 'c');
+    else if (ch.k === 'deleteRows' || ch.k === 'deleteCols') {
+      const rows = ch.k === 'deleteRows';
+      const gone = new Set(ch.ids);
+      const none = new Set<string>();
+      range = shrinkRange(range, layout, rows ? gone : none, rows ? none : gone) ?? range;
+      if (!rows && cols?.some((c) => gone.has(c))) {
+        const left = cols.filter((c) => !gone.has(c));
+        if (left.length) cols = left;
+      }
+    }
+    layout = next;
+  }
+  if (range === link.range && cols === link.cols) return null;
+  const same =
+    range.r1 === link.range.r1 &&
+    range.r2 === link.range.r2 &&
+    range.c1 === link.range.c1 &&
+    range.c2 === link.range.c2;
+  if (same && cols === link.cols) return null;
+  return { ...link, range: same ? link.range : range, ...(cols ? { cols } : {}) };
 }
 
 // The table a range holds now, or null when the sheet or a corner of the range is gone.
