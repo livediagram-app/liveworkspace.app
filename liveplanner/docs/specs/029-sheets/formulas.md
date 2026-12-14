@@ -145,7 +145,8 @@ In order of precedence, highest first; same as Google Sheets:
 - Brackets group. Text is in double quotes, a quote inside doubled (`"say ""hi"""`). Array constants are written
   `{1, 2; 3, 4}` (commas between columns, semicolons between rows).
 - Arithmetic reads text that looks like a number as the number (`="3"+1` is `4`); other text is `#VALUE!`.
-- A formula is at most 8,000 characters and nests functions at most 64 deep.
+- A formula is at most 8,000 characters, nests functions at most 64 deep, and holds at most 1,000 operators
+  (`=A1+A2+…` past it is refused: "This formula has too many operators: up to 1,000. Use SUM for a long list").
 
 ## Arrays and spills
 

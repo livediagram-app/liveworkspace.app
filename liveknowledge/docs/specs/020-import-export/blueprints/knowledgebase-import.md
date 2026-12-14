@@ -190,24 +190,27 @@ package's tests under jsdom, so no stand-in adapter was needed; `html-document.t
 
 `htmlToMarkdown(element)` walks the element's children into blocks joined by a blank line:
 
-| HTML                                                                          | Markdown                                                                                                |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `h1`..`h6`                                                                    | `#`..`######` and its inline text                                                                       |
-| `p`                                                                           | Its inline text                                                                                         |
-| `ul`, `ol`                                                                    | `-` and `1.` items, nested lists indented four spaces a level                                           |
-| `table`                                                                       | A pipe table, its first row the header, cells' text with `\|` for `                                     | `   |
-| `pre` (Confluence's code macro)                                               | A fence, its language from `brush: x` or a `language-x` class; four backticks when the code holds three |
-| `.confluence-information-macro` (`-information`, `-note`, `-warning`, `-tip`) | A quote opening with **Info**, **Note**, **Warning** or **Tip**; an unknown kind reads as **Note**      |
-| `blockquote`                                                                  | A quote                                                                                                 |
-| `hr`                                                                          | `---`                                                                                                   |
-| `div`, `section` and the other containers                                     | Their own blocks                                                                                        |
-| `a[href]`                                                                     | `[text](address)`, the address %-escaped where it would end the link early                              |
-| `a.user-mention`, `a.confluence-userlink`, `a` with no address                | Its text                                                                                                |
-| `img[src]`                                                                    | `![alt](address)`; `img.emoticon` and an `img` with no address: its alt                                 |
-| `strong`, `b`; `em`, `i`; `del`, `s`; `code`, `tt`                            | `**`, `*`, `~~`, a code span                                                                            |
-| `br`                                                                          | A space                                                                                                 |
-| `script`, `style`, `noscript`, `template`, `iframe`, `object`, `embed`        | Nothing                                                                                                 |
-| Anything else                                                                 | Its text                                                                                                |
+| HTML                                                                          | Markdown                                                                                                 |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `h1`..`h6`                                                                    | `#`..`######` and its inline text                                                                        |
+| `p`                                                                           | Its inline text                                                                                          |
+| `ul`, `ol`                                                                    | `-` and `1.` items, nested lists indented four spaces a level                                            |
+| `table`                                                                       | A pipe table, its first row the header, cells' text with `\|` for `                                      | `   |
+| `pre` (Confluence's code macro)                                               | A fence, its language from `brush: x` or a `language-x` class; four backticks when the code holds three  |
+| `.confluence-information-macro` (`-information`, `-note`, `-warning`, `-tip`) | A quote opening with **Info**, **Note**, **Warning** or **Tip**; an unknown kind reads as **Note**       |
+| `blockquote`                                                                  | A quote                                                                                                  |
+| `hr`                                                                          | `---`                                                                                                    |
+| `div`, `section` and the other containers                                     | Their own blocks                                                                                         |
+| `a[href]`                                                                     | `[text](address)`, the address %-escaped where it would end the link early                               |
+| `a.user-mention`, `a.confluence-userlink`, `a` with no address                | Its text                                                                                                 |
+| `img[src]`                                                                    | `![alt](address)`; `img.emoticon` and an `img` with no address: its alt                                  |
+| `strong`, `b`; `em`, `i`; `del`, `s`; `code`, `tt`                            | `**`, `*`, `~~` (a space at the edge kept outside), a code span one backtick longer than its longest run |
+| `br`                                                                          | A space                                                                                                  |
+| `script`, `style`, `noscript`, `template`, `iframe`, `object`, `embed`        | Nothing                                                                                                  |
+| Anything else                                                                 | Its text                                                                                                 |
+
+Text is text: its `\`, `` ` ``, `*`, `_`, `~`, `[` and `]` are escaped, and a paragraph opening as a heading, quote, list
+item or divider (`# of users`, `2. Second`, `- not a list`) is escaped there, so no page's words are read as marks.
 
 The Markdown's links and pictures are then resolved like any other source's, which is where an address that runs
 something loses its address.

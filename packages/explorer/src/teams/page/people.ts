@@ -117,10 +117,35 @@ export function isAddress(address: string): boolean {
  *  A pasted "Ann Lee <ann@x.co>" keeps only its address; any other word stays, to be shown as not an address. */
 export function splitAddresses(text: string): string[] {
   const out: string[] = [];
-  const bracketed = text.replace(/[^,;\n]*<([^>]+)>/g, ' $1 ');
-  for (const part of bracketed.split(/[\s,;]+/)) {
-    const address = tidyAddress(part);
-    if (address && !out.includes(address)) out.push(address);
+  const seen = new Set<string>();
+  const keep = (word: string) => {
+    const address = tidyAddress(word);
+    if (address && !seen.has(address)) {
+      seen.add(address);
+      out.push(address);
+    }
+  };
+  const words = (run: string, addressesOnly: boolean) => {
+    for (const word of run.split(/\s+/)) if (!addressesOnly || word.includes('@')) keep(word);
+  };
+  // Each bracket found by hand, in one pass: a pattern that ran from every character to the line's end took 21 s on
+  // a row of 8,000 addresses, and greedily read "Ann <a@x.co> Bob <b@x.co>" as one name, losing the first address.
+  for (const part of text.split(/[,;\n]/)) {
+    let from = 0;
+    let open = part.indexOf('<');
+    while (open >= 0) {
+      const close = part.indexOf('>', open + 1);
+      if (close < 0) break;
+      // An empty `<>` is no bracket: its words stay words.
+      if (close > open + 1) {
+        // The words before a bracket are its name, an address among them aside.
+        words(part.slice(from, open), true);
+        keep(part.slice(open + 1, close));
+        from = close + 1;
+      }
+      open = part.indexOf('<', close + 1);
+    }
+    words(part.slice(from), false);
   }
   return out;
 }

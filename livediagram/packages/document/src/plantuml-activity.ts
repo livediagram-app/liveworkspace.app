@@ -3,6 +3,7 @@
 // loops drawn back to their decision, swimlanes as lanes and partitions as frames. One pass, the open blocks on a
 // stack; where the next step joins is the "tails" (each step that flows into it, with that line's label).
 
+import { GRAPH_LAYOUT_MAX_NODES } from './graph-limits';
 import type { GraphCluster, GraphEdge, GraphNode } from './graph-authoring';
 import { readElementNote } from './plantuml-class';
 import {
@@ -121,6 +122,9 @@ export function readPlantUmlActivity(lines: readonly string[]): PlantUmlActivity
   };
 
   for (let i = 0; i < lines.length; i += 1) {
+    // Past the graph cap the import is refused (graphTooLargeError) whatever follows, so the read stops: each endif
+    // carries every branch end inside it, and 40,000 nested ifs took seconds before the refusal.
+    if (nodes.length > GRAPH_LAYOUT_MAX_NODES) break;
     const raw = lines[i]!;
     const line = raw.startsWith('#')
       ? raw.slice(raw.indexOf(':') === -1 ? 0 : raw.indexOf(':'))

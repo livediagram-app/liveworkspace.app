@@ -38,6 +38,39 @@ describe('parseCsv', () => {
     expect(parseCsv('"open, still\nopen')).toEqual([{ row: 1, cells: ['open, still\nopen'] }]);
   });
 
+  it('takes a quote inside a field as text, so it never swallows the rows after it', () => {
+    // A quote opened a quoted part wherever it stood: everyone after Dwayne became part of his first name.
+    expect(
+      parseCsv('Dwayne "The Rock,Johnson,d@x.com\nAna,Lopez,ana@x.com\n"quoted, field",b,c'),
+    ).toEqual([
+      { row: 1, cells: ['Dwayne "The Rock', 'Johnson', 'd@x.com'] },
+      { row: 2, cells: ['Ana', 'Lopez', 'ana@x.com'] },
+      { row: 3, cells: ['quoted, field', 'b', 'c'] },
+    ]);
+  });
+
+  it('reads a semicolon or tab separated file, as Excel saves CSV in comma-decimal locales', () => {
+    for (const sep of [';', '\t']) {
+      const text = [
+        ['First Name', 'Last Name', 'Email Address', 'Team', 'Role'],
+        ['Ana', 'Lopez, Jr', 'ana@x.com', 'Design', 'Member'],
+      ]
+        .map((r) => r.join(sep))
+        .join('\r\n');
+      const read = readPeopleFile(text);
+      expect(read.ok && read.rows).toEqual([
+        {
+          row: 2,
+          firstName: 'Ana',
+          lastName: 'Lopez, Jr',
+          email: 'ana@x.com',
+          team: 'Design',
+          role: 'Member',
+        },
+      ]);
+    }
+  });
+
   it('reads a long worst case in linear time', () => {
     // Tens of thousands of quotes, commas and spaces: a backtracking pattern would take minutes.
     const quotes = `"${'""'.repeat(50_000)}`;

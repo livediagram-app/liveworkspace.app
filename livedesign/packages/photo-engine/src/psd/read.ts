@@ -113,6 +113,18 @@ function readChannel(r: Reader, width: number, height: number, length: number): 
 // The most pixels a PSD's canvas may hold here, and a layer's.
 const MAX_SIDE = 30000;
 
+/** A PSD's canvas size from its header alone, or null when the bytes do not start one: what a caller checks
+ *  against its own cap before readPsd decodes every layer (a file past the cap could take tens of GB). */
+export function psdSize(bytes: Uint8Array): { width: number; height: number } | null {
+  if (bytes.length < 26) return null;
+  const r = new Reader(bytes);
+  if (r.ascii(4) !== '8BPS') return null;
+  r.skip(10);
+  const height = r.u32();
+  const width = r.u32();
+  return { width, height };
+}
+
 /** A PSD file's design, or a PsdError saying why it cannot be read. */
 export function readPsd(bytes: Uint8Array, { maxSide = MAX_SIDE } = {}): PsdDesign {
   const r = new Reader(bytes);

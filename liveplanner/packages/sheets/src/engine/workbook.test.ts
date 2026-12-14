@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { book } from '../testing/book';
+import { parseFormula } from '../formula/parse';
 import { Workbook } from './workbook';
 
 describe('values and recalculation', () => {
@@ -83,6 +84,20 @@ describe('values and recalculation', () => {
     for (let i = 2; i <= 3000; i++) cells[`A${i}`] = `=A${i - 1}+1`;
     const b = book(cells, { rows: 3000 });
     expect(b.v('A3000')).toBe(3000);
+  });
+  it('never overflows on a long chain of operators, in one cell or a few that read each other', () => {
+    // 7,998 characters, under the formula cap: the evaluator recursed once an operator and threw RangeError out of
+    // the workbook, so one stored formula broke the sheet for everyone opening it.
+    // Refused as typed now, and a formula stored before reads #ERROR! (storedAst parses it again).
+    const long = Array(3999).fill('1').join('+');
+    expect(parseFormula(long)).toMatchObject({ ok: false, reason: 'too_many_operators' });
+    expect(parseFormula(`1${'%'.repeat(7998)}`)).toMatchObject({ reason: 'too_many_operators' });
+    expect(parseFormula(Array(1000).fill('1').join('+')).ok).toBe(true);
+    // Each within the operator cap, but a few reading each other sum past the stack.
+    const sum = (ref: string) => `=${ref}+${Array(999).fill('1').join('+')}`;
+    const cells: Record<string, string> = { A1: '0' };
+    for (let i = 2; i <= 40; i++) cells[`A${i}`] = sum(`A${i - 1}`);
+    expect(book(cells, { rows: 40 }).v('A40')).toBe(39 * 999);
   });
   it('spills arrays, and reads spilled cells', () => {
     const b = book({ A1: '=SEQUENCE(3)', B1: '=SUM(A1:A3)', C1: '=A2', D1: '=SUM(A1#)' });

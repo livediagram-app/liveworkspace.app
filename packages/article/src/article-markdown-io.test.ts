@@ -671,3 +671,30 @@ describe('worst case', () => {
     expect(took).toBeLessThan(cpuBudgetMs(250));
   });
 });
+
+describe('code fences on import', () => {
+  it('reads a ~~~ fence as code, closed only by tildes', () => {
+    expect(shape(blocksOf('~~~python\n# comment\nx = 1\n```\n- y\n~~~\nAfter'))).toEqual([
+      { type: 'code', lang: 'python', text: '# comment\nx = 1\n```\n- y' },
+      { type: 'paragraph', runs: [{ text: 'After' }] },
+    ]);
+    // A backtick fence is not closed by tildes.
+    expect(shape(blocksOf('```\na\n~~~\nb\n```'))).toEqual([{ type: 'code', text: 'a\n~~~\nb' }]);
+  });
+
+  it('keeps every line of code longer than a block holds, in blocks that each fit', () => {
+    // Counted as one paragraph it was refused without blank lines; with them it read in whole and was cut to
+    // 20,000 characters when the article was stored.
+    for (const gap of [1_000, 10]) {
+      const code = Array.from({ length: 1_000 }, (_, i) =>
+        i % gap === gap - 1 ? '' : `line ${i} of the listing, long enough`,
+      ).join('\n');
+      const blocks = blocksOf(`\`\`\`js\n${code}\n\`\`\``);
+      expect(blocks.every((b) => b.type === 'code' && b.lang === 'js')).toBe(true);
+      expect(blocks.length).toBeGreaterThan(1);
+      const texts = blocks.map((b) => (b.type === 'code' ? b.text : ''));
+      expect(texts.every((t) => t.length <= MAX_ARTICLE_BLOCK_TEXT)).toBe(true);
+      expect(texts.join('\n')).toBe(code);
+    }
+  });
+});

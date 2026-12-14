@@ -85,6 +85,9 @@ function customColumns(types: readonly ItemTypeDef[]): string[] {
   return [...out.values()];
 }
 
+// A number grouped in threes by commas, as a spreadsheet writes one ("1,234", "-12,345,678.9").
+const GROUPED_NUMBER = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+
 function customByLabel(type: ItemTypeDef, label: string): CustomFieldDef | undefined {
   const l = lower(label);
   return type.custom?.find((f) => lower(f.label) === l);
@@ -297,7 +300,9 @@ function customValue(
     case 'colour':
       return itemColourValue(text);
     case 'number': {
-      const n = Number(text);
+      // A spreadsheet writes a large number grouped ("1,234.5"): read without its commas, it read as no number.
+      const plain = GROUPED_NUMBER.test(text) ? text.replace(/,/g, '') : text;
+      const n = Number(plain);
       return text && Number.isFinite(n) ? n : undefined;
     }
     case 'date':

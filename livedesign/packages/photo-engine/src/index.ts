@@ -68,7 +68,7 @@ export { convolve3, unsharp } from './filters/sharpen-noise';
 export * from './psd/model';
 export * from './psd/blend-keys';
 export { packBits, unpackBits } from './psd/rle';
-export { readPsd } from './psd/read';
+export { psdSize, readPsd } from './psd/read';
 export { writePsd } from './psd/write';
 export * from './psd/convert';
 export * from './encode/png-stream';
