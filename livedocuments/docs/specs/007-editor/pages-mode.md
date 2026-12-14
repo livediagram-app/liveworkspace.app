@@ -986,8 +986,7 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
 5. **Chart Story**: rebuilt for Work Tracker 1744, see [Data infographics](#data-infographics).
 6. **Top Tips**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
 7. **Quote**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-8. **Team**: six people, each a round photo, a name and a role, three across (two on a page
-   clearly taller than wide).
+8. **Team**: rebuilt for Work Tracker 1749, see [Closing infographics](#closing-infographics).
 9. **Checklist**: rebuilt for Work Tracker 1745, see [Steps infographics](#steps-infographics).
 10. **Event**: rebuilt for Work Tracker 1743, see [Media infographics](#media-infographics).
 11. **Section Divider**: rebuilt for Work Tracker 1739, see [Intro infographics](#intro-infographics).
@@ -1047,10 +1046,7 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
 47. **Sweet Spot** (`venn`): rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
 48. **Org Chart**: rebuilt for Work Tracker 1747, see [Design infographics](#design-infographics).
 49. **Testimonials**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
-50. **Meet the Speakers**: the event in the lead line, four speakers each a photo with a time
-    badge, a name, a role and the talk's title, and a "Book your seat" banner. Four across on a
-    wide page, two by two on a tall one; a cell much wider than tall puts the photo beside the
-    words.
+50. **Meet the Speakers**: removed for Work Tracker 1749, see [Closing infographics](#closing-infographics).
 51. **Spotlight**: rebuilt for Work Tracker 1742, see [Highlights infographics](#highlights-infographics).
 52. **Our Values**: rebuilt for Work Tracker 1741, see [Content infographics](#content-infographics).
 53. **Persona**: rebuilt for Work Tracker 1748, see [Detail infographics](#detail-infographics).
@@ -1083,6 +1079,12 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
 77. **Hub and Spokes** (`hub-spokes`): new for Work Tracker 1747, see [Design infographics](#design-infographics).
 78. **Pillars**: new for Work Tracker 1747, see [Design infographics](#design-infographics).
 79. **Pyramid**: new for Work Tracker 1747, see [Design infographics](#design-infographics).
+80. **In Summary**: new for Work Tracker 1749, see [Closing infographics](#closing-infographics).
+81. **Next Steps**: new for Work Tracker 1749, see [Closing infographics](#closing-infographics).
+82. **Call to Action**: new for Work Tracker 1749, see [Closing infographics](#closing-infographics).
+83. **Thank You**: new for Work Tracker 1749, see [Closing infographics](#closing-infographics).
+84. **Get in Touch**: new for Work Tracker 1749, see [Closing infographics](#closing-infographics).
+85. **Resources**: new for Work Tracker 1749, see [Closing infographics](#closing-infographics).
 
 - **Categories** (Work Tracker 1728): both catalogues, the infographic layouts here and the slide layouts
   ([Slide layouts](#slide-layouts)), file their layouts under the same eleven categories, each named for the job its
@@ -1093,7 +1095,7 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
   another), **Time** (when things happen: timelines, roadmaps and plans), **Design** (how ideas relate: frameworks
   and diagrams such as a Venn or a matrix), **Detail** (detail to read up close: comparisons, tables and decisions)
   and **Closing** (end well: thanks, next steps, who to contact). The infographic layouts are filed:
-  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `did-you-know`, `testimonials`, `key-takeaway`, `announcement`, `trusted-by`, `employee-spotlight`); **Media** (`poster`, `behind-the-scenes`, `event`, `product-shot`, `photo-gallery`, `captioned-photo`, `video-feature`, `coming-soon`, `travel-poster`); **Data** (`big-number`, `chart-story`, `trend-story`, `ranking`, `market-share`, `pictogram`, `kpi-dashboard`); **Steps** (`process`, `how-to`, `checklist`, `cycle`, `funnel`, `decision-flow`, `staircase`); **Time** (`timeline`, `roadmap`, `project-plan`, `days-to-go`, `key-dates`, `month-calendar`, `phases`); **Design** (`effort-impact`, `venn`, `spectrum`, `org-chart`, `hub-spokes`, `pillars`, `pyramid`); **Detail** (`pricing-tiers`, `feature-matrix`, `versus`, `swot`, `persona`, `spec-sheet`, `pros-cons`); **Closing** (`team`, `meet-the-speakers`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
+  **Intro** (`title`, `section-divider`, `report-cover`, `magazine-cover`, `proposal-cover`, `question-cover`, `foreword`, `programme-cover`, `carousel-cover`); **Agenda** (`agenda`, `contents`, `meeting-agenda`, `objectives`, `course-outline`, `in-this-issue`, `event-schedule`); **Content** (`top-tips`, `questions`, `explain-myths-facts`, `explain-glossary`, `values`, `key-ideas`, `explainer`); **Highlights** (`quote`, `did-you-know`, `testimonials`, `key-takeaway`, `announcement`, `trusted-by`, `employee-spotlight`); **Media** (`poster`, `behind-the-scenes`, `event`, `product-shot`, `photo-gallery`, `captioned-photo`, `video-feature`, `coming-soon`, `travel-poster`); **Data** (`big-number`, `chart-story`, `trend-story`, `ranking`, `market-share`, `pictogram`, `kpi-dashboard`); **Steps** (`process`, `how-to`, `checklist`, `cycle`, `funnel`, `decision-flow`, `staircase`); **Time** (`timeline`, `roadmap`, `project-plan`, `days-to-go`, `key-dates`, `month-calendar`, `phases`); **Design** (`effort-impact`, `venn`, `spectrum`, `org-chart`, `hub-spokes`, `pillars`, `pyramid`); **Detail** (`pricing-tiers`, `feature-matrix`, `versus`, `swot`, `persona`, `spec-sheet`, `pros-cons`); **Closing** (`in-summary`, `next-steps`, `call-to-action`, `thank-you`, `contact`, `resources`, `team`). Every layout carries a **whenToUse** line beside its description: when to reach for it, when not to and what to
   fill in, which an agent reads one category at a time (`list_layouts`) and the AI page draft reads for the one
   category it picked (Work Tracker 1767; [Pages for agents](../024-agents/pages-for-agents.md) "Layouts",
   [Describe a Page](./describe-a-page.md) "AI picks the layout"). Each category's **job** line
@@ -2054,6 +2056,87 @@ verdict last), rebuilt under their ids; Spec Sheet is new. Comparison (5), Profi
 placed from a removed one keeps its elements as they are; an agent or a draft asking for one by id is refused
 (`layout_unknown`) with the layouts that remain. Anatomy (`explain-anatomy`, 8) is filed under Design and is that
 card's (Work Tracker 1747).
+
+### Closing infographics
+
+The pages a document ends on (Work Tracker 1749): the bottom line and what to remember, what happens next and who owns
+it, the one thing to do now, thanks for what people gave, how to reach you, where to go next, and the people to ask.
+Each does one of those jobs, led by one thing, its title saying what the page asks or tells (never only "Next steps"
+or "Contact us"), built for a tall page (A4, US Letter, A3, a 4:5 post, a story) and given its own arrangement on a
+square and on a page turned landscape, from the same parts as the other infographic sets (`page-layout-tall-kit.ts`,
+the Content set's stacking parts, the Design set's intro and the Time set's spreading, imported, never shared with a
+slide builder): a header line over a hairline, words in the theme's ink and a quieter second ink, hairlines doing a
+job, tints from the Soft colour and the accent from the Bold one on one thing only. Words over the solid accent are near
+white (`#fbfcfd`), so a dark page never re-inks them. Every word is text an agent fills; only Team leaves picture frames,
+round, since its job is its people's faces. Each layout sets its rows as large as the page allows and spreads them over
+the room left. A square drops the lead so the rest keeps its size; every tall page holds the same texts. The title and
+lead are the Design set's (`designIntro`, `designTitle`), so neither ends on a word alone.
+Designed first ([design canvas](https://claude.ai/artifact/RP6LhMFNkP4q2d1S4J7FWi), the runners-up beside them); each
+scored 8/10 or more in the real renderer, light and dark, on A4, a square and A4 landscape.
+
+- **In Summary** (`in-summary`). _Purpose_: sum a report, a review or a guide up: the bottom line and three things to
+  remember. _Leads the eye_: the bottom line, set in display type under an accent In Summary pill. _Parts_: a header line
+  (who, what was reviewed; when); the pill; the bottom line; a quiet lead (what was looked at); three takeaways over
+  hairlines, each its number (01, 02, 03) in display type in the quieter ink, the takeaway in bold and a line on it
+  (quieter), spread down the page; where to read the rest at the foot over a hairline. A square and a landscape page
+  set the pill, bottom line and foot down the left and the takeaways down the right, each number over its takeaway. _When_: the last page of a report,
+  a review or a course handout; one fact to remember is Key Takeaway (Highlights), several figures a KPI Scorecard
+  (Data).
+- **Next Steps** (`next-steps`). _Purpose_: what happens next: each action, who owns it and by when. _Leads the eye_:
+  the title, then the first date in a solid accent pill. _Parts_: a header line (who met, when it was agreed); the title
+  (what the steps add up to) and a quiet lead; By and Action kickers over the columns; four rows over hairlines, each
+  its date in a pill (the first solid in the accent, the rest outlined), the action in bold and its owner (quieter),
+  spread down the page; when the group meets again at the foot. A square and a landscape page set the title, lead and foot
+  down the left and the rows down the right. _When_: the end of a meeting, a plan or a project update; dates along a track are a
+  Timeline or Key Dates (Time), how to do one thing a How-To (Steps).
+- **Call to Action** (`call-to-action`). _Purpose_: end on the one thing to do now: sign up, book, give, apply. _Leads
+  the eye_: the ask, set in display type, then the accent button under it naming where to do it. _Parts_: a header line
+  (who asks, when it starts); the ask; a quiet lead; the button, a solid accent pill with the address in near white;
+  the deadline (quieter); How It Works over three short steps across the foot, each over a hairline its number in
+  display type (quieter), its name in bold and a line (quieter). A square and a landscape page set the ask, lead, button
+  and deadline down the left and the three steps down the right. _When_: a flyer's or a report's last page that asks
+  for one action; an event's date and place is Event (Media), plans to choose from Pricing Plans (Detail).
+- **Thank You** (`thank-you`). _Purpose_: thank the people who gave or helped, show what it made possible and name the
+  partners. _Leads the eye_: Thank you, set huge. _Parts_: a header line (who, which appeal or project; when); the
+  thanks; one line on who it thanks (bold); three figures over a hairline, each in display type over a quiet caption;
+  With Special Thanks To over six names in two columns, each over a hairline; at the foot over a hairline the sender's
+  initials in a solid accent disc beside their name in bold and their role (quieter). A square and a landscape page set
+  the thanks, its line, the three figures stacked under a hairline and the sender down the left, and the six names in
+  one column down the right. _When_: the end of an
+  appeal, an event or a year: thanks with what it achieved; one person thanked is Spotlight (Highlights).
+- **Get in Touch** (`contact`). _Purpose_: how to reach you: the one main way, and the others. _Leads the eye_: the main
+  way, a card solid in the accent: an icon and a kicker (Call us), the number in display type and the hours, in near
+  white. _Parts_: a header line; the title (what they can talk to you about) and a quiet lead; the main card; four more
+  ways down the page, each over a hairline an icon on a tinted disc, a kicker (Email, Online, Visit, Text), the value in
+  bold and a line (quieter, to the right of the value on a tall page, under it beside the card); the urgent line in bold over a hairline at the foot. A landscape page sets the title, lead
+  and main card down the left and the four ways and foot down the right; a square sets the main card down the left and
+  the four ways down the right. _When_: the back page of a leaflet, a service guide or a report; the people to ask are
+  Team.
+- **Resources** (`resources`). _Purpose_: where to go next: one thing to start with and four more to read, watch, use or
+  join. _Leads the eye_: the first resource on a tinted panel under an accent Start Here pill. _Parts_: a header line;
+  the title (what the resources help them do) and a quiet lead; the panel: the pill, the resource's kind (quieter
+  capitals, beside the pill, under it when the panel is narrow), its title in bold display type, why (a line) and its address in bold; four more over hairlines, each its
+  kind in an outlined pill, its title in bold and its address (quieter), spread down the page; where to ask at the foot.
+  A square and a landscape page set the title and the panel down the left and the four down the right. _When_: the end
+  of a course, an onboarding pack or a guide; one link to act on is Call to Action.
+- **Team** (`team`, rebuilt). _Purpose_: the people behind the work and who to ask about what. _Leads the eye_: the
+  title, then the faces. _Parts_: a header line; the title (what the team does) and a quiet lead; six people, two by
+  three, each over a hairline a round photo frame beside their name in bold, their role (quieter), Ask About (quiet
+  capitals) and what to ask them in bold, spread down the page; where to find them at the foot. A square and a
+  landscape page set the six three by two under the title. _When_: a team, the staff of a place or who to go to; the one
+  person a product is for is a Persona (Detail), one person thanked a Spotlight (Highlights).
+
+Every text sits in a box as tall as its words, and each sample fits its box on every tall page, a square and a
+landscape page, with no text over another or over a picture frame.
+
+They replace the Closing infographics that scored under 8 out of 10 in the real renderer: Team (6: six faces centred in
+a grid with only a name and a role, a third of a tall page left empty, rebuilt under its id) and Meet the Speakers (5.5:
+an event's programme rather than an ending, its names running over their roles on a landscape page and its words too
+small on a square; id `meet-the-speakers`). The Hiring, Webinar and Event layouts the card named had already left
+Closing (Event is Media's, Work Tracker 1743; Hiring and Webinar were removed by Work Tracker 1743 and 1740). An
+infographic page stores no layout, so a page placed from Meet the Speakers keeps its elements as they are; an agent or a
+draft asking for it by id is refused (`layout_unknown`) with the layouts that remain. A Questions page was designed and
+not built: on paper questions come with their answers (Questions and Answers, Content) and how to ask is Get in Touch.
 
 ## Contents
 
