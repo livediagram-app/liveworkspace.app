@@ -149,29 +149,6 @@ export const CONCEPT_TILES: PaletteTileDef[] = [
     ),
   },
   {
-    id: 'tools:annotation',
-    blurb: 'A marker that holds a note',
-    section: 'tools',
-    // Last in Write, and the odd one out in it: an annotation is a MARKER you
-    // drop on the canvas that happens to hold text, not a surface you write
-    // on like Text, a sticky or a Page. It briefly sat in its own Blocks group
-    // for exactly that reason, but docs/specs/010-palette/palette-top-level-categories.md emptied Blocks out and deleted it,
-    // so Write is where it lives — ordered last, after the three surfaces,
-    // which is the distinction the row order now carries.
-    toolGroup: 'write',
-    label: 'Add Annotation',
-    description: 'Annotation. A note marker: hover to read it, double-click to edit.',
-    filled: true,
-    action: { type: 'annotation' },
-    icon: (
-      <Glyph size={18} units={24}>
-        <path d="M4 5.5h16A1.5 1.5 0 0 1 21.5 7v8a1.5 1.5 0 0 1-1.5 1.5H10l-4 3v-3H4A1.5 1.5 0 0 1 2.5 15V7A1.5 1.5 0 0 1 4 5.5Z" />
-        <path d="M6.5 9.75h11" />
-        <path d="M6.5 12.5h7" />
-      </Glyph>
-    ),
-  },
-  {
     // The pointer note (docs/specs/009-elements/pointer-note.md): a note whose leader's tip pins to a point on a shape.
     id: 'tools:pointer-note',
     blurb: 'A note that points at a spot',

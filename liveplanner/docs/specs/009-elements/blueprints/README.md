@@ -9,7 +9,7 @@ Follow the references below only as needed; never upfront.
 - ./progress.md - when implementing or changing the progress bar / ring, its fill animation or its menu
 - ./rating.md - when implementing or changing the star rating, its animations or its picker
 - ./rich-text-notes.md - when implementing or changing rich-text notes, the note popover or the block-type picker
-- ./sankey.md - when implementing or changing the Sankey diagram, its layout, labels, Flows dialog, menu or export
+- ./sankey.md - when changing how a stored Sankey (no kind of liveplanner's) is dropped on load
 - ./shape-markers.md - when implementing or changing shape status markers, their menu or render
 - ./DEFAULTS.md - when an elements blueprint applies a default the spec leaves open
 - ./COMPLETENESS.md - when checking which completeness categories an elements blueprint covers

@@ -30,6 +30,17 @@ describe('searchCatalogueTiles', () => {
     );
   });
 
+  // A logo's Icons have no Stickers side (docs/specs/007-editor/logo-pages.md "The Logo palette").
+  it("searches only the catalogues the page kind's palette offers", () => {
+    const sticker = getStickerCatalog()[0]!;
+    const logo = searchCatalogueTiles({ query: sticker.label, mode: 'pages', pagesKind: 'logo' });
+    expect(from(logo, 'sticker:')).toEqual([]);
+    expect(
+      from(searchCatalogueTiles({ query: 'database', mode: 'pages', pagesKind: 'logo' }), 'icon:')
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
   it('caps each catalogue, best match first', () => {
     const found = searchCatalogueTiles({ query: 'e', mode: 'pages' });
     for (const prefix of ['icon:', 'sticker:']) {

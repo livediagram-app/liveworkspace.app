@@ -160,20 +160,11 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
     // Its own settings, opened from the menu's row named for it: the same sections in a dialog, laid open
     // (canvas-and-palette.md "An element's own settings open in a dialog"). The menu is not drawn under it.
     if (menu.mode === 'element' && menu.tools) {
-      const sankeyTarget = target.type === 'shape' && target.shape === 'sankey';
       return (
         <ElementRowsDialog
           art={elementSettingsHeroArt}
-          {...(sankeyTarget
-            ? {
-                size: '2xl' as const,
-                title: 'Configure Sankey',
-                subtitle: 'Its flows, and how it draws them.',
-              }
-            : {
-                title: elementKindLabel(target),
-                subtitle: 'What only this kind of element has.',
-              })}
+          title={elementKindLabel(target)}
+          subtitle="What only this kind of element has."
           onClose={onClose}
         >
           <div data-context-menu="" className="-mx-6 -my-4 text-sm">

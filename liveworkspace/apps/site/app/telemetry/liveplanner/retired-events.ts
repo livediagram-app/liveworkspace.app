@@ -441,7 +441,19 @@ const PLAN_TOUR_STEP_CARDS = new Set([
   'PlanTourStepSheetSettings',
 ]);
 
+// Sankey diagrams (removed from Plan, docs/specs/009-elements/sankey.md): no Plan tab holds one, so its Flows dialog,
+// its style and animation changes and the Flows dialog's Show Me tour are no longer sent.
+const SANKEY_EDITING = new Set([
+  'Element|Changed|SankeyFlows',
+  'Element|Changed|SankeyStyle',
+  'Element|Changed|SankeyAnim',
+]);
+const isRetiredSankeyFlowsTour = (category: string, type: string | null) =>
+  category === 'UI' && (type ?? '').startsWith('SankeyFlowsTour');
+
 export function isRetiredEvent(category: string, action: string, type: string | null): boolean {
+  if (SANKEY_EDITING.has(`${category}|${action}|${type ?? ''}`)) return true;
+  if (isRetiredSankeyFlowsTour(category, type)) return true;
   if (isRetiredExplorerEvent(category, action, type)) return true;
   if (isRetiredSignInBannerEvent(category, action, type)) return true;
   // An AI tool's and a CLI's tokens (Token·Created·MCP / Cli): the one MCP's consent and device pages on

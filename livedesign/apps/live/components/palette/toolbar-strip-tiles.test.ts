@@ -68,7 +68,7 @@ describe('stripTilesFor', () => {
   it.each([
     ['shapes', ['shapes:diamond', 'shapes:stadium']],
     ['write', ['tools:text-caption']],
-    ['draw', ['tools:highlighter', 'tools:polygon']],
+    ['draw', ['tools:shape-pen']],
     ['devices', ['devices:laptop']],
     ['media', ['tools:image', 'media:embed-live']],
     ['data', ['data:legend']],
@@ -80,7 +80,7 @@ describe('stripTilesFor', () => {
     const components = stripTilesFor('components', NONE);
     expect(components.tiles).toHaveLength(tilesForCategory('components').length);
     expect(components.hasMore).toBe(false);
-    expect(stripTilesFor('build', NONE).tiles).toHaveLength(4);
+    expect(stripTilesFor('build', NONE).tiles).toHaveLength(3);
   });
 
   it('gives a divided category one tile less when it overflows, to make room', () => {

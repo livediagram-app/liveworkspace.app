@@ -30,10 +30,10 @@ picker, so picking the other pen is one gesture, as a toggle would be.
 
 ## How it works
 
-`PendingDraw` gains a third freehand variant beside `highlighter`:
+`PendingDraw` carries the Shape Pen as a freehand variant:
 
 ```ts
-{ type: 'freehand'; variant?: 'highlighter' | 'shape-pen' }
+{ type: 'freehand'; variant?: 'shape-pen' }
 ```
 
 `useCanvasDrawGesture` reads the armed intent on release

@@ -2,9 +2,12 @@
 
 ## What
 
-A **Page** in the palette's **Write** category: a large, paper-proportioned
-element you write into with the rich-text editor, for the prose a page
-needs but a label can't hold: a brief, a summary, a page of notes.
+A **Page**: a large, paper-proportioned element you write into with the
+rich-text editor, for the prose a page needs but a label can't hold: a brief,
+a summary, a page of notes. It has no palette tile: in Pages mode the page is
+the canvas, so no page kind's palette offers one, and Search offers only what
+the page's palette does ([Canvas and palette](../008-canvas/canvas-and-palette.md)
+"Search panel"). A design's Page elements load, render and edit as below.
 
 Everything on the canvas so far is a label on a thing: short, centred, sized
 to its box. A sticky note is the closest, and it is deliberately a scrap. When

@@ -149,9 +149,6 @@ export type ShapeKind =
   // Legend (docs/specs/009-elements/pie-chart.md): a card of colour-coded rows (a swatch + a label), the
   // key you put beside a chart or a colour-coded board.
   | 'legend'
-  // Sankey diagram (docs/specs/009-elements/sankey.md): flows between named nodes, each band as wide as
-  // the amount it carries. Carries `sankeyFlows` (below); lays itself out in columns.
-  | 'sankey'
   // Curated single-colour glyph from the icon catalogue. Which glyph
   // is carried by `iconId` (a registry key resolved in the editor app's
   // icon catalogue, NOT a closed enum here, so adding icons is a

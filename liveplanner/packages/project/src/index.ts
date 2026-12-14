@@ -210,10 +210,6 @@ export * from '@liveworkspace/model-core/plural';
 // Per-element assigned actions (docs/specs/012-collaboration/assigned-actions.md).
 export * from '@liveworkspace/element-model/element-action';
 export * from '@liveworkspace/element-model/data-shapes';
-export * from '@liveworkspace/element-model/sankey-model';
-export * from '@liveworkspace/element-model/sankey-layout';
-export * from '@liveworkspace/element-model/sankey-frame';
-export * from '@liveworkspace/element-model/sankey-text';
 export * from '@liveworkspace/model-core/entity-geometry';
 export * from '@liveworkspace/element-model/entity-fields';
 export * from '@liveworkspace/element-model/entity-look';

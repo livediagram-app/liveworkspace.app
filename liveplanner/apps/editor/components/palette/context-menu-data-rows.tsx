@@ -13,9 +13,7 @@ import {
   PROGRESS_ANIMS,
   RATING_ANIMS,
   RATING_MAX,
-  SANKEY_ANIMS,
   type AnimationSpeed,
-  type SankeyAnim,
   type PieAnim,
   type ProgressAnim,
   type RatingAnim,
@@ -24,7 +22,6 @@ import { MenuToggleRow } from './context-menu-input-rows';
 
 import { AnimationPreviewTile } from '@/components/palette/AnimationPreviewTile';
 import {
-  SankeyAnimPreview,
   PieAnimPreview,
   ProgressAnimPreview,
   RatingAnimPreview,
@@ -171,14 +168,6 @@ export const ChartMenuGlyph = lucideGlyph(lucideChartColumn, MENU_ICON_PX);
 // + Repeat once one is picked (mirrors ProgressAnimTiles / RatingAnimTiles).
 export function PieAnimTiles(props: AnimTilesProps<PieAnim>) {
   return <AnimTiles {...props} anims={PIE_ANIMS} glyphFor={(v) => <PieAnimPreview anim={v} />} />;
-}
-
-// Sankey animation tiles (docs/specs/009-elements/sankey.md "The menu"): None, Grow (sweeps in once) and
-// Flow (a current along the bands, looping), then Speed + Repeat once one is picked.
-export function SankeyAnimTiles(props: AnimTilesProps<SankeyAnim>) {
-  return (
-    <AnimTiles {...props} anims={SANKEY_ANIMS} glyphFor={(v) => <SankeyAnimPreview anim={v} />} />
-  );
 }
 
 export function ProgressRow({ value, onChange }: { value: number; onChange: (v: number) => void }) {

@@ -160,7 +160,6 @@ describe('Add a Slot, in the slot’s cog', () => {
       fit: {
         keeps: () => false,
         fitOf: () => null,
-        allowFor: () => undefined,
         allowMove: () => () => true,
       },
     });

@@ -186,9 +186,6 @@ export type EditorContextMenuProps = {
   // Long-line wrapping on a code block (docs/specs/009-elements/code-block.md), on by default.
   // Legend rows (docs/specs/009-elements/pie-chart.md): the whole array, committed in one step.
   onSetLegendItems: (items: LegendItem[]) => void;
-  // Sankey diagram (docs/specs/009-elements/sankey.md): its edits, present only when this session may make
-  // them (an Editor, on an unlocked diagram), so the menu shows no Sankey section otherwise.
-  sankey?: import('./SankeyMenuSection').SankeyMenuHandlers;
   // A sequence diagram's Edit Sequence (docs/specs/009-elements/sequence-diagram.md "The menu"): present only when this
   // session may edit it (an Editor, on an unlocked diagram), so the section shows no button otherwise.
   onEditSequence?: (elementId: string) => void;

@@ -38,6 +38,13 @@ import type {
 } from './element-types';
 import type { Element } from './index';
 
+// A Plan tab holds no Sankey diagram (docs/specs/009-elements/sankey.md), so its shapes take the shared data fields
+// without the Sankey's.
+type SankeyField = Extract<(typeof DATA_SHAPE_FIELDS)[number], `sankey${string}`>;
+const PLAN_DATA_SHAPE_FIELDS = DATA_SHAPE_FIELDS.filter(
+  (f): f is Exclude<(typeof DATA_SHAPE_FIELDS)[number], SankeyField> => !f.startsWith('sankey'),
+);
+
 export const ELEMENT_FIELD_NAMES = {
   shape: fieldsOf<ShapeElement>()([
     'id',
@@ -83,7 +90,7 @@ export const ELEMENT_FIELD_NAMES = {
     'decisionStatus',
     'decisionDate',
     'decisionDrivers',
-    ...DATA_SHAPE_FIELDS,
+    ...PLAN_DATA_SHAPE_FIELDS,
     'chartSource',
     'sheetAnchor',
     ...CODE_FIELDS,

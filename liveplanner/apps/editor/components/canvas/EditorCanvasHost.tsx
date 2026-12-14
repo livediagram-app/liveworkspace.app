@@ -21,7 +21,6 @@ import { Canvas } from '@/components/canvas/Canvas';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useSessionTools } from '@/components/chrome/useSessionTools';
 import { useStableCollab } from '@/components/canvas/element-layer-props';
-import { canEditSankey } from '@/lib/sankey-edit';
 import { canEditSequence } from '@/lib/sequence-edit';
 import { CanvasThemeProvider } from '@/components/canvas/CanvasSurfaceContext';
 import { useCanvasMenuProps } from '@/components/canvas/useCanvasMenuProps';
@@ -123,7 +122,6 @@ export function EditorCanvasHost() {
     setExportOpen,
     setExportScope,
     setCodeEditOpenForId,
-    setSankeyFlowsOpenForId,
     setSequenceOpenForId,
     setLinkPickerOpenForId,
     setMultiSelectedIds,
@@ -168,12 +166,11 @@ export function EditorCanvasHost() {
   const { appearance } = useAppearance();
   const landscapePhone = useIsLandscapePhone();
   // Double-click on an element with its own edit dialog (docs/specs/009-elements/code-block.md,
-  // docs/specs/009-elements/sankey.md): which dialog depends on the kind.
+  // docs/specs/009-elements/sequence-diagram.md): which dialog depends on the kind.
   const openEditDialog = (id: string) => {
     const el = activeTab.elements.find((e) => e.id === id);
     if (!el || el.type !== 'shape') return;
     if (el.shape === 'code-block') setCodeEditOpenForId(id);
-    else if (el.shape === 'sankey' && canEditSankey(can, el)) setSankeyFlowsOpenForId(id);
     else if (el.shape === 'sequence' && canEditSequence(can, el)) setSequenceOpenForId(id);
   };
   const backdrop = resolveViewBackdrop(activeTab, appearance);

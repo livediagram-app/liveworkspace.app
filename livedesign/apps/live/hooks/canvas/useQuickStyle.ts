@@ -5,7 +5,6 @@
 // under its own telemetry token so bar use reads apart from menu use.
 
 import { useMemo } from 'react';
-import type { PendingDraw } from '@/lib/draw-mode';
 import type {
   PenColour,
   Element,
@@ -27,15 +26,8 @@ import {
   type PenColourChoice,
   type PenWidthId,
 } from '@/lib/quick-style-pen';
-import {
-  applyHighlighterStyle,
-  strokesHighlighterStyle,
-  toolHighlighterStyle,
-} from '@/lib/quick-style-highlighter';
-import {
-  highlighterWidthPx,
-  type HighlighterWidthId,
-} from '@liveworkspace/workbench/lib/highlighter-config';
+import { applyHighlighterStyle, strokesHighlighterStyle } from '@/lib/quick-style-highlighter';
+import { type HighlighterWidthId } from '@liveworkspace/workbench/lib/highlighter-config';
 import type { WhiteboardPen, WhiteboardPenId } from '@/lib/whiteboard-prefs';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { resolveTabBackdrop } from '@/lib/themes';
@@ -103,16 +95,6 @@ export type QuickStyleDeps = {
     held: WhiteboardPen | null;
     update: (id: WhiteboardPenId, patch: { colour?: PenColour | null; width?: number }) => void;
   };
-  // The highlighter's settings for the next stroke (useShapeDrawing), which the Highlighter rows
-  // show and set while its tile is armed with nothing selected.
-  highlighter?: {
-    colour: string;
-    width: number;
-    setColour: (colour: string) => void;
-    setWidth: (width: number) => void;
-  };
-  // The draw intent in hand: the armed Highlighter's rows show with nothing selected.
-  toolIntent?: PendingDraw | null;
   // The tab's laid-out pages: the Quick Style bar sits on the selection's (quickStyleBarPage).
   pages?: readonly LaidOutPage[] | null;
 };
@@ -136,19 +118,11 @@ export function useQuickStyle(
   const ink = PEN_INK[board];
   const held = deps.pen?.held ?? null;
   const palette = useMemo(() => ({ board, ink }), [board, ink]);
-  const intent = deps.toolIntent ?? null;
-  // The Highlighter rows: the selected highlights first; with nothing selected, the armed tile.
-  const hlColour = deps.highlighter?.colour;
-  const hlWidth = deps.highlighter?.width;
-  const highlighter = useMemo(() => {
-    if (editsBlocked) return undefined;
-    const strokes = strokesHighlighterStyle(selected);
-    if (strokes) return strokes;
-    const armed = intent?.type === 'freehand' && intent.variant === 'highlighter';
-    return selected.length === 0 && armed && hlColour !== undefined && hlWidth !== undefined
-      ? toolHighlighterStyle(hlColour, hlWidth)
-      : undefined;
-  }, [editsBlocked, selected, intent, hlColour, hlWidth]);
+  // The Highlighter rows: the selected highlights.
+  const highlighter = useMemo(
+    () => (editsBlocked ? undefined : strokesHighlighterStyle(selected)),
+    [editsBlocked, selected],
+  );
   const baseView = useMemo(() => {
     if (editsBlocked) return null;
     const plain = quickStyleView(selected, theme, overrides, palette.ink);
@@ -205,18 +179,6 @@ export function useQuickStyle(
   const runHighlighter = (patch: { colour?: string; width?: HighlighterWidthId }) => {
     const style = view?.highlighter;
     if (!style || editsBlocked) return;
-    if (style.subject.kind === 'tool') {
-      // The next stroke's setting, not a change to the board.
-      if (patch.colour !== undefined && patch.colour !== style.colour.value) {
-        track('UI', 'Changed', 'HighlighterColour');
-        deps.highlighter?.setColour(patch.colour);
-      }
-      if (patch.width !== undefined && patch.width !== style.width.value) {
-        track('UI', 'Changed', 'HighlighterWidth');
-        deps.highlighter?.setWidth(highlighterWidthPx(patch.width));
-      }
-      return;
-    }
     const ids = new Set(style.subject.ids);
     commit((els) => els.map((el) => (ids.has(el.id) ? applyHighlighterStyle(el, patch) : el)));
     track('Element', 'Changed', patch.colour !== undefined ? 'QuickStroke' : 'QuickStrokeWidth');

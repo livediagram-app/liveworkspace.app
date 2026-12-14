@@ -1,6 +1,5 @@
-import { HighlighterIcon, ShapePenIcon } from '@/components/palette/palette-icons';
+import { ShapePenIcon } from '@/components/palette/palette-icons';
 import {
-  lucideMoveRight,
   lucideStickyNote,
   lucideTable,
   lucideType,
@@ -27,26 +26,6 @@ const lucideStickyNotePaths = { body: pathD(0), fold: pathD(1) };
 
 export const TOOL_TILES: PaletteTileDef[] = [
   // --- Tools --------------------------------------------------------------
-  {
-    // Page (docs/specs/009-elements/page-element.md). Sits first in Write: it is the largest writing
-    // surface, and the group reads shortest-to-longest from there. Called
-    // Page, not Design, so the palette and the selection toolbar agree —
-    // and so it never collides with the Shapes tab's flowchart "document".
-    id: 'tools:page',
-    blurb: 'A paper-shaped page for prose',
-    section: 'tools',
-    toolGroup: 'write',
-    label: 'Add Page',
-    caption: 'Page',
-    description: 'A paper-sized surface for rich text. Double-click to write.',
-    action: { type: 'shape', kind: 'page' },
-    icon: (
-      <Glyph size={18} units={18}>
-        <rect x="3.5" y="1.5" width="11" height="15" rx="1.5" />
-        <path d="M6 5.5h6M6 8.5h6M6 11.5h3.5" />
-      </Glyph>
-    ),
-  },
   // --- Write: the text styles (docs/specs/008-canvas/canvas-and-palette.md "Text styles") ---------------
   {
     id: 'tools:text-title',
@@ -199,21 +178,10 @@ export const TOOL_TILES: PaletteTileDef[] = [
     description:
       'Draw a rough circle, square, triangle or line and it converts to the real shape on release.',
     shortcut: '6',
+    // Ends the Pens group, before the Outlines.
+    dividerAfter: true,
     action: { type: 'shape-pen' },
     icon: <ShapePenIcon size={TILE_GLYPH_PX} />,
-  },
-  // The marker (docs/specs/008-canvas/highlighter.md): the third pen, one stroke per pick like the
-  // other two. No shortcut: only the common flowchart vocabulary gets letters.
-  {
-    id: 'tools:highlighter',
-    blurb: 'A wide translucent marker stroke',
-    section: 'tools',
-    toolGroup: 'draw',
-    label: 'Highlighter',
-    description: 'A wide translucent yellow marker. Drag to call attention to a region.',
-    dividerAfter: true,
-    action: { type: 'highlighter' },
-    icon: <HighlighterIcon size={TILE_GLYPH_PX} />,
   },
   {
     id: 'tools:polygon',
@@ -232,38 +200,6 @@ export const TOOL_TILES: PaletteTileDef[] = [
         <circle cx="5.5" cy="6" r="1.4" fill="currentColor" stroke="none" />
         <circle cx="12.5" cy="4" r="1.4" fill="currentColor" stroke="none" />
         <circle cx="10" cy="15" r="1.4" fill="currentColor" stroke="none" />
-      </Glyph>
-    ),
-  },
-  {
-    id: 'tools:arrow',
-    blurb: 'A connector you place by hand',
-    section: 'tools',
-    toolGroup: 'draw',
-    label: 'Add Arrow',
-    description:
-      'A connector with a pointer at its end. Change its pointers in the Pointer accordion.',
-    shortcut: 'A',
-    action: { type: 'arrow' },
-    icon: (
-      <Glyph size={TILE_GLYPH_PX} units={24}>
-        <Prims prims={lucideMoveRight} />
-      </Glyph>
-    ),
-  },
-  // The Line: the arrow tool without its heads (docs/specs/008-canvas/canvas-and-palette.md
-  // "Arrows and lines"), the same element, connector and gesture.
-  {
-    id: 'tools:line',
-    blurb: 'A plain line, no pointers',
-    section: 'tools',
-    toolGroup: 'draw',
-    label: 'Line',
-    description: 'A line you place by hand, with no pointers. Add them in the Pointer accordion.',
-    action: { type: 'arrow', ends: 'none' },
-    icon: (
-      <Glyph size={TILE_GLYPH_PX} units={24}>
-        <path d="M5 19 19 5" />
       </Glyph>
     ),
   },

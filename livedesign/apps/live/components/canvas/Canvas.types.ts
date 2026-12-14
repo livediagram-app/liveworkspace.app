@@ -204,7 +204,6 @@ export type CanvasProps = {
   // Places an item from the palette's Library (liveworkspace/docs/specs/006-media/libraries.md).
   onInsertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
   onAddTable: () => void;
-  onAddAnnotation: () => void;
   onAddLinkCard: () => void;
   onAddVideo: (provider?: EmbedProvider) => void;
   // Composite "Components" (docs/specs/008-canvas/canvas-and-palette.md), dropped at the viewport centre. Hero /
@@ -228,15 +227,10 @@ export type CanvasProps = {
   // view-role visitors / no-R2 deployments can simply omit it; the
   // Palette's Image entry hides when missing (docs/specs/009-elements/images.md).
   onAddImage?: () => void;
-  // `ends`: the Arrow tool's pointer at its end by default, `'none'` for the Line tool.
-  onAddArrow: (ends?: import('@livedesign/design').ArrowEnds) => void;
   // The arrow whose shape a handle drag is changing (a bend, curve, elbow or endpoint): its
   // selection frame stands down until the drag ends (docs/specs/008-canvas/arrow-bending.md).
   reshapingArrowId?: string | null;
   onBeginFreehand: () => void;
-  // Highlighter variant of the pencil (docs/specs/008-canvas/highlighter.md) + the polygon
-  // click-to-place tool (docs/specs/008-canvas/polygon-tool.md), armed from the palette tiles.
-  onBeginHighlighter: () => void;
   // One of the markers, picked up from a logo page's Draw or the Toolbar strip's Search.
   // `once`: picked up for one stroke (a logo page's palette), else held until put down.
   onBeginMarker: (penId: import('@/lib/whiteboard-prefs').WhiteboardPenId, once?: boolean) => void;

@@ -59,8 +59,7 @@ export function useEditorStyle({
   const { activeTheme, styleMemory, liveActiveElements, rememberingCommit, rememberingTickTabs } =
     layersSlice;
   const { checkpointBurst } = tabsSlice;
-  const { currentSelectionIds, selectionPrimary, pendingDraw, highlighter, markerPens } =
-    elementsSlice;
+  const { currentSelectionIds, selectionPrimary, pendingDraw, markerPens } = elementsSlice;
   // Element styling / layering actions (lock, layer order, text size /
   // align / style, fill / stroke / text colour, opacity, padding, the
   // arrow + border presets, shape-kind morph, reset-to-theme). All
@@ -188,8 +187,6 @@ export function useEditorStyle({
       held: heldMarker(pendingDraw, markerPens.prefs),
       update: markerPens.updatePen,
     },
-    highlighter,
-    toolIntent: pendingDraw,
     pages: pagesMode.pages,
   };
 

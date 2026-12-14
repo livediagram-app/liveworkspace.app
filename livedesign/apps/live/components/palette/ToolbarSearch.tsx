@@ -5,6 +5,7 @@ import { useState } from 'react';
 import type { EditorMode, Element } from '@livedesign/design';
 import { CompactEmptyState, HoverCard, NoMatches, SearchIcon } from '@livedesign/ui';
 import type { PendingDraw } from '@/lib/draw-mode';
+import type { PaletteKind } from '@/lib/palette-kind';
 import { SearchInput } from '@liveworkspace/workbench/components/primitives/SearchInput';
 import { TOOLBAR_TRIGGER_TONE } from '@liveworkspace/workbench/components/palette/PaletteDropdown';
 import { PaletteTileGrid, tileHandler, type PaletteTileActions } from './PaletteTileGrid';
@@ -70,11 +71,14 @@ export function ToolbarSearchButton({
 
 export function ToolbarSearchPanel({
   mode,
+  pagesKind,
   actions,
   pendingDraw,
   tabElements,
 }: {
   mode: EditorMode;
+  // Pages mode's palette kind (lib/palette-kind.ts): Search finds what that kind's palette offers.
+  pagesKind: PaletteKind;
   // The tab's elements: before anything is typed, the panel lists the element types on it.
   tabElements: readonly Element[];
   actions: PaletteTileActions;
@@ -90,11 +94,18 @@ export function ToolbarSearchPanel({
   const elements = searchElementTiles({
     query,
     mode,
+    pagesKind,
     hasImage: actions.hasImage,
     tabElements,
     drawTiles: markerTiles(pens, surface),
   });
-  const catalogues = searchCatalogueTiles({ query, mode, tabElements, loaded: cataloguesLoaded });
+  const catalogues = searchCatalogueTiles({
+    query,
+    mode,
+    pagesKind,
+    tabElements,
+    loaded: cataloguesLoaded,
+  });
   // One ranking across element types and catalogue entries: name matches first.
   const here = mergeByName(query, elements, catalogues);
   const browsing = !query.trim();

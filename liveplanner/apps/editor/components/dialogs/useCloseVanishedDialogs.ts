@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent } from 'react';
 import type { Element } from '@liveplanner/project';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
-// An element dialog (the link picker, the cell link picker, line data, code, Sankey Flows, Sequence, the image
+// An element dialog (the link picker, the cell link picker, line data, code, Sequence, the image
 // picker; the action popovers) is open "for" an element id, and renders only while it can be shown for it: the
 // element is on the active tab, of the kind the dialog edits, and this session may still use it. Whenever that stops
 // being true (a collaborator deletes the element, an undo takes it away, the tab changes, the element or the session

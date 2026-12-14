@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, LaidOutPage } from '@livedesign/design';
 import { quickStyleBarPage, quickStyleStyledIds } from './quick-style-bar';
-import { toolHighlighterStyle } from './quick-style-highlighter';
 import type { QuickStyleView } from './quick-style';
 
 const page = (id: string, x: number): LaidOutPage => ({
@@ -63,13 +62,6 @@ describe('quickStyleStyledIds', () => {
       },
     };
     expect(quickStyleStyledIds(view)).toEqual(['s', 'm1', 'm2', 'h']);
-    expect(
-      quickStyleStyledIds({
-        targetIds: [],
-        sections: {},
-        highlighter: toolHighlighterStyle('#fde047', 14),
-      }),
-    ).toEqual([]);
   });
 });
 

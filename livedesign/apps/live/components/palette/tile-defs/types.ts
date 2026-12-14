@@ -47,10 +47,9 @@ type PaletteTileAction =
   // An opener (palette-openers): stands for a category, or one group of a catalogue, and opens it; places nothing.
   | { type: 'open'; category: string; group?: string }
   | { type: 'freehand' }
-  // Marker variant of the pencil (docs/specs/008-canvas/highlighter.md), the recognising pen
-  // (docs/specs/008-canvas/two-pens.md) and the click-to-place vertex tool (docs/specs/008-canvas/polygon-tool.md)
-  // are separate action types, so each tile maps to its own arm-handler and pressed state.
-  | { type: 'highlighter' }
+  // The recognising pen (docs/specs/008-canvas/two-pens.md) and the click-to-place vertex tool
+  // (docs/specs/008-canvas/polygon-tool.md) are separate action types, so each tile maps to its own arm-handler and
+  // pressed state.
   | { type: 'shape-pen' }
   | { type: 'video'; provider?: EmbedProvider }
   | { type: 'sticker'; stickerId: string }
@@ -61,12 +60,9 @@ type PaletteTileAction =
   // bucket, carrying the colour it pours. Never in PALETTE_TILES: it is made from this browser's
   // colour (fillToolTile), as its row and the category flyout show it.
   | { type: 'fill'; fill: string }
-  // `ends`: the Line tile's `'none'`; the Arrow tile leaves it to the tool's pointer at its end.
-  | { type: 'arrow'; ends?: import('@livedesign/design').ArrowEnds }
   | { type: 'sticky' }
   | { type: 'table' }
   | { type: 'image' }
-  | { type: 'annotation' }
   | { type: 'link-card' }
   | { type: 'component'; kind: ComponentKind }
   // Dynamic icon tiles (palette-dynamic-tiles.tsx): a single line-art /

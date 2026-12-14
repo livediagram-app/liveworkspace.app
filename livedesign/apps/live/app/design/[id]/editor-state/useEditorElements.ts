@@ -113,7 +113,7 @@ export function useEditorElements({
   // When a boxed element is selected, new elements inherit its size so a
   // user can rapidly build a sequence of similarly-sized nodes.
   // Selection + placement + format helpers. See useElementHelpers.
-  const { addBoxed, addBoxedAt, currentSelectionIds, selectionPrimary, applyFormatFromSource } =
+  const { addBoxedAt, currentSelectionIds, selectionPrimary, applyFormatFromSource } =
     useElementHelpers({
       layerInertIds,
       readSelection,
@@ -131,7 +131,6 @@ export function useEditorElements({
       }),
       formatSourceId,
       formatConfig: formatSettings.config,
-      getViewportCenter,
       commit,
       commitTabs,
       setSelectedId,
@@ -278,14 +277,12 @@ export function useEditorElements({
     commitDraw,
     cancelDrawShape,
     beginFreehand,
-    beginHighlighter,
     beginMarker,
     beginShapePen,
     beginPolygon,
     beginPath,
     commitFreehand,
     commitPolygon,
-    highlighter,
   } = useShapeDrawing({
     editsBlocked: createBlocked,
     readSelection,
@@ -322,7 +319,6 @@ export function useEditorElements({
     addSticker,
     addTechIcon,
     addTable,
-    addAnnotation,
     addLinkCard,
     addVideo,
     addImage,
@@ -350,7 +346,6 @@ export function useEditorElements({
     commitTabs,
     setSelectedId,
     setEditingId,
-    addBoxed,
     addBoxedAt,
     beginDraw,
     styleNewElement: styleMemory.styleNewElement,
@@ -465,14 +460,12 @@ export function useEditorElements({
     commitDraw,
     cancelDrawShape,
     beginFreehand,
-    beginHighlighter,
     beginMarker,
     beginShapePen,
     beginPolygon,
     beginPath,
     commitFreehand,
     commitPolygon,
-    highlighter,
     commitPath,
     commitPathEdit,
     addShape,
@@ -480,7 +473,6 @@ export function useEditorElements({
     addSticker,
     addTechIcon,
     addTable,
-    addAnnotation,
     addLinkCard,
     addVideo,
     addImage,

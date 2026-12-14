@@ -9,7 +9,6 @@ import { track } from '@/lib/telemetry';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
 import { useColourPalette } from '@/hooks/ui/useColourPalette';
 import { getTheme, shapeColorPresets, tableColorPresets, themeChartPalette } from '@/lib/themes';
-import { canEditSankey } from '@/lib/sankey-edit';
 import { canEditSequence } from '@/lib/sequence-edit';
 import { panelEnabled } from '@/lib/user-preferences';
 
@@ -119,8 +118,6 @@ export function EditorContextMenuHost() {
     setRowsEditorOpenFor,
     setResourcesOpenForId,
     setLegendItemsSelected,
-    sankey,
-    setSankeyFlowsOpenForId,
     setSequenceOpenForId,
     can,
     setChecklistItemsSelected,
@@ -211,19 +208,6 @@ export function EditorContextMenuHost() {
   const rowsLocked = ctxSelectedEl?.locked === true;
   const ctxMemberIds =
     multiSelectedIds.size > 0 ? [...multiSelectedIds] : ctxSelectedEl ? [ctxSelectedEl.id] : [];
-
-  // A Sankey's menu sections (docs/specs/009-elements/sankey.md "The menu"), for someone who may edit it.
-  const sankeyMenu =
-    ctxSelectedEl?.type === 'shape' &&
-    ctxSelectedEl.shape === 'sankey' &&
-    canEditSankey(can, ctxSelectedEl)
-      ? {
-          palette: themeChartPalette(getTheme(activeTab.theme)),
-          onEditFlows: setSankeyFlowsOpenForId,
-          onSetNodeColor: sankey.setSankeyNodeColorSelected,
-          onSetOption: sankey.setSankeyOptionSelected,
-        }
-      : undefined;
 
   // The selection's layer for the Layer section's move-to dropdown
   // (docs/specs/006-project/layers.md): the single resolved layer every member shares, or null
@@ -338,7 +322,6 @@ export function EditorContextMenuHost() {
             }
       }
       onSetLegendItems={setLegendItemsSelected}
-      sankey={sankeyMenu}
       onEditSequence={
         ctxSelectedEl?.type === 'shape' &&
         ctxSelectedEl.shape === 'sequence' &&

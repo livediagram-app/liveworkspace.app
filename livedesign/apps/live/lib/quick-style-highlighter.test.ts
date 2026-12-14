@@ -4,7 +4,6 @@ import {
   applyHighlighterStyle,
   isHighlightStroke,
   strokesHighlighterStyle,
-  toolHighlighterStyle,
 } from './quick-style-highlighter';
 
 // docs/specs/008-canvas/highlighter.md "Settings": the Quick Style bar's Highlighter rows.
@@ -61,16 +60,6 @@ describe('strokesHighlighterStyle', () => {
       width: { value: 'thin' },
     });
     expect(strokesHighlighterStyle([sketch])).toBeUndefined();
-  });
-});
-
-describe('toolHighlighterStyle', () => {
-  it('shows the next stroke’s colour and width under the tool’s name', () => {
-    expect(toolHighlighterStyle('#93c5fd', 22)).toMatchObject({
-      subject: { kind: 'tool', name: 'Highlighter' },
-      colour: { value: '#93c5fd' },
-      width: { value: 'bold' },
-    });
   });
 });
 

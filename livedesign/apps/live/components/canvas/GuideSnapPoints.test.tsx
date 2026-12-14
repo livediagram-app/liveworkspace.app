@@ -93,7 +93,7 @@ describe('GuideSnapPoints', () => {
         width: 4,
       }),
     ).toBe(true);
-    expect(drawsOntoGuides({ type: 'freehand', variant: 'highlighter' })).toBe(false);
+    expect(drawsOntoGuides({ type: 'freehand', variant: 'shape-pen' })).toBe(false);
   });
 });
 

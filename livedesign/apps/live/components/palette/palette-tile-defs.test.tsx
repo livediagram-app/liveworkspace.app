@@ -93,9 +93,9 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   // Popular has no tiles of its own: each mode's layout fills it (palette-layouts).
   popular: 0,
   shapes: 13,
-  build: 4,
-  write: 11,
-  draw: 6,
+  build: 3,
+  write: 9,
+  draw: 3,
   // A screen's parts (docs/specs/007-editor/wireframe-pages.md "The Elements palette"); the layout
   // adds the Badge, the Card and the Checklist.
   wireframe: 8,

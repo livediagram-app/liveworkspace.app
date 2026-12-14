@@ -162,7 +162,6 @@ describe('finishSplitsFace (docs/specs/008-canvas/finish.md "Every other face is
     for (const kind of [
       'bar-chart',
       'pyramid',
-      'sankey',
       'badge',
       'card',
       'desk',

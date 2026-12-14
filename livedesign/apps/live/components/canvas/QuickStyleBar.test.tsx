@@ -8,7 +8,7 @@ import { createFreehand, type Element } from '@livedesign/design';
 import type { QuickStyleApi } from '@/hooks/canvas/useQuickStyle';
 import type { QuickStyleView } from '@/lib/quick-style';
 import { heldPenStyle, strokesPenStyle } from '@/lib/quick-style-pen';
-import { strokesHighlighterStyle, toolHighlighterStyle } from '@/lib/quick-style-highlighter';
+import { strokesHighlighterStyle } from '@/lib/quick-style-highlighter';
 import { DEFAULT_WHITEBOARD_PREFS } from '@/lib/whiteboard-prefs';
 import {
   clearQuickStyleBarSlot,
@@ -549,29 +549,6 @@ describe('QuickStyleBar: the marker rows', () => {
 
 // docs/specs/008-canvas/highlighter.md "Settings".
 describe('QuickStyleBar: the Highlighter rows', () => {
-  it('sets the armed Highlighter’s next stroke, saying so', () => {
-    const quickStyle = withView({
-      targetIds: [],
-      sections: {},
-      highlighter: toolHighlighterStyle('#fde047', 14),
-    });
-    render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    expect(rowNames()).toEqual(['Highlighter colour', 'Highlighter width']);
-    expect(within(bar()).getAllByText('In hand: Highlighter').length).toBeGreaterThan(0);
-    const colour = row('Highlighter colour');
-    expect(
-      within(colour).getByRole('button', { name: 'Yellow' }).getAttribute('aria-pressed'),
-    ).toBe('true');
-    fireEvent.click(within(colour).getByRole('button', { name: 'Pink' }));
-    expect(quickStyle.setHighlighterColour).toHaveBeenCalledWith('#f9a8d4');
-    const width = row('Highlighter width');
-    expect(within(width).getByRole('radio', { name: 'Medium' }).getAttribute('aria-checked')).toBe(
-      'true',
-    );
-    fireEvent.click(within(width).getByRole('radio', { name: 'Bold' }));
-    expect(quickStyle.setHighlighterWidth).toHaveBeenCalledWith('bold');
-  });
-
   it('styles selected highlights without an In hand line', () => {
     const highlights = strokesHighlighterStyle([
       freehand('a', { pen: 'highlighter', strokeColor: '#fde047' }),

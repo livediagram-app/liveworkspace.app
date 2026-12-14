@@ -11,6 +11,8 @@ vi.mock('next/dynamic', () => ({
     return null;
   },
 }));
+// The editor's context, with a field or two set per test.
+const context = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 vi.mock('@/app/design/[id]/EditorContext', () => ({
   useEditorContext: () => ({
     searchOpen: true,
@@ -28,6 +30,7 @@ vi.mock('@/app/design/[id]/EditorContext', () => ({
     isReadOnly: true,
     setSearchOpen: vi.fn(),
     openSettingsAt: vi.fn(),
+    ...context.current,
   }),
 }));
 vi.mock('@/hooks/canvas/useEditorCommands', () => ({
@@ -40,7 +43,10 @@ vi.mock('@/components/palette/useEditorTileActions', () => ({ useEditorTileActio
 
 import { EditorSearchPanel } from './EditorSearchPanel';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  context.current = {};
+});
 
 // The editor's search panel (docs/specs/008-canvas/canvas-and-palette.md "Search panel").
 describe('EditorSearchPanel', () => {
@@ -72,5 +78,26 @@ describe('EditorSearchPanel', () => {
     expect(opened).toHaveBeenCalledWith('own', 'code-1');
     pick({ id: 'mine', app: 'livedesign', sharedVia: null });
     expect(opened).toHaveBeenLastCalledWith('mine', undefined);
+  });
+
+  // docs/specs/008-canvas/canvas-and-palette.md "Search panel": Add to canvas offers the current page's palette.
+  it("offers to add only what the current tab's palette offers", () => {
+    const itemIds = (kind: string) => {
+      context.current = {
+        isReadOnly: false,
+        tabs: [{ id: 't1', pages: [{ id: 'p1', kind }] }],
+      };
+      render(<EditorSearchPanel />);
+      return (panelProps.current?.paletteItems as { id: string }[] | undefined)?.map((i) => i.id);
+    };
+    const logo = itemIds('logo');
+    expect(logo).toContain('tile:logo:pen');
+    expect(logo).not.toContain('shape:bar-chart');
+    const wireframe = itemIds('wireframe');
+    expect(wireframe).toContain('shape:square:wf-button');
+    expect(wireframe).not.toContain('tile:logo:pen');
+    // A model tab's strip holds the 3D tools in place of the palette: nothing from it to add.
+    expect(itemIds('model')).toBeUndefined();
+    expect(panelProps.current?.onAddPaletteItem).toBeUndefined();
   });
 });

@@ -143,55 +143,6 @@ describe('the Tabs category', () => {
   });
 });
 
-describe('what fits a slot', () => {
-  const box = (left: number, top: number, right: number, bottom: number) => ({
-    left,
-    top,
-    right,
-    bottom,
-  });
-  const geo = {
-    rows: [
-      {
-        id: 'short',
-        box: box(0, 0, 1000, 160),
-        slots: [
-          { id: 'a', box: box(0, 0, 494, 160) },
-          { id: 'b', box: box(506, 0, 1000, 160) },
-        ],
-      },
-      {
-        id: 'tall',
-        box: box(0, 172, 1000, 732),
-        slots: [{ id: 'c', box: box(0, 172, 1000, 732) }],
-      },
-    ],
-  };
-
-  it('lands a board only in a slot big enough to draw it, a metric anywhere', async () => {
-    const { dashboardZone } = await import('./dashboard-drop');
-    expect(dashboardZone({ kind: 'board' }, geo, 200, 80)).toBeNull();
-    expect(dashboardZone({ kind: 'board' }, geo, 200, 400)).toEqual({ kind: 'slot', slotId: 'c' });
-    expect(dashboardZone({ kind: 'view', view: 'metric:count' }, geo, 200, 80)).toEqual({
-      kind: 'slot',
-      slotId: 'a',
-    });
-  });
-
-  it('offers a pressed tile every place it could go', async () => {
-    const { dashboardCandidates } = await import('./dashboard-drop');
-    expect(dashboardCandidates({ kind: 'board' }, geo, 4)).toEqual([{ kind: 'slot', slotId: 'c' }]);
-    expect(dashboardCandidates({ kind: 'row', height: 160, slots: 4 }, geo, 4)).toHaveLength(3);
-    expect(dashboardCandidates({ kind: 'slot' }, geo, 2).map((z) => z.kind)).toEqual([
-      'slot-gap',
-      'slot-gap',
-      'row-gap',
-      'row-gap',
-      'row-gap',
-    ]);
-  });
-});
-
 describe('a Sheet made in a Dashboard slot', () => {
   // docs/specs/026-plan/plan-tabs.md "Slot content": straight to work, never through Setup Sheet.
   it('is a blank grid, or set up from its template; a Card Table still asks which cards', async () => {
