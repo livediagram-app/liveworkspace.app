@@ -25,7 +25,10 @@ export type PlanElementKind = (typeof PLAN_ELEMENT_KINDS)[number];
 // What each kind is, as the schema lists it.
 export const PLAN_ELEMENT_ABOUT: Readonly<Record<PlanElementKind, string>> = {
   'plan-board': "a Board tab's board: its columns and the card types it shows; its cards are items",
-  'plan-sheet': "a Sheet tab's spreadsheet; its cells change through the sheet commands",
+  'plan-sheet':
+    "a Sheet tab's spreadsheet: a frame over one of the plan's sheets, which it must name as planSheet { sheetId } " +
+    '(one with no sheet is refused: add_sheet, or the blank-spreadsheet template, makes the Sheet and its sheet ' +
+    'together); its cells change through the sheet commands',
   'plan-view': "a Dashboard's metric or chart of the cards (a Gantt, a calendar, workload, …)",
   'bar-chart': "a bar or column chart of a Sheet's cells, in the Sheet or on a Dashboard",
   'line-chart': "a line, area or scatter chart of a Sheet's cells, in the Sheet or on a Dashboard",
@@ -88,6 +91,22 @@ export function planFieldsOf(el: Element): readonly string[] {
   return [...PLAN_COMMON_FIELDS, ...(kind ? PLAN_KIND_FIELDS[kind] : [])];
 }
 
+// How an agent makes a Sheet: the frame and its sheet together (docs/specs/029-sheets/sheet-store.md "Agents").
+export const PLAN_SHEET_HOW =
+  'add_sheet (CLI "sheet add") makes a Sheet with its sheet, as the blank-spreadsheet template does';
+
+// Why a plan-sheet's `planSheet` frames no sheet, or null when it names one (docs/specs/029-sheets/sheet-store.md
+// "A Sheet element always names its sheet"). Whether the plan holds that sheet is the api's check
+// (plan-sheet-binding.ts), as only it can read the plan's sheets.
+export function planSheetIssue(planSheet: unknown): string | null {
+  const sheetId =
+    typeof planSheet === 'object' && planSheet !== null
+      ? (planSheet as { sheetId?: unknown }).sheetId
+      : undefined;
+  if (typeof sheetId === 'string' && sheetId !== '') return null;
+  return `a plan-sheet frames one of the plan's sheets: it needs "planSheet" { "sheetId" }; ${PLAN_SHEET_HOW}`;
+}
+
 // Why a raw element is not one a Plan tab holds, or null when it is.
 export function planElementIssue(raw: Readonly<Record<string, unknown>>): string | null {
   const kind = planKindOf(raw);
@@ -103,6 +122,7 @@ export function planElementIssue(raw: Readonly<Record<string, unknown>>): string
   // A chart draws a Sheet's cells: one with none drew nothing on a Dashboard.
   if (CHARTS.has(kind) && (typeof raw.chartSource !== 'object' || raw.chartSource === null))
     return `a ${kind} reads a Sheet's cells: it needs "chartSource" { "sheetId", "range" }`;
+  if (kind === 'plan-sheet') return planSheetIssue(raw.planSheet);
   return null;
 }
 
