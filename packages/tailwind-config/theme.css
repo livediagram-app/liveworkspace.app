@@ -257,6 +257,21 @@
     }
   }
 }
+/* `touch-target-foot` is `touch-target` for a control standing in the footer's tab strip (liveworkspace
+ * docs/specs/022-interface-design/tab-bar-touch-targets.md): its centre sits 20px above the strip's foot (a 40px tab,
+ * Add tab), and the strip clips at that foot, so a pad centred on it would lose its bottom 2px there. This pad is
+ * 44px tall from the foot up instead (4px into the 8px of strip above a tab), and 44px wide as `touch-target`'s. */
+@utility touch-target-foot {
+  @media (pointer: coarse) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline: min(0px, calc(50% - 22px));
+      top: min(0px, calc(50% - 24px));
+      bottom: min(0px, calc(50% - 20px));
+    }
+  }
+}
 /* `touch-target-packed` gives a packed row's controls the full 44px both ways anyway, by drawing the pad behind
  * them (`z-index: -1`): a drawn control always wins its own box, and the gaps and edges between them go to a
  * neighbour's pad, so a tap beside a tile picks one rather than falling through (the Draw dock). Its row must make
