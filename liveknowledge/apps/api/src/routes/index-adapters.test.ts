@@ -150,7 +150,7 @@ describe('the index doors on one document', () => {
             itemId: 'P',
             level: 'view',
             tabId: 't1',
-            expiry: '7d',
+            expiry: 'week',
             expiresAt: 9,
             createdAt: 1,
           },
@@ -158,7 +158,9 @@ describe('the index doors on one document', () => {
         { status: 201 },
       );
     const res = await handleDocumentIndexRoutes(
-      ctx('POST', '/api/documents/P/share', { body: { role: 'view', expiry: '7d', tabId: 't1' } }),
+      ctx('POST', '/api/documents/P/share', {
+        body: { role: 'view', expiry: 'week', tabId: 't1' },
+      }),
     );
     expect(res!.status).toBe(201);
     expect(await res!.json()).toEqual({
@@ -167,12 +169,12 @@ describe('the index doors on one document', () => {
         documentId: 'P',
         role: 'view',
         createdAt: 1,
-        expiry: '7d',
+        expiry: 'week',
         expiresAt: 9,
         tabId: 't1',
       },
     });
-    expect(JSON.parse(calls[0]!.body)).toEqual({ level: 'view', expiry: '7d', tabId: 't1' });
+    expect(JSON.parse(calls[0]!.body)).toEqual({ level: 'view', expiry: 'week', tabId: 't1' });
   });
 
   it('copies, the copy being the caller own', async () => {

@@ -688,6 +688,11 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
 level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the owner or a joined team member.
   A new link's `expiry` is one of `SHARE_LINK_EXPIRIES` (`never`, `week`, `month`, `sixMonths`), `never` when left
   out; any other value is 400 `invalid_expiry`, as a bad `level` is `invalid_level`, never a link that lasts for ever.
+  Each app api's `POST /api/<collection>/:id/share` (for API clients: the MCP, the CLI, scripts) reads its body's
+  `role`, `expiry` and `tabId` the same way (`shareLinkAskedOf`, `@liveworkspace/index-app`): left out, each takes
+  the index's default; a `role` that is no level is 400 `invalid_level`, an `expiry` that is none of the four
+  `invalid_expiry`, and a `tabId` that is neither a tab id nor null `invalid_tab`. None is ever dropped, so a typo
+  (`viewer`) never makes an Editor link, nor an unreadable tab a link to every tab.
   `POST /items/:id/share {public: true}` makes a public link (a Community post's): it never asks for the
   item's share password, and while one is set it opens nothing (404), as if closed.
 - The levels a new link may grant are each app's (`APP_LINK_LEVELS`, most capable first) and so is the level a link

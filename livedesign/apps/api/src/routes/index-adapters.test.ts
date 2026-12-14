@@ -150,7 +150,7 @@ describe('the index doors on one design', () => {
             itemId: 'P',
             level: 'view',
             tabId: 't1',
-            expiry: '7d',
+            expiry: 'week',
             expiresAt: 9,
             createdAt: 1,
           },
@@ -158,7 +158,7 @@ describe('the index doors on one design', () => {
         { status: 201 },
       );
     const res = await handleDesignIndexRoutes(
-      ctx('POST', '/api/designs/P/share', { body: { role: 'view', expiry: '7d', tabId: 't1' } }),
+      ctx('POST', '/api/designs/P/share', { body: { role: 'view', expiry: 'week', tabId: 't1' } }),
     );
     expect(res!.status).toBe(201);
     expect(await res!.json()).toEqual({
@@ -167,12 +167,27 @@ describe('the index doors on one design', () => {
         designId: 'P',
         role: 'view',
         createdAt: 1,
-        expiry: '7d',
+        expiry: 'week',
         expiresAt: 9,
         tabId: 't1',
       },
     });
-    expect(JSON.parse(calls[0]!.body)).toEqual({ level: 'view', expiry: '7d', tabId: 't1' });
+    expect(JSON.parse(calls[0]!.body)).toEqual({ level: 'view', expiry: 'week', tabId: 't1' });
+  });
+
+  // A role, expiry or tab it can't read is refused, never dropped to the index's default (an Editor link that never
+  // expires, to every tab): one-explorer-contracts.md "Sharing and access".
+  it('refuses a share body it cannot read, without asking the index', async () => {
+    for (const [body, error] of [
+      [{ role: 'viewer' }, 'invalid_level'],
+      [{ role: 'view', expiry: 7 }, 'invalid_expiry'],
+      [{ role: 'view', tabId: 5 }, 'invalid_tab'],
+    ] as const) {
+      const res = await handleDesignIndexRoutes(ctx('POST', '/api/designs/P/share', { body }));
+      expect(res!.status).toBe(400);
+      expect(await res!.json()).toEqual({ error });
+    }
+    expect(calls).toEqual([]);
   });
 
   it('copies, the copy being the caller own', async () => {
