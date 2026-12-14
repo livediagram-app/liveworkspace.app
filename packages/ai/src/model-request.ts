@@ -3,7 +3,8 @@
 // form are the same whichever provider answers. claude-request.ts and openai-request.ts write it out for each API.
 
 export type ModelEffort = 'low' | 'medium' | 'high';
-/** One part of a message: text, or a picture (livediagram's photo reader) as its media type and base64 bytes. */
+/** One part of a message: text, or a picture (livediagram's photo reader, liveplanner's Add from Photo) as its media
+ *  type and base64 bytes. */
 export type ModelPart =
   { type: 'text'; text: string } | { type: 'image'; mediaType: string; data: string };
 export type ModelMessage = { role: 'user' | 'assistant'; content: string | ModelPart[] };
@@ -21,7 +22,11 @@ export type ModelRequest = {
 export const fenced = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** A message's text alone: its parts' text joined, pictures left out (built-in AI reads no pictures). */
+/** Whether any message holds a picture (built-in AI then asks its vision model). */
+export const hasPicture = (messages: readonly ModelMessage[]): boolean =>
+  messages.some((m) => typeof m.content !== 'string' && m.content.some((p) => p.type === 'image'));
+
+/** A message's text alone: its parts' text joined, pictures left out (a caller that reads only the words). */
 export const messageText = (content: string | readonly ModelPart[]): string =>
   typeof content === 'string'
     ? content

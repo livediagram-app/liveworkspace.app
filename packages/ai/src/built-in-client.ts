@@ -6,12 +6,19 @@
 // The binding answers a streamed ask with a server-sent event stream whose payloads are `{ response }` pieces (the
 // text-generation shape) or chat-completion chunks (`choices[0].delta.content`), then `[DONE]`; an ask it does not
 // stream answers one object (`builtInReplyText`). Both are read.
+//
+// Built-in AI reads pictures (liveworkspace/docs/specs/020-ask/ask.md "Built-in AI reads pictures"): a message holding
+// an image part goes as Workers AI's content parts, to the vision model.
 import { ModelCallError } from './model-failure';
-import { messageText, type ModelRequest } from './model-request';
+import { hasPicture, type ModelPart, type ModelRequest } from './model-request';
 import { eventData, parseEvent } from './sse';
 
 /** The model built-in AI answers with: liveplanner's Describe a Plan model, its thinking turned off. */
 export const BUILT_IN_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+/** The model built-in AI reads a picture with: measured on object photos (liveplanner/docs/specs/026-plan/blueprints/
+ *  card-from-photo.md "The model"), Gemma 4 read them best, fastest and cheapest of Workers AI's vision models, so it is
+ *  built-in AI's own model, which Workers AI serves with pictures. */
+export const BUILT_IN_VISION_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 /** The most one built-in call may write: answers are short, and liveknowledge pays for every token. */
 export const BUILT_IN_MAX_TOKENS = 2000;
 /** How long one built-in call may take before it is given up. */
@@ -22,22 +29,40 @@ export type BuiltInAiBinding = {
   run(model: string, input: object, options?: object): Promise<unknown>;
 };
 
+/** A part of a message as Workers AI takes it: text, or a picture as a `data:` URL. */
+export type BuiltInPart =
+  { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
+
 /** What the binding's `run` is handed for a streamed call. */
 export type BuiltInInput = {
-  messages: { role: 'system' | 'user' | 'assistant'; content: string }[];
+  messages: { role: 'system' | 'user' | 'assistant'; content: string | BuiltInPart[] }[];
   max_tokens: number;
   temperature: number;
   stream: true;
   chat_template_kwargs: { enable_thinking: false };
 };
 
-/** The request in Workers AI's chat shape: the system prompt first, then the conversation, the ceiling lowered to
- *  built-in AI's own. */
+/** A message's content as Workers AI takes it: a string as it is; parts as its parts, a picture as a `data:` URL. */
+function builtInContent(content: string | readonly ModelPart[]): string | BuiltInPart[] {
+  if (typeof content === 'string') return content;
+  return content.map((part) =>
+    part.type === 'text'
+      ? { type: 'text', text: part.text }
+      : { type: 'image_url', image_url: { url: `data:${part.mediaType};base64,${part.data}` } },
+  );
+}
+
+/** The model a request goes to: the vision model when any message holds a picture, else the text model. */
+export const builtInModelFor = (request: ModelRequest): string =>
+  hasPicture(request.messages) ? BUILT_IN_VISION_MODEL : BUILT_IN_MODEL;
+
+/** The request in Workers AI's chat shape: the system prompt first, then the conversation (a picture as a content
+ *  part), the ceiling lowered to built-in AI's own. */
 export function builtInInput(request: ModelRequest): BuiltInInput {
   return {
     messages: [
       { role: 'system', content: request.system },
-      ...request.messages.map(({ role, content }) => ({ role, content: messageText(content) })),
+      ...request.messages.map(({ role, content }) => ({ role, content: builtInContent(content) })),
     ],
     max_tokens: Math.min(request.maxTokens, BUILT_IN_MAX_TOKENS),
     temperature: 0.2,
@@ -112,8 +137,9 @@ export async function callBuiltIn(options: {
   let over = false;
   const read = async (): Promise<BuiltInReply> => {
     let raw: unknown;
+    const model = builtInModelFor(request);
     try {
-      raw = await ai.run(BUILT_IN_MODEL, builtInInput(request));
+      raw = await ai.run(model, builtInInput(request));
     } catch {
       // The binding's own words may echo the request: only that it failed.
       throw failed();
@@ -140,7 +166,7 @@ export async function callBuiltIn(options: {
       if (text && !over) onText?.(text);
     }
     if (!text.trim()) throw failed();
-    return { text, stopReason: cut ? 'max_tokens' : 'end_turn', model: BUILT_IN_MODEL };
+    return { text, stopReason: cut ? 'max_tokens' : 'end_turn', model };
   };
   try {
     return await Promise.race([read(), stop]);
