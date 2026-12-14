@@ -166,11 +166,11 @@ describe("a chart's range through sorts and deletions", () => {
     C4: '20',
   };
   // Apply a write to the sheet, and to the chart's link as the editor does alongside it.
-  const follow = (
+  const follow = <L extends ReturnType<ReturnType<typeof setup>['link']> & { cols?: string[] }>(
     s: ReturnType<typeof setup>,
-    l: ReturnType<ReturnType<typeof setup>['link']>,
+    l: L,
     w: unknown,
-  ) => {
+  ): L => {
     const write = w as SheetWrite;
     const before = s.b.sheets[0]!.layout;
     s.apply(write);
