@@ -58,6 +58,8 @@ export function ItemCallHost({
 }) {
   const live = enabled && itemId && app !== 'livehuddle' ? itemId : null;
   const code = share?.code ?? null;
+  // A password-protected link's password, sent with the read as every other read of the session sends it.
+  const password = share?.password ?? null;
 
   useEffect(() => {
     if (!live) return;
@@ -66,9 +68,17 @@ export function ItemCallHost({
 
   useEffect(() => {
     setCallSource(
-      live ? { app, id: live, title, share: code ? { code } : null, canStart: signedIn } : null,
+      live
+        ? {
+            app,
+            id: live,
+            title,
+            share: code ? (password ? { code, password } : { code }) : null,
+            canStart: signedIn,
+          }
+        : null,
     );
-  }, [live, app, title, code, signedIn]);
+  }, [live, app, title, code, password, signedIn]);
 
   useEffect(
     () => () => {

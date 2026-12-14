@@ -65,11 +65,15 @@ export function setCallSource(next: CallSource | null, read: Reader = indexClien
     next !== null &&
     source.id === next.id &&
     source.share?.code === next.share?.code &&
+    source.share?.password === next.share?.password &&
     source.canStart === next.canStart &&
     source.title === next.title &&
     source.app === next.app;
   if (same) return;
-  const sameItem = source?.id === next?.id && source?.share?.code === next?.share?.code;
+  const sameItem =
+    source?.id === next?.id &&
+    source?.share?.code === next?.share?.code &&
+    source?.share?.password === next?.share?.password;
   source = next;
   reader = read;
   if (sameItem) {

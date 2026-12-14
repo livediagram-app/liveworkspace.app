@@ -184,6 +184,14 @@ afterEach(() => {
 });
 
 describe('the host', () => {
+  // A password-protected link: the calls are read with its password, as every other read of the session is, or the
+  // index refuses them (password_required) and Meetings never leaves its skeleton.
+  it('reads the calls with the link’s password', async () => {
+    render(<Editor share={{ code: 'link1', password: 'pw' }} />);
+    await flush();
+    expect(itemCalls.mock.calls[0]![1]).toMatchObject({ share: { code: 'link1', password: 'pw' } });
+  });
+
   it('reads the calls with the link, names the tab, and reads again on the room’s word only', async () => {
     render(<Editor />);
     await flush();

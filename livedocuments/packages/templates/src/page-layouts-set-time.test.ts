@@ -303,6 +303,14 @@ describe('Month Calendar', () => {
     expect(m.events.every((e) => e.day >= 1 && e.day <= m.days)).toBe(true);
   });
 
+  it('reads a date written as an ordinal ("Tue 14th") as that day', () => {
+    const m = calendarMonth(
+      words('February 2027', ['Sat 6th', 'Wed 3rd', 'Mon 1st', 'Tue 2nd', 'Sat 27th']),
+      new Date(),
+    );
+    expect(m.events.map((e) => e.day).sort((a, b) => a - b)).toEqual([1, 2, 3, 6, 27]);
+  });
+
   it('reads a month written short or long, with or without its year', () => {
     const now = new Date(2026, 11, 13);
     expect(calendarMonthOf({ title: 'Sept at the club' }, now)).toEqual({ year: 2027, month: 8 });
