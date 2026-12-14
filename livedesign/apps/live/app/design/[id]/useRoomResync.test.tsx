@@ -42,6 +42,7 @@ function setUp(shareCode: string | null, names = { shown: 'Doc', saved: 'Doc' })
       lastSavedTabsRef: lastSaved,
       setTabLoadErrors: () => {},
       noteChangesetSeen: () => {},
+      savedRevOf: () => undefined,
       setDesignName: (next) => {
         shownName = typeof next === 'function' ? next(shownName) : next;
       },

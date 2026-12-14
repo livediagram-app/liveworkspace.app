@@ -59,7 +59,8 @@ export async function notifyNewComment(
   comments: readonly MentionedComment[] = [],
 ): Promise<void> {
   if (!emailEnabled(env) || !isAccountIdShape(liveDoc.ownerId)) return;
-  if (await ownerEmailCoveredByMention(env, liveDoc, comments)) return;
+  // An agent's comment sends no mention email (the notify-mention route takes no token), so nothing covers it.
+  if (!ai && (await ownerEmailCoveredByMention(env, liveDoc, comments))) return;
   // Only while the owner may still read it: a team item's maker who left its team hears nothing.
   if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
   const to = await recipient(env, liveDoc.ownerId, 'notifyComments');

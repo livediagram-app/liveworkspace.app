@@ -62,6 +62,7 @@ import {
   bodyValue,
   relay,
   editorOnly,
+  scopedForeignImage,
   writer,
   type ItemCaller,
 } from './item-route-kit';
@@ -185,6 +186,11 @@ async function create(ctx: PlanRouteContext, projectId: string): Promise<Respons
   // Blockers are an Editor's, and never close a loop (docs/specs/026-plan/item-types.md "Blocked By").
   const blocked = await blockersRefused(ctx, caller, [{ next: { ...input, id: input.id ?? '' } }]);
   if (blocked) return blocked;
+  // A tab-scoped writer places only its tab's pictures or its own (items.md "What a tab-scoped writer places").
+  const foreign = await scopedForeignImage(ctx, caller, [
+    { next: { ...input, id: input.id ?? '' } as Item },
+  ]);
+  if (foreign) return rejected('field_value_invalid', foreign.field);
   // An agent's card from another app (item-sent-from.ts): an Editor's, its Sent From filled in by the index.
   const sent = await withAgentSentFrom(ctx, caller, [body], [input]);
   if (sent) return sent;
@@ -270,6 +276,8 @@ async function writeItem(
     if (bound) return rejected(bound);
     const blocked = await blockersRefused(ctx, caller, [{ before: item, next }]);
     if (blocked) return blocked;
+    const foreign = await scopedForeignImage(ctx, caller, [{ before: item, next }]);
+    if (foreign) return rejected('field_value_invalid', foreign.field);
     if (await planFullFor(ctx.env, caller.projectId, fieldsGrowth([{ before: item, next }])))
       return planFull();
     // A move into the Trash is a removal the room's guard judges (item-removal-gate.ts).

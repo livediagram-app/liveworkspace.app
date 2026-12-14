@@ -21,20 +21,15 @@ import {
   isRetiredElement,
   supportsBorder,
   supportsShadow,
-  supportsFinish,
-  type Finish,
   type ElementShadow,
   type BorderStroke,
   type BorderStyle,
   type BoxedElement,
   type Element,
   type IconPosition,
-  type IconWeight,
   supportsRotation,
-  type ShapeMarker,
 } from '@livehuddle/document';
 import type { ShapeColorPreset } from './themes';
-import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 
 // A boxed element the style controls may write to: not a retired one. Every setter here leaves a retired element
 // exactly as stored (docs/specs/002-project-scope/blueprints/element-engine.md): its placeholder draws the same
@@ -154,17 +149,6 @@ export function applyShadowToEl(el: Element, shadow: ElementShadow | null): Elem
   return supportsShadow(el) ? { ...el, shadow: shadow ? clampShadow(shadow) : undefined } : el;
 }
 
-// An element's own finish (docs/specs/008-canvas/finish.md). `null` is Follow Tab: the key is removed, never
-// stored as the tab's value, so the element follows a later tab change. Shapes, text and stickies only.
-export function applyFinishToEl(el: Element, finish: Finish | null): Element {
-  if (isRetiredElement(el)) return el;
-  if (!supportsFinish(el)) return el;
-  if (finish) return { ...el, finish } as Element;
-  if (!('finish' in el)) return el;
-  const { finish: _cleared, ...rest } = el as Element & { finish?: Finish };
-  return rest;
-}
-
 // Rotation in degrees clockwise about the centre, normalised to 0..359; 0 is
 // stored as undefined (upright). Boxed elements only.
 export function applyRotationToEl(el: Element, deg: number): Element {
@@ -172,22 +156,6 @@ export function applyRotationToEl(el: Element, deg: number): Element {
   if (!supportsRotation(el)) return el;
   const next = ((Math.round(deg) % 360) + 360) % 360;
   return { ...el, rotation: next === 0 ? undefined : next };
-}
-
-// A line-art icon's thin / regular / bold weight (docs/specs/004-interface-design/iconography.md). Technology
-// marks are filled tiles and keep their art, so they are left alone.
-export function applyIconWeightToEl(el: Element, iconWeight: IconWeight): Element {
-  if (isRetiredElement(el)) return el;
-  return el.type === 'shape' && el.shape === 'icon' && !isTechIconId(el.iconId)
-    ? { ...el, iconWeight }
-    : el;
-}
-
-// Status markers (docs/specs/009-elements/shape-markers.md): the glyph shown inside the shape, left of its
-// label; `null` clears it. Shapes only.
-export function applyMarkerToEl(el: Element, marker: ShapeMarker | null): Element {
-  if (isRetiredElement(el)) return el;
-  return el.type === 'shape' ? { ...el, marker: marker ?? undefined } : el;
 }
 
 // An inline icon set on a shape (dropped, picked or folded in), on the side asked when one is; anything but a shape

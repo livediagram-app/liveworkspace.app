@@ -384,7 +384,7 @@ is. `svgChecklistShape` and `svgLegendShape` letter in the element's face.
   included) when `supportsFinish(target)`, and by `MultiStyleSections` for the first finish-taking member;
   `resolveOwnFinish(el)` picks the checked row.
 - `../packages/workbench/src/components/primitives/OptionRows.tsx`: optional `onPreview(id)` / `onPreviewEnd()`.
-- `lib/style-presets.ts`: `applyFinishToEl(el, finish | null)` (null deletes the key; other types unchanged).
+- `lib/style-presets.ts`: `applyFinishToEl` was deleted with the menu's Finish section; nothing in livehuddle sets an element's own finish.
 - `useStylePreview`: `previewFinish`, `commitFinish` (`'Finish'` telemetry type), plumbed through `useEditorState`,
   `EditorContextMenuHost` and `EditorContextMenu.types.ts` as `onPreviewFinish` / `onCommitFinish`.
 - Not in livehuddle (its Tab Style dialog is gone, [Tab style](../../002-project-scope/not-in-livehuddle.md#tab-style)); in the shared dialog the shared `FinishPanel` (`packages/workbench/src/components/dialogs/tab-style/FinishPanel.tsx`: four tiles, two columns, four from `sm`) with help link `choosingAFinish` (`canvas/finish`); `useTabCanvas.setTabFinish` commits
@@ -513,7 +513,6 @@ per command letter.
 | backdrops: what sits on a shape, order, finish, speed        | `packages/document/src/sketch-backdrop.test.ts`                         |
 | Professional new arrows angled; avoidance per finish         | `packages/workbench/src/hooks/canvas/arrow-avoidance-apply.test.ts`     |
 | which palette tiles take the finish                          | `packages/workbench/src/components/palette/palette-tile-finish.test.ts` |
-| applyFinishToEl                                              | `apps/editor/lib/style-presets.test.ts`                                 |
 | dialog tab sets, previews, Apply to All clears               | `apps/editor/hooks/canvas/useTabCanvas.test.ts`                         |
 | Participant cannot write `finish`                            | `packages/document/src/participant-content.leak.test.ts`                |
 | which elements split their face                              | `packages/document/src/finish.test.ts`                                  |

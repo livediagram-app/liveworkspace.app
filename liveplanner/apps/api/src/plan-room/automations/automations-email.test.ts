@@ -106,6 +106,24 @@ describe('Send Email', () => {
     expect(sent).toHaveLength(0);
   });
 
+  it('never emails a team plan’s maker once they left its team (one-explorer-contracts.md "Who gets what")', async () => {
+    const db = w.plans.get('A')!.db;
+    db.prepare("UPDATE plan SET team_id = 'team_1', owner_id = ? WHERE id = 'A'").run(USER);
+    team.push({ id: 'm2', userId: 'user_someone_else', status: 'joined' });
+    await doneWithAssignee({ id: await itemPersonId(USER), name: 'Ali', color: '#112233' });
+    expect(sent).toHaveLength(0);
+    // A personal plan's owner is still emailed.
+    db.prepare("UPDATE plan SET team_id = NULL WHERE id = 'A'").run();
+    const c = await w.make('A', {
+      title: 'Again',
+      assignee: { id: await itemPersonId(USER), name: 'Ali', color: '#112233' },
+    });
+    await w.send('POST', `/api/projects/A/items/${c.id}/move`, { status: 'done' });
+    await w.plans.get('A')!.room.alarm();
+    await settle();
+    expect(sent).toHaveLength(1);
+  });
+
   it('Mention Someone emails a teammate, and never someone off the team', async () => {
     await w.rule({
       steps: [{ kind: 'mention', to: { assignee: true }, text: 'Look at {{card.title}}' }],

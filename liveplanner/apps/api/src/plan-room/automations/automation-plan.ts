@@ -132,8 +132,10 @@ async function accountPeople(
     const p = profiles.get(id);
     if (p) people.push({ id: await itemPersonId(id), name: p.name, color: p.color });
   }
+  // A team plan's maker only while they are one of its team's people, as any teammate (one-explorer-contracts.md
+  // "Who gets what": never an ownerId comparison); a personal plan's owner always.
   const mayEmail = (accountId: string) =>
-    accountId === ownerId || teamTargets(team, [{ userId: accountId }], '').length > 0;
+    (!teamId && accountId === ownerId) || teamTargets(team, [{ userId: accountId }], '').length > 0;
   return { people, accounts, mayEmail };
 }
 

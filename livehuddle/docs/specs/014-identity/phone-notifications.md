@@ -8,11 +8,10 @@ gives each notification its link. The install that iPhone and iPad need first is
 
 ## When livehuddle notifies
 
-- **A comment** in a tab save, a changeset or the REST comment routes: each new comment the writer wrote (at most 5 a
-  save, all sent to accounts in one request) tells the people it @mentions (a team diagram, from one of its joined people), who wrote earlier in its
-  thread, and the diagram's owner, one notification each, the strongest kind first. Beside the comment and
-  mention emails, but not behind them: a deployment without email still notifies, and the switches are the person's
-  own (`pushComments`, `pushMentions`, `pushThreadReplies`).
+- **No comment notifies.** livehuddle has no comments ([Not in livehuddle](../002-project-scope/not-in-livehuddle.md)
+  "Nothing is sent about them"): the REST comment routes answer `410`, and a comment a tab save or a changeset still
+  carries (an older editor, a crafted body) is stored and tells no one. `pushNewComments` keeps the shared rules
+  (who may hear) for the stored threads' sake, and no write path calls it.
 - **An assigned action** (`POST /api/<items>/<id>/notify-action`): the assignee, when they have an account and can
   open the diagram, whether or not the dialog's Email box is ticked (`email: false` sends the notification alone).
   The editor asks on every new teammate assignee, with the action's tab and element.

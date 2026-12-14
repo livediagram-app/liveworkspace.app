@@ -8,6 +8,7 @@ import {
   type ArticleBlock,
   type ArticleFlow,
 } from '@liveworkspace/article/article-flow';
+import { withEmptyNoteMarkersRemoved } from './article-note-anchors';
 import { articleNoteIds, withNoteMarkersRemoved } from './article-notes';
 import { withArticleFlow } from './article-pages';
 import { withArticlePageHeight } from './knowledgebase-page';
@@ -193,12 +194,28 @@ export function touchedDraft(record: TabDraft, by: string, at: number): TabDraft
  * when it has none.
  */
 export function withDraftDiscarded(tab: Tab): Tab {
+  return withDraftDropped(tab, false);
+}
+
+// The tab without its draft, and without the markers of the notes the draft marked and the saved writing no longer
+// does. A note holding a conversation (a comment or an action) whose words the saved page lost while the draft was
+// open (an agent's write_article, a restore) is kept, detached (page-comments.md "Detached"): on Save always, since
+// the saved writing is the page's now; on Discard when the draft has it on a block it left as the saved page had it,
+// so on saved words, not on words only the draft held.
+function withDraftDropped(tab: Tab, saving: boolean): Tab {
   const draft = draftOf(tab);
   const next = withoutDraft(tab);
   if (!draft) return next;
   const kept = articleNoteIds(savedArticlesOf(next));
   const gone = new Set([...articleNoteIds({ draft: draft.flow })].filter((id) => !kept.has(id)));
-  return withNoteMarkersRemoved(next, gone);
+  if (gone.size === 0) return next;
+  if (saving) return withEmptyNoteMarkersRemoved(next, gone);
+  const base = draft.record.base;
+  const untouched = draft.flow.blocks.filter((b) => base[b.id] === blockPrint(b));
+  const onSaved = articleNoteIds({ draft: { blocks: untouched } });
+  const draftOnly = new Set([...gone].filter((id) => !onSaved.has(id)));
+  const held = new Set([...gone].filter((id) => onSaved.has(id)));
+  return withEmptyNoteMarkersRemoved(withNoteMarkersRemoved(next, draftOnly), held);
 }
 
 /**
@@ -290,7 +307,7 @@ export function withDraftSaved(tab: Tab): Tab {
   if (name && name !== next.name) next = { ...next, name };
   if (draft.record.height !== undefined)
     next = withArticlePageHeight(next, flow, draft.record.height);
-  return withDraftDiscarded(next);
+  return withDraftDropped(next, true);
 }
 
 /** Whether the room's daily upkeep throws this tab's draft away: a record untouched for DRAFT_KEEP_MS. */

@@ -46,6 +46,19 @@ describe('useTabRevisions', () => {
     expect(result.current.revOf('t1')).toBe(11);
   });
 
+  it("reads only its own saves' revisions for a resync, and none for a tab it never saved", () => {
+    const { result, rerender } = renderHook(() => useTabRevisions(new Map([['t1', 4]])));
+    const first = result.current.savedRevOf;
+    expect(first('t1')).toBeUndefined();
+
+    act(() => result.current.noteSaved('t1', 9));
+    act(() => result.current.noteSaved('t1', 7));
+    rerender();
+
+    expect(result.current.savedRevOf('t1')).toBe(9);
+    expect(result.current.savedRevOf).toBe(first);
+  });
+
   it('keeps one noteSaved across renders', () => {
     const { result, rerender } = renderHook(() => useTabRevisions(new Map()));
     const first = result.current.noteSaved;

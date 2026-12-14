@@ -298,6 +298,13 @@ describe('the plan room', () => {
       expect(await plan.room.servesImage(PLAN, id, 't-empty'), id).toBe(false);
       expect(await plan.room.servesImage(PLAN, id, 'not-in-plan'), id).toBe(false);
     }
+    // The same answer for many at once (items.md "What a tab-scoped writer places"), each once, in the order asked.
+    const all = [IMAGE, 'outside-image', 'outside-attachment', IMAGE];
+    expect(await plan.room.imagesShownOnTab(PLAN, all, 't-cards')).toEqual([IMAGE]);
+    expect(await plan.room.imagesShownOnTab(PLAN, all, 't-view')).toEqual(all.slice(0, 3));
+    expect(await plan.room.imagesShownOnTab(PLAN, all, 't-empty')).toEqual([]);
+    expect(await plan.room.imagesShownOnTab(PLAN, all, 'not-in-plan')).toEqual([]);
+    expect(await plan.room.imagesShownOnTab(PLAN, [], 't-view')).toEqual([]);
   });
 
   it('serves nothing for a plan never started, and asking does not start it', async () => {
@@ -317,6 +324,7 @@ describe('the plan room', () => {
     expect(await plan.room.grantedImages(PLAN, ['b', 'other', IMAGE, 'b'])).toEqual(['b', IMAGE]);
     const never = open('never');
     expect(await never.room.grantedImages('never', [IMAGE])).toEqual([]);
+    expect(await never.room.imagesShownOnTab('never', [IMAGE], 't')).toEqual([]);
     expect(never.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()).toEqual(
       [],
     );

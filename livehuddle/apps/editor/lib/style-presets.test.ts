@@ -2,15 +2,12 @@ import type { Element } from '@livehuddle/document';
 import { describe, expect, it } from 'vitest';
 import type { ShapeColorPreset } from './themes';
 import {
-  applyMarkerToEl,
   applyBorderStrokeToEl,
   applyBorderStyleToEl,
   applyColorPresetToEl,
   applyFillColorToEl,
-  applyIconWeightToEl,
   applyRotationToEl,
   applyShadowToEl,
-  applyFinishToEl,
   applyStrokeColorToEl,
   applyTextColorToEl,
 } from './style-presets';
@@ -68,14 +65,13 @@ describe('applyColorPresetToEl', () => {
 describe('a stored table', () => {
   const table = () => el('table', { tablePreset: 'table-banded', strokeColor: '#123456' });
 
-  it('keeps every colour, border and finish it stored', () => {
+  it('keeps every colour and border it stored', () => {
     for (const apply of [
       (t: Element) => applyFillColorToEl(t, '#c'),
       (t: Element) => applyStrokeColorToEl(t, '#c'),
       (t: Element) => applyTextColorToEl(t, '#c'),
       (t: Element) => applyBorderStrokeToEl(t, 'thick'),
       (t: Element) => applyBorderStyleToEl(t, 'dotted'),
-      (t: Element) => applyFinishToEl(t, 'sketch'),
     ]) {
       const source = table();
       expect(apply(source)).toBe(source);
@@ -159,10 +155,7 @@ describe('a retired element', () => {
     ['border', (e) => applyBorderStrokeToEl(e, 'thick')],
     ['pattern', (e) => applyBorderStyleToEl(e, 'dotted')],
     ['shadow', (e) => applyShadowToEl(e, { offsetX: 0, offsetY: 4, blur: 12, opacity: 0.25 })],
-    ['finish', (e) => applyFinishToEl(e, 'sketch')],
     ['rotation', (e) => applyRotationToEl(e, 45)],
-    ['marker', (e) => applyMarkerToEl(e, 'checkbox-checked')],
-    ['icon weight', (e) => applyIconWeightToEl(e, 'bold')],
   ];
 
   it('is left exactly as stored by every setter', () => {
@@ -233,20 +226,6 @@ describe('any other colour edit drops a quick-swatch binding (docs/specs/008-can
   });
 });
 
-describe('applyIconWeightToEl', () => {
-  it('sets the weight on a line-art icon', () => {
-    const icon = el('shape', { shape: 'icon', iconId: 'server' });
-    expect(applyIconWeightToEl(icon, 'bold')).toMatchObject({ iconWeight: 'bold' });
-  });
-
-  it('leaves Technology marks and other elements untouched', () => {
-    const tech = el('shape', { shape: 'icon', iconId: 'aws-s3' });
-    expect(applyIconWeightToEl(tech, 'bold')).toBe(tech);
-    const square = el('shape');
-    expect(applyIconWeightToEl(square, 'thin')).toBe(square);
-  });
-});
-
 // docs/specs/007-editor/editor-modes.md "One look": the element menu's Ink swatch stores Ink by
 // name; any other colour replaces a stored name.
 describe('Ink by name from the colour rows', () => {
@@ -290,34 +269,5 @@ describe('Ink where no name can be stored', () => {
   it('leaves a note border as it is', () => {
     const note = el('sticky', { strokeColor: '#123456' });
     expect(applyStrokeColorToEl(note, 'ink')).toBe(note);
-  });
-});
-
-describe('applyFinishToEl (docs/specs/008-canvas/finish.md)', () => {
-  it('sets a finish on shapes, text and stickies', () => {
-    for (const type of ['shape', 'text', 'sticky']) {
-      const out = applyFinishToEl(el(type), 'sketch') as { finish?: unknown };
-      expect(out.finish, type).toBe('sketch');
-    }
-  });
-
-  it('stores Flexible when picked, so it beats a Sketch tab', () => {
-    expect((applyFinishToEl(el('shape'), 'flexible') as { finish?: unknown }).finish).toBe(
-      'flexible',
-    );
-  });
-
-  it('Follow Tab (null) removes the key rather than storing a value', () => {
-    const out = applyFinishToEl(el('shape', { finish: 'sketch' }), null);
-    expect('finish' in out).toBe(false);
-    const bare = el('shape');
-    expect(applyFinishToEl(bare, null)).toBe(bare);
-  });
-
-  it('no-ops (same reference) on types without a finish', () => {
-    for (const type of ['image', 'room-walls']) {
-      const source = el(type);
-      expect(applyFinishToEl(source, 'sketch'), type).toBe(source);
-    }
   });
 });

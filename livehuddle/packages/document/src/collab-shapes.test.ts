@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  supportsMarkers,
-  supportsTextAlign,
   CHAIR_FACINGS,
   CHAIR_FACING_LABELS,
   CHAIR_SITTER_FACING,
@@ -66,47 +64,5 @@ describe('opensInlineLabelEditor', () => {
     expect(opensInlineLabelEditor('focus-button')).toBe(true);
     expect(opensInlineLabelEditor('sticker')).toBe(false);
     expect(opensInlineLabelEditor(retired('quiz'))).toBe(false);
-  });
-});
-
-// One text-align gate for the context menu and the quick style panel: a kind
-// whose face shows its label as a fixed title has nothing to align.
-describe('supportsTextAlign', () => {
-  it('is off for kinds with their own face and for self-drawing kinds', () => {
-    const kinds: ShapeKind[] = [
-      'chair',
-      'focus-button',
-      'portal',
-      'mode-button',
-      'plant',
-      'sticker',
-      retired('qa-board'),
-    ];
-    for (const kind of kinds) {
-      expect(supportsTextAlign(kind), kind).toBe(false);
-    }
-  });
-
-  it('is on for plain shapes and for kinds that render the aligned label', () => {
-    // An icon's alignment places its caption around the glyph (docs/specs/010-palette/technology-icons.md).
-    for (const kind of ['room', 'office-pod', 'icon'] as const) {
-      expect(supportsTextAlign(kind), kind).toBe(true);
-    }
-  });
-});
-
-// Markers decorate a label, so they share the text-align gate's reasoning.
-describe('supportsMarkers', () => {
-  it('is off for kinds with their own face and for self-drawing kinds', () => {
-    const kinds: ShapeKind[] = ['mode-button', 'sticker', 'plant', retired('temperature')];
-    for (const kind of kinds) {
-      expect(supportsMarkers(kind), kind).toBe(false);
-    }
-  });
-
-  it('is on for plain shapes', () => {
-    for (const kind of ['room', 'office-pod'] as const) {
-      expect(supportsMarkers(kind), kind).toBe(true);
-    }
   });
 });

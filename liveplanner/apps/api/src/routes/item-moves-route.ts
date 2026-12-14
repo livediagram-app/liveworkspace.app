@@ -31,6 +31,7 @@ import {
   itemNotFound,
   retiresItem,
   rejectedRead,
+  scopedForeignImage,
   timeTracked,
   writer,
 } from './item-route-kit';
@@ -108,6 +109,13 @@ export async function moves(ctx: PlanRouteContext, projectId: string): Promise<R
         [...nexts].map(([id, next]) => ({ before: stored.get(id)!, next })),
       );
       if (blocked) return blocked;
+      // A tab-scoped writer places only its tab's pictures or its own (items.md "What a tab-scoped writer places").
+      const foreign = await scopedForeignImage(
+        ctx,
+        caller,
+        [...nexts].map(([id, next]) => ({ before: stored.get(id)!, next })),
+      );
+      if (foreign) return rejectedFor(foreign.id, 'field_value_invalid', foreign.field);
       return nexts;
     },
     { tag: historyTagOf(ctx, undo) },

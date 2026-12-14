@@ -144,38 +144,18 @@ const save = (elements: Element[], as = OWNER) =>
     as,
   });
 
+// livehuddle has no comments (not-in-livehuddle.md "Nothing is sent about them"): a comment a save or a changeset
+// still carries (an older editor, a crafted body) is stored and tells no one.
 describe('a comment in a tab save', () => {
-  it('tells the canvas’s owner of a teammate’s comment, opening its thread', async () => {
+  it('tells no one, not the owner, the thread or a mentioned teammate', async () => {
     expect((await save([box([comment('c1', BOB)])], BOB)).status).toBe(200);
-    expect(fake.pushes).toEqual([
-      {
-        userId: OWNER,
-        kind: 'comment',
-        title: 'Bob commented on Roadmap',
-        url: `${BASE}/document/d1#t=t1&el=e1&open=comments`,
-        tag: 'd1:e1',
-      },
-    ]);
-    // The next save carries the same comment: nothing new.
-    await save([box([comment('c1', BOB)])], BOB);
-    expect(fake.pushes).toHaveLength(1);
-  });
-
-  it('tells who wrote earlier in the thread of a reply, and a mentioned teammate of the mention, once each', async () => {
-    await save([box([comment('c1', BOB)])], BOB);
-    fake.pushes.length = 0;
     await save([
       box([
         comment('c1', BOB),
         comment('c2', OWNER, { mentions: [{ userId: BOB, name: 'Bob', handle: 'bob' }] }),
       ]),
     ]);
-    expect(fake.pushes.map((p) => [p.userId, p.kind, p.title])).toEqual([
-      [BOB, 'mention', 'Owen mentioned you in Roadmap'],
-    ]);
-    fake.pushes.length = 0;
-    await save([box([comment('c1', BOB), comment('c2', OWNER), comment('c3', OWNER)])]);
-    expect(fake.pushes.map((p) => [p.userId, p.kind])).toEqual([[BOB, 'threadReply']]);
+    expect(fake.pushes).toEqual([]);
   });
 
   it('sends nothing to someone looking at the canvas', async () => {
@@ -192,12 +172,6 @@ describe('a comment in a tab save', () => {
     });
     expect(res.status).toBe(405);
     expect(fake.pushes).toEqual([]);
-  });
-
-  it('goes whether or not email is on (no EMAIL binding here)', async () => {
-    expect(db.env.EMAIL).toBeUndefined();
-    await save([box([comment('c1', BOB)])], BOB);
-    expect(fake.pushes).toHaveLength(1);
   });
 });
 
@@ -218,13 +192,10 @@ describe('a comment in a changeset', () => {
       action: 'Applied',
     });
 
-  it('a person’s tells the owner; an API token’s tells no one', async () => {
+  it('a person’s and an API token’s alike tell no one', async () => {
     await run(true);
-    expect(fake.pushes).toEqual([]);
     await run(false);
-    expect(fake.pushes.map((p) => [p.userId, p.kind, p.url])).toEqual([
-      [OWNER, 'comment', `${BASE}/document/d1#t=t1&el=e1&open=comments`],
-    ]);
+    expect(fake.pushes).toEqual([]);
   });
 });
 
@@ -360,9 +331,17 @@ describe('the sending', () => {
 
   it('logs an accounts outage and carries on', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await save([box([])]);
     fake.failWith = 500;
-    expect((await save([box([comment('c1', BOB)])], BOB)).status).toBe(200);
+    await expect(
+      pushNewComments(db.env, {
+        document: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
+        tabId: 't1',
+        authorId: BOB,
+        authorName: 'Bob',
+        previous: [],
+        next: [box([comment('c1', BOB)])],
+      }),
+    ).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledWith('[push] send_failed', expect.anything());
     warn.mockRestore();
   });

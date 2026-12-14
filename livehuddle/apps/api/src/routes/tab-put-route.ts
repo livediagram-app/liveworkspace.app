@@ -23,12 +23,9 @@ import { imageOwners } from '../db/image-grants';
 import { mediaOwner } from '../media';
 import { indexAppClient } from '../index-service';
 import { mergeChangesetsIntoSave } from '../changesets/plans';
-import { hasNewComments, rewriteCommentAuthors } from '../comments';
+import { rewriteCommentAuthors } from '../comments';
 import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
 import { getParticipant } from '../liveworkspace/profiles';
-import { emailEnabled } from '../email/client';
-import { notifyNewComment } from '../email/notifications';
-import { pushItemOf, pushNewComments } from '../liveworkspace/push';
 import { MAX_TAB_BYTES, bodyExceedsCap, storeTab } from '../limits';
 import { capStoredName } from '../names';
 import { badRequest, conflict, json, notFound, payloadTooLarge } from '../responses';
@@ -227,33 +224,9 @@ export async function writeTabSave(
     }
     // The owner's activity for liveworkspace's onboarding series goes with the canvas's summary push
     // (document-room/document-outbox.ts), at most once a minute.
-    // docs/specs/014-identity/transactional-email.md (#1): an edit-role visitor adding a comment
-    // notifies the owner. Their own comment only, read from the authors the server just set.
-    if (
-      emailEnabled(env) &&
-      owner !== existing.ownerId &&
-      hasNewComments(sanitised.elements, existingTab?.elements ?? [], owner)
-    ) {
-      ctx.waitUntil?.(
-        notifyNewComment(
-          env,
-          { id, ownerId: existing.ownerId, name: existing.name, teamId: existing.teamId ?? null },
-          writerParticipant?.name ?? null,
-        ),
-      );
-    }
-    // Phone notifications for the writer's new comments (docs/specs/014-identity/phone-notifications.md), email or
-    // not. A token never gets here (refuseTokenTabPut), so this is always a person's save.
-    ctx.waitUntil?.(
-      pushNewComments(env, {
-        document: pushItemOf(existing),
-        tabId,
-        authorId: owner,
-        authorName: writerParticipant?.name ?? null,
-        next: sanitised.elements,
-        previous: existingTab?.elements ?? [],
-      }),
-    );
+    // livehuddle has no comments (docs/specs/002-project-scope/not-in-livehuddle.md "Nothing is sent about them"):
+    // a comment a save still carries (an older editor, a crafted body) is stored as it is, and nobody is emailed or
+    // notified about it.
     // Echo what was just written instead of reading it back; folder is link metadata the client
     // strips before persisting, so it is absent by design.
     return {

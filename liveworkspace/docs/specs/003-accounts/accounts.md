@@ -26,7 +26,9 @@ them with their access token, as it does for a token; `createTeamFor` in `@livew
 Admins (the team's, and its organisation's: [organisations.md](organisations.md#entering-a-team-you-are-not-in)) rename it, invite people by email, resend an invitation, turn its join link on and off,
 change roles (making someone else admin is how a team changes hands), remove people, clear
 answered invitations and delete it; anyone can leave. A team always keeps an admin: the last one
-can't step down or leave while others remain, and the last member leaving deletes the team.
+can't step down or leave while others remain, and the last member leaving deletes the team. Only leaving does that:
+an organisation's admin who is not in the team can't remove its last joined admin (`409 last_admin`), even when that
+admin is its only member, so a removal never deletes a team; Delete Team is the way.
 Closing an account leaves every team first: a team it ran alone goes, and one where it was the only
 admin passes to the longest-standing member. Its address then comes off every team row it had (joined, removed, left
 or declined), which reads "Deleted account" instead, in the members lists and the change feed alike, and its id comes

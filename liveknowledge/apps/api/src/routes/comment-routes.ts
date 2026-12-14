@@ -271,6 +271,13 @@ async function editOwn(
     if (!host) return notFound();
     const refused = notOwned(ctx, caller, host.comment);
     if (refused) return refused;
+    // A comment credited from the room was claimed by a save, which proves nothing: its words stay as posted
+    // (docs/specs/012-collaboration/collab-race-hardening.md). Deleting it is still the claimer's.
+    if (host.comment.roomCredited)
+      return json(
+        { error: 'room_credited', message: 'a comment credited from the room keeps its words' },
+        { status: 403 },
+      );
     // The same words again write and relay nothing, and answer the comment as it is.
     if (host.comment.text === text) {
       edited = host.comment;
