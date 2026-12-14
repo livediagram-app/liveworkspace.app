@@ -36,7 +36,7 @@ import { slashItemById, type SlashItem } from '@/lib/article/article-slash-items
 import { modelOf, slashModel } from '@/lib/article/slash-menu-model';
 import { noteSlashPick } from '@/lib/article/slash-recent';
 import { setBlockStyle, toggleList } from '@/lib/article/article-commands';
-import { caretOf } from '@/lib/article/article-caret';
+import { caretOf } from '@liveworkspace/workbench/lib/article/article-caret';
 import { setLocalArticleCaret, useArticlePeers } from '@/lib/article/article-carets-store';
 import { setArticlePeerChanges } from '@liveworkspace/article/article-peer-changes';
 import { usePeerMarks } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';

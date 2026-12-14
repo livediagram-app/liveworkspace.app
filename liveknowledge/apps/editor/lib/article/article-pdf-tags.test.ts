@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { afterEach, describe, expect, it } from 'vitest';
-import { blockTagger } from './article-pdf-tags';
+import { blockTagger } from '@liveworkspace/workbench/lib/article/article-pdf-tags';
 import { snapshotWriting } from './article-snapshot';
 
 // liveworkspace/docs/specs/013-export/vector-pdf.md "Tags": each word of the writing is tagged with the block it is

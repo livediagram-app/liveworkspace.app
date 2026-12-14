@@ -3,7 +3,10 @@ import { EditorState } from 'prosemirror-state';
 import type { ArticleBlock } from '@liveknowledge/document';
 import { blocksToDoc } from './article-convert';
 import { findDecorations, findHighlightKey, findHighlightPlugin } from './article-find-plugin';
-import { clearFindHighlights, publishFindHighlights } from '@/lib/find/find-highlight-store';
+import {
+  clearFindHighlights,
+  publishFindHighlights,
+} from '@liveworkspace/workbench/lib/find/find-highlight-store';
 
 // docs/specs/007-editor/find-and-replace.md "Highlights": the matches drawn over the writing, never in it.
 const blocks: ArticleBlock[] = [

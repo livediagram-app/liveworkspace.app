@@ -21,7 +21,7 @@ import {
 } from '@liveknowledge/document';
 import type { RoomOp } from '@liveknowledge/api-schema';
 import { META_SKIP, mergeRemoteTab } from './tab-broadcast-ops';
-import { markArticleGrow } from '@/lib/article/article-grow-store';
+import { markArticleGrow } from '@liveworkspace/workbench/lib/article/article-grow-store';
 
 // The document-changing room ops, as a pure function over a tab list.
 //

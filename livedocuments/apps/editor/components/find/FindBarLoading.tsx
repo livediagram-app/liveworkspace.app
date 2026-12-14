@@ -6,7 +6,7 @@
 // where the first letter replaced a selected element's label (type-to-edit) and Delete deleted it.
 import { isComposingKey } from '@liveworkspace/ui';
 import { useLayoutEffect, useRef } from 'react';
-import { FIND_QUERY_MAX } from '@/lib/find/find-text';
+import { FIND_QUERY_MAX } from '@liveworkspace/workbench/lib/find/find-text';
 import type { FindView } from '@/hooks/editor/useFindReplace';
 import { TOOLBAR_CARD } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 

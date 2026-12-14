@@ -1,7 +1,7 @@
 import { EditorHeader as SharedEditorHeader } from '@liveworkspace/workbench/components/chrome/EditorHeader';
 import { AuthControls } from '@liveworkspace/workbench/components/chrome/AuthControls';
-import { useOwnPicture } from '@/lib/own-picture';
-import { EXPLORER_LANDING_PATH } from '@/lib/explorer-landing';
+import { useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
+import { EXPLORER_LANDING_PATH } from '@liveworkspace/workbench/lib/explorer-landing';
 
 export type { SaveStatus } from '@liveworkspace/workbench/components/chrome/EditorHeader';
 

@@ -10690,6 +10690,12 @@ importers:
       onnxruntime-web:
         specifier: 1.31.1
         version: 1.31.1
+      prosemirror-model:
+        specifier: ^1.25.13
+        version: 1.25.13
+      prosemirror-state:
+        specifier: ^1.4.4
+        version: 1.4.4
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*

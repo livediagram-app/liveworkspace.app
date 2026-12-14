@@ -294,7 +294,7 @@ short-window one scroller), `view-transitions.test.ts` (the class lives in
   `PAGE_TOP_ROOM` (24 px) above itself, and a caret the browser scrolls into view stops 24 px under the top
   (`scrollMargin` on the writing's view, `article-view-mount.ts`).
 - **Its controls are the page toolbar's own.** The bar holds the slot the fork's strip held
-  (`lib/article/article-dock.ts`), and `PageToolbar` renders into it: block style, Bold, Italic, Underline, Colour,
+  (`packages/workbench/src/lib/article/article-dock.ts`), and `PageToolbar` renders into it: block style, Bold, Italic, Underline, Colour,
   Link, Lists, Alignment, More Formatting, Insert, Table (while the caret is in one), Comment, Assign Action. Then
   the bar's own Undo and Redo. Each has a hover card with its name and one line (`Button`'s `description`,
   `page-toolbar-menus.tsx`), a pointer cursor and a focus ring.

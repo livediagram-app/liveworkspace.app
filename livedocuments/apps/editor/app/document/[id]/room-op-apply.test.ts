@@ -4,7 +4,10 @@ import { applyElementDelta, checklistDeltaFor, type ShapeElement } from '@livedo
 import type { RoomOp } from '@livedocuments/api-schema';
 import { applyRoomOpToTabs } from './room-op-apply';
 import { tabBroadcastOps } from './tab-broadcast-ops';
-import { clearArticleGrow, isArticleGrowPending } from '@/lib/article/article-grow-store';
+import {
+  clearArticleGrow,
+  isArticleGrowPending,
+} from '@liveworkspace/workbench/lib/article/article-grow-store';
 
 const el = (id: string, over: Partial<Element> = {}): Element =>
   ({ id, type: 'shape', shape: 'square', x: 0, y: 0, width: 10, height: 10, ...over }) as Element;

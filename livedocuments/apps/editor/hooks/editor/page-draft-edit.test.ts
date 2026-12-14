@@ -4,7 +4,7 @@ import * as engine from '@livedocuments/edit-operations/pages';
 import type { PageDraft } from '@livedocuments/api-schema';
 import { withDraftedDocumentFitted, withDraftedPage } from './page-draft-edit';
 import { pageEdits } from './page-edits';
-import { isArticleSettleClaimed } from '@/lib/article/article-grow-store';
+import { isArticleSettleClaimed } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { brandKitThemeId, hasBrandLogo } from '@/lib/brand-kit/apply-brand-kit';
 import type { BrandKit } from '@liveworkspace/settings/brand-kit';
 

@@ -1,7 +1,7 @@
 import { onProfileSaved, participantWithProfile } from '@liveworkspace/settings-ui/profile-events';
 import { useLastSeenFollow } from '@liveworkspace/workbench/hooks/persistence/useLastSeenFollow';
 import { lastSeenCopies } from '@/lib/last-seen';
-import { setOwnPictureShown } from '@/lib/own-picture';
+import { setOwnPictureShown } from '@liveworkspace/workbench/lib/own-picture';
 import { useTabRevisions } from '@liveworkspace/workbench/hooks/editor/useTabRevisions';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Tab } from '@liveknowledge/document';

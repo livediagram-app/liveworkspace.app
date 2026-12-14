@@ -19,7 +19,7 @@ import { headingPages } from '@/lib/article/article-toc-view';
 import { isSafeArticleHref } from '@livedocuments/document';
 import { articleSchema } from '@/lib/article/article-schema';
 import { columnAt, flowFrame, pagePlaceOf } from '@/lib/article/article-flow-geometry';
-import { blockTagger } from '@/lib/article/article-pdf-tags';
+import { blockTagger } from '@liveworkspace/workbench/lib/article/article-pdf-tags';
 import { snapshotBars, snapshotWriting, type ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { emptyArticleCaret, typeIntoWriting } from '@/lib/article/article-type-in';
 

@@ -9,7 +9,7 @@ import {
   type Element,
   type Tab,
 } from '@liveknowledge/document';
-import { markArticleSettle } from '@/lib/article/article-grow-store';
+import { markArticleSettle } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { mergeImportedTab } from '@/lib/import-merge';
 import type { ImportOutcome } from '@/lib/import-tab';
 import { track } from '@/lib/telemetry';

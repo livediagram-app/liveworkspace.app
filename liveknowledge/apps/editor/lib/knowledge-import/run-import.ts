@@ -13,7 +13,7 @@ import {
 } from '@liveknowledge/knowledge-import';
 import { whenTabSaved } from '@liveworkspace/workbench/lib/tab-saved';
 import { apiCreateDocument, apiSaveDocumentMeta, apiSaveTab } from '@/lib/api-client';
-import { markArticleSettle } from '@/lib/article/article-grow-store';
+import { markArticleSettle } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import type { ImportImageOutcome, ImportImageSession } from '@/lib/import-images';
 import { newTabSeed } from '@/lib/new-tab-seed';
 import { pictureMimeType } from '@/lib/office-import/store-images';

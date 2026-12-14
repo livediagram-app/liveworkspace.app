@@ -37,7 +37,7 @@ import {
 import { articleReceivedSpec } from '@liveworkspace/workbench/components/send-to-knowledge/article-received';
 import { articleHoldsPlugin, holdSpotOf, onlyHolds } from '@/lib/article/article-holds';
 import { noteArticleTyping, releaseArticleHold } from '@/lib/article/article-holds-store';
-import { announceArticleHeld } from '@/lib/article/article-hold-notice';
+import { announceArticleHeld } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { followLivePageTitle, noteLivePageTitle, titleTextOf } from '@/lib/article/live-page-title';
 import { SLASH_MENU_ID, slashOptionId } from './SlashMenu';
 import { createArticleHandle, writingScale } from './article-editor-handle';
@@ -61,7 +61,7 @@ import {
   removeFootnoteTr,
 } from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
-import { commitWritingOnLeave } from '@/lib/article/article-open-edit';
+import { commitWritingOnLeave } from '@liveworkspace/workbench/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 import { articleFlowClass } from './read-mode-selection';
 import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';

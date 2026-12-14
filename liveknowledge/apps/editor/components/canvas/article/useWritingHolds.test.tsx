@@ -19,7 +19,7 @@ import {
 import {
   resetArticleHeldNoticeForTests,
   setArticleHeldToast,
-} from '@/lib/article/article-hold-notice';
+} from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { useWritingHolds } from './useWritingHolds';
 
 // docs/specs/007-editor/article-pages.md "Holding a paragraph": collaborators' holds reach the writing, a given

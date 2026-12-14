@@ -9,7 +9,7 @@ import type { EditorView } from 'prosemirror-view';
 import type { ArticleFlow } from '@livedocuments/document';
 import { docToBlocks } from '@/lib/article/article-convert';
 import { heldBackBlocks } from '@/lib/article/article-hold-commit';
-import { announceArticleHeld } from '@/lib/article/article-hold-notice';
+import { announceArticleHeld } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { setArticleHolds } from '@/lib/article/article-holds';
 import {
   subscribeArticleHoldAnswers,

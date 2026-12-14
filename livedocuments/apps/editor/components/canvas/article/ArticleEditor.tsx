@@ -32,7 +32,7 @@ import type { ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { removeSlashQuery } from '@/lib/article/article-slash';
 import { filterSlashItems, type SlashItem } from '@/lib/article/article-slash-items';
 import { setBlockStyle, toggleList } from '@/lib/article/article-commands';
-import { caretOf } from '@/lib/article/article-caret';
+import { caretOf } from '@liveworkspace/workbench/lib/article/article-caret';
 import { setLocalArticleCaret, useArticlePeers } from '@/lib/article/article-carets-store';
 import { setArticlePeerChanges } from '@liveworkspace/article/article-peer-changes';
 import { usePeerMarks } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';

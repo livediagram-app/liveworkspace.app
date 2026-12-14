@@ -14,7 +14,7 @@ import {
   StructureEmblem,
   buttonClassName,
 } from '@liveknowledge/ui';
-import { EXPLORER_LANDING_PATH } from '@/lib/explorer-landing';
+import { EXPLORER_LANDING_PATH } from '@liveworkspace/workbench/lib/explorer-landing';
 import {
   pagesText,
   verifiedPercent,

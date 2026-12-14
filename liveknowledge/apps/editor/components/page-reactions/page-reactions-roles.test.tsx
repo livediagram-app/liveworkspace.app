@@ -33,7 +33,9 @@ vi.mock('@/lib/page-threads/own-comment-key', () => ({
   ownCommentKey: async (id: string) => `key_${id}`,
 }));
 vi.mock('@/lib/knowledge-ask/useKnowledgeView', () => ({ useKnowledgeView: () => view.current }));
-vi.mock('@/lib/version-history-store', () => ({ useVersionHistoryState: () => view.history }));
+vi.mock('@liveworkspace/workbench/lib/version-history-store', () => ({
+  useVersionHistoryState: () => view.history,
+}));
 
 const { PageReactions, PageReactionsBesideZen, PageReactionsCapsule } =
   await import('./PageReactions');

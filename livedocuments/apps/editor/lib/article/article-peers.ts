@@ -7,7 +7,7 @@
 import { Plugin, PluginKey, type EditorState, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
 import type { Node as PMNode } from 'prosemirror-model';
-import { resolveCaret } from './article-caret';
+import { resolveCaret } from '@liveworkspace/workbench/lib/article/article-caret';
 import type { ArticlePeerCaret } from './article-carets-store';
 
 type PeersState = { peers: readonly ArticlePeerCaret[]; decorations: DecorationSet };

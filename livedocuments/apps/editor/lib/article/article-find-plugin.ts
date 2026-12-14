@@ -9,7 +9,7 @@ import {
   getFindHighlights,
   subscribeFindHighlights,
   type FindBlockMark,
-} from '@/lib/find/find-highlight-store';
+} from '@liveworkspace/workbench/lib/find/find-highlight-store';
 
 export const findHighlightKey = new PluginKey<DecorationSet>('article-find');
 

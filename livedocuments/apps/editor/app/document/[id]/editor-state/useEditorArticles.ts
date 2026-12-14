@@ -1,4 +1,4 @@
-import { actionNoteOpens } from '@/lib/action-note-open';
+import { actionNoteOpens } from '@liveworkspace/workbench/lib/action-note-open';
 import { useMemo, useRef } from 'react';
 import { isBoxed, elementActions } from '@livedocuments/document';
 import { useArticles } from '@/hooks/editor/useArticles';

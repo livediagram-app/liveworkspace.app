@@ -7,7 +7,7 @@
 // the writing that draws them, so the canvas never re-renders for a caret moving.
 import { useSyncExternalStore } from 'react';
 import type { ArticleCaret } from '@livedocuments/api-schema';
-import type { ArticleCaretPlace } from './article-caret';
+import type { ArticleCaretPlace } from '@liveworkspace/workbench/lib/article/article-caret';
 
 // How long a collaborator's caret shows their name after it moves.
 export const ARTICLE_PEER_FRESH_MS = 1500;

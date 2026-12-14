@@ -4,7 +4,7 @@ import { emitSourceChanged } from '@liveworkspace/workbench/components/sheet-lin
 import { noteAccessEnded } from '@/lib/access-notice';
 import type { AgentPresence } from '@livedocuments/api-schema';
 import { nextFreeColor } from '@/lib/identity';
-import { publishedPicture, useOwnPicture } from '@/lib/own-picture';
+import { publishedPicture, useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import {
   apiCreateRoomTicket,
   connectRoom,

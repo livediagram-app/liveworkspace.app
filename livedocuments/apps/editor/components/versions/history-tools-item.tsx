@@ -8,7 +8,7 @@ import { Glyph } from '@livedocuments/ui';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { usePublishItemVersions } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { track } from '@/lib/telemetry';
-import { openVersionHistory } from '@/lib/version-history-store';
+import { openVersionHistory } from '@liveworkspace/workbench/lib/version-history-store';
 
 export type HistoryGate = {
   documentId: string | null;

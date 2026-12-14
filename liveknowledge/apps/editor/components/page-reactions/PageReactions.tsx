@@ -6,7 +6,7 @@
 import { SmilePlusIcon, Tooltip, useMediaQuery } from '@liveknowledge/ui';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
 import { useKnowledgeView } from '@/lib/knowledge-ask/useKnowledgeView';
-import { useVersionHistoryState } from '@/lib/version-history-store';
+import { useVersionHistoryState } from '@liveworkspace/workbench/lib/version-history-store';
 import {
   CAPSULE_SEGMENTS,
   CAPSULE_SEGMENTS_NARROW,
