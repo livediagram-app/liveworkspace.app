@@ -54,6 +54,9 @@ type SubmitArgs = {
   // What an agent's new comments are stamped with (inbox-reading.md "AI comments"); null for a person.
   agentComments?: AgentCommentStamp | null;
   tokenName?: string | null;
+  // The caller's grant is confined to this tab (docs/specs/013-workspace/tab-scoped-share-links.md): the library it
+  // places and detaches from, and names in a refusal, is the mains its tab already uses.
+  tabScoped?: boolean;
   frontDoor: FrontDoor;
   waitUntil?: (promise: Promise<unknown>) => void;
 };
@@ -68,7 +71,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
   if (tabId.length > TAB_ID_MAX) {
     return refusal(422, 'invalid_value', `a tab id holds at most ${TAB_ID_MAX} characters`);
   }
-  const components = await componentsFor(env, request);
+  const components = await componentsFor(env, request, args.tabScoped ? tabId : null);
   for (let attempt = 1; attempt <= SUBMIT_ATTEMPTS; attempt += 1) {
     const [stored, prevRev, selections] = await Promise.all([
       readStoredTab(env, design.id, tabId),
@@ -250,14 +253,17 @@ async function readSelections(
 
 // The design's mains, read only when an operation places or detaches a component instance
 // (docs/specs/024-agents/edit-operations.md "Components"); every other changeset costs no extra read.
+// A tab-scoped caller reads only the mains its tab uses, as GET /components answers it: the whole library would name
+// (in a refusal's hint) and draw (by a placed and detached instance) the mains of tabs it cannot read.
 function componentsFor(
   env: DesignEnv,
   request: ParsedChangeset,
+  scope: string | null,
 ): Promise<DesignComponent[] | null> {
   const body = request.body;
   if (body.kind === 'replace' || !operationsNeedComponents(body.operations))
     return Promise.resolve(null);
-  return readComponents(env);
+  return readComponents(env, scope === null ? {} : { tabIds: [scope] });
 }
 
 function compile(

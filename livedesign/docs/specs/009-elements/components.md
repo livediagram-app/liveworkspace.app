@@ -162,7 +162,7 @@ Detaching never changes the main.
   `image_refs` is), so a reader knows which mains a tab uses without reading bodies.
 - **Reads**: `GET /api/designs/:id/components` returns the mains a session may see: every main for a design-wide
   session; for a tab-scoped share link only the mains its tab uses (`component_refs`), so a scoped visitor never sees
-  another tab's content, and an instance on their tab still draws. Archived mains are returned (instances need them);
+  another tab's content, and an instance on their tab still draws. A changeset placing or detaching an instance reads the same library: for a tab-scoped caller, the mains its tab uses, so a main only another tab draws is neither placed nor named in the refusal (`componentsFor` in `apps/api/src/changesets/submit.ts`). Archived mains are returned (instances need them);
   the palette hides them.
 - **Writes**: `PUT /api/designs/:id/components/:componentId` (make), `PATCH` (change: a patch of named elements
   upserted and removed, name, archived), validated like tab elements. Edit role only, an API token too (agents patch
