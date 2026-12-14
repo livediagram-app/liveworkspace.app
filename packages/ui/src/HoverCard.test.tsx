@@ -21,7 +21,8 @@ describe('HoverCard', () => {
     expect(card.className.split(' ')).toEqual(
       expect.arrayContaining(['dark:bg-slate-800', 'dark:border-slate-700']),
     );
-    expect(card.className).toContain('pointer-events-auto');
+    // Words alone: the pointer goes through to whatever the card covers (Work Tracker 1797).
+    expect(card.className).toContain('pointer-events-none');
   });
 
   it('holds an action under its words that stays pressable while the pointer is on the card', () => {
@@ -42,6 +43,7 @@ describe('HoverCard', () => {
     fireEvent.pointerEnter(screen.getByRole('button', { name: 'Ask' }), { pointerType: 'mouse' });
     const card = screen.getByRole('tooltip');
     fireEvent.pointerLeave(screen.getByRole('button', { name: 'Ask' }), { pointerType: 'mouse' });
+    expect(card.className).toContain('pointer-events-auto');
     fireEvent.pointerEnter(card);
     fireEvent.click(screen.getByRole('button', { name: 'Sync' }));
     expect(onSync).toHaveBeenCalledOnce();

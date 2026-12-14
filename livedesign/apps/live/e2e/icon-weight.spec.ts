@@ -63,7 +63,7 @@ test.describe('Chrome glyph weight', () => {
   }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await startBlankDesign(page);
-    const glyph = (await paletteTile(page, 'Add Square')).locator('svg.lvd-glyph').first();
+    const glyph = (await paletteTile(page, 'Square')).locator('svg.lvd-glyph').first();
     await expect(glyph).toHaveAttribute('stroke-width', '1.25');
     const child = glyph.locator('> *').first();
     await expect

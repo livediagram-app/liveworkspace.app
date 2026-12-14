@@ -34,13 +34,14 @@ test.describe('Toolbar strip drag', () => {
     {
       category: 'Shapes',
       query: undefined,
-      tile: 'Add Speech Bubble',
+      tile: 'Bubble',
       placedAs: /speech bubble/i,
       open: openStartBlank,
     },
     {
       category: 'Icons',
       query: 'speech',
+      // An icon tile adds at once on a press, so it keeps its "Add" name (IconPickerTab).
       tile: 'Add Message',
       placedAs: /^Icon$/,
       open: openStartBlank,

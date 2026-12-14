@@ -15,7 +15,9 @@ Settings, the appearance and one way into the rest.
 - **Settings**, right of Tools, is an icon alone at every width, in every editor's footer and the Explorer's bottom bar
   (Work Tracker 1674: "remove the label "Settings" from the settings button in the footer across all apps"). Button
   Labels does not name it. Its accessible name is unchanged ("Application settings" in an editor, "Settings" or
-  "<App> Settings" in the Explorer) and its hover card, titled **Settings**, names it on hover and on focus. Like the
+  "<App> Settings" in the Explorer) and its hover card, titled **Settings**, names it on hover and on keyboard focus,
+  never on the focus handed back as Settings closes, and lets every click through to the zoom controls it can sit
+  over (Work Tracker 1797). Like the
   bell beside it, it keeps a labelled neighbour's padding while Button Labels is on, so the cluster stays evenly spaced.
   One shared button draws it in every editor (`ChromeSettingsButton`, `packages/workbench`).
 - It is drawn only while it holds at least one tool. Someone who may use none of them (a Viewer, a Community visitor,

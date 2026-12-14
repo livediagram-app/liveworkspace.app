@@ -148,13 +148,13 @@ describe('hover intent', () => {
     fireEvent.pointerEnter(button('Office'), mouse);
     wait(HOVER_OPEN_MS);
     const body = flyout()!.firstElementChild!;
-    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Add Chair' }), {
+    fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Chair' }), {
       dataTransfer: { setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: '' },
     });
     fireEvent.pointerLeave(body, mouse);
     wait(HOVER_CLOSE_MS * 2);
     expect(flyout()).not.toBeNull();
-    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Add Chair' }));
+    fireEvent.dragEnd(within(flyout()!).getByRole('button', { name: 'Chair' }));
     expect(flyout()).toBeNull();
   });
 });
@@ -188,13 +188,13 @@ describe('the keyboard', () => {
     show();
     fireEvent.click(button('Travel'), { detail: 0 });
     // Travel opens on its Arrive group (palette-top-level-categories.md "Groups in a flyout").
-    const pad = within(flyout()!).getByRole('button', { name: 'Add Avatar Pad' });
+    const pad = within(flyout()!).getByRole('button', { name: 'Avatar Pad' });
     expect(document.activeElement).toBe(pad);
     fireEvent.keyDown(pad, { key: 'ArrowRight' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add Portal');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Portal');
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
     expect(document.activeElement).toBe(
-      within(flyout()!).getByRole('button', { name: 'Add Signpost' }),
+      within(flyout()!).getByRole('button', { name: 'Signpost' }),
     );
   });
 

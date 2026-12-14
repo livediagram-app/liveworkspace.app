@@ -36,7 +36,7 @@ test.describe('menus by keyboard', () => {
   }) => {
     await startBlankDocument(page);
     await dismissQuickTour(page);
-    await (await paletteTile(page, 'Add Square')).click();
+    await (await paletteTile(page, 'Square')).click();
     await page.locator('[data-canvas-a11y-root]').click({ position: { x: 520, y: 360 } });
     const square = page.getByRole('img', { name: 'Square', exact: true });
     await expect(square).toHaveCount(1);

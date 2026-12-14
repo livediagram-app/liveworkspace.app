@@ -45,6 +45,11 @@ export const MODEL_KIT: FlyoutKit<ModelTile, ModelEditorView, null> = {
   useGlyph: () => ({ glyphStyle: undefined, glyphClass: '' }),
   opensSide: () => false,
   hint: { click: 'Click to add, or drag onto the plate.', touch: 'Tap to add it to the plate.' },
+  // A press here adds the part at once (no armed tool), so a tile's description says so.
+  tileHint: {
+    click: 'Click to add it, or drag it onto the plate.',
+    touch: 'Tap to add it to the plate.',
+  },
   // A category's tiles under their subheadings, in the order they first come; one untitled group when none has one.
   groups: (_id, tiles) => {
     const by = new Map<string, ModelTile[]>();

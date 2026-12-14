@@ -94,7 +94,7 @@ test('create a blank design, add a shape, and it survives a reload', async ({
   // into canvas internals.
   const canvas = page.locator('[data-canvas-a11y-root]');
   const square = page.getByRole('img', { name: 'Square', exact: true });
-  await (await paletteTile(page, 'Add Square')).click();
+  await (await paletteTile(page, 'Square')).click();
   await canvas.click({ position: await onPage(page, 0.3, 0.25) });
   await expect(square).toHaveCount(1);
 

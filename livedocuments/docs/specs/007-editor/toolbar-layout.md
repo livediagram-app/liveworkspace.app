@@ -111,8 +111,10 @@ keeps only its tiles and how its categories are arranged, bound once in `compone
 Hung centred under its button (spanning the screen between the gutters on a phone), capped to the window and
 scrolling when long:
 
-- **A header:** the category's glyph on a soft brand plate, its name, one line on what it is for, and its tile count
-  as a `CountBadge` ([Counts are badges](../004-interface-design/counts.md)).
+- **A header:** the category's glyph on a soft brand plate, its name, a sentence on what it is for, and its tile count
+  as a `CountBadge` ([Counts are badges](../004-interface-design/counts.md)). The sentence wraps in full at every
+  width, never cut off with an ellipsis (Work Tracker 1798: Shapes read "BPMN and mo..." on a desktop with room to
+  spare); each is kept short enough to sit on two lines in the narrowest flyout.
 - **Its tiles in named groups**, each a small heading with a hairline, the groups where the category's fixed
   dividers fall ("A flyout's order and groups"), named by the tile that starts each (`Basics`, `More Shapes`;
   `Charts`, `Meters`; `Desktop`, `Mobile`; `Pictures`, `Embeds`, `People`; ...). A category shows its groups only when every one is named, else one
@@ -123,7 +125,10 @@ scrolling when long:
   the glyph on a plate beside the name and its one-line blurb, two to a row (one, in a narrower flyout, for a
   category of three tiles or fewer, such as Media). A shortcut shows as a key cap beside the name.
 - **A footer** saying what the pointed-at tile does and its key, without the hover card's wait; before anything is
-  pointed at, "Click to add one, or drag it onto the canvas." ("Tap to add one, …" on a touch screen). A tile's blurb or description that names a click says it the touch screen's way there too ("Double-click to
+  pointed at, what a press does next in the armed banner's own words: "Click one, then click to drop or drag to
+  draw it. Or drag it straight onto the canvas." ("Tap one, then tap …" on a touch screen). A press arms the tile
+  rather than adding it, and the banner then says "Click to drop or drag to draw Square"; the hint and the banner say
+  the same thing (Work Tracker 1798). A tile is named as it reads ("Square", not "Add Square"), and a tile that places is described for a screen reader by what a press does, in the same words: "Click, then click to drop or drag to draw." ("Tap, then tap ..." on a touch screen; an editor whose press adds at once, livedesign's 3D bar, says so). A tile's blurb or description that names a click says it the touch screen's way there too ("Double-click to
   look underneath" reads "Double-tap to look underneath"; `PointerWords`), each wording shown for its own pointer. It is **one
   fixed height** whatever it says, room for the name and two lines of description (`FLYOUT_FOOTER_HEIGHT`, 69 px),
   a longer description clamped to two lines: a footer that grew and shrank with each tile moved the flyout's edge

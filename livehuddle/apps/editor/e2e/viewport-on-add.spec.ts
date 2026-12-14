@@ -28,7 +28,7 @@ test.describe('Viewport on add', () => {
     const canvas = page.locator(CANVAS);
     const box = (await canvas.boundingBox())!;
     const drop = { x: 200, y: 260 };
-    await (await paletteTile(page, 'Add Chair')).dragTo(canvas, { targetPosition: drop });
+    await (await paletteTile(page, 'Chair')).dragTo(canvas, { targetPosition: drop });
     const square = canvas.getByRole('img', { name: 'Chair', exact: true });
     await expect(square).toHaveCount(1);
     // Past the frame the entry fit used to land on.

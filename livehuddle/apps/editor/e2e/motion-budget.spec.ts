@@ -95,7 +95,7 @@ async function toggle(page: Page, name: string): Promise<void> {
 }
 
 async function tourTheChrome(page: Page): Promise<void> {
-  await (await paletteTile(page, 'Add Chair')).click();
+  await (await paletteTile(page, 'Chair')).click();
   await page.locator('[data-canvas-a11y-root]').click({ position: { x: 520, y: 360 } });
   const square = page.getByRole('img', { name: 'Chair', exact: true });
   await expect(square).toHaveCount(1);

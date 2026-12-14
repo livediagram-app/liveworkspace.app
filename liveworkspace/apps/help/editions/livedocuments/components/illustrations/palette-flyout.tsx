@@ -22,7 +22,7 @@ export function Flyout({
   item,
   blurb,
   count,
-  footer = 'Click to add one, or drag it onto the canvas.',
+  footer = 'Click one, then click to drop or drag to draw it. Or drag it straight onto the canvas.',
   children,
 }: {
   x: number;

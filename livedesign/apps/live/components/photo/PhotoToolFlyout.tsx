@@ -160,7 +160,6 @@ export function PhotoToolFlyout({ photo }: { photo: PhotoEditorView }) {
           icon={<Icon />}
           title={name}
           tagline={tagline}
-          wrap
           aside={
             tool && !transform ? (
               <button

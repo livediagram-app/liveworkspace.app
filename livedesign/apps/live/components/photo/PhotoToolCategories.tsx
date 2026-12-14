@@ -151,7 +151,6 @@ function CategoryFlyoutCard({
           })()}
           title={category.name}
           tagline={category.tagline}
-          wrap
           count={groups.reduce((n, g) => n + g.tools.length, 0)}
         />
         <div className="flex flex-col gap-1 p-2.5" onPointerLeave={() => setPointed(null)}>

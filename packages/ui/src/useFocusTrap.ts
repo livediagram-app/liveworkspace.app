@@ -170,7 +170,9 @@ export function useFocusTrap(
       // a confirm it raised began with <body>); else the modal now on top, so focus stays in what is still open.
       const top = topModal(document);
       const target = back?.isConnected && back !== document.body ? back : top !== node ? top : null;
-      target?.focus?.({ preventScroll: true });
+      // Placed, not chosen: the opener's hint stays shut as focus returns to it, or the footer's Settings card opened
+      // over the zoom controls after Escape closed Settings (focus-origin.ts, Work Tracker 1797).
+      if (target) placeFocus(target, { preventScroll: true });
     };
   }, [ref, active, initial, opener]);
 }

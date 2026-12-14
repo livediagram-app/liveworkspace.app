@@ -33,10 +33,23 @@ type BottomSheetProps = Omit<HTMLAttributes<HTMLDivElement>, 'className' | 'styl
   // view above the sheet (lib/sheet-cover.ts, docs/specs/007-editor/editor-app.md "A menu sheet keeps its element
   // in view"). Left out, the sheet moves nothing.
   keepInView?: (() => ScreenRect | null) | null;
+  // A dim scrim over the page behind it, as every phone drawer has (PhoneDrawer): a menu that stands for a whole
+  // surface (the tab menu) rather than one element. A tap on it slides the sheet out and closes it. Left off, the page
+  // stays at full strength (an element's menu keeps its element in plain view).
+  scrim?: boolean;
 };
 
 export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(function BottomSheet(
-  { onClose, children, zClassName, flush = false, closing = false, keepInView = null, ...rest },
+  {
+    onClose,
+    children,
+    zClassName,
+    flush = false,
+    closing = false,
+    keepInView = null,
+    scrim = false,
+    ...rest
+  },
   ref,
 ) {
   const sheet = useSheetDrag(onClose);
@@ -73,6 +86,18 @@ export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(function
   }, [closing]);
   return (
     <Portal>
+      {scrim ? (
+        <div
+          aria-hidden
+          data-bottom-sheet-scrim=""
+          // The press ends here: the canvas under it never sees it. It closes on the click, sliding out as a swipe does.
+          onPointerDown={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => dismiss(node.current)}
+          onContextMenu={(e) => e.preventDefault()}
+          className={`fixed inset-0 ${zClassName} cursor-default bg-slate-900/30 motion-safe:animate-fade-in dark:bg-slate-950/55`}
+        />
+      ) : null}
       <div
         ref={setRef}
         data-bottom-sheet=""

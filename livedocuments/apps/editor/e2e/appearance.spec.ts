@@ -66,7 +66,7 @@ test.describe('Appearance', () => {
     // what it is drawn in is entirely the ink of the paper under it: the page's own dark
     // background, whatever the appearance.
     const square = page.getByRole('img', { name: 'Square', exact: true });
-    await (await paletteTile(page, 'Add Square')).click();
+    await (await paletteTile(page, 'Square')).click();
     await page.locator(CANVAS).click({ position: await onPage(page, 0.3, 0.25) });
     await expect(square).toHaveCount(1);
     await expect

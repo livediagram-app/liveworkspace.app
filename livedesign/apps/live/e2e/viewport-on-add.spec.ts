@@ -27,7 +27,7 @@ test.describe('Viewport on add', () => {
     const canvas = page.locator(CANVAS);
     const box = (await canvas.boundingBox())!;
     const drop = { x: 200, y: 260 };
-    await (await paletteTile(page, 'Add Square')).dragTo(canvas, { targetPosition: drop });
+    await (await paletteTile(page, 'Square')).dragTo(canvas, { targetPosition: drop });
     const square = canvas.getByRole('img', { name: 'Square', exact: true });
     await expect(square).toHaveCount(1);
     // Past the frame the entry fit used to land on.
@@ -47,7 +47,7 @@ test.describe('Viewport on add', () => {
     const contents = (await page.locator('[data-contents-sidebar]').boundingBox())!;
     const shows = contents.x + contents.width - box.x;
     await (
-      await paletteTile(page, 'Add Square')
+      await paletteTile(page, 'Square')
     ).dragTo(canvas, { targetPosition: { x: shows + 80, y: box.height - 80 } });
     await page.keyboard.press('Escape');
     // Let the autosave land before reloading.

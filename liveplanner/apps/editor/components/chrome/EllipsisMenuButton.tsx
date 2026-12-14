@@ -18,6 +18,7 @@ export function EllipsisMenuButton({
   deleteWarning,
   canClearContent,
   locked,
+  title,
   folders,
   currentFolder,
   onMoveToFolder,
@@ -47,6 +48,8 @@ export function EllipsisMenuButton({
   deleteWarning?: string | undefined;
   canClearContent: boolean;
   locked: boolean;
+  // The tab's name, heading the menu's phone sheet.
+  title?: string;
   folders: TabFolderListProps['folders'];
   currentFolder: string | null;
   onMoveToFolder: TabFolderListProps['onMoveToFolder'];
@@ -97,6 +100,7 @@ export function EllipsisMenuButton({
             onExport={onExport}
             onToggleLock={onToggleLock}
             locked={locked}
+            title={title}
             folders={folders}
             currentFolder={currentFolder}
             onMoveToFolder={onMoveToFolder}
