@@ -611,9 +611,12 @@ export class DocumentRoom extends DurableObject<Env> {
     return siteAddressIn(this.state.storage, op);
   }
 
-  // A public site's read (publishing/published-reads.ts): from the published snapshot alone.
+  // A public site's read (publishing/published-reads.ts): from the published snapshot alone. A knowledgebase in the
+  // Trash or archived answers none, its snapshot kept for a restore (docs/specs/030-knowledgebase/publishing.md
+  // "Put away", blueprint P20a).
   async publishedRead(documentId: string, read: PublishedRead): Promise<PublishedAnswer> {
     this.bindDocument(documentId);
+    if (this.standing.putAway) return { status: 'none' };
     return readPublished(this.requireEnv(), documentId, read);
   }
 
