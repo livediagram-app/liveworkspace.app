@@ -6,12 +6,10 @@ import type { CrossAppChain } from '@liveworkspace/index-client';
 import type {
   AutomationClock,
   AutomationIf,
-  AutomationOutgoing,
   AutomationPerson,
   AutomationRule,
   AutomationRuleBody,
   AutomationRun,
-  AutomationWait,
 } from '../types';
 
 // What an app calls the thing its rules belong to, as its copy says it.
@@ -93,15 +91,6 @@ export type ItemAddTab = { kind: 'add_tab'; template: string; name: string };
 // `tab`: 'run' for the run's own tab, a tab's id, or absent for the whole item.
 export type ItemSummarise = { kind: 'ai'; task: 'summarise'; tab?: string };
 export type ItemIf = AutomationIf<ItemPart, ItemPart>;
-export type ItemSharedStep =
-  | ItemTakeSnapshot
-  | ItemRevertSnapshot
-  | ItemEmail
-  | ItemAddTab
-  | ItemSummarise
-  | ItemIf
-  | AutomationWait
-  | AutomationOutgoing;
 
 // The event kind the SQL triggers stand for an edit by (never queued: it stamps `automation_edits`).
 export const ITEM_EDIT_EVENT = 'edit';
