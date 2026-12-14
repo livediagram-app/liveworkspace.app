@@ -13,8 +13,9 @@ import { redactCommentAuthorIds } from '../comments';
 import type { ShareRole } from '@liveworkspace/api-schema/share-links';
 
 type Reader = {
-  // The resolved caller.
-  owner: string;
+  // The resolved caller, or null for a link visitor with no identity (docs/specs/015-api/api.md), who reads only
+  // their share's view.
+  owner: string | null;
   documentOwnerId: string;
   grant: { role: ShareRole; community: boolean };
 };

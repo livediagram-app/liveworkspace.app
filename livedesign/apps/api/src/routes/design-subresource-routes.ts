@@ -6,7 +6,7 @@ import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { redactCommentAuthorIds } from '../comments';
 import { deleteTabRow, getDesign, getDesignForSave, getTab } from '../db';
 import { indexFor } from '../index-service';
-import { conflict, forbidden, json, noContent, notFound } from '../responses';
+import { conflict, forbidden, json, missingAuth, noContent, notFound } from '../responses';
 import { tabEtag } from '@livedesign/api-schema';
 import { handlePhotoBlobRoutes } from './photo-blob-routes';
 import { handleTabPut, refuseTokenTabPut } from './tab-put-route';
@@ -107,17 +107,20 @@ export async function handleDesignSubresources(ctx: DesignRouteContext): Promise
       const refused = refuseTokenTabPut(ctx, id, tabId);
       if (refused) return refused;
     }
-    const owner = requireOwner(ctx);
-    if (owner instanceof Response) return owner;
+    // A read needs only a grant: a link visitor with no identity (docs/specs/015-api/api.md) reads with its share code
+    // alone, as a page in a frame (which never hands off for a guest token) and anyone whose guest handoff failed do.
+    // Every write needs a caller.
+    const caller = ctx.resolveOwner();
+    if (caller === null && request.method !== 'GET') return missingAuth();
     // A save reads only what it needs of the design, in one query (getDesignForSave): it runs on
     // every autosave.
-    if (request.method === 'PUT') {
+    if (request.method === 'PUT' && caller !== null) {
       const saving = await getDesignForSave(env, id);
       if (!saving) return missingDesign(ctx, id);
       // Owner or edit-role share visitor only, and a tab-scoped visitor on their own tab only.
       const allowed = await gateEdit(ctx, id, saving.ownerId, saving.teamId, tabId);
       if (!allowed) return deniedEdit(ctx, id, tabId);
-      return handleTabPut(ctx, saving, tabId, owner);
+      return handleTabPut(ctx, saving, tabId, caller);
     }
     const existing = await getDesign(env, id);
     if (!existing) return missingDesign(ctx, id);
@@ -138,7 +141,7 @@ export async function handleDesignSubresources(ctx: DesignRouteContext): Promise
       const tab = await getTab(env, id, tabId);
       if (!tab) return notFound();
       // An agent's read shows it on this tab (docs/specs/024-agents/agent-presence.md "Presence").
-      refreshAfterRead(ctx, existing, tabId, owner);
+      if (caller !== null) refreshAfterRead(ctx, existing, tabId, caller);
       // Blank other people's comment author ids before handing the tab
       // to a non-owner: a visitor should only ever see their OWN author
       // id (so they can delete-own), never another participant's owner
@@ -148,18 +151,21 @@ export async function handleDesignSubresources(ctx: DesignRouteContext): Promise
       // A Community visitor gets the tab without its conversation or its people
       // (docs/specs/025-community/community.md "Viewing a post's design").
       const safe =
-        owner === existing.ownerId
+        caller === existing.ownerId
           ? tab
           : grant.community
             ? // Nor which other item a connected tab stands for (connected-tabs.md).
               { ...redactTabForCommunity(tab), connection: undefined }
             : // A Viewer reads names, not other people's ids (share-roles.md "Ids a Viewer sees").
               peopleForReader(
-                { ...tab, elements: redactCommentAuthorIds(tab.elements, owner) },
+                { ...tab, elements: redactCommentAuthorIds(tab.elements, caller) },
                 grant.role,
-                owner,
+                caller,
               );
-      if (view) return answerTabView(ctx, view, existing, safe, owner);
+      // A view may read the caller's own selection, so it needs a caller.
+      if (view) {
+        return caller === null ? missingAuth() : answerTabView(ctx, view, existing, safe, caller);
+      }
       // The revision as a weak ETag too (docs/specs/024-agents/agent-changesets.md "The tab
       // revision", CS5): what an agent read, for its changeset base.
       return json({ tab: safe }, { headers: { ETag: tabEtag(tab.rev) } });
