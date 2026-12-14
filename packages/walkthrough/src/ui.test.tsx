@@ -601,7 +601,7 @@ describe('recording', () => {
       }),
     );
     const start = server.requests.find((r) => r.init?.method === 'POST')!;
-    const body = JSON.parse(String(start.init!.body)) as {
+    const body = JSON.parse(start.init!.body as string) as {
       title: string;
       author: string;
       events: WalkthroughEvents;
@@ -836,7 +836,7 @@ describe('recording, beyond the canvas', () => {
     fireEvent.click(screen.getByRole('button', { name: /Finish/ }));
     await waitFor(() => expect(server.requests.some((r) => r.init?.method === 'PUT')).toBe(true));
     const start = server.requests.find((r) => r.init?.method === 'POST')!;
-    const { events } = JSON.parse(String(start.init!.body)) as { events: WalkthroughEvents };
+    const { events } = JSON.parse(start.init!.body as string) as { events: WalkthroughEvents };
     expect(events).toMatchObject({ screen: true, hidden: [], events: [] });
     expect(presenterCss()).toBe('');
   });
@@ -996,7 +996,10 @@ describe('recording, beyond the canvas', () => {
       await waitFor(() => expect(report).not.toBeNull());
       return {
         server,
-        send: (sent: number, total: number) => act(() => report!(sent, total)),
+        send: (sent: number, total: number) =>
+          act(async () => {
+            report!(sent, total);
+          }),
         answer: (res: Response) => act(async () => answer(res)),
       };
     }

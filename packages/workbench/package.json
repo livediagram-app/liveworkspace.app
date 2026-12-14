@@ -1130,7 +1130,6 @@
     "./components/canvas/RemoveBackgroundBar": "./src/components/canvas/RemoveBackgroundBar.tsx",
     "./components/palette/RemoveBackgroundTile": "./src/components/palette/RemoveBackgroundTile.tsx",
     "./hooks/canvas/useRemoveBackground": "./src/hooks/canvas/useRemoveBackground.ts",
-    "./hooks/editor/document-visibility-store": "./src/hooks/editor/document-visibility-store.ts",
     "./hooks/editor/find-shortcut": "./src/hooks/editor/find-shortcut.ts",
     "./lib/action-note-open": "./src/lib/action-note-open.ts",
     "./lib/article/article-caret": "./src/lib/article/article-caret.ts",

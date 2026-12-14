@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeGoogle, fakePngBase64Url } from '@liveworkspace/fake-google';
+import { FakeGoogle, fakePngBase64Url } from '../fake-google';
 import { sentUrl } from '@liveworkspace/vitest-config/sent-request';
 import { DRIVE_FOLDER_MIME, DRIVE_MULTIPART_MAX_BYTES } from '../constants';
 import { APP_FILE_FORMATS } from '../formats';

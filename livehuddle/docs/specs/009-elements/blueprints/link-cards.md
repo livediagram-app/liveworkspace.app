@@ -29,9 +29,6 @@ Scope, by file:
 | `apps/editor/components/canvas/useBoxedElementGestures.ts`                     | Double-click → `onEditLink`                                                                                               |
 | `apps/editor/components/canvas/EditorCanvasHost.tsx`                           | `onEditLink={isReadOnly ? undefined : setLinkPickerOpenForId}`                                                            |
 | `apps/editor/components/dialogs/LinkPickerDialog.tsx`                          | The shared link editor                                                                                                    |
-| `apps/editor/components/palette/tile-defs/media-tiles.tsx`                     | `tools:link-card` tile                                                                                                    |
-| `apps/editor/app/document/[id]/useElementCreation.ts`                          | `addLinkCard`: arms the draw gesture                                                                                      |
-| `apps/editor/hooks/canvas/useShapeDrawing.ts`                                  | Commit: `track('Element', 'Added', 'LinkCard')`                                                                           |
 | `apps/editor/lib/search.ts`                                                    | Palette search entry                                                                                                      |
 
 ## Domain and naming
@@ -57,9 +54,8 @@ element), "scrape" (say unfurl), "thumbnail" for the banner.
 States of one card: **empty** (no `link`) → **linked, unfurling** (url link, no matching meta) →
 **linked, previewed** (`meta.url === link.url`). A non-URL link is **linked** with no preview.
 
-1. **Create.** `addLinkCard` arms `beginDraw({ type: 'link-card' })` unless `editsBlocked`. A tap
-   drops `createLinkCard` (280×120); a drag sizes it. `commitDraw` tracks
-   `track('Element', 'Added', 'LinkCard')`.
+1. **Create.** Nothing in the editor adds one ([Media](../../002-project-scope/not-in-livehuddle.md#media-image-and-link-card)):
+   no palette tile, no draw intent. `createLinkCard` (280×120) stays the element's factory.
 2. **Edit the link.** Double-click (`useBoxedElementGestures`) calls `onEditLink(id)`, which opens
    `LinkPickerDialog`; view role passes no `onEditLink`. The context menu's Link section offers
    set, change and remove. The picker stores `normaliseUrl(raw)` (`http`, `https`, `mailto`).
@@ -232,8 +228,7 @@ export function apiUnfurl(url: string): Promise<UnfurlResult | null>;
 - **Linked**: banner (OG image `object-cover`, else slate gradient with a globe), then the info row:
   16 px favicon or glyph, title (12 px semibold, `line-clamp-2`, `textColor`), destination (10 px,
   truncated), and a right arrow that nudges on hover when followable.
-- **Palette**: `tools:link-card`, "Add Link Card", Behaviour group, "move" tile group; draw banner
-  "Click to drop or drag to draw a link card" ("Tap to drop …" on a phone).
+- **Palette**: none; a stored card keeps its name ("Link card") and glyph group from `lib/element-names.ts`.
 - **Export**: rect with `rx` 6 and the card's fill and stroke, no text (D56).
 
 ## Accessibility

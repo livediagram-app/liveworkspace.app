@@ -77,6 +77,7 @@ export function useSnapshots(
 
   useEffect(() => {
     live.current = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- refresh sets state only once the list is answered (after an await)
     void refresh();
     return () => {
       live.current = false;

@@ -75,12 +75,6 @@ export function agentRowDetail(row: Pick<Participant, 'statusLine'>): string {
   return row.statusLine ?? AGENT_AT_WORK;
 }
 
-// The rows of a tab without its agent rows: what a head count, a roll call or the Collaborators count
-// reads.
-export function withoutAgentRows(rows: readonly Participant[]): Participant[] {
-  return rows.filter((row) => !row.agent);
-}
-
 // What an agent's own row is called (docs/specs/024-agents/agent-presence.md "Presence"): "Webber's Agent".
 export function agentRowName(ownerName: string): string {
   return `${ownerName}'s Agent`;

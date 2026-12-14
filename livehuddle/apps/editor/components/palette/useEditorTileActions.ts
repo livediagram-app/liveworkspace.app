@@ -9,8 +9,7 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import type { PaletteTileActions } from './PaletteTileGrid';
 
 export function useEditorTileActions(): PaletteTileActions {
-  const { addShape, addSticker, beginRoomWalls, addImage, addLinkCard, addAvatar } =
-    useEditorContext();
+  const { addShape, addSticker, beginRoomWalls, addImage, addAvatar } = useEditorContext();
   const byComponent = {
     avatar: addAvatar,
   } as const;
@@ -19,7 +18,6 @@ export function useEditorTileActions(): PaletteTileActions {
     beginRoomWalls: () => beginRoomWalls(),
     beginWallLine: () => beginRoomWalls('wall-line'),
     addImage: () => addImage?.(),
-    addLinkCard,
     addSticker,
     addComponent: (kind) => byComponent[kind](),
     hasImage: !!addImage,

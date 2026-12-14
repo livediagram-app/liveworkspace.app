@@ -4,7 +4,7 @@
 // each frame the timeline says where the tab, the slide, the camera and the pointer stand, and the canvas follows. A
 // pan, zoom or press of the viewer's own pauses it and leaves the view with them until Resume.
 
-import { CloseIcon, HoverCard, useEscape } from '@liveworkspace/ui';
+import { CloseIcon, HoverCard, Tooltip, useEscape } from '@liveworkspace/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { contentOf, elementBox, screenPoint, sizeOf } from '../bridge';
 import type { WalkthroughHost } from '../host';
@@ -362,14 +362,16 @@ function PlayerBar({
             style={{ width: `${(Math.min(time, span) / span) * 100}%` }}
           />
           {marks.map((m) => (
-            <span
-              key={`${m.kind}-${m.t}`}
-              title={m.label}
-              className={`absolute h-2.5 w-0.5 -translate-x-1/2 rounded-full ${
-                m.kind === 'tab' ? 'bg-slate-500 dark:bg-slate-300' : 'bg-brand-400'
-              }`}
-              style={{ left: `${(m.t / span) * 100}%` }}
-            />
+            <Tooltip key={`${m.kind}-${m.t}`} label={m.label}>
+              <span
+                role="img"
+                aria-label={m.label}
+                className={`absolute h-2.5 w-0.5 -translate-x-1/2 rounded-full ${
+                  m.kind === 'tab' ? 'bg-slate-500 dark:bg-slate-300' : 'bg-brand-400'
+                }`}
+                style={{ left: `${(m.t / span) * 100}%` }}
+              />
+            </Tooltip>
           ))}
           <input
             type="range"
