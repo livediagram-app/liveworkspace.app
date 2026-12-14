@@ -58,7 +58,7 @@ export {
 
 export function connectRoom(
   documentId: string,
-  // `key` is the document-write id (docs/specs/012-collaboration/participant-responses.md), relayed to peers verbatim so
+  // `key` is the document-write id (livediagram/docs/specs/012-collaboration/participant-responses.md), relayed to peers verbatim so
   // an answer saved on the document can be joined back to the person in the
   // roster. The room OVERRIDES `id` with its own per-socket presence id
   // (docs/specs/015-api/public-api-and-tokens.md §6), which is why the two are separate fields.

@@ -4,10 +4,10 @@
 // (palette-layouts) with the body it swaps in. Lifted out of the old CommandPalette, which was 562 lines with this inline as
 // its largest single expression.
 //
-// A function rather than a const because Icons (which holds the stickers too) is a SEARCHABLE
-// catalogue whose body needs its query, results and add-handlers. The rest need only the shared
-// pendingDraw + tile actions, so the Icons deps arrive as their own small bundle instead of loose
-// parameters.
+// A function rather than a const because two are SEARCHABLE catalogues (Icons, which holds the
+// stickers too, and Technology) whose bodies need their query, results and add-handlers. The rest
+// need only the shared pendingDraw + tile actions, so those two arrive as their own small bundles
+// instead of loose parameters.
 //
 // Order IS layout: the category bar draws the categories in the layout's order, with a divider
 // where `group` (the band) changes.
@@ -15,6 +15,7 @@
 import { LibraryPaletteTab } from '@liveworkspace/workbench/components/library/LibraryPaletteTab';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
+import { TechPickerTab } from '@/components/palette/TechPickerTab';
 import {
   PaletteDataTab,
   PaletteMediaTab,
@@ -38,6 +39,10 @@ type IconDeps = Pick<
   iconQuery: string;
   setIconQuery: (q: string) => void;
 };
+type TechDeps = Pick<
+  ComponentProps<typeof TechPickerTab>,
+  'addTechIcon' | 'techQuery' | 'setTechQuery' | 'techResults'
+>;
 
 export function paletteCategoryTabs(
   deps: {
@@ -47,7 +52,8 @@ export function paletteCategoryTabs(
     tileActions: PaletteTileActions;
     // Places an item from the Library.
     insertLibraryItem: (item: LibraryInsertItem<unknown>) => void;
-  } & IconDeps,
+  } & IconDeps &
+    TechDeps,
 ) {
   const {
     categories,
@@ -61,6 +67,10 @@ export function paletteCategoryTabs(
     loading: iconCatalogsLoadedInverse,
     addSticker,
     stickerResults,
+    addTechIcon,
+    techQuery,
+    setTechQuery,
+    techResults,
   } = deps;
   // The Icons body takes `loading`; the caller holds the loaded flag.
   const iconCatalogsLoaded = !iconCatalogsLoadedInverse;
@@ -85,6 +95,16 @@ export function paletteCategoryTabs(
             iconResults={iconResults}
             stickerResults={stickerResults}
             stickers={!!c.stickers}
+            loading={!iconCatalogsLoaded}
+          />
+        );
+      case 'technology':
+        return (
+          <TechPickerTab
+            addTechIcon={addTechIcon}
+            techQuery={techQuery}
+            setTechQuery={setTechQuery}
+            techResults={techResults}
             loading={!iconCatalogsLoaded}
           />
         );

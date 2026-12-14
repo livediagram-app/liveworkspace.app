@@ -2,8 +2,8 @@ import type { BoxedElement } from './index';
 import { isRetiredElement, retiredElementName } from './retired-kinds';
 
 // The one-line name a boxed element goes by in a LIST of elements: the
-// Collaborate Panel's rows (docs/specs/012-collaboration/assigned-actions.md §5) and the Inbox's rows
-// (docs/specs/013-workspace/inbox.md), both of which name the element an action or comment
+// Collaborate Panel's rows (livediagram/docs/specs/012-collaboration/assigned-actions.md §5) and the Inbox's rows
+// (livediagram/docs/specs/013-workspace/inbox.md), both of which name the element an action or comment
 // thread hangs off. Shared so the in-editor panel and the api worker's
 // collaboration index cannot disagree on what a row is called.
 //

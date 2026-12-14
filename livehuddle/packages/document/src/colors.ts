@@ -209,7 +209,7 @@ export function defaultTextColor(element: BoxedElement, surface: CanvasSurface =
 
 // The ink a plain shape wears when it carries no colour of its own, on the
 // given paper: what the Default scheme's elements look like, and so what a
-// "theme default" swatch shows there (docs/specs/008-canvas/quick-style-panel.md). Any kind without a skin of its
+// "theme default" swatch shows there (livediagram/docs/specs/008-canvas/quick-style-panel.md). Any kind without a skin of its
 // own (behaviourSkin) wears it; an icon is one.
 const PLAIN_SHAPE: ShapeElement = {
   id: '',
@@ -545,7 +545,7 @@ export function supportsBorderControls(element: Element): boolean {
 // dropping a palette icon on it (or adding one while it's selected) folds
 // the glyph INTO it. Regular shapes only: the dedicated `icon` shape IS a
 // glyph, and a `stack` is a container you place elements INSIDE,
-// not decorate (docs/specs/009-elements/annotations.md). An icon dropped on those becomes a
+// not decorate (livediagram/docs/specs/009-elements/annotations.md). An icon dropped on those becomes a
 // standalone `icon` element instead of attaching. One predicate so all
 // three fold paths (palette drag-drop, add-while-selected, drag an
 // existing icon onto a shape) agree.

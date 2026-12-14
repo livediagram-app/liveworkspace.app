@@ -13,7 +13,7 @@ walk out of.
 ## Where it lives
 
 In the palette's **Rooms** category, after the Room and the Room Builder: the **Corridor** tile. Like the Room tile it
-opens its types as presets ([Card presets](card.md#card-presets)); each places, drags and previews as a Room does.
+opens its types as presets ([Card presets](../../../../livediagram/docs/specs/009-elements/card.md#card-presets)); each places, drags and previews as a Room does.
 Editors only (see [Share roles](#share-roles)).
 
 ## The element

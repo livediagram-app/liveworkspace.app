@@ -15,6 +15,7 @@ import {
   IconsTabIcon,
   MediaTabIcon,
   ShapesTabIcon,
+  TechTabIcon,
   WriteTabIcon,
 } from '@livedocuments/ui';
 
@@ -41,7 +42,8 @@ export const PALETTE_CATEGORIES: {
     id: 'shapes',
     label: 'Shapes',
     group: 0,
-    description: 'Square, circle, diamond, and the flowchart shape vocabulary.',
+    description:
+      'Square, circle, diamond and the flowchart shape vocabulary, then the polygon, arrow and line you place by hand.',
     icon: <ShapesTabIcon />,
   },
   {
@@ -84,6 +86,14 @@ export const PALETTE_CATEGORIES: {
     group: 2,
     description: 'Single-colour glyphs for any idea.',
     icon: <IconsTabIcon />,
+  },
+  {
+    id: 'technology',
+    label: 'Tech',
+    group: 2,
+    description:
+      'Full-colour AWS, Azure, Cloudflare, Firebase, and generic-infrastructure icons for system-architecture diagrams.',
+    icon: <TechTabIcon />,
   },
   {
     id: 'media',

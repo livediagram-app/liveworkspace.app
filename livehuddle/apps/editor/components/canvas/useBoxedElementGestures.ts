@@ -76,7 +76,7 @@ export function useBoxedElementGestures({
     }
     heldRef.current = false;
     // Every press below is the element's, so it stops here, except one that pans through to the canvas.
-    // The double-press rule (docs/specs/008-canvas/arrow-bending.md): the second press of a
+    // The double-press rule (livediagram/docs/specs/008-canvas/arrow-bending.md): the second press of a
     // double-click never drags; the dblclick that follows edits.
     const verdict = pressLedger.press({
       id: element.id,
@@ -150,7 +150,7 @@ export function useBoxedElementGestures({
       return;
     }
     // A link card has no inline label: double-click opens the link picker to set / change its URL
-    // (docs/specs/009-elements/link-cards.md).
+    // (livediagram/docs/specs/009-elements/link-cards.md).
     if (element.type === 'link-card') {
       onEditLink?.(element.id);
       return;

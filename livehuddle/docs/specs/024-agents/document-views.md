@@ -12,7 +12,7 @@
 > the REST API is the only front door. Where this file names the MCP or the CLI, it records livediagram's front
 > doors over the same engine, where this design came from; their wire values (`mcp`, `cli`) still parse.
 
-**Status: built**, the `lint` view answered by the [diagram lint](diagram-lint.md). livehuddle has no `diff` view:
+**Status: built**, the `lint` view answered by the [diagram lint](../../../../livediagram/docs/specs/024-agents/diagram-lint.md). livehuddle has no `diff` view:
 livediagram's CLI computes it from its read copies, and with no CLI here the view and its JSON shape are gone (Work
 Tracker 652). The api still names `diff` only to refuse it.
 
@@ -89,7 +89,7 @@ The example is abridged; a real outline prints every element.
 | `comments`    | What are people saying?      | Open threads with their element's ref and label, every comment in full                                                                                         |
 | `show <ref>`  | Everything about one element | Every field, plus its arrows in and out; or `selected`                                                                                                         |
 | `find <text>` | Where is this?               | Matching elements, each on its outline line                                                                                                                    |
-| `lint`        | Is the drawing sound?        | The [lint](diagram-lint.md) findings, refs first                                                                                                               |
+| `lint`        | Is the drawing sound?        | The [lint](../../../../livediagram/docs/specs/024-agents/diagram-lint.md) findings, refs first                                                                 |
 
 Every view opens with a header line naming the tab, its counts and its `rev`, so a later write can carry it as a
 base. Every view takes `--json` for the same data as JSON; the stored tab itself is `--raw`.

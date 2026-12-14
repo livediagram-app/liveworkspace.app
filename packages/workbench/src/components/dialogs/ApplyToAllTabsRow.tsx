@@ -4,7 +4,7 @@
 // each product): one grouped settings row, iOS style, that puts this tab's style on every tab of the document. An
 // Editor's only; the dialog leaves it out for anyone else. With one tab there is nothing to align, so it shows nothing.
 // The note names locked tabs only in an app that locks them (`tabLocks`, on unless the app says otherwise: livehuddle
-// has no tab locks, livehuddle/docs/specs/011-theme/canvas-and-theme-dialog.md "Apply to All Tabs").
+// has no tab locks, livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md "Apply to All Tabs").
 import { Glyph } from '@liveworkspace/ui';
 
 export function ApplyToAllTabsRow({

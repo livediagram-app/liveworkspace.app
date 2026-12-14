@@ -8,7 +8,7 @@
 // bullet. Both toolbars host this same control so the label editor and the
 // note editor describe a line the same way; only their apply SCOPE differs
 // (the label's collapsed caret means the whole text, the note's means the
-// line — docs/specs/009-elements/rich-text-notes.md), and that lives in each editor's session, not here.
+// line, livediagram/docs/specs/009-elements/rich-text-notes.md), and that lives in each editor's session, not here.
 
 import type { ListStyle, RunHeading } from '@livehuddle/document';
 import {

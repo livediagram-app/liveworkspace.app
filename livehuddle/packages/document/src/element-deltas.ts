@@ -61,7 +61,7 @@ export type ElementDelta =
   | { kind: 'comment-remove'; commentId: string }
   | { kind: 'comment-rekey'; from: string; to: string }
   | { kind: 'comment-resolve'; resolved: boolean }
-  // One person's reaction on one comment, on or off (docs/specs/012-collaboration/comment-reactions.md): `by` is
+  // One person's reaction on one comment, on or off (livediagram/docs/specs/012-collaboration/comment-reactions.md): `by` is
   // their collab key, `name` the name they react under (the room stamps both from the sender's presence).
   | {
       kind: 'comment-react';
@@ -106,11 +106,11 @@ export function isComment(value: unknown): value is Comment {
     typeof c.createdAt === 'number' &&
     typeof c.authorName === 'string' &&
     typeof c.authorColor === 'string' &&
-    // Mentions (docs/specs/012-collaboration/comment-mentions.md), when present, are a bounded list; their
+    // Mentions (livediagram/docs/specs/012-collaboration/comment-mentions.md), when present, are a bounded list; their
     // fields are cleaned server-side (sanitizeMentions) before they persist.
     (c.mentions === undefined ||
       (Array.isArray(c.mentions) && c.mentions.length <= MENTIONS_MAX)) &&
-    // Reactions (docs/specs/012-collaboration/comment-reactions.md), when present, are the bounded list.
+    // Reactions (livediagram/docs/specs/012-collaboration/comment-reactions.md), when present, are the bounded list.
     isCommentReactions(c.reactions)
   );
 }

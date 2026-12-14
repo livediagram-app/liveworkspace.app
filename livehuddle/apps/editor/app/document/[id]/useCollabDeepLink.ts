@@ -5,7 +5,7 @@ import type { Element } from '@livehuddle/document';
 import { parseCollabDeepLink, type CollabDeepLink } from '@/lib/collab-deep-link';
 import type { TabLoadState } from './editor-page-helpers';
 
-// Consumes an element deep link (docs/specs/013-workspace/inbox.md §1): `#t=<tab>&el=<element>`, from an old email
+// Consumes an element deep link (livediagram/docs/specs/013-workspace/inbox.md §1): `#t=<tab>&el=<element>`, from an old email
 // or Inbox row. Once the pinned tab's elements have loaded, select the element and bring it into view. Its `open=`
 // (action or comments) opens nothing: livehuddle has neither any more (docs/specs/002-project-scope/
 // not-in-livehuddle.md "Comments, actions, links and notes").
@@ -72,7 +72,7 @@ export function useCollabDeepLink({
     const { elementId } = target.at;
     const el = elements.find((e) => e.id === elementId);
     // Deleted since the Inbox loaded: the tab is open, which is
-    // as close as the link can get (docs/specs/013-workspace/inbox.md §1).
+    // as close as the link can get (livediagram/docs/specs/013-workspace/inbox.md §1).
     if (!el || el.type === 'arrow') return;
     arriveAt(el);
   }, [link, hydrated, activeId, activeTabLoadState, elements]);

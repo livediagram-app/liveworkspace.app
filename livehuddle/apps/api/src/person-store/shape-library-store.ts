@@ -1,4 +1,4 @@
-// Shape libraries in a person's store (docs/specs/013-workspace/shape-libraries.md): the reads and writes the
+// Shape libraries in a person's store (livediagram/docs/specs/013-workspace/shape-libraries.md): the reads and writes the
 // PersonStore's RPCs run, over its SQLite. Every row is the one person's, so nothing here filters by owner; the
 // owner id a library reports is the store's person, passed in.
 

@@ -94,7 +94,7 @@ export function documentJoinedEmail(
   };
 }
 
-// docs/specs/012-collaboration/assigned-actions.md: someone assigned the recipient an action on a document element.
+// livediagram/docs/specs/012-collaboration/assigned-actions.md: someone assigned the recipient an action on a document element.
 // Sent to the assignee (a joined teammate of the assigner). Opt-out
 // (notifyActionAssigned). Everything user-influenced here (assigner name,
 // document name, action name, description) is either the assigner's own words
@@ -105,7 +105,7 @@ const ACTION_DESCRIPTION_PREVIEW_CHARS = 200;
 export function actionAssignedEmail(
   env: Env,
   assignerName: string | null,
-  // Null when the assignee cannot open the document (docs/specs/012-collaboration/assigned-actions.md §4): the
+  // Null when the assignee cannot open the document (livediagram/docs/specs/012-collaboration/assigned-actions.md §4): the
   // email names no document and its button opens the Explorer instead of a page they would be refused.
   document: { id: string; name: string } | null,
   actionName: string,
@@ -154,7 +154,7 @@ export function actionAssignedEmail(
   };
 }
 
-// docs/specs/012-collaboration/comment-mentions.md: a teammate @-mentioned the recipient in a comment. The
+// livediagram/docs/specs/012-collaboration/comment-mentions.md: a teammate @-mentioned the recipient in a comment. The
 // author and document name come from server state (the notify-mention route);
 // the quote is the author's own words, escaped and cut at a word.
 export function mentionedEmail(

@@ -128,7 +128,7 @@ type PanelCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 // layout naming them is read like any unknown id, and so is the retired Avatar panel's 'avatar'
 // (docs/specs/008-canvas/avatar-mode.md: the avatar palette replaced it), and the retired AI assistant panel's 'ai'. One panel is NOT always available: it exists only while
 // its mode is running, so it joins and leaves its
-// corner stack rather than sitting in it: 'format' (docs/specs/008-canvas/format-panel.md, what the painter copies).
+// corner stack rather than sitting in it: 'format' (livediagram/docs/specs/008-canvas/format-panel.md, what the painter copies).
 // The retired Eraser panel's 'eraser' is read like any unknown id.
 type PanelId = 'collaborate' | 'minimap' | 'format';
 
@@ -201,5 +201,5 @@ pair fits. Layout reads / reflows are silent.
   cluster popovers, none of which take a corner.
 - [User preferences](user-preferences.md): panel layout is intentionally a **separate,
   device-local** store, not part of the synced preferences blob.
-- [Minimap](../008-canvas/minimap.md): the Minimap's default corner (bottom-left) and its position
+- [Minimap](../../../../livediagram/docs/specs/008-canvas/minimap.md): the Minimap's default corner (bottom-left) and its position
   now flow through this docking system like the other panels.

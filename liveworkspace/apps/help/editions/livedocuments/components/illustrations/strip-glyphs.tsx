@@ -42,6 +42,11 @@ const MEDIA: readonly Prim[] = [
   { t: 'circle', cx: 8.5, cy: 10, r: 1.6 },
   { t: 'path', d: 'm4 16.5 4.5-4 3.5 3 3-2.5 5 4' },
 ];
+const TECH: readonly Prim[] = [
+  { t: 'rect', x: 3, y: 4, w: 18, h: 7, rx: 1.5 },
+  { t: 'rect', x: 3, y: 13, w: 18, h: 7, rx: 1.5 },
+  { t: 'path', d: 'M7 7.5h.01M7 16.5h.01' },
+];
 const DATA: readonly Prim[] = [{ t: 'path', d: 'M5 20V10M12 20V4M19 20v-8' }];
 
 /** The strip's items, as the editor's own names. */
@@ -51,6 +56,7 @@ export type StripItem =
   | 'concepts'
   | 'components'
   | 'icons'
+  | 'technology'
   | 'media'
   | 'data'
   | 'library'
@@ -63,6 +69,7 @@ export const STRIP_GLYPHS: Record<StripItem, { prims: readonly Prim[]; units: nu
   concepts: { prims: CONCEPTS, units: 18 },
   components: { prims: COMPONENTS, units: 18 },
   icons: { prims: ICONS_GLYPH, units: 24 },
+  technology: { prims: TECH, units: 24 },
   media: { prims: MEDIA, units: 24 },
   data: { prims: DATA, units: 24 },
   library: { prims: lucideLibrary, units: 24 },
@@ -76,6 +83,7 @@ export const STRIP_NAMES: Record<StripItem, string> = {
   concepts: 'Concepts',
   components: 'Components',
   icons: 'Icons',
+  technology: 'Tech',
   media: 'Media',
   data: 'Data',
   library: 'Library',

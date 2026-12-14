@@ -95,7 +95,7 @@ describe('isValidElement', () => {
   });
 
   it('accepts a marker\u2019s named colour on a stroke, a shape or a line, rejects any other', () => {
-    // docs/specs/023-draw-mode/draw-mode.md "The colour picker": stored by name.
+    // livediagram/docs/specs/023-draw-mode/draw-mode.md "The colour picker": stored by name.
     const packedPoints = encodeStrokePoints([
       { nx: 0, ny: 0 },
       { nx: 1, ny: 1 },
@@ -125,7 +125,7 @@ describe('isValidElement', () => {
     }
   });
 
-  // docs/specs/023-draw-mode/draw-mode.md "Imported and pasted content": a text box's and a
+  // livediagram/docs/specs/023-draw-mode/draw-mode.md "Imported and pasted content": a text box's and a
   // shape label's stock colour, stored by name.
   it('accepts a named text colour and rejects anything else in its place', () => {
     const text = { id: 't', type: 'text', label: 'Hi', ...box };
@@ -189,7 +189,7 @@ describe('isValidElement', () => {
     );
   });
 
-  it('accepts all sixteen anchors and rejects any other id (docs/specs/008-canvas/arrow-anchors.md)', () => {
+  it('accepts all sixteen anchors and rejects any other id (livediagram/docs/specs/008-canvas/arrow-anchors.md)', () => {
     const arrowTo = (anchor: string) => ({
       id: 'a',
       type: 'arrow',
@@ -324,7 +324,7 @@ describe('mode button validation (docs/specs/009-elements/mode-button.md)', () =
   });
 });
 
-describe('quick-swatch bindings (docs/specs/008-canvas/quick-style-panel.md)', () => {
+describe('quick-swatch bindings (livediagram/docs/specs/008-canvas/quick-style-panel.md)', () => {
   const shape = { id: 's', type: 'shape', shape: 'focus-button', ...box };
   const arrow = {
     id: 'a',

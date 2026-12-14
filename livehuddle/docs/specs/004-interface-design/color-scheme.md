@@ -187,7 +187,7 @@ The wordmark's "live" half is the one vivid note: **emerald-400 `#34d399`** in d
 - **Tinted fills** (`brand-500/10`, `brand-500/15`…) and purely decorative uses (spinners' tracks, glyph strokes on a
   tinted plate, shadows) keep their tokens: the Steel ramp restyles them by itself.
 - **Themed tabs tint on top.** A tab on a colour scheme with an accent retargets the brand ramp (both appearances)
-  and the dark surface stops ([Canvas and theme dialog](../011-theme/canvas-and-theme-dialog.md)); that tint
+  and the dark surface stops ([Canvas and theme dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md)); that tint
   outranks the Steel base by selector, not by stylesheet order, so the Steel palette is only ever what a Default tab
   shows.
 - **Surfaces use the tokens.** The open tab's dark card mixes `var(--color-slate-800)` with `var(--color-slate-600)`

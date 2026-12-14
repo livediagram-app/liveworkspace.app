@@ -58,7 +58,7 @@ export function useElementHelpers(opts: {
     canvasY: number,
     make: (x: number, y: number) => T,
     // `style` dresses the built element last, after the theme colours: style
-    // memory (docs/specs/008-canvas/quick-style-panel.md) for a palette drop.
+    // memory (livediagram/docs/specs/008-canvas/quick-style-panel.md) for a palette drop.
     opts?: {
       edit?: boolean;
       style?: <E extends BoxedElement>(el: E) => E;

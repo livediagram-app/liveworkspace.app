@@ -3,7 +3,7 @@ import { createShape } from './factories';
 import { drawnBounds, supportsRotation } from './rotation';
 import type { BoxedElement, Element } from './index';
 
-// docs/specs/009-elements/blueprints/annotations.md [QD8]: Rotation is hidden for annotations.
+// livediagram/docs/specs/009-elements/blueprints/annotations.md [QD8]: Rotation is hidden for annotations.
 describe('supportsRotation', () => {
   it('lets a boxed element rotate', () => {
     expect(supportsRotation(createShape('focus-button', 0, 0))).toBe(true);

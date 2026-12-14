@@ -74,11 +74,11 @@ write, and they disagree in effect though each is coherent on its own:
 
 - **Presence-class ops** relay from any role (`PRESENCE_OP_KINDS`, `packages/api-schema/src/room-op-kinds.ts`).
   `poll-answer` was placed there on purpose, because "audiences are usually on view links"
-  ([Live poll](../../specs/012-collaboration/live-poll.md#roles)).
+  ([Live poll](../../../../livediagram/docs/specs/012-collaboration/live-poll.md#roles)).
 - **Mutation-class ops** relay only from `edit` (`apps/api/src/document-room/document-room.ts:663`). A dot (`vote`) and every
   `el-delta` (estimate, temperature, Done check, quiz pick, idea) are mutations, so a viewer cannot cast them
   ([Session tools](../../specs/012-collaboration/session-tools.md#roles),
-  [Per-participant responses](../../specs/012-collaboration/participant-responses.md)).
+  [Per-participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md)).
 - **REST doors on `gateRead`** admit a viewer: adding and deleting your own comment, comment pictures, and the Q&A
   board's `add` and `vote` (`apps/api/src/routes/qa-board-routes.ts:63`).
 
@@ -139,7 +139,7 @@ Applied to every tool:
 Three cases worth stating, because they test the rule:
 
 - **A Q&A note is participation, not a comment.** It answers the board's question, is bounded by the board, is
-  run by the facilitator, and can be anonymous ([Q&A board](../../specs/012-collaboration/qa-board.md)). A comment
+  run by the facilitator, and can be anonymous ([Q&A board](../../../../livediagram/docs/specs/012-collaboration/qa-board.md)). A comment
   is none of those.
 - **A checklist tick is editing.** It is one shared value anybody can flip, not one person's answer; it already
   rides an edit-only delta and the share-roles blueprint keeps it there.
@@ -153,7 +153,7 @@ holds today and what a Participant level would expose.
 
 1. **A participant writes somebody else's answer.** The `response` delta carries a client-supplied `participantId`
    (`packages/document/src/element-deltas.ts:45`), and the `vote` op a client-supplied `voter`. Collab keys are
-   published on the roster on purpose ([Per-participant responses](../../specs/012-collaboration/participant-responses.md)).
+   published on the roster on purpose ([Per-participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md)).
    Today only editors can send either, and an editor can rewrite the whole element anyway, so nothing is lost. A
    Participant cannot rewrite the element, so for them the claimed id **is** the boundary: without a check they
    could withdraw a colleague's estimate or move their dots. This is the one hole a Participant level opens, and
@@ -163,7 +163,7 @@ holds today and what a Participant level would expose.
    view link can therefore cast a thousand answers today. The same claimed-key weakness applies to dots and
    responses once participants may send them.
 3. **Identity rotation on the Q&A board.** The Q&A voter id is a hash of the caller's owner id
-   ([Q&A board](../../specs/012-collaboration/qa-board.md)). A guest can obtain a fresh id from `POST /api/guest-id`, so
+   ([Q&A board](../../../../livediagram/docs/specs/012-collaboration/qa-board.md)). A guest can obtain a fresh id from `POST /api/guest-id`, so
    upvotes are one per browser identity, not one per person, and the per-owner write limiter keys on that same id
    ([API app, Rate limiting](../../specs/015-api/api.md#rate-limiting)). That is the honest limit every per-browser
    product has (pattern 5 above); it is worth bounding, not pretending away.
@@ -174,8 +174,8 @@ holds today and what a Participant level would expose.
    compared with Kahoot or Slido, is **removing one participant** without revoking everybody's link. A true Viewer
    level (looks only) shrinks the blast radius of a leaked look-only link to nothing writable.
 5. **Anonymity is against the room, not the wire.** Polls say "not shown against names", never "anonymous", because
-   the relay carries the sender's presence id ([Live poll](../../specs/012-collaboration/live-poll.md#anonymity--what-is-and-isnt-guaranteed));
-   the idea box's `el` op carries `from` ([Idea box](../../specs/012-collaboration/idea-box.md#the-limit-stated-plainly)).
+   the relay carries the sender's presence id ([Live poll](../../../../livediagram/docs/specs/012-collaboration/live-poll.md#anonymity--what-is-and-isnt-guaranteed));
+   the idea box's `el` op carries `from` ([Idea box](../../../../livediagram/docs/specs/012-collaboration/idea-box.md#the-limit-stated-plainly)).
    Slido, by contrast, states its anonymous mode is "truly anonymous"
    ([Participant privacy](https://community.slido.com/setting-up-a-slido-event-82/participant-privacy-set-anonymous-or-named-questions-and-poll-votes-by-default-1609)).
    Nothing about levels changes this; it should not be promised more strongly when participation widens.

@@ -14,7 +14,7 @@ export const { useEditorPreferences } = createEditorPreferences<UserPreferences>
   PREFERENCES_CHANGED_EVENT,
   readUserPreferences,
   fetchUserPreferences,
-  // Arrows always reattach after a move (docs/specs/008-canvas/arrow-anchors.md): the Auto-Attach Arrows
+  // Arrows always reattach after a move (livediagram/docs/specs/008-canvas/arrow-anchors.md): the Auto-Attach Arrows
   // switch left livehuddle (Work Tracker #423, part 4) and its stored value is not read. The drag and nudge
   // handlers keep taking the flag as a ref, so their own tests can still hold it off.
   autoRebindArrowsEnabled: () => true,

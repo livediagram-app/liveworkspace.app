@@ -387,6 +387,7 @@ export function ToolbarPalette(props: Props) {
                   actions={tileActions}
                   pendingDraw={pendingDraw}
                   tabElements={props.tabElements ?? []}
+                  pagesKind={paletteKind}
                 />
               </StripPopover>
             ) : null}

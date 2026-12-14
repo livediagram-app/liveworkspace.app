@@ -118,7 +118,7 @@ export type BoxedExportOptions = {
   // The paper colour under the element, for what cuts through to it (a page's fold).
   paper?: string;
   // A retired element draws its placeholder's dashed outline alone, without its words: a Shape Library preview's
-  // tiles (docs/specs/013-workspace/shape-libraries.md "API", Work Tracker 695).
+  // tiles (livediagram/docs/specs/013-workspace/shape-libraries.md "API", Work Tracker 695).
   retiredOutlines?: boolean;
   // The board's back-wall Doors (back-wall-doors.ts): a room breaks its back band at an open one and draws a shut one
   // in its face, and the Door draws only what moves there. Absent, no room has any (a lone element's export).
@@ -289,7 +289,7 @@ export function describeBoxedExport(
   // ...and sets a one-line label in its medium weight (labelTypographyClass), a sticky's writing at the regular one,
   // so the export paints and wraps at the weight the canvas measured (export-fidelity.md "The rule").
   const weight = multiline ? undefined : LABEL_MEDIUM_WEIGHT;
-  // A Shift-resized text box draws its text scaled (docs/specs/023-draw-mode/draw-mode.md).
+  // A Shift-resized text box draws its text scaled (livediagram/docs/specs/023-draw-mode/draw-mode.md).
   const textScale = el.type === 'text' ? (el.textScale ?? 1) : 1;
   const baseSize = fontSizeFor(el.textSize, multiline) * textScale;
   const richText = (el as { richText?: TextRun[] }).richText;

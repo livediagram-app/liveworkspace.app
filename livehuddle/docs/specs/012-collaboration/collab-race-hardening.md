@@ -17,7 +17,7 @@ Six shared causes; an element that loses a press shows one of these. Each is clo
    every receiver ([Realtime conflict resolution](realtime-conflict-resolution.md)). Two presses on one card inside that window
    overwrite each other.
 2. **Collaborative presses pushed undo history.** `useCollabElements` wrote
-   through `commitTabs`, which pushes an undo step, although [Per-participant responses](participant-responses.md) said it
+   through `commitTabs`, which pushes an undo step, although [Per-participant responses](../../../../livediagram/docs/specs/012-collaboration/participant-responses.md) said it
    must not. Undo re-grafted only comment threads, actions and the timer, so Ctrl+Z withdrew your own answer and anyone else's that had
    arrived since the snapshot, for the whole room.
 3. **The save baseline ignored remote ops.** `lastSavedTabsRef` was not
@@ -67,11 +67,11 @@ applied by the sender and every receiver through the same pure
 - `response`: one participant's answer set, or withdrawn with `null`, keyed
   by `participantKey` (done check, estimate, temperature).
 - `idea`: one anonymous card appended, with the random `id` its poster
-  minted for it (`ideaCardIds`). No author, still ([Idea box](idea-box.md)). The box
+  minted for it (`ideaCardIds`). No author, still ([Idea box](../../../../livediagram/docs/specs/012-collaboration/idea-box.md)). The box
   refuses a card past `IDEA_MAX_CARDS`, at the press and on apply, so a
   full box never fails the tab's validation on save; a card whose id
   the box already holds is a replay, and a no-op. Two posts racing for the
-  last card settle in the room's order ([Idea box](idea-box.md) "Racing for the last card").
+  last card settle in the room's order ([Idea box](../../../../livediagram/docs/specs/012-collaboration/idea-box.md) "Racing for the last card").
 - `check`: one checklist row ticked or unticked. Rows have no ids, so the
   row is named by index AND text; a peer who moved or retitled rows gets the
   row with that text, or nothing. A tick is not undoable.

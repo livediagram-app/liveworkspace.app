@@ -101,8 +101,8 @@ export function describeVariant(
           style: { borderRadius: '4px', ...filterShadow },
         };
       }
-      // Timeline rail (docs/specs/009-elements/timeline.md) + rating (docs/specs/009-elements/rating.md) + charts (docs/specs/009-elements/pie-chart.md) +
-      // code block (docs/specs/009-elements/code-block.md) + checklist (docs/specs/009-elements/checklist.md) paint their own content,
+      // Timeline rail (livediagram/docs/specs/009-elements/timeline-rail.md) + rating (livediagram/docs/specs/009-elements/rating.md) + charts (livediagram/docs/specs/009-elements/pie-chart.md) +
+      // code block (livediagram/docs/specs/009-elements/code-block.md) + checklist (livediagram/docs/specs/009-elements/checklist.md) paint their own content,
       // so the wrapper carries no box border / background — just the
       // selection ring.
       // A portal (docs/specs/009-elements/portal-element.md) is in the same family: its ring IS the element, so
@@ -241,7 +241,7 @@ export function describeVariant(
         },
       };
     }
-    // A bookmark card (docs/specs/009-elements/link-cards.md): fill background + 1px border, rounded; the favicon,
+    // A bookmark card (livediagram/docs/specs/009-elements/link-cards.md): fill background + 1px border, rounded; the favicon,
     // title and image render as the child content (LinkCardView). overflow-hidden clips it to the radius.
     case 'link-card': {
       const ring = `${singleRing('ring-2 ring-brand-200')} ${multiRing}`.trim();

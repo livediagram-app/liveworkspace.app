@@ -37,9 +37,9 @@ once a minute a document, `reportOwnerActivity` from `@liveworkspace/index-app`)
    sent about them"); its send, throttle and template were deleted. The other
    apps keep it.
 4. **Action assigned** (opt-out `notifyActionAssigned`): a teammate assigned
-   the recipient an action ([Assigned actions](../012-collaboration/assigned-actions.md)).
+   the recipient an action ([Assigned actions](../../../../livediagram/docs/specs/012-collaboration/assigned-actions.md)).
 5. **Mentioned** (opt-out `notifyMentions`): a teammate @-mentioned the
-   recipient in a comment ([Comment mentions](../012-collaboration/comment-mentions.md)). Unlike the owner's new-comment email it
+   recipient in a comment ([Comment mentions](../../../../livediagram/docs/specs/012-collaboration/comment-mentions.md)). Unlike the owner's new-comment email it
    quotes the comment (the first 280 characters): the recipient was named in
    it, and the document is in their own team's library.
 

@@ -48,7 +48,7 @@ export const TELEMETRY_CATEGORIES = [
   'Template',
   'Comment',
   'Note',
-  // Assigned actions (docs/specs/012-collaboration/assigned-actions.md): assign / complete / reopen / edit / delete
+  // Assigned actions (livediagram/docs/specs/012-collaboration/assigned-actions.md): assign / complete / reopen / edit / delete
   // on an element's action, plus the popover open. `type` carries the
   // email-checkbox state on create ('EmailOn'/'EmailOff') and the edit
   // flavour on change ('Reassigned'/'Edited') — never action content.
@@ -114,7 +114,7 @@ export const TELEMETRY_CATEGORIES = [
   // first-run Home); 'Opened' with 'Welcome' (the first-run Home shown); 'Loaded' with 'Retry' (a failed read
   // retried). Never a document name or a person.
   'Home',
-  // Inbox (docs/specs/013-workspace/inbox.md): the Explorer's cross-document inbox of open
+  // Inbox (livediagram/docs/specs/013-workspace/inbox.md): the Explorer's cross-document inbox of open
   // actions + comment threads. 'Opened' once per visit; 'Selected' with
   // `type` 'Action' | 'Thread' on a row click (which kind of row sends
   // people back into a document); 'Loaded'/'Retry' when a failed read is
@@ -139,11 +139,11 @@ export const TELEMETRY_CATEGORIES = [
   // 'Local'). Whether people ever come back for a deleted document is the
   // question; never a document or team name.
   'Trash',
-  // Draw mode (docs/specs/023-draw-mode/draw-mode.md), named 'Whiteboard' until its stored
+  // Draw mode (livediagram/docs/specs/023-draw-mode/draw-mode.md), named 'Whiteboard' until its stored
   // history was rewritten (migration 0061): a Whiteboard tab 'Created' (`type` how:
   // 'Template' | 'NewTab' | 'Import'), a pen or the Fill tool 'Selected' ('Main' | 'Second' |
   // 'Third' | 'Path' | 'Fill'), the Fill tool 'Changed' ('FillColour', and 'FillMissed' for a press
-  // that filled nothing, docs/specs/023-draw-mode/fill-tool.md),
+  // that filled nothing, livediagram/docs/specs/023-draw-mode/fill-tool.md),
   // a pen, the eraser mode and the background 'Changed' ('PenColour' | 'PenWidth' |
   // 'PenReset', 'CursorDot' | 'CursorCrosshair', 'EraserStroke' | 'EraserPartial', 'BackgroundPlain' | 'BackgroundDots' |
   // 'BackgroundGrid', 'SnapColours') and shape recognition 'Toggled' ('RecognitionOn' |
@@ -215,7 +215,7 @@ export const TELEMETRY_ACTIONS = [
   'Unlinked',
   'Resolved',
   'Unresolved',
-  // Comment (docs/specs/012-collaboration/comment-mentions.md): a comment was sent with at least one @-mention.
+  // Comment (livediagram/docs/specs/012-collaboration/comment-mentions.md): a comment was sent with at least one @-mention.
   'Mentioned',
   'Imported',
   'Aligned',
@@ -331,7 +331,7 @@ export const isValidTelemetryEvent: (value: unknown) => value is TelemetryEvent 
 export * from './palette-telemetry';
 
 // -----
-// Unfurl (docs/specs/009-elements/link-cards.md) — link-card preview metadata extracted server-side by
+// Unfurl (livediagram/docs/specs/009-elements/link-cards.md), link-card preview metadata extracted server-side by
 // GET /api/unfurl?url=… (the static client can't read cross-origin page
 // HTML). Every field is optional: an unfurl that finds nothing still
 // returns 200 with the resolved url, and the card falls back to the bare

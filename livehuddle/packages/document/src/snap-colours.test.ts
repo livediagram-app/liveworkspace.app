@@ -63,7 +63,7 @@ const arrow = (over: Record<string, unknown> = {}): Element => ({
   ...over,
 });
 
-// docs/specs/023-draw-mode/draw-mode.md "Snap colours".
+// livediagram/docs/specs/023-draw-mode/draw-mode.md "Snap colours".
 describe('snapTabColours', () => {
   it('snaps a shape outline to its stock colour by name', () => {
     const els: Element[] = [shape({ id: 's', strokeColor: '#1971C2' })];

@@ -119,7 +119,7 @@ export function rewriteCommentAuthors(
           // writer's own id on it, which only the author's copy does. What it
           // grants is delete-own over REST, and an edit-role writer can already
           // delete any comment through this very PUT.
-          // Mentions (docs/specs/012-collaboration/comment-mentions.md) lock the same way: nobody retargets
+          // Mentions (livediagram/docs/specs/012-collaboration/comment-mentions.md) lock the same way: nobody retargets
           // someone else's mention after it was sent.
           const claimed = prior.authorId === undefined && c.authorId === writer.id;
           // The words and the time lock the same way for anyone but the comment's author: an
@@ -172,7 +172,7 @@ export function rewriteCommentAuthors(
           ...(writer.agent ?? {}),
         };
       });
-      // Reactions (docs/specs/012-collaboration/comment-reactions.md) are public and an Editor's save may carry
+      // Reactions (livediagram/docs/specs/012-collaboration/comment-reactions.md) are public and an Editor's save may carry
       // anyone's (they reached it live), so they pass, cleaned: a malformed one never reaches D1 or a peer.
       const comments = sanitised.map((c) =>
         commentWithReactions(c as Comment, cleanReactions((c as Comment).reactions)),

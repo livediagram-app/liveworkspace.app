@@ -44,7 +44,7 @@ element leaves unset, plus how a line is drawn (Sketch, Marker).
   element or the tab wins, except that Professional picked on the element itself (not followed from the tab) is
   more specific than the tab's font and writes it in Inter; the element's own font still wins over both.
 - **Arrows:** a freshly drawn arrow whose style was not picked becomes a right-angled connector (Angled) instead of
-  taking the draw-time avoidance curve ([Arrow collision avoidance](arrow-collision-avoidance.md)). It is an
+  taking the draw-time avoidance curve ([Arrow collision avoidance](../../../../livediagram/docs/specs/008-canvas/arrow-collision-avoidance.md)). It is an
   ordinary Angled arrow afterwards; arrows already on the tab keep their style.
 - **Faces:** everything an element draws for itself (a panel's rows, a concept
   graphic's bands and rings, a chart's bars, a web component's card, a button, an input, a chip) is squared and
@@ -178,7 +178,7 @@ shadow under Marker (a badge's pill coloured in), wobbled with its art under Ske
 
 ### Polygons and paths
 
-A Polygon-tool outline ([Polygon tool](polygon-tool.md)) and a stored path (from livediagram's Path tool, or a
+A Polygon-tool outline ([Polygon tool](../../../../livediagram/docs/specs/008-canvas/polygon-tool.md)) and a stored path (from livediagram's Path tool, or a
 combined path) are placed point by point, so they are drawings like a shape's outline,
 not a hand's stroke, and follow their tab's finish as a shape does:
 
@@ -204,7 +204,7 @@ Draws exactly as livehuddle did before finishes existed.
   Hovering a tile previews it on the selection; clicking commits it as one undo step. The category shows for
   shapes, arrows, text, stickies and tables, and in the multi-selection menu when the selection holds any of
   them (the commit then sets every one of them).
-- **Tab style:** the **Finish** panel (a Fine-tune row of the dialog's home, beside Colours, Text and Canvas, [Canvas + Theme dialog](../011-theme/canvas-and-theme-dialog.md)), and every **Look** sets a finish, with the four finishes as tiles, a
+- **Tab style:** the **Finish** panel (a Fine-tune row of the dialog's home, beside Colours, Text and Canvas, [Canvas + Theme dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md)), and every **Look** sets a finish, with the four finishes as tiles, a
   **Preview** under them showing a small room (its walls and door, a desk, a plant and a sticky note on the tab's
   floor) in the chosen finish on the tab's own background and font. Picking a finish applies to the whole tab at once: every
   element's own finish on the tab is cleared so they all follow it again.

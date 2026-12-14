@@ -70,7 +70,7 @@ can't: it is a background clipped to glyphs, and a sticker has none, so it gets
 a hue cycle over its own colours instead: the same idea on a surface that has
 one. The other eleven were already fine on the wrapper.
 
-**Presets go too.** A preset ([Style presets](style-presets.md)) is nothing but fill + stroke + text
+**Presets go too.** A preset ([Style presets](../../../../livediagram/docs/specs/010-palette/style-presets.md)) is nothing but fill + stroke + text
 colours, so a shape that takes no element colour has nothing for it to set:
 a sticker showed a full grid of preset tiles where every one did nothing.
 `shapeSupportsPresets` now asks `supportsColours` rather than keeping a second

@@ -1,4 +1,4 @@
-// Pure element transforms for the one-click style presets (docs/specs/010-palette/style-presets.md). Kept
+// Pure element transforms for the one-click style presets (livediagram/docs/specs/010-palette/style-presets.md). Kept
 // separate from both the commit setters (`hooks/useElementStyle.ts`) and the
 // hover-preview hook (`hooks/useStylePreview.ts`) so the two share ONE
 // definition of what each preset does to an element — the preview a user sees
@@ -40,7 +40,7 @@ const styleable = isStyleable;
 
 // Apply a theme-derived style preset to a shape: its colours (fill + stroke +
 // text) AND its border weight / pattern together — a preset is one complete
-// look (docs/specs/010-palette/style-presets.md). Border RADIUS is deliberately untouched: it's a silhouette
+// look (livediagram/docs/specs/010-palette/style-presets.md). Border RADIUS is deliberately untouched: it's a silhouette
 // choice the user makes separately, and a preset clobbering it read as the
 // preset breaking the shape. Records the preset id so theme changes can
 // re-derive it.
@@ -62,7 +62,7 @@ export function applyColorPresetToEl(el: Element, p: ShapeColorPreset): Element 
     strokeStyle: p.borderStyle,
     colorPreset: p.id,
     // A preset is a whole look: it replaces any quick-swatch binding
-    // (docs/specs/008-canvas/quick-style-panel.md) along with the colours it bound.
+    // (livediagram/docs/specs/008-canvas/quick-style-panel.md) along with the colours it bound.
     strokeSwatch: undefined,
     fillSwatch: undefined,
   };
@@ -71,19 +71,19 @@ export function applyColorPresetToEl(el: Element, p: ShapeColorPreset): Element 
 // ── Granular single-field transforms ────────────────────────────────────
 //
 // The individual colour / border / rotation controls in the context menu hover-
-// preview the same way the presets do (docs/specs/010-palette/style-presets.md). These are the pure field
+// preview the same way the presets do (livediagram/docs/specs/010-palette/style-presets.md). These are the pure field
 // setters behind that flow, shared by the commit setters (useElementStyle) and
 // the preview hook (useStylePreview) so a hovered swatch shows byte-for-byte the
 // change its click commits. Each MUST match the per-type rules in
 // useElementStyle exactly.
 
-// Hand-editing any colour breaks the element's preset binding (docs/specs/010-palette/style-presets.md), so
+// Hand-editing any colour breaks the element's preset binding (livediagram/docs/specs/010-palette/style-presets.md), so
 // setting fill / stroke / text clears `colorPreset` on a shape: past that point the colours are the user's, and a
 // theme change must preserve them rather than re-deriving a look they have
 // already edited away from. Fill applies to shapes + stickies.
 export function applyFillColorToEl(el: Element, color: string): Element {
   if (isRetiredElement(el)) return el;
-  // Also drops the quick-swatch binding (docs/specs/008-canvas/quick-style-panel.md): the slot no longer
+  // Also drops the quick-swatch binding (livediagram/docs/specs/008-canvas/quick-style-panel.md): the slot no longer
   // describes the colour.
   if (el.type === 'shape')
     return { ...el, fillColor: color, colorPreset: undefined, fillSwatch: undefined };

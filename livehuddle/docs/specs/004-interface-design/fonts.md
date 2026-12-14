@@ -62,7 +62,7 @@ themes alike. Three faces once in the catalogue did not, and were replaced by a 
   menu (and, for arrows, the right-click context menu's Text category).
   Sets `Element.font`. "Tab default" clears the override.
 - **Per tab**: the **Font** tab of the Tab Style dialog
-  ([Canvas + Theme dialog](../011-theme/canvas-and-theme-dialog.md), opened from the Style dock
+  ([Canvas + Theme dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md), opened from the Style dock
   button; it was a category of the tab / canvas context menu until the
   menu was slimmed to actions), holding:
   - **Font**: sets `Tab.font`: the default for **every** text element on
@@ -93,7 +93,7 @@ flyout and no slider (deleted with it; [Not in livehuddle](../002-project-scope/
 - an arrow's **Caption** and a table's **Text** category, single and multi selection;
 - a table cell's context menu;
 - a chart's key and a Legend card (no Scale: a key has nothing to fit);
-- the Tab Style dialog's **Size of New Text** ([Canvas + Theme dialog](../011-theme/canvas-and-theme-dialog.md)).
+- the Tab Style dialog's **Size of New Text** ([Canvas + Theme dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md)).
 
 The control:
 

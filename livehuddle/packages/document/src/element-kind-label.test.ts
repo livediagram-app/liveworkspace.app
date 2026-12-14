@@ -55,7 +55,7 @@ describe('elementKindLabel: stickies', () => {
   });
 });
 
-// docs/specs/009-elements/pie-chart.md "Chart types": a chart is named as the palette names it.
+// livediagram/docs/specs/009-elements/pie-chart.md "Chart types": a chart is named as the palette names it.
 describe('a retired chart', () => {
   it("goes by its placeholder's name, from its stored kind", () => {
     expect(elementKindLabel(shape('bar-chart'))).toBe('Bar Chart');

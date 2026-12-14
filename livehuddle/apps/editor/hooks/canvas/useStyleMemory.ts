@@ -1,6 +1,6 @@
 'use client';
 
-// Style memory's state and storage (docs/specs/008-canvas/quick-style-panel.md "Style memory"): read once
+// Style memory's state and storage (livediagram/docs/specs/008-canvas/quick-style-panel.md "Style memory"): read once
 // per document from this browser, written back at most every 250 ms. Never
 // synced and never in the document. The logic is pure, in lib/style-memory.
 

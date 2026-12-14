@@ -112,15 +112,25 @@ never changes as someone moves from page to page. It is never shown and never ch
 offering what that page is made of and nothing it has no use for; within a kind every tile sits in
 one category.
 
-- **Design** (infographic pages): Shapes,
-  Write, Concepts, Components (with the Devices row), Icons (with the stickers), Media, Data.
-- **Slide** (slide pages): in Common **Write**, **Shapes**, **Media** (with
-  its embeds: a video, a prototype or a page a talk plays); in Structure **Data**,
+- **Design** (infographic pages): Shapes (ending with the hand-drawn **Polygon**, **Arrow** and **Line**),
+  Write, Concepts, Components (with the Devices row), Icons (with the stickers), Technology, Media, Data.
+- **Slide** (slide pages): in Common **Write**, **Shapes** (with the Polygon, Arrow and Line, as on an
+  infographic), **Media** (with its embeds: a video, a prototype or a page a talk plays); in Structure **Data**,
   **Concepts** and **Components** (no website Header; its Devices row frames a screenshot); then
-  **Icons**, with the stickers.
+  **Icons**, with the stickers, and **Technology**.
+
+Both kinds offer the Polygon, Arrow and Line and the Technology marks because both explain processes and systems:
+a flow or an architecture on a slide, a process or a stack on an infographic. The tools sit at the end of
+**Shapes**, as its **Outlines** (the Polygon) and **Connectors** (the Arrow and the Line) groups, beside the shapes
+they join, rather than in a Draw category of their own: three tiles are too few for a place on the bar.
+**Technology** is a category of its own ([Technology icons](../010-palette/technology-icons.md)), after Icons: a
+catalogue of about a hundred brand marks with its own browse by provider, which Icons' Icons | Stickers switch
+has no room for.
+
 - **Article** (article pages): the strip holds the article's
   formatting in place of the category bar: its page toolbar, docked ([Article pages](article-pages.md)
-  "The page toolbar"). Search keeps the Design palette. Offered on an article page alone
+  "The page toolbar"). Search keeps the Design palette, the hand-drawn tools and the Technology marks with it: an
+  article's figure is often a diagram. Offered on an article page alone
   (anywhere else the strip would be empty).
 - **Flashcard** (flashcards): the strip holds the card's page toolbar, docked, as Article does, and
   nothing else: no Search, whose tiles would place elements on a card ([Flashcards](flashcards.md) "Text only").

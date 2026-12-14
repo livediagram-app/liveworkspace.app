@@ -60,7 +60,7 @@ export type LiveDoc = {
   // Provenance (docs/specs/013-workspace/folders.md). null = made by a person; non-null = generated
   // (see DocumentSource). Set on create, never rewritten by meta updates.
   source: DocumentSource | null;
-  // Slide deck (docs/specs/012-collaboration/presentation-mode.md), serialised `StoredPresentation` JSON, or null when
+  // Slide deck (livediagram/docs/specs/012-collaboration/presentation-mode.md), serialised `StoredPresentation` JSON, or null when
   // the document has no deck (every document until somebody builds one).
   // Deliberately absent from DocumentSummary: the Explorer lists documents and
   // has no use for their decks, and a deck is the one metadata field that can

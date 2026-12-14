@@ -4,7 +4,7 @@ How every tour in the editor is offered and run: the footer's **Get Started** bu
 step reads and moves, and the look. The tours themselves are [the Receptionist](../008-canvas/receptionist.md) (who replaced the Avatar tour, Work
 Tracker #58, and offers **Ask Receptionist** on the button), the
 [element tours](element-tours.md) and [Show Me](show-me.md). The Workshop tour left livehuddle (Work Tracker #423,
-[Workshop tour](../012-collaboration/workshop-tour.md)).
+[Workshop tour](../../../../livediagram/docs/specs/012-collaboration/workshop-tour.md)).
 livediagram's Diagram tour and Draw tour are not part of livehuddle (cut with Diagram and Draw,
 [Editor modes](editor-modes.md)).
 

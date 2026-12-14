@@ -99,7 +99,7 @@ export function useCanvasSurfaceGestures({
   // Settings › Controls: middle-button drag pans the canvas (default on).
   middleMousePan: boolean;
   pendingDraw: CanvasProps['pendingDraw'];
-  // The active tab is a whiteboard (docs/specs/023-draw-mode/draw-mode.md "Touch and pen input").
+  // The active tab is a whiteboard (livediagram/docs/specs/023-draw-mode/draw-mode.md "Touch and pen input").
   whiteboard?: boolean;
   // The view's offset when a press starts a pan: read then, since a pan renders nothing
   // (docs/specs/008-canvas/blueprints/viewport-store.md "Inside the canvas").
@@ -379,7 +379,7 @@ export function useCanvasSurfaceGestures({
       }
       return;
     }
-    // Whiteboard, Select in hand (docs/specs/023-draw-mode/draw-mode.md "Selecting"): Shift + press always
+    // Whiteboard, Select in hand (livediagram/docs/specs/023-draw-mode/draw-mode.md "Selecting"): Shift + press always
     // drags a selection box that adds to the selection, even when it starts on an element, and a
     // Shift-click on an element toggles it. A handle keeps its own Shift behaviour.
     if (

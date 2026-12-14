@@ -185,7 +185,7 @@ type UserPreferences = {
   // subsection). When true, every freehand commit while the
   // pencil banner is up runs through recogniseShape and may
   // mint a primitive instead of a FreehandElement. Deliberately
-  // DEAD as of docs/specs/008-canvas/two-pens.md. Shape recognition is now which pen you
+  // DEAD as of livediagram/docs/specs/008-canvas/two-pens.md. Shape recognition is now which pen you
   // picked (Freehand or Shape Pen) rather than a persisted mode,
   // so nothing reads this. It stays in the type because it is
   // already stored for existing users and removing it would make a
@@ -285,7 +285,7 @@ type UserPreferences = {
   // Counts every element tour as taken: written by Settings' Show Me on Every Element (gone 2026-11-08, the Portal
   // being the only toured kind) and the retired Power user mode's preset. A stored true still counts.
   elementToursSeen?: boolean;
-  // The presenter settings (docs/specs/012-collaboration/presentation-mode.md "Presenter settings"), as one object,
+  // The presenter settings (livediagram/docs/specs/012-collaboration/presentation-mode.md "Presenter settings"), as one object,
   // livediagram's to read and write (Settings › Presenting there). livehuddle has no presenting since Work
   // Tracker #423 part 2: it never reads or writes the key, and the blob carries it through untouched.
   presentation?: Record<string, unknown>;
@@ -331,11 +331,11 @@ Missing key === undefined === default behaviour. Concretely:
   Settings > Editor ("When I Delete an Unused Image") or the offer's Remember My Choice
   ([Images](../009-elements/images.md#deleting-an-unused-picture)).
 - `autoRebindArrows` is not read (the Auto-Attach Arrows switch is gone from livehuddle, Work Tracker #423
-  part 4): the auto-rebind always runs ([Arrow anchors and auto-rebind](../008-canvas/arrow-anchors.md)),
+  part 4): the auto-rebind always runs ([Arrow anchors and auto-rebind](../../../../livediagram/docs/specs/008-canvas/arrow-anchors.md)),
   whatever an old browser stored. The stored value is kept, like any key this version does not know.
 - `telemetryEnabled` undefined → telemetry on (the default).
   Setting it to `false` is the only state that opts out.
-- `recogniseShapes` is ignored whatever its value ([Two pens instead of a pen and a mode](../008-canvas/two-pens.md)): the
+- `recogniseShapes` is ignored whatever its value ([Two pens instead of a pen and a mode](../../../../livediagram/docs/specs/008-canvas/two-pens.md)): the
   Shape Pen recognises, Freehand does not, and no stored flag
   changes either.
 - `panelLayout` and `minimalPanels`, if an older stored blob carries them, are
@@ -344,7 +344,7 @@ Missing key === undefined === default behaviour. Concretely:
   and comment glyphs sit inside it along its top, top-right on a box and centred
   on a round or pointed shape (the default). `'footer'` moves them to a labelled
   row along its bottom edge; `'off'` hides them
-  ([Element indicators](../008-canvas/element-indicators.md)). Emits `UI`/`Changed`/
+  ([Element indicators](../../../../livediagram/docs/specs/008-canvas/element-indicators.md)). Emits `UI`/`Changed`/
   `ElementIndicatorsTop`, `ElementIndicatorsFooter` or `ElementIndicatorsOff`.
 - `dockButtonNames` undefined / true → the editor's bottom buttons named
   beside their icons on a desktop (the default). `false` leaves them icons
@@ -454,7 +454,7 @@ that is the only control.
   **"Also in ..."** so the pair reads as deliberate.
 - There are no per-tool preferences left: the one there was
   (`recogniseShapes`, flipped from the pencil's banner) became two palette
-  tiles instead ([Two pens instead of a pen and a mode](../008-canvas/two-pens.md)), which is that idea taken to its end: the setting
+  tiles instead ([Two pens instead of a pen and a mode](../../../../livediagram/docs/specs/008-canvas/two-pens.md)), which is that idea taken to its end: the setting
   is not near the tool, it IS the tool.
 
 This **replaces the earlier plan to retire the Settings dialog entirely** by
@@ -473,7 +473,7 @@ and the dialog stays as the one complete, browsable index of them.
   corner), which is the only non-preference thing the popovers held.
 
   livehuddle has no Slide Deck popover since Work Tracker #423 part 2
-  ([Presentation mode](../012-collaboration/presentation-mode.md)).
+  ([Presentation mode](../../../../livediagram/docs/specs/012-collaboration/presentation-mode.md)).
 
 - **Settings dialog**: `apps/editor/components/dialogs/SettingsDialog.tsx`,
   lazy-loaded via `next/dynamic` (matches the other on-demand
@@ -724,7 +724,7 @@ and the dialog stays as the one complete, browsable index of them.
   PREFERENCE (switching on is `...SeenOff`), so each dashboard series keeps its
   meaning.
 
-  **Receptionist's Welcome** is inverted against `avatarTourSeen` ([the Receptionist](../008-canvas/receptionist.md)); closing the dialog with it turned on from off has the Receptionist give his welcome again while you walk on a tab with him. There is no Workshop Tour row: the tour left livehuddle ([Workshop tour](../012-collaboration/workshop-tour.md)).
+  **Receptionist's Welcome** is inverted against `avatarTourSeen` ([the Receptionist](../008-canvas/receptionist.md)); closing the dialog with it turned on from off has the Receptionist give his welcome again while you walk on a tab with him. There is no Workshop Tour row: the tour left livehuddle ([Workshop tour](../../../../livediagram/docs/specs/012-collaboration/workshop-tour.md)).
 
   Below those tours, **Show Me** (element tours, named Show Me in the interface) is its own section, a closed
   accordion naming how many are on ([Element tours](element-tours.md#settings)): one switch per toured kind, named
@@ -866,7 +866,7 @@ and the dialog stays as the one complete, browsable index of them.
   always respected and this only adds a user-forced override.
 
 - **Per-tool surfaces**: none. Shape recognition is a choice of pen, not a toggle
-  ([Two pens instead of a pen and a mode](../008-canvas/two-pens.md)), so no preference is set from a tool's own chrome. The Highlighter's Colour and Width ([Highlighter](../008-canvas/highlighter.md)) are set from
+  ([Two pens instead of a pen and a mode](../../../../livediagram/docs/specs/008-canvas/two-pens.md)), so no preference is set from a tool's own chrome. The Highlighter's Colour and Width ([Highlighter](../../../../livediagram/docs/specs/008-canvas/highlighter.md)) are set from
   the Quick style panel while its tile is armed, and are session-local editor state setting the next
   stroke rather than a persisted preference.
 

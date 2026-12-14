@@ -4,7 +4,7 @@
 import type { ItemSql as DocumentSql } from '@liveworkspace/index-app';
 
 const V1 = `
--- Shape libraries (docs/specs/013-workspace/shape-libraries.md): the person's named sets of reusable shapes. The
+-- Shape libraries (livediagram/docs/specs/013-workspace/shape-libraries.md): the person's named sets of reusable shapes. The
 -- items are the validated list as JSON (shape-library-row.ts parses it).
 CREATE TABLE IF NOT EXISTS shape_libraries (
   id         TEXT    PRIMARY KEY,

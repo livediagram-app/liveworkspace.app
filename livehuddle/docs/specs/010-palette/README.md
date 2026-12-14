@@ -2,7 +2,6 @@
 
 Follow the references below only as needed; never upfront.
 
-- ./style-presets.md - when working on Style presets: One-click Presets category: theme colour + border variations for shapes, animated line styles for arrows
 - ./palette-drag-ghost.md - when working on Palette drag ghost + drop preview: Drag-to-add shows a live translucent footprint of the shape at the cursor, replacing the browser drag image
 - ./emoji-icons.md - when working on Emoji icon entries: emoji as icon-catalogue entries with a `text` prim, derived from the sticker catalogue so saved emoji icons keep rendering; placed only from Stickers
 - ./palette-category-browse.md - when working on Browsing the palette by category (livehuddle: Stickers alone, the Icons tab is gone): The Icons tab browses by category tile with a breadcrumb, the same drill-in the Tools tab uses, replacing their category / provider filter dropdowns; search always runs over the whole catalogue

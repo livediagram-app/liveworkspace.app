@@ -1,4 +1,4 @@
-// Shape libraries (docs/specs/013-workspace/shape-libraries.md): the wire types, the limits, and the
+// Shape libraries (livediagram/docs/specs/013-workspace/shape-libraries.md): the wire types, the limits, and the
 // rules both sides apply (the api enforces them; the client checks before it sends). Pure.
 
 import {
