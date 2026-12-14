@@ -88,6 +88,22 @@ describe('Markdown Folder', () => {
     expect(frontMatterTitle('owner: "Ana"')).toBeNull();
   });
 
+  it('keeps a title’s own closing # and drops only a spaced closing run (CommonMark)', async () => {
+    const plan = await planImport(
+      'markdown-folder',
+      archiveOf({
+        'a.md': '# Using C#\n\nBody.',
+        'b.md': '# F# and C# ##\n\nBody.',
+        'c.md': '# Plain #\n\nBody.',
+      }),
+    );
+    expect(plan.pages.map((p) => [p.title, p.markdown])).toEqual([
+      ['Using C#', 'Body.'],
+      ['F# and C#', 'Body.'],
+      ['Plain', 'Body.'],
+    ]);
+  });
+
   it('takes a page’s title from its front matter when it has no heading, and drops the front matter', async () => {
     const plan = await planImport(
       'markdown-folder',

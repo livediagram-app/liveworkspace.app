@@ -26,7 +26,8 @@ export async function readPageSource(
 }
 
 const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
-const HEADING = /^#\s+(.*?)\s*#*\s*$/;
+// A closing run of `#` is markup only after a space (CommonMark): "# Using C#" keeps its `#`.
+const HEADING = /^#\s+(.*?)(?:\s+#+)?\s*$/;
 
 type TitledMarkdown = {
   title: string | null;
