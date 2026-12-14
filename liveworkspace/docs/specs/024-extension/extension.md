@@ -85,6 +85,9 @@ browser and read before the first paint. The grid of cards fills whatever width 
   browser), its app icon, title and when it changed, and who is editing it now when someone is. Pinned is the
   Explorer's pins. The Inbox tab carries the unread count and lists the newest rows: Reply answers a comment thread in
   place, a row opens the Explorer's Inbox with it chosen (as the new tab's do, below), Mark All Read clears the count.
+  A row is new by the editors' notice rule ([inbox-notices.md "What notifies"](../004-index/inbox-notices.md#what-notifies)):
+  the person's own comment is not, nor their assistant's remark with their token, but their assistant's ask is
+  (**Claude asked for your response on** the item).
 - **Live now:** beside the grid only while a call is on: the space or item, its
   people, and Join.
 - **Footer:** Capture and Open Side Panel on the left; New File on the right opens a menu of the six apps (mark, what

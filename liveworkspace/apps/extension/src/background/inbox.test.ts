@@ -75,6 +75,22 @@ describe('inboxRows', () => {
     expect(rows[0]?.unread).toBe(false);
   });
 
+  it('reads the viewer’s assistant’s ask as unread news, named by the assistant (inbox-notices.md)', () => {
+    const rows = inboxRows(
+      data({
+        threads: [
+          thread({ latestAuthorId: 'u1', latestAgent: 'Claude', asks: true }),
+          thread({ elementId: 'e2', latestAuthorId: 'u1', latestAgent: 'Claude' }),
+        ] as never,
+      }),
+      'u1',
+    );
+    const ask = rows.find((r) => r.elementId === 'el1');
+    expect(ask).toMatchObject({ who: 'Claude', unread: true, text: 'asked for your response on' });
+    // A remark their assistant made with their token, asking nothing, is their own move.
+    expect(rows.find((r) => r.elementId === 'e2')?.unread).toBe(false);
+  });
+
   it('reads a row marked read as read', () => {
     const t = thread();
     const key = threadKey(t as never);

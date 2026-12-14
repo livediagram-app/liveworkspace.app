@@ -30,6 +30,10 @@ export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowV
   for (const t of data.threads) {
     if (t.resolved || !isAppName(t.app)) continue;
     const key = threadKey(t);
+    // The viewer's own comment is not news, nor their assistant's remark with their token; but an assistant's ask is
+    // for them whoever's token wrote it (inbox-notices.md "What notifies", as the editors' notices read it).
+    const asks = t.asks === true;
+    const own = Boolean(viewer && t.latestAuthorId === viewer) && !(t.latestAgent && asks);
     rows.push({
       key,
       kind: 'thread',
@@ -40,10 +44,14 @@ export function inboxRows(data: InboxResponse, viewer: string | null): InboxRowV
       elementId: t.elementId,
       who: t.latestAgent || t.latestAuthorName || 'Someone',
       colour: t.latestAuthorColor || null,
-      text: t.mentionsYou ? 'mentioned you on' : 'commented on',
+      text: asks
+        ? 'asked for your response on'
+        : t.mentionsYou
+          ? 'mentioned you on'
+          : 'commented on',
       quote: t.latestText || null,
       at: t.latestAt,
-      unread: !(viewer && t.latestAuthorId === viewer) && unread(key, t.latestAt),
+      unread: !own && unread(key, t.latestAt),
       url: inboxRowUrl(t.app, key),
       canReply: true,
       live: false,
