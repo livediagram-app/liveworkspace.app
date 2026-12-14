@@ -818,7 +818,10 @@ In Plan mode:
       never the built-in Labels' (item-types.md "Custom field kinds").
       Counts are of the plan's cards outside the Trash; archived cards count.
   - **Checklist**: a progress bar and "2 of 5" over its steps; each step's text is edited in place, ticked with
-    a rounded box, and taken off with ×; **Add a step** keeps its place for the next. A long step **wraps** onto as
+    a rounded box, and taken off with ×; **Add a step** keeps its place for the next. At 50 steps (the most a
+    checklist holds, items.md "Limits") Enter in Add a step sends nothing: the typed text stays, and a quiet note
+    under it says "A checklist holds up to 50 steps". A step whose save is refused comes back into Add a step, so
+    nothing typed is lost. A long step **wraps** onto as
     many lines as it needs, never scrolling inside its row (Work Tracker 1514): its wrapped lines start under its
     first word, not under the box (a hanging indent), at a comfortable line height, and steps sit a little further
     apart than their lines; a long URL or word breaks rather than running past the row. The box and the × sit

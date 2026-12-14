@@ -347,7 +347,8 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
     case 'due':
       return <DateField id={id} value={value} disabled={disabled} onSave={save} />;
     case 'checklist':
-      return <ChecklistEditor value={value} disabled={disabled} onSave={save} />;
+      // Its save's answer, so a refused step comes back into Add a step.
+      return <ChecklistEditor value={value} disabled={disabled} onSave={(v) => onSave(f, v)} />;
     case 'attachments':
       return (
         <AttachmentsField id={id} itemId={item.id} value={value} canEdit={canEdit} onSave={save} />
