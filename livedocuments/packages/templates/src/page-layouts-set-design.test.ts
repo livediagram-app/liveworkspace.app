@@ -11,8 +11,11 @@ import { kit } from './page-layout-kit';
 import { PILLARS } from './page-layouts-set-design-4';
 import { PAGE_LAYOUTS } from './page-layouts';
 import {
+  balancedWidth,
+  bestWidth,
   endsAlone,
   partPanel,
+  strandedScore,
   SWEET,
   WRAP_SLACK,
   wordsFitSafely,
@@ -284,5 +287,24 @@ describe('the Design infographic layouts', () => {
         expect(some.length, id).toBeGreaterThanOrEqual(a4.length - 8);
       }
     }
+  });
+
+  it('fall back to the width that strands a word in the fewest wraps, never the full width for being first', () => {
+    // The lowest score wins, the widest of equals; a width the score rules out is never picked.
+    expect(bestWidth([300, 280, 260, 240], (w) => ({ 300: 12, 280: 1, 260: 1, 240: 0 })[w])).toBe(
+      240,
+    );
+    expect(bestWidth([300, 280, 260], (w) => (w === 300 ? 10 : 2))).toBe(280);
+    expect(bestWidth([300, 280], (w) => (w === 300 ? 3 : undefined))).toBe(300);
+    expect(bestWidth([300, 280], () => undefined)).toBeUndefined();
+    const k = kit(BOXES.a4);
+    const props = { textSize: 'lg' as const, textScale: 0.64 };
+    // A text that strands nothing scores 0; one left alone as drawn scores at least 10.
+    const whole = k.text(0, 0, 400, 1, 'Drop-offs in the foyer', props);
+    expect(strandedScore(k, whole, 400)).toBe(0);
+    const tight = k.text(0, 0, 60, 1, 'Drop-offs in the foyer', props);
+    expect(strandedScore(k, tight, 60)).toBeGreaterThanOrEqual(10);
+    // A one- or two-word text is never narrowed.
+    expect(balancedWidth(k, 120, 'Food bank', props)).toBe(120);
   });
 });

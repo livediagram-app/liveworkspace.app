@@ -38,7 +38,7 @@ export const HUB = {
     ['Schools', 'Class visits every week'],
     ['Job club', 'CVs checked on Tuesdays'],
     ['Care homes', 'Books delivered every month'],
-    ['Food bank', 'Donations'],
+    ['Food bank', 'Drop-offs in the foyer'],
     ['Book groups', 'Nine groups, all ages'],
     ['The council', 'Advice desk on Fridays'],
   ] as const,
@@ -243,6 +243,7 @@ function pillar(
   h: number,
   units: number,
   compact: boolean,
+  nameLines = 2,
 ) {
   const { u } = k;
   const [name, ...all] = PILLARS.pillars[i]!;
@@ -250,7 +251,9 @@ function pillar(
   const points = compact ? all.slice(0, 1) : all;
   const pad = u * 2.6;
   const tw = w - pad * 2;
-  const n = block(k, x + pad, y + pad, tw, name, bold(k, units * 1.25));
+  // The name's box keeps room for `nameLines` (two where the pillar has the height), so a longer name written in through
+  // the text slots ("The right person") wraps in it at the layout's size instead of shrinking to small print.
+  const n = block(k, x + pad, y + pad, tw, name, bold(k, units * 1.25), nameLines);
   // Each point kept from ending on a word alone, in no more lines.
   const texts = points.map((p) =>
     block(k, x + pad, 0, balancedWidth(k, tw, p, bold(k, units), true), p, bold(k, units)),
@@ -286,12 +289,19 @@ function building(k: Kit, x: number, y: number, w: number, end: number): Element
   const py = r.end + u * 2;
   const ph = base.top - u * 2 - py;
   const at = (i: number) => x + inset + i * (pw + gap);
-  const units = largest(4.6, 2.4, (a) =>
-    PILLARS.pillars.every((_, i) => pillar(k, i, at(i), py, pw, ph, a, compact).fits),
-  );
+  const fitAll = (a: number, lines: number) =>
+    PILLARS.pillars.every((_, i) => pillar(k, i, at(i), py, pw, ph, a, compact, lines).fits);
+  // Room for a two-line name where the pillars hold it at some size (A4, a square, a post); else one (a landscape page's
+  // short pillars).
+  const fitted = (lines: number) => largest(4.6, 2.4, (a) => fitAll(a, lines));
+  const two = fitted(2);
+  const nameLines = fitAll(two, 2) ? 2 : 1;
+  const units = nameLines === 2 ? two : fitted(1);
   return [
     ...r.els,
-    ...PILLARS.pillars.flatMap((_, i) => pillar(k, i, at(i), py, pw, ph, units, compact).els),
+    ...PILLARS.pillars.flatMap(
+      (_, i) => pillar(k, i, at(i), py, pw, ph, units, compact, nameLines).els,
+    ),
     ...base.els,
   ];
 }

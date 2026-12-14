@@ -83,6 +83,7 @@ const CAPTIONS = new Set([
   'Running cost a year',
   'A chain opening at the retail park',
   'Nine groups, all ages',
+  'Drop-offs in the foyer',
   'Advice desk on Fridays',
   'What you love doing',
   'Time flies when you do it',

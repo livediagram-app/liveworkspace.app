@@ -80,7 +80,8 @@ export function designTitle(k: Kit, w: number, title: string) {
 
 /** A title's type and balanced width: at `units`, or a step smaller (down to `least`) where only that keeps its last
  *  line from holding a word alone across the whole range (the export's `WRAP_SLACK`, the canvas's `CANVAS_SLACK`);
- *  failing that, the first size whose last line keeps two as drawn; failing that, `units`. */
+ *  failing that, the first size whose last line keeps two as drawn; failing that, the one stranding a word in the fewest
+ *  wraps (`strandedScore`). */
 function balancedTitle(
   k: Kit,
   w: number,
@@ -96,12 +97,14 @@ function balancedTitle(
     const steady =
       WRAP_SLACK.every((f) => !lone(drawnLines({ ...el, width: bw * f }))) &&
       CANVAS_SLACK.every((f) => !lone(faceLines(k, el, bw * f)));
-    return { props, bw, steady, alone: endsAlone(el, bw, k) };
+    return { props, bw, steady, alone: endsAlone(el, bw, k), score: strandedScore(k, el, bw) };
   };
   const sizes = [units];
   for (let a = units * 0.97; a >= least; a *= 0.97) sizes.push(a);
   const tried = sizes.map(at);
-  return tried.find((t) => t.steady) ?? tried.find((t) => !t.alone) ?? tried[0]!;
+  // Failing both, the size that strands a word in the fewest wraps, the largest of equals, never `units` by default.
+  const fewest = tried.reduce((a, b) => (b.score < a.score ? b : a));
+  return tried.find((t) => t.steady) ?? tried.find((t) => !t.alone) ?? fewest;
 }
 
 // A browser fits a little more on a line than an export does, and a font may run a touch wider: a width is checked
@@ -169,8 +172,9 @@ export function endsAlone(el: TextElement, lw: number, k?: Kit) {
 /** The width, up to `w`, at which a text of `props` never ends on a word alone on its last line: narrowed a step at a
  *  time until its last line keeps two words across the range a browser and an export wrap within (`WRAP_SLACK`), in the
  *  export's wrap and the canvas's (`faceLines`), every word still whole, never below 60% of `w` nor into more than one
- *  more line (failing the whole range, the width as drawn and a little either side, then as drawn); `w` where none is
- *  found. */
+ *  more line (failing the whole range, the width as drawn and a little either side, then as drawn); failing all of
+ *  those, the width tried that strands a word in the fewest wraps (`strandedScore`), `w` only where no width keeps
+ *  every word whole in no more lines. */
 export function balancedWidth(
   k: Kit,
   w: number,
@@ -197,14 +201,45 @@ export function balancedWidth(
   // The whole range in both wraps first; then the export's whole range; then the export as drawn and a little either
   // side; then as drawn. The canvas's wrap holds to CANVAS_SLACK throughout: the browser sets a display size tighter
   // than any measure says.
+  const widths: number[] = [];
+  for (let at = w; at >= w * 0.6; at *= 0.95) widths.push(at);
   for (const [drawn, shown] of [
     [WRAP_SLACK, WRAP_SLACK],
     [WRAP_SLACK, CANVAS_SLACK],
     [NEAR_SLACK, CANVAS_SLACK],
     [[1], CANVAS_SLACK],
   ])
-    for (let at = w; at >= w * 0.6; at *= 0.95) if (fine(at, drawn!, shown!)) return at;
-  return w;
+    for (const at of widths) if (fine(at, drawn!, shown!)) return at;
+  // No width clears even that: the one tried that strands a word in the fewest wraps (as drawn counting most), every
+  // word whole and in no more lines, the widest of equals; never `w` merely for being first, which may be the worst.
+  return (
+    bestWidth(widths, (lw) => {
+      const el = k.text(0, 0, lw, 1, label, props);
+      return wordsFitSafely(el) && lines(lw) <= most ? strandedScore(k, el, lw) : undefined;
+    }) ?? w
+  );
+}
+
+// How badly a text `lw` wide strands a word on its last line: each wrap that leaves one (the export's across
+// WRAP_SLACK, the canvas's across CANVAS_SLACK) counts one, the export's and the canvas's as drawn ten each, as those
+// are the lines most often seen. 0 is a text that never strands one.
+export function strandedScore(k: Kit, el: TextElement, lw: number) {
+  let score = 0;
+  for (const f of WRAP_SLACK)
+    if (lone(drawnLines({ ...el, width: lw * f }))) score += f === 1 ? 10 : 1;
+  for (const f of CANVAS_SLACK) if (lone(faceLines(k, el, lw * f))) score += f === 1 ? 10 : 1;
+  return score;
+}
+
+/** Of `widths` (widest first), the one `score` rates lowest, the first of equals; undefined where `score` rules every one
+ *  out. */
+export function bestWidth(widths: readonly number[], score: (lw: number) => number | undefined) {
+  let best: { at: number; score: number } | undefined;
+  for (const at of widths) {
+    const s = score(at);
+    if (s !== undefined && (!best || s < best.score)) best = { at, score: s };
+  }
+  return best?.at;
 }
 
 /** A text block (`block`) narrowed to its balanced width, so its last line never holds a word alone, in no more lines
