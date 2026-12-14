@@ -107,11 +107,21 @@ jobs:
     runs-on: ubuntu-latest
     # A copy from Microsoft's registry can take as long as the pulls this replaces; it runs once a version.
     timeout-minutes: 30
+    # packages: write, to push the mirror; actions: write, for the fail-fast step (docs/ci.md "Fail fast").
     permissions:
+      contents: read
+      actions: write
       packages: write
     outputs:
       image: ${{ steps.mirror.outputs.image }}
     steps:
+      # Only .github, for the fail-fast step's action and script.
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+
       # skopeo copies registry to registry, without unpacking the layers as a docker pull does.
       - name: Mirror
         id: mirror
@@ -138,6 +148,11 @@ jobs:
             echo "::warning::Could not mirror ${source} to ${mirror} (a fork's or Dependabot's token cannot push); the e2e jobs pull from Microsoft's registry"
             echo "image=${source}" >> "${GITHUB_OUTPUT}"
           fi
+
+      # Fail fast (docs/ci.md "Fail fast"): a red job cancels this commit's other workflow (CI or E2E).
+      - name: Cancel on failure
+        if: failure() && github.event_name == 'pull_request'
+        uses: ./.github/actions/cancel-on-failure
 
   livediagram:
     name: livediagram

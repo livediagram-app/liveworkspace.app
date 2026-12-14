@@ -88,8 +88,9 @@ test('every CI and E2E job with steps ends with the fail-fast step, guarded to p
       checked++;
     }
   }
-  // plan, checks, tests, editor tests, editor coverage floors and build; E2E's plan; the four per-product jobs.
-  assert.equal(checked, 11);
+  // plan, checks, tests, editor tests, editor coverage floors and build; E2E's plan and mirror; the four
+  // per-product jobs.
+  assert.equal(checked, 12);
 });
 
 test('the exempt jobs are what the list says they are', () => {
