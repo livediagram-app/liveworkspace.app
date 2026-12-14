@@ -146,7 +146,7 @@ structure goes through:
 
 livedocuments' templates are pages: decks, printed sheets, written documents of several pages and flashcard stacks
 (Work Tracker 1723, [livedocuments template quality](../../../../livedocuments/docs/specs/008-canvas/template-quality.md)).
-Round 0 had 32 of 38 under the bar. The faults were again mostly shared:
+Round 0 had 30 of 38 under the bar, at a mean of 7.8. The faults were again mostly shared:
 
 - **Look at every page, not the first.** A written document's faults were on page 2: a chart or table that did not
   fit moved whole to the next page and left a hole, and a heading or caption was left at the foot of the page before.
