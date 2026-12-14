@@ -157,16 +157,20 @@ export async function writeTabSave(
     // A page in the Trash saved again (an Undo, or a peer still writing in it): linked back first, and read again as
     // stored (knowledgebases-and-pages.md "The page Trash").
     if (!existingTab && !scoped && (await relinkTrashedTab(env, id, tabId))) continue;
+    // A tab-scoped editor never makes a tab (below) and never moves its page in the tree: its save keeps the stored
+    // parent, whatever the body names or leaves out (links-and-embeds.md "Share roles": the tree is structure).
+    if (scoped && !existingTab) return notFound();
+    const parent = scoped ? existingTab?.parent : incoming.parent;
     // The page tree's check (docs/specs/030-knowledgebase/blueprints/page-tree.md "The room's check"): a new page
     // past the limit, or a page placed where the tree does not take it, is refused before anything is merged or
     // written. A stored page saved where it already sits reads nothing more.
-    if (!existingTab || (existingTab.parent ?? undefined) !== (incoming.parent ?? undefined)) {
+    if (!existingTab || (existingTab.parent ?? undefined) !== (parent ?? undefined)) {
       // A save holding a connection is a connected row, which never meets the page limit (links-and-embeds.md).
       const stored = await readStoredPages(env, id);
       const refused = tabParentRefusal(
         stored,
         tabId,
-        incoming.parent,
+        parent,
         sentConnection !== undefined,
         knowledgePagesMax(),
       );
@@ -194,9 +198,10 @@ export async function writeTabSave(
     // A tab's name is structure (docs/specs/013-workspace/tab-scoped-share-links.md): a tab-scoped
     // editor's save stores its content under the name the tab already has, and never makes a tab: its
     // tab gone (deleted while its editor was open) reads as missing rather than coming back.
-    if (scoped) {
-      if (!existingTab) return notFound();
+    if (scoped && existingTab) {
       body.name = existingTab.name;
+      if (existingTab.parent === undefined) delete body.parent;
+      else body.parent = existingTab.parent;
     }
     // Data-loss backstop (docs/specs/006-document/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set

@@ -63,14 +63,53 @@ function renamesTab(op: unknown): boolean {
 // The op as the room relays it from a session scoped to `tabScope`. A whole `tab` op is content and
 // relays, but without its `name`: a receiving editor keeps the name it has, so a scoped session's
 // bulk edit can never rename the tab on its peers (whose next save would store it).
-export function opFromScopedSender(op: unknown, tabScope: string | null): unknown {
+// Its page's place in the tree is structure too (docs/specs/030-knowledgebase/links-and-embeds.md "Share roles"): a
+// receiving editor takes a whole tab's `parent` as sent and a `tab-meta` patch's as set or cleared, and its next save
+// stores it, so a whole tab goes out under the stored parent (`storedParent`, read only for that op; `null` when the
+// store has no such page, which leaves the op as it is) and a patch goes out without one.
+export function opFromScopedSender(
+  op: unknown,
+  tabScope: string | null,
+  storedParent: (tabId: string) => { parent?: string } | null = () => null,
+): unknown {
   if (tabScope === null) return op;
-  const o = op as { kind?: unknown; tab?: unknown };
+  const o = op as {
+    kind?: unknown;
+    tabId?: unknown;
+    tab?: unknown;
+    patch?: unknown;
+    clear?: unknown;
+  };
+  if (o.kind === 'tab-meta') return withoutParentPatch(o);
   if (o.kind !== 'tab' || typeof o.tab !== 'object' || o.tab === null) return op;
-  if (!Object.hasOwn(o.tab, 'name')) return op;
   const { name: _name, ...tab } = o.tab as Record<string, unknown>;
   void _name;
+  const stored = typeof o.tabId === 'string' ? storedParent(o.tabId) : null;
+  if (stored) {
+    delete tab.parent;
+    if (stored.parent !== undefined) tab.parent = stored.parent;
+  } else if (!Object.hasOwn(o.tab, 'name')) return op;
   return { ...o, tab };
+}
+
+// A scoped `tab-meta` patch without `parent`, set or cleared: the rest of it relays.
+function withoutParentPatch(o: { patch?: unknown; clear?: unknown }): unknown {
+  const patch = o.patch;
+  const sets = typeof patch === 'object' && patch !== null && Object.hasOwn(patch, 'parent');
+  const clears = Array.isArray(o.clear) && o.clear.includes('parent');
+  if (!sets && !clears) return o;
+  const out: Record<string, unknown> = { ...o };
+  if (sets) {
+    const { parent: _parent, ...rest } = patch as Record<string, unknown>;
+    void _parent;
+    out.patch = rest;
+  }
+  if (clears) {
+    const clear = (o.clear as unknown[]).filter((key) => key !== 'parent');
+    if (clear.length > 0) out.clear = clear;
+    else delete out.clear;
+  }
+  return out;
 }
 
 // document-meta carries every tab's name and folder. Other tabs keep their id

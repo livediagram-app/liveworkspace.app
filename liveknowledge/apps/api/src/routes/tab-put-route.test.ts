@@ -62,9 +62,9 @@ async function documentWith(elements: Element[], env: Partial<Env> = {}): Promis
   return db;
 }
 
-const stored = (db: SqliteD1) =>
+const stored = (db: SqliteD1, tabId = 't1') =>
   (
-    JSON.parse(db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string) as {
+    JSON.parse(db.sql.prepare('SELECT data FROM tabs WHERE id = ?').get(tabId)!.data as string) as {
       elements: Element[];
     }
   ).elements;
@@ -203,6 +203,64 @@ describe('the tab PUT', () => {
     expect(db.sql.prepare("SELECT name FROM tabs WHERE id = 't1'").get()).toEqual({
       name: 'Board',
     });
+  });
+
+  // The page tree is structure too (docs/specs/030-knowledgebase/links-and-embeds.md "Share roles"): a tab-scoped
+  // editor's save keeps its page where it is stored, whatever parent the body names or leaves out.
+  it("keeps the stored parent through a tab-scoped editor's save", async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = sqliteD1();
+    const made = await call(db, 'POST', '/api/documents', {
+      body: {
+        id: 'D',
+        name: 'Board',
+        tabs: [
+          { id: 't1', name: 'Top', elements: [] },
+          { id: 't2', name: 'Under top', parent: 't1', elements: [box('a')] },
+          { id: 't3', name: 'Other', elements: [] },
+        ],
+      },
+    });
+    expect(made.status).toBe(201);
+    const parentOf = () =>
+      db.sql
+        .prepare("SELECT json_extract(data, '$.parent') AS parent FROM tabs WHERE id = 't2'")
+        .get();
+    expect(parentOf()).toEqual({ parent: 't1' });
+    const scopedSave = (body: Record<string, unknown>) =>
+      handleDocuments(
+        makeTestRouteContext('PUT', '/api/documents/D/tabs/t2', {
+          env: db.env,
+          owner: 'user_v',
+          accountUserId: 'user_v',
+          verifiedUserId: 'user_v',
+          grant: {
+            item: 'D',
+            level: 'edit',
+            tab: 't2',
+            sub: 'user_v',
+            team: null,
+            exp: 2_000_000_000,
+            shareCode: 'code1',
+            token: 'g',
+          },
+          body,
+        }),
+      );
+    // Under another page it cannot see.
+    const moved = await scopedSave({
+      id: 't2',
+      name: 'Under top',
+      parent: 't3',
+      elements: [box('a'), box('b')],
+    });
+    expect(moved.status).toBe(200);
+    expect(parentOf()).toEqual({ parent: 't1' });
+    expect(stored(db, 't2').map((e) => e.id)).toEqual(['a', 'b']);
+    // To the top level, by leaving the parent out.
+    const lifted = await scopedSave({ id: 't2', name: 'Under top', elements: [box('a')] });
+    expect(lifted.status).toBe(200);
+    expect(parentOf()).toEqual({ parent: 't1' });
   });
 
   // A tab-scoped editor's save never makes a tab: its tab deleted while its editor was open reads as
