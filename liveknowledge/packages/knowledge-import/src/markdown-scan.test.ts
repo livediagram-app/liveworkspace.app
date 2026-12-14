@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { proseLines, rewriteMarkdown, type MarkdownToken } from './markdown-scan';
 
 /** Every token the scan finds, each replaced by its number. */
@@ -76,6 +77,14 @@ describe('rewriteMarkdown', () => {
         { kind: 'link', text: 'a\\]b', target: 'c.md' },
       ],
     });
+  });
+
+  it('reads a line of opens before escaped closes once', () => {
+    const line = '[a\\]'.repeat(20_000);
+    let out = '';
+    const spent = cpuMsOf(() => (out = scan(line).out));
+    expect(out).toBe(line);
+    expect(spent).toBeLessThan(cpuBudgetMs(50));
   });
 
   it('leaves an escaped bracket and broken links as written', () => {
