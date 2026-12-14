@@ -1,5 +1,6 @@
 'use client';
 
+import { layerSnapTargets } from '@livedesign/design';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { useCanvasDrawGesture } from '@/components/canvas/useCanvasDrawGesture';
 import { useCanvasPolygonGesture } from '@/components/canvas/useCanvasPolygonGesture';
@@ -47,10 +48,13 @@ export function useCanvasDrawTools({
   soleSelectedPathId,
   onDeselect,
 }: CanvasDrawToolsInput) {
+  // A drawn box, line or polygon snaps and lines up only with what can be seen: never a hidden layer, a
+  // locked one included.
+  const snapTargets = layerSnapTargets(elements, props.tabLayers);
   const { drawDrag, penPoints, penStroke, drawHover, beginPendingDrawGesture } =
     useCanvasDrawGesture({
       pendingDraw,
-      elements,
+      elements: snapTargets,
       wrapperRef,
       viewportZoom,
       isPinchingRef,
@@ -64,7 +68,7 @@ export function useCanvasDrawTools({
   const { polygonVertices, polygonCursor, beginPolygonPoint, handlePolygonDoubleClick } =
     useCanvasPolygonGesture({
       pendingDraw,
-      elements,
+      elements: snapTargets,
       wrapperRef,
       viewportZoom,
       onCommitPolygon,

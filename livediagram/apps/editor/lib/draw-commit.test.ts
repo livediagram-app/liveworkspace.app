@@ -1,5 +1,5 @@
 import type { ArrowElement, Element, Tab, ThemeDefinition } from '@livediagram/document';
-import { COMPONENT_SIZE } from '@livediagram/document';
+import { COMPONENT_SIZE, createShape } from '@livediagram/document';
 import { describe, expect, it } from 'vitest';
 import { ES_BOARD_LAYER_ID, eventStormingLayers } from '@livediagram/document';
 import {
@@ -74,6 +74,38 @@ describe('buildDressedDrawnArrow', () => {
     const out = buildDressedDrawnArrow({ type: 'arrow' }, 500, 300, 505, 302, board, (el) => el);
     expect(out.from).toEqual({ kind: 'free', x: 420, y: 300 });
     expect(out.to).toEqual({ kind: 'free', x: 580, y: 300 });
+  });
+
+  // docs/specs/006-document/layers.md "Visibility": a hidden layer offers no anchor or line; a locked one does.
+  it('pins its ends to what can be seen, never onto a hidden layer', () => {
+    const hiddenBox = { ...createShape('square', 300, 0), id: 'ghost', width: 100, height: 100 };
+    const lockedLine: ArrowElement = {
+      id: 'lifeline',
+      type: 'arrow',
+      layerId: 'shut',
+      from: { kind: 'free', x: 0, y: 400 },
+      to: { kind: 'free', x: 400, y: 400 },
+    };
+    const out = buildDressedDrawnArrow(
+      { type: 'arrow' },
+      // Ends 2px from the hidden box's west anchor (300, 50), and right on the locked line.
+      298,
+      50,
+      200,
+      400,
+      {
+        elements: [{ ...hiddenBox, layerId: 'gone' }, lockedLine],
+        layers: [
+          { id: 'gone', name: 'Hidden', visible: false },
+          { id: 'shut', name: 'Locked', locked: true },
+        ],
+        theme: themed,
+        whiteboard: false,
+      },
+      (el) => el,
+    );
+    expect(out.from).toEqual({ kind: 'free', x: 298, y: 50 });
+    expect(out.to).toMatchObject({ kind: 'on-arrow', arrowId: 'lifeline' });
   });
 });
 

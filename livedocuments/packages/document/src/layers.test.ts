@@ -1,4 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { endpointPosition } from '@liveworkspace/element-model/geometry';
+import { snapToAnchor } from '@liveworkspace/element-model/geometry-snapping';
+import { snapToArrowPoint } from '@liveworkspace/element-model/arrow-snapping';
+import { layerSnapTargets } from './layers';
+import type { Element as SnapElement } from './index';
 import {
   layerBands,
   addLayerAbove,
@@ -403,5 +408,61 @@ describe('resolveActiveLayerId — the fallback must be usable', () => {
       { id: 'b', name: 'B', visible: false },
     ];
     expect(resolveActiveLayerId(layers, undefined)).toBe('b');
+  });
+});
+
+// docs/specs/006-document/layers.md "Visibility": what snapping lines up with.
+describe('layerSnapTargets', () => {
+  const layers = [
+    { id: 'gone', name: 'Hidden', visible: false },
+    { id: 'shut', name: 'Locked', locked: true },
+    { id: 'open', name: 'Content' },
+  ];
+  const square = (id: string, x: number, layerId: string) =>
+    ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x,
+      y: 0,
+      width: 100,
+      height: 100,
+      layerId,
+    }) as SnapElement;
+  const elements: SnapElement[] = [
+    square('ghost', 0, 'gone'),
+    square('lifeline', 400, 'shut'),
+    // On a shown layer, pinned to the hidden box: drawn from its east anchor (100, 50) to (300, 50).
+    {
+      id: 'link',
+      type: 'arrow',
+      layerId: 'open',
+      from: { kind: 'pinned', elementId: 'ghost', anchor: 'e' },
+      to: { kind: 'free', x: 300, y: 50 },
+    },
+  ];
+
+  it('leaves out hidden layers and keeps locked ones, in array order', () => {
+    expect(layerSnapTargets(elements, layers).map((el) => el.id)).toEqual(['lifeline', 'link']);
+  });
+
+  it('offers no anchor on a hidden layer, and the anchors of a locked one', () => {
+    const targets = layerSnapTargets(elements, layers);
+    expect(snapToAnchor({ x: 2, y: 50 }, targets, 24)).toBeNull();
+    expect(snapToAnchor({ x: 402, y: 50 }, targets, 24)).toMatchObject({ elementId: 'lifeline' });
+  });
+
+  it('resolves a shown arrow pinned to a hidden box where it is drawn, not at the origin', () => {
+    const targets = layerSnapTargets(elements, layers);
+    const link = targets.find((el) => el.id === 'link')!;
+    if (link.type !== 'arrow') throw new Error('not an arrow');
+    expect(endpointPosition(link.from, targets)).toEqual({ x: 100, y: 50 });
+    expect(snapToArrowPoint({ x: 200, y: 52 }, targets, 12, '')).toMatchObject({ arrowId: 'link' });
+  });
+
+  it('is the tab itself when nothing is hidden, and one list per element list', () => {
+    const shown = layers.map((l) => ({ ...l, visible: true }));
+    expect(layerSnapTargets(elements, shown)).toBe(elements);
+    expect(layerSnapTargets(elements, layers)).toBe(layerSnapTargets(elements, layers));
   });
 });
