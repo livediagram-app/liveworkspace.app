@@ -9,10 +9,11 @@ vi.mock('./db', () => db);
 
 import { TabTooLargeError } from './limits';
 import { tabStatsOfData } from './db/tab-stats';
+import { swapTabChange, TAB_CAS_MAX_ATTEMPTS } from '@liveworkspace/api-kit/tab-swap';
 import {
-  TAB_CAS_MAX_ATTEMPTS,
+  participantOpChange,
+  participantTabStore,
   writeParticipantAnswers,
-  writeParticipantOp,
 } from './participant-write';
 
 const ME = 'a'.repeat(32);
@@ -38,6 +39,12 @@ const board = (pinned: boolean) => ({
 });
 const pin = () => ({ kind: 'update', element: board(true) });
 const req = (op: unknown) => ({ documentId: 'd1', tabId: 't1', op: op as never, adderKey: ME });
+// One op as the room's queue writes it (room-participant.ts): the rule's change swapped into the tab's row.
+const writeOp = (r: ReturnType<typeof req>) =>
+  swapTabChange(
+    participantTabStore({} as never, r.documentId, r.tabId),
+    participantOpChange(r.op, r.adderKey),
+  );
 
 // A stored row as the swap reads it: its body at a revision.
 const row = (data: string | null) => (data === null ? null : { data, rev: 1, updatedAt: 1 });
@@ -48,12 +55,12 @@ beforeEach(() => {
   db.swapTabData.mockResolvedValue(true);
 });
 
-describe('writeParticipantOp', () => {
+describe('a participant op write', () => {
   it('applies the rule to the stored tab and swaps against what it read', async () => {
     const before = stored([sticky('s1'), board(false)], { theme: 'dusk' });
     db.getTabRow.mockResolvedValue(row(before));
-    const out = await writeParticipantOp({} as never, req(pin()));
-    expect(out).toMatchObject({ ok: true, outcome: { result: 'applied', changed: true } });
+    const out = await writeOp(req(pin()));
+    expect(out).toMatchObject({ ok: true, answer: { result: 'applied', changed: true } });
     const swap: unknown[] = db.swapTabData.mock.calls[0]!;
     const [, documentId, tabId, expected, next, body] = swap;
     expect([documentId, tabId, expected]).toEqual(['d1', 't1', row(before)]);
@@ -69,21 +76,15 @@ describe('writeParticipantOp', () => {
 
   it('writes nothing for a refusal or a no-op', async () => {
     db.getTabRow.mockResolvedValue(row(stored([sticky('s1')])));
-    const refused = await writeParticipantOp({} as never, req({ kind: 'remove', id: 's1' }));
-    expect(refused).toMatchObject({ ok: true, outcome: { result: 'refused', reason: 'not-own' } });
-    const added = await writeParticipantOp(
-      {} as never,
-      req({ kind: 'add', element: sticky('s2'), at: 1 }),
-    );
+    const refused = await writeOp(req({ kind: 'remove', id: 's1' }));
+    expect(refused).toMatchObject({ ok: true, answer: { result: 'refused', reason: 'not-own' } });
+    const added = await writeOp(req({ kind: 'add', element: sticky('s2'), at: 1 }));
     expect(added).toMatchObject({
       ok: true,
-      outcome: { result: 'refused', reason: 'not-addable' },
+      answer: { result: 'refused', reason: 'not-addable' },
     });
-    const same = await writeParticipantOp(
-      {} as never,
-      req({ kind: 'update', element: sticky('s1', { rotation: 45 }) }),
-    );
-    expect(same).toMatchObject({ ok: true, outcome: { result: 'applied', changed: false } });
+    const same = await writeOp(req({ kind: 'update', element: sticky('s1', { rotation: 45 }) }));
+    expect(same).toMatchObject({ ok: true, answer: { result: 'applied', changed: false } });
     expect(db.swapTabData).not.toHaveBeenCalled();
   });
 
@@ -91,21 +92,21 @@ describe('writeParticipantOp', () => {
     db.getTabRow.mockResolvedValue(row(stored([board(false)])));
     db.swapTabData.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     const op = req(pin());
-    expect((await writeParticipantOp({} as never, op)).ok).toBe(true);
+    expect((await writeOp(op)).ok).toBe(true);
     expect(db.getTabRow).toHaveBeenCalledTimes(2);
     db.swapTabData.mockReset();
     db.swapTabData.mockResolvedValue(false);
-    expect(await writeParticipantOp({} as never, op)).toEqual({ ok: false, status: 409 });
+    expect(await writeOp(op)).toEqual({ ok: false, status: 409 });
     expect(db.swapTabData).toHaveBeenCalledTimes(TAB_CAS_MAX_ATTEMPTS);
   });
 
   it('answers 404 for a missing tab and 413 for one over its cap', async () => {
     db.getTabRow.mockResolvedValue(row(null));
     const op = req(pin());
-    expect(await writeParticipantOp({} as never, op)).toEqual({ ok: false, status: 404 });
+    expect(await writeOp(op)).toEqual({ ok: false, status: 404 });
     db.getTabRow.mockResolvedValue(row(stored([board(false)])));
     db.swapTabData.mockRejectedValue(new TabTooLargeError('t1', 3_000_000, 'swapTabData'));
-    expect(await writeParticipantOp({} as never, op)).toEqual({ ok: false, status: 413 });
+    expect(await writeOp(op)).toEqual({ ok: false, status: 413 });
   });
 });
 

@@ -7,7 +7,6 @@ import type { PaletteProps } from './palette.types';
 export const PALETTE_ADD_HANDLER_KEYS = [
   'onAddShape',
   'onAddSticker',
-  'onAddLinkCard',
   'onAddAvatar',
   'onAddImage',
   'onBeginRoomWalls',

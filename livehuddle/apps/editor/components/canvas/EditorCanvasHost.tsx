@@ -44,7 +44,6 @@ export function EditorCanvasHost() {
     addAvatar,
     addSticker,
     addImage,
-    addLinkCard,
     addShape,
     dropBoardFile,
     beginDrag,
@@ -294,7 +293,6 @@ export function EditorCanvasHost() {
         canRedo={canRedo}
         onAddShape={addShape}
         onAddSticker={addSticker}
-        onAddLinkCard={addLinkCard}
         onAddAvatar={addAvatar}
         onDropFile={isReadOnly ? undefined : dropBoardFile}
         onAddImage={addImage}

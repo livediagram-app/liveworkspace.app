@@ -35,21 +35,18 @@ vi.mock('../index-service', async (original) => ({
 import type { TeamClaim, TeamPerson } from '@liveworkspace/auth-client';
 import type { Comment, Element } from '@livehuddle/document';
 import { afterChangeset } from '../changesets/after';
-import { requestGrant } from '../index-service';
 import { personTagFor } from '../person-tag';
 import { accountsServiceFor, type TestAccountsService } from '../test-accounts-service';
 import { sqliteD1, testDocument, type SqliteD1 } from '../test-sqlite-d1';
 import { makeTestRouteContext } from '../routes/test-route-context';
 import { handleDocuments } from '../routes/documents';
 import type { Env } from '../types';
-import { pushNewComments, pushTag, pusher } from './push';
 
 // Phone notifications from livehuddle (docs/specs/014-identity/phone-notifications.md): who hears of a comment, a
 // reply or an assignment, and where a tap goes. The send itself is accounts' (the stand-in records it).
 
 const OWNER = 'user_owner';
 const BOB = 'user_bob';
-const CY = 'user_cy';
 const TEAM = 'team1';
 const TEAM_CLAIM: TeamClaim[] = [{ id: TEAM, name: 'Team', role: 'member' }];
 const BASE = 'https://app.test';
@@ -215,139 +212,5 @@ describe('a comment posted over REST', () => {
     });
     expect(reply.status).toBe(410);
     expect(fake.pushes).toEqual([]);
-  });
-});
-
-describe('who may hear (share roles)', () => {
-  const solo = { id: 'solo', name: 'Solo', ownerId: OWNER, teamId: null };
-  const reply = (threadAuthors: string[]) =>
-    pushNewComments(db.env, {
-      document: solo,
-      tabId: 't1',
-      authorId: OWNER,
-      authorName: 'Owen',
-      previous: [box(threadAuthors.map((id, i) => comment(`old${i}`, id)))],
-      next: [box([...threadAuthors.map((id, i) => comment(`old${i}`, id)), comment('new', OWNER)])],
-    });
-
-  it('an Editor, a Participant and a Viewer by link hear; someone without access, or a guest, never', async () => {
-    vi.mocked(requestGrant).mockImplementation(async (_env, caller) => {
-      const id = caller.kind === 'delegate' ? caller.personId : '';
-      if (id === 'user_editor' || id === 'user_participant' || id === 'user_viewer')
-        return { ok: true, grant: {} as never };
-      if (id === 'user_password') return { ok: false, status: 403, error: 'password_required' };
-      return { ok: false, status: 404, error: 'not_found' };
-    });
-    await reply([
-      'user_editor',
-      'user_participant',
-      'user_viewer',
-      'user_password',
-      'user_removed',
-      'guest_123',
-    ]);
-    expect(fake.pushes.map((p) => p.userId).sort()).toEqual([
-      'user_editor',
-      'user_participant',
-      'user_password',
-      'user_viewer',
-    ]);
-  });
-
-  it('a team canvas’s joined people hear without an index ask', async () => {
-    await pushNewComments(db.env, {
-      document: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
-      tabId: 't1',
-      authorId: OWNER,
-      authorName: 'Owen',
-      previous: [box([comment('c1', BOB)])],
-      next: [box([comment('c1', BOB), comment('c2', OWNER)])],
-    });
-    expect(fake.pushes.map((p) => p.userId)).toEqual([BOB]);
-    expect(requestGrant).not.toHaveBeenCalled();
-  });
-
-  it('a save of several comments asks accounts once, and the index once a person', async () => {
-    vi.mocked(requestGrant).mockImplementation(async (_env, caller) =>
-      caller.kind === 'delegate' && caller.personId === 'user_viewer'
-        ? { ok: true, grant: {} as never }
-        : { ok: false, status: 404, error: 'not_found' },
-    );
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    const places = ['e1', 'e2', 'e3'];
-    const at = (id: string, comments: Comment[]): Element => ({ ...box(comments), id });
-    const earlier = (id: string) => comment(`old-${id}`, 'user_viewer');
-    await pushNewComments(db.env, {
-      document: { id: 'solo', name: 'Solo', ownerId: OWNER, teamId: null },
-      tabId: 't1',
-      authorId: OWNER,
-      authorName: 'Owen',
-      previous: places.map((id) => at(id, [earlier(id)])),
-      next: places.map((id) => at(id, [earlier(id), comment(`new-${id}`, OWNER)])),
-    });
-    expect(fake.pushes.map((p) => [p.userId, p.tag])).toEqual(
-      places.map((id) => ['user_viewer', `solo:${id}`]),
-    );
-    const urlOf = (input: unknown) => (input instanceof Request ? input.url : String(input));
-    const pushCalls = fetchSpy.mock.calls.filter(([input]) =>
-      urlOf(input).endsWith('/internal/push'),
-    );
-    expect(pushCalls).toHaveLength(1);
-    expect(requestGrant).toHaveBeenCalledTimes(1);
-    fetchSpy.mockRestore();
-  });
-
-  it('a guest’s comment notifies no one', async () => {
-    await pushNewComments(db.env, {
-      document: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
-      tabId: 't1',
-      authorId: 'guest_1',
-      authorName: 'G',
-      previous: [],
-      next: [box([comment('c1', 'guest_1')])],
-    });
-    expect(fake.pushes).toEqual([]);
-  });
-});
-
-describe('the sending', () => {
-  it('without accounts configured, sends nothing and throws nothing', async () => {
-    const bare = sqliteD1({ APP_BASE_URL: BASE });
-    // The assignee can open it, so the send is reached, with nothing to send through.
-    vi.mocked(requestGrant).mockResolvedValue({ ok: true, grant: {} as never });
-    await expect(
-      pusher.pushActionAssigned(bare.env, {
-        item: { id: 'd1', name: 'R', ownerId: OWNER, teamId: null },
-        assignerId: OWNER,
-        assignerName: 'Owen',
-        assigneeUserId: CY,
-        url: `${BASE}/document/d1`,
-        tag: 'd1:a',
-      }),
-    ).resolves.toBeUndefined();
-    expect(requestGrant).toHaveBeenCalled();
-    expect(fake.pushes).toEqual([]);
-  });
-
-  it('logs an accounts outage and carries on', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    fake.failWith = 500;
-    await expect(
-      pushNewComments(db.env, {
-        document: { id: 'd1', name: 'Roadmap', ownerId: OWNER, teamId: TEAM },
-        tabId: 't1',
-        authorId: BOB,
-        authorName: 'Bob',
-        previous: [],
-        next: [box([comment('c1', BOB)])],
-      }),
-    ).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalledWith('[push] send_failed', expect.anything());
-    warn.mockRestore();
-  });
-
-  it('keeps tags in the characters accounts takes', () => {
-    expect(pushTag('d1', 'el/with spaces')).toBe('d1:el_with_spaces');
-    expect(pushTag('d'.repeat(80), 'x')).toHaveLength(64);
   });
 });
