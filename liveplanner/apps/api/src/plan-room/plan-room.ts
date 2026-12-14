@@ -32,8 +32,8 @@ import { giveBackPlanDraftIn, spendPlanDraftIn } from '../plan-draft-count';
 import type { InternalRoom } from '../room-internal';
 import { readSessionAttachment, type SessionAttachment } from '../room-session';
 import { planHasTab } from '../db/tabs';
-import { readItem } from '../db/items';
-import type { Item } from '@liveplanner/items';
+import { listItems, readItem } from '../db/items';
+import { planLabels, type Item } from '@liveplanner/items';
 import { planShares, type ShareAnswer, type ShareMessage, type SharedTabCopy } from './tab-shares';
 import type { CardThread } from '@liveplanner/project';
 import type { ThreadOp, ThreadsRelay, ThreadWriteResult } from './card-thread-store';
@@ -443,6 +443,12 @@ export class PlanRoom extends DurableObject<Env> {
   async item(planId: string, itemId: string): Promise<Item | null> {
     this.bindPlan(planId);
     return readItem(this.requireEnv(), planId, itemId);
+  }
+
+  // The labels the plan's cards use, the most used first: Add from Photo's vocabulary (card-from-photo.md "The read").
+  async labels(planId: string): Promise<string[]> {
+    this.bindPlan(planId);
+    return planLabels(await listItems(this.requireEnv(), planId));
   }
 
   // Image fields (image-grants.ts; docs/specs/026-plan/item-types.md "Image fields"): a picture uploaded for this

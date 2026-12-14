@@ -91,6 +91,8 @@ type PlanRoomClient = {
   removeConnectedTab(connectionId: string): Promise<DisconnectedTabOutcome>;
   // One card, by id (a mention email reads the comment from the card itself).
   item(itemId: string): Promise<Item | null>;
+  // The labels the plan's cards use, the most used first (Add from Photo's vocabulary, card-from-photo.md).
+  labels(): Promise<string[]>;
   // Image fields (plan-room/image-grants.ts): a picture uploaded for this plan recorded as one it may serve, and
   // whether it serves one now (to a tab-scoped reader, `tabScope`, only through a card its tab shows).
   grantImage(imageId: string): Promise<void>;
@@ -204,6 +206,7 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
     addConnectedTab: (write) => room.addConnectedTab(planId, write),
     removeConnectedTab: (connectionId) => room.removeConnectedTab(planId, connectionId),
     item: (itemId) => room.item(planId, itemId),
+    labels: () => room.labels(planId),
     grantImage: (imageId) => room.grantImage(planId, imageId),
     servesImage: (imageId, tabScope) => room.servesImage(planId, imageId, tabScope),
     grantedImages: (imageIds) => room.grantedImages(planId, imageIds),
@@ -276,6 +279,7 @@ type PlanRoomRpc = {
   addConnectedTab(planId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
   removeConnectedTab(planId: string, connectionId: string): Promise<DisconnectedTabOutcome>;
   item(planId: string, itemId: string): Promise<Item | null>;
+  labels(planId: string): Promise<string[]>;
   grantImage(planId: string, imageId: string): Promise<void>;
   servesImage(planId: string, imageId: string, tabScope: string | null): Promise<boolean>;
   grantedImages(planId: string, imageIds: readonly string[]): Promise<string[]>;

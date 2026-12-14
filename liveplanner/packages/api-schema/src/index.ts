@@ -331,6 +331,7 @@ export * from './flow';
 export * from './tiers';
 export * from './automations';
 export * from './plan-ai';
+export * from './card-photo';
 export * from './plan-drafts';
 export * from './form-drafts';
 export * from './github';

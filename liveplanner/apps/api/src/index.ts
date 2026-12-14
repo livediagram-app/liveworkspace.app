@@ -38,6 +38,7 @@ import { handleWalkthroughs } from './routes/walkthroughs';
 import { handleAccount } from './routes/account';
 import { handlePlanDrafts } from './routes/plan-drafts';
 import { handlePlanAi } from './routes/plan-ai';
+import { handleCardPhoto } from './routes/card-photo';
 import { handleIntakeEmail } from './email-intake/email-handler';
 import { handleFormDrafts } from './routes/form-drafts';
 import { handleEvents } from './routes/events';
@@ -397,6 +398,9 @@ async function routeApiRequest(
     // changes for the editor to make.
     case 'plan-ai':
       return await handlePlanAi(ctx);
+    // Add from Photo (docs/specs/026-plan/card-from-photo.md): one photo read into suggestions for a card, made nowhere.
+    case 'card-photo':
+      return await handleCardPhoto(ctx);
     case 'preferences':
       return await handlePreferences(ctx);
     case 'participants':
