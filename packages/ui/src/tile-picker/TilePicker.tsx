@@ -43,8 +43,8 @@ export type PickerTile<K extends string> = {
   scene: ReactNode;
   // A mark after the name (the Pro badge on an action the owner's tier does not include).
   badge?: ReactNode;
-  // The tile's states, in a row under its words (Add Widget's Added, "4 of 4 added", "1 of 4 on Home", "Choose a
-  // folder").
+  // The tile's states, in a row under its words (Add Widget's Added, "4 of 4 added", "1 of 4 on Home", "Pick a
+  // Folder").
   states?: readonly PickerTileState[];
   // Can't be picked now (a widget already added): dimmed, and the arrow keys walk past it.
   disabled?: boolean;

@@ -82,7 +82,7 @@ describe('the gallery on Home', () => {
     expect(tiles.knowledge).toMatchObject({
       states: [
         { tone: 'count', label: '1 of 4 on Home' },
-        { tone: 'next', label: 'Choose a knowledgebase' },
+        { tone: 'next', label: 'Pick a Knowledgebase' },
       ],
     });
     expect(tiles.knowledge!.disabled).toBeUndefined();

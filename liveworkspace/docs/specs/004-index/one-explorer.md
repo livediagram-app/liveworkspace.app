@@ -597,7 +597,7 @@ the widgets in their categories, three across on a wide screen (two, then one, a
     legible, and can't be picked; on a space's Dashboard a card it shows is listed Added rather than left out.
   - **4 of 4 added** (amber): Folder or Ask Knowledge at their limit (four each), dimmed and not picked.
   - **1 of 4 on Home** ("on this Dashboard"): how many are in while more may be.
-  - **Choose a folder** / **Choose a knowledgebase** (a chevron): picking it asks that choice next, in the folder
+  - **Pick a Folder** / **Pick a Knowledgebase** (a chevron): picking it asks that choice next, in the folder
     picker or the knowledgebase list (Back returns to the gallery).
 - **The search** narrows every category at once by a widget's name or line; a category left empty drops out, and
   none left says **No widgets match** with **Clear Search**. Enter adds the first widget that can be added; Down moves

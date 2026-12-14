@@ -38,7 +38,7 @@ const SECTIONS: PickerSection<string>[] = [
         scene: <span data-scene="two" />,
         states: [
           { tone: 'count', label: '1 of 4 here' },
-          { tone: 'next', label: 'Choose a folder' },
+          { tone: 'next', label: 'Pick a Folder' },
         ],
       },
       {
@@ -86,7 +86,7 @@ describe('TilePicker tile states', () => {
         s.getAttribute('data-picker-state'),
       ),
     ).toEqual(['count', 'next']);
-    expect(two.textContent).toContain('Choose a folder');
+    expect(two.textContent).toContain('Pick a Folder');
     const three = document.querySelector('[data-picker-tile="three"] [data-picker-state="limit"]');
     expect(three?.textContent).toBe('4 of 4 added');
   });

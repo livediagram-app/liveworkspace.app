@@ -253,8 +253,8 @@ export function gallerySections(
       );
     else {
       if (count > 0) states.push({ tone: 'count', label: `${count} of ${max} on ${where}` });
-      if (kind === 'folder') states.push({ tone: 'next', label: 'Choose a folder' });
-      if (kind === 'knowledge') states.push({ tone: 'next', label: 'Choose a knowledgebase' });
+      if (kind === 'folder') states.push({ tone: 'next', label: 'Pick a Folder' });
+      if (kind === 'knowledge') states.push({ tone: 'next', label: 'Pick a Knowledgebase' });
     }
     entries.push({
       id: kind,
