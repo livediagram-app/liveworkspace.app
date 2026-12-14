@@ -4,7 +4,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DESIGN_TRIGGERS } from '@livedesign/design/automations';
-import { TONES } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { TONES } from '@liveworkspace/ui/tile-picker/tile-scene';
 import { DESCRIBE_EXAMPLES, DESCRIBE_PLACEHOLDER, DESIGN_AUTOMATIONS_KIT } from './design-kit';
 import { DESIGN_TRIGGER_SCENES } from './design-scenes';
 

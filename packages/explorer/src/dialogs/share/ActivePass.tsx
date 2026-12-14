@@ -16,11 +16,18 @@ import { CopyMenu } from './CopyMenu';
 import { CodeGlyph, ImageGlyph, MarkdownGlyph, SmallClockGlyph } from './glyphs';
 import { embedSnippet, liveImageHtml, liveImageMarkdown, type ShareHandOver } from './handover';
 import { COMMUNITY_PASS, PassTicket, usePassExit } from './PassTicket';
+import { passEndingSoon } from './pass-time';
 import { LIFETIMES, LEVEL_PASS, PASS_BIN, ScopeOptions, type ShareTab } from './parts';
 import type { ShareNotify, ShareTelemetry } from './types';
 
 const META =
   'text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400';
+
+// A pass's time left: quiet while it has time, as Forever is; amber only once it is close to running out.
+const COUNTDOWN_CALM =
+  'px-1.5 py-0.5 font-medium text-slate-700 ring-1 ring-slate-200 dark:text-slate-200 dark:ring-slate-700';
+const COUNTDOWN_SOON =
+  'bg-amber-50 px-1.5 py-0.5 font-medium text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30';
 
 export function ActivePass({
   link,
@@ -152,9 +159,9 @@ export function ActivePass({
                 description={`Issued for ${LIFETIMES[link.expiry]}. When it runs out the link stops working and moves to Expired, where you can extend it.`}
               >
                 <Chip
-                  data-share-countdown=""
+                  data-share-countdown={passEndingSoon(link, now) ? 'soon' : ''}
                   icon={<SmallClockGlyph />}
-                  className="bg-amber-50 px-1.5 py-0.5 font-medium text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30"
+                  className={passEndingSoon(link, now) ? COUNTDOWN_SOON : COUNTDOWN_CALM}
                 >
                   {timeLeftCompact(link.expiresAt - now)}
                 </Chip>

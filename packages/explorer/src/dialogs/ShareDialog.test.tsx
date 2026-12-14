@@ -219,6 +219,33 @@ describe('ShareDialog', () => {
     expect(document.querySelector('[data-share-countdown]')!.textContent).toBe('30m left');
   });
 
+  it('shows a fresh pass its time left calmly, and only one near its end in amber', async () => {
+    const now = Date.now();
+    renderDialog(
+      {},
+      {
+        links: [
+          link('fresh', { expiry: 'week', expiresAt: now + 7 * DAY, createdAt: now }),
+          link('ending', { expiry: 'week', expiresAt: now + 3 * 60 * 60_000, createdAt: 1 }),
+          link('forever', { createdAt: 3 }),
+        ],
+      },
+    );
+    await waitFor(() => expect(document.querySelectorAll('[data-share-countdown]').length).toBe(2));
+    const chips = [...document.querySelectorAll<HTMLElement>('[data-share-countdown]')];
+    const calm = chips.find((c) => c.textContent === '7d left');
+    const soon = chips.find((c) => c.textContent !== '7d left');
+    expect(calm!.getAttribute('data-share-countdown')).toBe('');
+    expect(calm!.className).not.toMatch(/amber/);
+    expect(soon!.textContent).toBe('3h left');
+    expect(soon!.getAttribute('data-share-countdown')).toBe('soon');
+    expect(soon!.className).toMatch(/text-amber-700/);
+    // The hover card still says what happens when it runs out.
+    expect(screen.getAllByText(/When it runs out the link stops working/).length).toBeGreaterThan(
+      0,
+    );
+  });
+
   it('tags passes with the password, trims it, and turns the live image off while one is set', async () => {
     const { calls } = renderDialog(
       {

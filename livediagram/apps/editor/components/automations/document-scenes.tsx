@@ -12,7 +12,7 @@ import { lucideChevronUp, lucideLock } from '@liveworkspace/icons/lucide';
 import type { ItemVignette } from '@liveworkspace/automations-ui/item';
 import { Board, Fire } from '@liveworkspace/automations-ui/item';
 import { Chip, Cursor, SparklesGlyph } from '@liveworkspace/automations-ui/scene-parts';
-import { PANEL, at } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
+import { PANEL, at } from '@liveworkspace/ui/tile-picker/tile-scene';
 
 const LockGlyph = lucideGlyph(lucideLock, 7);
 const UpGlyph = lucideGlyph(lucideChevronUp, 7);

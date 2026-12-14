@@ -308,6 +308,27 @@ describe('Edit Layout', () => {
     expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] });
   });
 
+  it('leaves the edit alone on an Escape a dialog already took, as Add Widget’s own close does', async () => {
+    home(createFakeIndex({ items: opened() }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
+    fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="changed"]')!);
+    await waitFor(() => expect(columns().side?.[0]).toBe('changed'));
+    // In a browser the dialog's Escape closes it, and the edit's own listener, bound again as it closes, then sees
+    // the same press: claimed (preventDefault), so it is not a second Escape.
+    const taken = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    taken.preventDefault();
+    await act(async () => {
+      window.dispatchEvent(taken);
+    });
+    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
+    expect(columns().side?.[0]).toBe('changed');
+    // An Escape of its own still leaves without saving.
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Done' })).toBeNull());
+  });
+
   it('keeps a guest’s layout in this browser', async () => {
     const { index } = home(undefined, { signedIn: false });
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
@@ -634,8 +655,8 @@ describe('widgets you add', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
     // Ask Knowledge is offered only where the page reaches liveknowledge.
-    expect(dialog.querySelector('[data-add-widget="knowledge"]')).toBeNull();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Add My Cards' }));
+    expect(dialog.querySelector('[data-picker-tile="knowledge"]')).toBeNull();
+    fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="cards"]')!);
     await waitFor(() => expect(columns().side?.[0]).toBe('cards'));
     const widget = await waitFor(() => {
       const el = section('my-cards');
@@ -654,7 +675,9 @@ describe('widgets you add', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const again = await screen.findByRole('dialog', { name: 'Add Widget' });
-    expect(again.querySelector('[data-add-widget="cards"] [data-added]')).toBeTruthy();
+    const added = again.querySelector<HTMLButtonElement>('[data-picker-tile="cards"]')!;
+    expect(added.querySelector('[data-picker-state="added"]')?.textContent).toBe('Added');
+    expect(added.disabled).toBe(true);
   });
 
   it('adds a Folder through its picker, shows its items, and removes it', async () => {
@@ -677,7 +700,7 @@ describe('widgets you add', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Add Folder' }));
+    fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-picker-tile="folder"]')!);
     const picker = await screen.findByRole('dialog', { name: 'Add a Folder' });
     fireEvent.click(await within(picker).findByText('Launch'));
     fireEvent.click(within(picker).getByRole('button', { name: 'Use This Folder' }));

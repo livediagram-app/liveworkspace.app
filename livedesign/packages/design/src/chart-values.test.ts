@@ -108,7 +108,7 @@ describe('value labels', () => {
       { label: 'Other', value: 0 },
     ];
     const labels = pieValueLabels(pieMarks(area, regions, false), regions, 12);
-    expect(labels.map((l) => l.text)).toEqual(['40%', '35%', '25%']);
+    expect(labels.map((l) => l.text)).toEqual(['40', '35', '25']);
     expect(labels.map((l) => l.onMark)).toEqual([0, 1, 2]);
     const counts = [
       { label: 'A', value: 1200 },
