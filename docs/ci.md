@@ -180,6 +180,9 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
 - **E2E** (`e2e.yml`, calling `e2e-product.yml` per product), on every pull request and push to
   `main`, for each product whose editor a change reaches: one smoke build shared by the smoke shards (three for livediagram, whose smoke specs take about three minutes a shard; two for the others, whose shards take about a minute and a half on three) and the
   signed-in specs, in Playwright's container, with Turbopack's build cache restored from `main`.
+  Each of these container jobs may run for 20 minutes: the limit covers pulling the Playwright image
+  ("Initialize containers"), which took over 9 minutes on 2026-12-14 and cancelled jobs on their old
+  10-minute limit before any step ran.
   The **sites audit** (each product's `test:e2e:sites`) checks the help centre, the Community and the
   product's marketing site, never the editor, so it has a plan of its own (`sites` in `ci-plan.mjs`): it runs
   when turbo reaches the product's marketing, `@liveworkspace/help`, `@liveworkspace/site` or
