@@ -243,7 +243,7 @@ describe('mindmap style: square boxes on a diagonal', () => {
         style: 'mindmap',
         fixedSizeIds: new Set(els.map((e) => e.id)),
       });
-      const boxes = out.filter((e) => e.type === 'shape') as ShapeElement[];
+      const boxes = out.filter((e): e is ShapeElement => e.type === 'shape');
       for (let i = 0; i < boxes.length; i++)
         for (let j = i + 1; j < boxes.length; j++) {
           const [a, b] = [boxes[i]!, boxes[j]!];

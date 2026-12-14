@@ -256,7 +256,7 @@ describe('withMindSubtrees', () => {
 // docs/specs/009-elements/mind-node.md "Making room": a tree that slides down comes to rest clear of every node, the
 // grown map's own included.
 describe('making room: a shoved tree lands clear of the grown map', () => {
-  const shapes = (els: Element[]) => els.filter((e) => e.type === 'shape') as ShapeElement[];
+  const shapes = (els: Element[]) => els.filter((e): e is ShapeElement => e.type === 'shape');
   const overlapping = (els: Element[]): string[] => {
     const ns = shapes(els);
     const out: string[] = [];
