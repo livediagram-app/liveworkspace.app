@@ -21,4 +21,26 @@ export const OAUTH: OauthServer<RequestEnv> = {
   // Each app's CLI signs in here (mcp.md "The app MCPs fold in"): its API names this server as `oauthIssuer`.
   builtInClients: CLI_CLIENTS,
   onGrant: (env, token, body) => keepGrant(env.OAUTH_KV, token, body.apps),
+  // A reconnect replaces only the same account's earlier token (mcp.md "Sign-in and per-app consent"): Claude's client
+  // id is a metadata document's URL, the same for everyone who connects it.
+  grantOwner: (env, token) => grantOwner(env, token),
 };
+
+/** The account a minted token belongs to, as an app api's `GET /api/tokens/current` names it; null when unknown. */
+export async function grantOwner(env: RequestEnv, token: string): Promise<string | null> {
+  if (!env.TOKEN_API) return null;
+  try {
+    const response = await env.TOKEN_API.fetch('https://livediagram-api/api/tokens/current', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) {
+      await response.body?.cancel();
+      return null;
+    }
+    const { accountId } = await response.json<{ accountId?: unknown }>();
+    return typeof accountId === 'string' && accountId ? accountId : null;
+  } catch (err) {
+    console.warn('[oauth] grant owner not learnt', { err: String(err) });
+    return null;
+  }
+}

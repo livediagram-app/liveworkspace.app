@@ -26,7 +26,7 @@ import { handleDeviceToken, registerDeviceRoutes } from './oauth-device';
 import { overWindowLimit, type RateWindow } from './rate-window';
 import { isAnthropicEgress } from './anthropic-egress';
 import { cimdClient, isCimdClientId } from './oauth-cimd';
-import { issueTokens, refreshTokens } from './oauth-tokens';
+import { issueTokens, refreshTokens, tokenHash } from './oauth-tokens';
 
 // What a product's authorization server is configured with: where its signed-in consent and device pages live
 // (its editor, `CONSENT_BASE_URL` or the hosted app), and the clients it ships.
@@ -37,6 +37,10 @@ export type OauthServer<E extends OauthEnv> = {
   // code goes back: liveworkspace's one MCP keeps the apps the person ticked (liveworkspace/docs/specs/021-mcp/mcp.md
   // "Sign-in and per-app consent"). A product's MCP leaves it out.
   onGrant?: (env: E, token: string, body: Record<string, unknown>) => Promise<void>;
+  // The account a minted token belongs to, or null when it can't be learnt. With it, the ids a reconnect replaces are
+  // kept per client AND account, so a client id many people share (a metadata document's URL) never answers one
+  // person's earlier token ids to another, nor loses a person's among everyone else's (recordGrant).
+  grantOwner?: (env: E, token: string) => Promise<string | null>;
 };
 
 // ---- KV record shapes (all short-lived) ----
@@ -441,7 +445,7 @@ export function registerOauthRoutes<E extends OauthEnv>(
     const url = new URL(session.redirectUri);
     url.searchParams.set('code', code);
     if (session.state) url.searchParams.set('state', session.state);
-    const replaces = await recordGrant(c.env, server, session.clientId, body.tokenId);
+    const replaces = await recordGrant(c.env, server, session.clientId, body.tokenId, body.token);
     return c.json({ redirectTo: url.toString(), clientName: session.clientName, replaces });
   });
 
@@ -591,16 +595,45 @@ async function recordGrant<E extends OauthEnv>(
   server: OauthServer<E>,
   clientId: string,
   tokenId: unknown,
+  token: string,
 ): Promise<string[]> {
   if (builtInClient(server.builtInClients, clientId)) return [];
   if (typeof tokenId !== 'string' || !tokenId || tokenId.length > TOKEN_ID_MAX) return [];
-  const key = `grant:${clientId}`;
-  const kept = await env.OAUTH_KV.get<unknown>(key, 'json');
-  const earlier = Array.isArray(kept)
-    ? kept.filter((id): id is string => typeof id === 'string' && id !== tokenId)
-    : [];
+  const key = await grantKey(env, server, clientId, token);
+  if (!key) return [];
+  const ids = (value: unknown) =>
+    Array.isArray(value)
+      ? value.filter((id): id is string => typeof id === 'string' && id !== tokenId)
+      : [];
+  let earlier = ids(await env.OAUTH_KV.get<unknown>(key, 'json'));
+  // A registered client's record from before it was kept per account (`grant:<client>`), moved over on its next
+  // connect: a registered id is one install's, so its ids are that install's, and the consent page still retires only
+  // the signing-in account's own. Never a metadata document's, which is everyone's.
+  const legacy = `grant:${clientId}`;
+  if (key !== legacy && !isCimdClientId(clientId)) {
+    const moved = ids(await env.OAUTH_KV.get<unknown>(legacy, 'json'));
+    if (moved.length > 0) {
+      earlier = [...earlier, ...moved.filter((id) => !earlier.includes(id))];
+      await env.OAUTH_KV.delete(legacy);
+    }
+  }
+  earlier = earlier.slice(0, GRANT_IDS_KEPT);
   await env.OAUTH_KV.put(key, JSON.stringify([tokenId, ...earlier].slice(0, GRANT_IDS_KEPT)), {
     expirationTtl: CLIENT_TTL,
   });
   return earlier;
+}
+
+// Where a client's handed token ids are kept: per account when the server can learn it (grantOwner), named by a hash of
+// the account id; null, keeping and replacing nothing, when it can't. A server without grantOwner keeps them per
+// client, except for a metadata document's client, whose id is everyone's who connects through it.
+async function grantKey<E extends OauthEnv>(
+  env: E,
+  server: OauthServer<E>,
+  clientId: string,
+  token: string,
+): Promise<string | null> {
+  if (!server.grantOwner) return isCimdClientId(clientId) ? null : `grant:${clientId}`;
+  const owner = await server.grantOwner(env, token).catch(() => null);
+  return owner ? `grant:${clientId}:${await tokenHash(owner)}` : null;
 }

@@ -199,7 +199,9 @@ keeps it and hands the client tokens of its own ([Tokens](#tokens)), and the ser
 the account token's hash, as long as the client's registration. A token with no such record (one pasted from Settings,
 during the [move-over window](#existing-connections)) reaches every app; when the record can't be read (the store fails), the request
 answers 503, try again, rather than guessing, so a failure never widens a connection to every app. A reconnect replaces the client's earlier token, as each
-app's MCP does. Cancel mints nothing: the server forgets the request and the browser goes back to the client's
+app's MCP does: the server keeps the ids it handed each client per account (the account the minted token belongs to, asked of liveworkspace as a request's token is), the last five, and answers the consent page only that account's. A client whose id many people share (a Client ID Metadata Document's URL, such as
+Claude's) so never hands one person's earlier token ids to another, nor loses a person's own among everyone else's; when the
+account can't be learnt, nothing is kept and nothing replaced. Cancel mints nothing: the server forgets the request and the browser goes back to the client's
 redirect address with `error=access_denied` (and its `state`), so the AI tool says the connection was declined; when
 the request has already expired, the page says the connection was cancelled.
 
