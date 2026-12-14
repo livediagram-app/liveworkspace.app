@@ -353,7 +353,9 @@ export async function removeMember(
       .prepare(`SELECT COUNT(*) AS n FROM team_member WHERE teamId = ? AND status = 'joined'`)
       .bind(teamId)
       .first<{ n: number }>();
-    if ((joined?.n ?? 0) <= 1) {
+    // Only the last member leaving deletes the team. An organisation's admin outside it removing its one admin falls
+    // to the last-admin refusal below: a removal never deletes a team (accounts.md "Teams").
+    if (self && (joined?.n ?? 0) <= 1) {
       await db.batch(deleteTeamRows(db, teamId, now));
       return ok({ id: memberId, teamDeleted: true, removed });
     }
