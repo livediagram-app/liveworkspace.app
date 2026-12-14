@@ -283,6 +283,7 @@ export type TableCellLook = {
   textColor?: string;
   bold?: boolean;
   italic?: boolean;
+  underline?: boolean;
   textSize?: TextSize;
   alignX?: TextAlignX;
 };
@@ -340,6 +341,9 @@ export type ArrowElement = {
   arrowEnds?: ArrowEnds;
   textBold?: boolean;
   textItalic?: boolean;
+  /** A caption's underline and strikethrough (the Format panel's Text), drawn by the canvas's ArrowLabel. */
+  textUnderline?: boolean;
+  textStrikethrough?: boolean;
   textColor?: string;
   font?: string;
   finish?: Finish;

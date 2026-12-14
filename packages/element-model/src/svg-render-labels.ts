@@ -27,7 +27,31 @@ export type ExportRun = {
   // The weight it is set and measured at, where a product sets runs at its canvas's weights (livedocuments: 500, 700
   // bold, label-weight.ts). Unset is 600 bold, else the label's (400 or its wordmark weight), as before.
   weight?: number;
+  // Its underline and strikethrough, the run's own else the label's, as the canvas resolves them
+  // (effectiveRunStyle): a run set to not underlined stays plain under an underlined label.
+  underline?: boolean;
+  strikethrough?: boolean;
 } & ExportRunEffects; // Highlight and gradient (docs/specs/008-canvas/text-effects.md).
+
+/** A rich run's underline and strikethrough as the canvas resolves them (effectiveRunStyle): the run's own, else
+ *  the label's. Only what is on is set, so a plain run stays as light as before. */
+export function exportRunDecoration(
+  run: { underline?: boolean; strikethrough?: boolean },
+  el: { textUnderline?: boolean; textStrikethrough?: boolean },
+): { underline?: true; strikethrough?: true } {
+  return {
+    ...((run.underline ?? el.textUnderline) ? { underline: true as const } : {}),
+    ...((run.strikethrough ?? el.textStrikethrough) ? { strikethrough: true as const } : {}),
+  };
+}
+
+/** ` text-decoration="…"` for text drawn underlined and / or struck through, as the canvas draws it; '' for neither. */
+export function svgTextDecorationAttr(underline?: boolean, strikethrough?: boolean): string {
+  const parts = [underline ? 'underline' : '', strikethrough ? 'line-through' : '']
+    .filter(Boolean)
+    .join(' ');
+  return parts ? ` text-decoration="${parts}"` : '';
+}
 
 // The default face an export paints in when nothing else is asked for — the
 // editor's own default (docs/specs/004-interface-design/fonts.md's "editor default" rung).
@@ -122,6 +146,8 @@ export function svgWrappedLabel(
   valign: 'top' | 'middle' | 'bottom' = 'middle',
   fontFamily?: string,
   wordmark?: WordmarkAttrs,
+  // Underline and strikethrough over the whole label (an arrow caption's Format panel Text).
+  decoration?: { underline?: boolean; strikethrough?: boolean },
 ): string {
   const lineH = fontSize * LABEL_LINE_HEIGHT;
   const firstY = blockFirstY(y, lines.length, lineH, valign);
@@ -137,6 +163,7 @@ export function svgWrappedLabel(
     `<text x="${r2(x)}" y="${r2(firstY)}"${svgFontFamilyAttr(fontFamily)} font-size="${fontSize}"` +
     ` font-weight="${weightOf(bold, wordmark)}"${italic ? ' font-style="italic"' : ''}` +
     `${trackingAttr(wordmark, fontSize)}` +
+    `${svgTextDecorationAttr(decoration?.underline, decoration?.strikethrough)}` +
     ` fill="${xmlEscape(color)}" text-anchor="${anchor}" dominant-baseline="central">${tspans}</text>`
   );
 }
@@ -192,6 +219,8 @@ export function wrapExportRuns(
           last.italic === run.italic &&
           last.weight === run.weight &&
           !!last.muted === !!run.muted &&
+          !!last.underline === !!run.underline &&
+          !!last.strikethrough === !!run.strikethrough &&
           sameEffects(last, run)
         ) {
           last.text += frag;
@@ -289,7 +318,8 @@ export function svgRichWrappedLabel(
         .map(
           (run, j) =>
             `<tspan fill="${xmlEscape(fills?.fills[j] ?? run.color)}"${run.muted ? ` fill-opacity="${MUTED_RUN_OPACITY}"` : ''} font-size="${run.size}"` +
-            ` font-weight="${run.weight ?? (run.bold ? 600 : weightOf(false, wordmark))}"${run.italic ? ' font-style="italic"' : ''}>` +
+            ` font-weight="${run.weight ?? (run.bold ? 600 : weightOf(false, wordmark))}"${run.italic ? ' font-style="italic"' : ''}` +
+            `${svgTextDecorationAttr(run.underline, run.strikethrough)}>` +
             `${xmlEscape(run.text)}</tspan>`,
         )
         .join('');
