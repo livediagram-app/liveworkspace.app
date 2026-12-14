@@ -1,9 +1,10 @@
 // An API token's seeded tabs hold Plan elements only (docs/specs/015-api/api.md, POST /api/projects): a board, a
 // Sheet, a Dashboard's views and charts, as the MCP and changesets check them (planElementIssue). The refusal is the
-// MCP's own sentence, so an agent reads the same thing whichever door it came in by. A tab given as a template is
-// compiled by the server and not checked here.
+// MCP's own sentence, so an agent reads the same thing whichever door it came in by, and a Sheet must name a sheet
+// (none exist yet in a new plan, so only a template start passes). A tab given as a template is compiled by the server
+// and not checked here.
 
-import { planElementIssue } from '@liveplanner/edit-operations';
+import { newSheetFrames, planElementIssue, unboundSheetIssue } from '@liveplanner/edit-operations';
 
 type Rec = Record<string, unknown>;
 
@@ -21,6 +22,10 @@ export function tokenTabsElementIssue(tabs: readonly unknown[]): string | null {
       const where = typeof el.id === 'string' ? `element "${el.id}"` : `element ${i + 1}`;
       return `Tab "${name}": ${where}: ${issue}; read liveplanner://schema/elements.`;
     }
+    // A new plan holds no sheets yet, so a Sheet given as an element names none it holds (sheet-store.md "A Sheet
+    // element always names its sheet"); one still being made (a template start) is made with the plan.
+    const unbound = unboundSheetIssue(newSheetFrames(tab.elements, []), new Set());
+    if (unbound) return `Tab "${name}": ${unbound}.`;
   }
   return null;
 }

@@ -31,7 +31,6 @@ type PaletteTileAction =
   // The Wall tool (room-builder.md "The Wall tool"): one wall drawn from an existing wall.
   | { type: 'wall-line' }
   | { type: 'image' }
-  | { type: 'link-card' }
   | { type: 'component'; kind: ComponentKind };
 
 // Themed sub-groups within the Tools section (docs/specs/008-canvas/canvas-and-palette.md "Sub-categories"):

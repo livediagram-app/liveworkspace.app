@@ -168,7 +168,6 @@ export type ForumChecksResponse = {
   caps: { checks: number; neurons: number };
   days: ForumCheckDay[];
 };
-export type ForumReactionsResponse = { reactions: ForumReactions };
 
 export type ForumTopicInput = {
   category: ForumCategory;

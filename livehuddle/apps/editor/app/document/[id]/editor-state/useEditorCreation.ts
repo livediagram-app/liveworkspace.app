@@ -150,15 +150,14 @@ export function useEditorCreation({
     };
   });
   // Palette element-creation handlers. See useElementCreation.
-  const { addShape, addSticker, addLinkCard, addImage, addAvatar, dropPaletteItem } =
-    useElementCreation({
-      editsBlocked,
-      imagesBlocked: embedMode,
-      activeTab,
-      addBoxedAt,
-      beginDraw,
-      styleNewElement: styleMemory.styleNewElement,
-    });
+  const { addShape, addSticker, addImage, addAvatar, dropPaletteItem } = useElementCreation({
+    editsBlocked,
+    imagesBlocked: embedMode,
+    activeTab,
+    addBoxedAt,
+    beginDraw,
+    styleNewElement: styleMemory.styleNewElement,
+  });
 
   // Inline-icon attach/detach mutators (a shape's single inline icon).
   // Cohesive slice extracted to useInlineIconMutators: editsBlocked, commit and the elements.
@@ -233,7 +232,6 @@ export function useEditorCreation({
       removeIconFromElement,
       addImage,
       addShape,
-      addLinkCard,
       addAvatar,
       dropPaletteItem,
       applyImageToElement,

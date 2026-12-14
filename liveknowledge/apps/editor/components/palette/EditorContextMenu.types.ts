@@ -1,4 +1,5 @@
 import type { ElementStyleOps } from '@/lib/element-style-ops';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type {
   AnimationSpeed,
   ArrowEnds,
@@ -87,6 +88,10 @@ export type EditorContextMenuProps = {
   onRemoveLink: () => void;
   onBringToFront: () => void;
   onSendToBack: () => void;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): present while
+  // two or more are selected; Distribute (`alignDistribute`) with three or more.
+  onAlign?: (action: AlignAction) => void;
+  alignDistribute?: boolean;
   // Toggle aspect-ratio lock + set opacity on the clicked element (boxed
   // only). Read the current values off the target below.
   onToggleAspectLock: () => void;

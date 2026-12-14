@@ -512,6 +512,13 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
   'apps/editor/hooks/canvas/useTextStyleSetters.ts Element·Toggled': {
     values: ['Bold', 'Italic', 'Underline', 'Strikethrough'],
   },
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Telemetry"): ALIGN_TELEMETRY.
+  'apps/editor/hooks/canvas/useAlignSelection.ts Element·Changed': {
+    values: [
+      ...['AlignLeft', 'AlignCentre', 'AlignRight', 'AlignTop', 'AlignMiddle', 'AlignBottom'],
+      ...['DistributeHorizontally', 'DistributeVertically'],
+    ],
+  },
   'apps/editor/hooks/ui/useAppearance.ts UI·Toggled': { values: APPEARANCE_LABELS },
   // The Share dialog's reports, through its onTelemetry prop (@liveworkspace/explorer ShareDialog.tsx): each a fixed
   // token from the package.

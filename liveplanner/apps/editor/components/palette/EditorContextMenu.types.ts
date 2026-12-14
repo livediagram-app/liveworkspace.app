@@ -1,3 +1,4 @@
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { ElementStyleOps } from '@/lib/element-style-ops';
 import type { RowsEditorKind } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
 import type {
@@ -77,6 +78,10 @@ export type EditorContextMenuProps = {
   onRemoveIcon: (elementId: string) => void;
   // Clear the link off the selected element (docs/specs/009-elements/link-cards.md link-card "Remove Link").
   onRemoveLink: () => void;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): present while
+  // two or more are selected; Distribute (`alignDistribute`) with three or more.
+  onAlign?: (action: AlignAction) => void;
+  alignDistribute?: boolean;
   onBringToFront: () => void;
   onSendToBack: () => void;
   // Layers (docs/specs/006-project/layers.md): the tab's normalised stack (bottom -> top) for the

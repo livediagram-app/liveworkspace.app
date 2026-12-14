@@ -213,7 +213,6 @@ export function useEditorDocument(opts: { surface?: EditorSurface }) {
       // The Share dialog's "Sharing as" renames a guest.
       setSelfParticipant,
       setLoadingDocument,
-      tabLoadErrors,
     },
   };
 }

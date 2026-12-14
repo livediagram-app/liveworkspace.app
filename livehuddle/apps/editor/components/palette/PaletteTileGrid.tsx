@@ -19,7 +19,6 @@ export type PaletteTileActions = {
   // The Wall tool (room-builder.md "The Wall tool"): arms the wall-line gesture.
   beginWallLine?: () => void;
   addImage: () => void;
-  addLinkCard: () => void;
   addSticker: (stickerId: string) => void;
   addComponent: (kind: ComponentKind) => void;
   // Puts the armed tool down (its tile pressed again).
@@ -57,8 +56,6 @@ export function tileHandler(
       return actions.beginWallLine ?? (() => {});
     case 'image':
       return actions.addImage;
-    case 'link-card':
-      return actions.addLinkCard;
     case 'sticker':
       return () => actions.addSticker(a.stickerId);
     case 'component':

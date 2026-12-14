@@ -24,17 +24,7 @@ import { getTabRow, swapTabData } from './db';
 import { TabTooLargeError } from './limits';
 import type { DocumentEnv } from './types';
 
-export { TAB_CAS_MAX_ATTEMPTS } from '@liveworkspace/api-kit/tab-swap';
-
 type ParticipantWriteFailure = TabSwapFailure;
-type ParticipantWriteResult = { ok: true; outcome: ParticipantOpResult } | ParticipantWriteFailure;
-
-type ParticipantOpRequest = {
-  documentId: string;
-  tabId: string;
-  op: ElementOp;
-  adderKey: string | null;
-};
 
 // One tab row of the document, as the swap reaches it.
 export function participantTabStore(
@@ -60,18 +50,6 @@ export function participantOpChange(
     const next = outcome.result === 'applied' && outcome.changed ? outcome.tab : null;
     return { next, answer: outcome };
   };
-}
-
-export async function writeParticipantOp(
-  env: DocumentEnv,
-  req: ParticipantOpRequest,
-): Promise<ParticipantWriteResult> {
-  const result = await swapTabChange(
-    participantTabStore(env, req.documentId, req.tabId),
-    participantOpChange(req.op, req.adderKey),
-  );
-  if (!result.ok) return result;
-  return { ok: true, outcome: result.answer };
 }
 
 // The room's recorded answers for a tab into its stored row, those sequenced after `since` (0: all of them), a

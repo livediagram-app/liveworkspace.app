@@ -8,6 +8,7 @@
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { requestToolbarSearch } from '@liveworkspace/workbench/lib/toolbar-search-request';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 
 // Shape kinds that have a single-key palette shortcut: the common
 // flowchart set. The rest of the ShapeKind union (stadium, document,
@@ -108,6 +109,10 @@ export type EditorKeyboardShortcutsDeps = {
   // Shift) and which keys map to which axis; editor-page owns the
   // actual element transform + undo coalescing.
   onNudgeSelection: (dx: number, dy: number) => void;
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): Alt with a
+  // letter (alignActionForKey). True when the selection took it; false when it offers none, so the key types as it
+  // would have.
+  onAlignSelection?: (action: AlignAction) => boolean;
   // Pages mode (docs/specs/007-editor/pages-mode.md "Getting around the pages"): with nothing
   // selected, an arrow goes to the next (1) or previous (-1) page; true when there was one.
   onStepPage?: (dir: 1 | -1) => boolean;

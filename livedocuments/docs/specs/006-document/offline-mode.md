@@ -325,7 +325,7 @@ Every row and card of an offline document carries an **Offline** pill,
 wherever the document is listed: the list and card views (folders, Search results,
 Offline, Recent), Home's Most Used and Recent, the Inbox's rows, the folder previews' tiles excepted (they
 are pictures, not rows), the search panel's results, the editor's Explorer
-rows and its Current Document card, and the Trash.
+rows, and the Trash.
 
 - **Not colour alone.** The pill shows an icon (a browser window) and the words
   "Offline", in a teal tone whose text meets 4.5:1 on its fill in light and

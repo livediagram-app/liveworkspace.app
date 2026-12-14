@@ -43,6 +43,9 @@ export type CardResult = {
   name: string;
   // The tab whose board shows it, when one does: picking it opens that tab under the card.
   tab?: { id: string; name: string };
+  // Archived (docs/specs/026-plan/items.md "Archive"): listed after every live card, marked Archived, opened in its
+  // panel where Restore is.
+  archived?: true;
 };
 
 // What the editor hands search for its cards: every card, and the tab a card shows on.
@@ -72,17 +75,21 @@ export function boardResults(q: string, tabs: readonly Tab[]): BoardResult[] {
   return out;
 }
 
-// How well a card answers the query: its number (0), its title (1), else only its description (2).
+// How well a card answers the query: its number (0), its title (1), else only its description (2); an archived card
+// after every live one, in the same order among its own (3 to 5).
 function rankOf(item: Item, needle: string): number {
-  if (cardRefKey(needle) === item.key) return 0;
-  return itemTitle(item).toLowerCase().includes(needle) ? 1 : 2;
+  const after = isArchived(item) ? 3 : 0;
+  if (cardRefKey(needle) === item.key) return after;
+  return after + (itemTitle(item).toLowerCase().includes(needle) ? 1 : 2);
 }
 
 type Ranked = { item: Item; rank: number };
 const before = (a: Ranked, b: Ranked) => a.rank - b.rank || b.item.updatedAt - a.item.updatedAt;
 
-/** The cards that answer `q` (neither archived nor in the Trash), best first: its number, then a title holding the
- *  words, then a description; the most recently changed first within each. Only on a query: an empty one lists none. */
+/** The cards that answer `q` (none in the Trash), best first: its number, then a title holding the words, then a
+ *  description; the most recently changed first within each. Archived cards come after every live one, marked, so
+ *  someone who archived a card by mistake finds it and restores it (items.md "Archive"). Only on a query: an empty
+ *  one lists none. */
 export function cardResults(q: string, source: CardSearchSource): CardResult[] {
   const needle = q.trim().toLowerCase().replace(/^#/, '');
   if (!needle) return [];
@@ -91,7 +98,6 @@ export function cardResults(q: string, source: CardSearchSource): CardResult[] {
   for (const item of source.items.values()) {
     if (
       isTrashed(item) ||
-      isArchived(item) ||
       !cardMatches(item, needle, undefined, prefixOf(source.types ?? [], item.type))
     )
       continue;
@@ -111,26 +117,31 @@ export function cardResults(q: string, source: CardSearchSource): CardResult[] {
       ref: cardRefOrKey(item, source.types),
       name: itemTitle(item) || 'Untitled',
       ...(tab ? { tab } : {}),
+      ...(isArchived(item) ? { archived: true as const } : {}),
     };
   });
 }
 
 /** The tab a card shows on, for search to open it there (docs/specs/026-plan/plan-board.md "Card types a board
  *  shows"): the first tab, in tab order, with a board holding a column for its status that shows its type; else the
- *  first with an All Cards board that shows its type; else none. Built once per open of the panel; asked only of the
+ *  first with an All Cards board that shows its type; else none. An archived card shows only on an Archive board: the
+ *  first tab with one, else none (it opens where the person is). Built once per open of the panel; asked only of the
  *  few cards listed. */
 export function cardTabResolver(
   tabs: readonly Tab[],
   types?: readonly { id: string }[],
 ): (item: Item) => { id: string; name: string } | null {
   const boards: { tab: { id: string; name: string }; setup: PlanBoardSetup }[] = [];
+  let archive: { id: string; name: string } | null = null;
   for (const t of tabs)
     for (const el of t.elements) {
       if (el.type !== 'shape' || el.shape !== 'plan-board') continue;
       const setup = normaliseBoardSetup(el.planBoard);
-      if (setup && !setup.archive) boards.push({ tab: { id: t.id, name: t.name }, setup });
+      if (setup?.archive) archive ??= { id: t.id, name: t.name };
+      else if (setup) boards.push({ tab: { id: t.id, name: t.name }, setup });
     }
   return (item) => {
+    if (isArchived(item)) return archive;
     const status = itemStatus(item);
     let all: { id: string; name: string } | null = null;
     for (const { tab, setup } of boards) {

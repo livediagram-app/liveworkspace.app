@@ -19,6 +19,7 @@ function handlers(): CommandHandlers {
     openImport: vi.fn(),
     openSettings: vi.fn(),
     openShortcuts: vi.fn(),
+    align: vi.fn(),
   };
 }
 
@@ -163,5 +164,26 @@ describe('buildEditorCommands — app-level commands (docs/specs/007-editor/comm
     expect(h.openExport).toHaveBeenCalledOnce();
     expect(h.openCollaborators).toHaveBeenCalledOnce();
     expect(h.openShortcuts).toHaveBeenCalledOnce();
+  });
+});
+
+// Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): only while the selection
+// offers it, and never to a Viewer.
+describe('buildEditorCommands: align and distribute', () => {
+  it('offers the aligns with two selected and Distribute with three', () => {
+    expect(ids(base).some((id) => id.startsWith('align-'))).toBe(false);
+    const two = ids({ ...base, canAlign: true });
+    expect(two).toContain('align-left');
+    expect(two).not.toContain('distribute-horizontal');
+    expect(ids({ ...base, canAlign: true, canDistribute: true })).toContain('distribute-vertical');
+    expect(ids({ ...base, isReadOnly: true, canAlign: true })).not.toContain('align-left');
+  });
+
+  it('runs the align handler with the action', () => {
+    const h = handlers();
+    buildEditorCommands({ ...base, canAlign: true }, h)
+      .find((c) => c.id === 'align-middle')!
+      .run();
+    expect(h.align).toHaveBeenCalledWith({ kind: 'align', edge: 'middle' });
   });
 });

@@ -64,7 +64,9 @@ function snap(i: number, over: Partial<SnapshotSummary> = {}): SnapshotSummary {
   };
 }
 
-function fakeApi(initial: SnapshotSummary[]): SnapshotsApi & { list: ReturnType<typeof vi.fn> } {
+function fakeApi(
+  initial: SnapshotSummary[],
+): SnapshotsApi & { list: ReturnType<typeof vi.fn<SnapshotsApi['list']>> } {
   let list = [...initial];
   return {
     list: vi.fn(async () => ({ snapshots: list, kept: 5 })),
@@ -557,10 +559,12 @@ describe('useItemSnapshotsDoor', () => {
   it('is null unless allowed with a route, and keeps one api per item and caller', async () => {
     const apiFetch = vi.fn(async () => new Response(JSON.stringify({ snapshots: [], kept: 5 })));
     const apiHeaders = async () => ({});
+    type Props = { allowed: boolean; itemUrl: string | null };
+    const initialProps: Props = { allowed: false, itemUrl: '/api/projects/p' };
     const { result, rerender } = renderHook(
-      (props: { allowed: boolean; itemUrl: string | null }) =>
+      (props: Props) =>
         useItemSnapshotsDoor({ ...props, noun: 'plan', viewerId: 'u', apiFetch, apiHeaders }),
-      { initialProps: { allowed: false, itemUrl: '/api/projects/p' as string | null } },
+      { initialProps },
     );
     expect(result.current).toBeNull();
     rerender({ allowed: true, itemUrl: null });

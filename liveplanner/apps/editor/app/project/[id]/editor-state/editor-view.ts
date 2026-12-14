@@ -189,6 +189,8 @@ export function buildEditorView(slices: {
     beginArrowElbowDrag: interactionSlice.beginArrowElbowDrag,
     beginArrowLabelDrag: interactionSlice.beginArrowLabelDrag,
     drag: interactionSlice.drag,
+    // Align and Distribute on the selection (liveworkspace/docs/specs/011-workbench/align-and-distribute.md).
+    alignSelection: interactionSlice.alignSelection,
     beginArrowTranslate: interactionSlice.beginArrowTranslate,
     beginDrag: interactionSlice.beginDrag,
     beginEdit: interactionSlice.beginEdit,

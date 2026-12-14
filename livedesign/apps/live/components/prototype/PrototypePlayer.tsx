@@ -27,6 +27,7 @@ import { useDisplayFonts } from '@/hooks/canvas/useDisplayFonts';
 import { PrototypeBar } from './PrototypeBar';
 import { PrototypeScreen } from './PrototypeScreen';
 import { useViewportFitCover } from './useViewportFitCover';
+import { useComponentFaces } from '@/components/canvas/component/component-face-context';
 
 const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 
@@ -80,7 +81,9 @@ export function PrototypePlayer({
   const [state, setState] = useState<PlayerState>(() => startPlayer(pages, startId));
   const shown = shownScreen(state, pages);
   const index = shown ? pages.indexOf(shown) : -1;
-  const hotspots = shown ? prototypeHotspots(tab, shown, pages) : [];
+  // Links made inside a component play from its instances (docs/specs/009-elements/components.md "Screen links").
+  const lookup = useComponentFaces()?.lookup;
+  const hotspots = shown ? prototypeHotspots(tab, shown, pages, lookup) : [];
   const phone = useIsMobileViewport();
   // Edge to edge on a phone, so the insets the layer and the pill keep inside are the device's own.
   useViewportFitCover(phone);

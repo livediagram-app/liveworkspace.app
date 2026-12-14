@@ -7,12 +7,6 @@ import type { ChangesetRecord } from '../db/changesets';
 import type { ItemGrant } from '../index-service';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocuments } from './documents';
-import { pushNewComments } from '../liveworkspace/push';
-
-vi.mock('../liveworkspace/push', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../liveworkspace/push')>()),
-  pushNewComments: vi.fn(async () => {}),
-}));
 
 // The editor's whole-tab save (docs/specs/024-agents/blueprints/agent-changesets.md "The tab PUT"):
 // refused to tokens, merged with the changesets the saver had not seen, written at the revision it
@@ -174,8 +168,8 @@ describe('the tab PUT', () => {
   });
 
   // livehuddle has no comments (docs/specs/002-project-scope/not-in-livehuddle.md "Nothing is sent about them"): a
-  // save that carries a new comment (an older editor, a crafted body) stores it as it is and tells nobody.
-  it('sends no email and no phone notification for a comment a save carries', async () => {
+  // save that carries a new comment (an older editor, a crafted body) stores it and tells nobody.
+  it('stores a comment a save carries, stamped with its writer', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const db = await documentWith([box('a')]);
     const comment = { id: 'c1', text: 'hi @x', createdAt: 1, authorName: 'A', authorColor: '#000' };
@@ -196,7 +190,12 @@ describe('the tab PUT', () => {
       }),
     );
     expect(res.status).toBe(200);
-    expect(pushNewComments).not.toHaveBeenCalled();
+    const stored = JSON.parse(
+      db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string,
+    ) as {
+      elements: { commentThread: { comments: unknown[] } }[];
+    };
+    expect(stored.elements[0]!.commentThread.comments).toEqual([{ ...comment, authorId: OWNER }]);
   });
 
   it('merges a changeset the saver had not seen, and logs it', async () => {

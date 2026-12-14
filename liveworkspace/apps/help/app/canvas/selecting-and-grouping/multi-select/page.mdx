@@ -113,40 +113,40 @@ To take everything on the tab at once, press `Cmd` / `Ctrl` + `A`.
 However you gathered it, a multi-selection behaves as one. Press any part of it and drag, and the whole set moves together, keeping its relative spacing. A small toolbar floats above the selection with **More** (the full selection menu), a funnel that narrows the selection to one kind of element (shown only when the selection mixes kinds), **Duplicate**, **Export** and **Delete**. **More** ends with **Send To**, to take the selection to a plan, a knowledgebase, a slide deck or an infographic (see [Send To](/help/collaboration/send-to/)).
 
 <AppNote app="livediagram">
-  The toolbar also has **Save to Library** and **Lock** (**Unlock** when every one of them is
+  The toolbar also has **Align**, **Save to Library** and **Lock** (**Unlock** when every one of them is
   locked), which sits between Export and Delete. With two or more shapes selected, Send To's
   **Plan** opens the [Make Plan Cards](/help/collaboration/make-plan-cards/) preview for them.
 </AppNote>
 
 <AppNote app="livedesign">
-  The toolbar also has **Save to Library**, **Combine** (when the shapes can be merged into one, as
-  on a [logo page](/help/pages/logo-pages/)) and **Lock** (**Unlock** once all of them are locked).
-  The toolbar is for Editors: Viewers and Participants don't get it.
+  The toolbar also has **Align**, **Save to Library**, **Combine** (when the shapes can be merged
+  into one, as on a [logo page](/help/pages/logo-pages/)) and **Lock** (**Unlock** once all of them
+  are locked). The toolbar is for Editors: Viewers and Participants don't get it.
 </AppNote>
 
 <AppNote app="livedocuments">
-  The toolbar also has [**Save to Library**](/help/palette/library/) (to place the set again in any
+  The toolbar also has **Align**, [**Save to Library**](/help/palette/library/) (to place the set again in any
   document) and **Lock** (**Unlock** when every one of them is locked). A single selected element
   has no toolbar: right-click it (or long-press on a touch screen) for its menu.
 </AppNote>
 
 <Figure
   app="livediagram"
-  caption="The multi-selection toolbar: More, the kind filter, Duplicate, Export, Lock and Delete."
+  caption="The multi-selection toolbar: More, the kind filter, Align, Duplicate, Export, Lock and Delete."
 >
   <DiagramCanvasBasics.MultiSelectionBar />
 </Figure>
 
 <Figure
   app="livedesign"
-  caption="The multi-selection toolbar: More, the kind filter, Duplicate, Export, Lock and Delete."
+  caption="The multi-selection toolbar: More, the kind filter, Align, Duplicate, Export, Lock and Delete."
 >
   <DesignCanvasBasics.MultiSelectionBar />
 </Figure>
 
 <Figure
   app="livedocuments"
-  caption="The multi-selection toolbar: More, the kind filter, Duplicate, Export, Lock and Delete."
+  caption="The multi-selection toolbar: More, the kind filter, Align, Duplicate, Export, Lock and Delete."
 >
   <DocumentsCanvasBasics.MultiSelectionBar />
 </Figure>
@@ -159,6 +159,14 @@ However you gathered it, a multi-selection behaves as one. Press any part of it 
 </Figure>
 
 You can also copy and paste the selection, delete it with Delete or Backspace, nudge it with the arrow keys (hold Shift for 10 pixels at a time), or open the right-click menu to restyle the lot at once.<NotFor app="livehuddle"> Locked members are kept when you delete. To give them all one element's look, use the [format painter](/help/selection-modes/format-painter/), which paints one element per click.</NotFor>
+
+<NotFor app="livehuddle">
+
+**Align and Distribute.** The toolbar's **Align** button (also **Align** in the right-click menu, and the command palette) lines the selection up on its **Left**, **Centre** or **Right** edge, or its **Top**, **Middle** or **Bottom**. With three or more selected, **Distribute Horizontally** and **Distribute Vertically** space them so the gaps between them are equal, the first and last staying put. The keys are `⌥A`, `⌥H`, `⌥D`, `⌥W`, `⌥V` and `⌥S`, and `⌥⇧H` and `⌥⇧V` to distribute (Alt on Windows and Linux).
+
+A rotated element lines up by the box round it as you see it. A locked element (or one on a locked layer<ForApps app="livedesign,livedocuments"> or page</ForApps>) stays where it is while the rest line up on the selection around it, so lock one to align the others to it. A frame brings what it holds.<ForApps app="livedesign"> Elements a stack lays out keep their places, so align the stack itself.</ForApps><ForApps app="livedesign,livedocuments"> With **one** element on a page selected, its right-click menu's **Align to Page** lines it up on the page (<Per livedesign="a wireframe's screen" livedocuments="the slide or infographic" />), and the command palette has **Align Centre to Page** and the rest.</ForApps> Each is one step: `⌘Z` puts everything back, and everyone <Per livedesign="on the design" livediagram="on the diagram" all="working with you" /> sees it at once.
+
+</NotFor>
 
 <Tip>
   Clicking an empty patch of canvas clears the current selection (a right-click there does too, as

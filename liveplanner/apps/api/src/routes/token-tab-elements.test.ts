@@ -29,4 +29,31 @@ describe('tokenTabsElementIssue', () => {
       tokenTabsElementIssue([{ name: 'Dash', elements: [{ ...view, shape: 'bar-chart' }] }]),
     ).toMatch(/a bar-chart reads a Sheet's cells/);
   });
+
+  // docs/specs/029-sheets/sheet-store.md "A Sheet element always names its sheet": a new plan holds no sheets, so no
+  // orphan frame is ever seeded.
+  it('refuses a Sheet with no sheet, and one naming a sheet a new plan cannot hold', () => {
+    const sheet = { ...view, id: 's1', shape: 'plan-sheet' };
+    expect(tokenTabsElementIssue([{ name: 'Data', elements: [sheet] }])).toBe(
+      'Tab "Data": element "s1": a plan-sheet frames one of the plan\'s sheets: it needs "planSheet" { "sheetId" }; ' +
+        'add_sheet (CLI "sheet add") makes a Sheet with its sheet, as the blank-spreadsheet template does; read ' +
+        'liveplanner://schema/elements.',
+    );
+    expect(
+      tokenTabsElementIssue([
+        { name: 'Data', elements: [{ ...sheet, planSheet: { sheetId: 'sheet0001' } }] },
+      ]),
+    ).toMatch(
+      /^Tab "Data": element "s1": planSheet names sheet "sheet0001", which this plan does not hold; add_sheet/,
+    );
+  });
+
+  it('passes a Sheet still being made from a template start', () => {
+    const start = { sheetId: 'sheet0001', start: 'blank-spreadsheet' };
+    expect(
+      tokenTabsElementIssue([
+        { name: 'Data', elements: [{ ...view, shape: 'plan-sheet', planSheet: start }] },
+      ]),
+    ).toBeNull();
+  });
 });

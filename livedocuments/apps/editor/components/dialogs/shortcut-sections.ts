@@ -17,6 +17,7 @@ import {
   IN_EVERY_APP_SECTION,
   type ShortcutSection,
 } from '@liveworkspace/workbench/lib/shortcut-sections';
+import { ALIGN_SHORTCUT_SECTION } from '@liveworkspace/workbench/lib/align-actions';
 
 export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
   IN_EVERY_APP_SECTION,
@@ -37,6 +38,9 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌘', '⇧', '['], label: 'Send to Back' },
     ],
   },
+  // Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md): from the one list the
+  // menus read.
+  ALIGN_SHORTCUT_SECTION,
   {
     heading: 'Tools',
     rows: [

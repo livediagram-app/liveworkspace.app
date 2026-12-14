@@ -256,6 +256,103 @@ describe('a template’s Sheets', () => {
   });
 });
 
+// docs/specs/029-sheets/sheet-store.md "A Sheet element always names its sheet": no orphan frame is ever stored.
+describe('a Sheet that names no sheet', () => {
+  const frame = (id: string, planSheet?: object) => ({
+    id,
+    type: 'shape',
+    shape: 'plan-sheet',
+    x: 0,
+    y: 200,
+    width: 960,
+    height: 560,
+    ...(planSheet ? { planSheet } : {}),
+  });
+
+  async function send(db: SqliteD1, body: unknown, tabId = 't1') {
+    const parsed = parseChangesetRequest(body);
+    if (!parsed.ok) throw new Error('bad request');
+    return submitChangeset({
+      env: db.env,
+      project: (await getProject(db.env, 'D'))!,
+      tabId,
+      request: parsed.value,
+      dryRun: false,
+      author: { id: 'user_o', name: 'W', color: '#000' },
+      tokenId: 'tok_1',
+      frontDoor: 'Mcp',
+    });
+  }
+
+  // A sheet of the plan's, made as a template's Sheet tab is.
+  async function madeSheetId(db: SqliteD1): Promise<string> {
+    await send(db, { replace: { template: 'timesheet' } }, 't-sheet');
+    return (db.sql.prepare("SELECT id FROM sheets WHERE plan_id = 'D'").get() as { id: string }).id;
+  }
+
+  const tabRow = (db: SqliteD1, id = 't1') =>
+    JSON.parse(db.sql.prepare('SELECT data FROM tabs WHERE id = ?').get(id)!.data as string) as {
+      elements: { id: string; label?: string }[];
+    };
+
+  it('refuses a replace or an add of a Sheet with no sheet, writing nothing', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await setUp();
+    for (const body of [
+      { replace: { elements: [frame('s1')] } },
+      { operations: [{ op: 'add', element: frame('s1', { sheetId: '' }) }] },
+    ]) {
+      const res = await send(db, body);
+      expect(res.status).toBe(422);
+      expect(JSON.stringify(res.body)).toContain('add_sheet');
+    }
+    expect(tabRow(db).elements.map((e) => e.id)).toEqual(['a', 'b']);
+  });
+
+  it('refuses a Sheet naming a sheet the plan does not hold, and logs it', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await setUp();
+    const res = await send(db, {
+      operations: [{ op: 'add', element: frame('s1', { sheetId: 'ghost0001' }) }],
+    });
+    expect(res).toEqual({
+      status: 422,
+      body: {
+        error: 'invalid_value',
+        message:
+          'element "s1": planSheet names sheet "ghost0001", which this plan does not hold; add_sheet (CLI ' +
+          '"sheet add") makes a Sheet with its sheet, as the blank-spreadsheet template does',
+      },
+    });
+    expect(info).toHaveBeenCalledWith('[changeset] unbound-sheet', { projectId: 'D', tabId: 't1' });
+    expect(tabRow(db).elements.map((e) => e.id)).toEqual(['a', 'b']);
+  });
+
+  it('writes a Sheet naming a sheet the plan holds', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await setUp();
+    const sheetId = await madeSheetId(db);
+    const res = await send(db, { operations: [{ op: 'add', element: frame('s1', { sheetId }) }] });
+    expect(res.status).toBe(200);
+    expect(tabRow(db).elements.map((e) => e.id)).toEqual(['a', 'b', 's1']);
+  });
+
+  it('still takes other changes on a tab holding an orphan stored before the check', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await setUp();
+    await seedTabs(db.env, 'D', [
+      { id: 't-old', name: 'Old', elements: [box('a'), frame('o', { sheetId: 'ghost0001' })] },
+    ] as unknown as Tab[]);
+    const res = await send(
+      db,
+      { operations: [{ op: 'set', target: 'a', fields: { label: 'agent' } }] },
+      't-old',
+    );
+    expect(res.status).toBe(200);
+    expect(tabRow(db, 't-old').elements.find((e) => e.id === 'a')!.label).toBe('agent');
+  });
+});
+
 // docs/specs/024-agents/agent-changesets.md "Style": any kind of tab restyled through the pipeline, written,
 // recorded and relayed.
 describe('a style changeset', () => {

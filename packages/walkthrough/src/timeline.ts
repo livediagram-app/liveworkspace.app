@@ -2,7 +2,7 @@
 // camera, the pointer, the tab and the slide stand at any moment, the scrubber's marks, and a recorded view fitted to
 // the viewer's own canvas. Pure: the player reads it every frame, so each read is a binary search, never a scan.
 
-import type { WalkthroughEvent, WalkthroughEvents } from '@liveworkspace/media/walkthrough';
+import type { WalkthroughEvents } from '@liveworkspace/media/walkthrough';
 
 export type CanvasView = { readonly zoom: number; readonly offset: { x: number; y: number } };
 export type RecordedView = { cx: number; cy: number; zoom: number; w: number; h: number };
@@ -105,7 +105,7 @@ export function buildTimeline(
   const slides: Timed<SlideAt | null>[] = [];
   const points: Timed<string>[] = [];
   const marks: Mark[] = [];
-  for (const e of recording.events as WalkthroughEvent[]) {
+  for (const e of recording.events) {
     switch (e.k) {
       case 'view':
         views.push({ t: e.t, value: { cx: e.cx, cy: e.cy, zoom: e.zoom, w: e.w, h: e.h } });
