@@ -197,9 +197,12 @@ outside it).
 - **The file.** One header row naming the columns **First Name**, **Last Name**, **Email Address**, **Team** and
   **Role**, in any order and any case (spaces, `-` and `_` ignored, so `email address` and `EMAIL_ADDRESS` are the
   same), then one person a row. **Email Address** and **Team** must be there; First Name, Last Name and Role may be
-  left out. Any other column is ignored, and the dialog shows it struck through. Comma separated, UTF-8 (a byte order
-  mark is dropped), fields quoted with `"` may hold commas, line breaks and doubled quotes (`""`), CRLF or LF line
-  ends, and blank lines are skipped. The parser reads left to right, one character at a time (never a backtracking
+  left out. Any other column is ignored, and the dialog shows it struck through. Comma separated, or semicolon or tab
+  separated as Excel saves "CSV" where a comma is the decimal mark (the header row's own separator, whichever of the
+  three it holds most of, outside quotes), UTF-8 (a byte order mark is dropped), fields quoted with `"` may hold
+  separators, line breaks and doubled quotes (`""`), CRLF or LF line ends, and blank lines are skipped. A quote opens
+  a quoted field only at the field's start: one inside a field (`Dwayne "The Rock`) is text, so it never runs on over
+  the rows after it. The parser reads left to right, one character at a time (never a backtracking
   pattern), so no file can make it slow. **Download Template** saves `people-template.csv`: the header row alone.
 - **Refused files** (the first step says why, and nothing is checked): no header row it can read, or one without
   Email Address or Team ("The columns don't match", naming the missing ones); a header and no rows ("There's no one
