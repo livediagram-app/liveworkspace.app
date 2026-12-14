@@ -12,7 +12,7 @@ import { bold, header, kicker, shapeOf, type } from './page-layout-tall-kit';
 import { below, block } from './page-layouts-set-content';
 import { accentPill, largest } from './page-layouts-set-highlights';
 import { spread, wordsFit } from './page-layouts-set-time-2';
-import { balancedBlock, designIntro } from './page-layouts-set-design-2';
+import { balancedBlock, balancedWidth, designIntro, endsAlone } from './page-layouts-set-design-2';
 import { detailIntro, footLine } from './page-layouts-set-detail-2';
 
 /** A text block, balanced (`balancedBlock`, so its last line keeps two words) only where `bal`: a fitting loop tries a
@@ -82,8 +82,8 @@ export function wordPill(
 export const SUMMARY = {
   header: ['Greenfield Schools · Reading review', 'July 2026'] as const,
   pill: 'In summary',
-  line: 'Ten minutes of reading a day lifted every year group',
-  lead: 'What a year of daily reading time did for 640 pupils in six schools.',
+  line: 'Ten minutes of daily reading lifted every class we teach',
+  lead: 'A year of daily reading time for 640 pupils in six schools.',
   points: [
     ['01', 'Every class gained', 'Reading ages rose seven months on average'],
     ['02', 'Boys caught up fastest', 'The gap to girls closed from nine months to three'],
@@ -133,10 +133,16 @@ export function displayFit(
   lines: number,
 ) {
   const one = (a: number) => block(k, 0, 0, w, 'X', bold(k, a)).height;
-  const units = largest(max, max * 0.6, (a) => {
-    const el = block(k, x, y, w, label, bold(k, a));
-    return el.height <= one(a) * lines + 2 && wordsFit(el);
-  });
+  const fits = (el: TextElement, a: number) => el.height <= one(a) * lines + 2 && wordsFit(el);
+  const units = largest(max, max * 0.6, (a) => fits(block(k, x, y, w, label, bold(k, a)), a));
+  // The largest size, down to 60% of `max`, whose last line keeps two words in the export's wrap and the editor's,
+  // balanced or across `w`; failing that, the size that fits.
+  for (let a = units; a >= max * 0.6; a *= 0.97) {
+    for (const lw of [balancedWidth(k, w, label, bold(k, a)), w]) {
+      const el = block(k, x, y, lw, label, bold(k, a));
+      if (fits(el, a) && !endsAlone(el, lw, k)) return el;
+    }
+  }
   return balancedBlock(k, x, y, w, label, bold(k, units));
 }
 

@@ -2127,7 +2127,9 @@ scored 8/10 or more in the real renderer, light and dark, on A4, a square and A4
   person a product is for is a Persona (Detail), one person thanked a Spotlight (Highlights).
 
 Every text sits in a box as tall as its words, and each sample fits its box on every tall page, a square and a
-landscape page, with no text over another or over a picture frame.
+landscape page, with no text over another or over a picture frame. No title, lead or line in display type (the bottom
+line, the ask) ends on a word alone, in the export's wrap or the editor's: a display line steps a size smaller where
+only that keeps two words on its last line.
 
 They replace the Closing infographics that scored under 8 out of 10 in the real renderer: Team (6: six faces centred in
 a grid with only a name and a role, a third of a tall page left empty, rebuilt under its id) and Meet the Speakers (5.5:

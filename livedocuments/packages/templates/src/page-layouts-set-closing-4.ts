@@ -147,7 +147,7 @@ export function contactPage(k: Kit): Element[] {
 export const RESOURCES = {
   header: ['Small Charity Network · Grant writing', 'Week 6 of 6'] as const,
   title: 'Where to go next with your first grant bid',
-  lead: 'Everything from the course, and four places to keep learning. All free.',
+  lead: 'Everything from the course, and four more free places to learn.',
   pill: 'Start here',
   first: [
     'Template',
