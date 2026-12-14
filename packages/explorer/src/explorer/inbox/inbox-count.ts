@@ -50,6 +50,28 @@ const NONE: InboxSections = {
   notices: [],
 };
 
+/** A card thread shared between two plans reaches the reader through both: one row, the newer (its element is the
+ *  thread's own id, unique across every item; the first on a tie), in the list's place, so the count, Home's total
+ *  and the list agree and reading the row clears it (inbox-notices.md "The count"). */
+function oneCopyEach<T extends InboxThread>(threads: T[]): T[] {
+  if (!threads.some((t) => t.card?.id)) return threads;
+  const out: T[] = [];
+  const at = new Map<string, number>();
+  for (const t of threads) {
+    if (t.card?.id) {
+      const shared = `${t.app}:${t.elementId}`;
+      const held = at.get(shared);
+      if (held !== undefined) {
+        if (out[held]!.latestAt < t.latestAt) out[held] = t;
+        continue;
+      }
+      at.set(shared, out.length);
+    }
+    out.push(t);
+  }
+  return out;
+}
+
 // With no viewer id (signed out), every open action reads as theirs.
 export function inboxSections(data: InboxData | null, viewerId: string | null): InboxSections {
   if (!data) return NONE;
@@ -60,7 +82,7 @@ export function inboxSections(data: InboxData | null, viewerId: string | null): 
       ? open.filter((a) => a.assignerId === viewerId && a.assigneeId !== viewerId)
       : [],
     forms: data.forms,
-    threads: data.threads.filter((t) => !t.resolved),
+    threads: oneCopyEach(data.threads.filter((t) => !t.resolved)),
     // The reader's own request (a team member who once could not reach a team item) is never theirs to answer.
     requests: (data.accessRequests ?? []).filter((r) => !viewerId || r.requesterId !== viewerId),
     suggestions: data.suggestions ?? [],

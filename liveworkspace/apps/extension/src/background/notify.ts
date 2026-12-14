@@ -25,7 +25,8 @@ export async function paintBadge(count: number | null, inCall: boolean) {
 /** Notifies the unread rows not notified before, a few at a time. The first look after the browser starts only
  *  learns what is there, so no burst of old rows. */
 export async function notifyInbox(rows: InboxRowView[]): Promise<InboxRowView[]> {
-  const unread = rows.filter((r) => r.unread && r.kind !== 'call');
+  // The person's own move (a card they assigned themselves) is never news (inbox-notices.md "What notifies").
+  const unread = rows.filter((r) => r.unread && !r.own && r.kind !== 'call');
   const stored = (await chrome.storage.session.get(NOTIFY_KEY))[NOTIFY_KEY] as string[] | undefined;
   const seen = new Set(stored ?? []);
   await chrome.storage.session.set({

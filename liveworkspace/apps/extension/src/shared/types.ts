@@ -39,6 +39,8 @@ export type InboxRowView = {
   canReply: boolean;
   /** A call row that is still on. */
   live: boolean;
+  /** The person's own move (a card they assigned themselves): listed and counted, never a browser notification. */
+  own?: boolean;
 };
 
 export type InboxView = { count: number; rows: InboxRowView[] };

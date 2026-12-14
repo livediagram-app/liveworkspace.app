@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
+import { handleProjects } from './projects';
+import { makeTestRouteContext } from './test-route-context';
+
+// GET /api/projects/:id/tabs/:tabId needs only a grant (docs/specs/015-api/api.md): a link visitor with no identity
+// (a page in a frame, which never hands off for a guest token, or a guest handoff that failed) reads with its share
+// code alone. Without it a Share dialog embed showed "Couldn't load this tab". Every write still needs a caller.
+
+const OWNER = 'user_owner';
+
+const call = (db: SqliteD1, method: string, path: string, owner: string | null, code?: string) =>
+  handleProjects(
+    makeTestRouteContext(method, path, {
+      env: db.env,
+      owner,
+      accountUserId: owner,
+      verifiedUserId: owner,
+      ...(method === 'PUT' ? { body: { id: 't1', name: 'Board', elements: [] } } : {}),
+      ...(code ? { headers: { 'X-Share-Code': code } } : {}),
+    }),
+  );
+
+async function setUp() {
+  const db = sqliteD1();
+  await handleProjects(
+    makeTestRouteContext('POST', '/api/projects', {
+      env: db.env,
+      owner: OWNER,
+      accountUserId: OWNER,
+      body: { id: 'D', name: 'Diagram', tabs: [{ id: 't1', name: 'Board', elements: [] }] },
+    }),
+  );
+  testShareLink(db, 'D', 'VIEWCODE', 'view');
+  return db;
+}
+
+describe('a link visitor with no identity', () => {
+  it('reads a tab with its share code alone', async () => {
+    const db = await setUp();
+    const res = await call(db, 'GET', '/api/projects/D/tabs/t1', null, 'VIEWCODE');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ tab: { id: 't1', name: 'Board' } });
+  });
+
+  it('is still refused without a share code', async () => {
+    const db = await setUp();
+    expect((await call(db, 'GET', '/api/projects/D/tabs/t1', null)).status).toBe(403);
+  });
+
+  it('still needs a caller to write or to ask for a view', async () => {
+    const db = await setUp();
+    expect((await call(db, 'PUT', '/api/projects/D/tabs/t1', null, 'VIEWCODE')).status).toBe(400);
+    expect((await call(db, 'DELETE', '/api/projects/D/tabs/t1', null, 'VIEWCODE')).status).toBe(
+      400,
+    );
+    expect(
+      (await call(db, 'GET', '/api/projects/D/tabs/t1?view=outline', null, 'VIEWCODE')).status,
+    ).toBe(400);
+  });
+
+  it('reads the same tab as the owner does', async () => {
+    const db = await setUp();
+    expect((await call(db, 'GET', '/api/projects/D/tabs/t1', OWNER)).status).toBe(200);
+  });
+});
