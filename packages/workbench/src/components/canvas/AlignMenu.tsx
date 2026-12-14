@@ -146,7 +146,14 @@ export function AlignMenuButton({
         </button>
       </HoverCard>
       {open ? (
-        <PortalMenu anchor={anchor} placement="below" label="Align" onClose={() => setOpen(false)}>
+        // Wide, so "Distribute Horizontally" and its key chip sit on one line.
+        <PortalMenu
+          anchor={anchor}
+          placement="below"
+          label="Align"
+          wide
+          onClose={() => setOpen(false)}
+        >
           <AlignRows
             distribute={distribute}
             onAlign={(action) => {
