@@ -12,7 +12,7 @@ import {
 } from '@liveworkspace/article/article-flow';
 import { withArticleFlow } from './article-pages';
 import { pagesOf } from './page';
-import { savedArticlesOf } from './page-draft';
+import { DRAFT_FLOW, blockPrint, draftOf, savedArticlesOf } from './page-draft';
 import type { Tab } from './tab-type';
 
 const isTitle = (block: ArticleBlock): block is ArticleParagraphBlock =>
@@ -44,18 +44,39 @@ export function pageTitleOf(tab: Tab): string {
 
 /**
  * The tab with its Title rewritten to `name` (plain text: a rename keeps no bold or link inside the title). The same
- * tab when its writing is not held here, it has no Title block, or the Title already says so.
+ * tab when its writing is not held here, it has no Title block, or the Title already says so. A tab with an open draft
+ * has the draft's Title renamed too and the base's print of the saved Title moved with it, so the rename is neither
+ * undone by Save nor shown as an agent's write (editing.md "A rename under a draft").
  */
 export function withPageTitle(tab: Tab, name: string): Tab {
   const flow = pageFlowOf(tab);
   if (!flow) return tab;
   const doc = articlesOf(tab)[flow]!;
   const title = doc.blocks.find(isTitle);
-  if (!title || articleRunsText(title.runs) === name) return tab;
-  const blocks = doc.blocks.map((block) =>
-    block === title ? { ...title, runs: name ? [{ text: name }] : [] } : block,
-  );
-  return withArticleFlow(tab, flow, { ...doc, blocks });
+  if (!title) return tab;
+  const renamed = (block: ArticleParagraphBlock): ArticleParagraphBlock => ({
+    ...block,
+    runs: name ? [{ text: name }] : [],
+  });
+  const saved =
+    articleRunsText(title.runs) === name
+      ? tab
+      : withArticleFlow(tab, flow, {
+          ...doc,
+          blocks: doc.blocks.map((block) => (block === title ? renamed(title) : block)),
+        });
+  const draft = draftOf(saved);
+  if (!draft) return saved;
+  const draftTitle = draft.flow.blocks.find(isTitle);
+  const savedTitle = savedArticlesOf(saved)[flow]!.blocks.find(isTitle)!;
+  const base = { ...draft.record.base, [savedTitle.id]: blockPrint(savedTitle) };
+  const blocks = draftTitle
+    ? draft.flow.blocks.map((block) => (block === draftTitle ? renamed(draftTitle) : block))
+    : draft.flow.blocks;
+  return {
+    ...withArticleFlow(saved, DRAFT_FLOW, { ...draft.flow, blocks }),
+    draft: { ...draft.record, base },
+  };
 }
 
 /**
