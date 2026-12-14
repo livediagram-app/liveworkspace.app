@@ -372,6 +372,11 @@ export type RoomOp =
   | {
       kind: 'document-meta';
       name: string;
+      // The tabs the sender's save added and deleted (collab-race-hardening.md "Tab lists"): with both, a receiver
+      // changes which tabs it holds only by these, so two list changes that cross both land. Absent from an older
+      // peer and from a list the room makes: the list is then taken as it is.
+      added?: string[];
+      removed?: string[];
       // The knowledgebase's settings (docs/specs/030-knowledgebase/verification.md "The Review Period"), when they
       // changed: an op without the key leaves them as they are.
       knowledgeSettings?: KnowledgeSettingsWire;

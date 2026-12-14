@@ -10,6 +10,7 @@ import {
   type SetStateAction,
 } from 'react';
 import { debugLog } from '../../lib/debug-log';
+import { tabListChanges } from '../../lib/peer-tab-list';
 import { noteSaveFailing, noteTabTooLarge } from '../../lib/save-health';
 
 // Per-tab autosave (each product's docs/specs/006-*/per-tab-storage.md). Two effects: a debounced (600ms) save and
@@ -516,6 +517,9 @@ export function useAutosaveCore<
                 op: {
                   kind: deps.metaKind,
                   name: itemName,
+                  // Which tabs this save added and deleted, so a peer whose own list change crossed this one keeps
+                  // it rather than taking this list whole (collab-race-hardening.md "Tab lists").
+                  ...tabListChanges(tabs, savedIds, deletedIds),
                   tabs: tabs.map((t, i) => ({
                     ...deps.metaTabFields?.(t),
                     id: t.id,
