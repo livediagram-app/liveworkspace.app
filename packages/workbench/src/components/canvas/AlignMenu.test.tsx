@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AlignMenuButton, AlignRows } from './AlignMenu';
 
-// docs/specs/008-canvas/align-and-distribute.md "Where it is": the rows, each with its key.
+// liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is": the rows, each with its key.
 afterEach(cleanup);
 
 describe('AlignRows', () => {

@@ -1,6 +1,6 @@
 import { SHAPE_MARKERS, type ShapeMarker } from '@livedesign/design';
 import type { CommandContext, CommandHandlers, EditorCommand } from './editor-commands';
-import { ALIGN_ITEMS } from './align-selection';
+import { alignCommands } from '@liveworkspace/workbench/lib/align-actions';
 
 // COMMANDS THAT ACT ON WHAT IS SELECTED (docs/specs/007-editor/command-palette.md's search palette).
 //
@@ -91,22 +91,12 @@ export function selectionCommands(ctx: CommandContext, h: CommandHandlers): Edit
   }
 
   // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md): the menus' rows, by the same names.
-  if (ctx.canAlign) {
-    for (const item of ALIGN_ITEMS) {
-      const { action } = item;
-      if (action.kind === 'distribute' && !ctx.canDistribute) continue;
-      if (action.kind === 'distribute' && ctx.alignToPage) continue;
-      const id = action.kind === 'align' ? `align-${action.edge}` : `distribute-${action.axis}`;
-      out.push({
-        id,
-        name: ctx.alignToPage ? `${item.label} to Page` : item.label,
-        keywords:
-          action.kind === 'align'
-            ? `align line up arrange edge ${action.edge} ${action.edge === 'centre' ? 'center' : ''} selection`
-            : `distribute space evenly spacing gaps arrange even ${action.axis} selection`,
-        run: () => h.align(action),
-      });
-    }
+  for (const c of alignCommands({
+    align: ctx.canAlign,
+    distribute: ctx.canDistribute,
+    toPage: ctx.alignToPage,
+  })) {
+    out.push({ id: c.id, name: c.name, keywords: c.keywords, run: () => h.align(c.action) });
   }
 
   // Rotation is for a single element that can turn (an annotation marker cannot).

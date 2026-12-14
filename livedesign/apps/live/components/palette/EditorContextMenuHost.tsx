@@ -6,7 +6,8 @@ import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/se
 import dynamic from 'next/dynamic';
 import { logoPageAt, tagColoursOf, type TextPresetId } from '@livedesign/design';
 import { restyleTextAs } from '@/lib/text-style';
-import { alignChoices, alignPageTarget } from '@/lib/align-selection';
+import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
+import { alignPageTarget } from '@/lib/align-selection';
 import { measureDrawnText } from '@liveworkspace/workbench/components/label-editor/plain-text-hug-measure';
 import { track } from '@/lib/telemetry';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';

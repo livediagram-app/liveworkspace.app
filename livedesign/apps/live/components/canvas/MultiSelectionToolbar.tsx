@@ -3,8 +3,8 @@ import { SendToButton } from '@liveworkspace/workbench/components/send-to/SendTo
 import { DuplicateIcon, EllipsisIcon, LockIcon, TrashIcon, HoverCard, Glyph } from '@livedesign/ui';
 import type { CombineOp } from '@/lib/combine/combine';
 import { CombineMenuButton } from '@/components/canvas/CombineMenu';
-import { AlignMenuButton } from '@/components/canvas/AlignMenu';
-import type { AlignAction } from '@/lib/align-selection';
+import { AlignMenuButton } from '@liveworkspace/workbench/components/canvas/AlignMenu';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import { SaveToLibraryButton } from '@liveworkspace/workbench/components/library/SaveToLibraryButton';
 import type { LibrarySaveDraft } from '@liveworkspace/workbench/components/library/LibraryProvider';
 import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/SelectionFilterMenu';

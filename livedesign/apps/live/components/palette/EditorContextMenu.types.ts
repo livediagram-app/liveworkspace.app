@@ -1,6 +1,6 @@
 import type { ElementStyleOps } from '@/lib/element-style-ops';
 import type { RowsEditorKind } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
-import type { AlignAction } from '@/lib/align-selection';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import type { CombineOp } from '@/lib/combine/combine';
 import type { WordmarkPatch } from '@/lib/style-presets';
 import type {

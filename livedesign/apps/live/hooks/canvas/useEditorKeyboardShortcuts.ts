@@ -20,8 +20,8 @@ import { useEffect } from 'react';
 import { restingTool } from '@liveworkspace/workbench/hooks/editor/useModeDefaultTool';
 import { isInMenuSurface, isPressableControl } from '@livedesign/ui';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { alignActionForKey } from '@liveworkspace/workbench/lib/align-actions';
 import {
-  alignActionForKey,
   EDIT_KEYS,
   runModShortcut,
   coveredKeyRole,

@@ -24,7 +24,8 @@ import {
 } from '@/lib/editor-commands';
 import type { CommandSearchItem } from '@/lib/search';
 import { track } from '@/lib/telemetry';
-import { alignChoices, alignPageTarget } from '@/lib/align-selection';
+import { alignChoices } from '@liveworkspace/workbench/lib/align-actions';
+import { alignPageTarget } from '@/lib/align-selection';
 import { toggleFlowView, useFlowView } from '@/lib/flow-view-store';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 

@@ -70,7 +70,7 @@ import { ResourcesMenuGlyph } from '@liveworkspace/workbench/components/palette/
 import { MenuDialogSection } from '@liveworkspace/workbench/components/primitives/MenuDialogSection';
 import { ElementAppearanceSections } from './ElementAppearanceSections';
 import { MirrorCopyGlyph } from '@/components/canvas/logo-glyphs';
-import { AlignLeftGlyph, AlignRows } from '@/components/canvas/AlignMenu';
+import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
 
 import { shapeKindLabel } from '@/lib/element-names';

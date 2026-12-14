@@ -1,6 +1,6 @@
 import { CombineOpGlyph, CombineTiles } from '@/components/canvas/CombineMenu';
 import { MirrorCopyGlyph } from '@/components/canvas/logo-glyphs';
-import { AlignLeftGlyph, AlignRows } from '@/components/canvas/AlignMenu';
+import { AlignLeftGlyph, AlignRows } from '@liveworkspace/workbench/components/canvas/AlignMenu';
 import {
   rotationOf,
   supportsRotation,

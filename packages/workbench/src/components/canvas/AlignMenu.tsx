@@ -1,8 +1,8 @@
 'use client';
 
-// Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Where it is"): the actions as menu rows, each
-// with its key, and the multi-selection bar's Align button that opens them. The selection menu's Align category and
-// one element's Align to Page show the same rows.
+// Align and Distribute (liveworkspace/docs/specs/011-workbench/align-and-distribute.md "Where it is"): the actions as
+// menu rows, each with its key, and the multi-selection bar's Align button that opens them, in every editor. The
+// selection menu's Align category and one element's Align to Page show the same rows.
 import { useState, type ReactNode } from 'react';
 import {
   lucideAlignCenterHorizontal,
@@ -12,17 +12,11 @@ import {
   lucideAlignStartHorizontal,
   lucideAlignStartVertical,
 } from '@liveworkspace/icons/lucide';
-import { Glyph, HoverCard, lucideGlyph } from '@livedesign/ui';
-import { ContextMenuDivider } from '@liveworkspace/workbench/components/palette/ContextMenu';
-import {
-  MenuActionRow,
-  PortalMenu,
-} from '@liveworkspace/workbench/components/primitives/PortalMenu';
-import {
-  TOOLBAR_BTN,
-  TOOLBAR_BTN_ON,
-} from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
-import { ALIGN_ITEMS, alignKeys, type AlignAction } from '@/lib/align-selection';
+import { Glyph, HoverCard, lucideGlyph } from '@liveworkspace/ui';
+import { ContextMenuDivider } from '../palette/ContextMenu';
+import { MenuActionRow, PortalMenu } from '../primitives/PortalMenu';
+import { TOOLBAR_BTN, TOOLBAR_BTN_ON } from './toolbar-buttons';
+import { ALIGN_ITEMS, alignKeys, type AlignAction } from '../../lib/align-actions';
 
 const lucide = (g: Parameters<typeof lucideGlyph>[0]) => lucideGlyph(g, 16);
 /** Align's own mark: the menus' Align category and the selection bar's button. */

@@ -9,7 +9,7 @@
 // drift between entry points.
 
 import type { CombineOp } from './combine/combine';
-import type { AlignAction } from './align-selection';
+import type { AlignAction } from '@liveworkspace/workbench/lib/align-actions';
 import {
   AUTO_LAYOUT_CHOICES,
   AUTO_LAYOUT_STYLE_IDS,
