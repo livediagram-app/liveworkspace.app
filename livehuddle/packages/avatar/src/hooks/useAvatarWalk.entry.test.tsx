@@ -144,6 +144,39 @@ describe('useAvatarWalk walking on to another tab', () => {
     expect(at.x).toBeLessThan(PAD.x + PAD.width);
   });
 
+  it('stands up when it changes tab seated', () => {
+    const chair = {
+      id: 'chair',
+      type: 'shape',
+      shape: 'chair',
+      x: 100,
+      y: 100,
+      width: 40,
+      height: 40,
+    };
+    const hook = renderHook(
+      ({ resumeKey, elements }: { resumeKey: string; elements: readonly { id: string }[] }) =>
+        useAvatarWalk({
+          active: true,
+          config: DEFAULT_AVATAR_CONFIG,
+          onToggleGender: vi.fn(),
+          elements: elements as never,
+          mainRef: { current: node(rect(0, 0, 1000, 800)) },
+          wrapperRef: { current: node(rect(0, 0, 1000, 800)) },
+          viewportOffset: { x: 0, y: 0 },
+          viewportZoom: 1,
+          setViewportOffset: vi.fn(),
+          resumeKey,
+        }),
+      { initialProps: { resumeKey: 'tab-a', elements: [chair] as readonly { id: string }[] } },
+    );
+    act(() => hook.result.current.sitOn('chair', { x: 120, y: 120 }, 'down', 0));
+    expect(hook.result.current.seatedOn).toBe('chair');
+    hook.rerender({ resumeKey: 'tab-b', elements: [PAD] });
+    expect(hook.result.current.seatedOn).toBeNull();
+    expect(hook.result.current.seatClaim).toBeNull();
+  });
+
   it("keeps a lift's landing", () => {
     const hook = onTabs();
     act(() => hook.result.current.teleportTo({ x: 420, y: 260 }, undefined, true));
