@@ -765,6 +765,30 @@ describe('labels (page-surface.md "Page labels")', () => {
     expect(sent.at(-1)!.query.has('labels')).toBe(false);
   });
 
+  it('lists under a page within its own subtree when labels narrow the rows too', async () => {
+    // Operations and Leave (under Holidays, another subtree) carry People; Deploys and Rollbacks do not.
+    const tree = [...ROWS, row('leave', 'Leave', 2, { parent: 'holidays' })];
+    const labelled = [
+      row('ops', 'Operations', 1, { labels: ['People'] }),
+      row('leave', 'Leave', 2, { parent: 'holidays', labels: ['People'] }),
+    ];
+    const kb = await connect({
+      'GET /pages': () =>
+        Response.json({
+          reviewEvery: 'never',
+          pages: kb.sent.at(-1)!.query.has('labels') ? labelled : tree,
+        }),
+    });
+    const ops = await kb.call('list_pages', { under: 'Operations', labels: ['People'] });
+    expect((ops.out.pages as { page: string }[]).map((p) => p.page)).toEqual(['ops']);
+    // Deploys carries no label itself, yet its subtree is still found (and holds none of them).
+    const deploys = await kb.call('list_pages', { under: 'Deploys', labels: ['People'] });
+    expect(deploys.isError).toBe(false);
+    expect(deploys.out.count).toBe(0);
+    const holidays = await kb.call('list_pages', { under: 'Holidays', labels: ['People'] });
+    expect((holidays.out.pages as { page: string }[]).map((p) => p.page)).toEqual(['leave']);
+  });
+
   it("carries read_page's labels", async () => {
     const { call } = await connect({
       'GET /pages/Deploys': () => Response.json({ page: { ...PAGE, labels: ['Engineering'] } }),
