@@ -13,7 +13,14 @@ import {
   parseChangesetSeen,
   readTabSaveChanges,
 } from '@livedesign/api-schema';
-import { isValidTab, mergeSaveOverStored, migrateIncomingTab, type Tab } from '@livedesign/design';
+import {
+  componentRefIds,
+  isInstance,
+  isValidTab,
+  mergeSaveOverStored,
+  migrateIncomingTab,
+  type Tab,
+} from '@livedesign/design';
 import {
   confirmTabConnection,
   connectionToKeep,
@@ -24,6 +31,7 @@ import { indexAppClient } from '../index-service';
 import { mergeChangesetsIntoSave } from '../changesets/plans';
 import { newCommentsBy, rewriteCommentAuthors } from '../comments';
 import { changesetMergePages, getTab, isTabRevStale, upsertTabAtRev } from '../db';
+import { componentIdsUsedBy } from '../db/components';
 import { getParticipant } from '../accounts/profiles';
 import { emailEnabled } from '../email/client';
 import { notifyMentions, notifyNewComment } from '../email/notifications';
@@ -157,6 +165,9 @@ export async function writeTabSave(
       // Nor a connected tab's file name kept beside its own (connected-tabs.md "A tab's own name").
       if (existingTab.targetName === undefined) delete body.targetName;
       else body.targetName = existingTab.targetName;
+      // Nor an instance of a main its tab did not already use (docs/specs/009-elements/components.md "Reads"):
+      // placing one would make the main its tab's, and so served to it.
+      body.elements = await withoutForeignInstances(env, tabId, body.elements);
     }
     // Data-loss backstop (docs/specs/006-design/per-tab-storage.md): refuse to blank a tab that
     // holds content unless the editor marks the empty write intentional (`X-Allow-Empty: 1`, set
@@ -291,6 +302,27 @@ export async function writeTabSave(
     };
   }
   return conflict('tab_busy');
+}
+
+// A tab-scoped save's elements without the instances of mains its tab does not use (`component_refs`): the main
+// another tab draws, one only the library holds, or one another design holds that this one does not. The refs of a
+// new main the writer made are its tab's from the make (component-routes.ts), so its own instances stay. No read when
+// the save holds no instance.
+async function withoutForeignInstances(
+  env: DesignRouteContext['env'],
+  tabId: string,
+  elements: Tab['elements'],
+): Promise<Tab['elements']> {
+  const named = componentRefIds(elements);
+  if (named.length === 0) return elements;
+  const used = await componentIdsUsedBy(env, tabId, named);
+  if (used.size === named.length) return elements;
+  const kept = elements.filter((el) => !isInstance(el) || used.has(el.componentId));
+  console.warn('[tab-save] scoped-foreign-instances-dropped', {
+    tabId,
+    dropped: elements.length - kept.length,
+  });
+  return kept;
 }
 
 type MergeOutcome = { tab: Tab; records: number; merged: number; superseded: number };
