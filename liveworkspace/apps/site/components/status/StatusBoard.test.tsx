@@ -355,6 +355,118 @@ describe('uptime', () => {
   });
 });
 
+// liveworkspace/docs/specs/009-status/status.md "Performance", site.md "Status": a badge beside each uptime, in words.
+describe('performance', () => {
+  const WITH_SPEED: StatusHistory = {
+    ...HISTORY,
+    uptime: { all: 99.9, groups: { liveworkspace: 100, livediagram: 99.95, liveplanner: 99.5 } },
+    speed: {
+      recent: 3,
+      usual: 28,
+      services: {
+        'liveworkspace:site': [84, 80],
+        'liveworkspace:accounts': [120, 110],
+        'livediagram:api': [640, 210],
+        'livediagram:editor': [40, 40],
+        'liveplanner:api': [2400, 300],
+        'livedesign:api': [null, 90],
+        // Retired: off the page, so never counted.
+        'liveplanner:mcp': [9000, 100],
+      },
+    },
+  };
+  const header = (id: string) => host!.querySelector(`#${id} header`)!;
+  const badge = (id: string) => header(id).querySelector<HTMLButtonElement>('[data-speed]')!;
+  const tile = () =>
+    [...host!.querySelectorAll('dl > div')].find(
+      (d) => d.querySelector('dt')?.textContent === 'Performance',
+    )!;
+  // A mouse moving onto or off a badge from the page around it (React's enter and leave come from over and out).
+  const pointer = (type: string) => {
+    const e = new MouseEvent(type, { bubbles: true, relatedTarget: document.body });
+    Object.defineProperty(e, 'pointerType', { value: 'mouse' });
+    return e;
+  };
+  const detail = (button: HTMLElement) =>
+    document.getElementById(button.getAttribute('aria-describedby')!)!.textContent;
+
+  it('shows each level in words, right after the group’s uptime', async () => {
+    await render(withHistory(WITH_SPEED));
+    expect(badge('liveworkspace').textContent).toBe('Performing Normally');
+    expect(badge('liveworkspace').dataset.speed).toBe('normal');
+    expect(badge('livediagram').textContent).toBe('Performing Slowly');
+    expect(badge('liveplanner').textContent).toBe('Performing Very Slowly');
+    const uptime = header('livediagram').querySelector('[data-uptime]')!;
+    expect(
+      uptime.compareDocumentPosition(badge('livediagram')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // An icon beside the words, never colour alone.
+    expect(badge('livediagram').querySelector('svg')).toBeTruthy();
+  });
+
+  it('shows the neutral state with too few checks, never a false Normal or Slow', async () => {
+    await render(withHistory(WITH_SPEED));
+    expect(badge('livedesign').textContent).toBe('Not Enough Data');
+    expect(badge('livedesign').dataset.speed).toBe('none');
+    // No figures at all for the group.
+    expect(badge('livehuddle').textContent).toBe('Not Enough Data');
+    expect(detail(badge('livedesign'))).toContain('Too few checks to judge the speed yet');
+  });
+
+  it('shows the neutral state from an answer stored before speed, and none without the history', async () => {
+    await render(withHistory(HISTORY));
+    for (const b of host!.querySelectorAll<HTMLElement>('[data-speed]'))
+      expect(b.dataset.speed).toBe('none');
+    expect(tile().textContent).toContain('Not Enough Data');
+
+    act(() => root!.unmount());
+    root = createRoot(host!);
+    await render(fetchWhere(/$^/));
+    expect(host!.querySelector('[data-speed]')).toBeNull();
+    expect(tile().textContent).toContain('—');
+  });
+
+  it('rolls the page up to its slowest service, naming it, and leaves retired services out', async () => {
+    await render(withHistory(WITH_SPEED));
+    const button = tile().querySelector<HTMLButtonElement>('[data-speed]')!;
+    expect(button.textContent).toBe('Performing Very Slowly');
+    expect(detail(button)).toBe(
+      'Furthest from its usual speed: liveplanner API, 2.4 s over the last 3 days, against a usual 300 ms over the 28 days before. 2 of 5 services slower than usual.',
+    );
+    expect(tile().textContent).toContain('2 of 5 slower than usual');
+  });
+
+  it('gives the figure and its window in a card on hover, focus or tap', async () => {
+    await render(withHistory(WITH_SPEED));
+    const button = badge('liveworkspace');
+    const card = () => header('liveworkspace').querySelector('[data-speed-card]');
+    expect(card()).toBeNull();
+    act(() => {
+      button.dispatchEvent(pointer('pointerover'));
+    });
+    expect(await vi.waitFor(() => card())).toBeTruthy();
+    expect(card()!.textContent).toBe(
+      'Performing NormallyTypical answer 102 ms over the last 3 days, against a usual 95 ms over the 28 days before. All 2 services judged are at their usual speed.',
+    );
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    // A tap pins it; a second tap closes it.
+    act(() => button.click());
+    act(() => {
+      button.dispatchEvent(pointer('pointerout'));
+    });
+    expect(card()).toBeTruthy();
+    act(() => button.click());
+    expect(card()).toBeNull();
+    // Focus opens it, Escape closes it.
+    act(() => button.focus());
+    expect(await vi.waitFor(() => card())).toBeTruthy();
+    act(() => {
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(card()).toBeNull();
+  });
+});
+
 // "Checked by liveworkspace" when the hourly run stopped days ago reads in days, not "75 h ago".
 describe('formatAgo', () => {
   const now = Date.UTC(2026, 10, 9, 12);
@@ -394,6 +506,10 @@ describe('the page holding still', () => {
       expect(chip.getAttribute('aria-hidden')).toBe('true');
       expect(chip.className).toContain('invisible');
     }
+    // And its performance badge's.
+    const speeds = [...host!.querySelectorAll('[data-speed-pending]')];
+    expect(speeds).toHaveLength(7);
+    for (const chip of speeds) expect(chip.className).toContain('invisible');
     const telemetry = row('liveworkspace:telemetry')!.querySelector('[data-hourly="pending"]')!;
     expect(telemetry.querySelector('[data-hold]')!.getAttribute('data-hold')).toBe(
       'Answers; database not checked',
@@ -406,6 +522,7 @@ describe('the page holding still', () => {
     });
     expect(host!.querySelector('[data-hourly="pending"]')).toBeNull();
     expect(host!.querySelector('[data-uptime-pending]')).toBeNull();
+    expect(host!.querySelector('[data-speed-pending]')).toBeNull();
     const api = row('livediagram:api')!.querySelector('[data-hourly]');
     expect(api?.getAttribute('data-hourly')).toBe('up');
   });

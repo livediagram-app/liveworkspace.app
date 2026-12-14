@@ -35,6 +35,9 @@ import {
   hasRuns,
   incidentsByService,
   loadHistory,
+  speedDetail,
+  speedHint,
+  windowSpeed,
   windowUptime,
   windowWords,
 } from '@/lib/status/history';
@@ -46,6 +49,7 @@ import {
   HOLD,
   Legend,
   OVERALL_LOOK,
+  SpeedBadge,
   StateBadge,
   UptimeFigure,
 } from './status-ui';
@@ -149,6 +153,25 @@ export function StatusBoard({
   const OverallIcon = look.icon;
   // Every service's uptime over the stored window, the cards' figures pooled: null until the history is in.
   const pageUptime = windowUptime(hourly, 'all');
+  // Every service's speed against its usual, rolled up: the most severe level, the card naming the service furthest
+  // from its usual speed under its group's name.
+  const pageSpeed = useMemo(
+    () =>
+      windowSpeed(
+        hourly,
+        'all',
+        services.map((s) => s.id),
+      ),
+    [hourly, services],
+  );
+  const nameOf = useCallback(
+    (id: string) => {
+      const group = groups.find((g) => g.services.some((s) => s.id === id));
+      const service = group?.services.find((s) => s.id === id);
+      return group && service ? `${group.title} ${service.name}` : id;
+    },
+    [groups],
+  );
 
   // Announced when the overall state changes: the words stay the same from round to round, so a live region
   // says nothing new until they do.
@@ -220,18 +243,22 @@ export function StatusBoard({
             </div>
           </div>
 
-          <dl className="lw-status-rise grid grid-cols-2 gap-3 [animation-delay:180ms] sm:grid-cols-4 lg:col-span-2">
+          {/* Five tiles: two a row on a phone (Performance across both), three then two from sm, one row from xl. */}
+          <dl className="lw-status-rise grid grid-cols-2 gap-3 [animation-delay:180ms] sm:grid-cols-6 lg:col-span-2 xl:grid-cols-5">
             <Stat
+              className="sm:col-span-2 xl:col-span-1"
               label="Answering"
               value={summary.total ? `${summary.answered} of ${summary.total}` : '—'}
               hint="services checked here"
             />
             <Stat
+              className="sm:col-span-2 xl:col-span-1"
               label="Median answer"
               value={summary.medianMs === null ? '—' : formatMs(summary.medianMs)}
               hint="this round"
             />
             <Stat
+              className="sm:col-span-2 xl:col-span-1"
               label="Last checked"
               value={summary.lastAt !== null && now !== null ? formatAgo(summary.lastAt, now) : '—'}
               hint={
@@ -245,6 +272,7 @@ export function StatusBoard({
               }
             />
             <Stat
+              className="sm:col-span-3 xl:col-span-1"
               label="Uptime"
               value={
                 pageUptime !== null && hourly ? (
@@ -256,6 +284,28 @@ export function StatusBoard({
               hint={
                 pageUptime !== null && hourly
                   ? `${windowWords(hourly.days).toLowerCase()}, every service`
+                  : stored === undefined
+                    ? 'reading the history'
+                    : 'no data yet'
+              }
+            />
+            <Stat
+              className="col-span-2 sm:col-span-3 xl:col-span-1"
+              label="Performance"
+              value={
+                hourly ? (
+                  <SpeedBadge
+                    level={pageSpeed.level}
+                    detail={speedDetail(pageSpeed, hourly, nameOf)}
+                    variant="plain"
+                  />
+                ) : (
+                  '—'
+                )
+              }
+              hint={
+                hourly
+                  ? speedHint(pageSpeed, hourly)
                   : stored === undefined
                     ? 'reading the history'
                     : 'no data yet'
@@ -343,7 +393,7 @@ export function StatusBoard({
         {hourly ? <RecentIncidents history={hourly} groups={groups} /> : null}
 
         <Legend>
-          <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 text-sm leading-relaxed text-slate-600 sm:grid-cols-2 dark:border-slate-800 dark:text-slate-400">
+          <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 text-sm leading-relaxed text-slate-600 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800 dark:text-slate-400">
             <p>
               <strong className="font-semibold text-slate-800 dark:text-slate-200">
                 Your browser’s checks.
@@ -363,6 +413,16 @@ export function StatusBoard({
               or red for its worst slow or down check, a stub for a day without checks. Hover, tap
               or focus the bars for the day.
             </p>
+            <p>
+              <strong className="font-semibold text-slate-800 dark:text-slate-200">
+                Performance.
+              </strong>{' '}
+              Beside each uptime: how fast the services have answered over the last 3 days against
+              their own usual speed over the 28 days before. Performing Normally, Performing Slowly
+              (1.5 times its usual, or past 1.5 seconds) or Performing Very Slowly (three times its
+              usual, or past 4.5 seconds); Not Enough Data until there are enough checks to compare.
+              A group takes its slowest service. Hover, tap or focus a badge for its figures.
+            </p>
           </div>
         </Legend>
       </div>
@@ -380,9 +440,22 @@ function GroupMark({ id }: { id: string }) {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: ReactNode; hint: ReactNode }) {
+function Stat({
+  label,
+  value,
+  hint,
+  className = '',
+}: {
+  label: string;
+  value: ReactNode;
+  hint: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white/80 p-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+    // Positioned, so the Performance badge's card spans the tile.
+    <div
+      className={`relative flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white/80 p-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 ${className}`}
+    >
       <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</dt>
       <dd className="font-mono text-lg font-semibold tabular-nums text-slate-900 dark:text-white">
         {value}
