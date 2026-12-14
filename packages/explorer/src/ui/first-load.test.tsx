@@ -11,6 +11,7 @@ import {
   fanIndex,
   noteExplorerView,
   resetFirstLoadForTests,
+  useEndFanInOnChange,
   useFirstLoadFanIn,
 } from './first-load';
 
@@ -105,6 +106,60 @@ describe('useFirstLoadFanIn', () => {
     const el = container.firstElementChild!;
     unmount();
     expect(el.hasAttribute(FAN_IN_ATTR)).toBe(false);
+  });
+});
+
+// A list whose layout, sort or filter is `look`: the same view drawn another way.
+function List({ look }: { look: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFirstLoadFanIn(ref, true);
+  useEndFanInOnChange(look);
+  return <div ref={ref} data-testid="list" data-look={look} />;
+}
+
+describe('useEndFanInOnChange', () => {
+  it('drops the mark when the same view’s list is drawn another way within the cascade’s window', () => {
+    const { rerender } = render(<List look="card" />);
+    expect(fanning('list')).toBe(true);
+    // A layout switch, a sort or a filter about 200 ms after the first draw.
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    rerender(<List look="list" />);
+    expect(fanning('list')).toBe(false);
+    // And nothing marks it again later.
+    rerender(<List look="details" />);
+    act(() => {
+      vi.advanceTimersByTime(FAN_IN_MS);
+    });
+    expect(fanning('list')).toBe(false);
+  });
+
+  it('keeps the mark while the look stays the same, also under Strict Mode', () => {
+    const { rerender } = render(
+      <StrictMode>
+        <List look="card" />
+      </StrictMode>,
+    );
+    rerender(
+      <StrictMode>
+        <List look="card" />
+      </StrictMode>,
+    );
+    expect(fanning('list')).toBe(true);
+  });
+
+  it('uses the fan-in up when the look changes before the list first draws', () => {
+    function Late({ look, ready }: { look: string; ready: boolean }) {
+      const ref = useRef<HTMLDivElement>(null);
+      useFirstLoadFanIn(ref, ready);
+      useEndFanInOnChange(look);
+      return <div ref={ref} data-testid="late" />;
+    }
+    const { rerender } = render(<Late look="card" ready={false} />);
+    rerender(<Late look="list" ready={false} />);
+    rerender(<Late look="list" ready />);
+    expect(fanning('late')).toBe(false);
   });
 });
 

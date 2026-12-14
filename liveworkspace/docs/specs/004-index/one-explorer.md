@@ -289,14 +289,15 @@ then fans in"):
   simply appears in them.
 - **Files: the folder and file tiles.** On the shared 10 ms cascade beat, folders then files in the order they are
   drawn: the Cards grid left to right and down, the List and Details rows (and Shared With Me's) top to bottom. It
-  plays when the list first arrives, never on its loading placeholders.
+  plays when the whole list has arrived (folders and files together), never on its loading placeholders.
 - **The cap.** The delay stops at the shared cascade cap (`--motion-cascade-cap`, 100 ms), so however big the folder,
   the last tile lands by 250 ms; everything past the cap arrives together with it.
 - **Only once.** The first view the Explorer opens on claims it, when its content first draws; nothing fans in after:
   switching to another view or a space's tab (Dashboard, Files, Assets, Trash, Usage), opening a folder, Back, a sort,
   a filter or Which apps, a view's layout switched, a list read again after an edit, and items that arrive later
   (another tab, the next page, a scroll) all show at once. A first view with nothing to fan (the Inbox, an empty
-  folder) still uses it up. Leaving the Explorer for an item and coming back in the same page session plays nothing;
+  folder) still uses it up. A sort, a filter, Which apps or a layout switched while the fan is still playing ends it:
+  the list drawn the new way is simply there (`useEndFanInOnChange`). Leaving the Explorer for an item and coming back in the same page session plays nothing;
   a reload is a new page session.
 - **Reduced motion** (the system setting or the in-app Reduce motion): nothing fans in; everything is there at once.
 - **Built once**: `useFirstLoadFanIn` (`ui/first-load.ts`) marks the view's root `data-fan-in` for 600 ms from its

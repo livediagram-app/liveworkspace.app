@@ -10,7 +10,7 @@
 // added) have no animation to start.
 
 import { prefersReducedMotion } from '@liveworkspace/ui';
-import { useLayoutEffect, type CSSProperties, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from 'react';
 
 export const FAN_IN_ATTR = 'data-fan-in';
 
@@ -67,6 +67,21 @@ export function useFirstLoadFanIn(ref: RefObject<HTMLElement | null>, ready: boo
       el.removeAttribute(FAN_IN_ATTR);
     };
   }, [ref, ready]);
+}
+
+/**
+ * Uses the fan-in up when `key` changes: a layout switch, a sort or a filter within the cascade's window redraws the
+ * same view's list, which would otherwise fan in again under the mark. The first value (and Strict Mode's second run of
+ * the effect with it) changes nothing.
+ */
+export function useEndFanInOnChange(key: string): void {
+  const seen = useRef(key);
+  // Before the browser paints, so the redrawn list never starts the entrance it would then drop.
+  useLayoutEffect(() => {
+    if (seen.current === key) return;
+    seen.current = key;
+    spend();
+  }, [key]);
 }
 
 /** Tests: a fresh page session. */

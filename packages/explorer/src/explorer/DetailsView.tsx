@@ -44,6 +44,7 @@ import {
 } from './details/details-cells';
 import {
   DETAILS_COLUMNS,
+  serialiseDetailsSort,
   sortDetailsEntries,
   summaryCount,
   typeLabel,
@@ -56,6 +57,7 @@ import { useExtras } from './extras';
 import { FolderMenu, ItemMenu } from './menus';
 import { ROW_HEIGHT, useFolderBits, useItemBits, type RowOptions } from './rows';
 import { useWindowedRange } from './useWindow';
+import { useEndFanInOnChange } from '../ui/first-load';
 import { revealAt, useRevealArrived } from './arrived-item';
 
 // Name, Type, Comments, Access, Size, Created, Updated, the menu: each column shows from the list's width up (a
@@ -117,6 +119,8 @@ export function DetailsView({
 }) {
   const { renamingId, client, epoch, placedEpoch, words, only } = useExplorer();
   const [sort, sortBy] = useDetailsSort();
+  // A sort within the first load's cascade reorders the rows: they show at once rather than fanning in again.
+  useEndFanInOnChange(serialiseDetailsSort(sort));
   // What each folder holds, for its Size cell and a sort by size (one batched request for this level's folders).
   const folderIds = useMemo(
     () => folders.slice(0, FOLDER_PREVIEW_IDS_MAX).map((f) => f.id),

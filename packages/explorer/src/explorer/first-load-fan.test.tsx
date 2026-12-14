@@ -45,11 +45,32 @@ function explorer(
 
 const marked = () => document.querySelectorAll(`[${FAN_IN_ATTR}]`).length;
 
+// Every time a view is marked, and whether its tiles were drawn then. The mark comes off FAN_IN_MS after it goes on,
+// in real time, so a busy runner can be past it by the time a findBy resolves: the record keeps what happened.
+type Mark = { el: Element; tilesDrawn: boolean };
+let marks: Mark[] = [];
+let watcher: MutationObserver | null = null;
+const markedEver = (el: Element) => marks.some((m) => m.el === el);
+
 beforeEach(() => {
   resetFirstLoadForTests();
+  marks = [];
+  watcher = new MutationObserver((records) => {
+    for (const r of records) {
+      const el = r.target as Element;
+      if (el.hasAttribute(FAN_IN_ATTR))
+        marks.push({ el, tilesDrawn: el.textContent?.includes('Item 0') ?? false });
+    }
+  });
+  watcher.observe(document.body, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: [FAN_IN_ATTR],
+  });
   localStorage.setItem('liveworkspace:explorer-view-mode', 'card');
 });
 afterEach(() => {
+  watcher?.disconnect();
   cleanup();
   vi.useRealTimers();
   localStorage.clear();
@@ -61,25 +82,28 @@ describe('the first load fans in', () => {
     const { rerender } = render(explorer({ kind: 'all' }, client));
     await screen.findByText('Item 0');
     const view = document.querySelector('[data-explorer-view="all"]')!;
-    expect(view.hasAttribute(FAN_IN_ATTR)).toBe(true);
+    // Marked once, as the tiles drew (never over the loading rows).
+    expect(marks.filter((m) => m.el === view)).toEqual([{ el: view, tilesDrawn: true }]);
     // The tiles' grid: folders then items, numbered by place for the beat.
     const grid = view.querySelector('.lw-fan-list')!;
     expect(grid.classList.contains('stagger-children')).toBe(true);
     expect(grid.firstElementChild?.textContent).toContain('Specs');
 
     // Opening a folder (or Back, or another tab) is another view: nothing is marked, now or once it draws.
+    const before = marks.length;
     rerender(explorer({ kind: 'folder', id: 'f1' }, client));
     expect(marked()).toBe(0);
     rerender(explorer({ kind: 'all' }, client));
     await screen.findByText('Item 0');
     expect(marked()).toBe(0);
+    expect(marks.length).toBe(before);
   });
 
   it('marks the list for the cascade only, so a layout switched later shows at once', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     render(explorer({ kind: 'all' }));
     await screen.findByText('Item 0');
-    expect(marked()).toBe(1);
+    expect(marks.length).toBe(1);
     act(() => {
       vi.advanceTimersByTime(FAN_IN_MS);
     });
@@ -88,6 +112,18 @@ describe('the first load fans in', () => {
     expect(await screen.findByRole('button', { name: 'List view', pressed: true })).toBeTruthy();
     await screen.findByText('Item 0');
     expect(marked()).toBe(0);
+    expect(marks.length).toBe(1);
+  });
+
+  it('drops the mark when the layout is switched within the cascade’s window, so the new layout shows at once', async () => {
+    render(explorer({ kind: 'all' }));
+    await screen.findByText('Item 0');
+    const view = document.querySelector('[data-explorer-view="all"]')!;
+    expect(markedEver(view)).toBe(true);
+    fireEvent.click(await screen.findByRole('button', { name: 'List view' }));
+    expect(await screen.findByRole('button', { name: 'List view', pressed: true })).toBeTruthy();
+    expect(view.hasAttribute(FAN_IN_ATTR)).toBe(false);
+    expect(marks.length).toBe(1);
   });
 
   it('fans Home’s dashboard in as it is first drawn, its pieces in reading order', async () => {
@@ -95,7 +131,7 @@ describe('the first load fans in', () => {
     const dash = await screen.findByText(
       (_, el) => el?.hasAttribute('data-home-dashboard') ?? false,
     );
-    expect(dash.hasAttribute(FAN_IN_ATTR)).toBe(true);
+    expect(markedEver(dash)).toBe(true);
     expect(dash.style.getPropertyValue('--motion-cascade-step')).toBe('25ms');
     const pieces = [...dash.querySelectorAll<HTMLElement>('.lw-fan')].map((el) =>
       Number(el.style.getPropertyValue('--stagger-i')),
@@ -106,9 +142,11 @@ describe('the first load fans in', () => {
     expect(new Set(pieces).size).toBe(pieces.length);
 
     // Switching to Files after it: the list is simply there.
+    const before = marks.length;
     rerender(explorer({ kind: 'all' }));
     await screen.findByText('Item 0');
     expect(marked()).toBe(0);
+    expect(marks.length).toBe(before);
   });
 
   it('fans a space’s Dashboard in, its widgets row by row across the columns, on its own beat', async () => {
@@ -116,7 +154,7 @@ describe('the first load fans in', () => {
     const dash = await screen.findByText(
       (_, el) => el?.getAttribute('data-space-dash') === 'team1',
     );
-    expect(dash.hasAttribute(FAN_IN_ATTR)).toBe(true);
+    expect(markedEver(dash)).toBe(true);
     expect(dash.style.getPropertyValue('--motion-cascade-step')).toBe('25ms');
     const widgets = [...dash.querySelectorAll<HTMLElement>('[data-space-widget]')];
     expect(widgets.length).toBeGreaterThan(0);
