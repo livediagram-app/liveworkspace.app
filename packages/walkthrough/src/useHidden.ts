@@ -34,6 +34,7 @@ export function useHidden(
   const [picked, setPicking] = useState(false);
   const picking = picked && canHide;
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- a lost right forgets the picking, so it never comes back on its own with the right
     if (!canHide) setPicking(false);
   }, [canHide]);
 

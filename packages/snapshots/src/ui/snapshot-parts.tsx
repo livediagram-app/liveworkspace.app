@@ -39,7 +39,11 @@ function TakeSnapshotForm({
     }
   };
   return (
-    <form onSubmit={submit} data-take-snapshot="" className={`flex flex-col gap-2 ${className}`}>
+    <form
+      onSubmit={(event) => void submit(event)}
+      data-take-snapshot=""
+      className={`flex flex-col gap-2 ${className}`}
+    >
       <div className="flex flex-col gap-2 sm:flex-row">
         <TextInput
           autoFocus

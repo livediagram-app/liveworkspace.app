@@ -24,7 +24,10 @@ export function tierKey(stored: OwnerViewLoad, length: OwnerViewLoad): string | 
 const scope = (s: string | null | undefined) => (isOwnerScope(s) ? s : null);
 
 /** Calls `again` when the tiers behind `limits` change after the first known answer, and once more later. */
-export function useTierReread(limits: WalkthroughLimits | null, again: () => void): void {
+export function useTierReread(
+  limits: WalkthroughLimits | null,
+  again: () => void | Promise<void>,
+): void {
   const stored = useOwnerView(scope(limits?.storedOwner ?? limits?.owner));
   const length = useOwnerView(scope(limits?.owner));
   const key = tierKey(stored, length);
@@ -38,8 +41,8 @@ export function useTierReread(limits: WalkthroughLimits | null, again: () => voi
     const before = seen.current;
     seen.current = key;
     if (before === null || before === key) return;
-    latest.current();
-    const settled = setTimeout(() => latest.current(), TIER_SETTLE_MS);
+    void latest.current();
+    const settled = setTimeout(() => void latest.current(), TIER_SETTLE_MS);
     return () => clearTimeout(settled);
   }, [key]);
 }

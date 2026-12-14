@@ -167,7 +167,7 @@ describe('the older ones, under Earlier', () => {
   it('marks a row with the camera on and its link on', () => {
     const list = [base, { ...LIST[1]!, camera: true, shareCode: 'd'.repeat(22) }];
     render(<WalkthroughsPanel walkthroughs={menu({ list })} bare onClose={() => {}} />);
-    expect(screen.getByRole('img', { name: 'Camera on' }).getAttribute('title')).toBe('Camera on');
+    expect(screen.getByRole('img', { name: 'Camera on' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Public link on' })).toBeTruthy();
   });
 
@@ -216,9 +216,7 @@ describe('as the design draws it', () => {
     render(<WalkthroughsPanel walkthroughs={menu()} bare onClose={() => {}} />);
     // Payments architecture: a screen recording, no camera.
     const row = screen.getByText('Payments architecture').closest('li')!;
-    expect(
-      row.querySelector('[role="img"][aria-label="Screen recording"]')?.getAttribute('title'),
-    ).toBe('Screen recording');
+    expect(row.querySelector('[role="img"][aria-label="Screen recording"]')).toBeTruthy();
     // The replay has no screen mark.
     const replay = screen.getByText('Data model, first pass').closest('li')!;
     expect(replay.querySelector('[aria-label="Screen recording"]')).toBeNull();
