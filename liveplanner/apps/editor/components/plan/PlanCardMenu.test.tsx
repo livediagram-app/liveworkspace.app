@@ -121,6 +121,47 @@ describe('PlanCardMenu', () => {
   });
 });
 
+// docs/specs/026-plan/plan-board.md "All Cards": the one column of an All Cards or Archive board names no state, so a
+// card is never moved to it (it would leave every board).
+describe('PlanCardMenu on an All Cards or Archive board', () => {
+  const item = { id: 'i1', type: 'task', key: 1, rev: 1, fields: { title: 'T', status: 'todo' } };
+  const plan = {
+    items: new Map([['i1', item as unknown as Item]]),
+    types: ITEM_TYPES,
+    statusNames: new Map([
+      ['todo', 'To Do'],
+      ['doing', 'Doing'],
+    ]),
+  } as unknown as PlanContextValue;
+  const host = (setup: PlanBoardSetup) =>
+    render(
+      <PlanCardMenuHost
+        menu={{ itemId: 'i1', at: { x: 0, y: 0 } }}
+        plan={plan}
+        setup={setup}
+        canEdit
+        onClose={vi.fn()}
+      />,
+    );
+
+  it("offers the plan's states on an All Cards board, never its own column", () => {
+    host({
+      columns: [{ id: 'all', status: 'all', name: 'All Cards' }],
+      allCards: true,
+    } as unknown as PlanBoardSetup);
+    expect(screen.getByRole('button', { name: 'Move to Doing' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Move to All Cards' })).toBeNull();
+  });
+
+  it('offers no Move to on an Archive board', () => {
+    host({
+      columns: [{ id: 'archived', status: 'archived', name: 'Archived' }],
+      archive: true,
+    } as unknown as PlanBoardSetup);
+    expect(screen.queryByRole('button', { name: 'Move to Archived' })).toBeNull();
+  });
+});
+
 // docs/specs/026-plan/plan-board.md "Several cards at once": Select starts select mode, for an Editor and a Participant.
 describe('PlanCardMenu Select', () => {
   const item = { id: 'i1', type: 'task', key: 1, rev: 1, fields: { title: 'T', status: 'todo' } };
