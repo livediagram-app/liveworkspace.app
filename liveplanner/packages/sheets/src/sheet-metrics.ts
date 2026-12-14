@@ -7,6 +7,7 @@ import { formatA1, parseA1 } from './address';
 import { layoutIndex } from './layout';
 import { cellKey, type CellFormat, type Sheet } from './sheet';
 import { displayValue } from './number-format';
+import { filteredOutRows } from './filter';
 import type { Value } from './formula/values';
 import type { Workbook } from './engine/workbook';
 
@@ -159,6 +160,8 @@ type SheetColumn = {
 // templates"), or named Total (or Subtotal, Total Due) by the text to its left.
 const TOTAL_LABEL = /total/i;
 
+const NONE: ReadonlySet<string> = new Set();
+
 type ColumnRun = { header: string | null; values: number[]; first: SheetCellRef | null };
 
 // A column of numbers: its main table's, read below that table's header and above its total row. A sheet's header is
@@ -166,8 +169,14 @@ type ColumnRun = { header: string | null; values: number[]; first: SheetCellRef 
 // may hold several tables (a template's chart data below its main table), so the column is read as runs of numbers,
 // each under a header (a bold text cell, or the first text over the numbers) and ended by a total row or the next bold
 // header; the run with the most numbers is the column's (the first of equals). A text cell inside a run (a "Done" in a
-// Days Left column) is left out.
-export function sheetColumn(wb: Workbook, sheet: Sheet, colId: string): SheetColumn | null {
+// Days Left column) is left out. Rows the sheet's filter hides are left out too, as hidden rows are (`filtered`: those
+// rows, when the caller has them already).
+export function sheetColumn(
+  wb: Workbook,
+  sheet: Sheet,
+  colId: string,
+  filtered: ReadonlySet<string> = sheet.layout.filter ? filteredOutRows(wb, sheet.id) : NONE,
+): SheetColumn | null {
   const ix = layoutIndex(sheet.layout);
   const c = ix.colPos.get(colId);
   if (c === undefined) return null;
@@ -180,7 +189,7 @@ export function sheetColumn(wb: Workbook, sheet: Sheet, colId: string): SheetCol
   };
   for (let r = 0; r < Math.min(rows, METRIC_ROWS_MAX); r++) {
     const rowId = sheet.layout.rows[r]!;
-    if (ix.hiddenRows.has(rowId)) continue;
+    if (ix.hiddenRows.has(rowId) || filtered.has(rowId)) continue;
     const v = wb.value(sheet.id, r, c);
     const format = sheet.cells.get(cellKey(rowId, colId))?.format;
     if (v === null) {
@@ -237,8 +246,9 @@ function isTotalRow(
 export function numberColumns(wb: Workbook, sheet: Sheet): SheetColumn[] {
   const { cols } = wb.extent(sheet.id);
   const out: SheetColumn[] = [];
+  const filtered = sheet.layout.filter ? filteredOutRows(wb, sheet.id) : NONE;
   for (let c = 0; c < cols; c++) {
-    const col = sheetColumn(wb, sheet, sheet.layout.cols[c]!);
+    const col = sheetColumn(wb, sheet, sheet.layout.cols[c]!, filtered);
     if (col && col.values.length > 0) out.push(col);
   }
   return out;
