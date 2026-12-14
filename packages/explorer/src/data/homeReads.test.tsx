@@ -51,8 +51,10 @@ describe('Home’s requests', () => {
       />,
     );
     expect(await screen.findByRole('link', { name: '3 files' })).toBeTruthy();
-    await screen.findByRole('heading', { name: /^Pinned/ });
-    await screen.findByRole('heading', { name: /^Continue/ });
+    // Pinned and Continue are chunks of their own, fetched as the dashboard mounts (one-explorer.md "Cost and
+    // performance"): on a cold, loaded CI runner they can land past findByRole's 1 s default.
+    await screen.findByRole('heading', { name: /^Pinned/ }, { timeout: 5000 });
+    await screen.findByRole('heading', { name: /^Continue/ }, { timeout: 5000 });
 
     const counts: Record<string, number> = {};
     for (const c of index.calls) counts[c.method] = (counts[c.method] ?? 0) + 1;
