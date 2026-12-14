@@ -18,6 +18,8 @@ import {
   type WhiteboardStroke,
 } from './whiteboard-marks';
 import { catmullRomToBezierPath } from '@liveworkspace/model-core/polyline';
+// Drops what XML cannot hold (a pasted control character) as well as escaping: one stray character spoiled the export.
+import { xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 
 export const WHITEBOARD_TONES = {
   surface: '#fbfdff',
@@ -121,9 +123,6 @@ export function strokePathD(m: WhiteboardStroke): string {
   }
   return d;
 }
-
-const xmlEscape = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * The marks as SVG in board units (0..BOARD_W, 0..BOARD_H): highlighters first, under the pens and labels, as the

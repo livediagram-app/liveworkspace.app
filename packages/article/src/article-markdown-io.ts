@@ -20,6 +20,7 @@ import {
   fenceOpening,
   isTableRow,
   parseMarkdownBlocks,
+  CELL_BREAK_TAG,
   SPACE_REF,
   spaceWrapped,
   takeFootnoteDefinitions,
@@ -305,12 +306,34 @@ function runsMarkdown(runs: readonly ArticleRun[], notes: NoteList): string {
       // Code keeps its edge spaces inside its span (codeSpan pads it so they read back).
       if (pageOfRun(run) || run.code || (!run.b && !run.i && !run.s && !run.href))
         return runMarkdown(run);
-      // trimStart/trimEnd, not `/\s*$/`: that regex retries from every offset, quadratic in spaces.
-      const lead = run.text.slice(0, run.text.length - run.text.trimStart().length);
-      const tail = run.text.slice(run.text.trimEnd().length);
-      const inner = run.text.slice(lead.length, run.text.length - tail.length);
+      // Scanned from each end, not `/\s*$/`: that regex retries from every offset, quadratic in spaces. A held line
+      // break (brokenMarkdown) at the edge is edge white space too, and goes outside even a link's brackets with what
+      // lies beyond it: written inside the marks, `**Note:\` then `**more`, the marks read back as literal asterisks.
+      const text = run.text;
+      let start = 0;
+      let breakEnd = 0;
+      while (start < text.length && isEdgeSpace(text[start]!)) {
+        if (text[start] === LINE_BREAK) breakEnd = start + 1;
+        start++;
+      }
+      let end = text.length;
+      let breakStart = text.length;
+      while (end > start && isEdgeSpace(text[end - 1]!)) {
+        if (text[end - 1] === LINE_BREAK) breakStart = end - 1;
+        end--;
+      }
+      const inner = text.slice(start, end);
       const edge = (space: string) => space.replace(/\n/g, ' ');
-      return inner ? runMarkdown({ ...run, text: inner }, edge(lead), edge(tail)) : edge(run.text);
+      if (!inner) return edge(text);
+      return (
+        edge(text.slice(0, breakEnd)) +
+        runMarkdown(
+          { ...run, text: inner },
+          edge(text.slice(breakEnd, start)),
+          edge(text.slice(end, breakStart)),
+        ) +
+        edge(text.slice(breakStart))
+      );
     })
     .join('');
 }
@@ -318,16 +341,26 @@ function runsMarkdown(runs: readonly ArticleRun[], notes: NoteList): string {
 // A line break inside a table cell, held while the cell's runs are written, then written `<br>`.
 const CELL_BREAK = '\ue010';
 
-// A cell's runs as a pipe table's cell: its bars escaped, a line break as `<br>`. Backslashes are already escaped
-// (escapeText), so a bar is the one character left to escape.
+// The `<` of a `<br>` the cell's text says, held while its runs are written, then written `\<` so it reads back as
+// words, never as a line break.
+const CELL_BR_TEXT = '\ue014';
+
+// A cell's runs as a pipe table's cell: its bars escaped, a line break as `<br>`, a `<br>` in its text as `\<br>`.
+// Backslashes are already escaped (escapeText), so a bar is the one character left to escape.
 const cellMarkdown = (runs: readonly ArticleRun[], notes: NoteList) =>
   runsMarkdown(
-    runs.map((r) => ({ ...r, text: r.text.replace(/\n/g, CELL_BREAK) })),
+    // Code is written as it is (a line break in it as a space, as codeSpan writes one): no escape holds in code.
+    runs.map((r) =>
+      r.code
+        ? r
+        : { ...r, text: r.text.replace(CELL_BREAK_TAG, CELL_BR_TEXT).replace(/\n/g, CELL_BREAK) },
+    ),
     notes,
   )
     .split('|')
     .join('\\|')
-    .replaceAll(CELL_BREAK, '<br>');
+    .replaceAll(CELL_BREAK, '<br>')
+    .replaceAll(CELL_BR_TEXT, '\\<');
 
 /** A table as a pipe table: its header row the header line, or an empty header line when it has
  *  none (which reads back as no header row). */
@@ -349,6 +382,7 @@ const PARAGRAPH_PREFIX: Record<string, string> = { h1: '# ', h2: '## ', h3: '###
 // CommonMark's backslash hard break. Each line it starts is escaped as a block's first line is, so it never reads back
 // as a heading or a list, and opens with `lead`: a quote's `> `, or a list item's indent under its text.
 const LINE_BREAK = '\ue011';
+const isEdgeSpace = (c: string) => c === LINE_BREAK || /\s/.test(c);
 function brokenMarkdown(runs: readonly ArticleRun[], notes: NoteList, lead = ''): string {
   const held = runsMarkdown(
     runs.map((r) => (r.code ? r : { ...r, text: r.text.replace(/\n/g, LINE_BREAK) })),

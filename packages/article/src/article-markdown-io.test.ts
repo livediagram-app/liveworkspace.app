@@ -126,6 +126,42 @@ describe('a line break in a paragraph', () => {
     expect(roundTrip(block)).toEqual([{ type: 'paragraph', runs: block.runs }]);
   });
 
+  // A break at the edge of a bold run was written inside its marks (`**Note:\\` then `**more`): the marks read back
+  // as literal asterisks, and one opening a line after the break (`*  x`) read back as a list item.
+  it('keeps a break at the edge of a marked run outside its marks', () => {
+    const block: ArticleBlock = {
+      id: 'p',
+      type: 'paragraph',
+      runs: [
+        { text: 'Note:\n', b: true },
+        { text: 'more ' },
+        { text: '\nlean', i: true },
+        { text: ' and ' },
+        { text: 'end\n  ', i: true },
+        { text: 'x' },
+        { text: '\nlinked', href: 'https://x.dev' },
+      ],
+    };
+    const md = articleToMarkdown({ blocks: [block] });
+    expect(md).toBe(
+      '**Note:**\\\nmore&#32;\\\n*lean* and *end*\\\n&#32;&#32;x\\\n[linked](https://x.dev)\n',
+    );
+    expect(roundTrip(block)).toEqual([
+      {
+        type: 'paragraph',
+        runs: [
+          { text: 'Note:', b: true },
+          { text: '\nmore \n' },
+          { text: 'lean', i: true },
+          { text: ' and ' },
+          { text: 'end', i: true },
+          { text: '\n  x\n' },
+          { text: 'linked', href: 'https://x.dev' },
+        ],
+      },
+    ]);
+  });
+
   it('drops a break at the paragraph end, and keeps a heading on one line', () => {
     expect(
       articleToMarkdown({
@@ -207,6 +243,25 @@ describe('a line break in a quote or a list item', () => {
 });
 
 describe('a written article read back', () => {
+  // Code holding two backticks is fenced with three; opening a paragraph, its line read as a code block's fence, and
+  // the writing after it went into the code.
+  it('keeps a paragraph that opens with code fenced by three backticks', () => {
+    const blocks = [
+      {
+        id: 'p',
+        type: 'paragraph' as const,
+        runs: [{ text: 'a``b', code: true as const }, { text: ' then' }],
+      },
+      { id: 'h', type: 'paragraph' as const, style: 'h2' as const, runs: [{ text: 'Next' }] },
+    ];
+    const md = articleToMarkdown({ blocks });
+    expect(md.startsWith('```a``b```')).toBe(true);
+    const back = articleFromMarkdown(md);
+    expect('blocks' in back && back.blocks.map(({ id: _, ...b }) => b)).toEqual(
+      blocks.map(({ id: _, ...b }) => b),
+    );
+  });
+
   it('keeps text that is bold and italic at once', () => {
     const runs = [
       { text: 'a ' },
@@ -483,6 +538,37 @@ describe('a Markdown table', () => {
     expect(back.type === 'table' && back.rows[1]!.cells[0]).toEqual([
       { text: 'site', href: 'https://example.com' },
     ]);
+  });
+
+  // A cell's line break is written `<br>`, so a cell whose text says `<br>` (a table of HTML tags) read back as a
+  // line break, its words gone.
+  it('keeps a cell whose text says <br> as those words', () => {
+    const table: ArticleBlock = {
+      id: 't',
+      type: 'table',
+      cols: [{ id: 'a', w: 100 }],
+      rows: [
+        { id: 'r', cells: [[{ text: 'Use <br> or <BR/>\nfor a break, \\' }, { text: '\nend' }]] },
+      ],
+    };
+    const md = articleToMarkdown({ blocks: [table] });
+    expect(md).toContain('| Use \\<br> or \\<BR/><br>for a break, \\\\<br>end |');
+    expect(cellsOf(blocksOf(md)[0]!)).toEqual([['Use <br> or <BR/>\nfor a break, \\\nend']]);
+  });
+
+  // Code is code: a `<br>` in a code span in a cell (a table of HTML tags) read back as a line break inside the code.
+  it('keeps <br> in a cell’s code as code', () => {
+    const [table] = blocksOf('| Tag | Does |\n|---|---|\n| `<br>` | breaks<br>a line |');
+    expect(table?.type === 'table' && table.rows[1]!.cells).toEqual([
+      [{ text: '<br>', code: true }],
+      [{ text: 'breaks\na line' }],
+    ]);
+    const md = articleToMarkdown({ blocks: [table!] });
+    expect(md).toContain('| `<br>` | breaks<br>a line |');
+    const back = blocksOf(md)[0]!;
+    expect(back.type === 'table' && back.rows.map((r) => r.cells)).toEqual(
+      table?.type === 'table' && table.rows.map((r) => r.cells),
+    );
   });
 
   it('writes a table with no header row with an empty header line', () => {

@@ -67,10 +67,31 @@ export function tableCells(row: string): string[] {
 // A line break inside a cell (`<br>`), held as a private-use character while the cell is read.
 const BREAK = '\ue010';
 
-/** One cell's Markdown as runs: inline marks and links, `\|` a bar, `<br>` a line break. */
+/** The `<` of each `<br>` a cell's Markdown holds (`<br/>` and any case too): a line break, unless escaped. */
+export const CELL_BREAK_TAG = /<(?=br\s*\/?>)/gi;
+
+/** One cell's Markdown as runs: inline marks and links, `\|` a bar, `<br>` a line break, `\<br>` those words. Inside
+ *  code a `<br>` is code, as written. */
 function cellRuns(cell: string, notes?: FootnoteNotes): ArticleRun[] {
-  const text = cell.replace(/\\\|/g, '|').replace(/<br\s*\/?>/gi, BREAK);
-  return parseInline(text, {}, notes).map((r) => ({ ...r, text: r.text.replaceAll(BREAK, '\n') }));
+  const tags: string[] = [];
+  const text = cell
+    .replace(/\\\|/g, '|')
+    .replace(/<br\s*\/?>/gi, (tag, at: number, whole: string) => {
+      // An odd run of backslashes before it escapes its `<` (an even one is escaped backslashes).
+      let slashes = 0;
+      while (whole[at - 1 - slashes] === '\\') slashes++;
+      if (slashes % 2) return tag;
+      tags.push(tag);
+      return BREAK;
+    });
+  let next = 0;
+  return parseInline(text, {}, notes).map((r) => ({
+    ...r,
+    text: r.text.replaceAll(BREAK, () => {
+      const tag = tags[next++] ?? '<br>';
+      return r.code ? tag : '\n';
+    }),
+  }));
 }
 
 /** Footnotes' texts by the label their Markdown gives them (`[^label]: text`). */
@@ -282,10 +303,14 @@ function readInline(text: string, base: Omit<ArticleRun, 'text'>): ArticleRun[] 
 // was read as no fence, its code as paragraphs, headings and lists. The writer fences code with one more backtick than
 // its own longest such line (articleToMarkdown).
 /** The fence `line` opens: its backticks as a positive count, its tildes as a negative one, or 0 when it opens none. */
+// A backtick fence's info string holds no backtick (CommonMark): a line such as "``` `` ```" is a paragraph opening
+// with inline code, which the writer makes of code holding two backticks, and read as a fence it swallowed the
+// writing after it into a code block.
 export function fenceOpening(line: string): number {
   const m = /^\s*(`{3,}|~{3,})/.exec(line);
   if (!m) return 0;
-  return m[1]![0] === '`' ? m[1]!.length : -m[1]!.length;
+  if (m[1]![0] !== '`') return -m[1]!.length;
+  return line.includes('`', m[0].length) ? 0 : m[1]!.length;
 }
 /** The language an opening fence names (```js → js): its info string's first word, when a valid one. */
 export function fenceLanguage(line: string): string | undefined {

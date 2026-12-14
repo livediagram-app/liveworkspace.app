@@ -116,4 +116,12 @@ describe('proseLines', () => {
       [4, 'c'],
     ]);
   });
+
+  // A line whose backticks are followed by another opens with inline code (CommonMark): no fence.
+  it('reads a line opening with inline code of three backticks as prose', () => {
+    expect([...proseLines(['```a``b``` x', '[l](a.md)'])]).toEqual([
+      [0, '```a``b``` x'],
+      [1, '[l](a.md)'],
+    ]);
+  });
 });

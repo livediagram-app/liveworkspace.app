@@ -143,6 +143,19 @@ describe('importedPageTab', () => {
     expect(isValidTab(tab)).toBe(true);
   });
 
+  // A paragraph opening with code of three backticks (code holding two, as the export writes it) was taken for a code
+  // fence, and the picture after it stayed as Markdown.
+  it('places a picture after a paragraph that opens with inline code of three backticks', () => {
+    const tab = make({
+      page: plannedPage('p1', {
+        markdown: '```a``b``` text\n\n![Shot](knowledgebase-picture:0)',
+        pictures: [picture('img/s.png')],
+      }),
+      pictures: [storedPicture('img-1')],
+    });
+    expect(blocksOf(tab).map((b) => b.type)).toEqual(['paragraph', 'paragraph', 'zone']);
+  });
+
   it('moves a picture written inside other writing to after its block, once per place it is shown', () => {
     const tab = make({
       page: plannedPage('p1', {
