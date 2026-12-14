@@ -152,6 +152,59 @@ describe('the templates', () => {
     expect(build('assign-on-start', BARE).picks).toEqual([{ path: 'trigger', pick: 'column' }]);
   });
 
+  it('Assign on Start picks Doing over To Do on a renamed Kanban, and a non-queue column when none is named', () => {
+    const kanban = (names: string[]): AutomationTemplatePlan => ({
+      ...FULL,
+      statuses: names.map((name) => ({ status: name, name })),
+      phases: phases(
+        names.map(
+          (n, i) =>
+            [n, n === 'Done' ? 'done' : i === 0 ? 'todo' : 'doing'] as [string, StatusPhase],
+        ),
+      ),
+    });
+    const to = (names: string[]) => build('assign-on-start', kanban(names)).body.trigger;
+    // The card's case: In Progress renamed Doing, To Do sits in the doing phase ahead of it.
+    expect(to(['Backlog', 'To Do', 'Doing', 'Review', 'Done'])).toEqual({
+      kind: 'card_moved',
+      to: ['Doing'],
+    });
+    expect(to(['Backlog', 'To-Do', 'Working', 'Done'])).toEqual({
+      kind: 'card_moved',
+      to: ['Working'],
+    });
+    expect(to(['Backlog', 'Queued', 'Active', 'Done'])).toEqual({
+      kind: 'card_moved',
+      to: ['Active'],
+    });
+    expect(to(['Backlog', 'To Do', 'In Progress', 'Done'])).toEqual({
+      kind: 'card_moved',
+      to: ['In Progress'],
+    });
+    // Punctuation, digits and spacing around the name don't matter; part of a word doesn't count.
+    expect(to(['Backlog', 'To Do', '  Doing (3) ', 'Done'])).toEqual({
+      kind: 'card_moved',
+      to: ['  Doing (3) '],
+    });
+    expect(to(['Backlog', 'Inactive', 'Doing...', 'Done'])).toEqual({
+      kind: 'card_moved',
+      to: ['Doing...'],
+    });
+    // No such name: the column after the queue columns.
+    expect(to(['Backlog', 'To Do', 'Queued', 'Build', 'Review', 'Done'])).toEqual({
+      kind: 'card_moved',
+      to: ['Build'],
+    });
+    // Only queue names in the doing phase: the first of them still.
+    expect(to(['Inbox', 'Backlog', 'To Do', 'Done'])).toEqual({
+      kind: 'card_moved',
+      to: ['Backlog'],
+    });
+    // The GitHub template that moves a card back uses the same pick.
+    const back = build('back-on-close', kanban(['Backlog', 'To Do', 'Doing', 'Review', 'Done']));
+    expect(back.body.steps[0]).toEqual({ kind: 'move', status: 'Doing' });
+  });
+
   it('Overdue Nudge runs every weekday at 9:00 on cards past due and not done', () => {
     const { body, picks } = build('overdue-nudge', FULL);
     expect(body.trigger).toEqual({ kind: 'scheduled', every: 'weekday', at: '09:00' });
