@@ -146,7 +146,10 @@ export function CardPhotoDialog({
         plan.itemTypes.saveCatalogue(made.catalogue);
         return true;
       },
-      add: at.add,
+      // Add and Open opens the card once the dialog has closed (below), as a run thumbnail does: opened here, the
+      // dialog's closing handed focus back to the camera button behind the card's panel, and its hover card showed
+      // over the panel.
+      add: (card, how) => at.add(card, { ...how, open: false }),
     },
     online: () => typeof navigator === 'undefined' || navigator.onLine !== false,
     announce: (words) => plan?.announce(words),
@@ -188,7 +191,9 @@ export function CardPhotoDialog({
 
   const pick = useCallback(
     async (list: FileList | null | undefined) => {
-      const { file, more } = firstPhoto(list);
+      // A file that isn't an image (the picker's All Files) is passed on too, so the band says so.
+      const { file: photo, more } = firstPhoto(list);
+      const file = photo ?? list?.[0] ?? null;
       if (!file) return;
       // Add Card and Take Another: the photo waits for the card before it.
       const before = pending.current;
@@ -235,10 +240,13 @@ export function CardPhotoDialog({
   const add = useCallback(
     async (open: boolean) => {
       const id = await r.add(open);
-      if (id && open) onClose();
+      if (id && open) {
+        onClose();
+        plan?.openItem(id);
+      }
       return id;
     },
-    [r, onClose],
+    [r, onClose, plan],
   );
 
   const addAndTakeAnother = () => {

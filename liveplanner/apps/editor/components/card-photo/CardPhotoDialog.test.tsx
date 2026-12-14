@@ -18,6 +18,7 @@ const state = vi.hoisted(() => ({
   read: null as unknown as (body: unknown) => Promise<unknown>,
   catalogue: null as unknown,
   saveCatalogue: (_next: unknown) => {},
+  openItem: (_id: string) => {},
 }));
 vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
 vi.mock('@/components/plan/PlanContext', () => ({
@@ -27,7 +28,7 @@ vi.mock('@/components/plan/PlanContext', () => ({
     itemsScope: { ownerId: 'user_a', projectId: 'p1', shareCode: null },
     itemTypes: { catalogue: state.catalogue, saveCatalogue: state.saveCatalogue },
     announce: () => {},
-    openItem: vi.fn(),
+    openItem: state.openItem,
   }),
 }));
 vi.mock('@liveworkspace/workbench/components/ai/ai-source-scope', () => ({
@@ -103,6 +104,7 @@ beforeEach(() => {
   state.read = vi.fn(async () => READ);
   state.catalogue = { version: 1, types: [TASK] };
   state.saveCatalogue = vi.fn();
+  state.openItem = vi.fn();
   add = vi.fn(() => 'card_1');
   upload.mockClear();
   URL.createObjectURL = vi.fn(() => 'blob:photo');
@@ -155,6 +157,20 @@ describe('on a desktop', () => {
     );
     expect(await screen.findByRole('button', { name: 'Open “Office chair”' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(2);
+  });
+
+  it('Add and Open closes the dialog before opening the card, so focus isn’t handed back behind its panel', async () => {
+    const order: string[] = [];
+    state.openItem = vi.fn(() => void order.push('open'));
+    const onClose = vi.fn(() => void order.push('close'));
+    const { baseElement } = render(<CardPhotoDialog at={at()} types={[TASK]} onClose={onClose} />);
+    pick(baseElement);
+    await screen.findByRole('checkbox', { name: 'Use the suggested Title' });
+    fireEvent.click(screen.getByRole('button', { name: 'Add and Open' }));
+    await waitFor(() => expect(order).toEqual(['close', 'open']));
+    expect(state.openItem).toHaveBeenCalledWith('card_1');
+    // The board adds it without opening it: the dialog opens it once it has closed.
+    expect(add).toHaveBeenCalledWith(expect.anything(), { open: false, after: null });
   });
 
   it('Cancel uploads nothing', async () => {

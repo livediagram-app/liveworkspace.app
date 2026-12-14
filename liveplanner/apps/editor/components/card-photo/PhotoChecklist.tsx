@@ -161,7 +161,8 @@ function RowValue({
         className={`${valueClass(r, unused)} w-full border border-transparent font-semibold outline-none placeholder:font-normal placeholder:text-slate-400 hover:border-slate-200 focus:border-brand-500 dark:hover:border-slate-700`}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+          // Ctrl or ⌘ Enter is the dialog's (it adds from anywhere in the review): taking it here too added twice.
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.metaKey && !e.ctrlKey) {
             e.preventDefault();
             onEnter(e.shiftKey);
           }

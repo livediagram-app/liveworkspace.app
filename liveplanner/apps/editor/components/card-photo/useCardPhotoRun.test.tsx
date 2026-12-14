@@ -8,6 +8,7 @@ import { CARD_PHOTO_WORDS, type ItemTypeDef } from '@liveplanner/items';
 import type { CardPhotoResponse } from '@liveplanner/api-schema';
 import { fakeCodec } from '@liveworkspace/workbench/lib/import-images/test-fakes';
 import { DraftRefusal } from '@/components/describe/draft-client';
+import { PHOTO_NOT_IMAGE } from './card-photo-copies';
 import {
   PHOTO_NOT_SENT,
   PHOTO_OFFLINE,
@@ -148,12 +149,32 @@ describe('a run', () => {
     expect(send.mock.calls[1]![0].typeId).toBe('bug');
   });
 
+  it('adds the card once when two presses land in one event (Enter in the title and Ctrl Enter)', async () => {
+    const { result } = start();
+    await act(() => result.current.choose(photo()));
+    await act(async () => {
+      await Promise.all([result.current.add(false), result.current.add(false)]);
+    });
+    expect(added).toHaveLength(1);
+    expect(result.current.run).toHaveLength(1);
+  });
+
   it('adds nothing without a title', async () => {
     const { result } = start();
     await act(() => result.current.choose(photo()));
     act(() => result.current.change('title', ''));
     expect(await result.current.add(false)).toBeNull();
     expect(added).toEqual([]);
+  });
+
+  it('says a file that isn’t an image, sending nothing', async () => {
+    const { result } = start();
+    await act(() =>
+      result.current.choose(new File(['hello'], 'notes.txt', { type: 'text/plain' })),
+    );
+    expect(result.current.step).toBe('capture');
+    expect(result.current.bandSaid).toBe(PHOTO_NOT_IMAGE);
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('says a photo the browser can’t open, keeping the capture step', async () => {

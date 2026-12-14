@@ -53,7 +53,11 @@ export function PhotoScrim({
   return (
     <div
       className={`absolute inset-x-0 top-0 z-[1] flex items-start gap-2.5 px-4 pb-6 pt-3.5 ${
-        light ? '' : 'bg-gradient-to-b from-slate-950/70 to-transparent'
+        // Held dark through the subtitle, with a shadow under the words: over a white photo the fading scrim left
+        // "Adds to Backlog" white on white.
+        light
+          ? ''
+          : 'bg-gradient-to-b from-slate-950/80 via-slate-950/55 to-transparent [text-shadow:0_1px_3px_rgb(2_6_23/0.7)]'
       }`}
     >
       <div className="min-w-0 flex-1">

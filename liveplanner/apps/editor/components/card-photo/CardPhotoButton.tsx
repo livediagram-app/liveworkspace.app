@@ -78,7 +78,9 @@ export function CardPhotoButton({
   };
   return (
     <HoverCard
-      title={label}
+      // The card's name, as the row's: a slot head's button is named for its column (\`label\`), which as a title
+      // wrapped the card over two lines.
+      title="Add from Photo"
       description={why}
       action={blocked ? undefined : <LearnMore href="/help/plan/card-from-photo/" />}
       className={`shrink-0 ${className}`}

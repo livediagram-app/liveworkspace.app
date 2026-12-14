@@ -19,7 +19,12 @@ import type { AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import type { ImageCodec } from '@liveworkspace/workbench/lib/import-images/types';
 import { DraftRefusal } from '@/components/describe/draft-client';
 import { track } from '@/lib/telemetry';
-import { PHOTO_ONE_AT_A_TIME, photoCopies, type PhotoCopies } from './card-photo-copies';
+import {
+  PHOTO_NOT_IMAGE,
+  PHOTO_ONE_AT_A_TIME,
+  photoCopies,
+  type PhotoCopies,
+} from './card-photo-copies';
 import {
   changeRow,
   reviewCleared,
@@ -93,6 +98,9 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   const [typeId, setTypeId] = useState(deps.firstTypeId);
   const [keep, setKeep] = useState(true);
   const [adding, setAdding] = useState(false);
+  // Set in the press itself: two presses in one event (the title's Enter and the dialog's Ctrl or ⌘ Enter) see the
+  // same render's \`adding\`, so the state alone let both add the card.
+  const addingNow = useRef(false);
   const [addSaid, setAddSaid] = useState<string | null>(null);
   const [run, setRun] = useState<RunCard[]>([]);
   const [added, setAdded] = useState<string | null>(null);
@@ -187,6 +195,12 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
     async (file: File, more = false) => {
       const d = depsRef.current;
       reading.current?.abort();
+      // A file the picker let through that says it isn't an image (a PDF, a text file): said on the band, as one the
+      // browser can't open is. One with no type at all (a HEIC on some browsers) is tried.
+      if (file.type !== '' && !file.type.startsWith('image/')) {
+        setBandSaid(PHOTO_NOT_IMAGE);
+        return;
+      }
       setBandSaid(more ? PHOTO_ONE_AT_A_TIME : null);
       setAdded(null);
       setAddSaid(null);
@@ -259,21 +273,27 @@ export function useCardPhotoRun(deps: PhotoRunDeps) {
   const add = useCallback(
     async (open: boolean): Promise<string | null> => {
       const d = depsRef.current;
-      if (!review || adding || !reviewTitle(review)) return null;
+      if (!review || adding || addingNow.current || !reviewTitle(review)) return null;
       const keeping = keep && home.kind !== 'none' && !!copies;
       if (keeping && !d.online()) {
         setAddSaid(PHOTO_OFFLINE_ADD);
         return null;
       }
+      addingNow.current = true;
       setAdding(true);
       setAddSaid(null);
-      const made = await addCardFromPhoto(
-        review,
-        { home, keep: keeping, card: copies?.card ?? null },
-        { open, after: run[run.length - 1]?.id ?? null },
-        d.add,
-      );
-      setAdding(false);
+      let made: Awaited<ReturnType<typeof addCardFromPhoto>>;
+      try {
+        made = await addCardFromPhoto(
+          review,
+          { home, keep: keeping, card: copies?.card ?? null },
+          { open, after: run[run.length - 1]?.id ?? null },
+          d.add,
+        );
+      } finally {
+        addingNow.current = false;
+        setAdding(false);
+      }
       if (!made.ok) {
         setAddSaid(made.said);
         return null;
