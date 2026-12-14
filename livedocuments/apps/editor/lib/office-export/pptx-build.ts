@@ -25,12 +25,7 @@ import {
 } from '@livedocuments/document';
 import { ooxmlColour, NO_PAINT } from '@liveworkspace/office-files/ooxml-colour';
 import { emuBox, nativeSlideItem, type SlidePlacement } from './pptx-native';
-import type {
-  PptxBackground,
-  PptxDeck,
-  PptxItem,
-  PptxSlide,
-} from '@liveworkspace/office-files/pptx-types';
+import type { PptxBackground, PptxDeck, PptxItem, PptxSlide } from '@/lib/office-export/pptx-types';
 import {
   throwIfCancelled,
   yieldToBrowser,

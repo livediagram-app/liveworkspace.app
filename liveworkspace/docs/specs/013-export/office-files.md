@@ -19,12 +19,11 @@ a tab.
 - **Writing a package.** The Office Open XML package both writers share (content types, relationships, core and
   application properties, then the zip), a CSS colour as Office names one, each face's safe fallback, and how an
   export reports progress and is cancelled.
-- **Writing a deck.** What a PowerPoint export writes (`PptxDeck`) and the theme.
 - **Fixtures.** A zip writer and small Word, Google Docs, PowerPoint and Google Slides packages built at test time,
   for the package's own tests and each product's.
 
-Reading a slide (its shapes as PowerPoint draws them, and the size an imported text box needs) and writing a deck (a
-slide's XML and its notes slide's, the fixed parts, `writePptx`) are livedocuments' alone, the one product that imports
+Reading a slide (its shapes as PowerPoint draws them, and the size an imported text box needs) and writing a deck (what it writes, `PptxDeck`, a
+slide's XML and its notes slide's, the fixed parts, the theme, `writePptx`) are livedocuments' alone, the one product that imports
 and exports decks, so they live in its editor (`lib/office-import/`, `lib/office-export/`) until a second product needs
 them.
 

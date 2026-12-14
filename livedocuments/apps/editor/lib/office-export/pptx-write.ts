@@ -15,7 +15,7 @@ import {
   type OoxmlPart,
   type OoxmlRel,
 } from '@liveworkspace/office-files/ooxml';
-import { THEME_TYPE, themeFontsOf, themeXml } from '@liveworkspace/office-files/ooxml-theme';
+import { THEME_TYPE, themeFontsOf, themeXml } from '@/lib/office-export/ooxml-theme';
 import {
   notesMasterXml,
   presentationXml,
@@ -27,7 +27,7 @@ import {
   VIEW_PROPS_XML,
 } from './pptx-parts';
 import { notesSlideXml, slideXml } from './pptx-slide-xml';
-import type { PptxDeck } from '@liveworkspace/office-files/pptx-types';
+import type { PptxDeck } from '@/lib/office-export/pptx-types';
 
 /** Names media parts, the same bytes always the same part (FNV-1a over the bytes, then compared in full). */
 export class MediaStore {

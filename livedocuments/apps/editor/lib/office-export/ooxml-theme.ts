@@ -3,8 +3,8 @@
 // and the three fill, line, effect and background styles the schema asks for. Nothing styles content, since every
 // shape the export writes names its own colours and faces. Pure.
 
-import { XML_DECL, xmlText } from './ooxml';
-import { pitchFamilyOf } from './ooxml-fonts';
+import { XML_DECL, xmlText } from '@liveworkspace/office-files/ooxml';
+import { pitchFamilyOf } from '@liveworkspace/office-files/ooxml-fonts';
 import type { PptxDeck } from './pptx-types';
 
 const SYS = (name: string, last: string) => `<a:sysClr val="${name}" lastClr="${last}"/>`;

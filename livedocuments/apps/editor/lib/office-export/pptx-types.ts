@@ -2,7 +2,7 @@
 // deck of slides, each a background, shapes in paint order and notes. Everything is already in the file's units
 // (EMU, points) and colours, so the writer only spells it out.
 
-import type { OoxmlColour } from './ooxml-colour';
+import type { OoxmlColour } from '@liveworkspace/office-files/ooxml-colour';
 
 /** A box on the slide, in EMU. */
 export type EmuRect = { x: number; y: number; cx: number; cy: number };

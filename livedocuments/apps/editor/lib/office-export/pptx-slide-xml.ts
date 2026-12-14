@@ -15,7 +15,7 @@ import type {
   PptxSlide,
   PptxTextBody,
   PptxTextShadow,
-} from '@liveworkspace/office-files/pptx-types';
+} from '@/lib/office-export/pptx-types';
 
 export const PML_NS =
   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"' +

@@ -20,19 +20,18 @@ their `lib/office-import/`, `lib/office-export/` and, in liveknowledge, `lib/kno
 | `ooxml.ts`                          | `writeOoxmlPackage`, `relsXml`, `corePropsXml(title, when, app)`, `appPropsXml(app)` |
 | `ooxml-colour.ts`                   | `ooxmlColour`, `NO_PAINT`, `fontFaceName`                                            |
 | `ooxml-fonts.ts`                    | `officeFace`, `fontTableXml`, `pitchFamilyOf`                                        |
-| `ooxml-theme.ts`                    | `themeFontsOf`, `themeXml(fonts, name)`                                              |
-| `pptx-types.ts`                     | `PptxDeck` (`title`, `app`, `cx`, `cy`, `slides`) and what a slide holds             |
 | `progress.ts`                       | `ExportProgress`, `ExportCancelled`, `throwIfCancelled`, `yieldToBrowser`            |
 | `test-fixtures.ts`                  | `makeZip`, `makeDocx`, `makePptx` and the sample packages, for tests only            |
 
 Only livedocuments reads a slide's shapes, fits an imported text box and writes a deck, so those modules live in its
 editor: `livedocuments/apps/editor/lib/office-import/pptx-shapes.ts` and `text-fit.ts`, and
-`livedocuments/apps/editor/lib/office-export/pptx-write.ts`, `pptx-parts.ts` and `pptx-slide-xml.ts`.
+`livedocuments/apps/editor/lib/office-export/pptx-write.ts`, `pptx-parts.ts`, `pptx-slide-xml.ts`, `pptx-types.ts` and
+`ooxml-theme.ts`.
 
 ## Interfaces and contracts
 
 - The product's name reaches a written file three ways, all escaped with `xmlText`: `corePropsXml`'s `app` is
-  `dc:creator`; `appPropsXml`'s `app` is `Application`; `themeXml`'s `name` names the theme and its colour, font and
+  `dc:creator`; `appPropsXml`'s `app` is `Application`; livedocuments' `themeXml`'s `name` names the theme and its colour, font and
   format schemes. `writePptx` passes `deck.app` to all three; each product's `buildDeck` sets `app` to its own name,
   and its `writeDocx` passes its name to the first two.
 - `OfficeImportError` carries a failure and, where a message names a number, a count. The package never words a
