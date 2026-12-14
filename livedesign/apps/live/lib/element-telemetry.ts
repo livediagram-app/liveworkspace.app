@@ -80,12 +80,6 @@ const SHAPE_TOKENS: Record<string, string> = {
   'stat-row': 'StatRow',
   process: 'ProcessSteps',
   'site-header': 'Header',
-  // Plan board and Plan card.
-  'plan-board': 'PlanBoard',
-  'plan-card': 'PlanCard',
-  // Plan view, never the view kind.
-  'plan-view': 'PlanView',
-  'plan-sheet': 'PlanSheet',
 };
 
 // The Element token for a shape kind. Every path that reports a shape (the
