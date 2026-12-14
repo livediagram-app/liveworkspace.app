@@ -97,8 +97,8 @@ export const templateView = defineVerb({
   cli: {
     positionals: ['kind'],
     examples: [
-      'liveknowledge template view slide-deck',
-      'liveknowledge template view event-poster',
+      'liveknowledge template view meeting-notes',
+      'liveknowledge template view design-doc',
     ],
     prints: 'the outline of the tab the template builds',
   },

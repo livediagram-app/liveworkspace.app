@@ -366,7 +366,7 @@ export const tabAdd = defineVerb({
     flags: { file: { short: 'f' } },
     examples: [
       'liveknowledge tab add "Launch deck" Details -f details.json',
-      'liveknowledge tab add 3f9c Deck --template blank-slide-deck',
+      'liveknowledge tab add 3f9c Notes --template meeting-notes',
     ],
     prints:
       '+ tab <id> "<name>", the result lines, then the revision, lint verdict and the tab rm that undoes it',
