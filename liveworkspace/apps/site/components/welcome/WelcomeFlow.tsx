@@ -541,6 +541,8 @@ export function Flow({
               // Pro done and the flow at Start, saved before the page leaves for the checkout, which comes back here
               // to the address it left (subscription.md "Back from the checkout"): so the welcome opens at Start.
               ONBOARDING_TELEMETRY.pick('Pro.Checkout');
+              // Where the flow stands, so the 10-minute memory says Start too (welcome-history.ts).
+              here.current = 'start';
               apply([(s) => complete(s, 'pro'), (s) => arrive(s, 'start')]);
               window.history.replaceState(
                 { welcome: 'start' },
