@@ -282,3 +282,19 @@ describe('escapes and code spans', () => {
     expect(cpuMsOf(() => parseInline(text))).toBeLessThan(cpuBudgetMs(200));
   });
 });
+
+describe('list levels', () => {
+  const levels = (text: string) =>
+    parseMarkdownBlocks(text).map((b) => (b.type === 'list' ? (b.level ?? 0) : null));
+  it('nests a list indented 4 a level, or 3 under a number, one level a step', () => {
+    // Read at 2 spaces a level, Notion's and Confluence's 4-space lists skipped levels: 0, 2, 4.
+    expect(levels('- a\n    - b\n        - c\n    - d\n- e')).toEqual([0, 1, 2, 1, 0]);
+    expect(levels('1. a\n   1. b\n      1. c')).toEqual([0, 1, 2]);
+    expect(levels('- a\n\n    - b\n\n- c')).toEqual([0, 1, 0]);
+  });
+  it('reads the writer’s 2 spaces a level as before, each list on its own', () => {
+    expect(levels('- a\n  - b\n    - c')).toEqual([0, 1, 2]);
+    expect(levels('  - lone')).toEqual([1]);
+    expect(levels('- a\n    - b\n\nText\n\n- c\n  - d')).toEqual([0, 1, null, 0, 1]);
+  });
+});

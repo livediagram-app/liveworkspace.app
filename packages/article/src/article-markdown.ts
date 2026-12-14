@@ -312,7 +312,27 @@ function joinParagraph(lines: readonly { text: string; brk: HardBreak }[]): stri
   return out;
 }
 
-const levelOf = (indent: string) => Math.min(4, Math.floor(indent.replace(/\t/g, '  ').length / 2));
+const indentWidth = (indent: string) => indent.replace(/\t/g, '  ').length;
+const listItemIndent = (line: string): number | null => {
+  const m = BULLET_LINE.exec(line) ?? NUMBERED_LINE.exec(line);
+  return m ? indentWidth(m[1]!) : null;
+};
+
+/** The spaces one level of a list steps in, from the list that starts at `from`: its least indent past none, over its
+ *  items up to the first line that is neither an item nor blank (2 when nothing is indented). The writer steps 2 a
+ *  level; Notion, Confluence and many READMEs step 4, a numbered list 3, which read at 2 a level skipped levels. */
+function listStep(lines: readonly string[], from: number): number {
+  let step = 0;
+  for (let i = from; i < lines.length; i++) {
+    if (!lines[i]!.trim()) continue;
+    const indent = listItemIndent(lines[i]!);
+    if (indent === null) break;
+    if (indent > 0 && (step === 0 || indent < step)) step = indent;
+  }
+  return Math.max(2, step || 2);
+}
+const levelOf = (indent: string, step: number) =>
+  Math.min(4, Math.floor(indentWidth(indent) / step));
 
 const HEADING_LINE = /^(#{1,6})\s+(.*)$/;
 
@@ -404,8 +424,11 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     blocks.push({ id: id(), type: 'paragraph', runs: parseInline(joinParagraph(para), {}, notes) });
     para = [];
   };
+  // The current list's step a level (listStep), found at its first item; 0 outside a list.
+  let step = 0;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
+    if (line.trim() && listItemIndent(line) === null) step = 0;
     const fence = fenceOpening(line);
     if (fence) {
       flush();
@@ -471,7 +494,8 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     if (item) {
       flush();
       const list: ArticleListKind = todo ? 'todo' : bullet ? 'bullet' : 'numbered';
-      const level = levelOf(item[1]!);
+      step ||= listStep(lines, i);
+      const level = levelOf(item[1]!, step);
       // A hard break at the line's end carries the item on to the next line (indented under it, as the writer puts
       // it), unless that line opens a block of its own.
       const text = [hardBreakOf(todo ? todo[3]! : item[2]!)];
