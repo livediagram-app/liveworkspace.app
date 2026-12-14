@@ -164,6 +164,17 @@ function testPlanRooms(
     return (await import('./plan-room/community-post')).readCommunityPost(env);
   };
   return testRoomNamespace(rooms, (id, roomOf) => ({
+    // Image fields' grants (plan-room.ts grantedImages and imagesShownOnTab), over the same tables.
+    grantedImages: async (planId: string, ids: readonly string[]) =>
+      (await import('./plan-room/image-grants')).planGrantedImages(nodeItemSql(sql), planId, ids),
+    imagesShownOnTab: async (planId: string, ids: readonly string[], tabScope: string) =>
+      (await import('./plan-room/plan-room-doors')).shownToTab(
+        env,
+        nodeItemSql(sql),
+        planId,
+        ids,
+        tabScope,
+      ),
     outline: async (planId: string) =>
       (await import('./plan-room/plan-content')).readPlanOutline(env, planId),
     route: async (planId: string, request: Request, identity: unknown) =>

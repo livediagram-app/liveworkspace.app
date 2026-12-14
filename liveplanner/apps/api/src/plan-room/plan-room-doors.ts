@@ -1,5 +1,6 @@
 // The bodies of the room's RPC doors (plan-room.ts) that do more than one read: what the worker asks of a plan
 // (its routes, the Community post, the export door, copies, share links, a closed account). Each takes the room.
+import type { PlanEnv } from '../types';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import {
   openRoomSockets,
@@ -275,42 +276,18 @@ export async function servesImage(
   if (room.holdsNothing()) return false;
   room.bindPlan(planId);
   ensureSchema(room);
-  const onlyCards = await cardsServedTo(room, planId, tabScope);
-  return onlyCards !== false && servedThrough(room, planId, imageId, tabScope, onlyCards);
-}
-
-// The cards a reader confined to `tabScope` reads pictures through: null for every card (no scope, or a tab with a
-// board or plan view), the ids its Plan cards point at otherwise, and false for a tab the plan doesn't hold.
-async function cardsServedTo(
-  room: PlanRoom,
-  planId: string,
-  tabScope: string | null,
-): Promise<string[] | null | false> {
-  if (tabScope === null) return null;
-  const tab = await getTab(room.requireEnv(), planId, tabScope);
-  if (!tab) return false;
-  return tabShowsEveryCard(tab.elements) ? null : [...itemIdsShownOnTab(tab.elements, [])];
-}
-
-// A card's picture first (the common read); only then a Form tab's cover or picture block
-// (docs/specs/030-forms/forms.md "Pictures"), within the scope's tab when scoped, so card reads never scan tab data.
-function servedThrough(
-  room: PlanRoom,
-  planId: string,
-  imageId: string,
-  tabScope: string | null,
-  onlyCards: readonly string[] | null,
-): boolean {
-  const sql = room.state.storage.sql;
-  return (
-    planServesImage(sql, planId, imageId, onlyCards) ||
-    formServesImage(sql, planId, imageId, tabScope)
+  const shown = await shownToTab(
+    room.requireEnv(),
+    room.state.storage.sql,
+    planId,
+    [imageId],
+    tabScope,
   );
+  return shown.length > 0;
 }
 
 // Which of `imageIds` the plan serves to a reader confined to `tabScope` now (items.md "What a tab-scoped writer
-// places"): what such a writer may place again, and what the grant check answers it. The tab is read once; each id is
-// servesImage's two indexed reads, for at most IMAGE_GRANT_CHECK_MAX ids.
+// places"): what such a writer may place again, and what the grant check answers it.
 export async function imagesShownOnTab(
   room: PlanRoom,
   planId: string,
@@ -320,10 +297,30 @@ export async function imagesShownOnTab(
   if (room.holdsNothing() || imageIds.length === 0) return [];
   room.bindPlan(planId);
   ensureSchema(room);
-  const onlyCards = await cardsServedTo(room, planId, tabScope);
-  if (onlyCards === false) return [];
-  return [...new Set(imageIds)].filter((id) =>
-    servedThrough(room, planId, id, tabScope, onlyCards),
+  return shownToTab(room.requireEnv(), room.state.storage.sql, planId, imageIds, tabScope);
+}
+
+// Of `imageIds`, each once in the order asked, those the plan serves to a reader confined to `tabScope` (null: to
+// anyone who may read it). The tab is read once: a tab with a board or plan view reads through every card, any other
+// only the cards its Plan cards point at, and a tab the plan doesn't hold serves nothing. Then, per id, a card's
+// picture first (the common read), and only then a Form tab's cover or picture block
+// (docs/specs/030-forms/forms.md "Pictures"), within the scope's tab when scoped, so card reads never scan tab data.
+export async function shownToTab(
+  env: PlanEnv,
+  sql: Parameters<typeof planServesImage>[0],
+  planId: string,
+  imageIds: readonly string[],
+  tabScope: string | null,
+): Promise<string[]> {
+  let onlyCards: string[] | null = null;
+  if (tabScope !== null) {
+    const tab = await getTab(env, planId, tabScope);
+    if (!tab) return [];
+    if (!tabShowsEveryCard(tab.elements)) onlyCards = [...itemIdsShownOnTab(tab.elements, [])];
+  }
+  return [...new Set(imageIds)].filter(
+    (id) =>
+      planServesImage(sql, planId, id, onlyCards) || formServesImage(sql, planId, id, tabScope),
   );
 }
 
