@@ -160,6 +160,7 @@ export * from './continuous-page-width';
 export * from './speaking-time';
 export * from './article-style';
 export * from './article-zones';
+export * from './article-picture-placed';
 export * from './page-meta-row';
 export * from './article-notes';
 export * from './article-note-anchors';

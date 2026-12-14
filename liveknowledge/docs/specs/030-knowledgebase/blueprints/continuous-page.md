@@ -80,6 +80,10 @@ height is already right, and after `ARTICLE_GROW_SETTLE_TRIES` writes at most.
 | Any session in the narrow view (`isPageViewLens`) | Its own measure, no: `onLayout` hands it to the narrow store. An Editor's or Participant's own writing there (`layout.local`), yes: the full-width estimate once the typing rests (below) | Kept (never reached)    |
 | Viewer, link visitor (`canEdit` false)            | No                                                                                                                                                                                        | Cleared                 |
 
+Nothing in this table places a picture: a page written by an import (Markdown Folder, Notion, Confluence) or an agent's
+write has its picture zones placed when it is written, from the layout estimate (`withPictureZonePlaced`), so a read-mode
+page, a Viewer, an embed and a published page show every picture in its box before any Editor lays the page out.
+
 `growForAbsentWriter` on a continuous page under a lock returns **without** `clearArticleGrow` (it cleared the mark
 before, so a page opened in read mode was never settled by the Editor's later Edit). Pressing Edit lifts the read
 lens's lock, and `useArticles` marks each continuous page's flow again on that rising edge of `reshape` (an Editor,

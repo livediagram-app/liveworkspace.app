@@ -4,6 +4,11 @@ import {
   KNOWLEDGEBASE_FLOW,
   isKnowledgebasePage,
   isValidTab,
+  layOutPages,
+  pagesOf,
+  withZonesSettled,
+  zoneCanvasRect,
+  zoneMemberIds,
   type ArticleBlock,
 } from '@liveknowledge/document';
 import { isPageLinkRun } from '@liveknowledge/knowledge';
@@ -141,6 +146,60 @@ describe('importedPageTab', () => {
       width: 400,
     });
     expect(isValidTab(tab)).toBe(true);
+  });
+
+  // A page opens in read mode, whose locked lens writes nothing and never settles a parked zone, and a Viewer, an embed
+  // or a published page is never laid out by an Editor: the picture must be in its box as stored (Work Tracker 1819).
+  it('stores every picture in its box on the page, so a page read without an Editor shows it', () => {
+    const tab = make({
+      page: plannedPage('p1', {
+        markdown:
+          'Intro\n\n![A](knowledgebase-picture:0)\n\nMiddle\n\n![B](knowledgebase-picture:1)',
+        pictures: [picture('img/a.png'), picture('img/b.png')],
+      }),
+      pictures: [storedPicture('img-a'), storedPicture('img-b')],
+    });
+    const page = layOutPages(pagesOf(tab))[0]!;
+    const zones = blocksOf(tab).filter(
+      (b): b is Extract<ArticleBlock, { type: 'zone' }> => b.type === 'zone',
+    );
+    expect(zones).toHaveLength(2);
+    for (const [i, zone] of zones.entries()) {
+      const rect = zoneCanvasRect([page], zone)!;
+      // On the page, not parked left of it (the parked x is far negative).
+      expect(zone.at!.x).toBeGreaterThanOrEqual(0);
+      expect(zone.at!.y).toBeGreaterThan(0);
+      expect(rect.x + rect.width).toBeLessThanOrEqual(page.rect.x + page.rect.width);
+      // The image is exactly in its zone, and the zone holds nothing else.
+      expect(tab.elements[i]).toMatchObject({ imageId: i === 0 ? 'img-a' : 'img-b', ...rect });
+      expect([...zoneMemberIds(tab.elements, rect)]).toEqual([tab.elements[i]!.id]);
+    }
+    // The second picture sits below the first, after the writing between them.
+    expect(zones[1]!.at!.y).toBeGreaterThan(zones[0]!.at!.y + zones[0]!.height);
+    // The editor's own layout, measuring the zones where they stand, changes nothing.
+    expect(
+      withZonesSettled(
+        tab,
+        KNOWLEDGEBASE_FLOW,
+        zones.map((z) => ({ id: z.id, index: 0, x: z.at!.x, y: z.at!.y })),
+      ),
+    ).toBe(tab);
+  });
+
+  it('keeps the picture of an Offline page in its box too', () => {
+    const tab = make({
+      offline: true,
+      page: plannedPage('p1', {
+        markdown: '![A](knowledgebase-picture:0)',
+        pictures: [picture('img/a.png')],
+      }),
+      pictures: [storedPicture('img-a')],
+    });
+    const zone = blocksOf(tab).find((b) => b.type === 'zone') as Extract<
+      ArticleBlock,
+      { type: 'zone' }
+    >;
+    expect(zone.at!.x).toBeGreaterThanOrEqual(0);
   });
 
   // A paragraph opening with code of three backticks (code holding two, as the export writes it) was taken for a code
