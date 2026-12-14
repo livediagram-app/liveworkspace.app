@@ -45,11 +45,19 @@ type FindTargetOptions = {
   blockPage?: (flow: string, blockId: string) => string | undefined;
 };
 
-/** A block's searched text: a paragraph's or a list item's runs joined, a code block's text; none for the rest. */
+// What a footnote's reference reads as to Find: one character per reference (offsets stay 1:1 with the block's
+// text), never one a query holds. Its stored character is an asterisk, so a search for "*" matched every footnote
+// and Replace swapped or deleted them (docs/specs/007-editor/find-and-replace.md "What is searched": a note is never
+// searched).
+const FOOTNOTE_UNIT = '\ufffc';
+
+/** A block's searched text: a paragraph's or a list item's runs joined (a footnote's reference a character no query
+ *  matches), a code block's text; none for the rest. */
 export function blockSearchText(block: ArticleBlock): string | null {
   if (block.type === 'paragraph' || block.type === 'list') {
     let text = '';
-    for (const run of block.runs) text += run.text;
+    for (const run of block.runs)
+      text += run.fn === undefined ? run.text : FOOTNOTE_UNIT.repeat(run.text.length);
     return text;
   }
   return block.type === 'code' ? block.text : null;

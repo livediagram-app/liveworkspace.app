@@ -123,6 +123,37 @@ describe('replaceInTab', () => {
     expect(checklist.checklistItems[0]!.text).toBe('Write the plan');
   });
 
+  // A footnote's reference is stored as an asterisk: Find never takes it for one, so Replace never swaps or deletes a
+  // footnote (docs/specs/007-editor/find-and-replace.md "What is searched").
+  it('never matches a footnote reference, so Replace keeps every footnote', () => {
+    const noted = {
+      ...tab,
+      articles: {
+        f1: {
+          blocks: [
+            {
+              id: 'fn',
+              type: 'paragraph' as const,
+              runs: [{ text: 'Price*' }, { text: '*', fn: 'Before tax.' }, { text: ' rose' }],
+            },
+          ],
+        },
+      },
+    };
+    const t = findTargets(noted, rowsOf(noted), { scope: 'any' });
+    const stars = findMatches(t, '*', DEFAULT_FIND_OPTIONS).matches;
+    // The typed asterisk alone.
+    expect(stars.map((m) => [t[m.target]!.key, m.start, m.end])).toEqual([['b:f1:fn', 5, 6]]);
+    const out = replaceInTab(noted, t, stars, '');
+    expect(out.tab.articles!.f1!.blocks[0]).toEqual({
+      id: 'fn',
+      type: 'paragraph',
+      runs: [{ text: 'Price' }, { text: '*', fn: 'Before tax.' }, { text: ' rose' }],
+    });
+    // A match never runs across a reference either.
+    expect(findMatches(t, '* rose', DEFAULT_FIND_OPTIONS).matches).toEqual([]);
+  });
+
   it('answers the same tab when nothing changes, and refits what does', () => {
     expect(replaceInTab(tab, targets, [], 'x').tab).toBe(tab);
     const refitted: string[] = [];

@@ -698,3 +698,34 @@ describe('code fences on import', () => {
     }
   });
 });
+
+// Runs that differ only in what Markdown does not write (a highlight, a colour, a margin note) are written as one.
+describe('neighbouring runs with the same marks', () => {
+  it('writes part-highlighted code as one span, so no backticks land in its text', () => {
+    const block: ArticleBlock = {
+      id: 'p',
+      type: 'paragraph',
+      runs: [
+        { text: 'Run ' },
+        { text: 'npm', code: true },
+        { text: ' install', code: true, hl: '#fef08a' },
+        { text: ' first' },
+      ],
+    };
+    const md = articleToMarkdown({ blocks: [block] });
+    expect(md).toBe('Run `npm install` first\n');
+    expect(shape(blocksOf(md))).toEqual([
+      {
+        type: 'paragraph',
+        runs: [{ text: 'Run ' }, { text: 'npm install', code: true }, { text: ' first' }],
+      },
+    ]);
+  });
+
+  it('keeps a footnote its own reference beside a run like it', () => {
+    const md = articleToMarkdown({
+      blocks: [{ id: 'p', type: 'paragraph', runs: [{ text: 'a' }, { text: '*', fn: 'n' }] }],
+    });
+    expect(md).toBe('a[^1]\n\n[^1]: n\n');
+  });
+});
