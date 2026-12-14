@@ -57,7 +57,8 @@ test.describe('Toolbar strip drag', () => {
       category: 'Icons',
       query: 'speech',
       group: undefined,
-      tile: 'Message',
+      // An icon tile adds at once on a press, so it keeps its "Add" name (IconPickerTab).
+      tile: 'Add Message',
       placedAs: /^Icon$/,
       open: openStartBlank,
     },
