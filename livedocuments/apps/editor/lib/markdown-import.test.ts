@@ -82,6 +82,17 @@ describe('buildTabFromMarkdown', () => {
 
 // docs/specs/020-import-export/markdown-import.md "What it reads": an image as a link named by its alt text.
 describe('imagesAsLinks', () => {
+  // A paragraph opening with code fenced by three backticks (code holding two, as the export writes it) was taken
+  // for a code fence, and the images after it were left as written.
+  it('reads images after a paragraph that opens with inline code of three backticks', () => {
+    expect(imagesAsLinks('```a``b``` text\n\n![Shot](https://e.com/s.png)')).toBe(
+      '```a``b``` text\n\n[Shot](https://e.com/s.png)',
+    );
+    expect(imagesAsLinks('```js\n![x](https://e.com/s.png)\n```')).toBe(
+      '```js\n![x](https://e.com/s.png)\n```',
+    );
+  });
+
   it('reads an image as a link named by its alt text, or its address', () => {
     expect(imagesAsLinks('See ![Team photo](https://e.com/t.png) here')).toBe(
       'See [Team photo](https://e.com/t.png) here',
