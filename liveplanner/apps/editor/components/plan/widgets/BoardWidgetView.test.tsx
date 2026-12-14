@@ -150,6 +150,30 @@ describe('BoardWidgetView', () => {
     expect(c.onQuick).toHaveBeenCalledWith({});
   });
 
+  // docs/specs/026-plan/plan-board.md "Swimlanes by a field": a card holding two people is drawn in both their rows,
+  // and is still one card of those shown.
+  it('counts a card drawn in several rows once while narrowed', () => {
+    const task = ITEM_TYPES.find((t) => t.id === 'task')!;
+    const crew = { id: 'f-crew', label: 'Crew', kind: 'person' as const, multiple: true };
+    const types = [{ ...task, fields: [...task.fields, crew.id], custom: [crew] }];
+    const setup = {
+      ...presetSetup('kanban'),
+      swimlaneBy: 'field' as const,
+      swimlaneField: crew.id,
+    };
+    const ALI = { id: 'ali', name: 'Ali', color: '#dc2626' };
+    const items = [
+      item({ title: 'both', status: 'todo', 'f-crew': [SAM, ALI] }),
+      item({ title: 'other', status: 'todo' }),
+    ];
+    const quick = { text: 'both' };
+    const projection = projectBoard(setup, new Map(items.map((i) => [i.id, i])), quick, types);
+    draw('count', ctx({ setup, projection, items, types, quick }));
+    expect(screen.getByRole('button', { name: /Show all/ }).getAttribute('aria-label')).toBe(
+      'Showing 1 of 2 items. Show all',
+    );
+  });
+
   it('sets the last column as done from a board without one', () => {
     const kanban = presetSetup('kanban');
     const setup = {

@@ -130,6 +130,18 @@ describe('rows by a field', () => {
     expect(laneOfTitle('f-customer', items, 'c')).toBe('No Customer');
   });
 
+  // Two values the same but for case are two rows, in one order whichever card comes first, so the rows never swap
+  // places as their cards are reordered.
+  it('Text rows differing only in case keep one order', () => {
+    const lower = (rank: string) =>
+      item({ title: 'a', status: 'todo', 'f-customer': 'acme' }, { rank });
+    const upper = (rank: string) =>
+      item({ title: 'b', status: 'todo', 'f-customer': 'Acme' }, { rank });
+    expect(labels('f-customer', [lower('a'), upper('b')])).toEqual(
+      labels('f-customer', [lower('b'), upper('a')]),
+    );
+  });
+
   it('Labels: a card sits in the row of its first label', () => {
     const items = [
       item({ title: 'a', status: 'todo', labels: ['ui', 'auth'] }),

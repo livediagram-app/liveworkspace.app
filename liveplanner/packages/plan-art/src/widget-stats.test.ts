@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { presetSetup, projectBoard, type Item, type PlanBoardSetup } from '@liveplanner/items';
+import {
+  ITEM_TYPES,
+  presetSetup,
+  projectBoard,
+  type Item,
+  type PlanBoardSetup,
+} from '@liveplanner/items';
 import {
   boardItems,
   boardPeople,
@@ -57,6 +63,24 @@ describe('widget stats', () => {
 
   it('lists people by how many cards they hold', () => {
     expect(boardPeople(shown()).map((p) => p.name)).toEqual(['Sam', 'Ali']);
+  });
+
+  // docs/specs/026-plan/plan-board.md "Swimlanes by a field": a card holding several people sits in each of their rows,
+  // and is still one card to every widget.
+  it('counts a card in several rows once', () => {
+    const task = ITEM_TYPES.find((t) => t.id === 'task')!;
+    const crew = { id: 'f-crew', label: 'Crew', kind: 'person' as const, multiple: true };
+    const types = [{ ...task, fields: [...task.fields, crew.id], custom: [crew] }];
+    const laned: PlanBoardSetup = { ...setup, swimlaneBy: 'field', swimlaneField: crew.id };
+    const both = item({ title: 'both', status: 'todo', estimate: 3, 'f-crew': [SAM, ALI] });
+    const one = item({ title: 'one', status: 'todo', estimate: 2, 'f-crew': [SAM] });
+    const list = [both, one];
+    const projection = projectBoard(laned, new Map(list.map((i) => [i.id, i])), undefined, types);
+    // The board draws `both` in Sam's row and in Ali's.
+    const lanes = projection.columns.flatMap((c) => c.lanes);
+    expect(lanes.filter((l) => l.items.includes(both))).toHaveLength(2);
+    expect(boardItems(projection)).toEqual([both, one]);
+    expect(boardPoints(laned, boardItems(projection)).total).toBe(5);
   });
 
   it('counts cards per type in the catalogue order', () => {
