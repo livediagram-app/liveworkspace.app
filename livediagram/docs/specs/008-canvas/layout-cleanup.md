@@ -287,6 +287,8 @@ a component's nodes are positioned:
   that way, and a branch a hair left of 12 (a grid snap off straight up) counts as at 12, first not last.
 - **Mindmap rings** grow until no two boxes on one overlap where their wedges put them, not only until the
   ring's circumference would fit them spread evenly: a bushy branch narrows its neighbours' wedges.
+  A ring also grows until none of its boxes overlaps a box on the ring inside it (the hub included): a square
+  box (a circle, a diamond) reaches furthest on a diagonal, so a radial gap alone left it on its neighbour.
 - **A box of no height** (a rule drawn as a box) is routed like any other: its band is the last one starting at or
   above its top.
 - Tree and Mindmap consume the same directed edge set as the layered layout; on a

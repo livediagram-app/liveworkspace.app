@@ -299,3 +299,41 @@ describe('layoutMindTree: spacing', () => {
     }
   });
 });
+
+// docs/specs/009-elements/mind-node.md: a bubble map's rings clear each other's nodes, square ones included.
+describe('layoutMindTree: bubble rings clear the ring inside on a diagonal', () => {
+  const overlapping = (els: Element[]): string[] => {
+    const ns = els as ShapeElement[];
+    const out: string[] = [];
+    for (let i = 0; i < ns.length; i++)
+      for (let j = i + 1; j < ns.length; j++) {
+        const [a, b] = [ns[i]!, ns[j]!];
+        if (
+          a.x < b.x + b.width &&
+          b.x < a.x + a.width &&
+          a.y < b.y + b.height &&
+          b.y < a.y + a.height
+        )
+          out.push(`${a.id}/${b.id}`);
+      }
+    return out;
+  };
+
+  it('square nodes never overlap, at any branching (seeded)', () => {
+    // Rings were spaced by the largest node's half on each side: a square reaches furthest on a diagonal, so a
+    // node at 45 degrees sat on its parent or a cousin.
+    for (let seed = 1; seed < 120; seed++) {
+      let s = seed;
+      const rand = () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+      const count = 3 + Math.floor(rand() * 12);
+      const els: Element[] = [node('n0', undefined, { x: 500, y: 500, w: 160, h: 160 })];
+      for (let i = 1; i < count; i++) {
+        const side = 80 + Math.floor(rand() * 200);
+        els.push(node(`n${i}`, `n${Math.floor(rand() * i)}`, { w: side, h: side }));
+      }
+      expect(overlapping(apply(els, layoutMindTree(els, 'n0', 'bubble'))), `seed ${seed}`).toEqual(
+        [],
+      );
+    }
+  });
+});

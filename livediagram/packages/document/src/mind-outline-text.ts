@@ -47,11 +47,26 @@ export const mindOutlineNodeText = (text: string | undefined) =>
  * lines lined up under its text, its marks as Markdown emphasis.
  */
 export function mindOutlineEntryText(depth: number, marks: TextRun[]): string {
-  const [first = '', ...more] = mindMarksLines(marks).map(mindMarksToMarkdown);
+  const [first = '', ...more] = mindMarksLines(marks).map((l) =>
+    escapeLeadingMarker(mindMarksToMarkdown(l)),
+  );
   const lead = depth === 0 ? '' : `${' '.repeat(OUTLINE_INDENT * (depth - 1))}${BULLET}`;
   const under = ' '.repeat(lead.length);
   return [lead + first, ...more.map((l) => under + l)].join('\n');
 }
+
+// A line's text that would read as a list marker or a heading where a node's text starts (`1. Goals`, `- draft`,
+// `# 1`, a lone `-`): the reader strips a marker from the root line and from a further line, and takes a further line
+// that starts with one for a new node. Written with its marker escaped as Markdown escapes it (`1\. Goals`, `\- draft`)
+// and read back whole. `*` is escaped wherever it stands (mindMarksToMarkdown).
+const LEADING_MARKER = /^(?:([-+])|(#{1,6})|(\d{1,9})([.)]))(?=\s|$)/;
+const ESCAPED_MARKER = /^(?:\\([-+#])|(\d{1,9})\\([.)]))/;
+const escapeLeadingMarker = (line: string) =>
+  line.replace(
+    LEADING_MARKER,
+    (_m, sign?: string, hashes?: string, digits?: string, end?: string) =>
+      sign ? `\\${sign}` : hashes ? `\\${hashes}` : `${digits}\\${end}`,
+  );
 
 /** The map rooted at `rootId` as an outline, siblings in the order the layout reads them. */
 export function mindOutlineText(elements: Element[], rootId: ElementId, flow: MindFlow): string {
@@ -109,9 +124,11 @@ function mindOutlineLines(text: string): (MindOutlineRead | null)[] {
     const item = heading ? null : ITEM.exec(body);
     const marker = heading ?? item;
     const rawContent = marker ? body.slice(marker[0].length).trimStart() : body;
+    // A marker the writer escaped (escapeLeadingMarker) reads as the text it is.
+    const unescaped = rawContent.replace(ESCAPED_MARKER, '$1$2$3');
     const marks = trimRuns(
       // A heading's closing `#`s are dropped (`## Section ##` reads "Section"), as CommonMark reads them.
-      mindMarkdownToMarks(heading ? atxHeadingText(rawContent) : rawContent),
+      mindMarkdownToMarks(heading ? atxHeadingText(unescaped) : unescaped),
     );
     const content = runsPlainText(marks);
     const column = indent + body.length - rawContent.length;
