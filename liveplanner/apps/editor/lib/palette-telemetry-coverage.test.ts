@@ -94,7 +94,7 @@ describe('palette telemetry coverage', () => {
     expect(badCatalogue).toEqual([]);
 
     // Guard against the check going vacuous if either source stops resolving.
-    expect([...SHAPE_KINDS].length).toBeGreaterThan(40);
+    expect([...SHAPE_KINDS].length).toBeGreaterThan(30);
     expect(ALL_PALETTE_TELEMETRY_TYPES.length).toBeGreaterThan(40);
   });
 

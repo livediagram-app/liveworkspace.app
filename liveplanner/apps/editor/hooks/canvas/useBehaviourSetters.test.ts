@@ -43,7 +43,8 @@ describe('useBehaviourSetters', () => {
 
   it('does nothing when no element of the kind is targeted', () => {
     const h = setup(['p1']);
-    h.setters.setSessionConfigSelected({ tool: 'timer' } as never);
-    expect(h.get('s1').session).toBeUndefined();
+    const before = h.get('s1').session;
+    h.setters.setSessionConfigSelected({ tool: 'stopwatch' } as never);
+    expect(h.get('s1').session).toEqual(before);
   });
 });

@@ -57,19 +57,12 @@ export function useEditorUiState(
   // Which line-chart's data modal is open (docs/specs/009-elements/pie-chart.md), or null. The context menu's
   // Data category opens it (the 2-D grid is too wide for the menu).
   const [lineDataOpenForId, setLineDataOpenForId] = useState<string | null>(null);
-  // Which code block's edit dialog is open (docs/specs/009-elements/code-block.md), or null. Opened by
-  // double-click on the card and by the context menu's Code category (a
-  // multi-line editor is too big for the menu, like the line chart's grid).
-  const [codeEditOpenForId, setCodeEditOpenForId] = useState<string | null>(null);
   // Which element's rows dialog is open, and which rows: a checklist's, a legend's, a chart's slices
   // (docs/specs/008-canvas/canvas-and-palette.md "A category that opens a dialog"), or null.
   const [rowsEditorOpenFor, setRowsEditorOpenFor] = useState<RowsEditorOpen | null>(null);
   // Which element's Resources dialog is open (docs/specs/008-canvas/element-menu-quick-bar.md "Resources"), or
   // null. Opened by the element menu's Resources row.
   const [resourcesOpenForId, setResourcesOpenForId] = useState<string | null>(null);
-  // Which sequence diagram's dialog is open (docs/specs/009-elements/sequence-diagram.md "The Sequence dialog"), or
-  // null. Opened by double-click on the diagram and by the menu's Edit Sequence.
-  const [sequenceOpenForId, setSequenceOpenForId] = useState<string | null>(null);
 
   return {
     selectionStore,
@@ -86,13 +79,9 @@ export function useEditorUiState(
     setIdentityPromptOpen,
     lineDataOpenForId,
     setLineDataOpenForId,
-    codeEditOpenForId,
-    setCodeEditOpenForId,
     rowsEditorOpenFor,
     setRowsEditorOpenFor,
     resourcesOpenForId,
     setResourcesOpenForId,
-    sequenceOpenForId,
-    setSequenceOpenForId,
   };
 }
