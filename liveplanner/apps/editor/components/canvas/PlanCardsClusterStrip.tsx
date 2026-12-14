@@ -1,6 +1,5 @@
 'use client';
 
-import { isTrashed } from '@liveplanner/items';
 import { useState, type SyntheticEvent } from 'react';
 import { EllipsisIcon, PlanCardsIcon, TrashIcon } from '@liveplanner/ui';
 import { SparkleIcon } from '@liveworkspace/ui';
@@ -12,17 +11,20 @@ import {
   ClusterPopoverSegment,
   ClusterStrip,
 } from '@liveworkspace/workbench/components/canvas/ClusterPopoverButton';
-import { TrashDropTarget, TrashSegment, usePlanCardDragging } from './TrashClusterButton';
-import { usePlan } from '@/components/plan/PlanContext';
+import {
+  TrashDropTarget,
+  TrashSegment,
+  usePlanCardDragging,
+  useTrashHoldsCards,
+} from './TrashClusterButton';
 
 const stopPress = (e: SyntheticEvent) => e.stopPropagation();
 
 // Plan mode's buttons in the bottom-right cluster, one strip as Undo and Redo are, where Layers sits in the other
 // modes: the **Trash** on its left (docs/specs/026-plan/items.md "Trash"; given only off a phone, to an editor),
 // then **Card Types** (docs/specs/026-plan/item-types.md "The Card Types panel"). Each opens its own panel above it.
-// While a card is dragged the Trash steps out of the strip as a wide drop target beside it. With no card types
-// (item-types.md "The type catalogue") the Trash shows only while it holds cards (deleting the last type sends its
-// cards there, to restore once a type exists). Finding a card is the editor's Search (owner, 2026-11-16: the Find a
+// While a card is dragged the Trash steps out of the strip as a wide drop target beside it, even when the Trash is
+// empty. The Trash button shows only while the Trash holds a card (items.md "Trash"). Finding a card is the editor's Search (owner, 2026-11-16: the Find a
 // Card panel is gone). On a wide desktop each is named beside its icon (useDockNames), in one short word (Trash,
 // Types); the accessible names and hover cards keep the fuller labels. Card Types, like the Trash, is an editor's
 // (item-types.md "The Card Types panel", Share roles): a Participant's or Viewer's strip is not drawn.
@@ -44,12 +46,13 @@ export function PlanCardsClusterStrip({
   ai?: { open: boolean; onToggle: (button: HTMLElement) => void } | undefined;
 }) {
   const dragging = usePlanCardDragging();
-  const plan = usePlan();
-  const hasTypes = (plan?.types.length ?? 1) > 0;
-  const showsTrash = !!trash && (hasTypes || hasTrashed(plan?.items.values()));
+  // The Trash button shows only while the Trash holds a card; a dragged card still gets its drop target.
+  const holdsCards = useTrashHoldsCards();
+  const showsTrash = !!trash && holdsCards;
   const trashInStrip = showsTrash && !dragging;
+  const dropTarget = !!trash && dragging && !folded;
   // Nothing to show: no Card Types (a non-editor) and no Trash.
-  if (!types && !showsTrash) return null;
+  if (!types && !showsTrash && !dropTarget) return null;
   // The fold makes room for both buttons.
   if (folded && types)
     return (
@@ -79,7 +82,7 @@ export function PlanCardsClusterStrip({
     );
   return (
     <>
-      {trash && showsTrash && dragging ? <TrashDropTarget /> : null}
+      {dropTarget ? <TrashDropTarget /> : null}
       <ClusterStrip>
         {trash && trashInStrip ? (
           <TrashSegment popoverOpen={trash.open} onTogglePopover={trash.onToggle} />
@@ -162,9 +165,4 @@ function FoldedPlanStrip({ rows }: { rows: FoldedRow[] }) {
       ) : null}
     </>
   );
-}
-
-function hasTrashed(items: Iterable<Parameters<typeof isTrashed>[0]> | undefined): boolean {
-  for (const it of items ?? []) if (isTrashed(it)) return true;
-  return false;
 }

@@ -17,6 +17,30 @@ export function usePlanCardDragging(): boolean {
   return !!usePlan()?.draggingItemId;
 }
 
+// Whether any card is in the Trash: the strip's Trash button shows only then (items.md "Trash").
+export function useTrashHoldsCards(): boolean {
+  const plan = usePlan();
+  for (const it of plan?.items.values() ?? []) if (isTrashed(it)) return true;
+  return false;
+}
+
+// Emptied, or its last card restored, an open Trash panel closes with its button, and focus moves to Card Types
+// beside it unless it already sits on something that stays.
+export function useCloseEmptiedTrash(open: boolean, close: () => void) {
+  const holds = useTrashHoldsCards();
+  const stranded = open && !holds;
+  useEffect(() => {
+    if (!stranded) return;
+    close();
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body && active.isConnected) return;
+      const slot = document.querySelector<HTMLElement>('[data-tour-id="card-types"]');
+      (slot?.matches('button') ? slot : slot?.querySelector('button'))?.focus();
+    });
+  }, [stranded, close]);
+}
+
 export function TrashDropTarget() {
   const [over, setOver] = useState(false);
   const targetRef = useRef<HTMLSpanElement>(null);

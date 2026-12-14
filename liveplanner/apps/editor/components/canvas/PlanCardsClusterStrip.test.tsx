@@ -206,12 +206,21 @@ describe('the Plan strip by share role', () => {
     expect(screen.getByRole('button', { name: /Open the Trash/ })).toBeTruthy();
   });
 
-  it('gives an Editor Card Types alone on a plan with no card types', () => {
+  it('gives an Editor Card Types alone on a plan with no card types and an empty Trash', () => {
     dock.names = false;
     noTypes(() => {
       roleStrip('Editor');
       expect(screen.getAllByRole('button')).toHaveLength(1);
       expect(screen.getByRole('button', { name: 'Open Card Types' })).toBeTruthy();
+    });
+  });
+
+  it('keeps the Trash on a plan with no card types while it holds a card', () => {
+    dock.names = false;
+    noTypes(() => {
+      plan.items = new Map([['a', { id: 'a', fields: { status: 'trash' } }]]);
+      roleStrip('Editor');
+      expect(screen.getByRole('button', { name: /Open the Trash/ })).toBeTruthy();
     });
   });
 
@@ -223,5 +232,77 @@ describe('the Plan strip by share role', () => {
   ] as const)('draws no strip for a %s (folded: %s)', (role, folded) => {
     const { container } = roleStrip(role, folded);
     expect(container.innerHTML).toBe('');
+  });
+});
+
+// docs/specs/026-plan/items.md "Trash": the Trash button shows only while the Trash holds a card; a dragged card
+// still gets the drop target, and the folded menu follows the same rule.
+describe('the Plan strip with an empty Trash', () => {
+  const withItems = (items: Map<string, unknown>, body: () => void) => {
+    const was = plan.items;
+    plan.items = items;
+    try {
+      body();
+    } finally {
+      plan.items = was;
+      plan.draggingItemId = null;
+    }
+  };
+  const one = new Map([['a', { id: 'a', fields: { status: 'trash' } }]]);
+  const live = new Map([['b', { id: 'b', fields: { status: 'todo' } }]]);
+  const props = {
+    types: { open: false, onToggle: () => {} },
+    trash: { open: false, onToggle: () => {} },
+  };
+
+  it('shows Card Types alone with no trashed card, and the Trash with one', () => {
+    dock.names = false;
+    withItems(live, () => {
+      const { unmount } = render(<PlanCardsClusterStrip {...props} />);
+      expect(screen.queryByRole('button', { name: /Trash/ })).toBeNull();
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+      unmount();
+      plan.items = one;
+      render(<PlanCardsClusterStrip {...props} />);
+      expect(screen.getByRole('button', { name: /Open the Trash/ })).toBeTruthy();
+    });
+  });
+
+  it('hides the Trash again once it is emptied', () => {
+    dock.names = false;
+    withItems(one, () => {
+      const { rerender } = render(<PlanCardsClusterStrip {...props} />);
+      expect(screen.getByRole('button', { name: /Open the Trash/ })).toBeTruthy();
+      plan.items = live;
+      rerender(<PlanCardsClusterStrip {...props} />);
+      expect(screen.queryByRole('button', { name: /Trash/ })).toBeNull();
+    });
+  });
+
+  it('still shows the Drop to Trash target while a card is dragged', () => {
+    dock.names = false;
+    withItems(live, () => {
+      plan.draggingItemId = 'b';
+      render(<PlanCardsClusterStrip {...props} />);
+      expect(screen.getByText('Drop to Trash')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /Open the Trash/ })).toBeNull();
+    });
+  });
+
+  it('has no Trash row in the folded menu, and keeps it with a trashed card', () => {
+    dock.names = false;
+    withItems(live, () => {
+      const { unmount } = render(<PlanCardsClusterStrip folded {...props} />);
+      fireEvent.click(screen.getByRole('button', { name: 'More card tools' }));
+      expect(screen.getAllByRole('menuitem').map((r) => r.textContent)).toEqual(['Card Types']);
+      unmount();
+      plan.items = one;
+      render(<PlanCardsClusterStrip folded {...props} />);
+      fireEvent.click(screen.getByRole('button', { name: 'More card tools' }));
+      expect(screen.getAllByRole('menuitem').map((r) => r.textContent)).toEqual([
+        'Card Types',
+        'Trash',
+      ]);
+    });
   });
 });
