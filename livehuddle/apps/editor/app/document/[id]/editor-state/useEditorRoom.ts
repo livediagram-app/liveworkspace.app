@@ -122,6 +122,7 @@ export function useEditorRoom({
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
+    savedRevOf: fromPersistence.tabRevisions.savedRevOf,
     setDocumentName,
     lastSavedNameRef,
   });

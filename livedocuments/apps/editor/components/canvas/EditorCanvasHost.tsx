@@ -12,7 +12,7 @@ import { canvasSurface } from '@livedocuments/document';
 import { createStockColourProjector, plainPaper } from '@/lib/stock-colour-projector';
 import { usePageView } from '@/hooks/canvas/usePageView';
 import { drawnArrowAsShown } from '@/lib/drawn-arrow-preview';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { registerTabStyleOpen } from '@/lib/tab-style-opener';
 import { setBandDocumentName } from '@/lib/article/article-band-layout';
 import { presentedPages } from '@/lib/presented-pages';
@@ -26,6 +26,7 @@ import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { Canvas } from '@/components/canvas/Canvas';
+import { presentedImageContext } from '@liveworkspace/workbench/lib/presented-image-context';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useStartPanelOpen } from '@liveworkspace/workbench/components/start/start-panel-open';
 import { useTemplateStartOpen } from '@/components/start/useTemplateStartShown';
@@ -148,7 +149,11 @@ export function EditorCanvasHost() {
   // The name a {name} field in an article's header or footer shows.
   useLayoutEffect(() => setBandDocumentName(documentName), [documentName]);
   // A pointer note's tip handle (docs/specs/009-elements/pointer-note.md).
-  const { setPointerTip } = usePointerNoteSetters(commitElements, activeTab.elements);
+  const { setPointerTip } = usePointerNoteSetters(
+    commitElements,
+    activeTab.elements,
+    activeTab.layers,
+  );
   // Open, or about to open (its code still loading): either way the tab's first page waits. Closed for an explicit
   // blank, it is not open, and the page is drawn to ask its kind.
   const templateStartOpen = useTemplateStartOpen();
@@ -255,6 +260,13 @@ export function EditorCanvasHost() {
   const insertProps = useInsertCanvasProps({ handleStartArrow });
   const panelProps = usePanelCanvasProps({ goToRowElement });
   const editProps = useEditCanvasProps({ setPointerTip });
+  // A presented slide is read, never changed: its empty images show no Select Image and nothing crops
+  // (docs/specs/009-elements/images.md "Presenting").
+  const presenting = presentingElements != null;
+  const shownImageContext = useMemo(
+    () => presentedImageContext(imageContext, presenting),
+    [imageContext, presenting],
+  );
   return (
     // The tab's theme for faces that dress in it unstored (the image placeholder).
     <CanvasThemeProvider theme={activeTheme}>
@@ -312,6 +324,7 @@ export function EditorCanvasHost() {
                 previewDrawnArrow={(intent, startX, startY, endX, endY) =>
                   drawnArrowAsShown(intent, startX, startY, endX, endY, {
                     elements: activeTab.elements,
+                    layers: activeTab.layers,
                     theme: activeTheme,
                     styleNewElement,
                     surface,
@@ -390,7 +403,7 @@ export function EditorCanvasHost() {
                 onOpenAction={isReadOnly ? openActionPopover : openAssignAction}
                 onEditLink={isReadOnly ? undefined : setLinkPickerOpenForId}
                 onOpenEditDialog={isReadOnly ? undefined : openEditDialog}
-                imageContext={imageContext}
+                imageContext={shownImageContext}
                 // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
                 // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
                 // participant row, so there's no 403.

@@ -24,6 +24,7 @@ import {
   MEDIA_OWNER_HEADER,
   MEDIA_REFS_PER_DOCUMENT_MAX,
   MEDIA_REFS_SYNC_MAX,
+  notPictureHeaders,
   ORIGINAL_NAME_MAX,
   parseUnusedImageIds,
   sniffMediaType,
@@ -119,9 +120,7 @@ async function imageBytes(env: Env, bucket: R2Bucket, id: string): Promise<Respo
       // The bytes behind an id never change, but who may see them does: the app sets its own.
       'Cache-Control': 'private, no-store',
       // A file that is not a picture (a PDF) is never active content (media.md "PDFs").
-      ...(row.content_type.startsWith('image/')
-        ? {}
-        : { 'Content-Disposition': 'attachment', 'Content-Security-Policy': 'sandbox' }),
+      ...notPictureHeaders(row.content_type),
     },
   });
 }
@@ -439,10 +438,12 @@ async function upload(
   const caps: Caps = {
     maxBytes: limits ? limits.imageStorageBytes : parsePositiveCap(env.IMAGE_MAX_BYTES_PER_OWNER),
   };
-  if (caps.maxBytes !== null) {
-    const full = galleryFull(caps, await ownerTotals(env, owner), declaredLength, limits);
-    if (full) return full;
-  }
+  // A full gallery is said once the body is hashed: a file the owner already has adds nothing, so it dedupes whether
+  // or not the caller sent its hash (an API token or a workbench session never may). The insert checks again.
+  const full =
+    caps.maxBytes === null
+      ? null
+      : galleryFull(caps, await ownerTotals(env, owner), declaredLength, limits);
 
   // A PDF has no size to draw at: stored 0 by 0, whatever was sent (media.md "PDFs").
   const width = isFile ? 0 : Number(request.headers.get(IMAGE_WIDTH_HEADER) ?? '0');
@@ -466,6 +467,7 @@ async function upload(
   const sha256 = await sha256Hex(bytes);
   const existing = await findBySha(env, owner, sha256);
   if (existing) return answer(existing, true);
+  if (full) return full;
 
   // A JPEG loses its metadata (GPS, camera serial, comments) before it is stored; the picture is
   // bit-identical. A malformed one is refused rather than stored with what it should have lost.

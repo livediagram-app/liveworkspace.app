@@ -130,6 +130,31 @@ export async function aiOffFor(
   }
 }
 
+/** Whether AI is off in a team's work by its admins or its organisation's, for an AI run no person's request is behind
+ *  (ai-keys.md "No AI for a team or an organisation": liveknowledge's conflict check, an Automation's AI step), asked
+ *  with the team alone. Never throws: any failure is `unavailable`, which the caller treats as off rather than send
+ *  the team's work to a model on a guess. */
+export async function teamAiOffFor(
+  credentials: ClientCredentials,
+  teamId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<'off' | 'on' | 'unavailable'> {
+  try {
+    const response = await call(
+      credentials,
+      '/ai-off',
+      { method: 'POST', body: { teamId }, timeoutMs: AI_KEY_TIMEOUT_MS },
+      fetcher,
+    );
+    if (!response.ok) return 'unavailable';
+    const body = (await response.json().catch(() => null)) as { off?: unknown } | null;
+    if (typeof body?.off !== 'boolean') return 'unavailable';
+    return body.off ? 'off' : 'on';
+  } catch {
+    return 'unavailable';
+  }
+}
+
 /** The key that applies to the person a request is from, in `teamId`'s work (liveworkspace/docs/specs/003-accounts/
  *  ai-keys.md "Every AI feature honours the choice"): asked only for a signed-in person in person, their own bearer
  *  in hand. An account served through an API token or a workbench session (its MCP, its CLI) has no key to use, so

@@ -36,15 +36,21 @@ import { slashItemById, type SlashItem } from '@/lib/article/article-slash-items
 import { modelOf, slashModel } from '@/lib/article/slash-menu-model';
 import { noteSlashPick } from '@/lib/article/slash-recent';
 import { setBlockStyle, toggleList } from '@/lib/article/article-commands';
-import { caretOf } from '@/lib/article/article-caret';
-import { setLocalArticleCaret, useArticlePeers } from '@/lib/article/article-carets-store';
+import { caretOf } from '@liveworkspace/workbench/lib/article/article-caret';
+import {
+  setLocalArticleCaret,
+  useArticlePeers,
+} from '@liveworkspace/workbench/lib/article/article-carets-store';
 import { setArticlePeerChanges } from '@liveworkspace/article/article-peer-changes';
 import { usePeerMarks } from '@liveworkspace/workbench/hooks/collab/usePeerMarks';
 import { ChangesetRevealContext } from '@liveworkspace/workbench/components/canvas/ChangesetRevealOverlay';
 import { articleBlockRevealId } from '@liveworkspace/workbench/lib/peer-reveals';
-import { setArticlePeers } from '@/lib/article/article-peers';
-import { holdSpotOf } from '@/lib/article/article-holds';
-import { noteArticleCaret, pendingArticleHoldBlock } from '@/lib/article/article-holds-store';
+import { setArticlePeers } from '@liveworkspace/workbench/lib/article/article-peers';
+import { holdSpotOf } from '@liveworkspace/workbench/lib/article/article-holds';
+import {
+  noteArticleCaret,
+  pendingArticleHoldBlock,
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { heldBackBlocks } from '@/lib/article/article-hold-commit';
 import { useWritingHolds } from './useWritingHolds';
 import { SlashMenu } from './SlashMenu';

@@ -259,7 +259,7 @@ function RowView({ row, isMobile }: { row: SettingsRow; isMobile: boolean }) {
 
 // A section's heading. When Settings was opened on this section, it scrolls
 // to the top of the pane and takes focus, so a keyboard or screen reader user
-// lands on it too.
+// lands on it too (site.md "Settings", Opened on a section).
 function SectionHeading({ name, id, focused }: { name: string; id: string; focused: boolean }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -280,7 +280,9 @@ function SectionHeading({ name, id, focused }: { name: string; id: string; focus
       ref={ref}
       id={`settings-section-${id}`}
       tabIndex={-1}
-      className={`scroll-mt-2 rounded px-1 outline-none focus-visible:ring-2 focus-visible:ring-brand-400 ${SETTINGS_LABEL}`}
+      // A focus target only (never reached by Tab): no ring, light or dark. Chrome counts a programmatic focus on
+      // arrival as focus-visible, so a focus-visible ring drew round the heading of every section Settings opened on.
+      className={`scroll-mt-2 px-1 outline-none ${SETTINGS_LABEL}`}
     >
       {name}
     </h3>

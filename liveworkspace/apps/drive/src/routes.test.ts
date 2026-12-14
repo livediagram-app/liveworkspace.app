@@ -7,6 +7,7 @@ import { exportJWK, generateKeyPair, SignJWT, type JWK } from 'jose';
 import { DRIVE_SCOPES } from '@liveworkspace/drive';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { channelToken } from './channel-token';
+import { DRIVE_PICTURE_RECHECKS_MAX } from './mirror/picture';
 import type { Env } from './env';
 import { handle } from './dispatch';
 import type { MirrorApi, RouteDeps } from './routes';
@@ -69,7 +70,7 @@ function asObject(): MirrorApi {
     confirmSwitch: (p) => (wake(), m.confirmSwitch(p)),
     cancelSwitch: (p) => (wake(), m.cancelSwitch(p)),
     disconnect: (p) => (wake(), m.disconnect(p)),
-    signal: (p) => (wake(), m.signal(p)),
+    signal: (p, c) => (wake(), m.signal(p, c)),
     check: (p) => (wake(), m.check(p)),
     marks: async (p) => (wake(), m.marks(p)),
     pickerToken: (p) => (wake(), m.pickerToken(p)),
@@ -423,6 +424,32 @@ describe('the index’s and accounts’ calls', () => {
     expect((await call('/app/changes', { method: 'POST', body, bearer: 'index-key' })).status).toBe(
       204,
     );
+    expect(h.alarm.at).toBe(h.clock.now() + 30_000);
+    expect(h.store.pictureRechecks()).toEqual([]);
+  });
+
+  // Work Tracker 1779: the items a request moved or deleted for good, for the next pass to read on their own.
+  it('keeps the items the index’s signal names, ignoring what isn’t an id, and reads whole when it asks', async () => {
+    await h.connect();
+    await h.runDue();
+    const signal = (extra: Record<string, unknown>) =>
+      call('/app/changes', {
+        method: 'POST',
+        body: { personId: PERSON, at: h.clock.now(), ...extra },
+        bearer: 'index-key',
+      });
+    expect((await signal({ itemIds: ['item1', 7, '../x', 'item2'] })).status).toBe(204);
+    expect(h.store.pictureRechecks().map((r) => r.id)).toEqual(['item1', 'item2']);
+    expect((await signal({ itemIds: 'item3' })).status).toBe(204);
+    expect(h.store.pictureRechecks()).toHaveLength(2);
+    // However many it names, the mirror keeps one past what a read takes one by one.
+    const many = Array.from({ length: 50 }, (_, i) => `many${i}`);
+    expect((await signal({ itemIds: many })).status).toBe(204);
+    expect(h.store.pictureRechecks()).toHaveLength(DRIVE_PICTURE_RECHECKS_MAX + 1);
+    // `full`: the kept picture is stale, so the next read is whole.
+    expect(h.store.pictureState()!.fullAt).toBeGreaterThan(0);
+    expect((await signal({ full: true, itemIds: ['item4'] })).status).toBe(204);
+    expect(h.store.pictureState()!.fullAt).toBe(0);
     expect(h.alarm.at).toBe(h.clock.now() + 30_000);
   });
 

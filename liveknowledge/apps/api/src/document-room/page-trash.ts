@@ -231,6 +231,29 @@ export async function listTrash(
   }));
 }
 
+/**
+ * The pictures the pages in the Trash hold, their own and their kept versions' (knowledgebases-and-pages.md "The page
+ * Trash": a page comes back "as it was"). The document's media report counts them beside its pages' own, as a whole
+ * knowledgebase in the platform's Trash keeps its references: every other read joins `document_tabs`, so without
+ * these a page's only use of an old picture dropped from the report as it went to the Trash, the media sweep took
+ * the picture, and the restored page came back with a broken one.
+ */
+export async function trashedPageImageIds(env: DocumentEnv, documentId: string): Promise<string[]> {
+  const { results } = await env.DOCUMENT_DB.prepare(
+    `SELECT r.image_id AS image_id
+       FROM page_trash p JOIN image_refs r ON r.tab_id = p.tab_id
+      WHERE p.document_id = ?1
+     UNION
+     SELECT j.value AS image_id
+       FROM page_trash p JOIN version_images k ON k.tab_id = p.tab_id, json_each(k.image_ids) j
+      WHERE p.document_id = ?1 AND k.image_ids <> '[]'
+     ORDER BY image_id`,
+  )
+    .bind(documentId)
+    .all<{ image_id: string }>();
+  return results.map((r) => r.image_id);
+}
+
 type RestoreOutcome = PageRestoreResponse | 'not_in_trash' | 'page_limit';
 
 /**

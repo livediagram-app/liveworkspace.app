@@ -33,6 +33,13 @@ The engineering of [../organisations.md](../organisations.md).
   used by every admin-only team write and the team's members read; `teamsClaim(db, userId, { entered: true })` adds
   the teams entered as an organisation's admin, `via: 'organisation'`, for the index's and the apps' "now" answers,
   never for a minted token.
+- `src/organisations/import.ts`: Import From CSV (`importPeople`): the rows checked against the organisation's teams,
+  members, invitations, domains and caps (`planImport`, pure over what one batch of reads returns), reported with
+  `check: true`, else applied one team at a time: a team made with it and every invitation in one batch (a
+  `json_each` insert, one rev for the team's rows), so a team is never half imported. Emails after the writes, ten at a
+  time; with emails off each invitation's reminders are stamped skipped (0), so none is sent.
+- `packages/explorer/src/organisations/csv-import.ts`: the client side: a left-to-right CSV reader (`parseCsv`), the
+  header match and the file's own refusals (`readPeopleFile`), the template and the skipped rows file.
 - `src/account-api/index-door.ts`: `index/teams` answers `{ teams, organisations }`, the organisations the person
   runs, so the index lets an organisation's admin read its audit log.
 - `src/account-api/internal.ts`: `organisations/read` and `organisations/event` for the subscription service.
@@ -60,11 +67,15 @@ so an entering admin never "leaves" a team they are not in.
 - An organisation holds at most `MAX_TEAMS_PER_ORGANISATION` (200) live teams, checked again inside the insert or
   move.
 - One open request per kind, team and person (`organisation_request_open_uq`).
+- An import writes a team's rows together or not at all; it never writes a row it would report skipped, and never
+  writes on `check: true`.
 
 ## Tests
 
 `src/organisations/organisations.test.ts` (data), `src/organisations/routes.test.ts` (the four roles, each allowed and
 refused, over the session door), `src/organisations-migration.test.ts` (the move of existing teams, nothing lost),
+`src/organisations/import.test.ts` (Import From CSV: every check, both options, the roles, the row cap, a team's batch
+failing alone), `packages/explorer/src/organisations/csv-import.test.ts` (parsing, headers, a CPU-time worst case),
 `src/organisations/names.test.ts` (keys, lookup, search, the keying pass), `src/organisations/moves.test.ts` (asking,
 approving, declining, Change Organisation, the roles), `src/unique-names-migration.test.ts` (duplicates kept, renamed,
 told, never merged).

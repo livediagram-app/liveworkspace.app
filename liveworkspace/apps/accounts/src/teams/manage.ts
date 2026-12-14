@@ -2,6 +2,7 @@
 
 import { deleteTeamAiKeyStatement } from '../ai-keys/store.ts';
 import { deleteTeamBrandKitStatement } from '../brand-kit.ts';
+import { deleteTeamLogoStatement } from '../space-logos.ts';
 
 import {
   type Actor,
@@ -274,6 +275,8 @@ export function deleteTeamRows(db: D1Database, teamId: string, now: number): D1P
     deleteTeamAiKeyStatement(db, teamId),
     // And its brand kit (brand-kit.md "Where it is kept").
     deleteTeamBrandKitStatement(db, teamId),
+    // And its square logo (accounts.md "The team's logo").
+    deleteTeamLogoStatement(db, teamId),
     // Its organisation, left with no team, closes (organisations.md "An organisation with no team is deleted").
     ...closeTeamsOrganisationIfEmptyStatements(db, teamId, now),
   ];

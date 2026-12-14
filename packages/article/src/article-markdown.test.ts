@@ -257,3 +257,100 @@ describe('pasted tables and contents', () => {
     ]);
   });
 });
+
+describe('escapes and code spans', () => {
+  it('reads a backslash in code as a backslash, and no escape inside code', () => {
+    expect(parseInline('Type `\\` to escape')).toEqual([
+      { text: 'Type ' },
+      { text: '\\', code: true },
+      { text: ' to escape' },
+    ]);
+    expect(parseInline('Path `C:\\Users\\` here and `x`')).toEqual([
+      { text: 'Path ' },
+      { text: 'C:\\Users\\', code: true },
+      { text: ' here and ' },
+      { text: 'x', code: true },
+    ]);
+    // Outside code an escaped backtick is a backtick, and opens no span.
+    expect(parseInline('\\`not code` and \\*star\\*')).toEqual([{ text: '`not code` and *star*' }]);
+  });
+
+  it('holds escapes in linear time round many unclosed backtick runs', () => {
+    const text = Array.from({ length: 3_000 }, (_, i) => '`'.repeat((i % 50) + 1) + ' \\*').join(
+      ' ',
+    );
+    expect(cpuMsOf(() => parseInline(text))).toBeLessThan(cpuBudgetMs(200));
+  });
+});
+
+describe('list levels', () => {
+  const levels = (text: string) =>
+    parseMarkdownBlocks(text).map((b) => (b.type === 'list' ? (b.level ?? 0) : null));
+  it('nests a list indented 4 a level, or 3 under a number, one level a step', () => {
+    // Read at 2 spaces a level, Notion's and Confluence's 4-space lists skipped levels: 0, 2, 4.
+    expect(levels('- a\n    - b\n        - c\n    - d\n- e')).toEqual([0, 1, 2, 1, 0]);
+    expect(levels('1. a\n   1. b\n      1. c')).toEqual([0, 1, 2]);
+    expect(levels('- a\n\n    - b\n\n- c')).toEqual([0, 1, 0]);
+  });
+  it('reads the writer’s 2 spaces a level as before, each list on its own', () => {
+    expect(levels('- a\n  - b\n    - c')).toEqual([0, 1, 2]);
+    expect(levels('  - lone')).toEqual([1]);
+    expect(levels('- a\n    - b\n\nText\n\n- c\n  - d')).toEqual([0, 1, null, 0, 1]);
+  });
+});
+
+describe('backslash escapes', () => {
+  it('takes any escaped ASCII punctuation as the character, as Pandoc and Google Docs write it', () => {
+    // `\$5` and `\|` kept their backslashes.
+    expect(parseInline('It costs \\$5 \\| pipe \\< \\= \\{x\\} \\"q\\" 50\\% a\\@b')).toEqual([
+      { text: 'It costs $5 | pipe < = {x} "q" 50% a@b' },
+    ]);
+    // A backslash before anything else stays.
+    expect(parseInline('C:\\Users\\docs')).toEqual([{ text: 'C:\\Users\\docs' }]);
+  });
+});
+
+describe('links with a title', () => {
+  it('reads a link whose address carries a title, the title dropped', () => {
+    expect(
+      parseInline('See [docs](https://x.com/a "The Docs") and [b](https://y.com \'t\').'),
+    ).toEqual([
+      { text: 'See ' },
+      { text: 'docs', href: 'https://x.com/a' },
+      { text: ' and ' },
+      { text: 'b', href: 'https://y.com' },
+      { text: '.' },
+    ]);
+  });
+
+  it('stays linear on links left open after a run of spaces', () => {
+    const text = `[a](b${' '.repeat(20_000)}x `.repeat(20);
+    expect(cpuMsOf(() => parseInline(text))).toBeLessThan(cpuBudgetMs(200));
+  });
+});
+
+describe('setext headings', () => {
+  it('reads a paragraph underlined with = or - as a heading', () => {
+    expect(shape('Title\n=====\n\nSub\n---\nBody\n\n---\n\nAfter')).toEqual([
+      { type: 'paragraph', style: 'h1', runs: [{ text: 'Title' }] },
+      { type: 'paragraph', style: 'h2', runs: [{ text: 'Sub' }] },
+      { type: 'paragraph', runs: [{ text: 'Body' }] },
+      { type: 'divider' },
+      { type: 'paragraph', runs: [{ text: 'After' }] },
+    ]);
+  });
+});
+
+describe('list items over several lines', () => {
+  it('carries an item on over a wrapped, indented line', () => {
+    // The wrapped line read as a paragraph of its own, between two lists.
+    expect(
+      shape('- item one\n  continues here\n- item two\n    - nested\n      wraps too\nAfter'),
+    ).toEqual([
+      { type: 'list', list: 'bullet', runs: [{ text: 'item one continues here' }] },
+      { type: 'list', list: 'bullet', runs: [{ text: 'item two' }] },
+      { type: 'list', list: 'bullet', level: 1, runs: [{ text: 'nested wraps too' }] },
+      { type: 'paragraph', runs: [{ text: 'After' }] },
+    ]);
+  });
+});

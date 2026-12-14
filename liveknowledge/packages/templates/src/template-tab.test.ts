@@ -28,10 +28,8 @@ describe('buildTemplateTab', () => {
     }
   });
 
-  // Blank Tab and Blank Illustration open on the one unchosen page every new Pages tab starts on.
-  it('opens every other template on pages of its own', () => {
+  it('opens every template on pages of its own', () => {
     for (const { kind } of TEMPLATES) {
-      if (kind === 'blank' || kind === 'blank-illustration') continue;
       expect(buildTemplateTab('t', kind, kind).pages?.length, kind).toBeGreaterThan(0);
     }
   });
@@ -63,19 +61,23 @@ describe('buildTemplateTabs', () => {
       ...tab,
       elements: tab.elements.map(({ id: _id, ...rest }) => rest.type),
     });
-    // Not an article's: its writing's block ids are fresh each build too.
-    for (const kind of ['slide-deck', 'event-poster', 'floor-plan', 'storyboard'] as const) {
+    // An article's writing has fresh block ids each build too.
+    const shapeOf = (tab: ReturnType<typeof buildTemplateTab>) => {
+      const { articles: _articles, ...rest } = shape(tab);
+      return rest;
+    };
+    for (const kind of ['status-report', 'case-study', 'blank-article'] as const) {
       const tabs = buildTemplateTabs({ id: 's', name: 'Mine' }, kind, newId);
-      expect(tabs.map(shape), kind).toEqual([shape(buildTemplateTab('s', 'Mine', kind))]);
+      expect(tabs.map(shapeOf), kind).toEqual([shapeOf(buildTemplateTab('s', 'Mine', kind))]);
     }
   });
 });
 
 describe('templateTabName', () => {
   it('takes the name given, else Untitled Page', () => {
-    expect(templateTabName('Pitch', 'slide-deck')).toBe('Pitch');
-    expect(templateTabName(undefined, 'slide-deck')).toBe('Untitled Page');
-    expect(templateTabName('  ', 'event-poster')).toBe('Untitled Page');
+    expect(templateTabName('Pitch', 'newsletter')).toBe('Pitch');
+    expect(templateTabName(undefined, 'newsletter')).toBe('Untitled Page');
+    expect(templateTabName('  ', 'design-doc')).toBe('Untitled Page');
   });
 });
 

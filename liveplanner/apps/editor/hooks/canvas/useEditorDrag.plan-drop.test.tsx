@@ -24,11 +24,12 @@ const CARD: Element = {
 };
 
 // A board's column under the pointer, as the board draws it.
-function boardCell(status: string): HTMLElement {
+function boardCell(status: string, lane = ''): HTMLElement {
   const board = document.createElement('div');
   board.dataset.planBoard = 'board-1';
   const cell = document.createElement('div');
   cell.dataset.planStatus = status;
+  cell.dataset.planLane = lane;
   board.appendChild(cell);
   document.body.appendChild(board);
   return cell;
@@ -113,6 +114,7 @@ describe('a canvas Plan card dropped on a board', () => {
       expect.objectContaining({ id: 'card' }),
       'done',
       'board-1',
+      '',
     );
     expect(h.xOf()).toBe(0);
     expect(h.calls).toEqual({ tick: 0, commit: 0, checkpoint: 0 });
@@ -146,6 +148,7 @@ describe('planCardCanvasDropAt', () => {
     expect(planCardCanvasDropAt([CARD], 'card', start, 250, 30)).toEqual({
       card: CARD,
       status: 'done',
+      laneKey: '',
       boardId: 'board-1',
     });
   });
@@ -160,6 +163,19 @@ describe('planCardCanvasDropAt', () => {
     expect(planCardCanvasDropAt([CARD], 'card', start, 250, 30)).toEqual({
       card: CARD,
       status: 'todo',
+      laneKey: '',
+    });
+  });
+
+  // docs/specs/026-plan/plan-board.md "Working on a board": the row is read too, so the board lands the card by its
+  // own rule (an All Cards board's status row, a row's field).
+  it('names the row the card was let go in', () => {
+    underPointer = [boardCell('all', 'lane-doing')];
+    expect(planCardCanvasDropAt([CARD], 'card', start, 250, 30)).toEqual({
+      card: CARD,
+      status: 'all',
+      laneKey: 'lane-doing',
+      boardId: 'board-1',
     });
   });
 });

@@ -193,7 +193,8 @@ container; views, the edit-operations membership reports, the lint and the edito
 
 Candidates are `frame` shapes other than the element itself whose stored box
 holds the element's centre (`boxHoldsPoint`, edges inclusive) and whose area is strictly greater than the
-element's (`VW23`). The smallest candidate by area wins; equal areas go to the earlier in array order.
+element's, or equal when the candidate is a stack and the element is not (a stack with padding 0 hugs a lone
+child to its own box) (`VW23`). The smallest candidate by area wins; equal areas go to the earlier in array order.
 `smallestHolder(point, holders)` is that point query alone (smallest frame
 holding the centre, inclusive, the earlier on a tie); `deriveContainers` passes it only the strictly larger
 candidates, and that guard makes nesting acyclic. Rotation is ignored: centres and boxes are the stored

@@ -78,12 +78,22 @@ export function svgWordmarkLabel(el: TextElement, label: ExportLabel): string {
   );
 }
 
-// Underline and strikethrough, as the canvas draws them on arched text.
-function decoration(el: TextElement): string {
+// Underline and strikethrough, as the canvas draws them on a label (arched text included).
+function decoration(el: { textUnderline?: boolean; textStrikethrough?: boolean }): string {
   const parts = [el.textUnderline ? 'underline' : '', el.textStrikethrough ? 'line-through' : '']
     .filter(Boolean)
     .join(' ');
   return parts ? ` text-decoration="${parts}"` : '';
+}
+
+/** A label's SVG with the element's underline and strikethrough on its text (docs/specs/020-import-export/
+ *  export-fidelity.md "The rule"): every export drew the words plain. Arched text carries its own. */
+export function withLabelDecoration(
+  svg: string,
+  el: { textUnderline?: boolean; textStrikethrough?: boolean },
+): string {
+  const attr = decoration(el);
+  return attr && !svg.includes(' text-decoration=') ? svg.replace('<text ', `<text${attr} `) : svg;
 }
 
 // Arched text: one line, centred on the arc's midpoint, along a path drawn in the element's box.

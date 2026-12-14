@@ -7,6 +7,17 @@ import type { ChangesetRecord } from '../db/changesets';
 import type { ItemGrant } from '../index-service';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocuments } from './documents';
+import { pushNewComments } from '../liveworkspace/push';
+import { notifyNewComment } from '../email/notifications';
+
+vi.mock('../liveworkspace/push', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../liveworkspace/push')>()),
+  pushNewComments: vi.fn(async () => {}),
+}));
+vi.mock('../email/notifications', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../email/notifications')>()),
+  notifyNewComment: vi.fn(async () => {}),
+}));
 
 // The editor's whole-tab save (docs/specs/024-agents/blueprints/agent-changesets.md "The tab PUT"):
 // refused to tokens, merged with the changesets the saver had not seen, written at the revision it
@@ -167,6 +178,33 @@ describe('the tab PUT', () => {
     expect(data).not.toHaveProperty('documentId');
   });
 
+  // livehuddle has no comments (docs/specs/002-project-scope/not-in-livehuddle.md "Nothing is sent about them"): a
+  // save that carries a new comment (an older editor, a crafted body) stores it as it is and tells nobody.
+  it('sends no email and no phone notification for a comment a save carries', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await documentWith([box('a')]);
+    const comment = { id: 'c1', text: 'hi @x', createdAt: 1, authorName: 'A', authorColor: '#000' };
+    const res = await handleDocuments(
+      makeTestRouteContext('PUT', '/api/documents/D/tabs/t1', {
+        env: db.env,
+        owner: OWNER,
+        accountUserId: OWNER,
+        verifiedUserId: OWNER,
+        body: {
+          id: 't1',
+          name: 'Board',
+          elements: [
+            { ...box('a'), commentThread: { resolved: false, comments: [comment] } } as Element,
+          ],
+        },
+        waitUntil: () => {},
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(pushNewComments).not.toHaveBeenCalled();
+    expect(notifyNewComment).not.toHaveBeenCalled();
+  });
+
   it('merges a changeset the saver had not seen, and logs it', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {});
     const db = await documentWith([box('a')]);
@@ -324,5 +362,58 @@ describe('a tab-scoped whole-tab save', () => {
     );
     expect(res.status).toBe(404);
     expect(db.sql.prepare("SELECT id FROM tabs WHERE id = 't1'").get()).toBeUndefined();
+  });
+});
+
+// docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures": an image id only another
+// tab places, written into a scoped save, is dropped, so the tab never references it and the byte read never
+// serves it to the link. Its tab's own images and the writer's own uploads stay.
+describe("a tab-scoped save's images", () => {
+  it('drops an image id its tab did not place and the writer did not upload', async () => {
+    const MINE = 'a1b2c3d4-0000-4000-8000-00000000000a';
+    const THEIRS = 'a1b2c3d4-0000-4000-8000-00000000000b';
+    const ON_TAB = 'a1b2c3d4-0000-4000-8000-00000000000c';
+    const image = (id: string, imageId: string) =>
+      ({ id, type: 'image', x: 0, y: 0, width: 10, height: 10, imageId }) as unknown as Element;
+    const db = await documentWith([image('k', ON_TAB)]);
+    db.sql
+      .prepare('INSERT INTO image_owners (image_id, owner_id) VALUES (?, ?), (?, ?), (?, ?)')
+      .run(MINE, 'user_v', THEIRS, OWNER, ON_TAB, OWNER);
+    const res = await handleDocuments(
+      makeTestRouteContext('PUT', '/api/documents/D/tabs/t1', {
+        env: db.env,
+        owner: 'user_v',
+        accountUserId: 'user_v',
+        verifiedUserId: 'user_v',
+        body: {
+          id: 't1',
+          name: 'Board',
+          elements: [image('k', ON_TAB), image('m', MINE), image('x', THEIRS)],
+        },
+        grant: {
+          item: 'D',
+          level: 'edit',
+          tab: 't1',
+          sub: 'user_v',
+          team: null,
+          exp: 2_000_000_000,
+          shareCode: 'abc',
+          token: 'g',
+        },
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'm']);
+    const refs = db.sql
+      .prepare("SELECT image_id FROM image_refs WHERE tab_id = 't1' ORDER BY image_id")
+      .all()
+      .map((r) => r.image_id);
+    expect(refs).toEqual([MINE, ON_TAB]);
+    // The owner's own save places any image.
+    const own = await call(db, 'PUT', '/api/documents/D/tabs/t1', {
+      body: { id: 't1', name: 'Board', elements: [image('k', ON_TAB), image('x', THEIRS)] },
+    });
+    expect(own.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'x']);
   });
 });

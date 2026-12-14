@@ -33,7 +33,7 @@ For each pointer note `n` (before: `p`, the same id in `prev`):
    - The host's box changed since `prev`, or the note is new: keep the tip, move the note so its tip lands on target:
      `x = target.x - tip.x`, `y = target.y - tip.y`.
    - Otherwise (the note moved, resized or nothing): keep the note, re-aim the tip: `tip = target - (x, y)`.
-2. Attached to an id in `prev` that is gone from `next`: the note is removed (deleted with its host).
+2. Attached to an id in `prev` that is gone from `next`: the note is removed (deleted with its host), and an arrow end pinned to it is freed where it was drawn, as a delete frees a locked arrow's end.
 3. Attached to an unknown or unhostable id, or with an invalid point: detached where it is, its tip unchanged.
 4. Unattached: unchanged. (A note is never attached by landing near a point; only its tip handle attaches it.)
 

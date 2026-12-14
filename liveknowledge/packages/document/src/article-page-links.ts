@@ -23,7 +23,8 @@ export const MAX_PAGE_LINK_TITLE = 200;
 export type LinkablePage = TreePage & { name: string };
 
 /** A page link as Markdown (written by @liveworkspace/article's article-markdown-io). */
-export { pageLinkMarkdown } from '@liveworkspace/article/article-markdown-io';
+import { pageLinkMarkdown } from '@liveworkspace/article/article-markdown-io';
+export { pageLinkMarkdown };
 
 // Every run of the writing through `change`, which answers the run or runs that take its place. Blocks and rows the
 // change leaves alone keep their identity, so a reader that memoises on them does not redo its work.
@@ -70,15 +71,19 @@ function mapRuns(
 }
 
 /** The writing with every page link showing its page's current title; a link to a page that is gone reads
- *  "Deleted Page". `titleOf` answers undefined for a page the knowledgebase no longer holds. */
+ *  "Deleted Page". `titleOf` answers undefined for a page the knowledgebase no longer holds. `unknown: 'keep'` leaves
+ *  such a link's words as they are instead (the public site, which names no page it does not publish). */
 export function withPageLinkTitles<F extends Pick<ArticleFlow, 'blocks'>>(
   flow: F,
   titleOf: (tab: string) => string | undefined,
+  unknown: 'deleted' | 'keep' = 'deleted',
 ): F {
   const blocks = mapRuns(flow.blocks, (run) => {
     const page = pageOfRun(run);
     if (!page) return run;
-    const title = titleOf(page) ?? DELETED_PAGE_LABEL;
+    const named = titleOf(page);
+    if (named === undefined && unknown === 'keep') return run;
+    const title = named ?? DELETED_PAGE_LABEL;
     return title === run.text ? run : { ...run, text: title };
   });
   return { ...flow, blocks };
@@ -237,11 +242,36 @@ export function pageByTitleIn(
   return (title) => byTitle.get(titleKey(title));
 }
 
+/**
+ * The pages `blocks` already link, by the title their Markdown writes for each (`pageLinkMarkdown` of its current
+ * title, "Deleted Page" for one gone), letter case ignored; the first link of a title wins. Writing read back as
+ * Markdown resolves through it before `pageByTitleIn` (links-and-embeds.md "Page links"), so a link the writing kept
+ * stays on its page: one of two pages of one title, a title with brackets, a page in the Trash.
+ */
+export function linkedPageByTitle(
+  blocks: readonly ArticleBlock[],
+  titleOf: (tab: string) => string | undefined,
+): (title: string) => string | undefined {
+  const byTitle = new Map<string, string>();
+  mapRuns(blocks, (run) => {
+    const page = pageOfRun(run);
+    if (page) {
+      const key = titleKey(pageLinkMarkdown(titleOf(page) ?? DELETED_PAGE_LABEL).slice(2, -2));
+      if (key && !byTitle.has(key)) byTitle.set(key, page);
+    }
+    return run;
+  });
+  return (title) => byTitle.get(titleKey(title));
+}
+
 /** The lookup `withPageLinkTitles` takes: a page's current title. */
 export function pageTitleIn(pages: readonly LinkablePage[]): (tab: string) => string | undefined {
   const titles = new Map(pages.map((p) => [p.id, p.name]));
   return (tab) => titles.get(tab);
 }
+
+// The file names an import reads as their folder's own page.
+const FOLDER_PAGE_STEM = /^(?:readme|index)$/;
 
 // A title as a file or folder name: lower case, words joined by hyphens, never empty.
 const slug = (title: string): string =>
@@ -262,8 +292,11 @@ export function pageFilePaths(pages: readonly LinkablePage[]): Map<string, strin
   for (const { page } of pageTreeRows(pages)) {
     const parent = parents.get(page.id);
     const folder = parent === undefined ? '' : `${stems.get(parent) ?? 'page'}/`;
-    const base = folder + slug(page.name);
-    let stem = base;
+    const name = slug(page.name);
+    const base = folder + name;
+    // `index` and `readme` are a folder's own page to an import (knowledgebase-import.md "Markdown Folder"), so a page
+    // of that title is numbered as a second one is: its export imports as the tree it was.
+    let stem = FOLDER_PAGE_STEM.test(name) ? `${base}-2` : base;
     for (let n = 2; taken.has(stem); n++) stem = `${base}-${n}`;
     taken.add(stem);
     stems.set(page.id, stem);

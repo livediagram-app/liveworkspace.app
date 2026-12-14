@@ -168,6 +168,7 @@ export function useEditorTabs(
     commitTabs,
     markTabLoaded,
     isTabLoaded: (id: string) => loadedTabIdsRef.current.has(id),
+    loadTabs: planDataSlice.loadAllTabs,
     setActiveId,
     setSelectedId,
     setEditingId,

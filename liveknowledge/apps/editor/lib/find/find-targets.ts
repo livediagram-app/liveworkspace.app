@@ -10,6 +10,7 @@ import {
   resolveLayerId,
   tabLayers,
   type ArticleBlock,
+  type ArticleRun,
   type Element,
   type LaidOutPage,
   type Tab,
@@ -21,8 +22,11 @@ import type { ReplaceScope } from '@/lib/editor-capabilities';
 const FIND_ELEMENT_FIELDS = ['label', 'pageTitle', 'pageSubtitle', 'code'] as const;
 type FindElementField = (typeof FIND_ELEMENT_FIELDS)[number];
 
+// A cell of an article's table, by its row's and column's ids (they stay put as rows and columns come and go).
+export type FindCell = { row: string; col: string };
+
 export type FindRef =
-  | { kind: 'block'; flow: string; blockId: string }
+  | { kind: 'block'; flow: string; blockId: string; cell?: FindCell }
   | { kind: 'field'; id: string; field: FindElementField }
   | { kind: 'cell'; id: string; r: number; c: number }
   | { kind: 'item'; id: string; index: number };
@@ -45,14 +49,41 @@ type FindTargetOptions = {
   blockPage?: (flow: string, blockId: string) => string | undefined;
 };
 
-/** A block's searched text: a paragraph's or a list item's runs joined, a code block's text; none for the rest. */
+// What a footnote's reference reads as to Find: one character per reference (offsets stay 1:1 with the block's
+// text), never one a query holds. Its stored character is an asterisk, so a search for "*" matched every footnote
+// and Replace swapped or deleted them (docs/specs/007-editor/find-and-replace.md "What is searched": a note is never
+// searched).
+const FOOTNOTE_UNIT = '\ufffc';
+
+/** Runs as Find reads them: joined, a footnote's reference a character no query matches. */
+function runsSearchText(runs: readonly ArticleRun[]): string {
+  let text = '';
+  for (const run of runs)
+    text += run.fn === undefined ? run.text : FOOTNOTE_UNIT.repeat(run.text.length);
+  return text;
+}
+
+/** A block's searched text: a paragraph's or a list item's runs joined (a footnote's reference a character no query
+ *  matches), a code block's text; none for the rest (a table's cells are texts of their own: `blockSearchTexts`). */
 export function blockSearchText(block: ArticleBlock): string | null {
-  if (block.type === 'paragraph' || block.type === 'list') {
-    let text = '';
-    for (const run of block.runs) text += run.text;
-    return text;
-  }
+  if (block.type === 'paragraph' || block.type === 'list') return runsSearchText(block.runs);
   return block.type === 'code' ? block.text : null;
+}
+
+/** Every searched text of a block, in reading order: its one text, or a table's cells, each its own (row by row, the
+ *  header row first, each row left to right), so a match never runs from one cell into the next. */
+export function blockSearchTexts(block: ArticleBlock): { cell?: FindCell; text: string }[] {
+  if (block.type !== 'table') {
+    const text = blockSearchText(block);
+    return text === null ? [] : [{ text }];
+  }
+  const out: { cell: FindCell; text: string }[] = [];
+  for (const row of block.rows)
+    row.cells.forEach((runs, c) => {
+      const col = block.cols[c];
+      if (col) out.push({ cell: { row: row.id, col: col.id }, text: runsSearchText(runs) });
+    });
+  return out;
 }
 
 function elementLocked(tab: Tab, el: Element): boolean {
@@ -66,7 +97,9 @@ function elementLocked(tab: Tab, el: Element): boolean {
 const keyOf = (ref: FindRef): string => {
   switch (ref.kind) {
     case 'block':
-      return `b:${ref.flow}:${ref.blockId}`;
+      return ref.cell
+        ? `b:${ref.flow}:${ref.blockId}:${ref.cell.row}:${ref.cell.col}`
+        : `b:${ref.flow}:${ref.blockId}`;
     case 'field':
       return `f:${ref.id}:${ref.field}`;
     case 'cell':
@@ -113,11 +146,17 @@ export function findTargets(
   };
   for (const page of pages) {
     for (const { flow, block } of blocksOn.get(page.id) ?? []) {
-      const text = blockSearchText(block);
-      if (text === null) continue;
+      const texts = blockSearchTexts(block);
+      if (texts.length === 0) continue;
       const held: FindHeld =
         tabLocked || lockedFlows.has(flow) ? 'locked' : scope === false ? 'role' : null;
-      push(page.id, { kind: 'block', flow, blockId: block.id }, text, held);
+      for (const { cell, text } of texts)
+        push(
+          page.id,
+          { kind: 'block', flow, blockId: block.id, ...(cell ? { cell } : {}) },
+          text,
+          held,
+        );
     }
     const placed = onPage
       .get(page.id)!

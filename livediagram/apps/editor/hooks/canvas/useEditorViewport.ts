@@ -27,7 +27,7 @@ import { glideViewport, type ViewPose } from '@liveworkspace/workbench/lib/viewp
 import { onMapShown, type ScreenBox } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
 import { revealFrame } from '@/lib/reveal-frame';
 import { tabFitView } from '@/lib/tab-fit-view';
-import { tabOpeningView } from '@/lib/tab-opening-view';
+import { tabOpeningView, templateOpeningView } from '@/lib/tab-opening-view';
 import {
   OVERVIEW_ZOOM_BREAKPOINT_PX,
   MOBILE_DEFAULT_ZOOM,
@@ -77,6 +77,9 @@ type EditorViewportApi = {
   // it focuses on the main element (docs/specs/008-canvas/canvas-and-palette.md "On a phone the opening view focuses
   // on the main element"). Explicit fits stay `fitToScreen`.
   landOnTab: () => void;
+  // The view a template lands on: Fit to Screen, except on a phone, where a template too big to read fitted opens
+  // fitted to its width, title first (canvas-and-palette.md "On a phone a template opens fitted").
+  landOnTemplate: () => void;
   // Frame an ARBITRARY rectangle. Presenting a slide (docs/specs/012-collaboration/presentation-mode.md) needs this:
   // the deck decides what is on screen, so the box to fit is the slide's
   // rather than the whole tab's.
@@ -106,6 +109,14 @@ type EditorViewportApi = {
   // Is that point already in the middle of this view?
   isCentredOn: (at: { x: number; y: number }) => boolean;
 };
+
+// The views a fit lands on: Fit to Screen, a tab's landing, a template's landing.
+type FitKind = 'fit' | 'landing' | 'template';
+const FIT_VIEWS = {
+  fit: tabFitView,
+  landing: tabOpeningView,
+  template: templateOpeningView,
+} as const;
 
 export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
   // In the browser only (docs/specs/003-system-architecture/react-state-and-effects.md "Rendering in the browser
@@ -274,29 +285,27 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
 
   // The view the last fit landed on, and what it fitted: the Map showing up later fits again only while the view is
   // still this one and the tab still holds what it did (a Map that shows as the fourth element lands moves nothing).
-  // `landing` says which view it was, so the refit lands on the same kind.
+  // `kind` says which view it was, so the refit lands on the same kind.
   const lastFitRef = useRef<{
     view: ViewPose;
     tabId: string;
     count: number;
-    landing: boolean;
+    kind: FitKind;
   } | null>(null);
   const applyFit = useCallback(
-    (landing: boolean) => {
+    (kind: FitKind) => {
       const { activeTab } = depsRef.current;
-      const view = (landing ? tabOpeningView : tabFitView)(
-        canvasMainRef.current,
-        activeTab.elements,
-      );
+      const view = FIT_VIEWS[kind](canvasMainRef.current, activeTab.elements);
       if (!view) return;
-      lastFitRef.current = { view, tabId: activeTab.id, count: activeTab.elements.length, landing };
+      lastFitRef.current = { view, tabId: activeTab.id, count: activeTab.elements.length, kind };
       setViewportZoom(view.zoom);
       setViewportOffset(view.offset);
     },
     [depsRef, setViewportOffset, setViewportZoom],
   );
-  const fitToScreen = useCallback(() => applyFit(false), [applyFit]);
-  const landOnTab = useCallback(() => applyFit(true), [applyFit]);
+  const fitToScreen = useCallback(() => applyFit('fit'), [applyFit]);
+  const landOnTab = useCallback(() => applyFit('landing'), [applyFit]);
+  const landOnTemplate = useCallback(() => applyFit('template'), [applyFit]);
   // docs/specs/008-canvas/minimap.md "Fit leaves the Map clear": a template's fit runs before the Map has a box.
   useEffect(
     () =>
@@ -312,7 +321,7 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
             last.count === activeTab.elements.length &&
             sameView(last.view, now)
           )
-            applyFit(last.landing);
+            applyFit(last.kind);
         });
       }),
     [depsRef, applyFit, zoomRef, viewportOffsetRef],
@@ -403,6 +412,7 @@ export function useEditorViewport(deps: EditorViewportDeps): EditorViewportApi {
     getViewportCanvasRect,
     fitToScreen,
     landOnTab,
+    landOnTemplate,
     fitToBounds,
     centreOn,
     isCentredOn,

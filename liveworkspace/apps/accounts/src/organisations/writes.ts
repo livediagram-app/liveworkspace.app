@@ -2,6 +2,7 @@
 // last), a team added directly or asked for, a member asking to join a team and the answers, an admin joining a team
 // they entered, merging two, and an account's admin rows when it closes. Every check is the database's word now.
 
+import { deleteOrganisationLogoStatement } from '../space-logos.ts';
 import {
   type Actor,
   BUMP,
@@ -112,6 +113,8 @@ export async function deleteOrganisation(
   // Checked in the same statement that deletes it, so a team moving in at that moment keeps its organisation.
   const [deleted] = await db.batch(closeIfEmptyStatements(db, organisationId, now));
   if (!deleted?.meta.changes) return fail(409, 'organisation_not_empty');
+  // Its logo goes with it (organisations.md "The organisation's logo").
+  await deleteOrganisationLogoStatement(db, organisationId).run();
   return DONE;
 }
 
@@ -240,13 +243,14 @@ export function moveTeamStatements(
          WHERE id = ? AND deletedAt IS NULL AND ${ORGANISATION_TEAMS} < ?`,
       )
       .bind(into.id, now, team.id, into.id, MAX_TEAMS_PER_ORGANISATION),
-    // Requests about the team in the organisation it left are answered by its leaving.
+    // Requests about the team in the organisation it left are answered by its leaving: only once it has left, so a move
+    // refused for the cap closes none.
     db
       .prepare(
         `UPDATE organisation_request SET status = 'refused', answeredAt = ?, answeredBy = NULL
-         WHERE teamId = ? AND status = 'open' AND organisationId != ?`,
+         WHERE teamId = ? AND status = 'open' AND organisationId != ? AND ${moved.sql}`,
       )
-      .bind(now, team.id, into.id),
+      .bind(now, team.id, into.id, ...moved.args),
     organisationEvent(
       db,
       {
@@ -525,9 +529,17 @@ export async function answerOrganisationRequest(
       await db.batch([answered, logged, ...told]);
       return ok({ id: requestId, status });
     }
+    // Accepted only once the team is in: a move refused for the cap leaves the request open, unlogged and untold.
+    const answeredIfMoved = db
+      .prepare(
+        `UPDATE organisation_request SET status = ?, answeredAt = ?, answeredBy = ?
+         WHERE id = ? AND status = 'open'
+           AND EXISTS (SELECT 1 FROM team WHERE id = ? AND organisationId = ?)`,
+      )
+      .bind(status, now, actor.id, requestId, team.id, organisationId);
     const [, moved] = await db.batch([
       ...moveTeamStatements(db, team, { id: organisationId, name: standing.name }, actor, now),
-      answered,
+      answeredIfMoved,
       logged,
       ...told,
     ]);
@@ -722,6 +734,8 @@ export async function mergeOrganisations(
     ),
   ]);
   if (!closed?.meta.changes) return fail(404, 'not_found');
+  // The absorbed organisation's logo goes; the receiving one keeps its own.
+  await deleteOrganisationLogoStatement(db, fromId).run();
   return ok({ id: intoId, merged: fromId });
 }
 

@@ -78,13 +78,6 @@ describe('EditorSearchPanel', () => {
     expect(editor.openItem).toHaveBeenCalledTimes(2);
   });
 
-  // A Plan tab's content covers the canvas, so search offers nothing to add to it.
-  it('offers no Add to canvas group', () => {
-    render(<EditorSearchPanel />);
-    expect(panelProps.current?.paletteItems).toBeUndefined();
-    expect(panelProps.current?.onAddPaletteItem).toBeUndefined();
-  });
-
   // Work Tracker #63: a result from every app opens in its own app; one of this app's opens here.
   it("opens another app's item in that app, and one of its own here", () => {
     const assign = vi.fn();

@@ -6,7 +6,7 @@ import { queryElementGrid } from '@livedocuments/document';
 import { boxBounds, holdsWholly, isLintBox, overlapDepth } from '../boxes';
 import { LINT_OVERLAP_TOLERANCE_PX } from '@liveworkspace/diagram-lint/constants';
 import { padded, refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import type { Check } from './types';
 
 export const boxOverlap: Check = (ctx) =>

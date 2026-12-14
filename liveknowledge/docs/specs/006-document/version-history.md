@@ -117,9 +117,9 @@ storage. They are bounded by count, age and bytes, per tab:
 - **A deleted tab takes its versions with it** (the foreign key), and a deleted document all of them. A document's
   copy starts with none: its history is its source's.
 - **What it costs.** Measured on node:sqlite with the stored bodies (`versions/version-storage.test.ts`): a typical tab
-  (the slide-deck template's elements over 12 slides, 10 a slide) is 27 KB, so a tab at the 50-version cap holds
-  about 1.3 MB of versions; a large tab (a 600-paragraph, 30-page article with 60 elements) is 154 KB, so 50 versions
-  hold about 7.5 MB, under the byte cap. A named version in the snapshots' store costs the same bytes, in chunks. A tab at the 2 MB cap keeps 8 automatic versions. The worst case is the byte
+  (12 pages of 10 text and box elements) is 16 KB, so a tab at the 50-version cap holds
+  about 0.8 MB of versions; a large tab (a 600-paragraph, 30-page article with 60 elements) is 149 KB, so 50 versions
+  hold about 7.3 MB, under the byte cap. A named version in the snapshots' store costs the same bytes, in chunks. A tab at the 2 MB cap keeps 8 automatic versions. The worst case is the byte
   cap plus 25 named versions of the largest tab: about 64 MB per tab, inside a Durable Object's 10 GB. Keeping a
   version of a 2 MB tab adds about 3 ms to the write that keeps it (3.7 ms against 1.1 ms for the same write without
   a pause), and nothing to a save that is not the first after a pause.
@@ -168,7 +168,10 @@ A version opens **read-only**. Nobody edits a version; they restore it, copy it,
 “<name>”` for a named one). What the elements do not carry (the pages, the article writing, the theme and
   background) rides the same write and reaches the room as the `tab-meta` and `article` ops an agent's page change
   sends.
-- **What stays.** The tab's name, lock, folder and connection are the tab's, not its content, and stay as they are.
+- **What stays.** The tab's name, lock, folder and connection are the tab's, not its content, and stay as they are,
+  and so does the page's place in the tree (its parent): a version kept before a move never moves the page back. A
+  draft open on the page stays open too: a restore writes the saved page, as an agent's write does
+  ([Editing](../030-knowledgebase/editing.md) "Agents"), and the people editing Save on top of it.
   So does the conversation: an element both have keeps its current comment thread and assigned action, so a restore
   never deletes a comment on something it keeps.
 - **Before it lands**, the content it replaces is kept as a `restore` version, so the restore can be undone even

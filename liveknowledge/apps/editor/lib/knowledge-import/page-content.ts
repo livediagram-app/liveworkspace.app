@@ -1,7 +1,7 @@
 // One planned page as the tab it is stored as (docs/specs/020-import-export/blueprints/knowledgebase-import.md
 // "A page's tab"): its Markdown read the way Markdown import and `write_article` read it (articleFromMarkdown), its
 // `knowledgebase-page:<key>` links as page-link runs and its `knowledgebase-picture:<index>` pictures as picture
-// zones, parked as Word import parks them until the editor first lays the writing out. Pure: the page ids and the
+// zones, parked as Word import parks them and then placed where the layout estimate puts them (withPictureZonePlaced). Pure: the page ids and the
 // stored pictures are handed in, so every page is written once, with its links, in one pass.
 
 import { MAX_TAB_BYTES } from '@liveknowledge/api-schema';
@@ -20,6 +20,7 @@ import {
   parseTabCover,
   parseTabIcon,
   truncateName,
+  withPictureZonePlaced,
   type ArticleBlock,
   type ArticleRun,
   type ArticleZoneBlock,
@@ -66,7 +67,8 @@ const PAGE_LINK = new RegExp(`\\]\\(${PAGE_LINK_SCHEME}(p\\d+)\\)`, 'g');
 // `![alt](knowledgebase-picture:<index>)`: the alt may hold an escaped bracket.
 const PICTURE = new RegExp(`!\\[((?:\\\\.|[^\\]\\\\\\n])*)\\]\\(${PICTURE_SCHEME}(\\d+)\\)`, 'g');
 const ZONE_LINE = /^\s*\[zone [^\]\s]{1,64}\]\s*$/;
-const FENCE = /^\s*(`{3,}|~{3,})/;
+// A backtick fence's info string holds no backtick (CommonMark): `` ```a``b``` `` opens a paragraph with inline code.
+const FENCE = /^\s*(`{3,}(?!`)(?!.*`)|~{3,})/;
 
 type PlacedPicture = { zone: string; index: number; alt: string };
 
@@ -227,7 +229,7 @@ export function importedPageTab(input: ImportedPageInput): ImportedPage {
         ? { gradient: page.cover }
         : undefined,
   );
-  const tab: Tab = {
+  const parked: Tab = {
     id,
     name,
     elements,
@@ -240,6 +242,14 @@ export function importedPageTab(input: ImportedPageInput): ImportedPage {
     pages: [sheet],
     articles: { [KNOWLEDGEBASE_FLOW]: { blocks } },
   };
+  // Each picture's zone where the writing puts it (the layout estimate), so the page is stored with every picture in
+  // its box: a page opens in read mode, whose lens writes nothing, and a Viewer, an embed or a published page never
+  // has an Editor lay it out (continuous-page.md "Who settles it, and when").
+  const tab = withPictureZonePlaced(
+    parked,
+    KNOWLEDGEBASE_FLOW,
+    zones.map((z) => z.id),
+  );
   if (!input.offline && tabBytes(tab) > MAX_TAB_BYTES) {
     return fail('It is larger than a page may be.');
   }

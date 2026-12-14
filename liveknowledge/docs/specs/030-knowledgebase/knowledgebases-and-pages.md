@@ -54,7 +54,9 @@ Web](publishing.md)): its "public site", never its "Public".
 - A knowledgebase is shared, found, archived, deleted, restored, snapshotted, mirrored to Drive and kept Offline exactly as
   every app's item is; liveknowledge adds nothing to those.
 - **Limits:** 500 pages a knowledgebase (`MAX_KNOWLEDGEBASE_PAGES`, the same on every tier, [Tiers](tiers.md)), 8 levels deep (`MAX_PAGE_DEPTH`). At a limit the control is disabled
-  with a tooltip that says why. Both are checked on the server as well.
+  with a tooltip that says why: a row's + (a mouse's, aria-disabled so the keyboard still reaches it and a screen reader hears the reason), the head's + and New Page, and the row menu's Add Subpage, all from `pageAddRefusal`. Both are checked on the server as well. A `.liveknowledge` file read as a new
+  knowledgebase (Drive's Import as a copy, a project kit's template) with more than 500 pages is refused whole as too
+  large.
 
 ## The page tree
 
@@ -178,7 +180,9 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
 
 - **What it keeps.** A page in the Trash keeps everything the knowledgebase holds of it: its writing, its place
   (its parent and its place among its siblings), its cover and icon, its owner and verification, its approval, its
-  comment threads and its versions. A connected file's row under it is not a page and is removed with it, as Remove
+  comment threads and its versions. Its pictures (its own and its versions') still count as the knowledgebase's in
+  its media report, as a knowledgebase in the platform's Trash keeps its references, so the media sweep never takes a
+  picture a restored page shows. A connected file's row under it is not a page and is removed with it, as Remove
   from Sidebar removes one; it is connected again after a restore. A page shared in from another knowledgebase
   leaves as it does today, with no Trash.
 - **Where it is.** A **Trash** row with a trash icon is the last item in the page list, after the last page and

@@ -4,7 +4,7 @@ import {
   type CanvasSurface,
   type Element,
 } from '@livedesign/design';
-import type { ThemeDefinition } from '@livedesign/design';
+import type { Layer, ThemeDefinition } from '@livedesign/design';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { buildDressedDrawnArrow } from '@/lib/draw-commit';
 
@@ -23,6 +23,7 @@ export function drawnArrowAsShown(
   endY: number,
   board: {
     elements: Element[];
+    layers?: Layer[];
     theme: ThemeDefinition;
     styleNewElement: <T extends Element>(el: T) => T;
     surface: CanvasSurface;

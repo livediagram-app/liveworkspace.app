@@ -633,7 +633,12 @@ export function createFakeIndex(
         items.unshift(copy);
         return { item: { ...copy } };
       }),
-    removeShared: (id: string) => answer('removeShared', [id], undefined, () => undefined),
+    // Dismissed: the item leaves the person's Shared list (and its count), as the index's DELETE /shared/:id does.
+    removeShared: (id: string) =>
+      answer('removeShared', [id], undefined, () => {
+        const at = items.findIndex((i) => i.id === id && i.sharedVia);
+        if (at >= 0) items.splice(at, 1);
+      }),
     emptyTrash: (query: { team?: string; app?: App } = {}) =>
       answer('emptyTrash', [query], undefined, () => {
         const before = items.length;

@@ -1,3 +1,4 @@
+import { layerSnapTargets } from '@livedesign/design';
 import type { CanvasChromeProps } from './CanvasChrome.types';
 import { mirroredLogoPages } from '@/hooks/editor/useLogoTools';
 import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
@@ -181,6 +182,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // also publishes the snap the ghost + drop read, so all three agree.
   const paletteDrag = usePaletteDragGuides({
     elements,
+    layers: props.tabLayers,
     pages: props.pagesMode?.pages,
     readZoom,
     wrapperRef,
@@ -192,7 +194,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const { alignGuides, allSnapTargets } = computeDrawGuides({
     drawDrag,
     pendingDraw,
-    elements,
+    // What a drawn element lines up with: never a hidden layer.
+    elements: layerSnapTargets(elements, props.tabLayers),
     drawHover,
     penPoints,
     snapGuides,

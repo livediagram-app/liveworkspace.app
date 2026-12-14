@@ -57,6 +57,12 @@ const short = (v: unknown, max: number): v is string => typeof v === 'string' &&
 const isAccount = (v: unknown): v is string =>
   typeof v === 'string' && isId(v) && v.startsWith('user_') && !v.includes(':');
 
+// A rule's time zone as a push names it: an IANA-shaped name, passed on for the target to check (it falls back to
+// UTC for one it does not know). Anything else is dropped, never refused, as a room older than the field sends none.
+const ZONE = /^[A-Za-z][A-Za-z0-9_+\-/]{0,63}$/;
+const zoneOf = (v: unknown): string | undefined =>
+  typeof v === 'string' && ZONE.test(v) ? v : undefined;
+
 const answer = (a: AutomationStepAnswer) => json(a);
 const refused = (code: CrossAppRefusal, reason = '') => answer({ ok: false, code, reason });
 
@@ -80,7 +86,7 @@ function readChainOf(v: unknown): CrossAppChain | null {
 type Push = {
   key: string;
   author: string;
-  rule: { id: string; name: string };
+  rule: { id: string; name: string; timeZone?: string };
   from: { title: string; url: string };
   chain: CrossAppChain;
   step: Record<string, unknown> & { kind: string };
@@ -96,10 +102,11 @@ function readPush(body: Record<string, unknown> | null): Push | null {
   if (!isRecord(from) || !short(from.title, NAME_MAX) || !short(from.url, URL_MAX)) return null;
   if (!isRecord(step) || !isCrossAppKind(step.kind)) return null;
   if (JSON.stringify(step).length > STEP_BYTES_MAX) return null;
+  const timeZone = zoneOf(rule.timeZone);
   return {
     key,
     author,
-    rule: { id: rule.id, name: rule.name },
+    rule: { id: rule.id, name: rule.name, ...(timeZone ? { timeZone } : {}) },
     from: { title: from.title, url: from.url },
     chain,
     step: step as Push['step'],
@@ -232,7 +239,13 @@ export async function takeTargetedStep(
   if (!grant) return { ok: false, code: 'unavailable', reason: '' };
   const call: AutomationStepDoorCall = {
     author: push.author,
-    rule: { id: push.rule.id, name: push.rule.name, app, item: sourceId },
+    rule: {
+      id: push.rule.id,
+      name: push.rule.name,
+      app,
+      item: sourceId,
+      ...(push.rule.timeZone ? { timeZone: push.rule.timeZone } : {}),
+    },
     from: push.from,
     // The chain the target's write carries on: one hop more, this rule added.
     chain: {

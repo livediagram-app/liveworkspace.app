@@ -305,8 +305,8 @@ The recommended flow for "make me a pitch deck"-style asks: `list_templates`
 
 A `template` that names no kind is refused before anything is written, offering the kinds it most likely meant first:
 those whose kind or title has a word starting with a word of it of 3 letters or more (`closestTemplateKinds`, at most
-`CLOSEST_TEMPLATES_MAX` (5)), then every kind: `Unknown template "deck". Closest: slide-deck, blank-slide-deck.
-Valid kinds: ...`. The CLI's and api's template bodies refuse with the same hint.
+`CLOSEST_TEMPLATES_MAX` (5)), then every kind: `Unknown template "notes". Closest: meeting-notes. Valid kinds:
+...`. The CLI's and api's template bodies refuse with the same hint.
 
 ### 4.5a `search_icons`
 
@@ -697,7 +697,7 @@ and schema resource.
 A trust story for cautious users: the one MCP's consent screen offers a **"read-only
 access"** checkbox. When ticked, the minted `lwt_` token carries `read_only = 1`
 ([Public API and API tokens](public-api-and-tokens.md) §3.4), and the api worker rejects every write it
-presents (`POST`/`PUT`/`DELETE` → `403 read_only_token`) at a **single
+presents (`POST`/`PUT`/`PATCH`/`DELETE` → `403 read_only_token`) at a **single
 dispatch choke point** in `apps/api/src/index.ts`, so no write route can be
 reached, present or future, with no per-route changes. The read tools
 (find_documents, read_document, both GETs) still work; every write tool
@@ -983,6 +983,14 @@ with only a name and a type leaves the model guessing at intent and valid
 values, and connector directories score servers on it. A test walks the
 advertised `tools/list` schemas and fails on any property without a
 description.
+
+**Unknown arguments refused.** A tool's schema stripped a key it did not take without a word, so a misspelt scope
+ran the call wider than asked (the one MCP's `style_item` given `tabId`, its field being `tab`, restyled every tab).
+Now a call with any top-level key its tool does not take answers a tool error and does nothing: it names the key, the
+one it most likely meant (the same word with or without `Id` or a plural `s`, any case, or a letter or two off:
+`"tab" ... did you mean "tabId"?`) and every argument the tool takes. The check wraps the SDK's own input check on
+every tool (`refuseUnknownKeys`, `@liveworkspace/mcp-kit/unknown-keys`, called in `server.ts`); a tool whose schema
+is deliberately open (a deprecated alias) is not checked, and nested objects keep their own schemas' rules.
 
 **Tool names stay `snake_case` verbs** (`create_document`, `list_trash`). Some
 directories prefer dot-notation trees (`document.create`); it is not adopted,

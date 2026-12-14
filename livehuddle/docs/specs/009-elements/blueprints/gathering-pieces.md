@@ -66,7 +66,10 @@ WATER_BONUS_MINUTES`, `lastWater = at`, `lastVisit = max`.
   act needs `act.by === adderKey`; `celebrate-message` is refused; the rest name nobody.
 - `collab-ledger.ts` keeps `play: { acts: Record<id, { act, seq }> }` per element, the last `PLAY_LEDGER_MAX` (64)
   acts by seq; a merge re-applies those past the cursor in seq order. Board acts key by `game:ply` (`new` by game id),
-  the rest by their id or kind.
+  the rest by their id or kind. `mergeLedgerAnswersIntoTab` (the room's write of a Participant's answers) applies
+  `play` too, but only acts past `playSince`: `RoomParticipantWrites` (`apps/api/src/room-participant.ts`) notes the
+  room's position at a tab's first Participant answer since waking (`playFloor`) and passes the higher of it and the
+  last landed write, so a write after a wake never replays a visit the stored garden counted and whose id it dropped.
 - `element-deltas.ts` `mergeIncomingElement` keeps the local `piecePlay`, and `withoutDeltaFields` drops it, as a
   Timer's `pieceTimer` is.
 

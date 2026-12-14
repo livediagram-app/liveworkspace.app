@@ -212,3 +212,37 @@ describe('prototypeHotspots cost', () => {
     expect(best).toBeLessThan(cpuBudgetMs(BUDGET_MS));
   });
 });
+
+// The topmost hotspot under the pointer wins, and the topmost is the one drawn last: layer by layer, and within a
+// layer frames and stacks first (layerBands), never array order.
+describe('prototypeHotspots, stacked in paint order', () => {
+  it('puts a button drawn over a linked frame above it, though the frame came later', () => {
+    const s = screen(0);
+    const button = linked('button', 0, to('p2'), { x: 60, y: 160 });
+    const frame: ShapeElement = {
+      ...createShape('frame', s.x + 20, s.y + 100),
+      width: 300,
+      height: 400,
+      id: 'frame',
+      link: to('p3'),
+    };
+    const hs = prototypeHotspots({ elements: [button, frame] }, pages[0]!, pages);
+    expect(hs.map((h) => h.elementId)).toEqual(['frame', 'button']);
+  });
+
+  it('puts an element on a higher layer above one on a lower layer later in the array', () => {
+    const top = { ...linked('top', 0, to('p2')), layerId: 'L2' };
+    const under = { ...linked('under', 0, to('p3')), layerId: 'layer:default' };
+    const tab = {
+      elements: [top, under],
+      layers: [
+        { id: 'layer:default', name: 'Layer 1' },
+        { id: 'L2', name: 'Layer 2' },
+      ],
+    };
+    expect(prototypeHotspots(tab, pages[0]!, pages).map((h) => h.elementId)).toEqual([
+      'under',
+      'top',
+    ]);
+  });
+});

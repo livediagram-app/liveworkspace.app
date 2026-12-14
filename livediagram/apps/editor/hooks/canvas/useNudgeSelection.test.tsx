@@ -33,6 +33,7 @@ function harness(opts: {
   selected?: string;
   multi?: string[];
   laneBoard: boolean;
+  layers?: Tab['layers'];
 }) {
   let elements = opts.elements;
   const nudge = renderHook(() =>
@@ -43,7 +44,7 @@ function harness(opts: {
         multiSelectedIds: new Set(opts.multi ?? []),
       }),
       get activeTab() {
-        return { id: 't', name: 'T', elements } as Tab;
+        return { id: 't', name: 'T', elements, layers: opts.layers } as Tab;
       },
       laneBoard: opts.laneBoard,
       markCheckpoint: () => 1,
@@ -149,5 +150,30 @@ describe('nudging a container', () => {
     h.press(10, 0);
     expect(h.at('f').x).toBe(0);
     expect(h.at('in').x).toBe(50);
+  });
+});
+
+// docs/specs/006-document/layers.md: an element on a locked layer is protected exactly as a locked one, so a container
+// nudged over it leaves it where it is (as the agents' move refuses to carry it).
+describe('nudging a container over a locked layer', () => {
+  it('carries what it holds on open layers and leaves what sits on a locked one', () => {
+    const frame = { ...shape('f', 0, 0), shape: 'frame', width: 400, height: 400 } as Element;
+    const h = harness({
+      elements: [
+        { ...frame, layerId: 'open' },
+        { ...shape('in', 50, 50), layerId: 'open' },
+        { ...shape('held', 200, 200), layerId: 'shut' },
+      ],
+      selected: 'f',
+      laneBoard: false,
+      layers: [
+        { id: 'shut', name: 'Scaffold', locked: true },
+        { id: 'open', name: 'Content' },
+      ],
+    });
+    h.press(10, 0);
+    expect(h.at('f').x).toBe(10);
+    expect(h.at('in').x).toBe(60);
+    expect(h.at('held').x).toBe(200);
   });
 });

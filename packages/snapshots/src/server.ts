@@ -18,6 +18,8 @@ export { fenceStaleWrite, requestGeneration, stampGeneration } from './fence';
 export {
   RETENTION_UNKNOWN,
   retentionOf,
+  ruleSnapshotKeep,
+  snapshotKeep,
   snapshotRetention,
   type SnapshotRetention,
 } from './retention';

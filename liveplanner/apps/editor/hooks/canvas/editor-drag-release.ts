@@ -166,7 +166,10 @@ export function createDragRelease({
             e.clientY,
           )
         : null;
-    if (planDrop && onPlanDrop?.(planDrop.card, planDrop.status, planDrop.boardId) === 'refused') {
+    if (
+      planDrop &&
+      onPlanDrop?.(planDrop.card, planDrop.status, planDrop.boardId, planDrop.laneKey) === 'refused'
+    ) {
       cancelDrag();
       return;
     }

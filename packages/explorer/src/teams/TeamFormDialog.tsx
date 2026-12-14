@@ -44,11 +44,15 @@ export function TeamFormDialog({
   inOrganisation = null,
   organisationRow = null,
   search,
+  addToOrganisationFirst = false,
 }: {
   mode: 'create' | 'edit';
   initial?: { name: string; organisation: string | null };
   /** The name check's search, outside the Explorer's teams (the pricing page); inside, the Explorer's own. */
   search?: TeamsHost['searchOrganisations'];
+  /** New Team with Add to Organisation already on: the site's Organisations page, whose Create an Organisation asks
+   *  for one (liveworkspace/docs/specs/010-site/site.md "Organisations"). The switch still turns it off. */
+  addToOrganisationFirst?: boolean;
   /** Edit Team: the team's organisation now (null on its own), any request waiting, and Change Organisation. */
   organisationRow?: {
     name: string | null;
@@ -72,8 +76,8 @@ export function TeamFormDialog({
 }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [organisation, setOrganisation] = useState(initial?.organisation ?? '');
-  // New Team outside an organisation: off by default, so nobody is pushed into making one.
-  const [addToOrganisation, setAddToOrganisation] = useState(false);
+  // New Team outside an organisation: off by default, so nobody is pushed into making one; on where they asked for one.
+  const [addToOrganisation, setAddToOrganisation] = useState(addToOrganisationFirst);
   const [busy, setBusy] = useState(false);
   // The account API's error code; teamErrorMessage words it.
   const [error, setError] = useState<string | null>(null);

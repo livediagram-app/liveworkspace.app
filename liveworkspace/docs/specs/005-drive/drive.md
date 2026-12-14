@@ -120,6 +120,10 @@ The service never deletes a file outright. The index answers a purged item and o
 from the person's own work), so both go to Drive's bin, where a way back (out of the team) restores the file and
 Drive empties the rest after 30 days; the row is forgotten when Drive reports the file removed.
 
+A pass creates new folders before it touches files, parents first, so a folder made and an item or folder moved into
+it reach Drive in the same pass: the move is planned with the folder still to come and finds its Drive folder when
+it runs.
+
 ## Inbound: Drive to liveworkspace
 
 The service reads `changes.list` from the stored page token and applies each change whose file it recognises (by
@@ -198,18 +202,24 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
   Trash. The object keeps the last picture it read, and most passes read only what changed since: the live items whose
   `updatedAt` is at or after the last read less `DRIVE_PICTURE_SLACK_MS` (5 min, for a summary push that arrives a
   little late), every folder, and the whole Trash. An item now in the Trash leaves the live list; one that left the
-  Trash is read on its own (restored, it is live again; else it is gone), up to `DRIVE_PICTURE_RECHECKS_MAX` (10) of
-  them. The whole picture is read instead when there is none kept, on Check now, for a fresh root, after the mirror
-  itself changed anything in the index, when more than ten items left the Trash, when a folder an item was in is gone
-  (deleting a folder moves its items up without touching them), and whenever the last whole read is
-  `DRIVE_PICTURE_FULL_MS` (10 min) old. So while someone edits (a pass every 30 s or so), a pass reads a page or two of
-  the index rather than every page of their library. How soon each change in liveworkspace reaches Drive:
-  - An item made, saved or renamed, put in the Trash or restored, and any folder change: the next pass (the debounce
-    after the signal).
-  - An item moved between folders or into a team, an item deleted for good straight from the live list (not via the
-    Trash), and a save whose push arrives more than 5 minutes late: the next whole read, at most 10 minutes after the
-    last (a move leaves an item's `updatedAt` alone, so a read of what changed cannot see it). When the last whole read
-    is that old already, the change's own pass is a whole read.
+  Trash is read on its own (restored, it is live again; else it is gone). A move leaves an item's `updatedAt` alone,
+  so the change signal names the items it moved (between folders, into or out of a team, or into Archived) or
+  deleted for good straight from the live list, and the object keeps those ids (`drive_picture_rechecks`) until a
+  read takes them in: each is read on its own too (live and theirs, it takes its new place; else it leaves the
+  picture). Up to `DRIVE_PICTURE_RECHECKS_MAX` (10) items are read on their own in one pass, those out of the Trash
+  and those named together. The whole picture is read instead when there is none kept, on Check now, for a fresh
+  root, after the mirror itself changed anything in the index, when a signal says to (a guest's work merged into
+  the account, which moves every item at once), when more than ten items are to be read on their own, when a folder
+  an item was in is gone (deleting a folder moves its items up without touching them), and whenever the last whole
+  read is `DRIVE_PICTURE_FULL_MS` (10 min) old. So while someone edits (a pass every 30 s or so), a pass reads a page
+  or two of the index rather than every page of their library, and a burst of moves is one pass: the debounce
+  gathers their ids, and past ten that pass reads whole once rather than item by item. How soon each change in
+  liveworkspace reaches Drive:
+  - An item made, saved or renamed, moved between folders, moved into or out of a team, put in the Trash or
+    restored, deleted for good (from the Trash or straight from the live list), and any folder change: the next
+    pass (the debounce after the signal, about 30 s).
+  - A save whose push arrives more than 5 minutes late: the next whole read, at most 10 minutes after the last.
+    When the last whole read is that old already, the change's own pass is a whole read.
 - **A whole read over several passes.** A whole read goes page by page, the three lists side by side, and reads at
   most `drivePicturePagesPerPass` pages in one pass: a quarter of the pass's subrequest budget (200 pages, 40,000
   rows). Each page is kept in the object's SQLite as it lands, with the lists' cursors, so a library too large for one
@@ -219,8 +229,10 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
   limit. Pages read over several passes are not one moment's picture, so once the last page is in, the read is
   brought up to date by a read of what changed since it began (as above): an item made, saved, renamed, trashed or
   restored meanwhile is not lost, and the index's lists page by a key that a move or a delete does not shift, so no
-  item that stayed is skipped. When that read can't be trusted (more than ten items left the Trash, or a folder an
-  item was in is gone), the whole read starts again. Any write the mirror makes to the index drops a read in
+  item that stayed is skipped; an item moved or deleted for good meanwhile was named by its signal after the read
+  began, and is read on its own. Ids signalled before a whole read began are dropped as it begins: every page it
+  reads is later than they are. When that read can't be trusted (more than ten items to read on their own, or a
+  folder an item was in is gone), the whole read starts again. Any write the mirror makes to the index drops a read in
   progress, so the next one starts afresh.
 - **The gate.** Each pass first asks for `changes.getStartPageToken` and reads `changes.list` only when it moved.
 - **Batches.** A pass writes at most `DRIVE_PASS_MAX_WRITES` (40) files and continues in the next alarm straight
@@ -245,7 +257,8 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
   where the deployment offers Drive (`GET /api/drive/config` says so) and only to a signed-in person. In the Profile
   it sits right after Your Account (Onboarding Screen, Sign Out, Delete Account), never between its rows, and before
   Your Devices (Work Tracker 1772).
-- **The row is one row:** the cloud and "Google Drive" on the left; on the right the status and one button:
+- **The row is one row:** "Google Drive" on the left, after the one mark every Profile row carries (liveworkspace's,
+  as Cloud Sync is the account's, for every app; no second mark of its own, the owner, 2026-12-13: "double logo bad"); on the right the status and one button:
   **Connect** when not connected (held, still reading Connect, while the status says Connecting…), the neutral grey
   **Disconnect** when connected (reversible; the Drive files stay). Connected, the quoted root folder name under the
   card is a link to that folder in Google Drive, in a new tab, once its id is known. On a narrow screen the status
@@ -324,23 +337,91 @@ Named constants in `@liveworkspace/drive` (`constants.ts`):
 
 The shared Explorer (`@liveworkspace/explorer`) draws the cloud mark on every Explorer, liveworkspace.app's
 included, from `GET /api/drive/marks`: a small cloud at the right of an item's Updated time
-(on the same centre line as the visibility badge and the time), and the unseen-folder mark beside a name with a
-notice, instead of the cloud. The cloud is a vendored Lucide glyph at a 1px stroke in the quiet metadata colour; only
-its symbol takes a colour, and it is named on hover and focus:
+(on the same centre line as the visibility badge and the time), on cards and list rows alike, and the unseen-folder
+mark beside a name with a notice, instead of the cloud. **Every item Drive will mirror carries a mark from the
+moment it exists** (Work Tracker 1778): for a connected person, each of their own live items (no team, not shared
+with them, not in the Trash, not Offline) shows a cloud whether or not the service has a row for it yet. The cloud is
+drawn at a 1px stroke in the quiet metadata colour; only what sits on it takes a colour, and it is named on hover and
+focus (its tooltip and its accessible name are the same words):
 
-| State   | Glyph                                           | Symbol colour | Name                                                       |
-| ------- | ----------------------------------------------- | ------------- | ---------------------------------------------------------- |
-| Synced  | `cloud-check`                                   | green         | Synced to Google Drive                                     |
-| Waiting | `cloud-upload`                                  | blue          | Waiting to sync to Google Drive                            |
-| Syncing | `cloud-sync`, pulsing (not with reduced motion) | blue          | Syncing to Google Drive…                                   |
-| Failed  | `cloud-alert`                                   | amber         | Couldn't sync to Google Drive. Trying again automatically. |
+| State   | On the cloud                                                       | Colour | Name                                                       |
+| ------- | ------------------------------------------------------------------ | ------ | ---------------------------------------------------------- |
+| Waiting | a small ring, a quarter of it lit, turning slowly (2.4 s a turn)   | blue   | Waiting to sync to Google Drive                            |
+| Syncing | the same ring, three quarters lit, turning smoothly (0.9 s a turn) | blue   | Syncing to Google Drive…                                   |
+| Synced  | a check, which draws itself in once when a sync settles            | green  | Synced to Google Drive                                     |
+| Failed  | `cloud-alert`'s exclamation                                        | red    | Couldn't sync to Google Drive. Trying again automatically. |
 
-**Synced** when the item's `updatedAt` last uploaded is at least its `updatedAt`; **Waiting** otherwise, or
-**Syncing** while a pass runs; **Failed** when that item's last upload failed on its own (not a network, rate-limit
-or sign-in failure, which stop the pass and show in Cloud Sync), cleared by the next success. Nothing shows for someone who isn't connected, and the marks
-request isn't made for them (the config answer says whether they are). A config answer that fails is asked again when
-the window next regains focus, not taken as "not connected"; and a read that finds the person no longer connected
-(disconnected in another tab) clears the marks.
+The motion is CSS only (one `transform` animation per mark, on the compositor), so a page of cards costs no script
+per frame. Under reduced motion the ring stands still at its state's arc and the check appears without drawing.
+
+**Which state.** The service's mark for a row it holds: **Synced** when the item's `updatedAt` last uploaded is at
+least the one it last read; **Waiting** otherwise, or **Syncing** while a pass runs; **Failed** when that item's last
+upload failed on its own (not a network, rate-limit or sign-in failure, which stop the pass and show in Cloud Sync),
+cleared by the next success. The Explorer then compares what it already holds, so no item costs a request of its own:
+an own item with no mark yet (just made) is **Waiting** (**Syncing** while a pass runs), and so is one whose
+`updatedAt` is later than the `updatedAt` its mark says was last uploaded (`uploadedAt`: saved or renamed since).
+Team items, items shared with the person, the Trash and Offline carry no cloud.
+
+Nothing shows for someone who isn't connected, and the marks request isn't made for them (the config answer says
+whether they are). A config answer that fails is asked again when the window next regains focus, not taken as "not
+connected"; and a read that finds the person no longer connected (disconnected in another tab) clears the marks.
+
+**When the marks are read again.** Once per Explorer mount, on window focus at most every `DRIVE_MARKS_MIN_GAP_MS`
+(30 s), and only when something is on its way: while anything is waiting the Explorer reads again just after the
+service's next pass is due (`nextPassAt` plus 4 s; the debounce plus 10 s when an item it has just seen change is not
+yet known to the service), and every 5 s while a pass runs (backing off to 30 s if a pass seems to run for more than
+5 minutes). Nothing is read while the tab is hidden, nor once everything is synced. There is no loop.
+
+### The Explorer's sync indicator
+
+In the Explorer's bottom bar (Work Tracker 1780; the owner, 2026-12-13: "not in the sidebar, I want a sync icon in the
+footer to the left of settings"), for a connected person only, one icon button sits immediately left of **Settings**,
+in the same place on a phone. It is the marks' cloud at the bar's icon size, and says where the whole mirror stands:
+
+| Phase     | The icon                                                              | Its name                                             |
+| --------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
+| Synced    | the quiet cloud with its green check                                  | Synced to Google Drive (and "Last synced 2 min ago") |
+| Pending   | the cloud with the ring, a quarter lit, turning slowly (2.4 s a turn) | Waiting to sync (and the count, "3 changes")         |
+| Syncing   | the same slow ring, three quarters lit                                | Syncing… (and the count)                             |
+| Attention | the whole cloud red, with `cloud-alert`'s exclamation                 | the cause, below                                     |
+
+Attention covers a failed item ("Some changes couldn't sync"), a pass that failed (`error`, "Can't reach Google
+Drive") and a grant Google refused ("Google Drive needs reconnecting"); colour is never the only signal, the name says
+it. The ring is calm in the bar at every phase (one slow turn, the arc alone telling waiting from syncing), CSS only,
+and still under reduced motion. Its hover card and its accessible name say the phase and the detail
+("Google Drive: Waiting to sync. 3 changes"). Nothing shows for someone not connected, a guest, or before the Drive
+read answers; its code is its own chunk, fetched only once the person is known to be connected, so the Explorer's
+first load carries none of it.
+
+Pressed, the icon (`aria-expanded`, `aria-haspopup="dialog"`) opens a popover above it, its right edge on the icon's
+(the shared `ResponsivePopover`); on a phone, where a popover over the bar has no room, the same content rises as a
+sheet from the bottom edge. Escape and a press outside close it, focus going back to the icon:
+
+- **The heading** follows the state, in the icon's own words (its hover card's title): in Attention the cause ("Some
+  changes couldn't sync", "Can't reach Google Drive", "Google Drive needs reconnecting"); else "Waiting for Google
+  Drive" while anything is pending, and "Google Drive" when nothing is.
+- **Why Sync Now is off**: needing reconnecting, Sync Now is disabled and one line under the heading says why, "Sync
+  Now is off until Google Drive is reconnected.", with a **Reconnect** link that opens Cloud Sync, where Reconnect is
+  (Sync Now names that line as its description).
+- **When**: "Syncing now", "Next sync in about 20 sec" (from `nextPassAt`) or "Last synced 2 min ago".
+- **What's pending**: each item, with its app's logo and its own name, and what changed: **New**, **Saved**,
+  **Renamed**, **Moved**, **In the Trash** (to be binned in Drive) or **Couldn't sync** (failed items first). At most 50
+  are listed, then "and n more". Nothing pending says "Everything is synced." (in Attention, the detail: "Trying again automatically").
+- **Sync Now**, the service's Check now (`POST /api/drive/check`, at most every 30 s), which then reads the marks again
+  as a pass does; and **Cloud Sync Settings**, which opens Settings › Account › Cloud Sync in place.
+
+It reads the same state as the marks (`GET /api/drive/marks` answers the service's pending list and the pass's timing),
+joined with the own items the Explorer has just seen change; it asks nothing of its own and nothing per item. The
+Explorer draws the bar through its host's `footer` (as it draws the header through `header`), handing it the icon, so
+the icon reads the Explorer's one Drive state; the sidebar carries nothing of Drive's.
+
+### My Work's Sync Enabled pill
+
+With Drive connected, My Work's header carries a second pill beside its plan pill (Work Tracker 1782): Google Drive's
+own logo, unaltered (Google's brand rules), and "Sync Enabled", in the plan pill's shape, size and colours, light and
+dark. It is a button, named "Sync Enabled: Google Drive. Open Cloud Sync settings", and opens Settings › Account ›
+Cloud Sync in place. Not on a team's page or Offline's, and not when Drive isn't connected. It reads the Drive state
+the Explorer already holds, with no request of its own.
 
 ## Open with
 
@@ -354,6 +435,54 @@ about the file (`POST /api/drive/open` `{ fileId }`), which reads its `appProper
 
 A signed-out visitor signs in first; someone with no usable Drive access is offered **Allow access**, which connects
 and comes back to the same file.
+
+## The wait screens
+
+Every moment the Drive pages wait on an answer is a **wait screen** (Work Tracker 1777, "The handshake"): Connecting
+(`/drive/connect`, then `/drive/connected`), Opening and Importing (`/drive/open`). Each is the page's card with a
+picture across its top, a heading, one status line and a checklist of the real steps.
+
+- **The picture** is drawn in the welcome's stage style (soft glow, glass discs, the brand's prisms from
+  `@liveworkspace/brand`, light and dark): Connecting shows liveworkspace's slate prism, then Google, then Drive, joined
+  by curved links; Opening and Importing show Drive, then the file travelling a dashed line, then the app's prism,
+  which stays the platform's slate until the open answer names the app and then takes the app's colour. A link
+  that is done is a lit beam; the one running carries flowing dashes; one not reached yet is a faint dotted line. A
+  disc carries a tick once its step is done, a clock while slow, a cross when it failed. The picture is decoration
+  (`aria-hidden`); the checklist says everything.
+- **The checklist** names every step of the whole connect or open: a tick for each done, a spinner on the one
+  running, an empty circle for each still to come. It moves only when a call answers, never on a timer, and shows
+  no percentage. Within a step only an endless motion runs.
+- **Connecting**, one set of steps across both pages:
+  1. **Get a secure link to Google**: ends when `POST /api/drive/state` answers.
+  2. **Choose your account and allow access**: runs while the browser leaves for Google; ends when
+     `/drive/connected` opens with a code.
+  3. **Save the connection**: ends when `POST /api/drive/connect` answers. The Switch Google Account? dialog opens
+     over this step.
+  4. **Back to Cloud Sync** (**Back to the welcome** when the connect started there): the page leaving. Done, the
+     heading reads "Google Drive is connected" and the line says Cloud Sync is where the first copy begins: setting
+     up the folders happens after, with its progress in Cloud Sync's row.
+- **Opening**: **Read the file from Google Drive** (ends when `POST /api/drive/open` answers), then **Open it in its
+  app** (named once the answer says which: "Open it in liveplanner"), which is the page leaving. An answer that asks
+  the person something (Allow access, Import as a copy, not ours) is a message card, not a wait screen.
+- **Importing**, after Import as a copy: **Read the file from Google Drive** (already done by the open answer),
+  **Make a copy in <app>** (ends when `POST /api/drive/import` answers), **Open the copy** (the page leaving).
+  The heading names the file ("Importing Q3 Launch Plan").
+- **Slow:** a step still running after **8 seconds** (`DRIVE_SLOW_STEP_MS`) says so in the warning colour, with a
+  clock glyph so colour is never the only signal, the step tagged "Taking a while", and a way back: **Back** on
+  `/drive/connect`, **Back to Cloud Sync** on `/drive/connected` (never Try again: a code redeems once), **Go to
+  Explorer** on Opening and Importing. An import the person leaves still finishes, since the copy is made by the
+  person's Drive object, which the page leaving doesn't stop; the slow line says the copy will be in the Explorer.
+- **Failed:** the step that failed shows a cross and "Didn't work", the heading and line say why (the wordings above),
+  and the buttons are the page's: Try again and Back on `/drive/connect`; Back to Cloud Sync on `/drive/connected`;
+  Try again and Cloud Sync on Opening; Go to Explorer on Importing. From the welcome a failed connect still goes
+  straight back there.
+- **Motion** is calm: the dashes flow, the running disc's ring breathes, the spinner turns. Under reduced motion all
+  of it holds still and the step states alone say where it is.
+- **A phone** (narrower than 640 px) draws the card as the page itself, the picture full width across its top and
+  the text left-aligned, with its buttons in a bar fixed at the foot.
+- **Focus and announcements:** each new heading takes focus, as the other Drive cards do; the status line is a polite
+  live region, and the running step is `aria-current="step"`.
+- **Light:** no data, no new requests; plain SVG and CSS on the three Drive pages, nothing loaded beyond the prism.
 
 ## Disconnecting and account deletion
 
@@ -392,10 +521,13 @@ What the browser draws, beyond what the sections above pin (`@liveworkspace/sett
 - **Show folder** (the Picker) is not in the shared row: Google's Picker loads `apis.google.com`, which no page's
   CSP or Trusted Types policy allows. The notice line says what happened, and moving
   the item again, from either side, clears it.
-- **The Explorer's marks** come from the service's answer alone (it names only the person's mirrored items), so an
-  item made since the last read shows nothing until the next. Config first; marks and the connection (for the banner)
-  only for someone connected; read once per Explorer mount and on window focus at most every 30 s
-  (`DRIVE_MARKS_MIN_GAP_MS`); no polling. The notice ("Google Drive sync is paused.", **Reconnect**) is a warning in the toast
+- **The Explorer's marks** come from the service's answer joined with the items the Explorer already holds, so an
+  item made since the last read shows Waiting at once ([above](#the-explorer-shows-each-items-sync)). Config first;
+  marks and the connection (for the banner, the pass and Cloud Sync's status) only for someone connected; read once
+  per Explorer mount, on window focus at most every 30 s (`DRIVE_MARKS_MIN_GAP_MS`), and once after each pass that is
+  due while anything waits; no polling. One state (`DriveSyncProvider`) feeds the marks, the bottom bar's sync icon and
+  My Work's pill. The host may pass `openCloudSync` to open Settings › Cloud Sync in place (the site does);
+  without it the page goes to its own address with `?settings=profile&section=cloud-sync`. The notice ("Google Drive sync is paused.", **Reconnect**) is a warning in the toast
   stack, bottom centre ([Toasts](../016-notifications/toasts.md) "One place for everything that pops up"), and closes
   for the tab's session. The page Explorer and the editors' Explorer panel both take the host
   (`drive`); the site's Explorer passes it, and so does every editor's panel, for an account holder only (it draws
@@ -418,7 +550,7 @@ exactly as the index does, the keys fetched through its `ACCOUNTS` service bindi
 | `POST` / `DELETE /api/drive/account-switch` | confirm / cancel a pending switch                                           |
 | `DELETE /api/drive/connection`              | disconnect                                                                  |
 | `POST /api/drive/check`                     | run a pass now (Cloud Sync open), at most every 30 s                        |
-| `GET /api/drive/marks`                      | each mirrored item's mark and notices                                       |
+| `GET /api/drive/marks`                      | each item's mark and notices, what is pending, and the pass's timing        |
 | `POST /api/drive/picker-token`              | an access token for the Picker                                              |
 | `POST /api/drive/adopt`                     | `{ folderId, itemId? }`: adopt a picked folder                              |
 | `POST /api/drive/open`                      | `{ fileId }`: what Open with should do                                      |
@@ -459,7 +591,11 @@ last uploaded, the liveworkspace name it mirrors, the notice). Its alarm runs pa
   client stops retrying, Google's token endpoint down, the index erroring, or a door timing out. Never a bare 500.
   The person's own mirror out of reach is no upstream's failure: any route answers it `503 storage_unavailable`
   ([When a request fails](../002-architecture/architecture.md#when-a-request-fails)).
-- Marks cover the mirrored rows and failed writes. An item not yet mirrored carries no mark until its first pass.
+- Marks cover the mirrored rows, failed writes, and the items of the kept picture that have no row yet (Waiting or
+  Syncing). Each item's mark carries `uploadedAt`, the `updatedAt` its contents were last written from. The answer
+  also carries the pass: `syncing`, `nextPassAt` (the object's alarm), `lastSyncedAt`, and `pending`, what the next
+  pass will write as the kept picture and the rows say (`new`, `saved`, `renamed`, `moved`, `trashed`; at most 50,
+  with `pendingTotal`). Answered from the object's own SQLite: no call to Google or the index.
 - The Durable Object's RPC for consent is `connectGoogle` (`connect` is the runtime's own name).
 - Locally the service runs on port 3011 (`corepack pnpm dev:drive`). The site's dev server and each router's
   `DRIVE_ORIGIN` forward `/api/drive` there.
@@ -480,11 +616,16 @@ The service reaches the index through its `INDEX` service binding.
   `drive_mirrored` flag (`204`); `GET` answers `{ mirrored }`. Purging a person clears it.
 - **The change signal.** After any write that changes a flagged person's personal item or folder, the index calls
   its `DRIVE` service binding, after the response (`waitUntil`):
-  `POST /app/changes` `{ personId, at }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`. One call per person per
-  write request, whatever it changed: an item made, renamed, moved (between folders, or into or out of a team),
-  trashed, restored, copied or purged; a folder made, renamed, moved or deleted; a summary push that raised an
-  item's `updatedAt`. The signal names no item; a pass reads what changed (Cadence, "The picture"). A failed call is logged
-  (`index: drive-signal failed`) and dropped: the fallback check catches up. Without the binding nothing is sent.
+  `POST /app/changes` `{ personId, at, itemIds?, full? }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`. One call
+  per person per write request, whatever it changed: an item made, renamed, moved (between folders, or into or out
+  of a team), archived, trashed, restored, copied or purged; a folder made, renamed, moved or deleted; a summary
+  push that raised an item's `updatedAt`. A pass reads what changed (Cadence, "The picture"), which a change that
+  leaves `updatedAt` alone can't show, so `itemIds` names the items the request moved (between folders, into or
+  out of a team, into Archived) or deleted for good while live, and `full: true` (with no ids) asks for a whole
+  read instead: a guest's work merged into the account, or more than 100 ids (the index's `DRIVE_SIGNAL_ITEMS_MAX`). The
+  service keeps at most `DRIVE_PICTURE_RECHECKS_MAX + 1` ids; one more than ten is a whole read anyway. Ids that
+  aren't the service's id shape are ignored. A failed call is logged (`index: drive-signal failed`) and dropped:
+  the fallback check catches up. Without the binding nothing is sent.
 
 ### The apps
 
@@ -529,7 +670,8 @@ app name them from one place. The service makes these calls, and where an item o
 - **A very large library** (tens of thousands of items) spends much of the budget on a whole read of the index's
   picture, up to 3 lists × `DRIVE_LIST_PAGES_MAX` pages; a read of what changed costs a page of items plus the folders
   and the Trash. At 2,000 items, a whole read is 12 index requests and about 2,000 rows, a read of what changed 3 and
-  the rows that changed. A whole read takes at most a quarter of a pass's budget and continues in the next pass
+  the rows that changed, plus one request for each item moved or deleted for good since (at most 10: a burst of
+  moves costs at most 13 index requests, and past ten moves the pass reads whole once). A whole read takes at most a quarter of a pass's budget and continues in the next pass
   (Cadence, "A whole read over several passes"), so even a library whose picture alone is many budgets' worth catches
   up: 200,000 items take five passes to read, a second apart, before the mirror goes on. A read of what changed still
   reads every folder and the whole Trash in one pass, at most `DRIVE_LIST_PAGES_MAX` (100) pages of each.

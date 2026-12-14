@@ -46,7 +46,7 @@ async function pick(kind: TemplateKind): Promise<{
 
 describe('chooseTemplate and the tool in hand', () => {
   it('puts the tool down when a template lands its content', async () => {
-    expect((await pick('event-poster')).putToolDown).toHaveBeenCalledOnce();
+    expect((await pick('case-study')).putToolDown).toHaveBeenCalledOnce();
   });
 
   it('leaves the tool in hand on Blank, which lands nothing', async () => {
@@ -54,11 +54,11 @@ describe('chooseTemplate and the tool in hand', () => {
   });
 });
 
-// docs/specs/007-editor/pages-mode.md "Centred in the viewport": a blank of a page kind lands no elements but its own
-// page, and is framed as it lands (Work Tracker #666: a slide on a phone opened framed for the A4 page it replaced).
+// docs/specs/007-editor/pages-mode.md "Centred in the viewport": the blank lands no elements but its own page, and is
+// framed as it lands (Work Tracker #666).
 describe('chooseTemplate and the frame', () => {
-  it('frames a blank page kind, which lands a page but no elements', async () => {
-    const { requestFit, putToolDown } = await pick('blank-slide-deck');
+  it('frames the blank, which lands a page but no elements', async () => {
+    const { requestFit, putToolDown } = await pick('blank-article');
     expect(requestFit).toHaveBeenCalledOnce();
     expect(putToolDown).not.toHaveBeenCalled();
   });

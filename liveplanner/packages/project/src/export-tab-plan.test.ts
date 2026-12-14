@@ -107,6 +107,24 @@ describe('tabToMarkdownText with a plan', () => {
     expect(md).not.toContain('_No labelled content._');
   });
 
+  // docs/specs/026-plan/plan-board.md "Swimlanes by a field": a card holding two people sits in both their rows, and
+  // is one card of its column.
+  it('lists a card in several rows once', () => {
+    const task = ITEM_TYPES.find((t) => t.id === 'task')!;
+    const crew = { id: 'f-crew', label: 'Crew', kind: 'person' as const, multiple: true };
+    const types = [{ ...task, fields: [...task.fields, crew.id], custom: [crew] }];
+    const laned = {
+      ...board,
+      planBoard: { ...presetSetup('kanban'), swimlaneBy: 'field', swimlaneField: crew.id },
+    } as BoxedElement;
+    const ali = { id: 'q', name: 'Ali', color: '#dc2626' };
+    const crewed = new Map([
+      ['a', item('a', 2, { title: 'Write spec', status: 'todo', 'f-crew': [person, ali] })],
+    ]);
+    const md = tabToMarkdownText(tabOf(laned), { items: crewed, types, catalogue: null });
+    expect(md).toContain('#### To Do · 1\n\n- T-2 Write spec (Task)\n\n');
+  });
+
   it('lists Plan cards, top to bottom, naming a missing item', () => {
     const md = tabToMarkdownText(tabOf(card('missing', 900), card('a', 100)), plan);
     expect(md).toContain('## Plan Cards\n\n- T-2 Write spec (Task)\n- _Card not found_');

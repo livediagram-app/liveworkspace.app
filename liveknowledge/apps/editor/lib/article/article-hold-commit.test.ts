@@ -6,7 +6,7 @@ import {
   articleHeldNotice,
   resetArticleHeldNoticeForTests,
   setArticleHeldToast,
-} from './article-hold-notice';
+} from '@liveworkspace/workbench/lib/article/article-hold-notice';
 
 // docs/specs/007-editor/article-pages.md "Holding a paragraph": a claim the room has not answered commits its
 // block as it was, and a refused one puts it back; typing into a held paragraph says who holds it, once a while.

@@ -4,7 +4,8 @@
 import { redactCommentAuthorIds } from '../comments';
 import { redactPlanTabForCommunity } from '../community-redact';
 import { deleteFormLinksForTab, deleteTabRow, getProject, getProjectForSave, getTab } from '../db';
-import { conflict, forbidden, json, noContent, notFound } from '../responses';
+import { indexFor } from '../index-service';
+import { conflict, forbidden, json, missingAuth, noContent, notFound } from '../responses';
 import { tabEtag } from '@liveplanner/api-schema';
 import { handleFormLinkRoutes } from './form-link-routes';
 import { pushFormInbox } from '../forms/form-inbox';
@@ -35,6 +36,7 @@ import {
   deniedOnTab,
   gateEdit,
   gateGrant,
+  grantCallerOf,
   missingProject,
   requireOwner,
   type PlanRouteContext,
@@ -112,17 +114,20 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
       const refused = refuseTokenTabPut(ctx, id, tabId);
       if (refused) return refused;
     }
-    const owner = requireOwner(ctx);
-    if (owner instanceof Response) return owner;
+    // A read needs only a grant: a link visitor with no identity (docs/specs/015-api/api.md) reads with its share code
+    // alone, as a page in a frame (which never hands off for a guest token) and anyone whose guest handoff failed do.
+    // Every write needs a caller.
+    const caller = ctx.resolveOwner();
+    if (caller === null && request.method !== 'GET') return missingAuth();
     // A save reads only what it needs of the project, in one query (getProjectForSave): it runs on
     // every autosave.
-    if (request.method === 'PUT') {
+    if (request.method === 'PUT' && caller !== null) {
       const saving = await getProjectForSave(env, id);
       if (!saving) return missingProject(ctx, id);
       // Owner or edit-role share visitor only, and a tab-scoped visitor on their own tab only.
       const allowed = await gateEdit(ctx, id, saving.ownerId, saving.teamId, tabId);
       if (!allowed) return deniedEdit(ctx, id, tabId);
-      return handleTabPut(ctx, saving, tabId, owner);
+      return handleTabPut(ctx, saving, tabId, caller);
     }
     const existing = await getProject(env, id);
     if (!existing) return missingProject(ctx, id);
@@ -143,7 +148,7 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
       const tab = await getTab(env, id, tabId);
       if (!tab) return notFound();
       // An agent's read shows it on this tab (docs/specs/024-agents/agent-presence.md "Presence").
-      refreshAfterRead(ctx, existing, tabId, owner);
+      if (caller !== null) refreshAfterRead(ctx, existing, tabId, caller);
       // Blank other people's comment author ids before handing the tab
       // to a non-owner: a visitor should only ever see their OWN author
       // id (so they can delete-own), never another participant's owner
@@ -152,10 +157,13 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
       // A Community visitor gets the tab without its conversation, its people or the connection it came from.
       const safe = grant.community
         ? { ...redactPlanTabForCommunity(tab), connection: undefined }
-        : owner === existing.ownerId
+        : caller === existing.ownerId
           ? tab
-          : { ...tab, elements: redactCommentAuthorIds(tab.elements, owner) };
-      if (view) return answerTabView(ctx, view, existing, safe, owner);
+          : { ...tab, elements: redactCommentAuthorIds(tab.elements, caller) };
+      // A view may read the caller's own selection, so it needs a caller.
+      if (view) {
+        return caller === null ? missingAuth() : answerTabView(ctx, view, existing, safe, caller);
+      }
       // The revision as a weak ETag too (docs/specs/024-agents/agent-changesets.md "The tab
       // revision", CS5): what an agent read, for its changeset base.
       return json({ tab: safe }, { headers: { ETag: tabEtag(tab.rev) } });
@@ -180,7 +188,23 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
       // once can't take the last two tabs.
       const removed = await deleteTabRow(env, id, tabId, { keepLast: !!ctx.token });
       if (removed === 'last') return conflict('last_tab');
-      // A link scoped to it (the index's) now opens nothing here: the tab reads as missing.
+      // The links scoped to it go with it (docs/specs/013-workspace/tab-scoped-share-links.md): the index revokes
+      // them and their holders leave the editor as on a revoke. Asked as the caller, off the response path; a link
+      // the index keeps opens nothing here meanwhile, since the tab reads as missing.
+      const client = indexFor(env, grantCallerOf(ctx));
+      if (client)
+        ctx.waitUntil?.(
+          client
+            .listShareLinks(id)
+            .then(({ links }) =>
+              Promise.all(
+                links.filter((l) => l.tabId === tabId).map((l) => client.revokeShareLink(l.code)),
+              ),
+            )
+            .catch((err: unknown) =>
+              console.warn('[plans] tab links not revoked', { error: String(err) }),
+            ),
+        );
       // A Form tab's link goes with it, and a form whose responses it leaves with nowhere to go stops taking them (its link kept)
       // (docs/specs/030-forms/forms.md "Publishing and the form link").
       // Its form, if it had one, comes off the Inbox and its code stops naming the plan.

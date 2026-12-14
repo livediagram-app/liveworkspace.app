@@ -188,7 +188,7 @@ describe('a team’s Brand, in its Assets folder', () => {
   it('shows a saved logo as the team’s sidebar icon at once (Work Tracker 1766)', async () => {
     const LOGO = `data:image/png;base64,${'A'.repeat(40)}`;
     const teamsHost = host('admin');
-    const teamLogos = vi.fn(async () => ({}));
+    const teamLogos = vi.fn(async () => ({ teams: {}, organisations: {} }));
     Object.assign(teamsHost, { teamLogos });
     // The tab hands the save the kit it holds; this host's save answers it with a logo, as a fresh upload would.
     teamsHost.saveBrandKit = vi.fn(async (_t: string, kit: BrandKit | null) => ({

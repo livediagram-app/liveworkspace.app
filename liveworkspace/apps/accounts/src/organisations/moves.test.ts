@@ -5,7 +5,11 @@ import type { Env } from '../env.ts';
 import { addUser, testD1 } from '../test-d1.ts';
 import { teamsClaim } from '../teams.ts';
 import { sweepNotices, NOTICE_KEEP_MS } from './notices.ts';
-import { closeEmptyOrganisations, EMPTY_ORGANISATION_GRACE_MS } from './shared.ts';
+import {
+  closeEmptyOrganisations,
+  EMPTY_ORGANISATION_GRACE_MS,
+  MAX_TEAMS_PER_ORGANISATION,
+} from './shared.ts';
 
 // Unique organisation names, asking to join and Change Organisation (liveworkspace/docs/specs/003-accounts/
 // organisations.md "Organisation names are unique", "Changing a team's organisation", "Telling people"), over the
@@ -384,6 +388,42 @@ describe('Change Organisation', () => {
         })
       ).body,
     ).toEqual({ error: 'already_in_organisation' });
+  });
+
+  it('approved into a full organisation, moves nothing and leaves every request open', async () => {
+    await as('cy', `/teams/${riders.id}/organisation`, 'POST', { organisationId: jet });
+    // Eve asking to join Riders in Deliveroo, which a move out of Deliveroo would answer: it must stay open too.
+    await db
+      .prepare(
+        `INSERT INTO organisation_request (id, organisationId, kind, teamId, userId, status, createdAt)
+         VALUES ('other-request', ?, 'join_team', ?, ?, 'open', 1)`,
+      )
+      .bind(riders.organisationId, riders.id, PEOPLE.eve.id)
+      .run();
+    // Just Eat Takeaway fills up with copies of Kitchen.
+    const cols = (await db.prepare('PRAGMA table_info(team)').all<{ name: string }>()).results
+      .map((c) => c.name)
+      .filter((c) => c !== 'id');
+    const list = cols.map((c) => `"${c}"`).join(', ');
+    for (let i = 1; i < MAX_TEAMS_PER_ORGANISATION; i++)
+      await db
+        .prepare(`INSERT INTO team (id, ${list}) SELECT ?, ${list} FROM team WHERE id = ?`)
+        .bind(`fill-${i}`, kitchen)
+        .run();
+    const [request] = (await inbox('ada')).requests;
+    const accepted = await as('ada', `/organisations/${jet}/requests/${request.id}/accept`, 'POST');
+    expect(accepted).toEqual({ status: 409, body: { error: 'organisation_team_limit' } });
+    expect((await as('cy', `/teams/${riders.id}/members`)).body.team.organisationId).toBe(
+      riders.organisationId,
+    );
+    expect((await inbox('ada')).requests).toEqual([expect.objectContaining({ id: request.id })]);
+    expect((await inbox('cy')).notices).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: 'request_approved' })]),
+    );
+    const other = await db
+      .prepare("SELECT status FROM organisation_request WHERE id = 'other-request'")
+      .first<{ status: string }>();
+    expect(other?.status).toBe('open');
   });
 
   it('declined, leaves the team where it was', async () => {

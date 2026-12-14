@@ -56,6 +56,11 @@ afterEach(() => setGrantVerifierForTests(null));
 
 // Answers 204, not the 101 the real room sends: node refuses a 1xx Response. REACHING the room is the signal.
 const REACHED_ROOM = 204;
+// Where the room says the item stands for a grant (its put-away gate, Work Tracker 1323): null, still out.
+let putAway: 'archived' | 'trashed' | null = null;
+afterEach(() => {
+  putAway = null;
+});
 function roomEnv() {
   const seen: Request[] = [];
   const env = {
@@ -69,6 +74,7 @@ function roomEnv() {
         },
         // No Community post: a link visitor joins as any link's does.
         community: async () => null,
+        takeGrantStanding: async () => putAway,
       }),
     },
   } as unknown as Env;
@@ -106,6 +112,20 @@ describe('WebSocket upgrade', () => {
     const res = await upgrade(env, `/api/projects/p1/ws?t=${encodeURIComponent(t)}`);
     expect(res?.status).toBe(410);
     expect(seen).toHaveLength(0);
+  });
+
+  it('refuses a grant signed before the plan was archived or trashed, never reaching the room', async () => {
+    for (const [standing, status] of [
+      ['trashed', 410],
+      ['archived', 409],
+    ] as const) {
+      const { env, seen } = roomEnv();
+      putAway = standing;
+      const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit' });
+      const res = await upgrade(env, `/api/projects/p1/ws?t=${encodeURIComponent(t)}`);
+      expect(res?.status, standing).toBe(status);
+      expect(seen, standing).toHaveLength(0);
+    }
   });
 
   it("stamps the grant's signing moment to the millisecond when the index gave one", async () => {

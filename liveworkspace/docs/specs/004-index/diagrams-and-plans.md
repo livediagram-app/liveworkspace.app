@@ -63,7 +63,9 @@ close a loop.
 
 `POST /items/:plan/plan-views` (`PlanViewAsk`: `board`, `filter?`, `name`), an account in person:
 
-1. The person's **read on the plan** (any level, any link they opened); the per-person limit (`plan-view:<person>`).
+1. The person's **read on the whole plan** (any level, any link they opened that is not confined to one tab: a board
+   is drawn, watched and redrawn on a grant for the whole plan, so a tab-scoped link is refused, 403); the per-person
+   limit (`plan-view:<person>`).
 2. liveplanner's door draws the board's **graph** (`op: 'graph'`, the grant at the person's own level).
 3. livediagram's door makes a **new diagram of the person's own** at the top of their library, named `name`, drawn
    from the graph.
@@ -79,7 +81,7 @@ tab instead.
 **Live.** When a card on a watched board changes (made, moved, renamed, done, trashed, a Blocked By link added or
 removed), the plan's room gathers changes for `PLAN_VIEW_SETTLE_MS`, draws each watched view's graph again, and tells
 the index only the views whose graph changed (`POST /app/items/:plan/plan-diagrams`, at most
-`PLAN_VIEWS_PER_PLAN_MAX`). For each view the index checks that its maker still reads the plan and still edits the
+`PLAN_VIEWS_PER_PLAN_MAX`). For each view the index checks that its maker still reads the whole plan and still edits the
 diagram (neither in the Trash), then asks livediagram's door to redraw the tab as the maker: one changeset, so open
 editors see it move and its history holds it. A view whose maker lost either, or whose diagram or tab is gone, answers
 `gone`, and the plan forgets it. Never polled: a change no one made draws nothing.
@@ -133,15 +135,16 @@ ones a person drew (make-plan-cards.md "Changes to the plan").
 
 ## Who may
 
-| Who                                           | Make Plan Cards             | View As Diagram                     | Apply a diagram's edit |
-| --------------------------------------------- | --------------------------- | ----------------------------------- | ---------------------- |
-| Editor of the plan (whole plan)               | Yes                         | Yes, with a connected tab           | Yes                    |
-| Participant or Viewer of the plan, a tab link | No (the plan is not listed) | Yes, the diagram opens in a new tab | No (refused, 403)      |
-| Reader of the diagram (any level)             | Yes, into a plan they edit  | n/a                                 | Needs Edit on the plan |
-| Guest, API token, Offline, embed, Community   | No                          | No                                  | No                     |
+| Who                                         | Make Plan Cards             | View As Diagram                     | Apply a diagram's edit |
+| ------------------------------------------- | --------------------------- | ----------------------------------- | ---------------------- |
+| Editor of the plan (whole plan)             | Yes                         | Yes, with a connected tab           | Yes                    |
+| Participant or Viewer of the whole plan     | No (the plan is not listed) | Yes, the diagram opens in a new tab | No (refused, 403)      |
+| A link to one tab of the plan               | No (the plan is not listed) | No (refused, 403)                   | No (refused, 403)      |
+| Reader of the diagram (any level)           | Yes, into a plan they edit  | n/a                                 | Needs Edit on the plan |
+| Guest, API token, Offline, embed, Community | No                          | No                                  | No                     |
 
 A diagram drawn from a plan is the maker's own item: who else reads it is the diagram's own sharing, as for any file
-someone makes from what they can read. Its live redraws stop the moment its maker can no longer read the plan.
+someone makes from what they can read. Its live redraws stop the moment its maker can no longer read the whole plan.
 
 ## Limits
 

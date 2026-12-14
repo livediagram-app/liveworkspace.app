@@ -17,7 +17,9 @@ retention ideas (the owner's direction, 2026-11-15). They are on every tier.
 **With Pro on** ([subscription.md](../019-subscription/subscription.md) "Tiers and limits") the item's owner's tier sets
 how much is kept: on Free the latest five, each for 7 days from when it was taken; on Pro and Pro for Teams the latest
 50, with no age limit. A snapshot past its 7 days is dropped the next time the item's snapshots are listed or one is
-taken, never while a revert to it is running. With Pro off nothing changes: the latest five, kept until pushed out.
+taken, never while a revert to it is running. A rule's Take Snapshot and Revert to Snapshot keep the same count as a
+person's, from the owner the item's room names (`ruleSnapshotKeep`), so a rule never cuts a Pro item's fifty to five.
+With Pro off nothing changes: the latest five, kept until pushed out.
 
 While the item's owner's tier cannot be learnt (the item names no owner to the app, or the subscription service
 cannot say), nothing is dropped for its age and the latest **five** are kept, as on Free: not knowing never gives an
@@ -194,7 +196,10 @@ make sure of it:
   one it saw on every request about that item. A write (any method but GET, HEAD and OPTIONS, other than the snapshot
   routes themselves) that names an older generation is refused with 409 `snapshot_reverted` before it reaches a
   handler, and the editor reloads on that answer. A request that names no generation (an agent's token, the CLI, an
-  editor loaded before this shipped) is not fenced.
+  editor loaded before this shipped) is not fenced. The editor never learns a generation from the snapshot routes'
+  own answers: they carry no content, so the page that reverted still holds the item from before the revert, and a
+  save it still owed (in flight, retrying, or sent by the unload flush as it reloads) is fenced like anyone else's,
+  never written over the reverted item.
 - **Revisions move forward.** A draft an editor kept of unsaved work is put back only while the stored tab is still at
   the draft's revision, and the revert moved every tab past it, so no draft is replayed over a reverted tab.
 - **Sessions end.** Closing every socket stops live operations on the old content reaching the room; the editor

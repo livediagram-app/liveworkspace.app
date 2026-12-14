@@ -85,7 +85,11 @@ export const handlers = {
     await paintBadge(view.count);
     return view;
   },
-  markRead: (arg: Parameters<typeof inbox.markRead>[0]) => inbox.markRead(arg),
+  markRead: async (arg: Parameters<typeof inbox.markRead>[0]) => {
+    const view = await inbox.markRead(arg);
+    await paintBadge(view.count);
+    return view;
+  },
   reply: (arg: Parameters<typeof inbox.reply>[0]) => inbox.reply(arg),
 
   open: async (arg: { url: string }, sender) =>

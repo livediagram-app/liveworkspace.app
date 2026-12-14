@@ -133,4 +133,28 @@ describe('the server says the mistake before the schema check', () => {
       ),
     ).resolves.toMatchObject({ name: 'X' });
   });
+
+  // A key far from any was stripped by the schema without a word; a misspelt scope ran the call on every tab.
+  it('refuses a key no tool field is, after the repairs, rather than dropping it', async () => {
+    await expect(
+      server.validateToolInput(
+        tool,
+        { name: 'X', tabs: [{ name: 'A', graph }], somethingElse: 1 },
+        'create_document',
+      ),
+    ).rejects.toThrow(/^"somethingElse" is not an argument of this tool, so nothing was done/);
+    // A top-level graph is still put in its tab first (input-repair.ts), so it is not refused as unknown.
+    await expect(
+      server.validateToolInput(tool, { name: 'X', graph }, 'create_document'),
+    ).resolves.toMatchObject({ name: 'X' });
+    await expect(
+      server.validateToolInput(
+        server._registeredTools['style_document'],
+        { documentId: 'd', tab: 't1', theme: 'ocean' },
+        'style_document',
+      ),
+    ).rejects.toThrow(
+      /^"tab" is not an argument of this tool, so nothing was done; did you mean "tabId"\?/,
+    );
+  });
 });

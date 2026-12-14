@@ -5,7 +5,7 @@
 
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resetOwnPictureForTests, setOwnPicture } from '@/lib/own-picture';
+import { resetOwnPictureForTests, setOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import { SETTINGS_CATEGORIES, type SettingsIdentityRowSpec } from './settings-catalogue';
 
 const auth = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));

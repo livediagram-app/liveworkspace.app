@@ -202,6 +202,11 @@ and the next save from anybody repairs it.
   such a comment
   with the name the room saw it posted under, leaves its author id empty, and
   lets the author's own save (the only copy carrying their id) claim it. A
+  claim takes the author id only: the words and the time stay as the room
+  credited them, since the id on a saved copy is the saver's to write and a
+  claim proves nothing more. A claimed comment stays
+  `roomCredited`, so its words stay locked after the claim too: no later save, and no
+  edit-own over REST (`403 room_credited`), changes them. A
   comment that already has an author id is never re-claimed.
 - **Ops sent while the socket is down are held, not dropped.** The room
   client keeps an outbox of project ops (bounded at 500)
@@ -386,3 +391,15 @@ saved yet (`keepUnsavedTabChanges`, judged against the save baseline as it was b
 not yet saved stays, after the tab it followed, and a tab deleted here and not yet saved stays deleted. Replacing the
 screen with the list would drop a new tab before its first save, and bring a deleted one back as an empty tab
 whose next save empties the real tab for everyone. The baseline takes the list as it is.
+
+A list that is already saved can still cross another. When one editor adds or deletes a tab while another renames or
+moves one, each `project-meta` op leaves before the other arrives, and each lists the tabs as its sender had them, so the
+later one used to drop the new tab from the screens that had it, or bring the deleted one back as an empty
+placeholder, and the screens no longer agreed on which tabs there were. So an editor's list op also names the tabs its
+save added and deleted (`added`, `removed`, from the save baseline), and a receiver changes which tabs it holds by
+those alone (`settlePeerTabList`, `@liveworkspace/workbench/lib/peer-tab-list`, applied in `applyRoomOpToTabs` to
+the screen and the baseline alike): a tab the list names that is not held here comes in only when the sender added
+it, and a tab held here that the list leaves out goes only when the sender removed it, kept after the tab before it.
+Every screen then ends with the same tabs. Their order still follows each screen's last list, so two moves that cross
+can leave two screens in a different order until the next list. A list without both fields (an older editor, a list
+the room or a resync makes from the stored project) is taken as it is (`room-op-apply.tab-list.test.ts`).

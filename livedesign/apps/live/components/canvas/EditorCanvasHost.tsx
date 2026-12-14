@@ -146,7 +146,11 @@ export function EditorCanvasHost() {
     focusPage: (pageId) => pagesMode?.focusPage(pageId),
   });
   // A pointer note's tip handle (docs/specs/009-elements/pointer-note.md).
-  const { setPointerTip } = usePointerNoteSetters(commitElements, activeTab.elements);
+  const { setPointerTip } = usePointerNoteSetters(
+    commitElements,
+    activeTab.elements,
+    activeTab.layers,
+  );
   // Open, or about to open (its code still loading): either way the tab's first page waits. Closed for the tab (the
   // ×, an explicit blank), it is not open, and the page is drawn to ask its kind (start-diagramming.md "The first page").
   const templateStartOpen = useTemplateStartOpen();
@@ -301,6 +305,7 @@ export function EditorCanvasHost() {
               previewDrawnArrow={(intent, startX, startY, endX, endY) =>
                 drawnArrowAsShown(intent, startX, startY, endX, endY, {
                   elements: activeTab.elements,
+                  layers: activeTab.layers,
                   theme: activeTheme,
                   styleNewElement,
                   surface,

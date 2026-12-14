@@ -49,7 +49,7 @@ import {
   svgRichWrappedLabel,
   svgWrappedLabel,
 } from '@liveworkspace/element-model/svg-render-labels';
-import { svgWordmarkLabel } from './svg-render-wordmark';
+import { svgWordmarkLabel, withLabelDecoration } from './svg-render-wordmark';
 import { hasWordmarkType } from '@liveworkspace/element-model/wordmark';
 import type { BoxedElement } from './index';
 import { shadowFilterId, supportsShadow } from '@liveworkspace/element-model/shadow';
@@ -355,7 +355,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               wrapLabel(
                 label.text,
                 label.maxWidth,
-                labelMeasure(label.size, label.bold, label.italic, label.fontFamily),
+                labelMeasure(label.size, label.bold, label.italic, label.fontFamily, label.weight),
                 !(el.type === 'shape' && el.shape === 'icon'),
               ),
               label.x,
@@ -367,6 +367,8 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               label.italic,
               label.valign,
               label.fontFamily,
+              // A box label paints in the canvas's medium weight (ExportLabel.weight).
+              label.weight && !label.bold ? { weight: label.weight } : undefined,
             );
-  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr}</g>`;
+  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr && !label?.runs ? withLabelDecoration(labelStr, el) : labelStr}</g>`;
 }

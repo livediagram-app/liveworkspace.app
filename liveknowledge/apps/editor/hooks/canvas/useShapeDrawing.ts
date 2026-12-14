@@ -139,7 +139,11 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
         startY,
         endX,
         endY,
-        { elements: activeTab.elements, theme: getTheme(activeTab.theme) },
+        {
+          elements: activeTab.elements,
+          layers: activeTab.layers,
+          theme: getTheme(activeTab.theme),
+        },
         styleNewElement,
       );
       commit((els) => [...els, arrow]);

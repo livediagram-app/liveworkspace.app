@@ -144,8 +144,8 @@ export function useTemplateFlow(opts: {
               })()),
           ...overrides,
         };
-        // A blank infographic's page starts on the theme's default background, as an added page.
-        const themed = withBlankPageThemed(landed, kind, theme);
+        // The template's pages carried to the tab's theme.
+        const themed = withBlankPageThemed(landed, theme);
         return { landed: themed, followers: templateFollowerTabs(themed, followers, overrides) };
       }),
     );

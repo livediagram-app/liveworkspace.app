@@ -13,6 +13,7 @@ import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { boundsOfElements } from '@liveworkspace/workbench/lib/changeset-reveals';
 import { aiDrawPanelBox } from '@/lib/reveal-frame';
 import { fitPadding } from '@/lib/tab-fit-view';
+import { takeTemplateLanding } from '@/lib/template-landing';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorSelectionSlice } from './useEditorSelection';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
@@ -56,6 +57,7 @@ export function useEditorFollowing({
     isCentredOn,
     fitToScreen,
     landOnTab,
+    landOnTemplate,
     viewport,
   } = fromViewport;
 
@@ -84,12 +86,25 @@ export function useEditorFollowing({
   // we take the canvas back. View-role visitors can both follow and be
   // followed — it mutates nothing, and the audience on a view link is exactly
   // who most needs it.
+  // A tab we are about to land on already aimed, so the tab-entry fit-to-screen leaves it alone (it runs a frame
+  // later and would otherwise snap the view straight back off where it was aimed).
+  const skipTabFitRef = useRef<string | null>(null);
+  // Following someone onto another tab lands on their view: the entry fit would move it, which the follow reads as a
+  // gesture of our own and ends (docs/specs/012-collaboration/follow-me-viewport.md). Stable, as useFollowMe applies
+  // a view again whenever it changes.
+  const followTab = useCallback(
+    (tabId: string) => {
+      skipTabFitRef.current = tabId;
+      setActiveId(tabId);
+    },
+    [setActiveId],
+  );
   const followMe = useFollowMe({
     remoteViewports,
     livePresenceIds: livePresence.map((p) => p.id),
     activeId,
     viewport,
-    onFollowTab: setActiveId,
+    onFollowTab: followTab,
     onNotice: (message) => toast.info(message),
     followerIds,
     nameOf: (id) => livePresence.find((p) => p.id === id)?.name ?? 'Someone',
@@ -104,7 +119,6 @@ export function useEditorFollowing({
   // A tab we are about to land on already aimed, so the tab-entry
   // fit-to-screen below leaves it alone (it runs a frame later and would
   // otherwise snap the view straight back off the element).
-  const skipTabFitRef = useRef<string | null>(null);
 
   // Bring Focus (docs/specs/012-collaboration/bring-focus.md): the invitation somebody else's press leaves on
   // screen, and what taking it does. Placed after the viewport because taking
@@ -171,7 +185,10 @@ export function useEditorFollowing({
     fitToScreen: () => {
       // An embed shows the whole canvas, fitted to its frame, never a phone's focus on one element: a narrow frame is
       // not a phone (liveworkspace/docs/specs/004-index/live-embeds.md "The frame", Work Tracker 1386).
+      // A template that has just landed opens on its own view (lib/template-landing.ts); the mark is spent here.
+      const template = takeTemplateLanding(activeId);
       if (embedMode) fitToScreen();
+      else if (template) landOnTemplate();
       else landOnTab();
       focusLanding.afterTabFit(activeId);
     },

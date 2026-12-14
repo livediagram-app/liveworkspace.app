@@ -488,6 +488,7 @@ export async function runRule(
     const snapshotRun = {
       env: deps.env,
       planId: deps.planId,
+      owner: () => deps.tier?.scope() ?? null,
       rule: { name: rule.name },
       dry: opts.dry === true,
       tally: state.tally,

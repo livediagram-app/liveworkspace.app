@@ -1,3 +1,4 @@
+import { layerSnapTargets } from '@livediagram/document';
 import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { ES_LANES } from '@livediagram/document';
 import { useVoteReviewOpener } from '@liveworkspace/workbench/hooks/canvas/useVoteReviewOpener';
@@ -117,6 +118,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // promise something it can't keep.
   const paletteDrag = usePaletteDragGuides({
     elements,
+    layers: props.tabLayers,
     readZoom,
     wrapperRef,
     insertGate: {
@@ -138,7 +140,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
     // A stamp is placed by the lanes, not sized against edges: no box guides.
     drawDrag: stamp ? null : drawDrag,
     pendingDraw,
-    elements,
+    // What a drawn element lines up with: never a hidden layer (docs/specs/006-document/layers.md "Visibility").
+    elements: layerSnapTargets(elements, props.tabLayers),
     drawHover,
     penPoints,
     snapGuides,

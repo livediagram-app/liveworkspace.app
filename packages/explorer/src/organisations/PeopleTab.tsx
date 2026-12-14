@@ -8,15 +8,19 @@ import { ResponsivePopover, Tooltip } from '@liveworkspace/ui';
 import type { OrganisationPage as Page, OrganisationPerson } from '../data/teams';
 import { FindField } from '../ui/FindField';
 import { MUTED } from '../ui/classes';
+import { UploadIcon } from '../ui/icons';
 import { SECONDARY_BUTTON } from './styles';
 import { OrgList, OrgRow, StatusPill, Tile } from './org-list';
 
 export function PeopleTab({
   page,
   onAdmin,
+  onImport,
 }: {
   page: Page;
   onAdmin: (person: OrganisationPerson, admin: boolean) => Promise<void>;
+  /** Import From CSV (organisations.md "Importing people from a CSV"): its admins', who alone see this tab. */
+  onImport?: () => void;
 }) {
   const [find, setFind] = useState('');
   const needle = find.trim().toLowerCase();
@@ -30,12 +34,25 @@ export function PeopleTab({
   );
   return (
     <div className="flex flex-col gap-4">
-      <FindField
-        label="Find a person"
-        value={find}
-        onChange={setFind}
-        className="w-64 max-sm:w-full"
-      />
+      <div className="flex items-center justify-between gap-2">
+        <FindField
+          label="Find a person"
+          value={find}
+          onChange={setFind}
+          className="w-64 max-sm:min-w-0 max-sm:flex-1"
+        />
+        {onImport ? (
+          <button
+            type="button"
+            className={`${SECONDARY_BUTTON} shrink-0`}
+            onClick={onImport}
+            data-import-people-open=""
+          >
+            <UploadIcon size={14} />
+            Import From CSV
+          </button>
+        ) : null}
+      </div>
       <OrgList
         label="People"
         data-organisation-people=""

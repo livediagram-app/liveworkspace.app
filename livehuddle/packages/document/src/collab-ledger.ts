@@ -339,13 +339,21 @@ export function mergeLedgerIntoTab(tab: Tab, ledger: TabLedger, since: number): 
 }
 
 // A Participant's answers into the STORED tab (docs/specs/013-workspace/share-roles.md "Integrity"): the room
-// writes a Participant's comment reactions, notice board notes, Timer presses and arcade scores itself, since a Participant never
+// writes a Participant's comment reactions, notice board notes, Timer presses, arcade scores and gathering piece acts
+// (a chess move, a burst, a watering) itself, since a Participant never
 // saves a whole tab (a clock is the latest press, so re-applying it is a no-op). Only those are taken from the ledger, every one the room holds (they are idempotent: a reaction is the latest
 // per person, a pin whose id the board holds is a no-op, and an unpin follows its pin in the room's order, checked
 // against the stored note's signer); the rest of a thread stays with an Editor's save. `since` is the room position
 // the last write went through: only what came after is applied, so a pin refused on a full board is never written
-// later, once the board has room (0, after the room slept: every one, as before).
-export function mergeLedgerAnswersIntoTab(tab: Tab, ledger: TabLedger, since = 0): Tab {
+// later, once the board has room (0, after the room slept: every one, as before). A gathering piece's acts apply
+// only past `playSince` as well: a garden keeps its last few visits' ids and the ledger more, so an act the stored
+// garden counted long ago would count again (the room passes where it stood when its first answer since waking came).
+export function mergeLedgerAnswersIntoTab(
+  tab: Tab,
+  ledger: TabLedger,
+  since = 0,
+  playSince = since,
+): Tab {
   const elements: Record<string, ElementLedger> = {};
   for (const [id, entry] of Object.entries(ledger.elements)) {
     const reacts = entry.comments?.reacts;
@@ -354,16 +362,25 @@ export function mergeLedgerAnswersIntoTab(tab: Tab, ledger: TabLedger, since = 0
     const arcade = entry.arcade;
     // A Whiteboard's marks are a Participant's answers too (whiteboard.md "Share roles").
     const board = entry.board;
-    if (!reacts && !notes && !timer && !arcade && !board) continue;
+    const play = playPast(entry.play, playSince);
+    if (!reacts && !notes && !timer && !arcade && !board && !play) continue;
     elements[id] = {
       ...(reacts ? { comments: { adds: {}, removes: {}, reacts } } : {}),
       ...(notes ? { notes } : {}),
       ...(timer ? { timer } : {}),
       ...(arcade ? { arcade } : {}),
       ...(board ? { board } : {}),
+      ...(play ? { play } : {}),
     };
   }
   return mergeLedgerIntoTab(tab, { elements }, since);
+}
+
+// A gathering piece's acts sequenced past `since`, or none.
+function playPast(play: ElementLedger['play'], since: number): ElementLedger['play'] {
+  if (!play) return undefined;
+  const acts = Object.entries(play.acts).filter(([, e]) => e.seq > since);
+  return acts.length > 0 ? { acts: Object.fromEntries(acts) } : undefined;
 }
 
 // The note pins and unpins the saver hadn't seen, in the room's order, each through `applyElementDelta`: a pin on

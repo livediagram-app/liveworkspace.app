@@ -1,5 +1,5 @@
 import { deflateRawSync } from 'node:zlib';
-import type { StoredDocument, StoredTab } from './stored';
+import type { StoredDocument, StoredTab } from '@liveworkspace/e2e-kit/stored';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';

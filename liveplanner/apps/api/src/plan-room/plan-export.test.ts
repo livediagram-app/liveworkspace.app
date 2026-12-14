@@ -197,6 +197,60 @@ describe('GET /api/internal/items/:id/export?format=csv', () => {
   });
 });
 
+// docs/specs/013-workspace/tab-scoped-share-links.md: a Sheet read for a tab-scoped reader (the index names its tab as
+// `scope`) works its card formulas out over the cards that tab shows, as the reader's own editor does, never the
+// plan's other cards: through the sheet-range door and the plan-records door alike.
+describe('a Sheet read for a tab-scoped reader', () => {
+  it('counts only the cards its tab shows', async () => {
+    const { db, plan, tab } = await arrange();
+    await plan('A');
+    await tab('A', { id: 't1', name: 'Work', kind: 'board', elements: [board('b1', 'Kanban')] }, 0);
+    await tab(
+      'A',
+      { id: 't2', name: 'Budget', kind: 'sheet', elements: [sheetEl('s1', 'sheet0001')] },
+      1,
+    );
+    await insertItems(db.env, 'A', [
+      card('card1', 1, { title: 'Secret one', status: 'todo' }),
+      card('card2', 2, { title: 'Secret two', status: 'done' }),
+    ]);
+    const sheet = typedSheet('sheet0001', 't2', 'Costs', { A1: '=CARDCOUNT()' });
+    await db.env.PLAN_DB.batch(insertSheetStatements(db.env, 'A', sheet, 5));
+    const post = (door: string, body: unknown) =>
+      handleInternalItems(
+        new Request(`https://api.test/api/internal/items/A/${door}`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer index-key', 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+        db.env,
+      );
+    const range = async (scope?: string) => {
+      const res = await post('sheet-range', {
+        sheetId: 'sheet0001',
+        a1: 'A1:B1',
+        ...(scope ? { scope } : {}),
+      });
+      expect(res.status).toBe(200);
+      const { table } = await res.json<{ table: { series: { values: number[] }[] } }>();
+      return table.series[0]!.values;
+    };
+    expect(await range()).toEqual([2]);
+    expect(await range('t2')).toEqual([0]);
+    const rows = async (scope?: string) => {
+      const res = await post('plan-records', {
+        kind: 'rows',
+        sheetId: 'sheet0001',
+        ...(scope ? { scope } : {}),
+      });
+      expect(res.status).toBe(200);
+      return (await res.json<{ fields: string[] }>()).fields;
+    };
+    expect(await rows()).toEqual(['2']);
+    expect(await rows('t2')).toEqual(['0']);
+  });
+});
+
 describe('GET /api/internal/items/:id/export?format=comments', () => {
   it('answers every thread on the tabs, then every card thread, with real author ids, oldest first', async () => {
     const { db, get, plan, tab } = await arrange();

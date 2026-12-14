@@ -121,6 +121,22 @@ describe('readPlantUml speed', () => {
     60_000,
   );
 
+  it('stops reading a deeply nested activity once it is past the graph cap', () => {
+    // Each endif carried every branch end of the ifs inside it: 40,000 nested ifs (880 KB) took 4.6 s, only for the
+    // graph to be refused as too large.
+    const depth = 40_000;
+    const text = uml([
+      'start',
+      ...range(depth).map(() => 'if (a) then (y)'),
+      ':x;',
+      ...range(depth).map(() => 'endif'),
+    ]);
+    let read: ReturnType<typeof readPlantUml> | undefined;
+    expect(cpuMsOf(() => (read = readPlantUml(text)))).toBeLessThan(cpuBudgetMs(300));
+    expect(read).toMatchObject({ ok: false });
+    if (read && !read.ok) expect(read.error).toContain('too large');
+  });
+
   // Lines a backtracking pattern would stall on: each must still read in linear time.
   it.each([
     ['spaces', `A${' '.repeat(50_000)}-> B`],

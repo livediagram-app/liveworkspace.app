@@ -4,7 +4,8 @@
 // service, which checks the state, redeems the code and keeps the sealed refresh token; then the browser goes back to
 // the page the connect started from, with Settings open on Cloud Sync. A cancel at Google comes back the same way,
 // calmly. A consent from another Google account than the one Cloud Sync uses asks first (Switch Google Account?). A
-// connect started on the welcome goes back to its Connect step when it fails, which says so there.
+// connect started on the welcome goes back to its Connect step when it fails, which says so there. Its wait screen
+// (drive.md "The wait screens") carries on the connect's steps from /drive/connect: saving, then back.
 import { useEffect, useState } from 'react';
 import { withDriveOutcome } from '@liveworkspace/drive/client';
 import { driveClient } from '@/lib/drive/client';
@@ -17,17 +18,19 @@ import {
   takeConsent,
   type ConnectedView,
 } from '@/lib/drive/pages';
+import { CONNECT_AT, connectSteps, type WaitAt } from '@/lib/drive/progress';
 import { workspaceOrigin } from '@/lib/explorer/page-app';
 import { WELCOME_PATH } from '@/lib/onboarding';
 import {
   DriveMessage,
   DriveShell,
-  DriveWorking,
   PrimaryLink,
+  SecondaryLink,
   SignInFirst,
   useHere,
   useSignedIn,
 } from './DrivePage';
+import { DriveWait, useSlow } from './DriveProgress';
 import { DriveSwitchDialog } from './DriveSwitchDialog';
 
 // Google's way back is read once per address: React may run an effect twice in development, and the session settling
@@ -35,7 +38,21 @@ import { DriveSwitchDialog } from './DriveSwitchDialog';
 // cancel to the Explorer over the first's way back (Work Tracker 1776); a code redeems once.
 const handled = new Set<string>();
 
-type Step = { kind: 'working' } | ConnectedView;
+// The remembered return page, taken once per address (taking it empties the tab's store) and kept for every render
+// after: the wait screen names it from the first paint, and the redeem's effect reads the same.
+const taken = new Map<string, string | null>();
+function rememberedFor(search: string): string | null {
+  if (!taken.has(search)) {
+    taken.set(
+      search,
+      takeConsent(() => sessionStorage, connectedQuery(search).state),
+    );
+  }
+  return taken.get(search) ?? null;
+}
+
+// `done`: connected, the browser on its way back.
+type Step = { kind: 'working' } | { kind: 'done' } | ConnectedView;
 
 const FAILED_BODY: Record<Extract<ConnectedView, { kind: 'failed' }>['reason'], string> = {
   invalid_state:
@@ -50,6 +67,7 @@ export function DriveConnectedPage() {
   const here = useHere();
   const signedIn = useSignedIn();
   const [step, setStep] = useState<Step>({ kind: 'working' });
+  const remembered = here ? rememberedFor(here.search) : null;
 
   useEffect(() => {
     if (!here) return;
@@ -59,7 +77,6 @@ export function DriveConnectedPage() {
     if (handled.has(here.search)) return;
     handled.add(here.search);
     const origin = workspaceOrigin();
-    const remembered = takeConsent(() => sessionStorage, query.state);
     const plan = planConnected(query, remembered, origin);
     if (plan.kind === 'leave') {
       // Replaces this page, so Back never lands on a spent code.
@@ -73,19 +90,30 @@ export function DriveConnectedPage() {
       const view = connectedView(result, remembered ?? defaultReturn(origin), (to) =>
         isWelcomeReturn(to, WELCOME_PATH),
       );
-      if (view.kind === 'leave') window.location.replace(view.to);
-      else setStep(view);
+      if (view.kind !== 'leave') {
+        setStep(view);
+        return;
+      }
+      // Connected: the last step is the page leaving. A failure the welcome says leaves the same way.
+      if (result.ok && result.data.outcome === 'connected') setStep({ kind: 'done' });
+      window.location.replace(view.to);
     });
     // Read once: the address and who is here, as the page opens.
-  }, [here, signedIn]);
+  }, [here, signedIn, remembered]);
 
   const explorer = defaultReturn(workspaceOrigin());
   const query = here ? connectedQuery(here.search) : null;
   // An address with neither a cancel nor a code and its state.
   const invalid = query !== null && !query.error && (!query.code || !query.state);
-  return (
-    <DriveShell>
-      {invalid ? (
+  const cancelled = query?.error != null;
+  const signInFirst = signedIn === 'out' && here !== null && !cancelled;
+  // Only the save is waited on here; the dialog waits on the person, not a call.
+  const slow = useSlow(
+    step.kind === 'working' && !invalid && !signInFirst && !cancelled ? 'save' : null,
+  );
+  if (invalid) {
+    return (
+      <DriveShell>
         <DriveMessage
           state="invalid"
           title="Nothing to connect here"
@@ -93,34 +121,85 @@ export function DriveConnectedPage() {
         >
           <PrimaryLink href={explorer}>Go to Cloud Sync</PrimaryLink>
         </DriveMessage>
-      ) : signedIn === 'out' && here && !query?.error ? (
+      </DriveShell>
+    );
+  }
+  if (signInFirst) {
+    return (
+      <DriveShell>
         <SignInFirst
           here={here.path}
           title="Sign in to connect Google Drive"
           body="Google Drive connects to your liveworkspace account. We’ll bring you right back."
         />
-      ) : step.kind === 'failed' ? (
-        <DriveMessage
-          state="failed"
+      </DriveShell>
+    );
+  }
+  const back =
+    (step.kind === 'failed' || step.kind === 'switch' ? step.returnTo : remembered) ?? explorer;
+  const toWelcome = isWelcomeReturn(back, WELCOME_PATH);
+  const steps = connectSteps(toWelcome);
+  const backLabel = toWelcome ? 'Back to the welcome' : 'Back to Cloud Sync';
+  // A cancel at Google is already on its way back, from the Google step.
+  const where: WaitAt = cancelled
+    ? { at: CONNECT_AT.google, status: 'run' }
+    : step.kind === 'done'
+      ? { at: CONNECT_AT.back, status: 'done' }
+      : step.kind === 'failed'
+        ? { at: CONNECT_AT.save, status: 'fail' }
+        : { at: CONNECT_AT.save, status: slow ? 'slow' : 'run' };
+  return (
+    <DriveShell wait>
+      {step.kind === 'failed' ? (
+        <DriveWait
+          scene={{ kind: 'connect' }}
+          steps={steps}
+          where={where}
           title="Google Drive couldn’t be connected"
           body={FAILED_BODY[step.reason]}
-        >
-          <PrimaryLink href={step.returnTo}>Back to Cloud Sync</PrimaryLink>
-        </DriveMessage>
-      ) : step.kind === 'switch' ? (
-        <>
-          <DriveWorking text="Connecting Google Drive…" />
-          <DriveSwitchDialog
-            client={driveClient}
-            onSwitched={() => window.location.replace(withDriveOutcome(step.returnTo, 'connected'))}
-            // The connection is as it was: neither connected nor cancelled.
-            onKept={() => window.location.replace(step.returnTo)}
-            cloudSyncHref={step.returnTo}
-          />
-        </>
+          actions={<PrimaryLink href={step.returnTo}>Back to Cloud Sync</PrimaryLink>}
+        />
+      ) : step.kind === 'done' ? (
+        <DriveWait
+          scene={{ kind: 'connect' }}
+          steps={steps}
+          where={where}
+          title="Google Drive is connected"
+          body={
+            toWelcome
+              ? 'Taking you back to the welcome.'
+              : 'Taking you back to Cloud Sync, where your first copy to Drive begins.'
+          }
+        />
       ) : (
-        <DriveWorking text="Connecting Google Drive…" />
+        <DriveWait
+          scene={{ kind: 'connect' }}
+          steps={steps}
+          where={where}
+          title="Connecting Google Drive"
+          body={
+            cancelled
+              ? 'Going back to where you started.'
+              : slow
+                ? 'This is taking longer than usual. Google can be slow to answer, and it’s still going.'
+                : 'Saving the connection and checking which Google account it is.'
+          }
+          // Never Try again here: a code redeems once.
+          actions={slow ? <SecondaryLink href={back}>{backLabel}</SecondaryLink> : undefined}
+        />
       )}
+      {step.kind === 'switch' ? (
+        <DriveSwitchDialog
+          client={driveClient}
+          onSwitched={() => {
+            setStep({ kind: 'done' });
+            window.location.replace(withDriveOutcome(step.returnTo, 'connected'));
+          }}
+          // The connection is as it was: neither connected nor cancelled.
+          onKept={() => window.location.replace(step.returnTo)}
+          cloudSyncHref={step.returnTo}
+        />
+      ) : null}
     </DriveShell>
   );
 }

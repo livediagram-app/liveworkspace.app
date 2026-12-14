@@ -5,6 +5,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { serverIdentity } from '@liveworkspace/mcp-kit/listing';
+import { refuseUnknownKeys } from '@liveworkspace/mcp-kit/unknown-keys';
 import {
   elementSchemaDoc,
   SCHEMA_RESOURCE_URI,
@@ -36,6 +37,8 @@ export function buildServer(env: Env): McpServer {
   // The interactive view's page (docs/specs/015-api/mcp-server.md "Interactive view (MCP Apps)").
   registerViewPage(server, env);
   registerTools(server, env);
+  // A key a tool does not take is refused, never dropped (docs/specs/015-api/mcp-server.md "Unknown arguments refused").
+  refuseUnknownKeys(server);
   registerPrompts(server);
   return server;
 }

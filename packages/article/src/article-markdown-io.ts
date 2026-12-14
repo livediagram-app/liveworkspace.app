@@ -20,6 +20,7 @@ import {
   fenceOpening,
   isTableRow,
   parseMarkdownBlocks,
+  CELL_BREAK_TAG,
   SPACE_REF,
   spaceWrapped,
   takeFootnoteDefinitions,
@@ -107,7 +108,7 @@ function fenceTracker(): (line: string) => boolean {
       return true;
     }
     open = fenceOpening(line);
-    return open > 0;
+    return open !== 0;
   };
 }
 
@@ -174,9 +175,10 @@ export function articleFromMarkdown(
   for (const line of lines) {
     // A table's rows are cells, not one paragraph: a long table is bounded by the table's own caps.
     // A written `&#32;` is one space of the block's text, so kept edge spaces never make a block read back too long.
-    paragraph = line.trim() && !isTableRow(line) ? paragraph + textLength(line) + 1 : 0;
-    if (paragraph > MAX_ARTICLE_BLOCK_TEXT) return { tooLong: true };
     const fenced = fence(line);
+    // Code is cut into blocks that fit as it is read (parseMarkdownBlocks), so its lines count towards no paragraph.
+    paragraph = line.trim() && !fenced && !isTableRow(line) ? paragraph + textLength(line) + 1 : 0;
+    if (paragraph > MAX_ARTICLE_BLOCK_TEXT) return { tooLong: true };
     const bare = line.trim();
     const zone = fenced ? null : ZONE_LINE.exec(bare);
     if (zone) {
@@ -264,6 +266,32 @@ function runMarkdown(run: ArticleRun, lead = '', tail = ''): string {
   return lead + out + tail;
 }
 
+// Whether two runs are written with the same Markdown marks: what tells them apart (a colour, a highlight, a margin
+// note) is not written.
+const sameWrittenMarks = (a: ArticleRun, b: ArticleRun): boolean =>
+  a.fn === undefined &&
+  b.fn === undefined &&
+  !!a.code === !!b.code &&
+  !!a.b === !!b.b &&
+  !!a.i === !!b.i &&
+  !!a.s === !!b.s &&
+  a.href === b.href &&
+  pageOfRun(a) === pageOfRun(b);
+
+/** Neighbouring runs written with the same marks joined into one: two code spans side by side (`a``b`) read back as
+ *  one span holding the backticks, so code that was part highlighted or part commented came back with "``" in it. */
+function writtenRuns(runs: readonly ArticleRun[]): readonly ArticleRun[] {
+  if (runs.length < 2) return runs;
+  const out: ArticleRun[] = [];
+  for (const run of runs) {
+    const last = out[out.length - 1];
+    if (last && sameWrittenMarks(last, run))
+      out[out.length - 1] = { ...last, text: last.text + run.text };
+    else out.push(run);
+  }
+  return out;
+}
+
 // Emphasis markers wrap the run's own text, so a run whose text starts or ends in a space keeps the
 // space outside them (`**bold** text`, never `**bold **text`, which CommonMark does not read as bold). A link keeps
 // it inside its brackets (`[see ](…)`), where CommonMark keeps it: written outside, the space left the link on a
@@ -271,19 +299,41 @@ function runMarkdown(run: ArticleRun, lead = '', tail = ''): string {
 // written raw, it split the heading in two, the text after it read back as a paragraph of its own.
 // A footnote is written as its number, `[^3]`, its note put in `notes` (written after the last block, articleToMarkdown).
 function runsMarkdown(runs: readonly ArticleRun[], notes: NoteList): string {
-  return runs
+  return writtenRuns(runs)
     .map((run) => {
       const fn = run.fn;
       if (fn !== undefined) return Array.from(run.text, () => `[^${notes.add(fn)}]`).join('');
       // Code keeps its edge spaces inside its span (codeSpan pads it so they read back).
       if (pageOfRun(run) || run.code || (!run.b && !run.i && !run.s && !run.href))
         return runMarkdown(run);
-      // trimStart/trimEnd, not `/\s*$/`: that regex retries from every offset, quadratic in spaces.
-      const lead = run.text.slice(0, run.text.length - run.text.trimStart().length);
-      const tail = run.text.slice(run.text.trimEnd().length);
-      const inner = run.text.slice(lead.length, run.text.length - tail.length);
+      // Scanned from each end, not `/\s*$/`: that regex retries from every offset, quadratic in spaces. A held line
+      // break (brokenMarkdown) at the edge is edge white space too, and goes outside even a link's brackets with what
+      // lies beyond it: written inside the marks, `**Note:\` then `**more`, the marks read back as literal asterisks.
+      const text = run.text;
+      let start = 0;
+      let breakEnd = 0;
+      while (start < text.length && isEdgeSpace(text[start]!)) {
+        if (text[start] === LINE_BREAK) breakEnd = start + 1;
+        start++;
+      }
+      let end = text.length;
+      let breakStart = text.length;
+      while (end > start && isEdgeSpace(text[end - 1]!)) {
+        if (text[end - 1] === LINE_BREAK) breakStart = end - 1;
+        end--;
+      }
+      const inner = text.slice(start, end);
       const edge = (space: string) => space.replace(/\n/g, ' ');
-      return inner ? runMarkdown({ ...run, text: inner }, edge(lead), edge(tail)) : edge(run.text);
+      if (!inner) return edge(text);
+      return (
+        edge(text.slice(0, breakEnd)) +
+        runMarkdown(
+          { ...run, text: inner },
+          edge(text.slice(breakEnd, start)),
+          edge(text.slice(end, breakStart)),
+        ) +
+        edge(text.slice(breakStart))
+      );
     })
     .join('');
 }
@@ -291,16 +341,26 @@ function runsMarkdown(runs: readonly ArticleRun[], notes: NoteList): string {
 // A line break inside a table cell, held while the cell's runs are written, then written `<br>`.
 const CELL_BREAK = '\ue010';
 
-// A cell's runs as a pipe table's cell: its bars escaped, a line break as `<br>`. Backslashes are already escaped
-// (escapeText), so a bar is the one character left to escape.
+// The `<` of a `<br>` the cell's text says, held while its runs are written, then written `\<` so it reads back as
+// words, never as a line break.
+const CELL_BR_TEXT = '\ue014';
+
+// A cell's runs as a pipe table's cell: its bars escaped, a line break as `<br>`, a `<br>` in its text as `\<br>`.
+// Backslashes are already escaped (escapeText), so a bar is the one character left to escape.
 const cellMarkdown = (runs: readonly ArticleRun[], notes: NoteList) =>
   runsMarkdown(
-    runs.map((r) => ({ ...r, text: r.text.replace(/\n/g, CELL_BREAK) })),
+    // Code is written as it is (a line break in it as a space, as codeSpan writes one): no escape holds in code.
+    runs.map((r) =>
+      r.code
+        ? r
+        : { ...r, text: r.text.replace(CELL_BREAK_TAG, CELL_BR_TEXT).replace(/\n/g, CELL_BREAK) },
+    ),
     notes,
   )
     .split('|')
     .join('\\|')
-    .replaceAll(CELL_BREAK, '<br>');
+    .replaceAll(CELL_BREAK, '<br>')
+    .replaceAll(CELL_BR_TEXT, '\\<');
 
 /** A table as a pipe table: its header row the header line, or an empty header line when it has
  *  none (which reads back as no header row). */
@@ -322,6 +382,7 @@ const PARAGRAPH_PREFIX: Record<string, string> = { h1: '# ', h2: '## ', h3: '###
 // CommonMark's backslash hard break. Each line it starts is escaped as a block's first line is, so it never reads back
 // as a heading or a list, and opens with `lead`: a quote's `> `, or a list item's indent under its text.
 const LINE_BREAK = '\ue011';
+const isEdgeSpace = (c: string) => c === LINE_BREAK || /\s/.test(c);
 function brokenMarkdown(runs: readonly ArticleRun[], notes: NoteList, lead = ''): string {
   const held = runsMarkdown(
     runs.map((r) => (r.code ? r : { ...r, text: r.text.replace(/\n/g, LINE_BREAK) })),

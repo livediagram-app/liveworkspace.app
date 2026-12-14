@@ -70,8 +70,7 @@ and with the same names as every other picker
 category (`components/start/start-template-items.ts` derives them, so a new template or category needs no change
 there).
 
-Every listed template is in exactly one group, so every one is reachable. Blank Illustration is not offered: Blank
-Infographic is the same empty page, already chosen.
+Every listed template is in exactly one group, so every one is reachable.
 
 **No Recommended.** The start once led with a Recommended group (the template step's short Popular list, two of its
 picks swapped for blanks of a page kind). Retired 2026-11-04: each of its picks already sat in Blank Pages or in its

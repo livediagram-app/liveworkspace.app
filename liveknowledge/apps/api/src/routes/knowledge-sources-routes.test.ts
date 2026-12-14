@@ -238,6 +238,19 @@ describe('the Sources settings', () => {
       1,
     );
     expect(itemsOf(kit)).toEqual([{ item_id: 'h1', state: 'waiting', chunks: 0 }]);
+    // The folder's items are named to its team's people, never through a share link (search-and-ask.md "Sources in
+    // AI Settings").
+    const listed = async (who: Who) =>
+      (
+        await (
+          await kit.call(who, 'GET', '/api/documents/kb/ai/sources')
+        ).json<{
+          items: { itemId: string }[];
+        }>()
+      ).items.map((i) => i.itemId);
+    expect(await listed('editor')).toEqual(['h1']);
+    for (const who of ['viewer', 'link', 'participant'] as Who[])
+      expect(await listed(who)).toEqual([]);
     // No folder again: its name goes with it.
     const none = await kit.call('editor', 'PUT', '/api/documents/kb/ai/sources', {
       folderId: null,

@@ -152,20 +152,67 @@ describe('the Picker’s token', () => {
 
 describe('marks', () => {
   it('says synced, waiting and failed from the rows alone, and nothing for someone not connected', async () => {
-    expect(h.mirror.marks(PERSON)).toEqual({ marks: [] });
+    expect(await h.mirror.marks(PERSON)).toEqual({ marks: [] });
     const a = h.index.addItem({ name: 'A' });
     const folder = h.index.addFolder('F');
     await connected();
-    expect(h.mirror.marks(PERSON).marks).toEqual(
+    expect((await h.mirror.marks(PERSON)).marks).toEqual(
       expect.arrayContaining([
-        { id: a.id, kind: 'item', state: 'synced', notice: null },
+        {
+          id: a.id,
+          kind: 'item',
+          state: 'synced',
+          notice: null,
+          uploadedAt: h.index.items.get(a.id)!.updatedAt,
+        },
         { id: folder.id, kind: 'folder', state: 'synced', notice: null },
       ]),
     );
+    const settled = await h.mirror.marks(PERSON);
+    expect(settled).toMatchObject({ syncing: false, pending: [], pendingTotal: 0 });
+    expect(settled.lastSyncedAt).not.toBeNull();
     h.clock.advance(1000);
     h.index.edit(a.id, {});
     await h.pass();
-    expect(h.mirror.marks(PERSON).marks.find((m) => m.id === a.id)!.state).toBe('waiting');
+    const behind = await h.mirror.marks(PERSON);
+    expect(behind.marks.find((m) => m.id === a.id)!.state).toBe('waiting');
+    // Saved inside the write interval: the next pass writes it, and the answer says when that is due.
+    expect(behind.pending).toEqual([{ id: a.id, app: a.app, name: 'A', change: 'saved' }]);
+    expect(behind.nextPassAt).toBe(h.alarm.at);
+  });
+
+  it('lists what the next pass will write: new, renamed, moved and trashed', async () => {
+    const a = h.index.addItem({ name: 'A' });
+    const b = h.index.addItem({ name: 'B' });
+    const c = h.index.addItem({ name: 'C' });
+    const folder = h.index.addFolder('F');
+    await connected();
+    // The kept picture says what the index holds; the rows what Drive was last written with.
+    const rows = new Map(h.store.rows().map((r) => [r.id, r]));
+    h.store.putRow({ ...rows.get(a.id)!, localName: 'Old' });
+    h.store.putRow({ ...rows.get(b.id)!, parentId: rows.get(folder.id)!.driveFileId });
+    const kept = h.store.keptPicture();
+    const items = [...kept.items.values()].filter((i) => i.id !== c.id);
+    items.push({ ...kept.items.get(a.id)!, id: 'fresh', name: 'Fresh' });
+    const trash = [{ id: c.id, app: c.app, name: 'C', trashedAt: 1 }];
+    h.store.keepPicture({ items, trash }, h.store.pictureState()!);
+    const answer = await h.mirror.marks(PERSON);
+    expect(new Map(answer.pending!.map((p) => [p.id, p.change]))).toEqual(
+      new Map([
+        [a.id, 'renamed'],
+        [b.id, 'moved'],
+        [c.id, 'trashed'],
+        ['fresh', 'new'],
+      ]),
+    );
+    // The new one carries a mark already, before its first write.
+    expect(answer.marks.find((m) => m.id === 'fresh')).toEqual({
+      id: 'fresh',
+      kind: 'item',
+      state: 'waiting',
+      notice: null,
+      uploadedAt: null,
+    });
   });
 });
 
@@ -178,14 +225,16 @@ describe('adopting a folder liveworkspace can’t see', () => {
     h.google.userMove(h.fileOf(a.id)!.id, unseen);
     h.clock.advance(60_000);
     await h.pass();
-    expect(h.mirror.marks(PERSON).marks.find((m) => m.id === a.id)!.notice).toBe('unseen_folder');
+    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.notice).toBe(
+      'unseen_folder',
+    );
     h.google.grantAccess(GOOGLE_USER, unseen);
     expect(await h.mirror.adopt(PERSON, unseen, a.id)).toEqual({ ok: true });
     const made = [...h.index.folders.values()].find((f) => f.name === 'Private')!;
     expect(made.parentId).toBe(work.id);
     expect(h.index.items.get(a.id)!.folderId).toBe(made.id);
     expect(h.google.get(unseen)!.appProperties).toEqual({ lwFolderId: made.id, lwOrigin: ORIGIN });
-    expect(h.mirror.marks(PERSON).marks.find((m) => m.id === a.id)!.notice).toBeNull();
+    expect((await h.mirror.marks(PERSON)).marks.find((m) => m.id === a.id)!.notice).toBeNull();
     // Nothing moves on the next pass: Drive and liveworkspace agree.
     await h.pass();
     expect(h.fileOf(a.id)!.parents).toEqual([unseen]);

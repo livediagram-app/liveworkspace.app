@@ -68,11 +68,12 @@ theirs, the plan's rules hear it, and the diagram redraws.
 
 ## Roles
 
-| Role in the plan                       | View As Diagram                                                           | Applying a diagram's change                     |
-| -------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------- |
-| Editor (whole plan)                    | Yes, with a connected tab                                                 | Yes                                             |
-| Participant, Viewer, a tab-scoped link | No menu entry; the route lets a reader draw, opening in a new browser tab | No ("You can view this plan but not change it") |
-| Guest, Offline, embed, Community       | No entry                                                                  | No                                              |
+| Role in the plan                 | View As Diagram                                                                  | Applying a diagram's change                     |
+| -------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Editor (whole plan)              | Yes, with a connected tab                                                        | Yes                                             |
+| Participant, Viewer (whole plan) | No menu entry; the route lets a reader draw, opening in a new browser tab        | No ("You can view this plan but not change it") |
+| A tab-scoped link                | No entry; the route refuses it (403), since a board is drawn from the whole plan | No ("You can view this plan but not change it") |
+| Guest, Offline, embed, Community | No entry                                                                         | No                                              |
 
 ## Telemetry
 

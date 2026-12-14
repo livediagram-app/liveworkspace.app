@@ -3,7 +3,7 @@
 
 import { endpointPosition } from '@liveknowledge/document';
 import { refOf } from '../context';
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import type { Check } from './types';
 
 export const arrowDangling: Check = (ctx) =>

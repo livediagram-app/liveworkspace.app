@@ -43,11 +43,14 @@ lifeline moves.
 
 - `endpointPosition` resolves it via the target arrow's centreline
   (`arrowLabelAnchor` at `{ t, offset: 0 }`), recursing through the target's own
-  endpoints with a depth guard so a pathological cycle can't loop forever.
+  endpoints at every depth (a chain of six or more Shift-forks resolves, never at the
+  canvas origin). Each arrow's ends resolve once per board (memoised against the
+  element list), so a render or settle stays linear however deep the chains run; an
+  end that loops back to an arrow still being resolved lands at the origin.
 - `arrowSnapPoints(arrow, elements)` and `snapToArrowPoint(cursor, elements,
 threshold, excludeId)` (`geometry-snapping.ts`) compute the dots + the nearest
-  connection; `snapToArrowPoint` skips the dragged arrow and any arrow already
-  attached to it (no two-arrow cycle).
+  connection; `snapToArrowPoint` skips the dragged arrow and every arrow hanging off
+  it, directly or through other arrows (no loop, which no end could resolve).
 - Cascade rules mirror pinned: duplicating remaps the connection to the copied
   target when present (`duplicate.ts`), else keeps it on the original only when
   that is on the tab the copy lands on (a paste onto another tab drops an arrow

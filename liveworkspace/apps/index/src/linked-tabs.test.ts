@@ -119,10 +119,33 @@ describe('reading how two files stand', () => {
     });
     const scoped = (await body<{ link: ShareLink }>(res)).link.code;
     expect((await call(`/share/${scoped}`, { auth: ben.auth })).status).toBe(200);
+    // Ben reads one tab of the plan, so his own file may not take a tab for all of it either.
     expect(await body<LinkedTabsRead>(await read(ben.auth, plan.id, bens.id))).toEqual({
       source: 'cannot',
-      target: 'can',
+      target: 'cannot',
     });
+  });
+
+  it('never links a file the person reads one tab of into their own', async () => {
+    const { ada, plan } = await world();
+    const ben = await person('user_b');
+    const kb = await makeItem(ben.auth, { app: 'liveknowledge', title: 'Bens' });
+    const res = await call(`/items/${plan.id}/share`, {
+      method: 'POST',
+      auth: ada.auth,
+      body: { level: 'view', tabId: 'only' },
+    });
+    const scoped = (await body<{ link: ShareLink }>(res)).link.code;
+    expect((await call(`/share/${scoped}`, { auth: ben.auth })).status).toBe(200);
+    h.appCalls = [];
+    const made = await link(ben.auth, kb.id, plan.id);
+    expect(made.status).toBe(200);
+    expect(await body<LinkedTabsMade>(made)).toEqual({ source: 'cannot', target: 'cannot' });
+    expect(doorCalls()).toEqual([]);
+    const held = h.db.sql
+      .prepare('SELECT COUNT(*) AS n FROM connections WHERE host_item_id = ?')
+      .get(kb.id) as { n: number };
+    expect(held.n).toBe(0);
   });
   it('answers missing for an other file that is no id, an unreadable source, and a file in the trash or archived', async () => {
     const { ada, doc, plan } = await world();

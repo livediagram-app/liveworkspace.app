@@ -291,6 +291,9 @@ export function svgArrow(
         !!arrow.textItalic,
         'middle',
         arrowLabelFontStack(arrow, tabFont, tabFinish),
+        undefined,
+        // Underlined and struck through as the canvas's ArrowLabel draws it.
+        { underline: arrow.textUnderline, strikethrough: arrow.textStrikethrough },
       ),
     );
   }

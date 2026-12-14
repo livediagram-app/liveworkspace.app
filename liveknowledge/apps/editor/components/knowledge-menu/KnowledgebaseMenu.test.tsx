@@ -46,7 +46,7 @@ afterEach(() => {
 });
 
 type Session = Partial<
-  Pick<EditorContextValue, 'isStructureReadOnly' | 'embedMode' | 'documentId'>
+  Pick<EditorContextValue, 'isStructureReadOnly' | 'embedMode' | 'documentId' | 'sessionShareCode'>
 > & { level?: AccessLevel };
 
 function storeFor({ level = 'edit', ...over }: Session = {}) {
@@ -259,6 +259,13 @@ describe('the knowledgebase’s menu', () => {
       expect(onRename).not.toHaveBeenCalled();
       expect(screen.getByRole('menu')).toBeTruthy();
     });
+  });
+
+  // docs/specs/030-knowledgebase/publishing.md "Who may publish": the knowledgebase's own owner's and team's alone.
+  it('leaves out Publish to the Web for an Editor who came in through a share link', () => {
+    open({ sessionShareCode: 'EDIT' });
+    fireEvent.click(button());
+    expect(rows()).not.toContain('Publish to the Web');
   });
 
   it('leaves out a row its feature does not offer', () => {

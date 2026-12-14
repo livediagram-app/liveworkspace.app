@@ -264,3 +264,46 @@ describe('applyMindOutline', () => {
     expect(applyMindOutline(offsite(), 'venue', parse('Venue'), dress)).toBeNull();
   });
 });
+
+describe('text that reads like a marker', () => {
+  // A root `1. Goals` was written as it is, and the reader strips a marker from the root line: opening Edit Outline and
+  // saving with no edit renamed it "Goals". A further line `- next` read as a new node.
+  const map = (root: string, child: string): Element[] => [
+    node('root', root, undefined, { mindFlow: 'tree' }),
+    node('a', child, 'root'),
+    link('root', 'a'),
+  ];
+  const labels = [
+    '1. Goals',
+    '- draft',
+    '+ extra',
+    '# 1',
+    '## Plan',
+    '3) Third',
+    '-',
+    '1.',
+    'Notes\n- first\n2. second',
+    '\\- kept',
+  ];
+
+  it('reads back unchanged, as root, child and further line', () => {
+    for (const label of labels) {
+      for (const els of [map(label, 'Child'), map('Root', label)]) {
+        const outline = parse(mindOutlineText(els, 'root', 'tree'));
+        expect(summariseMindOutline(els, 'root', outline), label).toEqual({
+          added: 0,
+          renamed: 0,
+          restyled: 0,
+          moved: 0,
+          removed: [],
+        });
+      }
+    }
+  });
+
+  it('still reads a pasted list by its markers', () => {
+    const outline = parse('# Trip\n- 1. Book\n2. Pack');
+    expect(outline.text).toBe('Trip');
+    expect(outline.children.map((c) => c.text)).toEqual(['1. Book', 'Pack']);
+  });
+});

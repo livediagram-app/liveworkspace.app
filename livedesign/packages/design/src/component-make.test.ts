@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { detachInstance, makeComponent, makeComponentRefusal } from './component-make';
 import { arrow, box, instanceOf, navMain, text } from './components.test.fixtures';
 import { MAX_COMPONENT_ELEMENTS, type DesignComponent } from './components';
-import { settleChips, type ArrowElement, type Element } from './index';
+import {
+  createShape,
+  settleChips,
+  type ArrowElement,
+  type Element,
+  type ShapeElement,
+} from './index';
 
 const opts = { componentId: 'c1', instanceId: 'i1', name: 'Component 1', now: 5 };
 let n = 0;
@@ -82,6 +88,49 @@ describe('makeComponent', () => {
       false,
     );
     expect(r.elements).toHaveLength(1);
+  });
+
+  // "An arrow outside the selection pinned to an element inside it is re-pinned to the instance": a selected
+  // instance is such an element, so its connector moves to the new instance rather than coming loose.
+  it('re-pins what is outside and tied to a selected instance onto the new instance', () => {
+    const main = navMain();
+    const els: Element[] = [
+      box('out', 0, 300),
+      instanceOf(main),
+      box('x', 400, 50),
+      arrow(
+        'a',
+        { kind: 'pinned', elementId: 'out', anchor: 'e' },
+        { kind: 'pinned', elementId: 'inst', anchor: 'w' },
+      ),
+    ];
+    const r = makeComponent(els, new Set(['inst', 'x']), { ...opts, lookup: () => main, newId });
+    if (!r.ok) throw new Error('refused');
+    const a = r.elements.find((e) => e.id === 'a') as ArrowElement;
+    expect(a.to).toEqual({ kind: 'pinned', elementId: 'i1', anchor: 'w' });
+    expect(a.from).toEqual({ kind: 'pinned', elementId: 'out', anchor: 'e' });
+  });
+
+  it('lets a badge whose host stays out of the selection go', () => {
+    const tab = settleChips(
+      [],
+      [
+        box('h', 0, 0, 200, 100),
+        {
+          ...createShape('badge', 0, 0),
+          id: 'bd',
+          label: 'New',
+          attachedTo: 'h',
+          attachAt: 'top-right',
+        } as ShapeElement,
+        box('x', 300, 300),
+      ],
+    );
+    const r = makeComponent(tab, new Set(['bd', 'x']), { ...opts, newId });
+    if (!r.ok) throw new Error('refused');
+    const badge = r.component.elements.find((e) => e.id === 'bd') as ShapeElement;
+    expect(badge.attachedTo).toBeUndefined();
+    expect(badge.attachAt).toBeUndefined();
   });
 
   it('refuses what it cannot make', () => {

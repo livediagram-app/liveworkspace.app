@@ -6,7 +6,11 @@
 // draw operations in canvas coordinates. article-draw.ts paints them into an SVG or onto a canvas.
 import type { ArticleDrawOp } from '@liveknowledge/document';
 import { splitPartsOf, type PartRect } from './article-footnote-split-look';
-import { blockTagger, type BlockTag, type BlockTagger } from './article-pdf-tags';
+import {
+  blockTagger,
+  type BlockTag,
+  type BlockTagger,
+} from '@liveworkspace/workbench/lib/article/article-pdf-tags';
 
 export type { ArticleDrawOp } from '@liveknowledge/document';
 

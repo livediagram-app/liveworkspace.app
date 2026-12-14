@@ -59,6 +59,12 @@ export function auditSentence(event: TeamAuditEvent, teamId: string): AuditSente
         : { who, action: 'removed', target: about };
     case 'team_renamed':
       return { who, action: 'renamed the team to', target: title };
+    case 'team_logo_changed':
+      return {
+        who,
+        action: detail.removed === 'true' ? 'removed the team’s logo' : 'changed the team’s logo',
+        target: null,
+      };
     case 'team_ai_off_changed':
       return {
         who,
@@ -178,10 +184,29 @@ function organisationSentence(
       return detail.off === 'true'
         ? { who, action: 'turned AI off in its teams', target: null }
         : { who, action: 'turned AI back on in its teams', target: null };
+    case 'logo_changed':
+      return {
+        who,
+        action:
+          detail.removed === 'true'
+            ? 'removed the organisation’s logo'
+            : 'changed the organisation’s logo',
+        target: null,
+      };
     case 'domains_changed':
       return detail.domains
         ? { who, action: 'restricted members to', target: detail.domains }
         : { who, action: 'lifted the restriction on members', target: null };
+    case 'people_imported': {
+      const added = Number(detail.added ?? '0') || 0;
+      const teams = Number(detail.teams ?? '0') || 0;
+      return {
+        who,
+        action: 'imported',
+        target: `${added.toLocaleString()} ${added === 1 ? 'person' : 'people'}`,
+        after: `into ${teams.toLocaleString()} ${teams === 1 ? 'team' : 'teams'} from a CSV`,
+      };
+    }
     default:
       return { who, action: 'changed the organisation', target: null };
   }
@@ -198,6 +223,7 @@ export function auditDetail(event: TeamAuditEvent): string | null {
       return detail.from ? `Was ${quoted(detail.from)}` : null;
     case 'organisation_changed':
       if (detail.change === 'billing_changed') return BILLING_WORDS[detail.billing ?? ''] ?? null;
+      if (detail.change === 'people_imported') return importDetail(detail);
       return (detail.change === 'renamed' || detail.change === 'team_renamed') && detail.from
         ? `Was ${quoted(detail.from)}`
         : null;
@@ -262,6 +288,7 @@ export function auditPill(type: TeamAuditEventType): AuditPill {
     case 'team_ai_off_changed':
       return 'AI Key';
     case 'setting_changed':
+    case 'team_logo_changed':
       return 'Settings';
     case 'shared':
     case 'unshared':
@@ -326,4 +353,17 @@ export function fileSlug(name: string): string {
   }
   if (slug.endsWith('-')) slug = slug.slice(0, -1);
   return slug || 'team';
+}
+
+/** An import's detail: the teams it made, the rows it skipped and whether emails went ("Created Partnerships · 5 rows
+ *  skipped · No emails"). */
+function importDetail(detail: Record<string, string | null | undefined>): string {
+  const skipped = Number(detail.skipped ?? '0') || 0;
+  return [
+    detail.created ? `Created ${detail.created}` : null,
+    skipped > 0 ? `${skipped.toLocaleString()} ${skipped === 1 ? 'row' : 'rows'} skipped` : null,
+    detail.emails === 'true' ? 'Invitations emailed' : 'No emails',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }

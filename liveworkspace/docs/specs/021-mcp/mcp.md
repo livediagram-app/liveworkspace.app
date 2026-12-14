@@ -38,7 +38,18 @@ server is shaped to pick better than five servers, and the eval says whether it 
    `style_item` calls the app's own restyle tool (`style_document`, `style_project`, `style_design`): a theme
    recolours what still wears the old theme's colours and keeps colours set by hand. `tab` narrows it to one tab.
    `style` (a whole look, as `create_item` takes) is a doc's or a diagram's alone, and a knowledgebase has one look, so
-   it takes no `tab` or `finish`; each is refused by name rather than ignored.
+   it takes no `tab` or `finish`; each is refused by name rather than ignored. `create_item` refuses the same way
+   what its kind cannot take: `style` or `font` for anything but a doc or a diagram, and `theme` for a
+   knowledgebase (set after with `style_item`). `read_item` with `tabId` on a knowledgebase is refused, naming
+   `read_knowledge_page`, rather than answering the whole page tree.
+
+   **Unknown arguments refused.** A key a verb does not take is never dropped: `style_item` given `tabId` (its field
+   is `tab`) once restyled every tab. Every core verb refuses a call with a key outside its input schema, does
+   nothing, and names the key, the one it most likely meant (the same word with or without `Id` or a plural `s`, any
+   case, or a letter or two off) and every argument it takes (`@liveworkspace/mcp-kit/unknown-keys`). Each app's MCP
+   does the same for its own tools (its mcp-server.md §4.17), so an editing tool's `arguments` are held to its
+   schema too; those `arguments` sent as JSON text are read as the object, and anything else that is not an object
+   is refused rather than run with none.
 
    An item is named by its **ref**, `<kind>:<id>` (`diagram:Ab3…`), which `find_items` and `create_item` answer.
    The kinds and the app each belongs to: `diagram` (livediagram), `doc` (livedocuments: a deck, an article or an
@@ -134,7 +145,8 @@ each app's matches marked with their refs; `read_item` to the app's read tool (`
 to its create tool, a deck, article or infographic starting from livedocuments' blank slide deck, blank article or
 blank infographic template, and a doc's or a diagram's `style` (a recipe from livedocuments' style guide, or a look
 by diagram kind from livediagram's, or `auto`) and `font` passed on as its look (a diagram left without one is dressed
-by livediagram's picker, from its name); the rest to the matching share, rename, delete and restore tools. An app that fails
+by livediagram's picker, from its name; any other kind given either, or a knowledgebase given a theme, is refused
+before the app is called); the rest to the matching share, rename, delete and restore tools. An app that fails
 during `find_items` is named in the answer with its error; the others still answer.
 
 Each app's tool list is read from its package once per isolate and kept 10 minutes.
@@ -187,7 +199,9 @@ keeps it and hands the client tokens of its own ([Tokens](#tokens)), and the ser
 the account token's hash, as long as the client's registration. A token with no such record (one pasted from Settings,
 during the [move-over window](#existing-connections)) reaches every app; when the record can't be read (the store fails), the request
 answers 503, try again, rather than guessing, so a failure never widens a connection to every app. A reconnect replaces the client's earlier token, as each
-app's MCP does. Cancel mints nothing: the server forgets the request and the browser goes back to the client's
+app's MCP does: the server keeps the ids it handed each client per account (the account the minted token belongs to, asked of liveworkspace as a request's token is), the last five, and answers the consent page only that account's. A client whose id many people share (a Client ID Metadata Document's URL, such as
+Claude's) so never hands one person's earlier token ids to another, nor loses a person's own among everyone else's; when the
+account can't be learnt, nothing is kept and nothing replaced. Cancel mints nothing: the server forgets the request and the browser goes back to the client's
 redirect address with `error=access_denied` (and its `state`), so the AI tool says the connection was declined; when
 the request has already expired, the page says the connection was cancelled.
 

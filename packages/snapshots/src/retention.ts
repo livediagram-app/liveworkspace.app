@@ -10,6 +10,7 @@ import {
   type SubscriptionEnv,
 } from '@liveworkspace/subscription';
 import { SNAPSHOTS_KEPT, SNAPSHOTS_KEPT_PAID } from './limits';
+import { listSnapshots, type SnapshotDb } from './store';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -85,4 +86,35 @@ export async function snapshotRetention(
   const entitlement = await client.confirmedEntitlement(owner);
   if (entitlement === 'unknown' || entitlement === null) return RETENTION_UNKNOWN;
   return retentionOf(entitlement.limits.historyDays, owner);
+}
+
+/**
+ * The `keep` a take or a revert applies under `retention` (null with Pro off: left out, so the store keeps its five).
+ * A tier not known keeps the fewest any tier does, and drops nothing a tier that keeps more left (`keptWhileUnknown`,
+ * over the snapshots `keptIds`, which a rule names, leaves out). A person's take and revert (routes.ts) and a rule's
+ * (each app's kit) both apply it, so a rule's Take Snapshot never cuts a Pro item's fifty to five.
+ */
+export async function snapshotKeep(
+  db: SnapshotDb,
+  itemId: string,
+  retention: SnapshotRetention | null,
+  keptIds: readonly string[],
+): Promise<{ keep?: number }> {
+  if (!retention) return {};
+  if (retention.known) return { keep: retention.keep };
+  const held = (await listSnapshots(db, itemId)).filter((s) => !keptIds.includes(s.id)).length;
+  return { keep: keptWhileUnknown(held) };
+}
+
+/** A rule's `keep` (Take Snapshot, Revert to Snapshot): the owner's tier as the item's room names it, read as a
+ *  person's request reads it. `owner` undefined where the room cannot name one (a guest's item, nobody's). */
+export async function ruleSnapshotKeep(
+  env: SubscriptionEnv,
+  app: SubscriptionApp,
+  db: SnapshotDb,
+  itemId: string,
+  owner: OwnerScope | null | undefined,
+  keptIds: readonly string[],
+): Promise<{ keep?: number }> {
+  return snapshotKeep(db, itemId, await snapshotRetention(env, app, owner), keptIds);
 }

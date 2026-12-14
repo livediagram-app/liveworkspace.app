@@ -61,7 +61,7 @@ None left: the one site, the Layers panel's row menu (its confirm popover's anch
 `currentTarget`), went with the panel on 8 November 2026.
 
 Stay, carrying more than a ref: `../packages/ui/src/Tooltip.tsx` (React pointer and focus handlers, capture-phase
-ones among them) and `../packages/help-site/src/components/ArticleShell.tsx` (reads `textContent`).
+ones among them) and `../liveworkspace/packages/help-site/src/components/ArticleShell.tsx` (reads `textContent`).
 
 ### The React Compiler's reach
 

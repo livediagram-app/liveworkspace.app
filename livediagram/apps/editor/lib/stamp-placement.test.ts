@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ES_LANES, laneCentre, type Element, type Tab } from '@livediagram/document';
+import { ES_LANES, laneCentre, type Element, type Layer, type Tab } from '@livediagram/document';
 import { stampPlacement, stampSizeFor } from './stamp-placement';
 
 // Placing a fixed-size note from an armed tile (docs/specs/021-event-storming/event-storming.md Phase 4): the note is
@@ -62,5 +62,34 @@ describe('stampPlacement', () => {
     const board = { ...esBoard, elements: [neighbour] };
     const out = stampPlacement(216 + 100 + 8, laneCentre(0, ES_LANES), size, board);
     expect(out.bounds.x).toBe(216);
+  });
+});
+
+// docs/specs/006-document/layers.md "Snapping": a stamp's ghost and its drop never line up with a hidden layer; a
+// locked one stays a target.
+describe('stampPlacement on layers', () => {
+  const size = { width: 300, height: 180 };
+  const box = {
+    id: 'n',
+    type: 'sticky',
+    x: 0,
+    y: 0,
+    width: 300,
+    height: 180,
+    layerId: 'b',
+  } as Element;
+  const boardWith = (b: Partial<Layer>) =>
+    ({
+      elements: [box],
+      layers: [
+        { id: 'a', name: 'Top' },
+        { id: 'b', name: 'Notes', ...b },
+      ],
+    }) as unknown as Tab;
+
+  it('never snaps to a note on a hidden layer, and still snaps to one on a locked layer', () => {
+    // The footprint 3px right of the note's column, well below it.
+    expect(stampPlacement(153, 700, size, boardWith({ visible: false })).bounds.x).toBe(3);
+    expect(stampPlacement(153, 700, size, boardWith({ locked: true })).bounds.x).toBe(0);
   });
 });

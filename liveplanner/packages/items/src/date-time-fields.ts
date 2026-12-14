@@ -158,6 +158,13 @@ function offsetMinutes(text: string): number {
   return sign * (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2) || '0'));
 }
 
+// Whether a moment's stored form (UTC, instantValue) falls in years 1000 to 9999, so it reads back: a time at the
+// range's edge with an offset can cross into year 999 or 10000, which no field could read again.
+const storable = (ms: number): boolean => {
+  const year = new Date(ms).getUTCFullYear();
+  return year >= YEAR_MIN && year <= YEAR_MAX;
+};
+
 // A moment from ISO 8601 text: with `local`, a time with no offset is read in the runtime's zone (and stamped with
 // it); without, an offset is required. A bracketed zone the runtime doesn't know is dropped, never refused.
 function readIso(text: string, local: boolean): Instant | undefined {
@@ -173,11 +180,12 @@ function readIso(text: string, local: boolean): Instant | undefined {
     if (!local) return undefined;
     const zone = bracket ?? viewerZone();
     const ms = zonedInstant(dayOf(y, mo - 1, d), h, mi, bracket);
-    return { ms, zone };
+    return storable(ms) ? { ms, zone } : undefined;
   }
   const minutes = offsetMinutes(offset);
   if (Math.abs(minutes) > 18 * 60) return undefined;
   const ms = Date.UTC(y, mo - 1, d, h, mi) - minutes * MINUTE_MS;
+  if (!storable(ms)) return undefined;
   return bracket ? { ms, zone: bracket } : { ms };
 }
 

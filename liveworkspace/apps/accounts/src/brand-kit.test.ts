@@ -193,7 +193,10 @@ describe('team logos', () => {
   };
 
   it('answers every joined team with a logo in one read, and no other', async () => {
-    expect((await answer('user_ada', 'brand-kit/team-logos')).body).toEqual({ logos: {} });
+    expect((await answer('user_ada', 'brand-kit/team-logos')).body).toEqual({
+      logos: {},
+      organisations: {},
+    });
     await answer('user_ada', 'teams/t1/brand-kit', 'PUT', { kit: KIT });
     addTeam('t2');
     await answer('user_ada', 'teams/t2/brand-kit', 'PUT', {
@@ -210,16 +213,27 @@ describe('team logos', () => {
     expect(read).toEqual({
       status: 200,
       body: {
-        logos: { t1: { light: LOGO, dark: null }, t2: { light: LOGO, dark: DARK } },
+        logos: {
+          t1: { light: LOGO, dark: null, own: null },
+          t2: { light: LOGO, dark: DARK, own: null },
+        },
+        organisations: {},
       },
     });
     // Bea, a member of t1 only, sees its logo; Cy, in no team, none.
     expect((await answer('user_bea', 'brand-kit/team-logos')).body).toEqual({
-      logos: { t1: { light: LOGO, dark: null } },
+      logos: { t1: { light: LOGO, dark: null, own: null } },
+      organisations: {},
     });
-    expect((await answer('user_cy', 'brand-kit/team-logos')).body).toEqual({ logos: {} });
+    expect((await answer('user_cy', 'brand-kit/team-logos')).body).toEqual({
+      logos: {},
+      organisations: {},
+    });
     sql.prepare(`UPDATE team_member SET status = 'declined' WHERE id = 'm-user_bea'`).run();
-    expect((await answer('user_bea', 'brand-kit/team-logos')).body).toEqual({ logos: {} });
+    expect((await answer('user_bea', 'brand-kit/team-logos')).body).toEqual({
+      logos: {},
+      organisations: {},
+    });
   });
 
   it('skips a logo row with no kit row, and a stored logo that is no logo', async () => {
@@ -231,7 +245,10 @@ describe('team logos', () => {
            ('team:t2', 'brand-kit', '{}', 1), ('team:t2', 'brand-kit-logo-dark', ?, 1)`,
       )
       .run(JSON.stringify({ url: LOGO }), JSON.stringify({ url: 'https://example.com/x.png' }));
-    expect((await answer('user_ada', 'brand-kit/team-logos')).body).toEqual({ logos: {} });
+    expect((await answer('user_ada', 'brand-kit/team-logos')).body).toEqual({
+      logos: {},
+      organisations: {},
+    });
   });
 
   it('answers only a read', async () => {

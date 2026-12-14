@@ -9,7 +9,6 @@ import {
   arrowLabelPass,
   contentBounds,
   hasUntouchedExamples,
-  isBoxed,
   type ArrowLabelLayout,
   type Element,
 } from '@livediagram/document';
@@ -47,7 +46,8 @@ export function tabFitView(canvas: HTMLElement | null, elements: Element[]): Vie
   // Plain numbers: a DOMRect's fields are prototype getters, so spreading one (computeFitBelow does) loses them
   // and the zoom comes out NaN.
   const rect = { width: box.width, height: box.height, top: box.top, bottom: box.bottom };
-  if (!elements.some(isBoxed)) return EMPTY_TAB_VIEW;
+  // Lines alone are content too: drawnBox frames their routes.
+  if (elements.length === 0) return EMPTY_TAB_VIEW;
   const bbox = drawnBox(elements);
   const edge = fitPadding(rect);
   // The full margin above and below (clear of the Palette strip and the bottom chrome), a narrower one at a phone's

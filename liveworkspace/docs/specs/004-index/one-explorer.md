@@ -938,7 +938,9 @@ between them, the same on every space and in every app's Explorer:
   folders, a team's an item of that team, Offline's an item kept in this browser; a drop does what it did (an item
   through its Delete with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
 - **The header**: a team's is the team's ([A team's page](#a-teams-page)). My Work's is its sky disc, **My Work**
-  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
+  with the Pro badge while the person has Pro and a "Free Plan" pill while they are on Free (owner, 2026-12-12), beside it a
+  "Sync Enabled" pill with Google Drive's logo while their Google Drive is connected, which opens Settings › Cloud Sync
+  ([drive.md](../005-drive/drive.md#my-works-sync-enabled-pill), Work Tracker 1782), and one line, "Your personal space, unless you share a pass to open a file". Offline's is its teal
   disc, **Offline** and "Kept in this browser only". Inside a folder the page is the folder's, with no tabs, as a
   team's folder always was.
 - **The toolbar**: under the tabs, one row: the lens's chips (Made by AI, Edited, People, ...) on the left and the
@@ -1408,7 +1410,8 @@ before; several are read as every app's and narrowed in the page. Counts and Hom
 show every app's for several. **Home's hero** follows it: one app chosen shows that app's hero (its backdrop, words and
 kinds); several or All show liveworkspace's (owner, 2026-12-12). The button shows up to three logos, then a "+N" for
 the rest, and its chevron; on liveworkspace.app's header under 450px, where it shares the row with Product and Support,
-it is one logo and "+N" for the rest, with no chevron, in a round button (Work Tracker 1786).
+it is the first chosen app's logo alone, with no chevron, in a round button; its name ("Which apps: 5 Apps")
+still says how many (Work Tracker 1786).
 
 #### The Explorer on each app's address (before 2026-12-12)
 
@@ -1861,9 +1864,9 @@ Old addresses keep working: `liveworkspace.app/account/teams` goes to `/explorer
 its sidebar heading, is built like [a team's page](#a-teams-page) (owner's design, Option 1,
 [organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open.
 
-- **Header**: the organisation's initial tile, its name, an **Organisation Admin** pill for its admins, and one
+- **Header**: the organisation's logo ([organisations.md "The organisation's logo"](../003-accounts/organisations.md#the-organisations-logo)), else its initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an
-  address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation**,
+  address and a role: the team's own invitation) and **New Team**, and a ⋯ menu with **Rename Organisation**, **Organisation Logo**,
   **Add a Team**, **Merge Organisations** (another organisation they run) and, once it has no team left,
   **Delete Organisation** (after a confirm; refused while it still pays, until its subscription is cancelled on
   Billing). A member who runs a team elsewhere has **Add a
@@ -1872,7 +1875,9 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
   and **Audit Log**. A member sees **Teams** alone, as the directory, and a team's admin also **Join Requests** while
   someone asks to join their team.
 - **Teams**: **Find a team**, then one card of rows (owner, 2026-12-12: no tables on the organisation's page),
-  headed with the count ("8 teams · 3 on Pro"). Each row: a coloured tile, the name (which opens or enters the team)
+  headed with the count ("8 teams · 3 on Pro"). Each row: the team's 40 px tile (as in the sidebar, its own logo,
+  else its brand kit logo, else its initials on a coloured tile; the logos come from the one read the sidebar makes,
+  so a team the reader is not in shows its initials), the name (which opens or enters the team)
   over "N members · Run by A, B +N", the reader's role (Admin, Member, or "Not in it"), its Pro Tier with Pro on, and
   **Open** (a team you are in), **Enter** (one you are not) or for a member **Ask to Join** ("Requested"), with a ⋯
   menu for Members, Rename and Delete, and for a Free team **Upgrade Team**, which opens Billing (owner,
@@ -1892,6 +1897,9 @@ its sidebar heading, is built like [a team's page](#a-teams-page) (owner's desig
   people of its teams), each a round coloured tile, name over email, with their teams (the first two as chips, the rest behind **+N**, which lists
   every team with the person's role in it, so 10+ teams never break the row) and their role,
   and **Make Admin** / **Remove Admin** (never the last).
+  **Import From CSV** sits beside **Find a person** (and Invite People links to it): many people at once from a
+  spreadsheet, checked and reported before anything is saved ([organisations.md "Importing people from a
+  CSV"](../003-accounts/organisations.md#importing-people-from-a-csv)).
 - **Billing**: the organisation's subscription ([subscription.md](../019-subscription/subscription.md#organisations)):
   its state, **Subscribe** or **Manage Billing** (the portal: payment method, invoices, cancelling), "Pro for" (read
   "Pro for, once you subscribe" before it subscribes), and the seats and cost of each covered team and in total.
@@ -1924,7 +1932,7 @@ which was called Library until then. A tab is part of the address, so Back retur
 (`q`) stays on the Files tab alone. The sidebar keeps the team lit on every tab. The Explorer's own header, sidebar and bottom bar
 are as on every view.
 
-- **Header**: the team's badge (its initials on the brand), its name, its plan ("Free Plan", or the Pro tier, with
+- **Header**: the team's badge (its logo, [accounts.md "The team's logo"](../003-accounts/accounts.md#teams), else its initials on the brand; for its admins the badge is a button that opens **Team Logo**, as the ⋯ menu's **Team Logo** does), its name, its plan ("Free Plan", or the Pro tier, with
   Pro on), and one line: the organisation · how many members · how many invited · "You're an admin". At the right,
   the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
   that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the
@@ -2120,13 +2128,23 @@ walks the index, asks each item's app for an export of its content, and keeps Dr
   2026-11-09). `panes-lazy-load.test.ts` and `settings-panel-preload.test.ts` keep them out.
 - **What only some lists draw loads with them.** The lens's chip row and the filtered list's empty card, Offline's own
   view, the Trash's view, Archived's band and the Details layout are each their own chunk too, fetched with the sections once the page is idle. The
-  field, the lens's parsing and the filtering stay in the first load, so a lens in the address filters the list as it
-  loads; until the chips' code is in, their row keeps its place (the same height, empty and hidden from assistive
+  field stays in the first load, and the lens's parsing and the filtering come with the list's own code (below), so a
+  lens in the address filters the list as it loads; until the chips' code is in, their row keeps its place (the same height, empty and hidden from assistive
   tech), and a list that opens in Details fetches it while its items load, its skeleton rows standing in. Together
   about 6.2 KiB gzipped off `/explorer` (2026-11-25).
   The phone's sidebar drawer (`SectionsDrawer.tsx`, fetched with the sections and as the sections bar is pressed) and the
   Plan card glyphs an Inbox row draws (`lib/explorer/card-glyph.tsx`, a 16px blank holding the place while they land) are
   their own chunks too, about 3 KiB gzipped off `/explorer` (2026-11-27).
+- **Every list loads apart from Home (Work Tracker 1791).** `/explorer` opens on Home, which draws no list, so the
+  list pane (`ItemsPane.tsx`: My Work's and a team's Files, Recent, Favourites, Shared With Me, a folder, the Trash and
+  the other lists, with their rows, cards, layouts and toolbar) is a chunk of its own (`lazy-panes.ts` `ItemsPane`),
+  and so are Home's cards (`home/HomeItem.tsx`, with the rows and the ⋯ menus they draw with), which only Home's
+  widgets draw and which load with them: what Home's dashboard needs up front of them (Live Now's words) is
+  `home/live-info.ts`. Landing on a list, the page fetches the list's code as it starts (`preloadExplorerView`, from
+  the site's Explorer shell), beside the sign-in the skeleton waits on, so the list draws once the person is known;
+  the list's skeleton rows stand in if it is still on its way. On Home it comes with the sections once the page is
+  idle, so moving to a list draws it in the move's own commit. A list whose code cannot load throws to the page's
+  error card. `panes-lazy-load.test.ts` and the site's `first-load-lazy.test.ts` keep them out of the first load.
 - **Opening an item, ahead.** A pointer resting on an item's link for 80 ms (`INTENT_DELAY_MS`), or focus reaching
   one (a tile, a card, a row, a search result: any item link in the page), counts as intent, and the Explorer asks its
   host to fetch what that open will need (`prefetchItem`, `packages/explorer/src/explorer/intent-prefetch.ts`). It is

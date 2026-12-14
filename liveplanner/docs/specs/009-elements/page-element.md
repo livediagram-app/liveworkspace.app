@@ -4,9 +4,8 @@
 
 A **Page** is a large, paper-proportioned element written into with the rich-text editor: the prose a plan needs but
 a label can't hold, such as a brief or a decision record. It is a shape kind (`shape: 'page'`) the canvas draws and
-edits wherever it is. No liveplanner surface adds one: the `tools:page` tile in `palette-tile-defs.tsx` is offered by
-no picker (the Dashboard slot picker offers only the sticky from the tools section), so a Page arrives with its tab:
-an imported tab, a paste, or the elements an agent writes through `update_project`.
+edits wherever it is. No liveplanner surface adds one, and it has no tile, so a Page arrives with its tab: an
+imported tab, a paste, or the elements an agent writes through `update_project`.
 
 ## It is a shape kind, not a new element type
 
@@ -24,8 +23,8 @@ A shape already carries what a page needs:
   centred like every other shape.
 - Border, fill, shadow, opacity, layers, links, notes, comments, actions.
 
-So the whole feature is a kind, a size, two alignment defaults, a renderer and
-a tile definition. Nothing downstream learns a new element.
+So the whole feature is a kind, a size, two alignment defaults and a renderer. Nothing downstream learns a new
+element.
 
 ## The name
 

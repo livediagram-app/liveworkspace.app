@@ -68,6 +68,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   voting: '#ef4444',
   'audit-log': '#10b981',
   organisations: '#0ea5e9',
+  'import-people': '#0d9488',
   'roles-and-invites': '#a855f7',
   'team-shared-projects': '#0ea5e9',
   'share-passwords': '#475569',

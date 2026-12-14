@@ -176,7 +176,11 @@ describe('/drive/open', () => {
       itemId: 'p1',
       url: 'https://liveplanner.app/project/p1',
     });
-    expect(openView(answer)).toEqual({ kind: 'go', to: 'https://liveplanner.app/project/p1' });
+    expect(openView(answer)).toEqual({
+      kind: 'go',
+      to: 'https://liveplanner.app/project/p1',
+      app: 'liveplanner',
+    });
   });
 
   it('offers Import as a copy, saying when it is a copy made in Drive', () => {

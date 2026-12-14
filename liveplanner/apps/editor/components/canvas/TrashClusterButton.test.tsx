@@ -2,6 +2,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlanCardsClusterStrip } from './PlanCardsClusterStrip';
+import { useCloseEmptiedTrash } from './TrashClusterButton';
 
 // docs/specs/026-plan/items.md "Trash": the Trash leads Plan's strip with its count; while a card is dragged it
 // becomes a drop target that lights from the pointer's place, so a captured touch pointer (which never fires
@@ -80,5 +81,35 @@ describe('the Trash in Plan’s strip', () => {
     expect(target.textContent).toContain('Let go to trash it');
     move(300, 300);
     expect(target.textContent).toContain('Drop to Trash');
+  });
+});
+
+// items.md "Trash": an open Trash panel closes when the Trash empties, focus moving to Card Types.
+describe('closing the Trash panel when it empties', () => {
+  function Harness({ open, close }: { open: boolean; close: () => void }) {
+    useCloseEmptiedTrash(open, close);
+    return <button data-tour-id="card-types">Types</button>;
+  }
+  const withItems = (items: Map<string, unknown>) => {
+    plan.items = items;
+  };
+  it('closes once emptied and focuses Card Types', async () => {
+    const close = vi.fn();
+    const full = new Map([['a', { id: 'a', fields: { status: 'trash' } }]]);
+    withItems(full);
+    const { rerender } = render(<Harness open close={close} />);
+    expect(close).not.toHaveBeenCalled();
+    withItems(new Map());
+    rerender(<Harness open close={close} />);
+    expect(close).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Types'));
+    withItems(full);
+  });
+  it('does nothing while the panel is shut', () => {
+    const close = vi.fn();
+    withItems(new Map());
+    render(<Harness open={false} close={close} />);
+    expect(close).not.toHaveBeenCalled();
+    withItems(new Map([['a', { id: 'a', fields: { status: 'trash' } }]]));
   });
 });

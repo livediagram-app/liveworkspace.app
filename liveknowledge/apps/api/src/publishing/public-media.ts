@@ -4,7 +4,7 @@
 // the picture (published-media.ts), and only then are the bytes read from the media service. Kept by the edge as a
 // page is, so Unpublish takes a picture down within the same minute as its page.
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
-import { isGalleryImageId } from '@liveworkspace/media';
+import { isGalleryImageId, notPictureHeaders } from '@liveworkspace/media';
 import { documentRoom } from '../document-client';
 import { mediaClient } from '../media';
 import type { Env } from '../types';
@@ -67,6 +67,8 @@ async function picture(env: Env, imageId: string): Promise<Response> {
   return new Response(object.body, {
     headers: {
       'Content-Type': object.contentType,
+      // A file that is not a picture is a download (media.md "PDFs"); the CSP below is this route's own, stricter.
+      ...notPictureHeaders(object.contentType),
       'Cache-Control': LIFETIME,
       ETag: etagOf(imageId),
       'X-Content-Type-Options': 'nosniff',

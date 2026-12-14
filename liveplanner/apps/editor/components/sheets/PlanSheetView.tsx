@@ -8,7 +8,7 @@
 import { useCardTableSync, type CardTablePush } from './useCardTableSync';
 import { SetupSheetHost } from './SetupSheetHost';
 import { usePublishSheetSettings } from './sheet-settings-registry';
-import { placeSheetChart, sheetChartsRemoval } from './sheet-charts';
+import { placeSheetChart, sheetChartsFollow, sheetChartsRemoval } from './sheet-charts';
 import { OPEN_TAB_TO_CHART, useSheetCharts } from './sheet-charts-context';
 import { Button } from '@liveplanner/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -213,6 +213,10 @@ function SheetWorkspace({
     },
     chartsRemoval: () =>
       charts?.editable ? sheetChartsRemoval(bridge, charts.elements, model.sheet!.id) : null,
+    chartsFollow: (before, w) =>
+      charts?.editable
+        ? sheetChartsFollow(bridge, charts.elements, model.sheet!.id, before.layout, w)
+        : null,
     onWrote: (before, write) => cardPush.current?.(before, write),
   });
   return (

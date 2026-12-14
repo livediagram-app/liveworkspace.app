@@ -9,11 +9,12 @@ import {
   type Element,
   type Tab,
 } from '@livedocuments/document';
-import { markArticleSettle } from '@/lib/article/article-grow-store';
+import { markArticleSettle } from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { mergeImportedTab } from '@/lib/import-merge';
 import type { ImportOutcome } from '@/lib/import-tab';
 import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { withNoteRefsRemapped } from '@liveworkspace/article/article-note-refs';
 
 // Re-mint element ids (and remap pinned-arrow endpoints) so imported elements can't collide with anything already on
 // the document, with the old-to-new map of the element ids. Shared with remintTabElements, which a Duplicate goes
@@ -33,9 +34,14 @@ export function remintElements(elements: Element[]): {
   return { elements: remapElementRefs(minted, ids), ids };
 }
 
-// A tab's elements re-minted as above. Shared with useTabActions' Duplicate.
-export function remintTabElements<T extends Pick<Tab, 'elements'>>(tab: T): T {
-  return { ...tab, elements: remintElements(tab.elements).elements };
+// A tab's elements re-minted as above, its writing's margin notes following their markers' new ids (missed, a
+// duplicated tab's comments on its writing came loose from their words). Shared with useTabActions' Duplicate.
+export function remintTabElements<T extends Pick<Tab, 'elements'> & { articles?: unknown }>(
+  tab: T,
+): T {
+  const { elements, ids } = remintElements(tab.elements);
+  if (tab.articles === undefined) return { ...tab, elements };
+  return { ...tab, elements, articles: withNoteRefsRemapped(tab.articles, ids) };
 }
 
 // The text formats open the paste panel; the file formats (docs/specs/020-import-export/office-import.md) the file panel.

@@ -282,6 +282,13 @@ export function pictureValue(
     for (const id of edit.add) {
       // One the card already holds stays as it is (its name and cover kept).
       if (kept.some((a) => a.id === id)) continue;
+      // One it held that this change also removes moves to the end, entry and all, as in Several Images: it was never
+      // grant-checked again (addedPictureIds), so `granted` has no record of it.
+      const was = held.find((a) => a.id === id);
+      if (was) {
+        added.push(was);
+        continue;
+      }
       const entry = attachmentFor(granted.get(id)!);
       if (!entry)
         return refuse(

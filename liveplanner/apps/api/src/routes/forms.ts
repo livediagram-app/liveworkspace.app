@@ -1,6 +1,7 @@
 // /api/forms/:code: a form link's public doors (docs/specs/030-forms/forms.md "Filling in a form"). Anyone with the
 // code reads the form and sends a response; nothing here reads or answers the project itself. Every miss (unknown,
 // suspended, trashed, tab gone) is the same 404, so a code tells nobody what lies behind it.
+import { notPictureHeaders } from '@liveworkspace/media';
 import {
   FORM_REPORT_NOTE_MAX,
   FORM_REPORT_REASONS,
@@ -96,6 +97,8 @@ async function readImage(ctx: PlanRouteContext, code: string, imageId: string): 
       // one stops being served here at once.
       'Cache-Control': 'private, max-age=3600',
       'X-Content-Type-Options': 'nosniff',
+      // A file that is not a picture (a PDF an email brought) is a sandboxed download (media.md "PDFs").
+      ...notPictureHeaders(object.contentType),
     },
   });
 }

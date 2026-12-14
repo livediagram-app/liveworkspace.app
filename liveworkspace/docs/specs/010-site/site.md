@@ -36,8 +36,8 @@ The APIs are Workers on more specific routes of the same origin, so the pages ca
 Every page has the same header: the liveworkspace wordmark, with the site switcher on hover
 (the current site highlighted), two menus and the account control (owner, 2026-11-22: the bar had grown cluttered).
 
-- **Product**: Our Apps (`/#apps`), Pricing (with Pro on), Comparison (`/compare`) and Community (`/community`,
-  every app's posts).
+- **Product**: Our Apps (`/#apps`), Organisations (`/organisations`, "Every team, run in one place"), Pricing (with
+  Pro on), Comparison (`/compare`) and Community (`/community`, every app's posts).
 - **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Build with CLI (`/cli`),
   Web Extension (`/extension`), Status (`/status`), Telemetry (`/telemetry`) and GitHub Repository (the public
   repository, "Our open source code"; owner, 2026-12-06). The three ways to reach every app from outside its tab sit
@@ -132,7 +132,9 @@ moves between them, and the one account that joins them.
    live in one workspace", then one sentence, never a paragraph naming the apps: "Six real-time apps on one free
    account. Every link opens straight into the work, with everyone already in it." (the count in words from the
    listed apps). No badge above the headline. Two calls to action: **Create your free account** (`/sign-up`, back
-   here after) and **Explore the apps**; signed in, they are hidden. Under them, one row: three ticked promises
+   here after) and **Explore the apps**; signed in, the same two places show **Open Explorer** (primary, `/explorer`) and
+   **Our Apps** (secondary, `#apps`) instead, in boxes of the same size and position (a fixed width from `sm`, full
+   width on a phone), so nothing moves when the session resolves. Under them, one row: three ticked promises
    (Open source, No sign-up needed (Free to start, signed in), No trackers or ads) and, on the same row, **the
    tour** ([tours](../006-media/tours.md)): a quiet link with a play disc, "See it in five minutes", that leads down
    to the **tour band**, the first thing after the hero (`components/landing/TourBand.tsx`, the shared
@@ -249,7 +251,7 @@ moves between them, and the one account that joins them.
    is slate-950), and its two glows (sky toward the lower left, violet toward the upper right) are gradients that
    each reach transparent at their own box's nearest side within the card, so neither shows a cut edge. The
    headline balances its lines, so no word is left alone on the last one.
-6. **Footer** (Platform split in two, owner 2026-12-12: **Platform** keeps Pricing, Comparison, Community, Help, Status and Telemetry; **Developers** has Build with AI, Build with CLI and Web Extension): Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
+6. **Footer** (Platform split in two, owner 2026-12-12: **Platform** keeps Organisations, Pricing, Comparison, Community, Help, Status and Telemetry; **Developers** has Build with AI, Build with CLI and Web Extension): Our Apps (each app's logo, linking to its site), Platform (Comparison, which points at each app's
    comparisons, the Community, every app's posts together, the telemetry dashboard, Help, Build with AI, Build with CLI, Web Extension and Status)
    and Legal (the
    privacy policy, Terms of Use, Report a Vulnerability and Licences). Report a Vulnerability opens the repository's
@@ -391,6 +393,66 @@ after; its intro links each app's own page. Each app's declared dependencies are
 `generated/licences.json`, the page says calmly that the list isn't generated locally and how to make it
 (`pnpm licences`), rather than failing (`loadLicencesManifestForPage`, every product's page alike); a build without
 the list still fails.
+
+### Organisations (`/organisations`)
+
+The page for a company deciding whether to bring its teams to liveworkspace (owner, 2026-12-13: "a landing page on
+liveworkspace all about organisations, to encourage large companies to sign up and show the safeguards and controls
+and capabilities"; Work Tracker 1792, design A, "The product, shown"). It is the second row of the header's
+**Product** menu, "Organisations" with "Every team, run in one place" (a row current on its own page), in the footer's
+Platform list first and in the sitemap, and it answers Markdown to an agent like the site's other static pages
+([Markdown for agents](markdown-for-agents.md)). Its metadata names the page and the site (`Organisations ·
+liveworkspace`), with its own description, Open Graph block and canonical. It is public, outside any item, so Editor,
+Participant and Viewer do not apply.
+
+Every claim on it is something built today, and links to the help article that says so (the Organisations article
+and its sections, Importing People From a CSV, Audit Log, AI Keys, Download Your Data, What is Open Source?). Nothing
+is promised that isn't built: it names no single sign-on, SCIM, data residency, uptime or support terms, and says
+nothing either way about them (the owner chose design A, which stays silent). Prices are never written in its words:
+Pro is priced on the Pricing page, which reads them from the subscription service.
+
+It is drawn from the front door's own patterns (`app/organisations/page.tsx`, `components/organisations/`), in the
+home page's look in both modes:
+
+1. **Hero**, split: the eyebrow "Organisations", "Every team in your company, run from one place" ("one place" in the
+   front door's sky-to-violet gradient), a lede (an organisation holds all of a company's teams, in every app; its
+   admins see everyone in it, decide who can join, and pay for Pro only where it's needed), two buttons and three
+   ticks (Free to start, Pro for the teams you choose (with Pro on), Open source). Beside it, the organisation's
+   **People** tab captured from the real Explorer in a window frame, with no notes laid over it (Thomas, 2026-12-13).
+   On a phone the capture stands under the words.
+2. **What an organisation gives you**, "One place for every team": one card per capability, each its words beside a
+   capture, alternating sides, each washed with its own tint from the side its words are on:
+   - **Teams** (sky): the Teams tab; Enter any team as its organisation's admin; Add a Team, or approve one asking to
+     come in; Merge two organisations into one; a square logo for the organisation and each team.
+   - **People** (violet): everyone with their teams; Make Admin and Remove Admin, always at least one admin; find
+     anyone by name; Import From CSV, checked and reported before anything is saved.
+   - **Billing** (emerald, only with Pro on): All teams or Chosen teams; a seat once a person; a team already paying
+     is never charged twice; priced per seat a month as Pro for Teams, linking to Pricing.
+   - **AI** (amber): AI in Teams turns AI off in every one of its teams' work at once; a team can turn it off, never
+     back on where the organisation turned it off; every change in the Audit Log; a team's own Anthropic or OpenAI
+     key.
+     Each card ends with a link to its help section.
+3. **Safeguards and controls**, "Your company's rules, held in every app", on the grey band: six cards, each an icon,
+   a name, what it does and where it is set, the whole card a link to its help article: **Allowed domains**,
+   **Restricted members**, **Join approval**, **Audit log**, **Data export** and **Open source** (MIT-licensed, public
+   code, run it yourself). Under them, two captures side by side: Restrict Members with a domain added, and the
+   organisation's Audit Log.
+4. **The closing banner**, the front door's: "Bring your company's teams together.", a line, and the two buttons.
+
+**The buttons.** Signed out: **Create Your Free Account** (`/sign-up`, back to the Explorer) and **Create an
+Organisation** (`/sign-up`, back to `/organisations#create`). Signed in: **Create an Organisation** opens the
+Explorer's own New Team dialog in place, with **Add to Organisation** already on, and a team made there goes to its
+page in the Explorer; beside it, **Open Explorer**. Arriving signed in at `/organisations#create` opens that dialog at
+once. Until the page knows who is reading (`useSession`), it shows the signed-out pair, right for most visitors; both
+states have two buttons, so the swap moves nothing. The closing banner's second button is **Read the Guide** (the
+Organisations help article) in both states.
+
+**The captures** are real screenshots of the Explorer from a local stack, of one seeded organisation of six teams and
+twenty people (Harbour Studio, an allowed domain, a join request waiting, a month of audit rows), each in light and
+dark (`public/captures/organisations/<name>-<theme>.webp`). Each appearance loads only its own mode's image, the
+other hidden by the `dark` class. Only the hero's is fetched with the page; the rest are lazy, each with its width
+and height so nothing moves as it lands. The page adds no script to any other page: the menu row is a link in the
+menu's own chunk, and the dialog's code is fetched only when Create an Organisation is pressed.
 
 ### Comparison (`/compare`)
 
@@ -643,7 +705,7 @@ built once here. It is shown here and, through each switched-on app's router, at
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
   view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
-  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings**, **Notifications** (the bell) and
+  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Google Drive's sync icon** (only while the person's Drive is connected; [drive.md](../005-drive/drive.md#the-explorers-sync-indicator)), **Settings**, **Notifications** (the bell) and
   **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), Search and
   Appearance named beside their icons on a wide screen (`md` up) and icons alone on a narrow one, Settings and the bell icons alone at every width (Settings named in its hover card, Work Tracker 1674), each 4px from the next from `sm` up so the space after
   Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and
@@ -951,6 +1013,10 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   account and every app, in one place". A pushed pane's name takes the title's place on a phone, and the pane opens
   under the shared back bar (`BackBar`, `@liveworkspace/ui`) to the screen that pushed it, the pane's name as its
   chip.
+- **Opened on a section.** Opened on a section (`?settings=…&section=<id>`, as Cloud Sync's way back from Google is), the
+  pane scrolls its heading to the top and moves focus to it, so a screen reader starts there. The
+  heading is a focus target only (`tabIndex -1`, never reached by Tab), so it draws no focus ring, light or dark: a
+  ring there read as a stray outline round "CLOUD SYNC" (owner's review of Work Tracker 1780, 2026-12-13).
 - **The switch.** Opened for an app, the header has the Explorer's switch: the app's logo and name, and **All** with
   liveworkspace's logo. The two sides are one panel and one set of categories (below): **All** shows every row, and
   the app's side, signed in, shows only the rows that apply to that app (each row's apps, below), and only the
@@ -1463,7 +1529,7 @@ session and the `all` scope. Help's "Set Up liveworkspace" article and Settings 
   at once names them together (`aria-[current=page]:hover:text-white`), which outweighs both. A second guard test
   (`hover-tie-guard.test.ts`) finds such ties the same way and fails when a page sheet that doesn't scan the
   element's file emits exactly one half.
-- The front door, Comparison, the dashboard, Status and the privacy policy and terms are indexable: title, description, canonical,
+- The front door, Organisations, Comparison, the dashboard, Status and the privacy policy and terms are indexable: title, description, canonical,
   Open Graph, `robots.txt` and `sitemap.xml`. Every other page's title names the page and then the site
   (`Status · liveworkspace`), the same in its Open Graph and X cards, so a search result or a tab never reads
   "Status" alone.

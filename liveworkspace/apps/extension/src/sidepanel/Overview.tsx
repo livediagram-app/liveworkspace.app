@@ -11,6 +11,7 @@ import { CaptureIcon, PhoneIcon, PlusIcon, SparklesIcon } from '../ui/icons';
 import { rpc } from '../ui/rpc';
 import { ago } from '../ui/time';
 import { InboxList, useInbox } from '../popup/InboxList';
+import { openInTab } from './open-row';
 import { carriesSomething, KIND_OF_APP } from './drop';
 import type { TabContext } from './useTabContext';
 
@@ -45,7 +46,8 @@ export function Overview({
   const inbox = useInbox();
   const calls = home.data?.live ?? [];
   const recent = (home.data?.recent ?? []).filter((r) => !pins.some((p) => p.id === r.id));
-  const unread = inbox.data?.rows.length ?? 0;
+  // Unread rows, not every row: the Inbox shows while anything in it is unread (extension.md "Side panel").
+  const unread = inbox.data?.rows.filter((r) => r.unread).length ?? 0;
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pt-3 pb-3">
@@ -108,7 +110,7 @@ export function Overview({
 
       {unread > 0 && (
         <section aria-label="Inbox" className="mx-1 mb-4">
-          <InboxList inbox={inbox} limit={5} />
+          <InboxList inbox={inbox} limit={5} openRow={openInTab} />
         </section>
       )}
 

@@ -25,6 +25,7 @@
     "./request-scope": "./src/request-scope.ts",
     "./server-json": "./src/server-json.ts",
     "./tab-named": "./src/tab-named.ts",
+    "./unknown-keys": "./src/unknown-keys.ts",
     "./tool-list-compact": "./src/tool-list-compact.ts",
     "./tool-result": "./src/tool-result.ts",
     "./template-elements": "./src/template-elements.ts",
@@ -49,6 +50,7 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/agent-verbs": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",

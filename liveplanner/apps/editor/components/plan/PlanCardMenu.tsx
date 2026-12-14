@@ -19,6 +19,7 @@ import { isArchived, isFlagged, itemTitle, type PlanBoardSetup } from '@liveplan
 import { PlanBoardTileArt } from './plan-tile-art';
 import { duplicateItem } from './duplicate-item';
 import { toggleFlag } from './item-flag';
+import { moveToColumns } from './board-selection';
 import { PlanTypeGlyph } from './plan-type-glyph';
 import { track } from '@/lib/telemetry';
 import { typeStatusRefusal } from '@/hooks/plan/status-refusal';
@@ -215,14 +216,16 @@ export function PlanCardMenuHost({
   }
   const locked = !!holders?.length;
   const status = typeof item.fields['status'] === 'string' ? item.fields['status'] : '';
+  const moveColumns = moveToColumns(setup, plan.statusNames);
   return (
     <PlanCardMenu
       at={menu.at}
       title={itemTitle(item) || 'Card'}
       canEdit={canEdit && !locked}
       canRetire={canRetire && !locked}
-      // The other columns, but none whose status the card's type leaves out (docs/specs/026-plan/item-types.md).
-      columns={setup.columns
+      // The other columns, but none whose status the card's type leaves out (docs/specs/026-plan/item-types.md); an
+      // All Cards board's are the plan's states, an Archive board's none (moveToColumns).
+      columns={moveColumns
         .filter(
           (c) =>
             c.status !== status &&
@@ -234,7 +237,7 @@ export function PlanCardMenuHost({
       onDuplicate={() => duplicateItem(plan, item)}
       onMove={(to) => {
         plan.moveItem(item.id, { status: to, before: null });
-        plan.announce(`Moved to ${setup.columns.find((c) => c.status === to)?.name ?? to}`);
+        plan.announce(`Moved to ${moveColumns.find((c) => c.status === to)?.name ?? to}`);
       }}
       onTrash={() => {
         plan.trashItem(item.id);

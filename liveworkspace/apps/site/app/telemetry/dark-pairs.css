@@ -15,9 +15,9 @@
 @source inline("dark:bg-emerald-500/20");
 @source inline("dark:bg-emerald-950/25");
 @source inline("dark:bg-orange-400");
+@source inline("dark:bg-red-400/10");
 @source inline("dark:bg-red-500/10");
 @source inline("dark:bg-rose-950/40");
-@source inline("dark:bg-sky-400");
 @source inline("dark:bg-sky-400/15");
 @source inline("dark:bg-sky-500/20");
 @source inline("dark:bg-sky-950");
@@ -42,6 +42,7 @@
 @source inline("dark:bg-violet-950/40");
 @source inline("dark:bg-violet-950/60");
 @source inline("dark:bg-white/95");
+@source inline("dark:border-amber-400");
 @source inline("dark:border-amber-400/30");
 @source inline("dark:border-amber-500/20");
 @source inline("dark:border-brand-400/20");
@@ -95,6 +96,7 @@
 @source inline("dark:from-emerald-500/15");
 @source inline("dark:from-emerald-500/20");
 @source inline("dark:from-emerald-950/50");
+@source inline("dark:from-slate-500");
 @source inline("dark:hover:bg-brand-400");
 @source inline("dark:hover:bg-brand-400/10");
 @source inline("dark:hover:bg-brand-500");
@@ -112,6 +114,7 @@
 @source inline("dark:hover:text-brand-100");
 @source inline("dark:hover:text-rose-300");
 @source inline("dark:ring-amber-400/20");
+@source inline("dark:ring-brand-400/25");
 @source inline("dark:ring-brand-400/30");
 @source inline("dark:ring-brand-400/40");
 @source inline("dark:ring-brand-500/25");

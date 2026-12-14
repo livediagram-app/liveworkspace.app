@@ -25,7 +25,9 @@ vi.mock('@/lib/api/knowledge', async (actual) => ({
 const setupApi = vi.hoisted(() => ({ apiSuggestSetup: vi.fn() }));
 vi.mock('@/lib/knowledge-setup/setup-api', () => setupApi);
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
-vi.mock('@/lib/article/article-grow-store', () => ({ markArticleSettle: vi.fn() }));
+vi.mock('@liveworkspace/workbench/lib/article/article-grow-store', () => ({
+  markArticleSettle: vi.fn(),
+}));
 vi.mock('@liveworkspace/workbench/lib/tab-saved', () => ({ whenTabSaved: async () => true }));
 const offline = vi.hoisted(() => ({ value: false }));
 vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({

@@ -290,7 +290,14 @@ function Day({
           }
         />
         {session ? (
-          <InboxList inbox={inbox} limit={wide ? 8 : 5} bare hostMarksRead />
+          <InboxList
+            inbox={inbox}
+            limit={wide ? 8 : 5}
+            bare
+            hostMarksRead
+            // In place, as every other new tab item opens: closing the page would close the tab.
+            openRow={(url) => location.assign(url)}
+          />
         ) : (
           <div className="h-32 animate-shimmer rounded-lg bg-slate-100 dark:bg-slate-800" />
         )}

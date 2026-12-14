@@ -1,3 +1,4 @@
+import { layerSnapTargets } from '@liveknowledge/document';
 import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { withStableEventProps } from '@liveworkspace/workbench/components/primitives/withStableEventProps';
 import { ZenControl } from '@/components/chrome/ZenControl';
@@ -41,7 +42,10 @@ import { useCanvasChromePanels } from './useCanvasChromePanels';
 import { usePaletteDragGuides } from '@/hooks/canvas/usePaletteDragGuides';
 import { PANEL_CORNERS, PANEL_IDS, cornerBottomInset, type PanelCorner } from '@/lib/panel-layout';
 import { atLeastInset } from '@liveknowledge/ui';
-import { STRIP_SELECTOR, useStripCrowdsCorners } from '@/hooks/ui/useStripCrowdsCorners';
+import {
+  STRIP_SELECTOR,
+  useStripCrowdsCorners,
+} from '@liveworkspace/workbench/hooks/ui/useStripCrowdsCorners';
 import { PHONE_TOOLBAR_ITEMS } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { PHONE_CLUSTER_BUTTON_WIDTH } from '@liveworkspace/workbench/components/chrome/phone-toolbar-items';
 import { useSnapHaptic } from '@liveworkspace/workbench/hooks/canvas/useSnapHaptic';
@@ -145,6 +149,7 @@ function CanvasChromeView(props: CanvasChromeProps) {
   // also publishes the snap the ghost + drop read, so all three agree.
   const paletteDrag = usePaletteDragGuides({
     elements,
+    layers: props.tabLayers,
     pages: props.pagesMode?.pages,
     readZoom,
     wrapperRef,
@@ -156,7 +161,8 @@ function CanvasChromeView(props: CanvasChromeProps) {
   const { alignGuides, allSnapTargets } = computeDrawGuides({
     drawDrag,
     pendingDraw,
-    elements,
+    // What a drawn element lines up with: never a hidden layer.
+    elements: layerSnapTargets(elements, props.tabLayers),
     drawHover,
     snapGuides,
     snapTargets,

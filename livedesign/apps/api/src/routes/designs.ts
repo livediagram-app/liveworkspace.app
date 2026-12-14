@@ -351,6 +351,9 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       // a way to take someone else's.
       if (!(await gateEdit(ctx, body.id))) return forbidden();
       const clash = await getDesign(env, body.id);
+      // The item starts as the owner the index names in the grant, whoever commits it first; a grant that names
+      // none starts it as the caller's. Only a started item's owner re-commits it.
+      const startOwner = ctx.grant?.owner ?? owner;
       if (clash && clash.ownerId !== owner) return forbidden();
       // The name cap (docs/specs/006-design/name-length.md): shortened here,
       // whoever the caller. A re-commit of the caller's own id compares against
@@ -381,7 +384,7 @@ export async function handleDesignRequest(ctx: DesignRouteContext): Promise<Resp
       // (docs/specs/015-api/api.md "Storage"); a re-commit keeps its owner, team, provenance, intent and catalogue.
       await initDesign(env, body.id, {
         name,
-        ownerId: owner,
+        ownerId: startOwner,
         teamId: ctx.grant?.team ?? null,
         // Provenance (docs/specs/013-workspace/folders.md): only the closed set of generated sources
         // is accepted; anything else (or absent) is a user-made design.

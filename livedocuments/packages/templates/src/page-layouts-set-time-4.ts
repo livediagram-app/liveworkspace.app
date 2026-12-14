@@ -194,7 +194,8 @@ export function calendarMonth(words: LayoutBox['words'], now: Date): CalendarMon
   });
   const written = sample.map((e, i) => {
     const date = words?.body?.[EVENT_DATE_SLOT + i * EVENT_SLOTS];
-    const day = Number(date?.match(/\b(\d{1,2})\b/)?.[1]);
+    // "Sat 5" or an ordinal, "Tue 14th".
+    const day = Number(date?.match(/\b(\d{1,2})(?:st|nd|rd|th)?\b/i)?.[1]);
     return day >= 1 && day <= days ? { ...e, day } : e;
   });
   // The sample in date order, as a reader runs down the list; written dates keep the order they were written in, so

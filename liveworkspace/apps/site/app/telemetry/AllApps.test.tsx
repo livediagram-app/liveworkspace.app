@@ -154,7 +154,7 @@ describe('the tabs', () => {
 
   it("opens an app's dashboard from its card", async () => {
     await show();
-    act(() => button("Open liveplanner's dashboard")!.click());
+    act(() => button('Open liveplanner’s dashboard')!.click());
     expect(picked).toHaveBeenCalledWith('liveplanner.app');
   });
 
@@ -179,7 +179,7 @@ describe('Apps Compared', () => {
 
   it("opens an app's dashboard from its row", async () => {
     await show(busy, 'today', EVENTS);
-    act(() => button("Open liveplanner's dashboard")!.click());
+    act(() => button('Open liveplanner’s dashboard')!.click());
     expect(picked).toHaveBeenCalledWith('liveplanner.app');
   });
 

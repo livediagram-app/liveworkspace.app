@@ -144,6 +144,12 @@ describe('notifyNewComment and a mention of the owner', () => {
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
+  it('still sends the owner email for an agent’s comment that mentions them: no mention email covers it', async () => {
+    owner(true);
+    await notifyNewComment(env, teamDoc, 'Claude', true, [mention('user_u1')]);
+    expect(sendEmail).toHaveBeenCalledOnce();
+  });
+
   it('still sends the owner email when the owner is not mentioned', async () => {
     owner(true);
     await notifyNewComment(env, teamDoc, 'Anna', false, [mention('user_other'), {}]);

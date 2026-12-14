@@ -167,3 +167,62 @@ describe('RoomScopedStructure', () => {
     expect(relay).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/030-forms/forms.md "A tab-scoped Editor's pictures": the room drops a scoped session's op naming a
+// picture its tab does not show that the plan places elsewhere, in order with the session's other ops.
+describe('RoomScopedStructure and pictures', () => {
+  const image = (imageId: string) => ({ id: 'i1', type: 'image', imageId });
+  const formMeta = (imageId: string) => ({
+    kind: 'tab-meta',
+    tabId: 't1',
+    patch: { form: { v: 1, heading: 'F', sections: [], cover: { imageId } } },
+  });
+
+  it('drops an op naming a foreign picture and relays the rest, asking only about ops that name one', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const asked: string[][] = [];
+    const scoped = new RoomScopedStructure(
+      async () => stored,
+      async (_plan, scope, ids) => {
+        expect(scope).toBe('t1');
+        asked.push([...ids]);
+        return ids.includes('foreign');
+      },
+    );
+    const relayed: string[] = [];
+    scoped.admit(el({ kind: 'add', element: image('foreign'), at: 0 }), 't1', 'D', () =>
+      relayed.push('add foreign'),
+    );
+    scoped.admit(el({ kind: 'patch', id: 'i1', set: { imageId: 'foreign' } }), 't1', 'D', () =>
+      relayed.push('patch foreign'),
+    );
+    scoped.admit(formMeta('foreign'), 't1', 'D', () => relayed.push('cover foreign'));
+    scoped.admit(formMeta('mine'), 't1', 'D', () => relayed.push('cover mine'));
+    scoped.admit(el({ kind: 'add', element: sticky, at: 0 }), 't1', 'D', () =>
+      relayed.push('sticky'),
+    );
+    await scoped.settled();
+    expect(relayed).toEqual(['cover mine', 'sticky']);
+    expect(asked).toEqual([['foreign'], ['foreign'], ['foreign'], ['mine']]);
+  });
+
+  it("checks only the pictures of an op whose structure it leaves alone (a Participant's)", async () => {
+    const scoped = new RoomScopedStructure(
+      async () => stored,
+      async (_plan, _scope, ids) => ids.includes('foreign'),
+    );
+    const relayed: string[] = [];
+    scoped.admit(el({ kind: 'add', element: view, at: 0 }), 't1', 'D', () => relayed.push('view'), {
+      structure: false,
+    });
+    scoped.admit(
+      el({ kind: 'patch', id: 'i1', set: { imageId: 'foreign' } }),
+      't1',
+      'D',
+      () => relayed.push('foreign'),
+      { structure: false },
+    );
+    await scoped.settled();
+    expect(relayed).toEqual(['view']);
+  });
+});

@@ -1,5 +1,5 @@
 import type { Browser, Page } from '@playwright/test';
-import type { StoredDocument, StoredTab } from './stored';
+import type { StoredDocument, StoredTab } from '@liveworkspace/e2e-kit/stored';
 import {
   dismissQuickTour,
   expect,

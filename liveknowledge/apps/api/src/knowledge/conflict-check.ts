@@ -31,6 +31,8 @@ import {
 import { ModelCallError, callModel, type ModelCaller } from '@liveworkspace/ai';
 import type { DocumentEnv } from '../types';
 import { readDocumentMeta } from '../document-room/document-content';
+import { teamAiOffFor } from '@liveworkspace/auth-client/ai-key';
+import { accountCredentials } from '../auth/accounts';
 import { openAi } from './ai-settings';
 import { modelDoorFor } from './model-door';
 import { builtInAi } from './setup-built-in-ai';
@@ -82,6 +84,13 @@ const headingsOf = (stored: string): string[] => {
     return [];
   }
 };
+
+async function teamAiOff(env: DocumentEnv, teamId: string): Promise<boolean> {
+  const credentials = accountCredentials(env);
+  // A deployment with no accounts to ask (self-hosted) has no team settings either.
+  if (!credentials) return false;
+  return (await teamAiOffFor(credentials, teamId)) !== 'on';
+}
 
 /** One owed check. Answers when to try again (the page was checked under 10 minutes ago), or null when done. */
 export async function runConflictCheck(
@@ -137,16 +146,13 @@ export async function runConflictCheck(
   // and team who pays for a check on built-in AI.
   const meta = await readDocumentMeta(env, documentId);
   if (!meta) return null;
-  if (caller.provider === 'built-in') {
-    // With Pro on, one of the owner's AI credits a check (tiers.md). Used for the month: skipped quietly, and owed
-    // again after the next edit.
-    const credit = await spendBuiltInCredit(env, meta, 'knowledgeConflictCheck', 'edit');
-    if (!credit.ok) {
-      console.info('[knowledge] conflict check skipped', { documentId, tab, reason: 'ai-credits' });
-      return null;
-    }
+  // A team's knowledgebase whose admins, or whose organisation's, turned AI off (liveworkspace/docs/specs/003-accounts/
+  // ai-keys.md "No AI for a team or an organisation"): no passage goes to a model. Asked with the team alone, as no
+  // person's request is behind a check; an answer that does not come counts as off.
+  if (meta.teamId && (await teamAiOff(env, meta.teamId))) {
+    console.info('[knowledge] conflict check skipped', { documentId, tab, reason: 'ai-off' });
+    return null;
   }
-  await runAll(env, [noteConflictCheck(tab, now), bumpCounter(CONFLICT_CHECK_SCOPE, dayOf(now))]);
   const every = meta.knowledgeSettings.reviewEvery;
   const lookups = [];
   for (const probe of probes) {
@@ -158,7 +164,23 @@ export async function runConflictCheck(
     (await rowsOf<{ id: string }>(env, knownConflictIds(tab))).map((r) => r.id),
   );
   const candidates = chooseConflictCandidates(lookups, known);
-  if (candidates.length === 0) return null;
+  // Nothing to put to the model: the page is checked (its interval holds), and no credit or day's place is spent,
+  // since only a check the model reads costs one (liveworkspace/docs/specs/019-subscription/subscription.md "A
+  // refused spend costs nothing").
+  if (candidates.length === 0) {
+    await runAll(env, [noteConflictCheck(tab, now)]);
+    return null;
+  }
+  if (caller.provider === 'built-in') {
+    // With Pro on, one of the owner's AI credits a check (tiers.md). Used for the month: skipped quietly, and owed
+    // again after the next edit.
+    const credit = await spendBuiltInCredit(env, meta, 'knowledgeConflictCheck', 'edit');
+    if (!credit.ok) {
+      console.info('[knowledge] conflict check skipped', { documentId, tab, reason: 'ai-credits' });
+      return null;
+    }
+  }
+  await runAll(env, [noteConflictCheck(tab, now), bumpCounter(CONFLICT_CHECK_SCOPE, dayOf(now))]);
   try {
     const reply = await callModel({ ...caller, request: conflictRequest({ candidates }) });
     const conflicts = parseConflictVerdicts(reply.text, candidates);

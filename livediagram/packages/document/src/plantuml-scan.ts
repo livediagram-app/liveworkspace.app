@@ -53,7 +53,7 @@ export function afterKeyword(line: string, word: string): string | null {
 
 /**
  * A name at `i`: a quoted string, or a run of word characters (a `.` only between word characters, so `A..>B` ends
- * the name at `A`). Null when there is none.
+ * the name at `A`). Null when there is none, a blank quoted one included.
  */
 export function readName(
   s: string,
@@ -62,7 +62,8 @@ export function readName(
   const at = skipSpaces(s, i);
   if (s[at] === '"') {
     const close = s.indexOf('"', at + 1);
-    if (close === -1) return null;
+    // `""` names nothing: an element under an empty id is one the server refuses to save.
+    if (close === -1 || s.slice(at + 1, close).trim() === '') return null;
     return { name: s.slice(at + 1, close), end: close + 1, quoted: true };
   }
   let end = at;

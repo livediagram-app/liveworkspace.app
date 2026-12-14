@@ -9,7 +9,7 @@ coverage/
 !.dev.vars.example
 # The pasted secrets service-keys.mjs install keeps (docs/ci.md "Service keys"); readable by their owner alone.
 .self-host/
-# Each Worker's config for running in one process (packages/local-workers), written from its wrangler.toml.
+# Each Worker's config for running in one process (liveworkspace/packages/local-workers), written from its wrangler.toml.
 local-workers.wrangler.json
 *.tsbuildinfo
 .DS_Store

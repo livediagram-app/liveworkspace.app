@@ -1,5 +1,6 @@
 'use client';
 
+import { layerSnapTargets } from '@livedocuments/document';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { useCanvasDrawGesture } from '@/components/canvas/useCanvasDrawGesture';
 import { useCanvasPolygonGesture } from '@/components/canvas/useCanvasPolygonGesture';
@@ -11,12 +12,7 @@ type CanvasDrawToolsInput = {
   viewportZoom: number;
 } & Pick<
   CanvasProps,
-  | 'pendingDraw'
-  | 'elements'
-  | 'canvasTool'
-  | 'isPinchingRef'
-  | 'onCommitDraw'
-  | 'onCommitPolygon'
+  'pendingDraw' | 'elements' | 'canvasTool' | 'isPinchingRef' | 'onCommitDraw' | 'onCommitPolygon'
 >;
 
 // The canvas's drawing gestures, composed in their order of precedence: a polygon's click-to-place
@@ -34,15 +30,17 @@ export function useCanvasDrawTools({
   onCommitDraw,
   onCommitPolygon,
 }: CanvasDrawToolsInput) {
-  const { drawDrag, drawHover, beginPendingDrawGesture } =
-    useCanvasDrawGesture({
-      pendingDraw,
-      elements,
-      wrapperRef,
-      viewportZoom,
-      isPinchingRef,
-      onCommitDraw,
-    });
+  // A drawn box, line or polygon snaps and lines up only with what can be seen: never a hidden layer, a
+  // locked one included.
+  const snapTargets = layerSnapTargets(elements, props.tabLayers);
+  const { drawDrag, drawHover, beginPendingDrawGesture } = useCanvasDrawGesture({
+    pendingDraw,
+    elements: snapTargets,
+    wrapperRef,
+    viewportZoom,
+    isPinchingRef,
+    onCommitDraw,
+  });
 
   // Polygon click-to-place gesture (docs/specs/008-canvas/polygon-tool.md), composed IN FRONT of the
   // drag-based draw gesture: while the polygon intent is armed it
@@ -50,7 +48,7 @@ export function useCanvasDrawTools({
   const { polygonVertices, polygonCursor, beginPolygonPoint, handlePolygonDoubleClick } =
     useCanvasPolygonGesture({
       pendingDraw,
-      elements,
+      elements: snapTargets,
       wrapperRef,
       viewportZoom,
       onCommitPolygon,

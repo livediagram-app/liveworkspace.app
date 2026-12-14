@@ -43,7 +43,13 @@ const ChangeOrganisationDialog = lazy(() =>
   })),
 );
 
+// Team Logo's dialog, loaded only when it opens (accounts.md "The team's logo").
+const SpaceLogoDialog = lazy(() =>
+  import('./SpaceLogoDialog').then((m) => ({ default: m.SpaceLogoDialog })),
+);
+
 type Asking =
+  | { kind: 'logo' }
   | { kind: 'remove'; member: TeamMember; self: boolean }
   | { kind: 'delete' }
   | { kind: 'edit' }
@@ -66,6 +72,8 @@ export type TeamActions = {
   askLink: () => void;
   /** Change Organisation (the team's admins): a new organisation, or a request to an existing one. */
   askOrganisation: () => void;
+  /** Team Logo (the team's admins, and its organisation's), where the host can set one; null where it can't. */
+  askLogo: (() => void) | null;
   resend: (member: TeamMember) => Promise<void>;
   inviteAgain: (member: TeamMember) => Promise<void>;
   /** The join link turned on (a new one when `fresh`), or off. */
@@ -276,6 +284,25 @@ export function useTeamActions({
           }}
         />
       ) : null}
+      {asking?.kind === 'logo' && teams.host?.setTeamLogo ? (
+        <Suspense fallback={null}>
+          <SpaceLogoDialog
+            kind="team"
+            name={team.name}
+            current={team.logo ?? null}
+            onSave={(logo) => teams.host!.setTeamLogo!(team.id, logo)}
+            onClose={() => setAsking(null)}
+            onSaved={(logo) => {
+              // The sidebar's icon wears it at once (accounts.md "The team's logo"); the page reads it again.
+              void import('./team-logos').then((m) =>
+                m.teamLogoStore(teams.host)?.setOwn(team.id, logo),
+              );
+              toast.show(logo ? 'Team logo saved.' : 'Team logo removed.', { tone: 'success' });
+              reload();
+            }}
+          />
+        </Suspense>
+      ) : null}
       {asking?.kind === 'organisation' ? (
         <Suspense fallback={null}>
           <ChangeOrganisationDialog
@@ -318,6 +345,7 @@ export function useTeamActions({
     askEdit: () => setAsking({ kind: 'edit' }),
     askLink: () => setAsking({ kind: 'link' }),
     askOrganisation: () => setAsking({ kind: 'organisation' }),
+    askLogo: admin && teams.host?.setTeamLogo ? () => setAsking({ kind: 'logo' }) : null,
     resend,
     inviteAgain,
     setLink,

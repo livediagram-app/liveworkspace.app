@@ -10,7 +10,7 @@ import {
   pageImageTone,
   withPageImageIds,
   type PageImageFill,
-} from './page-image';
+} from '@liveworkspace/page-background/page-image';
 
 // docs/specs/007-editor/pages-mode.md "Image backgrounds".
 const ID = '3f2b8c1e-0d4a-4f7e-9b1c-2a6d8e0f1a2b';
@@ -142,7 +142,7 @@ describe('the pictures a tab names', () => {
 describe('blur (pages-mode.md "Image backgrounds", Blur)', () => {
   it('is kept in 5% steps, clamped, and dropped for none', async () => {
     const { parsePageImageBlur, pageImageBlurSigma, parsePageImageFill, samePageImage } =
-      await import('./page-image');
+      await import('@liveworkspace/page-background/page-image');
     expect(parsePageImageBlur(0.42)).toBe(0.4);
     expect(parsePageImageBlur(3)).toBe(1);
     expect(parsePageImageBlur(0)).toBeUndefined();

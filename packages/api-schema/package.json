@@ -18,7 +18,9 @@
     "./document-conversion": "./src/document-conversion.ts",
     "./document-dates": "./src/document-dates.ts",
     "./document-format": "./src/document-format.ts",
+    "./document-paths": "./src/document-paths.ts",
     "./document-source": "./src/document-source.ts",
+    "./document-trash": "./src/document-trash.ts",
     "./folders": "./src/folders.ts",
     "./http-errors": "./src/http-errors.ts",
     "./image-limits": "./src/image-limits.ts",
@@ -51,7 +53,11 @@
     "./viewport": "./src/viewport.ts",
     "./url-slashes": "./src/url-slashes.ts",
     "./within-reach": "./src/within-reach.ts",
-    "./server-emitted-events": "./src/server-emitted-events.ts"
+    "./server-emitted-events": "./src/server-emitted-events.ts",
+    "./article-caret": "./src/article-caret.ts",
+    "./cta-sources": "./src/cta-sources.ts",
+    "./use-window": "./src/use-window.ts",
+    "./pages-lint": "./src/pages-lint.ts"
   },
   "scripts": {
     "lint": "oxlint",

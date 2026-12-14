@@ -2,6 +2,7 @@
 // sidebar, one organisation's page by role, and its teams, admins and seats for the subscription service.
 
 import { readDomains } from './domains.ts';
+import { readOrganisationLogo } from '../space-logos.ts';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 import type { TeamRole } from '../teams/shared.ts';
 import {
@@ -84,6 +85,8 @@ export interface OrganisationPage {
     domains: string[];
     /** AI in Teams turned off: no AI in any of its teams' work (organisations.md "AI in Teams"). */
     noAi: boolean;
+    /** Its square logo (a PNG or WebP data URL), or null. */
+    logo: string | null;
   };
   teams: OrganisationTeam[];
   // Admins only: everyone in it. A member gets an empty list.
@@ -200,6 +203,8 @@ export async function readOrganisation(
       myRole: standing.role,
       people: ((count?.results ?? [])[0] as { n?: number } | undefined)?.n ?? 0,
       domains: await readDomains(db, organisationId),
+      // Its square logo, or null (organisations.md "The organisation's logo").
+      logo: await readOrganisationLogo(db, organisationId),
       noAi:
         (
           await db

@@ -51,3 +51,39 @@ describe('an unknown tab id', () => {
     expect(textOf(r)).toMatch(/no such document/i);
   });
 });
+
+// A tab by its name (docs/specs/015-api/mcp-server.md "A tab by its name"): the tab routes know only ids, so a name one
+// tab alone has is tried again with its id.
+async function connectNamed() {
+  const calls: string[] = [];
+  const client = await connectTestClient(async (request) => {
+    const path = new URL(request.url).pathname.replace(/^\/api/, '');
+    calls.push(`${request.method} ${path}`);
+    if (path === '/documents/d1/tabs/t1/name')
+      return Response.json({ tab: { id: 't1', name: 'Cover' } });
+    if (path === '/documents/d1/tabs/t1')
+      return Response.json({
+        tab: { id: 't1', name: 'Logo', orderIndex: 0, elements: [], rev: 1 },
+      });
+    if (path.includes('/tabs/')) return Response.json({ error: 'not_found' }, { status: 404 });
+    if (path === '/documents/d1')
+      return Response.json({
+        document: { id: 'd1', name: 'Brand', tabs: [{ id: 't1', name: 'Logo', orderIndex: 0 }] },
+      });
+    return Response.json({ error: 'not_found' }, { status: 404 });
+  });
+  return { client, calls };
+}
+
+describe('a tab by its name', () => {
+  it('rename_document renames the tab a name names, in any case', async () => {
+    const { client, calls } = await connectNamed();
+    const r = await client.callTool({
+      name: 'rename_document',
+      arguments: { documentId: 'd1', tabId: 'logo', name: 'Cover' },
+    });
+    expect(r.isError).toBeFalsy();
+    expect(JSON.parse(textOf(r))).toMatchObject({ renamed: 'tab', tabId: 't1', name: 'Cover' });
+    expect(calls).toContain('PUT /documents/d1/tabs/t1/name');
+  });
+});

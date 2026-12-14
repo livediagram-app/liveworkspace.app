@@ -365,7 +365,7 @@ export * from '@liveworkspace/api-schema/agent-presence';
 export * from '@liveworkspace/community';
 export * from './community-categories';
 export * from './community-paths';
-export * from './document-paths';
+export * from '@liveworkspace/api-schema/document-paths';
 export * from '@liveworkspace/api-schema/http-errors';
 
 // The readable signed-in hint cookie the api sets and the apps read (see ./signed-in-hint.ts).

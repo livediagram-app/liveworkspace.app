@@ -80,7 +80,8 @@ export function planCaption(planTitle: string, graph: PlanDiagramGraph): string 
     : base;
 }
 
-// The plan, on the person's own access at `level`, a live plan.
+// The plan, on the person's own access at `level` over the whole of it, a live plan. A link confined to one tab is
+// refused at every level: a board is drawn, watched and redrawn on a grant for the whole plan.
 async function planFor(
   env: Env,
   planId: string,
@@ -90,7 +91,7 @@ async function planFor(
   const plan = await loadItem(env, planId, { person, share: null }, level);
   if (plan instanceof Response) return plan;
   if (plan.row.app !== PLAN_APP) return forbidden();
-  if (level === 'edit' && plan.access.tabId !== null) return forbidden();
+  if (plan.access.tabId !== null) return forbidden();
   if (plan.row.trashed_at !== null || plan.row.archived_at !== null) return notFound();
   return { row: plan.row, level: plan.access.level, code: plan.access.code };
 }
@@ -397,7 +398,7 @@ export async function handlePlanDiagramRoutes(
   return notFound();
 }
 
-// Whether the maker may still keep the view: reads the plan, edits the whole diagram, neither in the Trash.
+// Whether the maker may still keep the view: reads the whole plan, edits the whole diagram, neither in the Trash.
 async function makerMay(env: Env, planId: string, diagramId: string, person: string) {
   const [plan, diagram] = await Promise.all([
     loadItem(env, planId, asPerson(person), 'view'),
@@ -405,6 +406,7 @@ async function makerMay(env: Env, planId: string, diagramId: string, person: str
   ]);
   for (const r of [plan, diagram]) if (r instanceof Response) await r.body?.cancel();
   if (plan instanceof Response || diagram instanceof Response) return false;
+  if (plan.access.tabId !== null) return false;
   if (diagram.row.app !== DIAGRAM_APP || diagram.access.tabId !== null) return false;
   return [plan.row, diagram.row].every((r) => r.trashed_at === null && r.archived_at === null);
 }

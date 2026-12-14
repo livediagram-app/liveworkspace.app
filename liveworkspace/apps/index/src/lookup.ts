@@ -22,7 +22,14 @@ type LinkRow = {
   hash: string | null;
 } & SignInColumns;
 
-export async function lookupItems(env: Env, person: Person, ids: string[]): Promise<Item[]> {
+// `wholeOnly`: leave out an item the person reaches only through a link confined to one tab (a knowledgebase's
+// sources are read whole, so a one-tab reader does not reach them).
+export async function lookupItems(
+  env: Env,
+  person: Person,
+  ids: string[],
+  { wholeOnly = false }: { wholeOnly?: boolean } = {},
+): Promise<Item[]> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return [];
   const db = env.INDEX_DB;
@@ -61,6 +68,7 @@ export async function lookupItems(env: Env, person: Person, ids: string[]): Prom
       if (link.hash) continue;
       // Behind a sign-in rule the person must pass it, as `GET /items/:id` asks (share-sign-in.ts).
       if (!passesSignIn(link, person)) continue;
+      if (wholeOnly && link.tab_id !== null) continue;
       known.set(link.item_id, {
         level: link.level,
         tabId: link.tab_id,

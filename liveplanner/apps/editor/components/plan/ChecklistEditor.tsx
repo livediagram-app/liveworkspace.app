@@ -8,7 +8,7 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { CheckIcon, CloseIcon, PlusIcon } from '@liveplanner/ui';
 import { useRef, useState } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
-import type { ItemFieldValue } from '@liveplanner/items';
+import { ITEM_CHECKLIST_MAX, type ItemFieldValue } from '@liveplanner/items';
 
 type Save = (value: ItemFieldValue | undefined) => void | boolean | Promise<boolean>;
 type Row = { text: string; done: boolean };
@@ -39,6 +39,8 @@ export function ChecklistEditor({
   const [draft, setDraft] = useState('');
   const save = (next: Row[]) => onSave(next.length ? next : undefined);
   const done = rows.filter((r) => r.done).length;
+  // The most a checklist holds (items.md "Limits"): Add a step sends no more.
+  const full = rows.length >= ITEM_CHECKLIST_MAX;
   return (
     <div className="flex flex-col gap-1.5">
       {rows.length > 0 ? (
@@ -137,13 +139,28 @@ export function ChecklistEditor({
               }
               if (e.key === 'Enter' && draft.trim()) {
                 e.preventDefault();
-                void save([...rows, { text: draft.trim().slice(0, STEP_MAX), done: false }]);
+                // At the cap nothing is sent and the text stays (plan-board.md "Checklist").
+                if (full) return;
+                const typed = draft;
+                const saved = save([
+                  ...rows,
+                  { text: typed.trim().slice(0, STEP_MAX), done: false },
+                ]);
                 setDraft('');
+                // A refused save puts the step back, unless something new was typed meanwhile.
+                void Promise.resolve(saved).then((ok) => {
+                  if (ok === false) setDraft((now) => now || typed);
+                });
               }
             }}
           />
         </label>
       )}
+      {!disabled && full ? (
+        <span role="status" className="px-1 text-[12px] text-slate-500 dark:text-slate-400">
+          A checklist holds up to {ITEM_CHECKLIST_MAX} steps
+        </span>
+      ) : null}
     </div>
   );
 }

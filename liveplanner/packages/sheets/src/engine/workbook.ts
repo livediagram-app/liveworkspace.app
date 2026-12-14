@@ -41,6 +41,38 @@ type WorkbookOptions = {
 const DEPTH_MAX = 250;
 const NONE: ReadonlySet<string> = new Set();
 
+// How many levels of a formula's tree count as one of DEPTH_MAX: the evaluator recurses once a level, so a few cells
+// of long operator chains (each up to FORMULA_OPERATORS_MAX tall) reading each other ran out of call stack.
+const LEVELS_A_DEPTH = 8;
+const HEIGHTS = new WeakMap<Node, number>();
+
+function treeHeight(node: Node): number {
+  switch (node.k) {
+    case 'neg':
+    case 'pos':
+    case 'pct':
+      return 1 + treeHeight(node.a);
+    case 'bin':
+      return 1 + Math.max(treeHeight(node.a), treeHeight(node.b));
+    case 'call':
+      return 1 + Math.max(0, ...node.args.map((a) => (a ? treeHeight(a) : 0)));
+    case 'arr':
+      return 2;
+    default:
+      return 1;
+  }
+}
+
+/** The depth a formula's evaluation counts for: one, and one more a LEVELS_A_DEPTH levels of its tree. */
+function depthWeight(ast: Node): number {
+  let height = HEIGHTS.get(ast);
+  if (height === undefined) {
+    height = treeHeight(ast);
+    HEIGHTS.set(ast, height);
+  }
+  return 1 + Math.floor(height / LEVELS_A_DEPTH);
+}
+
 // Thrown when a read nests past DEPTH_MAX: the read settles that cell on its own, then starts again.
 class Deep extends Error {
   override readonly name = 'FormulaTooDeep';
@@ -444,6 +476,10 @@ export class Workbook {
     const sheet = this.sheets.get(sheetId);
     const input = sheet?.cells.get(key)?.input;
     if (!sheet || !input || !('f' in input)) return null;
+    // A tall formula counts for more of the depth (depthWeight), so a chain of them restarts before the stack runs out.
+    const ast = storedAst(input.f);
+    const weight = ast ? depthWeight(ast) : 1;
+    if (this.depth > 0 && this.depth + weight > DEPTH_MAX) throw new Deep(id);
     const ix = layoutIndex(sheet.layout);
     const colon = key.indexOf(':');
     const row = ix.rowPos.get(key.slice(0, colon)) ?? 0;
@@ -454,17 +490,16 @@ export class Workbook {
     this.releaseClaim(id);
     this.computing.add(id);
     this.stack.push(id);
-    this.depth++;
+    this.depth += weight;
     let value: Value;
     try {
-      const ast = storedAst(input.f);
       if (!ast) value = err('#ERROR!');
       else {
         const frame = this.frame(id, sheetId, row, col);
         value = deref(evaluate(ast, input.f.r, frame), frame);
       }
     } finally {
-      this.depth--;
+      this.depth -= weight;
       this.stack.pop();
       this.computing.delete(id);
     }

@@ -11,7 +11,7 @@ templates. Each template's own content is in [Canvas and palette](canvas-and-pal
 ## How a template is looked at
 
 - Through the real path: `/new?template=<kind>` on the router, as a person picking it from the gallery. The template
-  opens on `tabOpeningView` and its example content is still untouched, so the example tray is showing.
+  opens on `templateOpeningView` (Fit to Screen on a desktop) and its example content is still untouched, so the example tray is showing.
 - The **opening zoom** is the first screen's measure. Body text (`sm`, 14 px) reads at about 65% and up; under 50% a
   template's body text is too small to read and it loses First screen points, however good the drawing.
 - Blank, Whiteboard and Blank Session are not scored: they are empty on purpose.

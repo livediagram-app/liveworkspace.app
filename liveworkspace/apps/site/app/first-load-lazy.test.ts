@@ -117,6 +117,25 @@ describe('the Explorer’s lens on the first load', () => {
   });
 });
 
+describe('the Explorer’s lists on the first load', () => {
+  const explorer = (file: string) =>
+    readFileSync(join(root, '../../../packages/explorer/src/explorer', file), 'utf8');
+
+  it('the list pane and Home’s cards load from their own chunks, a list’s fetched as the page starts', () => {
+    // /explorer sat at its 390 KiB budget on main (2026-12-13, Work Tracker 1791): Home, where it opens, draws no list,
+    // and Home's cards (with the rows and ⋯ menus they draw with) load with Home's widgets.
+    expect(staticImports(explorer('Explorer.tsx'))).not.toContain('./ItemsPane');
+    expect(explorer('lazy-panes.ts')).toContain("import('./ItemsPane')");
+    expect(staticImports(explorer('home/HomeDashboard.tsx'))).not.toContain('./HomeItem');
+    expect(staticImports(explorer('home/live-info.ts'))).toEqual([
+      '@liveworkspace/ui/agent-for-person',
+    ]);
+    expect(read('components/explorer/ExplorerShell.tsx')).toContain(
+      'useEffect(() => preloadExplorerView(view), [view])',
+    );
+  });
+});
+
 describe('opening an item ahead in the Explorer’s first load', () => {
   const explorer = (path: string) => read(join('../../../packages/explorer/src/explorer', path));
 

@@ -3,6 +3,9 @@
 import type { LiveCall } from '../shared/types';
 
 const SEEN_KEY = 'callsSeen';
+/** The call windows open, kept for the session: the browser stops an idle background within a minute, and the next
+ *  one must still paint the badge green while a call window is open. */
+const WINDOWS_KEY = 'callWindows';
 
 export function createCalls() {
   const windows = new Set<number>();
@@ -10,14 +13,36 @@ export function createCalls() {
   const changed = () => {
     for (const listen of listeners) listen(windows.size > 0);
   };
+  const save = () => void chrome.storage.session.set({ [WINDOWS_KEY]: [...windows] });
   chrome.windows.onRemoved.addListener((id) => {
-    if (windows.delete(id)) changed();
+    if (!windows.delete(id)) return;
+    save();
+    changed();
   });
+  // A background started again: the call windows a stopped one opened, those still open.
+  void (async () => {
+    const stored = (await chrome.storage.session.get(WINDOWS_KEY))[WINDOWS_KEY] as
+      number[] | undefined;
+    if (!stored?.length) return;
+    const open = await Promise.all(
+      stored.map((id) =>
+        chrome.windows.get(id).then(
+          () => id,
+          () => null,
+        ),
+      ),
+    );
+    const before = windows.size;
+    for (const id of open) if (id !== null) windows.add(id);
+    save();
+    if (windows.size !== before) changed();
+  })();
 
   return {
     inCall: () => windows.size > 0,
     opened: (windowId: number) => {
       windows.add(windowId);
+      save();
       changed();
     },
     onChange: (listen: (inCall: boolean) => void) => {

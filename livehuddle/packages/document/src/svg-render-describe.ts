@@ -23,7 +23,11 @@ import { BEHAVIOUR_FACE_SHAPES } from './svg-render-faces';
 import { SHAPE_KINDS } from './shape-kinds';
 import { isSeatingShape } from './seating';
 import { isSelfDrawingShape } from './data-shapes';
-import type { ExportLabel, ExportRun } from '@liveworkspace/element-model/svg-render-labels';
+import {
+  exportRunDecoration,
+  type ExportLabel,
+  type ExportRun,
+} from '@liveworkspace/element-model/svg-render-labels';
 import { PADDING_PX } from './index';
 import { isRetiredElementType } from './retired-kinds';
 import type { BoxedElement, TextRun } from './index';
@@ -31,6 +35,7 @@ import type { BackWallDoors } from './back-wall-doors';
 import { runFontPx } from '@liveworkspace/model-core/label-font';
 import { resolveStockColours } from './stock-colours';
 import { DEFAULT_BACKGROUND_COLOR } from '@liveworkspace/model-core/canvas-colors';
+import { LABEL_MEDIUM_WEIGHT } from '@liveworkspace/element-model/label-weight';
 
 export const EXPORT_PADDING = 32;
 // A tab that stores no canvas colour is on the Default theme: its light canvas.
@@ -281,6 +286,9 @@ export function describeBoxedExport(
   // smaller at every preset. The canvas decides that the same way (its
   // `multiline` flag is `type === 'sticky'`).
   const multiline = el.type === 'sticky';
+  // ...and sets a one-line label in its medium weight (labelTypographyClass), a sticky's writing at the regular one,
+  // so the export paints and wraps at the weight the canvas measured (export-fidelity.md "The rule").
+  const weight = multiline ? undefined : LABEL_MEDIUM_WEIGHT;
   // A Shift-resized text box draws its text scaled (docs/specs/023-draw-mode/draw-mode.md).
   const textScale = el.type === 'text' ? (el.textScale ?? 1) : 1;
   const baseSize = fontSizeFor(el.textSize, multiline) * textScale;
@@ -292,6 +300,8 @@ export function describeBoxedExport(
         size: run.size ? runFontPx(run.size, multiline) * textScale : baseSize,
         bold: run.bold ?? !!el.textBold,
         italic: run.italic ?? !!el.textItalic,
+        // Underlined and struck through as the canvas sets the run: its own, else the label's.
+        ...exportRunDecoration(run, el),
         ...(run.muted ? { muted: true } : {}),
       }))
     : undefined;
@@ -327,6 +337,7 @@ export function describeBoxedExport(
         italic: !!el.textItalic,
         fontFamily,
         runs,
+        ...(weight ? { weight } : {}),
       }
     : null;
   return { opacity, shape, label };

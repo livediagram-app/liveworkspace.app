@@ -4,8 +4,8 @@ import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
 import { findMatches } from './find-matches';
 import { replaceInTab } from './find-replace';
 import { findTargets } from './find-targets';
-import { DEFAULT_FIND_OPTIONS } from './find-text';
-import { fixtureTab, rowsOf } from '@/test/find-fixture';
+import { DEFAULT_FIND_OPTIONS } from '@liveworkspace/workbench/lib/find/find-text';
+import { fixtureTab, rowsOf, tableTab } from '@/test/find-fixture';
 
 // docs/specs/007-editor/find-and-replace.md "Share roles": everyone finds; an Editor replaces anywhere, a Participant
 // only in the text it may write, a Viewer nowhere. Replace All as each role would run it.
@@ -51,6 +51,16 @@ describe('find and replace by share role', () => {
     const out = replaceAllAs('view', tab, 'plan', 'map');
     expect(out.count).toBe(0);
     expect(out.tab).toBe(tab);
+  });
+
+  // Work Tracker 1809: a table's cells in an article are writing, so a Participant's Replace All reaches them as cell
+  // edits the room's rule takes whole.
+  it("lets a Participant replace in an article table's cells", () => {
+    const table = tableTab();
+    const out = replaceAllAs('participate', table, 'apples', 'pears');
+    expect(out.held).toBe(0);
+    expect(out.count).toBe(5);
+    expect(participantTabChange(table, out.tab)).toBe(out.tab);
   });
 
   it('holds locked text for every role', () => {

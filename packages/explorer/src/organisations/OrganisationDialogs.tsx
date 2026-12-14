@@ -19,6 +19,7 @@ import {
   type TeamRole,
 } from '../data/teams';
 import { useTeams } from '../teams/context';
+import { LazyOrganisationPicture } from '../teams/lazy-team-logo';
 import {
   ArrowRightIcon,
   ChevronDownIcon,
@@ -102,10 +103,13 @@ export function InvitePeopleDialog({
   page,
   onClose,
   onSent,
+  onImport,
 }: {
   page: OrganisationPage;
   onClose: () => void;
   onSent: () => void;
+  /** "Inviting a lot of people? Import From CSV": Import From CSV in this dialog's place. */
+  onImport?: () => void;
 }) {
   const { host } = useTeams();
   const toast = useToast();
@@ -187,6 +191,18 @@ export function InvitePeopleDialog({
           <option value="admin">Admin</option>
         </select>
       </div>
+      {onImport ? (
+        <p className="m-0 text-[12.5px] text-slate-500 dark:text-slate-400">
+          Inviting a lot of people?{' '}
+          <button
+            type="button"
+            onClick={onImport}
+            className="cursor-pointer rounded font-semibold text-brand-700 underline decoration-brand-700/35 underline-offset-[3px] hover:decoration-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-brand-300 dark:decoration-brand-300/35"
+          >
+            Import From CSV
+          </button>
+        </p>
+      ) : null}
     </FormDialog>
   );
 }
@@ -443,7 +459,11 @@ export function MergeDialog({
             <div className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-xl bg-brand-50/70 p-3 ring-1 ring-brand-200 dark:bg-brand-500/[0.08] dark:ring-brand-500/30">
               <span className={LABEL}>Into</span>
               <span className="flex h-[38px] min-w-0 items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                <OrganisationIcon size={15} />
+                <LazyOrganisationPicture
+                  organisationId={organisation.id}
+                  size={20}
+                  fallback={<OrganisationIcon size={15} />}
+                />
                 <bdi className="truncate">{organisation.name}</bdi>
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">Keeps its name</span>

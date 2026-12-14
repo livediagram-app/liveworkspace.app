@@ -5,7 +5,7 @@
 // knowledgebase's style when it changes. The colours are the page backgrounds' own theme row and animated
 // colourings (page-theme-fills.ts), which liveplanner's form cover offers too. Settled on every read.
 import { parsePageCover, type PageCover } from '@liveworkspace/page-background/cover';
-import { isPageImageId } from './page-image';
+import { isPageImageId } from '@liveworkspace/page-background/page-image';
 import { STEEL_GRADIENT } from './page-default-background';
 import {
   PAGE_MOTIONS,

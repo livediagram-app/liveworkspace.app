@@ -19,8 +19,8 @@ import {
   holdSpotOf,
   onlyHolds,
   setArticleHolds,
-} from './article-holds';
-import type { ArticlePeerHold } from './article-holds-store';
+} from '@liveworkspace/workbench/lib/article/article-holds';
+import type { ArticlePeerHold } from '@liveworkspace/workbench/lib/article/article-holds-store';
 import { replaceContentTr } from './article-replace';
 
 // docs/specs/007-editor/article-pages.md "Holding a paragraph": a collaborator's hold outlined with their name, our

@@ -490,7 +490,10 @@ id), so a field added to a type (a Project's **Customer**) can set the rows stra
   a board names has a row, empty or not. Cards with no status sit under "No status".
 - With no cards and no statuses yet it shows a single "No status" row, never a nameless one; with every row shut,
   the spare height goes to an empty row after them.
-- Dragging a card to another row gives it that row's status; Add Card in a row adds a card with that status.
+- Dragging a card to another row gives it that row's status; Add Card in a row adds a card with that status. Its
+  one column names no state of its own, so a card (or a group) dropped in the No status row, or in a row of another
+  field when its rows are grouped by one (Assignee, Priority...), keeps the status it has (none for a card with none)
+  and takes that row's value; a card added in such a row starts with no status.
 - A card never moves into a status its type leaves out ([Item types](item-types.md#an-item-type)): on any board a
   column with such a status shows the red refused zone while the card is dragged over it ("Task cards can't be
   Done"), and a drop or a Shift+Arrow move there is refused. A new card (Add Card, a palette card) is still made in
@@ -541,8 +544,10 @@ In Plan mode:
   field) where it lands, with the same placeholder. The item now has that column's status, so a board without
   that column lists it under "Not on this board".
 - **Drag a card off the board** onto the canvas to leave a Plan card there; the item stays on the board too.
-  **Drag a Plan card onto a board** to move its item to the end of the column it lands on; the Plan card goes
-  away.
+  **Drag a Plan card onto a board** to move its item to the end of the cell it lands on; the Plan card goes
+  away. It lands by the same rule as a card dropped there from a board: it takes the row's field, an
+  [All Cards](#all-cards) board keeps the card's own status outside a status row (its one column's status is never
+  written to a card), and an [Archive](items.md#archive) board archives it, its status kept for Restore.
 - <a id="card-entry"></a>**Add a card** (Work Tracker 1642): each cell ends in a quiet **+ Add Card** ("Add Your First
   Card" on an empty board; a slot column's + in its head). A press on it, the board's **N** key or a
   [card type chip](#card-type-chips)'s click opens a **title box** in its place at the foot of the cell, the caret
@@ -629,10 +634,10 @@ In Plan mode:
 - **No Add Card Type in Add a Card**: the menu only adds cards. A new type is made from the Card Types panel, or from
   Supported Cards (above) for one with this board's statuses, added to the board once saved. (The menu used to end in
   Add New Card Type; it was taken out to keep the menu to its one job.)
-- **Right-click a card** for its menu (icon-left rows in sentence case, **Trash** last and styled as the rest, as the item panel's ⋯ menu): **Open**, **Duplicate** (a copy right after it, without its votes),
+- **Right-click a card** for its menu (icon-left rows in sentence case, **Trash** last and styled as the rest, as the item panel's ⋯ menu): **Open**, **Duplicate** (a copy right after it, without its votes, the built-in's or any Votes field's; a new card, so its Age starts at the copy and it is never an example card),
   **Archive** (or **Restore**; [Items](items.md#archive)),
   **Edit Card Type** (the card's type in the type editor),
-  **Move to** another column of the board, **Select** (starts [selecting several cards](#several-cards-at-once) with this one), and **Trash** (to the [Trash](items.md#trash), restorable there). Someone who may only view gets
+  **Move to** another column of the board (on an All Cards board a state any board names, on an Archive board none, as the selection bar's Move To), **Select** (starts [selecting several cards](#several-cards-at-once) with this one), and **Trash** (to the [Trash](items.md#trash), restorable there). Someone who may only view gets
   Open alone; a Participant gets Open, Duplicate, Move to, Select and Flag (or Remove Flag), as the item panel's ⋯ menu gives it; a face-down card has no menu. It is the shared context menu, so it opens at the pointer, stays
   inside the window as it grows and is a bottom sheet on a phone, as the element menu is.
 - **Open an item**: clicking a card opens the **item panel**, a wide modal over the canvas. Every field of the
@@ -813,7 +818,10 @@ In Plan mode:
       never the built-in Labels' (item-types.md "Custom field kinds").
       Counts are of the plan's cards outside the Trash; archived cards count.
   - **Checklist**: a progress bar and "2 of 5" over its steps; each step's text is edited in place, ticked with
-    a rounded box, and taken off with ×; **Add a step** keeps its place for the next. A long step **wraps** onto as
+    a rounded box, and taken off with ×; **Add a step** keeps its place for the next. At 50 steps (the most a
+    checklist holds, items.md "Limits") Enter in Add a step sends nothing: the typed text stays, and a quiet note
+    under it says "A checklist holds up to 50 steps". A step whose save is refused comes back into Add a step, so
+    nothing typed is lost. A long step **wraps** onto as
     many lines as it needs, never scrolling inside its row (Work Tracker 1514): its wrapped lines start under its
     first word, not under the box (a hanging indent), at a comfortable line height, and steps sit a little further
     apart than their lines; a long URL or word breaks rather than running past the row. The box and the × sit
@@ -957,7 +965,8 @@ change them together.
   selected**, then its actions, each a button with a tooltip, then **Clear Selection** (a cross) at its end. Each action changes every selected card as **one write
   and one undo step**, reaching collaborators as one change:
   - **Move To**: a menu of the board's columns; the cards go to the end of that column, in the order they sit on the
-    board.
+    board. An All Cards board's one column names no state, so there it lists every state a board of the plan names;
+    an Archive board has no Move To (its cards come back with **Restore**).
   - **Assign**: the people a card can be assigned to (as the Assignee picker lists them), and **Unassign**.
   - **Priority**: Urgent, High, Medium, Low and **No Priority**.
   - **Labels**: the plan's labels, each adding it to every selected card that lacks it; under **Remove**, the labels
@@ -1251,7 +1260,8 @@ to import. Import CSV reads files up to 5 MB." Each row after it becomes a new c
 - **Start**, **Due** and a custom date field: YYYY-MM-DD, or a day-first D/M/YYYY (also with `-` or `.`, and a
   two-digit year in this century); a date that is not a real day is left empty.
 - **Labels**: split at commas and semicolons, as many as a card holds. **Description**: plain text, cut to its limit.
-- Custom fields of the row's type by label: a number as a number; a Currency as its amount, its symbols aside
+- Custom fields of the row's type by label: a number as a number, its thousands grouped by commas or not ("1,234.5"
+  as a spreadsheet writes it is 1234.5); a Currency as its amount, its symbols aside
   (`amountOf`: "£12,500" is 12500, and a decimal comma reads as one, "1.234,50 €" and "12,5" as 1234.5 and 12.5; a
   comma before three digits alone groups, "1,200" is 1200); a checkbox from Yes/True/1/X, a choice only as one
   of its options; a Date and Time from ISO 8601 (with its offset, or without one read in the importer's own zone,
@@ -1259,6 +1269,8 @@ to import. Import CSV reads files up to 5 MB." Each row after it becomes a new c
   Phone as a phone number (a leading `'` from an older download dropped); a Person field by name (a field that holds several takes a comma list of names); a Card field is
   not imported.
 - A field the row's type does not offer is ignored, as is a value that does not fit its field.
+- A cell the download made inert (a `'` before a leading `=`, `+`, `-`, `@`, tab or carriage return) is read without its
+  `'`, so a card titled "- fix login" or "@Sam to review" comes back as it went out, never as "'- fix login".
 
 The rows go in as **one write and one undo step**, each card at the end of its column in file order. At most as many
 as the project still has room for (its card limit) are added; the rest are skipped. The board then says what

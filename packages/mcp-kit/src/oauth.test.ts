@@ -1081,3 +1081,64 @@ describe('a reconnect replaces the client’s earlier token (docs/specs/015-api/
     expect(await env.OAUTH_KV.get('grant:example-cli')).toBeNull();
   });
 });
+
+describe('a reconnect replaces only the same account’s earlier token (liveworkspace/docs/specs/021-mcp/mcp.md)', () => {
+  // The account each minted token belongs to, as the one MCP asks liveworkspace; absent for one it can't learn.
+  const OWNERS: Record<string, string> = { lwt_ana_1: 'ana', lwt_ana_2: 'ana', lwt_bo_1: 'bo' };
+  const owned: OauthServer<Env> = {
+    ...SERVER,
+    grantOwner: async (_env, token) => OWNERS[token] ?? null,
+  };
+  let ownedApp: Hono<{ Bindings: Env }>;
+  beforeEach(() => {
+    ownedApp = new Hono<{ Bindings: Env }>();
+    registerOauthRoutes(ownedApp, owned);
+  });
+
+  const start = async (clientId: string) => {
+    const res = await ownedApp.request(
+      `/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(REDIRECT)}` +
+        `&code_challenge=${'c'.repeat(43)}&code_challenge_method=S256&response_type=code`,
+      {},
+      env,
+    );
+    return new URL(res.headers.get('Location')!).searchParams.get('session')!;
+  };
+  const hand = async (clientId: string, token: string, tokenId: string) => {
+    const res = await ownedApp.request(
+      '/oauth/complete',
+      {
+        method: 'POST',
+        body: JSON.stringify({ session: await start(clientId), token, expiresAt: 9, tokenId }),
+        headers: { 'Content-Type': 'application/json' },
+      },
+      env,
+    );
+    expect(res.status).toBe(200);
+    return (await res.json<{ replaces: string[] }>()).replaces;
+  };
+
+  // One client id many people share (a metadata document's URL is everyone's): Bo's connect never answers Ana's ids,
+  // and Ana's own is still found after other people have connected through it.
+  it('answers each account its own earlier ids, never another’s', async () => {
+    const client = await register();
+    expect(await hand(client, 'lwt_ana_1', 'ana-1')).toEqual([]);
+    for (let i = 0; i < 6; i++)
+      expect(await hand(client, 'lwt_bo_1', `bo-${i}`)).not.toContain('ana-1');
+    expect(await hand(client, 'lwt_ana_2', 'ana-2')).toEqual(['ana-1']);
+  });
+
+  it('moves a registered client’s record from before onto the account that connects next', async () => {
+    const client = await register();
+    await env.OAUTH_KV.put(`grant:${client}`, JSON.stringify(['old-1']));
+    expect(await hand(client, 'lwt_ana_1', 'ana-1')).toEqual(['old-1']);
+    expect(await env.OAUTH_KV.get(`grant:${client}`)).toBeNull();
+    expect(await hand(client, 'lwt_ana_2', 'ana-2')).toEqual(['ana-1', 'old-1']);
+  });
+
+  it('keeps and replaces nothing when the account can’t be learnt', async () => {
+    const client = await register();
+    expect(await hand(client, 'lwt_unknown', 'x-1')).toEqual([]);
+    expect(await hand(client, 'lwt_unknown', 'x-2')).toEqual([]);
+  });
+});

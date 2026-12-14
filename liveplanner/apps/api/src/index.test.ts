@@ -84,6 +84,19 @@ describe('read-only API token enforcement (docs/specs/015-api/mcp-server.md §4.
     expect(res.status).toBe(403);
   });
 
+  it('403s a PATCH from a read-only token', async () => {
+    const res = await worker.fetch(
+      new Request('https://api.test/api/walkthroughs/w1?d=d1', {
+        method: 'PATCH',
+        headers: { ...RO, 'Content-Type': 'application/json' },
+        body: '{"title":"x"}',
+      }),
+      env(),
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'read_only_token' });
+  });
+
   it('lets a read-only token revoke itself, and only itself', async () => {
     const self = await worker.fetch(
       new Request('https://api.test/api/tokens/current', { method: 'DELETE', headers: RO }),

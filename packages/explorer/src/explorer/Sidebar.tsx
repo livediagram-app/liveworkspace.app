@@ -257,7 +257,7 @@ function TeamRow({
     <SidebarRow
       icon={<TeamIcon />}
       tone="indigo"
-      // Its brand kit logo, when it has one, in place of the team glyph (brand-kit.md "A team's logo is its icon").
+      // Its own logo, else its brand kit logo, in place of the team glyph (accounts.md "The team's logo").
       picture={(tile) => (
         <LazyTeamPicture teamId={team.id} size="tile" current={selected} fallback={tile} />
       )}

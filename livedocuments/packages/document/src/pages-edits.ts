@@ -227,17 +227,31 @@ export function pageAdded<T extends PagesTab>(
   flow: string,
   after?: string,
 ): PageEdit<T> {
-  const appended = pageAppended(tab, kind, id, flow, after);
+  return pageAddedModelled(tab, kind, id, flow, after);
+}
+
+/** pageAdded, its shape taken from `like` (pageAddedLike's source) instead of the last page of its kind. */
+function pageAddedModelled<T extends PagesTab>(
+  tab: T,
+  kind: PageKind,
+  id: string,
+  flow: string,
+  after: string | undefined,
+  like?: Page,
+): PageEdit<T> {
+  const appended = pageAppended(tab, kind, id, flow, after, like);
   return 'tab' in appended ? { tab: placedAfter(appended.tab, id, after) } : appended;
 }
 
-/** pageAdded's page, at the end; `after` only picks the page whose background it wears. */
+/** pageAdded's page, at the end; `after` only picks the page whose background it wears, `like` the page whose shape
+ *  it takes (else the last of its kind). */
 function pageAppended<T extends PagesTab>(
   tab: T,
   kind: PageKind,
   id: string,
   flow: string,
   after: string | undefined,
+  like?: Page,
 ): PageEdit<T> {
   const pages = pagesOf(tab);
   if (pages.length > 0 && kind !== tabPageKind(pages)) return refused('kind_not_offered');
@@ -250,7 +264,7 @@ function pageAppended<T extends PagesTab>(
     return out ? { tab: out } : refused('page_limit');
   }
   if (kind === 'article') {
-    const last = pages[pages.length - 1];
+    const last = like ?? pages[pages.length - 1];
     const paper = last && ['a4', 'letter', 'a3'].includes(last.size ?? 'a4');
     const out = withArticleAdded(
       tab,
@@ -266,10 +280,10 @@ function pageAppended<T extends PagesTab>(
   }
   let page: Page;
   if (kind === 'slide') {
-    const lastSlide = [...pages].reverse().find((p) => p.kind === 'slide');
+    const lastSlide = like ?? [...pages].reverse().find((p) => p.kind === 'slide');
     page = newSlidePage(id, lastSlide?.size);
   } else {
-    const model = [...pages].reverse().find((p) => !p.flow && p.kind !== 'slide');
+    const model = like ?? [...pages].reverse().find((p) => !p.flow && p.kind !== 'slide');
     const size = model?.size === 'fit' ? undefined : model?.size;
     page = { id, orientation: model?.orientation ?? 'portrait', ...(size ? { size } : {}) };
   }
@@ -318,24 +332,9 @@ export function pageAddedLike<T extends PagesTab>(
   flow: string,
   after?: string,
 ): PageEdit<T> {
-  const pages = pagesOf(tab);
-  const source = pages.find((p) => p.id === sourceId);
+  const source = pagesOf(tab).find((p) => p.id === sourceId);
   if (!source) return refused('unknown_page');
-  const kind = pageKindOf(source);
-  if (kind !== 'infographic' || source.size === 'fit') return pageAdded(tab, kind, id, flow, after);
-  // An infographic page in the source's own size and turn (pageAdded takes the last infographic's).
-  const out = pageAdded(tab, kind, id, flow, after);
-  if (!('tab' in out)) return out;
-  const next = pagesOf(out.tab).map((p) => {
-    if (p.id !== id) return p;
-    const { size: _size, ...rest } = p;
-    return {
-      ...rest,
-      orientation: source.orientation,
-      ...(source.size && source.size !== 'a4' ? { size: source.size } : {}),
-    };
-  });
-  return { tab: withPages(out.tab, next) };
+  return pageAddedModelled(tab, pageKindOf(source), id, flow, after, source);
 }
 
 /**

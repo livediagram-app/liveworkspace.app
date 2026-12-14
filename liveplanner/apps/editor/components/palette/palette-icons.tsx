@@ -12,8 +12,8 @@
 // (in which case it goes into a sibling icon module).
 
 import type { TextAlignX, TextAlignY } from '@liveplanner/project';
-import { lucideCircleCheck, lucideThermometer } from '@liveworkspace/icons/lucide';
-import { Glyph, lucideGlyph, Prims } from '@liveplanner/ui';
+import { lucideCircleCheck } from '@liveworkspace/icons/lucide';
+import { Glyph, lucideGlyph } from '@liveplanner/ui';
 
 // Palette glyphs draw at 14px in toolbars and menus; the tile grid asks for its own step.
 type IconSizeProps = { size?: number };
@@ -112,7 +112,7 @@ export function AlignIcon({ x, y }: { x: TextAlignX; y: TextAlignY }) {
 // house style as the mode icons above so a row of Behaviour tiles matches.
 
 // The Timer counts down, so it wears an hourglass; the Stopwatch counts up, so it wears the stopwatch. One
-// clock face for both left the two tiles side by side in the palette looking identical.
+// clock face for both left the two buttons looking identical.
 export function TimerIcon({ size = 14 }: IconSizeProps = {}) {
   return (
     <Glyph size={size} units={16}>
@@ -152,16 +152,6 @@ export function PickerIcon({ size = 14 }: IconSizeProps = {}) {
       <circle cx="5.8" cy="5.8" r="0.9" fill="currentColor" stroke="none" />
       <circle cx="10.2" cy="10.2" r="0.9" fill="currentColor" stroke="none" />
       <circle cx="8" cy="8" r="0.9" fill="currentColor" stroke="none" />
-    </Glyph>
-  );
-}
-
-// --- The collaboration family (docs/specs/012-collaboration/temperature-check.md): Lucide's thermometer.
-
-export function TemperatureIcon({ size = 14 }: IconSizeProps = {}) {
-  return (
-    <Glyph size={size} units={24}>
-      <Prims prims={lucideThermometer} />
     </Glyph>
   );
 }

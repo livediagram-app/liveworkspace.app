@@ -28,11 +28,9 @@ function renderAt(search: string) {
 }
 
 const whichApps = () => screen.getByRole('button', { name: /^Which apps:/ });
-const counts = () =>
-  [...whichApps().querySelectorAll('[data-more-count]')].map((el) => ({
-    text: el.textContent,
-    compact: el.className.split(' ').includes('hidden'),
-  }));
+// The stack's discs: the logos, then the count past three.
+const discs = () => [...whichApps().querySelectorAll('[aria-hidden] > span')];
+const WIDE_ONLY = '[[data-compact-search]_&]:max-[450px]:hidden';
 
 describe('the Explorer header’s room', () => {
   it('lets the search bar leave a slot narrower than its square, at no fixed width', async () => {
@@ -49,33 +47,22 @@ describe('the Explorer header’s room', () => {
   it('marks the switch’s chevron, so a crowded host header can drop it', () => {
     renderAt('');
     expect(whichApps().querySelector('svg[data-chevron]')).toBeTruthy();
-    expect(counts()).toEqual([]);
+    expect(discs()).toHaveLength(1);
   });
 
-  it('counts the rest past three logos wide, and past one in a crowded header', async () => {
+  it('keeps the first logo alone in a crowded header, the rest and the count only wide', async () => {
     renderAt('?apps=livediagram,liveplanner,livedocuments,livedesign,livehuddle');
     await waitFor(() => expect(whichApps().getAttribute('aria-label')).toBe('Which apps: 5 Apps'));
-    expect(counts()).toEqual([
-      { text: '+2', compact: false },
-      { text: '+4', compact: true },
-    ]);
-    const logos = [...whichApps().querySelectorAll('[aria-hidden] > span:not([data-more-count])')];
-    expect(logos).toHaveLength(3);
-    // The first logo shows in both forms; the second and third only wide.
-    expect(logos[0]!.className.split(' ')).toContain('flex');
-    for (const logo of logos.slice(1))
-      expect(logo.className).toContain('[[data-compact-search]_&]:max-[450px]:hidden');
+    const [first, ...rest] = discs();
+    expect(rest.map((d) => d.textContent)).toEqual(['', '', '+2']);
+    expect(first!.className.split(' ')).toContain('flex');
+    expect(first!.className).not.toContain(WIDE_ONLY);
+    for (const disc of rest) expect(disc.className).toContain(WIDE_ONLY);
   });
 
-  it('has no wide count for two apps, and one for the crowded form', async () => {
+  it('has no count up to three apps', async () => {
     renderAt('?apps=livediagram,liveplanner');
     await waitFor(() => expect(whichApps().getAttribute('aria-label')).toBe('Which apps: 2 Apps'));
-    expect(counts()).toEqual([{ text: '+1', compact: true }]);
-  });
-
-  it('has no count for one app', async () => {
-    renderAt('?apps=livediagram');
-    await waitFor(() => expect(whichApps().getAttribute('aria-label')).toMatch(/livediagram$/));
-    expect(counts()).toEqual([]);
+    expect(discs().map((d) => d.textContent)).toEqual(['', '']);
   });
 });

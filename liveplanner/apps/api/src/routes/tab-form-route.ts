@@ -7,6 +7,7 @@ import { afterChangeset } from '../changesets/after';
 import { frontDoorOf } from '../changesets/front-door';
 import { writeAgentForm } from '../forms/agent-form-write';
 import { json } from '../responses';
+import { foreignImageRefusal, foreignTabImages } from './scoped-images';
 import { authorOf, refreshAfterWrite } from './changesets';
 import {
   deniedEdit,
@@ -36,6 +37,19 @@ export async function handleTabForm(
     const stored = await getTab(ctx.env, id, tabId);
     if (formLeavesTab(stored?.form, (body as { form?: unknown }).form, tabId)) {
       const refused = structureRefusal('form', { projectId: id, tabId });
+      return json(refused.body, { status: refused.status });
+    }
+    // Nor a picture beyond its tab (docs/specs/030-forms/forms.md "A tab-scoped Editor's pictures").
+    const foreign = await foreignTabImages(
+      ctx.env,
+      id,
+      tabId,
+      owner,
+      stored?.form,
+      (body as { form?: unknown }).form,
+    );
+    if (foreign.size > 0) {
+      const refused = foreignImageRefusal();
       return json(refused.body, { status: refused.status });
     }
   }

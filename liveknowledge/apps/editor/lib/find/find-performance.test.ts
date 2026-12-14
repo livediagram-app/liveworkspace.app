@@ -12,7 +12,7 @@ import {
 import { findMatches } from './find-matches';
 import { replaceInTab } from './find-replace';
 import { findTargets } from './find-targets';
-import { DEFAULT_FIND_OPTIONS } from './find-text';
+import { DEFAULT_FIND_OPTIONS } from '@liveworkspace/workbench/lib/find/find-text';
 
 // docs/specs/007-editor/find-and-replace.md "Performance": a 100-page article (MAX_PAGES) with elements on every
 // page is gathered and searched well inside a frame's work, and Replace All over it stays a fraction of a second.

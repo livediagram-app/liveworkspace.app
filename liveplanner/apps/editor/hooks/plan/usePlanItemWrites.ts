@@ -44,8 +44,19 @@ export function usePlanItemWrites(
   // "Required fields"); any other is written at once, as before.
   const requiredGate = useRequiredFieldsGate(itemTypes.types);
   const fillRequired = requiredGate.fill;
-  // The cards made to be named at once (`draft`), by id: their making's undo step once it lands (false: refused).
-  const drafts = useRef(new Map<string, { done: Promise<ItemUndoStep | false | null> }>());
+  // The cards made to be named at once (`draft`), by id: their making's undo step once it lands (false: refused), and
+  // whether this person has written to it since (a title typed, a field set), which keeps it even before the store
+  // has the write.
+  const drafts = useRef(
+    new Map<string, { done: Promise<ItemUndoStep | false | null>; touched: boolean }>(),
+  );
+  // A write naming a card still a draft touches it.
+  const touch = useCallback((ids: Iterable<string>) => {
+    for (const id of ids) {
+      const draft = drafts.current.get(id);
+      if (draft) draft.touched = true;
+    }
+  }, []);
   const addItem = useCallback(
     (input: {
       type: string;
@@ -66,7 +77,8 @@ export function usePlanItemWrites(
           type: input.type,
           fields,
           place: {
-            status: input.status,
+            // '' is a card with no status (Duplicate of one, a row with none): the api refuses an empty status.
+            ...(input.status ? { status: input.status } : {}),
             ...(input.after ? { after: input.after } : {}),
             ...(input.before ? { before: input.before } : {}),
           },
@@ -79,7 +91,8 @@ export function usePlanItemWrites(
           { kind: 'create', creates: [create] },
           draft ? { onStep: (s) => (step = s) } : undefined,
         );
-        if (draft) drafts.current.set(draft, { done: done.then((ok) => ok && step) });
+        if (draft)
+          drafts.current.set(draft, { done: done.then((ok) => ok && step), touched: false });
         // A practice card is the tour's, not the person's work (docs/specs/026-plan/plan-tour.md "Telemetry").
         if (!practiceAdd) {
           track('Plan', 'Added', titleCaseType(input.type));
@@ -105,9 +118,12 @@ export function usePlanItemWrites(
     async (itemId: string): Promise<boolean> => {
       const draft = drafts.current.get(itemId);
       if (!draft) return false;
-      drafts.current.delete(itemId);
       const step = await draft.done;
-      if (step === false) return false;
+      // The panel's fields save what is still being typed as they go (a title typed and Escape pressed straight
+      // away), after the close that called this: wait for them, so a card being named is never taken for untouched.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      drafts.current.delete(itemId);
+      if (step === false || draft.touched) return false;
       const item = itemsRef.current.get(itemId);
       if (!item || !untouchedCard(item)) return false;
       if (step) dropUndo?.(step);
@@ -140,11 +156,12 @@ export function usePlanItemWrites(
 
   const moveItem = useCallback(
     (itemId: string, move: ItemMove) => {
+      touch([itemId]);
       void write({ kind: 'move', id: itemId, move: typed(itemId, move) });
       // A practice card's move is the tour's, not the person's work (docs/specs/026-plan/plan-tour.md "Telemetry").
       if (!planItems.practiceIds.has(itemId)) track('Plan', 'Moved', 'Board');
     },
-    [write, typed, planItems.practiceIds],
+    [write, typed, touch, planItems.practiceIds],
   );
 
   // Many cards moved together (a group's drag, a selection's Move To): one write and one undo step, a single move for
@@ -152,6 +169,7 @@ export function usePlanItemWrites(
   const moveItems = useCallback(
     (moves: readonly ItemMoveOf[]) => {
       if (moves.length === 0) return;
+      touch(moves.map((m) => m.id));
       const all = moves.map((m) => ({ id: m.id, move: typed(m.id, m.move) }));
       void write(
         all.length === 1
@@ -159,13 +177,15 @@ export function usePlanItemWrites(
           : { kind: 'moves', moves: all },
       );
     },
-    [write, typed],
+    [write, typed, touch],
   );
 
   const patchItem = useCallback(
-    (itemId: string, patch: ItemPatch) =>
-      write({ kind: 'patch', id: itemId, patch: typed(itemId, patch) }),
-    [write, typed],
+    (itemId: string, patch: ItemPatch) => {
+      touch([itemId]);
+      return write({ kind: 'patch', id: itemId, patch: typed(itemId, patch) });
+    },
+    [write, typed, touch],
   );
 
   // A time write to a card's Time Spent field (docs/specs/026-plan/item-types.md "Time Spent"): an undo step only for
@@ -175,9 +195,10 @@ export function usePlanItemWrites(
       if (op.op === 'start') track('Plan', 'Started', 'Timer');
       else if (op.op === 'stop') track('Plan', 'Ended', 'Timer');
       else if (op.op === 'add') track('Plan', 'Added', 'TimeEntry');
+      touch([itemId]);
       return write({ kind: 'time', id: itemId, field, op });
     },
-    [write],
+    [write, touch],
   );
 
   const deleteItem = useCallback(
@@ -221,6 +242,7 @@ export function usePlanItemWrites(
   const patchItems = useCallback(
     (patches: readonly ItemPatchOf[]) => {
       if (patches.length === 0) return;
+      touch(patches.map((p) => p.id));
       const all = patches.map((p) => ({ id: p.id, patch: typed(p.id, p.patch) }));
       void write(
         all.length === 1
@@ -228,7 +250,7 @@ export function usePlanItemWrites(
           : { kind: 'patches', patches: all },
       );
     },
-    [write, typed],
+    [write, typed, touch],
   );
   // A field's values rewritten for its new type: written as an undo is, so a required field's cleared values are never
   // refused; whether it all landed and the undo of what did are handed back for the type's save, which keeps or puts

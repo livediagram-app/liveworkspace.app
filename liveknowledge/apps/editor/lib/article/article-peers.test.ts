@@ -2,8 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import type { ArticleBlock } from '@liveknowledge/document';
 import { blocksToDoc } from './article-convert';
-import { articlePeersKey, articlePeersPlugin, onlyPeers, setArticlePeers } from './article-peers';
-import type { ArticlePeerCaret } from './article-carets-store';
+import {
+  articlePeersKey,
+  articlePeersPlugin,
+  onlyPeers,
+  setArticlePeers,
+} from '@liveworkspace/workbench/lib/article/article-peers';
+import type { ArticlePeerCaret } from '@liveworkspace/workbench/lib/article/article-carets-store';
 
 // docs/specs/007-editor/article-pages.md "Collaboration": a collaborator's caret in their colour,
 // and a bar beside the block they are in, brought in without touching the writing.

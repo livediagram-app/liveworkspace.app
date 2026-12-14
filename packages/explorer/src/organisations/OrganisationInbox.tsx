@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 import {
-  teamErrorMessage,
+  joinRequestErrorMessage,
   type OrganisationInboxRequest,
   type OrganisationNotice,
 } from '../data/teams';
@@ -16,6 +16,7 @@ import { useExplorer } from '../explorer/context';
 import { useTeams } from '../teams/context';
 import { askChangeOrganisation } from '../teams/change-organisation-ask';
 import { DismissIcon, OrganisationIcon } from '../ui/icons';
+import { LazyOrganisationPicture } from '../teams/lazy-team-logo';
 import { useToast } from '../ui/Toasts';
 import { relativeSince, useNow } from '../time';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles';
@@ -65,7 +66,7 @@ export function OrganisationInbox() {
     const result = await host.answerOrganisationRequest(request.organisationId, request.id, accept);
     setBusy(null);
     if (!result.ok && result.error !== 'not_found') {
-      toast.error(`${request.teamName}: ${teamErrorMessage(result.error)}`);
+      toast.error(`${request.teamName}: ${joinRequestErrorMessage(result.error, request.name)}`);
       return;
     }
     hide(request.id);
@@ -106,26 +107,38 @@ export function OrganisationInbox() {
               data-organisation-inbox-request={request.id}
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm"
             >
-              <span className="min-w-0 flex-[1_1_16rem] text-slate-800 dark:text-slate-200">
-                <b className="font-semibold">
-                  <bdi>{words.who}</bdi>
-                </b>{' '}
-                {words.what}{' '}
-                <b className="font-semibold">
-                  <bdi>{words.team}</bdi>
-                </b>{' '}
-                {request.kind === 'add_team' ? 'to' : 'in'}{' '}
-                <button
-                  type="button"
-                  className="cursor-pointer font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:decoration-current dark:text-brand-300"
-                  onClick={() =>
-                    navigate({ kind: 'organisation', id: request.organisationId, tab: 'requests' })
-                  }
-                >
-                  <bdi>{words.to}</bdi>
-                </button>{' '}
-                <span className="ml-1 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
-                  {relativeSince(request.createdAt, now)}
+              <span className="flex min-w-0 flex-[1_1_16rem] items-center gap-2.5">
+                {/* The organisation's logo, when it has one (organisations.md "The organisation's logo"). */}
+                <LazyOrganisationPicture
+                  organisationId={request.organisationId}
+                  size={24}
+                  fallback={null}
+                />
+                <span className="min-w-0 text-slate-800 dark:text-slate-200">
+                  <b className="font-semibold">
+                    <bdi>{words.who}</bdi>
+                  </b>{' '}
+                  {words.what}{' '}
+                  <b className="font-semibold">
+                    <bdi>{words.team}</bdi>
+                  </b>{' '}
+                  {request.kind === 'add_team' ? 'to' : 'in'}{' '}
+                  <button
+                    type="button"
+                    className="cursor-pointer font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:decoration-current dark:text-brand-300"
+                    onClick={() =>
+                      navigate({
+                        kind: 'organisation',
+                        id: request.organisationId,
+                        tab: 'requests',
+                      })
+                    }
+                  >
+                    <bdi>{words.to}</bdi>
+                  </button>{' '}
+                  <span className="ml-1 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
+                    {relativeSince(request.createdAt, now)}
+                  </span>
                 </span>
               </span>
               <span className="flex shrink-0 gap-2">

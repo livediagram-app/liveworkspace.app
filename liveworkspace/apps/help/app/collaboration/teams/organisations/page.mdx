@@ -40,19 +40,33 @@ Being an organisation admin doesn't put you in every team. You can **Enter** any
 
 ## The Organisation's Page
 
-At the top are the organisation's name, your role, and how many teams and people it has. Its admins also have **Invite People** (to one of its teams), **New Team** and a **⋯** menu with **Rename Organisation**, **Add a Team**, **Restrict Members**, **Merge Organisations** and, while any team is on Free, **Upgrade Team to Pro**. Below are its tabs:
+At the top are the organisation's logo (or its initials), its name, your role, and how many teams and people it has. Its admins also have **Invite People** (to one of its teams), **New Team** and a **⋯** menu with **Rename Organisation**, **Organisation Logo**, **Add a Team**, **Restrict Members**, **AI in Teams**, **Merge Organisations** and, while any team is on Free, **Upgrade Team to Pro**. Below are its tabs:
 
 - **Teams:** every team in the organisation, with how many members and who its admins are. **Open** a team you're in, **Enter** one you run as its organisation admin, or **Ask to Join** one you're not in. The team's name opens or enters it too, which is how it works on a phone. Admins rename and delete a team from its row's **⋯**; deleting goes through the team's own delete, so its work goes to the Trash as usual.
-- **People** (admins): everyone in the organisation, with the teams each is in. **Make Admin** and **Remove Admin** change who runs it.
+- **People** (admins): everyone in the organisation, with the teams each is in. **Make Admin** and **Remove Admin** change who runs it. **Import From CSV** adds many people at once from a spreadsheet: see [Importing People From a CSV](/help/collaboration/teams/import-people/).
 - **Billing** (admins): the organisation's Pro subscription, described below.
 - **Join Requests:** people asking to join a team, and team admins asking to bring a team in. Organisation admins **Approve** or **Decline** them all; a team's admins see and answer the requests to join their own team. The same requests wait in your **Inbox**, under **Organisations**, where you can answer them in place.
 - **Audit Log** (admins): every change to the organisation, kept for a year like a team's [Audit Log](/help/collaboration/teams/audit-log/).
+
+## The Organisation's Logo
+
+An organisation can have a square logo. It shows at the top of the organisation's page in place of its initials, and beside its name in your Inbox's **Organisations** requests and in **Merge Organisations**. Only its admins set it: choose the badge at the top of the page, or **Organisation Logo** in the **⋯** menu, upload a PNG, JPEG, WebP or SVG picture up to 5 MB, drag and zoom it to fit the square, and choose **Save Logo**. **Replace** and **Remove Logo** are in the same place. Members, and team admins who aren't the organisation's admins, see it but can't change it. Every change is in the organisation's Audit Log.
 
 ## Restrict Members
 
 A company can keep outsiders out. In the organisation's **⋯** menu, admins choose **Restrict Members**, turn on **Restrict to Email Domains** and add one or more domains, such as `example.com`. From then on, anyone joining any team in the organisation must have an address on one of those domains, whether by an invitation, a join link or a request to join. An invitation to another address is refused when you send it, with the reason.
 
 People already in who don't match stay in, and so do the people in a team that moves in later; the **People** tab marks them **Outside your domains**. Domains match exactly: `mail.example.com` isn't `example.com`. Turning the switch off, or removing every domain, lifts the restriction. Every change is in the organisation's Audit Log.
+
+## AI in Teams
+
+A company that keeps AI out of its shared work can turn it off in every team at once. In the organisation's **⋯** menu, admins choose **AI in Teams** and turn off **AI in This Organisation's Teams**, then **Save**. While it's off, the menu reads **AI in Teams · Off**.
+
+- No AI feature shows in any of the organisation's teams' work, for anyone, and no AI runs there, however it's asked: an app, the API, an AI assistant over MCP or the CLI.
+- A team that joins the organisation later takes it on. A team that leaves gets its own switch back.
+- Each person's own work stays theirs: what they keep outside the organisation's teams follows their own choice in **Settings › AI**.
+
+A team's admins have their own switch, **AI in This Team's Work**, in **Settings › AI** on the team's row. It can turn AI off in one team the organisation leaves on, but never back on in a team the organisation turned it off for: the team's row says its organisation turned AI off. Where AI stays on, a team's admins can also give the team [its own key](/help/account-and-data/ai-keys/#a-team-s-key). Every change is in the organisation's Audit Log.
 
 ## Changing a Team's Organisation
 

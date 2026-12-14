@@ -430,6 +430,8 @@ describe('the form\'s pictures (docs/specs/030-forms/forms.md "Pictures")', () =
       const url = new URL(input instanceof Request ? input.url : String(input));
       if (url.host !== 'media.test') return index(input, init);
       asked.push(url.pathname);
+      if (url.pathname.endsWith('/img_pdf/bytes'))
+        return new Response('%PDF-1.7', { headers: { 'Content-Type': 'application/pdf' } });
       return url.pathname.endsWith('/img_cover/bytes') || url.pathname.endsWith('/img_block/bytes')
         ? new Response(PNG, { headers: { 'Content-Type': 'image/png' } })
         : Response.json({ error: 'not_found' }, { status: 404 });
@@ -474,6 +476,21 @@ describe('the form\'s pictures (docs/specs/030-forms/forms.md "Pictures")', () =
       expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
       expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
     }
+  });
+
+  it('serves a PDF the plan holds (an email brought it) as a sandboxed download, never as this page', async () => {
+    // An editor may name any file the plan took as a picture; a PDF is never active content (liveworkspace/docs/specs/
+    // 006-media/media.md "PDFs").
+    sql.sql.exec(
+      `INSERT INTO card_image_grants (plan_id, image_id, created_at) VALUES ('d1', 'img_pdf', 1);`,
+    );
+    writeForm(form({ cover: { imageId: 'img_pdf' } }));
+    const code = await publish();
+    const res = await image(code, 'img_pdf');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Disposition')).toBe('attachment');
+    expect(res.headers.get('Content-Security-Policy')).toBe('sandbox');
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
   });
 
   it('serves nothing else: a picture the form does not show, one the plan never took, a bad id or link', async () => {

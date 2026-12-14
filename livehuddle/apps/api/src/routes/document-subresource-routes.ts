@@ -8,7 +8,7 @@ import { redactTabForCommunity } from '@liveworkspace/community/app';
 import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { deleteTabRow, getDocument, getDocumentForSave, getTab } from '../db';
 import { indexFor } from '../index-service';
-import { conflict, forbidden, json, noContent, notFound } from '../responses';
+import { conflict, forbidden, json, missingAuth, noContent, notFound } from '../responses';
 import { DOCUMENT_OPEN_HEADER, readDocumentOpen, tabEtag } from '@livehuddle/api-schema';
 import { handleTabPut, refuseTokenTabPut } from './tab-put-route';
 import { handleTabDelta } from './tab-delta-route';
@@ -96,17 +96,20 @@ export async function handleDocumentSubresources(
       const refused = refuseTokenTabPut(ctx, id, tabId);
       if (refused) return refused;
     }
-    const owner = requireOwner(ctx);
-    if (owner instanceof Response) return owner;
+    // A read needs only a grant: a link visitor with no identity (docs/specs/015-api/api.md) reads with its share code
+    // alone, as a page in a frame (which never hands off for a guest token) and anyone whose guest handoff failed do.
+    // Every write needs a caller.
+    const caller = ctx.resolveOwner();
+    if (caller === null && request.method !== 'GET') return missingAuth();
     // A save reads only what it needs of the document, in one query (getDocumentForSave): it runs on
     // every autosave.
-    if (request.method === 'PUT') {
+    if (request.method === 'PUT' && caller !== null) {
       const saving = await getDocumentForSave(env, id);
       if (!saving) return missingDocument(ctx, id);
       // Owner or edit-role share visitor only, and a tab-scoped visitor on their own tab only.
       const allowed = await gateEdit(ctx, id, saving.ownerId, saving.teamId, tabId);
       if (!allowed) return deniedEdit(ctx, id, tabId);
-      return handleTabPut(ctx, saving, tabId, owner);
+      return handleTabPut(ctx, saving, tabId, caller);
     }
     const existing = await getDocument(env, id);
     if (!existing) return missingDocument(ctx, id);
@@ -128,7 +131,7 @@ export async function handleDocumentSubresources(
       const tab = await getTab(env, id, tabId);
       if (!tab) return notFound();
       // An agent's read shows it on this tab (docs/specs/024-agents/agent-presence.md "Presence").
-      refreshAfterRead(ctx, existing, tabId, owner);
+      if (caller !== null) refreshAfterRead(ctx, existing, tabId, caller);
       // Blank other people's comment author ids before handing the tab
       // to a non-owner: a visitor should only ever see their OWN author
       // id (so they can delete-own), never another participant's owner
@@ -137,25 +140,33 @@ export async function handleDocumentSubresources(
       //
       // A Community visitor gets the board without its conversation or its people
       // (docs/specs/025-community/community.md, @liveworkspace/community/app redact.ts).
-      const communityVisit = owner !== existing.ownerId && grant.community;
+      const communityVisit = caller !== existing.ownerId && grant.community;
       const safe =
-        owner === existing.ownerId
+        caller === existing.ownerId
           ? tab
           : communityVisit
             ? // Nor which other item a connected tab stands for (connected-tabs.md).
               { ...redactTabForCommunity(tab), connection: undefined }
             : // A Viewer reads names, not other people's ids (share-roles.md "Ids a Viewer sees").
               peopleForReader(
-                { ...tab, elements: redactCommentAuthorIds(tab.elements, owner) },
+                { ...tab, elements: redactCommentAuthorIds(tab.elements, caller) },
                 grant.role,
-                owner,
+                caller,
               );
-      if (view) return answerTabView(ctx, view, existing, safe, owner);
+      // A view may read the caller's own selection, so it needs a caller.
+      if (view) {
+        return caller === null ? missingAuth() : answerTabView(ctx, view, existing, safe, caller);
+      }
       // docs/specs/013-workspace/explorer-home.md "Opens": the reader's own open, for their Home and Most Used, at the
       // index. Only when the editor declares this read an open: a resync, a duplicate, Take Offline, the Drive
       // mirror and an embed read the same tab and are not opens. The read gate above has already admitted the
-      // reader, and the open is theirs whoever they are. Not for a Community visit, whose strangers have no Home here.
-      if (!communityVisit && readDocumentOpen(request.headers.get(DOCUMENT_OPEN_HEADER))) {
+      // reader, and the open is theirs whoever they are. Not for a Community visit, whose strangers have no Home here,
+      // nor for a link visitor with no identity, who has none either.
+      if (
+        caller !== null &&
+        !communityVisit &&
+        readDocumentOpen(request.headers.get(DOCUMENT_OPEN_HEADER))
+      ) {
         const client = indexFor(env, grantCallerOf(ctx));
         if (client)
           ctx.waitUntil?.(
@@ -173,6 +184,8 @@ export async function handleDocumentSubresources(
 
     // Writes below: owner or edit-role share visitor only, and a tab-scoped
     // visitor on their own tab only.
+    if (caller === null) return missingAuth();
+    const owner = caller;
     const allowed = await gateEdit(ctx, id, existing.ownerId, existing.teamId, tabId);
     if (!allowed) return deniedEdit(ctx, id, tabId);
     if (request.method === 'DELETE') {

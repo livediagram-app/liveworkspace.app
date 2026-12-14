@@ -288,7 +288,7 @@ function RailEntry({
         } ${drop.over ? 'ring-2 ring-brand-400' : ''}`}
       >
         {s.kind === 'team' ? (
-          // A team's brand kit logo in place of its glyph (brand-kit.md "A team's logo is its icon").
+          // A team's own logo, else its brand kit logo, in place of its glyph (accounts.md "The team's logo").
           <LazyTeamPicture
             teamId={s.id}
             size="glyph"

@@ -14,6 +14,7 @@ import {
   directionOf,
   foldedEdgeEnds,
   framedClusters,
+  framesBesideNodes,
   pointEdgesAtFrames,
   type MermaidDirection,
   type ParseMermaidResult,
@@ -178,9 +179,17 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
   }
 
   // A transition to a folded composite's id pins to the frame it folded into, rather than a stray box of the id.
-  pointEdgesAtFrames(edges, foldedEdgeEnds(nest.foldedInto, implicit, nodes, clusters));
-  // A transition to a composite's id pins to its frame.
-  const realClusters = nest.nested(framedClusters(clusters, implicit, nodes));
+  const toFrame = foldedEdgeEnds(nest.foldedInto, implicit, nodes, clusters);
+  // A transition to a composite's id pins to its frame. A state written out under a drawn composite's id keeps the
+  // id; the frame takes a fresh one (sharing it, the layout drew the composite's members twice).
+  const { clusters: realClusters, frameId } = framesBesideNodes(
+    nest.nested(framedClusters(clusters, implicit, nodes)),
+    clusters,
+    nodes,
+    (m, parent) => nest.isChild(m, parent),
+    '_composite',
+  );
+  pointEdgesAtFrames(edges, toFrame, frameId);
 
   if (nodes.size === 0) {
     return { ok: false, error: 'No states found in the state diagram.' };

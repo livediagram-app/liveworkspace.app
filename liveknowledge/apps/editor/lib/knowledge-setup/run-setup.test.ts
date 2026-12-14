@@ -8,7 +8,9 @@ import { openParentsOf } from '@/lib/page-tree-open';
 import { landingDepth, runSetup, type SetupHost } from './run-setup';
 import { reviewPages, withTick, withTitle } from './setup-tree';
 
-vi.mock('@/lib/article/article-grow-store', () => ({ markArticleSettle: vi.fn() }));
+vi.mock('@liveworkspace/workbench/lib/article/article-grow-store', () => ({
+  markArticleSettle: vi.fn(),
+}));
 vi.mock('@/lib/page-tree-open', () => ({ openParentsOf: vi.fn() }));
 
 const start = (): Tab =>

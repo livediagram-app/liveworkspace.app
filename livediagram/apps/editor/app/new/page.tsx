@@ -61,6 +61,7 @@ import {
 } from '@liveworkspace/workbench/components/start/start-first';
 import { StartFirstScreen } from './StartFirstScreen';
 import { closeStartForBlank } from '@/components/start/close-start-for-blank';
+import { markTemplateLanding } from '@/lib/template-landing';
 import { isBlankTemplate } from '@livediagram/templates';
 import {
   NEW_DOCUMENT_THEME_ID,
@@ -252,6 +253,9 @@ export default function NewDocumentPage() {
     const { documentId, tabId } = createIdsFor(retrying);
     // An explicit blank (Start Blank, a template link) opens with its start closed (close-start-for-blank.ts).
     if (explicitBlank.current) closeStartForBlank(tabId, templateKind);
+    // A template's tab opens on the template's view, fitted, not the focus view a reopened tab gets
+    // (docs/specs/008-canvas/canvas-and-palette.md "On a phone a template opens fitted"). A blank has nothing to fit.
+    if (templateKind && !isBlankTemplate(templateKind)) markTemplateLanding(tabId);
     // A mode's blank in the cloud: the template picked later on its start screen may move it to that template's
     // default folder (docs/specs/013-workspace/default-folders.md "A template picked after creation").
     handTemplatePick(

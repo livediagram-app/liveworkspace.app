@@ -149,6 +149,8 @@ async function runOp(state: PassState, op: OutboundOp): Promise<boolean> {
       const row = snap.rows.get(rowKey('folder', op.folder.id)) ?? op.row;
       const parentId = expectedFolderParent(snap, op.folder, row);
       const move = op.move && parentId !== null && parentId !== row.parentId;
+      // A move into a folder this pass was to create, which it couldn't: nothing to write.
+      if (!op.rename && !move && !op.untrash) return false;
       const file = await drive.updateFile(row.driveFileId, {
         ...(op.rename ? { name: op.folder.name } : {}),
         ...(move

@@ -212,6 +212,7 @@ export const ORDER: readonly string[] = [
   'canvas/themes/brand-kits',
   'collaboration/teams/audit-log',
   'collaboration/teams/organisations',
+  'collaboration/teams/import-people',
   'collaboration/teams/roles-and-invites',
   'collaboration/teams/team-shared-documents',
   'collaboration/sharing/finding-community-documents',

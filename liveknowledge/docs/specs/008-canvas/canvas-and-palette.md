@@ -580,28 +580,19 @@ move the canvas's own transform, never a scroll. Pinned by `e2e/chrome-drift.spe
 
 A template is picked where the work begins: on an empty tab's start ([Start Making Pages](../007-editor/start-diagramming.md)) or in the New Document wizard ([New document route](../007-editor/new-document-route.md)). There is no template picker over the editor and no theme step: a new document starts on the **Default** theme (the `brand` id, whose light and dark halves the viewer's appearance chooses between, [Editor app](../007-editor/editor-app.md)), a new tab on its source tab's theme, and the Theme and canvas controls change it later ([Canvas and theme dialog](../011-theme/canvas-and-theme-dialog.md)).
 
-The catalogue (`packages/templates/src/templates.ts`, pinned by `template-catalogue.test.ts`) holds the Pages templates the fork brought: the blanks (an illustration, a slide deck, an article and an infographic) and ready-made documents of pages, whose pages and layouts [Pages mode](../007-editor/pages-mode.md) owns. liveknowledge lists none of the slide, infographic or design ones in any picker; they stay in the package with the model they build ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md) "Kept from the fork, and why"), and the table below is the package's catalogue.
+The catalogue (`packages/templates/src/templates.ts`, pinned by `template-catalogue.test.ts`) holds writing only: Blank Tab, the blank knowledgebase page, the Project Brief, Working Backwards and the written documents. The fork's slide, infographic and design templates are deleted with their kinds, builders and previews ([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)).
 
 ### Templates on pages
 
-Every template opens on pages of its own. `templateCanvasOverrides(kind)` ships the tab's `pages` (ids `page-1`, `page-2`, ..., each already of its kind so the first-page kind choice is not offered, each named); `buildTemplate(kind)` builds the elements in page coordinates on exactly those pages, ignoring the centre it is given, with the page layouts' kit at page scale. The pages are declared once per template (`packages/templates/src/template-pages.ts`), so every application path lands the pages and the elements together.
+Every template opens on pages of its own. `templateCanvasOverrides(kind)` ships the tab's `pages` and its writing: an article's pages, each already of its kind so the first-page kind choice is not offered, so every application path lands the pages and the writing together.
 
-**A template's backgrounds are the theme's own.** Every page background a template ships (solid, gradient or animated) is one the theme owns: a Theme gradient (Dawn, Haze, Glow, Dusk, Twilight, Aurora and the rest), an animated background in a theme colouring (Night, Deep and the rest), or the plain paper. Never a colour of the template's own, which would stay put when the theme changes. They are written against the Default theme's light half (`TEMPLATE_THEME`, `packages/templates/src/template-backgrounds.ts`) and land through the same follow a theme change runs (`withPageBackgroundsFollowingTheme`, from the Default theme to the theme the template is applied in, its content re-inked), so a template applied in Ocean opens on Ocean's backgrounds, and changing the theme later moves them on as it moves any page on a theme fill ([Pages mode](../007-editor/pages-mode.md) "It follows the theme"). Every application path (the picker, `/new`, the api and the MCP worker) runs it, through `withBlankPageThemed`. A guard test fails on any template page whose fill is not the Default theme's own (`template-backgrounds.test.ts`). Some of them:
+**A template's backgrounds are the theme's own.** Every page background a template ships is one the theme owns (today, the plain paper on every one). Never a colour of the template's own, which would stay put when the theme changes. They are written against the Default theme's light half (`TEMPLATE_THEME`, `packages/templates/src/template-backgrounds.ts`) and land through the same follow a theme change runs (`withPageBackgroundsFollowingTheme`, from the Default theme to the theme the template is applied in, its content re-inked), so a template applied in Ocean opens on Ocean's backgrounds, and changing the theme later moves them on as it moves any page on a theme fill ([Pages mode](../007-editor/pages-mode.md) "It follows the theme"). Every application path (the picker, `/new`, the api and the MCP worker) runs it, through `withBlankPageThemed`. A guard test fails on any template page whose fill is not the Default theme's own (`template-backgrounds.test.ts`). The templates' pages:
 
 | Template          | Pages                                                                                                                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Article           | One A4 portrait article page of writing ([Article pages](../007-editor/article-pages.md)).                                                                                                                        |
 | Working Backwards | A4 portrait article pages of writing (the PR/FAQ flows onto as many as it fills, a page break before the Internal FAQ).                                                                                           |
 | Written documents | A4 portrait article pages of writing: Meeting Notes, Lesson Plan, Business Proposal, Design Doc, Status Report, Cover Letter, Product One-Pager, Research Report, Newsletter, Case Study and Onboarding Handbook. |
-| Class Lesson      | Six 16:9 slide pages built from the slide layouts, like the other layout decks.                                                                                                                                   |
-| Board Update      | Seven 16:9 slide pages built from the slide layouts, like the other layout decks; its charts carry the update's own figures.                                                                                      |
-| Slide deck        | Six 16:9 slide pages, one per slide; the title on the theme's Dusk, the ask on its Haze.                                                                                                                          |
-| Group card        | Two Portrait post (4:5) pages: the Cover (the theme's Glow) and the Inside (the plain paper), standing as a stack.                                                                                                |
-| Event Poster      | One A3 portrait page.                                                                                                                                                                                             |
-| Year in Review    | Four A4 portrait pages: Cover, Numbers, Timeline, Thanks.                                                                                                                                                         |
-| Résumé            | One A4 portrait page, on paper of its own: its ink is locked against the theme, so the main column's white and the side column's tint are too (on a dark theme's paper the ink would vanish).                     |
-| Recipe Card       | A Square page (the dish) and a Portrait post (4:5) page (the method).                                                                                                                                             |
-| Design            | One page each: the Storyboard and Floor plan, A3 landscape.                                                                                                                                                       |
 
 ### Text sized to its words
 
@@ -640,7 +631,7 @@ telemetry, so it never changes.
   template's writing (where the writing puts a zone is known only once the editor lays it out, and the editor settles a
   zone's place only for the person who wrote it, so a template's chart would wait off the page); a connected tab (a
   live diagram or plan inside a document), which needs a target the new person owns; and a sheet-linked chart, which
-  needs a sheet. A deck's or an infographic's chart is an element on its page and needs none of this.
+  needs a sheet.
 
 ### Written documents
 
@@ -672,11 +663,6 @@ linked to a liveplanner sheet, so it lands **not linked yet** ([Data charts](../
 yet"): faded, saying so, with its sample numbers until a sheet is linked or an Editor keeps them. A template's chart
 says so with `chartSheetPending: true` in its `charts` entry's fields.
 
-Design Doc and Status Report describe work a plan tracks, so they offer **Make a plan beside it**
-([connected tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md) "A file made beside it"): the
-Connect File list of a document holding either shows it, and only pressing it makes the plan. Which templates offer
-what is `BESIDE_TEMPLATE_OFFERS` (`packages/templates/src/beside-offers.ts`), read from the article flow each writes.
-
 ### Template categories
 
 liveknowledge's categories are the five the Community files a knowledgebase under (`packages/community` `categories.ts`, `liveknowledge.app`): the same ids, labels and descriptions, so Start With shows the Community's best beside its own templates (`community-categories.test.ts` pins the two together). They are grouped by **what the page is for** (the use case). Every template but the blanks has one primary category and may be cross-listed where people would genuinely look for it too (`packages/templates/src/template-categories.ts` holds both; a template does not compile until it has a home). Every picker shows them alphabetically by label.
@@ -698,7 +684,7 @@ Handbook, Engineering Handbook and the rest, `packages/knowledge` `setup-structu
 gallery and Home all offer structures. No surface lists the writing templates; `/new?template=` links still make
 one, and adding a page from one inside a knowledgebase is not built.
 
-The blanks (Blank Tab, Blank Illustration and the blanks of a page kind) are in no category: they lead Popular and the template start's Blank Pages group. A new template joins the category of the job it does; a category is added when a job has no home, rather than stretching one that reads wrong.
+The blanks (Blank Tab and the blank knowledgebase page) are in no category: they lead Popular and the template start's Blank Pages group. A new template joins the category of the job it does; a category is added when a job has no home, rather than stretching one that reads wrong.
 
 ## Modifier hint banner
 

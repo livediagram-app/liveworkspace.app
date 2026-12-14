@@ -24,5 +24,8 @@
     "oxlint": "^1.97.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@liveworkspace/model-core": "workspace:^"
   }
 }

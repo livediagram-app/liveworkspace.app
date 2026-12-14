@@ -15,7 +15,15 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { pageMoveRefusal, withPageMoved, type PageMove } from '@liveknowledge/document';
+import {
+  MAX_PAGE_DEPTH,
+  pageAddRefusal,
+  pageMoveRefusal,
+  withPageMoved,
+  type PageMove,
+} from '@liveknowledge/document';
+import { openPagesMax } from '@/lib/knowledge-tier';
+import { pageTreeRefusalText } from '@/hooks/persistence/page-tree-edits';
 import { PageTreeRow } from './PageTreeRow';
 import { ConnectedTreeRow } from './ConnectedTreeRow';
 import { ConnectedRowMenu, type ConnectedMenuVerb } from './ConnectedRowMenu';
@@ -140,6 +148,18 @@ export function PageTree({
 }: PageTreeProps) {
   // Read once per change of the list, of what is opened or of the filter, never per row.
   const rows = useMemo(() => visiblePageRows(tabs, opened, only), [tabs, opened, only]);
+  // Why a row's + cannot add a subpage (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "Limits"), the row
+  // menu's own answer: the page limit stops every row; below it only a row at the deepest level is asked.
+  const addRefusals = useMemo(() => {
+    const out = new Map<string, string>();
+    const full = pageAddRefusal(tabs, undefined, openPagesMax());
+    for (const r of rows) {
+      const why =
+        full ?? (r.level >= MAX_PAGE_DEPTH ? pageAddRefusal(tabs, r.id, openPagesMax()) : null);
+      if (why) out.set(r.id, pageTreeRefusalText(why));
+    }
+    return out;
+  }, [tabs, rows]);
   const [ui] = useState(createPageTreeUi);
   const tree = useRef<HTMLDivElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -300,7 +320,11 @@ export function PageTree({
       if (at) setOpen(id, !at.open);
       return;
     }
-    if (control === 'add') return onVerb('add', id);
+    if (control === 'add') {
+      // A + that says why it cannot run (aria-disabled) does nothing on a press.
+      if (actionOf(e.target)?.getAttribute('aria-disabled') === 'true') return;
+      return onVerb('add', id);
+    }
     if (control === 'menu') {
       // A finger's menu hangs from the row, which never re-mounts; the button may, as the open menu marks the row.
       const anchor = fingerPress() ? row : (actionOf(e.target) ?? row);
@@ -512,6 +536,7 @@ export function PageTree({
               trust={knowledge?.marks.get(row.id) === 'review-due' ? 'review-due' : undefined}
               // Suggested edits do show (Work Tracker 1362): something waits for an Editor there.
               suggestions={knowledge?.suggestionCounts?.[row.id]}
+              addRefusal={addRefusals.get(row.id)}
               onRename={onRename}
               onRenameDone={onRenameDone}
             />

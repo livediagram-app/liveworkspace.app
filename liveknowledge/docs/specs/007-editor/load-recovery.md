@@ -236,7 +236,8 @@ the server, which the rest of this spec covers.
   ([Toasts](../004-interface-design/toasts.md)).
 - **Leaving with unsaved changes asks first.** While this tab holds changes the server has not taken, and
   either the browser is offline, the last save failed (status `error`: a network failure or a 5xx, waiting on
-  its retry) or a save was refused for good (`forbidden`: its changes are kept on screen, never sent), closing, reloading or leaving the page raises the browser's own "Leave site? Changes you made may
+  its retry), a save was refused for good (`forbidden`: its changes are kept on screen, never sent), or the last save was refused
+  for a lapsed sign-in (`unauthenticated`: signing in again leaves the page), closing, reloading or leaving the page raises the browser's own "Leave site? Changes you made may
   not be saved." (`beforeunload` with `preventDefault`). It never asks in the healthy case, a save in flight on a
   working connection, or the prompt would teach people to click through it, nor with nothing unsaved. A Participant's changes, relayed to the
   room, are asked about on the same terms. The browser may skip the prompt where the page has had no gesture; the

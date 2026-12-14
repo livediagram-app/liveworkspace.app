@@ -93,10 +93,18 @@ describe('buildArticleTab', () => {
     expect(images[1]!.naturalWidth).toBeUndefined();
   });
 
-  it('parks each zone in a slot of its own, its image exactly there and nothing else', () => {
+  // A page opens in read mode, whose locked lens never settles a parked zone (continuous-page.md "Who settles it, and
+  // when"): the zones are placed from the layout estimate when the page is built, so no picture waits for an Editor.
+  it('places each zone on the page, top to bottom, its image exactly there and nothing else', () => {
+    let top = -Infinity;
     for (const [i, zone] of zones.entries()) {
       const rect = zoneCanvasRect(pages, zone)!;
-      expect(rect.x + rect.width).toBeLessThan(pages[0]!.rect.x);
+      const page = pages[0]!.rect;
+      expect(rect.x).toBeGreaterThanOrEqual(page.x);
+      expect(rect.x + rect.width).toBeLessThanOrEqual(page.x + page.width);
+      expect(rect.y).toBeGreaterThanOrEqual(page.y);
+      expect(rect.y).toBeGreaterThan(top);
+      top = rect.y;
       const members = zoneMemberIds(tab.elements, rect);
       expect([...members]).toEqual([tab.elements[i]!.id]);
       expect(tab.elements[i]).toMatchObject(rect);

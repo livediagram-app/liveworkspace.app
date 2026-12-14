@@ -9,9 +9,11 @@ import {
   sheetFromJson,
   sheetToJson,
   single,
+  type Sheet,
   type SheetJson,
   type SheetWrite,
 } from '@liveplanner/sheets';
+import type { ItemUndoStep } from '@/hooks/plan/item-undo-journal';
 import { SheetStore } from './sheet-store-client';
 import { useSheetControllerState } from './sheet-controller';
 import { useSheetActions } from './useSheetActions';
@@ -128,7 +130,15 @@ describe('the sheet actions', () => {
 
 // ---- Every command, over a real store --------------------------------------------------------------------
 
-async function rich(opts: { canEdit?: boolean; rows?: number; cols?: number } = {}) {
+async function rich(
+  opts: {
+    canEdit?: boolean;
+    rows?: number;
+    cols?: number;
+    chartsFollow?: (before: Sheet, write: SheetWrite) => ItemUndoStep | null;
+  } = {},
+) {
+  const undos: ItemUndoStep[] = [];
   const pending = () => new Promise<never>(() => {});
   const initial = { ...json(), layout: emptyLayout(rand, opts.rows ?? 6, opts.cols ?? 4) };
   const announce = vi.fn();
@@ -136,7 +146,7 @@ async function rich(opts: { canEdit?: boolean; rows?: number; cols?: number } = 
     scope: { projectId: 'd1', ownerId: 'o', shareCode: null, tabId: null },
     self: () => by,
     locale: 'en-GB',
-    pushUndo: () => {},
+    pushUndo: (step) => undos.push(step),
     toast: () => {},
     api: {
       fetchSheets: async () => [initial],
@@ -159,6 +169,7 @@ async function rich(opts: { canEdit?: boolean; rows?: number; cols?: number } = 
       announce,
       toast: () => {},
       notify: () => {},
+      ...(opts.chartsFollow ? { chartsFollow: opts.chartsFollow } : {}),
     });
     current = c;
     return { c, actions: useSheetActions() };
@@ -184,7 +195,7 @@ async function rich(opts: { canEdit?: boolean; rows?: number; cols?: number } = 
     run((a) => a.startEdit('type', text));
     return run((a) => a.commitEdit('none')) as { ok: boolean };
   };
-  return { store, view, run, select, sheet, cell, value, typeAt, announce };
+  return { store, view, run, select, sheet, cell, value, typeAt, announce, undos };
 }
 
 const ID = 'sheet0001';
@@ -240,6 +251,16 @@ describe('editing', () => {
     expect(h.view.result.current.c.marquee).toBeNull();
     h.typeAt(1, 0, 'plain');
     expect(track).toHaveBeenCalledWith('Sheet', 'Changed', 'Cell');
+  });
+
+  it('never counts a name the person typed that is not a function (telemetry takes only the closed list)', async () => {
+    const h = await rich();
+    h.typeAt(0, 0, '=ACMEBUYSGLOBEX(1)+SUM(1)');
+    expect(track).toHaveBeenCalledWith('Sheet', 'Used', 'SUM');
+    const used = vi
+      .mocked(track)
+      .mock.calls.filter(([cat, action]) => cat === 'Sheet' && action === 'Used');
+    expect(used.map((call) => call[2])).toEqual(['SUM']);
   });
 
   it('types into every selected cell with Ctrl+Enter, staying put', async () => {
@@ -476,6 +497,29 @@ describe('sort, filter, freeze, dates', () => {
     h.run((a) => a.sortColumn(false));
     expect(h.value(0, 0)).toBe(3);
     expect(h.announce).toHaveBeenLastCalledWith('Sorted Z to A');
+  });
+
+  // sheet.md "Charts": a sort keeps the sheet's charts over their cells, in its one undo step.
+  it("takes the sheet's charts along with a sort, in its undo step", async () => {
+    const step = { undo: vi.fn(), redo: vi.fn() };
+    const chartsFollow = vi.fn((_before: Sheet, w: SheetWrite) =>
+      w.kind === 'layout' ? step : null,
+    );
+    const h = await rich({ chartsFollow });
+    h.typeAt(0, 0, '3');
+    h.typeAt(1, 0, '1');
+    expect(step.redo).not.toHaveBeenCalled();
+    const before = h.sheet();
+    h.select(0, 0);
+    h.run((a) => a.sortColumn(true));
+    expect(chartsFollow).toHaveBeenLastCalledWith(before, {
+      kind: 'layout',
+      changes: [{ k: 'orderRows', ids: [before.layout.rows[1], before.layout.rows[0]] }],
+    });
+    expect(step.redo).toHaveBeenCalledTimes(1);
+    act(() => h.undos.at(-1)!.undo());
+    expect(step.undo).toHaveBeenCalledTimes(1);
+    expect(h.value(0, 0)).toBe(3);
   });
 
   it('sorts a range by keys under a header', async () => {

@@ -32,6 +32,9 @@ import {
   renamedConnectedTab,
 } from '@liveworkspace/workbench/components/connect/tab-connection';
 import { newTabSeed } from '@/lib/new-tab-seed';
+import { photoUploads } from '@/lib/photo-editor/upload-queue';
+import { photoBlobIdsOf } from '@livedesign/photo-engine';
+import { modelBlobIdsOf } from '@livedesign/model-engine';
 import { track } from '@/lib/telemetry';
 import { useUndoableAction } from '@liveworkspace/ui/undo';
 import { resetTabUndoable } from '@liveworkspace/workbench/lib/tab-reset-undo';
@@ -39,6 +42,7 @@ import { remintTabElements, useTabImport } from './useTabImport';
 import { trackTabFolderTransition } from '@liveworkspace/workbench/hooks/persistence/tab-folder-reporting';
 import type { useToast } from '@/hooks/ui/useToast';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { linkTabFailure } from '@liveworkspace/workbench/lib/link-tab-failure';
 
 type TabActionsDeps = {
@@ -68,6 +72,9 @@ type TabActionsDeps = {
   // placeholder and marking the copy loaded persists a permanently
   // empty tab.
   isTabLoaded: (id: string) => boolean;
+  // Fetches the given tabs' content (the per-tab loader's loadAllTabs), answering the ids that failed. Delete loads a
+  // tab never opened first, so the undo it offers has the tab's content to put back.
+  loadTabs?: (only: readonly string[]) => Promise<string[]>;
   setActiveId: (id: string) => void;
   setSelectedId: (id: string | null) => void;
   setEditingId: (id: string | null) => void;
@@ -236,6 +243,9 @@ export function useTabActions(deps: TabActionsDeps) {
       id: crypto.randomUUID(),
       name: copyName(src.name, ' copy'),
     };
+    // Its photos' and models' blobs adopted into the copy before its first save (photo-store.md "Copies, duplicates
+    // and links"): without refs the copy's pixels read as missing, and went for good once the source tab was deleted.
+    photoUploads.adopt(copy.id, src.id, [...photoBlobIdsOf(src), ...modelBlobIdsOf(src)]);
     const srcIndex = tabs.findIndex((t) => t.id === id);
     commitTabs((ts) => {
       const next = [...ts];
@@ -253,7 +263,29 @@ export function useTabActions(deps: TabActionsDeps) {
   // undo cannot take back, deleteTabWarning). The
   // menu's Delete item is already gated on `canDelete` (tabs.length > 1);
   // the guards here are belt-and-suspenders.
+  // A tab never opened holds only the empty placeholder (per-tab-storage.md): deleting it as it stands removed the
+  // stored row, and an undo then put back an empty tab that is never saved, its content gone. Its content is
+  // fetched first, so the delete and its undo carry it; a fetch that fails deletes nothing.
+  const latestDeps = useLatest(deps);
   const deleteTab = (id: string) => {
+    const { isTabLoaded: loaded, loadTabs } = latestDeps.current;
+    if (!loadTabs || loaded(id)) {
+      removeTab(id);
+      return;
+    }
+    const name = toastName(tabs.find((t) => t.id === id)?.name) ?? 'That tab';
+    void loadTabs([id]).then((failures) => {
+      if (failures.includes(id) || !latestDeps.current.isTabLoaded(id)) {
+        latestDeps.current.toast.error(`${name} could not be loaded, so it was not deleted.`);
+        return;
+      }
+      removeTab(id);
+    });
+  };
+
+  const removeTab = (id: string) => {
+    const { tabs, activeId, commitTabs, setActiveId, setSelectedId, setEditingId } =
+      latestDeps.current;
     if (tabs.length <= 1) return;
     const idx = tabs.findIndex((t) => t.id === id);
     if (idx < 0) return;

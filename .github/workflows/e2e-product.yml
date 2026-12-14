@@ -78,7 +78,9 @@ jobs:
     name: Smoke build
     if: inputs.editor-suites
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The limit covers pulling the Playwright image too ("Initialize containers"), which has taken over
+    # 9 minutes on a slow day, so it is 10 minutes of work plus 10 for the pull.
+    timeout-minutes: 20
     # The shards' container, so the Turbopack cache this job restores and saves builds as it always has.
     container:
       image: ${{ inputs.playwright-image }}
@@ -142,8 +144,9 @@ jobs:
     name: Smoke shard ${{ matrix.shard }}/${{ strategy.job-total }}
     needs: smoke-build
     runs-on: ubuntu-latest
-    # Twice the 5-minute budget: a hung shard stops well before GitHub's six hours.
-    timeout-minutes: 10
+    # Twice the 5-minute budget, plus 10 minutes for pulling the Playwright image ("Initialize
+    # containers"), which has taken over 9 on a slow day: a hung shard still stops well before GitHub's six hours.
+    timeout-minutes: 20
     container:
       image: ${{ inputs.playwright-image }}
       options: --user 1001 --ipc=host
@@ -202,7 +205,9 @@ jobs:
       always() && inputs.sites && needs.smoke-build.result != 'failure' &&
       needs.smoke-build.result != 'cancelled'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The limit covers pulling the Playwright image too ("Initialize containers"), which has taken over
+    # 9 minutes on a slow day, so it is 10 minutes of work plus 10 for the pull.
+    timeout-minutes: 20
     container:
       image: ${{ inputs.playwright-image }}
       options: --user 1001 --ipc=host
@@ -295,7 +300,9 @@ jobs:
     name: Signed-in specs
     if: inputs.editor-suites
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The limit covers pulling the Playwright image too ("Initialize containers"), which has taken over
+    # 9 minutes on a slow day, so it is 10 minutes of work plus 10 for the pull.
+    timeout-minutes: 20
     container:
       image: ${{ inputs.playwright-image }}
       options: --user 1001 --ipc=host

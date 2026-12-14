@@ -24,7 +24,7 @@ import {
   type LaidOutPage,
   type PageFill,
 } from './page';
-import { pageImageTone } from './page-image';
+import { pageImageTone } from '@liveworkspace/page-background/page-image';
 import { TEXT_SCALE_MIN } from './validate';
 import { PAGE_INK_CONTRAST, PAGE_INK_FLOOR } from '@liveworkspace/element-model/page-ink-rules';
 import {

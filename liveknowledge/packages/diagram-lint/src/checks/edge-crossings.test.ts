@@ -1,4 +1,4 @@
-import { fixes } from '../fixes';
+import { fixes } from '@liveworkspace/diagram-lint/pages-fixes';
 import { describe, expect, it } from 'vitest';
 import type { Element } from '@liveknowledge/document';
 import { LINT_MAX_ARROWS } from '@liveworkspace/diagram-lint/constants';

@@ -18,7 +18,7 @@ import { roomFetch } from './plan-room-fetch';
 import { DurableObject } from 'cloudflare:workers';
 import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@liveplanner/api-schema';
 import { RoomParticipantWrites } from '../room-participant';
-import { RoomScopedStructure, cachedStoredTab } from '../room-scoped-structure';
+import type { RoomScopedStructure } from '../room-scoped-structure';
 import { RoomLedgerStore } from '@liveworkspace/api-kit/room-ledger-store';
 import { LEDGER_RULES, type LedgerEntry, type TabLedger } from './plan-room-ledger';
 import { RoomSelectionStore } from '../room-selections';
@@ -69,7 +69,7 @@ import {
   writeDirectoryEntry,
   type IntakeEntry,
 } from '../email-intake/intake-directory';
-import { ensureSchema, noteWrite, drain, purge } from './plan-room-content';
+import { ensureSchema, noteWrite, drain, purge, keepImagesOnPurge } from './plan-room-content';
 import { incomingHook, emailOptOut, github, calendarFeed } from './plan-room-token-doors';
 import {
   route,
@@ -82,6 +82,8 @@ import {
   addConnectedTab,
   removeConnectedTab,
   servesImage,
+  imagesShownOnTab,
+  roomScopedStructure,
   grantedImages,
   mintUploadTicket,
   takeUploadTicket,
@@ -105,6 +107,7 @@ import { webSocketMessage } from './plan-room-frames';
 import type { HookAnswer, HookCall } from './automations/automation-incoming';
 import type { GithubRoomAnswer, GithubRoomCall } from './github/github-room';
 import { roomEnv, roomHead, roomParticipantWrites, roomInternal } from './plan-room-wiring';
+import { roomAgents } from './plan-room-wiring';
 import { automationLimitsOf, roomTier } from './tier/room-tier';
 import { dropSession, broadcastPresence } from './plan-room-presence';
 import { restoreRoom } from './plan-room-restore';
@@ -311,18 +314,14 @@ export class PlanRoom extends DurableObject<Env> {
     this.planViews = roomPlanViews(this);
     this.head = roomHead(this);
     this.participantWrites = roomParticipantWrites(this);
-    this.scopedStructure = new RoomScopedStructure(cachedStoredTab(this.roomEnv));
+    this.scopedStructure = roomScopedStructure(this);
     this.internal = roomInternal(this);
     this.selections = new RoomSelectionStore(state.storage);
     // The keepalive (see the hibernation notes above): answered by the runtime, never by this class. Absent from a
     // test double of the state, and from a runtime without the hibernation API.
     if (typeof WebSocketRequestResponsePair !== 'undefined')
       state.setWebSocketAutoResponse?.(new WebSocketRequestResponsePair(ROOM_PING, ROOM_PONG));
-    this.agents = new RoomAgentPresence(
-      state.storage,
-      () => Date.now(),
-      () => crypto.randomUUID(),
-    );
+    this.agents = roomAgents(state.storage);
     // Restore before any request can observe `epoch`/`seq` (plan-room-restore.ts).
     void state.blockConcurrencyWhile(() => restoreRoom(this));
   }
@@ -455,6 +454,15 @@ export class PlanRoom extends DurableObject<Env> {
 
   servesImage(planId: string, imageId: string, tabScope: string | null = null): Promise<boolean> {
     return servesImage(this, planId, imageId, tabScope);
+  }
+
+  // Which of these pictures the plan serves to a reader confined to `tabScope` (a tab-scoped writer's placements).
+  imagesShownOnTab(
+    planId: string,
+    imageIds: readonly string[],
+    tabScope: string,
+  ): Promise<string[]> {
+    return imagesShownOnTab(this, planId, imageIds, tabScope);
   }
 
   // Which of these pictures were uploaded for this plan: the ones an agent may place on its cards.
@@ -731,6 +739,10 @@ export class PlanRoom extends DurableObject<Env> {
 
   purge(planId?: string): Promise<void> {
     return purge(this, planId);
+  }
+
+  keepImagesOnPurge(planId: string, keep: boolean): Promise<void> {
+    return keepImagesOnPurge(this, planId, keep);
   }
 
   broadcastSystemOp(op: unknown): void {

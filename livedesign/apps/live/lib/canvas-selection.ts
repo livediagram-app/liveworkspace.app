@@ -6,10 +6,11 @@
 // is unit-testable in isolation (the component itself has no tests).
 import { isFixedSizeElement, isChipShape, type Rect } from '@livedesign/design';
 import {
+  drawnBounds,
   elementBounds,
   isBoxed,
-  unionBoxedBounds,
   unionRects,
+  type BoxedElement,
   type Element,
   type ElementId,
 } from '@livedesign/design';
@@ -99,10 +100,6 @@ export function deriveCanvasSelection(input: {
   // line (docs/specs/008-canvas/arrow-labels.md), so the floating toolbars
   // clear it as they clear the line.
   labelRectOf?: (id: ElementId) => Rect | null;
-  // Something is drawn over the canvas (a board maximised, or filling its tab). The canvas under it cannot be worked on, so no selection toolbar, popover or
-  // plus floats over it, whatever is selected and however it came to be (a press before, select-all, undo, a
-  // collaborator, the tab opening with the board selected). The selection itself is kept.
-  canvasCovered?: boolean;
 }): CanvasSelection {
   const {
     elements,
@@ -115,7 +112,6 @@ export function deriveCanvasSelection(input: {
     elementMenuOpen,
     cropping = false,
     labelRectOf,
-    canvasCovered: covered = false,
   } = input;
 
   // An element's selection extent (docs/specs/008-canvas/arrow-labels.md): an arrow spans
@@ -138,11 +134,9 @@ export function deriveCanvasSelection(input: {
   const selectedIsBoxed = selected ? isBoxed(selected) : false;
   const selectionBounds: Rect | null = selected ? selectionExtent(selected) : null;
 
-  const canvasCovered = covered;
   const selectedLocked = selected ? selected.locked === true : false;
   const showPopover = !!(
     selected &&
-    !canvasCovered &&
     !elementMenuOpen &&
     !cropping &&
     editingId !== selected.id &&
@@ -152,7 +146,6 @@ export function deriveCanvasSelection(input: {
   );
   const showPlus = !!(
     selected &&
-    !canvasCovered &&
     !elementMenuOpen &&
     !cropping &&
     selectedIsBoxed &&
@@ -191,7 +184,14 @@ export function deriveCanvasSelection(input: {
   const unionResizeIds: ReadonlySet<string> | null =
     multiSelectedIds.size > 1 ? multiSelectedIds : null;
   const unionResizeBounds =
-    unionResizeIds && selected ? unionBoxedBounds(elements, unionResizeIds) : null;
+    unionResizeIds && selected
+      ? // Each member as drawn, so a rotated member's turned corners sit inside the box the resize scales.
+        unionRects(
+          elements
+            .filter((el): el is BoxedElement => unionResizeIds.has(el.id) && isBoxed(el))
+            .map(drawnBounds),
+        )
+      : null;
   const unionResizePrimaryId = multiSelectedIds.size > 1 ? (multiPrimaryId ?? selectedId) : null;
   const showUnionResize =
     !!unionResizeBounds &&
@@ -214,12 +214,7 @@ export function deriveCanvasSelection(input: {
       ? unionRects(elements.filter((el) => multiSelectedIds.has(el.id)).map(selectionExtent))
       : null;
   const showMultiToolbar =
-    !!multiToolbarBounds &&
-    multiSelectedIds.size > 1 &&
-    !canvasCovered &&
-    !isPaintMode &&
-    !tabLocked &&
-    !readOnly;
+    !!multiToolbarBounds && multiSelectedIds.size > 1 && !isPaintMode && !tabLocked && !readOnly;
 
   return {
     multiPrimaryId,

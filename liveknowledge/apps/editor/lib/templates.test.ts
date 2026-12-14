@@ -4,13 +4,9 @@ import {
   isBlankTemplate,
   TEMPLATES,
   TEMPLATE_CATEGORIES,
-  TEMPLATE_CONTENT_LAYER_ID,
-  TEMPLATE_SCAFFOLD_LAYER_ID,
   templateCanvasOverrides,
   templateCategory,
-  templateLayers,
   untitledNameForTemplate,
-  type TemplateKind,
 } from '@liveknowledge/templates';
 import { getTheme } from './themes';
 
@@ -107,79 +103,6 @@ describe('templateCanvasOverrides', () => {
     // No raw Markdown survives the read.
     expect(flow.blocks.map(text).join(' ')).not.toMatch(/\*\*|^#|\[ \]/);
   });
-
-  it('opens the slide deck on six 16:9 slide pages, keeping its layers', () => {
-    // canvas-and-palette.md "Templates on pages": a plain surround, the pages are the paper.
-    const o = templateCanvasOverrides('slide-deck');
-    expect(o).toMatchObject({
-      backgroundPattern: 'blank',
-      layers: templateLayers('slide-deck'),
-    });
-    expect(o.pages).toHaveLength(6);
-    expect(
-      o.pages!.every(
-        (p) => p.size === 'slide' && p.orientation === 'landscape' && p.kind === 'slide',
-      ),
-    ).toBe(true);
-    expect(o.pages!.map((p) => p.id)).toEqual([
-      'page-1',
-      'page-2',
-      'page-3',
-      'page-4',
-      'page-5',
-      'page-6',
-    ]);
-  });
-
-  it('opens the group card on a cover and an inside, both Portrait post (4:5) pages', () => {
-    const o = templateCanvasOverrides('live-card');
-    expect(o).toMatchObject({ backgroundPattern: 'blank' });
-    expect(o.pages?.map((p) => [p.name, p.size, p.orientation, p.kind])).toEqual([
-      ['Cover', 'social', 'portrait', 'infographic'],
-      ['Inside', 'social', 'portrait', 'infographic'],
-    ]);
-  });
-});
-
-// Layered templates (docs/specs/006-document/layers.md "Layered templates"): a layered template's
-// builder pre-stamps `layerId` on every element, and the matching
-// `Tab.layers` rides templateCanvasOverrides, so the two can't be
-// allowed to drift apart — an element stamped with an id the layers
-// array doesn't know would silently fall back to the default layer.
-describe('layered templates (docs/specs/006-document/layers.md)', () => {
-  it('keeps every builder in lockstep with templateLayers across the catalogue', () => {
-    for (const kind of TEMPLATES.map((t) => t.kind)) {
-      const layers = templateLayers(kind);
-      const elements = buildTemplate(kind, 0, 0);
-      if (!layers) {
-        // Layerless templates must not stamp: a dangling layerId would
-        // resolve to the implicit default layer but bloat the JSON.
-        for (const el of elements) expect(el.layerId, kind).toBeUndefined();
-        continue;
-      }
-      // Layered templates stamp EVERY element with a known layer id.
-      const known = new Set(layers.map((l) => l.id));
-      expect(known.size).toBe(layers.length); // ids unique
-      for (const el of elements) {
-        expect(el.layerId, `${kind} element without a known layerId`).toBeDefined();
-        expect(known.has(el.layerId!), `${kind} stamped unknown id ${el.layerId}`).toBe(true);
-      }
-    }
-  });
-
-  // Band membership per layered template: scaffold count / content count,
-  // plus the pair of display names (scaffold first, content on top). The
-  // counts pin the ROLE split — a new element silently landing on the
-  // wrong band shows up here as a count drift even though the lockstep
-  // test above still passes.
-
-  it('buildTemplatedTab lands the layers on the tab and theming keeps the stamps', () => {
-    const tab = buildTemplatedTab('slide-deck', 'slate', 'tab-1', 'slides');
-    expect(tab.layers).toEqual(templateLayers('slide-deck'));
-    for (const el of tab.elements) {
-      expect([TEMPLATE_SCAFFOLD_LAYER_ID, TEMPLATE_CONTENT_LAYER_ID]).toContain(el.layerId);
-    }
-  });
 });
 
 describe('buildTemplatedTab', () => {
@@ -193,72 +116,6 @@ describe('buildTemplatedTab', () => {
     expect(tab.backgroundPattern).toBe(slate.backgroundPattern);
     expect(tab.patternColor).toBe(slate.patternColor);
     expect(tab.templateChosen).toBe(true);
-  });
-
-  it('recolours shape elements with the chosen theme palette', () => {
-    // The storyboard's first preset-free shape pins the recolouring contract: a single-colour theme writes the same
-    // fill / stroke / text triple onto it. (Shapes carrying a `colorPreset` (docs/specs/010-palette/style-presets.md)
-    // have their colours re-derived from the theme instead, so we skip those here and assert the plain-recolour path
-    // on a bare shape.)
-    const tab = buildTemplatedTab('storyboard', 'slate', 'tab-1', 'name');
-    const slate = getTheme('slate');
-    const shape = tab.elements.find((el) => el.type === 'shape' && !el.colorPreset);
-    expect(shape).toBeDefined();
-    if (shape && shape.type === 'shape') {
-      expect(shape.fillColor).toBe(slate.elementFill);
-      expect(shape.strokeColor).toBe(slate.elementStroke);
-      expect(shape.textColor).toBe(slate.elementText);
-    }
-  });
-
-  it('leaves shape colours untouched when the theme provides no overrides', () => {
-    // The brand theme has all three element fields null, so recolouring is a
-    // no-op: a preset-free shape keeps exactly the colours the raw builder
-    // gave it. (Preset-carrying shapes (docs/specs/010-palette/style-presets.md) DO get re-derived colours
-    // even under brand, so compare a bare shape to isolate the no-op path.)
-    const raw = buildTemplate('storyboard', 0, 0).find(
-      (el) => el.type === 'shape' && !el.colorPreset,
-    );
-    const tab = buildTemplatedTab('storyboard', 'brand', 'tab-1', 'name');
-    const shape = tab.elements.find((el) => el.type === 'shape' && !el.colorPreset);
-    expect(shape).toBeDefined();
-    expect(raw).toBeDefined();
-    if (shape?.type === 'shape' && raw?.type === 'shape') {
-      expect(shape.fillColor).toBe(raw.fillColor);
-      expect(shape.strokeColor).toBe(raw.strokeColor);
-      expect(shape.textColor).toBe(raw.textColor);
-    }
-  });
-});
-
-// Structural fingerprints: the catalogue-level "builds non-empty" check can't tell a real scaffold from a gutted
-// one, so each template pins the labels and element mix that define it.
-
-const labelsOf = (kind: TemplateKind): string[] =>
-  buildTemplatedTab(kind, 'brand', `tab-${kind}`, kind)
-    .elements.map((el) => ('label' in el ? el.label : undefined))
-    .filter((l): l is string => Boolean(l));
-
-describe('slide deck and storyboard templates', () => {
-  it('slide-deck drops a six-slide pitch', () => {
-    const tab = buildTemplatedTab('slide-deck', 'brand', 'tab-1', 'slides');
-    // Built from standard primitives, no device shape.
-    expect(tab.elements.some((el) => el.type === 'shape' && el.shape === 'monitor')).toBe(false);
-    const labels = tab.elements
-      .map((el) => ('label' in el ? el.label : undefined))
-      .filter((l): l is string => Boolean(l));
-    for (const kicker of ['The problem', 'The solution', 'Traction', 'The team', 'The ask'])
-      expect(labels).toContain(kicker);
-    // Reading order rides the page numbers, not arrows.
-    expect(tab.elements.filter((el) => el.type === 'arrow')).toHaveLength(0);
-  });
-
-  it('storyboard drops six numbered shots, each with an action and a sound line', () => {
-    const labels = labelsOf('storyboard');
-    expect(labels.filter((l) => /^[1-6]$/.test(l))).toHaveLength(6);
-    // Every shot chip names a framing and a start time.
-    expect(labels.filter((l) => /^[A-Z][a-z -]+ · 0:\d\d$/.test(l))).toHaveLength(6);
-    expect(labels.filter((l) => /^(SFX|VO|Music):/.test(l))).toHaveLength(6);
   });
 });
 

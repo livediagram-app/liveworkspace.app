@@ -17,6 +17,7 @@ import { carriesSomething, KIND_OF_APP, LANDS_AS } from './drop';
 import { usePlace } from './useDropSend';
 import { changeWords } from '../shared/latest';
 import { InboxRow } from '../popup/InboxList';
+import { openInTab } from './open-row';
 import { useLoad } from '../ui/hooks';
 import { Activity } from './Activity';
 
@@ -247,6 +248,8 @@ function ForYou({ itemId }: { itemId: string }) {
               setReplying(null);
               inbox.reload();
             }}
+            // A tab beside the panel; the panel stays open.
+            onOpen={openInTab}
           />
         ))}
       </ul>

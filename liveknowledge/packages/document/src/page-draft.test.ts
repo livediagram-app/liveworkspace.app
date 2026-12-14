@@ -23,6 +23,7 @@ import {
   withDraftSaved,
   withoutDraft,
   withoutDraftData,
+  withPageTitle,
   type ArticleBlock,
   type ArticleFlow,
   type Tab,
@@ -175,6 +176,51 @@ describe('making, discarding and stripping a draft', () => {
     expect(withDraftSaved(tab).elements.map((e) => e.id)).toEqual(['kept', 'draft-only', 'box']);
   });
 
+  it('keeps a note with a conversation whose saved words went under the draft, on Save and on Discard', () => {
+    // page-comments.md "Detached": a note started on saved words, holding a comment, whose words an agent's
+    // write_article (or a restore) took from the saved page while the draft was open.
+    const marked: ArticleBlock = {
+      id: 'c',
+      type: 'paragraph',
+      runs: [{ text: 'on-call', note: 'held' }],
+    };
+    const thread = {
+      resolved: false,
+      comments: [
+        { id: 'k1', text: 'Who covers this?', createdAt: 1, authorName: 'A', authorColor: '#000' },
+      ],
+    };
+    const held = {
+      id: 'held',
+      type: 'article-note',
+      kind: 'comment',
+      x: 0,
+      y: 0,
+      commentThread: thread,
+    };
+    const started = { ...held, id: 'started' };
+    const plain = page([...saved, marked], {
+      elements: [held, started] as unknown as Tab['elements'],
+    });
+    const drafted = withDraftMade(
+      plain,
+      flowOf(...saved, marked, {
+        id: 'd',
+        type: 'paragraph',
+        runs: [{ text: 'new', note: 'started' }],
+      }),
+      'Priya',
+      7,
+    );
+    const agentWrote = {
+      ...drafted,
+      articles: { ...drafted.articles, 'art-1': flowOf(...saved, para('c', 'on-call')) },
+    } as Tab;
+    expect(withDraftSaved(agentWrote).elements.map((e) => e.id)).toEqual(['held', 'started']);
+    // Discarded, the note started on the draft's own words goes with them (editing.md "Cancel"); the other stays.
+    expect(withDraftDiscarded(agentWrote).elements.map((e) => e.id)).toEqual(['held']);
+  });
+
   it('says whether the draft differs from the saved page', () => {
     expect(draftDiffers(page(saved))).toBe(false);
     expect(draftDiffers(withDraftMade(page(saved), flowOf(...saved), 'P', 1))).toBe(false);
@@ -323,5 +369,62 @@ describe('withoutDraftData', () => {
     expect(withoutDraftData(mentions)).toBe(mentions);
     expect(withoutDraftData('{"draft": oops')).toBe('{"draft": oops');
     expect(withoutDraftData('["draft"]')).toBe('["draft"]');
+  });
+});
+
+describe('a rename under an open draft', () => {
+  // The page tree's Rename writes the saved Title (withPageTitle); with a draft open it renames the draft's too.
+  const drafted = () =>
+    withDraftMade(
+      page(saved),
+      flowOf(para('t', 'Onboarding', 'title'), para('a', 'First, edited'), para('b', 'Second')),
+      'Priya',
+      1,
+    );
+
+  it('is not an agent changing the saved page, and Save keeps the new name', () => {
+    const renamed = withPageTitle({ ...drafted(), name: 'Welcome' }, 'Welcome');
+    expect(pageTitleOf(renamed)).toBe('Welcome');
+    expect(savedChangesUnderDraft(renamed)).toBe(0);
+    expect(draftOf(renamed)?.flow.blocks[0]).toMatchObject({ runs: [{ text: 'Welcome' }] });
+    // The draft's other writing is kept, and Save keeps the name.
+    const done = withDraftSaved(renamed);
+    expect(done.name).toBe('Welcome');
+    expect(pageTitleOf(done)).toBe('Welcome');
+    expect(savedArticleOf(done)?.blocks[1]).toMatchObject({ runs: [{ text: 'First, edited' }] });
+  });
+
+  it('still flags an agent’s real write under the draft', () => {
+    const renamed = withPageTitle(drafted(), 'Welcome');
+    const agent: Tab = {
+      ...renamed,
+      articles: {
+        ...renamed.articles,
+        'art-1': flowOf(...savedArticleOf(renamed)!.blocks.slice(0, 2), para('b', 'Agent wrote')),
+      },
+    };
+    expect(savedChangesUnderDraft(agent)).toBe(1);
+  });
+
+  it('renames a draft whose Title the writer had changed, and one the draft has no Title for', () => {
+    const typed = withDraftMade(
+      page(saved),
+      flowOf(para('t', 'Typed', 'title'), para('a', 'x')),
+      'P',
+      1,
+    );
+    const renamed = withPageTitle(typed, 'Welcome');
+    expect(draftOf(renamed)?.flow.blocks[0]).toMatchObject({ runs: [{ text: 'Welcome' }] });
+    expect(savedChangesUnderDraft(renamed)).toBe(0);
+    const untitled = withDraftMade(page(saved), flowOf(para('a', 'x')), 'P', 1);
+    const out = withPageTitle(untitled, 'Welcome');
+    expect(draftOf(out)?.flow.blocks).toHaveLength(1);
+    expect(savedChangesUnderDraft(out)).toBe(0);
+  });
+
+  it('moves the base when the saved Title already said the name', () => {
+    const base = drafted();
+    const same = withPageTitle(base, 'Onboarding');
+    expect(savedChangesUnderDraft(same)).toBe(0);
   });
 });

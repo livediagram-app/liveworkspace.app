@@ -4,7 +4,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
-import type { OrganisationPage } from '../data/teams';
+import type { OrganisationPage, TeamsHost } from '../data/teams';
+import { TeamsProvider } from '../teams/context';
 import { TeamsTab, teamTier } from './TeamsTab';
 
 import { setProForTests as forcePro } from '@liveworkspace/subscription-ui/testing';
@@ -222,5 +223,43 @@ describe('TeamsTab’s Give Your Teams Pro advert (Work Tracker 1773)', () => {
     expect(teamTier(row({ covered: true, paysItself: false }), false)).toBe('free');
     expect(teamTier(row({ covered: false, paysItself: false }), true)).toBe('free');
     expect(teamTier(undefined, true)).toBe('free');
+  });
+});
+
+// A team's logo on its row (accounts.md "The team's logo"): its own square logo, else its brand kit logo, else its
+// initials, from the Explorer's one logo read.
+describe('the teams’ logos', () => {
+  const OWN = `data:image/webp;base64,${'C'.repeat(40)}`;
+  const KIT = `data:image/png;base64,${'A'.repeat(40)}`;
+
+  it('draws each team’s own logo, else its kit’s, else its initials, in one read', async () => {
+    const teamLogos = vi.fn(async () => ({
+      teams: {
+        t1: { light: KIT, dark: null, own: OWN },
+        t2: { light: KIT, dark: null, own: null },
+      },
+      organisations: {},
+    }));
+    const host = { teamLogos } as unknown as TeamsHost;
+    render(
+      <TeamsProvider host={host} signedIn eager={false}>
+        <TeamsTab
+          page={page}
+          billing={null}
+          onBilling={vi.fn()}
+          onAsk={vi.fn(async () => {})}
+          onRename={vi.fn()}
+          onDelete={vi.fn()}
+        />
+      </TeamsProvider>,
+    );
+    const row = (id: string) => document.querySelector(`[data-organisation-team="${id}"]`)!;
+    await waitFor(() => expect(row('t1').querySelector('img')?.getAttribute('src')).toBe(OWN));
+    expect(row('t1').querySelector('img')!.className).toContain('size-10');
+    expect(row('t2').querySelector('img')!.getAttribute('src')).toBe(KIT);
+    expect(row('t2').querySelector('img')!.className).toContain('size-10 rounded-xl');
+    expect(row('t3').querySelector('img')).toBeNull();
+    expect(row('t3').textContent).toContain('M');
+    expect(teamLogos).toHaveBeenCalledTimes(1);
   });
 });

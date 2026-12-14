@@ -124,6 +124,11 @@ export function drawBoxed(
   }
   if (label && !drewImage) {
     ctx.textBaseline = 'middle';
+    // The element's underline and strikethrough, as the canvas and the SVG export draw them.
+    const decoration = {
+      underline: (el as { textUnderline?: boolean }).textUnderline === true,
+      strike: (el as { textStrikethrough?: boolean }).textStrikethrough === true,
+    };
     // The face this label paints in, resolved by describeBoxedExport; the
     // UI sans when the element and its tab both left it unset.
     const labelFont = label.fontFamily ?? EXPORT_DEFAULT_FONT;
@@ -171,8 +176,19 @@ export function drawBoxed(
           // element's own opacity and its layer's (set above), never in place of them.
           ctx.globalAlpha = opacity * alpha * (run.muted ? MUTED_RUN_OPACITY : 1);
           ctx.fillText(run.text, x, ly);
+          const runWidth = ctx.measureText(run.text).width;
+          // Each run's own lines (its own, else the label's, resolved by describeBoxedExport), as the canvas sets them.
+          decorateText(
+            ctx,
+            { underline: !!run.underline, strike: !!run.strikethrough },
+            x,
+            ly,
+            runWidth,
+            run.size,
+            run.color,
+          );
           ctx.globalAlpha = opacity * alpha;
-          x += ctx.measureText(run.text).width;
+          x += runWidth;
         }
         ly += lineH;
       }
@@ -200,11 +216,39 @@ export function drawBoxed(
       let ly = firstY(lines.length, lineH);
       for (const line of lines) {
         ctx.fillText(line, label.x, ly);
+        if (decoration.underline || decoration.strike) {
+          const w = ctx.measureText(line).width;
+          const left =
+            label.anchor === 'start'
+              ? label.x
+              : label.anchor === 'end'
+                ? label.x - w
+                : label.x - w / 2;
+          decorateText(ctx, decoration, left, ly, w, label.size, label.color);
+        }
         ly += lineH;
       }
     }
   }
   ctx.restore();
+}
+
+/** An underline and a strike line under and through a stretch of text set on a middle baseline at `y`, `size` px,
+ *  in its own colour, as a browser draws `text-decoration` (a line about a fifteenth of the size thick). */
+export function decorateText(
+  ctx: CanvasRenderingContext2D,
+  decoration: { underline: boolean; strike: boolean },
+  x: number,
+  y: number,
+  width: number,
+  size: number,
+  color: string,
+): void {
+  if (!(decoration.underline || decoration.strike) || width <= 0) return;
+  const thick = Math.max(1, size / 15);
+  ctx.fillStyle = color;
+  if (decoration.underline) ctx.fillRect(x, y + size * 0.42, width, thick);
+  if (decoration.strike) ctx.fillRect(x, y + size * 0.05 - thick / 2, width, thick);
 }
 
 function roundedRect(

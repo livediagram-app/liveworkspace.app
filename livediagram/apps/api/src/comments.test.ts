@@ -187,6 +187,38 @@ describe('rewriteCommentAuthors', () => {
       authorName: 'Alice',
     });
   });
+
+  it("keeps a claimed comment's words locked on every later save, not only the claiming one", () => {
+    const prev = mkShape('a', [mkComment('c1', 'Alice', '#111111', 'ship it')]);
+    const claim = mkShape('a', [mkComment('c1', 'Alice', '#111111', 'ship it', 'writer-id')]);
+    const claimed = rewriteCommentAuthors([claim], [prev], writer);
+    expect((claimed[0] as ShapeElement).commentThread!.comments[0]!.roomCredited).toBe(true);
+    const forged = mkShape('a', [mkComment('c1', 'Alice', '#111111', 'do not ship', 'writer-id')]);
+    const [out] = rewriteCommentAuthors([forged], claimed, writer) as [ShapeElement];
+    expect(out.commentThread!.comments[0]).toMatchObject({
+      text: 'ship it',
+      authorId: 'writer-id',
+      roomCredited: true,
+    });
+    // A save can neither take the mark off nor put it on a new comment of its own.
+    const { roomCredited: _drop, ...bare } = out.commentThread!.comments[0]!;
+    const [again] = rewriteCommentAuthors([mkShape('a', [bare])], [out], writer) as [ShapeElement];
+    expect(again.commentThread!.comments[0]!.roomCredited).toBe(true);
+    const fresh = { ...mkComment('c9', 'Me', '#000', 'mine'), roomCredited: true as const };
+    const [made] = rewriteCommentAuthors([mkShape('b', [fresh])], [], writer) as [ShapeElement];
+    expect(made.commentThread!.comments[0]!.roomCredited).toBeUndefined();
+  });
+
+  it('marks a comment credited from the room', () => {
+    const posted = new Map([['c1', { authorName: 'Alice', authorColor: '#111111' }]]);
+    const next = mkShape('a', [mkComment('c1', 'Alice', '#111111', 'hi')]);
+    const [out] = rewriteCommentAuthors([next], [], writer, posted) as [ShapeElement];
+    expect(out.commentThread!.comments[0]).toMatchObject({
+      authorName: 'Alice',
+      roomCredited: true,
+    });
+    expect(out.commentThread!.comments[0]!.authorId).toBeUndefined();
+  });
 });
 
 describe('findCommentHost', () => {

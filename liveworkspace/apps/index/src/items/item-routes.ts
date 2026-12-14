@@ -26,7 +26,6 @@ import { type ItemRow, type Access, getItemRow } from '../rows';
 import { eventStatements } from '../events';
 import { itemHistory } from '../history';
 import { recordVisitorCopy, recordVisitorOpen } from '../visitors';
-import { withFallbackLink } from '../share-fallback';
 import { recordOpen } from './opens';
 import { insertItem, itemFor, optionalId } from './create';
 import { clientIpOf } from './shared';
@@ -188,10 +187,12 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
   }
   // Renamed: its app names its own content so, and the editors open on it hear it (item-title.ts).
   if (title !== row.title) tellTitle(env, ctx.waitUntil, row.app, id, title);
-  // Renamed or moved: its owner's mirror before and after (into or out of a team, one side is personal).
+  // Renamed or moved: its owner's mirror before and after (into or out of a team, one side is personal). A move
+  // leaves updatedAt alone, so the signal names the item for the mirror to read on its own.
   if (events.length > 0) {
-    touchItem(ctx.drive, row);
-    touchItem(ctx.drive, { owner_id: ownerId, team_id: teamId });
+    const moved = folderId !== row.folder_id || teamId !== row.team_id ? id : undefined;
+    touchItem(ctx.drive, row, moved);
+    touchItem(ctx.drive, { owner_id: ownerId, team_id: teamId }, moved);
   }
   const next: ItemRow = {
     ...row,
@@ -228,7 +229,9 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
       actorId: caller.person?.id ?? null,
       ...(offline ? { detail: { reason: 'offline' } } : {}),
     });
-    touchItem(ctx.drive, row);
+    // Deleted for good while live it leaves no trace a read of what changed can see: the signal names it. (From the
+    // Trash, the mirror's read of the Trash shows it gone.)
+    touchItem(ctx.drive, row, row.trashed_at === null ? row.id : undefined);
     ctx.waitUntil(drainTombstonesSoon(env, [row.id]));
     // Its connected tabs still in a host (purged straight from where it lived) are taken out.
     ctx.waitUntil(settleSoon(clearGoneConnections(env)));
@@ -382,9 +385,9 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
 async function grantItem(ctx: RouteContext, id: string): Promise<Response> {
   const { env, caller } = ctx;
   const loaded = await loadItem(env, id, caller, 'view');
-  // Refused with no code: the item's least live link, when it has one, for the editor to open it through
-  // (share-fallback.ts, "Opened by its editor address").
-  if (loaded instanceof Response) return withFallbackLink(env, id, caller, loaded);
+  // A refusal is answered as it is and never names a share link: only the link a caller was given opens the item
+  // ("Opened by its editor address").
+  if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
   // An archived item is never granted: its owner (the only one who still reaches it) hears why.
   if (isArchived(row)) return archivedRefusal();

@@ -226,3 +226,18 @@ describe('the style guide resource', () => {
     expect(fontLabel('no-such-font')).toBe('no-such-font');
   });
 });
+
+// A field's words name only fields its tool takes: update_document's graph and Mermaid said "one of graph, mermaid,
+// elements or template", and update_document takes no template.
+describe('fields named in descriptions', () => {
+  it('update_document’s drawing fields name no template', () => {
+    expect('template' in updateDocumentShape).toBe(false);
+    for (const field of [updateDocumentShape.graph, updateDocumentShape.mermaid])
+      expect(field.description).not.toMatch(/template/);
+  });
+
+  it('create_document’s tab and add_tab, which take a template, still name it', () => {
+    for (const field of [createDocumentTab.shape.graph, addTabShape.graph, addTabShape.mermaid])
+      expect(field.description).toMatch(/elements or template/);
+  });
+});

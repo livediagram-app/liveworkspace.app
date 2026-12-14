@@ -8,6 +8,8 @@ import {
   ROOM_OP_KINDS,
   SYSTEM_OP_KINDS,
 } from '@livedesign/api-schema';
+import { DatabaseSync } from 'node:sqlite';
+import { nodeItemSql } from '@liveworkspace/index-app/testing';
 import { DesignRoom } from './design-room/design-room';
 import type { Env } from './types';
 
@@ -2004,6 +2006,70 @@ describe('DesignRoom and agent changesets', () => {
       sendFrame(room, sender, { kind: 'op', op });
       expect(peer.sent).toEqual([]);
     });
+
+    // docs/specs/009-elements/components.md "Reads": a scoped session placing an instance of a main the design holds
+    // that its tab does not use is dropped, so an unscoped peer never saves the main into its tab.
+    it("drops a scoped session's op placing a main its tab does not use", () => {
+      const { room, state } = newRoom();
+      const db = new DatabaseSync(':memory:');
+      db.exec(`CREATE TABLE components (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
+               CREATE TABLE component_refs (tab_id TEXT NOT NULL, component_id TEXT NOT NULL,
+                 PRIMARY KEY (tab_id, component_id));
+               INSERT INTO components VALUES ('mine', '{}', 1), ('theirs', '{}', 1);
+               INSERT INTO component_refs VALUES ('t1', 'mine'), ('t2', 'theirs');`);
+      (state.storage as unknown as { sql: unknown }).sql = nodeItemSql(db);
+      room.schemaReady = true;
+      const peer = join(room, 'p');
+      const scoped = joinScoped(room, 's1', 't1');
+      peer.sent.length = 0;
+      const place = (id: string, componentId: string) => ({
+        kind: 'el',
+        tabId: 't1',
+        op: {
+          kind: 'add',
+          at: 0,
+          element: {
+            id,
+            type: 'shape',
+            shape: 'instance',
+            componentId,
+            x: 0,
+            y: 0,
+            width: 10,
+            height: 10,
+          },
+        },
+      });
+      const relayed = () =>
+        receivedOf(peer, 'op').map(
+          (m) => (m.op as { op: { element: { id: string } } }).op.element.id,
+        );
+      sendFrame(room, scoped, { kind: 'op', op: place('i1', 'mine') });
+      sendFrame(room, scoped, { kind: 'op', op: place('i2', 'theirs') });
+      sendFrame(room, scoped, {
+        kind: 'op',
+        op: {
+          kind: 'el',
+          tabId: 't1',
+          op: { kind: 'patch', id: 'i1', set: { componentId: 'theirs' } },
+        },
+      });
+      sendFrame(room, scoped, {
+        kind: 'op',
+        op: {
+          kind: 'tab',
+          tabId: 't1',
+          tab: { id: 't1', elements: [place('i3', 'theirs').op.element] },
+        },
+      });
+      // A main not stored yet (its make's PUT a moment behind) relays.
+      sendFrame(room, scoped, { kind: 'op', op: place('i4', 'new-one') });
+      expect(relayed()).toEqual(['i1', 'i4']);
+      // An unscoped Editor places any main.
+      const owner = join(room, 'o');
+      sendFrame(room, owner, { kind: 'op', op: place('i5', 'theirs') });
+      expect(relayed()).toEqual(['i1', 'i4', 'i5']);
+    });
   });
 
   // docs/specs/024-agents/agent-changesets.md "Held elements": a Viewer's selection holds nothing.
@@ -2354,5 +2420,71 @@ describe('the collab key (docs/specs/013-workspace/share-roles.md "The collab ke
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+// docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures": a scoped Editor's op naming a
+// picture the design already knows (placed on another tab, or granted) that its tab does not place is dropped, so an
+// unscoped peer never saves it into the tab. An id the design does not know yet (a fresh upload) still relays.
+describe('a tab-scoped Editor placing pictures', () => {
+  it("drops an op naming a picture its tab doesn't place that the design knows", () => {
+    const { room, state } = newRoom();
+    const db = new DatabaseSync(':memory:');
+    db.exec(`CREATE TABLE image_refs (tab_id TEXT NOT NULL, image_id TEXT NOT NULL, PRIMARY KEY (tab_id, image_id));
+             CREATE TABLE image_grants (image_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL);
+             INSERT INTO image_refs VALUES ('t1', 'img-mine'), ('t2', 'img-theirs');
+             INSERT INTO image_grants VALUES ('img-granted', 1);`);
+    (state.storage as unknown as { sql: unknown }).sql = nodeItemSql(db);
+    (room as unknown as { schemaReady: boolean }).schemaReady = true;
+    const scoped = makeSocket();
+    const peer = makeSocket();
+    const owner = makeSocket();
+    seedSession(state, scoped, { ...presence('scoped', 'edit'), tabId: 't1' });
+    (scoped.attachment as { tabScope?: string }).tabScope = 't1';
+    seedSession(state, peer, { ...presence('peer', 'edit'), tabId: 't1' });
+    seedSession(state, owner, { ...presence('owner', 'edit'), tabId: 't1' });
+    const picture = (id: string, imageId: string) => ({
+      id,
+      type: 'image',
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+      imageId,
+    });
+    const place = (id: string, imageId: string) => ({
+      kind: 'el',
+      tabId: 't1',
+      op: { kind: 'add', at: 0, element: picture(id, imageId) },
+    });
+    const relayed = () =>
+      receivedOf(peer, 'op').map((m) => {
+        const op = m.op as { kind: string; op?: { element?: { id: string }; id?: string } };
+        return op.op?.element?.id ?? op.op?.id ?? op.kind;
+      });
+    for (const [id, imageId] of [
+      ['e1', 'img-mine'],
+      ['e2', 'img-theirs'],
+      ['e3', 'img-granted'],
+      ['e4', 'img-new'],
+    ]) {
+      sendFrame(room, scoped, { kind: 'op', op: place(id!, imageId!) });
+    }
+    sendFrame(room, scoped, {
+      kind: 'op',
+      op: {
+        kind: 'el',
+        tabId: 't1',
+        op: { kind: 'patch', id: 'e1', set: { imageId: 'img-theirs' } },
+      },
+    });
+    sendFrame(room, scoped, {
+      kind: 'op',
+      op: { kind: 'tab', tabId: 't1', tab: { id: 't1', elements: [picture('e6', 'img-theirs')] } },
+    });
+    expect(relayed()).toEqual(['e1', 'e4']);
+    // An unscoped Editor places any picture.
+    sendFrame(room, owner, { kind: 'op', op: place('e5', 'img-theirs') });
+    expect(relayed()).toEqual(['e1', 'e4', 'e5']);
   });
 });

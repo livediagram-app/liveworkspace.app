@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PublishingState } from '@liveknowledge/api-schema';
 import { knowledgeKit, OWNER, page, PAGES, type Kit, type Who } from '../routes/knowledge-test-kit';
 import { makeTestRouteContext } from '../routes/test-route-context';
+import { testShareLink } from '../test-sqlite-d1';
 import { handleDocuments } from '../routes/documents';
 import { handlePublicSite, purgePublished } from './public-site';
 import { PUBLISH_PURGE_HEADER } from './publishing-routes';
@@ -99,6 +100,54 @@ describe('who may publish', () => {
         method === 'PUT' ? await publish(kit, {}, who) : await kit.call(who, method, PUBLISHING);
       expect(res.status).toBe(403);
       expect(await res.json()).toMatchObject({ error });
+    }
+  });
+
+  it('refuses an Editor of the whole knowledgebase through a share link, and lets its owner through one', async () => {
+    const kit = await knowledgeKit();
+    testShareLink(kit.db, 'kb', 'EDIT', 'edit');
+    const as = (account: string, method: string) =>
+      handleDocuments(
+        makeTestRouteContext(method, PUBLISHING, {
+          env: kit.db.env,
+          owner: account,
+          accountUserId: account,
+          headers: { 'X-Share-Code': 'EDIT' },
+          ...(method === 'PUT'
+            ? { body: { address: 'handbook', root: null, noindex: false, showWriters: false } }
+            : {}),
+        }),
+      );
+    for (const method of ['GET', 'PUT', 'DELETE']) {
+      const res = await as('user_e', method);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: 'forbidden' });
+    }
+    expect((await as(OWNER, 'PUT')).status).toBe(200);
+  });
+
+  it("through a share link, lets a team knowledgebase's members publish it and refuses anyone else", async () => {
+    const kit = await knowledgeKit();
+    testShareLink(kit.db, 'kb', 'EDIT', 'edit');
+    kit.db.sql.exec("UPDATE document SET team_id = 'team_1'");
+    const as = (account: string | null, teams: string[] | null) =>
+      handleDocuments(
+        makeTestRouteContext('GET', PUBLISHING, {
+          env: kit.db.env,
+          owner: account ?? 'guest_e',
+          accountUserId: account,
+          teams: teams?.map((id) => ({ id, name: 'T', role: 'member' as const })) ?? null,
+          headers: { 'X-Share-Code': 'EDIT' },
+        }),
+      );
+    expect((await as('user_e', ['team_1'])).status).toBe(200);
+    for (const res of [
+      await as('user_e', ['team_2']),
+      await as('user_e', null),
+      await as(null, []),
+    ]) {
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: 'forbidden' });
     }
   });
 
@@ -302,6 +351,19 @@ const savePage = (kit: Kit, tab: object) =>
   kit.call('editor', 'PUT', `/api/documents/kb/tabs/${(tab as { id: string }).id}`, tab);
 
 describe('the site follows the knowledgebase', () => {
+  it("gives a page renamed from a title ending in a number the new title's address", async () => {
+    const kit = await knowledgeKit();
+    const para = (text: string) => ({ id: 'p', type: 'paragraph', runs: [{ text }] });
+    await savePage(kit, page('holidays', 'Holidays 2026', [para('August, all of it.')]));
+    await publish(kit);
+    expect((await read(kit, '/kb/handbook/holidays-2026')).text).toContain('August, all of it.');
+    await savePage(kit, page('holidays', 'Holidays', [para('August, all of it.')]));
+    expect((await read(kit, '/kb/handbook/holidays')).text).toContain('August, all of it.');
+    expect((await read(kit, '/kb/handbook/holidays-2026')).res.headers.get('Location')).toBe(
+      '/kb/handbook/holidays',
+    );
+  });
+
   it('shows a save on the next read, keeps renamed pages at their old address and drops a removed page', async () => {
     const kit = await knowledgeKit();
     await publish(kit);
@@ -347,6 +409,21 @@ describe('the site follows the knowledgebase', () => {
     expect((await read(kit, '/kb/handbook/holidays')).res.status).toBe(200);
   });
 
+  it('shows a linked page by its current title once it is renamed', async () => {
+    const kit = await knowledgeKit();
+    await publish(kit);
+    const para = (text: string) => ({ id: 'p', type: 'paragraph', runs: [{ text }] });
+    await savePage(
+      kit,
+      page('rollbacks', 'Rolling Back', [para('Roll back with one command.')], {
+        parent: 'deploys',
+      }),
+    );
+    const front = await read(kit, '/kb/handbook');
+    expect(front.text).toContain('<a href="/kb/handbook/rolling-back">Rolling Back</a>');
+    expect(front.text).not.toContain('See Rollbacks');
+  });
+
   it('moves the site to a new address and redirects the old one', async () => {
     const kit = await knowledgeKit();
     await publish(kit);
@@ -379,6 +456,18 @@ describe('the site follows the knowledgebase', () => {
     const nothing = await publish(kit, { address: 'lone' });
     expect(nothing.status).toBe(409);
     expect(await nothing.json()).toMatchObject({ error: 'nothing_to_publish' });
+  });
+
+  it('refuses a site whose pages hold no writing yet, rather than publishing one that is not found', async () => {
+    // A new knowledgebase: Start Here, never written in (P4, "a scope with no page left").
+    const kit = await knowledgeKit({}, [{ id: 'start', name: 'Start Here', elements: [] }]);
+    const res = await publish(kit, { address: 'blank-kb' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: 'nothing_to_publish' });
+    expect(await stateOf(await kit.call('editor', 'GET', PUBLISHING))).toMatchObject({
+      published: false,
+    });
+    expect((await read(kit, '/kb/blank-kb')).res.status).toBe(404);
   });
 
   it('takes the site down on Unpublish and lets the address go', async () => {

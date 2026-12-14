@@ -2,7 +2,7 @@
 // The PNG export's boxed element painter (docs/specs/020-import-export): a rich-text label keeps the element's opacity.
 
 import { describe, expect, it } from 'vitest';
-import { createShape, type BoxedElement } from '@livediagram/document';
+import { createShape, createSticky, svgBoxed, type BoxedElement } from '@livediagram/document';
 import { drawBoxed } from './export-tab-canvas-draw';
 
 function recordingContext() {
@@ -115,5 +115,87 @@ describe('drawBoxed', () => {
     expect(seen.dash).toEqual([6, 5]);
     expect(seen.radius).toBe(22);
     expect(seen.moveTo[1]).toBe(2);
+  });
+  // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG underlines and strikes a label as the canvas does.
+  it('draws the label’s underline and strikethrough under and through its words', () => {
+    const rects: { y: number; w: number }[] = [];
+    const ctx = new Proxy<Record<string, unknown>>(
+      {},
+      {
+        get(target, key) {
+          if (key === 'fillRect') return (_x: number, y: number, w: number) => rects.push({ y, w });
+          if (key === 'measureText') return (s: string) => ({ width: s.length * 7 });
+          if (key in target) return target[key as string];
+          return () => undefined;
+        },
+        set(target, key, value) {
+          target[key as string] = value;
+          return true;
+        },
+      },
+    ) as unknown as CanvasRenderingContext2D;
+    const plain = { ...createShape('square', 0, 0), label: 'Hi' } as unknown as BoxedElement;
+    drawBoxed(ctx, plain);
+    expect(rects).toEqual([]);
+    drawBoxed(ctx, { ...plain, textUnderline: true, textStrikethrough: true });
+    expect(rects.map((r) => r.w)).toEqual([14, 14]);
+    // The underline sits below the strike line.
+    expect(rects[0]!.y).toBeGreaterThan(rects[1]!.y);
+    rects.length = 0;
+    const rich = {
+      ...plain,
+      label: 'Hi there',
+      richText: [{ text: 'Hi', bold: true }, { text: ' there' }],
+      textUnderline: true,
+    } as unknown as BoxedElement;
+    drawBoxed(ctx, rich);
+    expect(rects.map((r) => r.w)).toEqual([14, 42]);
+    // A run set to not underlined stays plain; a run struck through alone is struck through (on top of the label's).
+    rects.length = 0;
+    drawBoxed(ctx, {
+      ...rich,
+      richText: [
+        { text: 'Hi', underline: false },
+        { text: ' there', strikethrough: true },
+      ],
+    } as unknown as BoxedElement);
+    expect(rects.map((r) => r.w)).toEqual([42, 42]);
+  });
+  // docs/specs/020-import-export/export-fidelity.md "The rule": the PNG rounds a box's corners as the canvas and the
+  // SVG export do.
+  it('rounds a sticky and a mind node as the SVG export and the canvas do', () => {
+    const corner = (el: BoxedElement) => {
+      let png = -1;
+      const ctx = new Proxy<Record<string, unknown>>(
+        {},
+        {
+          get(target, key) {
+            if (key === 'arcTo')
+              return (...a: number[]) => {
+                if (png < 0) png = a[4]!;
+              };
+            if (key === 'measureText') return (s: string) => ({ width: s.length * 7 });
+            if (key in target) return target[key as string];
+            return () => undefined;
+          },
+          set(target, key, value) {
+            target[key as string] = value;
+            return true;
+          },
+        },
+      ) as unknown as CanvasRenderingContext2D;
+      drawBoxed(ctx, el);
+      return { png, svg: Number(/<rect[^>]* rx="([\d.]+)"/.exec(svgBoxed(el))?.[1]) };
+    };
+    // A sticky is die-cut paper: square corners.
+    expect(corner({ ...createSticky(0, 0), width: 200, height: 100 })).toEqual({
+      png: 0,
+      svg: 0,
+    });
+    // A mind node's default corner is rounder than a box's (MIND_NODE_RADIUS_PX), inset by half its border.
+    expect(corner({ ...createShape('mind-node', 0, 0), width: 200, height: 100 })).toEqual({
+      png: 11,
+      svg: 11,
+    });
   });
 });

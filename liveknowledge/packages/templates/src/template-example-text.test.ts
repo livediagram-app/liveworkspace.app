@@ -7,7 +7,7 @@ const text = (label: string) => ({ ...createText(0, 0), label });
 
 describe('templateExampleText', () => {
   it("names a page's body copy and never its heading", () => {
-    const rule = templateExampleText('recipe-card');
+    const rule = templateExampleText('newsletter');
     expect(rule(text('Sweet tomatoes, creamy beans and a crunchy lemon crumb.'))).toBe(true);
     const heading = { ...text('How to make it'), textBold: true };
     expect(rule(heading)).toBe(false);

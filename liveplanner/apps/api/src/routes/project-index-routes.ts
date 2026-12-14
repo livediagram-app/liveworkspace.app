@@ -1,18 +1,14 @@
 // The plan list and the plan doors that are the index's (to the Trash, a copy, a share link), for API clients
 // (index-adapters.ts).
 
-import {
-  isAccessLevel,
-  PROJECT_CONVERSION_HEADER,
-  readProjectConversion,
-} from '@liveplanner/api-schema';
-import type { ShareLinkExpiry } from '@liveworkspace/index-client';
+import { PROJECT_CONVERSION_HEADER, readProjectConversion } from '@liveplanner/api-schema';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
 import {
   archiveDoorOf,
   listAskedOf,
   throughArchiveDoor,
   applyShareSignIn,
+  shareLinkAskedOf,
   shareSignInAskedOf,
 } from '@liveworkspace/index-app';
 import { communityService } from '../community-service';
@@ -58,7 +54,18 @@ export async function handleProjectIndexRoutes(ctx: RouteContext): Promise<Respo
     if (isDelete) {
       // Taken offline (Offline Mode): the cloud copy goes for good, not to the Trash.
       if (readProjectConversion(request.headers.get(PROJECT_CONVERSION_HEADER)) === 'offline') {
-        await client.deleteItem(id, { permanent: true, reason: 'offline' });
+        // Its cards go on in the browser, pictures included, so the purge that follows keeps their references at
+        // the media service (docs/specs/026-plan/items.md "Offline plans"). Told first: the purge may run before
+        // the index answers. A delete the index refuses (not the caller's to take, a lost connection) takes the note
+        // back, so a later purge of the plan releases them as any other does.
+        const room = planRoom(ctx.env, id);
+        await room.keepImagesOnPurge(true);
+        try {
+          await client.deleteItem(id, { permanent: true, reason: 'offline' });
+        } catch (error) {
+          await room.keepImagesOnPurge(false).catch(() => {});
+          throw error;
+        }
         return noContent();
       }
       const permanent = ['1', 'true'].includes(url.searchParams.get('permanent') ?? '');
@@ -89,19 +96,15 @@ export async function handleProjectIndexRoutes(ctx: RouteContext): Promise<Respo
       const { item } = await client.copyItem(id, title ? { title } : {}, share);
       return json({ project: { ...summaryOf(item), tabs: [] } }, { status: 201 });
     }
-    const level = isAccessLevel(body.role) ? body.role : undefined;
-    const expiry = typeof body.expiry === 'string' ? (body.expiry as ShareLinkExpiry) : undefined;
-    const tabId = typeof body.tabId === 'string' ? body.tabId : undefined;
+    // The link's role, expiry and tab, refused when unreadable, never dropped to the default (shareLinkAskedOf).
+    const ask = shareLinkAskedOf(body);
+    if ('error' in ask) return json(ask, { status: 400 });
     // Require Sign In and email domains (one-explorer-contracts.md "Sharing and access"): the item's one rule, set before
     // the link so it opens behind it; left as it is when the body names neither.
     const asked = shareSignInAskedOf(body);
     if ('error' in asked) return json(asked, { status: 400 });
     const signIn = await applyShareSignIn(client, id, asked.rule);
-    const { link } = await client.createShareLink(id, {
-      ...(level ? { level } : {}),
-      ...(expiry ? { expiry } : {}),
-      ...(tabId ? { tabId } : {}),
-    });
+    const { link } = await client.createShareLink(id, ask.link);
     return json({ link: shareLinkOf(link), ...(signIn ? { signIn } : {}) }, { status: 201 });
   } catch (err) {
     return refusal(err);

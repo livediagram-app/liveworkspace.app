@@ -124,6 +124,22 @@ describe('useSplitView', () => {
     expect(view.result.current.staticLoadFailed).toBe(true);
   });
 
+  it('does not ask again for a tab it could not fetch each time another tab loads', async () => {
+    const { view, rerender, loadTabs } = setup(
+      { tabs: [tab('a'), tab('b'), tab('c')], activeId: 'a' },
+      ['c'],
+    );
+    act(() => view.result.current.open('c', 'Drag'));
+    await act(async () => {});
+    expect(view.result.current.staticLoadFailed).toBe(true);
+    // Each render hands in a fresh loadedTabIds, as another tab loading does.
+    rerender({});
+    rerender({});
+    await act(async () => {});
+    expect(loadTabs.mock.calls.filter(([ids]) => ids.includes('c'))).toHaveLength(1);
+    expect(view.result.current.staticLoadFailed).toBe(true);
+  });
+
   it('steps aside while suspended and comes back after', () => {
     const { view, rerender } = setup({ tabs: [tab('a'), tab('b')], activeId: 'a' });
     act(() => view.result.current.open('b', 'Drag'));

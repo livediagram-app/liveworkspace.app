@@ -140,6 +140,18 @@ describe('a stack', () => {
     expect(at(tab.elements, 'a')).toMatchObject({ x: 16, y: 16 });
   });
 
+  // Padding 0 hugs a lone child to exactly its own box; the equal-area tie still leaves it the stack's child, so the
+  // stack carries it on a drag and a second child takes the next slot instead of landing on top of it.
+  it('keeps a lone child it hugs flush (padding 0) as its child', () => {
+    const out = settleStacks([stack({ stackPadding: 0 }), box('a', 300, 120)]);
+    expect(at(out, 's')).toMatchObject({ x: 0, y: 0, w: 80, h: 60 });
+    expect(stackChildren(out, out[0] as ShapeElement).map((k) => k.id)).toEqual(['a']);
+    expect(settleStacks(out)).toBe(out);
+    const more = settleStacks([...out, box('b', 50, 20, 40, 40)]);
+    expect(at(more, 'a')).toMatchObject({ x: 0, y: 0 });
+    expect(at(more, 'b')).toMatchObject({ x: 80 + 16, y: 10 });
+  });
+
   it('keeps a title band above its children when it has a title', () => {
     const out = settleStacks([stack({ label: 'Services' }), box('a', 30, 40)]);
     expect(at(out, 'a')).toMatchObject({ x: 16, y: 22 + 16 });

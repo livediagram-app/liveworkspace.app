@@ -25,7 +25,7 @@ import {
   findInText,
   FIND_QUERY_MAX,
   type FindOptions,
-} from '@/lib/find/find-text';
+} from '@liveworkspace/workbench/lib/find/find-text';
 import { findTargets, type FindHeld, type FindTarget } from '@/lib/find/find-targets';
 import {
   findMatches,
@@ -40,11 +40,14 @@ import {
   publishFindHighlights,
   type FindBlockMark,
   type FindMark,
-} from '@/lib/find/find-highlight-store';
+} from '@liveworkspace/workbench/lib/find/find-highlight-store';
 import { hugsText, hugTextSize } from '@/lib/text-hug';
 import { measureDrawnText } from '@/components/canvas/text-hug-measure';
 import { track } from '@/lib/telemetry';
-import { findChordOf, seedFromSelection } from './find-shortcut';
+import {
+  findChordOf,
+  seedFromSelection,
+} from '@liveworkspace/workbench/hooks/editor/find-shortcut';
 
 // How long typing pauses before the search runs.
 export const FIND_DEBOUNCE_MS = 150;
@@ -220,8 +223,12 @@ export function useFindReplace(deps: FindDeps): FindView {
     let rect: { x: number; y: number; w: number; h: number } | null = null;
     if (target.ref.kind === 'block') {
       rect =
-        articleHandleOf(target.ref.flow)?.rangeRect(target.ref.blockId, match.start, match.end) ??
-        null;
+        articleHandleOf(target.ref.flow)?.rangeRect(
+          target.ref.blockId,
+          match.start,
+          match.end,
+          target.ref.cell,
+        ) ?? null;
     } else {
       const id = target.ref.id;
       const el = d.activeTab.elements.find((e) => e.id === id);
@@ -271,7 +278,13 @@ export function useFindReplace(deps: FindDeps): FindView {
       if (ref.kind === 'block') {
         let list = flows.get(ref.flow);
         if (!list) flows.set(ref.flow, (list = []));
-        list.push({ blockId: ref.blockId, from: m.start, to: m.end, mark });
+        list.push({
+          blockId: ref.blockId,
+          ...(ref.cell ? { cell: ref.cell } : {}),
+          from: m.start,
+          to: m.end,
+          mark,
+        });
       } else {
         const was = elements.get(ref.id);
         if (!was || rank[mark] > rank[was]) elements.set(ref.id, mark);

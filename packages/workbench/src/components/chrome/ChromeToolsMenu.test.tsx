@@ -307,6 +307,49 @@ describe('a tool inside Tools', () => {
     expect(popover()!.getAttribute('aria-label')).toBe('Tools');
   });
 
+  // Walkthroughs for a guest: a view while its list is read, then the sign-in gate (in place, no view) once it says
+  // there is nothing to play. An open view whose row turns into one with nothing to draw goes back to the list, never
+  // an empty pane under the tool's band.
+  it('goes back to the list when the open row loses its view', () => {
+    function Gated() {
+      const [gated, setGated] = useState(false);
+      const walk: ChromeToolsItem = gated
+        ? {
+            id: 'walk',
+            group: 'collaborate',
+            label: 'Walk',
+            description: 'Sign in to record.',
+            icon: glyph,
+            inPlace: true,
+            onSelect: vi.fn(),
+          }
+        : {
+            id: 'walk',
+            group: 'collaborate',
+            label: 'Walk',
+            description: 'Reading.',
+            icon: glyph,
+            view: () => <p>Reading the list</p>,
+            onSelect: vi.fn(),
+          };
+      return (
+        <>
+          <ChromeToolsMenu items={[walk]} />
+          <button type="button" onClick={() => setGated(true)}>
+            Gate It
+          </button>
+        </>
+      );
+    }
+    render(<Gated />);
+    fireEvent.click(tools());
+    fireEvent.click(document.querySelector<HTMLElement>('[data-tools-item="walk"]')!);
+    expect(screen.getByText('Reading the list')).toBeTruthy();
+    fireEvent.click(screen.getByText('Gate It'));
+    expect(popover()!.getAttribute('aria-label')).toBe('Tools');
+    expect(document.querySelector('[data-tools-item="walk"]')).not.toBeNull();
+  });
+
   // footer-tools-menu.md "Stepping aside" (Work Tracker 1287): a tool picking on the canvas from its own bar.
   it('steps out of sight for a tool marked stepAside, staying open, and back when the mark clears', () => {
     function Picker() {

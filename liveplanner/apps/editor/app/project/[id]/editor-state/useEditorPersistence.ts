@@ -272,6 +272,7 @@ export function useEditorPersistence(
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
+    savedRevOf: tabRevisions.savedRevOf,
     setProjectName,
     lastSavedNameRef,
   });

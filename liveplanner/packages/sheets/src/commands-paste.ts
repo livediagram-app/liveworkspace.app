@@ -5,7 +5,7 @@ import type { GridRange } from './address';
 import type { Rand } from './ids';
 import { makeAxisIds } from './ids';
 import { SHEET_COLS_MAX, SHEET_ROWS_MAX } from './limits';
-import { cellKey, type CellFormat, type Sheet, type StoredRef } from './sheet';
+import { cellKey, type CellFormat, type CellInput, type Sheet, type StoredRef } from './sheet';
 import { mapFormulaRefs, shiftForCopy } from './formula/stored';
 import { readTypedInput } from './typed-input';
 import { formatReplacing, type FormatPatch } from './format';
@@ -70,6 +70,24 @@ function write(changes: LayoutChange[], cells: CellChange[]): SheetWrite {
   return changes.length ? { kind: 'layout', changes, cells } : { kind: 'cells', cells };
 }
 
+// What Paste Values Only puts in a cell: the value the copied cell held, as it is (sheet.md "Clipboard"); what it
+// showed, read as typed, only for a clip that carries no values (or one whose value is malformed).
+function pastedValue(
+  clip: SheetClip,
+  i: number,
+  j: number,
+  locale: string,
+  ctx: ReturnType<Workbook['ctxFor']>,
+): CellInput | null {
+  const v = clip.raw?.[i]?.[j];
+  if (v === null) return null;
+  if (typeof v === 'number' && Number.isFinite(v)) return { n: v };
+  if (typeof v === 'boolean') return { b: v };
+  if (typeof v === 'string') return v === '' ? null : { s: v };
+  const read = readTypedInput(clip.values[i]?.[j] ?? '', locale, ctx, false);
+  return read.kind === 'value' ? read.input : null;
+}
+
 // The sheet's own cells, copied (not cut): formulas shift by the distance moved; Paste Values Only puts the
 // values as they show, typed; Paste Formatting Only, formats.
 export function pasteClip(
@@ -101,9 +119,7 @@ export function pasteClip(
       const src = clip.cells[i % clip.rows]![j % clip.cols];
       const ch: CellChange = { r: rowId, c: colId };
       if (mode === 'values') {
-        const text = clip.values[i % clip.rows]![j % clip.cols]!;
-        const read = readTypedInput(text, wb.locale, to, false);
-        ch.i = read.kind === 'value' ? read.input : null;
+        ch.i = pastedValue(clip, i % clip.rows, j % clip.cols, wb.locale, to);
       } else if (mode === 'all') {
         const input = src?.input;
         const dr = r - (clip.from.r + (i % clip.rows));

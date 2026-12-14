@@ -151,7 +151,7 @@ export function platformEmailKinds(): string[] {
 // The shared help centre (@liveworkspace/help-site) sends every app's article views, votes and searches
 // (Help·View, Help·Helpful, Help·Unhelpful, Help·Searched) through the app's own `track`, so each app's
 // scan adds them as its own, with paths from the monorepo root.
-const SHARED_SITE_ROOTS = ['packages/help-site/src'];
+const SHARED_SITE_ROOTS = ['liveworkspace/packages/help-site/src'];
 
 // What an app's edition of the one help centre sends in its name (liveworkspace/apps/help/editions/<app>: the
 // Repair this Browser tool's copied diagnostics and repairs), with paths from the monorepo root.

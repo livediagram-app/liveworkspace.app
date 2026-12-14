@@ -13,10 +13,9 @@ import { track } from '@/lib/telemetry';
 import { NewVersionPrompt } from '@/components/chrome/NewVersionPrompt';
 import { registerUnsavedWork } from '@liveworkspace/workbench/lib/unsaved-work';
 import { useRegionCycle } from '@liveworkspace/workbench/hooks/ui/useRegionCycle';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { canvasSurface } from '@livedesign/design';
 import { resolveViewBackdrop } from '@/lib/view-backdrop';
-import { CanvasPatternContext } from '@/components/canvas/canvas-pattern-context';
 import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { CanvasFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
 import { SketchFilterDefs } from '@liveworkspace/workbench/components/canvas/SketchFilterDefs';
@@ -33,7 +32,7 @@ import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/use
 import { EditorCanvasHost } from '@/components/canvas/EditorCanvasHost';
 import { ConnectedTabHost } from '@/components/connect/ConnectedTabHost';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
-import { API_BASE } from '@/lib/api-client';
+import { API_BASE, getSessionSharePassword } from '@/lib/api-client';
 import { useAutoCopyParam } from '@liveworkspace/workbench/hooks/canvas/useAutoCopyParam';
 import { useCommunityState } from '@/lib/community-state-store';
 import { designIsPublic } from '@/lib/community-public';
@@ -248,25 +247,6 @@ export function EditorView() {
     hidden: zenMode,
   });
   const backdrop = resolveViewBackdrop(activeTab, appearance);
-  // One value while the style holds, so the covers reading it stay quiet as the editor re-renders.
-  const patternScale = activeTab.backgroundPatternScale ?? 1;
-  const patternSpeed = activeTab.backgroundAnimationSpeed ?? 1;
-  const canvasPattern = useMemo(
-    () => ({
-      pattern: backdrop.backgroundPattern ?? 'grid',
-      color: backdrop.patternColor,
-      scale: patternScale,
-      speed: patternSpeed,
-      opacity: backdrop.backgroundOpacity ?? 1,
-    }),
-    [
-      backdrop.backgroundPattern,
-      backdrop.patternColor,
-      backdrop.backgroundOpacity,
-      patternScale,
-      patternSpeed,
-    ],
-  );
 
   // The same visibility for the Explorer panel's Current Design card (design-visibility-store).
   usePublishDesignVisibility(
@@ -385,7 +365,11 @@ export function EditorView() {
                 itemId={ctx.authLoaded && hydrated ? designId : null}
                 tabId={activeId}
                 title={ctx.designName?.trim() || 'Untitled design'}
-                share={sessionShareCode ? { code: sessionShareCode } : null}
+                share={
+                  sessionShareCode
+                    ? { code: sessionShareCode, password: getSessionSharePassword() }
+                    : null
+                }
                 // Send To (liveworkspace/docs/specs/004-index/send-to.md): its dialog, for every session with the app's
                 // chrome; signed out or offline, its tiles say why.
                 sendTo={
@@ -406,7 +390,11 @@ export function EditorView() {
                 app="livedesign"
                 itemId={ctx.authLoaded && hydrated ? designId : null}
                 title={ctx.designName?.trim() || 'Untitled design'}
-                share={sessionShareCode ? { code: sessionShareCode } : null}
+                share={
+                  sessionShareCode
+                    ? { code: sessionShareCode, password: getSessionSharePassword() }
+                    : null
+                }
                 signedIn={!!accountUserId}
                 enabled={canCall({
                   offline: isOffline,
@@ -416,199 +404,195 @@ export function EditorView() {
               />
               <ViewportStoreProvider store={ctx.viewport}>
                 <CanvasSurfaceProvider surface={canvasSurface(backdrop.backgroundColor)}>
-                  {/* The canvas style, for the pages that cover the canvas and must draw its motion themselves. */}
-                  <CanvasPatternContext.Provider value={canvasPattern}>
-                    {/* The active tab's finish (docs/specs/008-canvas/finish.md), for the menus and panels; each
+                  {/* The active tab's finish (docs/specs/008-canvas/finish.md), for the menus and panels; each
                 canvas provides its own tab's again. */}
-                    <CanvasFinishProvider finish={activeTab.finish}>
-                      {/* The wobble Sketch palette tiles are drawn through (palette-tile-finish.ts). */}
-                      <SketchFilterDefs />
-                      <UiScaleProvider value={uiScales}>
-                        <DockNamesProvider value={userPreferences?.dockButtonNames !== false}>
-                          <EditorModeProvider value={ctx.editorMode}>
-                            {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
+                  <CanvasFinishProvider finish={activeTab.finish}>
+                    {/* The wobble Sketch palette tiles are drawn through (palette-tile-finish.ts). */}
+                    <SketchFilterDefs />
+                    <UiScaleProvider value={uiScales}>
+                      <DockNamesProvider value={userPreferences?.dockButtonNames !== false}>
+                        <EditorModeProvider value={ctx.editorMode}>
+                          {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
                         tab of the design live beside it when one has been dragged to the right. */}
-                            <SplitViewFrame
-                              // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
-                              // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
-                              header={
-                                sessionCommunity && appChrome && hydrated ? (
-                                  <>
-                                    <CommunityBar
-                                      community={sessionCommunity}
-                                      onMakeCopy={() => void makeCopy()}
-                                      copying={copying}
-                                    />
-                                    {header}
-                                  </>
-                                ) : (
-                                  header
-                                )
-                              }
-                              footer={footer}
-                            >
-                              {(headerInColumn, footerInColumn, splitShowing) => (
-                                <div
-                                  // The open tab's editor mode, for the e2e helpers (e2e/fixtures.ts).
-                                  data-editor-mode={ctx.editorMode.mode}
-                                  className="flex h-dvh flex-col"
-                                >
-                                  {/* Arrow click-to-connect hint (docs/specs/008-canvas/canvas-and-palette.md): shown while the gesture
+                          <SplitViewFrame
+                            // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
+                            // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
+                            header={
+                              sessionCommunity && appChrome && hydrated ? (
+                                <>
+                                  <CommunityBar
+                                    community={sessionCommunity}
+                                    onMakeCopy={() => void makeCopy()}
+                                    copying={copying}
+                                  />
+                                  {header}
+                                </>
+                              ) : (
+                                header
+                              )
+                            }
+                            footer={footer}
+                          >
+                            {(headerInColumn, footerInColumn, splitShowing) => (
+                              <div
+                                // The open tab's editor mode, for the e2e helpers (e2e/fixtures.ts).
+                                data-editor-mode={ctx.editorMode.mode}
+                                className="flex h-dvh flex-col"
+                              >
+                                {/* Arrow click-to-connect hint (docs/specs/008-canvas/canvas-and-palette.md): shown while the gesture
             is armed so the user knows the next shape click connects, and
             gives a click target to cancel (clicking empty canvas also
             cancels). */}
-                                  {connectSourceId !== null ? (
-                                    <div className="pointer-events-none fixed inset-x-0 top-16 z-[var(--z-modal)] flex justify-center">
-                                      <button
-                                        type="button"
-                                        onClick={cancelConnect}
-                                        className="pointer-events-auto flex items-center gap-2 rounded-full border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 shadow-sm transition hover:bg-brand-100 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-200"
+                                {connectSourceId !== null ? (
+                                  <div className="pointer-events-none fixed inset-x-0 top-16 z-[var(--z-modal)] flex justify-center">
+                                    <button
+                                      type="button"
+                                      onClick={cancelConnect}
+                                      className="pointer-events-auto flex items-center gap-2 rounded-full border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 shadow-sm transition hover:bg-brand-100 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-200"
+                                    >
+                                      <span className="text-optical-line">
+                                        Click a shape to connect the arrow
+                                      </span>
+                                      <span
+                                        className="text-optical-line text-brand-300"
+                                        aria-hidden
                                       >
-                                        <span className="text-optical-line">
-                                          Click a shape to connect the arrow
-                                        </span>
-                                        <span
-                                          className="text-optical-line text-brand-300"
-                                          aria-hidden
-                                        >
-                                          |
-                                        </span>
-                                        <span className="text-optical-line text-brand-700 dark:text-brand-300">
-                                          Cancel
-                                        </span>
-                                      </button>
-                                    </div>
-                                  ) : null}
-                                  {/* The approver's banner above the corner card's zero-height layer, so the card floats below it and
+                                        |
+                                      </span>
+                                      <span className="text-optical-line text-brand-700 dark:text-brand-300">
+                                        Cancel
+                                      </span>
+                                    </button>
+                                  </div>
+                                ) : null}
+                                {/* The approver's banner above the corner card's zero-height layer, so the card floats below it and
                                     never over its buttons (approvals.md "Where it sits"). */}
-                                  <ApprovalBanner />
-                                  {headerInColumn}
-                                  <AreaErrorBoundary area="TabDialogs">
-                                    <EditorTabDialogs />
-                                  </AreaErrorBoundary>
-                                  <AreaErrorBoundary area="Collaborators">
-                                    <CollaboratorsHost />
-                                  </AreaErrorBoundary>
-                                  {/* At the canvas's top edge, under the header and any Community bar. */}
-                                  {landscapeBarsHandle}
-                                  <AreaErrorBoundary
-                                    area="Canvas"
-                                    fallback="panel"
-                                    fallbackClassName="flex-1"
-                                  >
-                                    {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
-                                    <ChangesetRevealContext.Provider value={ctx.changesetReveals}>
-                                      <RevealShowContext.Provider value={ctx.showReveal}>
-                                        {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
-                                        <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
-                                          {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md). */}
-                                          {/* Nor for a Community visitor (docs/specs/025-community/community.md). */}
-                                          <CommentBadgesContext.Provider
-                                            value={!(embedMode && isReadOnly) && !sessionCommunity}
-                                          >
-                                            {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
-                                            {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a visitor's name prompt (drawn by the canvas host) is answered. */}
-                                            {ctx.activeTabConnected &&
-                                            !ctx.identityOnlyScreenOpen ? (
-                                              <ConnectedTabHost />
-                                            ) : (
-                                              <SuppressElementIndicators when={embedMode}>
-                                                <EditorCanvasHost />
-                                              </SuppressElementIndicators>
-                                            )}
-                                          </CommentBadgesContext.Provider>
-                                        </AgentFocusContext.Provider>
-                                      </RevealShowContext.Provider>
-                                    </ChangesetRevealContext.Provider>
-                                  </AreaErrorBoundary>
-                                  {embedMode ? (
-                                    // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
-                                    // switcher replace the full TabBar. Same selection clears as
-                                    // the TabBar's onSelect so element state never leaks across a
-                                    // tab switch.
-                                    <EmbedChrome
-                                      tabs={tabs}
-                                      activeId={activeId}
-                                      shareCode={sessionShareCode}
-                                      onSelectTab={selectTab}
-                                    />
-                                  ) : null}
-                                  {workbench ? (
-                                    // The workbench's Reconnect line; its Open in livedesign sits in the tab bar.
-                                    <WorkbenchReconnectLine
-                                      workbenchName={workbench.workbenchName}
-                                      ended={workbench.ended}
-                                    />
-                                  ) : null}
-                                  {footerInColumn}
-                                  {/* Quick Style bar (docs/specs/008-canvas/quick-style-panel.md): the most-used style choices beside
+                                <ApprovalBanner />
+                                {headerInColumn}
+                                <AreaErrorBoundary area="TabDialogs">
+                                  <EditorTabDialogs />
+                                </AreaErrorBoundary>
+                                <AreaErrorBoundary area="Collaborators">
+                                  <CollaboratorsHost />
+                                </AreaErrorBoundary>
+                                {/* At the canvas's top edge, under the header and any Community bar. */}
+                                {landscapeBarsHandle}
+                                <AreaErrorBoundary
+                                  area="Canvas"
+                                  fallback="panel"
+                                  fallbackClassName="flex-1"
+                                >
+                                  {/* The outlines relayed changesets draw (docs/specs/024-agents/agent-changesets.md). */}
+                                  <ChangesetRevealContext.Provider value={ctx.changesetReveals}>
+                                    <RevealShowContext.Provider value={ctx.showReveal}>
+                                      {/* The focus rings of the agents present (docs/specs/024-agents/agent-presence.md). */}
+                                      <AgentFocusContext.Provider value={ctx.agentFocusByElement}>
+                                        {/* No comment badges for a viewer in an embed (docs/specs/013-workspace/embeds.md). */}
+                                        {/* Nor for a Community visitor (docs/specs/025-community/community.md). */}
+                                        <CommentBadgesContext.Provider
+                                          value={!(embedMode && isReadOnly) && !sessionCommunity}
+                                        >
+                                          {/* Indicators are editor chrome: an embed never draws them (docs/specs/008-canvas/element-indicators.md). */}
+                                          {/* A connected tab's page stands in the canvas's place (connected-tabs.md), once a visitor's name prompt (drawn by the canvas host) is answered. */}
+                                          {ctx.activeTabConnected && !ctx.identityOnlyScreenOpen ? (
+                                            <ConnectedTabHost />
+                                          ) : (
+                                            <SuppressElementIndicators when={embedMode}>
+                                              <EditorCanvasHost />
+                                            </SuppressElementIndicators>
+                                          )}
+                                        </CommentBadgesContext.Provider>
+                                      </AgentFocusContext.Provider>
+                                    </RevealShowContext.Provider>
+                                  </ChangesetRevealContext.Provider>
+                                </AreaErrorBoundary>
+                                {embedMode ? (
+                                  // Embed chrome (docs/specs/013-workspace/embeds.md): the link-out badge + a minimal tab
+                                  // switcher replace the full TabBar. Same selection clears as
+                                  // the TabBar's onSelect so element state never leaks across a
+                                  // tab switch.
+                                  <EmbedChrome
+                                    tabs={tabs}
+                                    activeId={activeId}
+                                    shareCode={sessionShareCode}
+                                    onSelectTab={selectTab}
+                                  />
+                                ) : null}
+                                {workbench ? (
+                                  // The workbench's Reconnect line; its Open in livedesign sits in the tab bar.
+                                  <WorkbenchReconnectLine
+                                    workbenchName={workbench.workbenchName}
+                                    ended={workbench.ended}
+                                  />
+                                ) : null}
+                                {footerInColumn}
+                                {/* Quick Style bar (docs/specs/008-canvas/quick-style-panel.md): the most-used style choices beside
                 the selection's page title bar. Stands down in zen / embeds and while an
                 element menu is open, which is the complete home of every setting. */}
-                                  <AreaErrorBoundary area="QuickStyle">
-                                    <QuickStyleHost
-                                      deps={quickStyleDeps}
-                                      off={
-                                        // Not beside another tab (docs/specs/007-editor/split-view.md): half a window has
-                                        // no room for it.
-                                        splitShowing ||
-                                        zenMode ||
-                                        embedMode ||
-                                        // Off in Settings (docs/specs/007-editor/user-preferences.md); style memory stays.
-                                        !panelEnabled(userPreferences, 'quickStylePanelEnabled')
-                                      }
-                                      hidden={contextMenu !== null && contextMenu.mode !== 'canvas'}
-                                    />
-                                  </AreaErrorBoundary>
-                                  {ctx.searchOpen ? (
-                                    <AreaErrorBoundary area="Search">
-                                      <EditorSearchPanel />
-                                    </AreaErrorBoundary>
-                                  ) : null}
-                                  <AreaErrorBoundary area="Modals">
-                                    <EditorModals />
-                                  </AreaErrorBoundary>
-                                  <AreaErrorBoundary area="Popovers">
-                                    <EditorAnchoredPopovers />
-                                  </AreaErrorBoundary>
-                                  <AreaErrorBoundary area="ContextMenu">
-                                    <EditorContextMenuHost />
-                                  </AreaErrorBoundary>
-                                  <AreaErrorBoundary area="ElementDialogs">
-                                    <EditorElementDialogs />
-                                  </AreaErrorBoundary>
-                                  {/* The editor's tours, the Pages tour and the element tours (docs/specs/007-editor/pages-tour.md,
-            element-tours.md): each renders nothing until its offer is due. */}
-                                  <AreaErrorBoundary area="Tour">
-                                    <EditorTours />
-                                  </AreaErrorBoundary>
-
-                                  <EditorStartPanels />
-
-                                  {/* Modifier hint (docs/specs/008-canvas/canvas-and-palette.md): names what holding Shift does
-            right now. Suppressed while a mode banner owns the top slot. */}
-                                  <ModifierHint
-                                    readOnly={isReadOnly}
-                                    dragStore={dragStore}
-                                    elements={activeTab.elements}
-                                    hasElements={activeTab.elements.length > 0}
-                                    suppressed={
-                                      canvasTool === 'format' ||
-                                      formatSourceId !== null ||
-                                      pendingDraw !== null
+                                <AreaErrorBoundary area="QuickStyle">
+                                  <QuickStyleHost
+                                    deps={quickStyleDeps}
+                                    off={
+                                      // Not beside another tab (docs/specs/007-editor/split-view.md): half a window has
+                                      // no room for it.
+                                      splitShowing ||
+                                      zenMode ||
+                                      embedMode ||
+                                      // Off in Settings (docs/specs/007-editor/user-preferences.md); style memory stays.
+                                      !panelEnabled(userPreferences, 'quickStylePanelEnabled')
                                     }
+                                    hidden={contextMenu !== null && contextMenu.mode !== 'canvas'}
                                   />
+                                </AreaErrorBoundary>
+                                {ctx.searchOpen ? (
+                                  <AreaErrorBoundary area="Search">
+                                    <EditorSearchPanel />
+                                  </AreaErrorBoundary>
+                                ) : null}
+                                <AreaErrorBoundary area="Modals">
+                                  <EditorModals />
+                                </AreaErrorBoundary>
+                                <AreaErrorBoundary area="Popovers">
+                                  <EditorAnchoredPopovers />
+                                </AreaErrorBoundary>
+                                <AreaErrorBoundary area="ContextMenu">
+                                  <EditorContextMenuHost />
+                                </AreaErrorBoundary>
+                                <AreaErrorBoundary area="ElementDialogs">
+                                  <EditorElementDialogs />
+                                </AreaErrorBoundary>
+                                {/* The editor's tours, the Pages tour and the element tours (docs/specs/007-editor/pages-tour.md,
+            element-tours.md): each renders nothing until its offer is due. */}
+                                <AreaErrorBoundary area="Tour">
+                                  <EditorTours />
+                                </AreaErrorBoundary>
 
-                                  {/* An editor older than the server's design format offers a reload, once its edits
+                                <EditorStartPanels />
+
+                                {/* Modifier hint (docs/specs/008-canvas/canvas-and-palette.md): names what holding Shift does
+            right now. Suppressed while a mode banner owns the top slot. */}
+                                <ModifierHint
+                                  readOnly={isReadOnly}
+                                  dragStore={dragStore}
+                                  elements={activeTab.elements}
+                                  hasElements={activeTab.elements.length > 0}
+                                  suppressed={
+                                    canvasTool === 'format' ||
+                                    formatSourceId !== null ||
+                                    pendingDraw !== null
+                                  }
+                                />
+
+                                {/* An editor older than the server's design format offers a reload, once its edits
               are saved (docs/specs/016-platform/new-version-prompt.md). */}
-                                  <NewVersionPrompt hasUnsavedChanges={ctx.hasUnsavedChanges} />
-                                </div>
-                              )}
-                            </SplitViewFrame>
-                          </EditorModeProvider>
-                        </DockNamesProvider>
-                      </UiScaleProvider>
-                    </CanvasFinishProvider>
-                  </CanvasPatternContext.Provider>
+                                <NewVersionPrompt hasUnsavedChanges={ctx.hasUnsavedChanges} />
+                              </div>
+                            )}
+                          </SplitViewFrame>
+                        </EditorModeProvider>
+                      </DockNamesProvider>
+                    </UiScaleProvider>
+                  </CanvasFinishProvider>
                 </CanvasSurfaceProvider>
                 <WalkthroughsLayer walkthroughs={walkthroughs} />
                 <WalkthroughsTools walkthroughs={walkthroughs} />

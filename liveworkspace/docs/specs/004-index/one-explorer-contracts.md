@@ -100,6 +100,11 @@ the app's `/auth/guest`, which refuses to be framed (`X-Frame-Options: DENY`), a
 "refused to connect" page instead of the item. Without a token it carries on as a link visitor, its share code enough
 for a grant (`@liveworkspace/index-client/browser` `createGuestTokens`; owner, 2026-11-10).
 
+A link visitor with no identity reads the item's tab with its share code alone and asks for nothing else that needs a
+caller: the editor sends no changesets read (the join check), no preferences read or write and no participant write
+without a Bearer, rather than send them to be answered 400 "authentication required" (a red console error on every
+embed). Such a visitor is not counted in presence. Every write still refuses a visitor with no identity.
+
 Guest token: a JWT signed with accounts' keys, `iss` the accounts issuer, `aud` the client's API
 resource, `sub: guest_<uuid>`, `kind: "guest"`, valid for 45 days (a year before 2026-11). A newer one replaces it
 silently. The app hands off again on the first page load that needs it once it has fewer than 15 days left
@@ -242,8 +247,7 @@ as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an 
 |                                |                     | its own address opens it as that link's visitor ("Grants"). Its refusal for a password                                                                                                                     |
 |                                |                     | asked of a person who sent no code names the link: `401 {error: "password_required",                                                                                                                       |
 |                                |                     | link}` (only the code, which that person opened it by; "Reopened without the code").                                                                                                                       |
-|                                |                     | Its `404` to a person with no access and no code names the item's least live link,                                                                                                                         |
-|                                |                     | `{error: "not_found", link}`, when it has one ("Opened by its editor address").                                                                                                                            |
+|                                |                     | Every other refusal names no link ("Opened by its editor address").                                                                                                                                        |
 | `POST /items/:id/archive`      | owner               | To its owner's Archived (below) → `{item}`.                                                                                                                                                                |
 | `GET /trash` / `DELETE /trash` | person              | List, empty (`?team=`; `?app=` empties that app's items only).                                                                                                                                             |
 
@@ -404,8 +408,9 @@ index nothing while it runs).
   at the index can reach every isolate's copy. So the item's room, the one place every request about the item meets
   whichever isolate it came through, checks each grant it is handed against its standing: while the item is put away,
   a grant signed before the stored `at` (its `iatMs`, else `iat`) is refused, `409 archived` for an archived item and
-  the app's trashed answer (`410 <noun>_trashed`) for one in the Trash, on every REST and MCP call and on a room
-  ticket the worker mints from a grant it fetched. A grant signed after `at` is never refused (none is signed for an
+  the app's trashed answer (`410 <noun>_trashed`) for one in the Trash, on every REST and MCP call, on a room
+  ticket the worker mints from a grant it fetched, and on the room's WebSocket upgrade, whatever grant its ticket
+  holds (a session the put away closed cannot rejoin on the grant it had). A grant signed after `at` is never refused (none is signed for an
   archived item, and a trashed one carries `trashed`), and a standing that is not put away refuses nothing, so a move
   out or a restore opens the item again on the next call. The refusal carries `X-Item-Put-Away: archived|trashed`;
   the worker then drops the grant it holds for that caller and item, so the next call asks the index again, which
@@ -689,6 +694,11 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
 level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the owner or a joined team member.
   A new link's `expiry` is one of `SHARE_LINK_EXPIRIES` (`never`, `week`, `month`, `sixMonths`), `never` when left
   out; any other value is 400 `invalid_expiry`, as a bad `level` is `invalid_level`, never a link that lasts for ever.
+  Each app api's `POST /api/<collection>/:id/share` (for API clients: the MCP, the CLI, scripts) reads its body's
+  `role`, `expiry` and `tabId` the same way (`shareLinkAskedOf`, `@liveworkspace/index-app`): left out, each takes
+  the index's default; a `role` that is no level is 400 `invalid_level`, an `expiry` that is none of the four
+  `invalid_expiry`, and a `tabId` that is neither a tab id nor null `invalid_tab`. None is ever dropped, so a typo
+  (`viewer`) never makes an Editor link, nor an unreadable tab a link to every tab.
   `POST /items/:id/share {public: true}` makes a public link (a Community post's): it never asks for the
   item's share password, and while one is set it opens nothing (404), as if closed.
 - The levels a new link may grant are each app's (`APP_LINK_LEVELS`, most capable first) and so is the level a link
@@ -874,28 +884,18 @@ bounded), and the editor's api client does not report that `401` as an error (`i
 `@liveworkspace/workbench/lib/api/core`). It names only the code, never the item's title, owner or anything else, and only to the person the index already
 found in `shared_with` for that live link: someone who opened that very link before (and entered the password since
 it was last set, which clears `shared_with`). Anyone with no link, a revoked or expired one, a public link, or a
-request that sent a code of its own hears what they heard before (`404`, or `password_required` with no `link`; a
-`404` may name the item's least link instead, "Opened by its editor address" below). The item's Durable Object
+request that sent a code of its own hears what they heard before (`404`, or `password_required` with no `link`). The item's Durable Object
 keeps its own copy of both (for its emails, its pushes and its alarm), and takes it from every grant it is handed
 (`@liveworkspace/index-app` `createItemHeadSync`), so a guest's merge into an account or a move to another team
 reaches the item the next time anyone opens it.
 
-**Opened by its editor address.** An owner often copies the editor's address from the browser's bar, meaning to
-send the share link. Whoever opens that address with no access of their own (not the owner, not a member of the
-item's team) and no live link in their Shared with me asks for the grant with no code, and is refused `404`. When the
-item has a live share link, that refusal names one, `{error: "not_found", link: "<code>"}`, and the editor opens the
-item through it (`openShareLink`), exactly as if the visitor had followed the link: through the link's own door
-(`GET /share/:code`), so the item's sign-in rule (Require Sign In, its domains), its share password, the link's level
-and its tab all hold, and nothing is checked twice or skipped. The link named is the one that gives least: the lowest
-level (Viewer, then Participant, then Editor), at one level a one-tab link before a whole-item one, then the oldest. An
-expired link and a public link (a Community post's) are never named, nor any link of an item in the Trash or
-Archived. With none, the refusal is the plain `404` a missing item answers, so the address alone still reveals
-nothing, not even that the item exists. A visitor with no token at all is named the link the same way on their
-`401 unauthorized`. Only a person asking for themselves (or nobody) is named one: an app acting for a person, the
-Drive mirror and a request that sent a code of its own hear what they heard before. The owner and a team member never
-reach it: their own access opens the item as an editor, with no gate or prompt. Item ids are random (UUIDs, or an
-app's own random ids), so an item's address is no easier to guess than a link's code, and holding it opens no more
-than its least link already does.
+**Opened by its editor address.** Whoever opens an item's editor address with no access of their own (not the
+owner, not a member of the item's team) and no live link in their Shared with me is refused: `404 not_found` to a
+person, `401 unauthorized` to no one. The refusal is the plain one a missing item answers and never names a share
+link, whatever links the item has, so the address alone reveals nothing, not even that the item exists. An item's id
+is not a secret (a share link's own door returns it to whoever holds the link), so only the link a person was handed
+opens the item, at that link's level and tab. The editor shows its usual no-access screen (Not Found, with Request
+Access for a signed-in person), and the owner shares the link itself.
 
 `aliases` is there only on a person's grant (never a link visitor's) when guests have merged into them: the collab
 key (`collabKeyFor`, `@liveworkspace/api-kit/collab-key`) of each guest in `person_aliases`, newest first, at most 32.
@@ -1212,8 +1212,9 @@ it does not know, or another app's, is left out. Read only.
 
 `POST /app/items/:id/embed-scopes` takes `{ids}` (1 to 100 item ids of any app, `ITEM_SCOPES_MAX`) with the app's key,
 `:id` an item of the calling app (another app's is 403 `wrong_app`, an unknown one 404), and answers
-`{items: [{id, updatedAt}]}`: those of the ids that stand in `:id`'s own scope, out of the Trash: the same team when
-`:id` is a team's, else a personal item of the same owner, each with its last change. Nothing else of them is told (no
+`{items: [{id, updatedAt}]}`: those of the ids that stand in `:id`'s own scope, out of the Trash and out of Archived
+(an archived file opens for nobody else, so its picture shows nowhere public): the same team when `:id` is a team's,
+else a personal item of the same owner, each with its last change. Nothing else of them is told (no
 owner, team or app), and an id it does not know is left out, as is `:id` itself. Read only. It is how a published
 knowledgebase decides which embedded files' pictures its public pages may show, and when a shown one changed
 ([live-embeds.md "Snapshots"](live-embeds.md#snapshots-exports-copies-and-community)).
@@ -1256,7 +1257,10 @@ The index's half of [drive.md](../005-drive/drive.md) "Contracts > The index" (`
   Drive key opens no other `/app` route); a guest id is 403.
 - **The change signal.** After any request that changed a flagged person's personal item or folder, the index
   calls its `DRIVE` service binding after the response (`waitUntil`): `POST https://drive/app/changes`
-  `{ personId, at }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`, once per person per request. What counts: an
+  `{ personId, at, itemIds?, full? }` with `Authorization: Bearer <DRIVE_KEY_INDEX>`, once per person per request.
+  `itemIds` names the items the request moved (between folders, into or out of a team, into Archived) or deleted
+  for good while live: a move leaves `updatedAt` alone, so the mirror reads each on its own; `full: true` asks it
+  for a whole read instead (a guest's work merged in, or more than `DRIVE_SIGNAL_ITEMS_MAX`, 100, ids). What counts: an
   item made, renamed, moved (between folders, or into or out of a team, which signals its personal owner),
   trashed, restored, copied or purged (one by one, the Trash emptied, or the daily sweep, which also signals for
   the empty items it trashes), a folder made, renamed, moved or deleted, a guest's work merged into the account,

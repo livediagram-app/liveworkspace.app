@@ -1,6 +1,7 @@
 // One inbound frame on a room socket (document-room.ts webSocketMessage) and what it asks of the room: hello, identity,
 // grant, sync (catch-up), the selection lock, a follow, and a relayed op. Each takes the room.
 import type { PageTreeRefusal } from '@liveknowledge/document';
+import { imageIdsNamedByOp, namesForeignImage } from '@liveworkspace/api-kit/image-refs';
 import { OP_REFUSED_ID_MAX } from '@liveworkspace/api-schema/room-refusal';
 import { knowledgePagesMax } from '../knowledge/tier-limits';
 import { readStoredPagesSync, treeOpRefusal, type StoredPage } from './page-tree-store';
@@ -137,6 +138,7 @@ export function webSocketMessage(
       tabScope: session.tabScope ?? null,
     });
     if (gate.kind === 'drop') return;
+    if (namesForeignPicture(room, session.tabScope ?? null, sender.role, msg.op)) return;
     // A writer's element op (an Editor's or a Participant's) the validator refuses goes nowhere; its sender alone hears why
     // (docs/specs/012-collaboration/realtime-conflict-resolution.md "An invalid element").
     if (!gate.presence && refusesElementOp(room, ws, msg)) return;
@@ -201,9 +203,14 @@ export function webSocketMessage(
       // the author's owner id, a guest's credential. And a posted comment
       // carries the name of the session that sent it, the one on its
       // cursor, not whatever the frame claimed (docs/specs/012-collaboration/collab-race-hardening.md).
-      // A scoped session's whole tab relays without its name (room-scope.ts): the name is structure.
+      // A scoped session's whole tab relays without its name and under its stored parent, and its tab-meta without a
+      // parent (room-scope.ts): the name and the tree are structure.
       const op = stampCommentAuthor(
-        opForTheWire(opFromScopedSender(msg.op, session.tabScope ?? null)),
+        opForTheWire(
+          opFromScopedSender(msg.op, session.tabScope ?? null, (tabId) =>
+            storedPageOf(room, session.documentId ?? null, tabId),
+          ),
+        ),
         sender,
         session.reactionPerson ?? null,
       );
@@ -253,6 +260,23 @@ function refusesElementOp(
   const refused = room.elementGate(msg.op, msg.ref);
   if (refused) sendTo(room, ws, refused);
   return refused !== null;
+}
+
+// A page as the room's store holds it, for a scoped session's whole tab (room-scope.ts opFromScopedSender): null when
+// the store has no such page or no schema yet.
+function storedPageOf(
+  room: DocumentRoom,
+  documentId: string | null,
+  tabId: string,
+): StoredPage | null {
+  const id = documentId ?? room.documentId;
+  const sql = room.state.storage.sql;
+  if (!id || !sql) return null;
+  try {
+    return readStoredPagesSync(sql, id).find((page) => page.id === tabId) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 // An Editor's op that would break the page tree (page-tree-store.ts): over the page limit, below the deepest level,
@@ -312,4 +336,23 @@ function notePageEditing(
   else presence.editing = next;
   ws.serializeAttachment({ ...session, presence } satisfies SessionAttachment);
   room.broadcastPresence();
+}
+
+// A tab-scoped Editor's op naming a picture the knowledgebase already knows (placed on another tab, or granted)
+// that its tab does not place (docs/specs/009-elements/images.md "A tab-scoped writer places only its own
+// pictures"): dropped, so no unscoped peer applies it and saves it into the tab, which would make the picture the
+// tab's and serve it to the scoped link. The room knows no person, so it cannot tell the sender's own upload: an id
+// the knowledgebase does not know yet relays, and the sender's own save keeps it only if it is theirs
+// (tab-put-route.ts). One indexed read, only for a scoped Editor's op that names a picture. A Participant's placement
+// is left as it is.
+function namesForeignPicture(
+  room: DocumentRoom,
+  tabScope: string | null,
+  role: unknown,
+  op: unknown,
+): boolean {
+  if (tabScope === null || role !== 'edit') return false;
+  const ids = imageIdsNamedByOp(op);
+  if (ids.length === 0 || !room.storedSchema()) return false;
+  return namesForeignImage(room.state.storage.sql, tabScope, ids);
 }

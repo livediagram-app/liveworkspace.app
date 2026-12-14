@@ -89,8 +89,8 @@ password_required`, naming the link (`link`, its code) only when the caller sent
    wrong one is `403 password_invalid`; else the link's level and tab.
 6. `loadItem(need, { manage })`: an app delegate reaches its own app's items only, the mirror its own personal
    items only (`404` otherwise); `manage` refuses a link (`403`); a level below `need` is `403 forbidden`.
-7. The grant route alone: a `404` (or no one's `401`) to a request with no code names the item's least live link
-   (`share-fallback.ts`, [sharing.md](sharing.md) "Opened by its editor address").
+7. A refusal never names a share link the caller did not send or open before ([sharing.md](sharing.md) "Opened by its
+   editor address").
 
 ### Grants (`grants.ts`)
 
@@ -105,8 +105,11 @@ answers `503`. `GET /jwks` answers `{ keys: [publicJwk] }`, `Cache-Control: publ
 
 ### The Drive flag and signal (`drive.ts`)
 
-`touchItem` collects the owner of any personal item or folder a request changed. After the answer, one read of
-`drive_people` for those ids (guests skipped), then `POST https://drive/app/changes { personId, at }` with
+`touchItem` collects the owner of any personal item or folder a request changed (`DriveTouched`, each owner with
+the ids of the items the request moved or deleted for good while live: `updateItem` on a folder or team change,
+`archiveItem`, `deleteItem` with `permanent=true` on a live item). After the answer, one read of
+`drive_people` for those ids (guests skipped), then `POST https://drive/app/changes { personId, at, itemIds? }`
+(`full: true` and no ids past `DRIVE_SIGNAL_ITEMS_MAX`, 100, ids, and for a merge) with
 `DRIVE_KEY_INDEX` through the `DRIVE` binding, 6 at a time; failures are logged, never thrown. Without the binding
 nothing is read. A summary push signals the owner when `updated_at` moved on. `/app/people/:id/drive` with
 `INDEX_KEY_DRIVE`: `PUT` sets the flag (`ON CONFLICT DO NOTHING`, keeping `since`), `DELETE` clears, `GET` answers `{
@@ -317,7 +320,6 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | `liveworkspace/apps/index/src/personal.ts`          | A person's own things about items (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Folders and defaults"): what they hid from Recent, and the folder Ne…                                                                                                                                                                        |
 | `liveworkspace/apps/index/src/purge.ts`             | Purging (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Purging"): a permanent delete, emptying the Trash, or the daily sweep of items 30 days in it                                                                                                                                                                           |
 | `liveworkspace/apps/index/src/rows.ts`              | Item rows and their wire shape                                                                                                                                                                                                                                                                                                                |
-| `liveworkspace/apps/index/src/share-fallback.ts`    | An item's editor address opened by someone with no access (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Opened by its editor address"): the grant's refusal names the item's least live link                                                                                                                                 |
 | `liveworkspace/apps/index/src/share-guesses.ts`     | Share-password guesses (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and access"): each try at an item's password that this isolate hasn't already found right is…                                                                                                                                                   |
 | `liveworkspace/apps/index/src/sharing.ts`           | Sharing (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and access"): share links, the share password, what a link opens, and Shared with me                                                                                                                                                                           |
 | `liveworkspace/apps/index/src/home-dash.ts`         | Home's dashboard on the items read (`dash`): the pins, Live Now, the layout and the answer's live calls                                                                                                                                                                                                                                       |
@@ -673,7 +675,7 @@ statements, 91 branches, 96 functions, 97 lines), then the speed budgets. CI run
 | Test                                                   | Pins                                                                                                                                                            |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `liveworkspace/apps/index/src/delegate.test.ts` (5)    | an app acting for a person: its own items only, refused without the key or for a guest                                                                          |
-| `liveworkspace/apps/index/src/drive.test.ts` (11)      | the Drive mirror's reach, the `drive_mirrored` flag, the change signal                                                                                          |
+| `liveworkspace/apps/index/src/drive.test.ts` (13)      | the Drive mirror's reach, the `drive_mirrored` flag, the change signal and the items it names                                                                   |
 | `liveworkspace/apps/index/src/fresh-teams.test.ts` (2) | a team made or joined since the token was minted                                                                                                                |
 | `liveworkspace/apps/index/src/workbench.test.ts` (5)   | accounts acting for a workbench token's account; `POST /internal/workbench-close`                                                                               |
 | `liveworkspace/apps/index/src/http.test.ts` (3)        | `readObject`: oversized, cut off, not an object                                                                                                                 |

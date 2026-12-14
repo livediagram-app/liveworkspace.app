@@ -76,7 +76,8 @@ keeps that pixel or two as slack.
 The label is also set at the canvas's weight: a box's one-line label is in the medium weight (500,
 `labelTypographyClass`) and a sticky's writing in the regular one, so the export paints and measures a plain
 label at that weight (`ExportLabel.weight`, `LABEL_MEDIUM_WEIGHT`), bold staying 600; measured at 400 it came
-out about 3% narrower and fitted words on a line the canvas breaks. `isSvgRenderedShape` lives beside it, the one list of which kinds are CSS boxes, and the editor's wrapper
+out about 3% narrower and fitted words on a line the canvas breaks. A label, an arrow's caption or a table cell the canvas
+underlines or strikes through carries the same lines in every export, a rich label run by run (`ExportRun.underline` / `strikethrough`: the run's own, else the label's, as the canvas sets each run, so a run set to not underlined stays plain under an underlined label), and the PNG squares a sticky and rounds a mind node as the canvas does. `isSvgRenderedShape` lives beside it, the one list of which kinds are CSS boxes, and the editor's wrapper
 test holds the canvas's border to `canvasBorderPx` for every kind, finish, width and line.
 
 **The Collaborate cards share one kit.** Every card is laid out in the canvas

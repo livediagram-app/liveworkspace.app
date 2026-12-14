@@ -3,7 +3,10 @@ import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { KNOWLEDGEBASE_FLOW, newKnowledgebasePageContent, type Tab } from '@liveknowledge/document';
 import type { FlowLayout } from '@/components/canvas/article/article-editor-types';
-import { clearArticleGrow, markArticleGrow } from '@/lib/article/article-grow-store';
+import {
+  clearArticleGrow,
+  markArticleGrow,
+} from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { useArticles } from './useArticles';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));

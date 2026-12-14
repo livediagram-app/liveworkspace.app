@@ -268,9 +268,14 @@ export function withPageMoved<T extends TreePage>(
   if (pageMoveRefusal(pages, id, to)) return null;
   const shape = copyOf(shapeOf(pages));
   const from = shape.children.get(shape.parents.get(id) ?? ROOT)!;
-  from.splice(from.indexOf(id), 1);
+  const was = from.indexOf(id);
+  // Before itself is where it stands among the same siblings (a drop on the lower edge of the sibling above it):
+  // before the sibling after it, so it stays put rather than going last.
+  const before =
+    to.before !== id ? to.before : shape.parents.get(id) === to.parent ? from[was + 1] : undefined;
+  from.splice(was, 1);
   const into = shape.children.get(to.parent ?? ROOT)!;
-  const at = to.before !== undefined && to.before !== id ? into.indexOf(to.before) : -1;
+  const at = before !== undefined ? into.indexOf(before) : -1;
   into.splice(at < 0 ? into.length : at, 0, id);
   shape.parents.set(id, to.parent);
   const out = listOf(pages, shape);

@@ -1,5 +1,5 @@
 import type { UserPreferences } from '@/lib/user-preferences';
-import { withTracksAnswered } from '@/lib/tour-tracks';
+import { withTracksAnswered } from '@liveworkspace/workbench/lib/tour-tracks';
 import type { ReplayMode } from '@/lib/replay/topic';
 import { CURRICULUM } from '@/lib/replay/curriculum';
 

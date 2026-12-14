@@ -45,7 +45,11 @@ import { isCollabPanelShape } from './collab-shapes';
 import { isRetiredElement } from './retired-elements';
 import { isSelfDrawingShape } from './data-shapes';
 import { isWebComponentShape } from '@liveworkspace/element-model/web-components';
-import type { ExportLabel, ExportRun } from '@liveworkspace/element-model/svg-render-labels';
+import {
+  exportRunDecoration,
+  type ExportLabel,
+  type ExportRun,
+} from '@liveworkspace/element-model/svg-render-labels';
 import { PADDING_PX } from './index';
 import { pageBodyTop } from '@liveworkspace/element-model/svg-render-page';
 import { canvasBorderPx } from './canvas-border';
@@ -158,7 +162,8 @@ export function exportFontIds(
   const finishFonts = elements.map((el) =>
     el.font ? undefined : elementFontId(el, undefined, tabFinish),
   );
-  return fontIdsUsed(boxed, tabFont, [...boxed.map(eventStormingNoteFont), ...finishFonts]);
+  // Every element's own face, an arrow's too: its caption letters in it (arrowLabelFontStack).
+  return fontIdsUsed(elements, tabFont, [...boxed.map(eventStormingNoteFont), ...finishFonts]);
 }
 
 export function describeBoxedExport(
@@ -314,6 +319,8 @@ export function describeBoxedExport(
         size: run.size ? runFontPx(run.size, multiline) * textScale : baseSize,
         bold: run.bold ?? !!el.textBold,
         italic: run.italic ?? !!el.textItalic,
+        // Underlined and struck through as the canvas sets the run: its own, else the label's.
+        ...exportRunDecoration(run, el),
         ...(run.muted ? { muted: true } : {}),
       }))
     : undefined;

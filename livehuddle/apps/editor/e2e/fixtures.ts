@@ -5,7 +5,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import type { StoredDocument, StoredTab } from './stored';
+import type { StoredDocument, StoredTab } from '@liveworkspace/e2e-kit/stored';
 import { DEBUG_STORAGE_KEY } from '../lib/workbench-keys';
 
 // Shared fixture (docs/specs/003-system-architecture/e2e-smoke.md): every smoke test fails on an uncaught

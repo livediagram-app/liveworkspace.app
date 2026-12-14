@@ -46,6 +46,7 @@ is hidden never silently refuses every create.
   (`hiddenLayerElementIds`, `visibleLayerElements`).
 - **Locked** layers' elements render but behave as locked elements: not selectable, not editable, clicks pass through
   (`lockedLayerElementIds`).
+- **Snapping** sees only what is shown (`layerSnapTargets`): an element on a hidden layer is never a snap target, so an arrow end (dragged, Shift-forked, drawn, or recognised from a pen line) never pins to it or connects onto its line, and the alignment and distribution guides of a move, a resize or a draw never line up with it. An arrow on a shown layer pinned to a hidden box stays a target where it is drawn. Elements on a **locked** layer stay snap targets: a sequence diagram's messages hang off its locked lifelines.
 - **Every new element lands on the active layer**, whatever made it (`stampNewElementLayers`, applied once at the
   commit boundary). A copy keeps its source layer when that is on the tab, unless a paste finds it hidden or locked:
   then it lands on the active layer, so a paste never adds what you cannot see or touch. A Duplicate (Cmd+D, the menu, quick add, Shift-drag) never adds to one either: a connector, badge or arrow carried with the selection from a hidden or locked layer joins the layer the rest of the copy is on. While the active layer is

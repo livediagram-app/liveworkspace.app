@@ -3,6 +3,7 @@
 import type { RefObject } from 'react';
 import { ITEM, ItemBody, type IconComponent } from '@liveworkspace/account-menu/menu-parts';
 import {
+  lucideBuilding2,
   lucideChartLine,
   lucideCircleHelp,
   lucideColumns2,
@@ -34,6 +35,13 @@ const productRows = (): Row[] => [
     label: 'Our Apps',
     hint: 'Every app, free to use',
     icon: lucideGlyph(lucideLayoutGrid, 16),
+  },
+  // For a company weighing liveworkspace up (site.md "Organisations"; Work Tracker 1792).
+  {
+    href: '/organisations',
+    label: 'Organisations',
+    hint: 'Every team, run in one place',
+    icon: lucideGlyph(lucideBuilding2, 16),
   },
   ...(proOn()
     ? [

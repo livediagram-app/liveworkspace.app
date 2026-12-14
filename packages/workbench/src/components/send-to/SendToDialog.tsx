@@ -4,16 +4,8 @@
 // Slide Deck and Infographic, each its glyph, name and one line, or, out of reach, greyed with why. Plan and Knowledge
 // Base close it and open their own pickers on the same selection; Slide Deck and Infographic turn it to their own step
 // (SendToDocumentStep). Centred on screen, a bottom sheet on a phone.
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
-import { BrandMark } from '@liveworkspace/brand';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { BrandMark, type BrandApp } from '@liveworkspace/brand';
 import type { DocumentSendKind } from '@liveworkspace/index-client';
 import type { AppName } from '@liveworkspace/sites';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -24,18 +16,18 @@ import { Dialog } from '../dialogs/Dialog';
 import { sendToKnowledge } from '../send-to-knowledge/send-to-knowledge-entry';
 import { canSendElements, sendElements } from '../send-to-plan/send-menu-item';
 import type { SendToAsk } from './send-to-entry';
-import { InfographicGlyph, SlideDeckGlyph } from './send-to-icons';
 import { sendToTiles, type SendToTile, type SendToTileId } from './send-to-tiles';
 import { elementsSelection, outlineHasWords, selectionOutline } from './selection-outline';
 import { SendToDocumentStep, type DocumentClient } from './SendToDocumentStep';
 
 export type SendToSession = { app: AppName; signedIn: boolean; offline: boolean };
 
-const TILE_GLYPH: Record<SendToTileId, () => ReactNode> = {
-  plan: () => <BrandMark app="liveplanner" className="size-6" />,
-  knowledge: () => <BrandMark app="liveknowledge" className="size-6" />,
-  slides: () => <SlideDeckGlyph size={22} />,
-  infographic: () => <InfographicGlyph size={22} />,
+// Every tile wears its destination app's logo; Slide Deck and Infographic are both livedocuments, told apart by name and line.
+export const TILE_APP: Record<SendToTileId, BrandApp> = {
+  plan: 'liveplanner',
+  knowledge: 'liveknowledge',
+  slides: 'livedocuments',
+  infographic: 'livedocuments',
 };
 
 const DOCUMENT_KIND: Partial<Record<SendToTileId, DocumentSendKind>> = {
@@ -170,10 +162,11 @@ function SendToTileButton({ tile, onChoose }: { tile: SendToTile; onChoose: () =
     <button
       type="button"
       data-send-to-tile={tile.id}
+      data-send-to-app={TILE_APP[tile.id]}
       aria-disabled={tile.available ? undefined : true}
       aria-describedby={lineId}
       onClick={onChoose}
-      className={`group flex min-h-24 min-w-0 flex-col items-start gap-3 rounded-xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
+      className={`group flex min-h-24 min-w-0 flex-col items-center gap-3 rounded-xl border p-4 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
         tile.available
           ? 'cursor-pointer border-slate-200 bg-white hover:border-brand-300 hover:bg-brand-50/60 active:bg-brand-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-500/60 dark:hover:bg-brand-500/10 dark:active:bg-brand-500/15'
           : 'cursor-not-allowed border-dashed border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/40'
@@ -187,7 +180,7 @@ function SendToTileButton({ tile, onChoose }: { tile: SendToTile; onChoose: () =
             : 'bg-slate-100 text-slate-500 opacity-60 grayscale dark:bg-slate-800 dark:text-slate-400'
         }`}
       >
-        {TILE_GLYPH[tile.id]()}
+        <BrandMark app={TILE_APP[tile.id]} className="size-6" />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span

@@ -8,7 +8,7 @@ import { createIndexApi } from '../index-api';
 import { environmentOf, googleConfig, publicOrigin, type Env } from '../env';
 import { workerRasterise } from '../thumbnail';
 import type { OpenTarget } from '../open';
-import { Mirror } from './mirror';
+import { Mirror, type SignalChange } from './mirror';
 import { MirrorStore } from './store';
 
 export class DriveMirror extends DurableObject<Env> {
@@ -70,8 +70,8 @@ export class DriveMirror extends DurableObject<Env> {
     return had;
   }
 
-  signal(personId: string) {
-    return this.mirror.signal(personId);
+  signal(personId: string, change?: SignalChange) {
+    return this.mirror.signal(personId, change);
   }
 
   check(personId: string) {

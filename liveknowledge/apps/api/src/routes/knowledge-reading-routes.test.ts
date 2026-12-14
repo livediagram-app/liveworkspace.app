@@ -218,7 +218,13 @@ describe('pages/:tab/reading', () => {
     // The page's owner sees them, whatever their role, and may not change it.
     setOwner('deploys', 'user_v');
     expect(await read('viewer')).toMatchObject({ sees: true, manages: false });
-    expect((await read('viewer')).people).toHaveLength(3);
+    const owned = (await read('viewer')).people!;
+    expect(owned).toHaveLength(3);
+    // Names, never the others' ids (share-roles.md "Ids a Viewer sees"); their own id is theirs to read.
+    expect(owned.map((p) => p.name)).toEqual(['Olu', 'Priya', 'Vic']);
+    expect(JSON.stringify(owned)).not.toContain(OWNER);
+    expect(JSON.stringify(owned)).not.toContain('user_p');
+    expect(owned[2]!.id).toBe('user_v');
   });
 
   it('asks chosen people alone: someone not chosen is told so', async () => {
@@ -254,6 +260,20 @@ describe('pages/:tab/reading', () => {
       expect([res.status, await errorOf(res)]).toEqual([403, 'reading_needs_account']);
     },
   );
+
+  it('gives a signed-in Editor through a link to one page no say over Required Reading, nor its names', async () => {
+    // required-reading.md "Share roles": a signed-in link visitor is asked and confirms, and nothing more.
+    const changed = await require('page-editor', { audience: 'everyone' }, 'rollbacks');
+    expect([changed.status, await errorOf(changed)]).toEqual([403, 'forbidden']);
+    await require('editor', { audience: 'everyone' }, 'rollbacks');
+    const seen = await read('page-editor', 'rollbacks');
+    expect(seen).toMatchObject({ sees: false, manages: false });
+    expect(seen.people).toBeUndefined();
+    for (const action of ['again', 'remind'] as const) {
+      const res = await act('page-editor', action, 'rollbacks');
+      expect([res.status, await errorOf(res)]).toEqual([403, 'forbidden']);
+    }
+  });
 
   it('refuses a confirmation, an ask and a reminder on a page that is not required', async () => {
     for (const res of [

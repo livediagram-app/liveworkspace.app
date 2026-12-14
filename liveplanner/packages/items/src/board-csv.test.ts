@@ -444,6 +444,25 @@ describe('boardCsvImport', () => {
       fields: { title: 'One', priority: 'low', due: '2026-11-02', labels: ['x'] },
     });
   });
+
+  // A download makes a field a spreadsheet would run inert with a leading ' (the Sheet's csvSafeField): read back, a
+  // card titled "- fix login" came back titled "'- fix login".
+  it('reads a cell the download made inert without its apostrophe', () => {
+    const { creates } = boardCsvImport(
+      [
+        ['Title', 'Labels', 'Description'],
+        ["'- fix login", "'-urgent, web", "'=1+1"],
+        ["'@Sam to review", '', "'+1 from me"],
+        ["'Tis the season", '', "'quoted'"],
+      ],
+      ctx,
+    );
+    expect(creates.map((c) => c.fields)).toEqual([
+      { title: '- fix login', labels: ['-urgent', 'web'], description: '=1+1' },
+      { title: '@Sam to review', description: '+1 from me' },
+      { title: "'Tis the season", description: "'quoted'" },
+    ]);
+  });
 });
 
 describe('boardCsvMessage', () => {
@@ -544,6 +563,28 @@ describe('Multiple Choice and Rating fields', () => {
     expect(multiChoiceOf(options, 'Nuts, none')).toEqual(['Nuts, none']);
     expect(multiChoiceOf(options, 'Vegan, Salad')).toBeUndefined();
     expect(multiChoiceOf(options, '')).toBeUndefined();
+  });
+});
+
+describe('Number fields', () => {
+  it('reads a number grouped by commas as a spreadsheet writes it', () => {
+    const sized: ItemTypeDef = {
+      ...note,
+      id: 'sized',
+      label: 'Sized',
+      fields: ['title', 'status', 'f-size'],
+      custom: [{ id: 'f-size', label: 'Size', kind: 'number' }],
+    };
+    const sizedSetup: PlanBoardSetup = { ...setup, addTypes: ['sized'] };
+    const header = boardCsvRows(sizedSetup, mapOf([]), [sized])[0]!;
+    const row = (title: string, size: string) =>
+      header.map((h) => (h === 'Title' ? title : h === 'Size' ? size : ''));
+    const { creates } = boardCsvImport(
+      [header, row('a', '1,234'), row('b', '-12,345.5'), row('c', '12,34'), row('d', '7')],
+      { setup: sizedSetup, types: [sized], people: [], room: 100 },
+    );
+    // "1,234" read as no number, and the card came in without it.
+    expect(creates.map((c) => c.fields['f-size'])).toEqual([1234, -12345.5, undefined, 7]);
   });
 });
 

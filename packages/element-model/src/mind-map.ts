@@ -196,17 +196,34 @@ export function mindMapFor<E extends ModelElement>(deps: MindMapDeps<E>) {
     elements: Element[],
     fixed: Set<ElementId>,
     room: Rect | readonly Rect[],
+    // Where the fixed map's nodes are about to be, when the growth re-lays it out (a node not in it stays put).
+    placed?: ReadonlyMap<ElementId, { x: number; y: number }>,
   ): MindShift[] {
     const ordered = mindTrees(elements, fixed);
     const shifts: MindShift[] = [];
     // Several rects when a re-layout moved many nodes at once: every one of
     // them is somewhere another tree must not be.
     const obstacles: Rect[] = isRectList(room) ? [...room] : [room];
+    // The grown map's own nodes: they move no tree, but a tree that slides must not come to rest on one.
+    // Only the room was cleared before, so a tree shoved past the new node landed on a sibling of it below.
+    const own: Rect[] = [];
+    for (const el of elements) {
+      if (!isMindNode(el) || !fixed.has(el.id)) continue;
+      const p = placed?.get(el.id);
+      own.push(p ? { x: p.x, y: p.y, width: el.width, height: el.height } : el);
+    }
     for (const tree of ordered) {
+      const at = (dy: number): Rect => ({ ...tree.bounds, y: tree.bounds.y + dy });
       let dy = 0;
-      for (const obstacle of obstacles) {
-        if (!overlaps(obstacle, { ...tree.bounds, y: tree.bounds.y + dy })) continue;
-        dy = obstacle.y + obstacle.height + MIND_SIBLING_GAP_Y - tree.bounds.y;
+      // Slide past every rect it overlaps until none is left: one pass in list order cleared a rect, then
+      // settled on one checked before it. Each round only moves down past a rect, so the count bounds it.
+      for (let round = 0; round <= obstacles.length + own.length; round++) {
+        let below = dy;
+        for (const r of dy > 0 ? [...obstacles, ...own] : obstacles)
+          if (overlaps(r, at(dy)))
+            below = Math.max(below, r.y + r.height + MIND_SIBLING_GAP_Y - tree.bounds.y);
+        if (below === dy) break;
+        dy = below;
       }
       if (dy <= 0) continue;
       for (const n of tree.nodes) shifts.push({ id: n.id, dy });

@@ -46,8 +46,10 @@ export function useKnowledgebaseMenu(onRename: (() => void) | undefined): Knowle
   // with the setup's offer).
   const aiEnabled = useAiEnabled();
   const manageAi = ask?.rights.manageAi === true && aiEnabled;
-  // Publishing needs the server and an account: signed in, not kept Offline (ask-rights.ts askOff).
-  const publishes = ask?.rights.askOff === null;
+  // Publishing needs the server and an account: signed in, not kept Offline (ask-rights.ts askOff). It is the
+  // knowledgebase's own owner's and team's, so a session opened through a share link is never offered it.
+  const viaLink = useEditorChrome((s) => !!s.sessionShareCode);
+  const publishes = ask?.rights.askOff === null && !viaLink;
   const plain = useEditorChrome((s) => !s.embedMode);
   const rows: KnowledgeMenuRow[] = [];
   if (editor && onRename) rows.push({ verb: 'rename', label: 'Rename', run: onRename });

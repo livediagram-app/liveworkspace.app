@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { localeSeparators, parseLocaleNumber, parsePlainNumber, readLiteralInput } from './input';
 import { serialFromDate, serialFromParts } from './dates';
+import { displayValue } from './number-format';
 
 const gb = (t: string, asText = false) => readLiteralInput(t, 'en-GB', asText);
 
@@ -51,6 +52,52 @@ describe('readLiteralInput', () => {
     expect(parseLocaleNumber('1.234,5', 'de-DE')).toBe(1234.5);
     expect(parseLocaleNumber('1 234,5', 'fr-FR')).toBe(1234.5);
     expect(localeSeparators('xx-invalid-!!')).toEqual({ group: ',', decimal: '.' });
+  });
+  // sheet.md "CSV", "Clipboard": what a cell shows, in any locale, reads back as the value it shows (an export
+  // imported again, a value pasted back).
+  it('reads back what a number, percent, currency, date or date time shows, in every locale', () => {
+    const shows = (
+      v: number,
+      nf: 'number' | 'currency' | 'percent' | 'auto' | 'date' | 'datetime',
+      locale: string,
+    ) => displayValue(v, { nf, dp: 2, cur: '€' }, locale).text;
+    for (const locale of [
+      'en-GB',
+      'en-US',
+      'en-IN',
+      'de-DE',
+      'fr-FR',
+      'es-ES',
+      'nl-NL',
+      'sv-SE',
+      'pl-PL',
+      'de-CH',
+      'pt-BR',
+      'ja-JP',
+    ])
+      for (const v of [1234567.891, -0.5, 46000.25])
+        for (const nf of ['number', 'currency', 'percent', 'auto', 'date', 'datetime'] as const) {
+          const want =
+            nf === 'date'
+              ? Math.floor(v)
+              : nf === 'datetime'
+                ? Math.round(v * 1440) / 1440
+                : nf === 'percent'
+                  ? Math.round(v * 10000) / 10000
+                  : Math.round(v * 100) / 100;
+          const r = readLiteralInput(shows(v, nf, locale), locale);
+          expect([locale, nf, v, r.kind === 'value' && 'n' in r.input ? r.input.n : r]).toEqual([
+            locale,
+            nf,
+            v,
+            expect.closeTo(want, 6),
+          ]);
+        }
+    expect(localeSeparators('en-IN')).toEqual({ group: ',', decimal: '.', lakh: true });
+    expect(parseLocaleNumber('1,23,456', 'en-IN')).toBe(123456);
+    expect(parseLocaleNumber('1,234,567', 'en-IN')).toBe(1234567);
+    // Elsewhere twos stay text, as before.
+    expect(parseLocaleNumber('12,34,567', 'en-GB')).toBeNull();
   });
   it('reads plain numbers', () => {
     expect(parsePlainNumber(' 3 ')).toBe(3);

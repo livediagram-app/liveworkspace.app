@@ -10,7 +10,7 @@ import {
   pageLinkTransitionOf,
   pageScreenRect,
   resolveScreenLink,
-  visibleLayerElements,
+  layerBands,
   type LaidOutPage,
   type PageLinkTransition,
   type ScreenLink,
@@ -138,7 +138,8 @@ export function prototypeHotspots(
   const on = elementIdsOnPage(tab.elements, pages, page.id);
   const screen = pageScreenRect(page);
   const out: Hotspot[] = [];
-  for (const el of visibleLayerElements(tab.elements, tab.layers)) {
+  // Paint order, the order the canvas draws in (hidden layers dropped), so the last hotspot is the one on top.
+  for (const el of layerBands(tab.elements, tab.layers).flatMap((b) => b.elements)) {
     const link = el.link;
     if (!isScreenLink(link) || !on.has(el.id)) continue;
     if (resolveScreenLink(link, pages).state === 'broken') continue;

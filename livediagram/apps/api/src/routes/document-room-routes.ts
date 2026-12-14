@@ -14,6 +14,8 @@ import {
   requestedRoomCap,
   roomTicketLevel,
   sealRoomTicket,
+  putAwayGate,
+  standingOfGrant,
   ticketPutAwayGate,
 } from '@liveworkspace/index-app';
 import { adderKeyFor } from '../adder-key';
@@ -148,6 +150,13 @@ export async function handleDocumentRoomRoutes(ctx: RouteContext): Promise<Respo
     if (!opened) return forbidden();
     const { claims, workbench, cap, token } = opened;
     if (claims.trashed) return documentTrashed();
+    // A grant from before the item was archived or trashed (whose sessions closed then) joins as nothing, as every
+    // REST request on it is refused (room-rpc, Work Tracker 1323): the room says where the item stands now.
+    const away = putAwayGate(
+      await documentRoom(env, id).standingRefusal(standingOfGrant(claims)),
+      PUT_AWAY_ANSWERS,
+    );
+    if (away) return away;
     const role: AccessLevel = roomTicketLevel(opened);
     const linkCode = linkCodeOf(claims.sub);
     const person = linkCode ? null : claims.sub;

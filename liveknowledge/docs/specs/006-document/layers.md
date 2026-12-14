@@ -37,6 +37,7 @@ The document package (`@liveknowledge/document`, `layer-operations.ts`) keeps th
 - **Exactly one layer is always active** per tab: the topmost usable layer ("Active layer: the fallback must be usable" above). With no panel there is no way to choose another, so it is never stored. Session-scoped, per-device.
 - **Every new element lands on the active layer**, whatever created it: palette draw/drop, double-click text, quick-connect arrows, paste, AI insert, template fill, Markdown import. Implemented once at the commit boundary: elements newly appearing in a commit without a valid `layerId` are stamped with the active layer (only once `layers` is materialised), so individual creation paths don't each carry layer logic. Duplicated / copied elements keep their source layer when it still exists on the target tab; a pasted copy whose layer is now hidden or locked lands on the active layer instead, so a paste never adds what you cannot see or touch. A Duplicate (Cmd+D, the menu, quick add, Shift-drag) never adds to one either: a connector, badge or arrow carried with the selection from a hidden or locked layer joins the layer the rest of the copy is on.
 - While the active layer is **hidden or locked**, element creation is blocked (same guard as a locked tab, scoped to the layer): you never add an element you can't immediately see or touch. Paste is a creation path like any other: copied elements, a pasted image or photo, and a pasted or dropped board scene are all refused while the active layer is hidden or locked.
+- **Snapping** sees only what is shown (`layerSnapTargets`): an element on a hidden layer is never a snap target, so an arrow end (dragged, Shift-forked, drawn, or recognised from a pen line) never pins to it or connects onto its line, and the alignment and distribution guides of a move, a resize, a draw or a palette tile dragged in never line up with it (the ghost, its guides and the drop read one answer, so they still agree). A pointer note's tip never attaches to a host on a hidden layer. An arrow on a shown layer pinned to a hidden box stays a target where it is drawn. Elements on a **locked** layer stay snap targets: a sequence diagram's messages hang off its locked lifelines.
 - **Blocked-creation notice**: the creation gates stay silent by design, so the moment the ACTIVE layer becomes un-addable (hidden or locked, by a peer or a stored tab) a toast says adding is paused and why. A refused paste repeats that toast every time: a paste is a deliberate keystroke with nothing else on screen to show it was ignored.
 - **No Move to Layer**: the element menus' Layer section holds Bring to Front and Send to Back only (the "Move to layer" tiles went with the panel).
 
@@ -54,13 +55,11 @@ The data stays: a stored tab's layers render, export and lock exactly as before.
 
 ## Layered templates
 
-Templates whose scaffold stays put while their content moves ship with **pre-assigned layers** ([Canvas and palette](../008-canvas/canvas-and-palette.md)'s catalogue), so a fresh canvas lands with the split a careful user would build by hand: a scaffold band you can lock or hide in one click, and a content band that marquee / select-all sweeps without grabbing the frame behind it.
-
-- The split lives entirely in `@liveknowledge/templates`: a layered template's builder stamps `layerId` on every element it returns, and `templateCanvasOverrides(kind)` carries the matching `Tab.layers` array (bottom → top, from `templateLayers(kind)` in `template-layers.ts`). All three application paths (the editor picker, `/new`, the MCP worker) already spread that override object onto the tab in the same commit as the elements, so no caller carries layer logic; and because the layers land in the same commit, the commit-boundary stamp (above) sees the template's ids as known and leaves them alone.
-- Every layered template shares the same TWO **fixed sentinel ids** (`layer:template:scaffold` under `layer:template:content`, the `layer:default` pattern), not random uuids: re-applying a template converges, and elements copied between any two layered-template tabs keep their band, even across template kinds. Only the display names vary per template.
-- The **content layer sits on top**, so it's the default active layer (top-layer rule above) and everything the user adds lands with the content, never under the scaffold. The scaffold ships **named but unlocked**: shipping it locked would baffle anyone who just wants to resize a frame.
-- Templates without a meaningful scaffold / content split (pages laid out from layouts, lockups, articles) stay layerless and keep the implicit single layer.
-- Layered templates and their scaffold / content names (`templateLayers` in `packages/templates/src/template-layers.ts`): **Slide deck** and **Storyboard** Frames / Content · **Floor plan** Rooms / Furniture.
+None. The fork's layered templates (the Slide deck and Storyboard's Frames / Content, the Floor plan's Rooms /
+Furniture) are deleted with the other slide and design templates
+([Not in liveknowledge](../002-project-scope/not-in-liveknowledge.md)); every writing template is layerless and keeps
+the implicit single layer. A stored tab that carries the old `layer:template:scaffold` and `layer:template:content`
+layers renders them as any other layers.
 
 ## Exports and snapshots
 

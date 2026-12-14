@@ -11,7 +11,7 @@ Derived from [knowledge-sources.md](../knowledge-sources.md). The spec decides; 
 | `packages/index-app/src/knowledge-text.ts`                                                                          | `canvasKnowledgeChunks(file)`: a canvas app's export file walked into chunks (shapes, notes, articles), bounded                                                                             |
 | `packages/index-app/src/knowledge-text-plan.ts`                                                                     | `planKnowledgeChunks(file)`: a plan's cards (title, status, fields, comments), newest first, then its tabs                                                                                  |
 | `packages/index-app/src/knowledge-source-doors.ts`                                                                  | The two doors every app answers: `GET knowledge-text`, `POST knowledge-source-changed`; `knowledgeTextFromExport`                                                                           |
-| `packages/app-doors/src/doors.ts`                                                                                   | `readKnowledgeText(app, itemId)`: the index's client of the text door                                                                                                                       |
+| `liveworkspace/packages/app-doors/src/doors.ts`                                                                     | `readKnowledgeText(app, itemId)`: the index's client of the text door                                                                                                                       |
 | `liveworkspace/apps/index/src/knowledge-sources.ts`                                                                 | The four routes (`knowledge-sources`, `knowledge-text`, `knowledge-reach`, `knowledge-likely`), `knowledgeWatchers`, `signalKnowledgeSources`                                               |
 | `liveworkspace/apps/index/src/app-routes.ts`                                                                        | Routes `/app/items/:kb/knowledge-*`; a summary push that moves `updatedAt` signals the item's watchers                                                                                      |
 | `liveworkspace/apps/index/src/items/item-routes.ts`                                                                 | Trash signals the item's watchers with `gone: true`                                                                                                                                         |
@@ -32,7 +32,8 @@ Derived from [knowledge-sources.md](../knowledge-sources.md). The spec decides; 
 
 ## The index's routes
 
-All `POST /app/items/:kb/<route>` with liveknowledge's app key; `:kb` must be a live liveknowledge item.
+All `POST /app/items/:kb/<route>` with liveknowledge's app key; `:kb` must be a live liveknowledge item. Live, for
+`:kb` and every source: `trashed_at` and `archived_at` both null.
 
 - `knowledge-sources {folderId}`: confirmed connections from `:kb` to a source app's live item, then (a folder in
   `:kb`'s own scope) every live item in that folder's tree (`FOLDER_TREE`, depth 8). At most `KNOWLEDGE_SOURCES_MAX`
@@ -40,8 +41,9 @@ All `POST /app/items/:kb/<route>` with liveknowledge's app key; `:kb` must be a 
 - `knowledge-text {itemId, folderId}`: `404` unless the item is still a source of `:kb` (connected, or filed in the
   folder's tree in the same scope); else the app's text door through `doorsFor(env).readKnowledgeText`.
 - `knowledge-reach {personId, teams, itemIds, folderId}`: the ids, kept to live items of a source app in `:kb`'s
-  scope, connected to it or in its folder, then to those `lookupItems` grants the person (owner, team member, or a
-  link they opened). Never a connection's pass. A guest id is refused.
+  scope, connected to it or in its folder, then to those `lookupItems(…, { wholeOnly: true })` grants the person
+  (owner, team member, or a link they opened that is not confined to one tab). Never a connection's pass. A guest id
+  is refused.
 - `knowledge-likely {personId, teams, words, exclude}`: live items of `:kb`'s scope in a source app whose title holds
   any of the words (`instr` on the lowered title, each word's spellings as the list filter's `titleSpellings`, never a bound `LIKE`: D1 refuses a pattern over 50 bytes, and a
   Chinese or Japanese question's one word of up to 40 letters is up to 120; at most `KNOWLEDGE_LIKELY_WORDS_MAX` (8)

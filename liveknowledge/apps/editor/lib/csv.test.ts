@@ -31,6 +31,54 @@ describe('parseCsvLineData (docs/specs/009-elements/pie-chart.md)', () => {
     expect(out!.series[0]!.values).toEqual([0, 0]);
   });
 
+  it('reads a spreadsheet saved with semicolons or tabs, not one column and nothing', () => {
+    // Excel where `,` is the decimal point saves `;`-separated: it read as one column and the import did nothing.
+    const semi = parseCsvLineData('Month;Sales;Costs\nJan;10,5;1.234,5\nFeb;20;8');
+    expect(semi!.categories).toEqual(['Jan', 'Feb']);
+    expect(semi!.series).toEqual([
+      { name: 'Sales', values: [10.5, 20] },
+      { name: 'Costs', values: [1234.5, 8] },
+    ]);
+    const tabbed = parseCsvLineData('Month\tSales\nJan\t3\nFeb\t4');
+    expect(tabbed!.series).toEqual([{ name: 'Sales', values: [3, 4] }]);
+  });
+
+  it('finds the separator past a stray quote in the header row', () => {
+    const semi = parseCsvLineData('27" screens;Sales;Costs\nJan;10;5');
+    expect(semi!.series).toEqual([
+      { name: 'Sales', values: [10] },
+      { name: 'Costs', values: [5] },
+    ]);
+    const tabbed = parseCsvLineData('5" units\tSales\tCosts\nJan\t3\t4');
+    expect(tabbed!.series.map((s) => s.name)).toEqual(['Sales', 'Costs']);
+    // An escaped quote inside a quoted header cell still hides that cell's separators.
+    const quoted = parseCsvLineData('Model;"a ""b"", c, d";X\nJan;1;2');
+    expect(quoted!.series.map((s) => s.name)).toEqual(['a "b", c, d', 'X']);
+  });
+
+  it('keeps the number a spreadsheet formatted: thousands, currency and percent', () => {
+    // `"1,234"` and `$10` read 0.
+    const out = parseCsvLineData(
+      'x,Revenue,Share\nQ1,"1,234",25%\nQ2,$10.50, 7.5 %\nQ3,-$3,"12,34"',
+    );
+    expect(out!.series).toEqual([
+      { name: 'Revenue', values: [1234, 10.5, -3] },
+      // `12,34` is no thousands grouping, so it is not a number in a comma file.
+      { name: 'Share', values: [25, 7.5, 0] },
+    ]);
+  });
+
+  it('reads a currency sign after the number, and dotted thousands in a `;` file', () => {
+    // `10 €` and `1.234` (one thousand two hundred and thirty-four, where `,` is the decimal point) read 0 and 1.234.
+    const semi = parseCsvLineData('Month;Sales;Units\nJan;1.234,50 €;1.234\nFeb;12 €;12.345.678');
+    expect(semi!.series).toEqual([
+      { name: 'Sales', values: [1234.5, 12] },
+      { name: 'Units', values: [1234, 12345678] },
+    ]);
+    const comma = parseCsvLineData('x,Price\nA,10£\nB,1.5');
+    expect(comma!.series[0]!.values).toEqual([10, 1.5]);
+  });
+
   it('returns null when there is no usable data', () => {
     expect(parseCsvLineData('')).toBeNull();
     expect(parseCsvLineData('just-a-header,A')).toBeNull();

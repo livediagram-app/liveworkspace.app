@@ -60,7 +60,7 @@ export async function sweepMadeSpaces(
     return now + (d === 'unknown' ? TRASH_DAYS_MAX : d) * DAY_MS;
   };
   const pending: Promise<unknown>[] = [];
-  const drive: DriveTouched = new Set();
+  const drive: DriveTouched = new Map();
   let moved = 0;
   for (const found of results) {
     // The move checks it all again in the one statement: still marked, still ended past the grace, still empty.

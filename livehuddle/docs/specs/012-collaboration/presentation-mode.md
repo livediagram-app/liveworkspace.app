@@ -1,9 +1,9 @@
 # Presentation mode
 
-> **Gone from livehuddle** (Work Tracker #423, part 2): not part of livehuddle's meeting product ([Not in livehuddle](../002-project-scope/not-in-livehuddle.md)). livediagram keeps it, and [its spec there](../../../../livediagram/docs/specs/012-collaboration/presentation-mode.md) is the one to read and change. livehuddle offers no Slide Deck tool, panel or command, no Present button, no presenting shortcut and no Presenting settings, and its help has no articles on them (their addresses redirect to Follow Along). A document's stored deck (the `presentation` field) is kept as it is: the api and the offline store carry it, the editor neither reads nor writes it, so a save never drops it and livediagram can still present it. The deck model (`packages/document/src/slide-deck.ts`) stays for the api's redaction and migration. The rest of this page records what livehuddle had.
+> **Gone from livehuddle** (Work Tracker #423, part 2): not part of livehuddle's meeting product ([Not in livehuddle](../002-project-scope/not-in-livehuddle.md)). livediagram keeps it, and [its spec there](../../../../livediagram/docs/specs/012-collaboration/presentation-mode.md) is the one to read and change. livehuddle offers no Slide Deck tool, panel or command, no Present button, no presenting shortcut and no Presenting settings, and its help has no articles on them (their addresses redirect to Follow Along). A document's stored deck (the `presentation` field) is kept as it is: the api and the offline store carry it, the editor neither reads nor writes it, so a save never drops it and livediagram can still present it. The deck model left with it: the one part still read is each slide's tab, which a copy remaps (`copyDocumentEnvelope` in `packages/document/src/document-envelope.ts`, and the api's `copiedDeck`). The rest of this page records what livehuddle had.
 
 > **Status: removed from livehuddle; implemented in livediagram.** In livediagram, the deck model and its pure helpers live in
-> `packages/document/src/slide-deck.ts`, persistence in the document's own
+> `livediagram/packages/document/src/slide-deck.ts`, persistence in the document's own
 > `presentation` column (`document-room/document-schema.ts`), and the editor surface in `useSlideDeck.ts`,
 > `SlideDeckPanel.tsx`, `PresentationHost.tsx`, `PresentationOverlay.tsx`,
 > `PresentationHud.tsx` and `PresentationElementPopover.tsx`. The two open
@@ -73,7 +73,8 @@ This is the one part of the feature that is not free. Tab bodies live in their o
   link or a Community post) carries the deck with its slides re-pointed at the copy's fresh tab ids, as Import a
   copy of the item's file already did (`@liveworkspace/api-kit/copied-deck`). A copy that left it behind opened with
   no slides and none of the speaker notes. A slide on a tab the copy does not take is left out, and a tab-scoped
-  visitor's copy, which never saw the deck, carries none. An unreadable deck is dropped rather than carried broken.
+  visitor's copy, which never saw the deck, carries none. A copy through a Community post carries the deck as its viewer shows it: every slide without
+  its speaker notes (and note cards). An unreadable deck is dropped rather than carried broken.
 
 ## Entry and the Slide Deck panel
 

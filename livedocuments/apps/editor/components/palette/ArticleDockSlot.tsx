@@ -4,7 +4,7 @@
 // page toolbar"): while the palette's kind is Article the page toolbar renders its controls here,
 // at the strip's own sizes, rather than over the page (lib/article/article-dock.ts).
 import { useCallback } from 'react';
-import { setArticleDock } from '@/lib/article/article-dock';
+import { setArticleDock } from '@liveworkspace/workbench/lib/article/article-dock';
 import { STRIP_RAIL_SCROLL } from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 
 export function ArticleDockSlot() {

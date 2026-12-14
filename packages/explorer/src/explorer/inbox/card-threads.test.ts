@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { CollabCard, InboxThread } from '@liveworkspace/index-client';
+import type { InboxData } from '../../data/useInbox';
 import { entryPlace } from './InboxReader';
 import { entryFacts } from './InboxRows';
-import { inboxEntries, type InboxSections } from './sections';
+import { inboxCount, inboxTotal } from './inbox-count';
+import { inboxEntries, threadKey, type InboxSections } from './sections';
 
 // A Plan card's comment threads in the Inbox (one-explorer-contracts.md "What an item pushes", "Inbox"): each thread
 // its own row, titled by the thread and placed on its card, opening the card on that thread; a thread shared between
@@ -112,5 +114,33 @@ describe('a card thread in the Inbox', () => {
       ['plan-1', 'th-2'],
     ]);
     expect(new Set(entries.map((e) => e.key)).size).toBe(2);
+  });
+
+  // inbox-notices.md "The count": a badge never counts a row the list leaves out, and reading the one row clears it.
+  it('counts a thread shared into two plans once, and reading its row clears the count', () => {
+    const plan1 = thread({
+      itemId: 'plan-1',
+      mentionsYou: true,
+      latestAuthorId: 'u2',
+      latestAt: 100,
+    });
+    const plan2 = thread({
+      itemId: 'plan-2',
+      mentionsYou: true,
+      latestAuthorId: 'u2',
+      latestAt: 100,
+    });
+    const data: InboxData = {
+      threads: [plan1, plan2],
+      actions: [],
+      forms: [],
+      read: { before: 0, at: {} },
+    };
+    expect(inboxCount(data, 'u1')).toBe(1);
+    expect(inboxTotal(data, 'u1')).toBe(1);
+    const [entry] = inboxEntries(sections([plan1, plan2]));
+    const read = { before: 0, at: { [entry!.key]: 100 } };
+    expect(inboxCount({ ...data, read }, 'u1')).toBe(0);
+    expect(entry!.key).toBe(threadKey(plan1));
   });
 });

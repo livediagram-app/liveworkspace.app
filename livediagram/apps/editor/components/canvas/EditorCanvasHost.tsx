@@ -8,7 +8,7 @@ import { pastePointer } from '@liveworkspace/workbench/lib/canvas-pointer';
 import { canvasSurface, DEFAULT_BACKGROUND_COLOR, PEN_INK } from '@livediagram/document';
 import { createStockColourProjector } from '@/lib/stock-colour-projector';
 import { drawnArrowAsShown } from '@/lib/drawn-arrow-preview';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LockedElementMenu } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
 import { useQuickConnectStart } from '@/hooks/canvas/useQuickConnectStart';
 import { useEditModeContextMenu } from '@/hooks/canvas/useEditModeContextMenu';
@@ -20,6 +20,7 @@ import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useIsLandscapePhone } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { Canvas } from '@/components/canvas/Canvas';
 import { useStableObject } from '@liveworkspace/workbench/hooks/ui/useStableObject';
+import { presentedImageContext } from '@liveworkspace/workbench/lib/presented-image-context';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useSessionTools } from '@/components/chrome/useSessionTools';
 import { useShapeLibraries } from '@/components/primitives/ShapeLibraryProvider';
@@ -107,6 +108,7 @@ export function EditorCanvasHost() {
     commitElements,
     activeTab.elements,
     snapGuideStore,
+    activeTab.layers,
   );
   // The viewer's editor mode (docs/specs/007-editor/editor-modes.md): Draw brings the dock and its
   // rules into focus; the board look keys on it through hasBoardLook.
@@ -207,6 +209,13 @@ export function EditorCanvasHost() {
   const panelProps = usePanelCanvasProps({ stableSlideDeck });
   const insertProps = useInsertCanvasProps({ esBoardControls, dropLibraryShape, handleStartArrow });
   const editProps = useEditCanvasProps({ setPointerTip });
+  // A presented slide is read, never changed: its empty images show no Select Image and nothing crops
+  // (docs/specs/009-elements/images.md "Presenting").
+  const presenting = presentingElements != null;
+  const shownImageContext = useMemo(
+    () => presentedImageContext(imageContext, presenting),
+    [imageContext, presenting],
+  );
   return (
     // The tab's theme for faces that dress in it unstored (the image placeholder).
     <CanvasThemeProvider theme={activeTheme}>
@@ -263,6 +272,7 @@ export function EditorCanvasHost() {
             previewDrawnArrow={(intent, startX, startY, endX, endY) =>
               drawnArrowAsShown(intent, startX, startY, endX, endY, {
                 elements: activeTab.elements,
+                layers: activeTab.layers,
                 theme: activeTheme,
                 whiteboard: drawMode,
                 styleNewElement,
@@ -295,7 +305,7 @@ export function EditorCanvasHost() {
             settings={userPreferences}
             userPreferences={userPreferences}
             chartPalette={themeChartPalette(activeTheme)}
-            imageContext={imageContext}
+            imageContext={shownImageContext}
             // A visitor's name is defaulted (liveworkspace/docs/specs/011-workbench/first-edit.md): the tray offers the change
             // to everyone, view-role visitors included, and its Change Name opens the card. Both write only their own
             // participant row, so there's no 403.

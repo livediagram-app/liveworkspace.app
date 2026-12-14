@@ -13,7 +13,10 @@ import {
   type Tab,
 } from '@liveknowledge/document';
 import type { FlowLayout } from '@/components/canvas/article/article-editor-types';
-import { clearArticleGrow, isArticleGrowPending } from '@/lib/article/article-grow-store';
+import {
+  clearArticleGrow,
+  isArticleGrowPending,
+} from '@liveworkspace/workbench/lib/article/article-grow-store';
 import { pageViewLens } from '@/lib/page-surface/page-view-lens';
 import {
   drawnPageHeight,

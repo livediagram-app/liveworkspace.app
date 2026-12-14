@@ -69,6 +69,7 @@ export function CallItemCard({
   editsSpace = false,
   share = null,
   tabs,
+  loadAllTabs,
   onSent,
 }: {
   call: SpaceCall;
@@ -83,11 +84,28 @@ export function CallItemCard({
   share?: ShareAccess | null;
   // The Space's floors, for Wrap Up's draft and its actions (the floor on show).
   tabs: readonly Tab[];
+  // Loads the floors this screen has not opened (a placeholder has no elements until then), so Wrap Up drafts from
+  // every floor's notes, not only the ones visited.
+  loadAllTabs?: () => Promise<unknown>;
   // A summary was sent, or the call ended: read the call again.
   onSent: () => void;
 }) {
   const [open, setOpen] = useState<'invite' | 'wrap-up' | null>(null);
   const [ending, setEnding] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  // Wrap Up drafts once, on open: the floors load first, and one that fails is left out rather than holding it back.
+  const openWrapUp = async () => {
+    if (preparing) return;
+    setPreparing(true);
+    try {
+      await loadAllTabs?.();
+    } catch {
+      // Drafted from the floors that did load.
+    } finally {
+      setPreparing(false);
+    }
+    setOpen('wrap-up');
+  };
   const confirm = useConfirm();
   const toast = useToast();
   const endCall = async () => {
@@ -140,12 +158,14 @@ export function CallItemCard({
       {call.host && accountId ? (
         <HoverCard
           title="Wrap Up"
-          description="Send a summary to a knowledgebase and the actions to a plan, both linked to the item."
+          description="Send a summary of the call to a knowledgebase, linked to the item."
         >
           <button
             type="button"
-            onClick={() => setOpen('wrap-up')}
-            className={`${CORNER_BTN} ${CORNER_TONE}`}
+            onClick={() => void openWrapUp()}
+            disabled={preparing}
+            aria-busy={preparing || undefined}
+            className={`${CORNER_BTN} ${CORNER_TONE} disabled:cursor-wait disabled:opacity-60`}
           >
             <WrapUpGlyph />
             <span className="phone:sr-only [[data-compact]_&]:sr-only">Wrap Up</span>

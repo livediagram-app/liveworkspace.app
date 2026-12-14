@@ -223,6 +223,48 @@ describe('reading mesh files', () => {
     expect(await readMeshFile(file, '3mf')).toHaveLength(2);
   });
 
+  it('refuses a packed 3MF that unpacks past what a part may be, whatever size it declares', async () => {
+    // A good model and then 210 MB of spaces, packed to a few hundred KB, that the zip says unpack to 1 KB: it is
+    // not held whole.
+    const mb = new Uint8Array(1024 * 1024).fill(0x20);
+    const source = new ReadableStream<BufferSource>({
+      start(c) {
+        c.enqueue(new TextEncoder().encode(boxModelXml()));
+        for (let i = 0; i < 210; i++) c.enqueue(mb);
+        c.close();
+      },
+    });
+    const packed = new Uint8Array(
+      await new Response(source.pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(),
+    );
+    const name = new TextEncoder().encode('3D/3dmodel.model');
+    const local = new Uint8Array(30 + name.length + packed.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(8, 8, true);
+    lv.setUint16(26, name.length, true);
+    local.set(name, 30);
+    local.set(packed, 30 + name.length);
+    const central = new Uint8Array(46 + name.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(10, 8, true);
+    cv.setUint32(20, packed.length, true);
+    cv.setUint32(24, 1024, true);
+    cv.setUint16(28, name.length, true);
+    central.set(name, 46);
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(10, 1, true);
+    ev.setUint32(16, local.length, true);
+    const file = new Uint8Array(local.length + central.length + end.length);
+    file.set(local);
+    file.set(central, local.length);
+    file.set(end, local.length + central.length);
+    await expect(readMeshFile(file, '3mf')).rejects.toThrow(MeshImportError);
+  });
+
   it('refuses what it cannot read, and a mesh past the cap', async () => {
     await expect(readMeshFile(new TextEncoder().encode('hello'), 'stl')).rejects.toThrow(
       MeshImportError,

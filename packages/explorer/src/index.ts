@@ -6,6 +6,8 @@ export { Explorer, type ExplorerProps } from './explorer/Explorer';
 export { holdSearchFocus, searchClosed } from './search/handoff';
 export { searchMoreFor } from './search/more';
 export { ExplorerSkeleton } from './explorer/ExplorerSkeleton';
+// The code the view the page opens on draws, fetched as the page starts (a list's, for any view but Home).
+export { preloadExplorerView } from './explorer/lazy-panes';
 export {
   EXPLORER_POPOVER_HEIGHT,
   EXPLORER_POPOVER_WIDTH,

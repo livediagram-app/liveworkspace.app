@@ -12,7 +12,8 @@
     "./log": "./src/log.ts",
     "./order": "./src/order.ts",
     "./quote": "./src/quote.ts",
-    "./ring": "./src/ring.ts"
+    "./ring": "./src/ring.ts",
+    "./pages-fixes": "./src/pages-fixes.ts"
   },
   "scripts": {
     "lint": "oxlint",

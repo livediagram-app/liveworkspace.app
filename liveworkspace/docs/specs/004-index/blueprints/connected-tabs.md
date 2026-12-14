@@ -394,7 +394,8 @@ serves every picker and liveplanner's agents.
   (`linked-tabs:<person>`) `429 rate_limited`. Both files `loadItem(view)` as the person with no share code (their
   own access: owner, team, a link they opened), live: else that refusal (`404`, as the item's own read). Each side is
   `connected` when a row with that host and the other as target holds a tab (`host_tab_id` set) or is a linked row in
-  flight; else `can` when `loadItem(edit)` gives the whole item (`tabId` null), else `cannot`. One indexed read of the
+  flight; else `can` when `loadItem(edit)` gives the whole item (`tabId` null) and the other file is read whole
+  (`tabId` null, not a public link), else `cannot`. One indexed read of the
   rows between the pair (`connections_host`).
 - **The source alone** (`GET /items/:id/linked-tabs` with no `with`, for a destination still to be made): the source
   as the person reaches it, `{ source: 'can' | 'cannot' }`, the same refusals; a `with` that is not an id stays `404`.

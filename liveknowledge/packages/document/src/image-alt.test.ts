@@ -6,7 +6,7 @@ import {
   IMAGE_ALT_MAX,
   imageAltTextOf,
   withCleanImageAlt,
-} from './image-alt';
+} from '@liveworkspace/element-model/image-alt';
 import { migrateIncomingElements } from './stored-tab';
 import type { Element } from './index';
 

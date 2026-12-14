@@ -75,6 +75,50 @@ describe('inboxRows', () => {
     expect(rows[0]?.unread).toBe(false);
   });
 
+  it('reads the viewer’s assistant’s ask as unread news, named by the assistant (inbox-notices.md)', () => {
+    const rows = inboxRows(
+      data({
+        threads: [
+          thread({ latestAuthorId: 'u1', latestAgent: 'Claude', asks: true }),
+          thread({ elementId: 'e2', latestAuthorId: 'u1', latestAgent: 'Claude' }),
+        ] as never,
+      }),
+      'u1',
+    );
+    const ask = rows.find((r) => r.elementId === 'el1');
+    expect(ask).toMatchObject({ who: 'Claude', unread: true, text: 'asked for your response on' });
+    // A remark their assistant made with their token, asking nothing, is their own move.
+    expect(rows.find((r) => r.elementId === 'e2')?.unread).toBe(false);
+  });
+
+  it('marks a card the viewer assigned themselves as their own move', () => {
+    const action = {
+      app: 'liveplanner',
+      itemId: 'p1',
+      itemTitle: 'Q1 Launch',
+      tabId: 'b1',
+      elementId: 'c1',
+      actionId: 'a1',
+      status: 'open',
+      assigneeId: 'u1',
+      assignerId: 'u1',
+      assignerName: 'Me',
+      name: 'Write copy',
+      elementLabel: 'Card',
+      description: '',
+      card: null,
+      updatedAt: 1_000,
+    };
+    const rows = inboxRows(
+      data({ actions: [action, { ...action, actionId: 'a2', assignerId: 'u2' }] as never }),
+      'u1',
+    );
+    expect(rows.map((r) => [r.key.endsWith('a1'), r.own === true])).toEqual([
+      [true, true],
+      [false, false],
+    ]);
+  });
+
   it('reads a row marked read as read', () => {
     const t = thread();
     const key = threadKey(t as never);
@@ -193,8 +237,11 @@ describe('createInbox', () => {
     const { inbox, index } = setup();
     await inbox.markAllRead();
     expect(index.markInbox).toHaveBeenCalledWith({ all: true });
-    await inbox.markRead({ key: 'k', at: 1 });
+    const view = await inbox.markRead({ key: 'k', at: 1 });
     expect(index.markInbox).toHaveBeenCalledWith({ read: [{ key: 'k', at: 1 }] });
+    // Read again after one row, so the toolbar badge's count follows it.
+    expect(view).toBe(inbox.last());
+    expect(view.count).toBe(1);
   });
 
   it('replies through the thread’s own app with the workspace token', async () => {

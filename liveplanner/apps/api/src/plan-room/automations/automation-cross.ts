@@ -105,7 +105,7 @@ export async function runPlanCrossSteps(
         sql: run.sql,
         app: 'liveplanner',
         itemId: run.planId,
-        rule: { id: run.rule.id, name: run.rule.name },
+        rule: { id: run.rule.id, name: run.rule.name, timeZone: run.rule.timeZone },
         author,
         from: { title: run.plan.name || 'Untitled', url: run.url },
         chain,

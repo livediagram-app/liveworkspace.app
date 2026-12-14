@@ -413,7 +413,7 @@ export async function runItemRule(
             sql,
             app: kit.crossApp?.app ?? 'livediagram',
             itemId: kit.itemId,
-            rule: { id: rule.id, name: rule.name },
+            rule: { id: rule.id, name: rule.name, timeZone: rule.timeZone },
             author: rule.edited.by.id,
             from: { title: outline.name, url: tab?.url ?? outline.url },
             chain: cross,

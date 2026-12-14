@@ -12,6 +12,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpaceCall } from '@liveworkspace/index-client';
 import type { Tab } from '@livehuddle/document';
@@ -464,6 +465,85 @@ describe('Wrap Up', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Write With AI' }));
     await flush();
     expect(toast.error).toHaveBeenCalledWith('Out of AI today.');
+  });
+
+  it('loads the floors this screen never opened before drafting, so their notes are in it', async () => {
+    // Floor 2 was never opened here: it is a placeholder with no elements until it is loaded.
+    const unloaded: Tab[] = [...TABS, { id: 't2', name: 'Floor 2', elements: [] }];
+    const loaded = [
+      ...TABS,
+      { id: 't2', name: 'Floor 2', elements: [board('z', 0, 0, [{ text: 'Book the venue' }])] },
+    ] as unknown as Tab[];
+    let release: () => void = () => {};
+    function Host() {
+      const [tabs, setTabs] = useState<Tab[]>(unloaded);
+      const loadAllTabs = vi.fn(
+        () =>
+          new Promise<string[]>((resolve) => {
+            release = () => {
+              setTabs(loaded);
+              resolve([]);
+            };
+          }),
+      );
+      return (
+        <CallItemCard
+          call={CALL}
+          spaceId="S1"
+          accountId="user_ada"
+          mayInvite
+          tabs={tabs}
+          loadAllTabs={loadAllTabs}
+          onSent={vi.fn()}
+        />
+      );
+    }
+    render(<Host />);
+    const button = screen.getByRole('button', { name: /Wrap Up/ });
+    fireEvent.click(button);
+    // Busy while the floors load, and no dialog drafted from half the Space.
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByLabelText('Summary')).toBeNull();
+    await act(async () => release());
+    const value = (await screen.findByLabelText<HTMLTextAreaElement>('Summary')).value;
+    expect(value).toContain('Ship the login');
+    expect(value).toContain('Book the venue');
+  });
+
+  it('opens with what it has when a floor fails to load', async () => {
+    render(
+      <CallItemCard
+        call={CALL}
+        spaceId="S1"
+        accountId="user_ada"
+        mayInvite
+        tabs={TABS}
+        loadAllTabs={() => Promise.reject(new Error('offline'))}
+        onSent={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Wrap Up/ }));
+    expect((await screen.findByLabelText<HTMLTextAreaElement>('Summary')).value).toContain(
+      'Ship the login',
+    );
+  });
+
+  it('promises no actions to a plan on its hover card (the step went with the sticky notes)', () => {
+    render(
+      <CallItemCard
+        call={CALL}
+        spaceId="S1"
+        accountId="user_ada"
+        mayInvite
+        tabs={TABS}
+        onSent={vi.fn()}
+      />,
+    );
+    const button = screen.getByRole('button', { name: /Wrap Up/ });
+    const ids = (button.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
+    const said = ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+    expect(said).toMatch(/knowledgebase/);
+    expect(said).not.toMatch(/plan/i);
   });
 
   it('offers no Send Actions to Plan, and says when the summary could not go', async () => {

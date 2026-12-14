@@ -11,6 +11,7 @@ import { pageKindOf, type PageKind } from '@livedocuments/document';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useEditorAiScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
+import { tabIsBlank } from './describe-scope';
 import { useAuthLoaded } from './use-auth-loaded';
 import {
   adoptDescribeAskFromAddress,
@@ -48,9 +49,12 @@ export function DescribeRequestHost({ view }: { view: PagesModeView }) {
     if (ask.kind && ask.kind !== kind) return;
     takeDescribeRequest();
     if (!canAdd || !aiEnabled) return;
+    // A send runs on its own new document's one blank page (describe-a-document.md "Another app's Send To"): a
+    // fragment on a document that already holds pages opens nothing, so a link can never build into it unasked.
+    if (ask.auto && !tabIsBlank(view, kind)) return;
     // oxlint-disable-next-line react/set-state-in-effect -- an ask from outside, taken once
     setOpened({ ask, kind, guest: !signedIn });
-  }, [ask, opened, authLoaded, kind, canAdd, signedIn, aiEnabled]);
+  }, [ask, opened, authLoaded, kind, canAdd, signedIn, aiEnabled, view]);
 
   if (!opened || !aiEnabled) return null;
   const close = () => setOpened(null);

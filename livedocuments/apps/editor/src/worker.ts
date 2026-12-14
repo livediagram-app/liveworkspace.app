@@ -119,7 +119,7 @@ export default {
     });
   },
 };
-import { isEditorPath } from '../lib/editor-path';
+import { isEditorPath } from '@liveworkspace/workbench/lib/editor-path';
 import {
   isWorkspaceFramePath,
   WORKSPACE_FRAME_PAGE,

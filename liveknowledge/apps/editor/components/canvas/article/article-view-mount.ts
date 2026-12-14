@@ -7,7 +7,7 @@ import { blocksToDoc } from '@/lib/article/article-convert';
 import { articleKeymap, articleInputRules } from '@/lib/article/article-keys';
 import { blockIdsPlugin, decorationsPlugin, todoTogglePlugin } from '@/lib/article/article-plugins';
 import { announceArticleCap, articleCapsPlugin } from '@/lib/article/article-caps';
-import { findHighlightPlugin } from '@/lib/article/article-find-plugin';
+import { findHighlightPlugin } from '@liveworkspace/workbench/lib/article/article-find-plugin';
 import { suggestionMarksPlugin } from '@/lib/article/article-suggestion-plugin';
 import {
   clearActiveArticle,
@@ -24,8 +24,8 @@ import { slashItemById, type SlashItem } from '@/lib/article/article-slash-items
 import { groupJump } from '@/lib/article/slash-menu-model';
 import { readSlashPicks, recentIds } from '@/lib/article/slash-recent';
 import { articleLookOf } from '@/lib/article/article-style-vars';
-import { setLocalArticleCaret } from '@/lib/article/article-carets-store';
-import { articlePeersPlugin, onlyPeers } from '@/lib/article/article-peers';
+import { setLocalArticleCaret } from '@liveworkspace/workbench/lib/article/article-carets-store';
+import { articlePeersPlugin, onlyPeers } from '@liveworkspace/workbench/lib/article/article-peers';
 import {
   articlePeerChangesPlugin,
   onlyPeerChanges,
@@ -35,9 +35,16 @@ import {
   onlySent,
 } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
 import { articleReceivedSpec } from '@liveworkspace/workbench/components/send-to-knowledge/article-received';
-import { articleHoldsPlugin, holdSpotOf, onlyHolds } from '@/lib/article/article-holds';
-import { noteArticleTyping, releaseArticleHold } from '@/lib/article/article-holds-store';
-import { announceArticleHeld } from '@/lib/article/article-hold-notice';
+import {
+  articleHoldsPlugin,
+  holdSpotOf,
+  onlyHolds,
+} from '@liveworkspace/workbench/lib/article/article-holds';
+import {
+  noteArticleTyping,
+  releaseArticleHold,
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
+import { announceArticleHeld } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { followLivePageTitle, noteLivePageTitle, titleTextOf } from '@/lib/article/live-page-title';
 import { SLASH_MENU_ID, slashOptionId } from './SlashMenu';
 import { createArticleHandle, writingScale } from './article-editor-handle';
@@ -61,7 +68,7 @@ import {
   removeFootnoteTr,
 } from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
-import { commitWritingOnLeave } from '@/lib/article/article-open-edit';
+import { commitWritingOnLeave } from '@liveworkspace/workbench/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 import { articleFlowClass } from './read-mode-selection';
 import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';

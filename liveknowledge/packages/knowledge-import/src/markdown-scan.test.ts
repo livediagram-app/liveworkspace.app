@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { proseLines, rewriteMarkdown, type MarkdownToken } from './markdown-scan';
 
 /** Every token the scan finds, each replaced by its number. */
@@ -68,6 +69,24 @@ describe('rewriteMarkdown', () => {
     expect(out.split('\n').slice(0, 8)).toEqual(source.split('\n').slice(0, 8));
   });
 
+  it('takes link words holding escaped brackets, as an export writes a title with brackets', () => {
+    expect(scan('See [Q3 \\[draft\\]](q3-draft.md) and [a\\]b](c.md).')).toEqual({
+      out: 'See <1> and <2>.',
+      tokens: [
+        { kind: 'link', text: 'Q3 \\[draft\\]', target: 'q3-draft.md' },
+        { kind: 'link', text: 'a\\]b', target: 'c.md' },
+      ],
+    });
+  });
+
+  it('reads a line of opens before escaped closes once', () => {
+    const line = '[a\\]'.repeat(20_000);
+    let out = '';
+    const spent = cpuMsOf(() => (out = scan(line).out));
+    expect(out).toBe(line);
+    expect(spent).toBeLessThan(cpuBudgetMs(50));
+  });
+
   it('leaves an escaped bracket and broken links as written', () => {
     for (const source of [
       '\\[not](a.md)',
@@ -95,6 +114,14 @@ describe('proseLines', () => {
     expect([...proseLines(['a', '```', 'b', '```', 'c'])]).toEqual([
       [0, 'a'],
       [4, 'c'],
+    ]);
+  });
+
+  // A line whose backticks are followed by another opens with inline code (CommonMark): no fence.
+  it('reads a line opening with inline code of three backticks as prose', () => {
+    expect([...proseLines(['```a``b``` x', '[l](a.md)'])]).toEqual([
+      [0, '```a``b``` x'],
+      [1, '[l](a.md)'],
     ]);
   });
 });

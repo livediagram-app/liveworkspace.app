@@ -21,9 +21,11 @@ import {
 import type { PlanContextValue } from '@/components/plan/PlanContext';
 import {
   boardMoveFor,
-  cellStatus,
+  canvasDropWrite,
   groupDropMoves,
+  landingStatus,
   laneMove,
+  newCardStatus,
   sortedSlot,
 } from '@/components/plan/plan-board-moves';
 import { cardsStayedMessage, moveStatusRefusal } from './status-refusal';
@@ -194,7 +196,7 @@ export function usePlanBoardDrop(opts: {
         id,
         type: def.id,
         fields: { title: def.newTitle, ...(set.set ?? {}) },
-        status: cellStatus(setup, slot.status, lane),
+        status: newCardStatus(setup, slot.status, lane),
         after: null,
         before: slot.beforeId,
         // Closed untouched, it goes again (plan-board.md "A card just made opens at once").
@@ -203,6 +205,10 @@ export function usePlanBoardDrop(opts: {
       plan.openNewItem(id);
       const column = setup.columns.find((c) => c.status === slot.status);
       plan.announce(`${def.label} added to ${column?.name ?? slot.status}`);
+    },
+    canvasDrop: (itemId: string, slot: PlanDropSlot) => {
+      const item = items.get(itemId);
+      return setup && projection && item ? canvasDropWrite(setup, projection, item, slot) : null;
     },
     // A sorted board puts the card where its sort does, so the placeholder shows where it lands.
     place: (itemId: string, slot: PlanDropSlot) =>
@@ -215,10 +221,12 @@ export function usePlanBoardDrop(opts: {
       if (!plan || !setup || !projection || setup.archive) return null;
       const lane = projection.lanes.find((l) => l.key === slot.laneKey);
       const laneType = projection.swimlanes ? laneMove(lane, item).type : undefined;
+      // An All Cards board's row that is not a status's keeps the card's own status (landingStatus).
+      const status = landingStatus(setup, slot.status, lane, item);
       return moveStatusRefusal(
         plan.types,
         item,
-        { status: cellStatus(setup, slot.status, lane), ...(laneType ? { type: laneType } : {}) },
+        { status, ...(laneType ? { type: laneType } : {}) },
         (s) => setup.columns.find((c) => c.status === s)?.name ?? plan.statusNames.get(s) ?? s,
       );
     },
@@ -239,6 +247,7 @@ export function usePlanBoardDrop(opts: {
         addCard: (type, slot) => target.current.addCard(type, slot),
         refuseAt: (type, slot) => target.current.refuseAt(type, slot),
         place: (id, slot) => target.current.place(id, slot),
+        canvasDrop: (id, slot) => target.current.canvasDrop(id, slot),
       }),
     [element.id, target],
   );

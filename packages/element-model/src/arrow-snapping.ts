@@ -71,7 +71,9 @@ export function arrowSnapPoints(
 // `threshold` gates on the PERPENDICULAR distance to the line (so you can snap
 // anywhere along it, even between dots), then the position quantises to the
 // nearest division so it lines up neatly. Skips `excludeId` (the dragged
-// arrow) and any arrow already attached to it (prevents a two-arrow cycle).
+// arrow) and every arrow that hangs off it, directly or through other arrows:
+// connecting onto one would close a loop that no end resolves through, and
+// every arrow in it was drawn (and saved) at the canvas origin.
 export function snapToArrowPoint(
   cursor: Point,
   elements: Element[],
@@ -79,13 +81,9 @@ export function snapToArrowPoint(
   excludeId: ElementId,
 ): { arrowId: ElementId; t: number; x: number; y: number; dist: number } | null {
   let best: { arrowId: ElementId; t: number; x: number; y: number; dist: number } | null = null;
+  const hanging = excludeId ? hangingOff(elements, excludeId) : null;
   for (const el of elements) {
-    if (el.type !== 'arrow' || el.id === excludeId) continue;
-    if (
-      (el.from.kind === 'on-arrow' && el.from.arrowId === excludeId) ||
-      (el.to.kind === 'on-arrow' && el.to.arrowId === excludeId)
-    )
-      continue;
+    if (el.type !== 'arrow' || el.id === excludeId || hanging?.has(el.id)) continue;
     const { from, to } = arrowEnds(el, elements);
     const proj = projectToArrow(
       arrowStyleOf(el),
@@ -107,4 +105,29 @@ export function snapToArrowPoint(
     }
   }
   return best ? { arrowId: best.arrowId, t: best.t, x: best.x, y: best.y, dist: best.dist } : null;
+}
+
+// The arrows whose ends hang off `id`, directly or through other arrows: each end on an arrow in the set brings its
+// own arrow in. Linear in the elements.
+function hangingOff(elements: readonly Element[], id: ElementId): Set<ElementId> {
+  const byTarget = new Map<ElementId, ElementId[]>();
+  for (const el of elements) {
+    if (el.type !== 'arrow') continue;
+    for (const end of [el.from, el.to]) {
+      if (end.kind !== 'on-arrow') continue;
+      const list = byTarget.get(end.arrowId);
+      if (list) list.push(el.id);
+      else byTarget.set(end.arrowId, [el.id]);
+    }
+  }
+  const out = new Set<ElementId>();
+  const queue = [id];
+  for (let next = queue.pop(); next !== undefined; next = queue.pop()) {
+    for (const hung of byTarget.get(next) ?? []) {
+      if (out.has(hung)) continue;
+      out.add(hung);
+      queue.push(hung);
+    }
+  }
+  return out;
 }

@@ -3,6 +3,8 @@
 import { APPS, CREATE_KINDS, KINDS, appOfKind, parseRef, refOf, type AppSpec } from './apps';
 import { nameRewriter, rewriteUnquoted, type AppCatalogue, type ListedTool } from './catalogue';
 import { TokenRefused, type ToolResult } from './app-client';
+import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
+import { toolArguments } from './tool-arguments';
 
 // What a core verb needs from the request: the apps this connection may reach, each one's catalogue, and a call
 // to an app's own tool by its own name.
@@ -420,14 +422,29 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
   const template =
     typeof args.template === 'string' && args.template ? args.template : made.template;
   const theme = typeof args.theme === 'string' && args.theme ? args.theme : undefined;
+  // What this kind does not take is refused by name, as style_item refuses it, not dropped: the item came out
+  // without the look asked for.
+  const hasLook = spec.kind === 'doc' || spec.kind === 'diagram';
+  const lookAsked = (['style', 'font'] as const).filter(
+    (k) => typeof args[k] === 'string' && args[k],
+  );
+  if (!hasLook && lookAsked.length)
+    return refused(
+      `${lookAsked.map((k) => `"${k}"`).join(' and ')} ${lookAsked.length > 1 ? 'are' : 'is'} a doc’s or a diagram’s only: ` +
+        `leave ${lookAsked.length > 1 ? 'them' : 'it'} out${spec.kind === 'knowledgebase' ? '' : ', and give a theme instead'}` +
+        `, or set the look after with style_item.`,
+    );
+  if (spec.kind === 'knowledgebase' && theme)
+    return refused(
+      'A knowledgebase is made without a theme: leave "theme" out, then give it one with style_item.',
+    );
   // A doc's or a diagram's look, as their create tools take it; no other app has one.
-  const look =
-    spec.kind === 'doc' || spec.kind === 'diagram'
-      ? {
-          ...(typeof args.style === 'string' && args.style ? { style: args.style } : {}),
-          ...(typeof args.font === 'string' && args.font ? { font: args.font } : {}),
-        }
-      : {};
+  const look = hasLook
+    ? {
+        ...(typeof args.style === 'string' && args.style ? { style: args.style } : {}),
+        ...(typeof args.font === 'string' && args.font ? { font: args.font } : {}),
+      }
+    : {};
   const appArgs: Record<string, unknown> =
     spec.kind === 'knowledgebase'
       ? { name: args.name, ...(template ? { template } : {}) }
@@ -604,10 +621,11 @@ async function callEditingTool(
     return refused(`${name} changes something: call it through change_with_app_tool.`);
   if (verb === 'change_with_app_tool' && readOnly)
     return refused(`${name} only reads: call it through read_with_app_tool.`);
-  const toolArgs =
-    args.arguments && typeof args.arguments === 'object'
-      ? (args.arguments as Record<string, unknown>)
-      : {};
+  const toolArgs = toolArguments(args.arguments);
+  if (!toolArgs)
+    return refused(
+      'arguments must be an object of the tool’s arguments, as its input schema says (list_app_tools with tools: [name]).',
+    );
   return ctx.call(found.spec, found.appTool, withAppId(found.spec, found.tool, toolArgs, args.ref));
 }
 
@@ -661,6 +679,14 @@ export async function runCore(
   name: string,
   args: Record<string, unknown>,
 ): Promise<ToolResult | null> {
+  // A key the verb does not take is refused, naming the one it most likely meant, never dropped: style_item given
+  // "tabId" (its field is "tab") restyled every tab (mcp.md "Unknown arguments refused").
+  const verb = CORE_TOOLS.find((t) => t.name === name);
+  const known = Object.keys(
+    (verb?.inputSchema as { properties?: Record<string, unknown> } | undefined)?.properties ?? {},
+  );
+  const stray = verb ? unknownKeyRefusal(args, known) : null;
+  if (stray) return refused(stray);
   switch (name) {
     case 'find_items':
       return findItems(ctx, args);
@@ -728,13 +754,20 @@ function coreCall(
   args: Record<string, unknown>,
 ): Promise<ToolResult> {
   const idArg = { [spec.idParam]: id };
-  if (name === 'read_item')
+  if (name === 'read_item') {
+    // A knowledgebase's read is its page tree: a page asked for by its tabId is read_knowledge_page's, refused here
+    // rather than answered with the whole tree.
+    if (typeof args.tabId === 'string' && spec.kind === 'knowledgebase')
+      return Promise.resolve(
+        refused(
+          'read_item reads a knowledgebase’s page tree, not one page: leave "tabId" out, or read the page with read_knowledge_page (read_with_app_tool).',
+        ),
+      );
     return ctx.call(spec, spec.core.read, {
       ...idArg,
-      ...(typeof args.tabId === 'string' && spec.kind !== 'knowledgebase'
-        ? { tabId: args.tabId }
-        : {}),
+      ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
     });
+  }
   if (name === 'share_item')
     return ctx.call(spec, spec.core.share, {
       ...idArg,

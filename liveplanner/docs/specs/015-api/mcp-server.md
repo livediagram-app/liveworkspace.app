@@ -638,7 +638,7 @@ and schema resource.
 A trust story for cautious users: the one MCP's consent screen offers a **"read-only
 access"** checkbox. When ticked, the minted `lwt_` token carries `read_only = 1`
 ([Public API and API tokens](public-api-and-tokens.md) §3.4), and the api worker rejects every write it
-presents (`POST`/`PUT`/`DELETE` → `403 read_only_token`) at a **single
+presents (`POST`/`PUT`/`PATCH`/`DELETE` → `403 read_only_token`) at a **single
 dispatch choke point** in `apps/api/src/index.ts`, so no write route can be
 reached, present or future, with no per-route changes. The read tools
 (find_projects, read_project, both GETs) still work; every write tool
@@ -849,6 +849,14 @@ values, and connector directories score servers on it. A test walks the
 advertised `tools/list` schemas and fails on any property without a
 description.
 
+**Unknown arguments refused.** A tool's schema stripped a key it did not take without a word, so a misspelt scope
+ran the call wider than asked (the one MCP's `style_item` given `tabId`, its field being `tab`, restyled every tab).
+Now a call with any top-level key its tool does not take answers a tool error and does nothing: it names the key, the
+one it most likely meant (the same word with or without `Id` or a plural `s`, any case, or a letter or two off:
+`"tab" ... did you mean "tabId"?`) and every argument the tool takes. The check wraps the SDK's own input check on
+every tool (`refuseUnknownKeys`, `@liveworkspace/mcp-kit/unknown-keys`, called in `server.ts`); a tool whose schema
+is deliberately open (a deprecated alias) is not checked, and nested objects keep their own schemas' rules.
+
 **Tool names stay `snake_case` verbs** (`create_project`, `list_trash`). Some
 directories prefer dot-notation trees (`project.create`); it is not adopted,
 because several clients restrict a tool name to `[a-zA-Z0-9_-]`, and a rename
@@ -894,11 +902,16 @@ as they can be without saying less.
   answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (215,000); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 250,833 before
   the element format moved and output schemas went shallow (2026-11-21), 202,468 after.
-- **A tab by its name.** Where a tool reads a tab (`read_project`, `update_project` and the tools that load a tab the same
-  way), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
-  (`../packages/mcp-kit/src/tab-named.ts`). A caller that made the tabs knows them by name, and an unknown id was
+- **A tab by its name.** Where a tool reads a tab (`read_project`, `update_project`, the tools that load a tab the same way,
+  `add_sheet`, `add_board` and `rename_project` for a tab), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
+  (`../packages/mcp-kit/src/tab-named.ts`, over `../packages/agent-verbs/src/tab-named.ts`, which the verbs
+  both doors run share). A caller that made the tabs knows them by name, and an unknown id was
   already refused with every tab's name beside its id: a call spent to learn what the name said. A name two tabs
-  share, or none has, is refused as before, naming the tabs. Renaming and deleting a tab still take its id.
+  share, or none has, is refused as before, naming the tabs. A tool whose api route takes the tab in its path
+  (renaming a tab, a Pages call, a version restore) tries what it was given first and reads the tabs only when the
+  route answers that no tab has that id, so an id costs nothing more. The CLI's verbs took a tab by name all along;
+  these tools refused one while listing it ("No tab \"Logos\" ... Tabs: Logos (…)"). Deleting a tab still takes
+  its id.
 
 - **A read-only token** that writes is told so: the api's `read_only_token` is answered "this connection is
   read-only: its token can find and read, never create or change ...", on every tool

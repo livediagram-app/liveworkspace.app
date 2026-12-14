@@ -5,7 +5,10 @@ import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import type { ArticleBlock, ArticleFlow } from '@liveknowledge/document';
 import { blocksToDoc, docToBlocks } from '@/lib/article/article-convert';
-import { articleHoldsKey, articleHoldsPlugin } from '@/lib/article/article-holds';
+import {
+  articleHoldsKey,
+  articleHoldsPlugin,
+} from '@liveworkspace/workbench/lib/article/article-holds';
 import {
   answerArticleClaim,
   getLocalArticleHold,
@@ -15,11 +18,11 @@ import {
   setArticleHoldsLive,
   setArticleHoldsTab,
   syncArticleHolders,
-} from '@/lib/article/article-holds-store';
+} from '@liveworkspace/workbench/lib/article/article-holds-store';
 import {
   resetArticleHeldNoticeForTests,
   setArticleHeldToast,
-} from '@/lib/article/article-hold-notice';
+} from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { useWritingHolds } from './useWritingHolds';
 
 // docs/specs/007-editor/article-pages.md "Holding a paragraph": collaborators' holds reach the writing, a given

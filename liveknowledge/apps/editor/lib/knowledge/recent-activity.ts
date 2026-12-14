@@ -27,9 +27,12 @@ export function activityLine(e: Pick<ActivityEntry, 'kind' | 'count'>): string {
   }
 }
 
-const startOfDay = (at: number) => {
+// The start of the day `back` calendar days before `at`'s (0: its own), in the reader's zone. Counted in days, never
+// in 24-hour steps, since a day a clock change touches is 23 or 25 hours long.
+const startOfDay = (at: number, back = 0) => {
   const d = new Date(at);
   d.setHours(0, 0, 0, 0);
+  if (back) d.setDate(d.getDate() - back);
   return d.getTime();
 };
 
@@ -42,7 +45,7 @@ export function shortWhen(at: number, now: number): string {
     return `${Math.floor(ago / 3_600_000)}h`;
   }
   const d = new Date(at);
-  if (at >= startOfDay(now) - 6 * DAY_MS) return DAYS[d.getDay()]!;
+  if (at >= startOfDay(now, 6)) return DAYS[d.getDay()]!;
   const day = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
   return now - at > 330 * DAY_MS ? `${day} ${d.getFullYear()}` : day;
 }
@@ -66,14 +69,10 @@ export function recentGroups(
   now: number,
 ): { day: RecentDay; entries: ActivityEntry[] }[] {
   const today = startOfDay(now);
+  const yesterday = startOfDay(now, 1);
+  const week = startOfDay(now, 6);
   const dayOf = (at: number): RecentDay =>
-    at >= today
-      ? 'Today'
-      : at >= today - DAY_MS
-        ? 'Yesterday'
-        : at >= today - 6 * DAY_MS
-          ? 'This Week'
-          : 'Earlier';
+    at >= today ? 'Today' : at >= yesterday ? 'Yesterday' : at >= week ? 'This Week' : 'Earlier';
   const groups: { day: RecentDay; entries: ActivityEntry[] }[] = [];
   for (const entry of entries) {
     const day = dayOf(entry.at);

@@ -759,7 +759,7 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
 - A plan makes at most **100 AI calls a day** (UTC), whichever rules make them (`AUTOMATION_AI_PER_DAY`). Every call
   counts, whatever it answered; Test on a Card and a step that never called (no model, the cap) count nothing.
 - **With Pro on** (Work Tracker 1588, [019](../../../../liveworkspace/docs/specs/019-subscription/subscription.md#credits-first-ceilings-behind)), where the plan's owner's AI credits pay, the credits are the limit:
-  the 100 a day is an abuse ceiling of **5,000** (`BUILT_IN_CEILING_PER_ITEM_PER_DAY`), and the 20 drafts a day
+  the 100 a day is an abuse ceiling of **2,500** (`BUILT_IN_CEILING_PER_ITEM_PER_DAY`), and the 20 drafts a day
   likewise. A ceiling met says "Built-in AI has done all it can for this plan today" with no figure. The source lines
   leave out the day's figure ("Rules run on built-in AI.", and none under Describe a Rule) and say the cost in credits
   beside them. A guest's plan, which spends nobody's credits, keeps the 100 and the 20.
@@ -1136,7 +1136,7 @@ allowing. On a phone the header keeps its desktop look (100px, the mark, the tit
   | Post Merged Work to Slack           | When a linked pull request merges, post its card's title and link to a Slack channel.       | GitHub         |
 
   Picking one opens the builder filled in, unsaved and off, named after it (made unique). What the plan has is
-  filled in by its role (its done columns, its In Progress column, a column named like Review, a date field named like
+  filled in by its role (its done columns, its In Progress column (one named In Progress, Doing, Working or Active, else the first doing column that is not a queue like To Do or Backlog), a column named like Review, a date field named like
   Completed On, a Bug type, its first to-do column); what it lacks or the template leaves to you (a label, the people in turn, a Slack connection) is left empty,
   its step marked "Pick a field" (or a label, people, a connection) until picked. Nothing is saved until **Save Rule**.
   The **GitHub** templates start from a [GitHub trigger](#github-triggers), so they hear a linked pull request, by
@@ -1614,7 +1614,7 @@ With Pro on:
   Describe a Rule answers **429** `automation_ai_credits_used`. Where the subscription service refuses the plan's
   own request, the step is skipped with "AI credits could not be checked, so the AI was not asked", and Describe a
   Rule answers **503** `automation_ai_unavailable`: nothing is asked uncounted, and no upgrade is offered. With Pro on, where the owner's credits pay, the 100 AI
-  steps a day and 20 drafts a day are only abuse ceilings of 5,000 each ([The daily cap](#the-daily-cap)); with Pro off
+  steps a day and 20 drafts a day are only abuse ceilings of 2,500 each ([The daily cap](#the-daily-cap)); with Pro off
   they hold as they were. Test on a Card asks no model and spends nothing.
 - **A guest's plan** (its owner has no account) runs on Free's limits, counted in the plan itself (at most 25 rules),
   and the subscription service is never asked about it: no entitlement, spend or count. Its runs and AI steps are not

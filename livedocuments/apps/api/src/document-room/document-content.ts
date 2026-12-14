@@ -19,6 +19,7 @@ import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { servableImageIds } from '../db/image-grants';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
 import { copiedDeck } from '@liveworkspace/api-kit/copied-deck';
+import { presentationForCommunity } from '@liveworkspace/api-kit/redact-item';
 import { rowToTabSummary, type TabRow } from '../tab-row';
 import {
   storedTabConnection,
@@ -441,7 +442,12 @@ export async function exportDocumentCopy(
   const rules = withRules && !redactForCommunity ? copiedRulesOf(env, tabIdMap) : null;
   if (rules) copy.automations = rules;
   if (onlyTabId === null) {
-    const deck = copiedDeck((await readDocumentHead(env, documentId)).presentation, tabIdMap);
+    // Through a Community post's link the deck carries what its viewer shows: no presenter notes.
+    const { presentation } = await readDocumentHead(env, documentId);
+    const deck = copiedDeck(
+      redactForCommunity ? presentationForCommunity(presentation ?? null) : presentation,
+      tabIdMap,
+    );
     if (deck) copy.presentation = deck;
   }
   return copy;

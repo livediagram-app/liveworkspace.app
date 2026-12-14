@@ -8,7 +8,7 @@ import { BringInSuggestion } from '@/components/insights/BringInSuggestion';
 
 import { useAiSourceScope } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
-import { usePublishDocumentVisibility } from '@/hooks/editor/document-visibility-store';
+import { usePublishDocumentVisibility } from '@liveworkspace/workbench/hooks/editor/document-visibility-store';
 import dynamic from 'next/dynamic';
 import { CommentBadgesContext } from '@liveworkspace/workbench/components/canvas/CommentBadgesContext';
 import { SuppressElementIndicators } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
@@ -34,7 +34,7 @@ import type { SheetLinkEvent } from '@liveworkspace/workbench/components/sheet-l
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { EditorCanvasHost } from '@/components/canvas/EditorCanvasHost';
 import { useCommunityEnabled } from '@liveworkspace/community-ui';
-import { API_BASE } from '@/lib/api-client';
+import { API_BASE, getSessionSharePassword } from '@/lib/api-client';
 import { useAutoCopyParam } from '@liveworkspace/workbench/hooks/canvas/useAutoCopyParam';
 import { documentIsPublic } from '@/lib/community-public';
 import { useCommunityState } from '@/lib/community-state-store';
@@ -449,7 +449,11 @@ export function EditorView() {
                 itemId={ctx.authLoaded && hydrated ? documentId : null}
                 tabId={activeId}
                 title={ctx.documentName?.trim() || 'Untitled Knowledgebase'}
-                share={sessionShareCode ? { code: sessionShareCode } : null}
+                share={
+                  sessionShareCode
+                    ? { code: sessionShareCode, password: getSessionSharePassword() }
+                    : null
+                }
                 // Send To (liveworkspace/docs/specs/004-index/send-to.md): its dialog, for every session with the app's
                 // chrome; signed out or offline, its tiles say why.
                 sendTo={
@@ -486,7 +490,11 @@ export function EditorView() {
                 app="liveknowledge"
                 itemId={ctx.authLoaded && hydrated ? documentId : null}
                 title={ctx.documentName?.trim() || 'Untitled Knowledgebase'}
-                share={sessionShareCode ? { code: sessionShareCode } : null}
+                share={
+                  sessionShareCode
+                    ? { code: sessionShareCode, password: getSessionSharePassword() }
+                    : null
+                }
                 signedIn={!!accountUserId}
                 enabled={canCall({
                   offline: isOffline,

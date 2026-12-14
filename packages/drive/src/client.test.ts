@@ -58,6 +58,11 @@ describe('createDriveClient', () => {
       status: 409,
       error: 'needs_reconnect',
     });
+    // Import as a copy's 413 reaches the page by name, so it can say the file is too big.
+    const big = stub(() => Response.json({ error: 'file_too_large' }, { status: 413 }));
+    expect(
+      await createDriveClient({ getToken: () => 't', fetch: big.fetch }).importFile('f1'),
+    ).toEqual({ ok: false, status: 413, error: 'file_too_large' });
     const odd = stub(() => new Response('<html>', { status: 502 }));
     expect(
       await createDriveClient({ getToken: () => 't', fetch: odd.fetch }).marks(),

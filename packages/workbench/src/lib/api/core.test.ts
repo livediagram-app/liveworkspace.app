@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createApiCore,
+  hasCaller,
   saveTimeoutMs,
   saveTimeoutSignal,
   SAVE_TIMEOUT_BASE_MS,
@@ -66,6 +67,19 @@ describe('the autosave time bound', () => {
     const timeout = vi.spyOn(AbortSignal, 'timeout');
     saveTimeoutSignal('é');
     expect(timeout).toHaveBeenCalledWith(saveTimeoutMs(2));
+  });
+});
+
+describe('hasCaller', () => {
+  it('reads a Bearer in any form of headers, and a share code alone is no caller', () => {
+    expect(hasCaller({ Authorization: 'Bearer t' })).toBe(true);
+    expect(hasCaller({ authorization: 'Bearer t' })).toBe(true);
+    expect(hasCaller([['Authorization', 'Bearer t']])).toBe(true);
+    expect(hasCaller(new Headers({ Authorization: 'Bearer t' }))).toBe(true);
+    expect(hasCaller({ 'X-Share-Code': 'abc' })).toBe(false);
+    expect(hasCaller([['X-Share-Code', 'abc']])).toBe(false);
+    expect(hasCaller(new Headers({ 'X-Share-Code': 'abc' }))).toBe(false);
+    expect(hasCaller({})).toBe(false);
   });
 });
 

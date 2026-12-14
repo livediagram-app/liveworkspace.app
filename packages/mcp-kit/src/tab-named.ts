@@ -1,37 +1,45 @@
 // The tab a tool's `tabId` argument means (each product's docs/specs/015-api/mcp-server.md "A tab by its name"): its
 // id, or its name when exactly one tab has it. A caller that made the tabs knows them by name, and an unknown id was
-// already refused with every tab's name beside its id, a call spent to learn what the name said.
+// already refused with every tab's name beside its id, a call spent to learn what the name said. The name is read by
+// @liveworkspace/agent-verbs/tab-named, which the verbs both doors run share.
 
+import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import { ToolInputError } from './tool-result';
+
+export { tabIdNamed };
 
 type NamedTab = { readonly id: string; readonly name: string };
 
-/** The id of the tab `given` names, by id first, else by a name one tab alone has (any case); undefined for none. */
-export function tabIdNamed(tabs: readonly NamedTab[], given: string): string | undefined {
-  if (tabs.some((t) => t.id === given)) return given;
-  const key = given.trim().toLowerCase();
-  const named = tabs.filter((t) => t.name.trim().toLowerCase() === key);
-  return named.length === 1 ? named[0]!.id : undefined;
-}
+const noSuchTab = (given: string, tabs: readonly NamedTab[], word: string) =>
+  `No tab "${given}" in this ${word}. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`;
 
 /**
- * After a tab route answered a bare 404 (renaming a tab, a Pages call): when the file's tabs can be read and none is
- * `tabId`, a ToolInputError naming them, since the 404 alone reads as "no such file". Returns when the file cannot be
- * read (then the file is what is missing) or does hold the tab, so the caller rethrows the 404 it had.
+ * A call to a tab route (renaming a tab) for the tab `given` names. It is tried as given first, so an id costs
+ * nothing more. When the route answers its bare 404 (`isNotFound`), the file's tabs are read: a name one tab alone
+ * has makes the call again with that tab's id; a name or id no tab has is a ToolInputError naming the tabs, since the
+ * 404 alone reads as "no such file". The 404 stands when the file cannot be read (then the file is what is missing)
+ * or does hold `given`.
  */
-export async function refuseUnknownTab(
+export async function callOnTabNamed<T>(
+  given: string,
+  call: (tabId: string) => Promise<T>,
   readTabs: () => Promise<readonly NamedTab[]>,
-  tabId: string,
   word: string,
-): Promise<void> {
-  let tabs: readonly NamedTab[];
+  isNotFound: (err: unknown) => boolean,
+): Promise<{ tabId: string; result: T }> {
   try {
-    tabs = await readTabs();
-  } catch {
-    return;
+    return { tabId: given, result: await call(given) };
+  } catch (err) {
+    if (!isNotFound(err)) throw err;
+    let tabs: readonly NamedTab[];
+    try {
+      tabs = await readTabs();
+    } catch {
+      throw err;
+    }
+    const named = tabIdNamed(tabs, given);
+    if (named !== undefined && named !== given) return { tabId: named, result: await call(named) };
+    if (named === undefined) throw new ToolInputError(noSuchTab(given, tabs, word));
+    throw err;
   }
-  if (tabs.some((t) => t.id === tabId)) return;
-  throw new ToolInputError(
-    `No tab "${tabId}" in this ${word}. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
-  );
 }

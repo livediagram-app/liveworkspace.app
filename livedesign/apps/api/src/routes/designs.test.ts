@@ -188,6 +188,41 @@ describe('a create', () => {
     });
   });
 
+  it("starts as the owner the grant names, never an editor's, and stays its owner's to re-commit", async () => {
+    const db = sqliteD1();
+    const grant = (sub: string): NonNullable<NonNullable<Opts>['grant']> => ({
+      item: 'N',
+      level: 'edit',
+      tab: null,
+      sub,
+      owner: 'user_owner',
+      team: null,
+      exp: Math.floor(Date.now() / 1000) + 600,
+      shareCode: null,
+      token: 'g',
+    });
+    const body = { id: 'N', name: 'Plan', tabs: [] };
+    const first = await call(db, 'POST', '/api/designs', {
+      owner: 'user_editor',
+      grant: grant('user_editor'),
+      body,
+    });
+    expect(first.status).toBe(201);
+    expect(await read(first)).toMatchObject({ id: 'N', ownerId: 'user_owner' });
+    const again = await call(db, 'POST', '/api/designs', {
+      owner: 'user_editor',
+      grant: grant('user_editor'),
+      body,
+    });
+    expect([403, 404]).toContain(again.status);
+    const owners = await call(db, 'POST', '/api/designs', {
+      owner: 'user_owner',
+      grant: grant('user_owner'),
+      body,
+    });
+    expect(owners.status).toBe(201);
+  });
+
   it('is the caller own re-commit when the design is already theirs', async () => {
     const db = await design();
     const res = await call(db, 'POST', '/api/designs', {

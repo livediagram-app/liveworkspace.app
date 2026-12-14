@@ -15,7 +15,7 @@ import {
   writeCachedSharePassword,
   type ShareRole,
 } from '@/lib/api-client';
-import { isEditorPath } from '@/lib/editor-path';
+import { isEditorPath } from '@liveworkspace/workbench/lib/editor-path';
 import { OFFLINE_OWNER_ID } from '@/lib/offline/offline-store';
 import { lastSeenCopies } from '@/lib/last-seen';
 import type { Participant } from '@/lib/identity';

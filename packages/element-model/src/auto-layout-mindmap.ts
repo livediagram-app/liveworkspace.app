@@ -18,7 +18,7 @@ import {
   type Pt,
   type Size,
 } from './auto-layout-shared';
-import { ringClearRadius } from './ring-clearance';
+import { ringClearOfInner, ringClearRadius } from './ring-clearance';
 
 // The mindmap hub: the node the most arrows touch (undirected degree),
 // ties broken by input order so the pick is deterministic.
@@ -121,13 +121,18 @@ export function positionMindmapComponent(
     const ringMax = Math.max(...ring.map(footprint));
     const clearPrev = prev + prevMax / 2 + ringMax / 2 + LAYER_GAP;
     const needed = ring.reduce((s, id) => s + footprint(id) + SIBLING_GAP, 0);
-    const r = Math.max(
-      clearPrev,
-      needed / (2 * Math.PI),
-      ringClearRadius(
-        ring.map((id) => ({ angle: angle.get(id)!, ...size.get(id)! })),
-        SIBLING_GAP,
-      ),
+    const nodes = ring.map((id) => ({ angle: angle.get(id)!, ...size.get(id)! }));
+    // The ring inside, where it sits: clearing it by its radius alone left square boxes overlapping on a diagonal.
+    const inner = (byDepth.get(d - 1) ?? []).map((id) => ({
+      x: prev * Math.cos(angle.get(id) ?? 0),
+      y: prev * Math.sin(angle.get(id) ?? 0),
+      ...size.get(id)!,
+    }));
+    const r = ringClearOfInner(
+      nodes,
+      inner,
+      Math.max(clearPrev, needed / (2 * Math.PI), ringClearRadius(nodes, SIBLING_GAP)),
+      SIBLING_GAP,
     );
     radius.set(d, r);
     prev = r;

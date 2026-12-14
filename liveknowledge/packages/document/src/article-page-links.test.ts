@@ -7,6 +7,7 @@ import {
 } from '@liveworkspace/article/article-flow';
 import { articleFromMarkdown, articleToMarkdown } from '@liveworkspace/article/article-markdown-io';
 import {
+  linkedPageByTitle,
   pageByTitleIn,
   pageFilePaths,
   pageLinkMarkdown,
@@ -184,6 +185,21 @@ describe('a Markdown export to files', () => {
     expect(pageFilePaths([{ id: 'a', name: '!!!' }]).get('a')).toBe('page.md');
   });
 
+  it('never names a page index.md or README.md, which an import reads as a folder page', () => {
+    const files = pageFilePaths([
+      { id: 'i', name: 'Index' },
+      { id: 'c', name: 'Child', parent: 'i' },
+      { id: 'g', name: 'Guides' },
+      { id: 'r', name: 'README', parent: 'g' },
+    ]);
+    expect([...files.values()]).toEqual([
+      'index-2.md',
+      'index-2/child.md',
+      'guides.md',
+      'guides/readme-2.md',
+    ]);
+  });
+
   it('writes the path from one file to another', () => {
     expect(relativePagePath('runbooks/deploys.md', 'guides/setup.md')).toBe('../guides/setup.md');
     expect(relativePagePath('runbooks.md', 'runbooks/deploys.md')).toBe('runbooks/deploys.md');
@@ -250,5 +266,31 @@ describe('page references in a copy', () => {
       articles: { a: null, b: { blocks: 'x' }, c: { blocks: [{ type: 'paragraph' }] } },
     };
     expect(withPageRefsRemapped(odd, map)).toBe(odd);
+  });
+});
+
+describe('the pages writing already links', () => {
+  it('resolves a title as its Markdown wrote it to the page linked, before the tree', () => {
+    const blocks = [
+      {
+        id: 'b',
+        type: 'paragraph' as const,
+        runs: [
+          { text: 'x', page: 'second-overview' },
+          { text: 'y', page: 'draft' },
+          { text: 'z', page: 'trashed' },
+        ],
+      },
+    ];
+    const titles = new Map([
+      ['second-overview', 'Overview'],
+      ['draft', '[Draft] Plan'],
+    ]);
+    const kept = linkedPageByTitle(blocks, (tab) => titles.get(tab));
+    expect(kept('overview')).toBe('second-overview');
+    const written = (tab: string) => pageLinkMarkdown(titles.get(tab)!).slice(2, -2);
+    expect(kept(written('draft'))).toBe('draft');
+    expect(kept('Deleted Page')).toBe('trashed');
+    expect(kept('Other')).toBeUndefined();
   });
 });

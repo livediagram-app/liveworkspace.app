@@ -4,8 +4,8 @@ A project's **item types** are the kinds of item its Plan boards hold: the ones 
 a board's, or the five **default types**, Project, Task, Note, Idea and Action, added on request) and any a person
 adds. A project starts with none. Every type is
 the project's own: none is set apart as built in. Each is a name, a colour, a glyph and the fields its items
-offer, including fields a person makes up. People edit them from the **Card Types** panel; every card, board,
-item panel and the palette's Cards category reads them from the project.
+offer, including fields a person makes up. People edit them from the **Card Types** panel; every card, board
+and item panel reads them from the project.
 
 Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.md) (the palette).
 
@@ -1032,6 +1032,10 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     is uploaded for that plan (`POST /api/images?p={planId}`, by someone who may edit its cards, or an agent acting
     for them), so an id pasted into another plan serves nothing there. A tab-scoped link reads it only when a card
     its tab shows holds it (items.md "Who sees the bytes"). Anything else answers 404.
+  - **A tab-scoped writer places only its own pictures** (items.md "What a tab-scoped writer places"): a card write
+    from a tab-scoped Editor or Participant may name a picture its tab already shows or one the writer uploaded, and
+    is refused (`400 field_value_invalid`, naming the field) for any other picture the plan holds a grant for, so
+    another tab's picture never becomes its tab's.
   - **Offline plans** upload too (as the person, their guest or account), and show their pictures to them.
     **Copies** carry the ids, every picture of a Several Images field among them, and the source plan's grant for
     each picture the copied cards hold (owner, 2026-11-12, Work Item 215), so a copy shows its cards' pictures to its

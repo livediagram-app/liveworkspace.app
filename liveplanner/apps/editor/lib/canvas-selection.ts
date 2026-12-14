@@ -11,10 +11,11 @@ import {
   type Rect,
 } from '@liveplanner/project';
 import {
+  drawnBounds,
   elementBounds,
   isBoxed,
-  unionBoxedBounds,
   unionRects,
+  type BoxedElement,
   type Element,
   type ElementId,
 } from '@liveplanner/project';
@@ -195,7 +196,14 @@ export function deriveCanvasSelection(input: {
   const unionResizeIds: ReadonlySet<string> | null =
     multiSelectedIds.size > 1 ? multiSelectedIds : null;
   const unionResizeBounds =
-    unionResizeIds && selected ? unionBoxedBounds(elements, unionResizeIds) : null;
+    unionResizeIds && selected
+      ? // Each member as drawn, so a rotated member's turned corners sit inside the box the resize scales.
+        unionRects(
+          elements
+            .filter((el): el is BoxedElement => unionResizeIds.has(el.id) && isBoxed(el))
+            .map(drawnBounds),
+        )
+      : null;
   const unionResizePrimaryId = multiSelectedIds.size > 1 ? (multiPrimaryId ?? selectedId) : null;
   const showUnionResize =
     !!unionResizeBounds &&

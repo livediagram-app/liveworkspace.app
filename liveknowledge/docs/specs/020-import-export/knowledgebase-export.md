@@ -24,7 +24,8 @@ Export keeps the single-page Markdown card and shows no Markdown Folder. An embe
 - **One file a page**, named by the page's title as a file name: lower case, words joined by hyphens, at most 80
   characters, `page` when nothing is left (`Release Process` is `release-process.md`). A page's subpages sit in a
   folder named as its file (`runbooks.md`, `runbooks/deploys.md`). Two pages of one title under one parent take
-  `-2`, `-3` in tree order. The names are the CLI's (`pageFilePaths`), so the same knowledgebase exports to the same
+  `-2`, `-3` in tree order. A page titled Index or README is `index-2.md` or `readme-2.md`, since an import reads
+  `index.md` and `README.md` as their folder's own page. The names are the CLI's (`pageFilePaths`), so the same knowledgebase exports to the same
   paths from either, and an export made again keeps every page's path while its title stands.
 - **Each file** opens with front matter, then the page's title as a `#` heading, then its writing as Markdown (the
   form [Markdown import](markdown-import.md) reads):

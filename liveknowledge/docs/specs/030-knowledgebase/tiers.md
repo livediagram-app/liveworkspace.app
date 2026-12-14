@@ -47,7 +47,8 @@ from the owner's month, what the platform's table says it costs
 ([subscription.md](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "What an AI operation
 costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowledgebase in your own work or a team's, never spends a credit.
 
-- **What each costs:** an Ask question 1 (Draft a Page is one), a conflict check 1 (whatever pairs it reads), a
+- **What each costs:** an Ask question 1 (Draft a Page is one), a conflict check 1 (whatever pairs it reads; one
+  that finds no pair to read asks no model and costs nothing, nor a place in the day's checks), a
   Describe to Set Up suggestion 2 (it may write twice as much; its second ask, when the first cannot be read, is free),
   a Describe Structure draft 1 and a Send to Diagram draft 1 (Work Tracker 1588; each one's second ask is free).
 - **Credits are the limit people meet** (Work Tracker 1588; 019 "Credits first, ceilings behind"). The built-in daily

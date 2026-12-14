@@ -3,6 +3,7 @@
 // tab ("Which tab"), sends one request to the pages route, and answers what it did or why not,
 // in the same words on both doors.
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
+import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import {
   CLIENT_HEADER,
   type DesignResponse,
@@ -58,23 +59,28 @@ export async function pagesTabOf(
     // to name its tabs, as read_design and update_design do.
     if (tabId !== undefined && err instanceof ApiError && err.status === 404) {
       const missing = await missingTab(api, designId, tabId);
+      // A name one tab alone has: that tab, by its id.
+      if (missing && 'named' in missing) return pagesTabOf(api, designId, missing.named);
       if (missing) return missing;
     }
     return refusedBy(err);
   }
 }
 
-// The refusal for a tab id the design does not hold, naming its tabs; null when the design cannot be read either
+// The tab a name one tab alone has (@liveworkspace/agent-verbs/tab-named), else the refusal for a tab id the design does
+// not hold, naming its tabs; null when the design cannot be read either
 // (then the design is what is missing) or does hold the tab.
 async function missingTab(
   api: ApiClient,
   designId: string,
   tabId: string,
-): Promise<PagesRefused | null> {
+): Promise<PagesRefused | { named: string } | null> {
   try {
     const { design } = await api.json<DesignResponse>(designPath(designId));
     const tabs = design.tabs.filter((t) => !t.outOfScope);
     if (tabs.some((t) => t.id === tabId)) return null;
+    const named = tabIdNamed(tabs, tabId);
+    if (named !== undefined) return { named };
     return {
       ok: false,
       code: 'unknown_tab',

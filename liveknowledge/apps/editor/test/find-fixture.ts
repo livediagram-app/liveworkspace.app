@@ -74,3 +74,39 @@ export function fixtureTab(
 }
 
 export const rowsOf = (tab: Tab) => layOutPages(pagesOf(tab));
+
+// An article holding a paragraph and a table (article-pages.md "Tables"): a header row, an empty cell, a footnote's
+// reference and a line break in a cell, and formatting runs across a cell's words.
+export function tableTab(over: Partial<Tab> = {}): Tab {
+  return fixtureTab({
+    elements: [],
+    articles: {
+      f1: {
+        blocks: [
+          { id: 'intro', type: 'paragraph', runs: [{ text: 'apples and more apples' }] },
+          {
+            id: 'tbl',
+            type: 'table',
+            header: true,
+            cols: [
+              { id: 'c-1', w: 0.5 },
+              { id: 'c-2', w: 0.5 },
+            ],
+            rows: [
+              { id: 'r-1', cells: [[{ text: 'Fruit' }], [{ text: 'apples' }]] },
+              { id: 'r-2', cells: [[{ text: 'red ' }, { text: 'apples', b: true }], []] },
+              {
+                id: 'r-3',
+                cells: [
+                  [{ text: 'Price' }, { text: '*', fn: 'Before tax.' }],
+                  [{ text: 'green\napples' }],
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    },
+    ...over,
+  });
+}

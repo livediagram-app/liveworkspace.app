@@ -5,7 +5,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import type { StoredDocument, StoredTab } from './stored';
+import type { StoredDocument, StoredTab } from '@liveworkspace/e2e-kit/stored';
 import { DEBUG_STORAGE_KEY } from '../lib/workbench-keys';
 import { WELCOME_OFF_KEY } from '../lib/knowledge-welcome/welcome-offer';
 

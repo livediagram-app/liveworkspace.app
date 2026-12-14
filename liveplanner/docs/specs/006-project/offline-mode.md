@@ -470,6 +470,11 @@ and gated by a confirmation:
 - **The deck and personal folder come along** for the same reason: the
   server row they live on is about to be deleted. A team project's folder is a
   team folder, which has no place in the personal tree, so it lands at the root of My Work.
+- **Card pictures stay stored.** A card's pictures (its Attachments and Image fields) are ids at liveworkspace's
+  media service, not bytes in the record. The server delete first tells the plan's room so, and the purge that follows
+  keeps their references there rather than reporting that the plan places none, so the service's sweep never takes a
+  picture the offline plan still shows ([Items → Offline plans](../026-plan/items.md)). A delete the index refuses
+  takes that back.
 - **Shared tabs fork.** A tab also in other plans
   ([Tab ↔ project many-to-many](tab-project-many-to-many.md)) is not taken
   away from them: the purge tells them this plan left, and they keep their

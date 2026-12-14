@@ -76,7 +76,7 @@ function* withFences(lines: readonly string[]): Generator<[string, boolean]> {
       continue;
     }
     open = fenceOpening(line);
-    yield [line, open > 0];
+    yield [line, open !== 0];
   }
 }
 

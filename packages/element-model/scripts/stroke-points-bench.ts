@@ -4,8 +4,12 @@
 // doubles) and packed, compared on tab bytes, parse time, objects allocated at load, first-draw
 // time (whole board, and one viewport's worth) and accuracy. Data-free: everything is generated
 // here from a fixed seed, so a run is reproducible and nothing personal is ever read. Each product's
-// scripts/stroke-points-bench.ts hands in its stored-tab migration and runs it:
-//   pnpm bench:stroke-points
+// `pnpm bench:stroke-points` runs this script with the module that exports its stored-tab migration, from the
+// product's folder:
+//   node --expose-gc --import ../scripts/ts-source-hooks.mjs \
+//     ../packages/element-model/scripts/stroke-points-bench.ts packages/document/src/index.ts
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   STROKE_POINT_MAX_ERROR,
   STROKE_PRESSURE_MAX_ERROR,
@@ -263,4 +267,16 @@ export function runStrokePointsBench(migrateStoredTab: (tab: never) => unknown):
   console.log(
     `[stroke-points-bench] worst position error ${worstPx.toFixed(4)} px (bound on these strokes ${worstBoundPx.toFixed(4)} px), worst pressure error ${worstPressure.toFixed(4)}`,
   );
+}
+
+// Run as a script: the second argument names the module whose `migrateStoredTab` the bench times.
+const [, script, migrationModule] = process.argv;
+if (script && import.meta.url === pathToFileURL(resolve(script)).href) {
+  if (!migrationModule) {
+    throw new Error('[stroke-points-bench] name the module that exports migrateStoredTab');
+  }
+  const { migrateStoredTab } = (await import(pathToFileURL(resolve(migrationModule)).href)) as {
+    migrateStoredTab: (tab: never) => unknown;
+  };
+  runStrokePointsBench(migrateStoredTab);
 }

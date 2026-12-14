@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createShape, type BoxedElement, type ShapeKind } from '@livedesign/design';
 import { CanvasZoomProvider } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { ElementIndicatorStyleProvider } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
-import { ElementIndicators } from '@/components/canvas/ElementIndicators';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
+import { ElementIndicators, PIP_CHIP } from '@/components/canvas/ElementIndicators';
 import {
   buildIndicatorItems,
   type IndicatorItem,
@@ -185,6 +186,31 @@ describe('ElementIndicators', () => {
     expect(pip.inset).toEqual({ top: 0, bottom: 0 });
   });
 
+  it('pins the pip chip and its glyph together on the paper the words sit on', () => {
+    const el = { ...shape('square', 60, 30), borderRadius: 'none' } as BoxedElement;
+    const placed = { form: 'pip', box: null, pip: null, inset: { top: 0, bottom: 0 } } as const;
+    const pipOn = (surface: 'light' | 'dark') => {
+      const { container } = render(
+        <CanvasSurfaceProvider surface={surface}>
+          <ElementIndicators
+            element={el}
+            items={items()}
+            placed={placed}
+            cornerPx={0}
+            selected={false}
+          />
+        </CanvasSurfaceProvider>,
+      );
+      return container.querySelector<HTMLElement>('[data-indicators="pip"]')!.className;
+    };
+    // White paper keeps a light chip with a dark glyph, even in dark mode; a dark paper a dark chip with a light one.
+    expect(pipOn('light')).toContain(PIP_CHIP.light);
+    expect(pipOn('dark')).toContain(PIP_CHIP.dark);
+    expect(PIP_CHIP.light).toBe('bg-white text-slate-700');
+    expect(PIP_CHIP.dark).toBe('bg-slate-800 text-slate-200');
+    expect(pipOn('light')).not.toContain('dark:bg-slate-800');
+  });
+
   it('draws a squared pip on a sharp element, on a white chip when there is no fill', () => {
     const el = { ...shape('square', 60, 30), borderRadius: 'none' } as BoxedElement;
     const placed = { form: 'pip', box: null, pip: null, inset: { top: 0, bottom: 0 } } as const;
@@ -200,6 +226,7 @@ describe('ElementIndicators', () => {
     const pip = container.querySelector<HTMLElement>('[data-indicators="pip"]')!;
     expect(pip.className).toContain('rounded-md');
     expect(pip.className).toContain('bg-white');
+    expect(pip.className).toContain('text-slate-700');
     // No outline point given: the box-corner rule places it.
     expect(pip.style.right).toBe('0px');
   });

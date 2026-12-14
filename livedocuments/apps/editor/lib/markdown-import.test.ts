@@ -82,6 +82,17 @@ describe('buildTabFromMarkdown', () => {
 
 // docs/specs/020-import-export/markdown-import.md "What it reads": an image as a link named by its alt text.
 describe('imagesAsLinks', () => {
+  // A paragraph opening with code fenced by three backticks (code holding two, as the export writes it) was taken
+  // for a code fence, and the images after it were left as written.
+  it('reads images after a paragraph that opens with inline code of three backticks', () => {
+    expect(imagesAsLinks('```a``b``` text\n\n![Shot](https://e.com/s.png)')).toBe(
+      '```a``b``` text\n\n[Shot](https://e.com/s.png)',
+    );
+    expect(imagesAsLinks('```js\n![x](https://e.com/s.png)\n```')).toBe(
+      '```js\n![x](https://e.com/s.png)\n```',
+    );
+  });
+
   it('reads an image as a link named by its alt text, or its address', () => {
     expect(imagesAsLinks('See ![Team photo](https://e.com/t.png) here')).toBe(
       'See [Team photo](https://e.com/t.png) here',
@@ -103,6 +114,32 @@ describe('imagesAsLinks', () => {
     if (!tab.ok) throw new Error(tab.error);
     const [doc] = Object.values(tab.tab.articles ?? {});
     expect(doc!.blocks[0]).toMatchObject({ runs: [{ text: 'Mercury', href }] });
+  });
+
+  it('drops an image title, in double or single quotes', () => {
+    expect(imagesAsLinks('![Logo](https://x.com/a.png "The logo") end')).toBe(
+      '[Logo](https://x.com/a.png) end',
+    );
+    expect(imagesAsLinks("![](https://x.com/a.png 'T')")).toBe(
+      '[https://x.com/a.png](https://x.com/a.png)',
+    );
+  });
+
+  it('reads a linked image (a README badge) as one link to the outer address', () => {
+    const badge = '[![build](https://img.shields.io/x.svg)](https://ci.example.com)';
+    expect(imagesAsLinks(`${badge} and more`)).toBe('[build](https://ci.example.com) and more');
+    expect(imagesAsLinks('[![](https://i.com/b.svg "B")](https://c.com "C")')).toBe(
+      '[https://c.com](https://c.com)',
+    );
+    // Two badges side by side, and a bracket that is not a link around the image.
+    expect(imagesAsLinks(`${badge} ${badge}`)).toBe(
+      '[build](https://ci.example.com) [build](https://ci.example.com)',
+    );
+    expect(imagesAsLinks('[![a](b) text]')).toBe('[[a](b) text]');
+    const { tab } = built(badge);
+    const article = Object.values(articlesOf(tab))[0]!;
+    const runs = 'runs' in article.blocks[0]! ? article.blocks[0].runs : [];
+    expect(runs).toEqual([{ text: 'build', href: 'https://ci.example.com' }]);
   });
 
   it('leaves code as written: an inline span and a fence', () => {
@@ -138,9 +175,14 @@ describe('imagesAsLinks', () => {
     const line = '!['.repeat(20_000) + '](' + '('.repeat(20_000) + '`'.repeat(5_000) + 'x';
     // Images whose addresses open parentheses they never close, each one deep.
     const opens = '![a](' + '(b'.repeat(20_000) + ' ' + '![a](b(c'.repeat(5_000);
+    // Titles that never close, and badges whose outer link never closes.
+    const titles = '![a](b "'.repeat(20_000);
+    const badges = '[![a](b)]('.repeat(20_000);
     const ms = cpuMsOf(() => {
       imagesAsLinks(line);
       expect(imagesAsLinks(opens)).toBe(opens);
+      expect(imagesAsLinks(titles)).toBe(titles);
+      imagesAsLinks(badges);
     });
     expect(ms).toBeLessThan(cpuBudgetMs(60));
   });

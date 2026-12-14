@@ -62,9 +62,9 @@ async function documentWith(elements: Element[], env: Partial<Env> = {}): Promis
   return db;
 }
 
-const stored = (db: SqliteD1) =>
+const stored = (db: SqliteD1, tabId = 't1') =>
   (
-    JSON.parse(db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string) as {
+    JSON.parse(db.sql.prepare('SELECT data FROM tabs WHERE id = ?').get(tabId)!.data as string) as {
       elements: Element[];
     }
   ).elements;
@@ -203,6 +203,64 @@ describe('the tab PUT', () => {
     expect(db.sql.prepare("SELECT name FROM tabs WHERE id = 't1'").get()).toEqual({
       name: 'Board',
     });
+  });
+
+  // The page tree is structure too (docs/specs/030-knowledgebase/links-and-embeds.md "Share roles"): a tab-scoped
+  // editor's save keeps its page where it is stored, whatever parent the body names or leaves out.
+  it("keeps the stored parent through a tab-scoped editor's save", async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = sqliteD1();
+    const made = await call(db, 'POST', '/api/documents', {
+      body: {
+        id: 'D',
+        name: 'Board',
+        tabs: [
+          { id: 't1', name: 'Top', elements: [] },
+          { id: 't2', name: 'Under top', parent: 't1', elements: [box('a')] },
+          { id: 't3', name: 'Other', elements: [] },
+        ],
+      },
+    });
+    expect(made.status).toBe(201);
+    const parentOf = () =>
+      db.sql
+        .prepare("SELECT json_extract(data, '$.parent') AS parent FROM tabs WHERE id = 't2'")
+        .get();
+    expect(parentOf()).toEqual({ parent: 't1' });
+    const scopedSave = (body: Record<string, unknown>) =>
+      handleDocuments(
+        makeTestRouteContext('PUT', '/api/documents/D/tabs/t2', {
+          env: db.env,
+          owner: 'user_v',
+          accountUserId: 'user_v',
+          verifiedUserId: 'user_v',
+          grant: {
+            item: 'D',
+            level: 'edit',
+            tab: 't2',
+            sub: 'user_v',
+            team: null,
+            exp: 2_000_000_000,
+            shareCode: 'code1',
+            token: 'g',
+          },
+          body,
+        }),
+      );
+    // Under another page it cannot see.
+    const moved = await scopedSave({
+      id: 't2',
+      name: 'Under top',
+      parent: 't3',
+      elements: [box('a'), box('b')],
+    });
+    expect(moved.status).toBe(200);
+    expect(parentOf()).toEqual({ parent: 't1' });
+    expect(stored(db, 't2').map((e) => e.id)).toEqual(['a', 'b']);
+    // To the top level, by leaving the parent out.
+    const lifted = await scopedSave({ id: 't2', name: 'Under top', elements: [box('a')] });
+    expect(lifted.status).toBe(200);
+    expect(parentOf()).toEqual({ parent: 't1' });
   });
 
   // A tab-scoped editor's save never makes a tab: its tab deleted while its editor was open reads as
@@ -435,5 +493,58 @@ describe('a save merged over the stored tab by id', () => {
       tabId: 't1',
       length: 8,
     });
+  });
+});
+
+// docs/specs/009-elements/images.md "A tab-scoped writer places only its own pictures": an image id only another
+// tab places, written into a scoped save, is dropped, so the tab never references it and the byte read never
+// serves it to the link. Its tab's own images and the writer's own uploads stay.
+describe("a tab-scoped save's images", () => {
+  it('drops an image id its tab did not place and the writer did not upload', async () => {
+    const MINE = 'a1b2c3d4-0000-4000-8000-00000000000a';
+    const THEIRS = 'a1b2c3d4-0000-4000-8000-00000000000b';
+    const ON_TAB = 'a1b2c3d4-0000-4000-8000-00000000000c';
+    const image = (id: string, imageId: string) =>
+      ({ id, type: 'image', x: 0, y: 0, width: 10, height: 10, imageId }) as unknown as Element;
+    const db = await documentWith([image('k', ON_TAB)]);
+    db.sql
+      .prepare('INSERT INTO image_owners (image_id, owner_id) VALUES (?, ?), (?, ?), (?, ?)')
+      .run(MINE, 'user_v', THEIRS, OWNER, ON_TAB, OWNER);
+    const res = await handleDocuments(
+      makeTestRouteContext('PUT', '/api/documents/D/tabs/t1', {
+        env: db.env,
+        owner: 'user_v',
+        accountUserId: 'user_v',
+        verifiedUserId: 'user_v',
+        body: {
+          id: 't1',
+          name: 'Board',
+          elements: [image('k', ON_TAB), image('m', MINE), image('x', THEIRS)],
+        },
+        grant: {
+          item: 'D',
+          level: 'edit',
+          tab: 't1',
+          sub: 'user_v',
+          team: null,
+          exp: 2_000_000_000,
+          shareCode: 'abc',
+          token: 'g',
+        },
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'm']);
+    const refs = db.sql
+      .prepare("SELECT image_id FROM image_refs WHERE tab_id = 't1' ORDER BY image_id")
+      .all()
+      .map((r) => r.image_id);
+    expect(refs).toEqual([MINE, ON_TAB]);
+    // The owner's own save places any image.
+    const own = await call(db, 'PUT', '/api/documents/D/tabs/t1', {
+      body: { id: 't1', name: 'Board', elements: [image('k', ON_TAB), image('x', THEIRS)] },
+    });
+    expect(own.status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['k', 'x']);
   });
 });

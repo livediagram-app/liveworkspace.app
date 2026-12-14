@@ -31,13 +31,17 @@ function sources(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-// The site's own code and the shared packages its pages render (the Explorer among them). The tooling
-// configs (prettier-config, vitest-config, oxlint-config, next-config) have no src/: nothing of theirs renders.
+// The site's own code and the packages its pages render: the shared ones (the Explorer among them) and the
+// platform's own (the help centre's). The tooling configs (prettier-config, vitest-config, oxlint-config,
+// next-config) have no src/: nothing of theirs renders.
+const packageSources = (dir: string) =>
+  readdirSync(`${root}${dir}`)
+    .filter((p) => existsSync(`${root}${dir}/${p}/src`))
+    .flatMap((p) => sources(`${root}${dir}/${p}/src`));
 const files = [
   ...['app', 'components', 'lib'].flatMap((d) => sources(`${site}${d}`)),
-  ...readdirSync(`${root}packages`)
-    .filter((p) => existsSync(`${root}packages/${p}/src`))
-    .flatMap((p) => sources(`${root}packages/${p}/src`)),
+  ...packageSources('packages'),
+  ...packageSources('liveworkspace/packages'),
 ].map((f) => f.slice(root.length));
 const text = (f: string) => read(`${root}${f}`);
 
@@ -51,7 +55,7 @@ const htmlExpressions = (source: string) => [...source.matchAll(/\{\.\.\.htmlPro
 // centre's lens boot script (fixed text reading only the page's attributes and the reader's own stored choice). The Explorer's silent sign-in script comes from its layout, and the JSON-LD block is jsonScript's
 // (JSON with < escaped). Everything else goes through sanitizedHtml.
 const BUILDER_MARKUP = [
-  'packages/help-site/src/components/Lens.tsx',
+  'liveworkspace/packages/help-site/src/components/Lens.tsx',
   'packages/ui/src/random-uuid-boot.ts',
   'packages/workbench/src/components/canvas/StickerView.tsx',
   'packages/workbench/src/components/canvas/face-finish-ink.ts',

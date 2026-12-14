@@ -118,8 +118,9 @@ export async function archiveItem(ctx: RouteContext, id: string): Promise<Respon
         }),
     );
   }
-  // Its owner's mirror (a team item's leaves no personal mirror behind).
-  touchItem(ctx.drive, { owner_id: row.owner_id, team_id: null });
+  // Its owner's mirror (a team item's leaves no personal mirror behind), naming it: archiving moves it out of its
+  // folder and leaves updatedAt alone.
+  touchItem(ctx.drive, { owner_id: row.owner_id, team_id: null }, row.id);
   console.info('[index] archived', {
     app: row.app,
     team: row.team_id !== null,

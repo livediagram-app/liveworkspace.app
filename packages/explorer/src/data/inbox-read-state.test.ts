@@ -1,6 +1,7 @@
 // The read state on screen (inbox-reading.md "Read and unread"): the index's, with this page's marks laid over it.
-import { describe, expect, it } from 'vitest';
-import { withMarks } from './inbox-read-state';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { useInboxReadMarks, withMarks } from './inbox-read-state';
 
 describe('withMarks', () => {
   const index = { before: 5, at: { a: 10, b: 0 } };
@@ -35,5 +36,39 @@ describe('withMarks', () => {
       before: 50,
       at: { c: 0 },
     });
+  });
+});
+
+// inbox-reading.md "Read and unread": a failed send keeps the change on this page and is tried again with the next
+// change, so a row read on a flaky connection neither flips back to unread at the next read nor stays unread on
+// every other device.
+describe('useInboxReadMarks', () => {
+  it('keeps a failed mark over the next read and sends it again with the next change', async () => {
+    const sent: unknown[] = [];
+    let fail = true;
+    const markInbox = vi.fn(async (change: unknown) => {
+      sent.push(change);
+      if (fail) throw new Error('offline');
+    });
+    const client = { markInbox } as never;
+    const index = { before: 0, at: {} };
+    const { result, rerender } = renderHook(
+      ({ started }: { started: number }) => useInboxReadMarks(client, index, true, started),
+      { initialProps: { started: 1 } },
+    );
+    act(() => result.current.markRead([{ key: 'a', at: 10 }]));
+    await waitFor(() => expect(markInbox).toHaveBeenCalledTimes(1));
+    // The send failed; a read that started after it answers without the mark.
+    await new Promise((r) => setTimeout(r, 5));
+    rerender({ started: Date.now() + 1 });
+    expect(result.current.read?.at).toEqual({ a: 10 });
+    // The next change carries the failed one with it.
+    fail = false;
+    act(() => result.current.markRead([{ key: 'b', at: 20 }]));
+    await waitFor(() => expect(markInbox).toHaveBeenCalledTimes(3));
+    expect(sent.slice(1)).toEqual([
+      { read: [{ key: 'a', at: 10 }] },
+      { read: [{ key: 'b', at: 20 }] },
+    ]);
   });
 });

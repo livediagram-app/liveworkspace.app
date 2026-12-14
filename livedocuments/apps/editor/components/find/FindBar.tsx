@@ -14,7 +14,7 @@ import {
   lucideX,
 } from '@liveworkspace/icons/lucide';
 import { keyLabel } from '@liveworkspace/workbench/lib/key-label';
-import { FIND_QUERY_MAX } from '@/lib/find/find-text';
+import { FIND_QUERY_MAX } from '@liveworkspace/workbench/lib/find/find-text';
 import { FIND_MATCHES_MAX } from '@/lib/find/find-matches';
 import type { FindView } from '@/hooks/editor/useFindReplace';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';

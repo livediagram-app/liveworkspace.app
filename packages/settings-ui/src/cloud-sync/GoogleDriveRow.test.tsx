@@ -102,6 +102,17 @@ describe('GoogleDriveRow', () => {
     ).toBeTruthy();
   });
 
+  // The owner, 2026-12-13: "double logo bad". The row's one mark is the one every Profile row carries; it draws no
+  // cloud of its own before its name.
+  it('draws no mark of its own before Google Drive', async () => {
+    const { client } = fakeClient({ connected: true }, CONNECTED);
+    renderWithKit(<GoogleDriveRow cloudSync={cloudSyncOf(client, { connected: true })} />);
+    await waitFor(() => screen.getByText('Last synced 3 mins ago'));
+    const name = document.getElementById('googleDrive-label')!;
+    expect(name.textContent).toBe('Google Drive');
+    expect(name.parentElement!.parentElement!.querySelectorAll('svg')).toHaveLength(0);
+  });
+
   it('Disconnect asks first, neutrally, then shows Not connected', async () => {
     const { client } = fakeClient({ connected: true }, CONNECTED);
     renderWithKit(<GoogleDriveRow cloudSync={cloudSyncOf(client, { connected: true })} />);

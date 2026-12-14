@@ -20,6 +20,7 @@ import {
 } from './table-marks';
 import { LABEL_LINE_HEIGHT, labelMeasure, r2, wrapLabel, xmlEscape } from './svg-render-primitives';
 import { bidiLine } from '@liveworkspace/model-core/svg-bidi';
+import { svgTextDecorationAttr } from './svg-render-labels';
 
 // Track sizes for one axis: pinned entries keep their px, the rest share
 // whatever remains evenly (the CSS `minmax(0, 1fr)` behaviour TableView's
@@ -193,6 +194,11 @@ export function svgTableShape(
       const bold = isHeader || (cs?.bold ?? el.textBold) === true;
       const weight = isHeader ? 700 : bold ? 600 : 400;
       const italic = (cs?.italic ?? el.textItalic) === true;
+      // Underlined per cell else as the table, struck through as the table, as TableCellView draws it.
+      const decoration = svgTextDecorationAttr(
+        (cs?.underline ?? el.textUnderline) === true,
+        el.textStrikethrough === true,
+      );
       const colour =
         cs?.textColor ?? hlHeader?.headerInk ?? (isHeader ? headerTextColor : textColor);
       const cellAlignX = cs?.alignX ?? alignX;
@@ -225,7 +231,7 @@ export function svgTableShape(
         .join('');
       parts.push(
         `<text x="${r2(tx)}" y="${r2(firstY)}" font-family="system-ui, sans-serif" font-size="${fontPx}"` +
-          ` font-weight="${weight}"${italic ? ' font-style="italic"' : ''}` +
+          ` font-weight="${weight}"${italic ? ' font-style="italic"' : ''}${decoration}` +
           ` fill="${xmlEscape(colour)}" text-anchor="${anchor}" dominant-baseline="central">${tspans}</text>`,
       );
     }

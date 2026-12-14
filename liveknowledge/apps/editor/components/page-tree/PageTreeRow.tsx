@@ -69,6 +69,8 @@ type PageTreeRowProps = {
   approval?: ApprovalMark | undefined;
   // Suggested edits waiting on the page: an 8 px violet dot after the title (insights.md "On the page").
   suggestions?: number | undefined;
+  // Why Add Subpage cannot run here (the depth or page limit, from pageAddRefusal): the + stays, disabled, and says so.
+  addRefusal?: string | undefined;
   onRename: (id: string, name: string) => void;
   onRenameDone: () => void;
 };
@@ -87,6 +89,7 @@ function PageTreeRowView({
   trust,
   approval,
   suggestions = 0,
+  addRefusal,
   onRename,
   onRenameDone,
 }: PageTreeRowProps) {
@@ -133,7 +136,9 @@ function PageTreeRowView({
       tabIndex={tabStop ? 0 : -1}
       data-row-action="add"
       aria-label={`Add Subpage to ${name}`}
-      className={`${ROW_BUTTON} ${control} ${active ? '' : QUIET}`}
+      // Disabled with aria-disabled, not `disabled`, so the keyboard still reaches it and its card says why.
+      aria-disabled={addRefusal ? true : undefined}
+      className={`${ROW_BUTTON} ${control} ${active ? '' : QUIET} ${addRefusal ? 'cursor-not-allowed opacity-50' : ''}`}
     >
       <AddIcon />
     </button>
@@ -274,7 +279,10 @@ function PageTreeRowView({
           <>
             {canEdit ? (
               cards ? (
-                <HoverCard title="Add Subpage" description="Adds a new page under this one.">
+                <HoverCard
+                  title="Add Subpage"
+                  description={addRefusal ?? 'Adds a new page under this one.'}
+                >
                   {addButton}
                 </HoverCard>
               ) : (

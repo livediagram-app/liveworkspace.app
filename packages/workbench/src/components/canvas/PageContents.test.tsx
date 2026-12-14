@@ -439,6 +439,24 @@ describe('the shared Contents sidebar', () => {
     }
   });
 
+  it('deletes one page per press: a held key’s repeats delete nothing, and stop at the list', () => {
+    const h = harness();
+    render(<Sidebar h={h} />);
+    fireEvent.click(rowButton('Page 3'));
+    fireEvent.keyDown(rowButton('Page 3'), { key: 'Backspace' });
+    expect(h.spies.removePage).toHaveBeenCalledTimes(1);
+    const e = new KeyboardEvent('keydown', {
+      key: 'Backspace',
+      repeat: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    rowButton('Page 4').focus();
+    rowButton('Page 4').dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(true);
+    expect(h.spies.removePage).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves the keys to a Viewer’s rows: nothing is deleted', () => {
     const h = harness({ canEdit: false });
     render(<Sidebar h={h} />);

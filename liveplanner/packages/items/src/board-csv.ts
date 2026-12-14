@@ -85,6 +85,9 @@ function customColumns(types: readonly ItemTypeDef[]): string[] {
   return [...out.values()];
 }
 
+// A number grouped in threes by commas, as a spreadsheet writes one ("1,234", "-12,345,678.9").
+const GROUPED_NUMBER = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+
 function customByLabel(type: ItemTypeDef, label: string): CustomFieldDef | undefined {
   const l = lower(label);
   return type.custom?.find((f) => lower(f.label) === l);
@@ -297,7 +300,9 @@ function customValue(
     case 'colour':
       return itemColourValue(text);
     case 'number': {
-      const n = Number(text);
+      // A spreadsheet writes a large number grouped ("1,234.5"): read without its commas, it read as no number.
+      const plain = GROUPED_NUMBER.test(text) ? text.replace(/,/g, '') : text;
+      const n = Number(plain);
       return text && Number.isFinite(n) ? n : undefined;
     }
     case 'date':
@@ -378,6 +383,11 @@ function builtInValue(
   }
 }
 
+// A download makes a field a spreadsheet would run inert with a leading ' (the Sheet's csvSafeField: one starting with
+// = + - @, a tab or a carriage return): read back without it, so a card titled "- fix login" keeps its title.
+const INERT_MARK = /^(\s*)'(?=[=+\-@\t\r])/;
+const withoutInertMark = (cell: string): string => cell.replace(INERT_MARK, '$1');
+
 type BoardCsvRefusal = 'no_title_column' | 'no_types' | 'archive';
 
 interface BoardCsvImport {
@@ -431,8 +441,9 @@ export function boardCsvImport(
   const creates: ItemCreate[] = [];
   let skipped = 0;
   let missingRequired = 0;
-  for (const row of rows.slice(1)) {
-    if (row.every((cell) => cell.trim() === '')) continue;
+  for (const file of rows.slice(1)) {
+    if (file.every((cell) => cell.trim() === '')) continue;
+    const row = file.map(withoutInertMark);
     const cell = (id: string) => {
       const at = builtIns.get(id);
       return at === undefined ? '' : (row[at] ?? '').trim();

@@ -96,7 +96,7 @@ describe("an API client's create", () => {
       item: filedItem(input, null, null),
       grant: { grant: grantFor('P1') } as never,
     }));
-    await create({ tabs: [{ id: 't1', name: 'Page', template: 'blank-illustration' }] });
+    await create({ tabs: [{ id: 't1', name: 'Page', template: 'blank-article' }] });
     expect(created.mock.calls[0]![0].intent).toBe('pages');
     await create({ tabs: [{ id: 't1', name: 'Page', elements: [] }] });
     expect(created.mock.calls[1]![0].intent).toBeNull();

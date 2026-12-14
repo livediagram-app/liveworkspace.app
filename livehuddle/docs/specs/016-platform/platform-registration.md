@@ -62,7 +62,7 @@ In the order the build makes them (code locations as on `main` today):
    Community Worker's `liveworkspace/apps/community/src/env.ts` and `appKey` (`COMMUNITY_KEY_LIVEHUDDLE`, **owner only**), the Share dialog's words
    in `packages/community-ui`, and `communityPath` in `packages/sites`' `AppItems`. In livehuddle, the api's
    `COMMUNITY_APP` and the `community` app's `CommunitySite` binding name `livehuddle.app`.
-10. **Shared marketing and help.** `packages/marketing-site` and `packages/help-site` guards and lists that name every
+10. **Shared marketing and help.** `packages/marketing-site` and `liveworkspace/packages/help-site` guards and lists that name every
     app, as the build finds them (`grep` for `livedesign` across `packages/` and `liveworkspace/` is the checklist; on
     `main` today it lists the files above plus `packages/mcp-kit` and `packages/migration`, which v1 leaves alone).
 

@@ -114,12 +114,22 @@ export class PlanQueue {
   private held = 0;
   // The cards the held changes would remove (a selection's Trash is one change of many cards).
   private heldCards = 0;
+  // Another browser tab on the same plan shares the key (offline-changes.md "Kept across a reload"): what this tab
+  // last wrote, so a write can tell whether the other tab stored anything since, and the ids this tab dropped, so it
+  // never writes back a change it sent while keeping the ones the other tab still waits to send.
+  private written: string | null = null;
+  private readonly dropped = new Set<string>();
 
   constructor(key: string, storage: Storage | null, onChange: () => void = () => {}) {
     this.key = key;
     this.storage = storage;
     this.onChange = onChange;
     this.list = readStoredChanges(storage, key);
+    try {
+      this.written = storage?.getItem(key) ?? null;
+    } catch {
+      this.written = null;
+    }
     for (const c of this.list) this.account(c, 1);
   }
 
@@ -252,20 +262,46 @@ export class PlanQueue {
       this.account(c, -1);
       return false;
     });
+    for (const id of gone) this.dropped.add(id);
     this.persist();
     this.onChange();
   }
 
-  // Writes the queue whole (an empty one removes its key). False when the browser refused it (storage full).
+  // Writes the queue whole (an empty one removes its key), with the changes another tab stored under the same key
+  // since this tab last wrote (they stay its to send). False when the browser refused it (storage full).
   private persist(): boolean {
     if (!this.storage) return true;
     try {
-      if (this.list.length === 0) this.storage.removeItem(this.key);
-      else this.storage.setItem(this.key, JSON.stringify({ v: VERSION, changes: this.list }));
+      const all = this.list.concat(this.othersStored());
+      if (all.length === 0) {
+        this.storage.removeItem(this.key);
+        this.written = null;
+      } else {
+        if (all.length > this.list.length) all.sort((a, b) => a.seq - b.seq);
+        const raw = JSON.stringify({ v: VERSION, changes: all });
+        this.storage.setItem(this.key, raw);
+        this.written = raw;
+      }
       return true;
     } catch {
       return false;
     }
+  }
+
+  // What the key holds that this tab neither holds nor dropped: another tab's changes. Nothing to read when the key
+  // still holds what this tab last wrote (one tab, the usual case), so a write costs no parse.
+  private othersStored(): QueuedChange[] {
+    const raw = this.storage?.getItem(this.key) ?? null;
+    if (raw === null || raw === this.written) {
+      if (raw === null) this.dropped.clear();
+      return [];
+    }
+    const mine = this.sizes;
+    const stored = readStoredChanges(this.storage, this.key);
+    const storedIds = new Set(stored.map((c) => c.id));
+    // An id dropped here that the key no longer holds needs no remembering.
+    for (const id of this.dropped) if (!storedIds.has(id)) this.dropped.delete(id);
+    return stored.filter((c) => !mine.has(c.id) && !this.dropped.has(c.id));
   }
 }
 

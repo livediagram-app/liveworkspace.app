@@ -8,9 +8,10 @@ import { useCollabDeepLink } from '../useCollabDeepLink';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { announcePageLocked } from '@/lib/page-lock-guard';
 import { setArticleCapsToast } from '@/lib/article/article-caps-notice';
-import { setArticleHeldToast } from '@/lib/article/article-hold-notice';
+import { setArticleHeldToast } from '@liveworkspace/workbench/lib/article/article-hold-notice';
 import { usePageLockedIds } from '@/hooks/editor/usePageLockedIds';
 import { activeElementsCommit } from '../active-elements-commit';
+import { activeTabCommit } from '../active-tab-commit';
 import type { EditorDocument } from './useEditorDocument';
 import type { EditorSelection } from './useEditorSelection';
 import type { EditorSession } from './useEditorSession';
@@ -228,14 +229,15 @@ export function useEditorPages({
   // Tab-level history commit scoped to the ACTIVE tab, for mutations
   // that touch more than the elements array — the layer ops and the
   // layer-aware Bring to Front / Send to Back also restack
-  // `tab.layers`. Reads the LIVE tab (same rationale as `commit`).
+  // `tab.layers`. Mapped on the tab as the commit sees it, through the edit
+  // lens (active-tab-commit.ts), never on the stored tab.
   const commitActiveTab = (mapTab: (t: Tab) => Tab) => {
     if (editsBlocked) return;
-    const liveTab = tabsRef.current.find((t) => t.id === activeId) ?? activeTab;
-    const next = mapTab(liveTab);
-    if (next === liveTab) return;
-    if (participant.participating && !participant.guardCommit(liveTab, next)) return;
-    commitTabs((ts) => ts.map((t) => (t.id === activeId ? mapTab(t) : t)));
+    commitTabs(
+      activeTabCommit(activeId, mapTab, (before, after) =>
+        participant.participating ? participant.guardCommit(before, after) !== null : true,
+      ),
+    );
   };
 
   // Find and replace on the open tab (docs/specs/007-editor/find-and-replace.md): a Replace All is one

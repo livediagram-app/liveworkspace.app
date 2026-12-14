@@ -133,8 +133,9 @@ Every plan is a pure function of the element list; the editor applies it in one 
    - `makeRoom(elements, treeIds(parent), node)`: other trees slide down; the own tree never
      moves.
 8. **Making room** (`makeRoom`): the other trees, sorted by top edge, each slide **down** (never
-   sideways) just past every obstacle they overlap, starting from the growth's rects; a moved tree
-   becomes an obstacle for the ones below [QA13]. Trees holding a locked node do not move; the
+   sideways) just past every obstacle they overlap, starting from the growth's rects, repeated until
+   the tree overlaps none of them nor any node of the grown map (at its `placed` slot when the growth
+   re-lays it out); a moved tree becomes an obstacle for the ones below [QA13]. Trees holding a locked node do not move; the
    growth gives way instead [GA10]. Non-mind elements are neither obstacles nor moved (`D29`).
 9. **Connector.** `mindConnectorAnchors(flow, parentAt, node)`, with the parent at its laid-out
    position: tree, leftward and balanced join east-west by the side the child is on, downward and
@@ -437,6 +438,7 @@ export function makeRoom(
   elements: Element[],
   fixed: Set<ElementId>,
   room: Rect | readonly Rect[],
+  placed?: ReadonlyMap<ElementId, { x: number; y: number }>,
 ): MindShift[];
 export function nextMindChildPosition(
   elements: Element[],

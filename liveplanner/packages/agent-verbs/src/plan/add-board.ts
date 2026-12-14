@@ -1,6 +1,7 @@
 // Adding a Plan board (docs/specs/026-plan/plan-agents.md "Adding a board"): placed by placeBoard on the tab named,
 // else the first tab holding a board, else the first tab, which must be in Plan, as one changeset through the api (live to anyone with
 // the tab open). Card types are named as everywhere else.
+import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import type { ApiClient } from '@liveworkspace/api-client';
 import {
   CLIENT_HEADER,
@@ -54,7 +55,10 @@ export async function addBoard(
       readPlanState(api, projectId),
     ]);
     const first = [...project.tabs].sort((a, b) => a.orderIndex - b.orderIndex)[0];
-    const tabId = input.tabId ?? state.plan.boards[0]?.tabId ?? first?.id;
+    // A tab by its id, or by a name one tab alone has (@liveworkspace/agent-verbs/tab-named).
+    const tabId = input.tabId
+      ? (tabIdNamed(project.tabs, input.tabId) ?? input.tabId)
+      : (state.plan.boards[0]?.tabId ?? first?.id);
     if (!tabId) return { ok: false, code: 'tab_unknown', message: 'That plan has no tabs.' };
     if (!project.tabs.some((t) => t.id === tabId))
       return {

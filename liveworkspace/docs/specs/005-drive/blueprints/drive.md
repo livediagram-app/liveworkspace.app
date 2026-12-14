@@ -33,13 +33,14 @@ Scope, by file:
 | `liveworkspace/apps/drive/src/mirror/inbound.ts`        | `readChanges`, `applyInbound`, `adoptExisting`                                                                               |
 | `liveworkspace/apps/drive/src/mirror/outbound.ts`       | `runOutbound`, `isRunFatal`                                                                                                  |
 | `liveworkspace/apps/drive/src/mirror/meter.ts`          | `SubrequestMeter`, `BudgetSpent`, `meteredFetch`, `meteredDoors`                                                             |
-| `liveworkspace/apps/drive/src/mirror/answers.ts`        | `connectionAnswer`, `marksAnswer`                                                                                            |
+| `liveworkspace/apps/drive/src/mirror/answers.ts`        | `connectionAnswer`, `marksAnswer`, `pendingOf` (what the next pass will write)                                               |
 | `liveworkspace/apps/drive/src/mirror/store.ts`          | `MirrorStore`: the object's SQLite                                                                                           |
 | `packages/drive/src/constants.ts`                       | Every timing and size; `appProperties` keys; `isDriveId`; `driveRootName`                                                    |
 | `packages/drive/src/formats.ts`                         | `APP_FILE_FORMATS`, `driveFileName`, `stripDriveName`, `formatOfMime`, `formatOfKind`                                        |
 | `packages/drive/src/backoff.ts`                         | `backoffHit`, `writeIntervalMs`, `fallbackCheckMs`                                                                           |
 | `packages/drive/src/wire.ts`                            | `DRIVE_API_PATH`, every answer type, `DriveErrorCode`                                                                        |
 | `packages/drive/src/client.ts`                          | `createDriveClient` for the browser, the connect URL, `parseDriveOpenState`                                                  |
+| `packages/explorer/src/drive/*`                         | The Explorer's side: `useDriveSync` (the one read), `itemDriveState`, the marks, `DriveSyncButton`, `DriveSyncPill`          |
 | `packages/drive/src/plan/*`                             | `buildSnapshot`, `planInbound`, `planAdoption`, `orderChanges`, `planOutbound`: pure planners                                |
 | `packages/drive/src/server/*`                           | Google OAuth, the Drive REST client, sealing, the consent `state`                                                            |
 
@@ -100,8 +101,12 @@ Scopes: `drive.file` and `drive.install`.
    the next one reads whole again. Otherwise, with a kept picture whose whole read is under `DRIVE_PICTURE_FULL_MS` (10 min) old and
    not marked stale, `changedSince(readAt - DRIVE_PICTURE_SLACK_MS)`: the live items changed since (`since`), every
    folder and the whole Trash, merged over the kept picture: items now in the Trash leave the live list, changed ones
-   replace theirs, each that left the Trash is `readItem` (live again, or gone). More than
-   `DRIVE_PICTURE_RECHECKS_MAX` (10) left the Trash, or a kept item's folder is gone: a whole read instead. Every
+   replace theirs, each that left the Trash is `readItem` (live again, or gone), and so is each id the index's signal
+   named (`drive_picture_rechecks`: moved, or deleted for good while live) and the read did not already bring (live
+   and theirs: its new place; else it leaves the picture). Those read are dropped once the picture is kept (by id
+   and signal time, so one signalled again meanwhile stays), and a whole read drops every id signalled before it
+   began. More than `DRIVE_PICTURE_RECHECKS_MAX` (10) to read on their own, or a kept item's folder is gone: a whole
+   read instead. Every
    picture read is kept (`drive_picture`, only the rows that differ written) with its `readAt` and `fullAt`
    (`drive_picture_state`); any write the mirror makes to the index marks it stale (`fullAt` 0) and drops a whole read
    in progress, so the next read, the re-read in step 9 among them, is whole and starts afresh. `runPass` notes the
@@ -114,7 +119,8 @@ Scopes: `drive.file` and `drive.install`.
    continue in 1 s (the write interval once stalled, below), no outbound.
 9. Re-read the picture if anything was adopted or applied; `noteSeen` each item's `updatedAt`.
 10. `planOutbound(snapshot, { now, flush, writeIntervalMs })`; `runOutbound` up to `DRIVE_PASS_MAX_WRITES` (40), each
-    op needing 6 subrequests of headroom.
+    op needing 6 subrequests of headroom. A move into a folder with no row yet (one this pass creates) is planned
+    with `move: true`; each op resolves its Drive parent when it runs, after the folder creates.
 11. Store progress, `status: 'ok'`, `lastPassAt`; when finished, `lastSyncedAt` and `flushNext: false`.
 
 Failures (`failed`): `PassAborted` stops; `BudgetSpent` continues in 1 s; `NeedsReconnect` stops; a Drive rate limit
@@ -126,7 +132,9 @@ The soonest of: `lastPassAt` + the fallback check (6 h with a live channel, 30 m
 up to 6 h); a failure's `retryAt`; `now + 1 s` for more, or `now` + the write interval for more after
 `DRIVE_PASS_STALLS_MAX` (3) stalled passes in a row; the plan's `nextDueAt`; the channel's renewal (expiry minus
 24 h) when still ahead, never sooner than a second from now (`roomAlarmAt`, `@liveworkspace/api-kit/room-alarm`). An
-earlier alarm already set stands. `signal` sets `now + 30 s` unless sooner is set; `check`
+earlier alarm already set stands. `signal` sets `now + 30 s` unless sooner is set, first keeping the signal's
+`itemIds` (`addPictureRechecks`, at most `DRIVE_PICTURE_RECHECKS_MAX + 1` rows) or, for `full`, marking the kept
+picture stale; `check`
 sets `now` with `flushNext` unless syncing or a pass ended within 30 s.
 
 A pass that ends with more to do is `stalled` when it moved nothing on: no row recorded or dropped (`PassState.writes`),
@@ -160,6 +168,16 @@ is `import/shared`; another `lwOrigin` is `import/other_environment`; a row nami
 person's own live item with a URL is `open`, else `import/shared`. `importCopy` downloads at most 32 MiB, checks the
 envelope's `kind`, and calls the app's import door with `{ owner, folderId: null, name, file }`.
 
+### The wait screens (the site's `/drive/*` pages)
+
+`lib/drive/progress.ts` holds each wait screen's steps (`connectSteps`, `openSteps`, `importSteps`), what each step
+shows from where the screen is (`stepStates`: done, now, slow, fail, next, leaving) and `DRIVE_SLOW_STEP_MS`.
+`components/drive/DriveProgress.tsx` draws one: `DriveStage` (the picture, laid out in pixels from the card's
+measured width, an SVG of links under HTML discs and prisms) and `DriveSteps` (the checklist). Each page keeps a
+`WaitAt` (`{ at, status }`) that moves only in a call's `.then`; `useSlow` flips `run` to `slow` after 8 s on the same
+step and is reset by any move. `app/drive/drive-motion.css` (a content stylesheet in the motion budget) holds the
+flowing dashes and the breathing ring, still under `prefers-reduced-motion`.
+
 ## Interfaces and contracts
 
 Every answer is JSON with `Cache-Control: private, no-store`; errors are `{ error: DriveErrorCode }` with
@@ -181,7 +199,7 @@ name an app door under Drive's path (`Delete.Drive.App.People`), never an id.
 | `POST account-switch`   |                            | the connection; `404` none or expired                                                                                                                                        |
 | `DELETE account-switch` |                            | `204`                                                                                                                                                                        |
 | `POST check`            |                            | the connection; `404 not_connected`                                                                                                                                          |
-| `GET marks`             |                            | `{ marks: [{ id, kind, state, notice }] }`                                                                                                                                   |
+| `GET marks`             |                            | `{ marks: [{ id, kind, state, notice, uploadedAt }], syncing, nextPassAt, lastSyncedAt, pending: [{ id, app, name, change }], pendingTotal }` (`pendingOf`)                  |
 | `POST picker-token`     |                            | `{ accessToken, expiresAt }`; `404`, `409`, `429` (10 a minute), `502`                                                                                                       |
 | `POST adopt`            | `{ folderId, itemId? }`    | `204`; `400` not a folder; `404`; `409`; `502`                                                                                                                               |
 | `POST open`             | `{ fileId, resourceKey? }` | `DriveOpenAnswer`: `open`, `import` (`copy`, `shared`, `other_environment`), `not_ours`, `allow_access`                                                                      |
@@ -191,11 +209,11 @@ A route but `config` answers `503` when not configured, then `401` without an ac
 
 ### Service routes
 
-| Route                              | Caller   | Auth                        | Answers                                                                                    |
-| ---------------------------------- | -------- | --------------------------- | ------------------------------------------------------------------------------------------ |
-| `POST /api/drive/push`             | Google   | `X-Goog-Channel-Token`      | always `200` at once (unconfigured too); `sync` ignored; a bad token logged; else `signal` |
-| `POST /app/changes` `{ personId }` | index    | `Bearer DRIVE_KEY_INDEX`    | `204` after `signal`; `400`; `401`                                                         |
-| `DELETE /app/people/:personId`     | accounts | `Bearer DRIVE_KEY_ACCOUNTS` | `204` disconnected; `404` none                                                             |
+| Route                                               | Caller   | Auth                        | Answers                                                                                    |
+| --------------------------------------------------- | -------- | --------------------------- | ------------------------------------------------------------------------------------------ |
+| `POST /api/drive/push`                              | Google   | `X-Goog-Channel-Token`      | always `200` at once (unconfigured too); `sync` ignored; a bad token logged; else `signal` |
+| `POST /app/changes` `{ personId, itemIds?, full? }` | index    | `Bearer DRIVE_KEY_INDEX`    | `204` after `signal` (ids that aren't ids ignored); `400`; `401`                           |
+| `DELETE /app/people/:personId`                      | accounts | `Bearer DRIVE_KEY_ACCOUNTS` | `204` disconnected; `404` none                                                             |
 
 ### Calls out
 
@@ -212,15 +230,16 @@ A route but `config` answers `503` when not configured, then `401` without an ac
 The object's SQLite (`new_sqlite_classes = ["DriveMirror"]`, migration `v1`), made on first write; reads check
 `sqlite_master` first, so a signal for someone not connected writes nothing.
 
-| Table                 | Key              | Columns                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| --------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `drive_connection`    | `id = 1` (CHECK) | `person_id`, `sealed_refresh`, `google_account`, `connected_at`, `status`, `root_id`, `root_name`, `page_token`, `pending_sealed`, `pending_account`, `pending_until`, `channel_id`, `channel_resource`, `channel_expires_at`, `channel_failed_at`, `backoff_level` (0), `backoff_error_at`, `last_pass_at`, `last_synced_at`, `syncing` (0), `progress_done`, `progress_total`, `flush_next` (0), `picker_window_start`, `picker_count` (0) |
-| `drive_items`         | `(kind, id)`     | `app`, `drive_file_id` UNIQUE, `name`, `parent_id`, `trashed`, `md5`, `head_revision_id`, `local_name`, `mirrored_updated_at`, `content_written_at`, `notice`, `notice_parent_id`, `seen_updated_at`                                                                                                                                                                                                                                         |
-| `drive_failures`      | `id`             | `at`                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `drive_picture`       | `id`             | `app`, `name`, `folder_id`, `updated_at`, `created_at`, `trashed_at` (null: live): the last picture read                                                                                                                                                                                                                                                                                                                                     |
-| `drive_picture_state` | `id = 1` (CHECK) | `read_at`, `full_at` (0: stale, the next read is whole)                                                                                                                                                                                                                                                                                                                                                                                      |
-| `drive_picture_read`  | `id = 1` (CHECK) | `started_at`, `items_cursor`, `items_done`, `folders_cursor`, `folders_done`, `trash_cursor`, `trash_done`: a whole read in progress (none: none)                                                                                                                                                                                                                                                                                            |
-| `drive_picture_next`  | `list`, `id`     | `row` (the row as JSON): the pages a whole read in progress has read so far, by list (`items`, `folders`, `trash`)                                                                                                                                                                                                                                                                                                                           |
+| Table                    | Key              | Columns                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drive_connection`       | `id = 1` (CHECK) | `person_id`, `sealed_refresh`, `google_account`, `connected_at`, `status`, `root_id`, `root_name`, `page_token`, `pending_sealed`, `pending_account`, `pending_until`, `channel_id`, `channel_resource`, `channel_expires_at`, `channel_failed_at`, `backoff_level` (0), `backoff_error_at`, `last_pass_at`, `last_synced_at`, `syncing` (0), `progress_done`, `progress_total`, `flush_next` (0), `picker_window_start`, `picker_count` (0) |
+| `drive_items`            | `(kind, id)`     | `app`, `drive_file_id` UNIQUE, `name`, `parent_id`, `trashed`, `md5`, `head_revision_id`, `local_name`, `mirrored_updated_at`, `content_written_at`, `notice`, `notice_parent_id`, `seen_updated_at`                                                                                                                                                                                                                                         |
+| `drive_failures`         | `id`             | `at`                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `drive_picture`          | `id`             | `app`, `name`, `folder_id`, `updated_at`, `created_at`, `trashed_at` (null: live): the last picture read                                                                                                                                                                                                                                                                                                                                     |
+| `drive_picture_state`    | `id = 1` (CHECK) | `read_at`, `full_at` (0: stale, the next read is whole)                                                                                                                                                                                                                                                                                                                                                                                      |
+| `drive_picture_read`     | `id = 1` (CHECK) | `started_at`, `items_cursor`, `items_done`, `folders_cursor`, `folders_done`, `trash_cursor`, `trash_done`: a whole read in progress (none: none)                                                                                                                                                                                                                                                                                            |
+| `drive_picture_next`     | `list`, `id`     | `row` (the row as JSON): the pages a whole read in progress has read so far, by list (`items`, `folders`, `trash`)                                                                                                                                                                                                                                                                                                                           |
+| `drive_picture_rechecks` | `id`             | `at` (when the signal came): an item the index's signal named, moved or deleted for good, which the next read takes in on its own (at most 11 rows)                                                                                                                                                                                                                                                                                          |
 
 `putRow` first deletes any other row naming the same Drive file. The alarm is the object's one alarm. The access token
 lives only in memory. Sealed tokens are `v1.<iv>.<ciphertext>`, AES-GCM under `DRIVE_TOKEN_KEY`, a 12-byte IV, the
@@ -277,18 +296,20 @@ Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `
 
 ## Testing
 
-| Test                                                                        | Pins                                                                                                                            |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/drive/src/routes.test.ts` (15)                                        | config off and on; who may call; connecting through the routes; Google's push; open and import; the index's and accounts' calls |
-| `apps/drive/src/mirror/mirror.test.ts` (19)                                 | connecting; another Google account; disconnecting; Check now; the Picker's token; marks; adopting a folder; Open with           |
-| `apps/drive/src/mirror/pass.test.ts` (21)                                   | the first mirror; the root; outbound; inbound; cadence                                                                          |
-| `apps/drive/src/mirror/budget.test.ts` (7)                                  | a burst of Drive-side changes stays in budget; the meter; a pass that makes no progress slows to the write interval             |
-| `apps/drive/src/consent.test.ts` (3)                                        | `safeReturnTo`; the channel token                                                                                               |
-| `packages/drive/src/plan/plan-inbound.test.ts` (53)                         | items, folders, unrecorded files, adoption, change order                                                                        |
-| `packages/drive/src/plan/plan-outbound.test.ts` (30)                        | first mirror, folders, items, contents and the write interval, items leaving, order                                             |
-| `packages/drive/src/plan/snapshot.test.ts` (6)                              | the snapshot                                                                                                                    |
-| `packages/drive/src/server/*.test.ts` (59)                                  | sealing, state, the Drive client and channels, OAuth calls and their timeout                                                    |
-| `packages/drive/src/{backoff,base64,client,constants,formats}.test.ts` (44) | back-off, base64, the browser client, the cadence, formats and names                                                            |
+| Test                                                                            | Pins                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/drive/src/routes.test.ts` (21)                                            | config off and on; who may call; connecting through the routes; Google's push; open and import; the index's and accounts' calls                                                                                      |
+| `apps/drive/src/mirror/mirror.test.ts` (20)                                     | connecting; another Google account; disconnecting; Check now; the Picker's token; marks; adopting a folder; Open with                                                                                                |
+| `apps/drive/src/mirror/pass.test.ts` (23)                                       | the first mirror; the root; outbound; inbound; cadence                                                                                                                                                               |
+| `apps/drive/src/mirror/budget.test.ts` (8)                                      | a burst of Drive-side changes stays in budget; the meter; a pass that makes no progress slows to the write interval                                                                                                  |
+| `apps/drive/src/mirror/picture.test.ts` (20)                                    | the kept picture: what changed between whole reads, the items a signal names (moves, moves into and out of a team, deletes for good) on the next pass, a burst of moves in one pass, whole reads over several passes |
+| `apps/drive/src/consent.test.ts` (3)                                            | `safeReturnTo`; the channel token                                                                                                                                                                                    |
+| `packages/drive/src/plan/plan-inbound.test.ts` (53)                             | items, folders, unrecorded files, adoption, change order                                                                                                                                                             |
+| `packages/drive/src/plan/plan-outbound.test.ts` (31)                            | first mirror, folders, items, contents and the write interval, items leaving, order                                                                                                                                  |
+| `packages/drive/src/plan/snapshot.test.ts` (6)                                  | the snapshot                                                                                                                                                                                                         |
+| `packages/drive/src/server/*.test.ts` (59)                                      | sealing, state, the Drive client and channels, OAuth calls and their timeout                                                                                                                                         |
+| `packages/drive/src/{backoff,base64,client,constants,formats}.test.ts` (44)     | back-off, base64, the browser client, the cadence, formats and names                                                                                                                                                 |
+| `apps/site/lib/drive/progress.test.ts`, `apps/site/components/drive/*.test.tsx` | each wait screen's steps, their states, slow after 8 s, the way back, every answer's screen                                                                                                                          |
 
 ## Constants and configuration
 
@@ -310,6 +331,7 @@ Every line is `drive: <step>` with ids. `driveLog`: `route <name>`, `connect`, `
 | `DRIVE_CHANGES_PAGE_SIZE`                      | 1000             | `listChanges`                          |
 | `DRIVE_BACKOFF_CALM_MS` / `_MAX_LEVEL`         | 1 h / 5          | back-off                               |
 | `DRIVE_TOKEN_RENEW_BEFORE_MS`                  | 1 min            | `TokenSource`                          |
+| `DRIVE_SLOW_STEP_MS`                           | 8 s              | a wait screen's slow line              |
 | `DRIVE_CHANNEL_TTL_MS` / `_RENEW_BEFORE_MS`    | 7 d / 24 h       | the push channel                       |
 | `DRIVE_MULTIPART_MAX_BYTES`                    | 5 MiB            | uploads                                |
 | `DRIVE_IMPORT_MAX_BYTES`                       | 32 MiB           | import                                 |

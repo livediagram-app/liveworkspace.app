@@ -4,7 +4,7 @@
 // it names the open item to the chips' store (read once, then on the room's word only) and opens the picker when a
 // menu asks (send-to-plan-entry.ts). Nothing at all for a session that cannot send (Offline, an embed, Community, a
 // guest): no read, no chips, no picker. The picker's code loads on its first open.
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { App, ShareAccess } from '@liveworkspace/index-client';
 import { setSendSource } from './send-store';
 import { onSendToPlan, setSendHere, type SendRequest } from './send-to-plan-entry';
@@ -103,11 +103,17 @@ function SendPickers({
   const [wordsRequest, setWordsRequest] = useState<KnowledgeWords | null>(null);
   const live = enabled && itemId ? itemId : null;
   const code = share?.code ?? null;
+  // A password-protected link's password, sent with each read as the session's other reads send it.
+  const password = share?.password ?? null;
+  const access = useMemo(
+    () => (code ? (password ? { code, password } : { code }) : null),
+    [code, password],
+  );
 
   useEffect(() => {
-    setSendSource(live, code ? { code } : null);
+    setSendSource(live, access);
     return () => setSendSource(null);
-  }, [live, code]);
+  }, [live, access]);
 
   useEffect(() => {
     if (!live) return undefined;
@@ -120,9 +126,9 @@ function SendPickers({
   // The diagram chips' read, only for an app that drafts diagrams.
   const diagramLive = live && diagram ? live : null;
   useEffect(() => {
-    setDiagramSendSource(diagramLive, code ? { code } : null);
+    setDiagramSendSource(diagramLive, access);
     return () => setDiagramSendSource(null);
-  }, [diagramLive, code]);
+  }, [diagramLive, access]);
 
   useEffect(() => {
     if (!live || !diagram) return undefined;
@@ -137,9 +143,9 @@ function SendPickers({
   // Send to Knowledge Base's sends from here, for the chips, and the picker's entries, for an app that summarises.
   const knowledgeLive = live && knowledge ? live : null;
   useEffect(() => {
-    setKnowledgeSendSource(knowledgeLive, code ? { code } : null);
+    setKnowledgeSendSource(knowledgeLive, access);
     return () => setKnowledgeSendSource(null);
-  }, [knowledgeLive, code]);
+  }, [knowledgeLive, access]);
 
   useEffect(() => {
     if (!live || !knowledge) return undefined;
@@ -157,9 +163,9 @@ function SendPickers({
   // A knowledgebase's pages show the Sent From chips of what other apps sent to it.
   const receivedLive = live && app === 'liveknowledge' ? live : null;
   useEffect(() => {
-    setKnowledgeReceivedSource(receivedLive, code ? { code } : null);
+    setKnowledgeReceivedSource(receivedLive, access);
     return () => setKnowledgeReceivedSource(null);
-  }, [receivedLive, code]);
+  }, [receivedLive, access]);
 
   if (live && wordsRequest)
     return (

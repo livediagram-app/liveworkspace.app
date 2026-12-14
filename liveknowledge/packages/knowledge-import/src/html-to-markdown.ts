@@ -41,6 +41,23 @@ const MACRO_WORDS: [suffix: string, word: string][] = [
 
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
+// A page's text is text, never Markdown: the characters that would mark it are escaped (`__init__`, `[draft]`, `C:\`),
+// and a line opening as a heading, quote, list item or divider (`# of users`, `2. Second option`, `- not a list`) is
+// escaped there, as the article writer does. Unescaped, the words were read again as marks and lost.
+const escapeText = (text: string): string => text.replace(/[\\`*_~[\]]/g, '\\$&');
+const escapeLineStart = (line: string): string =>
+  line.replace(/^([#>+-]|\d+(?=[.)]))/, (mark: string) =>
+    /\d/.test(mark) ? `${mark}\\` : `\\${mark}`,
+  );
+
+/** A code span round `text`: one more backtick than its longest run, padded when it starts or ends with one. */
+function codeSpan(text: string): string {
+  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const ticks = '`'.repeat(longest + 1);
+  const pad = text.startsWith('`') || text.endsWith('`') ? ' ' : '';
+  return `${ticks}${pad}${text}${pad}${ticks}`;
+}
+
 /** An address as a Markdown link target: nothing in it can end the target early. */
 const encodeTarget = (address: string): string =>
   address
@@ -53,7 +70,7 @@ const encodeTarget = (address: string): string =>
 const isElement = (node: Node): node is Element => node.nodeType === 1;
 
 function inline(node: Node): string {
-  if (node.nodeType === 3) return node.nodeValue!.replace(/\s+/g, ' ');
+  if (node.nodeType === 3) return escapeText(node.nodeValue!.replace(/\s+/g, ' '));
   if (!isElement(node) || IGNORED.has(node.tagName)) return '';
   const tag = node.tagName;
   const inner = (): string => [...node.childNodes].map(inline).join('');
@@ -66,18 +83,26 @@ function inline(node: Node): string {
     return `![${alt.replace(/[[\]]/g, '')}](${encodeTarget(address)})`;
   }
   if (tag === 'A') {
-    const text = squash(inner()).replace(/[[\]]/g, '');
+    // The words' own brackets are escaped (escapeText) and stay, as the scan reads them; only markup's (a picture
+    // inside the link) would end the words early.
+    const text = squash(inner()).replace(/(?<!\\)[[\]]/g, '');
     const address = node.getAttribute('href');
     const mention =
       node.classList.contains('user-mention') || node.classList.contains('confluence-userlink');
     if (!address || mention || text === '') return text;
     return `[${text}](${encodeTarget(address)})`;
   }
-  if (tag === 'CODE' || tag === 'TT') return `\`${squash(node.textContent)}\``;
+  if (tag === 'CODE' || tag === 'TT') {
+    const code = squash(node.textContent);
+    return code === '' ? '' : codeSpan(code);
+  }
   const mark = MARKS[tag];
   if (mark) {
-    const text = squash(inner());
-    return text === '' ? '' : `${mark}${text}${mark}`;
+    // A space at a mark's edge stays outside it (`Status:<strong> Done</strong>` keeps its space).
+    const raw = inner();
+    const text = squash(raw);
+    if (text === '') return raw === '' ? '' : ' ';
+    return `${/^\s/.test(raw) ? ' ' : ''}${mark}${text}${mark}${/\s$/.test(raw) ? ' ' : ''}`;
   }
   // A block inside a line (a paragraph in a list item or a table cell): its text, set apart.
   return tag === 'P' || tag === 'LI' || CONTAINERS.has(tag) ? ` ${inner()} ` : inner();
@@ -117,10 +142,15 @@ function list(el: Element, depth: number): string[] {
   return lines;
 }
 
+// A cell's Markdown with its bars escaped, as the article writer does (`cellMarkdown` in packages/article): the
+// reader takes every `\|` as a literal bar and splits only on the others. A backslash is never escaped here:
+// text's backslashes are escaped already (escapeText), and a code span's are literal and must stay one.
+const cellMarkdown = (markdown: string): string => markdown.split('|').join('\\|');
+
 function table(el: Element): string {
   const rows = [...el.querySelectorAll('tr')]
     .filter((row) => row.closest('table') === el)
-    .map((row) => [...row.children].map((cell) => squash(inline(cell)).replace(/[\\|]/g, '\\$&')));
+    .map((row) => [...row.children].map((cell) => cellMarkdown(squash(inline(cell)))));
   const width = Math.max(0, ...rows.map((row) => row.length));
   if (width === 0) return '';
   const line = (row: string[]): string =>
@@ -165,7 +195,7 @@ function blocksOf(el: Element): string[] {
     if (block !== '') blocks.push(block);
   };
   const flush = (): void => {
-    push(squash(run));
+    push(escapeLineStart(squash(run)));
     run = '';
   };
   for (const child of el.childNodes) {
@@ -185,7 +215,8 @@ function blocksOf(el: Element): string[] {
     if (heading) {
       const text = squash([...child.childNodes].map(inline).join(''));
       push(text === '' ? '' : `${'#'.repeat(Number(heading[1]))} ${text}`);
-    } else if (tag === 'P') push(squash([...child.childNodes].map(inline).join('')));
+    } else if (tag === 'P')
+      push(escapeLineStart(squash([...child.childNodes].map(inline).join(''))));
     else if (tag === 'PRE') push(fence(child));
     else if (tag === 'UL' || tag === 'OL') push(list(child, 0).join('\n'));
     else if (tag === 'TABLE') push(table(child));

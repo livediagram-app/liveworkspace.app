@@ -54,8 +54,10 @@ an identifier of this feature.
   `403 publishing_unavailable` when it is false, the state read says `offered`, and the editor's menu row reads
   `offered`. How many an owner publishes is the tier's count (P28 to P30, P37 and P38), never this check.
 - **P2 Who.** The Editor's routes need `grant.role === 'edit'` on the whole knowledgebase (`tabScope === null`), an
-  account (`accountUserId`), and no API token (`403 needs_a_person`). Everyone else: `403 forbidden`. A Community
-  visit's grant is `view`, so it is refused too.
+  account (`accountUserId`), no API token (`403 needs_a_person`), and the caller's own access (`directlyHeld`): a
+  grant the index signed with no share link (`shareCode === null`), or the account is the owner of a personal
+  knowledgebase, or its token's teams hold the knowledgebase's team. Everyone else, an Editor's share link included:
+  `403 forbidden`. A Community visit's grant is `view`, so it is refused too.
 - **P3 States.** Not published (no `published_site` row) and Published (one row, id 1). Publish moves either to
   Published; Unpublish moves Published to Not published. There is no draft of a site.
 - **P4 What goes public** (`publishableScope(tabs, root)`): the pages under `root` (the root included; all pages for
@@ -307,6 +309,8 @@ table_info` before its `ALTER`, as V15 does. Every site there before reads NULL:
 - **P19** A refresh that throws answers the snapshot as it stands (logged `[publishing] refresh_failed`); the next
   read tries again.
 - **P20** A registry record whose knowledgebase holds no site (unpublished from elsewhere, deleted) reads `404`.
+- **P20a** A knowledgebase put away (in the Trash or archived, as its room heard from the index's standing call) reads
+  `404` on every public read, pictures included, before the snapshot is touched; its site comes back with a restore.
 - **P21** The purge after Publish, an update and Unpublish is best effort: a failed `cache.delete` is logged and the
   60 second lifetime bounds the rest. It names every page's pictures too (`/kb/<site>/media/<id>`).
 

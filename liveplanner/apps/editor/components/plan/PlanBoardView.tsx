@@ -30,7 +30,7 @@ import {
 import { useCanvasBranchColours, useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { usePlanBoardDrop } from '@/hooks/plan/usePlanBoardDrop';
 import { useBoardCsv } from '@/hooks/plan/useBoardCsv';
-import { cellStatus, laneMove } from './plan-board-moves';
+import { laneMove, newCardStatus } from './plan-board-moves';
 import { boardColumnTemplate } from './plan-board-columns';
 import { useBoardCollapsed } from '@/hooks/plan/useBoardCollapsed';
 import { centreCardColumn, shownQuick } from './phone-board';
@@ -428,7 +428,7 @@ export function PlanBoardView({
         id,
         type,
         fields: { ...fields, ...(withLanes ? laneMove(lane).set : {}) },
-        status: cellStatus(setup, status, lane),
+        status: newCardStatus(setup, status, lane),
         after: after ?? cell[cell.length - 1]?.id ?? null,
         // Every card the box makes from a template counts it as used (item-types.md "Telemetry").
         ...(template ? { template } : {}),

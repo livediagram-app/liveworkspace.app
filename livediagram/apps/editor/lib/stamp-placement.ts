@@ -2,6 +2,7 @@ import {
   ES_LANES,
   eventStormingNoteSize,
   isEventStormingTab,
+  layerSnapTargets,
   type Tab,
 } from '@livediagram/document';
 import type { PendingDraw } from '@/lib/draw-mode';
@@ -48,7 +49,9 @@ export function stampPlacement(
     canvasX,
     canvasY,
     ...size,
-    elements: board.elements,
+    // The ghost and the drop line up with what is shown: never a hidden layer, a locked one still
+    // (docs/specs/006-document/layers.md "Snapping").
+    elements: layerSnapTargets(board.elements, board.layers),
     timeline: isEventStormingTab(board) ? ES_LANES : null,
     laneHeld: held,
   });

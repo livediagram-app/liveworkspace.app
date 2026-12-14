@@ -411,7 +411,7 @@ From the root `package.json`:
 
 Inspector ports, one per Worker when each runs alone: 9130 accounts, 9131 telemetry, 9132 community, 9133 media, 9134 index, 9135 status, 9136 drive, 9138 subscription. Status runs with `--test-scheduled`, `ENVIRONMENT=development` and `PLATFORM_ORIGIN=http://localhost:3000`; accounts with `--local-upstream localhost:3000`.
 
-### One process (`packages/local-workers`)
+### One process (`liveworkspace/packages/local-workers`)
 
 `dev:workspace` sets `LOCAL_WORKERS=workspace` (the one group, `groups.mjs`) and turbo runs
 `@liveworkspace/local-workers`' `dev` beside the site and the help centre; turbo passes the variable through (`turbo.json`).

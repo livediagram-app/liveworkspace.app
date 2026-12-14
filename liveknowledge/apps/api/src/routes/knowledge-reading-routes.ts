@@ -32,6 +32,7 @@ import {
 } from '../knowledge/page-reading';
 import { audienceOf, namesOf } from '../knowledge/reading-people';
 import { remindedOf, remindReaders } from '../knowledge/reading-remind';
+import { seerFor } from '../knowledge/viewer-people';
 import { getParticipant } from '../person/profiles';
 import { json, methodNotAllowed } from '../responses';
 import type { DocumentDTO } from '../types';
@@ -108,6 +109,11 @@ const personOf = (ctx: DocumentRouteContext): string | null => {
   return person && isAccountId(person) && readerOf(ctx).kind === 'person' ? person : null;
 };
 
+/** An Editor of the whole knowledgebase: a link confined to one page manages no Required Reading, whatever its role
+ *  (required-reading.md "Share roles": a signed-in link visitor neither sees who has read, reminds nor requires). */
+const managesReading = (person: string | null, grant: DocumentAccess): person is string =>
+  person !== null && grant.role === 'edit' && grant.tabScope === null;
+
 const ownerOfPage = (document: DocumentDTO, tab: string) =>
   parseKnowledgeFields(document.tabs.find((t) => t.id === tab)?.knowledge).owner;
 
@@ -120,7 +126,7 @@ async function answerOf(
   requirement: Requirement | null,
 ): Promise<PageReadingResponse> {
   const person = personOf(ctx);
-  const manages = person !== null && grant.role === 'edit';
+  const manages = managesReading(person, grant);
   const sees = manages || (person !== null && ownerOfPage(document, tab) === person);
   const email = emailEnabled(ctx.env);
   if (!requirement)
@@ -156,12 +162,14 @@ async function answerOf(
     namesOf(ctx.env, listed, audience),
     remindedOf(ctx.env, tab),
   ]);
+  // A Viewer who owns the page reads names, never other people's ids (share-roles.md "Ids a Viewer sees").
+  const see = manages ? null : seerFor(grant.role, person, document.id);
   answer.people = listed.map((id): PageReadingPerson => {
     const read = confirmations.get(id);
     const remind = reminded.get(id);
     const named = names.get(id);
     return {
-      id,
+      id: see ? see(id) : id,
       name: named?.name ?? 'Someone',
       ...(named?.color ? { color: named.color } : {}),
       ...(read !== undefined ? { readAt: read } : {}),
@@ -227,7 +235,7 @@ export async function handlePageReading(
   }
   if (action === 'remind') {
     const owner = person !== null && ownerOfPage(document, tab) === person;
-    if (!person || (grant.role !== 'edit' && !owner)) return refused('forbidden');
+    if (!person || (!managesReading(person, grant) && !owner)) return refused('forbidden');
     if (!requirement) return refused('not_required');
     const pending = await pendingOf(ctx, document, tab, requirement);
     const title = document.tabs.find((t) => t.id === tab)?.name ?? '';
@@ -235,7 +243,7 @@ export async function handlePageReading(
     return json(await remindReaders(env, document, { tab, title }, pending, from, now));
   }
   // Requiring, changing, stopping and asking again: an Editor's, in person.
-  if (!person || grant.role !== 'edit') return refused('forbidden');
+  if (!managesReading(person, grant)) return refused('forbidden');
   if (!rate.take(`${document.id}\u0000${person}`, now)) return refused('reading_too_fast');
   if (action === 'again') {
     if (!requirement) return refused('not_required');

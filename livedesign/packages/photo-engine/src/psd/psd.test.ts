@@ -230,6 +230,68 @@ describe('PSD and photos', () => {
     expect(tilesFor(1000, 600)).toBe(4);
   });
 
+  // An adjustment's blend mode is part of what it makes of the layers under it (photo-pages.md "Photo export": the
+  // file looks the same): the picture written carries it, so the layer goes in as Normal.
+  it('saves an adjustment with its blend mode as it looks', () => {
+    const base = TiledRaster.fromRaster(solidRaster(2, 2, [200, 60, 30, 255]));
+    const lookup: PixelsLookup = { layer: () => base, mask: () => undefined };
+    const photo: Photo = {
+      width: 2,
+      height: 2,
+      layers: [
+        { id: 'ly-00000021', name: 'Base', layerKind: 'pixel', pixels: { tiles: {} } },
+        {
+          id: 'ly-00000022',
+          name: 'Invert',
+          layerKind: 'adjustment',
+          blend: 'multiply',
+          adjustment: { id: 'invert', params: {} },
+        },
+      ],
+    };
+    const again = photoFromPsd(readPsd(writePsd(psdFromPhoto(photo, lookup))));
+    const want = compositeAll(photo, lookup);
+    const got = compositeAll(again.photo, {
+      layer: (id) => again.pixels.layers.get(id),
+      mask: (id) => again.pixels.masks.get(id),
+    });
+    for (let i = 0; i < want.data.length; i++)
+      expect(Math.abs(want.data[i]! - got.data[i]!)).toBeLessThanOrEqual(2);
+  });
+
+  // A pixel layer's effects are drawn into the picture written, as a fill or text layer's are (photo-pages.md
+  // "Photo export": the file looks the same).
+  it('saves a pixel layer with its effects as it looks', () => {
+    const red = TiledRaster.fromRaster(solidRaster(2, 2, [220, 20, 20, 255]));
+    const lookup: PixelsLookup = { layer: () => red, mask: () => undefined };
+    const photo: Photo = {
+      width: 4,
+      height: 4,
+      layers: [
+        {
+          id: 'ly-00000031',
+          name: 'Sticker',
+          layerKind: 'pixel',
+          pixels: { tiles: {} },
+          offset: { x: 1, y: 1 },
+          effects: {
+            overlay: { colour: '#0000ff', opacity: 1, blend: 'normal' },
+            stroke: { colour: '#00ff00', size: 1, position: 'outside' },
+          },
+        },
+      ],
+    };
+    const again = photoFromPsd(readPsd(writePsd(psdFromPhoto(photo, lookup))));
+    const want = compositeAll(photo, lookup);
+    const got = compositeAll(again.photo, {
+      layer: (id) => again.pixels.layers.get(id),
+      mask: (id) => again.pixels.masks.get(id),
+    });
+    expect(pixelAt(want, 1, 1)).toEqual([0, 0, 255, 255]);
+    for (let i = 0; i < want.data.length; i++)
+      expect(Math.abs(want.data[i]! - got.data[i]!)).toBeLessThanOrEqual(2);
+  });
+
   it('saves groups and masks', () => {
     const t = TiledRaster.fromRaster(solidRaster(2, 2, [5, 5, 5, 255]));
     const m = new TiledRaster(1, 255);

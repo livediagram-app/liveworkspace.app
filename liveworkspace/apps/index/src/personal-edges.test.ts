@@ -32,7 +32,7 @@ function ctx(
     segments: url.pathname.replace('/api/index/', '').split('/').filter(Boolean),
     caller: {} as never,
     waitUntil: () => {},
-    drive: new Set(),
+    drive: new Map(),
     person,
   };
 }

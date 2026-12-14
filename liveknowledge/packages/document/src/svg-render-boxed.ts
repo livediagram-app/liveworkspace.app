@@ -47,7 +47,7 @@ import {
   svgWrappedLabel,
 } from '@liveworkspace/element-model/svg-render-labels';
 import { textEffectIdPrefix } from '@liveworkspace/element-model/svg-render-text-effects';
-import { svgWordmarkLabel } from './svg-render-wordmark';
+import { svgWordmarkLabel, withLabelDecoration } from './svg-render-wordmark';
 import { hasWordmarkType } from '@liveworkspace/element-model/wordmark';
 import type { BoxedElement } from './index';
 import { shadowFilterId, supportsShadow } from './shadow';
@@ -358,5 +358,5 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
               // At the canvas's weight (export-fidelity.md "A label is set at the canvas's weight").
               label.weight ? { weight: label.weight } : undefined,
             );
-  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr}</g>`;
+  return `<g${opAttr}${rotAttr}${shadowAttr}>${shapeStr}${labelStr && !label?.runs ? withLabelDecoration(labelStr, el) : labelStr}</g>`;
 }

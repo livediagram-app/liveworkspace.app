@@ -38,7 +38,8 @@ tab summaries and the api's rows can all be read by the same functions.
   there, or with an id already there (`unknown_page`). `pageAddRefusal(pages, parent?)` answers the same without
   adding, for a control to disable itself with the reason.
 - **Move:** `withPageMoved(pages, id, { parent?, before? })` moves a page with its subpages under `parent`, before its
-  subpage `before` (last when absent or not a subpage of the target). `pageMoveRefusal` says why not: `own_subtree`
+  subpage `before` (last when absent or not a subpage of the target; `before` the page itself, under its own parent,
+  is where it stands). `pageMoveRefusal` says why not: `own_subtree`
   (under itself or one of its own subpages), `depth_limit` (its deepest subpage would pass 8 levels),
   `unknown_page`. Null when it is already there.
 - **Move Up, Move Down:** `withPageStepped(pages, id, -1 | 1)`, among siblings; null at the first and the last.
@@ -63,7 +64,8 @@ tab summaries and the api's rows can all be read by the same functions.
   hold, so a body save alone would lose a move of a page nobody opened. Each entry of the metadata save's tab list
   therefore carries `parent` (a string, or null at the top level): `metaTabFields` in `useAutosave.ts` (an optional
   dep of the shared `useAutosaveCore`, `packages/workbench`), and `computeTabSaveDiff` counts a changed parent as a
-  change of the list. `PUT /api/documents/:id` writes each moved page's parent into its body
+  change of the list. The unload flush's metadata save sends the same list (`metaTabEntries`, `metaTabFields` in
+  `lib/api/tabs.ts`), so a page moved in the moments before the tab closes is kept too. `PUT /api/documents/:id` writes each moved page's parent into its body
   (`writeTabParents`, `apps/api/src/document-room/page-tree-store.ts`: `json_set` or `json_remove`, the tab's
   revision advanced as a rename advances it). A list whose entries name no parent (an agent's rename, an older
   editor) leaves the tree alone. A loaded page's body save carries the same parent, so the two never disagree.
@@ -108,7 +110,10 @@ judged: a page saved where it already sits is never refused, even in a tree that
 
 Reasons are `PageTreeRefusal`: `page_limit` (a 501st page), `depth_limit` (a page, or the deepest page of a moved
 subtree, below level 8), `own_subtree` (a page under itself or one of its own subpages: a cycle), `unknown_page` (a
-parent that is no page of this knowledgebase, such as a tab of another document, or no id at all). Only a `tab`,
+parent that is no page of this knowledgebase, such as a tab of another document, or no id at all). Every 409 of
+these carries a `message` beside the reason, in words an agent acts on (`pageTreeConflict`,
+`apps/api/src/knowledge/tier-limits.ts`): an agent's `move_page` and `create_page` say it, where they used to say only
+"The api refused it (own_subtree).". Only a `tab`,
 `tab-meta` or `document-meta` op reads the stored tree, so a typing stream costs no read.
 
 A new page whose parent is also new is saved after it: the autosave writes changed pages side by side, so

@@ -203,6 +203,7 @@ export const ORDER: readonly string[] = [
   'canvas/themes/multicolour-themes',
   'collaboration/teams/audit-log',
   'collaboration/teams/organisations',
+  'collaboration/teams/import-people',
   'collaboration/teams/roles-and-invites',
   'collaboration/teams/team-shared-designs',
   'collaboration/sharing/finding-community-documents',

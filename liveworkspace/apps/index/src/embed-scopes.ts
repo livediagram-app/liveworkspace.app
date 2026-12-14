@@ -1,6 +1,6 @@
 // A published knowledgebase's embeds (liveworkspace/docs/specs/004-index/one-explorer-contracts.md, after "A shared
 // tab stays in one scope"; live-embeds.md "Snapshots"): which items, of any app, stand in a host item's own scope, out
-// of the Trash. Two doors ask it:
+// of the Trash and of Archived (an archived file keeps its owner and loses its team, so it would otherwise pass as theirs). Two doors ask it:
 //
 //   POST /app/items/:id/embed-scopes { ids }          the host's app (the knowledgebase), deciding which embeds'
 //                                                     pictures its public pages may show: { items: [{ id, updatedAt }] }
@@ -43,7 +43,7 @@ async function inHostScope(
   // is the team's, not theirs alone).
   const { results } = await env.INDEX_DB.prepare(
     `SELECT id, app, title, updated_at, summary FROM items
-      WHERE id IN (SELECT value FROM json_each(?1)) AND id <> ?2 AND trashed_at IS NULL
+      WHERE id IN (SELECT value FROM json_each(?1)) AND id <> ?2 AND trashed_at IS NULL AND archived_at IS NULL
         AND (CASE WHEN ?3 IS NULL THEN team_id IS NULL AND owner_id = ?4 ELSE team_id = ?3 END)`,
   )
     .bind(JSON.stringify(ids), hostId, host.team_id, host.owner_id)

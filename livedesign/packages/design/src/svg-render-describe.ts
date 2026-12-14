@@ -35,7 +35,11 @@ import { fontSizeFor, labelMaxWidth } from '@liveworkspace/element-model/svg-ren
 import { labelTextScale } from './label-text-scale';
 import { isSelfDrawingShape } from '@liveworkspace/element-model/data-shapes';
 import { isWebComponentShape } from '@liveworkspace/element-model/web-components';
-import type { ExportLabel, ExportRun } from '@liveworkspace/element-model/svg-render-labels';
+import {
+  exportRunDecoration,
+  type ExportLabel,
+  type ExportRun,
+} from '@liveworkspace/element-model/svg-render-labels';
 import { PADDING_PX } from './index';
 import { pageBodyTop } from '@liveworkspace/element-model/svg-render-page';
 import { borderOf } from '@liveworkspace/element-model/svg-render-border';
@@ -45,6 +49,7 @@ import { runFontPx } from '@liveworkspace/model-core/label-font';
 import { resolveStockColours } from '@liveworkspace/element-model/stock-colours';
 import { DEFAULT_BACKGROUND_COLOR } from '@liveworkspace/model-core/canvas-colors';
 import { labelBodyInset } from '@liveworkspace/element-model/label-body';
+import { LABEL_MEDIUM_WEIGHT } from '@liveworkspace/element-model/label-weight';
 
 export const EXPORT_PADDING = 32;
 // A tab that stores no canvas colour is on the Default theme: its light canvas.
@@ -135,12 +140,12 @@ export function exportFontIds(
   tabFont?: string,
   tabFinish?: Finish,
 ): string[] {
-  const boxed = elements.filter((el) => el.type !== 'arrow') as BoxedElement[];
   // What each element letters in when it has no face of its own: the handwriting font under Sketch.
   const finishFonts = elements.map((el) =>
     el.font ? undefined : elementFontId(el, undefined, tabFinish),
   );
-  return fontIdsUsed(boxed, tabFont, finishFonts);
+  // Every element's own face, an arrow's too: its caption letters in it (arrowLabelFontStack).
+  return fontIdsUsed(elements, tabFont, finishFonts);
 }
 
 export function describeBoxedExport(
@@ -285,6 +290,9 @@ export function describeBoxedExport(
   // smaller at every preset. The canvas decides that the same way (its
   // `multiline` flag is `type === 'sticky'`).
   const multiline = el.type === 'sticky';
+  // ...and sets a one-line label in its medium weight (labelTypographyClass), a sticky's writing at the regular one,
+  // so the export paints and wraps at the weight the canvas measured (export-fidelity.md "The rule").
+  const weight = multiline ? undefined : LABEL_MEDIUM_WEIGHT;
   // A Shift-resized text box, and a text or shape a page re-fit scaled, draws its words scaled
   // (docs/specs/007-editor/pages-mode.md "Sizes").
   const textScale = labelTextScale(el);
@@ -297,6 +305,8 @@ export function describeBoxedExport(
         size: run.size ? runFontPx(run.size, multiline) * textScale : baseSize,
         bold: run.bold ?? !!el.textBold,
         italic: run.italic ?? !!el.textItalic,
+        // Underlined and struck through as the canvas sets the run: its own, else the label's.
+        ...exportRunDecoration(run, el),
         ...(run.muted ? { muted: true } : {}),
       }))
     : undefined;
@@ -340,6 +350,7 @@ export function describeBoxedExport(
         italic: !!el.textItalic,
         fontFamily,
         runs,
+        ...(weight ? { weight } : {}),
       }
     : null;
   return { opacity, shape, label };

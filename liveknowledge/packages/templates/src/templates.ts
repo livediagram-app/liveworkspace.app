@@ -1,44 +1,16 @@
 import { isUntitledName, titleCase } from '@liveknowledge/api-schema';
 import { UNTITLED_DOCUMENT_NAME, isUntitledDocumentName } from './untitled';
 
-// The Pages templates (docs/specs/008-canvas/canvas-and-palette.md "Templates"): every template opens in Pages,
-// on pages of its own.
+// The templates (docs/specs/008-canvas/canvas-and-palette.md "Templates"): writing only
+// (docs/specs/002-project-scope/not-in-liveknowledge.md).
 export type TemplateKind =
   // Blank Tab: an empty tab, made by name (an agent's add_tab, a `/new?blank` link); in no category.
   | 'blank'
-  // Blank Illustration (docs/specs/008-canvas/canvas-and-palette.md "Templates"): one empty page, which asks what
-  // it is for. A quick-pick, never inside a category grid.
-  | 'blank-illustration'
-  // The blanks of a page kind (docs/specs/007-editor/start-diagramming.md "Groups"): one empty
-  // page whose kind is already chosen (blank-page-templates.ts), so it never asks what it is for.
-  | 'blank-slide-deck'
+  // One empty knowledgebase page (blank-page-templates.ts).
   | 'blank-article'
-  | 'blank-infographic'
-  // A six-slide pitch on 16:9 slide pages.
-  | 'slide-deck'
-  // Group card: a greeting card the whole team signs (cover + message wall). The kind id predates the name.
-  | 'live-card'
-  // Design templates (template-design-pages.ts): a storyboard's numbered shots, and a floor plan drawn to a real
-  // metric scale (80px = 1m), each on an A3 page.
-  | 'storyboard'
-  | 'floor-plan'
   // Articles (docs/specs/007-editor/article-pages.md): a project brief, and Amazon's Working Backwards PR/FAQ.
   | 'working-backwards'
   | 'article'
-  // Documents of pages (template-pages.ts).
-  | 'event-poster'
-  | 'year-in-review'
-  | 'resume'
-  | 'recipe-card'
-  | 'data-story'
-  | 'how-it-works'
-  | 'versus'
-  | 'social-carousel'
-  // Slide decks built from the slide layouts (template-builders-layout-decks.ts).
-  | 'launch-keynote'
-  | 'quarterly-review'
-  | 'team-welcome'
-  | 'workshop-kickoff'
   // Written documents (article-templates.ts): articles that use tables, contents, headers and footers as a real
   // document of their kind would.
   | 'meeting-notes'
@@ -47,16 +19,12 @@ export type TemplateKind =
   | 'design-doc'
   | 'status-report'
   | 'cover-letter'
-  // A lesson deck built from the slide layouts, like the decks above.
-  | 'class-lesson'
   // More written documents (article-templates-2.ts).
   | 'product-one-pager'
   | 'research-report'
   | 'newsletter'
   | 'case-study'
-  | 'onboarding-handbook'
-  // A board update deck built from the slide layouts (template-board-update.ts).
-  | 'board-update';
+  | 'onboarding-handbook';
 
 export type TemplateDescriptor = {
   kind: TemplateKind;
@@ -73,9 +41,8 @@ export type TemplateDescriptor = {
   hidden?: boolean;
 };
 
-// liveknowledge lists writing only (docs/specs/002-project-scope/not-in-liveknowledge.md): the slide and infographic
-// templates the fork brought are not in the catalogue, so no picker, link, agent or script can name one (isTemplateKind
-// reads this list). Their kinds stay in TemplateKind, and their builders in place, until the dead code is deleted.
+// liveknowledge lists writing only (docs/specs/002-project-scope/not-in-liveknowledge.md): the fork's slide, infographic
+// and design templates are gone with their kinds and builders.
 export const TEMPLATES: TemplateDescriptor[] = [
   {
     kind: 'blank',

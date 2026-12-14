@@ -1,7 +1,7 @@
 // A tour of several tracks offers each once (lib/tour-tracks.ts, docs/specs/007-editor/user-preferences.md "Getting Started").
 import { describe, expect, it } from 'vitest';
 import { markPlanTracksSeen, PLAN_TOUR_TRACKS, planTrackSeen } from './plan-tour';
-import { withTracksAnswered } from './tour-tracks';
+import { withTracksAnswered } from '@liveworkspace/workbench/lib/tour-tracks';
 import { upgradeLegacyPreferences } from '@liveplanner/api-schema';
 
 describe('tour tracks', () => {

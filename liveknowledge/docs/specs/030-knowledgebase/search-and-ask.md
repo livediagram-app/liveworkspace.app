@@ -351,6 +351,9 @@ place, snippet, asOf}` with no trust: the search route's `sources` list, read on
 app, title, origin, state, chunks, readAt?}]}`; `PUT ai/sources` takes `{connected?, folderId?, folderName?}` (an
   Editor's; `folderId` null turns the folder off; a folder on a personal knowledgebase is refused) and answers the
   same. A folder change also pushes the knowledgebase's summary, so the index knows which folder it reads.
+  `items` lists a Team Folder's items only to a reader who may be answered from sources (signed in, not through a
+  share link, a page's link or a Community post): anyone else gets the connected items alone, whose tabs they already
+  see, never the names of a team folder's items they may not open.
 
 ## Share roles
 

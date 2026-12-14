@@ -1,7 +1,7 @@
 # Template example content
 
-A template a person picks lands with example values that show how its pages are used: a Live Card's notes, a
-Quarterly Review's or a Data Story's chart figures. **Clear Example Content** empties them in one step and keeps the
+A template a person picks lands with example values that show how its pages are used: a Status Report's or a Case
+Study's chart figures. **Clear Example Content** empties them in one step and keeps the
 pages: every element, where it is and how it looks, ready to fill in fresh. It is liveplanner's Clear Example Cards
 for a canvas (Work Tracker 1181). The engineering detail, shared by livediagram, liveknowledge and livedesign, is in
 [liveworkspace's blueprint](../../../../liveworkspace/docs/specs/002-architecture/blueprints/template-examples.md).

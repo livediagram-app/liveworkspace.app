@@ -6,13 +6,16 @@ import {
   ACCEPTED_IMAGE_TYPES,
   IMAGE_SOURCE_HEADER,
   imageSourceOf,
-  MAX_IMAGE_BYTES,
+  imageTooLargeBody,
   ORIGINAL_NAME_MAX,
+  notPictureHeaders,
 } from '@liveworkspace/media';
+import { imageUploadAllowance, readImageUpload } from '@liveworkspace/api-kit/image-upload';
 import { documentRoom } from '../document-client';
 import { indexFor } from '../index-service';
 import {
   imageSummary,
+  MEDIA_APP,
   mediaClient,
   mediaImageOwner,
   mediaOwner,
@@ -102,18 +105,24 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     if (!Number.isFinite(declaredLen) || declaredLen <= 0) {
       return badRequest('missing or invalid Content-Length');
     }
-    if (declaredLen > MAX_IMAGE_BYTES) {
-      return json({ error: 'file_too_large', limitBytes: MAX_IMAGE_BYTES }, { status: 413 });
-    }
+    // The largest image this caller may send: 10 MB, or with Pro on the better of their own tier and the tier of the
+    // owner of the item named in `?d=` (liveworkspace/docs/specs/006-media/media.md "With Pro on"). Read from their
+    // entitlements, never from the request, and checked before a byte of the body is read.
     // The gallery it goes to: `?team=`, or the team of the item it is for, or the caller's own (media.md "Team
-    // galleries").
+    // galleries"). A team's picture counts against the team's Image Storage.
+    const itemGrant = itemGrantOf(ctx);
     const gallery = await uploadGalleryOf({
       own: await mediaOwner(owner),
       team: teamParam(ctx),
-      item: itemGrantOf(ctx),
+      item: itemGrant,
       teams: teamsOf(ctx, owner),
     });
     if (!gallery) return notFound();
+    const uploader = gallery.owner;
+    const allowance = await imageUploadAllowance(env, MEDIA_APP, uploader, itemGrant);
+    if (declaredLen > allowance.maxBytes) {
+      return json(imageTooLargeBody(allowance, declaredLen), { status: 413 });
+    }
     // The hash shortcut answers a bare hash with the gallery row without reading a byte, so only the
     // owner's own editor sends it: a workbench session or an API token acts for the owner without being
     // them, and could probe the gallery for any file it can hash. They upload the body, and the service
@@ -121,15 +130,13 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     const headerSha = (request.headers.get('X-Image-Sha256') ?? '').toLowerCase();
     const sha256 =
       !ctx.workbench && !ctx.token && /^[0-9a-f]{64}$/.test(headerSha) ? headerSha : null;
-    // Read whole (at most MAX_IMAGE_BYTES, checked above) so the service gets an exact length.
-    const bytes = await request.arrayBuffer();
-    if (bytes.byteLength > MAX_IMAGE_BYTES) {
-      // Content-Length is the client's word; the body is the truth.
-      return json({ error: 'file_too_large', limitBytes: MAX_IMAGE_BYTES }, { status: 413 });
-    }
-    const named = gallery.owner;
+    // Read whole (at most the limit checked above) so the service gets an exact length. Content-Length is the
+    // client's word; the body is the truth.
+    const bytes = await readImageUpload(request, allowance);
+    if (!bytes) return json(imageTooLargeBody(allowance, null), { status: 413 });
     const uploaded = await media.upload({
-      owner: named,
+      owner: uploader,
+      ...(allowance.itemOwner ? { itemOwner: allowance.itemOwner } : {}),
       bytes,
       contentType: declaredType,
       byteSize: bytes.byteLength,
@@ -143,7 +150,7 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     });
     if (!uploaded.ok) return serviceAnswer(uploaded);
     const { image, deduped } = uploaded.value;
-    rememberMediaOwner(image.id, named);
+    rememberMediaOwner(image.id, uploader);
     return json({
       image: imageSummary(image),
       deduped,
@@ -217,6 +224,10 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     headers.set('Cache-Control', 'private, max-age=31536000, immutable');
     // The stored type is the sniffed one; never let a browser re-guess it.
     headers.set('X-Content-Type-Options', 'nosniff');
+    // A file that is not a picture (a PDF an email brought) is a sandboxed download, never this origin's page
+    // (liveworkspace/docs/specs/006-media/media.md "PDFs").
+    for (const [name, value] of Object.entries(notPictureHeaders(object.contentType)))
+      headers.set(name, value);
     return new Response(object.body, { headers });
   }
 

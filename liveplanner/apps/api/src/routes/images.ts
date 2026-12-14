@@ -25,6 +25,7 @@ import {
   requestGalleryOf,
   type GalleryTeamsReader,
   type MediaClient,
+  notPictureHeaders,
 } from '@liveworkspace/media';
 import {
   galleryDeleteAnswer,
@@ -65,6 +66,7 @@ import {
 } from './context';
 import { resolvePlanGrant } from './plan-grant';
 import { mintUploadUrl, putUpload } from './image-upload-url';
+import { foreignImageIds } from './scoped-images';
 import type { PlanGrant } from '../index-service';
 
 // The longest plan id `p` takes, as the plan routes (routes/projects.ts).
@@ -248,9 +250,15 @@ async function grants(ctx: RouteContext, media: MediaClient): Promise<Response> 
   ) {
     return badRequest(`ids must be a list of at most ${IMAGE_GRANT_CHECK_MAX} image ids`);
   }
-  const refused = await refusedUpload(ctx, planId);
-  if (refused) return refused;
-  const granted = await planRoom(ctx.env, planId).grantedImages(ids as string[]);
+  const held = await uploaderOn(ctx, planId);
+  if (held instanceof Response) return held;
+  let granted = await planRoom(ctx.env, planId).grantedImages(ids as string[]);
+  // A tab-scoped caller hears only of the pictures its tab already shows or that it uploaded (items.md "What a
+  // tab-scoped writer places"), never of another tab's.
+  if (held.tabScope !== null && granted.length > 0) {
+    const foreign = new Set(await foreignImageIds(ctx.env, planId, held.tabScope, owner, granted));
+    granted = granted.filter((id) => !foreign.has(id));
+  }
   // One service read a granted picture, in parallel: a call's pictures are few (IMAGE_GRANT_CHECK_MAX at most).
   const records = await Promise.all(granted.map((id) => media.get(id)));
   const images = records.flatMap((r): GrantedImage[] =>
@@ -297,11 +305,21 @@ async function refusedUpload(
   // A grant read the caller already made for this plan (the upload's, for its limit).
   read: ReturnType<typeof resolvePlanGrant> = resolvePlanGrant(ctx, planId),
 ): Promise<Response | null> {
+  const held = await uploaderOn(ctx, planId, read);
+  return held instanceof Response ? held : null;
+}
+
+// The caller's hold on the plan when it may upload for it (its tab scope with it), or the refusal to answer.
+async function uploaderOn(
+  ctx: RouteContext,
+  planId: string,
+  read: ReturnType<typeof resolvePlanGrant> = resolvePlanGrant(ctx, planId),
+): Promise<NonNullable<ReturnType<typeof grantOn>> | Response> {
   const grant = await read;
   if (grant instanceof Response) return grant;
   const held = await heldOn(ctx, planId, grant);
   if (!held) return notFound();
-  if (levelAtLeast(held.role, 'participate')) return null;
+  if (levelAtLeast(held.role, 'participate')) return held;
   console.info('[images] upload refused below Participant', { planId });
   return forbidden();
 }
@@ -348,10 +366,8 @@ async function read(ctx: RouteContext, media: MediaClient, imageId: string): Pro
   headers.set('X-Content-Type-Options', 'nosniff');
   // Anything not a picture (a PDF an email brought) is a download, sandboxed should it be opened at its address: it
   // never runs as this origin's page (email-to-board blueprint "Security and trust").
-  if (!object.contentType.startsWith('image/')) {
-    headers.set('Content-Disposition', 'attachment');
-    headers.set('Content-Security-Policy', 'sandbox');
-  }
+  for (const [name, value] of Object.entries(notPictureHeaders(object.contentType)))
+    headers.set(name, value);
   return new Response(object.body, { headers });
 }
 

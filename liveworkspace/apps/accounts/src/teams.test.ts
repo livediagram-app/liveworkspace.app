@@ -177,6 +177,27 @@ describe('teams', () => {
     expect(await listMyTeams(db, ADA.id)).toEqual([]);
   });
 
+  it("never deletes the team when its organisation's admin removes its last member", async () => {
+    const teamId = await teamWith();
+    const { organisationId } = sql
+      .prepare('SELECT organisationId FROM team WHERE id = ?')
+      .get(teamId) as { organisationId: string };
+    sql
+      .prepare(
+        'INSERT INTO organisation_admin (organisationId, userId, createdAt) VALUES (?, ?, 0)',
+      )
+      .run(organisationId, CY.id);
+    // Cy runs the organisation but is not in the team: removing its one admin is refused, as for any last admin.
+    expect(await removeMember(db, CY, teamId, await memberId(teamId, ADA))).toMatchObject({
+      ok: false,
+      status: 409,
+      error: 'last_admin',
+    });
+    expect(await listMyTeams(db, ADA.id)).toEqual([
+      expect.objectContaining({ id: teamId, role: 'admin' }),
+    ]);
+  });
+
   it('caps the teams one account can be in', async () => {
     for (let i = 0; i < MAX_TEAMS_PER_ACCOUNT; i++) await createTeam(db, ADA, `Team ${i}`);
     expect(await createTeam(db, ADA, 'One more')).toMatchObject({ error: 'team_limit_reached' });

@@ -60,7 +60,12 @@ export type EditorDragDeps = {
   // "Working on a board"): its item files there and the card leaves the canvas, unless the board (`boardId`, its
   // element id) does not show the card's type or the type leaves the status out. 'refused' sends the card back to
   // where the drag started, with no undo step. Omitted when edits are blocked.
-  onPlanCardDroppedOnBoard?: (card: Element, status: string, boardId?: string) => 'refused' | void;
+  onPlanCardDroppedOnBoard?: (
+    card: Element,
+    status: string,
+    boardId?: string,
+    laneKey?: string,
+  ) => 'refused' | void;
   // Per-user preference (docs/specs/007-editor/user-preferences.md) controlling whether connected
   // arrows re-pin to the most-natural face as a box is dragged.
   // Defaults to true; setting `false` keeps anchors frozen at

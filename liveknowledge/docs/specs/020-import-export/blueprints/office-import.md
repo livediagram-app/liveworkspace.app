@@ -223,8 +223,11 @@ Every `OfficeImportError` becomes its failure; anything else thrown is `not-a-pa
   and tracks `Tab · Imported · Word`.
 - `useTabActions` passes `ownerId` and `documentId` through.
 - `replaceActiveTabContent` marks each imported article with `markArticleSettle(tabId, flow)`
-  (`lib/article/article-grow-store.ts`); `useArticles.onLayout` treats a layout as local while
+  (`packages/workbench/src/lib/article/article-grow-store.ts`); `useArticles.onLayout` treats a layout as local while
   `isArticleSettleClaimed` (3 s from the first layout), so the importer adds the pages and settles the parked zones.
+  On a continuous page `buildArticleTab` also places each zone where the layout estimate puts it
+  (`withPictureZonePlaced`), so a page opened in read mode (a locked lens that writes nothing) shows its pictures
+  without waiting for that settle; a paper page keeps its parking slots for it.
 - `ImportTabDialog` takes `onImportFileFormat(format, file, onStage)`; the Word card opens
   `FileImportPanel`.
 

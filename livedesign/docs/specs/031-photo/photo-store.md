@@ -109,7 +109,9 @@ ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', t
 
 - **Copying a design** (Copy to my files, a tab-scoped copy, a Community copy, a template from a design) gives
   every copied tab refs to every blob its source tab held, in the same batch as the copy.
-- **Duplicating a tab** in the editor adopts its blobs into the new tab (`photo-blobs-adopt`) before the new tab's first save.
+- **Duplicating a tab** in the editor adopts its blobs into the new tab (`photo-blobs-adopt`) before the new tab's first save:
+  its photos' and its models' blobs, queued with the tab's uploads, so the save waits for them and a failed adoption is
+  retried as an upload is.
 - **A tab shared with another design** ([Tab ↔ design many-to-many](../006-design/tab-design-many-to-many.md)) is a copy
   in each: a body sent to the other designs carries the blobs it names that the sender's tab holds, and each design
   taking it in records refs to them (its marker first), so the bytes stay while any design's tab names them.
@@ -150,6 +152,11 @@ ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', t
 
 - **Per tab**: `PHOTO_MAX_BYTES_PER_TAB` (decimal bytes, api env; hosted 536,870,912, 512 MB; unset, blank or `0`
   means no limit, the default when unset).
-- **Per blob**: 10 MB. **Per batch**: 64 blobs, 24 MB. **`photo-blobs-held`**: 500 ids. **`photo-blobs-adopt`**: 2000 ids.
+- **Per blob**: 10 MB. **Per batch**: 64 blobs, 24 MB (counted as the body arrives, so a body with no length is refused
+  at the cap, not held whole). **`photo-blobs-held`**: 500 ids. **`photo-blobs-adopt`**: 2000 ids.
+- **Decoding**: a tile is any editor's upload and a source any file a person opens, so the engine's PNG decoder
+  inflates a file's pixel data only as far as its header's width and height need (a small file that inflates to
+  gigabytes stops there), and a header past `PHOTO_MAX_AREA` pixels inflates nothing: it goes to the platform's
+  decoder, as a PNG of a kind the engine does not read does.
 - **Tab size**: a photo's stack is small (a full 40-megapixel layer's tile map is about 6 KB), well inside the 2 MB
   tab cap at 100 layers.

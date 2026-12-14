@@ -61,7 +61,9 @@ async function call(
   args: Record<string, unknown>,
 ) {
   const client = await connectTestClient(handler);
-  return (await client.callTool({ name, arguments: { documentId: 'd1', ...args } })) as Result;
+  // list_layouts reads the bundled catalogue and takes no document: a key a tool does not take is refused.
+  const id = name === 'list_layouts' ? {} : { documentId: 'd1' };
+  return (await client.callTool({ name, arguments: { ...id, ...args } })) as Result;
 }
 
 describe('the Pages tools', () => {

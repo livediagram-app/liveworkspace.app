@@ -29,4 +29,42 @@ describe('duplicateItem', () => {
     });
     expect(announce).toHaveBeenCalledWith('Card duplicated');
   });
+
+  it("leaves out a Votes field's own votes, the source's Age stamp and its example flag", () => {
+    const addItem = vi.fn(async () => undefined);
+    const item = {
+      id: 'i1',
+      key: 1,
+      type: 'idea',
+      rank: 'a',
+      fields: {
+        title: 'Dark mode',
+        status: 'doing',
+        statusSince: 1_000,
+        example: true,
+        'f-score': { u1: 3, u2: 1 },
+        'f-notes': 'Keep',
+      },
+    } as unknown as Item;
+    const itemTypes = {
+      types: [
+        {
+          id: 'idea',
+          label: 'Idea',
+          fields: ['title', 'status', 'f-score', 'f-notes'],
+          custom: [
+            { id: 'f-score', label: 'Score', kind: 'votes' },
+            { id: 'f-notes', label: 'Notes', kind: 'text' },
+          ],
+        },
+      ],
+    };
+    duplicateItem({ addItem, announce: vi.fn(), itemTypes } as never, item);
+    expect(addItem).toHaveBeenCalledWith({
+      type: 'idea',
+      fields: { title: 'Dark mode', status: 'doing', 'f-notes': 'Keep' },
+      status: 'doing',
+      after: 'i1',
+    });
+  });
 });

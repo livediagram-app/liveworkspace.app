@@ -192,6 +192,25 @@ describe('PageTreeSidebar', () => {
     );
   });
 
+  it('says why the rail’s New Page is disabled at the page limit', () => {
+    const full = Array.from({ length: MAX_KNOWLEDGEBASE_PAGES }, (_, i) => ({
+      id: `t${i}`,
+      name: `P${i}`,
+    }));
+    render(
+      <PageTreeSidebar
+        {...props({ tabs: full, activeId: 't0', opened: new Set() })}
+        collapsed
+        joined={false}
+      />,
+    );
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: 'New Page' });
+    expect(button.disabled).toBe(true);
+    expect(document.getElementById(button.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'A knowledgebase holds 500 pages at most.',
+    );
+  });
+
   it('collapses to a rail with the way back, and no tree', () => {
     const p = props();
     const { rerender } = render(<PageTreeSidebar {...p} />);

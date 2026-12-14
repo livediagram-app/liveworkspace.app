@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { blockSearchText, findTargets } from './find-targets';
-import { fixtureTab, rowsOf } from '@/test/find-fixture';
+import { fixtureTab, rowsOf, tableTab } from '@/test/find-fixture';
 
 // docs/specs/007-editor/find-and-replace.md "What is searched", "Share roles".
 describe('findTargets', () => {
@@ -120,6 +120,41 @@ describe('findTargets', () => {
     );
     const targets = findTargets(tab, rowsOf(tab), { scope: 'any' });
     expect(targets.some((t) => t.text === 'plan')).toBe(false);
+  });
+
+  // Work Tracker 1809: an article's table is writing too; each cell is a searched text of its own, header row first,
+  // row by row, so a match never runs from one cell into the next.
+  it("reads an article table's cells, header row included, one text a cell in reading order", () => {
+    const tab = tableTab();
+    const targets = findTargets(tab, rowsOf(tab), { scope: 'any' });
+    expect(targets.map((t) => [t.key, t.text])).toEqual([
+      ['b:f1:intro', 'apples and more apples'],
+      ['b:f1:tbl:r-1:c-1', 'Fruit'],
+      ['b:f1:tbl:r-1:c-2', 'apples'],
+      // An empty cell has no text to search.
+      ['b:f1:tbl:r-2:c-1', 'red apples'],
+      ['b:f1:tbl:r-3:c-1', 'Price\ufffc'],
+      ['b:f1:tbl:r-3:c-2', 'green\napples'],
+    ]);
+    expect(targets.every((t) => t.pageId === 'p2' && t.held === null)).toBe(true);
+    expect(targets[1]!.ref).toEqual({
+      kind: 'block',
+      flow: 'f1',
+      blockId: 'tbl',
+      cell: { row: 'r-1', col: 'c-1' },
+    });
+  });
+
+  it("holds an article table's cells as it holds the rest of the writing", () => {
+    const tab = tableTab();
+    const viewer = findTargets(tab, rowsOf(tab), { scope: false });
+    expect(viewer.every((t) => t.held === 'role')).toBe(true);
+    const participant = findTargets(tab, rowsOf(tab), { scope: 'text' });
+    expect(participant.every((t) => t.held === null)).toBe(true);
+    const locked = tableTab({ pages: tab.pages!.map((p) => ({ ...p, locked: true })) });
+    expect(
+      findTargets(locked, rowsOf(locked), { scope: 'any' }).every((t) => t.held === 'locked'),
+    ).toBe(true);
   });
 
   it('reads a block as its text', () => {

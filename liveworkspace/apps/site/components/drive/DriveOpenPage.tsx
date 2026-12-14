@@ -4,16 +4,18 @@
 // Google passes `state={"ids":[…],"action":"open",…}`; the service reads the file and answers: open the item in its
 // app, offer Import as a copy (a copy made in Drive, a file shared with them, one from another environment), say it
 // isn't ours, or offer Allow access, which connects and comes back to this same file. Signed out, they sign in first.
+// Opening and Importing are wait screens (drive.md "The wait screens"): the read, then the open; or the copy, then
+// the open of the copy.
 import { useEffect, useState } from 'react';
 import { driveConnectUrl, parseDriveOpenState } from '@liveworkspace/drive/client';
-import { APP_ITEMS } from '@liveworkspace/sites';
+import type { AppName } from '@liveworkspace/sites';
 import { driveClient } from '@/lib/drive/client';
 import { defaultReturn, importFailedBody, openView, type OpenView } from '@/lib/drive/pages';
+import { IMPORT_AT, importSteps, itemNoun, OPEN_AT, openSteps } from '@/lib/drive/progress';
 import { workspaceOrigin } from '@/lib/explorer/page-app';
 import {
   DriveMessage,
   DriveShell,
-  DriveWorking,
   PrimaryButton,
   PrimaryLink,
   SecondaryLink,
@@ -21,9 +23,15 @@ import {
   useHere,
   useSignedIn,
 } from './DrivePage';
+import { DriveWait, useSlow } from './DriveProgress';
 
+type Copy = { app: AppName; name: string };
 type Step =
-  { kind: 'opening' } | { kind: 'importing' } | { kind: 'import-failed'; body: string } | OpenView;
+  | { kind: 'opening' }
+  | ({ kind: 'importing' } & Copy)
+  | ({ kind: 'imported' } & Copy)
+  | ({ kind: 'import-failed'; body: string } & Copy)
+  | OpenView;
 
 export function DriveOpenPage() {
   const here = useHere();
@@ -38,25 +46,48 @@ export function DriveOpenPage() {
     void driveClient.open(fileId).then((result) => {
       if (!live) return;
       const view = openView(result);
+      setStep(view);
       if (view.kind === 'go') window.location.replace(view.to);
-      else setStep(view);
     });
     return () => {
       live = false;
     };
   }, [signedIn, fileId]);
 
-  const importCopy = async () => {
+  const importCopy = async (copy: Copy) => {
     if (!fileId) return;
-    setStep({ kind: 'importing' });
+    setStep({ kind: 'importing', ...copy });
     const result = await driveClient.importFile(fileId);
-    if (result.ok) window.location.assign(result.data.url);
-    else setStep({ kind: 'import-failed', body: importFailedBody(result.error) });
+    if (result.ok) {
+      setStep({ kind: 'imported', ...copy });
+      window.location.assign(result.data.url);
+    } else {
+      setStep({ kind: 'import-failed', body: importFailedBody(result.error), ...copy });
+    }
   };
 
   const explorer = `${workspaceOrigin()}/explorer`;
+  const waiting = signedIn !== 'out' && (step.kind === 'opening' || step.kind === 'importing');
+  const slow = useSlow(waiting ? step.kind : null);
+  const toExplorer = <SecondaryLink href={explorer}>Go to Explorer</SecondaryLink>;
+
+  const opening = (
+    <DriveWait
+      scene={{ kind: 'file', app: null, copy: false }}
+      steps={openSteps(null)}
+      where={{ at: OPEN_AT.read, status: slow ? 'slow' : 'run' }}
+      title="Opening from Google Drive"
+      body={
+        slow
+          ? 'Google Drive is taking longer than usual to answer. It’s still trying.'
+          : 'Reading the file from Google Drive.'
+      }
+      actions={slow ? toExplorer : undefined}
+    />
+  );
+
   const body = () => {
-    if (!here) return <DriveWorking text="Opening from Google Drive…" />;
+    if (!here) return opening;
     if (!file) return <CannotOpen explorer={explorer} />;
     if (signedIn === 'out') {
       return (
@@ -68,6 +99,68 @@ export function DriveOpenPage() {
       );
     }
     switch (step.kind) {
+      case 'go':
+        return (
+          <DriveWait
+            scene={{ kind: 'file', app: step.app, copy: false }}
+            steps={openSteps(step.app)}
+            where={{ at: OPEN_AT.open, status: 'done' }}
+            title={`Opening in ${step.app}`}
+            body={`Taking you to the ${itemNoun(step.app)} in ${step.app}.`}
+          />
+        );
+      case 'importing':
+        return (
+          <DriveWait
+            scene={{ kind: 'file', app: step.app, copy: true }}
+            steps={importSteps(step.app)}
+            where={{ at: IMPORT_AT.copy, status: slow ? 'slow' : 'run' }}
+            title={`Importing ${step.name}`}
+            body={
+              slow
+                ? 'Bigger files take a little longer. It keeps copying if you leave, and the copy will be in Explorer.'
+                : `Making a copy in ${step.app}. The original in Google Drive stays as it is.`
+            }
+            actions={slow ? toExplorer : undefined}
+          />
+        );
+      case 'imported':
+        return (
+          <DriveWait
+            scene={{ kind: 'file', app: step.app, copy: true }}
+            steps={importSteps(step.app)}
+            where={{ at: IMPORT_AT.open, status: 'done' }}
+            title="Copy made"
+            body={`Opening ${step.name} in ${step.app}.`}
+          />
+        );
+      case 'import-failed':
+        return (
+          <DriveWait
+            scene={{ kind: 'file', app: step.app, copy: true }}
+            steps={importSteps(step.app)}
+            where={{ at: IMPORT_AT.copy, status: 'fail' }}
+            title="The copy couldn’t be made"
+            body={step.body}
+            actions={<PrimaryLink href={explorer}>Go to Explorer</PrimaryLink>}
+          />
+        );
+      case 'failed':
+        return (
+          <DriveWait
+            scene={{ kind: 'file', app: null, copy: false }}
+            steps={openSteps(null)}
+            where={{ at: OPEN_AT.read, status: 'fail' }}
+            title="This file couldn’t be opened just now"
+            body="Couldn’t reach Google Drive. Try again in a moment."
+            actions={
+              <>
+                <PrimaryButton onClick={() => window.location.reload()}>Try again</PrimaryButton>
+                <SecondaryLink href={defaultReturn(workspaceOrigin())}>Cloud Sync</SecondaryLink>
+              </>
+            }
+          />
+        );
       case 'allow_access':
         return (
           <DriveMessage
@@ -81,7 +174,8 @@ export function DriveOpenPage() {
           </DriveMessage>
         );
       case 'import': {
-        const noun = APP_ITEMS[step.app].noun.toLowerCase();
+        const noun = itemNoun(step.app);
+        const copy = { app: step.app, name: step.name };
         return (
           <DriveMessage
             state="import"
@@ -92,38 +186,25 @@ export function DriveOpenPage() {
                 : `This ${noun} isn’t in your work. Import a copy to open it here.`
             }
           >
-            <PrimaryButton onClick={() => void importCopy()}>Import as a copy</PrimaryButton>
+            <PrimaryButton onClick={() => void importCopy(copy)}>Import as a copy</PrimaryButton>
             <SecondaryLink href={explorer}>Not now</SecondaryLink>
           </DriveMessage>
         );
       }
-      case 'importing':
-        return <DriveWorking text="Importing…" />;
-      case 'import-failed':
-        return (
-          <DriveMessage state="import-failed" title="The copy couldn’t be made" body={step.body}>
-            <PrimaryLink href={explorer}>Go to Explorer</PrimaryLink>
-          </DriveMessage>
-        );
       case 'not_ours':
         return <CannotOpen explorer={explorer} />;
-      case 'failed':
-        return (
-          <DriveMessage
-            state="failed"
-            title="This file couldn’t be opened just now"
-            body="Couldn’t reach Google Drive. Try again in a moment."
-          >
-            <PrimaryButton onClick={() => window.location.reload()}>Try again</PrimaryButton>
-            <SecondaryLink href={defaultReturn(workspaceOrigin())}>Cloud Sync</SecondaryLink>
-          </DriveMessage>
-        );
       default:
-        return <DriveWorking text="Opening from Google Drive…" />;
+        return opening;
     }
   };
 
-  return <DriveShell>{body()}</DriveShell>;
+  // The wait screens draw their own card; the messages keep the join pages' one.
+  const waitScreen =
+    !here ||
+    (file !== null &&
+      signedIn !== 'out' &&
+      !['allow_access', 'import', 'not_ours'].includes(step.kind));
+  return <DriveShell wait={waitScreen}>{body()}</DriveShell>;
 }
 
 function CannotOpen({ explorer }: { explorer: string }) {

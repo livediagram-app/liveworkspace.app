@@ -359,7 +359,8 @@ rule's author** ([blueprint](blueprints/cross-app.md)):
 | Step                                | Kind           | Does                                                                     | Needs on the target |
 | ----------------------------------- | -------------- | ------------------------------------------------------------------------ | ------------------- |
 | **Create a Card in a Plan**         | `plan_card`    | a card on a chosen board, in a chosen column: title, description, an     | Editor              |
-|                                     |                | assignee, due N days after it fires, linked back to the item that fired; |                     |
+|                                     |                | assignee, due N days after the day it fires (in the rule's time zone),   |                     |
+|                                     |                | linked back to the item that fired;                                      |                     |
 |                                     |                | optionally skipped while an open card already links to that item         |                     |
 | **Write a Page in a Knowledgebase** | `kb_page`      | a page under a chosen parent: title and body (Markdown, values allowed), | Editor              |
 |                                     |                | Never Verified, its Owner the author, **Written by Automation**          |                     |
@@ -429,7 +430,7 @@ apps so far, and each rule that ran in it (`<app>:<item>:<rule>`).
   item's AI asks a day (100), on the item's own key where it has one. At the cap **only the AI steps wait until
   tomorrow**: the rest of the rule runs (`{{summary}}` reads empty) and the run is Skipped. With Pro on, where the
   item's owner's AI credits pay, the credits are the limit and the 100 asks and 20 drafts a day are abuse ceilings of
-  5,000 ([subscription.md](../019-subscription/subscription.md) "Credits first, ceilings behind").
+  2,500 ([subscription.md](../019-subscription/subscription.md) "Credits first, ceilings behind").
 - The side panel's **Limits** shows the rule's runs today against 100, and the account's against 500.
 
 ### Where it shows

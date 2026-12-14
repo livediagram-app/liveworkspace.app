@@ -4,7 +4,7 @@ import {
   safeJson,
   writeLocalStorageSafe,
 } from '@liveworkspace/workbench/lib/local-storage-safe';
-import { withTracksAnswered } from './tour-tracks';
+import { withTracksAnswered } from '@liveworkspace/workbench/lib/tour-tracks';
 import type { UserPreferences } from './user-preferences';
 
 // The Plan tour's pure parts (docs/specs/026-plan/plan-tour.md, blueprint plan-tour.md): its relaunch
