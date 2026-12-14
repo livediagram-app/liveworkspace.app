@@ -81,7 +81,9 @@ joined to it by an arrow from the Worker:
   not drawn.
 - **Networks.** When every service is on at most one named network, each network is a group framing its services.
   When any service is on two or more, each network is a hexagon instead, joined to its services by headless dashed
-  lines, since a box cannot sit in two frames. The `default` network draws nothing.
+  lines, since a box cannot sit in two frames. The `default` network draws nothing. Read with another Compose file
+  that draws the same network the other way (one frames it, the other's services sit on two networks), both stay: the
+  hexagon, and a frame of the services the first file puts on it, so no box and frame share an id.
 
 ### Terraform
 
@@ -112,6 +114,7 @@ joined to it by an arrow from the Worker:
   `volumeClaimTemplates` each draw one too.
 - **Namespaces.** When the objects sit in two or more namespaces, each namespace is a group framing its objects. One
   namespace (or none, which is `default`) draws no frame.
+- An object given twice (the same kind, namespace and name) is drawn once, as its first copy says.
 
 ## Large systems
 
@@ -122,6 +125,9 @@ A big system must still read. Two rules hold, in order:
 - **Cap.** At most `INFRA_MAX_NODES` boxes are drawn, in file order. The rest fold into one last box, "N more", whose
   note lists them, and their lines are dropped. The report says how many were left out.
 - **Lines.** Past the graph builder's 1,000 lines the rest are dropped and counted the same way.
+
+A line to or from a box past the cap is never drawn, so it is never built either: a file's cost stays its size, never
+the product of its parts (6,000 Services selecting the same 6,000 Pods would otherwise be 36 million lines).
 
 A 200-service Compose file therefore draws as about a dozen framed families and one "more" box: read and drawn in about
 4 ms, laid out in about 40 ms (measured on an Apple-silicon laptop).
@@ -250,6 +256,11 @@ was drawn as.
 - A file is read up to `INFRA_MAX_FILE_BYTES` (1 MB); a larger one is refused before parsing.
 - Up to `INFRA_MAX_FILES` files are read in one run, in the CLI and the editor alike.
 - HCL blocks nest up to `HCL_MAX_DEPTH` deep; deeper is a parse error naming the line.
+- A YAML file's anchors and aliases may stand for at most `INFRA_YAML_MAX_VALUES` (1,000,000) values, far past what a 1
+  MB file holds written out. Each alias is a copy to the import, so a small file whose aliases nest or repeat (a
+  long `depends_on` list given by alias to every service) would otherwise cost the product of its parts and hang the
+  tab; past the cap it is a parse error: "Couldn't read the YAML: its anchors and aliases expand to over 1,000,000
+  values."
 - A tab remembers its files' texts only while together they fit in `INFRA_SOURCES_MAX_STORED_CHARS` (200,000
   characters, far past any real set of these files, and a tenth of a tab's size cap); past it, the files that do not
   fit are remembered by name and fingerprint only, and an update asks for them.
