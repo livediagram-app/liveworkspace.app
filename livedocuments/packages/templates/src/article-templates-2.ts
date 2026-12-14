@@ -77,9 +77,11 @@ Team leads with back-to-back meetings, who keep their notes in Lumen but never h
         height: 240,
         fields: {
           lineCategories: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+          // Projects delivered so far, month by month: two lines rising side by side show output held steady, where the
+          // monthly counts (three or four a month) crossed back and forth like noise (template-quality.md).
           lineSeries: [
-            { name: 'Projects, 2025', values: [3, 4, 3, 4, 3, 3] },
-            { name: 'Projects, 2026 trial', values: [4, 3, 4, 3, 4, 3] },
+            { name: 'Projects so far, 2025', values: [3, 7, 10, 14, 17, 20] },
+            { name: 'Projects so far, 2026 trial', values: [4, 7, 11, 14, 18, 21] },
           ],
           chartLegend: true,
           chartLegendPosition: 'bottom',
